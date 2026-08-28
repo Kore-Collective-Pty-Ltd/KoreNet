@@ -1,34 +1,33 @@
-import { spawnSync } from 'node:child_process';
 import { readyPodAttestsImage, type ApiDeploymentRolloutResult } from './apiDeploymentRolloutRunbook';
+import { runAsyncProcess } from './asyncProcess';
 
 export const DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID =
   'RB-DEFAULT-KORENET-API-ROLLOUT-001';
 
 const NAMESPACE = 'default';
-const DEPLOYMENT = 'korenet-api';
-const CONTAINER = 'korenet-api';
-const SELECTOR = 'app=korenet-api';
+const DEPLOYMENT = 'korenet-korenet-api';
+const CONTAINER = 'korenet-korenet-api';
+const SELECTOR = 'app.kubernetes.io/instance=korenet,app.kubernetes.io/name=korenet-api';
 const IMAGE = /^korenetsacr\.azurecr\.io\/korenet-api@sha256:[a-f0-9]{64}$/;
 
 function fail(message: string, exitCode = 2): ApiDeploymentRolloutResult {
   return { status: 'FAILED', exitCode, stdoutTail: '', stderrTail: message };
 }
 
-function run(args: string[], timeout: number, env: NodeJS.ProcessEnv) {
-  return spawnSync('kubectl', args, {
+function run(command: string, args: string[], timeout: number, env: NodeJS.ProcessEnv) {
+  return runAsyncProcess(command, args, {
     cwd: process.env['REPO_ROOT'] ?? process.cwd(),
-    encoding: 'utf8',
-    timeout,
     env,
+    timeoutMs: timeout,
   });
 }
 
-export function dispatchDefaultKoreNetApiRolloutRunbook(
+export async function dispatchDefaultKoreNetApiRolloutRunbook(
   correlationId: string,
   confirmationPhrase: string,
   runbookId: string,
   parameters: Record<string, unknown>,
-): ApiDeploymentRolloutResult {
+): Promise<ApiDeploymentRolloutResult> {
   if (runbookId !== DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID) return fail('runbookId mismatch');
   const image = typeof parameters['image'] === 'string' ? parameters['image'].trim() : '';
   if (!IMAGE.test(image)) return fail('image must be an immutable korenetsacr korenet-api digest');
@@ -57,25 +56,25 @@ export function dispatchDefaultKoreNetApiRolloutRunbook(
     KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
     KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
   };
-  const pods = run(['-n', NAMESPACE, 'get', 'pods', '-l', SELECTOR, '-o', 'json'], 60_000, childEnv);
-  if (pods.status !== 0) {
-    return fail(String(pods.stderr ?? pods.error?.message ?? 'ready pod query failed'), pods.status ?? 1);
+  const pods = await run('kubectl', ['-n', NAMESPACE, 'get', 'pods', '-l', SELECTOR, '-o', 'json'], 60_000, childEnv);
+  if (pods.status !== 'COMPLETED') {
+    return fail(pods.stderrTail || 'ready pod query failed', pods.exitCode ?? 1);
   }
   try {
-    if (!readyPodAttestsImage(JSON.parse(String(pods.stdout ?? '{}')), rollbackImage)) {
+    if (!readyPodAttestsImage(JSON.parse(pods.stdoutTail || '{}'), rollbackImage)) {
       return fail('rollbackImage is not attested by a Ready target deployment pod');
     }
   } catch (error) {
     return fail(`pod JSON invalid: ${String(error)}`);
   }
 
-  const current = run(['-n', NAMESPACE, 'get', 'deployment', DEPLOYMENT, '-o', 'json'], 60_000, childEnv);
-  if (current.status !== 0) {
-    return fail(String(current.stderr ?? current.error?.message ?? 'deployment query failed'), current.status ?? 1);
+  const current = await run('kubectl', ['-n', NAMESPACE, 'get', 'deployment', DEPLOYMENT, '-o', 'json'], 60_000, childEnv);
+  if (current.status !== 'COMPLETED') {
+    return fail(current.stderrTail || 'deployment query failed', current.exitCode ?? 1);
   }
   let replacedSpecImage = '';
   try {
-    const document = JSON.parse(String(current.stdout ?? '{}')) as {
+    const document = JSON.parse(current.stdoutTail || '{}') as {
       spec?: { template?: { spec?: { containers?: Array<{ name?: string; image?: string }> } } };
     };
     replacedSpecImage = document.spec?.template?.spec?.containers?.find((item) => item.name === CONTAINER)?.image ?? '';
@@ -110,73 +109,81 @@ export function dispatchDefaultKoreNetApiRolloutRunbook(
   const deploymentPatch = JSON.stringify({
     spec: { template: { spec: { containers: [{ name: CONTAINER, image }] } } },
   });
-  const dryRun = run(
+  const dryRun = await run(
+    'kubectl',
     ['-n', NAMESPACE, 'patch', 'deployment', DEPLOYMENT, '--type=strategic', '--patch', deploymentPatch, '--dry-run=server', '-o', 'name'],
     60_000,
     childEnv,
   );
-  if (dryRun.status !== 0) {
-    return fail(String(dryRun.stderr ?? dryRun.error?.message ?? 'deployment server dry-run failed'), dryRun.status ?? 1);
+  if (dryRun.status !== 'COMPLETED') {
+    return fail(dryRun.stderrTail || 'deployment server dry-run failed', dryRun.exitCode ?? 1);
   }
-  const apply = run(
+  const apply = await run(
+    'kubectl',
     ['-n', NAMESPACE, 'patch', 'deployment', DEPLOYMENT, '--type=strategic', '--patch', deploymentPatch],
     300_000,
     childEnv,
   );
-  if (apply.status !== 0) {
-    return fail(String(apply.stderr ?? apply.error?.message ?? 'deployment patch failed'), apply.status ?? 1);
+  if (apply.status !== 'COMPLETED') {
+    return fail(apply.stderrTail || 'deployment patch failed', apply.exitCode ?? 1);
   }
 
-  const rollout = run(
+  const rollout = await run(
+    'kubectl',
     ['-n', NAMESPACE, 'rollout', 'status', `deployment/${DEPLOYMENT}`, '--timeout=600s'],
     660_000,
     childEnv,
   );
-  const verify = run(
+  const verify = await run(
+    'kubectl',
     ['-n', NAMESPACE, 'get', 'deployment', DEPLOYMENT, '-o', `jsonpath={.spec.template.spec.containers[?(@.name=="${CONTAINER}")].image}`],
     60_000,
     childEnv,
   );
-  const serviceHealth = spawnSync(
+  const serviceHealth = await run(
     'curl',
     ['-fsS', '--max-time', '20', 'http://korenet-api.default.svc.cluster.local/api/health'],
-    { encoding: 'utf8', timeout: 30_000, env: childEnv },
+    30_000,
+    childEnv,
   );
-  const publicHealth = spawnSync(
+  const publicHealth = await run(
     'curl',
     ['-fsS', '--max-time', '20', 'https://api.korenet.cloud/api/health'],
-    { encoding: 'utf8', timeout: 30_000, env: childEnv },
+    30_000,
+    childEnv,
   );
-  const liveImage = String(verify.stdout ?? '').trim();
+  const liveImage = verify.stdoutTail.trim();
   if (
-    rollout.status === 0
-    && verify.status === 0
+    rollout.status === 'COMPLETED'
+    && verify.status === 'COMPLETED'
     && liveImage === image
-    && serviceHealth.status === 0
-    && publicHealth.status === 0
+    && serviceHealth.status === 'COMPLETED'
+    && publicHealth.status === 'COMPLETED'
   ) {
     return {
       status: 'COMPLETED',
       exitCode: 0,
-      stdoutTail: `${JSON.stringify(plan)}\nliveImage=${liveImage}\nserviceHealth=${String(serviceHealth.stdout ?? '').slice(-1000)}\npublicHealth=${String(publicHealth.stdout ?? '').slice(-1000)}`,
+      stdoutTail: `${JSON.stringify(plan)}\nliveImage=${liveImage}\nserviceHealth=${serviceHealth.stdoutTail.slice(-1000)}\npublicHealth=${publicHealth.stdoutTail.slice(-1000)}`,
       stderrTail: '',
     };
   }
 
-  const rollbackSet = run(
+  const rollbackSet = await run(
+    'kubectl',
     ['-n', NAMESPACE, 'set', 'image', `deployment/${DEPLOYMENT}`, `${CONTAINER}=${rollbackImage}`],
     300_000,
     childEnv,
   );
-  const rollbackRollout = run(
+  const rollbackRollout = await run(
+    'kubectl',
     ['-n', NAMESPACE, 'rollout', 'status', `deployment/${DEPLOYMENT}`, '--timeout=600s'],
     660_000,
     childEnv,
   );
   return {
     status: 'FAILED',
-    exitCode: rollout.status ?? verify.status ?? serviceHealth.status ?? publicHealth.status ?? 1,
+    exitCode: rollout.exitCode ?? verify.exitCode ?? serviceHealth.exitCode ?? publicHealth.exitCode ?? 1,
     stdoutTail: `${JSON.stringify(plan)}\nliveImage=${liveImage}\nrollbackImage=${rollbackImage}\nrollbackSet=${rollbackSet.status}\nrollbackRollout=${rollbackRollout.status}`,
-    stderrTail: `${String(rollout.stderr ?? '').slice(-1000)}\n${String(verify.stderr ?? '').slice(-1000)}\n${String(serviceHealth.stderr ?? '').slice(-1000)}\n${String(publicHealth.stderr ?? '').slice(-1000)}\n${String(rollbackSet.stderr ?? '').slice(-1000)}\n${String(rollbackRollout.stderr ?? '').slice(-1000)}`,
+    stderrTail: `${rollout.stderrTail.slice(-1000)}\n${verify.stderrTail.slice(-1000)}\n${serviceHealth.stderrTail.slice(-1000)}\n${publicHealth.stderrTail.slice(-1000)}\n${rollbackSet.stderrTail.slice(-1000)}\n${rollbackRollout.stderrTail.slice(-1000)}`,
   };
 }

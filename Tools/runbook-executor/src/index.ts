@@ -3211,7 +3211,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     risk: 'HIGH',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Restricts mutation to default/korenet-api and container korenet-api, requires immutable target and Ready-pod-attested rollback digests, verifies direct service and public health, and restores the attested rollback image on any failure.',
+    note: 'DRY-RUN by default. Restricts mutation to default/korenet-korenet-api and container korenet-korenet-api, requires immutable target and Ready-pod-attested rollback digests, verifies direct service and public health, and restores the attested rollback image on any failure.',
   },
   {
     runbookId: API_GRAPH_SECRET_REFERENCE_REPAIR_RUNBOOK_ID,
@@ -7693,7 +7693,7 @@ function createMcpServer(): McpServer {
         );
       }
     } else if (runbookId === DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID) {
-      const dispatched = dispatchDefaultKoreNetApiRolloutRunbook(
+      const dispatched = await dispatchDefaultKoreNetApiRolloutRunbook(
         corrId,
         confirmationPhrase,
         runbookId,
