@@ -27,5 +27,9 @@ test('Teams approvals messaging repair is fixed-target, registered, and packaged
   expect(spec).toContain('subscription: teams-approval-integration');
   expect(spec).toContain('dryRunByDefault: true');
   expect(script).toContain('if set(parameters) - {"executionIntentObject", "execute"}');
+  expect(script).toContain('DefaultAzureCredential');
+  expect(script).toContain('SUBSCRIPTION_URL');
+  expect(script).not.toContain('subprocess.run');
+  expect(script).not.toContain('def az_json');
   expect(script).not.toMatch(/keyvault\s+secret\s+(show|set)/i);
 });
