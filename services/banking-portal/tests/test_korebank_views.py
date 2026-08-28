@@ -152,10 +152,13 @@ def test_authenticated_platform_handoff_routes_are_registered(portal) -> None:
 
     assert panel.status_code == 200
     assert b"Platform Readiness" in panel.data
+    assert b"Agreement Support Pending" in panel.data
+    assert b"AGR-PAYMENT-PROVIDERS" in panel.data
     assert api.status_code == 200
     payload = api.get_json()
     assert payload["implementationStatus"] == "CORE_VERIFIED_EXTERNALS_PENDING"
     assert payload["verification"]["status"] == "PARTIALLY_VERIFIED"
+    assert payload["agreementSupport"]["pending"] == 5
     assert payload["handoff"]["productionReady"] is False
 
 
