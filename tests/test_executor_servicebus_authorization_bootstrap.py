@@ -172,7 +172,8 @@ def test_workflow_is_hash_bound_pnr_gated_and_bootstrap_audited():
     ).read_text(encoding="utf-8")
 
     assert "cancel-in-progress: false" in workflow
-    assert "git rev-parse origin/main" in workflow
+    assert 'test "${GITHUB_SHA}" = "${SOURCE_SHA}"' in workflow
+    assert "git fetch origin main" not in workflow
     assert "sha256sum" in workflow
     assert "PNR_PREFLIGHT_DISABLED: 'false'" in workflow
     assert "RB-EXECUTOR-SERVICEBUS-AUTHORIZATION-BOOTSTRAP-001" in workflow
