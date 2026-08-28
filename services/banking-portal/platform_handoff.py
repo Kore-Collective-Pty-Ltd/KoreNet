@@ -40,6 +40,8 @@ def evaluate_platform_handoff(environment: dict[str, str] | None = None) -> dict
         and all(value == "PASS" for value in checks.values())
     )
     result["implementationStatus"] = (
-        "PRODUCTION_READY" if result["handoff"]["productionReady"] else "PROPOSED"
+        "PRODUCTION_READY"
+        if result["handoff"]["productionReady"]
+        else document["implementationStatus"]
     )
     return result

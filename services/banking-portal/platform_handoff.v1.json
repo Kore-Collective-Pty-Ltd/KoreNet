@@ -2,9 +2,44 @@
   "schemaVersion": "1.0.0",
   "documentType": "banking_platform_handoff",
   "platform": "korebank.korenet.cloud",
-  "implementationStatus": "PROPOSED",
+  "implementationStatus": "CORE_VERIFIED_EXTERNALS_PENDING",
+  "verification": {
+    "status": "PARTIALLY_VERIFIED",
+    "verifiedAtUtc": "2026-08-28T08:15:15Z",
+    "release": {
+      "sourceCommit": "d366f4349ff9e9a20e540eed29ef6a1026ebfaaf",
+      "imageDigest": "sha256:a531a28daf419707295b3d75b748781730d5a8149aa9e9825ffa20d697499d2c",
+      "acrBuildId": "df5pj",
+      "rolloutRunId": "33154413209"
+    },
+    "evidenceSources": [
+      "https://korebank.korenet.cloud/health",
+      "https://korebank.korenet.cloud/health/site-capabilities",
+      "services/banking-portal/tests/test_korebank_contract.py",
+      "services/banking-portal/tests/test_korebank_views.py",
+      "services/banking-portal/tests/test_platform_handoff.py"
+    ],
+    "verifiedCapabilities": [
+      "accounts.read",
+      "transactions.read",
+      "cards.read",
+      "vaults.read",
+      "payment-rails.read",
+      "fx.read",
+      "payment-request.submit-for-review",
+      "payroll-readiness.read",
+      "pipeline-project.read",
+      "platform-handoff.read"
+    ],
+    "unresolvedExternalEvidence": [
+      "provider availability",
+      "commercial agreements",
+      "security assessment",
+      "network and card-scheme certification"
+    ]
+  },
   "softwareChanges": {
-    "evidenceStatus": "NOT_VERIFIED",
+    "evidenceStatus": "PARTIALLY_VERIFIED",
     "payments": {
       "wise": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
       "applePay": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
@@ -67,10 +102,12 @@
     },
     "fxExchange": {
       "requested": true,
-      "implementationStatus": "NOT_VERIFIED",
-      "features": [
+      "implementationStatus": "PARTIALLY_VERIFIED",
+      "verifiedFeatures": [
+        "real_time_rates"
+      ],
+      "unverifiedRequestedFeatures": [
         "multi_currency_conversion",
-        "real_time_rates",
         "cross_border_settlement",
         "rate_lock",
         "scheduled_conversions"
@@ -78,25 +115,35 @@
     },
     "accountManagement": {
       "requested": true,
-      "implementationStatus": "NOT_VERIFIED",
-      "features": [
+      "implementationStatus": "PARTIALLY_VERIFIED",
+      "verifiedFeatures": [
         "account_overview",
-        "profile_management",
         "transaction_history",
         "wallet_management",
-        "payment_methods",
+        "payment_request_review"
+      ],
+      "unverifiedRequestedFeatures": [
+        "profile_management",
         "beneficiary_management",
         "security_settings"
       ]
     },
     "api": {
-      "implementationStatus": "PROPOSED",
-      "basePath": "/api/v1",
+      "implementationStatus": "PARTIALLY_VERIFIED",
       "authentication": {
         "required": true,
         "methods": ["oauth2", "client_credentials", "mutual_tls"]
       },
       "idempotency": { "requiredForStateChangingRequests": true },
+      "verifiedEndpoints": {
+        "accounts": "/api/banking/accounts",
+        "transactions": "/api/banking/transactions",
+        "cards": "/api/banking/cards",
+        "paymentRails": "/api/payment-rails",
+        "fxRates": "/api/banking/fx/rates",
+        "transferReview": "/api/banking/transfers",
+        "platformHandoff": "/api/v1/platform-handoff"
+      },
       "proposedEndpoints": {
         "accounts": "/api/v1/accounts",
         "wallets": "/api/v1/wallets",

@@ -153,7 +153,10 @@ def test_authenticated_platform_handoff_routes_are_registered(portal) -> None:
     assert panel.status_code == 200
     assert b"Platform Readiness" in panel.data
     assert api.status_code == 200
-    assert api.get_json()["implementationStatus"] == "PROPOSED"
+    payload = api.get_json()
+    assert payload["implementationStatus"] == "CORE_VERIFIED_EXTERNALS_PENDING"
+    assert payload["verification"]["status"] == "PARTIALLY_VERIFIED"
+    assert payload["handoff"]["productionReady"] is False
 
 
 def test_favicon_is_public_and_console_clean(portal) -> None:
