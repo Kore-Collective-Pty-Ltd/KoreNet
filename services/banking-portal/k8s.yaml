@@ -42,7 +42,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: banking-portal
-        image: korenetsacr.azurecr.io/korebank-portal@sha256:a531a28daf419707295b3d75b748781730d5a8149aa9e9825ffa20d697499d2c
+        image: korenetsacr.azurecr.io/korebank-portal@sha256:15f38747cf84173ed28e83a0480f4b492878a4d5e86d5f57c51a049871d039ff
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
