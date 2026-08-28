@@ -39,6 +39,7 @@ EXPECTED_DOMAINS = (
     "trading.korenet.cloud",
     "trading1.korenet.cloud",
     "korebank.cloud",
+    "verify.korenet.cloud",
 )
 
 
