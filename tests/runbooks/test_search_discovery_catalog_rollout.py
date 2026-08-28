@@ -51,7 +51,7 @@ def test_dry_run_validates_digest_catalog_and_domains_without_kubectl():
     assert payload["status"] == "COMPLETED"
     assert payload["mode"] == "DRY_RUN"
     assert payload["movesMoney"] is False
-    assert payload["plan"]["expectedDomainCount"] == 10
+    assert payload["plan"]["expectedDomainCount"] == 11
 
 
 def test_rejects_floating_image():
