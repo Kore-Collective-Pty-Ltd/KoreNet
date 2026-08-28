@@ -963,7 +963,7 @@ PLATFORM_READINESS_TEMPLATE = """<!DOCTYPE html>
     <div class="stat-card"><div class="num" style="font-size:18px">{{ 'READY' if handoff.handoff.productionReady else 'BLOCKED' }}</div><div class="lbl">Production</div></div>
   </div>
   <div class="card"><div class="card-title">Handoff Contract</div>
-    <pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#c8d6e5;font-size:12px">{{ handoff|tojson(indent=2) }}</pre>
+    <pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#28463b;font-size:12px">{{ handoff|tojson(indent=2) }}</pre>
   </div>
 </div></body></html>"""
 
