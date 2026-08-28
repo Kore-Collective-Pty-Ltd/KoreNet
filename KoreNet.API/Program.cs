@@ -1256,6 +1256,7 @@ builder.Services.AddRailSyncModule();
 builder.Services.AddControllers(options =>
     {
         options.Conventions.Add(new KoreNet.API.Infrastructure.SuppressRootHealthActionConvention());
+        options.Conventions.Add(new KoreNet.API.Authorization.NostroManageAuthorizationConvention());
     })
     .AddApplicationPart(typeof(RailSync.Module.Controllers.SyncController).Assembly)
     // Expose GAPA ops + SCC/SIR controllers from Common.Fabric assembly
@@ -1570,6 +1571,11 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("PdfView", p => p.RequireClaim("permission", "pdf.view"));
     options.AddPolicy("KoreVaultRead", p => p.RequireClaim("permission", "korevault.read"));
     options.AddPolicy("KoreVaultWrite", p => p.RequireClaim("permission", "korevault.write"));
+    options.AddPolicy(KoreNet.API.Authorization.NostroAuthorization.ManagePolicy, p =>
+    {
+        p.RequireAuthenticatedUser();
+        p.RequireAssertion(context => KoreNet.API.Authorization.NostroAuthorization.HasManageScope(context.User));
+    });
 
     // Sentinel Admin policy for Shadow Mode management and live-fire transition
     options.AddPolicy("SentinelAdmin", p => p.RequireClaim("permission", "sentinel.admin"));
