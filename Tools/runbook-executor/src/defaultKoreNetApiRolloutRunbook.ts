@@ -29,6 +29,24 @@ function run(
   });
 }
 
+async function probeHttp(url: string): Promise<{
+  status: 'COMPLETED' | 'FAILED';
+  exitCode: number;
+  stdoutTail: string;
+  stderrTail: string;
+}> {
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+    const body = (await response.text()).slice(-1000);
+    if (!response.ok) {
+      return { status: 'FAILED', exitCode: 1, stdoutTail: body, stderrTail: `HTTP ${response.status}` };
+    }
+    return { status: 'COMPLETED', exitCode: 0, stdoutTail: body, stderrTail: '' };
+  } catch (error) {
+    return { status: 'FAILED', exitCode: 1, stdoutTail: '', stderrTail: String(error) };
+  }
+}
+
 export async function dispatchDefaultKoreNetApiRolloutRunbook(
   correlationId: string,
   confirmationPhrase: string,
@@ -147,18 +165,8 @@ export async function dispatchDefaultKoreNetApiRolloutRunbook(
     60_000,
     childEnv,
   );
-  const serviceHealth = await run(
-    'curl',
-    ['-fsS', '--max-time', '20', 'http://korenet-api.default.svc.cluster.local/api/health'],
-    30_000,
-    childEnv,
-  );
-  const publicHealth = await run(
-    'curl',
-    ['-fsS', '--max-time', '20', 'https://api.korenet.cloud/api/health'],
-    30_000,
-    childEnv,
-  );
+  const serviceHealth = await probeHttp('http://korenet-api.default.svc.cluster.local/api/health');
+  const publicHealth = await probeHttp('https://api.korenet.cloud/api/health');
   const liveImage = verify.stdoutTail.trim();
   if (
     rollout.status === 'COMPLETED'
