@@ -29,6 +29,8 @@ describe('KoreNet API deployment rollout adapter', () => {
     };
 
     expect(readyPodAttestsImage(pods, rollbackImage)).toBe(true);
+    pods.items[0].status.containerStatuses[0].name = 'korenet-korenet-api';
+    expect(readyPodAttestsImage(pods, rollbackImage, 'korenet-korenet-api')).toBe(true);
     expect(readyPodAttestsImage(pods, `korenetsacr.azurecr.io/korenet-api@sha256:${'c'.repeat(64)}`)).toBe(false);
     pods.items[0].status.conditions[0].status = 'False';
     expect(readyPodAttestsImage(pods, rollbackImage)).toBe(false);

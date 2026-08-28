@@ -54,6 +54,8 @@ describe('default KoreNet API rollout adapter', () => {
     expect(source).toContain("const SELECTOR = 'app.kubernetes.io/instance=korenet,app.kubernetes.io/name=korenet-api'");
     expect(source).toContain("import { runAsyncProcess } from './asyncProcess'");
     expect(source).not.toContain('spawnSync');
+    expect(source).toContain('rollbackImage, CONTAINER');
+    expect(source).toContain('1_000_000');
     expect(source).not.toContain("parameters['namespace']");
     expect(source).not.toContain("parameters['deployment']");
     expect(source).toContain("'--dry-run=server'");
