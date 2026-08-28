@@ -53,6 +53,8 @@ spec:
           value: "http://korenet-api-sovgw.default.svc.cluster.local:8080"
         - name: BANKING_MODULE_URL
           value: "http://banking-module.default.svc.cluster.local"
+        - name: KOREBANK_PLATFORM_HANDOFF_PATH
+          value: "/app/platform_handoff.v1.json"
         - name: BANKING_AUTHORIZED_EMAILS
           value: "@korenet.cloud,bryan@korenet.cloud"
         - name: BANKING_WHITELISTED_IPS
