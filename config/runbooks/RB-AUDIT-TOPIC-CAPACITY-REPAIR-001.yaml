@@ -38,6 +38,7 @@ verification:
   - canonicalTopicActive
   - existingMaximumIs1024Or5120MiB
   - resultingMaximumIs5120MiB
+  - existingWritableTopicPropertiesPreserved
   - messagesAreNotReadOrDeleted
   - subscriptionsAreNotChanged
 
