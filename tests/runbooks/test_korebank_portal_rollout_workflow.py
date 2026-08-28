@@ -38,6 +38,14 @@ def test_human_rollout_is_health_gated_and_rollback_capable() -> None:
     assert '"financialExecution":false' in text
 
 
+def test_human_rollout_has_bounded_cluster_and_http_checks() -> None:
+    text = WORKFLOW.read_text(encoding="utf-8")
+
+    assert "timeout-minutes: 10" in text
+    assert text.count("--request-timeout=30s") >= 4
+    assert text.count("--connect-timeout 10 --max-time 30") == 2
+
+
 def test_runbook_matches_current_pipeline_ownership() -> None:
     source = SCRIPT.read_text(encoding="utf-8")
 
