@@ -131,12 +131,6 @@ ingress:
         pathType: Exact
       - path: /api/v1/oracle/sanctions
         pathType: Exact
-      - path: /api/v1/vaults
-        pathType: Prefix
-      - path: /v1/vaults
-        pathType: Prefix
-      - path: /api/v1/vaults/
-        pathType: Prefix
       - path: /api/v1/vaults/VZ-USD-VAULT/balance
         pathType: Exact
       - path: /api/v1/vaults/VZ-USDT-VAULT/balance
