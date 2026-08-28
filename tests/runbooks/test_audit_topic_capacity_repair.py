@@ -139,9 +139,53 @@ def test_arm_requests_are_fixed_to_the_canonical_topic(monkeypatch):
         lambda request, timeout: requests.append((request, timeout)) or Response(),
     )
 
-    runbook.arm_json("PATCH", {"properties": {"maxSizeInMegabytes": 5120}})
+    runbook.arm_json("PUT", {"properties": {"maxSizeInMegabytes": 5120}})
 
     request, timeout = requests[0]
     assert request.full_url == runbook.TOPIC_RESOURCE_URL
-    assert request.method == "PATCH"
+    assert request.method == "PUT"
     assert timeout == 60
+
+
+def test_update_capacity_preserves_only_writable_topic_properties(monkeypatch):
+    calls = []
+    current = {
+        "name": runbook.TOPIC,
+        "properties": {
+            "status": "Active",
+            "defaultMessageTimeToLive": "P3D",
+            "requiresDuplicateDetection": True,
+            "duplicateDetectionHistoryTimeWindow": "PT10M",
+            "enableBatchedOperations": True,
+            "enablePartitioning": False,
+            "supportOrdering": True,
+            "sizeInBytes": 1_075_244_088,
+            "subscriptionCount": 11,
+            "createdAt": "2026-01-01T00:00:00Z",
+        },
+    }
+
+    def arm_json(method, body=None):
+        calls.append((method, body))
+        return current if method == "GET" else {}
+
+    monkeypatch.setattr(runbook, "arm_json", arm_json)
+
+    runbook.update_capacity(5120)
+
+    assert calls[0] == ("GET", None)
+    assert calls[1] == (
+        "PUT",
+        {
+            "properties": {
+                "status": "Active",
+                "defaultMessageTimeToLive": "P3D",
+                "requiresDuplicateDetection": True,
+                "duplicateDetectionHistoryTimeWindow": "PT10M",
+                "enableBatchedOperations": True,
+                "enablePartitioning": False,
+                "supportOrdering": True,
+                "maxSizeInMegabytes": 5120,
+            }
+        },
+    )
