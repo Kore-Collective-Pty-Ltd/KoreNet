@@ -9,10 +9,22 @@ public sealed class NostroManageAuthorizationConvention : IActionModelConvention
 {
     public void Apply(ActionModel action)
     {
+        if (RequiresNostroAccess(action.Controller.ControllerType))
+        {
+            action.Filters.Add(new AuthorizeFilter(NostroAuthorization.AccessPolicy));
+        }
+
         if (RequiresManageScope(action.Controller.ControllerType, action.ActionMethod.Name))
         {
             action.Filters.Add(new AuthorizeFilter(NostroAuthorization.ManagePolicy));
         }
+    }
+
+    public static bool RequiresNostroAccess(Type controllerType)
+    {
+        return controllerType == typeof(NostroAccountController)
+            || controllerType == typeof(NostroRailsController)
+            || controllerType == typeof(NostroPaymentAuthorizationController);
     }
 
     public static bool RequiresManageScope(Type controllerType, string actionName)
