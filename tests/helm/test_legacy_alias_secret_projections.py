@@ -28,6 +28,12 @@ GRAPH_WAVE_TWO_CHARTS = (
     "sentinel-dashboard",
     "settlements-dashboard",
 )
+SERVICE_BUS_WAVE_THREE_CHARTS = (
+    "corridor-management",
+    "one-dashboard",
+    "sentinel-dashboard",
+    "settlements-dashboard",
+)
 SERVICE_BUS_ENV_NAMES = (
     "SERVICEBUS_CONNECTION_STRING",
     "AZURE_SERVICEBUS_CONNECTION_STRING",
@@ -106,3 +112,35 @@ def test_graph_wave_two_projects_canonical_client_secret(chart_name: str) -> Non
     if chart_name == "korenet-msteams":
         assert secret_keys["REDIS_CONNECTION_STRING"] == "REDIS_CONNECTION_STRING"
         assert secret_keys["ConnectionStrings__Redis"] == "ConnectionStrings__Redis"
+
+
+@pytest.mark.parametrize("chart_name", SERVICE_BUS_WAVE_THREE_CHARTS)
+def test_service_bus_wave_three_projects_canonical_connection(chart_name: str) -> None:
+    rendered = subprocess.run(
+        (
+            "helm",
+            "template",
+            "test",
+            str(CHARTS / chart_name),
+            "--show-only",
+            "templates/deployment.yaml",
+            "--set",
+            "enabled=true",
+            "--set-json",
+            "global={}",
+        ),
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    ).stdout
+    deployment = yaml.safe_load(rendered)
+    container = deployment["spec"]["template"]["spec"]["containers"][0]
+    secret_keys = {
+        entry["name"]: entry["valueFrom"]["secretKeyRef"]["key"]
+        for entry in container["env"]
+        if "valueFrom" in entry and "secretKeyRef" in entry["valueFrom"]
+    }
+
+    for env_name in SERVICE_BUS_ENV_NAMES:
+        assert secret_keys[env_name] == "SERVICEBUS_CONNECTION_STRING"
