@@ -47,6 +47,15 @@ async function probeHttp(url: string): Promise<{
   }
 }
 
+async function probeHttpWithRetry(url: string) {
+  let result = await probeHttp(url);
+  for (let attempt = 2; attempt <= 3 && result.status !== 'COMPLETED'; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
+    result = await probeHttp(url);
+  }
+  return result;
+}
+
 export async function dispatchDefaultKoreNetApiRolloutRunbook(
   correlationId: string,
   confirmationPhrase: string,
@@ -165,8 +174,8 @@ export async function dispatchDefaultKoreNetApiRolloutRunbook(
     60_000,
     childEnv,
   );
-  const serviceHealth = await probeHttp('http://korenet-api.default.svc.cluster.local:8080/api/health');
-  const publicHealth = await probeHttp('https://api.korenet.cloud/api/health');
+  const serviceHealth = await probeHttpWithRetry('http://korenet-api.default.svc.cluster.local:8080/api/health');
+  const publicHealth = await probeHttpWithRetry('https://api.korenet.cloud/api/health');
   const liveImage = verify.stdoutTail.trim();
   if (
     rollout.status === 'COMPLETED'
@@ -197,7 +206,8 @@ export async function dispatchDefaultKoreNetApiRolloutRunbook(
   );
   return {
     status: 'FAILED',
-    exitCode: rollout.exitCode ?? verify.exitCode ?? serviceHealth.exitCode ?? publicHealth.exitCode ?? 1,
+    exitCode: [rollout.exitCode, verify.exitCode, serviceHealth.exitCode, publicHealth.exitCode]
+      .find((exitCode) => exitCode !== null && exitCode !== 0) ?? 1,
     stdoutTail: `${JSON.stringify(plan)}\nliveImage=${liveImage}\nrollbackImage=${rollbackImage}\nrollbackSet=${rollbackSet.status}\nrollbackRollout=${rollbackRollout.status}`,
     stderrTail: `${rollout.stderrTail.slice(-1000)}\n${verify.stderrTail.slice(-1000)}\n${serviceHealth.stderrTail.slice(-1000)}\n${publicHealth.stderrTail.slice(-1000)}\n${rollbackSet.stderrTail.slice(-1000)}\n${rollbackRollout.stderrTail.slice(-1000)}`,
   };

@@ -55,6 +55,9 @@ describe('default KoreNet API rollout adapter', () => {
     expect(source).toContain("import { runAsyncProcess } from './asyncProcess'");
     expect(source).not.toContain('spawnSync');
     expect(source).toContain('await fetch(url, { signal: AbortSignal.timeout(20_000) })');
+    expect(source).toContain('async function probeHttpWithRetry(url: string)');
+    expect(source).toContain('attempt <= 3');
+    expect(source).toContain('setTimeout(resolve, 2_000)');
     expect(source).not.toContain("'curl'");
     expect(source).toContain('rollbackImage, CONTAINER');
     expect(source).toContain('1_000_000');
@@ -63,6 +66,7 @@ describe('default KoreNet API rollout adapter', () => {
     expect(source).toContain("'--dry-run=server'");
     expect(source).toContain('rollbackImage is not attested by a Ready target deployment pod');
     expect(source).toContain('http://korenet-api.default.svc.cluster.local:8080/api/health');
+    expect(source).toContain(".find((exitCode) => exitCode !== null && exitCode !== 0) ?? 1");
     expect(source).toContain('`${CONTAINER}=${rollbackImage}`');
     expect(index).toContain('runbookId: DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID');
     expect(index).toContain("requiredParams: ['image', 'rollbackImage', 'executionIntentObject']");
