@@ -165,7 +165,7 @@ export async function dispatchDefaultKoreNetApiRolloutRunbook(
     60_000,
     childEnv,
   );
-  const serviceHealth = await probeHttp('http://korenet-api.default.svc.cluster.local/api/health');
+  const serviceHealth = await probeHttp('http://korenet-api.default.svc.cluster.local:8080/api/health');
   const publicHealth = await probeHttp('https://api.korenet.cloud/api/health');
   const liveImage = verify.stdoutTail.trim();
   if (
