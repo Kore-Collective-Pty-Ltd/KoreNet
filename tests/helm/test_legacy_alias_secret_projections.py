@@ -232,7 +232,7 @@ def test_dependency_wave_three_projects_canonical_secrets(chart_name: str) -> No
     if chart_name == "approvals":
         assert secret_keys["REDIS_CONNECTION_STRING"] == "REDIS_CONNECTION_STRING"
         assert secret_keys["ConnectionStrings__Redis"] == "ConnectionStrings__Redis"
-    if chart_name == "omegaomega-korenet-portal":
+    if chart_name in ("frontend-server", "omegaomega-korenet-portal"):
         assert (
             secret_keys["Azure__Storage__ConnectionString"]
             == "Azure__Storage__ConnectionString"
