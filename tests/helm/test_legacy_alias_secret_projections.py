@@ -34,6 +34,16 @@ SERVICE_BUS_WAVE_THREE_CHARTS = (
     "sentinel-dashboard",
     "settlements-dashboard",
 )
+CANONICAL_DEPENDENCY_WAVE_THREE_CHARTS = (
+    "approvals",
+    "bank-onboarding",
+    "frontend-server",
+    "kma",
+    "omegaomega-korenet-portal",
+    "regulatory-gateway",
+    "sentinel-live-monitor",
+    "smartcontracts",
+)
 SERVICE_BUS_ENV_NAMES = (
     "SERVICEBUS_CONNECTION_STRING",
     "AZURE_SERVICEBUS_CONNECTION_STRING",
@@ -144,3 +154,46 @@ def test_service_bus_wave_three_projects_canonical_connection(chart_name: str) -
 
     for env_name in SERVICE_BUS_ENV_NAMES:
         assert secret_keys[env_name] == "SERVICEBUS_CONNECTION_STRING"
+
+
+@pytest.mark.parametrize("chart_name", CANONICAL_DEPENDENCY_WAVE_THREE_CHARTS)
+def test_dependency_wave_three_projects_canonical_secrets(chart_name: str) -> None:
+    rendered = subprocess.run(
+        (
+            "helm",
+            "template",
+            "test",
+            str(CHARTS / chart_name),
+            "--show-only",
+            "templates/deployment.yaml",
+            "--set",
+            "enabled=true",
+            "--set-json",
+            "global={}",
+        ),
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    ).stdout
+    deployment = next(
+        document
+        for document in yaml.safe_load_all(rendered)
+        if document and document.get("kind") == "Deployment"
+    )
+    container = deployment["spec"]["template"]["spec"]["containers"][0]
+    secret_keys = {
+        entry["name"]: entry["valueFrom"]["secretKeyRef"]["key"]
+        for entry in container["env"]
+        if "valueFrom" in entry and "secretKeyRef" in entry["valueFrom"]
+    }
+
+    for env_name in SERVICE_BUS_ENV_NAMES:
+        assert secret_keys[env_name] == "SERVICEBUS_CONNECTION_STRING"
+    for env_name in GRAPH_SECRET_ENV_NAMES:
+        assert secret_keys[env_name] == "MicrosoftGraph__ClientSecret"
+    if chart_name == "omegaomega-korenet-portal":
+        assert (
+            secret_keys["Azure__Storage__ConnectionString"]
+            == "Azure__Storage__ConnectionString"
+        )
