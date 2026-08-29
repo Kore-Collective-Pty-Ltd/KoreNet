@@ -81,6 +81,17 @@ public sealed class NostroAuthorizationTests
         Assert.Equal(expected, NostroManageAuthorizationConvention.RequiresNostroAccess(controllerType));
     }
 
+    [Theory]
+    [InlineData(typeof(NostroAccountController))]
+    [InlineData(typeof(NostroRailsController))]
+    [InlineData(typeof(NostroPaymentAuthorizationController))]
+    public void NostroControllers_DeclareExplicitAccessPolicy(Type controllerType)
+    {
+        var authorize = Assert.Single(controllerType.GetCustomAttributes(typeof(AuthorizeAttribute), true));
+
+        Assert.Equal(NostroAuthorization.AccessPolicy, ((AuthorizeAttribute)authorize).Policy);
+    }
+
     [Fact]
     public async Task NostroManagePolicy_UsesKoreNetAndEntraSchemes()
     {
