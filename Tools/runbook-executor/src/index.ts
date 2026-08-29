@@ -304,6 +304,8 @@ const MICROSOFT_FABRIC_E2E_RUNBOOK_ID = 'RB-MICROSOFT-FABRIC-E2E-001';
 const LEDGERGRAPH_POSTGRES_RUNBOOK_ID = 'RB-LEDGERGRAPH-POSTGRES-001';
 const ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID =
   'RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001';
+const VERIFY_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID =
+  'RB-VERIFY-INGRESS-DUPLICATE-CLEANUP-001';
 const KOREBANK_PAYROLL_INGRESS_CONSOLIDATE_RUNBOOK_ID =
   'RB-KOREBANK-PAYROLL-INGRESS-CONSOLIDATE-001';
 const KOREBANK_PAYROLL_RELEASE_ROLLOUT_RUNBOOK_ID =
@@ -4088,6 +4090,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Deletes only the obsolete korenet-umbrella admin ingress after exact tracking-ID, replacement HTTP route, service-port, and public-health checks; restores the captured ingress on failure.',
+  },
+  {
+    runbookId: VERIFY_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID,
+    title: 'Verification Portal Ingress Duplicate Cleanup',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_VERIFY_INGRESS_DUPLICATE_CLEANUP',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-VERIFY-INGRESS-DUPLICATE-CLEANUP-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Deletes only default/verify-module-verify after immutable Argo convergence, canonical route, ready endpoint, exact owner-set, and public-health checks; restores the captured ingress on failure.',
   },
   {
     runbookId: KOREBANK_PAYROLL_INGRESS_CONSOLIDATE_RUNBOOK_ID,
@@ -8273,6 +8298,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review exact ingress tracking, replacement route, public health, and rollback diagnostics.`);
+      }
+    } else if (runbookId === VERIFY_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_verify_ingress_duplicate_cleanup_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Argo convergence, exact verify ingress ownership, endpoint health, public route, and rollback diagnostics.`);
       }
     } else if (runbookId === KOREBANK_PAYROLL_INGRESS_CONSOLIDATE_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
