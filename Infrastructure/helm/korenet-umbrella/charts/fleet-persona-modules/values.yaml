@@ -46,6 +46,7 @@ modules:
     port: 8080
     ingressHost: eternal-dragon.korenet.cloud
     replicas: 2
+    probeTimeoutSeconds: 20
   fastpass:
     enabled: true
     name: fastpass
