@@ -73,6 +73,8 @@ jobs:
           }
           trap rollback ERR
 
+          kubectl -n "${NAMESPACE}" set env "deployment/${DEPLOYMENT}" \
+            BANKING_WHITELISTED_IPS- --request-timeout=30s
           kubectl -n "${NAMESPACE}" set image "deployment/${DEPLOYMENT}" \
             "${CONTAINER}=${TARGET_IMAGE}"
           kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=300s
@@ -80,6 +82,9 @@ jobs:
           deployed_image="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" --request-timeout=30s \
             -o jsonpath='{.spec.template.spec.containers[?(@.name=="banking-portal")].image}')"
           test "${deployed_image}" = "${TARGET_IMAGE}"
+          environment_names="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" --request-timeout=30s \
+            -o jsonpath='{range .spec.template.spec.containers[?(@.name=="banking-portal")].env[*]}{.name}{"\n"}{end}')"
+          ! grep -Fxq 'BANKING_WHITELISTED_IPS' <<<"${environment_names}"
           curl --fail --silent --show-error --connect-timeout 10 --max-time 30 --retry 6 --retry-all-errors \
             "https://${EXPECTED_HOST}/health" | grep -q '"status":"ok"'
           capabilities="$(curl --fail --silent --show-error --connect-timeout 10 --max-time 30 --retry 6 --retry-all-errors \
