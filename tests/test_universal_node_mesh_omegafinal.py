@@ -256,7 +256,7 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert "inputs.imageTag" not in workflow
     assert "SOURCE_REVISION: ${{ github.sha }}" in workflow
     assert "az acr manifest show-metadata" in workflow
-    assert "build_and_wait korebtc-node Dockerfile Infrastructure/docker/kbtcnode" in workflow
+    assert "build_and_wait korebtc-node Dockerfile ." in workflow
     assert 'universal-validator korebtc-node' in workflow
     assert "actions/upload-artifact@v4" in workflow
     assert "sha256sum" not in workflow
@@ -271,6 +271,10 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert "[[ \"${run_id}\" =~ ^[A-Za-z0-9]+$ ]]" in workflow
     assert "git archive --format=tar HEAD" in workflow
     assert 'pushd "${DOTNET_CONTEXT}"' in workflow
+    assert 'pushd "${BITCOIN_CONTEXT}"' in workflow
+    assert "git archive --format=tar HEAD -- Infrastructure/docker/kbtcnode" in workflow
+    assert "build_and_wait korebtc-node Dockerfile ." in workflow
+    assert "build_and_wait korebtc-node Dockerfile Infrastructure/docker/kbtcnode" not in workflow
     assert "az acr task show-run" in workflow
     assert "buildRuns" in workflow
     assert "ACR_RUNS_PATH" in workflow
@@ -385,6 +389,7 @@ def test_bitcoin_candidate_uses_upstream_release_manifest_without_embedded_hash(
     assert "SHA256SUMS.selected" in dockerfile
     assert 'grep "  ${BITCOIN_ARCHIVE}$"' in dockerfile
     assert "sha256sum --check --status SHA256SUMS.selected" in dockerfile
+    assert "mkdir -p /usr/local/bitcoin/bin" in dockerfile
     assert "BITCOIN_SHA256=" not in dockerfile
     assert "4f2cdb3b012edab" not in dockerfile
 
