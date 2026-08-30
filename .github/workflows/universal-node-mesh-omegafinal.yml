@@ -11,6 +11,7 @@ on:
       - 'config/fleet/universal-validator-regional-allocation.omegafinal.json'
       - 'config/fleet/universal-core-regional-allocation.omegafinal.json'
       - 'config/fleet/universal-node-runtime.omegafinal.yaml'
+      - 'config/fleet/universal-chain-services.omegafinal.yaml'
       - 'config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml'
       - 'infra/bicep/universal-node-*'
       - 'infra/bicep/universal-core-regional-*'
