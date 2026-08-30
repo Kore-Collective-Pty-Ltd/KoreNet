@@ -221,18 +221,24 @@ def validate_rendered_resources(rendered: str, image: str) -> None:
     ports = {item["name"]: item["containerPort"] for item in container["ports"]}
     service = next(item for item in documents if item["kind"] == "Service")
     service_ports = service["spec"]["ports"]
-    if len(service_ports) != 1 or service_ports[0].get("name") != "http":
+    service_ports_by_name = {item.get("name"): item for item in service_ports}
+    if len(service_ports) != 2 or set(service_ports_by_name) != {"http", "grpc"}:
         raise RunbookError(
-            "Rendered KorePulse Service must expose exactly one named http port", 10
+            "Rendered KorePulse Service must expose exactly named http and grpc ports",
+            10,
         )
-    http_port = service_ports[0]
+    http_port = service_ports_by_name["http"]
+    grpc_port = service_ports_by_name["grpc"]
     if (
         container.get("image") != image
         or ports.get("http") != 8081
+        or ports.get("grpc") != 50051
         or http_port.get("port") != 8080
         or http_port.get("targetPort") != "http"
+        or grpc_port.get("port") != 50051
+        or grpc_port.get("targetPort") != "grpc"
     ):
-        raise RunbookError("Rendered KorePulse image or 8080-to-8081 port contract failed", 10)
+        raise RunbookError("Rendered KorePulse image or service port contract failed", 10)
 
 
 def verify_service_contract() -> dict[str, Any]:
@@ -247,25 +253,28 @@ def verify_service_contract() -> dict[str, Any]:
     service = json.loads(service_result.stdout)
     deployment = json.loads(deployment_result.stdout)
     service_ports = service["spec"]["ports"]
-    if len(service_ports) != 1 or service_ports[0].get("name") != "http":
+    service_ports_by_name = {item.get("name"): item for item in service_ports}
+    if len(service_ports) != 2 or set(service_ports_by_name) != {"http", "grpc"}:
         raise RuntimeError(
-            "Live KorePulse Service must expose exactly one named http port"
+            "Live KorePulse Service must expose exactly named http and grpc ports"
         )
-    http_port = service_ports[0]
+    http_port = service_ports_by_name["http"]
+    grpc_port = service_ports_by_name["grpc"]
     container = next(
         item
         for item in deployment["spec"]["template"]["spec"]["containers"]
         if item["name"] == CONTAINER
     )
-    http_container_port = next(
-        item for item in container["ports"] if item["name"] == "http"
-    )
+    container_ports = {item["name"]: item for item in container["ports"]}
     if (
         http_port["port"] != 8080
         or http_port["targetPort"] != "http"
-        or http_container_port["containerPort"] != 8081
+        or grpc_port["port"] != 50051
+        or grpc_port["targetPort"] != "grpc"
+        or container_ports.get("http", {}).get("containerPort") != 8081
+        or container_ports.get("grpc", {}).get("containerPort") != 50051
     ):
-        raise RuntimeError("Live KorePulse 8080-to-8081 service contract failed")
+        raise RuntimeError("Live KorePulse service port contract failed")
     return {
         "servicePort": 8080,
         "targetPort": "http",
