@@ -12,7 +12,7 @@ Structured JSON logging with correlation IDs on every operation.
 Intent & Invariants:
   - App refuses to start if any required env var is absent.
   - JWT_SECRET_KEY must be set; no insecure default permitted.
-  - AUTHORIZED_EMAILS and WHITELISTED_IPS come from env vars only.
+  - Banking access requires an authenticated identity in AUTHORIZED_EMAILS.
   - All data reads (accounts, transactions, FX, cards) proxy to
     the KoreNet API — no local caching, no fallback returns.
   - Every outbound request carries: X-LICK-Signature, X-LICK-Timestamp,
@@ -136,7 +136,6 @@ _REQUIRED_ENV = [
     "LICK_HMAC_KEY",
     "JWT_SECRET_KEY",
     "BANKING_AUTHORIZED_EMAILS",
-    "BANKING_WHITELISTED_IPS",
     "BANKING_INTERNAL_TOKEN",
     "KOREBANK_CANONICAL_HOST",
     "SERVICE_BUS_CONNECTION_STRING",
@@ -175,12 +174,6 @@ AUTHORIZED_EMAILS: list[str] = [
     if e.strip()
 ]
 
-WHITELISTED_IPS: list[str] = [
-    ip.strip()
-    for ip in os.environ["BANKING_WHITELISTED_IPS"].split(",")
-    if ip.strip()
-]
-
 if not AUTHORIZED_EMAILS:
     raise RuntimeError("BANKING_AUTHORIZED_EMAILS must contain at least one email address.")
 
@@ -198,10 +191,12 @@ def email_authorized(email: str) -> bool:
             return True
     return False
 
-slog("info", "config_loaded",
-     api_base=API_BASE_URL,
-     authorized_email_count=len(AUTHORIZED_EMAILS),
-     whitelisted_ip_count=len(WHITELISTED_IPS))
+slog(
+    "info",
+    "config_loaded",
+    api_base=API_BASE_URL,
+    authorized_email_count=len(AUTHORIZED_EMAILS),
+)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -518,10 +513,6 @@ def check_mtls_cert() -> str | None:
     return None
 
 
-def check_ip_whitelist() -> bool:
-    return _client_ip() in WHITELISTED_IPS
-
-
 def _identity_from_register_auth() -> tuple[str, str] | None:
     """Bridge M365/session auth from register_auth into legacy page handlers."""
     user = getattr(g, "_auth_user", None)
@@ -589,21 +580,7 @@ def require_auth(f):  # type: ignore[no-untyped-def]
                  path=request.path, correlation_id=correlation_id)
             return f(*args, **kwargs)
 
-        # 2. IP whitelist — network gate only; identity must come from session/JWT header.
-        if check_ip_whitelist():
-            override_email = (
-                request.headers.get("X-Banking-User-Email")
-                or request.headers.get("X-KoreNet-User-Email")
-                or ""
-            ).strip().lower()
-            if override_email and email_authorized(override_email):
-                request.user_email = override_email  # type: ignore[attr-defined]
-                request.auth_method = "ip_whitelist"  # type: ignore[attr-defined]
-                slog("info", "auth_ok", method="ip_whitelist", email=override_email,
-                     path=request.path, correlation_id=correlation_id)
-                return f(*args, **kwargs)
-
-        # 3. JWT (cookie or Bearer header)
+        # 2. JWT (cookie or Bearer header)
         token = request.cookies.get("banking_token", "")
         if not token:
             auth_header = request.headers.get("Authorization", "")
@@ -624,7 +601,7 @@ def require_auth(f):  # type: ignore[no-untyped-def]
                     return jsonify({"error": "Forbidden", "correlation_id": correlation_id}), 403
                 return redirect("/login?error=unauthorized")
 
-        # 4. Authenticated by the middleware but NOT authorized for this portal.
+        # 3. Authenticated by the middleware but NOT authorized for this portal.
         # register_auth.enforce_auth admits any signed-in tenant M365 user (session
         # cookie) without checking BANKING_AUTHORIZED_EMAILS. If such a user is not
         # on the banking allowlist, redirecting to /auth/login would silently re-SSO
@@ -653,7 +630,7 @@ def require_auth(f):  # type: ignore[no-untyped-def]
                 correlation_id=correlation_id,
             ), 403
 
-        # 5. No valid credential
+        # 4. No valid credential
         slog("warn", "auth_denied", reason="no_credentials",
              path=request.path, ip=_client_ip(), correlation_id=correlation_id)
         if request.path.startswith("/api/"):
@@ -862,7 +839,6 @@ body{{font-family:"Aptos","Segoe UI",sans-serif;background:{_BRAND_DARK};color:#
 .topbar .user-area{{display:flex;align-items:center;gap:16px;font-size:13px}}
 .topbar .user-area .auth-tag{{font-size:10px;padding:4px 8px;background:#224b3c;color:#dbe8df;text-transform:uppercase;letter-spacing:1px}}
 .topbar .user-area .auth-tag.mtls{{background:#1b3a20;color:{_GREEN}}}
-.topbar .user-area .auth-tag.ip_whitelist{{background:#3a2d0a;color:{_BRAND_GOLD}}}
 .topbar .user-area a{{color:#dbe8df;text-decoration:none;font-size:12px}}
 .topbar .user-area a:hover{{color:#e8c170}}
 .sidebar{{background:#fff;border-bottom:1px solid {_BORDER};padding:0 28px;display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap}}
