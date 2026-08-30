@@ -25,9 +25,29 @@ on:
         required: true
         default: validate
         type: choice
-        options: [validate, build-candidates]
+        options: [validate, build-candidates, record-receipt]
       confirmationPhrase:
         description: Exact runbook confirmation required for ACR candidate builds
+        required: false
+        type: string
+      sourceRevision:
+        description: Existing candidate source revision for record-receipt
+        required: false
+        type: string
+      universalCoreRunId:
+        description: Existing universal-core ACR run ID for record-receipt
+        required: false
+        type: string
+      universalNodeRunId:
+        description: Existing universal-node ACR run ID for record-receipt
+        required: false
+        type: string
+      universalValidatorRunId:
+        description: Existing universal-validator ACR run ID for record-receipt
+        required: false
+        type: string
+      bitcoinRunId:
+        description: Existing korebtc-node ACR run ID for record-receipt
         required: false
         type: string
 
@@ -58,13 +78,14 @@ jobs:
           az bicep build --file infra/bicep/universal-core-regional-nodepool.bicep --stdout > /dev/null
           az bicep build-params --file infra/bicep/universal-core-regional-nodepool.australiaeast.bicepparam --stdout > /dev/null
   build-candidates:
-    if: github.event_name == 'workflow_dispatch' && inputs.action == 'build-candidates'
+    if: github.event_name == 'workflow_dispatch' && inputs.action != 'validate'
     needs: validate
     runs-on: self-hosted
     environment: ${{ vars.UNIVERSAL_MESH_BUILD_ENVIRONMENT }}
     steps:
       - uses: actions/checkout@v4
       - name: Verify candidate-build gate
+        if: inputs.action == 'build-candidates'
         env:
           CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
         run: |
@@ -75,6 +96,7 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Build immutable candidate images
+        if: inputs.action == 'build-candidates'
         env:
           ACR_NAME: ${{ vars.ACR_NAME }}
           ACR_BUILD_TIMEOUT_SECONDS: ${{ vars.UNIVERSAL_MESH_ACR_BUILD_TIMEOUT_SECONDS }}
@@ -147,10 +169,30 @@ jobs:
           build_and_wait korebtc-node Dockerfile .
           popd
           echo "ACR_RUNS_PATH=${ACR_RUNS_PATH}" >> "${GITHUB_ENV}"
+          echo "SOURCE_REVISION=${SOURCE_REVISION}" >> "${GITHUB_ENV}"
+      - name: Bind existing ACR runs
+        if: inputs.action == 'record-receipt'
+        env:
+          SOURCE_REVISION: ${{ inputs.sourceRevision }}
+          UNIVERSAL_CORE_RUN_ID: ${{ inputs.universalCoreRunId }}
+          UNIVERSAL_NODE_RUN_ID: ${{ inputs.universalNodeRunId }}
+          UNIVERSAL_VALIDATOR_RUN_ID: ${{ inputs.universalValidatorRunId }}
+          BITCOIN_RUN_ID: ${{ inputs.bitcoinRunId }}
+        run: |
+          set -euo pipefail
+          [[ "${SOURCE_REVISION}" =~ ^[a-f0-9]{40}$ ]]
+          ACR_RUNS_PATH="${RUNNER_TEMP}/universal-mesh-acr-runs.tsv"
+          printf 'universal-core\t%s\nuniversal-node\t%s\nuniversal-validator\t%s\nkorebtc-node\t%s\n' \
+            "${UNIVERSAL_CORE_RUN_ID}" "${UNIVERSAL_NODE_RUN_ID}" \
+            "${UNIVERSAL_VALIDATOR_RUN_ID}" "${BITCOIN_RUN_ID}" > "${ACR_RUNS_PATH}"
+          while IFS=$'\t' read -r repository run_id; do
+            [[ "${run_id}" =~ ^[A-Za-z0-9]+$ ]]
+          done < "${ACR_RUNS_PATH}"
+          echo "ACR_RUNS_PATH=${ACR_RUNS_PATH}" >> "${GITHUB_ENV}"
+          echo "SOURCE_REVISION=${SOURCE_REVISION}" >> "${GITHUB_ENV}"
       - name: Record image digests
         env:
           ACR_NAME: ${{ vars.ACR_NAME }}
-          SOURCE_REVISION: ${{ github.sha }}
         run: |
           set -euo pipefail
           test -n "${ACR_NAME}"
@@ -159,13 +201,22 @@ jobs:
           receipt_dir="${RUNNER_TEMP}/universal-mesh-receipt"
           mkdir -p "${receipt_dir}"
           test -s "${ACR_RUNS_PATH}"
-          for repository in universal-core universal-node universal-validator korebtc-node; do
-            digest="$(az acr manifest show-metadata --registry "${ACR_NAME}" --name "${repository}:${SOURCE_REVISION}" --query digest -o tsv)"
+          while IFS=$'\t' read -r repository run_id; do
+            run_json="$(az acr task show-run --registry "${ACR_NAME}" --run-id "${run_id}" -o json)"
+            status="$(jq -r '.status' <<< "${run_json}")"
+            output_count="$(jq '.outputImages | length' <<< "${run_json}")"
+            remote_registry="$(jq -r '.outputImages[0].registry' <<< "${run_json}")"
+            remote_repository="$(jq -r '.outputImages[0].repository' <<< "${run_json}")"
+            remote_tag="$(jq -r '.outputImages[0].tag' <<< "${run_json}")"
+            digest="$(jq -r '.outputImages[0].digest' <<< "${run_json}")"
+            test "${status}" = Succeeded
+            test "${output_count}" -eq 1
+            test "${remote_registry}" = "${login_server}"
+            test "${remote_repository}" = "${repository}"
+            test "${remote_tag}" = "${SOURCE_REVISION}"
             [[ "${digest}" =~ ^sha256:[a-f0-9]{64}$ ]]
-            round_trip="$(az acr manifest show-metadata --registry "${ACR_NAME}" --name "${repository}@${digest}" --query digest -o tsv)"
-            test "${round_trip}" = "${digest}"
             printf '%s@%s\n' "${login_server}/${repository}" "${digest}" > "${receipt_dir}/${repository}.ref"
-          done
+          done < "${ACR_RUNS_PATH}"
           export RECEIPT_DIR="${receipt_dir}"
           python - <<'PY'
           import json
@@ -174,11 +225,11 @@ jobs:
 
           receipt_dir = Path(os.environ["RECEIPT_DIR"])
           repositories = ("universal-core", "universal-node", "universal-validator", "korebtc-node")
-            run_ids = dict(
+          run_ids = dict(
               line.split("\t", 1)
               for line in Path(os.environ["ACR_RUNS_PATH"]).read_text(encoding="utf-8").splitlines()
-            )
-            if set(run_ids) != set(repositories):
+          )
+          if set(run_ids) != set(repositories):
               raise RuntimeError("ACR run receipt does not contain every candidate repository")
           receipt = {
               "sourceRevision": os.environ["SOURCE_REVISION"],
