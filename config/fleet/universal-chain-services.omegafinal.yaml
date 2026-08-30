@@ -7,7 +7,7 @@ services:
     status: BLOCKED_IMAGE_REBUILD
     implementationPath: Infrastructure/docker/kbtcnode/Dockerfile
     serviceName: korenet-akskoreneet-bitcoin-node.korenet.svc.cluster.local
-    blocker: Tracked non-root image build fails official checksum verification; live legacy image calls usermod and CrashLoops.
+    blocker: Corrected non-root candidate image and remote digest receipt must build successfully before rollout; live legacy image calls usermod and CrashLoops.
   - chain: ethereum
     role: EXECUTION_AND_CONSENSUS_NODE
     consensusSigning: false
