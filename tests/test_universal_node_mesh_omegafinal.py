@@ -195,6 +195,33 @@ def test_universal_nodes_and_settlement_have_separate_authority_layers() -> None
     assert "minAvailable: {{ .Values.podDisruptionBudget.minAvailable }}" in settlement_pdb
 
 
+def test_supersonic_profiles_are_runtime_enforced_throughout() -> None:
+    runtime = (ROOT / "UniversalBridges.Module/Program.cs").read_text()
+    central = (
+        ROOT / "Infrastructure/blockchain/universal-node-mesh-omegafinal.template.yaml"
+    ).read_text()
+    regional_core = (
+        ROOT / "Infrastructure/blockchain/universal-core-regional.template.yaml"
+    ).read_text()
+    validators = (
+        ROOT / "Infrastructure/blockchain/universal-validator-regional.template.yaml"
+    ).read_text()
+
+    assert '"universal-core" => "CORE_ARCHIVE"' in runtime
+    assert '"universal-node" => "RPC_FINALITY"' in runtime
+    assert '"universal-validator" => "ATTESTATION"' in runtime
+    assert 'missing.Add("SUPERSONIC_ENABLED")' in runtime
+    assert 'missing.Add("SUPERSONIC_PROFILE")' in runtime
+    assert 'missing.Add("SUPERSONIC_PARALLELISM")' in runtime
+    assert 'missing.Add("SUPERSONIC_CACHE_MIB")' in runtime
+    for template in (central, regional_core):
+        assert template.count("SUPERSONIC_ENABLED, value: \"true\"") == 2
+        assert "SUPERSONIC_PROFILE, value: CORE_ARCHIVE" in template
+        assert "SUPERSONIC_PROFILE, value: RPC_FINALITY" in template
+    assert validators.count("SUPERSONIC_ENABLED, value: \"true\"") == 1
+    assert "SUPERSONIC_PROFILE, value: ATTESTATION" in validators
+
+
 def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     workflow = (
         ROOT / ".github/workflows/universal-node-mesh-omegafinal.yml"
