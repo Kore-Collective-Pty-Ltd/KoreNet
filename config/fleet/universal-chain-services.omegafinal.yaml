@@ -4,13 +4,23 @@ services:
   - chain: bitcoin
     role: FULL_RPC_NODE
     consensusSigning: false
-    status: BLOCKED_IMAGE_REBUILD
+    privateKeyRequired: false
+    publicKeyBinding:
+      kubernetesSecret: kbtcnode-federation
+      fields: [KOREBTC_FEDERATION_PUBKEYS, KOREBTC_FEDERATION_THRESHOLD]
+    status: BUILT_AWAITING_ROLLOUT
     implementationPath: Infrastructure/docker/kbtcnode/Dockerfile
     serviceName: korenet-akskoreneet-bitcoin-node.korenet.svc.cluster.local
-    blocker: Corrected non-root candidate image and remote digest receipt must build successfully before rollout; live legacy image calls usermod and CrashLoops.
+    sourceRevision: 3a25e5447a7fd759f19b7cf12b5c59c7c9c61c8c
+    buildRunId: df5ry
+    imageReference: korenetsacr.azurecr.io/korebtc-node@sha256:a05685718d8606fc62b107f434d22fe9c2de7c0dd285e1b65fb2a5d6d77133a9
+    receiptWorkflowRunId: 33329894546
+    receiptArtifactId: 9737349764
+    blocker: The verified candidate has not been rolled out or runtime-checked against the preserved Bitcoin PVC; the live legacy image still calls usermod and CrashLoops.
   - chain: ethereum
     role: EXECUTION_AND_CONSENSUS_NODE
     consensusSigning: false
+    privateKeyRequired: false
     status: BLOCKED_MISSING_NATIVE_CLIENT
     implementationPath: null
     serviceName: null
@@ -18,13 +28,23 @@ services:
   - chain: korechain
     role: NATIVE_AUTHORITY_NODE
     consensusSigning: true
+    privateKeyRequired: true
+    keyCustody:
+      status: EXISTING_KEYVAULT_BINDING_VERIFIED
+      privateKeyExportAllowed: false
+      keyVaultName: koreconfigsa
+      secretProviderClass: korechain-besu-kv
+      kubernetesSecret: korechain-besu-keys
+      objectNames: [KORECHAIN-SIGNER-KEY, KORECHAIN-DEPLOYER-KEY]
+      workloadIdentityServiceAccount: korechain-besu
     status: BLOCKED_GENESIS_BOOTSTRAP
     implementationPath: Infrastructure/helm/korenet-umbrella/charts/korechain-besu
     serviceName: korechain-besu.korenet.svc.cluster.local
-    blocker: Besu signer and genesis bootstrap evidence are not complete.
+    blocker: The existing Key Vault signer/deployer binding is verified, but canonical genesis bootstrap and authority evidence are not complete.
   - chain: binance_smart_chain
     role: FULL_RPC_NODE
     consensusSigning: false
+    privateKeyRequired: false
     status: BLOCKED_MISSING_NATIVE_CLIENT
     implementationPath: null
     serviceName: null
@@ -32,6 +52,7 @@ services:
   - chain: polygon
     role: FULL_RPC_NODE
     consensusSigning: false
+    privateKeyRequired: false
     status: BLOCKED_MISSING_NATIVE_CLIENT
     implementationPath: null
     serviceName: null
@@ -39,6 +60,7 @@ services:
   - chain: tron
     role: FULL_RPC_NODE
     consensusSigning: false
+    privateKeyRequired: false
     status: BLOCKED_MISSING_NATIVE_CLIENT
     implementationPath: null
     serviceName: null
@@ -46,6 +68,7 @@ services:
   - chain: avalanche
     role: FULL_RPC_NODE
     consensusSigning: false
+    privateKeyRequired: false
     status: BLOCKED_MISSING_NATIVE_CLIENT
     implementationPath: null
     serviceName: null
@@ -53,6 +76,7 @@ services:
   - chain: arbitrum_one
     role: FULL_RPC_NODE
     consensusSigning: false
+    privateKeyRequired: false
     status: BLOCKED_MISSING_NATIVE_CLIENT
     implementationPath: null
     serviceName: null
