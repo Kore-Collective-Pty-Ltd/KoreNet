@@ -60,6 +60,7 @@ invariants:
   - Graph fan-out is downstream through Graph Agent events; node identities receive no broad Graph grant
   - every declared mainnet needs a non-placeholder endpoint and adapter-specific identity validation
   - universal validators observe finality and emit attestations; they never sign external-chain consensus blocks
+  - universal core, node, validator, and non-signing full-node roles receive no private keys; KoreChain reuses its existing non-exportable Key Vault signer/deployer binding
   - universal settlement remains separately governed; no validation-attestation integration may be claimed until implemented and tested
   - every universal core, node, and validator fails readiness when its role-specific Supersonic profile is absent or invalid
   - every image is referenced by immutable digest in the execution envelope
@@ -70,6 +71,7 @@ phases:
     operations:
       - dotnet build UniversalBridges.Module/UniversalBridges.Module.csproj
       - python -m pytest tests/test_universal_node_mesh_omegafinal.py -q
+      - verify privateKeyRequired is false for every non-signing role and resolve required authority keys through existing Key Vault bindings only
       - render manifests with Infrastructure/blockchain/tools/render_universal_omegafinal.py and live AKS discovery
     gate: zero source errors; exact 77 allocation; zero unresolved placeholders
   - order: 2
@@ -89,10 +91,11 @@ phases:
   - order: 4
     name: build-immutable-images
     operations:
-      - build universal-core, universal-node, and universal-validator from the reviewed commit
+      - build universal-core, universal-node, universal-validator, and korebtc-node from the reviewed commit
       - resolve and record ACR digests
       - scan images and verify UniversalBridges.Module.dll is the entrypoint
-    gate: all three images pass vulnerability and startup checks
+    gate: all four images pass vulnerability and startup checks
+    currentEvidence: Four candidate images built from source revision 3a25e5447a7fd759f19b7cf12b5c59c7c9c61c8c; ACR runs df5rv/df5rw/df5rx/df5ry and receipt workflow 33329894546 succeeded. Vulnerability and cluster startup acceptance remain pending.
   - order: 5
     name: deploy-central-storage-and-nodes
     operations:
@@ -134,8 +137,8 @@ blockers:
   - 27 of 38 regional clusters lack complete OIDC and Workload Identity support
   - mainnet catalogue has 99 records, not requested 109
   - quorum and hyperledger_besu have no verified RPC endpoint
-  - reviewed replacement images have not been built or assigned immutable digests
-  - local Docker daemon was unresponsive during packaging validation; candidate builds must run through the gated ACR workflow
+  - reviewed replacement images have immutable ACR digests, but vulnerability and cluster startup acceptance remain pending
+  - verified korebtc-node candidate has not been rolled out against the preserved Bitcoin PVC
   - universal node KoreID has not been issued
   - 16Ti Premium_ZRS Azure Files quota and provisionability have not passed deployment what-if
   - all six selected regional clusters currently report networkPolicy=none
