@@ -128,7 +128,7 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(tmp_path: P
     assert any("quorum has no verified RPC endpoint" in blocker for blocker in report["blockers"])
     assert any("hyperledger_besu has no verified RPC endpoint" in blocker for blocker in report["blockers"])
     assert any("uses cluster-local endpoint bitcoin-validator" in blocker for blocker in report["blockers"])
-    assert any("chain service bitcoin is not ready: BLOCKED_IMAGE_REBUILD" in blocker for blocker in report["blockers"])
+    assert any("chain service bitcoin is not ready: BUILT_AWAITING_ROLLOUT" in blocker for blocker in report["blockers"])
     assert any("chain service ethereum is not ready: BLOCKED_MISSING_NATIVE_CLIENT" in blocker for blocker in report["blockers"])
 
     manifests = sorted(tmp_path.glob("*.yaml"))
@@ -309,6 +309,14 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert runbook["intent"]["regionalCoreGroups"]["coreNodes"] == 6
     assert runbook["intent"]["regionalCoreGroups"]["universalNodes"] == 42
     assert runbook["intent"]["regionalCoreGroups"]["totalStorage"] == "192Ti"
+    assert any(
+        "receive no private keys" in invariant
+        and "existing non-exportable Key Vault signer/deployer binding" in invariant
+        for invariant in runbook["invariants"]
+    )
+    assert runbook["phases"][3]["gate"] == (
+        "all four images pass vulnerability and startup checks"
+    )
 
 
 def test_universal_runtime_images_require_injected_configuration() -> None:
@@ -383,10 +391,37 @@ def test_native_chain_services_are_explicit_and_fail_closed() -> None:
     }
     assert services["bitcoin"]["role"] == "FULL_RPC_NODE"
     assert services["bitcoin"]["consensusSigning"] is False
+    assert services["bitcoin"]["privateKeyRequired"] is False
+    assert services["bitcoin"]["publicKeyBinding"] == {
+        "kubernetesSecret": "kbtcnode-federation",
+        "fields": ["KOREBTC_FEDERATION_PUBKEYS", "KOREBTC_FEDERATION_THRESHOLD"],
+    }
+    assert services["bitcoin"]["status"] == "BUILT_AWAITING_ROLLOUT"
+    assert services["bitcoin"]["buildRunId"] == "df5ry"
+    assert services["bitcoin"]["receiptWorkflowRunId"] == 33329894546
+    assert services["bitcoin"]["imageReference"] == (
+        "korenetsacr.azurecr.io/korebtc-node@"
+        "sha256:a05685718d8606fc62b107f434d22fe9c2de7c0dd285e1b65fb2a5d6d77133a9"
+    )
     assert services["ethereum"]["status"] == "BLOCKED_MISSING_NATIVE_CLIENT"
     assert services["ethereum"]["implementationPath"] is None
     assert services["korechain"]["role"] == "NATIVE_AUTHORITY_NODE"
+    assert services["korechain"]["privateKeyRequired"] is True
+    assert services["korechain"]["keyCustody"] == {
+        "status": "EXISTING_KEYVAULT_BINDING_VERIFIED",
+        "privateKeyExportAllowed": False,
+        "keyVaultName": "koreconfigsa",
+        "secretProviderClass": "korechain-besu-kv",
+        "kubernetesSecret": "korechain-besu-keys",
+        "objectNames": ["KORECHAIN-SIGNER-KEY", "KORECHAIN-DEPLOYER-KEY"],
+        "workloadIdentityServiceAccount": "korechain-besu",
+    }
     assert services["korechain"]["status"] == "BLOCKED_GENESIS_BOOTSTRAP"
+    assert all(
+        service["privateKeyRequired"] is False
+        for service in services.values()
+        if service["consensusSigning"] is False
+    )
     assert all(service["status"] != "READY" for service in services.values())
 
 
