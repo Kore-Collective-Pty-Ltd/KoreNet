@@ -46,7 +46,15 @@ def test_workflow_is_manual_exact_main_build_only_and_oidc_bound():
     assert "dotnet build KorePulse.Module/KorePulse.Module.csproj" in text
     assert "--file KorePulse.Module/Dockerfile" in text
     assert '--image "korepulse:${SOURCE_SHA}"' in text
-    assert "trivy image --exit-code 1 --severity HIGH,CRITICAL" in text
+    assert "uses: aquasecurity/trivy-action@v0.36.0" in text
+    assert "image-ref: '${{ env.REGISTRY }}/korepulse:${{ env.SOURCE_SHA }}'" in text
+    assert "severity: HIGH,CRITICAL" in text
+    assert text.index('az acr login --name "${ACR_NAME}"') < text.index(
+        "uses: aquasecurity/trivy-action@v0.36.0"
+    )
+    assert text.index("uses: aquasecurity/trivy-action@v0.36.0") < text.index(
+        "Resolve immutable digest and emit receipt"
+    )
     assert "kubectl" not in text
     assert "helm " not in text
     assert '"deploymentPerformed": False' in text

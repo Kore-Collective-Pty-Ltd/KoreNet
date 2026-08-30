@@ -94,19 +94,23 @@ jobs:
             --file KorePulse.Module/Dockerfile \
             .
 
-      - name: Enforce vulnerability gate
+      - name: Login to ACR for vulnerability scan
         shell: bash
         env:
           AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
         run: |
           set -euo pipefail
-          if ! command -v trivy >/dev/null 2>&1; then
-            echo "::error::trivy is required on the governed self-hosted runner"
-            exit 1
-          fi
           az acr login --name "${ACR_NAME}"
-          trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed \
-            "${REGISTRY}/korepulse:${SOURCE_SHA}"
+
+      - name: Enforce vulnerability gate
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: '${{ env.REGISTRY }}/korepulse:${{ env.SOURCE_SHA }}'
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
 
       - name: Resolve immutable digest and emit receipt
         shell: bash
