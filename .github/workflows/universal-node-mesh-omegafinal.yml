@@ -83,6 +83,7 @@ jobs:
           az acr build --registry "${ACR_NAME}" --file Infrastructure/docker/Dockerfile.universal-core --image "universal-core:${SOURCE_REVISION}" .
           az acr build --registry "${ACR_NAME}" --file Infrastructure/docker/Dockerfile.universal-node --image "universal-node:${SOURCE_REVISION}" .
           az acr build --registry "${ACR_NAME}" --file Infrastructure/blockchain/Dockerfile.universal-validator --image "universal-validator:${SOURCE_REVISION}" .
+          az acr build --registry "${ACR_NAME}" --file Dockerfile --image "korebtc-node:${SOURCE_REVISION}" Infrastructure/docker/kbtcnode
       - name: Record image digests
         env:
           ACR_NAME: ${{ vars.ACR_NAME }}
@@ -94,7 +95,7 @@ jobs:
           test -n "${login_server}"
           receipt_dir="${RUNNER_TEMP}/universal-mesh-receipt"
           mkdir -p "${receipt_dir}"
-          for repository in universal-core universal-node universal-validator; do
+          for repository in universal-core universal-node universal-validator korebtc-node; do
             digest="$(az acr manifest show-metadata --registry "${ACR_NAME}" --name "${repository}:${SOURCE_REVISION}" --query digest -o tsv)"
             [[ "${digest}" =~ ^sha256:[a-f0-9]{64}$ ]]
             round_trip="$(az acr manifest show-metadata --registry "${ACR_NAME}" --name "${repository}@${digest}" --query digest -o tsv)"
@@ -108,7 +109,7 @@ jobs:
           from pathlib import Path
 
           receipt_dir = Path(os.environ["RECEIPT_DIR"])
-          repositories = ("universal-core", "universal-node", "universal-validator")
+          repositories = ("universal-core", "universal-node", "universal-validator", "korebtc-node")
           receipt = {
               "sourceRevision": os.environ["SOURCE_REVISION"],
               "deploymentPerformed": False,
