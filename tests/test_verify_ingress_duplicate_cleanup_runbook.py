@@ -70,15 +70,44 @@ def resources(module, *, tracks_stale: bool = False) -> dict:
         ("ingress", module.NAMESPACE, module.CANONICAL_INGRESS): ingress(
             module.CANONICAL_INGRESS
         ),
-        ("service", module.NAMESPACE, module.SERVICE): {
-            "spec": {"ports": [{"port": module.SERVICE_PORT}]}
-        },
         (
             "application.argoproj.io",
             module.ARGO_NAMESPACE,
             module.ARGO_APPLICATION,
         ): application(tracks_stale=tracks_stale),
     }
+
+
+def test_ready_pod_count_uses_fixed_selector(monkeypatch) -> None:
+    module = load_module()
+    commands = []
+
+    def fake_run(args, **_kwargs):
+        commands.append(args)
+        return module.subprocess.CompletedProcess(
+            args,
+            0,
+            '{"items":[{"status":{"phase":"Running","conditions":'
+            '[{"type":"Ready","status":"True"}]}},{"status":{"phase":'
+            '"Pending","conditions":[{"type":"Ready","status":"False"}]}}]}',
+            "",
+        )
+
+    monkeypatch.setattr(module, "run", fake_run)
+
+    assert module.ready_pod_count() == 1
+    assert commands == [
+        [
+            "get",
+            "pod",
+            "-n",
+            module.NAMESPACE,
+            "-l",
+            module.POD_SELECTOR,
+            "-o",
+            "json",
+        ]
+    ]
 
 
 def test_preflight_accepts_exact_healthy_owner_set(monkeypatch) -> None:
@@ -89,7 +118,7 @@ def test_preflight_accepts_exact_healthy_owner_set(monkeypatch) -> None:
         "get_resource",
         lambda kind, namespace, name: documents.get((kind, namespace, name)),
     )
-    monkeypatch.setattr(module, "ready_endpoint_count", lambda: 1)
+    monkeypatch.setattr(module, "ready_pod_count", lambda: 1)
     monkeypatch.setattr(module, "public_status", lambda: 200)
     monkeypatch.setattr(
         module,
@@ -103,7 +132,7 @@ def test_preflight_accepts_exact_healthy_owner_set(monkeypatch) -> None:
     stale, evidence = module.preflight()
 
     assert stale is not None
-    assert evidence["readyEndpoints"] == 1
+    assert evidence["readyPods"] == 1
     assert evidence["argoRevision"] == "a" * 40
 
 
@@ -115,7 +144,7 @@ def test_preflight_rejects_when_argo_still_tracks_obsolete(monkeypatch) -> None:
         "get_resource",
         lambda kind, namespace, name: documents.get((kind, namespace, name)),
     )
-    monkeypatch.setattr(module, "ready_endpoint_count", lambda: 1)
+    monkeypatch.setattr(module, "ready_pod_count", lambda: 1)
     monkeypatch.setattr(module, "public_status", lambda: 200)
     monkeypatch.setattr(
         module,
@@ -138,7 +167,7 @@ def test_preflight_rejects_unexpected_root_owner(monkeypatch) -> None:
         "get_resource",
         lambda kind, namespace, name: documents.get((kind, namespace, name)),
     )
-    monkeypatch.setattr(module, "ready_endpoint_count", lambda: 1)
+    monkeypatch.setattr(module, "ready_pod_count", lambda: 1)
     monkeypatch.setattr(module, "public_status", lambda: 200)
     monkeypatch.setattr(
         module,
@@ -169,7 +198,7 @@ def test_execute_deletes_only_fixed_ingress(monkeypatch, tmp_path) -> None:
         "root_owners",
         lambda: [f"{module.NAMESPACE}/{module.CANONICAL_INGRESS}"],
     )
-    monkeypatch.setattr(module, "ready_endpoint_count", lambda: 1)
+    monkeypatch.setattr(module, "ready_pod_count", lambda: 1)
     monkeypatch.setattr(module, "public_status", lambda: 200)
 
     module.execute(ingress(module.STALE_INGRESS), tmp_path / "snapshot.json")
