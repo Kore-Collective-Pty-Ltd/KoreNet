@@ -252,7 +252,8 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert 'test "${round_trip}" = "${digest}"' in workflow
     assert "json.dumps(receipt" in workflow
     assert "printf '{\"sourceRevision\"" not in workflow
-    assert "production-build" in workflow
+    assert "environment: ${{ vars.UNIVERSAL_MESH_BUILD_ENVIRONMENT }}" in workflow
+    assert "environment: production-build" not in workflow
     assert "Infrastructure/helm/korenet-umbrella/charts/universal-settlement/**" in workflow
     assert "ubuntu-latest" not in workflow
     assert workflow.count("runs-on: self-hosted") == 2
