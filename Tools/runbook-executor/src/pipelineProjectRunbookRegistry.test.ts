@@ -58,5 +58,8 @@ describe('Pipeline Project one-install registry', () => {
     expect(dockerfile).toContain(
       'COPY config/pipeline-project-one-install.json ./config/pipeline-project-one-install.json'
     );
+    expect(dockerfile).toContain(
+      'COPY config/pipeline-project-runtime-evidence.json ./config/pipeline-project-runtime-evidence.json'
+    );
   });
 });
