@@ -37,6 +37,11 @@ def test_workflow_is_manual_exact_main_build_only_and_oidc_bound():
     assert "subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}" in text
     assert "secrets.AZURE_" not in text
     assert 'test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"' in text
+    assert "uses: actions/setup-dotnet@v4" in text
+    assert "dotnet-version: 10.0.x" in text
+    assert text.index("uses: actions/setup-dotnet@v4") < text.index(
+        "dotnet restore KorePulse.Module/KorePulse.Module.csproj --locked-mode"
+    )
     assert "dotnet restore KorePulse.Module/KorePulse.Module.csproj --locked-mode" in text
     assert "dotnet build KorePulse.Module/KorePulse.Module.csproj" in text
     assert "--file KorePulse.Module/Dockerfile" in text
