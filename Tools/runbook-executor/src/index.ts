@@ -3787,7 +3787,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_HEALTH_RESTART', false),
     eligibleOnlyAfterArming: true,
-    executionIntentRequired: false,
+    executionIntentRequired: true,
     executable: true,
     executionPath: 'python-script',
     requiredParams: ['serviceId', 'reason'],
