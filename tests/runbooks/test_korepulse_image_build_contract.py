@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/korepulse-image-build.yml"
 SCRIPT = ROOT / "Scripts/rb_korepulse_image_build_001.py"
 SPEC = ROOT / "config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml"
+PROJECT = ROOT / "KorePulse.Module/KorePulse.Module.csproj"
+PACKAGE_LOCK = ROOT / "KorePulse.Module/packages.lock.json"
 
 
 def load_script():
@@ -58,6 +60,23 @@ def test_workflow_is_manual_exact_main_build_only_and_oidc_bound():
     assert "kubectl" not in text
     assert "helm " not in text
     assert '"deploymentPerformed": False' in text
+
+
+def test_korepulse_dependencies_remain_on_remediated_versions():
+    project = PROJECT.read_text(encoding="utf-8")
+    dependencies = json.loads(PACKAGE_LOCK.read_text(encoding="utf-8"))["dependencies"][
+        "net10.0"
+    ]
+    expected = {
+        "Microsoft.AspNetCore.OpenApi": "10.0.11",
+        "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "10.0.11",
+        "MessagePack": "2.5.302",
+        "Microsoft.OpenApi": "2.7.5",
+    }
+
+    for package, version in expected.items():
+        assert f'PackageReference Include="{package}" Version="{version}"' in project
+        assert dependencies[package]["resolved"] == version
 
 
 def test_receipt_python_compiles_and_emits_exact_digest_contract():
