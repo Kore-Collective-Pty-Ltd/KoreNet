@@ -5,6 +5,26 @@ export const PIPELINE_PROJECT_READINESS_ACTION = 'VALIDATE_PIPELINE_PROJECT_READ
 const READY_RECORD_STATUSES = new Set([
   'EXISTS',
   'CONTENT_PREPARED_FILE_CREATED',
+  'PRECEDENCE_POLICY_VERIFIED',
+  'REGISTERED_WITH_RECEIPT',
+  'EVENT_ROUTING_VERIFIED',
+  'EVIDENCE_GAPS_CONSOLIDATED',
+  'TOOL_DISCOVERY_AND_REGISTRATION_VERIFIED',
+  'LIVE_REGISTRY_VERIFIED_PRODUCTION_PENDING',
+  'EVENT_ROUTING_VERIFIED',
+]);
+
+const OPERATIONAL_EVIDENCE_STATUSES = new Set([
+  'PRECEDENCE_POLICY_VERIFIED',
+  'READINESS_BINDINGS_VERIFIED_OPERATIONAL_BINDINGS_PENDING',
+  'DISCOVERY_AND_HEARTBEATS_VERIFIED_DELEGATION_PENDING',
+  'INBOUND_GRAPH_SUBSCRIPTIONS_VERIFIED_OUTBOUND_PENDING',
+  'SERVICE_BUS_ERROR_ROUTING_VERIFIED_EVENTHUB_PENDING',
+  'ADDENDUM_REGISTERED_SYSTEM_OF_RECORD_PENDING',
+  'CONTROL_PLANE_PARTIAL_KOREPULSE_UNHEALTHY_WATCHDOG_INVENTORY_502',
+  'EVIDENCE_GAPS_CONSOLIDATED',
+  'TOOL_DISCOVERY_AND_REGISTRATION_VERIFIED',
+  'LIVE_REGISTRY_VERIFIED_PRODUCTION_PENDING',
 ]);
 
 const FORBIDDEN_TRUE_FLAGS = new Set([
@@ -28,6 +48,32 @@ const H2H_MISSING_CONTRACTS = [
   'reversal and recovery contract',
 ] as const;
 
+const AUTHORIZED_REGISTRY_WRITE_PATH_RUNBOOKS = new Set([
+  'RB-REGISTRATION-VERSION-001',
+  'RB-ONE-INSTALL-MANIFEST-001',
+]);
+
+const AUTHORIZED_FABRIC_WRITE_PATH_RUNBOOKS = new Set([
+  'RB-FABRIC-WRITE-001',
+]);
+
+const REGISTRATION_RECEIPT_RUNBOOKS = new Set([
+  'RB-REGISTRATION-VERSION-001',
+  'RB-OPERATIONAL-DEPLOYMENT-001',
+  'RB-ONE-INSTALL-MANIFEST-001',
+]);
+
+const OPERATIONAL_CERTIFICATION_RUNBOOKS = new Set([
+  'RB-ACCEPTANCE-CERTIFICATION-001',
+  'RB-OPERATIONAL-DEPLOYMENT-001',
+  'RB-ONE-INSTALL-MANIFEST-001',
+]);
+
+const PRODUCTION_DEPLOYMENT_RUNBOOKS = new Set([
+  'RB-OPERATIONAL-DEPLOYMENT-001',
+  'RB-ONE-INSTALL-MANIFEST-001',
+]);
+
 type ManifestRunbook = {
   id: string;
   name: string;
@@ -48,6 +94,9 @@ type PipelineProjectManifest = {
     overallStatus: string;
     runtimeBindingsVerified: boolean;
     authorizedWritePathAvailable: boolean;
+    authorizedRegistryWritePathAvailable: boolean;
+    authorizedFabricWritePathAvailable: boolean;
+    registrationReceiptPresent: boolean;
     operationalCertificationComplete: boolean;
   };
 };
@@ -68,6 +117,12 @@ type PipelineProjectRuntimeEvidence = {
   }>;
 };
 
+type PipelineProjectOperationalEvidence = {
+  schema: string;
+  evidenceId: string;
+  evidenceAdvancedRunbooks: string[];
+};
+
 export type PipelineProjectReadinessResult = {
   status: 'COMPLETED';
   message: string;
@@ -86,6 +141,7 @@ export type PipelineProjectReadinessResult = {
   overallStatus: string;
   runtimeEvidenceId: string;
   evidenceCorrelationId: string;
+  operationalEvidenceId: string | null;
   blockers: string[];
 };
 
@@ -95,6 +151,7 @@ type ExecuteOptions = {
   correlationId: string;
   manifestPath: string;
   evidencePath: string;
+  operationalEvidencePath: string;
 };
 
 function requiredObject(value: unknown, name: string): Record<string, unknown> {
@@ -187,10 +244,49 @@ function loadRuntimeEvidence(
   return { evidence, correlationId: records[0].correlationId };
 }
 
+function loadOperationalEvidence(
+  operationalEvidencePath: string,
+  runbookId: string,
+  recordStatus: string
+): PipelineProjectOperationalEvidence | null {
+  if (!OPERATIONAL_EVIDENCE_STATUSES.has(recordStatus)) return null;
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(operationalEvidencePath, 'utf8'));
+  } catch (error: unknown) {
+    throw new Error(
+      `Unable to load Pipeline Project operational evidence: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
+
+  const evidence = requiredObject(
+    parsed,
+    'operationalEvidence'
+  ) as PipelineProjectOperationalEvidence;
+  if (evidence.schema !== 'korenet.pipeline-project-operational-evidence/v1') {
+    throw new Error('Pipeline Project operational evidence schema mismatch');
+  }
+  if (
+    !Array.isArray(evidence.evidenceAdvancedRunbooks) ||
+    !evidence.evidenceAdvancedRunbooks.includes(runbookId)
+  ) {
+    throw new Error(`Runbook ${runbookId} is missing from operational evidence`);
+  }
+  return evidence;
+}
+
 export function executePipelineProjectReadiness(
   options: ExecuteOptions
 ): PipelineProjectReadinessResult {
-  const { runbookId, parameters, correlationId, manifestPath, evidencePath } = options;
+  const {
+    runbookId,
+    parameters,
+    correlationId,
+    manifestPath,
+    evidencePath,
+    operationalEvidencePath,
+  } = options;
   rejectMutationFlags(parameters);
 
   const executionIntent = requiredObject(
@@ -217,6 +313,11 @@ export function executePipelineProjectReadiness(
   }
 
   const record = records[0];
+  const operationalEvidence = loadOperationalEvidence(
+    operationalEvidencePath,
+    runbookId,
+    record.recordStatus
+  );
   const blockers: string[] = [];
   if (!READY_RECORD_STATUSES.has(record.recordStatus)) {
     blockers.push(`manifest recordStatus is ${record.recordStatus}`);
@@ -224,16 +325,37 @@ export function executePipelineProjectReadiness(
   if (!manifest.readiness.runtimeBindingsVerified) {
     blockers.push('manifest readiness.runtimeBindingsVerified is false');
   }
-  if (!manifest.readiness.authorizedWritePathAvailable) {
-    blockers.push('manifest readiness.authorizedWritePathAvailable is false');
+  if (
+    AUTHORIZED_REGISTRY_WRITE_PATH_RUNBOOKS.has(runbookId) &&
+    !manifest.readiness.authorizedRegistryWritePathAvailable
+  ) {
+    blockers.push('manifest readiness.authorizedRegistryWritePathAvailable is false');
   }
-  if (!manifest.readiness.operationalCertificationComplete) {
+  if (
+    AUTHORIZED_FABRIC_WRITE_PATH_RUNBOOKS.has(runbookId) &&
+    !manifest.readiness.authorizedFabricWritePathAvailable
+  ) {
+    blockers.push('manifest readiness.authorizedFabricWritePathAvailable is false');
+  }
+  if (
+    REGISTRATION_RECEIPT_RUNBOOKS.has(runbookId) &&
+    !manifest.readiness.registrationReceiptPresent
+  ) {
+    blockers.push('manifest readiness.registrationReceiptPresent is false');
+  }
+  if (
+    OPERATIONAL_CERTIFICATION_RUNBOOKS.has(runbookId) &&
+    !manifest.readiness.operationalCertificationComplete
+  ) {
     blockers.push('manifest readiness.operationalCertificationComplete is false');
   }
   if (!manifest.installation.registrationConfirmed) {
     blockers.push('manifest installation.registrationConfirmed is false');
   }
-  if (!manifest.installation.productionDeploymentConfirmed) {
+  if (
+    PRODUCTION_DEPLOYMENT_RUNBOOKS.has(runbookId) &&
+    !manifest.installation.productionDeploymentConfirmed
+  ) {
     blockers.push('manifest installation.productionDeploymentConfirmed is false');
   }
   if (record.executionEnabled === false) {
@@ -268,6 +390,7 @@ export function executePipelineProjectReadiness(
     overallStatus: manifest.readiness.overallStatus,
     runtimeEvidenceId: runtimeEvidence.evidence.evidenceId,
     evidenceCorrelationId: runtimeEvidence.correlationId,
+    operationalEvidenceId: operationalEvidence?.evidenceId ?? null,
     blockers,
   };
 }

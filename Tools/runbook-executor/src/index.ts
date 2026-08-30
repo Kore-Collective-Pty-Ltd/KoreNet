@@ -4790,6 +4790,7 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       manifestVersion: result.manifestVersion,
       runtimeEvidenceId: result.runtimeEvidenceId,
       evidenceCorrelationId: result.evidenceCorrelationId,
+      operationalEvidenceId: result.operationalEvidenceId,
       blockerCount: result.blockers.length,
     };
   }
@@ -8676,6 +8677,11 @@ function createMcpServer(): McpServer {
         correlationId: corrId,
         manifestPath: path.join(REPO_ROOT, 'config', 'pipeline-project-one-install.json'),
         evidencePath: path.join(REPO_ROOT, 'config', 'pipeline-project-runtime-evidence.json'),
+        operationalEvidencePath: path.join(
+          REPO_ROOT,
+          'config',
+          'pipeline-project-operational-evidence.json'
+        ),
       });
     } else if (runbookId === BOFA_PROLOGIS_H2H_RUNBOOK_ID) {
       // Tier-2 execution. All signed-approval, nonce, exact-confirmation, PNR,
