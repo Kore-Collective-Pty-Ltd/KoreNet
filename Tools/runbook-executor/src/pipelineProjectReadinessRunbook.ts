@@ -52,6 +52,22 @@ type PipelineProjectManifest = {
   };
 };
 
+type PipelineProjectRuntimeEvidence = {
+  schema: string;
+  evidenceId: string;
+  manifestId: string;
+  manifestVersion: string;
+  evidenceBoundary: {
+    registrationVerified: boolean;
+    readinessBindingsVerified: boolean;
+    verificationExecutionsComplete: boolean;
+  };
+  executions: Array<{
+    runbookId: string;
+    correlationId: string;
+  }>;
+};
+
 export type PipelineProjectReadinessResult = {
   status: 'COMPLETED';
   message: string;
@@ -68,6 +84,8 @@ export type PipelineProjectReadinessResult = {
   manifestStatus: string;
   recordStatus: string;
   overallStatus: string;
+  runtimeEvidenceId: string;
+  evidenceCorrelationId: string;
   blockers: string[];
 };
 
@@ -76,6 +94,7 @@ type ExecuteOptions = {
   parameters: Record<string, unknown>;
   correlationId: string;
   manifestPath: string;
+  evidencePath: string;
 };
 
 function requiredObject(value: unknown, name: string): Record<string, unknown> {
@@ -122,10 +141,56 @@ function loadManifest(manifestPath: string): PipelineProjectManifest {
   return parsed as PipelineProjectManifest;
 }
 
+function loadRuntimeEvidence(
+  evidencePath: string,
+  manifest: PipelineProjectManifest,
+  runbookId: string
+): { evidence: PipelineProjectRuntimeEvidence; correlationId: string } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(evidencePath, 'utf8'));
+  } catch (error: unknown) {
+    throw new Error(
+      `Unable to load Pipeline Project runtime evidence: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
+
+  const evidence = requiredObject(parsed, 'runtimeEvidence') as PipelineProjectRuntimeEvidence;
+  if (evidence.schema !== 'korenet.pipeline-project-runtime-evidence/v1') {
+    throw new Error('Pipeline Project runtime evidence schema mismatch');
+  }
+  if (
+    evidence.manifestId !== manifest.manifestId ||
+    evidence.manifestVersion !== manifest.manifestVersion
+  ) {
+    throw new Error('Pipeline Project runtime evidence does not match the canonical manifest');
+  }
+  if (
+    evidence.evidenceBoundary.registrationVerified !== true ||
+    evidence.evidenceBoundary.readinessBindingsVerified !== true ||
+    evidence.evidenceBoundary.verificationExecutionsComplete !== true
+  ) {
+    throw new Error('Pipeline Project runtime evidence boundary is incomplete');
+  }
+  if (!Array.isArray(evidence.executions) || evidence.executions.length !== 20) {
+    throw new Error('Pipeline Project runtime evidence must contain exactly 20 executions');
+  }
+
+  const records = evidence.executions.filter((execution) => execution.runbookId === runbookId);
+  if (records.length !== 1) {
+    throw new Error(`Runbook ${runbookId} must appear exactly once in runtime evidence`);
+  }
+  if (!/^[0-9a-f-]{36}$/.test(records[0].correlationId)) {
+    throw new Error(`Runbook ${runbookId} runtime evidence correlationId is invalid`);
+  }
+
+  return { evidence, correlationId: records[0].correlationId };
+}
+
 export function executePipelineProjectReadiness(
   options: ExecuteOptions
 ): PipelineProjectReadinessResult {
-  const { runbookId, parameters, correlationId, manifestPath } = options;
+  const { runbookId, parameters, correlationId, manifestPath, evidencePath } = options;
   rejectMutationFlags(parameters);
 
   const executionIntent = requiredObject(
@@ -145,6 +210,7 @@ export function executePipelineProjectReadiness(
   }
 
   const manifest = loadManifest(manifestPath);
+  const runtimeEvidence = loadRuntimeEvidence(evidencePath, manifest, runbookId);
   const records = manifest.runbooks.filter((runbook) => runbook.id === runbookId);
   if (records.length !== 1) {
     throw new Error(`Runbook ${runbookId} must appear exactly once in the canonical manifest`);
@@ -200,6 +266,8 @@ export function executePipelineProjectReadiness(
     manifestStatus: manifest.status,
     recordStatus: record.recordStatus,
     overallStatus: manifest.readiness.overallStatus,
+    runtimeEvidenceId: runtimeEvidence.evidence.evidenceId,
+    evidenceCorrelationId: runtimeEvidence.correlationId,
     blockers,
   };
 }

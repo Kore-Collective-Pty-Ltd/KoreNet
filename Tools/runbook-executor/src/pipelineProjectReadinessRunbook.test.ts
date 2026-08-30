@@ -1,3 +1,5 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   executePipelineProjectReadiness,
@@ -11,6 +13,14 @@ const manifestPath = join(
   '..',
   'config',
   'pipeline-project-one-install.json'
+);
+const evidencePath = join(
+  __dirname,
+  '..',
+  '..',
+  '..',
+  'config',
+  'pipeline-project-runtime-evidence.json'
 );
 
 function parameters(runbookId: string): Record<string, unknown> {
@@ -54,6 +64,7 @@ describe('Pipeline Project readiness binding', () => {
         parameters: parameters(runbookId),
         correlationId: '63df0d4f-8b61-4fbd-98fb-af96e1ac9764',
         manifestPath,
+        evidencePath,
       });
 
       expect(result.status).toBe('COMPLETED');
@@ -63,6 +74,10 @@ describe('Pipeline Project readiness binding', () => {
       expect(result.transmissionPerformed).toBe(false);
       expect(result.executionStatus).toBe('BLOCKED_MISSING_EVIDENCE');
       expect(result.blockers.length).toBeGreaterThan(0);
+      expect(result.runtimeEvidenceId).toBe(
+        'PIPELINE-PROJECT-RUNTIME-EVIDENCE-20260828-001'
+      );
+      expect(result.evidenceCorrelationId).toMatch(/^[0-9a-f-]{36}$/);
     }
   });
 
@@ -76,8 +91,33 @@ describe('Pipeline Project readiness binding', () => {
         },
         correlationId: '9f22db2c-c67d-45c8-ad45-c411f6addcab',
         manifestPath,
+        evidencePath,
       })
     ).toThrow('parameters.request.write=true is not permitted');
+  });
+
+  it('resolves registration and binding blockers without clearing production gates', () => {
+    const result = executePipelineProjectReadiness({
+      runbookId: 'RB-PIPELINE-MASTER-001',
+      parameters: parameters('RB-PIPELINE-MASTER-001'),
+      correlationId: '086c37cc-f409-4c6a-b2ee-fd9b29c02ccb',
+      manifestPath,
+      evidencePath,
+    });
+
+    expect(result.blockers).not.toContain(
+      'manifest readiness.runtimeBindingsVerified is false'
+    );
+    expect(result.blockers).not.toContain(
+      'manifest installation.registrationConfirmed is false'
+    );
+    expect(result.blockers).toEqual(
+      expect.arrayContaining([
+        'manifest readiness.authorizedWritePathAvailable is false',
+        'manifest readiness.operationalCertificationComplete is false',
+        'manifest installation.productionDeploymentConfirmed is false',
+      ])
+    );
   });
 
   it('keeps Vector Zulu H2H blocked on concrete bank contracts', () => {
@@ -86,6 +126,7 @@ describe('Pipeline Project readiness binding', () => {
       parameters: parameters('RB-VECTOR-ZULU-H2H-EXECUTE-V1'),
       correlationId: 'a88ea954-a926-4d06-8d7d-7eb4cf560254',
       manifestPath,
+      evidencePath,
     });
 
     expect(result.blockers).toEqual(
@@ -115,7 +156,30 @@ describe('Pipeline Project readiness binding', () => {
         },
         correlationId: '29a91110-55c4-4389-8db8-cc901eb3fe8c',
         manifestPath,
+        evidencePath,
       })
     ).toThrow('executionIntentObject.verificationOnly must be true');
+  });
+
+  it('rejects incomplete runtime evidence', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'pipeline-project-evidence-'));
+    const tamperedPath = join(directory, 'runtime-evidence.json');
+    const evidence = JSON.parse(readFileSync(evidencePath, 'utf8'));
+    evidence.evidenceBoundary.readinessBindingsVerified = false;
+    writeFileSync(tamperedPath, JSON.stringify(evidence), 'utf8');
+
+    try {
+      expect(() =>
+        executePipelineProjectReadiness({
+          runbookId: 'RB-PIPELINE-MASTER-001',
+          parameters: parameters('RB-PIPELINE-MASTER-001'),
+          correlationId: 'bf079190-d697-4d88-b4db-1b4511a8300b',
+          manifestPath,
+          evidencePath: tamperedPath,
+        })
+      ).toThrow('Pipeline Project runtime evidence boundary is incomplete');
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 });
