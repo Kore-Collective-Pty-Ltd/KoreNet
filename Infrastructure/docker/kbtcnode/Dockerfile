@@ -23,20 +23,23 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     xxd \
     && rm -rf /var/lib/apt/lists/*
 
-# Download and verify Bitcoin Core 27.0
+# Download and verify Bitcoin Core against the upstream release manifest.
 RUN set -ex && \
-    BITCOIN_URL="https://bitcoincore.org/bin/bitcoin-core-${BITCOIN_VERSION}/bitcoin-${BITCOIN_VERSION}-x86_64-linux-gnu.tar.gz" && \
-    BITCOIN_SHA256="4f2cdb3b012edab4a3c77600d9a1d86b8d88c5e0eda1c2ba95e90855d1e8e5b7" && \
-    curl -fsSL "${BITCOIN_URL}" -o /tmp/bitcoin.tar.gz && \
-    echo "${BITCOIN_SHA256}  /tmp/bitcoin.tar.gz" | sha256sum --check --status || { \
-        echo "WARNING: SHA256 mismatch - verifying via bitcoincore.org SHA256SUMS"; \
-        SUMS_URL="https://bitcoincore.org/bin/bitcoin-core-${BITCOIN_VERSION}/SHA256SUMS"; \
-        curl -fsSL "${SUMS_URL}" -o /tmp/SHA256SUMS; \
-        grep "x86_64-linux-gnu.tar.gz" /tmp/SHA256SUMS | sha256sum --check --status; \
-    } && \
-    tar -xzf /tmp/bitcoin.tar.gz -C /tmp && \
+    case "${TARGETARCH}" in \
+      amd64|x86_64) BITCOIN_ARCH="x86_64" ;; \
+      arm64|aarch64) BITCOIN_ARCH="aarch64" ;; \
+      *) echo "Unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac && \
+    BITCOIN_ARCHIVE="bitcoin-${BITCOIN_VERSION}-${BITCOIN_ARCH}-linux-gnu.tar.gz" && \
+    RELEASE_URL="https://bitcoincore.org/bin/bitcoin-core-${BITCOIN_VERSION}" && \
+    curl -fsSL "${RELEASE_URL}/${BITCOIN_ARCHIVE}" -o "/tmp/${BITCOIN_ARCHIVE}" && \
+    curl -fsSL "${RELEASE_URL}/SHA256SUMS" -o /tmp/SHA256SUMS && \
+    grep "  ${BITCOIN_ARCHIVE}$" /tmp/SHA256SUMS > /tmp/SHA256SUMS.selected && \
+    test -s /tmp/SHA256SUMS.selected && \
+    cd /tmp && sha256sum --check --status SHA256SUMS.selected && \
+    tar -xzf "/tmp/${BITCOIN_ARCHIVE}" -C /tmp && \
     install -m 0755 -o root -g root -t /usr/local/bitcoin/bin /tmp/bitcoin-${BITCOIN_VERSION}/bin/* && \
-    rm -rf /tmp/bitcoin.tar.gz /tmp/bitcoin-${BITCOIN_VERSION} /tmp/SHA256SUMS
+    rm -rf "/tmp/${BITCOIN_ARCHIVE}" /tmp/bitcoin-${BITCOIN_VERSION} /tmp/SHA256SUMS /tmp/SHA256SUMS.selected
 
 # Create bitcoin user (uid 1000)
 RUN groupadd -r bitcoin --gid=1000 && \
