@@ -1,0 +1,22 @@
+schema: korenet.universal-node-runtime/v1
+endpoints:
+  workflowEngine: https://api.korenet.cloud
+  serviceBusNamespace: korenet-servicebus.servicebus.windows.net
+  eventHubNamespace: korenet-eventhub-ns.servicebus.windows.net
+  eventGridTopic: https://egt-benjii-prime.eastus-1.eventgrid.azure.net/api/events
+  dependencyHealth: https://api.korenet.cloud/health/live,https://mcp-vectormesh.korenet.cloud/healthz
+  korechain: https://rpc.korenet.cloud
+  vectorMesh: https://mcp-vectormesh.korenet.cloud
+supersonic:
+  universalCore:
+    profile: CORE_ARCHIVE
+    parallelism: 32
+    cacheMiB: 32768
+  universalNode:
+    profile: RPC_FINALITY
+    parallelism: 32
+    cacheMiB: 16384
+  universalValidator:
+    profile: ATTESTATION
+    parallelism: 16
+    cacheMiB: 4096
