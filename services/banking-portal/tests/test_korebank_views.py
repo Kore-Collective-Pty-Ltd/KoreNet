@@ -76,7 +76,6 @@ def portal(monkeypatch):
         "JWT_SECRET_KEY": "test-jwt-secret-key-with-sufficient-length",
         "KORENET_JWT_SECRET": "test-jwt-secret-key-with-sufficient-length",
         "BANKING_AUTHORIZED_EMAILS": "bryan@korenet.cloud",
-        "BANKING_WHITELISTED_IPS": "127.0.0.1",
         "BANKING_INTERNAL_TOKEN": "test-internal-token",
         "KOREBANK_CANONICAL_HOST": "localhost",
         "SERVICE_BUS_CONNECTION_STRING": "test-service-bus",
@@ -113,6 +112,29 @@ def _auth_headers(module) -> dict[str, str]:
         "Host": "localhost",
         "Authorization": f"Bearer {token}",
     }
+
+
+def test_korenet_domain_is_authorized_without_ip_policy(portal) -> None:
+    module, _ = portal
+    module.AUTHORIZED_EMAILS = ["@korenet.cloud"]
+
+    assert module.email_authorized("operator@korenet.cloud") is True
+    assert module.email_authorized("operator@example.com") is False
+
+
+def test_ip_and_forwarded_email_headers_do_not_authorize(portal) -> None:
+    module, _ = portal
+    response = module.app.test_client().get(
+        "/",
+        headers={
+            "Host": "localhost",
+            "X-Forwarded-For": "127.0.0.1",
+            "X-Banking-User-Email": "bryan@korenet.cloud",
+        },
+    )
+
+    assert response.status_code == 302
+    assert response.headers["Location"].startswith("/auth/login")
 
 
 def test_pipeline_and_payroll_views_render_live_contracts(portal) -> None:
