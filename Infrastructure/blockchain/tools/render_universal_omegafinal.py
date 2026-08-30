@@ -29,7 +29,7 @@ CLIENT_ID_PATTERN = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]
 KOREID_PATTERN = re.compile(r"^KID-[A-Z0-9]+-[A-Z0-9]+-[0-9]{8}-[A-F0-9]{16}$")
 PLACEHOLDER_PATTERN = re.compile(r"__[A-Z0-9_]+__")
 IMAGE_REFERENCE_PATTERN = re.compile(
-    r"^korenetsacr\.azurecr\.io/(universal-core|universal-node|universal-validator)@sha256:[a-f0-9]{64}$"
+    r"^(?P<registry>[a-z0-9][a-z0-9.-]*\.[a-z]{2,})/(?P<repository>universal-core|universal-node|universal-validator)@sha256:[a-f0-9]{64}$"
 )
 EXPECTED_VALIDATORS = 77
 REQUESTED_MAINNETS = 109
@@ -61,8 +61,11 @@ def load_runtime_config() -> dict[str, Any]:
         raise ValueError("universal node runtime configuration schema is invalid")
     endpoints = config.get("endpoints")
     supersonic = config.get("supersonic")
-    if not isinstance(endpoints, dict) or not isinstance(supersonic, dict):
-        raise ValueError("universal node runtime endpoints and Supersonic profiles are required")
+    registry = config.get("registry")
+    if not isinstance(endpoints, dict) or not isinstance(supersonic, dict) or not isinstance(registry, dict):
+        raise ValueError("universal node runtime registry, endpoints, and Supersonic profiles are required")
+    if registry != {"environmentVariable": "ACR_NAME", "requireRemoteDigest": True}:
+        raise ValueError("universal node runtime registry policy is invalid")
     required_endpoints = {
         "workflowEngine", "serviceBusNamespace", "eventHubNamespace", "eventGridTopic",
         "dependencyHealth", "korechain", "vectorMesh",
@@ -266,17 +269,35 @@ def validate_live_regional_cores(
     return blockers
 
 
-def validate_live_images(image_references: tuple[str, str, str]) -> list[str]:
+def validate_live_images(acr_name: str, image_references: tuple[str, str, str]) -> list[str]:
     blockers: list[str] = []
+    registry_result = subprocess.run(
+        [
+            azure_cli(), "acr", "show", "--name", acr_name,
+            "--query", "loginServer", "--output", "tsv",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    login_server = registry_result.stdout.strip()
+    if registry_result.returncode != 0 or not login_server:
+        return [f"ACR login server is unavailable: {acr_name}"]
     for reference in image_references:
-        repository, digest = reference.removeprefix("korenetsacr.azurecr.io/").split("@", 1)
+        registry_and_repository, digest = reference.rsplit("@", 1)
+        registry, repository = registry_and_repository.split("/", 1)
+        if registry != login_server:
+            blockers.append(
+                f"ACR image registry does not match {acr_name}: {registry}"
+            )
+            continue
         result = subprocess.run(
             [
                 azure_cli(),
                 "acr",
                 "manifest",
                 "show-metadata",
-                "--registry", "korenetsacr",
+                "--registry", acr_name,
                 "--name", f"{repository}@{digest}",
                 "--query", "digest",
                 "--output",
@@ -302,7 +323,7 @@ def render(args: argparse.Namespace) -> dict[str, Any]:
         live_clusters = discover_live_clusters()
         blockers.extend(validate_live_allocation(allocation, live_clusters))
         blockers.extend(validate_live_regional_cores(regional_core_allocation, live_clusters))
-        blockers.extend(validate_live_images((args.core_image, args.node_image, args.validator_image)))
+        blockers.extend(validate_live_images(args.acr_name, (args.core_image, args.node_image, args.validator_image)))
 
     output_dir = args.output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -451,6 +472,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--client-id", required=True)
     parser.add_argument("--koreid", required=True)
+    parser.add_argument("--acr-name", required=True)
     parser.add_argument("--core-image", required=True)
     parser.add_argument("--node-image", required=True)
     parser.add_argument("--validator-image", required=True)
@@ -461,12 +483,19 @@ def parse_args() -> argparse.Namespace:
         parser.error("--client-id must be a GUID")
     if not KOREID_PATTERN.fullmatch(args.koreid):
         parser.error("--koreid must match KID-<TYPE>-<DOMAIN>-<YYYYMMDD>-<HASH16>")
+    if not re.fullmatch(r"[a-zA-Z0-9]{5,50}", args.acr_name):
+        parser.error("--acr-name is invalid")
     expected_repositories = ("universal-core", "universal-node", "universal-validator")
+    registries: set[str] = set()
     for argument, repository in zip(
         (args.core_image, args.node_image, args.validator_image), expected_repositories, strict=True
     ):
-        if not IMAGE_REFERENCE_PATTERN.fullmatch(argument) or f"/{repository}@" not in argument:
+        match = IMAGE_REFERENCE_PATTERN.fullmatch(argument)
+        if match is None or match.group("repository") != repository:
             parser.error(f"immutable ACR image reference is invalid: {repository}")
+        registries.add(match.group("registry"))
+    if len(registries) != 1:
+        parser.error("all immutable image references must use the same registry")
     return args
 
 
