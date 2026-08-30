@@ -62,6 +62,10 @@ jobs:
           test -f Infrastructure/helm/korenet-umbrella/charts/korepulse/Chart.yaml
           grep -Fq 'RB-KOREPULSE-IMAGE-BUILD-001' Tools/runbook-executor/src/index.ts
 
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
       - name: Restore and build KorePulse with locked dependencies
         shell: bash
         run: |
