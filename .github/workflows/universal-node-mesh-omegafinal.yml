@@ -84,7 +84,20 @@ jobs:
           test -n "${ACR_NAME}"
           [[ "${ACR_BUILD_TIMEOUT_SECONDS}" =~ ^[1-9][0-9]*$ ]]
           ACR_RUNS_PATH="${RUNNER_TEMP}/universal-mesh-acr-runs.tsv"
+          DOTNET_CONTEXT="${RUNNER_TEMP}/universal-mesh-dotnet-context"
           : > "${ACR_RUNS_PATH}"
+          mkdir -p "${DOTNET_CONTEXT}"
+          git archive --format=tar HEAD -- \
+            UniversalBridges.Module \
+            Common.Fabric \
+            KoreBridge.Module \
+            KoreNet.Common \
+            src/KoreNet.Messaging \
+            Fabric.Data/Protos \
+            Infrastructure/docker/Dockerfile.universal-core \
+            Infrastructure/docker/Dockerfile.universal-node \
+            Infrastructure/blockchain/Dockerfile.universal-validator \
+            | tar -xf - -C "${DOTNET_CONTEXT}"
 
           build_and_wait() {
             local repository="$1"
@@ -122,9 +135,11 @@ jobs:
             return 1
           }
 
+          pushd "${DOTNET_CONTEXT}"
           build_and_wait universal-core Infrastructure/docker/Dockerfile.universal-core .
           build_and_wait universal-node Infrastructure/docker/Dockerfile.universal-node .
           build_and_wait universal-validator Infrastructure/blockchain/Dockerfile.universal-validator .
+          popd
           build_and_wait korebtc-node Dockerfile Infrastructure/docker/kbtcnode
           echo "ACR_RUNS_PATH=${ACR_RUNS_PATH}" >> "${GITHUB_ENV}"
       - name: Record image digests
