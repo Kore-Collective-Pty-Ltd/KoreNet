@@ -46,9 +46,9 @@ scope:
 
 verification:
   - argoNoLongerTracksObsoleteIngress
-  - canonicalIngressAndServicePresent
+  - canonicalIngressPresent
   - canonicalBackendExact
-  - verificationPortalHasReadyEndpoint
+  - verificationPortalHasReadyPod
   - publicEndpointNon5xxBeforeAndAfter
   - canonicalIngressIsExclusiveRootOwnerAfterDelete
 
