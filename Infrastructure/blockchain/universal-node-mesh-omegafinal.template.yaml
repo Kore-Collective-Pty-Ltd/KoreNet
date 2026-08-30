@@ -91,6 +91,9 @@ data:
     schema: korenet.universal-node-mesh/v1
     mode: OBSERVE
     financialAuthority: false
+    validationMode: RPC_AND_FINALITY_OBSERVER
+    consensusSigning: DISABLED
+    settlementAuthority: false
     coreReplicas: 1
     universalNodeReplicas: 7
     mainnetAttachment: TRANSPORT_VERIFIED_ADAPTER_REQUIRED
@@ -209,6 +212,9 @@ spec:
             - { name: ASPNETCORE_ENVIRONMENT, value: Production }
             - { name: ASPNETCORE_URLS, value: "http://+:8080" }
             - { name: NODE_ROLE, value: universal-core }
+            - { name: VALIDATION_MODE, value: RPC_AND_FINALITY_OBSERVER }
+            - { name: CONSENSUS_SIGNING_ENABLED, value: "false" }
+            - { name: SETTLEMENT_AUTHORITY, value: "false" }
             - { name: NODE_KOREID, value: "__UNIVERSAL_NODE_KOREID__" }
             - { name: POD_NAME, valueFrom: { fieldRef: { fieldPath: metadata.name } } }
             - { name: UNIVERSAL_DATA_PATH, value: /var/lib/universal }
@@ -307,6 +313,9 @@ spec:
             - { name: ASPNETCORE_ENVIRONMENT, value: Production }
             - { name: ASPNETCORE_URLS, value: "http://+:8080" }
             - { name: NODE_ROLE, value: universal-node }
+            - { name: VALIDATION_MODE, value: RPC_AND_FINALITY_OBSERVER }
+            - { name: CONSENSUS_SIGNING_ENABLED, value: "false" }
+            - { name: SETTLEMENT_AUTHORITY, value: "false" }
             - { name: NODE_KOREID, value: "__UNIVERSAL_NODE_KOREID__" }
             - { name: POD_NAME, valueFrom: { fieldRef: { fieldPath: metadata.name } } }
             - { name: UNIVERSAL_DATA_PATH, value: /var/lib/universal }
