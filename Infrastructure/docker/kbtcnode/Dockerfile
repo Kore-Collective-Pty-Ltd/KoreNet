@@ -38,6 +38,7 @@ RUN set -ex && \
     test -s /tmp/SHA256SUMS.selected && \
     cd /tmp && sha256sum --check --status SHA256SUMS.selected && \
     tar -xzf "/tmp/${BITCOIN_ARCHIVE}" -C /tmp && \
+    mkdir -p /usr/local/bitcoin/bin && \
     install -m 0755 -o root -g root -t /usr/local/bitcoin/bin /tmp/bitcoin-${BITCOIN_VERSION}/bin/* && \
     rm -rf "/tmp/${BITCOIN_ARCHIVE}" /tmp/bitcoin-${BITCOIN_VERSION} /tmp/SHA256SUMS /tmp/SHA256SUMS.selected
 

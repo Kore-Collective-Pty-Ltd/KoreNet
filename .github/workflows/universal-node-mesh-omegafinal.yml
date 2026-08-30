@@ -85,8 +85,9 @@ jobs:
           [[ "${ACR_BUILD_TIMEOUT_SECONDS}" =~ ^[1-9][0-9]*$ ]]
           ACR_RUNS_PATH="${RUNNER_TEMP}/universal-mesh-acr-runs.tsv"
           DOTNET_CONTEXT="${RUNNER_TEMP}/universal-mesh-dotnet-context"
+          BITCOIN_CONTEXT="${RUNNER_TEMP}/universal-mesh-bitcoin-context"
           : > "${ACR_RUNS_PATH}"
-          mkdir -p "${DOTNET_CONTEXT}"
+          mkdir -p "${DOTNET_CONTEXT}" "${BITCOIN_CONTEXT}"
           git archive --format=tar HEAD -- \
             UniversalBridges.Module \
             Common.Fabric \
@@ -98,6 +99,8 @@ jobs:
             Infrastructure/docker/Dockerfile.universal-node \
             Infrastructure/blockchain/Dockerfile.universal-validator \
             | tar -xf - -C "${DOTNET_CONTEXT}"
+          git archive --format=tar HEAD -- Infrastructure/docker/kbtcnode \
+            | tar -xf - --strip-components=3 -C "${BITCOIN_CONTEXT}"
 
           build_and_wait() {
             local repository="$1"
@@ -140,7 +143,9 @@ jobs:
           build_and_wait universal-node Infrastructure/docker/Dockerfile.universal-node .
           build_and_wait universal-validator Infrastructure/blockchain/Dockerfile.universal-validator .
           popd
-          build_and_wait korebtc-node Dockerfile Infrastructure/docker/kbtcnode
+          pushd "${BITCOIN_CONTEXT}"
+          build_and_wait korebtc-node Dockerfile .
+          popd
           echo "ACR_RUNS_PATH=${ACR_RUNS_PATH}" >> "${GITHUB_ENV}"
       - name: Record image digests
         env:
