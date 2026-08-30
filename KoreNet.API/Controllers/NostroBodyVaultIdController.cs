@@ -75,4 +75,44 @@ public sealed class NostroBodyVaultIdController : ControllerBase
             message = response.Message
         });
     }
+
+    [HttpPost("status")]
+    public async Task<IActionResult> GetNostroAccountStatus([FromBody] NostroStatusByBodyRequest request)
+    {
+        await _auditTrail.LogAsync("NostroStatusRequested", new
+        {
+            vaultId = request.VaultId,
+            nostroAccountId = request.NostroAccountId
+        });
+
+        var response = await _nostroService.GetNostroAccountStatusAsync(
+            request.VaultId,
+            request.NostroAccountId);
+
+        return Ok(response);
+    }
+
+    [HttpPost("funding/deposits")]
+    public async Task<IActionResult> ExecuteNostroFundingDeposit(
+        [FromBody] NostroFundingDepositsRequest request)
+    {
+        await _auditTrail.LogAsync("NostroFundingDepositRequested", new
+        {
+            sourceVaultId = request.SourceVaultId,
+            targetNostroAccountId = request.TargetNostroAccountId,
+            amount = request.Amount,
+            currency = request.Currency,
+            paymentReference = request.PaymentReference
+        });
+
+        var response = await _nostroService.ExecuteNostroFundingDepositAsync(request);
+
+        return Ok(response);
+    }
+}
+
+public sealed class NostroStatusByBodyRequest
+{
+    public required string VaultId { get; init; }
+    public required string NostroAccountId { get; init; }
 }
