@@ -60,9 +60,11 @@ describe('executor self-rollout Job', () => {
       value: '20',
     });
     expect(script).toContain('sleep "$HANDOFF_DELAY_SECONDS"');
-    expect(script).toContain('trap rollback ERR');
+    expect(script).not.toContain('trap rollback ERR');
+    expect(script).toContain('rollout_failed()');
+    expect(script).toContain('set image "deployment/$TARGET_DEPLOYMENT" "$TARGET_CONTAINER=$TARGET_IMAGE" || rollout_failed');
     expect(script).toContain('rollout status');
-    expect(script).toContain('test "$ACTUAL_IMAGE" = "$TARGET_IMAGE"');
+    expect(script).toContain('test "$ACTUAL_IMAGE" = "$TARGET_IMAGE" || rollout_failed');
   });
 
   it.each([
