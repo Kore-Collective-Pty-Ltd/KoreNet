@@ -256,13 +256,21 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert "inputs.imageTag" not in workflow
     assert "SOURCE_REVISION: ${{ github.sha }}" in workflow
     assert "az acr manifest show-metadata" in workflow
-    assert '--image "korebtc-node:${SOURCE_REVISION}" Infrastructure/docker/kbtcnode' in workflow
+    assert "build_and_wait korebtc-node Dockerfile Infrastructure/docker/kbtcnode" in workflow
     assert 'universal-validator korebtc-node' in workflow
     assert "actions/upload-artifact@v4" in workflow
     assert "sha256sum" not in workflow
     assert "Get-FileHash" not in workflow
     assert "hashlib" not in workflow
     assert "ACR_NAME: ${{ vars.ACR_NAME }}" in workflow
+    assert "ACR_BUILD_TIMEOUT_SECONDS: ${{ vars.UNIVERSAL_MESH_ACR_BUILD_TIMEOUT_SECONDS }}" in workflow
+    assert "--no-logs" in workflow
+    assert "--no-wait" in workflow
+    assert "--query runId" in workflow
+    assert "az acr task show-run" in workflow
+    assert "buildRuns" in workflow
+    assert "ACR_RUNS_PATH" in workflow
+    assert "az acr build --registry" not in workflow
     assert "[[ \"${digest}\" =~ ^sha256:[a-f0-9]{64}$ ]]" in workflow
     assert '--name "${repository}@${digest}"' in workflow
     assert 'test "${round_trip}" = "${digest}"' in workflow
