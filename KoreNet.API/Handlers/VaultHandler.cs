@@ -11,6 +11,9 @@ using KoreNet.API.Services;
 using System.Security.Cryptography;
 using FabricDataClient = FabricDataRef::Fabric.Data.Protos.FabricData.FabricDataClient;
 using FabricDataProtos = FabricDataRef::Fabric.Data.Protos;
+using Fabric.Data.Repositories;
+using GenericVaultCreateValidator = Fabric.Data.Data.Models.GenericVaultCreateValidator;
+using VaultRecord = Fabric.Data.Data.Models.VaultRecord;
 
 namespace KoreNet.API.Handlers
 {
@@ -19,6 +22,9 @@ namespace KoreNet.API.Handlers
         Task<double> GetBalanceAsync(string vaultKoreId);
         Task UpdateBalanceAsync(string vaultKoreId, double delta);
         Task<string> CreatePayLockXVaultAsync(string ownerId, double initialBalance);
+        Task<(string VaultId, bool AlreadyExisted)> CreateVaultAsync(
+            KoreNet.API.Controllers.CreateVaultGenericRequest request,
+            string ownerId);
         Task<bool> ValidateMultiSignatureAsync(string vaultKoreId, string[] signers, int threshold);
 
         Task<object> GetAllVaultsByTypeAsync(string ownerId);
@@ -75,8 +81,9 @@ namespace KoreNet.API.Handlers
         private readonly IPdfConfirmationService _pdf;
         private readonly global::Common.Fabric.Compliance.IRegulatoryComplianceService _complianceService;
         private readonly IULLComplianceBroadcastService _ullComplianceBroadcast;
+        private readonly IVaultRepository _vaultRepository;
 
-        public VaultHandler(FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail, IKoreIdService koreIdService, IServiceProvider serviceProvider, IPdfConfirmationService pdf, global::Common.Fabric.Compliance.IRegulatoryComplianceService complianceService, IULLComplianceBroadcastService ullComplianceBroadcast)
+        public VaultHandler(FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail, IKoreIdService koreIdService, IServiceProvider serviceProvider, IPdfConfirmationService pdf, global::Common.Fabric.Compliance.IRegulatoryComplianceService complianceService, IULLComplianceBroadcastService ullComplianceBroadcast, IVaultRepository vaultRepository)
         {
             _client = client;
             _encryption = encryption;
@@ -86,6 +93,7 @@ namespace KoreNet.API.Handlers
             _pdf = pdf;
             _complianceService = complianceService;
             _ullComplianceBroadcast = ullComplianceBroadcast;
+            _vaultRepository = vaultRepository;
         }
 
         public async Task<List<VaultSummary>> GetAllVaultsAsync()
@@ -205,6 +213,74 @@ namespace KoreNet.API.Handlers
             }
 
             return response.VaultId;
+        }
+
+        public async Task<(string VaultId, bool AlreadyExisted)> CreateVaultAsync(
+            KoreNet.API.Controllers.CreateVaultGenericRequest request,
+            string ownerId)
+        {
+            if (!GenericVaultCreateValidator.TryNormalize(
+                    request.VaultName,
+                    ownerId,
+                    request.Currency,
+                    request.VaultType,
+                    request.Capacity,
+                    request.VaultId,
+                    out var vaultName,
+                    out var normalizedOwnerId,
+                    out var currency,
+                    out var vaultType,
+                    out var validationError))
+            {
+                throw new ArgumentException(validationError, nameof(request));
+            }
+
+            var existing = await _vaultRepository.GetByNameAsync(vaultName);
+            if (existing is not null)
+            {
+                if (!string.Equals(existing.OwnerId, normalizedOwnerId, StringComparison.Ordinal)
+                    || !string.Equals(existing.Currency, currency, StringComparison.OrdinalIgnoreCase)
+                    || existing.VaultType != vaultType)
+                {
+                    throw new InvalidOperationException(
+                        "An existing vault with this name has different owner, currency, or type");
+                }
+
+                return (existing.Id, true);
+            }
+
+            var vaultId = string.IsNullOrWhiteSpace(request.VaultId)
+                ? _koreIdService.GenerateVaultKoreId()
+                : request.VaultId.Trim();
+            var vault = new VaultRecord
+            {
+                Id = vaultId,
+                OwnerId = normalizedOwnerId,
+                EncryptedOwnerId = await _encryption.EncryptAsync(normalizedOwnerId),
+                VaultName = vaultName,
+                Currency = currency,
+                VaultType = vaultType,
+                Balance = 0,
+                MultiSigThreshold = request.AuthorizedSigners.Length > 0 ? 1 : 0,
+                AuthorizedSigners = request.AuthorizedSigners,
+                CreatedAt = DateTime.UtcNow,
+                LastModified = DateTime.UtcNow,
+                AuditTrail = $"Created {vaultType} vault",
+                IsLocked = false
+            };
+
+            await _vaultRepository.CreateAsync(vault);
+            await _auditTrail.LogAsync("CreateVault", new
+            {
+                vaultId,
+                ownerId = normalizedOwnerId,
+                vaultName,
+                currency,
+                vaultType = vaultType.ToString(),
+                initialBalance = 0
+            });
+
+            return (vault.Id, false);
         }
 
         public async Task<string> IssueVirtualCardAsync(string vaultKoreId, string cardType, string cardholderName, bool vaultLinked = false, bool spendingEnabled = false)
