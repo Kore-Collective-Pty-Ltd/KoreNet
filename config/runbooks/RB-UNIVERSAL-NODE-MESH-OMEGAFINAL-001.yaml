@@ -22,6 +22,9 @@ intent:
   regionalValidators:
     replicas: 77
     eligibleRegions: 38
+    validationMode: ATTESTATION_ONLY
+    consensusSigning: DISABLED
+    settlementAuthority: false
     allocation: config/fleet/universal-validator-regional-allocation.omegafinal.json
   regionalCoreGroups:
     groups: 6
@@ -36,6 +39,19 @@ intent:
     declared: 99
     attachmentContract: TRANSPORT_VERIFIED_ADAPTER_REQUIRED
     supernodeClaim: forbidden-without-native-client-and-chain-identity-evidence
+  universalSettlement:
+    replicas: 3
+    minimumAvailable: 2
+    validationInput: FINALIZED_ATTESTATIONS_ONLY
+    requiredQuorum: 2
+    consensusSigningAllowed: false
+  supersonic:
+    requiredThroughout: true
+    readinessEnforced: true
+    profiles:
+      universalCore: CORE_ARCHIVE
+      universalNode: RPC_FINALITY
+      universalValidator: ATTESTATION
 invariants:
   - no payment, settlement, ledger, vault, bridge-transfer, or campaign execution
   - no public RPC ingress; services remain ClusterIP
@@ -44,6 +60,9 @@ invariants:
   - Service Bus, Event Hubs, and Event Grid publication must succeed before readiness
   - Graph fan-out is downstream through Graph Agent events; node identities receive no broad Graph grant
   - every declared mainnet needs a non-placeholder endpoint and adapter-specific identity validation
+  - universal validators observe finality and emit attestations; they never sign external-chain consensus blocks
+  - universal settlement consumes finalized quorum attestations and remains subject to human RBAC and maker-checker controls
+  - every universal core, node, and validator fails readiness when its role-specific Supersonic profile is absent or invalid
   - every image is referenced by immutable digest in the execution envelope
   - every region reaches its declared Ready replica count before the next phase
 phases:
