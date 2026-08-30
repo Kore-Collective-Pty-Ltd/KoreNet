@@ -3,6 +3,7 @@ bankingPortal:
   # BFF routes (/api/banking/*) on korenet-api. In-cluster URL avoids ingress TLS hairpin.
   apiUrl: "http://korenet-api.default.svc.cluster.local:8080"
   canonicalHost: "banking.korenet.cloud"
+  authorizedEmails: "@korenet.cloud"
   publicApiUrl: "https://bank-api.korenet.cloud"
   # Sovereign Banking.Module (REST/gRPC) — health + future delegated transfers via BFF.
   bankingModuleUrl: "http://banking-module.default.svc.cluster.local"
@@ -11,16 +12,12 @@ bankingPortal:
     enabled: true
 securityPolicy:
   secretName: banking-portal-access-policy
-  authorizedEmailsKey: BANKING_AUTHORIZED_EMAILS
-  whitelistedIpsKey: BANKING_WHITELISTED_IPS
   teamsWebhookKey: TEAMS_WEBHOOK_URL
   keyVaultCsi:
     enabled: true
     keyVaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
-    authorizedEmailsObjectName: BANKING-AUTHORIZED-EMAILS
-    whitelistedIpsObjectName: BANKING-WHITELISTED-IPS
     teamsWebhookObjectName: teams-webhook-url
 image:
   repository: korenetsacr.azurecr.io/banking-portal

@@ -56,9 +56,7 @@ spec:
         - name: KOREBANK_PLATFORM_HANDOFF_PATH
           value: "/app/platform_handoff.v1.json"
         - name: BANKING_AUTHORIZED_EMAILS
-          value: "@korenet.cloud,bryan@korenet.cloud"
-        - name: BANKING_WHITELISTED_IPS
-          value: "127.0.0.1"
+          value: "@korenet.cloud"
         - name: LICK_HMAC_KEY
           valueFrom:
             secretKeyRef:
