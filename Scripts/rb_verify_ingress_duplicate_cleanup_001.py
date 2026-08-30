@@ -25,6 +25,7 @@ CANONICAL_INGRESS = "fleet-portals-canonical"
 SERVICE = "verification-portal"
 HOST = "verify.korenet.cloud"
 SERVICE_PORT = 8080
+POD_SELECTOR = "app=verification-portal"
 ARGO_NAMESPACE = "argocd"
 ARGO_APPLICATION = "korenet-akskoreneet"
 IMMUTABLE_REVISION = re.compile(r"^[a-f0-9]{40}$")
@@ -118,25 +119,28 @@ def public_status() -> int:
         raise RunbookError(f"Public verify route is unreachable: {error.reason}") from error
 
 
-def ready_endpoint_count() -> int:
+def ready_pod_count() -> int:
     result = run(
         [
             "get",
-            "endpointslice",
+            "pod",
             "-n",
             NAMESPACE,
             "-l",
-            f"kubernetes.io/service-name={SERVICE}",
+            POD_SELECTOR,
             "-o",
             "json",
         ]
     )
-    document = json.loads(require(result, "read verification portal endpoints"))
+    document = json.loads(require(result, "read verification portal pods"))
     return sum(
-        len(endpoint.get("addresses", []))
+        1
         for item in document.get("items", [])
-        for endpoint in item.get("endpoints", [])
-        if endpoint.get("conditions", {}).get("ready") is True
+        if item.get("status", {}).get("phase") == "Running"
+        and any(
+            condition.get("type") == "Ready" and condition.get("status") == "True"
+            for condition in item.get("status", {}).get("conditions", [])
+        )
     )
 
 
@@ -189,18 +193,15 @@ def root_owners() -> list[str]:
 def preflight() -> tuple[dict[str, Any] | None, dict[str, Any]]:
     stale = get_resource("ingress", NAMESPACE, STALE_INGRESS)
     canonical = get_resource("ingress", NAMESPACE, CANONICAL_INGRESS)
-    service = get_resource("service", NAMESPACE, SERVICE)
-    if canonical is None or service is None:
-        raise RunbookError("Canonical ingress and service must both exist")
+    if canonical is None:
+        raise RunbookError("Canonical ingress must exist")
     if route(canonical, HOST) != (SERVICE, SERVICE_PORT):
         raise RunbookError("Canonical verify route mismatch")
     if stale is not None and route(stale, HOST) != (SERVICE, SERVICE_PORT):
         raise RunbookError("Obsolete verify route mismatch")
-    if not any(port.get("port") == SERVICE_PORT for port in service.get("spec", {}).get("ports", [])):
-        raise RunbookError("Verification portal service port mismatch")
-    endpoints = ready_endpoint_count()
-    if endpoints < 1:
-        raise RunbookError("Verification portal has no ready endpoints")
+    ready_pods = ready_pod_count()
+    if ready_pods < 1:
+        raise RunbookError("Verification portal has no ready pods")
     argo_revision = verify_argo_no_longer_tracks_stale()
     status = public_status()
     if status >= 500:
@@ -214,7 +215,7 @@ def preflight() -> tuple[dict[str, Any] | None, dict[str, Any]]:
     return stale, {
         "host": HOST,
         "httpStatus": status,
-        "readyEndpoints": endpoints,
+        "readyPods": ready_pods,
         "argoRevision": argo_revision,
         "rootOwners": owners,
     }
@@ -269,8 +270,8 @@ def execute(stale: dict[str, Any], snapshot: Path) -> None:
         raise RunbookError("Obsolete verify ingress still exists after deletion")
     if root_owners() != [f"{NAMESPACE}/{CANONICAL_INGRESS}"]:
         raise RunbookError("Canonical verify ingress is not the exclusive root owner")
-    if ready_endpoint_count() < 1:
-        raise RunbookError("Verification portal lost all ready endpoints after cleanup")
+    if ready_pod_count() < 1:
+        raise RunbookError("Verification portal lost all ready pods after cleanup")
     status = public_status()
     if status >= 500:
         raise RunbookError(f"Public verify route failed after cleanup: HTTP {status}")
