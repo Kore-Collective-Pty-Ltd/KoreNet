@@ -186,16 +186,26 @@ def test_universal_nodes_and_settlement_have_separate_authority_layers() -> None
     assert node_template.count("SETTLEMENT_AUTHORITY, value: \"false\"") == 2
     assert settlement_values["replicaCount"] == 3
     assert settlement_values["autoscaling"]["minReplicas"] == 3
-    assert settlement_values["validation"] == {
-        "mode": "FINALIZED_ATTESTATIONS_ONLY",
-        "requiredQuorum": 2,
-        "validatorEndpoint": "http://universal-validator.universal-validators.svc.cluster.local",
-        "nodeEndpoint": "http://universal-nodes.universal-nodes.svc.cluster.local",
-    }
+    assert "validation" not in settlement_values
+    env_names = {entry["name"] for entry in settlement_values["env"]}
+    assert not env_names.intersection(
+        {
+            "UNIVERSAL_VALIDATION_MODE",
+            "UNIVERSAL_VALIDATION_REQUIRED_QUORUM",
+            "UNIVERSAL_VALIDATOR_ENDPOINT",
+            "UNIVERSAL_NODE_ENDPOINT",
+            "VALIDATOR_CONSENSUS_SIGNING_ALLOWED",
+        }
+    )
     assert "topology.kubernetes.io/zone" in settlement_deployment
     assert "maxUnavailable: 0" in settlement_deployment
     assert "@{{ .Values.image.digest }}" in settlement_deployment
     assert "minAvailable: {{ .Values.podDisruptionBudget.minAvailable }}" in settlement_pdb
+
+
+def test_dead_universal_settlement_proxy_is_removed() -> None:
+    proxy = ROOT / "KoreNet.API/Services/Interfaces/IUniversalSettlementService.cs"
+    assert not proxy.exists()
 
 
 def test_supersonic_profiles_are_runtime_enforced_throughout() -> None:
