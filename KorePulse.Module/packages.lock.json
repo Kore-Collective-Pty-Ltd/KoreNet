@@ -854,6 +854,7 @@
           "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Design": "[10.0.3, )",
+          "Microsoft.OpenApi": "[2.7.5, )",
           "Npgsql": "[10.0.0, )",
           "StackExchange.Redis": "[2.8.16, )"
         }
