@@ -40,9 +40,14 @@ def test_eternal_dragon_alone_uses_database_health_timeout() -> None:
     eternal_dragon = deployments["eternal-dragon"]["spec"]["template"]["spec"][
         "containers"
     ][0]
+    assert eternal_dragon["image"] == (
+        "korenetsacr.azurecr.io/eternal-dragon@"
+        "sha256:87facc68160503a31a9722f19ffd9e1386c0f017cd828c03f05562e5d77b1e56"
+    )
     assert eternal_dragon["readinessProbe"]["timeoutSeconds"] == 20
     assert eternal_dragon["livenessProbe"]["timeoutSeconds"] == 20
 
     bryan = deployments["bryan-module"]["spec"]["template"]["spec"]["containers"][0]
+    assert bryan["image"] == "korenetsacr.azurecr.io/bryan-module:7.7.7"
     assert bryan["readinessProbe"]["timeoutSeconds"] == 1
     assert bryan["livenessProbe"]["timeoutSeconds"] == 1
