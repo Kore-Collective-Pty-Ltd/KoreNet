@@ -33,9 +33,12 @@ def test_chart_is_digest_aware_and_preserves_8080_to_8081_contract():
     assert values["image"]["repository"] == "korenetsacr.azurecr.io/korepulse"
     assert values["image"]["digest"] == ""
     assert values["service"]["http"] == {"port": 8080, "targetPort": 8081}
+    assert values["service"]["grpc"] == {"port": 50051, "targetPort": 50051}
     assert "@{{ .Values.image.digest }}" in deployment
     assert "containerPort: {{ .Values.service.http.targetPort }}" in deployment
+    assert "containerPort: 50051" in deployment
     assert "targetPort: http" in service
+    assert "targetPort: grpc" in service
     assert "ownerNamespace: korenet" in (CHART / "values.yaml").read_text(encoding="utf-8")
     assert "ownerRelease: korenet-akskoreneet" in (CHART / "values.yaml").read_text(encoding="utf-8")
     assert 'eq (.Values.ingress.ownerNamespace' in ingress
@@ -129,6 +132,7 @@ def test_render_validation_rejects_duplicate_service_ports():
                 "spec": {
                     "ports": [
                         {"name": "http", "port": 8080, "targetPort": "http"},
+                        {"name": "grpc", "port": 50051, "targetPort": "grpc"},
                         {"name": "legacy", "port": 8081, "targetPort": "http"},
                     ]
                 },
@@ -144,7 +148,7 @@ def test_render_validation_rejects_duplicate_service_ports():
     try:
         module.validate_rendered_resources(rendered, image)
     except module.RunbookError as error:
-        assert "exactly one named http port" in str(error)
+        assert "exactly named http and grpc ports" in str(error)
     else:
         raise AssertionError("duplicate Service ports were accepted")
 
