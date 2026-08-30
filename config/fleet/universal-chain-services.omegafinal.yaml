@@ -1,0 +1,59 @@
+schema: korenet.universal-chain-services/v1
+mode: FAIL_CLOSED
+services:
+  - chain: bitcoin
+    role: FULL_RPC_NODE
+    consensusSigning: false
+    status: BLOCKED_IMAGE_REBUILD
+    implementationPath: Infrastructure/docker/kbtcnode/Dockerfile
+    serviceName: korenet-akskoreneet-bitcoin-node.korenet.svc.cluster.local
+    blocker: Tracked non-root image build fails official checksum verification; live legacy image calls usermod and CrashLoops.
+  - chain: ethereum
+    role: EXECUTION_AND_CONSENSUS_NODE
+    consensusSigning: false
+    status: BLOCKED_MISSING_NATIVE_CLIENT
+    implementationPath: null
+    serviceName: null
+    blocker: Existing ethereum-node chart runs korenet-api rather than an execution client plus consensus client.
+  - chain: korechain
+    role: NATIVE_AUTHORITY_NODE
+    consensusSigning: true
+    status: BLOCKED_GENESIS_BOOTSTRAP
+    implementationPath: Infrastructure/helm/korenet-umbrella/charts/korechain-besu
+    serviceName: korechain-besu.korenet.svc.cluster.local
+    blocker: Besu signer and genesis bootstrap evidence are not complete.
+  - chain: binance_smart_chain
+    role: FULL_RPC_NODE
+    consensusSigning: false
+    status: BLOCKED_MISSING_NATIVE_CLIENT
+    implementationPath: null
+    serviceName: null
+    blocker: No canonical native BSC client chart exists.
+  - chain: polygon
+    role: FULL_RPC_NODE
+    consensusSigning: false
+    status: BLOCKED_MISSING_NATIVE_CLIENT
+    implementationPath: null
+    serviceName: null
+    blocker: No canonical Bor and Heimdall client chart exists.
+  - chain: tron
+    role: FULL_RPC_NODE
+    consensusSigning: false
+    status: BLOCKED_MISSING_NATIVE_CLIENT
+    implementationPath: null
+    serviceName: null
+    blocker: No canonical native Tron client chart exists.
+  - chain: avalanche
+    role: FULL_RPC_NODE
+    consensusSigning: false
+    status: BLOCKED_MISSING_NATIVE_CLIENT
+    implementationPath: null
+    serviceName: null
+    blocker: No canonical AvalancheGo client chart exists.
+  - chain: arbitrum_one
+    role: FULL_RPC_NODE
+    consensusSigning: false
+    status: BLOCKED_MISSING_NATIVE_CLIENT
+    implementationPath: null
+    serviceName: null
+    blocker: No canonical Nitro node chart with an Ethereum L1 dependency exists.
