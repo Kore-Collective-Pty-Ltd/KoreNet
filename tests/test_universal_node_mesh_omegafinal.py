@@ -255,9 +255,13 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert "build-candidates" in workflow
     assert "inputs.imageTag" not in workflow
     assert "SOURCE_REVISION: ${{ github.sha }}" in workflow
-    assert "az acr manifest show-metadata" in workflow
+    assert "az acr manifest show-metadata" not in workflow
+    assert "az acr task show-run" in workflow
     assert "build_and_wait korebtc-node Dockerfile ." in workflow
-    assert 'universal-validator korebtc-node' in workflow
+    assert "UNIVERSAL_CORE_RUN_ID" in workflow
+    assert "UNIVERSAL_NODE_RUN_ID" in workflow
+    assert "UNIVERSAL_VALIDATOR_RUN_ID" in workflow
+    assert "BITCOIN_RUN_ID" in workflow
     assert "actions/upload-artifact@v4" in workflow
     assert "sha256sum" not in workflow
     assert "Get-FileHash" not in workflow
@@ -280,8 +284,10 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert "ACR_RUNS_PATH" in workflow
     assert "az acr build --registry" not in workflow
     assert "[[ \"${digest}\" =~ ^sha256:[a-f0-9]{64}$ ]]" in workflow
-    assert '--name "${repository}@${digest}"' in workflow
-    assert 'test "${round_trip}" = "${digest}"' in workflow
+    assert 'test "${remote_repository}" = "${repository}"' in workflow
+    assert 'test "${remote_tag}" = "${SOURCE_REVISION}"' in workflow
+    assert 'test "${status}" = Succeeded' in workflow
+    assert "record-receipt" in workflow
     assert "json.dumps(receipt" in workflow
     assert "printf '{\"sourceRevision\"" not in workflow
     assert "environment: ${{ vars.UNIVERSAL_MESH_BUILD_ENVIRONMENT }}" in workflow
