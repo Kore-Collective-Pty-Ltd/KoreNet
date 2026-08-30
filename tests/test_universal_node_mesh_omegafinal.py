@@ -256,6 +256,8 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert "inputs.imageTag" not in workflow
     assert "SOURCE_REVISION: ${{ github.sha }}" in workflow
     assert "az acr manifest show-metadata" in workflow
+    assert '--image "korebtc-node:${SOURCE_REVISION}" Infrastructure/docker/kbtcnode' in workflow
+    assert 'universal-validator korebtc-node' in workflow
     assert "actions/upload-artifact@v4" in workflow
     assert "sha256sum" not in workflow
     assert "Get-FileHash" not in workflow
@@ -340,6 +342,15 @@ def test_native_chain_services_are_explicit_and_fail_closed() -> None:
     assert services["korechain"]["role"] == "NATIVE_AUTHORITY_NODE"
     assert services["korechain"]["status"] == "BLOCKED_GENESIS_BOOTSTRAP"
     assert all(service["status"] != "READY" for service in services.values())
+
+
+def test_bitcoin_candidate_uses_upstream_release_manifest_without_embedded_hash() -> None:
+    dockerfile = (ROOT / "Infrastructure/docker/kbtcnode/Dockerfile").read_text()
+    assert "SHA256SUMS.selected" in dockerfile
+    assert 'grep "  ${BITCOIN_ARCHIVE}$"' in dockerfile
+    assert "sha256sum --check --status SHA256SUMS.selected" in dockerfile
+    assert "BITCOIN_SHA256=" not in dockerfile
+    assert "4f2cdb3b012edab" not in dockerfile
 
 
 def test_live_image_validation_binds_references_to_remote_registry(monkeypatch) -> None:
