@@ -60,7 +60,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.action == 'build-candidates'
     needs: validate
     runs-on: self-hosted
-    environment: production-build
+    environment: ${{ vars.UNIVERSAL_MESH_BUILD_ENVIRONMENT }}
     steps:
       - uses: actions/checkout@v4
       - name: Verify candidate-build gate
