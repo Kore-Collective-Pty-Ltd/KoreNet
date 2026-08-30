@@ -77,13 +77,56 @@ jobs:
       - name: Build immutable candidate images
         env:
           ACR_NAME: ${{ vars.ACR_NAME }}
+          ACR_BUILD_TIMEOUT_SECONDS: ${{ vars.UNIVERSAL_MESH_ACR_BUILD_TIMEOUT_SECONDS }}
           SOURCE_REVISION: ${{ github.sha }}
         run: |
+          set -euo pipefail
           test -n "${ACR_NAME}"
-          az acr build --registry "${ACR_NAME}" --file Infrastructure/docker/Dockerfile.universal-core --image "universal-core:${SOURCE_REVISION}" .
-          az acr build --registry "${ACR_NAME}" --file Infrastructure/docker/Dockerfile.universal-node --image "universal-node:${SOURCE_REVISION}" .
-          az acr build --registry "${ACR_NAME}" --file Infrastructure/blockchain/Dockerfile.universal-validator --image "universal-validator:${SOURCE_REVISION}" .
-          az acr build --registry "${ACR_NAME}" --file Dockerfile --image "korebtc-node:${SOURCE_REVISION}" Infrastructure/docker/kbtcnode
+          [[ "${ACR_BUILD_TIMEOUT_SECONDS}" =~ ^[1-9][0-9]*$ ]]
+          ACR_RUNS_PATH="${RUNNER_TEMP}/universal-mesh-acr-runs.tsv"
+          : > "${ACR_RUNS_PATH}"
+
+          build_and_wait() {
+            local repository="$1"
+            local dockerfile="$2"
+            local context="$3"
+            local run_id status deadline
+            run_id="$(az acr build \
+              --registry "${ACR_NAME}" \
+              --file "${dockerfile}" \
+              --image "${repository}:${SOURCE_REVISION}" \
+              --no-logs \
+              --no-wait \
+              --query runId \
+              --output tsv \
+              "${context}")"
+            [[ "${run_id}" =~ ^[A-Za-z0-9]+$ ]]
+            printf '%s\t%s\n' "${repository}" "${run_id}" >> "${ACR_RUNS_PATH}"
+            deadline=$((SECONDS + ACR_BUILD_TIMEOUT_SECONDS))
+            while (( SECONDS < deadline )); do
+              status="$(az acr task show-run \
+                --registry "${ACR_NAME}" \
+                --run-id "${run_id}" \
+                --query status \
+                --output tsv)"
+              case "${status}" in
+                Succeeded) return 0 ;;
+                Failed|Canceled|Error|Timeout)
+                  echo "ACR build ${run_id} for ${repository} ended with ${status}" >&2
+                  return 1
+                  ;;
+              esac
+              sleep 15
+            done
+            echo "ACR build ${run_id} for ${repository} exceeded configured timeout" >&2
+            return 1
+          }
+
+          build_and_wait universal-core Infrastructure/docker/Dockerfile.universal-core .
+          build_and_wait universal-node Infrastructure/docker/Dockerfile.universal-node .
+          build_and_wait universal-validator Infrastructure/blockchain/Dockerfile.universal-validator .
+          build_and_wait korebtc-node Dockerfile Infrastructure/docker/kbtcnode
+          echo "ACR_RUNS_PATH=${ACR_RUNS_PATH}" >> "${GITHUB_ENV}"
       - name: Record image digests
         env:
           ACR_NAME: ${{ vars.ACR_NAME }}
@@ -95,6 +138,7 @@ jobs:
           test -n "${login_server}"
           receipt_dir="${RUNNER_TEMP}/universal-mesh-receipt"
           mkdir -p "${receipt_dir}"
+          test -s "${ACR_RUNS_PATH}"
           for repository in universal-core universal-node universal-validator korebtc-node; do
             digest="$(az acr manifest show-metadata --registry "${ACR_NAME}" --name "${repository}:${SOURCE_REVISION}" --query digest -o tsv)"
             [[ "${digest}" =~ ^sha256:[a-f0-9]{64}$ ]]
@@ -110,9 +154,16 @@ jobs:
 
           receipt_dir = Path(os.environ["RECEIPT_DIR"])
           repositories = ("universal-core", "universal-node", "universal-validator", "korebtc-node")
+            run_ids = dict(
+              line.split("\t", 1)
+              for line in Path(os.environ["ACR_RUNS_PATH"]).read_text(encoding="utf-8").splitlines()
+            )
+            if set(run_ids) != set(repositories):
+              raise RuntimeError("ACR run receipt does not contain every candidate repository")
           receipt = {
               "sourceRevision": os.environ["SOURCE_REVISION"],
               "deploymentPerformed": False,
+              "buildRuns": run_ids,
               "images": {
                   repository: (receipt_dir / f"{repository}.ref").read_text(encoding="utf-8").strip()
                   for repository in repositories
