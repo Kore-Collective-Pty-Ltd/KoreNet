@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-korevaults
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-korevaults
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-korevaults
+  template:
+    metadata:
+      labels:
+        app: mcp-korevaults
+        app.kubernetes.io/name: mcp-korevaults
+        azure.workload.identity/use: "true"
+    spec:
+      # The shared service account disables the default token mount. This pod
+      # explicitly enables the projected token required by Azure Workload Identity.
+      automountServiceAccountToken: true
+      serviceAccountName: mcp-readonly-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp-korevaults
+          image: korenetsacr.azurecr.io/mcp/korevaults@sha256:14f2f6818224446f8b3f8fe2f49af3c208e9646b771da70c340d97200f3e7fd8
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: health
+              containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: mcp-readonly-config
+          env:
+            - name: KORENET_API_SCOPE
+              value: api://korenet-production/.default
+            - name: KORENET_SOURCE_ID
+              value: mcp-korevaults
+            - name: KORENET_SOURCE_ALLOWLIST
+              value: mcp-korevaults
+            - name: KORENET_CLIENT_CERT_FILE
+              value: /var/run/secrets/korenet-mtls/tls.crt
+            - name: KORENET_CLIENT_KEY_FILE
+              value: /var/run/secrets/korenet-mtls/tls.key
+            - name: KORENET_CA_FILE
+              value: /var/run/secrets/korenet-mtls/ca.crt
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kore-lick-hmac
+                  key: KORE_LICK_HMAC_KEY
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          startupProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            periodSeconds: 5
+            failureThreshold: 30
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: korenet-client-mtls
+              mountPath: /var/run/secrets/korenet-mtls
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: korenet-client-mtls
+          secret:
+            secretName: mcp-korevaults-mtls
