@@ -25,7 +25,11 @@ spec:
       {{- end }}
       containers:
         - name: {{ $mod.name }}
+          {{- if $mod.digest }}
+          image: "{{ $.Values.registry }}/{{ $mod.image }}@{{ $mod.digest }}"
+          {{- else }}
           image: "{{ $.Values.registry }}/{{ $mod.image }}:{{ $.Values.tag }}"
+          {{- end }}
           imagePullPolicy: {{ $.Values.pullPolicy }}
           ports:
             - name: http
