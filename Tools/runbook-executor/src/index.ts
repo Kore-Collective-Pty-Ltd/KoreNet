@@ -284,6 +284,7 @@ const PORTAL_PACK_AUTH_ROLLOUT_RUNBOOK_ID =
   'RB-PORTAL-PACK-AUTH-ROLLOUT-001';
 const CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID =
   'RB-CRM-BENJII-SEARCH-ROLLOUT-001';
+const HEALTH_RESTART_RUNBOOK_ID = 'RB-HEALTH-RESTART-001';
 const ARGO_APPSET_MULTICLUSTER_RELEASE_RUNBOOK_ID =
   'RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001';
 const OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID =
@@ -3779,6 +3780,25 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Rolls out the fix for the unauthenticated welcome-pack credential download. Requires an immutable korenet-portal digest (a minimal overlay on the running digest, NOT a rebuild from main), gates on portal home still 200 AND anonymous pack download 404, and restores the exact prior Deployment revision on failure.',
+  },
+  {
+    runbookId: HEALTH_RESTART_RUNBOOK_ID,
+    title: 'Bitcoin StatefulSet Stale Pod Recovery',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_HEALTH_RESTART', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['serviceId', 'reason'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-HEALTH-RESTART-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Fixed-scope recovery for the stale korenet Bitcoin StatefulSet pod. Validates the pending controller revision and bound PVC identity, deletes only ordinal pod 0, and verifies the replacement revision, readiness, and unchanged PVC.',
   },
   {
     runbookId: CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID,
@@ -7484,6 +7504,25 @@ function createMcpServer(): McpServer {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
         });
         throw new Error(`[RUNBOOK] ${KORENET_CLOUD_M365_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). Review M365, ingress ownership, and rollback diagnostics.`);
+      }
+    } else if (runbookId === HEALTH_RESTART_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_health_restart_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters,
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(HEALTH_RESTART_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${HEALTH_RESTART_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). Review stale pod revision and PVC preservation evidence.`);
       }
     } else if (runbookId === KOREBANK_SITE_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchKoreBankSiteRolloutRunbook(
