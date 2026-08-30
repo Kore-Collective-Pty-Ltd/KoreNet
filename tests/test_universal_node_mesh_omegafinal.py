@@ -435,6 +435,29 @@ def test_bitcoin_candidate_uses_upstream_release_manifest_without_embedded_hash(
     assert "4f2cdb3b012edab" not in dockerfile
 
 
+def test_bitcoin_chart_uses_verified_immutable_candidate() -> None:
+    expected_digest = (
+        "sha256:a05685718d8606fc62b107f434d22fe9c2de7c0dd285e1b65fb2a5d6d77133a9"
+    )
+    paths = (
+        "Infrastructure/helm/korenet-umbrella/charts/bitcoin-node/values.yaml",
+        "Infrastructure/helm/korenet-umbrella/values-prod.yaml",
+        "Infrastructure/helm/korenet-umbrella/values-eastus.yaml",
+    )
+    for path in paths:
+        values = yaml.safe_load((ROOT / path).read_text())
+        image = values["image"] if path.endswith("charts/bitcoin-node/values.yaml") else values["bitcoin-node"]["image"]
+        assert image["repository"] == "korenetsacr.azurecr.io/korebtc-node"
+        assert image["tag"] == ""
+        assert image["digest"] == expected_digest
+
+    template = (
+        ROOT
+        / "Infrastructure/helm/korenet-umbrella/charts/bitcoin-node/templates/deployment.yaml"
+    ).read_text()
+    assert "@{{ .Values.image.digest }}" in template
+
+
 def test_live_image_validation_binds_references_to_remote_registry(monkeypatch) -> None:
     renderer = load_renderer()
     digest = "sha256:" + "a" * 64
