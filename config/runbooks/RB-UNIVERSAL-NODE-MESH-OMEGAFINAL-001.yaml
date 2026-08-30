@@ -42,9 +42,8 @@ intent:
   universalSettlement:
     replicas: 3
     minimumAvailable: 2
-    validationInput: FINALIZED_ATTESTATIONS_ONLY
-    requiredQuorum: 2
-    consensusSigningAllowed: false
+    validationIntegrationStatus: BLOCKED_MISSING_IMPLEMENTATION
+    executionAuthority: SEPARATE_GOVERNED_SERVICE
   supersonic:
     requiredThroughout: true
     readinessEnforced: true
@@ -61,7 +60,7 @@ invariants:
   - Graph fan-out is downstream through Graph Agent events; node identities receive no broad Graph grant
   - every declared mainnet needs a non-placeholder endpoint and adapter-specific identity validation
   - universal validators observe finality and emit attestations; they never sign external-chain consensus blocks
-  - universal settlement consumes finalized quorum attestations and remains subject to human RBAC and maker-checker controls
+  - universal settlement remains separately governed; no validation-attestation integration may be claimed until implemented and tested
   - every universal core, node, and validator fails readiness when its role-specific Supersonic profile is absent or invalid
   - every image is referenced by immutable digest in the execution envelope
   - every region reaches its declared Ready replica count before the next phase
@@ -142,3 +141,4 @@ blockers:
   - all six selected regional clusters currently report networkPolicy=none
   - Australia East requires the declared uvcore dedicated user pool before scheduling
   - twelve additional 16Ti Premium_ZRS claims require quota and provisionability validation in six regions
+  - universal settlement does not yet consume universal validator attestations; inert configuration is forbidden
