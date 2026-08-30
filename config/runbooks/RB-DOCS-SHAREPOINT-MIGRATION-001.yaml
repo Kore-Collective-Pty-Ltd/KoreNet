@@ -1,0 +1,54 @@
+runbookId: RB-DOCS-SHAREPOINT-MIGRATION-001
+version: "1.0.0"
+status: PROPOSED_NOT_REGISTERED
+title: Generated Documents to SharePoint Migration
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DOCS-SHAREPOINT-MIGRATION-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  failClosed: true
+
+scope:
+  sourceTrees: [artifacts/, evidence/]
+  externalPathsAllowed: false
+  sharePointSite: https://4one7.sharepoint.com/sites/Docs
+  docsPortal: https://docs.korenet.cloud
+  retainedInGit:
+    - architecture and engineering documentation
+    - runbook and governance specifications
+    - documentation consumed by builds or tests
+
+implementation:
+  script: Scripts/migrate_static_to_sharepoint.py
+  authentication: DefaultAzureCredential
+  dryRun: [python, Scripts/migrate_static_to_sharepoint.py, --dry-run, --generated-only]
+  execute:
+    - python
+    - Scripts/migrate_static_to_sharepoint.py
+    - --generated-only
+    - --receipt
+    - /var/korenet/receipts/docs-sharepoint-migration.json
+
+verification:
+  - trackedGeneratedFilesOnly
+  - sharepointItemIdPresent
+  - sharepointWebUrlPresent
+  - remoteSizeMatchesLocalSize
+  - zeroFailedUploads
+  - receiptOutsideRepository
+
+removal:
+  automatic: false
+  requirement: A separate reviewed PR may remove only paths present in the verified receipt.
+
+registration:
+  executorRegistered: false
+  executable: false
+  blocker: Add a reviewed executor registration and handler before execution.
