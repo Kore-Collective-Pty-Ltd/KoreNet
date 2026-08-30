@@ -13,11 +13,16 @@ namespace KoreNet.API.Controllers;
 public sealed class NostroBodyVaultIdController : ControllerBase
 {
     private readonly INostroAccountService _nostroService;
+    private readonly INostroPartialFundingRecoveryService _recoveryService;
     private readonly IAuditTrail _auditTrail;
 
-    public NostroBodyVaultIdController(INostroAccountService nostroService, IAuditTrail auditTrail)
+    public NostroBodyVaultIdController(
+        INostroAccountService nostroService,
+        INostroPartialFundingRecoveryService recoveryService,
+        IAuditTrail auditTrail)
     {
         _nostroService = nostroService;
+        _recoveryService = recoveryService;
         _auditTrail = auditTrail;
     }
 
@@ -108,6 +113,40 @@ public sealed class NostroBodyVaultIdController : ControllerBase
         var response = await _nostroService.ExecuteNostroFundingDepositAsync(request);
 
         return Ok(response);
+    }
+
+    [HttpPost("funding/recover-partial-credit")]
+    public async Task<IActionResult> RecoverPartialFundingCredit(
+        [FromBody] NostroPartialFundingRecoveryRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await _recoveryService.RecoverAsync(request, cancellationToken);
+            await _auditTrail.LogAsync("NostroPartialFundingCreditRecovered", new
+            {
+                result.TransactionId,
+                result.PaymentId,
+                result.Uetr,
+                request.SourceVaultId,
+                request.TargetNostroAccountId,
+                request.Amount,
+                request.Currency,
+                result.SourceBalance,
+                result.TargetBalance,
+                result.AlreadyRecovered
+            });
+
+            return Ok(result);
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(new { message = exception.Message });
+        }
+        catch (InvalidOperationException exception)
+        {
+            return Conflict(new { message = exception.Message });
+        }
     }
 }
 
