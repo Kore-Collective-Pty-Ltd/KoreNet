@@ -21,9 +21,7 @@ COPY --from=publish /app/publish .
 RUN apt-get update && apt-get install -y \
     curl \
     ca-certificates \
-    && rm -rf /var/lib/apt/lists/* \
-    && addgroup --system --gid 10001 korenet \
-    && adduser --system --uid 10001 --ingroup korenet korenet
+    && rm -rf /var/lib/apt/lists/*
 
 # Set environment variables
 ENV ASPNETCORE_ENVIRONMENT=Production
