@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[3]
 ALLOCATION_PATH = ROOT / "config/fleet/universal-validator-regional-allocation.omegafinal.json"
 CATALOGUE_PATH = ROOT / "Infrastructure/blockchain/mainnets-109.yaml"
 RUNTIME_CONFIG_PATH = ROOT / "config/fleet/universal-node-runtime.omegafinal.yaml"
+CHAIN_SERVICES_PATH = ROOT / "config/fleet/universal-chain-services.omegafinal.yaml"
 CENTRAL_TEMPLATE_PATH = ROOT / "Infrastructure/blockchain/universal-node-mesh-omegafinal.template.yaml"
 REGIONAL_TEMPLATE_PATH = ROOT / "Infrastructure/blockchain/universal-validator-regional.template.yaml"
 REGIONAL_CORE_ALLOCATION_PATH = ROOT / "config/fleet/universal-core-regional-allocation.omegafinal.json"
@@ -33,6 +34,10 @@ IMAGE_REFERENCE_PATTERN = re.compile(
 )
 EXPECTED_VALIDATORS = 77
 REQUESTED_MAINNETS = 109
+REQUIRED_NATIVE_SERVICES = {
+    "bitcoin", "ethereum", "korechain", "binance_smart_chain",
+    "polygon", "tron", "avalanche", "arbitrum_one",
+}
 EXPECTED_REGIONAL_CORE_GROUPS = 6
 EXPECTED_REGIONAL_CORE_REPLICAS = 6
 EXPECTED_REGIONAL_NODE_REPLICAS = 42
@@ -79,6 +84,37 @@ def load_runtime_config() -> dict[str, Any]:
         if int(profile["parallelism"]) < 1 or int(profile["cacheMiB"]) < 512:
             raise ValueError(f"Supersonic profile is undersized: {name}")
     return config
+
+
+def validate_chain_services() -> tuple[list[dict[str, Any]], list[str]]:
+    catalogue = yaml.safe_load(CHAIN_SERVICES_PATH.read_text(encoding="utf-8"))
+    if not isinstance(catalogue, dict) or catalogue.get("schema") != "korenet.universal-chain-services/v1":
+        return [], ["universal chain service catalogue schema is invalid"]
+    if catalogue.get("mode") != "FAIL_CLOSED":
+        return [], ["universal chain service catalogue must be fail-closed"]
+    services = catalogue.get("services")
+    if not isinstance(services, list):
+        return [], ["universal chain service catalogue has no services"]
+    names = [service.get("chain") for service in services if isinstance(service, dict)]
+    blockers: list[str] = []
+    if len(names) != len(set(names)):
+        blockers.append("universal chain service catalogue contains duplicate chains")
+    missing = REQUIRED_NATIVE_SERVICES.difference(names)
+    if missing:
+        blockers.append(f"universal chain service catalogue is missing: {', '.join(sorted(missing))}")
+    for service in services:
+        if not isinstance(service, dict):
+            blockers.append("universal chain service catalogue contains an invalid record")
+            continue
+        chain = service.get("chain")
+        status = service.get("status")
+        if status != "READY":
+            detail = service.get("blocker") or "blocker detail is missing"
+            blockers.append(f"chain service {chain} is not ready: {status} ({detail})")
+            continue
+        if not service.get("implementationPath") or not service.get("serviceName"):
+            blockers.append(f"chain service {chain} claims READY without implementation and service identity")
+    return services, blockers
 
 
 def validate_inputs(allocation: dict[str, Any], catalogue: dict[str, Any]) -> list[str]:
@@ -316,7 +352,9 @@ def render(args: argparse.Namespace) -> dict[str, Any]:
     allocation, catalogue, catalogue_text, central_template, regional_template = load_inputs()
     regional_core_allocation, regional_core_template = load_regional_core_inputs()
     runtime_config = load_runtime_config()
+    chain_services, chain_service_blockers = validate_chain_services()
     blockers = validate_inputs(allocation, catalogue)
+    blockers.extend(chain_service_blockers)
     blockers.extend(validate_regional_core_allocation(regional_core_allocation))
     live_clusters: dict[str, dict[str, Any]] | None = None
     if args.live_discovery:
@@ -418,6 +456,8 @@ def render(args: argparse.Namespace) -> dict[str, Any]:
         "regionalClusters": len(rendered_regions),
         "declaredMainnets": len(catalogue.get("mainnets", [])),
         "requestedMainnets": REQUESTED_MAINNETS,
+        "nativeChainServices": len(chain_services),
+        "readyNativeChainServices": sum(service.get("status") == "READY" for service in chain_services),
         "regionalCoreGroups": len(rendered_core_groups),
         "regionalCoreReplicas": len(rendered_core_groups),
         "regionalUniversalNodeReplicas": len(rendered_core_groups) * 7,
