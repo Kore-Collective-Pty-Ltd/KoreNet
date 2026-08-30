@@ -118,6 +118,8 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(tmp_path: P
     assert report["regionalClusters"] == 38
     assert report["declaredMainnets"] == 99
     assert report["requestedMainnets"] == 109
+    assert report["nativeChainServices"] == 8
+    assert report["readyNativeChainServices"] == 0
     assert report["regionalCoreGroups"] == 6
     assert report["regionalCoreReplicas"] == 6
     assert report["regionalUniversalNodeReplicas"] == 42
@@ -126,6 +128,8 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(tmp_path: P
     assert any("quorum has no verified RPC endpoint" in blocker for blocker in report["blockers"])
     assert any("hyperledger_besu has no verified RPC endpoint" in blocker for blocker in report["blockers"])
     assert any("uses cluster-local endpoint bitcoin-validator" in blocker for blocker in report["blockers"])
+    assert any("chain service bitcoin is not ready: BLOCKED_IMAGE_REBUILD" in blocker for blocker in report["blockers"])
+    assert any("chain service ethereum is not ready: BLOCKED_MISSING_NATIVE_CLIENT" in blocker for blocker in report["blockers"])
 
     manifests = sorted(tmp_path.glob("*.yaml"))
     assert len(manifests) == 45
@@ -317,6 +321,25 @@ def test_renderer_uses_remote_digests_and_configured_runtime_values() -> None:
     assert "korenetsacr.azurecr.io" not in renderer
     for literal in runtime["endpoints"].values():
         assert str(literal) not in templates
+
+
+def test_native_chain_services_are_explicit_and_fail_closed() -> None:
+    catalogue = yaml.safe_load(
+        (ROOT / "config/fleet/universal-chain-services.omegafinal.yaml").read_text()
+    )
+    services = {service["chain"]: service for service in catalogue["services"]}
+    assert catalogue["mode"] == "FAIL_CLOSED"
+    assert set(services) == {
+        "bitcoin", "ethereum", "korechain", "binance_smart_chain",
+        "polygon", "tron", "avalanche", "arbitrum_one",
+    }
+    assert services["bitcoin"]["role"] == "FULL_RPC_NODE"
+    assert services["bitcoin"]["consensusSigning"] is False
+    assert services["ethereum"]["status"] == "BLOCKED_MISSING_NATIVE_CLIENT"
+    assert services["ethereum"]["implementationPath"] is None
+    assert services["korechain"]["role"] == "NATIVE_AUTHORITY_NODE"
+    assert services["korechain"]["status"] == "BLOCKED_GENESIS_BOOTSTRAP"
+    assert all(service["status"] != "READY" for service in services.values())
 
 
 def test_live_image_validation_binds_references_to_remote_registry(monkeypatch) -> None:
