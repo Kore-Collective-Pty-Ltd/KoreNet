@@ -318,6 +318,8 @@ def test_universal_runtime_images_require_injected_configuration() -> None:
     )
     assert all(value not in content for content in contents for value in prohibited)
     assert all("USER 10001:10001" in content for content in contents)
+    assert all("addgroup" not in content for content in contents)
+    assert all("adduser" not in content for content in contents)
     assert "ENV NODE_ROLE=universal-core" in contents[0]
     assert "ENV NODE_ROLE=universal-node" in contents[1]
     assert "ENV NODE_ROLE=universal-validator" in contents[2]

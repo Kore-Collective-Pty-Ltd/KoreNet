@@ -26,8 +26,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     jq \
     netcat-openbsd \
     && rm -rf /var/lib/apt/lists/* \
-    && addgroup --system --gid 10001 korenet \
-    && adduser --system --uid 10001 --ingroup korenet korenet \
     && mkdir -p /var/lib/bitcoin \
     /var/lib/ethereum \
     /var/lib/bsc \
