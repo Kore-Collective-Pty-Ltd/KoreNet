@@ -105,6 +105,7 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(tmp_path: P
     args = SimpleNamespace(
         client_id="12345678-1234-4234-8234-123456789abc",
         koreid="KID-NODE-UNIVERSAL-20260822-ABCDEF0123456789",
+        acr_name="registryname",
         core_image="korenetsacr.azurecr.io/universal-core@sha256:" + "1" * 64,
         node_image="korenetsacr.azurecr.io/universal-node@sha256:" + "2" * 64,
         validator_image="korenetsacr.azurecr.io/universal-validator@sha256:" + "3" * 64,
@@ -244,6 +245,13 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert "actions/upload-artifact@v4" in workflow
     assert "sha256sum" not in workflow
     assert "Get-FileHash" not in workflow
+    assert "hashlib" not in workflow
+    assert "ACR_NAME: ${{ vars.ACR_NAME }}" in workflow
+    assert "[[ \"${digest}\" =~ ^sha256:[a-f0-9]{64}$ ]]" in workflow
+    assert '--name "${repository}@${digest}"' in workflow
+    assert 'test "${round_trip}" = "${digest}"' in workflow
+    assert "json.dumps(receipt" in workflow
+    assert "printf '{\"sourceRevision\"" not in workflow
     assert "production-build" in workflow
     assert "Infrastructure/helm/korenet-umbrella/charts/universal-settlement/**" in workflow
     assert "ubuntu-latest" not in workflow
@@ -279,14 +287,51 @@ def test_renderer_uses_remote_digests_and_configured_runtime_values() -> None:
     )
 
     assert runtime["schema"] == "korenet.universal-node-runtime/v1"
+    assert runtime["registry"] == {
+        "environmentVariable": "ACR_NAME",
+        "requireRemoteDigest": True,
+    }
     assert "--core-image" in renderer
     assert "--node-image" in renderer
     assert "--validator-image" in renderer
+    assert "--acr-name" in renderer
+    assert '"--query", "loginServer"' in renderer
+    assert "if registry != login_server" in renderer
     assert "--image-tag" not in renderer
-    assert "validate_live_images((args.core_image, args.node_image, args.validator_image))" in renderer
+    assert "validate_live_images(args.acr_name, (args.core_image, args.node_image, args.validator_image))" in renderer
     assert "__UNIVERSAL_IMAGE_TAG__" not in templates
     assert "korenetsacr.azurecr.io/universal-core:" not in templates
     assert "korenetsacr.azurecr.io/universal-node:" not in templates
     assert "korenetsacr.azurecr.io/universal-validator:" not in templates
+    assert "korenetsacr.azurecr.io" not in renderer
     for literal in runtime["endpoints"].values():
         assert str(literal) not in templates
+
+
+def test_live_image_validation_binds_references_to_remote_registry(monkeypatch) -> None:
+    renderer = load_renderer()
+    digest = "sha256:" + "a" * 64
+    calls: list[list[str]] = []
+
+    def run(command, **_kwargs):
+        calls.append(command)
+        if command[2:4] == ["show", "--name"]:
+            return SimpleNamespace(returncode=0, stdout="trusted.azurecr.io\n")
+        return SimpleNamespace(returncode=0, stdout=f"{digest}\n")
+
+    monkeypatch.setattr(renderer, "azure_cli", lambda: "az")
+    monkeypatch.setattr(renderer.subprocess, "run", run)
+
+    references = tuple(
+        f"trusted.azurecr.io/{repository}@{digest}"
+        for repository in ("universal-core", "universal-node", "universal-validator")
+    )
+    assert renderer.validate_live_images("trusted", references) == []
+    assert len(calls) == 4
+
+    calls.clear()
+    mismatched = tuple(reference.replace("trusted.azurecr.io", "other.azurecr.io") for reference in references)
+    blockers = renderer.validate_live_images("trusted", mismatched)
+    assert len(blockers) == 3
+    assert all("does not match trusted" in blocker for blocker in blockers)
+    assert len(calls) == 1

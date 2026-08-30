@@ -1,4 +1,7 @@
 schema: korenet.universal-node-runtime/v1
+registry:
+  environmentVariable: ACR_NAME
+  requireRemoteDigest: true
 endpoints:
   workflowEngine: https://api.korenet.cloud
   serviceBusNamespace: korenet-servicebus.servicebus.windows.net
