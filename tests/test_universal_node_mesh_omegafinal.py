@@ -269,6 +269,8 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert "--query runId" not in workflow
     assert "Queued a build with ID:" in workflow
     assert "[[ \"${run_id}\" =~ ^[A-Za-z0-9]+$ ]]" in workflow
+    assert "git archive --format=tar HEAD" in workflow
+    assert 'pushd "${DOTNET_CONTEXT}"' in workflow
     assert "az acr task show-run" in workflow
     assert "buildRuns" in workflow
     assert "ACR_RUNS_PATH" in workflow
@@ -297,6 +299,28 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert runbook["intent"]["regionalCoreGroups"]["coreNodes"] == 6
     assert runbook["intent"]["regionalCoreGroups"]["universalNodes"] == 42
     assert runbook["intent"]["regionalCoreGroups"]["totalStorage"] == "192Ti"
+
+
+def test_universal_runtime_images_require_injected_configuration() -> None:
+    dockerfiles = [
+        ROOT / "Infrastructure/docker/Dockerfile.universal-core",
+        ROOT / "Infrastructure/docker/Dockerfile.universal-node",
+        ROOT / "Infrastructure/blockchain/Dockerfile.universal-validator",
+    ]
+    contents = [path.read_text() for path in dockerfiles]
+    prohibited = (
+        "_RPC_URL=",
+        "_WS_URL=",
+        "SUPERSONIC_SYNC=",
+        "_FAST_SYNC=",
+        "MULTI_CHAIN_SYNC=",
+        "/v2/demo",
+    )
+    assert all(value not in content for content in contents for value in prohibited)
+    assert all("USER 10001:10001" in content for content in contents)
+    assert "ENV NODE_ROLE=universal-core" in contents[0]
+    assert "ENV NODE_ROLE=universal-node" in contents[1]
+    assert "ENV NODE_ROLE=universal-validator" in contents[2]
 
 
 def test_renderer_uses_remote_digests_and_configured_runtime_values() -> None:
