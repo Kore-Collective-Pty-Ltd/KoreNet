@@ -53,11 +53,28 @@ app.MapGet("/readyz", async (
     var dataPath = Environment.GetEnvironmentVariable("UNIVERSAL_DATA_PATH");
     var cataloguePath = Environment.GetEnvironmentVariable("MAINNET_CATALOG_PATH");
     var koreId = Environment.GetEnvironmentVariable("NODE_KOREID");
+    var nodeRole = Environment.GetEnvironmentVariable("NODE_ROLE");
+    var supersonicEnabled = Environment.GetEnvironmentVariable("SUPERSONIC_ENABLED");
+    var supersonicProfile = Environment.GetEnvironmentVariable("SUPERSONIC_PROFILE");
+    var expectedSupersonicProfile = nodeRole switch
+    {
+        "universal-core" => "CORE_ARCHIVE",
+        "universal-node" => "RPC_FINALITY",
+        "universal-validator" => "ATTESTATION",
+        _ => null
+    };
     var missing = new List<string>();
     if (string.IsNullOrWhiteSpace(workflowEndpoint)) missing.Add("WORKFLOW_ENGINE_ENDPOINT");
     if (string.IsNullOrWhiteSpace(koreId)) missing.Add("NODE_KOREID");
     if (string.IsNullOrWhiteSpace(dataPath) || !Directory.Exists(dataPath)) missing.Add("UNIVERSAL_DATA_PATH");
     if (string.IsNullOrWhiteSpace(cataloguePath) || !File.Exists(cataloguePath)) missing.Add("MAINNET_CATALOG_PATH");
+    if (expectedSupersonicProfile is null) missing.Add("NODE_ROLE");
+    if (!string.Equals(supersonicEnabled, "true", StringComparison.OrdinalIgnoreCase)) missing.Add("SUPERSONIC_ENABLED");
+    if (!string.Equals(supersonicProfile, expectedSupersonicProfile, StringComparison.Ordinal)) missing.Add("SUPERSONIC_PROFILE");
+    if (!int.TryParse(Environment.GetEnvironmentVariable("SUPERSONIC_PARALLELISM"), out var supersonicParallelism)
+        || supersonicParallelism < 1) missing.Add("SUPERSONIC_PARALLELISM");
+    if (!int.TryParse(Environment.GetEnvironmentVariable("SUPERSONIC_CACHE_MIB"), out var supersonicCacheMiB)
+        || supersonicCacheMiB < 512) missing.Add("SUPERSONIC_CACHE_MIB");
 
     if (missing.Count > 0)
     {
@@ -112,7 +129,13 @@ app.MapGet("/readyz", async (
     }
 
     return failedDependencies.Count == 0
-        ? Results.Ok(new { status = "ready", service = "universal-bridges", dependencies = dependencyEndpoints.Length })
+        ? Results.Ok(new
+        {
+            status = "ready",
+            service = "universal-bridges",
+            dependencies = dependencyEndpoints.Length,
+            supersonic = new { enabled = true, profile = supersonicProfile, parallelism = supersonicParallelism, cacheMiB = supersonicCacheMiB }
+        })
         : Results.Json(new { status = "not-ready", reason = "Dependency health check failed", failedDependencies },
             statusCode: StatusCodes.Status503ServiceUnavailable);
 }).AllowAnonymous();

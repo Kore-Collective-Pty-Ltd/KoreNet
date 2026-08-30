@@ -29,9 +29,13 @@ data:
     cluster: "__CLUSTER__"
     mode: OBSERVE
     financialAuthority: false
+    validationMode: ATTESTATION_ONLY
+    consensusSigning: DISABLED
+    settlementAuthority: false
+    supersonic: { enabled: true, profile: ATTESTATION, parallelism: 16, cacheMiB: 4096 }
     replicaCount: __REPLICAS__
     mainnetAttachment: TRANSPORT_VERIFIED_ADAPTER_REQUIRED
-    roles: [validator, observer, topology-auditor, global-audit]
+    roles: [finality-observer, attestation-producer, topology-auditor, global-audit]
     identityProfiles:
       - master-quantum-sovereign-apex-elite
       - global-audit-totality
@@ -109,6 +113,14 @@ spec:
             - { name: ASPNETCORE_ENVIRONMENT, value: Production }
             - { name: ASPNETCORE_URLS, value: "http://+:8080" }
             - { name: NODE_ROLE, value: universal-validator }
+            - { name: VALIDATION_MODE, value: ATTESTATION_ONLY }
+            - { name: CONSENSUS_SIGNING_ENABLED, value: "false" }
+            - { name: SETTLEMENT_AUTHORITY, value: "false" }
+            - { name: REQUIRE_ADAPTER_CHAIN_IDENTITY, value: "true" }
+            - { name: SUPERSONIC_ENABLED, value: "true" }
+            - { name: SUPERSONIC_PROFILE, value: ATTESTATION }
+            - { name: SUPERSONIC_PARALLELISM, value: "16" }
+            - { name: SUPERSONIC_CACHE_MIB, value: "4096" }
             - { name: NODE_REGION, value: "__REGION__" }
             - { name: NODE_CLUSTER, value: "__CLUSTER__" }
             - { name: NODE_KOREID, value: "__UNIVERSAL_NODE_KOREID__" }
