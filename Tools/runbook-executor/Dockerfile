@@ -83,6 +83,7 @@ COPY config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml ./config/runbo
 COPY config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml ./config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml
 COPY config/pipeline-project-domain-map.yaml ./config/pipeline-project-domain-map.yaml
 COPY config/pipeline-project-one-install.json ./config/pipeline-project-one-install.json
+COPY config/pipeline-project-runtime-evidence.json ./config/pipeline-project-runtime-evidence.json
 COPY config/fleet/service-inventory.option3.yaml ./config/fleet/service-inventory.option3.yaml
 COPY Scripts/rb_koreoracle_image_build_001.py ./Scripts/rb_koreoracle_image_build_001.py
 COPY config/runbooks/RB-KOREORACLE-IMAGE-BUILD-001.yaml ./config/runbooks/RB-KOREORACLE-IMAGE-BUILD-001.yaml
