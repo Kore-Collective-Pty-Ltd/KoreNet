@@ -61,6 +61,8 @@ COPY Scripts/rb_portal_pack_auth_rollout_001.py ./Scripts/rb_portal_pack_auth_ro
 COPY config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml ./config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml
 COPY Scripts/rb_argo_appset_multicluster_release_001.py ./Scripts/rb_argo_appset_multicluster_release_001.py
 COPY config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml ./config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml
+COPY Scripts/rb_health_restart_001.py ./Scripts/rb_health_restart_001.py
+COPY config/runbooks/RB-HEALTH-RESTART-001.yaml ./config/runbooks/RB-HEALTH-RESTART-001.yaml
 COPY Scripts/rb_missing_image_remediation_001.py ./Scripts/rb_missing_image_remediation_001.py
 COPY Scripts/missing_image_remediation_worker.py ./Scripts/missing_image_remediation_worker.py
 COPY config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml ./config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml
