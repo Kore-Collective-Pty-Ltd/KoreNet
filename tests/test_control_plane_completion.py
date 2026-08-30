@@ -417,26 +417,26 @@ def test_graph_workloads_use_dedicated_secret_contracts() -> None:
             assert binding.search(deployment)
 
 
-def test_banking_portal_required_policy_is_secret_backed() -> None:
+def test_banking_portal_uses_domain_email_policy_without_ip_restrictions() -> None:
     chart = REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "banking"
     values = yaml.safe_load((chart / "values.yaml").read_text(encoding="utf-8"))
     deployment = (chart / "templates" / "deployment.yaml").read_text(encoding="utf-8")
     ingress = (chart / "templates" / "ingress.yaml").read_text(encoding="utf-8")
     secret_provider = (chart / "templates" / "secret-provider-policy.yaml").read_text(encoding="utf-8")
+    standalone = (REPO / "services" / "banking-portal" / "k8s.yaml").read_text(
+        encoding="utf-8"
+    )
 
-    assert "authorizedEmails" not in values["bankingPortal"]
+    assert values["bankingPortal"]["authorizedEmails"] == "@korenet.cloud"
     assert "whitelistedIps" not in values["bankingPortal"]
     assert values["bankingPortal"]["canonicalHost"] == "banking.korenet.cloud"
     policy = values["securityPolicy"]
     assert policy["secretName"] == "banking-portal-access-policy"
-    assert policy["authorizedEmailsKey"] == "BANKING_AUTHORIZED_EMAILS"
-    assert policy["whitelistedIpsKey"] == "BANKING_WHITELISTED_IPS"
     assert policy["teamsWebhookKey"] == "TEAMS_WEBHOOK_URL"
     assert policy["keyVaultCsi"]["enabled"] is True
     for name in (
         "LICK_HMAC_KEY",
         "BANKING_AUTHORIZED_EMAILS",
-        "BANKING_WHITELISTED_IPS",
         "KOREBANK_CANONICAL_HOST",
         "SERVICE_BUS_CONNECTION_STRING",
         "TEAMS_WEBHOOK_URL",
@@ -445,21 +445,13 @@ def test_banking_portal_required_policy_is_secret_backed() -> None:
     assert "driver: secrets-store.csi.k8s.io" in deployment
     assert "secretProviderClass:" in deployment
     assert "mountPath: /mnt/banking-policy" in deployment
-    assert policy["keyVaultCsi"]["authorizedEmailsObjectName"] == "BANKING-AUTHORIZED-EMAILS"
-    assert policy["keyVaultCsi"]["whitelistedIpsObjectName"] == "BANKING-WHITELISTED-IPS"
     assert policy["keyVaultCsi"]["teamsWebhookObjectName"] == "teams-webhook-url"
-    for value_name in (
-        "authorizedEmailsObjectName",
-        "whitelistedIpsObjectName",
-        "teamsWebhookObjectName",
-    ):
-        assert f".Values.securityPolicy.keyVaultCsi.{value_name}" in secret_provider
-    for value_name in (
-        "authorizedEmailsKey",
-        "whitelistedIpsKey",
-        "teamsWebhookKey",
-    ):
-        assert f".Values.securityPolicy.{value_name}" in secret_provider
+    assert ".Values.securityPolicy.keyVaultCsi.teamsWebhookObjectName" in secret_provider
+    assert ".Values.securityPolicy.teamsWebhookKey" in secret_provider
+    assert "BANKING-WHITELISTED-IPS" not in secret_provider
+    assert "BANKING_WHITELISTED_IPS" not in deployment
+    assert "BANKING_WHITELISTED_IPS" not in standalone
+    assert 'value: "@korenet.cloud"' in standalone
     assert '{{- if .Values.ingress.enabled -}}' in ingress
     assert 'more_set_input_headers "X-Forwarded-For: $remote_addr";' in ingress
     assert 'more_set_input_headers "X-Real-IP: $remote_addr";' in ingress
