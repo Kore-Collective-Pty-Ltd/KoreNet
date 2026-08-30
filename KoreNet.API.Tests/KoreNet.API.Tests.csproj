@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\KoreNet.API\KoreNet.API.csproj" />
+    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
   </ItemGroup>
 
   <ItemGroup>

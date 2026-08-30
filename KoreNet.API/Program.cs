@@ -1606,6 +1606,7 @@ builder.Services.AddAuthorization(options =>
 });
 
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<Fabric.Data.Repositories.IVaultRepository, Fabric.Data.Repositories.Impl.VaultRepository>();
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IVaultToCardFundingService, VaultToCardFundingService>();
 
