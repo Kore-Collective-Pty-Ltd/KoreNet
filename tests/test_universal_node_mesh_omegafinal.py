@@ -153,6 +153,73 @@ def test_regional_template_has_same_governed_fanout_and_no_public_rpc() -> None:
     assert "kind: Ingress" not in template
     assert "LoadBalancer" not in template
     assert "financialAuthority: false" in template
+    assert "validationMode: ATTESTATION_ONLY" in template
+    assert "CONSENSUS_SIGNING_ENABLED, value: \"false\"" in template
+    assert "SETTLEMENT_AUTHORITY, value: \"false\"" in template
+
+
+def test_universal_nodes_and_settlement_have_separate_authority_layers() -> None:
+    node_template = (
+        ROOT / "Infrastructure/blockchain/universal-node-mesh-omegafinal.template.yaml"
+    ).read_text()
+    settlement_values = yaml.safe_load(
+        (
+            ROOT
+            / "Infrastructure/helm/korenet-umbrella/charts/universal-settlement/values.yaml"
+        ).read_text()
+    )
+    settlement_deployment = (
+        ROOT
+        / "Infrastructure/helm/korenet-umbrella/charts/universal-settlement/templates/deployment.yaml"
+    ).read_text()
+    settlement_pdb = (
+        ROOT
+        / "Infrastructure/helm/korenet-umbrella/charts/universal-settlement/templates/poddisruptionbudget.yaml"
+    ).read_text()
+
+    assert node_template.count("validationMode: RPC_AND_FINALITY_OBSERVER") == 1
+    assert node_template.count("VALIDATION_MODE, value: RPC_AND_FINALITY_OBSERVER") == 2
+    assert node_template.count("CONSENSUS_SIGNING_ENABLED, value: \"false\"") == 2
+    assert node_template.count("SETTLEMENT_AUTHORITY, value: \"false\"") == 2
+    assert settlement_values["replicaCount"] == 3
+    assert settlement_values["autoscaling"]["minReplicas"] == 3
+    assert settlement_values["validation"] == {
+        "mode": "FINALIZED_ATTESTATIONS_ONLY",
+        "requiredQuorum": 2,
+        "validatorEndpoint": "http://universal-validator.universal-validators.svc.cluster.local",
+        "nodeEndpoint": "http://universal-nodes.universal-nodes.svc.cluster.local",
+    }
+    assert "topology.kubernetes.io/zone" in settlement_deployment
+    assert "maxUnavailable: 0" in settlement_deployment
+    assert "@{{ .Values.image.digest }}" in settlement_deployment
+    assert "minAvailable: {{ .Values.podDisruptionBudget.minAvailable }}" in settlement_pdb
+
+
+def test_supersonic_profiles_are_runtime_enforced_throughout() -> None:
+    runtime = (ROOT / "UniversalBridges.Module/Program.cs").read_text()
+    central = (
+        ROOT / "Infrastructure/blockchain/universal-node-mesh-omegafinal.template.yaml"
+    ).read_text()
+    regional_core = (
+        ROOT / "Infrastructure/blockchain/universal-core-regional.template.yaml"
+    ).read_text()
+    validators = (
+        ROOT / "Infrastructure/blockchain/universal-validator-regional.template.yaml"
+    ).read_text()
+
+    assert '"universal-core" => "CORE_ARCHIVE"' in runtime
+    assert '"universal-node" => "RPC_FINALITY"' in runtime
+    assert '"universal-validator" => "ATTESTATION"' in runtime
+    assert 'missing.Add("SUPERSONIC_ENABLED")' in runtime
+    assert 'missing.Add("SUPERSONIC_PROFILE")' in runtime
+    assert 'missing.Add("SUPERSONIC_PARALLELISM")' in runtime
+    assert 'missing.Add("SUPERSONIC_CACHE_MIB")' in runtime
+    for template in (central, regional_core):
+        assert template.count("SUPERSONIC_ENABLED, value: \"true\"") == 2
+        assert "SUPERSONIC_PROFILE, value: CORE_ARCHIVE" in template
+        assert "SUPERSONIC_PROFILE, value: RPC_FINALITY" in template
+    assert validators.count("SUPERSONIC_ENABLED, value: \"true\"") == 1
+    assert "SUPERSONIC_PROFILE, value: ATTESTATION" in validators
 
 
 def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
@@ -164,6 +231,7 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert "az aks update" not in workflow
     assert "build-candidates" in workflow
     assert "production-build" in workflow
+    assert "Infrastructure/helm/korenet-umbrella/charts/universal-settlement/**" in workflow
     assert "ubuntu-latest" not in workflow
     assert workflow.count("runs-on: self-hosted") == 2
     assert "universal-core-regional-nodepool.bicep" in workflow

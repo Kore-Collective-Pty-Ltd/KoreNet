@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'Infrastructure/blockchain/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/universal-settlement/**'
       - 'Infrastructure/docker/Dockerfile.universal-core'
       - 'Infrastructure/docker/Dockerfile.universal-node'
       - 'UniversalBridges.Module/**'

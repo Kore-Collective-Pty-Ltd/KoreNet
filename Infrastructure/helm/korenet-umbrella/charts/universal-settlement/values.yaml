@@ -1,7 +1,8 @@
-replicaCount: 1
+replicaCount: 3
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   tag: 20260429-live1
+  digest: ""
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -16,9 +17,17 @@ resources:
     memory: 256Mi
 autoscaling:
   enabled: true
-  minReplicas: 2
+  minReplicas: 3
   maxReplicas: 10
   targetCPUUtilizationPercentage: 70
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 2
+validation:
+  mode: FINALIZED_ATTESTATIONS_ONLY
+  requiredQuorum: 2
+  validatorEndpoint: http://universal-validator.universal-validators.svc.cluster.local
+  nodeEndpoint: http://universal-nodes.universal-nodes.svc.cluster.local
 monitoring:
   prometheus:
     enabled: true
@@ -43,6 +52,16 @@ env:
     value: 'true'
   - name: PRODUCTION_MODE
     value: 'true'
+  - name: UNIVERSAL_VALIDATION_MODE
+    value: FINALIZED_ATTESTATIONS_ONLY
+  - name: UNIVERSAL_VALIDATION_REQUIRED_QUORUM
+    value: '2'
+  - name: UNIVERSAL_VALIDATOR_ENDPOINT
+    value: http://universal-validator.universal-validators.svc.cluster.local
+  - name: UNIVERSAL_NODE_ENDPOINT
+    value: http://universal-nodes.universal-nodes.svc.cluster.local
+  - name: VALIDATOR_CONSENSUS_SIGNING_ALLOWED
+    value: 'false'
   - name: ORCHESTRATION_LEVEL
     value: Military
   - name: WORLD_MODE
