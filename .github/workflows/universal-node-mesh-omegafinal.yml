@@ -90,16 +90,16 @@ jobs:
             local repository="$1"
             local dockerfile="$2"
             local context="$3"
-            local run_id status deadline
-            run_id="$(az acr build \
+            local build_output run_id status deadline
+            build_output="$(az acr build \
               --registry "${ACR_NAME}" \
               --file "${dockerfile}" \
               --image "${repository}:${SOURCE_REVISION}" \
               --no-logs \
               --no-wait \
-              --query runId \
-              --output tsv \
-              "${context}")"
+              "${context}" 2>&1)"
+            printf '%s\n' "${build_output}"
+            run_id="$(sed -n 's/.*Queued a build with ID: \([A-Za-z0-9]\+\).*/\1/p' <<< "${build_output}" | tail -n 1)"
             [[ "${run_id}" =~ ^[A-Za-z0-9]+$ ]]
             printf '%s\t%s\n' "${repository}" "${run_id}" >> "${ACR_RUNS_PATH}"
             deadline=$((SECONDS + ACR_BUILD_TIMEOUT_SECONDS))

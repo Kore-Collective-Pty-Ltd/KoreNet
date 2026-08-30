@@ -266,7 +266,9 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert "ACR_BUILD_TIMEOUT_SECONDS: ${{ vars.UNIVERSAL_MESH_ACR_BUILD_TIMEOUT_SECONDS }}" in workflow
     assert "--no-logs" in workflow
     assert "--no-wait" in workflow
-    assert "--query runId" in workflow
+    assert "--query runId" not in workflow
+    assert "Queued a build with ID:" in workflow
+    assert "[[ \"${run_id}\" =~ ^[A-Za-z0-9]+$ ]]" in workflow
     assert "az acr task show-run" in workflow
     assert "buildRuns" in workflow
     assert "ACR_RUNS_PATH" in workflow
