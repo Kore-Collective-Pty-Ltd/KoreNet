@@ -16,6 +16,9 @@ SCRIPT = ROOT / "Scripts/rb_korepulse_image_build_001.py"
 SPEC = ROOT / "config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml"
 PROJECT = ROOT / "KorePulse.Module/KorePulse.Module.csproj"
 PACKAGE_LOCK = ROOT / "KorePulse.Module/packages.lock.json"
+RAILSYNC_PROJECT = ROOT / "RailSync.Module/RailSync.Module.csproj"
+RAILSYNC_PACKAGE_LOCK = ROOT / "RailSync.Module/packages.lock.json"
+FABRIC_PACKAGE_LOCK = ROOT / "Fabric.Data/packages.lock.json"
 
 
 def load_script():
@@ -77,6 +80,26 @@ def test_korepulse_dependencies_remain_on_remediated_versions():
     for package, version in expected.items():
         assert f'PackageReference Include="{package}" Version="{version}"' in project
         assert dependencies[package]["resolved"] == version
+
+
+def test_referenced_railsync_graph_uses_fixed_openapi_version():
+    railsync_project = RAILSYNC_PROJECT.read_text(encoding="utf-8")
+    railsync_dependencies = json.loads(
+        RAILSYNC_PACKAGE_LOCK.read_text(encoding="utf-8")
+    )["dependencies"]["net10.0"]
+    fabric_dependencies = json.loads(FABRIC_PACKAGE_LOCK.read_text(encoding="utf-8"))[
+        "dependencies"
+    ]["net10.0"]
+    korepulse_dependencies = json.loads(PACKAGE_LOCK.read_text(encoding="utf-8"))[
+        "dependencies"
+    ]["net10.0"]
+
+    assert 'PackageReference Include="Microsoft.OpenApi" Version="2.7.5"' in railsync_project
+    assert railsync_dependencies["Microsoft.OpenApi"]["resolved"] == "2.7.5"
+    assert fabric_dependencies["Microsoft.OpenApi"]["resolved"] == "2.7.5"
+    assert korepulse_dependencies["railsync.module"]["dependencies"][
+        "Microsoft.OpenApi"
+    ] == "[2.7.5, )"
 
 
 def test_receipt_python_compiles_and_emits_exact_digest_contract():
