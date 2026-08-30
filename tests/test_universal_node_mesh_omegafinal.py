@@ -105,7 +105,9 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(tmp_path: P
     args = SimpleNamespace(
         client_id="12345678-1234-4234-8234-123456789abc",
         koreid="KID-NODE-UNIVERSAL-20260822-ABCDEF0123456789",
-        image_tag="20260822-test",
+        core_image="korenetsacr.azurecr.io/universal-core@sha256:" + "1" * 64,
+        node_image="korenetsacr.azurecr.io/universal-node@sha256:" + "2" * 64,
+        validator_image="korenetsacr.azurecr.io/universal-validator@sha256:" + "3" * 64,
         output_dir=tmp_path,
         live_discovery=False,
     )
@@ -206,6 +208,9 @@ def test_supersonic_profiles_are_runtime_enforced_throughout() -> None:
     validators = (
         ROOT / "Infrastructure/blockchain/universal-validator-regional.template.yaml"
     ).read_text()
+    profiles = yaml.safe_load(
+        (ROOT / "config/fleet/universal-node-runtime.omegafinal.yaml").read_text()
+    )["supersonic"]
 
     assert '"universal-core" => "CORE_ARCHIVE"' in runtime
     assert '"universal-node" => "RPC_FINALITY"' in runtime
@@ -216,10 +221,13 @@ def test_supersonic_profiles_are_runtime_enforced_throughout() -> None:
     assert 'missing.Add("SUPERSONIC_CACHE_MIB")' in runtime
     for template in (central, regional_core):
         assert template.count("SUPERSONIC_ENABLED, value: \"true\"") == 2
-        assert "SUPERSONIC_PROFILE, value: CORE_ARCHIVE" in template
-        assert "SUPERSONIC_PROFILE, value: RPC_FINALITY" in template
+        assert "SUPERSONIC_PROFILE, value: __CORE_SUPERSONIC_PROFILE__" in template
+        assert "SUPERSONIC_PROFILE, value: __NODE_SUPERSONIC_PROFILE__" in template
     assert validators.count("SUPERSONIC_ENABLED, value: \"true\"") == 1
-    assert "SUPERSONIC_PROFILE, value: ATTESTATION" in validators
+    assert "SUPERSONIC_PROFILE, value: __VALIDATOR_SUPERSONIC_PROFILE__" in validators
+    assert profiles["universalCore"]["profile"] == "CORE_ARCHIVE"
+    assert profiles["universalNode"]["profile"] == "RPC_FINALITY"
+    assert profiles["universalValidator"]["profile"] == "ATTESTATION"
 
 
 def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
@@ -230,6 +238,12 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert "helm upgrade" not in workflow
     assert "az aks update" not in workflow
     assert "build-candidates" in workflow
+    assert "inputs.imageTag" not in workflow
+    assert "SOURCE_REVISION: ${{ github.sha }}" in workflow
+    assert "az acr manifest show-metadata" in workflow
+    assert "actions/upload-artifact@v4" in workflow
+    assert "sha256sum" not in workflow
+    assert "Get-FileHash" not in workflow
     assert "production-build" in workflow
     assert "Infrastructure/helm/korenet-umbrella/charts/universal-settlement/**" in workflow
     assert "ubuntu-latest" not in workflow
@@ -248,3 +262,31 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert runbook["intent"]["regionalCoreGroups"]["coreNodes"] == 6
     assert runbook["intent"]["regionalCoreGroups"]["universalNodes"] == 42
     assert runbook["intent"]["regionalCoreGroups"]["totalStorage"] == "192Ti"
+
+
+def test_renderer_uses_remote_digests_and_configured_runtime_values() -> None:
+    renderer = (ROOT / "Infrastructure/blockchain/tools/render_universal_omegafinal.py").read_text()
+    runtime = yaml.safe_load(
+        (ROOT / "config/fleet/universal-node-runtime.omegafinal.yaml").read_text()
+    )
+    templates = "\n".join(
+        (ROOT / path).read_text()
+        for path in (
+            "Infrastructure/blockchain/universal-node-mesh-omegafinal.template.yaml",
+            "Infrastructure/blockchain/universal-core-regional.template.yaml",
+            "Infrastructure/blockchain/universal-validator-regional.template.yaml",
+        )
+    )
+
+    assert runtime["schema"] == "korenet.universal-node-runtime/v1"
+    assert "--core-image" in renderer
+    assert "--node-image" in renderer
+    assert "--validator-image" in renderer
+    assert "--image-tag" not in renderer
+    assert "validate_live_images((args.core_image, args.node_image, args.validator_image))" in renderer
+    assert "__UNIVERSAL_IMAGE_TAG__" not in templates
+    assert "korenetsacr.azurecr.io/universal-core:" not in templates
+    assert "korenetsacr.azurecr.io/universal-node:" not in templates
+    assert "korenetsacr.azurecr.io/universal-validator:" not in templates
+    for literal in runtime["endpoints"].values():
+        assert str(literal) not in templates

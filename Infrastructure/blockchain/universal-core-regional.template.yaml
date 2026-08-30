@@ -140,7 +140,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: universal-core
-          image: korenetsacr.azurecr.io/universal-core:__UNIVERSAL_IMAGE_TAG__
+          image: __UNIVERSAL_CORE_IMAGE__
           imagePullPolicy: Always
           securityContext:
             allowPrivilegeEscalation: false
@@ -152,24 +152,24 @@ spec:
             - { name: ASPNETCORE_URLS, value: "http://+:8080" }
             - { name: NODE_ROLE, value: universal-core }
             - { name: SUPERSONIC_ENABLED, value: "true" }
-            - { name: SUPERSONIC_PROFILE, value: CORE_ARCHIVE }
-            - { name: SUPERSONIC_PARALLELISM, value: "32" }
-            - { name: SUPERSONIC_CACHE_MIB, value: "32768" }
+            - { name: SUPERSONIC_PROFILE, value: __CORE_SUPERSONIC_PROFILE__ }
+            - { name: SUPERSONIC_PARALLELISM, value: "__CORE_SUPERSONIC_PARALLELISM__" }
+            - { name: SUPERSONIC_CACHE_MIB, value: "__CORE_SUPERSONIC_CACHE_MIB__" }
             - { name: NODE_REGION, value: "__REGION__" }
             - { name: NODE_CLUSTER, value: "__CLUSTER__" }
             - { name: NODE_KOREID, value: "__UNIVERSAL_NODE_KOREID__" }
             - { name: POD_NAME, valueFrom: { fieldRef: { fieldPath: metadata.name } } }
             - { name: UNIVERSAL_DATA_PATH, value: /var/lib/universal }
             - { name: MAINNET_CATALOG_PATH, value: /etc/universal/mainnets-109.yaml }
-            - { name: WORKFLOW_ENGINE_ENDPOINT, value: "https://api.korenet.cloud" }
-            - { name: SERVICE_BUS_NAMESPACE_FQDN, value: "korenet-servicebus.servicebus.windows.net" }
+            - { name: WORKFLOW_ENGINE_ENDPOINT, value: "__WORKFLOW_ENGINE_ENDPOINT__" }
+            - { name: SERVICE_BUS_NAMESPACE_FQDN, value: "__SERVICE_BUS_NAMESPACE_FQDN__" }
             - { name: KoreNet__EventHub__Enabled, value: "true" }
-            - { name: KoreNet__EventHub__FullyQualifiedNamespace, value: "korenet-eventhub-ns.servicebus.windows.net" }
+            - { name: KoreNet__EventHub__FullyQualifiedNamespace, value: "__EVENT_HUB_NAMESPACE_FQDN__" }
             - { name: KoreNet__EventHub__SwallowPublishFailures, value: "false" }
-            - { name: EVENTGRID_TOPIC_ENDPOINT, value: "https://egt-benjii-prime.eastus-1.eventgrid.azure.net/api/events" }
-            - { name: DEPENDENCY_HEALTH_ENDPOINTS, value: "https://api.korenet.cloud/health/live,https://mcp-vectormesh.korenet.cloud/healthz" }
-            - { name: KORECHAIN_ENDPOINT, value: "https://rpc.korenet.cloud" }
-            - { name: VECTORMESH_ENDPOINT, value: "https://mcp-vectormesh.korenet.cloud" }
+            - { name: EVENTGRID_TOPIC_ENDPOINT, value: "__EVENTGRID_TOPIC_ENDPOINT__" }
+            - { name: DEPENDENCY_HEALTH_ENDPOINTS, value: "__DEPENDENCY_HEALTH_ENDPOINTS__" }
+            - { name: KORECHAIN_ENDPOINT, value: "__KORECHAIN_ENDPOINT__" }
+            - { name: VECTORMESH_ENDPOINT, value: "__VECTORMESH_ENDPOINT__" }
             - { name: GRAPH_FANOUT_MODE, value: GRAPH_AGENT_VIA_SENTINEL_EVENTS }
             - { name: SIGNALR_FANOUT_MODE, value: CONTROL_PLANE_DOWNSTREAM }
             - { name: MAINNET_ATTACHMENT_MODE, value: TRANSPORT_VERIFIED_ADAPTER_REQUIRED }
@@ -243,7 +243,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: universal-node
-          image: korenetsacr.azurecr.io/universal-node:__UNIVERSAL_IMAGE_TAG__
+          image: __UNIVERSAL_NODE_IMAGE__
           imagePullPolicy: Always
           securityContext:
             allowPrivilegeEscalation: false
@@ -255,24 +255,24 @@ spec:
             - { name: ASPNETCORE_URLS, value: "http://+:8080" }
             - { name: NODE_ROLE, value: universal-node }
             - { name: SUPERSONIC_ENABLED, value: "true" }
-            - { name: SUPERSONIC_PROFILE, value: RPC_FINALITY }
-            - { name: SUPERSONIC_PARALLELISM, value: "32" }
-            - { name: SUPERSONIC_CACHE_MIB, value: "16384" }
+            - { name: SUPERSONIC_PROFILE, value: __NODE_SUPERSONIC_PROFILE__ }
+            - { name: SUPERSONIC_PARALLELISM, value: "__NODE_SUPERSONIC_PARALLELISM__" }
+            - { name: SUPERSONIC_CACHE_MIB, value: "__NODE_SUPERSONIC_CACHE_MIB__" }
             - { name: NODE_REGION, value: "__REGION__" }
             - { name: NODE_CLUSTER, value: "__CLUSTER__" }
             - { name: NODE_KOREID, value: "__UNIVERSAL_NODE_KOREID__" }
             - { name: POD_NAME, valueFrom: { fieldRef: { fieldPath: metadata.name } } }
             - { name: UNIVERSAL_DATA_PATH, value: /var/lib/universal }
             - { name: MAINNET_CATALOG_PATH, value: /etc/universal/mainnets-109.yaml }
-            - { name: WORKFLOW_ENGINE_ENDPOINT, value: "https://api.korenet.cloud" }
-            - { name: SERVICE_BUS_NAMESPACE_FQDN, value: "korenet-servicebus.servicebus.windows.net" }
+            - { name: WORKFLOW_ENGINE_ENDPOINT, value: "__WORKFLOW_ENGINE_ENDPOINT__" }
+            - { name: SERVICE_BUS_NAMESPACE_FQDN, value: "__SERVICE_BUS_NAMESPACE_FQDN__" }
             - { name: KoreNet__EventHub__Enabled, value: "true" }
-            - { name: KoreNet__EventHub__FullyQualifiedNamespace, value: "korenet-eventhub-ns.servicebus.windows.net" }
+            - { name: KoreNet__EventHub__FullyQualifiedNamespace, value: "__EVENT_HUB_NAMESPACE_FQDN__" }
             - { name: KoreNet__EventHub__SwallowPublishFailures, value: "false" }
-            - { name: EVENTGRID_TOPIC_ENDPOINT, value: "https://egt-benjii-prime.eastus-1.eventgrid.azure.net/api/events" }
-            - { name: DEPENDENCY_HEALTH_ENDPOINTS, value: "https://api.korenet.cloud/health/live,https://mcp-vectormesh.korenet.cloud/healthz" }
-            - { name: KORECHAIN_ENDPOINT, value: "https://rpc.korenet.cloud" }
-            - { name: VECTORMESH_ENDPOINT, value: "https://mcp-vectormesh.korenet.cloud" }
+            - { name: EVENTGRID_TOPIC_ENDPOINT, value: "__EVENTGRID_TOPIC_ENDPOINT__" }
+            - { name: DEPENDENCY_HEALTH_ENDPOINTS, value: "__DEPENDENCY_HEALTH_ENDPOINTS__" }
+            - { name: KORECHAIN_ENDPOINT, value: "__KORECHAIN_ENDPOINT__" }
+            - { name: VECTORMESH_ENDPOINT, value: "__VECTORMESH_ENDPOINT__" }
             - { name: GRAPH_FANOUT_MODE, value: GRAPH_AGENT_VIA_SENTINEL_EVENTS }
             - { name: SIGNALR_FANOUT_MODE, value: CONTROL_PLANE_DOWNSTREAM }
             - { name: MAINNET_ATTACHMENT_MODE, value: TRANSPORT_VERIFIED_ADAPTER_REQUIRED }

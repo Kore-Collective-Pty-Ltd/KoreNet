@@ -20,6 +20,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 ALLOCATION_PATH = ROOT / "config/fleet/universal-validator-regional-allocation.omegafinal.json"
 CATALOGUE_PATH = ROOT / "Infrastructure/blockchain/mainnets-109.yaml"
+RUNTIME_CONFIG_PATH = ROOT / "config/fleet/universal-node-runtime.omegafinal.yaml"
 CENTRAL_TEMPLATE_PATH = ROOT / "Infrastructure/blockchain/universal-node-mesh-omegafinal.template.yaml"
 REGIONAL_TEMPLATE_PATH = ROOT / "Infrastructure/blockchain/universal-validator-regional.template.yaml"
 REGIONAL_CORE_ALLOCATION_PATH = ROOT / "config/fleet/universal-core-regional-allocation.omegafinal.json"
@@ -27,6 +28,9 @@ REGIONAL_CORE_TEMPLATE_PATH = ROOT / "Infrastructure/blockchain/universal-core-r
 CLIENT_ID_PATTERN = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$")
 KOREID_PATTERN = re.compile(r"^KID-[A-Z0-9]+-[A-Z0-9]+-[0-9]{8}-[A-F0-9]{16}$")
 PLACEHOLDER_PATTERN = re.compile(r"__[A-Z0-9_]+__")
+IMAGE_REFERENCE_PATTERN = re.compile(
+    r"^korenetsacr\.azurecr\.io/(universal-core|universal-node|universal-validator)@sha256:[a-f0-9]{64}$"
+)
 EXPECTED_VALIDATORS = 77
 REQUESTED_MAINNETS = 109
 EXPECTED_REGIONAL_CORE_GROUPS = 6
@@ -49,6 +53,29 @@ def load_inputs() -> tuple[dict[str, Any], dict[str, Any], str, str, str]:
     central_template = CENTRAL_TEMPLATE_PATH.read_text(encoding="utf-8")
     regional_template = REGIONAL_TEMPLATE_PATH.read_text(encoding="utf-8")
     return allocation, catalogue, catalogue_text, central_template, regional_template
+
+
+def load_runtime_config() -> dict[str, Any]:
+    config = yaml.safe_load(RUNTIME_CONFIG_PATH.read_text(encoding="utf-8"))
+    if not isinstance(config, dict) or config.get("schema") != "korenet.universal-node-runtime/v1":
+        raise ValueError("universal node runtime configuration schema is invalid")
+    endpoints = config.get("endpoints")
+    supersonic = config.get("supersonic")
+    if not isinstance(endpoints, dict) or not isinstance(supersonic, dict):
+        raise ValueError("universal node runtime endpoints and Supersonic profiles are required")
+    required_endpoints = {
+        "workflowEngine", "serviceBusNamespace", "eventHubNamespace", "eventGridTopic",
+        "dependencyHealth", "korechain", "vectorMesh",
+    }
+    if set(endpoints) != required_endpoints or any(not str(value).strip() for value in endpoints.values()):
+        raise ValueError("universal node runtime endpoint configuration is incomplete")
+    for name in ("universalCore", "universalNode", "universalValidator"):
+        profile = supersonic.get(name)
+        if not isinstance(profile, dict) or set(profile) != {"profile", "parallelism", "cacheMiB"}:
+            raise ValueError(f"Supersonic profile is incomplete: {name}")
+        if int(profile["parallelism"]) < 1 or int(profile["cacheMiB"]) < 512:
+            raise ValueError(f"Supersonic profile is undersized: {name}")
+    return config
 
 
 def validate_inputs(allocation: dict[str, Any], catalogue: dict[str, Any]) -> list[str]:
@@ -239,34 +266,35 @@ def validate_live_regional_cores(
     return blockers
 
 
-def validate_live_images(image_tag: str) -> list[str]:
+def validate_live_images(image_references: tuple[str, str, str]) -> list[str]:
     blockers: list[str] = []
-    for repository in ("universal-core", "universal-node", "universal-validator"):
+    for reference in image_references:
+        repository, digest = reference.removeprefix("korenetsacr.azurecr.io/").split("@", 1)
         result = subprocess.run(
             [
                 azure_cli(),
                 "acr",
-                "repository",
-                "show-tags",
-                "--name",
-                "korenetsacr",
-                "--repository",
-                repository,
+                "manifest",
+                "show-metadata",
+                "--registry", "korenetsacr",
+                "--name", f"{repository}@{digest}",
+                "--query", "digest",
                 "--output",
-                "json",
+                "tsv",
             ],
-            check=True,
+            check=False,
             capture_output=True,
             text=True,
         )
-        if image_tag not in json.loads(result.stdout):
-            blockers.append(f"ACR image tag is missing: {repository}:{image_tag}")
+        if result.returncode != 0 or result.stdout.strip() != digest:
+            blockers.append(f"ACR image digest is unavailable: {repository}@{digest}")
     return blockers
 
 
 def render(args: argparse.Namespace) -> dict[str, Any]:
     allocation, catalogue, catalogue_text, central_template, regional_template = load_inputs()
     regional_core_allocation, regional_core_template = load_regional_core_inputs()
+    runtime_config = load_runtime_config()
     blockers = validate_inputs(allocation, catalogue)
     blockers.extend(validate_regional_core_allocation(regional_core_allocation))
     live_clusters: dict[str, dict[str, Any]] | None = None
@@ -274,14 +302,34 @@ def render(args: argparse.Namespace) -> dict[str, Any]:
         live_clusters = discover_live_clusters()
         blockers.extend(validate_live_allocation(allocation, live_clusters))
         blockers.extend(validate_live_regional_cores(regional_core_allocation, live_clusters))
-        blockers.extend(validate_live_images(args.image_tag))
+        blockers.extend(validate_live_images((args.core_image, args.node_image, args.validator_image)))
 
     output_dir = args.output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
+    endpoints = runtime_config["endpoints"]
+    supersonic = runtime_config["supersonic"]
     common = {
         "UNIVERSAL_NODE_CLIENT_ID": args.client_id,
         "UNIVERSAL_NODE_KOREID": args.koreid,
-        "UNIVERSAL_IMAGE_TAG": args.image_tag,
+        "UNIVERSAL_CORE_IMAGE": args.core_image,
+        "UNIVERSAL_NODE_IMAGE": args.node_image,
+        "UNIVERSAL_VALIDATOR_IMAGE": args.validator_image,
+        "WORKFLOW_ENGINE_ENDPOINT": str(endpoints["workflowEngine"]),
+        "SERVICE_BUS_NAMESPACE_FQDN": str(endpoints["serviceBusNamespace"]),
+        "EVENT_HUB_NAMESPACE_FQDN": str(endpoints["eventHubNamespace"]),
+        "EVENTGRID_TOPIC_ENDPOINT": str(endpoints["eventGridTopic"]),
+        "DEPENDENCY_HEALTH_ENDPOINTS": str(endpoints["dependencyHealth"]),
+        "KORECHAIN_ENDPOINT": str(endpoints["korechain"]),
+        "VECTORMESH_ENDPOINT": str(endpoints["vectorMesh"]),
+        "CORE_SUPERSONIC_PROFILE": str(supersonic["universalCore"]["profile"]),
+        "CORE_SUPERSONIC_PARALLELISM": str(supersonic["universalCore"]["parallelism"]),
+        "CORE_SUPERSONIC_CACHE_MIB": str(supersonic["universalCore"]["cacheMiB"]),
+        "NODE_SUPERSONIC_PROFILE": str(supersonic["universalNode"]["profile"]),
+        "NODE_SUPERSONIC_PARALLELISM": str(supersonic["universalNode"]["parallelism"]),
+        "NODE_SUPERSONIC_CACHE_MIB": str(supersonic["universalNode"]["cacheMiB"]),
+        "VALIDATOR_SUPERSONIC_PROFILE": str(supersonic["universalValidator"]["profile"]),
+        "VALIDATOR_SUPERSONIC_PARALLELISM": str(supersonic["universalValidator"]["parallelism"]),
+        "VALIDATOR_SUPERSONIC_CACHE_MIB": str(supersonic["universalValidator"]["cacheMiB"]),
     }
     central = replace_tokens(central_template, common)
     central = "\n---\n".join(
@@ -403,7 +451,9 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--client-id", required=True)
     parser.add_argument("--koreid", required=True)
-    parser.add_argument("--image-tag", required=True)
+    parser.add_argument("--core-image", required=True)
+    parser.add_argument("--node-image", required=True)
+    parser.add_argument("--validator-image", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--live-discovery", action="store_true")
     args = parser.parse_args()
@@ -411,8 +461,12 @@ def parse_args() -> argparse.Namespace:
         parser.error("--client-id must be a GUID")
     if not KOREID_PATTERN.fullmatch(args.koreid):
         parser.error("--koreid must match KID-<TYPE>-<DOMAIN>-<YYYYMMDD>-<HASH16>")
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", args.image_tag):
-        parser.error("--image-tag is invalid")
+    expected_repositories = ("universal-core", "universal-node", "universal-validator")
+    for argument, repository in zip(
+        (args.core_image, args.node_image, args.validator_image), expected_repositories, strict=True
+    ):
+        if not IMAGE_REFERENCE_PATTERN.fullmatch(argument) or f"/{repository}@" not in argument:
+            parser.error(f"immutable ACR image reference is invalid: {repository}")
     return args
 
 
