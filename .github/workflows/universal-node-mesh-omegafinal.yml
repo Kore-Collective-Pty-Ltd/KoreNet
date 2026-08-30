@@ -75,26 +75,52 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Build immutable candidate images
         env:
+          ACR_NAME: ${{ vars.ACR_NAME }}
           SOURCE_REVISION: ${{ github.sha }}
         run: |
-          az acr build --registry korenetsacr --file Infrastructure/docker/Dockerfile.universal-core --image universal-core:${SOURCE_REVISION} .
-          az acr build --registry korenetsacr --file Infrastructure/docker/Dockerfile.universal-node --image universal-node:${SOURCE_REVISION} .
-          az acr build --registry korenetsacr --file Infrastructure/blockchain/Dockerfile.universal-validator --image universal-validator:${SOURCE_REVISION} .
+          test -n "${ACR_NAME}"
+          az acr build --registry "${ACR_NAME}" --file Infrastructure/docker/Dockerfile.universal-core --image "universal-core:${SOURCE_REVISION}" .
+          az acr build --registry "${ACR_NAME}" --file Infrastructure/docker/Dockerfile.universal-node --image "universal-node:${SOURCE_REVISION}" .
+          az acr build --registry "${ACR_NAME}" --file Infrastructure/blockchain/Dockerfile.universal-validator --image "universal-validator:${SOURCE_REVISION}" .
       - name: Record image digests
         env:
+          ACR_NAME: ${{ vars.ACR_NAME }}
           SOURCE_REVISION: ${{ github.sha }}
         run: |
-          mkdir -p "${RUNNER_TEMP}/universal-mesh-receipt"
-          printf '{"sourceRevision":"%s","deploymentPerformed":false,"images":{' "${SOURCE_REVISION}" > "${RUNNER_TEMP}/universal-mesh-receipt/receipt.json"
-          separator=''
+          set -euo pipefail
+          test -n "${ACR_NAME}"
+          login_server="$(az acr show --name "${ACR_NAME}" --query loginServer -o tsv)"
+          test -n "${login_server}"
+          receipt_dir="${RUNNER_TEMP}/universal-mesh-receipt"
+          mkdir -p "${receipt_dir}"
           for repository in universal-core universal-node universal-validator; do
-            digest="$(az acr manifest show-metadata --registry korenetsacr --name ${repository}:${SOURCE_REVISION} --query digest -o tsv)"
-            test -n "${digest}"
-            printf '%s"%s":"korenetsacr.azurecr.io/%s@%s"' "${separator}" "${repository}" "${repository}" "${digest}" >> "${RUNNER_TEMP}/universal-mesh-receipt/receipt.json"
-            separator=','
+            digest="$(az acr manifest show-metadata --registry "${ACR_NAME}" --name "${repository}:${SOURCE_REVISION}" --query digest -o tsv)"
+            [[ "${digest}" =~ ^sha256:[a-f0-9]{64}$ ]]
+            round_trip="$(az acr manifest show-metadata --registry "${ACR_NAME}" --name "${repository}@${digest}" --query digest -o tsv)"
+            test "${round_trip}" = "${digest}"
+            printf '%s@%s\n' "${login_server}/${repository}" "${digest}" > "${receipt_dir}/${repository}.ref"
           done
-          printf '}}\n' >> "${RUNNER_TEMP}/universal-mesh-receipt/receipt.json"
-          cat "${RUNNER_TEMP}/universal-mesh-receipt/receipt.json"
+          export RECEIPT_DIR="${receipt_dir}"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          receipt_dir = Path(os.environ["RECEIPT_DIR"])
+          repositories = ("universal-core", "universal-node", "universal-validator")
+          receipt = {
+              "sourceRevision": os.environ["SOURCE_REVISION"],
+              "deploymentPerformed": False,
+              "images": {
+                  repository: (receipt_dir / f"{repository}.ref").read_text(encoding="utf-8").strip()
+                  for repository in repositories
+              },
+          }
+          output = receipt_dir / "receipt.json"
+          output.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+          json.loads(output.read_text(encoding="utf-8"))
+          PY
+          cat "${receipt_dir}/receipt.json"
       - name: Upload ACR provenance receipt
         uses: actions/upload-artifact@v4
         with:
