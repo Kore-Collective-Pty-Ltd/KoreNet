@@ -94,6 +94,9 @@ describe('KoreNet API deployment rollout adapter', () => {
     expect(source).toContain('https://api.korenet.cloud/api/health');
     expect(source).toContain('rollbackImage is not attested by a Ready target deployment pod');
     expect(source).toContain("const VECTOR_ZULU_SECRET = 'korenet-api-vector-zulu-credentials'");
+    expect(source).toContain("const AGENT_AUTH_SECRET = 'korenet-agent-auth-key'");
+    expect(source).toContain("name: AGENT_AUTH_SECRET, key: 'KORENET_AGENT_AUTH_KEY'");
+    expect(source).not.toContain("objectName: 'AGENT-AUTH-KEY'");
     expect(source).toContain("'patch', 'secretproviderclass', VECTOR_ZULU_SPC");
     expect(source).toContain('`${CONTAINER}=${rollbackImage}`');
     expect(index).toContain("registrationStatus: 'ACTIVE'");
