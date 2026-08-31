@@ -107,57 +107,34 @@ public class WatchdogService : IWatchdogService
 
     public async Task<ServiceHealth> CheckServiceHealthAsync(string serviceId)
     {
-        _logger.LogInformation("Checking health for service {ServiceId}", serviceId);
-        var watchdogEndpoint = Environment.GetEnvironmentVariable("WATCHDOG_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/watchdog";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.GetAsync($"{watchdogEndpoint}/services/{serviceId}/health");
-            if (response.IsSuccessStatusCode)
-            {
-                var json = await response.Content.ReadAsStringAsync();
-                var health = JsonSerializer.Deserialize<ServiceHealth>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-                if (health != null) return health;
-                _logger.LogError("Watchdog API returned 200 OK but response could not be deserialized to ServiceHealth for service {ServiceId}", serviceId);
-            }
-            else
-            {
-                _logger.LogError("Watchdog API returned {StatusCode} for health check of service {ServiceId}", response.StatusCode, serviceId);
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to check health for service {ServiceId}", serviceId);
-        }
-        
-        throw new InvalidOperationException($"Failed to retrieve health for service {serviceId} from watchdog API. Returning hardcoded HEALTHY is not allowed in production.");
+        _logger.LogInformation("Reading local monitoring health for service {ServiceId}", serviceId);
+        var status = (await _monitoring.GetAllServicesStatusAsync())
+            .FirstOrDefault(item => string.Equals(item.ServiceId, serviceId, StringComparison.OrdinalIgnoreCase));
+        if (status is null)
+            throw new KeyNotFoundException($"Service {serviceId} is not registered with the monitoring engine.");
+
+        return ToServiceHealth(status);
     }
 
     public async Task<IEnumerable<ServiceHealth>> CheckAllServicesHealthAsync()
     {
-        _logger.LogInformation("Checking health for all services");
-        var watchdogEndpoint = Environment.GetEnvironmentVariable("WATCHDOG_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/watchdog";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.GetAsync($"{watchdogEndpoint}/services/health");
-            if (response.IsSuccessStatusCode)
-            {
-                var json = await response.Content.ReadAsStringAsync();
-                var health = JsonSerializer.Deserialize<List<ServiceHealth>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-                return health ?? new List<ServiceHealth>();
-            }
-            _logger.LogError("Watchdog API returned {StatusCode} for service health", response.StatusCode);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to check health for all services");
-        }
-        
-        throw new InvalidOperationException("Failed to retrieve service health from watchdog API.");
+        _logger.LogInformation("Reading health for all services from local monitoring engine");
+        return (await _monitoring.GetAllServicesStatusAsync()).Select(ToServiceHealth).ToList();
     }
+
+    private static ServiceHealth ToServiceHealth(Watchdog.Module.ServiceStatus status) =>
+        new(
+            ServiceId: status.ServiceId,
+            Status: status.Status,
+            CheckedAt: status.LastChecked,
+            ResponseTimeMs: status.ResponseTime,
+            ErrorMessage: status.Status == "healthy" ? null : status.Message,
+            Details: new Dictionary<string, object>
+            {
+                ["serviceName"] = status.ServiceName,
+                ["priority"] = status.Priority,
+                ["message"] = status.Message
+            });
 
     public async Task<bool> ConfigureHealthCheckAsync(string serviceId, HealthCheckConfig config)
     {
