@@ -83,15 +83,7 @@ spec:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
             - name: BANKING_AUTHORIZED_EMAILS
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.securityPolicy.secretName | quote }}
-                  key: {{ .Values.securityPolicy.authorizedEmailsKey | quote }}
-            - name: BANKING_WHITELISTED_IPS
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.securityPolicy.secretName | quote }}
-                  key: {{ .Values.securityPolicy.whitelistedIpsKey | quote }}
+              value: {{ required "bankingPortal.authorizedEmails is required" .Values.bankingPortal.authorizedEmails | quote }}
             - name: KOREBANK_CANONICAL_HOST
               value: {{ .Values.bankingPortal.canonicalHost | quote }}
             - name: SERVICE_BUS_CONNECTION_STRING

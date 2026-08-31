@@ -42,7 +42,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: banking-portal
-        image: korenetsacr.azurecr.io/korebank-portal@sha256:3024ebd56886a989dd3949ce1acac4796778aebb03858c843ad1f428fafd0cd0
+        image: korenetsacr.azurecr.io/korebank-portal@sha256:b7083ee2d19f9b6705f3a43f24d291a3e994dcec3bd3a96e73cfc32b0aec8412
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
@@ -56,9 +56,7 @@ spec:
         - name: KOREBANK_PLATFORM_HANDOFF_PATH
           value: "/app/platform_handoff.v1.json"
         - name: BANKING_AUTHORIZED_EMAILS
-          value: "@korenet.cloud,bryan@korenet.cloud"
-        - name: BANKING_WHITELISTED_IPS
-          value: "127.0.0.1"
+          value: "@korenet.cloud"
         - name: LICK_HMAC_KEY
           valueFrom:
             secretKeyRef:

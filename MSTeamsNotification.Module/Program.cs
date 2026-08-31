@@ -17,6 +17,7 @@ builder.Services.AddHttpClient("FleetHeartbeat", client =>
     client.Timeout = TimeSpan.FromSeconds(15);
 });
 builder.Services.AddHostedService<FleetHeartbeatReporterService>();
+builder.Services.AddHostedService<TeamsEventBusDispatcherService>();
 builder.Services.AddApplicationInsightsTelemetry(builder.Configuration);
 
 // Bot Framework registration - MultiBotAuthentication supports all fleet agent personas

@@ -20,7 +20,7 @@ describe('KoreNet API deployment rollout adapter', () => {
         status: {
           conditions: [{ type: 'Ready', status: 'True' }],
           containerStatuses: [{
-            name: 'korenet-api',
+            name: 'korenet-korenet-api',
             ready: true,
             imageID: `docker-pullable://${rollbackImage}`,
           }],
@@ -29,8 +29,6 @@ describe('KoreNet API deployment rollout adapter', () => {
     };
 
     expect(readyPodAttestsImage(pods, rollbackImage)).toBe(true);
-    pods.items[0].status.containerStatuses[0].name = 'korenet-korenet-api';
-    expect(readyPodAttestsImage(pods, rollbackImage, 'korenet-korenet-api')).toBe(true);
     expect(readyPodAttestsImage(pods, `korenetsacr.azurecr.io/korenet-api@sha256:${'c'.repeat(64)}`)).toBe(false);
     pods.items[0].status.conditions[0].status = 'False';
     expect(readyPodAttestsImage(pods, rollbackImage)).toBe(false);
@@ -87,15 +85,18 @@ describe('KoreNet API deployment rollout adapter', () => {
     const source = fs.readFileSync(path.join(__dirname, 'apiDeploymentRolloutRunbook.ts'), 'utf8');
     const index = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
 
-    expect(source).toContain("const NAMESPACE = 'korenet'");
-    expect(source).toContain("const DEPLOYMENT = 'korenet-akskoreneet-korenet-api'");
-    expect(source).toContain("const CONTAINER = 'korenet-api'");
+    expect(source).toContain("const NAMESPACE = 'default'");
+    expect(source).toContain("const DEPLOYMENT = 'korenet-korenet-api'");
+    expect(source).toContain("const CONTAINER = 'korenet-korenet-api'");
     expect(source).not.toContain("parameters['namespace']");
     expect(source).not.toContain("parameters['deployment']");
     expect(source).toContain("'--dry-run=server'");
     expect(source).toContain('https://api.korenet.cloud/api/health');
     expect(source).toContain('rollbackImage is not attested by a Ready target deployment pod');
-    expect(source).toContain("const VECTOR_ZULU_SECRET = 'korenet-akskoreneet-korenet-api-vector-zulu-credentials'");
+    expect(source).toContain("const VECTOR_ZULU_SECRET = 'korenet-api-vector-zulu-credentials'");
+    expect(source).toContain("const AGENT_AUTH_SECRET = 'korenet-agent-auth-key'");
+    expect(source).toContain("name: AGENT_AUTH_SECRET, key: 'KORENET_AGENT_AUTH_KEY'");
+    expect(source).not.toContain("objectName: 'AGENT-AUTH-KEY'");
     expect(source).toContain("'patch', 'secretproviderclass', VECTOR_ZULU_SPC");
     expect(source).toContain('`${CONTAINER}=${rollbackImage}`');
     expect(index).toContain("registrationStatus: 'ACTIVE'");

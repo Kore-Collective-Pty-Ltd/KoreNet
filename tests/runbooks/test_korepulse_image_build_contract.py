@@ -14,6 +14,11 @@ ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/korepulse-image-build.yml"
 SCRIPT = ROOT / "Scripts/rb_korepulse_image_build_001.py"
 SPEC = ROOT / "config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml"
+PROJECT = ROOT / "KorePulse.Module/KorePulse.Module.csproj"
+PACKAGE_LOCK = ROOT / "KorePulse.Module/packages.lock.json"
+RAILSYNC_PROJECT = ROOT / "RailSync.Module/RailSync.Module.csproj"
+RAILSYNC_PACKAGE_LOCK = ROOT / "RailSync.Module/packages.lock.json"
+FABRIC_PACKAGE_LOCK = ROOT / "Fabric.Data/packages.lock.json"
 
 
 def load_script():
@@ -37,14 +42,64 @@ def test_workflow_is_manual_exact_main_build_only_and_oidc_bound():
     assert "subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}" in text
     assert "secrets.AZURE_" not in text
     assert 'test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"' in text
+    assert "uses: actions/setup-dotnet@v4" in text
+    assert "dotnet-version: 10.0.x" in text
+    assert text.index("uses: actions/setup-dotnet@v4") < text.index(
+        "dotnet restore KorePulse.Module/KorePulse.Module.csproj --locked-mode"
+    )
     assert "dotnet restore KorePulse.Module/KorePulse.Module.csproj --locked-mode" in text
     assert "dotnet build KorePulse.Module/KorePulse.Module.csproj" in text
     assert "--file KorePulse.Module/Dockerfile" in text
     assert '--image "korepulse:${SOURCE_SHA}"' in text
-    assert "trivy image --exit-code 1 --severity HIGH,CRITICAL" in text
+    assert "uses: aquasecurity/trivy-action@v0.36.0" in text
+    assert "image-ref: '${{ env.REGISTRY }}/korepulse:${{ env.SOURCE_SHA }}'" in text
+    assert "severity: HIGH,CRITICAL" in text
+    assert text.index('az acr login --name "${ACR_NAME}"') < text.index(
+        "uses: aquasecurity/trivy-action@v0.36.0"
+    )
+    assert text.index("uses: aquasecurity/trivy-action@v0.36.0") < text.index(
+        "Resolve immutable digest and emit receipt"
+    )
     assert "kubectl" not in text
     assert "helm " not in text
     assert '"deploymentPerformed": False' in text
+
+
+def test_korepulse_dependencies_remain_on_remediated_versions():
+    project = PROJECT.read_text(encoding="utf-8")
+    dependencies = json.loads(PACKAGE_LOCK.read_text(encoding="utf-8"))["dependencies"][
+        "net10.0"
+    ]
+    expected = {
+        "Microsoft.AspNetCore.OpenApi": "10.0.11",
+        "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "10.0.11",
+        "MessagePack": "2.5.302",
+        "Microsoft.OpenApi": "2.7.5",
+    }
+
+    for package, version in expected.items():
+        assert f'PackageReference Include="{package}" Version="{version}"' in project
+        assert dependencies[package]["resolved"] == version
+
+
+def test_referenced_railsync_graph_uses_fixed_openapi_version():
+    railsync_project = RAILSYNC_PROJECT.read_text(encoding="utf-8")
+    railsync_dependencies = json.loads(
+        RAILSYNC_PACKAGE_LOCK.read_text(encoding="utf-8")
+    )["dependencies"]["net10.0"]
+    fabric_dependencies = json.loads(FABRIC_PACKAGE_LOCK.read_text(encoding="utf-8"))[
+        "dependencies"
+    ]["net10.0"]
+    korepulse_dependencies = json.loads(PACKAGE_LOCK.read_text(encoding="utf-8"))[
+        "dependencies"
+    ]["net10.0"]
+
+    assert 'PackageReference Include="Microsoft.OpenApi" Version="2.7.5"' in railsync_project
+    assert railsync_dependencies["Microsoft.OpenApi"]["resolved"] == "2.7.5"
+    assert fabric_dependencies["Microsoft.OpenApi"]["resolved"] == "2.7.5"
+    assert korepulse_dependencies["railsync.module"]["dependencies"][
+        "Microsoft.OpenApi"
+    ] == "[2.7.5, )"
 
 
 def test_receipt_python_compiles_and_emits_exact_digest_contract():

@@ -111,6 +111,11 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: MicrosoftGraph__ClientSecret
+          - name: Azure__Storage__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: Azure__Storage__ConnectionString
         envFrom:
           - configMapRef:
               name: korenet-topology-hydration

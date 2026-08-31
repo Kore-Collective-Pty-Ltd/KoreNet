@@ -1,0 +1,352 @@
+#!/usr/bin/env python3
+"""Provision a future-only infrastructure-event Teams dispatcher and roll it out."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from typing import Any
+
+RUNBOOK_ID = "RB-INFRASTRUCTURE-EVENTS-TEAMS-DISPATCHER-ROLLOUT-001"
+CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+REQUESTED_ACTION = "ROLLOUT_INFRASTRUCTURE_EVENTS_TEAMS_DISPATCHER"
+RESOURCE_GROUP = "korenetprod"
+NAMESPACE = "korenet-servicebus"
+TOPIC = "korenet-infrastructure-events"
+SUBSCRIPTION = "teams-dispatcher-live-v2"
+K8S_NAMESPACE = "default"
+DEPLOYMENT = "msteams-notification"
+CONTAINER = "msteams-notification"
+CHANNEL_CONFIG_NAMESPACE = "korenet-copilot"
+CHANNEL_CONFIG_MAP = "teams-eventbus-channels"
+ARM_API_VERSION = "2024-01-01"
+ARM_SCOPE = "https://management.azure.com/.default"
+IMAGE_PATTERN = re.compile(
+    r"^korenetsacr\.azurecr\.io/msteams-notification@sha256:[a-f0-9]{64}$"
+)
+
+
+class RunbookError(RuntimeError):
+    pass
+
+
+def emit(status: str, reason: str, **extra: object) -> None:
+    correlation_id = os.getenv("KORENET_CORRELATION_ID", "")
+    print(
+        json.dumps(
+            {
+                "eventType": "infrastructure.events.teams.dispatcher.rollout",
+                "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                "runbookId": RUNBOOK_ID,
+                "correlationId": correlation_id,
+                "causationId": correlation_id,
+                "status": status,
+                "reason": reason,
+                "movesMoney": False,
+                "setsCustomerVisible": True,
+                **extra,
+            },
+            indent=2,
+        ),
+        flush=True,
+    )
+
+
+def run(*args: str, input_text: str | None = None) -> str:
+    result = subprocess.run(
+        args,
+        input=input_text,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip()[-1500:]
+        raise RunbookError(f"Command failed ({' '.join(args)}): {detail}")
+    return result.stdout
+
+
+def load_context() -> tuple[dict[str, Any], bool, str]:
+    if os.getenv("KORENET_RUNBOOK_ID") != RUNBOOK_ID:
+        raise RunbookError("Runbook ID mismatch")
+    if os.getenv("KORENET_CONFIRMATION_PHRASE") != CONFIRMATION:
+        raise RunbookError("Confirmation phrase mismatch")
+    try:
+        parameters = json.loads(os.getenv("KORENET_RUNBOOK_PARAMETERS", "{}"))
+    except json.JSONDecodeError as error:
+        raise RunbookError("Invalid parameters JSON") from error
+    if not isinstance(parameters, dict):
+        raise RunbookError("Runbook parameters must be an object")
+    if set(parameters) - {"executionIntentObject", "execute", "image"}:
+        raise RunbookError("Unexpected runbook parameters")
+    expected_intent = {
+        "runbookId": RUNBOOK_ID,
+        "requestedAction": REQUESTED_ACTION,
+        "movesMoney": False,
+        "setsCustomerVisible": True,
+    }
+    if parameters.get("executionIntentObject") != expected_intent:
+        raise RunbookError("executionIntentObject mismatch")
+    execute = parameters.get("execute", False)
+    if not isinstance(execute, bool):
+        raise RunbookError("execute must be a boolean")
+    image = parameters.get("image", "")
+    if not isinstance(image, str) or not IMAGE_PATTERN.fullmatch(image):
+        raise RunbookError("image must be the approved immutable msteams-notification digest")
+    return parameters, execute, image
+
+
+def subscription_url() -> str:
+    subscription_id = os.getenv("AZURE_SUBSCRIPTION_ID", "").strip()
+    if not subscription_id:
+        raise RunbookError("AZURE_SUBSCRIPTION_ID is required")
+    return (
+        f"https://management.azure.com/subscriptions/{subscription_id}"
+        f"/resourceGroups/{RESOURCE_GROUP}/providers/Microsoft.ServiceBus"
+        f"/namespaces/{NAMESPACE}/topics/{TOPIC}/subscriptions/{SUBSCRIPTION}"
+        f"?api-version={ARM_API_VERSION}"
+    )
+
+
+def arm_request(method: str, body: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    from azure.identity import DefaultAzureCredential
+
+    token = DefaultAzureCredential().get_token(ARM_SCOPE).token
+    request = urllib.request.Request(
+        subscription_url(),
+        data=json.dumps(body).encode("utf-8") if body is not None else None,
+        method=method,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "x-ms-client-request-id": os.getenv("KORENET_CORRELATION_ID", ""),
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            content = response.read().decode("utf-8")
+            return json.loads(content) if content else None
+    except urllib.error.HTTPError as error:
+        if method == "GET" and error.code == 404:
+            return None
+        detail = error.read().decode("utf-8", errors="replace")[-1500:]
+        raise RunbookError(f"Azure ARM operation failed ({error.code}): {detail}") from error
+
+
+def get_deployment() -> dict[str, Any]:
+    return json.loads(
+        run("kubectl", "-n", K8S_NAMESPACE, "get", "deployment", DEPLOYMENT, "-o", "json")
+    )
+
+
+def get_channel_config() -> tuple[str, str]:
+    config = json.loads(
+        run(
+            "kubectl",
+            "-n",
+            CHANNEL_CONFIG_NAMESPACE,
+            "get",
+            "configmap",
+            CHANNEL_CONFIG_MAP,
+            "-o",
+            "json",
+        )
+    )
+    data = config.get("data") or {}
+    team_id = data.get("TEAMS_TEAM_ID", "").strip()
+    topic_map_text = data.get("topic-channel-map.json", "")
+    try:
+        topic_map = json.loads(topic_map_text)
+    except json.JSONDecodeError as error:
+        raise RunbookError("Teams topic-channel map is invalid JSON") from error
+    if not team_id or not isinstance(topic_map, dict) or not topic_map.get(TOPIC):
+        raise RunbookError("Teams channel configuration is incomplete for infrastructure events")
+    return team_id, json.dumps(topic_map, separators=(",", ":"), sort_keys=True)
+
+
+def deployment_is_configured(deployment: dict[str, Any], image: str) -> bool:
+    containers = deployment["spec"]["template"]["spec"]["containers"]
+    container = next((item for item in containers if item.get("name") == CONTAINER), None)
+    if not container or container.get("image") != image:
+        return False
+    env = {item.get("name"): item.get("value") for item in container.get("env", [])}
+    return (
+        env.get("TeamsEventBus__Enabled") == "true"
+        and env.get("TeamsEventBus__Topic") == TOPIC
+        and env.get("TeamsEventBus__Subscription") == SUBSCRIPTION
+        and env.get("TeamsEventBus__AllowLegacySubscription") == "false"
+    )
+
+
+def patch_deployment(image: str, team_id: str, topic_map: str) -> None:
+    patch = {
+        "spec": {
+            "template": {
+                "metadata": {
+                    "annotations": {
+                        "korenet.cloud/infrastructure-teams-dispatcher-correlation": os.getenv(
+                            "KORENET_CORRELATION_ID", ""
+                        )
+                    }
+                },
+                "spec": {
+                    "containers": [
+                        {
+                            "name": CONTAINER,
+                            "image": image,
+                            "env": [
+                                {"name": "TeamsEventBus__Enabled", "value": "true"},
+                                {"name": "TeamsEventBus__Topic", "value": TOPIC},
+                                {"name": "TeamsEventBus__Subscription", "value": SUBSCRIPTION},
+                                {
+                                    "name": "TeamsEventBus__AllowLegacySubscription",
+                                    "value": "false",
+                                },
+                                {"name": "TeamsEventBus__TeamId", "value": team_id},
+                                {"name": "TeamsEventBus__TopicChannelMap", "value": topic_map},
+                            ],
+                        }
+                    ]
+                },
+            }
+        }
+    }
+    run(
+        "kubectl",
+        "-n",
+        K8S_NAMESPACE,
+        "patch",
+        "deployment",
+        DEPLOYMENT,
+        "--type=strategic",
+        "-p",
+        json.dumps(patch, separators=(",", ":")),
+    )
+
+
+def restore_template(template: dict[str, Any]) -> None:
+    patch = {"spec": {"template": template}}
+    run(
+        "kubectl",
+        "-n",
+        K8S_NAMESPACE,
+        "patch",
+        "deployment",
+        DEPLOYMENT,
+        "--type=merge",
+        "-p",
+        json.dumps(patch, separators=(",", ":")),
+    )
+    run(
+        "kubectl",
+        "-n",
+        K8S_NAMESPACE,
+        "rollout",
+        "status",
+        f"deployment/{DEPLOYMENT}",
+        "--timeout=10m",
+    )
+
+
+def main() -> int:
+    created_subscription = False
+    original_template: dict[str, Any] | None = None
+    try:
+        _, execute, image = load_context()
+        deployment = get_deployment()
+        team_id, topic_map = get_channel_config()
+        existing_subscription = arm_request("GET")
+        already_configured = deployment_is_configured(deployment, image)
+        plan = {
+            "resourceGroup": RESOURCE_GROUP,
+            "namespace": NAMESPACE,
+            "topic": TOPIC,
+            "subscription": SUBSCRIPTION,
+            "deployment": f"{K8S_NAMESPACE}/{DEPLOYMENT}",
+            "image": image,
+            "legacySubscriptionsChanged": False,
+            "historicalMessagesRead": False,
+        }
+        if not execute:
+            emit("PLANNED", "Future-only Teams dispatcher rollout validated", plan=plan)
+            return 0
+
+        if existing_subscription is not None and not already_configured:
+            raise RunbookError(
+                "Future-only subscription already exists but the deployment is not configured; "
+                "manual evidence review is required"
+            )
+
+        original_template = deployment["spec"]["template"]
+        if existing_subscription is None:
+            arm_request(
+                "PUT",
+                {
+                    "properties": {
+                        "lockDuration": "PT1M",
+                        "requiresSession": False,
+                        "defaultMessageTimeToLive": "P14D",
+                        "deadLetteringOnMessageExpiration": True,
+                        "maxDeliveryCount": 10,
+                        "enableBatchedOperations": True,
+                        "status": "Active",
+                    }
+                },
+            )
+            created_subscription = True
+
+        patch_deployment(image, team_id, topic_map)
+        run(
+            "kubectl",
+            "-n",
+            K8S_NAMESPACE,
+            "rollout",
+            "status",
+            f"deployment/{DEPLOYMENT}",
+            "--timeout=10m",
+        )
+        verified = get_deployment()
+        if not deployment_is_configured(verified, image):
+            raise RunbookError("Dispatcher deployment verification failed")
+        verified_subscription = arm_request("GET")
+        if (verified_subscription or {}).get("properties", {}).get("status") != "Active":
+            raise RunbookError("Future-only subscription is not Active")
+
+        emit(
+            "COMPLETED",
+            "Future-only infrastructure-event Teams dispatcher rolled out",
+            changed=not already_configured,
+            subscriptionCreated=created_subscription,
+            plan=plan,
+        )
+        return 0
+    except Exception as error:
+        rollback_error = None
+        if original_template is not None:
+            try:
+                restore_template(original_template)
+            except Exception as rollback_exception:
+                rollback_error = str(rollback_exception)
+        if created_subscription:
+            try:
+                arm_request("DELETE")
+            except Exception as rollback_exception:
+                rollback_error = rollback_error or str(rollback_exception)
+        emit(
+            "FAILED",
+            str(error),
+            rolledBack=original_template is not None and rollback_error is None,
+            rollbackError=rollback_error,
+        )
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

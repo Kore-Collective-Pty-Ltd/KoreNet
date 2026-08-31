@@ -17,12 +17,14 @@ rollback() {
   kubectl -n "$TARGET_NAMESPACE" set image "deployment/$TARGET_DEPLOYMENT" "$TARGET_CONTAINER=$PREVIOUS_IMAGE"
   kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=300s
 }
-trap rollback ERR
-kubectl -n "$TARGET_NAMESPACE" set image "deployment/$TARGET_DEPLOYMENT" "$TARGET_CONTAINER=$TARGET_IMAGE"
-kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=300s
+rollout_failed() {
+  rollback
+  exit 1
+}
+kubectl -n "$TARGET_NAMESPACE" set image "deployment/$TARGET_DEPLOYMENT" "$TARGET_CONTAINER=$TARGET_IMAGE" || rollout_failed
+kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=300s || rollout_failed
 ACTUAL_IMAGE="$(kubectl -n "$TARGET_NAMESPACE" get deployment "$TARGET_DEPLOYMENT" -o "jsonpath={.spec.template.spec.containers[?(@.name=='$TARGET_CONTAINER')].image}")"
-test "$ACTUAL_IMAGE" = "$TARGET_IMAGE"
-trap - ERR
+test "$ACTUAL_IMAGE" = "$TARGET_IMAGE" || rollout_failed
 printf 'rollout verified: %s\n' "$ACTUAL_IMAGE"
 `.trim();
 
