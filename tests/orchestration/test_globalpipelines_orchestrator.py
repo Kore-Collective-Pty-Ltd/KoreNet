@@ -105,11 +105,20 @@ def test_pipeline_project_routes_subjects_and_carry_forward_packages():
 
     assert orch.route_pipeline_subject("payroll") == ("KCM1", "KCM2", "NCD")
     assert orch.route_pipeline_subject("Cards") == ("CRM",)
+    assert orch.route_pipeline_subject("KoreBank") == (
+        "CRM",
+        "KCM1",
+        "KCM2",
+        "Trading",
+        "NCD",
+    )
     assert orch.route_pipeline_subject("Security") == ("Compliance",)
     assert orch.route_pipeline_subject("Trading") == ("Trading",)
     assert orch.route_pipeline_package("payroll_website_korebank_cloud") == (
+        "CRM",
         "KCM1",
         "KCM2",
+        "Trading",
         "NCD",
     )
     assert orch.route_pipeline_package(
