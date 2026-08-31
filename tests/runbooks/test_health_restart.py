@@ -70,6 +70,26 @@ def test_preflight_accepts_known_legacy_image_crashloop(monkeypatch):
     assert evidence["podImage"] == runbook.LEGACY_IMAGE
 
 
+def test_preflight_accepts_post_release_stale_revision(monkeypatch):
+    statefulset = resource("statefulset")
+    statefulset["spec"]["template"]["spec"]["containers"][0]["image"] = runbook.DESIRED_IMAGE
+    statefulset["status"]["updateRevision"] = "desired-revision"
+    pod = resource("pod")
+    pod["spec"]["containers"][0]["image"] = runbook.DESIRED_IMAGE
+    pod["status"]["containerStatuses"][0]["state"]["waiting"]["reason"] = "CrashLoopBackOff"
+    monkeypatch.setattr(
+        runbook,
+        "get_resource",
+        lambda kind, _name: statefulset if kind == "statefulset" else pod if kind == "pod" else resource(kind),
+    )
+
+    evidence = runbook.preflight({"serviceId": runbook.SERVICE_ID, "reason": "stale released revision"})
+
+    assert evidence["podRevision"] == "stale"
+    assert evidence["updateRevision"] == "desired-revision"
+    assert evidence["podImage"] == runbook.DESIRED_IMAGE
+
+
 def test_preflight_rejects_unrelated_crashloop(monkeypatch):
     crashing_pod = resource("pod")
     crashing_pod["spec"]["containers"][0]["image"] = "example.invalid/unrelated:latest"
@@ -83,7 +103,7 @@ def test_preflight_rejects_unrelated_crashloop(monkeypatch):
     try:
         runbook.preflight({"serviceId": runbook.SERVICE_ID, "reason": "unrelated crash"})
     except runbook.RunbookError as error:
-        assert "exact legacy image" in str(error)
+        assert "recognized Bitcoin recovery state" in str(error)
     else:
         raise AssertionError("unrelated crash was accepted")
 
