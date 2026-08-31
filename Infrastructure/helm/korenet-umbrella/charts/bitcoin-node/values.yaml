@@ -53,6 +53,9 @@ bitcoin:
   rpcCredentialsSecret: bitcoin-node-rpc-credentials
   rpcUserKey: KOREBTC_RPC_USER
   rpcPasswordKey: KOREBTC_RPC_PASSWORD
+  federationSecret: korebtc-federation
+  federationPubkeysKey: KOREBTC_FEDERATION_PUBKEYS
+  federationThresholdKey: KOREBTC_FEDERATION_THRESHOLD
   walletName: kcsa-vault
   txIndex: true
   server: true
