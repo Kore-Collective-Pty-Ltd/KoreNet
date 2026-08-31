@@ -88,6 +88,7 @@ $scriptFiles = @(
     "Scripts/rb_payment_reconciliation_image_build_001.py",
     "Scripts/rb_teams_approvals_messaging_repair_001.py",
     "Scripts/rb_audit_topic_capacity_repair_001.py",
+    "Scripts/rb_infrastructure_events_capacity_repair_001.py",
     "Scripts/rb_globalpipelines_rollout_001.py",
     "Scripts/rb_tier_one_trading_image_build_001.py",
     "Scripts/rb_korepulse_image_build_001.py",
@@ -244,6 +245,7 @@ Copy-RepoPath "config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TEAMS-APPROVALS-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml"
+Copy-RepoPath "config/runbooks/RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml"
 Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml"
