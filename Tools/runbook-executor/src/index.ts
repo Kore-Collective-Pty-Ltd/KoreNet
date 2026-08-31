@@ -102,6 +102,11 @@ import {
   executeBofAPrologisH2H,
   type BofAPrologisH2HResult,
 } from './bofaPrologisH2HRunbook';
+import {
+  executeFnbFourOne7R10m,
+  FNB_FOURONE7_R10M_RUNBOOK_ID,
+  type FnbFourOne7R10mResult,
+} from './fnbFourOne7R10mRunbook';
 import { buildSelfRolloutJob, selfRolloutJobName } from './selfRolloutJob';
 import {
   dispatchKcm1FrontendDeployRunbook,
@@ -1933,6 +1938,7 @@ type RunbookExecutionResult =
   | GlobalVaultPairMirrorRunbookResult
   | UniversalSovereignCascadeResult
   | BofAPrologisH2HResult
+  | FnbFourOne7R10mResult
   | {
       status: string;
       message: string;
@@ -2024,6 +2030,12 @@ function isBofAPrologisH2HResult(
   result: RunbookExecutionResult
 ): result is BofAPrologisH2HResult {
   return result.runbookId === BOFA_PROLOGIS_H2H_RUNBOOK_ID && 'bankInstructionSent' in result;
+}
+
+function isFnbFourOne7R10mResult(
+  result: RunbookExecutionResult
+): result is FnbFourOne7R10mResult {
+  return result.runbookId === FNB_FOURONE7_R10M_RUNBOOK_ID && 'bankInstructionSent' in result;
 }
 
 const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
@@ -2231,6 +2243,36 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Tier-2 mTLS + OAuth H2H submission. Disabled by default and fails closed unless bank-issued endpoint allowlist, OAuth credentials, API key, and PKCS#12 transport certificate are projected from Key Vault.',
+  },
+  {
+    runbookId: FNB_FOURONE7_R10M_RUNBOOK_ID,
+    title: 'FNB 4one7 ZAR 10 Million Payment Submission',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_FOURONE7_R10M', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'in-process-authenticated-fnb-api',
+    requiredParams: [
+      'sourceVaultId',
+      'amount',
+      'currency',
+      'uetr',
+      'transactionId',
+      'pain001Xml',
+      'pain001Sha256',
+      'beneficiaryEvidenceSha256',
+      'executionIntentObject',
+    ],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-fnb-4one7-r10m-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DISABLED BY DEFAULT pending official FNB electronic-stamp verification. Fixed source, amount and beneficiary evidence hash; execution also requires signed approval, exact confirmation, PNR, kill-switch, cleared balance and FNB acknowledgment.',
   },
   {
     runbookId: BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID,
@@ -4848,6 +4890,26 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       bankInstructionSent: result.bankInstructionSent,
       paymentOrSettlementTriggered: result.paymentOrSettlementTriggered,
       executionStatus: result.executionStatus,
+      bankPaymentId: result.bankPaymentId,
+      bankStatus: result.bankStatus,
+    };
+  }
+
+  if (isFnbFourOne7R10mResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      movementExecuted: result.movementExecuted,
+      bankInstructionSent: result.bankInstructionSent,
+      paymentOrSettlementTriggered: result.paymentOrSettlementTriggered,
+      executionStatus: result.executionStatus,
+      sourceVaultId: result.sourceVaultId,
+      amount: result.amount,
+      currency: result.currency,
+      uetr: result.uetr,
       bankPaymentId: result.bankPaymentId,
       bankStatus: result.bankStatus,
     };
@@ -8884,6 +8946,11 @@ function createMcpServer(): McpServer {
       // Tier-2 execution. All signed-approval, nonce, exact-confirmation, PNR,
       // and kill-switch gates above have passed before mTLS/OAuth submission.
       result = await executeBofAPrologisH2H({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === FNB_FOURONE7_R10M_RUNBOOK_ID) {
+      result = await executeFnbFourOne7R10m({
         parameters,
         correlationId: corrId,
       });
