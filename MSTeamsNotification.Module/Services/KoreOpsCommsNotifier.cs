@@ -116,13 +116,16 @@ public sealed class KoreOpsCommsNotifier : IKoreOpsCommsNotifier
 
         var tenantId = ResolveSetting(
             "KOREOPS_COMMS_TENANT_ID", "TEAMS_GRAPH_TENANT_ID",
-            "KoreOpsComms:Graph:TenantId", "Teams:Graph:TenantId", "AzureAd:TenantId");
+            "KoreOpsComms:Graph:TenantId", "Teams:Graph:TenantId",
+            "MicrosoftGraph:TenantId", "AzureAd:TenantId");
         var clientId = ResolveSetting(
             "KOREOPS_COMMS_CLIENT_ID", "TEAMS_GRAPH_CLIENT_ID",
-            "KoreOpsComms:Graph:ClientId", "Teams:Graph:ClientId", "AzureAd:ClientId");
+            "KoreOpsComms:Graph:ClientId", "Teams:Graph:ClientId",
+            "MicrosoftGraph:ClientId", "AzureAd:ClientId");
         var clientSecret = ResolveSetting(
             "KOREOPS_COMMS_CLIENT_SECRET", "TEAMS_GRAPH_CLIENT_SECRET",
-            "KoreOpsComms:Graph:ClientSecret", "Teams:Graph:ClientSecret", "AzureAd:ClientSecret");
+            "KoreOpsComms:Graph:ClientSecret", "Teams:Graph:ClientSecret",
+            "MicrosoftGraph:ClientSecret", "AzureAd:ClientSecret");
 
         if (string.IsNullOrWhiteSpace(tenantId)
             || string.IsNullOrWhiteSpace(clientId)
