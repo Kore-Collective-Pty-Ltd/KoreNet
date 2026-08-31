@@ -425,6 +425,20 @@ def test_native_chain_services_are_explicit_and_fail_closed() -> None:
     assert all(service["status"] != "READY" for service in services.values())
 
 
+def test_bitcoin_chart_injects_existing_federation_secret() -> None:
+    chart = ROOT / "Infrastructure/helm/korenet-umbrella/charts/bitcoin-node"
+    values = yaml.safe_load((chart / "values.yaml").read_text())
+    template = (chart / "templates/deployment.yaml").read_text()
+
+    assert values["bitcoin"]["federationSecret"] == "korebtc-federation"
+    assert values["bitcoin"]["federationPubkeysKey"] == "KOREBTC_FEDERATION_PUBKEYS"
+    assert values["bitcoin"]["federationThresholdKey"] == "KOREBTC_FEDERATION_THRESHOLD"
+    assert "name: KOREBTC_FEDERATION_PUBKEYS" in template
+    assert "name: KOREBTC_FEDERATION_THRESHOLD" in template
+    assert "bitcoin.federationSecret" in template
+    assert "valueFrom:" in template
+
+
 def test_bitcoin_candidate_uses_upstream_release_manifest_without_embedded_hash() -> None:
     dockerfile = (ROOT / "Infrastructure/docker/kbtcnode/Dockerfile").read_text()
     assert "SHA256SUMS.selected" in dockerfile
