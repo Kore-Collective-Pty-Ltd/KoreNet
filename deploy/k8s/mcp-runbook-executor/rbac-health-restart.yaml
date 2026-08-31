@@ -7,7 +7,7 @@ rules:
   - apiGroups: ["apps"]
     resources: ["statefulsets"]
     resourceNames: ["korenet-akskoreneet-bitcoin-node"]
-    verbs: ["get"]
+    verbs: ["get", "patch"]
   - apiGroups: [""]
     resources: ["pods"]
     resourceNames: ["korenet-akskoreneet-bitcoin-node-0"]
