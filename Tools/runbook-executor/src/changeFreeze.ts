@@ -46,6 +46,10 @@ const PHASE_ZERO_ALLOWED_RUNBOOKS = new Set([
   // Bootstrap repair: expands only the full infrastructure audit topic without
   // reading or deleting messages; audit records route explicitly to quest-decision-log.
   'RB-AUDIT-TOPIC-CAPACITY-REPAIR-001',
+  // Bootstrap repair: expands only the full infrastructure events topic without
+  // reading, deleting, expiring, or changing retention; audit records use the
+  // independent quest-decision-log topic.
+  'RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001',
   // Build-only: creates reviewed KoreOrchestrator and KoreAudit images with
   // immutable digest, SPDX SBOM, and GitHub provenance evidence. No deploy path.
   'RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001',
