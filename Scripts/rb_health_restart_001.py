@@ -185,6 +185,7 @@ def preflight(parameters: dict[str, Any]) -> dict[str, str]:
         .get("containers", [{}])[0]
         .get("image")
     )
+    update_revision = statefulset.get("status", {}).get("updateRevision")
     pod_revision = pod.get("metadata", {}).get("labels", {}).get(
         "controller-revision-hash"
     )
@@ -202,8 +203,17 @@ def preflight(parameters: dict[str, Any]) -> dict[str, str]:
     }
     if not recoverable_failure:
         raise RunbookError("Pod is not in a recognized stale-image failure state")
-    if statefulset_image != LEGACY_IMAGE or pod_image != LEGACY_IMAGE:
-        raise RunbookError("StatefulSet and pod must both use the exact legacy image")
+    legacy_image_recovery = (
+        statefulset_image == LEGACY_IMAGE and pod_image == LEGACY_IMAGE
+    )
+    post_release_revision_recovery = (
+        statefulset_image == DESIRED_IMAGE
+        and pod_image == DESIRED_IMAGE
+        and update_revision
+        and pod_revision != update_revision
+    )
+    if not (legacy_image_recovery or post_release_revision_recovery):
+        raise RunbookError("Pod is not in a recognized Bitcoin recovery state")
     if pvc.get("status", {}).get("phase") != "Bound":
         raise RunbookError("Bitcoin PVC is not Bound")
     pod_uid = pod.get("metadata", {}).get("uid")
@@ -218,6 +228,7 @@ def preflight(parameters: dict[str, Any]) -> dict[str, str]:
         "resourceVersion": resource_version,
         "podUid": pod_uid,
         "podRevision": pod_revision,
+        "updateRevision": str(update_revision or ""),
         "waitingReason": waiting_reason,
         "podImage": str(pod_image),
         "pvcUid": pvc_uid,
