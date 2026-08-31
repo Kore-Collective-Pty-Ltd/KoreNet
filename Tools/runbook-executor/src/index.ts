@@ -2248,7 +2248,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     runbookId: FNB_FOURONE7_R10M_RUNBOOK_ID,
     title: 'FNB 4one7 ZAR 10 Million Payment Submission',
     registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_FOURONE7_R10M', true),
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_FOURONE7_R10M', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
     executable: true,
@@ -2272,7 +2272,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/rb-fnb-4one7-r10m-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DISABLED BY DEFAULT pending official FNB electronic-stamp verification. Fixed source, amount and beneficiary evidence hash; execution also requires signed approval, exact confirmation, PNR, kill-switch, cleared balance and FNB acknowledgment.',
+    note: 'Official FNB letter verification passed (technical reference D3--L-L20260831183753). Fixed treasury vault, nostro account, amount and beneficiary evidence hash; execution still requires signed approval, exact confirmation, PNR, kill-switch, authoritative cleared balance and FNB acknowledgment.',
   },
   {
     runbookId: BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID,

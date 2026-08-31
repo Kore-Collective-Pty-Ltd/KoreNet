@@ -4,7 +4,8 @@ import { SecretClient } from '@azure/keyvault-secrets';
 import { XMLParser } from 'fast-xml-parser';
 
 export const FNB_FOURONE7_R10M_RUNBOOK_ID = 'RB-FNB-4ONE7-R10M-001';
-export const FNB_FOURONE7_SOURCE_VAULT_ID = 'FNB-ZAR-VAULT-4ONE7-MOVEMENT-627921';
+export const FNB_FOURONE7_SOURCE_VAULT_ID = 'FNB-ZAR-VAULT-TREASURY-627921';
+export const FNB_FOURONE7_NOSTRO_ACCOUNT_ID = 'KORE-ENT-F6EEC49B-DF09';
 export const FNB_FOURONE7_AMOUNT = '10000000.00';
 export const FNB_BENEFICIARY_EVIDENCE_SHA256 =
   '7f02086d10a4d3919447efd22299c983e82052071eb5de9aa6fb664a6e63fc84';
@@ -85,7 +86,7 @@ export function loadFnbFourOne7Config(): FnbFourOne7Config {
     keyVaultUrl: process.env['FNB_FOURONE7_KEY_VAULT_URL']?.trim()
       || 'https://koreconfigsa.vault.azure.net',
     apiTokenSecretName: process.env['FNB_FOURONE7_API_TOKEN_SECRET_NAME']?.trim()
-      || 'KORENET-PROD-TOKEN',
+      || 'AGENT-AUTH-KEY',
   };
 }
 
@@ -136,7 +137,7 @@ function decimalToCents(value: unknown, name: string): bigint {
 }
 
 function readAvailableBalance(body: Record<string, unknown>): unknown {
-  for (const key of ['availableBalance', 'available_balance', 'clearedBalance', 'cleared_balance', 'balance']) {
+  for (const key of ['availableBalance', 'available_balance', 'clearedBalance', 'cleared_balance', 'currentBalance', 'balance']) {
     if (body[key] !== undefined) return body[key];
   }
   for (const key of ['data', 'vault', 'result']) {
@@ -224,12 +225,28 @@ export async function executeFnbFourOne7R10m(options: ExecuteOptions): Promise<F
     'x-correlation-id': correlationId,
   };
 
-  const balanceUrl = new URL(`api/v1/vaults/${encodeURIComponent(sourceVaultId)}/balance`, baseUrl);
+  const balanceUrl = new URL(
+    `api/institutional/vaults/${encodeURIComponent(sourceVaultId)}/nostro/status`,
+    baseUrl,
+  );
+  balanceUrl.searchParams.set('nostroAccountId', FNB_FOURONE7_NOSTRO_ACCOUNT_ID);
   const balanceResponse = await request(balanceUrl, { method: 'GET', headers, signal: AbortSignal.timeout(config.timeoutMs) });
   if (balanceResponse.status < 200 || balanceResponse.status >= 300) {
     throw new Error(`FNB 4one7 source balance preflight failed with HTTP ${balanceResponse.status}`);
   }
-  const availableBalance = readAvailableBalance(parseObject(balanceResponse.body, 'FNB 4one7 balance'));
+  const balance = parseObject(balanceResponse.body, 'FNB 4one7 balance');
+  if (
+    balance['success'] !== true
+    || balance['vaultId'] !== FNB_FOURONE7_SOURCE_VAULT_ID
+    || balance['nostroAccountId'] !== FNB_FOURONE7_NOSTRO_ACCOUNT_ID
+    || requiredString(balance['currency'], 'FNB 4one7 balance currency').toUpperCase() !== 'ZAR'
+    || balance['status'] !== 'ACTIVE'
+    || balance['isActive'] !== true
+    || balance['isReconciled'] !== true
+  ) {
+    throw new Error('FNB 4one7 authoritative nostro status is not active and reconciled ZAR');
+  }
+  const availableBalance = readAvailableBalance(balance);
   if (availableBalance === undefined) throw new Error('FNB 4one7 balance response lacks an available or cleared balance');
   if (decimalToCents(availableBalance, 'available balance') < decimalToCents(amount, 'amount')) {
     throw new Error('FNB 4one7 cleared balance is insufficient');
@@ -238,7 +255,7 @@ export async function executeFnbFourOne7R10m(options: ExecuteOptions): Promise<F
   const dispatchUrl = new URL('api/v1/fnb/iso20022/initiate', baseUrl);
   const dispatchPayload = JSON.stringify({
     runbookId: FNB_FOURONE7_R10M_RUNBOOK_ID,
-    orderingAccountId: sourceVaultId,
+    orderingAccountId: FNB_FOURONE7_NOSTRO_ACCOUNT_ID,
     beneficiaryBic: 'FIRNZAJJ',
     amount,
     currency,
