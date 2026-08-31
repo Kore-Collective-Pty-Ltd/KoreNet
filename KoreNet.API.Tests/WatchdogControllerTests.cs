@@ -35,7 +35,7 @@ public sealed class WatchdogControllerTests
         Assert.Equal(StatusCodes.Status200OK, status.StatusCode);
         Assert.NotNull(captured);
         Assert.Equal(
-            "http://korenet-watchdog.korenet.svc.cluster.local:8080/api/v1/watchdog/services",
+            "http://korenet-akskoreneet-watchdog.korenet.svc.cluster.local:8080/api/v1/watchdog/services",
             captured.RequestUri?.ToString());
         Assert.Equal("Bearer", captured.Headers.Authorization?.Scheme);
         Assert.Equal("signed-observer-token", captured.Headers.Authorization?.Parameter);
