@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recreate the stale Bitcoin StatefulSet pod without replacing its PVC."""
+"""Pin and recreate the stale Bitcoin StatefulSet pod without replacing its PVC."""
 
 from __future__ import annotations
 
@@ -23,8 +23,16 @@ STATEFULSET = SERVICE_ID
 POD = f"{STATEFULSET}-0"
 PVC = f"bitcoin-data-{POD}"
 LEGACY_IMAGE = "korenetsacr.azurecr.io/korebtc-node:27.0-1.0.0"
+DESIRED_IMAGE = (
+    "korenetsacr.azurecr.io/korebtc-node@"
+    "sha256:a05685718d8606fc62b107f434d22fe9c2de7c0dd285e1b65fb2a5d6d77133a9"
+)
 SERVICE_ACCOUNT_ROOT = Path("/var/run/secrets/kubernetes.io/serviceaccount")
 KUBERNETES_API = f"https://kubernetes.default.svc/api/v1/namespaces/{NAMESPACE}/pods/{POD}"
+STATEFULSET_API = (
+    f"https://kubernetes.default.svc/apis/apps/v1/namespaces/{NAMESPACE}/"
+    f"statefulsets/{STATEFULSET}"
+)
 
 
 class RunbookError(RuntimeError):
@@ -112,6 +120,53 @@ def delete_pod_with_uid(pod_uid: str) -> None:
         token = ""
 
 
+def patch_statefulset(resource_version: str, image: str, strategy: str) -> None:
+    token = (SERVICE_ACCOUNT_ROOT / "token").read_text(encoding="utf-8").strip()
+    if not token:
+        raise RunbookError("Kubernetes service-account token is empty")
+    request = urllib.request.Request(
+        STATEFULSET_API,
+        data=json.dumps(
+            {
+                "metadata": {"resourceVersion": resource_version},
+                "spec": {
+                    "updateStrategy": {
+                        "type": strategy,
+                        "rollingUpdate": (
+                            None if strategy == "OnDelete" else {"partition": 0}
+                        ),
+                    },
+                    "template": {
+                        "spec": {
+                            "containers": [{"name": "bitcoin-node", "image": image}]
+                        }
+                    },
+                },
+            },
+            separators=(",", ":"),
+        ).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/strategic-merge-patch+json",
+        },
+        method="PATCH",
+    )
+    context = ssl.create_default_context(cafile=str(SERVICE_ACCOUNT_ROOT / "ca.crt"))
+    try:
+        with urllib.request.urlopen(request, context=context, timeout=30) as response:
+            if response.status != 200:
+                raise RunbookError(
+                    f"Kubernetes StatefulSet patch returned HTTP {response.status}"
+                )
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")[-1000:]
+        raise RunbookError(
+            f"Resource-version-bound StatefulSet patch failed: HTTP {error.code}: {detail}"
+        ) from error
+    finally:
+        token = ""
+
+
 def preflight(parameters: dict[str, Any]) -> dict[str, str]:
     if parameters.get("serviceId") != SERVICE_ID:
         raise RunbookError(f"serviceId must be exactly {SERVICE_ID}")
@@ -122,8 +177,14 @@ def preflight(parameters: dict[str, Any]) -> dict[str, str]:
     statefulset = get_resource("statefulset", STATEFULSET)
     pod = get_resource("pod", POD)
     pvc = get_resource("pvc", PVC)
-    current_revision = statefulset.get("status", {}).get("currentRevision")
-    update_revision = statefulset.get("status", {}).get("updateRevision")
+    resource_version = statefulset.get("metadata", {}).get("resourceVersion")
+    statefulset_image = (
+        statefulset.get("spec", {})
+        .get("template", {})
+        .get("spec", {})
+        .get("containers", [{}])[0]
+        .get("image")
+    )
     pod_revision = pod.get("metadata", {}).get("labels", {}).get(
         "controller-revision-hash"
     )
@@ -135,32 +196,66 @@ def preflight(parameters: dict[str, Any]) -> dict[str, str]:
         .get("reason")
     )
     pod_image = (pod.get("spec", {}).get("containers") or [{}])[0].get("image")
-    if not update_revision or current_revision == update_revision:
-        raise RunbookError("StatefulSet has no pending revision to recover")
-    if not pod_revision or pod_revision == update_revision:
-        raise RunbookError("Pod is not stale relative to the desired revision")
-    recoverable_failure = waiting_reason == "CreateContainerConfigError" or (
-        waiting_reason == "CrashLoopBackOff" and pod_image == LEGACY_IMAGE
-    )
+    recoverable_failure = waiting_reason in {
+        "CreateContainerConfigError",
+        "CrashLoopBackOff",
+    }
     if not recoverable_failure:
         raise RunbookError("Pod is not in a recognized stale-image failure state")
+    if statefulset_image != LEGACY_IMAGE or pod_image != LEGACY_IMAGE:
+        raise RunbookError("StatefulSet and pod must both use the exact legacy image")
     if pvc.get("status", {}).get("phase") != "Bound":
         raise RunbookError("Bitcoin PVC is not Bound")
     pod_uid = pod.get("metadata", {}).get("uid")
     pvc_uid = pvc.get("metadata", {}).get("uid")
     volume_name = pvc.get("spec", {}).get("volumeName")
-    if not all(isinstance(value, str) and value for value in (pod_uid, pvc_uid, volume_name)):
+    if not all(
+        isinstance(value, str) and value
+        for value in (resource_version, pod_uid, pod_revision, pvc_uid, volume_name)
+    ):
         raise RunbookError("Pod or PVC identity is incomplete")
     return {
+        "resourceVersion": resource_version,
         "podUid": pod_uid,
         "podRevision": pod_revision,
-        "currentRevision": current_revision,
-        "updateRevision": update_revision,
         "waitingReason": waiting_reason,
         "podImage": str(pod_image),
         "pvcUid": pvc_uid,
         "volumeName": volume_name,
     }
+
+
+def wait_for_desired_revision(
+    pod_revision: str, timeout_seconds: int
+) -> dict[str, str]:
+    deadline = time.monotonic() + timeout_seconds
+    last = "desired StatefulSet revision not observed"
+    while time.monotonic() < deadline:
+        statefulset = get_resource("statefulset", STATEFULSET)
+        image = (
+            statefulset.get("spec", {})
+            .get("template", {})
+            .get("spec", {})
+            .get("containers", [{}])[0]
+            .get("image")
+        )
+        strategy = statefulset.get("spec", {}).get("updateStrategy", {}).get("type")
+        revision = statefulset.get("status", {}).get("updateRevision")
+        resource_version = statefulset.get("metadata", {}).get("resourceVersion")
+        last = f"image={image} strategy={strategy} revision={revision}"
+        if (
+            image == DESIRED_IMAGE
+            and strategy == "OnDelete"
+            and revision
+            and revision != pod_revision
+            and resource_version
+        ):
+            return {
+                "updateRevision": str(revision),
+                "resourceVersion": str(resource_version),
+            }
+        time.sleep(2)
+    raise RunbookError(f"Desired StatefulSet revision did not appear: {last}")
 
 
 def wait_for_replacement(evidence: dict[str, str], timeout_seconds: int) -> dict[str, str]:
@@ -210,8 +305,26 @@ def wait_for_replacement(evidence: dict[str, str], timeout_seconds: int) -> dict
     raise RunbookError(f"Replacement pod did not become ready: {last}")
 
 
+def restore_rolling_update() -> None:
+    statefulset = get_resource("statefulset", STATEFULSET)
+    resource_version = str(statefulset.get("metadata", {}).get("resourceVersion", ""))
+    image = str(
+        statefulset.get("spec", {})
+        .get("template", {})
+        .get("spec", {})
+        .get("containers", [{}])[0]
+        .get("image", "")
+    )
+    if not resource_version or not image:
+        raise RunbookError(
+            "Cannot restore StatefulSet strategy without current identity"
+        )
+    patch_statefulset(resource_version, image, "RollingUpdate")
+
+
 def main() -> int:
     correlation_id = os.getenv("KORENET_CORRELATION_ID", "")
+    strategy_changed = False
     try:
         if os.getenv("KORENET_RUNBOOK_ID") != RUNBOOK_ID:
             raise RunbookError("Runbook ID mismatch")
@@ -219,21 +332,34 @@ def main() -> int:
             raise RunbookError("Confirmation phrase mismatch")
         parameters = json.loads(os.getenv("KORENET_RUNBOOK_PARAMETERS", "{}"))
         evidence = preflight(parameters)
+        patch_statefulset(evidence["resourceVersion"], DESIRED_IMAGE, "OnDelete")
+        strategy_changed = True
+        desired = wait_for_desired_revision(evidence["podRevision"], 60)
+        evidence.update(desired)
         dry_run = run(
             ["delete", "pod", POD, "-n", NAMESPACE, "--dry-run=server", "-o", "name"]
         )
         require(dry_run, "pod delete server dry-run")
         delete_pod_with_uid(evidence["podUid"])
         verification = wait_for_replacement(evidence, 900)
+        restore_rolling_update()
+        strategy_changed = False
         emit(
             "COMPLETED",
             correlation_id,
-            "Stale Bitcoin pod replaced at desired revision",
+            "Bitcoin image pinned and stale pod replaced at desired revision",
             evidence=evidence,
             verification=verification,
         )
         return 0
     except (json.JSONDecodeError, RunbookError, subprocess.TimeoutExpired) as error:
+        if strategy_changed:
+            try:
+                restore_rolling_update()
+            except (RunbookError, subprocess.TimeoutExpired) as restore_error:
+                error = RunbookError(
+                    f"{error}; strategy restore failed: {restore_error}"
+                )
         emit("FAILED", correlation_id, str(error))
         return 10
 
