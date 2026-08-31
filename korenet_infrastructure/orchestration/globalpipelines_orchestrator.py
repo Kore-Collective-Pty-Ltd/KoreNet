@@ -125,7 +125,7 @@ MASTER_TREASURY_REGISTRY_PATH = (
 _REQUIRED_PIPELINE_PROJECT_OWNERSHIP: dict[str, list[str]] = {
     "Payroll": ["KCM1", "KCM2", "NCD"],
     "Cards": ["CRM"],
-    "KoreBank": ["CRM"],
+    "KoreBank": ["CRM", "KCM1", "KCM2", "Trading", "NCD"],
     "Benefits": ["CRM"],
     "Insurance": ["CRM"],
     "Security": ["Compliance"],
@@ -133,7 +133,13 @@ _REQUIRED_PIPELINE_PROJECT_OWNERSHIP: dict[str, list[str]] = {
 }
 
 _REQUIRED_PIPELINE_PROJECT_PACKAGES: dict[str, list[str]] = {
-    "payroll_website_korebank_cloud": ["KCM1", "KCM2", "NCD"],
+    "payroll_website_korebank_cloud": [
+        "CRM",
+        "KCM1",
+        "KCM2",
+        "Trading",
+        "NCD",
+    ],
     "crm_and_ncd_package": ["CRM", "NCD"],
     "swift_treasury_compliance_security_package": [
         "SWIFT",
@@ -143,6 +149,11 @@ _REQUIRED_PIPELINE_PROJECT_PACKAGES: dict[str, list[str]] = {
     "kcm_package": ["KCM1", "KCM2"],
     "trading_package": ["Trading"],
     "pog_package": [],
+}
+
+_REQUIRED_PIPELINE_PROJECT_PLANNING_ROUTES: dict[str, list[str]] = {
+    **_REQUIRED_PIPELINE_PROJECT_PACKAGES,
+    "payroll_website_korebank_cloud": ["KCM1", "KCM2", "NCD"],
 }
 
 
@@ -249,7 +260,7 @@ def _load_pipeline_project_planning_record(
     routing = payload.get("orchestratorRouting")
     if not isinstance(routing, dict):
         raise RuntimeError("Pipeline Project orchestrator routing is missing")
-    for package, expected_domains in _REQUIRED_PIPELINE_PROJECT_PACKAGES.items():
+    for package, expected_domains in _REQUIRED_PIPELINE_PROJECT_PLANNING_ROUTES.items():
         if package == "pog_package":
             continue
         if routing.get(package) != expected_domains:
