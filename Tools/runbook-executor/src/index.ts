@@ -288,6 +288,8 @@ const CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID =
 const HEALTH_RESTART_RUNBOOK_ID = 'RB-HEALTH-RESTART-001';
 const ARGO_APPSET_MULTICLUSTER_RELEASE_RUNBOOK_ID =
   'RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001';
+const TRUSTED_AUTHORITY_REGISTRY_ROTATE_RUNBOOK_ID =
+  'RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001';
 const OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID =
   'RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001';
 const OMEGAFINAL_PRODUCT_FABRIC_DEPLOY_RUNBOOK_ID =
@@ -5901,6 +5903,32 @@ function createMcpServer(): McpServer {
               approvalEnvelopeRequired: true,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Approval-envelope-bound immutable revision pair with live rollback-pin validation, prune-disabled sync, Secret data preservation, stable exact-name baseline validation, active-operation termination, and automatic rollback health gates.',
+            },
+            {
+              runbookId: TRUSTED_AUTHORITY_REGISTRY_ROTATE_RUNBOOK_ID,
+              title: 'Trusted Authority Registry Public Key Rotation',
+              registered: true,
+              disabledForExecution: true,
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+              executable: false,
+              executionPath: 'registration-only',
+              requiredParams: ['authorityId', 'targetKeyId', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              directExecutionSupported: false,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              confirmationPhrase:
+                'CONFIRM RUNBOOK EXECUTION: RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001',
+              idempotent: true,
+              autoRollbackOnFailure: true,
+              risk: 'CRITICAL',
+              specPath: 'config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml',
+              registrationStatus: 'REGISTERED_BOOTSTRAP_REQUIRED',
+              implementationStatus: 'BLOCKED_CIRCULAR_AUTHORITY_RECOVERY',
+              note: 'REGISTRATION-ONLY. The trusted registry cannot authorize replacement of its own public key after signer drift. A separately attested Phase-0 operator must validate and stage the public-key-only Key Vault version change; private keys are never exported. No dispatcher is bound.',
             },
             {
               runbookId: OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID,
