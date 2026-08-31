@@ -2,8 +2,8 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korebtc-node
   pullPolicy: IfNotPresent
-  tag: "27.0-1.0.0"
-  digest: ""
+  tag: ""
+  digest: "sha256:a05685718d8606fc62b107f434d22fe9c2de7c0dd285e1b65fb2a5d6d77133a9"
 imagePullSecrets:
   - name: korenetsacr-secret
 nameOverride: ''
@@ -53,6 +53,9 @@ bitcoin:
   rpcCredentialsSecret: bitcoin-node-rpc-credentials
   rpcUserKey: KOREBTC_RPC_USER
   rpcPasswordKey: KOREBTC_RPC_PASSWORD
+  federationSecret: korebtc-federation
+  federationPubkeysKey: KOREBTC_FEDERATION_PUBKEYS
+  federationThresholdKey: KOREBTC_FEDERATION_THRESHOLD
   walletName: kcsa-vault
   txIndex: true
   server: true
