@@ -31,7 +31,7 @@ function run(args: string[], timeout: number, env: NodeJS.ProcessEnv) {
   });
 }
 
-export function readyPodAttestsImage(document: unknown, image: string): boolean {
+export function readyPodAttestsImage(document: unknown, image: string, containerName = CONTAINER): boolean {
   const podList = document as {
     items?: Array<{
       status?: {
@@ -43,7 +43,7 @@ export function readyPodAttestsImage(document: unknown, image: string): boolean 
   return (podList.items ?? [])
     .filter((pod) => pod.status?.conditions?.some((condition) => condition.type === 'Ready' && condition.status === 'True'))
     .flatMap((pod) => pod.status?.containerStatuses ?? [])
-    .filter((container) => container.name === CONTAINER && container.ready === true)
+    .filter((container) => container.name === containerName && container.ready === true)
     .map((container) => String(container.imageID ?? '').replace(/^docker-pullable:\/\//, ''))
     .includes(image);
 }
