@@ -39,10 +39,14 @@ def test_chart_is_digest_aware_and_preserves_8080_to_8081_contract():
     assert "containerPort: 50051" in deployment
     assert "targetPort: http" in service
     assert "targetPort: grpc" in service
-    assert "ownerNamespace: korenet" in (CHART / "values.yaml").read_text(encoding="utf-8")
-    assert "ownerRelease: korenet-akskoreneet" in (CHART / "values.yaml").read_text(encoding="utf-8")
-    assert 'eq (.Values.ingress.ownerNamespace' in ingress
-    assert 'eq (.Values.ingress.ownerRelease' in ingress
+    assert "ownerNamespace: korenet" in (CHART / "values.yaml").read_text(
+        encoding="utf-8"
+    )
+    assert "ownerRelease: korenet-akskoreneet" in (CHART / "values.yaml").read_text(
+        encoding="utf-8"
+    )
+    assert "eq (.Values.ingress.ownerNamespace" in ingress
+    assert "eq (.Values.ingress.ownerRelease" in ingress
 
 
 def test_rollout_scope_and_default_dry_run(monkeypatch, capsys):
@@ -116,9 +120,7 @@ def test_render_validation_rejects_duplicate_service_ports():
                                 {
                                     "name": module.CONTAINER,
                                     "image": image,
-                                    "ports": [
-                                        {"name": "http", "containerPort": 8081}
-                                    ],
+                                    "ports": [{"name": "http", "containerPort": 8081}],
                                 }
                             ]
                         }
@@ -182,19 +184,31 @@ def test_snapshot_preserves_exact_live_resource_bytes(monkeypatch, tmp_path):
 
     assert all(existed.values())
     for resource_type, name in module.RESOURCES:
-        assert (
-            tmp_path / f"{resource_type}-{name}.json"
-        ).read_bytes() == snapshots[(resource_type, name)].encode("utf-8")
+        assert (tmp_path / f"{resource_type}-{name}.json").read_bytes() == snapshots[
+            (resource_type, name)
+        ].encode("utf-8")
 
 
 def test_legacy_ingress_is_deleted_only_between_two_health_gates():
     text = SCRIPT.read_text(encoding="utf-8")
     first_health = text.index("health_before_cleanup = verify_health()")
-    delete_legacy = text.index('"delete",\n                        "ingress",\n                        LEGACY_INGRESS')
+    delete_legacy = text.index(
+        '"delete",\n                        "ingress",\n                        LEGACY_INGRESS'
+    )
     second_health = text.index("health_after_cleanup = verify_health()")
 
     assert first_health < delete_legacy < second_health
     assert "rollback(directory, existed)" in text
+
+
+def test_apply_commands_pin_the_korenet_namespace():
+    text = SCRIPT.read_text(encoding="utf-8")
+
+    assert (
+        '"--dry-run=server",\n                    "-n",\n                    NAMESPACE,'
+        in text
+    )
+    assert '["kubectl", "apply", "-n", NAMESPACE, "-f", str(rendered_path)]' in text
 
 
 def test_spec_and_rbac_exclude_argo_and_financial_execution():
