@@ -10,12 +10,12 @@ export type ApiDeploymentRolloutResult = {
   stderrTail: string;
 };
 
-const NAMESPACE = 'korenet';
-const DEPLOYMENT = 'korenet-akskoreneet-korenet-api';
-const CONTAINER = 'korenet-api';
-const SELECTOR = 'app.kubernetes.io/instance=korenet-akskoreneet,app.kubernetes.io/name=korenet-api';
-const VECTOR_ZULU_SPC = 'korenet-akskoreneet-korenet-api-vector-zulu-credentials';
-const VECTOR_ZULU_SECRET = 'korenet-akskoreneet-korenet-api-vector-zulu-credentials';
+const NAMESPACE = 'default';
+const DEPLOYMENT = 'korenet-korenet-api';
+const CONTAINER = 'korenet-korenet-api';
+const SELECTOR = 'app.kubernetes.io/instance=korenet,app.kubernetes.io/name=korenet-api';
+const VECTOR_ZULU_SPC = 'korenet-api-vector-zulu-credentials';
+const VECTOR_ZULU_SECRET = 'korenet-api-vector-zulu-credentials';
 const IMAGE = /^korenetsacr\.azurecr\.io\/korenet-api@sha256:[a-f0-9]{64}$/;
 
 function fail(message: string, exitCode = 2): ApiDeploymentRolloutResult {
@@ -31,7 +31,7 @@ function run(args: string[], timeout: number, env: NodeJS.ProcessEnv) {
   });
 }
 
-export function readyPodAttestsImage(document: unknown, image: string, containerName = CONTAINER): boolean {
+export function readyPodAttestsImage(document: unknown, image: string): boolean {
   const podList = document as {
     items?: Array<{
       status?: {
@@ -43,7 +43,7 @@ export function readyPodAttestsImage(document: unknown, image: string, container
   return (podList.items ?? [])
     .filter((pod) => pod.status?.conditions?.some((condition) => condition.type === 'Ready' && condition.status === 'True'))
     .flatMap((pod) => pod.status?.containerStatuses ?? [])
-    .filter((container) => container.name === containerName && container.ready === true)
+    .filter((container) => container.name === CONTAINER && container.ready === true)
     .map((container) => String(container.imageID ?? '').replace(/^docker-pullable:\/\//, ''))
     .includes(image);
 }
