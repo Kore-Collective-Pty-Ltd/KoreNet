@@ -35,9 +35,7 @@ CHART_FILES = (
     Path("templates/service.yaml"),
     Path("templates/ingress.yaml"),
 )
-IMAGE_RE = re.compile(
-    r"^korenetsacr\.azurecr\.io/korepulse@sha256:[a-f0-9]{64}$"
-)
+IMAGE_RE = re.compile(r"^korenetsacr\.azurecr\.io/korepulse@sha256:[a-f0-9]{64}$")
 SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 CORRELATION_RE = re.compile(
     r"^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
@@ -199,7 +197,9 @@ def render_chart(chart_root: Path, image: str) -> str:
         ]
     )
     if result.returncode != 0:
-        raise RunbookError(f"KorePulse Helm rendering failed: {failure_detail(result)}", 10)
+        raise RunbookError(
+            f"KorePulse Helm rendering failed: {failure_detail(result)}", 10
+        )
     validate_rendered_resources(result.stdout, image)
     return result.stdout
 
@@ -211,7 +211,9 @@ def validate_rendered_resources(rendered: str, image: str) -> None:
         for item in documents
     }
     if identities != set(APPLIED_RESOURCES):
-        raise RunbookError("Rendered chart escaped the fixed KorePulse resource scope", 10)
+        raise RunbookError(
+            "Rendered chart escaped the fixed KorePulse resource scope", 10
+        )
     deployment = next(item for item in documents if item["kind"] == "Deployment")
     container = next(
         item
@@ -238,7 +240,9 @@ def validate_rendered_resources(rendered: str, image: str) -> None:
         or grpc_port.get("port") != 50051
         or grpc_port.get("targetPort") != "grpc"
     ):
-        raise RunbookError("Rendered KorePulse image or service port contract failed", 10)
+        raise RunbookError(
+            "Rendered KorePulse image or service port contract failed", 10
+        )
 
 
 def verify_service_contract() -> dict[str, Any]:
@@ -350,6 +354,8 @@ def main() -> int:
                     "kubectl",
                     "apply",
                     "--dry-run=server",
+                    "-n",
+                    NAMESPACE,
                     "-f",
                     str(rendered_path),
                     "-o",
@@ -361,7 +367,9 @@ def main() -> int:
                     f"Server-side dry-run failed: {failure_detail(dry_run)}", 11
                 )
             try:
-                applied = run(["kubectl", "apply", "-f", str(rendered_path)])
+                applied = run(
+                    ["kubectl", "apply", "-n", NAMESPACE, "-f", str(rendered_path)]
+                )
                 if applied.returncode != 0:
                     raise RuntimeError(failure_detail(applied))
                 rollout = run(
