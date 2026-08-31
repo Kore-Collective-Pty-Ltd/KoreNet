@@ -24,6 +24,7 @@ def resource(kind):
     if kind == "pod":
         return {
             "metadata": {"uid": "pod-old", "labels": {"controller-revision-hash": "stale"}},
+            "spec": {"containers": [{"image": runbook.LEGACY_IMAGE}]},
             "status": {"containerStatuses": [{"state": {"waiting": {"reason": "CreateContainerConfigError"}}}]},
         }
     return {"metadata": {"uid": "pvc-uid"}, "status": {"phase": "Bound"}, "spec": {"volumeName": "pv-name"}}
@@ -45,6 +46,39 @@ def test_preflight_rejects_other_services(monkeypatch):
         assert "serviceId must be exactly" in str(error)
     else:
         raise AssertionError("other service was accepted")
+
+
+def test_preflight_accepts_known_legacy_image_crashloop(monkeypatch):
+    crashing_pod = resource("pod")
+    crashing_pod["status"]["containerStatuses"][0]["state"]["waiting"]["reason"] = "CrashLoopBackOff"
+    monkeypatch.setattr(
+        runbook,
+        "get_resource",
+        lambda kind, _name: crashing_pod if kind == "pod" else resource(kind),
+    )
+
+    evidence = runbook.preflight({"serviceId": runbook.SERVICE_ID, "reason": "legacy image crash"})
+
+    assert evidence["waitingReason"] == "CrashLoopBackOff"
+    assert evidence["podImage"] == runbook.LEGACY_IMAGE
+
+
+def test_preflight_rejects_unrelated_crashloop(monkeypatch):
+    crashing_pod = resource("pod")
+    crashing_pod["spec"]["containers"][0]["image"] = "example.invalid/unrelated:latest"
+    crashing_pod["status"]["containerStatuses"][0]["state"]["waiting"]["reason"] = "CrashLoopBackOff"
+    monkeypatch.setattr(
+        runbook,
+        "get_resource",
+        lambda kind, _name: crashing_pod if kind == "pod" else resource(kind),
+    )
+
+    try:
+        runbook.preflight({"serviceId": runbook.SERVICE_ID, "reason": "unrelated crash"})
+    except runbook.RunbookError as error:
+        assert "recognized stale-image failure state" in str(error)
+    else:
+        raise AssertionError("unrelated crash was accepted")
 
 
 def test_delete_is_bound_to_preflighted_pod_uid(monkeypatch, tmp_path):

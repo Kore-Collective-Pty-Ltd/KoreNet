@@ -22,6 +22,7 @@ NAMESPACE = "korenet"
 STATEFULSET = SERVICE_ID
 POD = f"{STATEFULSET}-0"
 PVC = f"bitcoin-data-{POD}"
+LEGACY_IMAGE = "korenetsacr.azurecr.io/korebtc-node:27.0-1.0.0"
 SERVICE_ACCOUNT_ROOT = Path("/var/run/secrets/kubernetes.io/serviceaccount")
 KUBERNETES_API = f"https://kubernetes.default.svc/api/v1/namespaces/{NAMESPACE}/pods/{POD}"
 
@@ -133,12 +134,16 @@ def preflight(parameters: dict[str, Any]) -> dict[str, str]:
         .get("waiting", {})
         .get("reason")
     )
+    pod_image = (pod.get("spec", {}).get("containers") or [{}])[0].get("image")
     if not update_revision or current_revision == update_revision:
         raise RunbookError("StatefulSet has no pending revision to recover")
     if not pod_revision or pod_revision == update_revision:
         raise RunbookError("Pod is not stale relative to the desired revision")
-    if waiting_reason != "CreateContainerConfigError":
-        raise RunbookError("Pod is not in CreateContainerConfigError")
+    recoverable_failure = waiting_reason == "CreateContainerConfigError" or (
+        waiting_reason == "CrashLoopBackOff" and pod_image == LEGACY_IMAGE
+    )
+    if not recoverable_failure:
+        raise RunbookError("Pod is not in a recognized stale-image failure state")
     if pvc.get("status", {}).get("phase") != "Bound":
         raise RunbookError("Bitcoin PVC is not Bound")
     pod_uid = pod.get("metadata", {}).get("uid")
@@ -151,6 +156,8 @@ def preflight(parameters: dict[str, Any]) -> dict[str, str]:
         "podRevision": pod_revision,
         "currentRevision": current_revision,
         "updateRevision": update_revision,
+        "waitingReason": waiting_reason,
+        "podImage": str(pod_image),
         "pvcUid": pvc_uid,
         "volumeName": volume_name,
     }
