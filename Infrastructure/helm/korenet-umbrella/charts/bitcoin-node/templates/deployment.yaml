@@ -129,6 +129,16 @@ spec:
                 secretKeyRef:
                   name: {{ required "bitcoin.rpcCredentialsSecret is required" .Values.bitcoin.rpcCredentialsSecret }}
                   key: {{ required "bitcoin.rpcPasswordKey is required" .Values.bitcoin.rpcPasswordKey }}
+            - name: KOREBTC_FEDERATION_PUBKEYS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "bitcoin.federationSecret is required" .Values.bitcoin.federationSecret }}
+                  key: {{ required "bitcoin.federationPubkeysKey is required" .Values.bitcoin.federationPubkeysKey }}
+            - name: KOREBTC_FEDERATION_THRESHOLD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "bitcoin.federationSecret is required" .Values.bitcoin.federationSecret }}
+                  key: {{ required "bitcoin.federationThresholdKey is required" .Values.bitcoin.federationThresholdKey }}
             - name: KOREBTC_NETWORK
               value: {{ .Values.bitcoin.network | quote }}
             - name: BITCOIN_DATA
