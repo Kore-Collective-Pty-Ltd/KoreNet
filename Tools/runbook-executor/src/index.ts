@@ -305,6 +305,8 @@ const TEAMS_APPROVALS_MESSAGING_REPAIR_RUNBOOK_ID =
 const AUDIT_TOPIC_CAPACITY_REPAIR_RUNBOOK_ID = 'RB-AUDIT-TOPIC-CAPACITY-REPAIR-001';
 const INFRASTRUCTURE_EVENTS_CAPACITY_REPAIR_RUNBOOK_ID =
   'RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001';
+const INFRASTRUCTURE_EVENTS_TEAMS_DISPATCHER_ROLLOUT_RUNBOOK_ID =
+  'RB-INFRASTRUCTURE-EVENTS-TEAMS-DISPATCHER-ROLLOUT-001';
 const CAPACITY_BOOTSTRAP_RUNBOOK_IDS = new Set([
   AUDIT_TOPIC_CAPACITY_REPAIR_RUNBOOK_ID,
   INFRASTRUCTURE_EVENTS_CAPACITY_REPAIR_RUNBOOK_ID,
@@ -4081,6 +4083,30 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Expands only korenet-servicebus/korenet-infrastructure-events from 1024 to 5120 MiB without receiving, deleting, expiring, or changing retention.',
   },
   {
+    runbookId: INFRASTRUCTURE_EVENTS_TEAMS_DISPATCHER_ROLLOUT_RUNBOOK_ID,
+    title: 'Infrastructure Events Teams Dispatcher Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_INFRASTRUCTURE_EVENTS_TEAMS_DISPATCHER_ROLLOUT',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['image', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath:
+      'config/runbooks/RB-INFRASTRUCTURE-EVENTS-TEAMS-DISPATCHER-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Creates only the future-only teams-dispatcher-live-v2 subscription, rolls default/msteams-notification to an immutable digest, and never reads or mutates the four historical subscriptions.',
+  },
+  {
     runbookId: KOREORACLE_REPAIR_RUNBOOK_ID,
     title: 'KoreOracle Entra and MCP Repair',
     registered: true,
@@ -5727,6 +5753,25 @@ function createMcpServer(): McpServer {
               bootstrapAuditTopic: 'quest-decision-log',
               risk: 'HIGH',
               note: 'DRY-RUN by default. Fixed-target infrastructure-events capacity expansion only; no message, subscription, or retention mutation.',
+            },
+            {
+              runbookId: INFRASTRUCTURE_EVENTS_TEAMS_DISPATCHER_ROLLOUT_RUNBOOK_ID,
+              title: 'Infrastructure Events Teams Dispatcher Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath:
+                'MSTeamsNotification.Module/Runbooks/rb_infrastructure_events_teams_dispatcher_rollout_001.py',
+              confirmationPhrase:
+                'CONFIRM RUNBOOK EXECUTION: RB-INFRASTRUCTURE-EVENTS-TEAMS-DISPATCHER-ROLLOUT-001',
+              requiredParams: ['image', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Creates a future-only Teams subscription and rolls out the immutable dispatcher without touching historical subscriptions.',
             },
             {
               runbookId: OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID,
@@ -8434,6 +8479,23 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'quest-decision-log', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review fixed-target infrastructure events capacity diagnostics.`);
+      }
+    } else if (runbookId === INFRASTRUCTURE_EVENTS_TEAMS_DISPATCHER_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join(
+          'MSTeamsNotification.Module',
+          'Runbooks',
+          'rb_infrastructure_events_teams_dispatcher_rollout_001.py'
+        ),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review future-only Teams dispatcher rollout and rollback diagnostics.`);
       }
     } else if (runbookId === KOREORACLE_REPAIR_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(

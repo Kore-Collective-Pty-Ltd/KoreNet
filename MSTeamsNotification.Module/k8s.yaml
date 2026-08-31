@@ -76,11 +76,22 @@ spec:
             - secretRef:
                 name: korenet-secrets
                 optional: false
+            - configMapRef:
+                name: teams-eventbus-channels
+                optional: false
           env:
             - name: ASPNETCORE_ENVIRONMENT
               value: "Production"
             - name: ASPNETCORE_HTTP_PORTS
               value: "8080"
+            - name: TeamsEventBus__Enabled
+              value: "false"
+            - name: TeamsEventBus__Topic
+              value: "korenet-infrastructure-events"
+            - name: TeamsEventBus__Subscription
+              value: "teams-dispatcher-live-v2"
+            - name: TeamsEventBus__AllowLegacySubscription
+              value: "false"
           resources:
             requests:
               cpu: "200m"
