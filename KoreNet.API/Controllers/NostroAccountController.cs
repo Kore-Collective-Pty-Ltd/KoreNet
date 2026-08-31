@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/institutional/vaults")]
-    [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
+    [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy, AuthenticationSchemes = "Bearer,AgentApiKey")]
     public class NostroAccountController : ControllerBase
         {
             private readonly ILogger<NostroAccountController> _logger;

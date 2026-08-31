@@ -49,6 +49,17 @@ public sealed class VectorZuluFlowCompatibilityTests
     }
 
     [Theory]
+    [InlineData(typeof(NostroAccountController))]
+    [InlineData(typeof(FnbIso20022Controller))]
+    public void FnbPaymentPreflightControllersRequireBearerOrAgentApiKeyAuthentication(Type controllerType)
+    {
+        var authorization = Assert.Single(
+            controllerType.GetCustomAttributes<AuthorizeAttribute>());
+
+        Assert.Equal("Bearer,AgentApiKey", authorization.AuthenticationSchemes);
+    }
+
+    [Theory]
     [InlineData(nameof(VectorZuluFlowCompatibilityController.GetProposalApprovalInstructions), "GET")]
     [InlineData(nameof(VectorZuluFlowCompatibilityController.AuthorizeProposal), "POST")]
     public void ProposalRoutesExplicitlyOutrankYarpCatchAll(
