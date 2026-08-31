@@ -99,6 +99,8 @@ COPY Scripts/rb_teams_approvals_messaging_repair_001.py ./Scripts/rb_teams_appro
 COPY config/runbooks/RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001.yaml ./config/runbooks/RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001.yaml
 COPY Scripts/rb_audit_topic_capacity_repair_001.py ./Scripts/rb_audit_topic_capacity_repair_001.py
 COPY config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml ./config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml
+COPY Scripts/rb_infrastructure_events_capacity_repair_001.py ./Scripts/rb_infrastructure_events_capacity_repair_001.py
+COPY config/runbooks/RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001.yaml ./config/runbooks/RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001.yaml
 COPY Scripts/rb_koreoracle_repair_001.py ./Scripts/rb_koreoracle_repair_001.py
 COPY Scripts/rb_microsoft_fabric_e2e_001.py ./Scripts/rb_microsoft_fabric_e2e_001.py
 COPY config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml ./config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml
