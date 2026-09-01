@@ -2576,7 +2576,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Reads only koreconfigsa/client-secret through Workload Identity, updates only korenet/korenet-secrets[azure-client-secret], preserves every unrelated key, and restarts only KMA and Settlements. Never logs the secret value.',
+    note: 'DRY-RUN by default. Reuses or rotates a credential only for the pinned KoreNet Email Service application, persists only koreconfigsa/microsoft-graph-client-secret, updates only korenet/korenet-secrets[MicrosoftGraph__ClientSecret], preserves every unrelated key, and restarts only SA Payment Visibility. Never logs the secret value.',
   },
   {
     runbookId: CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID,
