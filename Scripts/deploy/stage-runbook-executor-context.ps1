@@ -85,6 +85,8 @@ $scriptFiles = @(
     "Scripts/rb_sa_bank_edge_postgres_infra_001.py",
     "Scripts/rb_globalpipelines_image_build_001.py",
     "Scripts/rb_koreoracle_image_build_001.py",
+    "Scripts/rb_korevaults_image_build_001.py",
+    "Scripts/rb_korevaults_rollout_001.py",
     "Scripts/rb_payment_reconciliation_image_build_001.py",
     "Scripts/rb_teams_approvals_messaging_repair_001.py",
     "Scripts/rb_audit_topic_capacity_repair_001.py",
@@ -202,6 +204,7 @@ Copy-RepoPath "infra/agent-registry/agents.yaml"
 Copy-RepoPath "ops/ingress/crm.korenet.cloud.yaml"
 Copy-RepoPath "deploy/k8s/ingress/korenet-kcm1.ingress.json"
 Copy-RepoPath "deploy/k8s/globalpipelines/deployment.yaml"
+Copy-RepoPath "deploy/k8s/mcp-korevaults" -Recurse
 Copy-RepoPath "services/koretreasury/k8s.yaml"
 Copy-RepoPath "deploy/omega10/treasury-os/k8s.yaml"
 Copy-RepoPath "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90013.0.0.zip"
@@ -241,6 +244,8 @@ Copy-RepoPath "config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml"
 Copy-RepoPath "config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREORACLE-IMAGE-BUILD-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREVAULTS-IMAGE-BUILD-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREVAULTS-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TEAMS-APPROVALS-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001.yaml"
