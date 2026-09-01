@@ -43,6 +43,9 @@ describe('FNB Kore Collective account pair sync runbook', () => {
     expect(script).toContain('ON CONFLICT ("Id") DO UPDATE');
     expect(script).toContain('ON CONFLICT (id) DO UPDATE');
     expect(script).toContain("VALUES (%s,%s,%s,'TREASURY'");
+    const pairingId = script.match(/^PAIRING_ID = "([^"]+)"$/m)?.[1];
+    expect(pairingId).toBe('PAIR-FNB-KC-63193789155');
+    expect(pairingId?.length).toBeLessThanOrEqual(34);
     expect(script).toContain('availableBalance": "0"');
     expect(script).toContain('"movesMoney": False');
   });
