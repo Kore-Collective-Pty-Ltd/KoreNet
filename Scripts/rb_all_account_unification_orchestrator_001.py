@@ -39,7 +39,16 @@ def parse_connection_string(raw: str) -> dict[str, str]:
         "password": values.get("password"),
         "sslmode": "require",
     }
-    return {key: value for key, value in result.items() if value}
+    parsed = {key: value for key, value in result.items() if value}
+    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
+        fail("Npgsql connection string is missing host, database, or user")
+    return parsed
+
+
+def connect_postgres(raw: str):
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        return psycopg2.connect(raw)
+    return psycopg2.connect(**parse_connection_string(raw))
 
 
 def b64url(value: bytes) -> str:
@@ -81,7 +90,7 @@ def count_onboarded_accounts(connection_string: str) -> int:
           AND nullif(trim(kore_id), '') IS NOT NULL
           AND nullif(trim(account_number), '') IS NOT NULL
     """
-    with psycopg2.connect(**parse_connection_string(connection_string)) as connection:
+    with connect_postgres(connection_string) as connection:
         connection.set_session(readonly=True, autocommit=True)
         with connection.cursor() as cursor:
             cursor.execute(query)
