@@ -36,7 +36,7 @@ spec:
                 topologyKey: kubernetes.io/hostname
       containers:
         - name: portal
-          image: korenetsacr.azurecr.io/korenet-portal:08cff35917
+          image: korenetsacr.azurecr.io/korenet-portal@sha256:20fc09e241a708788de043e68fe99b180c7f905299870efb1bd973fbdab3a41e
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
