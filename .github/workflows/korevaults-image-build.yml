@@ -1,0 +1,193 @@
+name: KoreVaults MCP Image - Build Only
+run-name: KoreVaults build ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact current main commit SHA to build
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact image-build confirmation phrase
+        required: true
+        type: string
+      correlationId:
+        description: UUID linking approval, executor audit, workflow, and receipt
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ACR_NAME: korenetsacr
+  REGISTRY: korenetsacr.azurecr.io
+  AKS_CLUSTER: akskoreneet
+  AKS_RESOURCE_GROUP: KoreNet
+  NAMESPACE: korenet-copilot
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-KOREVAULTS-IMAGE-BUILD-001'
+  CORRELATION_ID: ${{ inputs.correlationId }}
+  RECEIPT_PATH: ''
+
+jobs:
+  build-only:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Require trusted runbook dispatcher
+        shell: bash
+        env:
+          AUTHORIZED_DISPATCH_ACTOR: ${{ vars.KORENET_RUNBOOK_DISPATCH_ACTOR }}
+          DISPATCH_ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          test -n "${AUTHORIZED_DISPATCH_ACTOR}"
+          test "${DISPATCH_ACTOR}" = "${AUTHORIZED_DISPATCH_ACTOR}"
+
+      - name: Validate exact source and confirmation
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          git fetch origin main
+          test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"
+          git checkout --detach "${SOURCE_SHA}"
+          test -f Tools/mcp-korevaults-server/Dockerfile
+          test -f Tools/mcp-korevaults-server/package-lock.json
+          test -f Scripts/rb_korevaults_image_build_001.py
+          test -f config/runbooks/RB-KOREVAULTS-IMAGE-BUILD-001.yaml
+          echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: Tools/mcp-korevaults-server/package-lock.json
+
+      - name: Test and typecheck KoreVaults MCP
+        shell: bash
+        working-directory: Tools/mcp-korevaults-server
+        run: |
+          set -euo pipefail
+          npm ci
+          npm test -- --runInBand
+          npm run typecheck
+          npm audit --omit=dev --audit-level=high
+
+      - name: Azure login (OIDC)
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify PNR armed and kill-switch clear
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+          PNR_PREFLIGHT_URL: http://127.0.0.1:28080
+          PNR_PREFLIGHT_DISABLED: 'false'
+        run: |
+          set -euo pipefail
+          az aks get-credentials \
+            --resource-group "${AKS_RESOURCE_GROUP}" \
+            --name "${AKS_CLUSTER}" \
+            --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+          kubectl -n korenet port-forward service/koreops-pnr 28080:8080 \
+            >"${RUNNER_TEMP}/korevaults-pnr-port-forward.log" 2>&1 &
+          PNR_PORT_FORWARD_PID=$!
+          trap 'kill "${PNR_PORT_FORWARD_PID}" 2>/dev/null || true' EXIT
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if python -c 'import socket; s=socket.create_connection(("127.0.0.1", 28080), 1); s.close()' 2>/dev/null; then
+              break
+            fi
+            kill -0 "${PNR_PORT_FORWARD_PID}" 2>/dev/null
+            test "${attempt}" != "10"
+            sleep 1
+          done
+          PNR_PREFLIGHT_TOKEN="$(kubectl -n "${NAMESPACE}" get secret pnr-ops-auth \
+            -o jsonpath='{.data.SENTINEL_BEARER}' | base64 --decode)"
+          test -n "${PNR_PREFLIGHT_TOKEN}"
+          echo "::add-mask::${PNR_PREFLIGHT_TOKEN}"
+          export PNR_PREFLIGHT_TOKEN
+          python - <<'PY'
+          from Scripts.pnr_preflight_check import check_pnr_preflight
+
+          result = check_pnr_preflight()
+          raise SystemExit(0 if result.get("allowed") is True else 1)
+          PY
+
+      - name: Build KoreVaults MCP image
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          BUILD_TAG="${SOURCE_SHA}-${CORRELATION_ID}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          az acr build --registry "${ACR_NAME}" --image "mcp/korevaults:${BUILD_TAG}" --file Dockerfile Tools/mcp-korevaults-server
+          echo "BUILD_TAG=${BUILD_TAG}" >> "${GITHUB_ENV}"
+
+      - name: Resolve immutable digest and emit receipt
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          MCP_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "mcp/korevaults:${BUILD_TAG}" --query digest -o tsv)"
+          [[ "${MCP_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          az acr manifest show-metadata \
+            --registry "${ACR_NAME}" \
+            --name "mcp/korevaults@${MCP_DIGEST}" \
+            --query "contains(tags, '${BUILD_TAG}')" -o tsv | grep -Fx true
+          RECEIPT_PATH="${RUNNER_TEMP}/korevaults-image-build-receipt.json"
+          export MCP_DIGEST RECEIPT_PATH
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          receipt = {
+              "eventType": "korevaults.image.built",
+              "runbookId": "RB-KOREVAULTS-IMAGE-BUILD-001",
+              "correlationId": os.environ["CORRELATION_ID"],
+              "causationId": os.environ["CORRELATION_ID"],
+              "timestampUtc": datetime.now(timezone.utc).isoformat(),
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "workflowRunId": os.environ["GITHUB_RUN_ID"],
+              "workflowRunAttempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "buildTag": os.environ["BUILD_TAG"],
+              "movesMoney": False,
+              "deploymentPerformed": False,
+              "images": {
+                  "mcp": f"{os.environ['REGISTRY']}/mcp/korevaults@{os.environ['MCP_DIGEST']}",
+              },
+          }
+          Path(os.environ["RECEIPT_PATH"]).write_text(
+              json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+          echo "RECEIPT_PATH=${RECEIPT_PATH}" >> "${GITHUB_ENV}"
+          cat "${RECEIPT_PATH}"
+
+      - name: Upload immutable build receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: korevaults-image-build-receipt-${{ inputs.correlationId }}
+          path: ${{ env.RECEIPT_PATH }}
+          if-no-files-found: error
+          retention-days: 90

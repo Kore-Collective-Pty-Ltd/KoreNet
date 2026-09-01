@@ -90,7 +90,9 @@ COPY config/pipeline-project-operational-evidence.json ./config/pipeline-project
 COPY config/pipeline-project-registration-receipt.json ./config/pipeline-project-registration-receipt.json
 COPY config/fleet/service-inventory.option3.yaml ./config/fleet/service-inventory.option3.yaml
 COPY Scripts/rb_koreoracle_image_build_001.py ./Scripts/rb_koreoracle_image_build_001.py
+COPY Scripts/rb_korevaults_image_build_001.py ./Scripts/rb_korevaults_image_build_001.py
 COPY config/runbooks/RB-KOREORACLE-IMAGE-BUILD-001.yaml ./config/runbooks/RB-KOREORACLE-IMAGE-BUILD-001.yaml
+COPY config/runbooks/RB-KOREVAULTS-IMAGE-BUILD-001.yaml ./config/runbooks/RB-KOREVAULTS-IMAGE-BUILD-001.yaml
 COPY Scripts/rb_payment_reconciliation_image_build_001.py ./Scripts/rb_payment_reconciliation_image_build_001.py
 COPY config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml ./config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml
 COPY Scripts/rb_teams_approvals_image_build_001.py ./Scripts/rb_teams_approvals_image_build_001.py
@@ -204,8 +206,9 @@ COPY Scripts/rb_sa_bank_edge_postgres_infra_001.py ./Scripts/rb_sa_bank_edge_pos
 COPY Scripts/rb_globalpipelines_image_build_001.py ./Scripts/rb_globalpipelines_image_build_001.py
 COPY Scripts/rb_korebank_payroll_images_build_001.py ./Scripts/rb_korebank_payroll_images_build_001.py
 COPY Scripts/rb_omega_control_plane_image_build_001.py ./Scripts/rb_omega_control_plane_image_build_001.py
-COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml ./config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml
-COPY Scripts/rb_globalpipelines_rollout_001.py ./Scripts/rb_globalpipelines_rollout_001.py
+COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREVAULTS-ROLLOUT-001.yaml ./config/runbooks/
+COPY Scripts/rb_globalpipelines_rollout_001.py Scripts/rb_korevaults_rollout_001.py Scripts/rb_search_discovery_catalog_infra_001.py Scripts/rb_search_discovery_catalog_image_build_001.py Scripts/rb_search_discovery_catalog_rollout_001.py ./Scripts/
+COPY deploy/k8s/mcp-korevaults ./deploy/k8s/mcp-korevaults
 COPY Scripts/rb_tier_one_trading_image_build_001.py ./Scripts/rb_tier_one_trading_image_build_001.py
 COPY config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml ./config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml
 COPY Scripts/rb_tier_one_trading_rollout_001.py ./Scripts/rb_tier_one_trading_rollout_001.py
@@ -222,7 +225,6 @@ COPY Infrastructure/k8s/abnamro-ingress.yaml ./Infrastructure/k8s/abnamro-ingres
 COPY Scripts/rb_abnamro_account_information_rollout_001.py ./Scripts/rb_abnamro_account_information_rollout_001.py
 COPY Infrastructure/k8s/abnamro-credentials-page.yaml ./Infrastructure/k8s/abnamro-credentials-page.yaml
 COPY config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml ./config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml
-COPY Scripts/rb_search_discovery_catalog_infra_001.py Scripts/rb_search_discovery_catalog_image_build_001.py Scripts/rb_search_discovery_catalog_rollout_001.py ./Scripts/
 COPY services/search-events/searchevents/pipeline-project-discovery-catalog.json ./services/search-events/searchevents/pipeline-project-discovery-catalog.json
 COPY Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py ./Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py
 COPY services/benjii-prime/ingress.yaml ./services/benjii-prime/ingress.yaml
