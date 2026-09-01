@@ -125,6 +125,17 @@ describe('evaluateChangeFreeze', () => {
     });
   });
 
+  it('allows only the KoreVaults image build without allowing rollout', () => {
+    expect(evaluateChangeFreeze('RB-KOREVAULTS-IMAGE-BUILD-001', 'true')).toEqual({
+      allowed: true,
+      freezeActive: true,
+    });
+    expect(evaluateChangeFreeze('RB-KOREVAULTS-ROLLOUT-001', 'true')).toMatchObject({
+      allowed: false,
+      reason: 'CHANGE_FREEZE_ACTIVE',
+    });
+  });
+
   it('allows the Teams approvals image build without allowing a deploy runbook', () => {
     expect(evaluateChangeFreeze('RB-TEAMS-APPROVALS-IMAGE-BUILD-001', 'true')).toEqual({
       allowed: true,
