@@ -27,7 +27,7 @@ jobs:
           python -m venv "${RUNNER_TEMP}/emirates-portal-venv"
           "${RUNNER_TEMP}/emirates-portal-venv/bin/python" -m pip install --upgrade pip
           "${RUNNER_TEMP}/emirates-portal-venv/bin/python" -m pip install -e korenet_portal
-          "${RUNNER_TEMP}/emirates-portal-venv/bin/python" -m pip install -r Scripts/requirements-emirates-docs.txt pytest
+          "${RUNNER_TEMP}/emirates-portal-venv/bin/python" -m pip install -r Scripts/requirements-emirates-docs.txt pytest httpx
           echo "PORTAL_PYTHON=${RUNNER_TEMP}/emirates-portal-venv/bin/python" >> "${GITHUB_ENV}"
       - name: Run tenant and credential-intake tests
         shell: bash
