@@ -267,8 +267,10 @@ envFromSecrets:
     key: sb-connection-string
   - name: SAPaymentVisibility__BlobStorageConnectionString
     key: storage-connection-string
+- secretName: korenet-secrets
+  keys:
   - name: SAPaymentVisibility__RedisConnectionString
-    key: redis-connection-string
+    key: REDIS_CONNECTION_STRING
 omniversalIntegration:
   enabled: true
   aiMl:
