@@ -216,10 +216,7 @@ jobs:
           test "$(kubectl auth can-i delete secret/korenet-secrets \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "no"
-          test "$(kubectl auth can-i patch deployments.apps/kma \
-            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
-            -n korenet)" = "yes"
-          test "$(kubectl auth can-i patch deployments.apps/settlements-dashboard \
+          test "$(kubectl auth can-i patch deployments.apps/korenet-akskoreneet-sa-payment-visibility \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "yes"
           test "$(kubectl auth can-i get secret/korenet-secrets \
