@@ -34,6 +34,17 @@ GUID_PATTERN = re.compile(r"^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$", re.I
 SECRET_KEY_PATTERN = re.compile(r"^[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?$")
 BOT_SECRET = "teams-bot-agents"
 BOT_SECRET_MOUNT = "/mnt/secrets-store"
+EXPECTED_SUBSCRIPTION_PROPERTIES = {
+    "status": "Active",
+    "lockDuration": "PT1M",
+    "requiresSession": False,
+    "defaultMessageTimeToLive": "P14D",
+    "deadLetteringOnMessageExpiration": True,
+    "maxDeliveryCount": 10,
+    "enableBatchedOperations": True,
+    "forwardTo": None,
+    "forwardDeadLetteredMessagesTo": None,
+}
 
 
 class RunbookError(RuntimeError):
@@ -87,7 +98,7 @@ def load_context() -> tuple[dict[str, Any], bool, str]:
         raise RunbookError("Invalid parameters JSON") from error
     if not isinstance(parameters, dict):
         raise RunbookError("Runbook parameters must be an object")
-    if set(parameters) - {"executionIntentObject", "execute", "image"}:
+    if set(parameters) - {"executionIntentObject", "execute", "image", "botConfig"}:
         raise RunbookError("Unexpected runbook parameters")
     expected_intent = {
         "runbookId": RUNBOOK_ID,
@@ -103,6 +114,8 @@ def load_context() -> tuple[dict[str, Any], bool, str]:
     image = parameters.get("image", "")
     if not isinstance(image, str) or not IMAGE_PATTERN.fullmatch(image):
         raise RunbookError("image must be the approved immutable msteams-notification digest")
+    if not isinstance(parameters.get("botConfig"), dict):
+        raise RunbookError("botConfig must be an object")
     return parameters, execute, image
 
 
@@ -144,13 +157,29 @@ def arm_request(method: str, body: dict[str, Any] | None = None) -> dict[str, An
         raise RunbookError(f"Azure ARM operation failed ({error.code}): {detail}") from error
 
 
+def validate_existing_subscription(subscription: dict[str, Any]) -> None:
+    properties = subscription.get("properties")
+    if not isinstance(properties, dict):
+        raise RunbookError("Existing future-only subscription has no properties object")
+    drift = [
+        name
+        for name, expected in EXPECTED_SUBSCRIPTION_PROPERTIES.items()
+        if properties.get(name) != expected
+    ]
+    if drift:
+        raise RunbookError(
+            "Existing future-only subscription safety contract mismatch: "
+            + ", ".join(sorted(drift))
+        )
+
+
 def get_deployment() -> dict[str, Any]:
     return json.loads(
         run("kubectl", "-n", K8S_NAMESPACE, "get", "deployment", DEPLOYMENT, "-o", "json")
     )
 
 
-def get_channel_config() -> dict[str, str]:
+def get_channel_config(bot_config: dict[str, Any]) -> dict[str, str]:
     config = json.loads(
         run(
             "kubectl",
@@ -170,11 +199,18 @@ def get_channel_config() -> dict[str, str]:
         topic_map = json.loads(topic_map_text)
     except json.JSONDecodeError as error:
         raise RunbookError("Teams topic-channel map is invalid JSON") from error
-    bot_app_id = data.get("TEAMS_EVENTBUS_BOT_APP_ID", "").strip()
-    bot_secret_key = data.get("TEAMS_EVENTBUS_BOT_SECRET_KEY", "").strip()
-    bot_tenant_id = data.get("TEAMS_EVENTBUS_BOT_TENANT_ID", "").strip()
-    bot_service_url = data.get("TEAMS_EVENTBUS_BOT_SERVICE_URL", "").strip()
-    bot_secret_provider = data.get("TEAMS_EVENTBUS_BOT_SECRET_PROVIDER_CLASS", "").strip()
+    expected_bot_keys = {
+        "appId", "secretKey", "tenantId", "serviceUrl", "secretProviderClass"
+    }
+    if set(bot_config) != expected_bot_keys:
+        raise RunbookError("botConfig keys do not match the required contract")
+    if not all(isinstance(value, str) for value in bot_config.values()):
+        raise RunbookError("botConfig values must be strings")
+    bot_app_id = bot_config["appId"].strip()
+    bot_secret_key = bot_config["secretKey"].strip()
+    bot_tenant_id = bot_config["tenantId"].strip()
+    bot_service_url = bot_config["serviceUrl"].strip()
+    bot_secret_provider = bot_config["secretProviderClass"].strip()
     if (
         not team_id
         or not isinstance(topic_map, dict)
@@ -338,9 +374,9 @@ def main() -> int:
     created_subscription = False
     original_template: dict[str, Any] | None = None
     try:
-        _, execute, image = load_context()
+        parameters, execute, image = load_context()
         deployment = get_deployment()
-        channel_config = get_channel_config()
+        channel_config = get_channel_config(parameters["botConfig"])
         existing_subscription = arm_request("GET")
         already_configured = deployment_is_configured(deployment, image, channel_config)
         plan = {
@@ -359,27 +395,14 @@ def main() -> int:
             emit("PLANNED", "Future-only Teams dispatcher rollout validated", plan=plan)
             return 0
 
-        if existing_subscription is not None and not already_configured:
-            raise RunbookError(
-                "Future-only subscription already exists but the deployment is not configured; "
-                "manual evidence review is required"
-            )
+        if existing_subscription is not None:
+            validate_existing_subscription(existing_subscription)
 
         original_template = deployment["spec"]["template"]
         if existing_subscription is None:
             arm_request(
                 "PUT",
-                {
-                    "properties": {
-                        "lockDuration": "PT1M",
-                        "requiresSession": False,
-                        "defaultMessageTimeToLive": "P14D",
-                        "deadLetteringOnMessageExpiration": True,
-                        "maxDeliveryCount": 10,
-                        "enableBatchedOperations": True,
-                        "status": "Active",
-                    }
-                },
+                {"properties": EXPECTED_SUBSCRIPTION_PROPERTIES},
             )
             created_subscription = True
 
