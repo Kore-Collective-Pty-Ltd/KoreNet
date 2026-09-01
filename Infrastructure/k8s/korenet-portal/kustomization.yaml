@@ -9,6 +9,7 @@ resources:
   - deployment.yaml
   - service.yaml
   - ingress.yaml
+  - pvc.yaml
 images:
   - name: korenetsaacr.azurecr.io/korenet-portal
     newTag: 7.7.7

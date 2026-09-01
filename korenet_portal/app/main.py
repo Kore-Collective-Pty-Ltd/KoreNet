@@ -32,6 +32,16 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 BASE = Path(__file__).resolve().parent
 PACKS_DIR = BASE.parent / "packs"
+WELCOME_PACKS_DIR = Path(
+    os.environ.get(
+        "KORENET_WELCOME_PACKS_DIR",
+        str(
+            BASE.parent / "welcome-packs"
+            if (BASE.parent / "welcome-packs").exists()
+            else BASE.parents[1] / "welcome-packs"
+        ),
+    )
+).resolve()
 
 TENANTS: dict[str, Tenant] = load_all()
 
@@ -43,6 +53,8 @@ TENANTS: dict[str, Tenant] = load_all()
 HOST_TO_TENANT: dict[str, str] = {
     t.subdomain.lower(): t.tenant_id for t in TENANTS.values() if t.subdomain
 }
+if "eib" in TENANTS:
+    HOST_TO_TENANT["eib-eu.korenet.cloud"] = "eib"
 # Aggregator hosts: no tenant pre-selected; landing page lists all tenants.
 AGGREGATOR_HOSTS: frozenset[str] = frozenset(
     {
@@ -428,6 +440,30 @@ def require_tenant(request: Request) -> Tenant:
 def dashboard(request: Request):
     t = require_tenant(request)
     return templates.TemplateResponse(request=request, name="dashboard.html", context=ctx(request, t=t))
+
+
+@app.get("/documents", response_class=HTMLResponse)
+def tenant_documents(request: Request):
+    t = require_tenant(request)
+    pdf_dir = WELCOME_PACKS_DIR / t.tenant_id / "pdf"
+    documents = sorted(path.name for path in pdf_dir.glob("*.pdf")) if pdf_dir.exists() else []
+    return templates.TemplateResponse(
+        request=request,
+        name="documents.html",
+        context=ctx(request, t=t, documents=documents),
+    )
+
+
+@app.get("/documents/{filename}")
+def tenant_document_download(request: Request, filename: str):
+    t = require_tenant(request)
+    if Path(filename).name != filename or not filename.lower().endswith(".pdf"):
+        raise HTTPException(404, "Document not found")
+    pdf_dir = (WELCOME_PACKS_DIR / t.tenant_id / "pdf").resolve()
+    target = (pdf_dir / filename).resolve()
+    if pdf_dir not in target.parents or not target.is_file():
+        raise HTTPException(404, "Document not found")
+    return FileResponse(target, media_type="application/pdf", filename=filename)
 
 
 @app.get("/credentials", response_class=HTMLResponse)

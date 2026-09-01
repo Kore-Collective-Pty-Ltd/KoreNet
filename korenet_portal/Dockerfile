@@ -44,6 +44,7 @@ RUN pip install \
       "requests==2.31.0"
 
 COPY config/portal/visibility_settlements.json /app/config/portal/visibility_settlements.json
+COPY config/banks/emirates-banks.yaml /app/config/banks/emirates-banks.yaml
 COPY korenet_portal/app /app/app
 COPY korenet_portal/packs_meta /app/packs_meta
 COPY welcome-packs /app/welcome-packs
@@ -92,7 +93,7 @@ sys.exit(b.main())"
 # on the very first request before the PVC has any tenant folders. The
 # container drops to uid=10001 at runtime, so we chown the tree here.
 RUN set -eux; \
-    for slug in vector-zulu absa investec sarb len24 stanbic-uganda absa-uganda ncba-uganda bankabc-zimbabwe abc-kenya; do \
+    for slug in vector-zulu absa investec sarb len24 stanbic-uganda absa-uganda ncba-uganda bankabc-zimbabwe abc-kenya emirates-nbd emirates-islamic; do \
       mkdir -p \
         /var/lib/korenet-portal/$slug/intake \
         /var/lib/korenet-portal/$slug/tokens \
