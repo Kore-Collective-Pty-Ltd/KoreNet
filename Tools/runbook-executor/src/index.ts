@@ -9086,7 +9086,13 @@ function createMcpServer(): McpServer {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
           status: dispatched.status, script: dispatched,
         });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review atomic pairing and portal-sync diagnostics.`);
+        const diagnostic = dispatched.stderrTail
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .at(-1)
+          ?.slice(0, 500) ?? 'no Python diagnostic captured';
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}): ${diagnostic}`);
       }
     } else if (runbookId === ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID) {
       const dispatched = dispatchAllAccountUnificationOrchestratorRunbook(
