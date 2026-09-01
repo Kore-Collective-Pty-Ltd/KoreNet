@@ -107,6 +107,10 @@ import {
   FNB_FOURONE7_R10M_RUNBOOK_ID,
   type FnbFourOne7R10mResult,
 } from './fnbFourOne7R10mRunbook';
+import {
+  dispatchFnbKoreCollectiveAccountPairSyncRunbook,
+  FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC_RUNBOOK_ID,
+} from './fnbKoreCollectiveAccountPairSyncRunbook';
 import { buildSelfRolloutJob, selfRolloutJobName } from './selfRolloutJob';
 import {
   dispatchKcm1FrontendDeployRunbook,
@@ -2275,6 +2279,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Official FNB letter verification passed (technical reference D3--L-L20260831183753). Fixed treasury vault, nostro account, amount and beneficiary evidence hash; execution still requires signed approval, exact confirmation, PNR, kill-switch, authoritative cleared balance and FNB acknowledgment.',
+  },
+  {
+    runbookId: FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC_RUNBOOK_ID,
+    title: 'FNB Kore Collective Account Pair and Portal Sync',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'fixed-scope-atomic-postgres',
+    requiredParams: ['vaultId', 'accountNumber', 'accountHolder', 'bankName', 'swiftCode', 'currency', 'routingNumber', 'iban', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-FNB-KORE-COLLECTIVE-ACCOUNT-PAIR-SYNC-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Fixed account and vault only. Atomically synchronizes BankAccountPairings and linked_bank_accounts with zero balances, no STP, no auto-approval, and no payment authority.',
   },
   {
     runbookId: BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID,
@@ -9016,6 +9040,28 @@ function createMcpServer(): McpServer {
         parameters,
         correlationId: corrId,
       });
+    } else if (runbookId === FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC_RUNBOOK_ID) {
+      const dispatched = dispatchFnbKoreCollectiveAccountPairSyncRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters,
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review atomic pairing and portal-sync diagnostics.`);
+      }
     } else if (runbookId === BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_bofa_prologis_edge_converge_001.py'),
