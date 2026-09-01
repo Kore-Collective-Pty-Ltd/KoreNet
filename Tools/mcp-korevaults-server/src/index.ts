@@ -16,7 +16,10 @@ import { ServiceBusClient } from '@azure/service-bus';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { createHmac } from 'crypto';
 import express from 'express';
+import { readFileSync } from 'fs';
+import { request as httpsRequest } from 'https';
 import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
@@ -38,7 +41,13 @@ const BALANCE_PATH = process.env['KOREVAULTS_BALANCE_PATH'] ?? '/api/v1/vaults/{
 const DASHBOARD_PATH = process.env['KOREVAULTS_DASHBOARD_PATH'] ?? '/api/v1/vault-manager/dashboard';
 const OPERATIONS_PATH = process.env['KOREVAULTS_OPERATIONS_PATH'] ?? '/api/v1/vault/operations';
 const HTTP_TIMEOUT_MS = parseInt(process.env['KOREVAULTS_HTTP_TIMEOUT_MS'] ?? '15000', 10);
-const API_TOKEN = process.env['KORENET_API_TOKEN'] ?? process.env['JWT_BEARER'] ?? process.env['KORENET_PROD_TOKEN'] ?? '';
+const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? 'api://korenet-production/.default';
+const STATIC_BEARER = process.env['KORENET_API_TOKEN'] ?? process.env['JWT_BEARER'] ?? '';
+const LICK_HMAC_KEY = process.env['KORE_LICK_HMAC_KEY'] ?? process.env['LICK_HMAC_KEY'] ?? '';
+const CLIENT_CERT_FILE = process.env['KORENET_CLIENT_CERT_FILE'] ?? '';
+const CLIENT_KEY_FILE = process.env['KORENET_CLIENT_KEY_FILE'] ?? '';
+const CA_FILE = process.env['KORENET_CA_FILE'] ?? '';
+const SOURCE_ID = process.env['KORENET_SOURCE_ID'] ?? SERVICE_NAME;
 const READ_PATHS = {
   list: LIST_PATH,
   detail: DETAIL_PATH,
@@ -49,6 +58,54 @@ const READ_PATHS = {
 
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
+let cachedAccessToken: { token: string; refreshAfter: number } | undefined;
+
+function readTlsMaterial(): { cert: Buffer; key: Buffer; ca?: Buffer } {
+  if (!CLIENT_CERT_FILE || !CLIENT_KEY_FILE) {
+    throw new Error('KORENET_CLIENT_CERT_FILE and KORENET_CLIENT_KEY_FILE are required');
+  }
+  return {
+    cert: readFileSync(CLIENT_CERT_FILE),
+    key: readFileSync(CLIENT_KEY_FILE),
+    ...(CA_FILE ? { ca: readFileSync(CA_FILE) } : {}),
+  };
+}
+
+async function getBearerToken(): Promise<string> {
+  if (STATIC_BEARER) return STATIC_BEARER;
+  if (cachedAccessToken && cachedAccessToken.refreshAfter > Date.now()) return cachedAccessToken.token;
+  const accessToken = await credential.getToken(KORENET_API_SCOPE);
+  if (!accessToken?.token) throw new Error(`Failed to acquire Workload Identity token for ${KORENET_API_SCOPE}`);
+  cachedAccessToken = {
+    token: accessToken.token,
+    refreshAfter: Math.max(Date.now(), (accessToken.expiresOnTimestamp ?? Date.now() + 300_000) - 60_000),
+  };
+  return accessToken.token;
+}
+
+function lickHeaders(path: string, correlationId: string): Record<string, string> {
+  if (!LICK_HMAC_KEY) throw new Error('KORE_LICK_HMAC_KEY is required');
+  const timestamp = new Date().toISOString();
+  const nonce = uuidv4();
+  const payload = JSON.stringify({ method: 'GET', path, correlationId, source: SOURCE_ID });
+  const canonical = `${timestamp}\n${nonce}\n${payload}`;
+  return {
+    'X-Kore-LICK-Signature': createHmac('sha256', LICK_HMAC_KEY).update(canonical).digest('hex'),
+    'X-Kore-LICK-Timestamp': timestamp,
+    'X-Kore-LICK-Nonce': nonce,
+    'X-KoreNet-Source': SOURCE_ID,
+  };
+}
+
+function securityReadiness(): { ready: boolean; lick: boolean; mtls: boolean; bearer: string } {
+  const mtls = Boolean(CLIENT_CERT_FILE && CLIENT_KEY_FILE);
+  return {
+    ready: Boolean(LICK_HMAC_KEY && mtls),
+    lick: Boolean(LICK_HMAC_KEY),
+    mtls,
+    bearer: STATIC_BEARER ? 'static' : 'workload-identity',
+  };
+}
 
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
   process.stdout.write(JSON.stringify({ timestamp: new Date().toISOString(), source: SERVICE_NAME, correlationId, severity, message, ...(data !== undefined ? { data } : {}) }) + '\n');
@@ -91,22 +148,46 @@ function vaultPath(template: string, vaultId: string): string {
 
 async function httpGet(path: string, correlationId: string): Promise<{ status: number; body: unknown }> {
   const url = `${API_BASE}${path}`;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), HTTP_TIMEOUT_MS);
-  try {
-    const headers: Record<string, string> = { Accept: 'application/json', 'x-correlation-id': correlationId };
-    if (API_TOKEN) headers['Authorization'] = `Bearer ${API_TOKEN}`;
-    const res = await fetch(url, { method: 'GET', headers, signal: controller.signal });
-    const text = await res.text();
-    let body: unknown = text;
-    try { body = text ? JSON.parse(text) : null; } catch { /* non-JSON: keep raw text */ }
-    if (res.status >= 400) {
-      throw new Error(`KoreNet API GET ${path} -> HTTP ${res.status}${typeof body === 'string' ? `: ${body.slice(0, 300)}` : ''}`);
-    }
-    return { status: res.status, body };
-  } finally {
-    clearTimeout(timer);
-  }
+  const target = new URL(url);
+  const token = await getBearerToken();
+  const tls = readTlsMaterial();
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    Authorization: `Bearer ${token}`,
+    'x-correlation-id': correlationId,
+    ...lickHeaders(path, correlationId),
+  };
+
+  return new Promise((resolve, reject) => {
+    const request = httpsRequest({
+      hostname: target.hostname,
+      port: target.port ? Number(target.port) : 443,
+      path: `${target.pathname}${target.search}`,
+      method: 'GET',
+      servername: target.hostname,
+      cert: tls.cert,
+      key: tls.key,
+      ...(tls.ca ? { ca: tls.ca } : {}),
+      headers,
+    }, (response) => {
+      let text = '';
+      response.setEncoding('utf8');
+      response.on('data', (chunk) => { text += chunk; });
+      response.on('end', () => {
+        let body: unknown = text;
+        try { body = text ? JSON.parse(text) : null; } catch { /* non-JSON: keep raw text */ }
+        const status = response.statusCode ?? 0;
+        if (status < 200 || status >= 300) {
+          reject(new Error(`KoreNet API GET ${path} -> HTTP ${status}${typeof body === 'string' ? `: ${body.slice(0, 300)}` : ''}`));
+          return;
+        }
+        resolve({ status, body });
+      });
+    });
+    request.setTimeout(HTTP_TIMEOUT_MS, () => request.destroy(new Error(`KoreNet API GET ${path} timed out`)));
+    request.on('error', reject);
+    request.end();
+  });
 }
 
 async function vaultTool<T>(tool: string, correlationId: string, op: () => Promise<T>, context?: unknown) {
@@ -264,7 +345,10 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
 
 const app = express();
 app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, apiBase: API_BASE, readPaths: READ_PATHS, timestamp: new Date().toISOString() }));
-app.get('/readyz', (_req, res) => res.status(200).json({ status: 'ready', service: SERVICE_NAME }));
+app.get('/readyz', (_req, res) => {
+  const readiness = securityReadiness();
+  res.status(readiness.ready ? 200 : 503).json({ status: readiness.ready ? 'ready' : 'not-ready', service: SERVICE_NAME, security: readiness });
+});
 
 async function main(): Promise<void> {
   const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
