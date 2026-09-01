@@ -55,32 +55,32 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-servicebus-connection-string
+                key: SERVICEBUS_CONNECTION_STRING
           - name: AZURE_SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-servicebus-connection-string
+                key: SERVICEBUS_CONNECTION_STRING
           - name: AZURE_TENANT_ID
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-tenant-id
+                key: MicrosoftGraph__TenantId
           - name: AZURE_CLIENT_ID
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-client-id
+                key: MicrosoftGraph__ClientId
           - name: AZURE_CLIENT_SECRET
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-client-secret
+                key: MicrosoftGraph__ClientSecret
           - name: ConnectionStrings__ServiceBus
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: ConnectionStrings__ServiceBus
+                key: SERVICEBUS_CONNECTION_STRING
           - name: JWT__SecretKey
             valueFrom:
               secretKeyRef:
@@ -120,22 +120,22 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-servicebus-connection-string
+                key: SERVICEBUS_CONNECTION_STRING
           - name: MicrosoftGraph__TenantId
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-tenant-id
+                key: MicrosoftGraph__TenantId
           - name: MicrosoftGraph__ClientId
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-client-id
+                key: MicrosoftGraph__ClientId
           - name: MicrosoftGraph__ClientSecret
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-client-secret
+                key: MicrosoftGraph__ClientSecret
         envFrom:
           - configMapRef:
               name: korenet-topology-hydration
@@ -143,17 +143,3 @@ spec:
               name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
-        volumeMounts:
-          - name: krpt-config
-            mountPath: /config/krpt
-            readOnly: true
-          - name: sentinel-config
-            mountPath: /config/sentinel
-            readOnly: true
-      volumes:
-        - name: krpt-config
-          configMap:
-            name: korenet-krpt-yaml
-        - name: sentinel-config
-          configMap:
-            name: korenet-sentinel-yaml
