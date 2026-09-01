@@ -120,6 +120,11 @@ spec:
                   key: {{ .key }}
             {{- end }}
             {{- end }}
+            - name: SAPaymentVisibility__RedisConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: REDIS_CONNECTION_STRING
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt
