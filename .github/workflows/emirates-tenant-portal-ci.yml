@@ -21,15 +21,18 @@ jobs:
     runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
-      - name: Install portal and document dependencies
+      - name: Create isolated Python environment
         shell: bash
         run: |
-          python -m pip install -e korenet_portal
-          python -m pip install -r Scripts/requirements-emirates-docs.txt pytest
+          python -m venv "${RUNNER_TEMP}/emirates-portal-venv"
+          "${RUNNER_TEMP}/emirates-portal-venv/bin/python" -m pip install --upgrade pip
+          "${RUNNER_TEMP}/emirates-portal-venv/bin/python" -m pip install -e korenet_portal
+          "${RUNNER_TEMP}/emirates-portal-venv/bin/python" -m pip install -r Scripts/requirements-emirates-docs.txt pytest
+          echo "PORTAL_PYTHON=${RUNNER_TEMP}/emirates-portal-venv/bin/python" >> "${GITHUB_ENV}"
       - name: Run tenant and credential-intake tests
         shell: bash
         run: |
-          PYTHONPATH=korenet_portal python -m pytest \
+          PYTHONPATH=korenet_portal "${PORTAL_PYTHON}" -m pytest \
             korenet_portal/tests/test_emirates_tenants.py \
             korenet_portal/tests/test_vector_zulu_credentials.py \
             korenet_portal/tests/test_vector_zulu_intake.py \
@@ -38,12 +41,12 @@ jobs:
       - name: Validate shared deployment contract
         shell: bash
         run: |
-          python Scripts/validate_emirates_bank_rollout.py
+          "${PORTAL_PYTHON}" Scripts/validate_emirates_bank_rollout.py
           kubectl kustomize Infrastructure/k8s/korenet-portal | kubectl apply --dry-run=client -f - -o name
       - name: Verify deterministic PDF packs
         shell: bash
         run: |
-          python Scripts/generate_emirates_bank_pdfs.py
+          "${PORTAL_PYTHON}" Scripts/generate_emirates_bank_pdfs.py
           git diff --exit-code -- welcome-packs/emirates-nbd/pdf welcome-packs/emirates-islamic/pdf welcome-packs/emirates-pdf-manifest.json
       - name: Build existing portal image
         shell: bash
