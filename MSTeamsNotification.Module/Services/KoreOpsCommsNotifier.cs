@@ -10,43 +10,35 @@ using Microsoft.Extensions.Logging;
 namespace MSTeamsNotification.Module.Services;
 
 /// <summary>
-/// Microsoft Graph app-only implementation of <see cref="IKoreOpsCommsNotifier"/>.
+/// Bot Framework Connector implementation of <see cref="IKoreOpsCommsNotifier"/>.
 ///
 /// Acquires an application token via a client-credentials flow
-/// (<c>ClientSecretCredential</c>) against <c>https://graph.microsoft.com/.default</c>
-/// and POSTs a new Adaptive Card message to
-/// <c>/teams/{teamId}/channels/{channelId}/messages</c>. Graph requires the
-/// card to be delivered as an <c>attachment</c> whose <c>content</c> is the
-/// card serialized to a JSON <b>string</b>, referenced from the message body
-/// via an <c>&lt;attachment id="..."&gt;</c> placeholder.
+/// (<c>ClientSecretCredential</c>) against the Bot Framework tenant and POSTs
+/// a proactive Adaptive Card activity to the Teams channel conversation.
 ///
-/// Credentials resolve in this order (first non-empty wins), letting the
-/// KoreOps Comms Entra app (<c>806affba-91cf-427b-b5bd-2442e24b4961</c>) use
-/// its own registration while gracefully reusing shared Teams/Graph creds:
+/// Credentials resolve from the dedicated dispatcher configuration:
 /// <list type="number">
-/// <item>Env <c>KOREOPS_COMMS_TENANT_ID</c> / <c>_CLIENT_ID</c> / <c>_CLIENT_SECRET</c>.</item>
-/// <item>Config <c>KoreOpsComms:Graph:TenantId</c> / <c>:ClientId</c> / <c>:ClientSecret</c>.</item>
-/// <item>Env <c>TEAMS_GRAPH_TENANT_ID</c> / <c>_CLIENT_ID</c> / <c>_CLIENT_SECRET</c>.</item>
-/// <item>Config <c>Teams:Graph:*</c> then <c>AzureAd:*</c>.</item>
+/// <item><c>TeamsEventBus:BotAppId</c>.</item>
+/// <item><c>TeamsEventBus:BotAppPassword</c>.</item>
+/// <item><c>TeamsEventBus:BotServiceUrl</c>.</item>
 /// </list>
 ///
 /// Fails closed (returns a <see cref="KoreOpsCommsSendResult.Failure"/>, never
-/// throws) when credentials are missing or Graph rejects the call. Every
+/// throws) when credentials are missing or Connector rejects the call. Every
 /// successful post is mirrored to Sentinel via
 /// <see cref="SentinelCardAuditPublisher"/> (best-effort).
 /// </summary>
 public sealed class KoreOpsCommsNotifier : IKoreOpsCommsNotifier
 {
-    private const string GraphBase = "https://graph.microsoft.com/v1.0";
     private const string AdaptiveCardContentType = "application/vnd.microsoft.card.adaptive";
     private const string AuditActionKind = "koreops.comms.channelPost";
-    private const string SourceAppId = "806affba-91cf-427b-b5bd-2442e24b4961";
-    private static readonly string[] GraphScopes = { "https://graph.microsoft.com/.default" };
+    private static readonly string[] BotFrameworkScopes = { "https://api.botframework.com/.default" };
 
     private readonly HttpClient _http;
     private readonly IConfiguration _configuration;
     private readonly ILogger<KoreOpsCommsNotifier> _logger;
     private readonly SentinelCardAuditPublisher? _sentinelAudit;
+    private readonly TokenCredential? _tokenCredential;
 
     // ClientSecretCredential caches its token internally; hold one per
     // credential tuple so repeated posts reuse the cache and a mid-flight
@@ -61,12 +53,14 @@ public sealed class KoreOpsCommsNotifier : IKoreOpsCommsNotifier
         HttpClient http,
         IConfiguration configuration,
         ILogger<KoreOpsCommsNotifier> logger,
-        SentinelCardAuditPublisher? sentinelAudit = null)
+        SentinelCardAuditPublisher? sentinelAudit = null,
+        TokenCredential? tokenCredential = null)
     {
         _http = http;
         _configuration = configuration;
         _logger = logger;
         _sentinelAudit = sentinelAudit;
+        _tokenCredential = tokenCredential;
     }
 
     /// <inheritdoc />
@@ -114,74 +108,65 @@ public sealed class KoreOpsCommsNotifier : IKoreOpsCommsNotifier
             return KoreOpsCommsSendResult.Failure(0, "adaptiveCardJson empty or invalid");
         }
 
-        var tenantId = ResolveSetting(
-            "KOREOPS_COMMS_TENANT_ID", "TEAMS_GRAPH_TENANT_ID",
-            "KoreOpsComms:Graph:TenantId", "Teams:Graph:TenantId",
-            "MicrosoftGraph:TenantId", "AzureAd:TenantId");
-        var clientId = ResolveSetting(
-            "KOREOPS_COMMS_CLIENT_ID", "TEAMS_GRAPH_CLIENT_ID",
-            "KoreOpsComms:Graph:ClientId", "Teams:Graph:ClientId",
-            "MicrosoftGraph:ClientId", "AzureAd:ClientId");
+        var clientId = ResolveSetting("TEAMS_EVENTBUS_BOT_APP_ID", "TeamsEventBus:BotAppId");
         var clientSecret = ResolveSetting(
-            "KOREOPS_COMMS_CLIENT_SECRET", "TEAMS_GRAPH_CLIENT_SECRET",
-            "KoreOpsComms:Graph:ClientSecret", "Teams:Graph:ClientSecret",
-            "MicrosoftGraph:ClientSecret", "AzureAd:ClientSecret");
+            "TEAMS_EVENTBUS_BOT_APP_PASSWORD", "TeamsEventBus:BotAppPassword");
+        var tenantId = ResolveSetting(
+            "TEAMS_EVENTBUS_BOT_TENANT_ID", "TeamsEventBus:BotTenantId");
+        var serviceUrl = ResolveSetting(
+            "TEAMS_EVENTBUS_BOT_SERVICE_URL", "TeamsEventBus:BotServiceUrl");
 
-        if (string.IsNullOrWhiteSpace(tenantId)
-            || string.IsNullOrWhiteSpace(clientId)
-            || string.IsNullOrWhiteSpace(clientSecret))
+        if (string.IsNullOrWhiteSpace(clientId)
+            || string.IsNullOrWhiteSpace(clientSecret)
+            || string.IsNullOrWhiteSpace(tenantId)
+            || !Uri.TryCreate(serviceUrl, UriKind.Absolute, out var connectorBase))
         {
             _logger.LogWarning(
-                "KoreOps Comms post skipped: Graph client credentials not configured "
-                + "(KOREOPS_COMMS_TENANT_ID / _CLIENT_ID / _CLIENT_SECRET)");
+                "KoreOps Comms post skipped: Bot Framework sender is not fully configured");
             return KoreOpsCommsSendResult.Failure(0, "credentials not configured");
         }
 
         AccessToken token;
         try
         {
-            var credential = GetOrCreateCredential(tenantId, clientId, clientSecret);
+            var credential = _tokenCredential
+                ?? GetOrCreateCredential(tenantId, clientId, clientSecret);
             token = await credential
-                .GetTokenAsync(new TokenRequestContext(GraphScopes), cancellationToken)
+                .GetTokenAsync(new TokenRequestContext(BotFrameworkScopes), cancellationToken)
                 .ConfigureAwait(false);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "KoreOps Comms post failed: could not acquire Graph token");
+            _logger.LogError(ex, "KoreOps Comms post failed: could not acquire Bot Framework token");
             return KoreOpsCommsSendResult.Failure(0, "token acquisition failed");
         }
 
-        var attachmentId = Guid.NewGuid().ToString();
-        var url =
-            $"{GraphBase}/teams/{Uri.EscapeDataString(teamId)}" +
-            $"/channels/{Uri.EscapeDataString(channelId)}/messages";
-
-        // Graph channelMessage: attachment content is the card serialized as a
-        // STRING; the body references it via <attachment id="...">.
+        var url = new Uri(
+            connectorBase,
+            $"v3/conversations/{Uri.EscapeDataString(channelId)}/activities");
         var payload = new Dictionary<string, object?>
         {
-            ["body"] = new Dictionary<string, object?>
+            ["type"] = "message",
+            ["channelId"] = "msteams",
+            ["serviceUrl"] = connectorBase.ToString(),
+            ["from"] = new { id = $"28:{clientId}" },
+            ["conversation"] = new
             {
-                ["contentType"] = "html",
-                ["content"] = $"<attachment id=\"{attachmentId}\"></attachment>",
+                id = channelId,
+                isGroup = true,
+                conversationType = "channel",
+                tenantId,
             },
+            ["summary"] = summary,
             ["attachments"] = new[]
             {
                 new Dictionary<string, object?>
                 {
-                    ["id"] = attachmentId,
                     ["contentType"] = AdaptiveCardContentType,
-                    ["contentUrl"] = null,
-                    ["content"] = adaptiveCardJson,
-                    ["name"] = null,
-                    ["thumbnailUrl"] = null,
+                    ["content"] = JsonSerializer.Deserialize<JsonElement>(adaptiveCardJson),
                 },
             },
         };
-        if (!string.IsNullOrWhiteSpace(summary))
-        {
-            payload["subject"] = summary;
-        }
 
         var result = await PostWithRetryAsync(url, payload, token.Token, correlationId, cancellationToken)
             .ConfigureAwait(false);
@@ -204,7 +189,7 @@ public sealed class KoreOpsCommsNotifier : IKoreOpsCommsNotifier
     }
 
     private async Task<KoreOpsCommsSendResult> PostWithRetryAsync(
-        string url,
+        Uri url,
         IReadOnlyDictionary<string, object?> payload,
         string bearerToken,
         string? correlationId,
@@ -246,7 +231,7 @@ public sealed class KoreOpsCommsNotifier : IKoreOpsCommsNotifier
                     var messageId = await TryReadMessageIdAsync(response, cancellationToken)
                         .ConfigureAwait(false);
                     _logger.LogInformation(
-                        "KoreOps Comms card posted (status={Status}, messageId={MessageId}, corr={CorrelationId})",
+                        "KoreOps Comms card posted through Bot Connector (status={Status}, messageId={MessageId}, corr={CorrelationId})",
                         statusCode, messageId, correlationId);
                     return KoreOpsCommsSendResult.Success(statusCode, messageId);
                 }

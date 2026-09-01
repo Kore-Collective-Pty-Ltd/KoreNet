@@ -43,6 +43,10 @@ verification:
   - historicalMessagesNotRead
   - deploymentRolloutHealthy
   - dispatcherConfigurationExact
+  - botConnectorCredentialAndCsiReady
+  - responsiveAdaptiveCardContract
+  - actionExecuteCallbackRoute
+  - securedInboundWebhookRoute
 
 prohibitions:
   - no receive, complete, abandon, dead-letter, purge, or delete on legacy subscriptions
