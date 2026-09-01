@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 
 import { DefaultAzureCredential } from '@azure/identity';
@@ -16,12 +15,17 @@ const ALLOWED_PARAMETER_KEYS = new Set([
 ]);
 
 export const GRAPH_CLIENT_SECRET_RECOVERY_METADATA = Object.freeze({
+  tenantId: 'c44685be-fd01-4433-a3b6-c46d3e11b82c',
+  applicationClientId: '806affba-91cf-427b-b5bd-2442e24b4961',
+  applicationObjectId: '96d81e5d-0a57-4d1a-8c57-5e52ae092b04',
   namespace: 'korenet',
   kubernetesSecret: 'korenet-secrets',
-  kubernetesKey: 'azure-client-secret',
+  kubernetesKey: 'MicrosoftGraph__ClientSecret',
+  tenantKey: 'MicrosoftGraph__TenantId',
+  clientIdKey: 'MicrosoftGraph__ClientId',
   keyVaultUrl: 'https://koreconfigsa.vault.azure.net',
-  keyVaultSecret: 'client-secret',
-  deployments: Object.freeze(['kma', 'settlements-dashboard']),
+  keyVaultSecret: 'microsoft-graph-client-secret',
+  deployment: 'korenet-akskoreneet-sa-payment-visibility',
 });
 
 type KubernetesSecret = {
@@ -44,10 +48,25 @@ export type KubectlRunner = (args: string[], stdin?: string) => Promise<{
   stdout: string;
   stderr: string;
 }>;
-export type KeyVaultSecretReader = () => Promise<string>;
 
-function failure(message: string): GraphClientSecretRecoveryResult {
-  return { status: 'FAILED', exitCode: 2, stdoutTail: '', stderrTail: message };
+export type GraphCredential = { keyId: string; secretText: string; expiresAt: string };
+export type GraphCredentialPort = {
+  validate: (secretText: string) => Promise<boolean>;
+  create: () => Promise<GraphCredential>;
+  remove: (keyId: string) => Promise<void>;
+};
+export type KeyVaultPort = {
+  read: () => Promise<{ value: string; version?: string } | undefined>;
+  write: (value: string) => Promise<{ version?: string }>;
+};
+
+function failure(stage: string, message: string, cleanup?: string): GraphClientSecretRecoveryResult {
+  return {
+    status: 'FAILED',
+    exitCode: 2,
+    stdoutTail: '',
+    stderrTail: JSON.stringify({ stage, error: message, cleanup }),
+  };
 }
 
 const defaultKubectlRunner: KubectlRunner = (args, stdin) =>
@@ -62,14 +81,123 @@ const defaultKubectlRunner: KubectlRunner = (args, stdin) =>
     child.stdin.end(stdin);
   });
 
-const defaultSecretReader: KeyVaultSecretReader = async () => {
-  const client = new SecretClient(
-    GRAPH_CLIENT_SECRET_RECOVERY_METADATA.keyVaultUrl,
-    new DefaultAzureCredential(),
-  );
-  const secret = await client.getSecret(GRAPH_CLIENT_SECRET_RECOVERY_METADATA.keyVaultSecret);
-  return secret.value ?? '';
-};
+function isNotFound(error: unknown): boolean {
+  return typeof error === 'object' && error !== null &&
+    'statusCode' in error && (error as { statusCode?: unknown }).statusCode === 404;
+}
+
+function defaultKeyVaultPort(credential = new DefaultAzureCredential()): KeyVaultPort {
+  const client = new SecretClient(GRAPH_CLIENT_SECRET_RECOVERY_METADATA.keyVaultUrl, credential);
+  return {
+    read: async () => {
+      try {
+        const secret = await client.getSecret(GRAPH_CLIENT_SECRET_RECOVERY_METADATA.keyVaultSecret);
+        if (!secret.value) return undefined;
+        return { value: secret.value, version: secret.properties.version };
+      } catch (error) {
+        if (isNotFound(error)) return undefined;
+        throw error;
+      }
+    },
+    write: async (value) => {
+      const secret = await client.setSecret(
+        GRAPH_CLIENT_SECRET_RECOVERY_METADATA.keyVaultSecret,
+        value,
+        { contentType: 'application/x-korenet-entra-client-secret' },
+      );
+      return { version: secret.properties.version };
+    },
+  };
+}
+
+async function responseError(response: Response, operation: string): Promise<Error> {
+  let code = 'unknown';
+  try {
+    const body = await response.json() as { error?: { code?: string } | string };
+    code = typeof body.error === 'string' ? body.error : body.error?.code ?? code;
+  } catch {
+    // The operation and status are sufficient when the response body is not JSON.
+  }
+  return new Error(`${operation} failed with HTTP ${response.status}; code=${code}`);
+}
+
+function defaultGraphCredentialPort(credential = new DefaultAzureCredential()): GraphCredentialPort {
+  const tokenUrl =
+    `https://login.microsoftonline.com/${GRAPH_CLIENT_SECRET_RECOVERY_METADATA.tenantId}` +
+    '/oauth2/v2.0/token';
+  return {
+    validate: async (secretText) => {
+      const response = await fetch(tokenUrl, {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: GRAPH_CLIENT_SECRET_RECOVERY_METADATA.applicationClientId,
+          client_secret: secretText,
+          grant_type: 'client_credentials',
+          scope: 'https://graph.microsoft.com/.default',
+        }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      return response.ok;
+    },
+    create: async () => {
+      const token = await credential.getToken('https://graph.microsoft.com/.default');
+      if (!token?.token) throw new Error('Microsoft Graph management token is unavailable');
+      const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+      const response = await fetch(
+        `https://graph.microsoft.com/v1.0/applications/` +
+          `${GRAPH_CLIENT_SECRET_RECOVERY_METADATA.applicationObjectId}/addPassword`,
+        {
+          method: 'POST',
+          headers: {
+            accept: 'application/json',
+            authorization: `Bearer ${token.token}`,
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify({
+            passwordCredential: {
+              displayName: `korenet-graph-recovery-${new Date().toISOString().slice(0, 10)}`,
+              endDateTime: expiresAt,
+            },
+          }),
+          signal: AbortSignal.timeout(15_000),
+        },
+      );
+      if (!response.ok) throw await responseError(response, 'Microsoft Graph addPassword');
+      const created = await response.json() as {
+        keyId?: string;
+        secretText?: string;
+        endDateTime?: string;
+      };
+      if (!created.keyId || !created.secretText) {
+        throw new Error('Microsoft Graph addPassword returned an incomplete credential');
+      }
+      return {
+        keyId: created.keyId,
+        secretText: created.secretText,
+        expiresAt: created.endDateTime ?? expiresAt,
+      };
+    },
+    remove: async (keyId) => {
+      const token = await credential.getToken('https://graph.microsoft.com/.default');
+      if (!token?.token) throw new Error('Microsoft Graph management token is unavailable');
+      const response = await fetch(
+        `https://graph.microsoft.com/v1.0/applications/` +
+          `${GRAPH_CLIENT_SECRET_RECOVERY_METADATA.applicationObjectId}/removePassword`,
+        {
+          method: 'POST',
+          headers: {
+            authorization: `Bearer ${token.token}`,
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify({ keyId }),
+          signal: AbortSignal.timeout(15_000),
+        },
+      );
+      if (!response.ok) throw await responseError(response, 'Microsoft Graph removePassword');
+    },
+  };
+}
 
 export function validateGraphClientSecretRecoveryParameters(
   runbookId: string,
@@ -112,6 +240,13 @@ function parseSecret(raw: string): KubernetesSecret {
   ) {
     throw new Error('existing Kubernetes Secret contract is invalid');
   }
+  const decode = (key: string) => Buffer.from(secret.data?.[key] ?? '', 'base64').toString('utf8');
+  if (decode(GRAPH_CLIENT_SECRET_RECOVERY_METADATA.tenantKey) !== GRAPH_CLIENT_SECRET_RECOVERY_METADATA.tenantId) {
+    throw new Error('Kubernetes Microsoft Graph tenant is outside the fixed scope');
+  }
+  if (decode(GRAPH_CLIENT_SECRET_RECOVERY_METADATA.clientIdKey) !== GRAPH_CLIENT_SECRET_RECOVERY_METADATA.applicationClientId) {
+    throw new Error('Kubernetes Microsoft Graph application is outside the fixed scope');
+  }
   return secret;
 }
 
@@ -125,11 +260,7 @@ async function getCurrentSecret(kubectl: KubectlRunner): Promise<KubernetesSecre
   return parseSecret(result.stdout);
 }
 
-async function replaceSecret(
-  kubectl: KubectlRunner,
-  secret: KubernetesSecret,
-  dryRun: boolean,
-) {
+async function replaceSecret(kubectl: KubectlRunner, secret: KubernetesSecret, dryRun: boolean) {
   const args = ['-n', GRAPH_CLIENT_SECRET_RECOVERY_METADATA.namespace, 'replace'];
   if (dryRun) args.push('--dry-run=server');
   args.push('-f', '-');
@@ -145,101 +276,140 @@ function unrelatedKeysPreserved(
   );
 }
 
+function safeError(error: unknown, secretText?: string): string {
+  const raw = error instanceof Error ? error.message : String(error);
+  if (!secretText) return raw;
+  const encoded = Buffer.from(secretText, 'utf8').toString('base64');
+  return raw.split(secretText).join('[REDACTED]').split(encoded).join('[REDACTED]');
+}
+
 export async function dispatchGraphClientSecretRecoveryRunbook(
   correlationId: string,
   runbookId: string,
   parameters: Record<string, unknown>,
   kubectl: KubectlRunner = defaultKubectlRunner,
-  readSecret: KeyVaultSecretReader = defaultSecretReader,
+  graph: GraphCredentialPort = defaultGraphCredentialPort(),
+  keyVault: KeyVaultPort = defaultKeyVaultPort(),
 ): Promise<GraphClientSecretRecoveryResult> {
   const validationError = validateGraphClientSecretRecoveryParameters(runbookId, parameters);
-  if (validationError) return failure(validationError);
+  if (validationError) return failure('parameter-validation', validationError);
 
+  let stage = 'preflight';
+  let secretText: string | undefined;
+  let createdCredential: GraphCredential | undefined;
+  let persistedToKeyVault = false;
   try {
     const baseline = await getCurrentSecret(kubectl);
-    const value = await readSecret();
-    if (!value.trim()) return failure('Key Vault Microsoft Graph client secret is empty');
+    const stored = await keyVault.read();
+    const storedValid = Boolean(stored?.value && await graph.validate(stored.value));
 
-    const encoded = Buffer.from(value, 'utf8').toString('base64');
-    const desired: KubernetesSecret = JSON.parse(JSON.stringify(baseline)) as KubernetesSecret;
-    desired.data = {
-      ...desired.data,
-      [GRAPH_CLIENT_SECRET_RECOVERY_METADATA.kubernetesKey]: encoded,
-    };
-
-    const dryRun = await replaceSecret(kubectl, desired, true);
-    if (dryRun.status !== 0) return failure(`Kubernetes server dry-run failed: ${dryRun.stderr.slice(-1000)}`);
-
-    const evidence = {
-      eventType: 'korenet.graph-client-secret.recovery',
-      correlationId,
-      namespace: GRAPH_CLIENT_SECRET_RECOVERY_METADATA.namespace,
-      secretName: GRAPH_CLIENT_SECRET_RECOVERY_METADATA.kubernetesSecret,
-      key: GRAPH_CLIENT_SECRET_RECOVERY_METADATA.kubernetesKey,
-      sourceSecretName: GRAPH_CLIENT_SECRET_RECOVERY_METADATA.keyVaultSecret,
-      sourceSha256: createHash('sha256').update(value, 'utf8').digest('hex'),
-      sourceNonEmpty: true,
-      secretValuesExposed: false,
-      deployments: GRAPH_CLIENT_SECRET_RECOVERY_METADATA.deployments,
-    };
     if (parameters['execute'] !== true) {
+      const preflight = await replaceSecret(kubectl, baseline, true);
+      if (preflight.status !== 0) {
+        return failure('kubernetes-server-dry-run', preflight.stderr.slice(-1000));
+      }
       return {
         status: 'COMPLETED',
         exitCode: 0,
-        stdoutTail: JSON.stringify({ ...evidence, mode: 'DRY_RUN', workloadsRestarted: false }),
+        stdoutTail: JSON.stringify({
+          eventType: 'korenet.graph-client-secret.recovery',
+          correlationId,
+          mode: 'DRY_RUN',
+          rotationRequired: !storedValid,
+          sourceSecretName: GRAPH_CLIENT_SECRET_RECOVERY_METADATA.keyVaultSecret,
+          sourceVersion: stored?.version,
+          targetKey: GRAPH_CLIENT_SECRET_RECOVERY_METADATA.kubernetesKey,
+          deployment: GRAPH_CLIENT_SECRET_RECOVERY_METADATA.deployment,
+          secretValuesExposed: false,
+          workloadsRestarted: false,
+        }),
         stderrTail: '',
       };
     }
 
-    const applied = await replaceSecret(kubectl, desired, false);
-    if (applied.status !== 0) return failure(`Kubernetes Secret replace failed: ${applied.stderr.slice(-1000)}`);
+    if (storedValid && stored) {
+      secretText = stored.value;
+    } else {
+      stage = 'entra-add-password';
+      createdCredential = await graph.create();
+      secretText = createdCredential.secretText;
+      stage = 'new-credential-validation';
+      if (!await graph.validate(secretText)) {
+        throw new Error('new Microsoft Graph credential failed token validation');
+      }
+      stage = 'key-vault-write';
+      await keyVault.write(secretText);
+      persistedToKeyVault = true;
+    }
 
+    const encoded = Buffer.from(secretText, 'utf8').toString('base64');
+    const desired = JSON.parse(JSON.stringify(baseline)) as KubernetesSecret;
+    desired.data = { ...desired.data, [GRAPH_CLIENT_SECRET_RECOVERY_METADATA.kubernetesKey]: encoded };
+
+    stage = 'kubernetes-server-dry-run';
+    const dryRun = await replaceSecret(kubectl, desired, true);
+    if (dryRun.status !== 0) throw new Error(dryRun.stderr.slice(-1000));
+    stage = 'kubernetes-secret-replace';
+    const applied = await replaceSecret(kubectl, desired, false);
+    if (applied.status !== 0) throw new Error(applied.stderr.slice(-1000));
+
+    stage = 'kubernetes-secret-verification';
     const verified = await getCurrentSecret(kubectl);
     const verifiedData = verified.data ?? {};
-    const valid = verifiedData[GRAPH_CLIENT_SECRET_RECOVERY_METADATA.kubernetesKey] === encoded &&
-      unrelatedKeysPreserved(baseline.data ?? {}, verifiedData);
-    if (!valid) {
+    if (
+      verifiedData[GRAPH_CLIENT_SECRET_RECOVERY_METADATA.kubernetesKey] !== encoded ||
+      !unrelatedKeysPreserved(baseline.data ?? {}, verifiedData)
+    ) {
       const current = await getCurrentSecret(kubectl);
-      if (baseline.metadata && current.metadata) {
-        baseline.metadata.resourceVersion = current.metadata.resourceVersion;
-      }
+      if (baseline.metadata && current.metadata) baseline.metadata.resourceVersion = current.metadata.resourceVersion;
       const rollback = await replaceSecret(kubectl, baseline, false);
-      return failure(`post-apply verification failed; rollbackStatus=${rollback.status}`);
+      throw new Error(`post-apply verification failed; kubernetesRollbackStatus=${rollback.status}`);
     }
 
-    const restarted: string[] = [];
-    for (const deployment of GRAPH_CLIENT_SECRET_RECOVERY_METADATA.deployments) {
-      const restart = await kubectl([
-        '-n', GRAPH_CLIENT_SECRET_RECOVERY_METADATA.namespace,
-        'rollout', 'restart', `deployment/${deployment}`,
-      ]);
-      if (restart.status !== 0) {
-        return failure(`verified secret retained; restart failed for deployment/${deployment}: ${restart.stderr.slice(-1000)}`);
-      }
-      const rollout = await kubectl([
-        '-n', GRAPH_CLIENT_SECRET_RECOVERY_METADATA.namespace,
-        'rollout', 'status', `deployment/${deployment}`, '--timeout=300s',
-      ]);
-      if (rollout.status !== 0) {
-        return failure(`verified secret retained; rollout failed for deployment/${deployment}: ${rollout.stderr.slice(-1000)}`);
-      }
-      restarted.push(deployment);
-    }
+    stage = 'deployment-restart';
+    const restart = await kubectl([
+      '-n', GRAPH_CLIENT_SECRET_RECOVERY_METADATA.namespace,
+      'rollout', 'restart', `deployment/${GRAPH_CLIENT_SECRET_RECOVERY_METADATA.deployment}`,
+    ]);
+    if (restart.status !== 0) throw new Error(restart.stderr.slice(-1000));
+    stage = 'deployment-rollout';
+    const rollout = await kubectl([
+      '-n', GRAPH_CLIENT_SECRET_RECOVERY_METADATA.namespace,
+      'rollout', 'status', `deployment/${GRAPH_CLIENT_SECRET_RECOVERY_METADATA.deployment}`,
+      '--timeout=300s',
+    ]);
+    if (rollout.status !== 0) throw new Error(rollout.stderr.slice(-1000));
 
     return {
       status: 'COMPLETED',
       exitCode: 0,
       stdoutTail: JSON.stringify({
-        ...evidence,
+        eventType: 'korenet.graph-client-secret.recovery',
+        correlationId,
         mode: 'EXECUTE',
+        credentialCreated: Boolean(createdCredential),
+        credentialKeyId: createdCredential?.keyId,
+        credentialExpiresAt: createdCredential?.expiresAt,
+        keyVaultPersisted: persistedToKeyVault,
         secretVerified: true,
         unrelatedKeysPreserved: true,
-        workloadsRestarted: true,
-        restarted,
+        secretValuesExposed: false,
+        restarted: [GRAPH_CLIENT_SECRET_RECOVERY_METADATA.deployment],
       }),
       stderrTail: '',
     };
   } catch (error) {
-    return failure(error instanceof Error ? error.message : String(error));
+    let cleanup: string | undefined;
+    if (createdCredential && !persistedToKeyVault) {
+      try {
+        await graph.remove(createdCredential.keyId);
+        cleanup = 'unpersisted Entra credential removed';
+      } catch (cleanupError) {
+        cleanup = `credential cleanup failed: ${safeError(cleanupError, secretText)}`;
+      }
+    } else if (persistedToKeyVault) {
+      cleanup = 'validated credential retained in Key Vault for idempotent retry';
+    }
+    return failure(stage, safeError(error, secretText), cleanup);
   }
 }
