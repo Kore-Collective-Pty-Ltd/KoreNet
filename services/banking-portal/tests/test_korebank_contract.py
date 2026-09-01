@@ -82,6 +82,8 @@ def test_manifest_wires_mandatory_secrets():
         item["name"]: item
         for item in deployment["spec"]["template"]["spec"]["containers"][0]["env"]
     }
+    assert environment["BANKING_AUTHORIZED_EMAILS"]["value"] == "@korenet.cloud"
+    assert "BANKING_WHITELISTED_IPS" not in environment
     assert environment["SERVICE_BUS_CONNECTION_STRING"]["valueFrom"][
         "secretKeyRef"
     ] == {"name": "korenet-secrets", "key": "SERVICE_BUS_CONNECTION_STRING"}

@@ -10,6 +10,12 @@ describe('Pipeline Project one-install registry', () => {
       'utf8'
     )
   ) as { runbooks: Array<{ id: string }> };
+  const registrationReceipt = JSON.parse(
+    readFileSync(
+      join(__dirname, '..', '..', '..', 'config', 'pipeline-project-registration-receipt.json'),
+      'utf8'
+    )
+  ) as Record<string, unknown>;
 
   const registry = (() => {
     const start = source.indexOf(
@@ -58,5 +64,29 @@ describe('Pipeline Project one-install registry', () => {
     expect(dockerfile).toContain(
       'COPY config/pipeline-project-one-install.json ./config/pipeline-project-one-install.json'
     );
+    expect(dockerfile).toContain(
+      'COPY config/pipeline-project-runtime-evidence.json ./config/pipeline-project-runtime-evidence.json'
+    );
+    expect(dockerfile).toContain(
+      'COPY config/pipeline-project-operational-evidence.json ./config/pipeline-project-operational-evidence.json'
+    );
+    expect(dockerfile).toContain(
+      'COPY config/pipeline-project-registration-receipt.json ./config/pipeline-project-registration-receipt.json'
+    );
+  });
+
+  it('retains every required registration output', () => {
+    for (const field of [
+      'manifestContentHash',
+      'registrationReceiptId',
+      'auditId',
+      'correlationId',
+      'registeredVersion',
+      'registeredAt',
+      'registeredBy',
+      'verificationOutcome',
+    ]) {
+      expect(registrationReceipt[field]).toBeTruthy();
+    }
   });
 });

@@ -144,18 +144,22 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-graph-client-secret-recovery.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-crm-mail-sender-provision.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-tier-one-trading-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-treasury-mirror-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-approvals-portal-auth.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korenet-cloud-m365.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korebank-site-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-portal-pack-auth-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-crm-benjii-search-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-argo-appset-release.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-health-restart.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korebank-payroll-release.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-microsoftfabric-postgres-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mcp-catalog-sync.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-kcm1-frontend-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-default-korenet-api-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-omegafinal-product-fabric-consumers.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-infrastructure-events-teams-dispatcher.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-koreoracle-repair.yaml
           kubectl apply -f Infrastructure/rbac/korenet-api-rollout-executor-rbac.yaml
           test "$(kubectl auth can-i create deployments.apps \
@@ -275,6 +279,24 @@ jobs:
           test "$(kubectl auth can-i delete networkpolicy/allow-tier-one-trading-to-koreoracle \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "no"
+          test "$(kubectl auth can-i patch configmap/omega10-tos-config \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch deployment/koretreasury \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch deployment/omega10-treasury-os \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch deployment/mcp-treasury-os \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i delete configmap/omega10-tos-config \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "no"
+          test "$(kubectl auth can-i delete deployment/koretreasury \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "no"
           test "$(kubectl auth can-i patch ingress/korenet-admin-portal \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
@@ -350,33 +372,45 @@ jobs:
           test "$(kubectl auth can-i watch deployment/korenet-akskoreneet-microsoftfabric-integration \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch deployment/korenet-akskoreneet-korepulse \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch service/korenet-akskoreneet-korepulse \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i delete ingress/korepulse \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch deployment/korepulse-rbac-scope-sentinel \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "no"
           test "$(kubectl auth can-i get configmap/chat-gateway-mcp-hub \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet-copilot)" = "yes"
           test "$(kubectl auth can-i patch configmap/chat-gateway-mcp-hub \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet-copilot)" = "yes"
-          test "$(kubectl auth can-i get deployment/korenet-akskoreneet-korenet-api \
+          test "$(kubectl auth can-i get deployment/korenet-korenet-api \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
-            -n korenet)" = "yes"
-          test "$(kubectl auth can-i patch deployment/korenet-akskoreneet-korenet-api \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch deployment/korenet-korenet-api \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
-            -n korenet)" = "yes"
-          test "$(kubectl auth can-i watch deployment/korenet-akskoreneet-korenet-api \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i watch deployment/korenet-korenet-api \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
-            -n korenet)" = "yes"
-          test "$(kubectl auth can-i get secretproviderclasses.secrets-store.csi.x-k8s.io/korenet-akskoreneet-korenet-api-vector-zulu-credentials \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i get secretproviderclasses.secrets-store.csi.x-k8s.io/korenet-api-vector-zulu-credentials \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
-            -n korenet)" = "yes"
-          test "$(kubectl auth can-i patch secretproviderclasses.secrets-store.csi.x-k8s.io/korenet-akskoreneet-korenet-api-vector-zulu-credentials \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch secretproviderclasses.secrets-store.csi.x-k8s.io/korenet-api-vector-zulu-credentials \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
-            -n korenet)" = "yes"
+            -n default)" = "yes"
           test "$(kubectl auth can-i patch secretproviderclasses.secrets-store.csi.x-k8s.io/api-rollout-spc-scope-sentinel \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
-            -n korenet)" = "no"
+            -n default)" = "no"
           test "$(kubectl auth can-i patch deployment/api-rollout-rbac-scope-sentinel \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
-            -n korenet)" = "no"
+            -n default)" = "no"
           test "$(kubectl auth can-i get service/crm-portal \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"

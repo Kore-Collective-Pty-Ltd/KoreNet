@@ -1,0 +1,68 @@
+runbookId: RB-FNB-4ONE7-R10M-001
+title: FNB 4one7 ZAR 10 Million Payment Submission
+version: 1
+risk: CRITICAL
+corridor: fnb-h2h
+senderBic: FIRNZAJJ
+
+registration:
+  registered: true
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  executable: true
+  directExecutionSupported: true
+  disabledByDefault: false
+
+gate:
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-4ONE7-R10M-001"
+  signedApprovalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  eligibleOnlyAfterArming: true
+  executionIntentRequired: true
+  killSwitchBlocks: true
+  disableEnv: RUNBOOK_DISABLE_FNB_FOURONE7_R10M
+
+payment:
+  sourceVaultId: FNB-ZAR-VAULT-TREASURY-627921
+  nostroAccountId: KORE-ENT-F6EEC49B-DF09
+  amount: '10000000.00'
+  currency: ZAR
+  beneficiaryEvidenceSha256: 7f02086d10a4d3919447efd22299c983e82052071eb5de9aa6fb664a6e63fc84
+  beneficiaryBic: FIRNZAJJ
+  valueDate: T+0
+
+preflight:
+  - name: official_fnb_electronic_stamp_verification
+    status: VERIFIED
+    technicalReference: D3--L-L20260831183753
+  - name: signed_approval_envelope
+  - name: pnr_armed_and_kill_switch_clear
+  - name: source_vault_exact_match
+  - name: authenticated_cleared_balance
+    minimum: '10000000.00'
+  - name: beneficiary_document_hash
+  - name: pain001_hash_and_content
+  - name: uetr_v4_and_idempotency
+  - name: fnb_api_authentication
+  - name: fnb_transmission_acknowledgment
+
+runtime:
+  apiBaseUrlEnv: FNB_FOURONE7_API_BASE_URL
+  apiTokenEnv: FNB_FOURONE7_API_TOKEN
+  allowedHostsEnv: FNB_FOURONE7_ALLOWED_HOSTS
+  timeoutEnv: FNB_FOURONE7_API_TIMEOUT_MS
+  dispatchPath: /api/v1/fnb/iso20022/initiate
+  balancePath: /api/v1/vaults/{vaultId}/balance
+
+outputContract:
+  movementExecuted: false
+  bankInstructionSent: true
+  paymentOrSettlementTriggered: true
+  executionStatus: SUBMITTED_PENDING_BANK_STATUS
+
+authorityBoundary: >-
+  Tier-2 financial execution. Registration does not enable or execute the runbook.
+  Official FNB electronic-stamp verification is recorded. Every invocation still
+  requires a short-lived parameter-bound RS256 approval envelope,
+  exact human confirmation, PNR Armed, kill-switch clear, authoritative cleared
+  balance, and FNB transmission acknowledgment.

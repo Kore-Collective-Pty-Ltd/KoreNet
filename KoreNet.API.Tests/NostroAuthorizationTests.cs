@@ -2,6 +2,7 @@ using System.Security.Claims;
 using KoreNet.API.Authorization;
 using KoreNet.API.Controllers;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -28,6 +29,9 @@ public sealed class NostroAuthorizationTests
         {
             options.AddPolicy(NostroAuthorization.ManagePolicy, policy =>
             {
+                policy.AddAuthenticationSchemes(
+                    JwtBearerDefaults.AuthenticationScheme,
+                    NostroAuthorization.EntraScheme);
                 policy.RequireAuthenticatedUser();
                 policy.RequireAssertion(context => NostroAuthorization.HasManageScope(context.User));
             });
@@ -65,5 +69,62 @@ public sealed class NostroAuthorizationTests
             actionName);
 
         Assert.Equal(expected, requiresScope);
+    }
+
+    [Theory]
+    [InlineData(typeof(NostroAccountController), true)]
+    [InlineData(typeof(NostroRailsController), true)]
+    [InlineData(typeof(NostroPaymentAuthorizationController), true)]
+    [InlineData(typeof(HealthController), false)]
+    public void NostroControllers_ApplyIsolatedAccessPolicy(Type controllerType, bool expected)
+    {
+        Assert.Equal(expected, NostroManageAuthorizationConvention.RequiresNostroAccess(controllerType));
+    }
+
+    [Theory]
+    [InlineData(typeof(NostroAccountController))]
+    [InlineData(typeof(NostroRailsController))]
+    [InlineData(typeof(NostroPaymentAuthorizationController))]
+    public void NostroControllers_DeclareExplicitAccessPolicy(Type controllerType)
+    {
+        var authorize = Assert.Single(controllerType.GetCustomAttributes(typeof(AuthorizeAttribute), true));
+
+        Assert.Equal(NostroAuthorization.AccessPolicy, ((AuthorizeAttribute)authorize).Policy);
+    }
+
+    [Fact]
+    public async Task NostroManagePolicy_UsesKoreNetAndEntraSchemes()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddAuthorizationCore(options =>
+        {
+            options.AddPolicy(NostroAuthorization.ManagePolicy, policy =>
+            {
+                policy.AddAuthenticationSchemes(
+                    JwtBearerDefaults.AuthenticationScheme,
+                    NostroAuthorization.EntraScheme);
+                policy.RequireAuthenticatedUser();
+                policy.RequireAssertion(context => NostroAuthorization.HasManageScope(context.User));
+            });
+        });
+
+        await using var provider = services.BuildServiceProvider();
+        var policyProvider = provider.GetRequiredService<IAuthorizationPolicyProvider>();
+        var policy = await policyProvider.GetPolicyAsync(NostroAuthorization.ManagePolicy);
+
+        Assert.NotNull(policy);
+        Assert.Equal(
+            [JwtBearerDefaults.AuthenticationScheme, NostroAuthorization.EntraScheme],
+            policy.AuthenticationSchemes);
+    }
+
+    [Theory]
+    [InlineData(null, "f6a77858-9d43-4d13-9978-722eefd7558f")]
+    [InlineData("", "f6a77858-9d43-4d13-9978-722eefd7558f")]
+    [InlineData("first, second", "first|second")]
+    public void ParseAudiences_UsesConfiguredAllowList(string? configured, string expected)
+    {
+        Assert.Equal(expected, string.Join('|', NostroAuthorization.ParseAudiences(configured)));
     }
 }

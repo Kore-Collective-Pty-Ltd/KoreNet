@@ -7,7 +7,7 @@ namespace KoreNet.API.Controllers;
 
 [ApiController]
 [Route("api/v1/fnb/iso20022")]
-[Authorize]
+[Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
 public class FnbIso20022Controller : ControllerBase
 {
     private readonly IFnbIso20022OrchestrationService _orchestration;

@@ -1571,8 +1571,18 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("PdfView", p => p.RequireClaim("permission", "pdf.view"));
     options.AddPolicy("KoreVaultRead", p => p.RequireClaim("permission", "korevault.read"));
     options.AddPolicy("KoreVaultWrite", p => p.RequireClaim("permission", "korevault.write"));
+    options.AddPolicy(KoreNet.API.Authorization.NostroAuthorization.AccessPolicy, p =>
+    {
+        p.AddAuthenticationSchemes(
+            JwtBearerDefaults.AuthenticationScheme,
+            KoreNet.API.Authorization.NostroAuthorization.EntraScheme);
+        p.RequireAuthenticatedUser();
+    });
     options.AddPolicy(KoreNet.API.Authorization.NostroAuthorization.ManagePolicy, p =>
     {
+        p.AddAuthenticationSchemes(
+            JwtBearerDefaults.AuthenticationScheme,
+            KoreNet.API.Authorization.NostroAuthorization.EntraScheme);
         p.RequireAuthenticatedUser();
         p.RequireAssertion(context => KoreNet.API.Authorization.NostroAuthorization.HasManageScope(context.User));
     });
@@ -1596,6 +1606,9 @@ builder.Services.AddAuthorization(options =>
 });
 
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<Fabric.Data.Repositories.IVaultRepository, Fabric.Data.Repositories.Impl.VaultRepository>();
+builder.Services.AddScoped<IAtomicVaultTransferService, AtomicVaultTransferService>();
+builder.Services.AddScoped<INostroPartialFundingRecoveryService, NostroPartialFundingRecoveryService>();
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IVaultToCardFundingService, VaultToCardFundingService>();
 
@@ -2494,6 +2507,12 @@ var jwtTvp = new TokenValidationParameters
     ClockSkew = TimeSpan.FromMinutes(5)
 };
 
+var entraTenantId = builder.Configuration["KORENET_ENTRA_TENANT_ID"]
+    ?? KoreNet.API.Authorization.NostroAuthorization.DefaultTenantId;
+var entraAudiences = KoreNet.API.Authorization.NostroAuthorization.ParseAudiences(
+    builder.Configuration["KORENET_ENTRA_AUDIENCE"]);
+var entraAuthority = $"https://login.microsoftonline.com/{entraTenantId}/v2.0";
+
 var vectorZuluJwtSecret = Environment.GetEnvironmentVariable("VECTOR_ZULU_JWT_SECRET");
 if (string.IsNullOrWhiteSpace(vectorZuluJwtSecret))
 {
@@ -2571,6 +2590,26 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 }
                 return Task.CompletedTask;
             }
+        };
+    })
+    .AddJwtBearer(KoreNet.API.Authorization.NostroAuthorization.EntraScheme, options =>
+    {
+        options.Authority = entraAuthority;
+        options.Audience = entraAudiences[0];
+        options.MapInboundClaims = false;
+        options.RequireHttpsMetadata = true;
+        options.SaveToken = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            ValidateIssuer = true,
+            ValidIssuer = entraAuthority,
+            ValidateAudience = true,
+            ValidAudience = entraAudiences[0],
+            ValidAudiences = entraAudiences,
+            ValidateLifetime = true,
+            RequireExpirationTime = true,
+            ClockSkew = TimeSpan.FromMinutes(5)
         };
     })
     .AddJwtBearer("VectorZulu", options =>
