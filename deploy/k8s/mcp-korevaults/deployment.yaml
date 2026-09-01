@@ -44,16 +44,18 @@ spec:
             - configMapRef:
                 name: mcp-readonly-config
           env:
+            - name: KORENET_API_URL
+              value: https://api.korenet.cloud
             - name: KORENET_API_SCOPE
               value: api://korenet-production/.default
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: korenet-servicebus.servicebus.windows.net
             - name: KORENET_SOURCE_ID
               value: mcp-korevaults-server
             - name: KORENET_CLIENT_CERT_FILE
               value: /var/run/secrets/korenet-mtls/tls.crt
             - name: KORENET_CLIENT_KEY_FILE
               value: /var/run/secrets/korenet-mtls/tls.key
-            - name: KORENET_CA_FILE
-              value: /var/run/secrets/korenet-mtls/ca.crt
             - name: KORE_LICK_HMAC_KEY
               valueFrom:
                 secretKeyRef:
