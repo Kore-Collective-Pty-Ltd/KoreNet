@@ -40,12 +40,12 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-tenant-id
+                key: MicrosoftGraph__TenantId
           - name: AZURE_CLIENT_ID
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-client-id
+                key: MicrosoftGraph__ClientId
           - name: AZURE_CLIENT_SECRET
             valueFrom:
               secretKeyRef:
@@ -96,16 +96,21 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: SERVICEBUS_CONNECTION_STRING
+          - name: Azure__Storage__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: storage-connection-string
           - name: MicrosoftGraph__TenantId
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-tenant-id
+                key: MicrosoftGraph__TenantId
           - name: MicrosoftGraph__ClientId
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-client-id
+                key: MicrosoftGraph__ClientId
           - name: MicrosoftGraph__ClientSecret
             valueFrom:
               secretKeyRef:
