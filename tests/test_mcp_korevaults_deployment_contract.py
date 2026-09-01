@@ -21,7 +21,13 @@ def test_korevaults_deployment_is_immutable_available_and_fail_closed():
     assert "@sha256:" in container["image"]
     assert "REPLACE_" not in (MANIFEST_DIR / "deployment.yaml").read_text()
     assert env["KORE_LICK_HMAC_KEY"]["valueFrom"]["secretKeyRef"]["name"] == "kore-lick-hmac"
+    assert env["KORENET_API_URL"]["value"] == "https://api.korenet.cloud"
+    assert (
+        env["SERVICE_BUS_NAMESPACE_FQDN"]["value"]
+        == "korenet-servicebus.servicebus.windows.net"
+    )
     assert env["KORENET_CLIENT_CERT_FILE"]["value"].endswith("/tls.crt")
+    assert "KORENET_CA_FILE" not in env
     assert deployment["spec"]["template"]["spec"]["serviceAccountName"] == "mcp-readonly-sa"
     assert pdb["spec"]["minAvailable"] == 1
 
