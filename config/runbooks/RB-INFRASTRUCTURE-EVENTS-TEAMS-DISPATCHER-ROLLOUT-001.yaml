@@ -26,6 +26,7 @@ fixedTarget:
 
 requiredParameters:
   - image
+  - botConfig
   - executionIntentObject
 optionalParameters:
   - execute

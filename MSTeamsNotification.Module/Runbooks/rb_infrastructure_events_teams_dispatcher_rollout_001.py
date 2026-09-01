@@ -98,7 +98,7 @@ def load_context() -> tuple[dict[str, Any], bool, str]:
         raise RunbookError("Invalid parameters JSON") from error
     if not isinstance(parameters, dict):
         raise RunbookError("Runbook parameters must be an object")
-    if set(parameters) - {"executionIntentObject", "execute", "image"}:
+    if set(parameters) - {"executionIntentObject", "execute", "image", "botConfig"}:
         raise RunbookError("Unexpected runbook parameters")
     expected_intent = {
         "runbookId": RUNBOOK_ID,
@@ -114,6 +114,8 @@ def load_context() -> tuple[dict[str, Any], bool, str]:
     image = parameters.get("image", "")
     if not isinstance(image, str) or not IMAGE_PATTERN.fullmatch(image):
         raise RunbookError("image must be the approved immutable msteams-notification digest")
+    if not isinstance(parameters.get("botConfig"), dict):
+        raise RunbookError("botConfig must be an object")
     return parameters, execute, image
 
 
@@ -177,7 +179,7 @@ def get_deployment() -> dict[str, Any]:
     )
 
 
-def get_channel_config() -> dict[str, str]:
+def get_channel_config(bot_config: dict[str, Any]) -> dict[str, str]:
     config = json.loads(
         run(
             "kubectl",
@@ -197,11 +199,18 @@ def get_channel_config() -> dict[str, str]:
         topic_map = json.loads(topic_map_text)
     except json.JSONDecodeError as error:
         raise RunbookError("Teams topic-channel map is invalid JSON") from error
-    bot_app_id = data.get("TEAMS_EVENTBUS_BOT_APP_ID", "").strip()
-    bot_secret_key = data.get("TEAMS_EVENTBUS_BOT_SECRET_KEY", "").strip()
-    bot_tenant_id = data.get("TEAMS_EVENTBUS_BOT_TENANT_ID", "").strip()
-    bot_service_url = data.get("TEAMS_EVENTBUS_BOT_SERVICE_URL", "").strip()
-    bot_secret_provider = data.get("TEAMS_EVENTBUS_BOT_SECRET_PROVIDER_CLASS", "").strip()
+    expected_bot_keys = {
+        "appId", "secretKey", "tenantId", "serviceUrl", "secretProviderClass"
+    }
+    if set(bot_config) != expected_bot_keys:
+        raise RunbookError("botConfig keys do not match the required contract")
+    if not all(isinstance(value, str) for value in bot_config.values()):
+        raise RunbookError("botConfig values must be strings")
+    bot_app_id = bot_config["appId"].strip()
+    bot_secret_key = bot_config["secretKey"].strip()
+    bot_tenant_id = bot_config["tenantId"].strip()
+    bot_service_url = bot_config["serviceUrl"].strip()
+    bot_secret_provider = bot_config["secretProviderClass"].strip()
     if (
         not team_id
         or not isinstance(topic_map, dict)
@@ -365,9 +374,9 @@ def main() -> int:
     created_subscription = False
     original_template: dict[str, Any] | None = None
     try:
-        _, execute, image = load_context()
+        parameters, execute, image = load_context()
         deployment = get_deployment()
-        channel_config = get_channel_config()
+        channel_config = get_channel_config(parameters["botConfig"])
         existing_subscription = arm_request("GET")
         already_configured = deployment_is_configured(deployment, image, channel_config)
         plan = {

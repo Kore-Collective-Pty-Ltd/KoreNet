@@ -36,6 +36,8 @@ def test_rollout_validates_existing_subscription_before_resuming() -> None:
 def test_rollout_requires_key_vault_backed_bot_connector_sender() -> None:
     source = SCRIPT.read_text(encoding="utf-8")
     assert 'BOT_SECRET = "teams-bot-agents"' in source
+    assert 'parameters["botConfig"]' in source
+    assert 'set(bot_config) != expected_bot_keys' in source
     assert '"name": "TeamsEventBus__BotAppPassword"' in source
     assert '"secretKeyRef"' in source
     assert '"name": "bot-agents-secrets"' in source
@@ -45,6 +47,7 @@ def test_rollout_requires_key_vault_backed_bot_connector_sender() -> None:
 
 def test_spec_forbids_historical_queue_mutation() -> None:
     spec = SPEC.read_text(encoding="utf-8")
+    assert "  - botConfig" in spec
     assert "historicalMessagesNotRead" in spec
     assert "no receive, complete, abandon, dead-letter, purge, or delete on legacy subscriptions" in spec
     assert "botConnectorCredentialAndCsiReady" in spec
