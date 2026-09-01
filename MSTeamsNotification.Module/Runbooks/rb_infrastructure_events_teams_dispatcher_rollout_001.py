@@ -34,6 +34,17 @@ GUID_PATTERN = re.compile(r"^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$", re.I
 SECRET_KEY_PATTERN = re.compile(r"^[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?$")
 BOT_SECRET = "teams-bot-agents"
 BOT_SECRET_MOUNT = "/mnt/secrets-store"
+EXPECTED_SUBSCRIPTION_PROPERTIES = {
+    "status": "Active",
+    "lockDuration": "PT1M",
+    "requiresSession": False,
+    "defaultMessageTimeToLive": "P14D",
+    "deadLetteringOnMessageExpiration": True,
+    "maxDeliveryCount": 10,
+    "enableBatchedOperations": True,
+    "forwardTo": None,
+    "forwardDeadLetteredMessagesTo": None,
+}
 
 
 class RunbookError(RuntimeError):
@@ -142,6 +153,22 @@ def arm_request(method: str, body: dict[str, Any] | None = None) -> dict[str, An
             return None
         detail = error.read().decode("utf-8", errors="replace")[-1500:]
         raise RunbookError(f"Azure ARM operation failed ({error.code}): {detail}") from error
+
+
+def validate_existing_subscription(subscription: dict[str, Any]) -> None:
+    properties = subscription.get("properties")
+    if not isinstance(properties, dict):
+        raise RunbookError("Existing future-only subscription has no properties object")
+    drift = [
+        name
+        for name, expected in EXPECTED_SUBSCRIPTION_PROPERTIES.items()
+        if properties.get(name) != expected
+    ]
+    if drift:
+        raise RunbookError(
+            "Existing future-only subscription safety contract mismatch: "
+            + ", ".join(sorted(drift))
+        )
 
 
 def get_deployment() -> dict[str, Any]:
@@ -359,27 +386,14 @@ def main() -> int:
             emit("PLANNED", "Future-only Teams dispatcher rollout validated", plan=plan)
             return 0
 
-        if existing_subscription is not None and not already_configured:
-            raise RunbookError(
-                "Future-only subscription already exists but the deployment is not configured; "
-                "manual evidence review is required"
-            )
+        if existing_subscription is not None:
+            validate_existing_subscription(existing_subscription)
 
         original_template = deployment["spec"]["template"]
         if existing_subscription is None:
             arm_request(
                 "PUT",
-                {
-                    "properties": {
-                        "lockDuration": "PT1M",
-                        "requiresSession": False,
-                        "defaultMessageTimeToLive": "P14D",
-                        "deadLetteringOnMessageExpiration": True,
-                        "maxDeliveryCount": 10,
-                        "enableBatchedOperations": True,
-                        "status": "Active",
-                    }
-                },
+                {"properties": EXPECTED_SUBSCRIPTION_PROPERTIES},
             )
             created_subscription = True
 
