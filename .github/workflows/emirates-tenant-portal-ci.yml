@@ -42,7 +42,18 @@ jobs:
         shell: bash
         run: |
           "${PORTAL_PYTHON}" Scripts/validate_emirates_bank_rollout.py
-          kubectl kustomize Infrastructure/k8s/korenet-portal | kubectl apply --dry-run=client -f - -o name
+          kubectl kustomize Infrastructure/k8s/korenet-portal > "${RUNNER_TEMP}/korenet-portal.yaml"
+          "${PORTAL_PYTHON}" - <<'PY'
+          import os
+          from pathlib import Path
+          import yaml
+
+          rendered = Path(os.environ["RUNNER_TEMP"]) / "korenet-portal.yaml"
+          documents = [item for item in yaml.safe_load_all(rendered.read_text()) if item]
+          kinds = {item["kind"] for item in documents}
+          required = {"Namespace", "Service", "PersistentVolumeClaim", "Deployment", "Ingress"}
+          assert required <= kinds, f"missing rendered kinds: {sorted(required - kinds)}"
+          PY
       - name: Verify deterministic PDF packs
         shell: bash
         run: |
