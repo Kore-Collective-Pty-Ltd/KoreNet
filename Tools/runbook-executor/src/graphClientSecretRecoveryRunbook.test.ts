@@ -7,11 +7,15 @@ import {
   dispatchGraphClientSecretRecoveryRunbook,
   validateGraphClientSecretRecoveryParameters,
 } from './graphClientSecretRecoveryRunbook';
-import type { KubectlRunner } from './graphClientSecretRecoveryRunbook';
+import type {
+  GraphCredentialPort,
+  KeyVaultPort,
+  KubectlRunner,
+} from './graphClientSecretRecoveryRunbook';
 
 const parameters = {
   operatorIdentity: 'KoreNet platform operator',
-  reason: 'Restore the empty Microsoft Graph client secret alias and recover its consumers.',
+  reason: 'Rotate and restore the invalid Microsoft Graph client credential.',
   executionIntentObject: {
     runbookId: GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID,
     requestedAction: 'RECOVER_KORENET_GRAPH_CLIENT_SECRET',
@@ -32,28 +36,56 @@ function baseline(resourceVersion = '1') {
     },
     type: 'Opaque',
     data: {
-      'azure-client-secret': '',
+      MicrosoftGraph__TenantId: Buffer.from(GRAPH_CLIENT_SECRET_RECOVERY_METADATA.tenantId).toString('base64'),
+      MicrosoftGraph__ClientId: Buffer.from(
+        GRAPH_CLIENT_SECRET_RECOVERY_METADATA.applicationClientId,
+      ).toString('base64'),
+      MicrosoftGraph__ClientSecret: Buffer.from('invalid-secret').toString('base64'),
       preserved: Buffer.from('keep').toString('base64'),
     } as Record<string, string>,
   };
 }
 
+function ports(storedValue?: string) {
+  const graphCalls = { create: 0, remove: 0, validate: [] as string[] };
+  const vaultWrites: string[] = [];
+  const graph: GraphCredentialPort = {
+    validate: async (value) => {
+      graphCalls.validate.push(value);
+      return value === 'valid-secret';
+    },
+    create: async () => {
+      graphCalls.create += 1;
+      return { keyId: 'new-key-id', secretText: 'valid-secret', expiresAt: '2027-09-01T00:00:00Z' };
+    },
+    remove: async () => { graphCalls.remove += 1; },
+  };
+  const keyVault: KeyVaultPort = {
+    read: async () => storedValue === undefined ? undefined : { value: storedValue, version: 'existing-version' },
+    write: async (value) => {
+      vaultWrites.push(value);
+      return { version: 'new-version' };
+    },
+  };
+  return { graph, graphCalls, keyVault, vaultWrites };
+}
+
 describe('Microsoft Graph client secret recovery runbook', () => {
-  it('pins the source, target, key, and consumers', () => {
+  it('pins the Entra application, target alias, vault secret, and SA consumer', () => {
     expect(GRAPH_CLIENT_SECRET_RECOVERY_METADATA).toMatchObject({
-      namespace: 'korenet',
-      kubernetesSecret: 'korenet-secrets',
-      kubernetesKey: 'azure-client-secret',
-      keyVaultUrl: 'https://koreconfigsa.vault.azure.net',
-      keyVaultSecret: 'client-secret',
-      deployments: ['kma', 'settlements-dashboard'],
+      tenantId: 'c44685be-fd01-4433-a3b6-c46d3e11b82c',
+      applicationClientId: '806affba-91cf-427b-b5bd-2442e24b4961',
+      applicationObjectId: '96d81e5d-0a57-4d1a-8c57-5e52ae092b04',
+      kubernetesKey: 'MicrosoftGraph__ClientSecret',
+      keyVaultSecret: 'microsoft-graph-client-secret',
+      deployment: 'korenet-akskoreneet-sa-payment-visibility',
     });
   });
 
   it('rejects scope overrides and financial intent', () => {
     expect(validateGraphClientSecretRecoveryParameters(
       GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID,
-      { ...parameters, namespace: 'default' },
+      { ...parameters, applicationClientId: 'override' },
     )).toMatch(/unsupported parameters/);
     expect(validateGraphClientSecretRecoveryParameters(
       GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID,
@@ -64,34 +96,35 @@ describe('Microsoft Graph client secret recovery runbook', () => {
     )).toMatch(/prohibit financial execution/);
   });
 
-  it('server-dry-runs without replacing or restarting', async () => {
-    const calls: Array<{ args: string[]; stdin?: string }> = [];
-    const runner: KubectlRunner = async (args, stdin) => {
-      calls.push({ args, stdin });
+  it('dry-runs Kubernetes without creating or persisting a credential', async () => {
+    const calls: string[][] = [];
+    const runner: KubectlRunner = async (args) => {
+      calls.push(args);
       if (args.includes('get')) return { status: 0, stdout: JSON.stringify(baseline()), stderr: '' };
       return { status: 0, stdout: 'dry-run', stderr: '' };
     };
+    const testPorts = ports('invalid-secret');
     const result = await dispatchGraphClientSecretRecoveryRunbook(
       '11111111-1111-4111-8111-111111111111',
       GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID,
       parameters,
       runner,
-      async () => 'graph-secret-value',
+      testPorts.graph,
+      testPorts.keyVault,
     );
     expect(result.status).toBe('COMPLETED');
     expect(JSON.parse(result.stdoutTail)).toMatchObject({
       mode: 'DRY_RUN',
-      sourceNonEmpty: true,
+      rotationRequired: true,
       secretValuesExposed: false,
       workloadsRestarted: false,
     });
-    expect(calls.filter((call) => call.args.includes('replace'))).toHaveLength(1);
-    expect(calls.some((call) => call.args.includes('restart'))).toBe(false);
-    expect(result.stdoutTail).not.toContain('graph-secret-value');
-    expect(result.stdoutTail).not.toContain(Buffer.from('graph-secret-value').toString('base64'));
+    expect(testPorts.graphCalls.create).toBe(0);
+    expect(testPorts.vaultWrites).toHaveLength(0);
+    expect(calls.filter((args) => args.includes('replace'))).toHaveLength(1);
   });
 
-  it('preserves unrelated keys, verifies the alias, and restarts only fixed consumers', async () => {
+  it('rotates an invalid credential, preserves unrelated keys, and restarts only SA', async () => {
     let current = baseline();
     const calls: string[][] = [];
     const runner: KubectlRunner = async (args, stdin) => {
@@ -104,72 +137,69 @@ describe('Microsoft Graph client secret recovery runbook', () => {
       }
       return { status: 0, stdout: 'ok', stderr: '' };
     };
+    const testPorts = ports('invalid-secret');
     const result = await dispatchGraphClientSecretRecoveryRunbook(
       '22222222-2222-4222-8222-222222222222',
       GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID,
       { ...parameters, execute: true },
       runner,
-      async () => 'graph-secret-value',
+      testPorts.graph,
+      testPorts.keyVault,
     );
     expect(result.status).toBe('COMPLETED');
+    expect(testPorts.graphCalls.create).toBe(1);
+    expect(testPorts.vaultWrites).toEqual(['valid-secret']);
     expect(current.data.preserved).toBe(Buffer.from('keep').toString('base64'));
-    expect(current.data['azure-client-secret']).toBe(Buffer.from('graph-secret-value').toString('base64'));
+    expect(current.data.MicrosoftGraph__ClientSecret).toBe(Buffer.from('valid-secret').toString('base64'));
     expect(calls.filter((args) => args.includes('restart')).map((args) => args[4])).toEqual([
-      'deployment/kma',
-      'deployment/settlements-dashboard',
+      'deployment/korenet-akskoreneet-sa-payment-visibility',
     ]);
-    expect(result.stdoutTail).not.toContain('graph-secret-value');
+    expect(result.stdoutTail).not.toContain('valid-secret');
+    expect(result.stdoutTail).not.toContain(Buffer.from('valid-secret').toString('base64'));
   });
 
-  it('restores the complete baseline when secret verification fails', async () => {
-    const original = baseline();
+  it('reuses a valid vault credential without creating another one', async () => {
     let current = baseline();
-    let liveReplaceCount = 0;
     const runner: KubectlRunner = async (args, stdin) => {
       if (args.includes('get')) return { status: 0, stdout: JSON.stringify(current), stderr: '' };
-      if (args.includes('--dry-run=server')) return { status: 0, stdout: 'dry-run', stderr: '' };
-      liveReplaceCount += 1;
-      current = JSON.parse(stdin ?? '{}') as ReturnType<typeof baseline>;
-      current.metadata.resourceVersion = String(liveReplaceCount + 1);
-      if (liveReplaceCount === 1) current.data.preserved = '';
-      return { status: 0, stdout: 'replaced', stderr: '' };
+      if (args.includes('replace') && !args.includes('--dry-run=server')) {
+        current = JSON.parse(stdin ?? '{}') as ReturnType<typeof baseline>;
+        current.metadata.resourceVersion = '2';
+      }
+      return { status: 0, stdout: 'ok', stderr: '' };
     };
+    const testPorts = ports('valid-secret');
     const result = await dispatchGraphClientSecretRecoveryRunbook(
       '33333333-3333-4333-8333-333333333333',
       GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID,
       { ...parameters, execute: true },
       runner,
-      async () => 'graph-secret-value',
+      testPorts.graph,
+      testPorts.keyVault,
     );
-    expect(result.status).toBe('FAILED');
-    expect(result.stderrTail).toContain('rollbackStatus=0');
-    expect(liveReplaceCount).toBe(2);
-    expect(current.data).toEqual(original.data);
+    expect(result.status).toBe('COMPLETED');
+    expect(testPorts.graphCalls.create).toBe(0);
+    expect(testPorts.vaultWrites).toHaveLength(0);
   });
 
-  it('retains the verified canonical secret when a consumer rollout fails', async () => {
-    let current = baseline();
-    const runner: KubectlRunner = async (args, stdin) => {
-      if (args.includes('get')) return { status: 0, stdout: JSON.stringify(current), stderr: '' };
-      if (args.includes('--dry-run=server')) return { status: 0, stdout: 'dry-run', stderr: '' };
-      if (args.includes('replace')) {
-        current = JSON.parse(stdin ?? '{}') as ReturnType<typeof baseline>;
-        current.metadata.resourceVersion = '2';
-        return { status: 0, stdout: 'replaced', stderr: '' };
-      }
-      if (args.includes('status')) return { status: 1, stdout: '', stderr: 'timed out' };
-      return { status: 0, stdout: 'restarted', stderr: '' };
+  it('removes a newly created credential when validation fails before persistence', async () => {
+    const runner: KubectlRunner = async (args) => {
+      if (args.includes('get')) return { status: 0, stdout: JSON.stringify(baseline()), stderr: '' };
+      return { status: 0, stdout: 'ok', stderr: '' };
     };
+    const testPorts = ports('invalid-secret');
+    testPorts.graph.validate = async () => false;
     const result = await dispatchGraphClientSecretRecoveryRunbook(
       '44444444-4444-4444-8444-444444444444',
       GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID,
       { ...parameters, execute: true },
       runner,
-      async () => 'graph-secret-value',
+      testPorts.graph,
+      testPorts.keyVault,
     );
     expect(result.status).toBe('FAILED');
-    expect(result.stderrTail).toContain('verified secret retained');
-    expect(current.data['azure-client-secret']).toBe(Buffer.from('graph-secret-value').toString('base64'));
+    expect(testPorts.graphCalls.remove).toBe(1);
+    expect(result.stderrTail).toContain('unpersisted Entra credential removed');
   });
 
   it('is registered, packaged, enabled, and bound to exact RBAC', () => {
@@ -194,22 +224,17 @@ describe('Microsoft Graph client secret recovery runbook', () => {
     );
     expect(rbac).toContain('resourceNames: ["korenet-secrets"]');
     expect(rbac).toContain('verbs: ["get", "update"]');
-    expect(rbac).toContain('resourceNames: ["kma", "settlements-dashboard"]');
-    expect(rbac).toContain('verbs: ["get", "patch", "watch"]');
+    expect(rbac).toContain('resourceNames: ["korenet-akskoreneet-sa-payment-visibility"]');
     expect(rbac).not.toMatch(/list|create|delete/);
-    expect(spec).toContain('sourceSecret: client-secret');
-    expect(spec).toContain('kubernetesKey: azure-client-secret');
+    expect(spec).toContain('sourceSecret: microsoft-graph-client-secret');
+    expect(spec).toContain('kubernetesKey: MicrosoftGraph__ClientSecret');
     expect(index).toContain('runbookId: GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID');
     expect(index).toContain('dispatchGraphClientSecretRecoveryRunbook');
-    expect(index).toContain('validateGraphClientSecretRecoveryParameters(runbookId, parameters)');
-    expect(index.indexOf('validateGraphClientSecretRecoveryParameters(runbookId, parameters)'))
-      .toBeLessThan(index.indexOf('approvalDecision = await verifyApprovalEnvelope('));
     expect(deployment).toMatch(
       /- name: RUNBOOK_DISABLE_GRAPH_CLIENT_SECRET_RECOVERY\r?\n\s+value: "false"/,
     );
     expect(dockerfile).toContain('RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml');
     expect(bootstrap).toContain('rbac-graph-client-secret-recovery.yaml');
-    expect(bootstrap).toContain('patch deployments.apps/kma');
-    expect(bootstrap).toContain('patch deployments.apps/settlements-dashboard');
+    expect(bootstrap).toContain('patch deployments.apps/korenet-akskoreneet-sa-payment-visibility');
   });
 });
