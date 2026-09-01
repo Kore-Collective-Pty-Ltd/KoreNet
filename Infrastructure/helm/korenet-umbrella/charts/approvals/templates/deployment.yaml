@@ -124,6 +124,21 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: MicrosoftGraph__ClientSecret
+          - name: REDIS_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: REDIS_CONNECTION_STRING
+          - name: ConnectionStrings__Redis
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: REDIS_CONNECTION_STRING
+          - name: Redis__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: REDIS_CONNECTION_STRING
         envFrom:
         {{- if .Values.secretProvider.enabled }}
           - secretRef:
