@@ -219,7 +219,7 @@ def get_channel_config(bot_config: dict[str, Any]) -> dict[str, str]:
         or not GUID_PATTERN.fullmatch(bot_tenant_id)
         or not SECRET_KEY_PATTERN.fullmatch(bot_secret_key)
         or not bot_service_url.startswith("https://smba.trafficmanager.net/")
-        or not bot_secret_provider
+        or not SECRET_KEY_PATTERN.fullmatch(bot_secret_provider)
     ):
         raise RunbookError("Teams channel configuration is incomplete for infrastructure events")
     return {
@@ -231,6 +231,37 @@ def get_channel_config(bot_config: dict[str, Any]) -> dict[str, str]:
         "botServiceUrl": bot_service_url,
         "botSecretProvider": bot_secret_provider,
     }
+
+
+def validate_bot_secret_provider(channel_config: dict[str, str]) -> None:
+    provider = json.loads(
+        run(
+            "kubectl",
+            "-n",
+            K8S_NAMESPACE,
+            "get",
+            "secretproviderclass",
+            channel_config["botSecretProvider"],
+            "-o",
+            "json",
+        )
+    )
+    mappings = [
+        item
+        for secret_object in provider.get("spec", {}).get("secretObjects", [])
+        if secret_object.get("secretName") == BOT_SECRET
+        for item in secret_object.get("data", [])
+        if item.get("key") == channel_config["botSecretKey"]
+    ]
+    if len(mappings) != 1 or not mappings[0].get("objectName"):
+        raise RunbookError(
+            "Bot SecretProviderClass does not map the configured bot secret key"
+        )
+    provider_objects = provider.get("spec", {}).get("parameters", {}).get("objects", "")
+    if mappings[0]["objectName"] not in provider_objects:
+        raise RunbookError(
+            "Bot SecretProviderClass does not fetch the mapped Key Vault object"
+        )
 
 
 def deployment_is_configured(
@@ -377,6 +408,7 @@ def main() -> int:
         parameters, execute, image = load_context()
         deployment = get_deployment()
         channel_config = get_channel_config(parameters["botConfig"])
+        validate_bot_secret_provider(channel_config)
         existing_subscription = arm_request("GET")
         already_configured = deployment_is_configured(deployment, image, channel_config)
         plan = {
