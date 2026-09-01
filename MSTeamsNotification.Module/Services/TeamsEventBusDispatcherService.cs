@@ -168,7 +168,14 @@ public sealed class TeamsEventBusDispatcherService : BackgroundService, IAsyncDi
         string correlationId,
         DateTimeOffset enqueuedTime)
     {
-        var body = Truncate(root.GetRawText(), 4000);
+        var facts = new List<object>
+        {
+            new { title = "Source", value = source },
+            new { title = "Enqueued", value = enqueuedTime.UtcDateTime.ToString("O") },
+            new { title = "Correlation", value = correlationId },
+        };
+        facts.AddRange(BuildEventFacts(root));
+
         return new
         {
             type = "AdaptiveCard",
@@ -176,16 +183,51 @@ public sealed class TeamsEventBusDispatcherService : BackgroundService, IAsyncDi
             body = new object[]
             {
                 new { type = "TextBlock", text = eventType, weight = "Bolder", wrap = true },
-                new { type = "FactSet", facts = new[]
-                {
-                    new { title = "Source", value = source },
-                    new { title = "Enqueued", value = enqueuedTime.UtcDateTime.ToString("O") },
-                    new { title = "Correlation", value = correlationId },
-                } },
-                new { type = "TextBlock", text = body, wrap = true, fontType = "Monospace" },
+                new { type = "FactSet", facts },
             },
         };
     }
+
+    private static IEnumerable<object> BuildEventFacts(JsonElement root)
+    {
+        var excluded = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "eventType", "event_type", "source", "correlationId", "correlation_id",
+            "causationId", "causation_id", "lick_signature", "signature",
+        };
+
+        return root.EnumerateObject()
+            .Where(property => !excluded.Contains(property.Name))
+            .Take(8)
+            .Select(property => (object)new
+            {
+                title = FormatFactTitle(property.Name),
+                value = FormatFactValue(property.Value),
+            });
+    }
+
+    private static string FormatFactTitle(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return "Detail";
+        }
+
+        var title = string.Concat(name.Select((character, index) =>
+            index > 0 && char.IsUpper(character) ? $" {character}" : character.ToString()))
+            .Replace('_', ' ');
+        return char.ToUpperInvariant(title[0]) + title[1..];
+    }
+
+    private static string FormatFactValue(JsonElement value) => value.ValueKind switch
+    {
+        JsonValueKind.String => Truncate(value.GetString() ?? string.Empty, 180),
+        JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False => value.GetRawText(),
+        JsonValueKind.Array => $"{value.GetArrayLength()} items",
+        JsonValueKind.Object => $"{value.EnumerateObject().Count()} fields",
+        JsonValueKind.Null or JsonValueKind.Undefined => "Not provided",
+        _ => "Available",
+    };
 
     internal static void ValidateSubscription(string subscription, bool allowLegacySubscription)
     {
