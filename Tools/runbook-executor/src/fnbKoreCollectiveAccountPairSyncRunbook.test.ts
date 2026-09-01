@@ -55,5 +55,7 @@ describe('FNB Kore Collective account pair sync runbook', () => {
     expect(index).toContain('runbookId: FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC_RUNBOOK_ID');
     expect(index).toContain('runbookId === FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC_RUNBOOK_ID');
     expect(index).toContain('dispatchFnbKoreCollectiveAccountPairSyncRunbook(');
+    expect(index).toContain("'no Python diagnostic captured'");
+    expect(index).toContain('.at(-1)');
   });
 });
