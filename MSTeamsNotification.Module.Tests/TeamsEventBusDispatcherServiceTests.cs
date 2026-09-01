@@ -23,10 +23,18 @@ public sealed class TeamsEventBusDispatcherServiceTests
     }
 
     [Fact]
-    public void BuildAdaptiveCard_BoundsPayloadAndPreservesCorrelation()
+    public void BuildAdaptiveCard_UsesReadableFactsWithoutRawJson()
     {
         using var document = JsonDocument.Parse(
-            JsonSerializer.Serialize(new { eventType = "TEST", payload = new string('x', 5000) }));
+            JsonSerializer.Serialize(new Dictionary<string, object?>
+            {
+                ["eventType"] = "TEST",
+                ["status"] = "WARN",
+                ["cycle"] = 42,
+                ["results"] = new[] { new { domain = "cards" }, new { domain = "trading" } },
+                ["lick_signature"] = "must-not-render",
+                [""] = "readable",
+            }));
 
         var card = TeamsEventBusDispatcherService.BuildAdaptiveCard(
             document.RootElement,
@@ -38,9 +46,26 @@ public sealed class TeamsEventBusDispatcherServiceTests
 
         Assert.Contains("corr-123", json, StringComparison.Ordinal);
         Assert.Contains("AdaptiveCard", json, StringComparison.Ordinal);
-        Assert.True(json.Length < 5000);
+        Assert.DoesNotContain("must-not-render", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("fontType", json, StringComparison.Ordinal);
 
         using var cardDocument = JsonDocument.Parse(json);
+        var body = cardDocument.RootElement.GetProperty("body").EnumerateArray().ToArray();
+        Assert.Equal(2, body.Length);
+        var facts = body[1].GetProperty("facts").EnumerateArray().ToArray();
+        Assert.Contains(facts, fact =>
+            fact.GetProperty("title").GetString() == "Status"
+            && fact.GetProperty("value").GetString() == "WARN");
+        Assert.Contains(facts, fact =>
+            fact.GetProperty("title").GetString() == "Cycle"
+            && fact.GetProperty("value").GetString() == "42");
+        Assert.Contains(facts, fact =>
+            fact.GetProperty("title").GetString() == "Results"
+            && fact.GetProperty("value").GetString() == "2 items");
+        Assert.Contains(facts, fact =>
+            fact.GetProperty("title").GetString() == "Detail"
+            && fact.GetProperty("value").GetString() == "readable");
+
         var textBlocks = cardDocument.RootElement.GetProperty("body")
             .EnumerateArray()
             .Where(item => item.GetProperty("type").GetString() == "TextBlock");
