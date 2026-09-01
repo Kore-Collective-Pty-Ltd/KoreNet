@@ -24,10 +24,24 @@ def test_rollout_requires_immutable_image_and_rolls_back() -> None:
     assert 'arm_request("DELETE")' in source
 
 
+def test_rollout_requires_key_vault_backed_bot_connector_sender() -> None:
+    source = SCRIPT.read_text(encoding="utf-8")
+    assert 'BOT_SECRET = "teams-bot-agents"' in source
+    assert '"name": "TeamsEventBus__BotAppPassword"' in source
+    assert '"secretKeyRef"' in source
+    assert '"name": "bot-agents-secrets"' in source
+    assert '"driver": "secrets-store.csi.k8s.io"' in source
+    assert 'channel_config["botSecretProvider"]' in source
+
+
 def test_spec_forbids_historical_queue_mutation() -> None:
     spec = SPEC.read_text(encoding="utf-8")
     assert "historicalMessagesNotRead" in spec
     assert "no receive, complete, abandon, dead-letter, purge, or delete on legacy subscriptions" in spec
+    assert "botConnectorCredentialAndCsiReady" in spec
+    assert "responsiveAdaptiveCardContract" in spec
+    assert "actionExecuteCallbackRoute" in spec
+    assert "securedInboundWebhookRoute" in spec
 
 
 def test_rbac_is_limited_to_dispatcher_deployment_and_channel_config() -> None:

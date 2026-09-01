@@ -1,13 +1,11 @@
 namespace MSTeamsNotification.Module.Services;
 
 /// <summary>
-/// Outbound notifier for the <c>KoreOps Comms</c> Teams app (Entra app
-/// <c>806affba-91cf-427b-b5bd-2442e24b4961</c>, the KoreNet Email Service
-/// identity). Posts <b>new</b> Adaptive Card messages to a Teams channel via
-/// app-only Microsoft Graph using the <c>ChannelMessage.Send.Group</c>
-/// resource-specific consent declared in the KoreOps Comms manifest. This is
-/// distinct from <see cref="ITeamsThreadReplyService"/>, which posts HTML
-/// <i>replies</i> into an existing thread.
+/// Outbound notifier for KoreOps operational communications. Posts new
+/// Adaptive Card activities to a Teams channel using a configured Bot
+/// Framework identity. This is distinct from
+/// <see cref="ITeamsThreadReplyService"/>, which posts HTML replies into an
+/// existing thread.
 /// </summary>
 public interface IKoreOpsCommsNotifier
 {
@@ -38,7 +36,7 @@ public interface IKoreOpsCommsNotifier
 
 /// <summary>
 /// Result of a KoreOps Comms channel post. <see cref="Sent"/> is the single
-/// source of truth for success; <see cref="MessageId"/> is the Graph message
+/// source of truth for success; <see cref="MessageId"/> is the Connector activity
 /// id when known, and <see cref="Detail"/> carries the failure reason on a
 /// non-success outcome.
 /// </summary>
