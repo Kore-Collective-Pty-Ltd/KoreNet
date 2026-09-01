@@ -25,7 +25,7 @@ env:
   ACR_NAME: korenetsacr
   REGISTRY: korenetsacr.azurecr.io
   AKS_CLUSTER: akskoreneet
-  AKS_RESOURCE_GROUP: KoreNet
+  AKS_RESOURCE_GROUP: korenetprod
   NAMESPACE: korenet-copilot
   EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-KOREVAULTS-IMAGE-BUILD-001'
   CORRELATION_ID: ${{ inputs.correlationId }}
