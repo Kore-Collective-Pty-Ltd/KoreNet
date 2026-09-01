@@ -83,7 +83,7 @@
     },
     {
       "name": "listMcpServers",
-      "description": "List every MCP server reachable through the Sovereign Gateway (korenet, eventbus, graph, runbook, payments, settlement, ull, koreoracle, atomic-settlement, escrow, control-plane, github, fabric-proxy, postgres, devin). Use to discover MCP capabilities before invoking one."
+      "description": "List every MCP server reachable through the Sovereign Gateway (korenet, eventbus, graph, runbook, payments, bank, settlement, ull, koreoracle, atomic-settlement, escrow, control-plane, github, fabric-proxy, postgres, devin). Use to discover MCP capabilities before invoking one."
     },
     {
       "name": "invokeMcp",
