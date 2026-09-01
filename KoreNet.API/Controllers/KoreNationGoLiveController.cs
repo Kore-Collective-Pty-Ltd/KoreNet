@@ -11,12 +11,12 @@ using Microsoft.Extensions.Logging;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// KoreNation GoLive orchestrator API — phases 1–24 (REV 7.7.7).
+/// KoreNation GoLive orchestrator API ï¿½ phases 1ï¿½24 (REV 7.7.7).
 /// Phase 23 (ETERNAL_GOLIVE_SEAL) is irreversible; callers must opt in explicitly.
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-[AllowAnonymous]
+[Authorize(Roles = "admin,superadmin")]
 public sealed class KoreNationGoLiveController : ControllerBase
 {
     private const string Version = "7.7.7";
@@ -62,6 +62,7 @@ public sealed class KoreNationGoLiveController : ControllerBase
     }
 
     [HttpGet("status")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetStatus(CancellationToken ct)
     {
         var readiness = await _goLive.CheckGoLiveReadinessAsync(ct);
@@ -78,9 +79,8 @@ public sealed class KoreNationGoLiveController : ControllerBase
     }
 
     [HttpPost("phases/execute")]
-    public async Task<IActionResult> ExecutePhases(
-        [FromBody] GoLivePhasesExecuteRequest request,
-        CancellationToken ct)
+    public IActionResult ExecutePhases(
+        [FromBody] GoLivePhasesExecuteRequest request)
     {
         var fromPhase = request.FromPhase <= 0 ? 1 : request.FromPhase;
         var toPhase = request.ToPhase <= 0 ? MaxPhase : request.ToPhase;
@@ -100,45 +100,26 @@ public sealed class KoreNationGoLiveController : ControllerBase
             return BadRequest(new
             {
                 success = false,
-                error = "Phases 23–24 require includeEternalSeal=true (irreversible eternal seal).",
+                error = "Phases 23ï¿½24 require includeEternalSeal=true (irreversible eternal seal).",
             });
         }
 
+        var phases = Enumerable.Range(fromPhase, toPhase - fromPhase + 1)
+            .Select(phase => new { phase, name = PhaseNames[phase] });
         _logger.LogWarning(
-            "[KoreNationGoLive] Execute phases {From}-{To} requested by {Actor}",
+            "[KoreNationGoLive] Direct execution blocked for phases {From}-{To}; actor={Actor}",
             fromPhase, toPhase, actor);
 
-        var executionId = $"GOLIVE-PHASES-{DateTime.UtcNow:yyyyMMddHHmmss}";
-        var results = new List<GoLivePhaseResult>();
-        var failed = 0;
-
-        for (var phase = fromPhase; phase <= toPhase; phase++)
+        return StatusCode(StatusCodes.Status409Conflict, new
         {
-            if (!PhaseNames.TryGetValue(phase, out var phaseName))
-            {
-                return BadRequest(new { success = false, error = $"Unknown phase {phase}" });
-            }
-
-            var result = await _goLive.ExecuteGoLivePhaseAsync(phase, phaseName, ct);
-            results.Add(result);
-            if (!result.Success)
-            {
-                failed++;
-            }
-        }
-
-        var success = failed == 0;
-        return Ok(new
-        {
-            success,
-            executionId,
+            success = false,
+            error = "Direct go-live phase execution is disabled. Use an approved registered runbook with PNR preflight, the exact confirmation phrase, and an RS256 approval envelope.",
             actor,
             fromPhase,
             toPhase,
-            phasesExecuted = results.Count,
-            phasesFailed = failed,
+            phases,
             includeEternalSeal = request.IncludeEternalSeal,
-            results,
+            stateChanged = false,
             timestamp = DateTime.UtcNow,
         });
     }
