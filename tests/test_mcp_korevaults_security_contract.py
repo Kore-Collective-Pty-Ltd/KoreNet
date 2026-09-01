@@ -8,9 +8,15 @@ SOURCE = (ROOT / "Tools/mcp-korevaults-server/src/index.ts").read_text(
 
 
 def test_korevaults_reads_use_workload_identity_and_cached_tokens():
-    assert "credential.getToken(KORENET_API_SCOPE)" in SOURCE
-    assert "expiresOnTimestamp" in SOURCE
+    security = (
+        ROOT / "Tools/mcp-korevaults-server/src/security.ts"
+    ).read_text(encoding="utf-8")
+    assert "credential.getToken(scope)" in security
+    assert "expiresOnTimestamp" in security
     assert "KORENET_PROD_TOKEN" not in SOURCE
+    assert "KORENET_API_TOKEN" not in SOURCE
+    assert "JWT_BEARER" not in SOURCE
+    assert "STATIC_BEARER" not in SOURCE
 
 
 def test_korevaults_reads_require_mtls_and_fleet_lick_headers():
@@ -23,6 +29,13 @@ def test_korevaults_reads_require_mtls_and_fleet_lick_headers():
 
 
 def test_korevaults_readiness_fails_closed_without_security_material():
-    assert "ready: Boolean(LICK_HMAC_KEY && mtls)" in SOURCE
+    assert "readTlsMaterial();" in SOURCE
+    assert "ready: Boolean(LICK_HMAC_KEY && mtls && eventBus)" in SOURCE
     assert "readiness.ready ? 200 : 503" in SOURCE
     assert "KORENET_SOURCE_ALLOWLIST" not in SOURCE
+
+
+def test_korevaults_error_routing_never_silently_falls_back():
+    assert "if (!serviceBusClient) return" not in SOURCE
+    assert "Error routing unavailable: SERVICE_BUS_NAMESPACE_FQDN is required" in SOURCE
+    assert "throw new Error(`Error routing publish failed" in SOURCE
