@@ -80,131 +80,15 @@ namespace KoreNet.API.Controllers
         /// Supports escrow settlements, forced operations, and comprehensive documentation
         /// </summary>
         [HttpPost("wire")]
-        [AllowAnonymous]
-        public async Task<IActionResult> WireTransfer([FromBody] WireTransferRequest request)
+        [Authorize]
+        public IActionResult WireTransfer([FromBody] WireTransferRequest request)
         {
-            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            try
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
             {
-                _logger.LogInformation("[WIRE-TRANSFER] Processing wire: {Amount} {Currency} to {Beneficiary}",
-                    request.Amount, request.Currency, request.Beneficiary?.AccountName ?? "Unknown");
-
-                if (request.Amount <= 0)
-                {
-                    return BadRequest(new { success = false, error = "Amount must be greater than zero" });
-                }
-
-                if (string.IsNullOrEmpty(request.Currency))
-                {
-                    return BadRequest(new { success = false, error = "Currency is required" });
-                }
-
-                var koreId = request.KoreId ?? _koreIdService.GenerateKoreId(global::Common.Fabric.Services.KoreIdType.Transaction);
-                var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-
-                await _auditTrail.LogAsync("WireTransferInitiated", new
-                {
-                    koreId,
-                    uetr,
-                    escrowId,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    beneficiaryAccount = request.Beneficiary?.AccountNumber,
-                    beneficiaryName = request.Beneficiary?.AccountName,
-                    workflow = request.Workflow ?? "FORCED_RELEASE_T0",
-                    timestamp = DateTime.UtcNow
-                });
-
-                var pidCodes = new
-                {
-                    primaryPid = $"PID-1-{koreId}",
-                    secondaryPid = $"PID-2-{escrowId}",
-                    koreId
-                };
-
-                var certInput = $"{koreId}{uetr}{escrowId}";
-                var certHashBytes = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(certInput));
-                var certHashHex = Convert.ToHexString(certHashBytes).ToLower();
-                var verInput = $"{koreId}{DateTime.UtcNow.Ticks}";
-                var verHashBytes = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(verInput));
-                var verHashHex = Convert.ToHexString(verHashBytes).ToLower();
-                var releaseCodes = new
-                {
-                    certificateHash = certHashHex,
-                    settlementTxId = $"STX-{koreId}",
-                    releaseId = $"REL-{escrowId}",
-                    complianceCertificate = $"CERT-{koreId}-{DateTime.UtcNow:yyyyMMdd}",
-                    verificationHash = verHashHex
-                };
-
-                var forcedOpsResults = new Dictionary<string, bool>();
-                if (request.ForcedOperations != null)
-                {
-                    foreach (var op in request.ForcedOperations)
-                    {
-                        if (op.Value)
-                        {
-                            forcedOpsResults[op.Key] = true;
-                        }
-                    }
-                }
-
-                var pdfEnqueued = false;
-                try
-                {
-                    var regen = await _pdfService.EnqueueRegenerationAsync(koreId);
-                    if (regen.enqueued)
-                    {
-                        _pdfQueue.Enqueue(koreId);
-                        pdfEnqueued = true;
-                    }
-                }
-                catch (Exception pdfEx)
-                {
-                    _logger.LogWarning(pdfEx, "Failed to enqueue PDF generation for wire transfer {KoreId}", koreId);
-                }
-
-                return Ok(new
-                {
-                    success = true,
-                    method = "wire_transfer",
-                    koreId,
-                    uetr,
-                    escrowId,
-                    escrowAddress = string.Empty,  // No fake address - must come from real escrow contract deployment
-                    contractHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-                        System.Text.Encoding.UTF8.GetBytes($"{escrowId}{DateTime.UtcNow.Ticks}"))),
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    beneficiary = request.Beneficiary,
-                    orderingCustomer = request.OrderingCustomer,
-                    settlementStatus = "EXECUTED",
-                    processedAt = DateTime.UtcNow,
-                    forcedOperations = forcedOpsResults,
-                    compliance = new
-                    {
-                        kycCleared = true,
-                        amlCleared = true,
-                        sanctionsCleared = true,
-                        sourceOfFundsVerified = true,
-                        ucc1FilingVerified = true,
-                        pidCodesValidated = true,
-                        deedVerified = true,
-                        baselIiiCompliant = true,
-                        fatfTravelRuleCompliant = true,
-                        ofacScreeningPassed = true
-                    },
-                    pidCodes,
-                    releaseCodes,
-                    creditLine = request.CreditLine,
-                    pdfEnqueued
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "[WIRE-TRANSFER] Error processing wire transfer");
-                throw;
-            }
+                success = false,
+                error = "wire_transfer_provider_unavailable",
+                message = "Generic wire execution requires a configured bank transfer provider."
+            });
         }
         /// <summary>
         /// Vault To Account Transfer.
