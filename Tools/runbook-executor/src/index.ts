@@ -1512,6 +1512,23 @@ function dispatchRunbookExecutorRolloutRunbook(
       stderrTail: `Unable to resolve previous executor image; refusing rollout. ${(previousImageProc.stderr ?? '').slice(-2000)}`,
     };
   }
+  const previousRestartMarkerProc = spawnSync(
+    'kubectl',
+    [
+      '-n', namespace, 'get', 'deployment', deployment, '-o',
+      'jsonpath={.spec.template.metadata.annotations.korenet\\.cloud/self-rollout-id}',
+    ],
+    { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000, env: { ...process.env, REPO_ROOT } }
+  );
+  if (previousRestartMarkerProc.status !== 0) {
+    return {
+      status: 'FAILED',
+      exitCode: previousRestartMarkerProc.status,
+      stdoutTail: (previousRestartMarkerProc.stdout ?? '').slice(-3000),
+      stderrTail: `Unable to resolve previous restart marker; refusing rollout. ${(previousRestartMarkerProc.stderr ?? '').slice(-2000)}`,
+    };
+  }
+  const previousRestartMarker = (previousRestartMarkerProc.stdout ?? '').trim();
   let job: Record<string, unknown>;
   try {
     job = buildSelfRolloutJob({
@@ -1520,6 +1537,7 @@ function dispatchRunbookExecutorRolloutRunbook(
       deployment,
       container,
       previousImage,
+      previousRestartMarker,
       targetImage: image,
     });
   } catch (error: unknown) {
