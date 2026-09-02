@@ -121,6 +121,13 @@ def assert_migration_coverage() -> None:
             + ". Add each to MIGRATION_IDS (pure guarded DDL) or to DEFERRED_MIGRATIONS with a reason."
         )
 
+    missing_structural_files = sorted(set(STRUCTURAL_BACKFILL) - on_disk)
+    if missing_structural_files:
+        raise RuntimeError(
+            "Migration file gap - these STRUCTURAL_BACKFILL entries have no SQL file: "
+            + ", ".join(missing_structural_files)
+        )
+
 
 def parse_conn(raw: str) -> dict:
     d = {}
