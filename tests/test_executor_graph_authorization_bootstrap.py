@@ -15,10 +15,31 @@ SPEC = importlib.util.spec_from_file_location("executor_graph_bootstrap", SCRIPT
 assert SPEC and SPEC.loader
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
+WORKFLOW = (
+    Path(__file__).parents[1]
+    / ".github"
+    / "workflows"
+    / "executor-graph-authorization-bootstrap.yml"
+)
 
 
 def graph_state():
     return {"assignments": [], "owners": [], "deleted": [], "hidden_reads": 0}
+
+
+def test_workflow_authenticates_exact_main_fetch_then_removes_credentials():
+    text = WORKFLOW.read_text(encoding="utf-8")
+
+    assert "persist-credentials: true" in text
+    assert "git fetch origin main" in text
+    assert 'test "$(git rev-parse origin/main)" = "${SOURCE_SHA}"' in text
+    assert "git config --local --unset-all http.https://github.com/.extraheader" in text
+    assert text.index("git fetch origin main") < text.index(
+        "git config --local --unset-all http.https://github.com/.extraheader"
+    )
+    assert text.index(
+        "git config --local --unset-all http.https://github.com/.extraheader"
+    ) < text.index("Azure login (OIDC)")
 
 
 def test_windows_cli_resolution_prefers_command_shim(monkeypatch):
