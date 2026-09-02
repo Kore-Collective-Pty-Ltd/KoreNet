@@ -1260,6 +1260,7 @@ koreaudit:
       targetPort: 50051
   ingress:
     enabled: true
+    ownerRelease: korenet-akskoreneet
     className: nginx
     hosts:
     - host: koreaudit.korenet.cloud
@@ -1279,6 +1280,7 @@ koreaudit:
       secretName: wildcardcloudcert-fullchain
   grpcIngress:
     enabled: true
+    ownerRelease: korenet-akskoreneet
     className: nginx
     hosts:
     - host: koreaudit-grpc.korenet.cloud
@@ -1296,6 +1298,8 @@ koreaudit:
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:8082;http://+:50051"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
     - name: COMPLIANCE_STRICT_MODE
