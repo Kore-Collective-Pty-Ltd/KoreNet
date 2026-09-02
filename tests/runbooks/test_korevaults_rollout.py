@@ -225,6 +225,26 @@ def test_readyz_verifier_requires_the_security_contract() -> None:
     assert 'payload.get("ready") is True' not in source
 
 
+def test_endpoint_verification_waits_for_two_ready_addresses(monkeypatch) -> None:
+    runbook = load_runbook()
+    responses = iter(
+        [
+            {"subsets": [{"addresses": [{"ip": "10.0.0.1"}]}]},
+            {"subsets": [{"addresses": [{"ip": "10.0.0.1"}, {"ip": "10.0.0.2"}]}]},
+        ]
+    )
+    monkeypatch.setattr(
+        runbook,
+        "run",
+        lambda args, timeout=600: subprocess.CompletedProcess(
+            args, 0, json.dumps(next(responses)), ""
+        ),
+    )
+    monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
+
+    assert runbook.verify_endpoints()["readyAddresses"] == 2
+
+
 def test_deployment_verification_rejects_wrong_image(monkeypatch) -> None:
     runbook = load_runbook()
     deployment = {
