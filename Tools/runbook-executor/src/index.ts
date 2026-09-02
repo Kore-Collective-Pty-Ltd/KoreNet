@@ -170,6 +170,11 @@ import {
   validateCrmMailSenderProvisionParameters,
 } from './crmMailSenderProvisionRunbook';
 import {
+  dispatchEibTenantDnsRunbook,
+  EIB_TENANT_DNS_RUNBOOK_ID,
+  validateEibTenantDnsParameters,
+} from './eibTenantDnsRunbook';
+import {
   dispatchNcdPortalRolloutRunbook,
   NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
 } from './ncdPortalRolloutRunbook';
@@ -2707,6 +2712,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Writes only the hash-bound approved sender to koreconfigsa/CRM-MAIL-SENDER-UPN and default/korenet-secrets, then patches only crm-portal MAIL_SENDER_UPN to the fixed Secret reference. Preserves unrelated Secret keys, image and pod configuration; verifies public health and exact state; restores every prior surface on failure; never logs the sender value.',
+  },
+  {
+    runbookId: EIB_TENANT_DNS_RUNBOOK_ID,
+    title: 'Emirates Islamic Tenant Portal DNS Publication',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_EIB_TENANT_DNS_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'typescript-handler',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-EIB-TENANT-DNS-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Workload Identity manages only korenet.cloud/A/eib at 172.191.98.135, verifies public resolution, and restores the exact prior record or deletes only a record created by this run on failure.',
   },
   {
     runbookId: PROLOGIS_TENANT_PROVISION_RUNBOOK_ID,
@@ -5524,6 +5549,23 @@ function createMcpServer(): McpServer {
               note: 'Fixed-scope Workload Identity provisioning of the CRM sender across one Key Vault secret, one existing Kubernetes Secret key, and one Deployment environment reference. Server-dry-runs Kubernetes changes, health-gates the rollout, preserves unrelated state, rolls back all completed writes, and emits only sender SHA-256 and length.',
             },
             {
+              runbookId: EIB_TENANT_DNS_RUNBOOK_ID,
+              title: 'Emirates Islamic Tenant Portal DNS Publication',
+              executable: true,
+              executionPath: 'typescript-handler',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-EIB-TENANT-DNS-001',
+              requiredParams: ['executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Fixed to the existing korenet.cloud zone, eib record, 172.191.98.135 address, and 3600-second TTL. No caller-selected DNS target is accepted.',
+            },
+            {
               runbookId: PROLOGIS_TENANT_PROVISION_RUNBOOK_ID,
               title: 'Prologis Tenant Provisioning',
               executable: true,
@@ -6688,6 +6730,19 @@ function createMcpServer(): McpServer {
         throw new Error(`[RUNBOOK-VALIDATION] ${validationError}`);
       }
     }
+    if (runbookId === EIB_TENANT_DNS_RUNBOOK_ID) {
+      const validationError = validateEibTenantDnsParameters(runbookId, parameters);
+      if (validationError) {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_REJECTED',
+          runbookId,
+          reason: 'INVALID_RUNBOOK_PARAMETERS',
+          detail: validationError,
+          gate: 'EIB_TENANT_DNS_PARAMETER_VALIDATION',
+        });
+        throw new Error(`[RUNBOOK-VALIDATION] ${validationError}`);
+      }
+    }
 
     let approvalDecision;
     try {
@@ -7463,6 +7518,26 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Diagnostic: ${diagnostic}`
+        );
+      }
+    } else if (runbookId === EIB_TENANT_DNS_RUNBOOK_ID) {
+      const dispatched = await dispatchEibTenantDnsRunbook(runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(EIB_TENANT_DNS_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${EIB_TENANT_DNS_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Diagnostic: ${dispatched.stderrTail.slice(-2000)}`
         );
       }
     } else if (runbookId === PROLOGIS_TENANT_PROVISION_RUNBOOK_ID) {
