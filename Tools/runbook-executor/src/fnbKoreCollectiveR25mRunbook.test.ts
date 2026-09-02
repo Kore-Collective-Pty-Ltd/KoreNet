@@ -1,0 +1,82 @@
+import {
+  executeFnbKoreCollectiveR25m,
+  FNB_KORE_COLLECTIVE_AMOUNT,
+  FNB_KORE_COLLECTIVE_CORPORATE_ACCOUNT_ID,
+  FNB_KORE_COLLECTIVE_R25M_RUNBOOK_ID,
+  FNB_KORE_COLLECTIVE_REFERENCE,
+  FNB_KORE_COLLECTIVE_SOURCE_VAULT_ID,
+  FNB_KORE_COLLECTIVE_TREASURY_ACCOUNT_ID,
+  FnbKoreCollectiveConfig,
+  FnbKoreCollectiveRequest,
+} from './fnbKoreCollectiveR25mRunbook';
+
+const correlationId = '8e7d0c8d-60b5-43e8-9cab-6e067cac91df';
+const parameters = {
+  sourceVaultId: FNB_KORE_COLLECTIVE_SOURCE_VAULT_ID,
+  treasuryAccountId: FNB_KORE_COLLECTIVE_TREASURY_ACCOUNT_ID,
+  corporateAccountId: FNB_KORE_COLLECTIVE_CORPORATE_ACCOUNT_ID,
+  amount: FNB_KORE_COLLECTIVE_AMOUNT,
+  currency: 'ZAR',
+  reference: FNB_KORE_COLLECTIVE_REFERENCE,
+  executionIntentObject: {
+    runbookId: FNB_KORE_COLLECTIVE_R25M_RUNBOOK_ID,
+    requestedAction: 'EXECUTE_FNB_KORE_COLLECTIVE_R25M_INTERNAL_TRANSFER',
+    verificationOnly: false,
+  },
+};
+const config: FnbKoreCollectiveConfig = {
+  apiBaseUrl: 'http://korenet-api.default.svc.cluster.local:8080',
+  apiToken: 'test-token',
+  allowedHosts: ['korenet-api.default.svc.cluster.local'],
+  timeoutMs: 330000,
+};
+
+describe('executeFnbKoreCollectiveR25m', () => {
+  it('submits one account-bound two-leg flow and requires both acknowledgements', async () => {
+    const request: FnbKoreCollectiveRequest = jest.fn(async () => ({
+      status: 200,
+      body: JSON.stringify({
+        success: true, status: 'COMPLETED', flowId: correlationId,
+        leg1TransferId: 'FNB-L1', leg2TransferId: 'FNB-L2',
+      }),
+    }));
+    const result = await executeFnbKoreCollectiveR25m({ parameters, correlationId, config, request });
+    expect(request).toHaveBeenCalledTimes(1);
+    const [url, init] = (request as jest.Mock).mock.calls[0] as [URL, RequestInit];
+    expect(url.pathname).toBe('/api/v1/fnb/treasury/execute-bound-flow');
+    const body = JSON.parse(String(init.body));
+    expect(body).toMatchObject({
+      vaultId: FNB_KORE_COLLECTIVE_SOURCE_VAULT_ID,
+      expectedTreasuryAccountId: FNB_KORE_COLLECTIVE_TREASURY_ACCOUNT_ID,
+      expectedCorporateAccountId: FNB_KORE_COLLECTIVE_CORPORATE_ACCOUNT_ID,
+      amount: FNB_KORE_COLLECTIVE_AMOUNT,
+      currency: 'ZAR',
+      reference: FNB_KORE_COLLECTIVE_REFERENCE,
+      idempotencyKey: correlationId,
+    });
+    expect(result).toMatchObject({ movementExecuted: true, leg1TransferId: 'FNB-L1', leg2TransferId: 'FNB-L2' });
+  });
+
+  it.each([
+    ['sourceVaultId', 'OTHER'], ['treasuryAccountId', '11111111111'],
+    ['corporateAccountId', '22222222222'], ['amount', '24999999.99'],
+    ['currency', 'USD'], ['reference', 'OTHER'],
+  ])('rejects %s drift before network access', async (name, value) => {
+    const request = jest.fn();
+    await expect(executeFnbKoreCollectiveR25m({
+      parameters: { ...parameters, [name]: value }, correlationId, config, request,
+    })).rejects.toThrow(`${name} must be`);
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('fails closed on a non-allowlisted endpoint or incomplete dual-leg response', async () => {
+    await expect(executeFnbKoreCollectiveR25m({
+      parameters, correlationId, config: { ...config, apiBaseUrl: 'https://attacker.example' }, request: jest.fn(),
+    })).rejects.toThrow('not allowlisted');
+    const incomplete: FnbKoreCollectiveRequest = async () => ({
+      status: 200, body: JSON.stringify({ success: true, status: 'COMPLETED', flowId: correlationId, leg1TransferId: 'FNB-L1' }),
+    });
+    await expect(executeFnbKoreCollectiveR25m({ parameters, correlationId, config, request: incomplete }))
+      .rejects.toThrow('leg2TransferId');
+  });
+});
