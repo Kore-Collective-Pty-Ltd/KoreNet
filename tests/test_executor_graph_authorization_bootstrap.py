@@ -140,7 +140,13 @@ def fake_graph(state, fail_verification=False):
                         "value": MODULE.GRAPH_ROLE_VALUE,
                         "isEnabled": True,
                         "allowedMemberTypes": ["Application"],
-                    }
+                    },
+                    {
+                        "id": "user-read-all-role",
+                        "value": "User.Read.All",
+                        "isEnabled": True,
+                        "allowedMemberTypes": ["Application"],
+                    },
                 ],
             }
         if path.endswith("/appRoleAssignments") and method == "GET":
@@ -225,6 +231,39 @@ def test_execute_is_idempotent(monkeypatch):
     assert first["status"] == second["status"] == "VERIFIED"
     assert len(state["assignments"]) == 1
     assert len(state["owners"]) == 1
+
+
+def test_governed_user_read_all_role_can_coexist(monkeypatch):
+    state = graph_state()
+    state["assignments"].append(
+        {
+            "id": "existing-user-read",
+            "resourceId": "graph-sp",
+            "appRoleId": "user-read-all-role",
+        }
+    )
+    allow_execution(monkeypatch)
+    monkeypatch.setattr(MODULE, "graph_json", fake_graph(state))
+
+    result = MODULE.execute("11111111-1111-4111-8111-111111111111", False)
+
+    assert result["status"] == "VERIFIED"
+    assert {assignment["appRoleId"] for assignment in state["assignments"]} == {
+        "user-read-all-role",
+        "owned-by-role",
+    }
+    assert len(state["owners"]) == 1
+
+
+def test_unknown_graph_role_id_fails_closed(monkeypatch):
+    state = graph_state()
+    state["assignments"].append(
+        {"id": "unknown", "resourceId": "graph-sp", "appRoleId": "unknown-role"}
+    )
+    monkeypatch.setattr(MODULE, "graph_json", fake_graph(state))
+
+    with pytest.raises(MODULE.BootstrapError, match="outside the approved role"):
+        MODULE.execute("11111111-1111-4111-8111-111111111111", True)
 
 
 def test_each_created_authority_requires_fresh_pnr(monkeypatch):
