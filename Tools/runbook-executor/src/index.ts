@@ -2320,7 +2320,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
     executable: true,
     executionPath: 'global-fabric-account-unification',
-    requiredParams: ['apiBaseUrl', 'executionIntentObject'],
+    requiredParams: ['apiBaseUrl', 'timeoutSeconds', 'executionIntentObject'],
     optionalParams: ['execute'],
     movesMoney: false,
     setsCustomerVisible: false,
@@ -9238,7 +9238,8 @@ function createMcpServer(): McpServer {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
           status: dispatched.status, script: dispatched,
         });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review global account unification diagnostics.`);
+          const diagnostic = dispatched.stderrTail.replace(/\s+/g, ' ').trim().slice(-1000);
+          throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ${diagnostic || 'Review global account unification diagnostics.'}`);
       }
     } else if (runbookId === BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
