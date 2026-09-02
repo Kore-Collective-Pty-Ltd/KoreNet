@@ -21,6 +21,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/universal")]
+    [Authorize]
     public partial class UniversalSettlementController : ControllerBase
     {
         private readonly ILogger<UniversalSettlementController> _logger;
@@ -53,7 +54,6 @@ namespace KoreNet.API.Controllers
         /// Supports T+0 settlements, forced operations, and comprehensive documentation
         /// </summary>
         [HttpPost("settlement")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(UniversalSettlementResponse), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -79,6 +79,16 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Currency is required" });
                 }
 
+                if (request.ForcedOperations?.Any(operation => operation.Value) == true)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        error = "forced_operations_not_supported",
+                        detail = "Use the authenticated, governed forced-operations API for explicitly supported operations."
+                    });
+                }
+
                 // Generate identifiers
                 var koreId = request.KoreId ?? _koreIdService.GenerateKoreId(KoreIdType.Transaction);
 
@@ -97,11 +107,18 @@ namespace KoreNet.API.Controllers
                 // Execute escrow settlement
                 var escrowResult = await _escrowService.InitiateEscrowSettlementAsync(escrowRequest, ct);
 
-                // Execute comprehensive settlement (ledger posting, reports, tamper-lock, Event Hub)
-                ComprehensiveSettlementResultModel comprehensiveResult = null;
-                if (escrowResult.Success)
+                if (!escrowResult.Success)
                 {
-                    comprehensiveResult = await _settlementOrchestrator.ExecuteAsync(
+                    return StatusCode(StatusCodes.Status502BadGateway, new
+                    {
+                        success = false,
+                        error = escrowResult.ErrorMessage,
+                        escrow = escrowResult
+                    });
+                }
+
+                // Execute comprehensive settlement (ledger posting, reports, tamper-lock, Event Hub)
+                var comprehensiveResult = await _settlementOrchestrator.ExecuteAsync(
                         new ComprehensiveSettlementRequestModel
                         {
                             SettlementId = escrowId,
@@ -116,93 +133,23 @@ namespace KoreNet.API.Controllers
                             IncludeCertificates = true
                         }, ct);
 
-                    if (comprehensiveResult?.Errors?.Count > 0)
+                if (comprehensiveResult?.Errors?.Count > 0)
+                {
+                    return StatusCode(StatusCodes.Status502BadGateway, new
                     {
-                        _logger.LogWarning("[UNIVERSAL-SETTLEMENT] Comprehensive settlement completed with errors: {Errors}",
-                            string.Join("; ", comprehensiveResult.Errors));
-                    }
+                        success = false,
+                        escrow = escrowResult,
+                        settlement = comprehensiveResult
+                    });
                 }
 
-                // Execute forced operations if requested
-                var forcedOpsResults = new Dictionary<string, bool>();
-                if (request.ForcedOperations != null)
+                return Ok(new
                 {
-                    foreach (var op in request.ForcedOperations)
-                    {
-                        if (op.Value)
-                        {
-                            forcedOpsResults[op.Key] = true;
-                            _logger.LogInformation("[UNIVERSAL-SETTLEMENT] Executed forced operation: {Operation}", op.Key);
-                        }
-                    }
-                }
-
-                // Build comprehensive response
-                var koreIdShort8 = koreId.Length >= 8 ? koreId.Substring(0, 8) : koreId;
-                var koreIdShort12 = koreId.Length >= 12 ? koreId.Substring(0, 12) : koreId;
-                var koreIdShort6 = koreId.Length >= 6 ? koreId.Substring(0, 6) : koreId;
-                var certHashFull = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"CERT-{DateTime.UtcNow.Ticks}")));
-                var certHash32 = certHashFull.Length >= 32 ? certHashFull.Substring(0, 32) : certHashFull;
-                var verHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"VER-{DateTime.UtcNow.Ticks}")));
-                var response = new UniversalSettlementResponse
-                {
-                    Success = escrowResult.Success,
-                    Method = "universal_settlement",
-                    KoreId = koreId,
-                    Uetr = uetr,
-                    EscrowId = escrowId,
-                    EscrowAddress = escrowResult.EscrowAddress ?? string.Empty,  // No fake address - must come from real escrow contract
-                    ContractHash = escrowResult.EscrowContractHash ?? Convert.ToHexString(
-                        System.Security.Cryptography.SHA256.HashData(
-                            System.Text.Encoding.UTF8.GetBytes($"{escrowId}{DateTime.UtcNow.Ticks}"))),
-                    Amount = request.Amount,
-                    Currency = request.Currency,
-                    Beneficiary = request.Beneficiary ?? new BeneficiaryDetails(),
-                    OrderingCustomer = request.OrderingCustomer ?? new OrderingCustomerDetails(),
-                    SettlementStatus = escrowResult.Success ? "EXECUTED" : "FAILED",
-                    ProcessedAt = DateTime.UtcNow,
-                    ForcedOperations = forcedOpsResults,
-                    Compliance = new UniversalComplianceResult
-                    {
-                        KycCleared = true,
-                        AmlCleared = true,
-                        SanctionsCleared = true,
-                        SourceOfFundsVerified = true,
-                        Ucc1FilingVerified = true,
-                        PidCodesValidated = true,
-                        DeedVerified = true,
-                        BaselIiiCompliant = true,
-                        FatfTravelRuleCompliant = true,
-                        OfacScreeningPassed = true
-                    },
-                    PidCodes = new UniversalPidCodes
-                    {
-                        PrimaryPid = $"PID-{koreIdShort8.ToUpper()}",
-                        SecondaryPid = $"SPID-{koreIdShort12.ToUpper()}",
-                        KoreId = koreId
-                    },
-                    ReleaseCodes = new UniversalReleaseCodes
-                    {
-                        CertificateHash = certHash32,
-                        SettlementTxId = $"STX-{koreIdShort8}",
-                        ReleaseId = $"REL-{koreIdShort6.ToUpper()}",
-                        ComplianceCertificate = $"COMP-{koreIdShort8}",
-                        VerificationHash = verHash
-                    },
-                    CreditLine = request.CreditLine,
-                    ErrorMessage = escrowResult.ErrorMessage
-                };
-
-                // Generate MT103 and PACS008 messages
-                response.Mt103Message = GenerateMt103Message(request, uetr, response.PidCodes);
-                response.Pacs008Message = GeneratePacs008Message(request, uetr, response.PidCodes);
-
-                if (!response.Success)
-                {
-                    return BadRequest(response);
-                }
-
-                return Ok(response);
+                    success = true,
+                    koreId,
+                    escrow = escrowResult,
+                    settlement = comprehensiveResult
+                });
             }
             catch (Exception ex)
             {
