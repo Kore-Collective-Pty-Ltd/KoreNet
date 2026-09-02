@@ -34,7 +34,7 @@ namespace KoreNet.API.Controllers;
 /// bottom of the file.
 /// </summary>
 [ApiController]
-[AllowAnonymous]
+[Authorize]
 public class SovereignStackV1Controller : ControllerBase
 {
     private const string SignerId = "korenet-sovereign-v1";
