@@ -23,7 +23,7 @@ metadata:
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-readonly, app.kubernetes.io/part-of: korenet-mcp }
   annotations:
-    azure.workload.identity/client-id: "REPLACE_WITH_MCP_READONLY_CLIENT_ID"
+    azure.workload.identity/client-id: "ec1afaf7-4fd5-4fb3-95e4-4d1fada2ab72"
     azure.workload.identity/tenant-id: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
 automountServiceAccountToken: false
 ---
@@ -57,7 +57,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-kors
-          image: "korenetsacr.azurecr.io/mcp/kors:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/kors@sha256:f77b7550a896c0bf8ca9f3c5c307aecf8ba377653c86f60394f6927bd4f5187a"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -127,7 +127,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-pnr
-          image: "korenetsacr.azurecr.io/mcp/pnr:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/pnr@sha256:279ea683628e9f171956c975f98b3179bb31719880df779d5247f60392222866"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -197,7 +197,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-gbcc
-          image: "korenetsacr.azurecr.io/mcp/gbcc:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/gbcc@sha256:5ce845ebf5c7ec9e925a008417ddbdcaac9f01bc82441defe8e1fe60418cf8ce"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -267,7 +267,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-koreops
-          image: "korenetsacr.azurecr.io/mcp/koreops:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/koreops@sha256:d4019792e33198a0b63fb2dfc24438ec280931fe7143412ddd91ccea22f877ea"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -337,7 +337,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-korerouter
-          image: "korenetsacr.azurecr.io/mcp/korerouter:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/korerouter@sha256:db2caa91657aa394a6a0027159a5460dcf3aa7cf008baa1b188306f3f85bc5ea"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -407,7 +407,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-korebridge
-          image: "korenetsacr.azurecr.io/mcp/korebridge:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/korebridge@sha256:6863be1f0c78a1adef2fb1e21d5c29e6226651e78328ab7ea848194f143115ea"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -477,7 +477,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-koretradex
-          image: "korenetsacr.azurecr.io/mcp/koretradex:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/koretradex@sha256:e36f4d878e17c07dc1fd4342f415c512a3b1376f1442bcbed026703f747636af"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -547,7 +547,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-flashloan
-          image: "korenetsacr.azurecr.io/mcp/flashloan:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/flashloan@sha256:66e63060695917a9bddc06b62372d9f698e43401ded6e62e156dc6d096941ad2"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -617,7 +617,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-onboarding
-          image: "korenetsacr.azurecr.io/mcp/onboarding:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/onboarding@sha256:2328af4b42d777c130a5af3b9a8c4e8c4f5aabcc5f5b0c1ed097710243703632"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -687,7 +687,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-reconciliation
-          image: "korenetsacr.azurecr.io/mcp/reconciliation:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/reconciliation@sha256:da7563977ce7f378339bd0d9487f4565dfc6cccb483c0430acf6f6236f1d7e34"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -757,7 +757,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-fundstracker
-          image: "korenetsacr.azurecr.io/mcp/fundstracker:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/fundstracker@sha256:4fea74890de595b76408d47bc91aebbe1480ce30e26e1f989fec54693fbf6efe"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -827,7 +827,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-corebanking
-          image: "korenetsacr.azurecr.io/mcp/corebanking:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/corebanking@sha256:47b9ada1d299c56337dfdccdc71f9d0ca268f4dddf355a2fd47e2165901211d1"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -897,7 +897,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-railsync
-          image: "korenetsacr.azurecr.io/mcp/railsync:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/railsync@sha256:7e16c0eb92fceb3c7c7d6228a236b6192192faaefa77afa34e4c535092646f67"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -967,7 +967,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-stablecoin
-          image: "korenetsacr.azurecr.io/mcp/stablecoin:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/stablecoin@sha256:42970ac0bbee1d44d1c4aeaef573768fd7bb8ca389dc5ac711d6a8cc316b5e44"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -1037,7 +1037,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-onekore
-          image: "korenetsacr.azurecr.io/mcp/onekore:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/onekore@sha256:36a49fa9c918207cefadb81a0ada97638d387388bc29b69235b09c7108b9e29c"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -1107,7 +1107,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-governance
-          image: "korenetsacr.azurecr.io/mcp/governance:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/governance@sha256:29a34bb2fc742e752d25dbb9cda94429f749cd7d04fd11ecacaa796626aef0df"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -1177,7 +1177,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-ledger
-          image: "korenetsacr.azurecr.io/mcp/ledger:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/ledger@sha256:ce77d2acc00df8dd327a5b8dfd9f65b259b65d18620fe8024e4cace72c2a8603"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -1247,7 +1247,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-bank
-          image: "korenetsacr.azurecr.io/mcp/bank:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/bank@sha256:3037276add65db05bb8693a3619e519889241ceeed203e94e714f5752877341c"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -1317,7 +1317,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-blockchainmonitor
-          image: "korenetsacr.azurecr.io/mcp/blockchainmonitor:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/blockchainmonitor@sha256:5ced9f2a8db4172407aea0e4018e8906e6c2703a417fae7852766b4c3470f411"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -1387,7 +1387,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-compliance
-          image: "korenetsacr.azurecr.io/mcp/compliance:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/compliance@sha256:7e71cc6790733d9c90c2576d95849f31799856ee30bdd71e278c929ff287d58b"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -1457,7 +1457,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-forex
-          image: "korenetsacr.azurecr.io/mcp/forex:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/forex@sha256:d8e8cf4c25c07ee63d1bb42a61385aa8ebfb1affc45bc51d52849ee1d63fa069"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -1527,7 +1527,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-koreaudit
-          image: "korenetsacr.azurecr.io/mcp/koreaudit:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/koreaudit@sha256:978a01253bf58d2e474e7df0ba93db49e83b9eeb4d953da301a4eef47b1e67cc"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -1597,7 +1597,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-korehq
-          image: "korenetsacr.azurecr.io/mcp/korehq:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/korehq@sha256:cc37a7151d57ec59f379965f8cad358dc78f71b2fa931b4678e97c7922283936"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -1667,7 +1667,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-korenation
-          image: "korenetsacr.azurecr.io/mcp/korenation:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/korenation@sha256:950cc1519b40b26f6d07fe497eaaa53f9562a7f2573b7690e41d38d64889f0a9"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -1737,7 +1737,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-lickdashboard
-          image: "korenetsacr.azurecr.io/mcp/lickdashboard:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/lickdashboard@sha256:8b813ff078a175dc637308e4a9f91493a01ef192008f3eb040a82c8fdb4ea83e"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
@@ -1807,7 +1807,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-omniview
-          image: "korenetsacr.azurecr.io/mcp/omniview:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/omniview@sha256:1c8beee8efa752f15de57d7f5bb11a005a391d5096a17ff11cd6a9b0333cc6db"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
