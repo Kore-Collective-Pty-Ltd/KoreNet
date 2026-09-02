@@ -226,6 +226,7 @@ def test_every_target_database_has_a_connection_string_mapping():
         "could not translate host name \"'h' port=5432 user='u' password='S3cr3t!' sslmode=require\"",
         "Host=h;Database=d;Username=u;Password=S3cr3t!;Ssl Mode=Require",
         "pwd=S3cr3t!;sslmode=require",
+        "connection to postgresql://migration-user:S3cr3t!@db.example/korenet failed",
     ],
 )
 def test_error_text_never_carries_the_password(raw):
