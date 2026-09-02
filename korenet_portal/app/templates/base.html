@@ -330,7 +330,7 @@
       <a href="{{ href }}" class="{% if active %}active{% endif %}"{% if active %} aria-current="page"{% endif %}>{{ label }}</a>
     {%- endmacro -%}
     <nav aria-label="Primary">
-      {% if is_operator_view %}
+      {% if portal_operator_email %}
         {{ navlink('/deals', 'Deals', request.url.path.startswith('/deals')) }}
         {{ navlink('/settlements', 'Settlements', request.url.path.startswith('/settlements')) }}
         {{ navlink('/payments', 'Payments', request.url.path.startswith('/payments')) }}
@@ -340,7 +340,7 @@
         <form action="/signout" method="post" style="display:inline">
           <button type="submit" style="padding:6px 10px; font-size:11px;">Sign Out</button>
         </form>
-      {% else %}
+      {% elif tenant %}
       {{ navlink('/', 'Home', request.url.path == '/') }}
       {{ navlink('/deals', 'Deals', request.url.path.startswith('/deals')) }}
       {{ navlink('/settlements', 'Settlements', request.url.path.startswith('/settlements')) }}
@@ -349,7 +349,6 @@
       <a href="https://academy.korenet.cloud" target="_blank" rel="noopener">Academy<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
       {{ navlink('/packs', 'Welcome Packs', request.url.path.startswith('/packs')) }}
       {{ navlink('/vector-zulu', 'Vector Zulu', request.url.path.startswith('/vector-zulu')) }}
-      {% if tenant %}
         {{ navlink('/dashboard', 'Dashboard', request.url.path == '/dashboard') }}
         {{ navlink('/credentials', 'Credentials', request.url.path == '/credentials') }}
         {{ navlink('/certificates', 'Certificates', request.url.path == '/certificates') }}
@@ -362,8 +361,8 @@
           <button type="submit" style="padding:6px 10px; font-size:11px;">Sign Out ({{ tenant.tenant_id }})</button>
         </form>
       {% else %}
+        {{ navlink('/', 'Home', request.url.path == '/') }}
         {{ navlink('/signin', 'Sign In', request.url.path == '/signin') }}
-      {% endif %}
       {% endif %}
     </nav>
   </header>
@@ -376,7 +375,9 @@
     {{ registration }} · The 4one7 Movement NPO · #NotOnMyContinent ·
     {% if generated_at_iso %}{{ freshness_badge(generated_at_iso, now, label='Rendered', tone='ok') }}{% else %}{{ now }}{% endif %}
   </footer>
-  <script src="/static/js/enhancements.js" defer></script>
-  <script src="https://api.korenet.cloud/ai-chat/widget.js" defer></script>
+  {% if portal_authenticated %}
+    <script src="/static/js/enhancements.js" defer></script>
+    <script src="https://api.korenet.cloud/ai-chat/widget.js" defer></script>
+  {% endif %}
 </body>
 </html>
