@@ -36,6 +36,15 @@ namespace KoreNet.API.Models
         public bool DryRun { get; set; } = false;
     }
 
+    public class FnbBoundTreasuryFlowRequest : FnbTreasuryFlowRequest
+    {
+        [Required]
+        public string ExpectedTreasuryAccountId { get; set; } = string.Empty;
+
+        [Required]
+        public string ExpectedCorporateAccountId { get; set; } = string.Empty;
+    }
+
     public class FnbTreasuryFlowResult
     {
         public bool Success { get; set; }
