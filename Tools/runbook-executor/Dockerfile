@@ -61,6 +61,7 @@ COPY Scripts/rb_portal_pack_auth_rollout_001.py ./Scripts/rb_portal_pack_auth_ro
 COPY config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml ./config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml
 COPY Scripts/rb_emirates_tenant_portal_rollout_001.py ./Scripts/rb_emirates_tenant_portal_rollout_001.py
 COPY config/runbooks/RB-EMIRATES-TENANT-PORTAL-ROLLOUT-001.yaml ./config/runbooks/RB-EMIRATES-TENANT-PORTAL-ROLLOUT-001.yaml
+COPY config/runbooks/RB-EIB-TENANT-DNS-001.yaml ./config/runbooks/RB-EIB-TENANT-DNS-001.yaml
 COPY Scripts/rb_argo_appset_multicluster_release_001.py ./Scripts/rb_argo_appset_multicluster_release_001.py
 COPY config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml ./config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml
 COPY config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml ./config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml
