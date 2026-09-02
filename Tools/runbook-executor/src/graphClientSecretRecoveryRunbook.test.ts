@@ -47,18 +47,24 @@ function baseline(resourceVersion = '1') {
 }
 
 function ports(storedValue?: string) {
-  const graphCalls = { create: 0, remove: 0, validate: [] as string[] };
+  const graphCalls = {
+    create: 0,
+    remove: [] as string[],
+    validate: [] as string[],
+    recoveryCredentials: [] as string[],
+  };
   const vaultWrites: string[] = [];
   const graph: GraphCredentialPort = {
     validate: async (value) => {
       graphCalls.validate.push(value);
       return value === 'valid-secret';
     },
+    listRecoveryCredentials: async () => graphCalls.recoveryCredentials,
     create: async () => {
       graphCalls.create += 1;
       return { keyId: 'new-key-id', secretText: 'valid-secret', expiresAt: '2027-09-01T00:00:00Z' };
     },
-    remove: async () => { graphCalls.remove += 1; },
+    remove: async (keyId) => { graphCalls.remove.push(keyId); },
   };
   const keyVault: KeyVaultPort = {
     read: async () => storedValue === undefined ? undefined : { value: storedValue, version: 'existing-version' },
@@ -196,10 +202,65 @@ describe('Microsoft Graph client secret recovery runbook', () => {
       runner,
       testPorts.graph,
       testPorts.keyVault,
+      async () => undefined,
     );
     expect(result.status).toBe('FAILED');
-    expect(testPorts.graphCalls.remove).toBe(1);
+    expect(testPorts.graphCalls.remove).toEqual(['new-key-id']);
     expect(result.stderrTail).toContain('unpersisted Entra credential removed');
+  });
+
+  it('reconciles prior recovery credentials before creating a replacement', async () => {
+    let current = baseline();
+    const runner: KubectlRunner = async (args, stdin) => {
+      if (args.includes('get')) return { status: 0, stdout: JSON.stringify(current), stderr: '' };
+      if (args.includes('replace') && !args.includes('--dry-run=server')) {
+        current = JSON.parse(stdin ?? '{}') as ReturnType<typeof baseline>;
+        current.metadata.resourceVersion = '2';
+      }
+      return { status: 0, stdout: 'ok', stderr: '' };
+    };
+    const testPorts = ports('invalid-secret');
+    testPorts.graphCalls.recoveryCredentials.push('orphan-one', 'orphan-two');
+    const result = await dispatchGraphClientSecretRecoveryRunbook(
+      '55555555-5555-4555-8555-555555555555',
+      GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID,
+      { ...parameters, execute: true },
+      runner,
+      testPorts.graph,
+      testPorts.keyVault,
+      async () => undefined,
+    );
+    expect(result.status).toBe('COMPLETED');
+    expect(testPorts.graphCalls.remove).toEqual(['orphan-one', 'orphan-two']);
+    expect(JSON.parse(result.stdoutTail).orphanCredentialsRemoved).toBe(2);
+  });
+
+  it('retries validation while a newly-created credential propagates', async () => {
+    let current = baseline();
+    const runner: KubectlRunner = async (args, stdin) => {
+      if (args.includes('get')) return { status: 0, stdout: JSON.stringify(current), stderr: '' };
+      if (args.includes('replace') && !args.includes('--dry-run=server')) {
+        current = JSON.parse(stdin ?? '{}') as ReturnType<typeof baseline>;
+        current.metadata.resourceVersion = '2';
+      }
+      return { status: 0, stdout: 'ok', stderr: '' };
+    };
+    const testPorts = ports('invalid-secret');
+    let attempts = 0;
+    testPorts.graph.validate = async (value) => value === 'valid-secret' && ++attempts === 3;
+    const delays: number[] = [];
+    const result = await dispatchGraphClientSecretRecoveryRunbook(
+      '66666666-6666-4666-8666-666666666666',
+      GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID,
+      { ...parameters, execute: true },
+      runner,
+      testPorts.graph,
+      testPorts.keyVault,
+      async (milliseconds) => { delays.push(milliseconds); },
+    );
+    expect(result.status).toBe('COMPLETED');
+    expect(attempts).toBe(3);
+    expect(delays).toEqual([5_000, 5_000]);
   });
 
   it('is registered, packaged, enabled, and bound to exact RBAC', () => {
