@@ -11,6 +11,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Security;
+using KoreNet.PreGenesisReadiness.Core.Interfaces;
 
 namespace KoreNet.API.Controllers
 {
@@ -30,15 +31,18 @@ namespace KoreNet.API.Controllers
         private readonly ILickSigner _lickSigner;
         private readonly ILogger<GodmodeOrchestratorController> _logger;
         private readonly IAuditTrail _auditTrail;
+        private readonly IGovernanceStatusProvider _governanceStatus;
 
         public GodmodeOrchestratorController(
             ILickSigner lickSigner,
             ILogger<GodmodeOrchestratorController> logger,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IGovernanceStatusProvider governanceStatus)
         {
             _lickSigner = lickSigner;
             _logger = logger;
             _auditTrail = auditTrail;
+            _governanceStatus = governanceStatus;
         }
 
         #region LICK Authentication
@@ -102,46 +106,57 @@ namespace KoreNet.API.Controllers
         /// POST api/v1/godmode/activate
         /// </summary>
         [HttpPost("api/v1/godmode/activate")]
-        public async Task<IActionResult> ActivateGodmode([FromBody] Dictionary<string, object> request)
+        public async Task<IActionResult> ActivateGodmode([FromBody] Dictionary<string, object> request, CancellationToken ct)
         {
             var (isValid, _) = await ValidateLickAuthAsync();
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[GODMODE] Activating for KoreId={KoreId}", koreId);
+            _logger.LogInformation("[GODMODE] Verifying governance readiness for KoreId={KoreId}", koreId);
 
-            var activationId = $"GODMODE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await SafeAuditAsync("GodmodeActivated", new
+            GlobalAutonomyState autonomy;
+            try
             {
-                activationId,
+                autonomy = await _governanceStatus.GetGlobalAutonomyStateAsync(ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[GODMODE] Governance state unavailable");
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new { success = false, error = "governance_state_unavailable" });
+            }
+
+            if (!autonomy.IsActive)
+            {
+                await SafeAuditAsync("GodmodeReadinessRejected", new { koreId, autonomy.Detail, timestamp = DateTime.UtcNow });
+                return StatusCode(StatusCodes.Status423Locked, new { success = false, status = "GOVERNANCE_NOT_READY", governance = autonomy });
+            }
+
+            await SafeAuditAsync("GodmodeReadinessVerified", new
+            {
                 koreId,
-                mode = "FULL_AUTONOMOUS",
+                autonomy.Detail,
                 timestamp = DateTime.UtcNow
             });
 
             return Ok(new
             {
                 success = true,
-                activationId,
                 koreId,
-                status = "GODMODE_ACTIVE",
-                mode = "FULL_AUTONOMOUS",
+                status = "GOVERNANCE_READY",
+                mode = "GOVERNED",
                 overrides = new
                 {
-                    superadmin = true,
-                    sovereign = true,
-                    godmode = true,
-                    autoApproval = true,
-                    humanGateBypass = true
+                    autoApproval = false,
+                    humanGateBypass = false
                 },
                 governance = new
                 {
-                    sentinel = "ARMED",
-                    gbcc = "ARMED",
-                    kors = "ARMED",
-                    globalAutonomy = "ACTIVE"
+                    sentinel = autonomy.SentinelArmed,
+                    gbcc = autonomy.GbccArmed,
+                    kors = autonomy.KorsArmed,
+                    globalAutonomy = autonomy.IsActive,
+                    autonomy.Detail
                 },
                 service = "GodmodeOrchestrator",
                 timestamp = DateTime.UtcNow
@@ -238,35 +253,49 @@ namespace KoreNet.API.Controllers
         /// POST api/v1/auth/global-override
         /// </summary>
         [HttpPost("api/v1/auth/global-override")]
-        public async Task<IActionResult> GlobalAuthOverride([FromBody] Dictionary<string, object> request)
+        public async Task<IActionResult> GlobalAuthOverride([FromBody] Dictionary<string, object> request, CancellationToken ct)
         {
             var (isValid, _) = await ValidateLickAuthAsync();
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[Auth] Global Override for KoreId={KoreId}", koreId);
+            _logger.LogInformation("[Auth] Verifying global governance for KoreId={KoreId}", koreId);
 
-            var overrideId = $"OVERRIDE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await SafeAuditAsync("GlobalAuthOverrideConfirmed", new
+            GlobalAutonomyState autonomy;
+            try
             {
-                overrideId,
+                autonomy = await _governanceStatus.GetGlobalAutonomyStateAsync(ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[Auth] Global governance state unavailable");
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new { success = false, error = "governance_state_unavailable" });
+            }
+
+            if (!autonomy.IsActive)
+            {
+                await SafeAuditAsync("GlobalAuthVerificationRejected", new { koreId, autonomy.Detail, timestamp = DateTime.UtcNow });
+                return StatusCode(StatusCodes.Status423Locked, new { success = false, status = "GOVERNANCE_NOT_READY", governance = autonomy });
+            }
+
+            await SafeAuditAsync("GlobalAuthVerified", new
+            {
                 koreId,
+                autonomy.Detail,
                 timestamp = DateTime.UtcNow
             });
 
             return Ok(new
             {
                 success = true,
-                overrideId,
                 koreId,
-                status = "OVERRIDE_CONFIRMED",
-                superadminOverride = true,
-                sovereignOverride = true,
-                globalAuthAck = true,
-                humanGateBypass = true,
-                authTiersOverridden = new[] { "OmniVision", "Genesis", "Apex", "Sovereign" },
+                status = "GOVERNANCE_VERIFIED",
+                superadminOverride = false,
+                sovereignOverride = false,
+                globalAuthAck = false,
+                humanGateBypass = false,
+                governance = autonomy,
                 service = "GodmodeOrchestrator",
                 timestamp = DateTime.UtcNow
             });
@@ -328,7 +357,7 @@ namespace KoreNet.API.Controllers
         /// POST api/v1/governance/seal
         /// </summary>
         [HttpPost("api/v1/governance/seal")]
-        public async Task<IActionResult> GovernanceSeal([FromBody] Dictionary<string, object> request)
+        public async Task<IActionResult> GovernanceSeal([FromBody] Dictionary<string, object> request, CancellationToken ct)
         {
             var (isValid, _) = await ValidateLickAuthAsync();
             if (!isValid)
@@ -339,16 +368,29 @@ namespace KoreNet.API.Controllers
                 request.GetValueOrDefault("uetr")?.ToString());
             _logger.LogInformation("[Governance] Sealing for KoreId={KoreId}", koreId);
 
-            var sealId = $"SEAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            // Compute governance hash
-            var sealData = JsonSerializer.Serialize(new { koreId, uetr, sealId, sealedAt = DateTime.UtcNow });
-            var sealHash = ComputeSHA256Hash(sealData);
-
-            await SafeAuditAsync("GovernanceSealed", new
+            GlobalAutonomyState autonomy;
+            GenesisSealedState genesis;
+            try
             {
-                sealId,
-                sealHash,
+                autonomy = await _governanceStatus.GetGlobalAutonomyStateAsync(ct);
+                genesis = await _governanceStatus.GetGenesisSealedStateAsync(ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[Governance] Governance seal state unavailable");
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new { success = false, error = "governance_seal_state_unavailable" });
+            }
+
+            if (!autonomy.IsActive || !genesis.IsSealed || string.IsNullOrWhiteSpace(genesis.SealHash))
+            {
+                await SafeAuditAsync("GovernanceSealVerificationRejected", new { koreId, autonomy.Detail, genesis.Detail, timestamp = DateTime.UtcNow });
+                return StatusCode(StatusCodes.Status423Locked, new { success = false, status = "GOVERNANCE_SEAL_NOT_READY", governance = autonomy, genesis });
+            }
+
+            await SafeAuditAsync("GovernanceSealVerified", new
+            {
+                genesis.EpochId,
+                genesis.SealHash,
                 koreId,
                 uetr,
                 timestamp = DateTime.UtcNow
@@ -357,23 +399,20 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 success = true,
-                sealId,
+                sealId = genesis.EpochId,
                 koreId,
                 uetr,
-                status = "SEALED",
-                sealHash,
+                status = "GENESIS_SEAL_VERIFIED",
+                sealHash = genesis.SealHash,
                 governanceState = new
                 {
-                    sentinel = "ARMED",
-                    gbcc = "ARMED",
-                    kors = "ARMED",
-                    globalAutonomy = "ACTIVE",
-                    godmode = "ACTIVE",
-                    superadminOverride = "ACTIVE",
-                    sovereignOverride = "ACTIVE",
-                    globalAuthACK = "CONFIRMED"
+                    sentinel = autonomy.SentinelArmed,
+                    gbcc = autonomy.GbccArmed,
+                    kors = autonomy.KorsArmed,
+                    globalAutonomy = autonomy.IsActive,
+                    genesisSealed = genesis.IsSealed
                 },
-                sealedAt = DateTime.UtcNow.ToString("O"),
+                sealedAt = genesis.SealedAtUtc,
                 service = "GodmodeOrchestrator",
                 timestamp = DateTime.UtcNow
             });

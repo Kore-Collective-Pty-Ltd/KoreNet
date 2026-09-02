@@ -149,6 +149,7 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korenet-cloud-m365.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korebank-site-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-portal-pack-auth-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-emirates-tenant-portal-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-crm-benjii-search-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-argo-appset-release.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-health-restart.yaml
@@ -171,6 +172,18 @@ jobs:
           test "$(kubectl auth can-i patch deployments.apps/tygenpay-rbac-scope-sentinel \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "no"
+          test "$(kubectl auth can-i patch deployments.apps/korenet-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch deployments.apps/emirates-bank-edge \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "no"
+          test "$(kubectl auth can-i create persistentvolumeclaims \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i get secrets/kore-security-secrets \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "no"
           test "$(kubectl auth can-i create deployments.apps \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet-copilot)" = "yes"
