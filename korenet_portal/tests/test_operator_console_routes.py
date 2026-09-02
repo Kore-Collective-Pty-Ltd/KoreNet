@@ -55,6 +55,16 @@ def test_invalid_operator_login_is_denied(app_client, monkeypatch):
     ["fnb.korenet.cloud", "standardbank.korenet.cloud", "abn-amro.korenet.cloud"],
 )
 def test_console_pages_render_for_bank_hosts(app_client, monkeypatch, host):
+    monkeypatch.setenv("KORENET_PORTAL_KORENET_CLOUD_PASSWORD", "shared-pass")
+    login = app_client.post(
+        "/signin",
+        data={
+            "operator_email": "bryan@korenet.cloud",
+            "operator_password": "shared-pass",
+        },
+        follow_redirects=False,
+    )
+    assert login.status_code == 303
     monkeypatch.setattr(deals, "load_deals", lambda host, scope=None, limit=None: [])
     monkeypatch.setattr(
         portal_bank,
@@ -84,6 +94,16 @@ def test_console_pages_render_for_bank_hosts(app_client, monkeypatch, host):
 
 
 def test_portal_feed_routes_exist(app_client, monkeypatch):
+    monkeypatch.setenv("KORENET_PORTAL_KORENET_CLOUD_PASSWORD", "shared-pass")
+    login = app_client.post(
+        "/signin",
+        data={
+            "operator_email": "bryan@korenet.cloud",
+            "operator_password": "shared-pass",
+        },
+        follow_redirects=False,
+    )
+    assert login.status_code == 303
     monkeypatch.setattr(
         deals,
         "deals_feed_payload",
