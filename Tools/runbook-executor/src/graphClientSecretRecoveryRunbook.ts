@@ -52,9 +52,11 @@ export type KubectlRunner = (args: string[], stdin?: string) => Promise<{
 export type GraphCredential = { keyId: string; secretText: string; expiresAt: string };
 export type GraphCredentialPort = {
   validate: (secretText: string) => Promise<boolean>;
+  listRecoveryCredentials: () => Promise<string[]>;
   create: () => Promise<GraphCredential>;
   remove: (keyId: string) => Promise<void>;
 };
+export type Delay = (milliseconds: number) => Promise<void>;
 export type KeyVaultPort = {
   read: () => Promise<{ value: string; version?: string } | undefined>;
   write: (value: string) => Promise<{ version?: string }>;
@@ -139,6 +141,27 @@ function defaultGraphCredentialPort(credential = new DefaultAzureCredential()): 
         signal: AbortSignal.timeout(15_000),
       });
       return response.ok;
+    },
+    listRecoveryCredentials: async () => {
+      const token = await credential.getToken('https://graph.microsoft.com/.default');
+      if (!token?.token) throw new Error('Microsoft Graph management token is unavailable');
+      const response = await fetch(
+        `https://graph.microsoft.com/v1.0/applications/` +
+          `${GRAPH_CLIENT_SECRET_RECOVERY_METADATA.applicationObjectId}` +
+          '?$select=passwordCredentials',
+        {
+          headers: { accept: 'application/json', authorization: `Bearer ${token.token}` },
+          signal: AbortSignal.timeout(15_000),
+        },
+      );
+      if (!response.ok) throw await responseError(response, 'Microsoft Graph credential listing');
+      const body = await response.json() as {
+        passwordCredentials?: Array<{ displayName?: string | null; keyId?: string }>;
+      };
+      return (body.passwordCredentials ?? [])
+        .filter((item) => item.displayName?.startsWith('korenet-graph-recovery-'))
+        .map((item) => item.keyId)
+        .filter((keyId): keyId is string => Boolean(keyId));
     },
     create: async () => {
       const token = await credential.getToken('https://graph.microsoft.com/.default');
@@ -283,6 +306,18 @@ function safeError(error: unknown, secretText?: string): string {
   return raw.split(secretText).join('[REDACTED]').split(encoded).join('[REDACTED]');
 }
 
+async function waitForCredentialValidation(
+  graph: GraphCredentialPort,
+  secretText: string,
+  delay: Delay,
+): Promise<boolean> {
+  for (let attempt = 1; attempt <= 12; attempt += 1) {
+    if (await graph.validate(secretText)) return true;
+    if (attempt < 12) await delay(5_000);
+  }
+  return false;
+}
+
 export async function dispatchGraphClientSecretRecoveryRunbook(
   correlationId: string,
   runbookId: string,
@@ -290,6 +325,7 @@ export async function dispatchGraphClientSecretRecoveryRunbook(
   kubectl: KubectlRunner = defaultKubectlRunner,
   graph: GraphCredentialPort = defaultGraphCredentialPort(),
   keyVault: KeyVaultPort = defaultKeyVaultPort(),
+  delay: Delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
 ): Promise<GraphClientSecretRecoveryResult> {
   const validationError = validateGraphClientSecretRecoveryParameters(runbookId, parameters);
   if (validationError) return failure('parameter-validation', validationError);
@@ -298,6 +334,7 @@ export async function dispatchGraphClientSecretRecoveryRunbook(
   let secretText: string | undefined;
   let createdCredential: GraphCredential | undefined;
   let persistedToKeyVault = false;
+  let orphanCredentialsRemoved = 0;
   try {
     const baseline = await getCurrentSecret(kubectl);
     const stored = await keyVault.read();
@@ -330,11 +367,17 @@ export async function dispatchGraphClientSecretRecoveryRunbook(
     if (storedValid && stored) {
       secretText = stored.value;
     } else {
+      stage = 'orphan-credential-reconciliation';
+      const orphanCredentialIds = await graph.listRecoveryCredentials();
+      for (const keyId of orphanCredentialIds) {
+        await graph.remove(keyId);
+        orphanCredentialsRemoved += 1;
+      }
       stage = 'entra-add-password';
       createdCredential = await graph.create();
       secretText = createdCredential.secretText;
       stage = 'new-credential-validation';
-      if (!await graph.validate(secretText)) {
+      if (!await waitForCredentialValidation(graph, secretText, delay)) {
         throw new Error('new Microsoft Graph credential failed token validation');
       }
       stage = 'key-vault-write';
@@ -390,6 +433,7 @@ export async function dispatchGraphClientSecretRecoveryRunbook(
         credentialCreated: Boolean(createdCredential),
         credentialKeyId: createdCredential?.keyId,
         credentialExpiresAt: createdCredential?.expiresAt,
+        orphanCredentialsRemoved,
         keyVaultPersisted: persistedToKeyVault,
         secretVerified: true,
         unrelatedKeysPreserved: true,
