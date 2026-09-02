@@ -31,7 +31,7 @@ EXPECTED_CONFIRMATION = (
 )
 EXPECTED_REPOSITORY = "Kore-Collective-Pty-Ltd/KoreNet"
 EXPECTED_ACTOR = "Bryankore"
-EXPECTED_RUNNER_PATTERN = r"^FX-[0-9]+$"
+EXPECTED_RUNNER_PATTERN = r"^(Bryan-4|FX-[0-9]+)$"
 EXPECTED_WORKFLOW_REF = (
     "Kore-Collective-Pty-Ltd/KoreNet/"
     ".github/workflows/executor-graph-authorization-bootstrap.yml@refs/heads/main"
