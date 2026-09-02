@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -177,35 +176,7 @@ namespace KoreNet.API.Controllers
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            var mode = request.GetValueOrDefault("mode")?.ToString() ?? "FULL";
-            _logger.LogInformation("[Sovereignty] Assert: Mode={Mode} KoreId={KoreId}", mode, koreId);
-
-            var assertionId = $"SOV-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-
-            await SafeAuditAsync("SovereigntyAsserted", new
-            {
-                assertionId,
-                koreId,
-                mode,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                data = new
-                {
-                    assertionId,
-                    status = "SOVEREIGNTY_ASSERTED",
-                    mode,
-                    godmode = true,
-                    sovereignOverride = true,
-                    assertedAt = DateTime.UtcNow.ToString("O")
-                },
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
+            return await ProviderUnavailableAsync("sovereignty.assert", request);
         }
         /// <summary>
         /// Sync a ledger (CoreLedger, KoreLedger, etc.).
@@ -218,31 +189,7 @@ namespace KoreNet.API.Controllers
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            var ledger = request.GetValueOrDefault("ledger")?.ToString() ?? "Unknown";
-            _logger.LogInformation("[Ledger] Syncing {Ledger} for KoreId={KoreId}", ledger, koreId);
-
-            var syncId = $"LSYNC-{ledger.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
-
-            await SafeAuditAsync("LedgerSynced", new
-            {
-                syncId,
-                koreId,
-                ledger,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                syncId,
-                koreId,
-                ledger,
-                status = "SYNCED",
-                action = "SYNC_MERGE_INTEGRATE",
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
+            return await ProviderUnavailableAsync("ledger.sync", request);
         }
 
         #endregion
@@ -315,38 +262,7 @@ namespace KoreNet.API.Controllers
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(
-                request.GetValueOrDefault("uetr")?.ToString());
-            _logger.LogInformation("[BankSlips] Requesting for KoreId={KoreId} UETR={Uetr}", koreId, uetr);
-
-            var slipId = $"SLIP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await SafeAuditAsync("BankSlipsGenerated", new
-            {
-                slipId,
-                koreId,
-                uetr,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                slipId,
-                koreId,
-                uetr,
-                status = "SLIPS_GENERATED",
-                slips = new[]
-                {
-                    new { type = "DEPOSIT_SLIP", status = "GENERATED", documentId = $"DEP-{slipId}" },
-                    new { type = "PAYMENT_CONFIRMATION", status = "GENERATED", documentId = $"PAY-{slipId}" },
-                    new { type = "DEBIT_ADVICE", status = "GENERATED", documentId = $"DEB-{slipId}" }
-                },
-                generatedAt = DateTime.UtcNow.ToString("O"),
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
+            return await ProviderUnavailableAsync("bank-slips.request", request);
         }
 
         #endregion
@@ -432,30 +348,7 @@ namespace KoreNet.API.Controllers
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[Nostro] Hydrating for KoreId={KoreId}", koreId);
-
-            var hydrationId = $"HYDR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await SafeAuditAsync("NostroHydrated", new
-            {
-                hydrationId,
-                koreId,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                hydrationId,
-                koreId,
-                status = "HYDRATED",
-                nostroStatus = "FUNDED",
-                liquidityCheck = "PASSED",
-                preFlightValidation = "PASSED",
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
+            return await ProviderUnavailableAsync("nostro.hydrate", request);
         }
         /// <summary>
         /// Execute via autonomous orchestrator.
@@ -468,31 +361,7 @@ namespace KoreNet.API.Controllers
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[AutonomousOrchestrator] Executing for KoreId={KoreId}", koreId);
-
-            var executionId = $"AO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await SafeAuditAsync("AutonomousOrchestratorExecuted", new
-            {
-                executionId,
-                koreId,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                executionId,
-                koreId,
-                status = "EXECUTED",
-                workflow = "complete",
-                escrowContract = true,
-                koreRouter = true,
-                koreOrchestrator = true,
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
+            return await ProviderUnavailableAsync("autonomous-orchestrator.execute", request);
         }
 
         #endregion
@@ -518,33 +387,7 @@ namespace KoreNet.API.Controllers
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(
-                request.GetValueOrDefault("uetr")?.ToString());
-            _logger.LogInformation("[SWIFT] Generating PACS.008 for KoreId={KoreId} UETR={Uetr}", koreId, uetr);
-
-            var messageId = $"PACS008-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await SafeAuditAsync("Pacs008Generated", new
-            {
-                messageId,
-                koreId,
-                uetr,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                messageId,
-                koreId,
-                uetr,
-                messageType = "pacs.008.001.08",
-                status = "GENERATED",
-                generatedAt = DateTime.UtcNow.ToString("O"),
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
+            return await ProviderUnavailableAsync("swift.pacs008.generate", request);
         }
 
         #endregion
@@ -561,28 +404,7 @@ namespace KoreNet.API.Controllers
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[Orchestration] Resync for KoreId={KoreId}", koreId);
-
-            var resyncId = $"ORSYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await SafeAuditAsync("OrchestrationResynced", new
-            {
-                resyncId,
-                koreId,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                resyncId,
-                koreId,
-                status = "RESYNCED",
-                phasesCompleted = new[] { "DETECT", "REBUILD_MISSING", "RECONCILE", "REPORT" },
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
+            return await ProviderUnavailableAsync("orchestration.resync", request);
         }
 
         #endregion
@@ -602,28 +424,7 @@ namespace KoreNet.API.Controllers
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[KIP] Direct resync for KoreId={KoreId}", koreId);
-
-            var resyncId = $"KIP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await SafeAuditAsync("KipDirectResynced", new
-            {
-                resyncId,
-                koreId,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                resyncId,
-                koreId,
-                status = "RESYNCED",
-                phasesCompleted = new[] { "DETECT", "REBUILD_MISSING", "RECONCILE", "REPORT" },
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
+            return await ProviderUnavailableAsync("kip.resync", request);
         }
 
         #endregion
@@ -640,29 +441,7 @@ namespace KoreNet.API.Controllers
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[ULL] Broadcast for KoreId={KoreId}", koreId);
-
-            var broadcastId = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await SafeAuditAsync("UllBroadcast", new
-            {
-                broadcastId,
-                koreId,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                broadcastId,
-                koreId,
-                status = "BROADCAST",
-                ledger = "UNIVERSAL_LIQUIDITY",
-                recipients = new[] { "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement" },
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
+            return await ProviderUnavailableAsync("ull.broadcast", request);
         }
         /// <summary>
         /// Broadcast to the Universal Liquidity Ledger — settlement variant.
@@ -675,30 +454,7 @@ namespace KoreNet.API.Controllers
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[ULL] Settlement broadcast for KoreId={KoreId}", koreId);
-
-            var broadcastId = $"ULL-SETTLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await SafeAuditAsync("UllBroadcastSettlement", new
-            {
-                broadcastId,
-                koreId,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                broadcastId,
-                koreId,
-                status = "BROADCAST",
-                broadcastType = "SETTLEMENT",
-                ledger = "UNIVERSAL_LIQUIDITY",
-                recipients = new[] { "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement" },
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
+            return await ProviderUnavailableAsync("ull.broadcast.settlement", request);
         }
         /// <summary>
         /// Broadcast to the Universal Liquidity Ledger — perpetual variant.
@@ -711,30 +467,7 @@ namespace KoreNet.API.Controllers
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[ULL] Perpetual broadcast for KoreId={KoreId}", koreId);
-
-            var broadcastId = $"ULL-PERP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await SafeAuditAsync("UllBroadcastPerpetual", new
-            {
-                broadcastId,
-                koreId,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                broadcastId,
-                koreId,
-                status = "BROADCAST",
-                broadcastType = "PERPETUAL",
-                ledger = "UNIVERSAL_LIQUIDITY",
-                recipients = new[] { "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement" },
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
+            return await ProviderUnavailableAsync("ull.broadcast.perpetual", request);
         }
 
         #endregion
@@ -751,30 +484,7 @@ namespace KoreNet.API.Controllers
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[Monitoring] Post-settlement for KoreId={KoreId}", koreId);
-
-            var monitorId = $"MON-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await SafeAuditAsync("PostSettlementMonitoring", new
-            {
-                monitorId,
-                koreId,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                monitorId,
-                koreId,
-                status = "MONITORING_ACTIVE",
-                coreLedger = new { status = "POSTED", progression = "POSTED" },
-                koreLedger = new { status = "SYNCED", progression = "SYNCED" },
-                apoState = "SPENDABLE",
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
+            return await ProviderUnavailableAsync("monitoring.post-settlement", request);
         }
         /// <summary>
         /// E2E continuous monitoring.
@@ -787,36 +497,7 @@ namespace KoreNet.API.Controllers
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[Monitoring] E2E continuous for KoreId={KoreId}", koreId);
-
-            var monitorId = $"E2E-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await SafeAuditAsync("E2EMonitoringStarted", new
-            {
-                monitorId,
-                koreId,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                monitorId,
-                koreId,
-                status = "MONITORING_ACTIVE",
-                mode = "CONTINUOUS",
-                checks = new
-                {
-                    settlement = "VERIFIED",
-                    ledger = "POSTED",
-                    visibility = "SPENDABLE",
-                    compliance = "CLEARED",
-                    reconciliation = "MATCHED"
-                },
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
+            return await ProviderUnavailableAsync("monitoring.e2e-continuous", request);
         }
 
         #endregion
@@ -833,30 +514,7 @@ namespace KoreNet.API.Controllers
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[Closing] Last-mile for KoreId={KoreId}", koreId);
-
-            var closingId = $"CLOSE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await SafeAuditAsync("LastMileClosingCompleted", new
-            {
-                closingId,
-                koreId,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                closingId,
-                koreId,
-                status = "CLOSED",
-                fundLocation = "BENEFICIARY_LEDGER",
-                apoState = "SPENDABLE",
-                commonAccountTerminus = false,
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
+            return await ProviderUnavailableAsync("closing.last-mile", request);
         }
         /// <summary>
         /// Complete transfer — final transfer confirmation.
@@ -869,29 +527,7 @@ namespace KoreNet.API.Controllers
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[Transfers] Complete for KoreId={KoreId}", koreId);
-
-            var transferId = $"TXCOMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await SafeAuditAsync("TransferCompleted", new
-            {
-                transferId,
-                koreId,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                transferId,
-                koreId,
-                status = "CLOSED",
-                fundLocation = "BENEFICIARY_LEDGER",
-                apoState = "SPENDABLE",
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
+            return await ProviderUnavailableAsync("transfers.complete", request);
         }
 
         #endregion
@@ -908,38 +544,7 @@ namespace KoreNet.API.Controllers
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(
-                request.GetValueOrDefault("uetr")?.ToString());
-            _logger.LogInformation("[Trace] Deep downstream for KoreId={KoreId} UETR={Uetr}", koreId, uetr);
-
-            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await SafeAuditAsync("DeepTraceDownstream", new
-            {
-                traceId,
-                koreId,
-                uetr,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                traceId,
-                koreId,
-                uetr,
-                status = "TRACE_COMPLETE",
-                levels = new[]
-                {
-                    new { level = 3, status = "TRACED", findings = "Settlement confirmed at intermediary" },
-                    new { level = 4, status = "TRACED", findings = "Funds credited to beneficiary bank" },
-                    new { level = 5, status = "TRACED", findings = "Final credit on beneficiary ledger" }
-                },
-                fundLocation = "BENEFICIARY_LEDGER",
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
+            return await ProviderUnavailableAsync("trace.deep-downstream", request);
         }
 
         #endregion
@@ -959,12 +564,6 @@ namespace KoreNet.API.Controllers
 
         #region Helpers
 
-        private static string ComputeSHA256Hash(string input)
-        {
-            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
-            return Convert.ToHexString(bytes).ToLowerInvariant();
-        }
-
         /// <summary>
         /// Best-effort audit logging — never throws even if DB is unreachable.
         /// </summary>
@@ -978,6 +577,26 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogWarning(ex, "Audit trail logging failed for {Event} (non-fatal)", eventName);
             }
+        }
+
+        private async Task<IActionResult> ProviderUnavailableAsync(string operation, Dictionary<string, object> request)
+        {
+            var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? HttpContext.TraceIdentifier;
+            await SafeAuditAsync("GodmodeProviderUnavailable", new
+            {
+                operation,
+                correlationId,
+                requestedKeys = request.Keys.OrderBy(key => key).ToArray(),
+                timestamp = DateTime.UtcNow
+            });
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                success = false,
+                error = "provider_unavailable",
+                operation,
+                correlationId,
+                detail = "No acknowledgement-capable production provider is registered for this operation."
+            });
         }
 
         #endregion
