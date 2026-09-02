@@ -2,6 +2,7 @@ import {
   dispatchEibTenantDnsRunbook,
   EIB_TENANT_DNS_METADATA,
   EIB_TENANT_DNS_RUNBOOK_ID,
+  toWritableDnsRecord,
   validateEibTenantDnsParameters,
 } from './eibTenantDnsRunbook';
 import type { DnsPort, DnsRecord } from './eibTenantDnsRunbook';
@@ -90,4 +91,26 @@ test('verification failure deletes a newly created record', async () => {
   expect(result.status).toBe('FAILED');
   expect(harness.deletes).toBe(1);
   expect(harness.current).toBeUndefined();
+});
+
+test('ARM writes strip read-only record fields', () => {
+  const writable = toWritableDnsRecord({
+    id: 'read-only', name: 'read-only', type: 'read-only', etag: 'read-only',
+    properties: desired().properties,
+  });
+  expect(writable).toEqual(desired());
+});
+
+test('failed write never rolls back or deletes concurrent state', async () => {
+  const harness = new Harness();
+  harness.write = async () => { throw new Error('precondition failed'); };
+  const result = await dispatchEibTenantDnsRunbook(
+    EIB_TENANT_DNS_RUNBOOK_ID,
+    { ...parameters, execute: true },
+    harness,
+    async () => [],
+  );
+  expect(result.status).toBe('FAILED');
+  expect(result.stderrTail).toContain('"rollbackAttempted":false');
+  expect(harness.deletes).toBe(0);
 });

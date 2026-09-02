@@ -1,5 +1,5 @@
 import { DefaultAzureCredential } from '@azure/identity';
-import { resolve4 } from 'node:dns/promises';
+import { Resolver, resolve4 } from 'node:dns/promises';
 
 export const EIB_TENANT_DNS_RUNBOOK_ID = 'RB-EIB-TENANT-DNS-001';
 
@@ -41,7 +41,7 @@ export type DnsRecord = {
 
 export type DnsPort = {
   read: () => Promise<DnsRecord | undefined>;
-  write: (record: DnsRecord) => Promise<void>;
+  write: (record: DnsRecord, options?: { ifMatch?: string; createOnly?: boolean }) => Promise<void>;
   delete: () => Promise<void>;
 };
 
@@ -65,6 +65,10 @@ const desiredRecord = (): DnsRecord => ({
   },
 });
 
+export const toWritableDnsRecord = (record: DnsRecord): DnsRecord => ({
+  properties: structuredClone(record.properties),
+});
+
 function isNotFound(error: unknown): boolean {
   return typeof error === 'object' && error !== null &&
     'status' in error && (error as { status?: unknown }).status === 404;
@@ -79,7 +83,11 @@ async function responseError(response: Response): Promise<Error> {
 
 function defaultDnsPort(): DnsPort {
   const credential = new DefaultAzureCredential();
-  const request = async (method: 'GET' | 'PUT' | 'DELETE', body?: DnsRecord) => {
+  const request = async (
+    method: 'GET' | 'PUT' | 'DELETE',
+    body?: DnsRecord,
+    options?: { ifMatch?: string; createOnly?: boolean },
+  ) => {
     const token = await credential.getToken('https://management.azure.com/.default');
     if (!token?.token) throw new Error('Azure Resource Manager token unavailable');
     const response = await fetch(RESOURCE_URL, {
@@ -88,6 +96,8 @@ function defaultDnsPort(): DnsPort {
         accept: 'application/json',
         authorization: `Bearer ${token.token}`,
         ...(body ? { 'content-type': 'application/json' } : {}),
+        ...(options?.ifMatch ? { 'if-match': options.ifMatch } : {}),
+        ...(options?.createOnly ? { 'if-none-match': '*' } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(20_000),
@@ -104,7 +114,9 @@ function defaultDnsPort(): DnsPort {
         throw error;
       }
     },
-    write: async (record) => { await request('PUT', record); },
+    write: async (record, options) => {
+      await request('PUT', toWritableDnsRecord(record), options);
+    },
     delete: async () => {
       try {
         await request('DELETE');
@@ -115,9 +127,30 @@ function defaultDnsPort(): DnsPort {
   };
 }
 
+const sleep = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
 const defaultVerifier: DnsVerifier = async () => {
-  const addresses = await resolve4(FQDN);
-  return [...new Set(addresses)].sort();
+  const authoritativeIps = await resolve4('ns1-06.azure-dns.com');
+  const authoritative = new Resolver();
+  authoritative.setServers(authoritativeIps);
+  const publicResolver = new Resolver();
+  publicResolver.setServers(['1.1.1.1', '8.8.8.8']);
+  let lastObserved: string[][] = [];
+  for (let attempt = 1; attempt <= 12; attempt += 1) {
+    try {
+      lastObserved = await Promise.all([
+        authoritative.resolve4(FQDN),
+        publicResolver.resolve4(FQDN),
+      ]);
+      if (lastObserved.every(
+        (addresses) => addresses.length === 1 && addresses[0] === IPV4,
+      )) return [IPV4];
+    } catch (error) {
+      lastObserved = [[error instanceof Error ? error.message : String(error)]];
+    }
+    if (attempt < 12) await sleep(10_000);
+  }
+  throw new Error(`${FQDN} did not converge on authoritative and public DNS: ${JSON.stringify(lastObserved)}`);
 };
 
 export function validateEibTenantDnsParameters(
@@ -160,6 +193,7 @@ export async function dispatchEibTenantDnsRunbook(
     return { status: 'FAILED', exitCode: 2, stdoutTail: '', stderrTail: validation };
   }
   let previous: DnsRecord | undefined;
+  let mutated = false;
   try {
     previous = await dns.read();
     if (parameters['execute'] !== true) {
@@ -170,7 +204,13 @@ export async function dispatchEibTenantDnsRunbook(
         stderrTail: '',
       };
     }
-    if (!matchesDesired(previous)) await dns.write(desiredRecord());
+    if (!matchesDesired(previous)) {
+      await dns.write(
+        desiredRecord(),
+        previous?.etag ? { ifMatch: previous.etag } : { createOnly: true },
+      );
+      mutated = true;
+    }
     const observed = await verify();
     if (observed.length !== 1 || observed[0] !== IPV4) {
       throw new Error(`${FQDN} expected ${IPV4}; observed ${JSON.stringify(observed)}`);
@@ -183,11 +223,17 @@ export async function dispatchEibTenantDnsRunbook(
     };
   } catch (error) {
     const rollbackFailures: string[] = [];
-    try {
-      if (previous) await dns.write(previous);
-      else await dns.delete();
-    } catch (rollbackError) {
-      rollbackFailures.push(rollbackError instanceof Error ? rollbackError.message : String(rollbackError));
+    if (mutated) {
+      try {
+        if (previous) {
+          const current = await dns.read();
+          await dns.write(previous, current?.etag ? { ifMatch: current.etag } : undefined);
+        } else {
+          await dns.delete();
+        }
+      } catch (rollbackError) {
+        rollbackFailures.push(rollbackError instanceof Error ? rollbackError.message : String(rollbackError));
+      }
     }
     return {
       status: 'FAILED',
@@ -195,7 +241,7 @@ export async function dispatchEibTenantDnsRunbook(
       stdoutTail: '',
       stderrTail: JSON.stringify({
         error: error instanceof Error ? error.message : String(error),
-        rollbackAttempted: true,
+        rollbackAttempted: mutated,
         rollbackFailures,
       }),
     };
