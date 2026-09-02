@@ -9095,7 +9095,7 @@ function createMcpServer(): McpServer {
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}): ${diagnostic}`);
       }
     } else if (runbookId === ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID) {
-      const dispatched = dispatchAllAccountUnificationOrchestratorRunbook(
+      const dispatched = await dispatchAllAccountUnificationOrchestratorRunbook(
         corrId,
         confirmationPhrase,
         runbookId,
