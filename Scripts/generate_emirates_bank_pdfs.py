@@ -25,11 +25,12 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-GENERATED_AT = "2026-09-01T12:41:38Z"
+GENERATED_AT = "2026-09-02T23:01:05Z"
 COMPANY = "Kore Collective Pty Ltd"
 CLASSIFICATION = "CONFIDENTIAL - BANK ONBOARDING"
-MERGED_SOURCE = "bf6cc66e0f6fb6877c6073c06e1399236b454b6c"
-LIVE_PORTAL_IMAGE = "sha256:ffbb6b3d4b0af6f194d31b4a09c1abc0cd5e9d19349973c37d39d12b83d84de8"
+MERGED_SOURCE = "2d26e7bfe21f1e8feec9bc200860429f040c6fa9"
+LIVE_PORTAL_IMAGE = "sha256:ad2a2bf22c1be1275c60e620211a59573c0c591b364f4f88d9a51d13c8c557e3"
+INGRESS_SOURCE = "b3cd27fbfd6aaf66c01a9d9ea1188076016f7a40"
 
 rl_config.invariant = 1
 
@@ -161,11 +162,7 @@ def _bullets(items: Iterable[str], styles: dict[str, ParagraphStyle]):
 
 
 def _front(bank: dict[str, Any], title: str, purpose: str, styles) -> list[Any]:
-    live_host_state = (
-        "DNS resolves; existing generic tenant portal responds; merged Emirates revision not deployed"
-        if bank["bankCode"] == "ENBD"
-        else "No A record; tenant site is not live"
-    )
+    live_host_state = "DNS resolves to 172.191.98.135; secure shared tenant portal is live"
     return [
         Spacer(1, 14 * mm),
         Paragraph(_safe(bank["legalName"]), styles["title"]),
@@ -192,12 +189,14 @@ def _front(bank: dict[str, Any], title: str, purpose: str, styles) -> list[Any]:
         Paragraph("Verified implementation status", styles["h1"]),
         _table(
             [
-                ["Fact", "Verified state on 1 September 2026"],
+                ["Fact", "Verified state on 2 September 2026"],
                 ["Source", f"Merged to main as {MERGED_SOURCE}"],
                 ["Deployment", "Existing korenet-portal in namespace korenet; no separate Emirates workload"],
                 ["Current image", LIVE_PORTAL_IMAGE],
                 ["Tenant host", live_host_state],
-                ["Credential storage", "Merged design: invitation-gated tenant encrypted PVC; not live until the PVC mount and Key Vault-backed encryption key are rolled out"],
+                ["Credential storage", "Live invitation-gated encrypted storage on the Bound 10Gi RWX korenet-portal-data PVC; encryption key is referenced from kore-security-secrets"],
+                ["Pre-login", "No welcome-pack, rail, credential, or vault content is exposed; protected pages redirect to sign-in and pack enumeration returns 404"],
+                ["Portal APIs", f"Explicit NBD/EIB ingress ownership merged as {INGRESS_SOURCE}; governed ingress rollout remains pending"],
                 ["Payment rails", "Not active; PENDING_BANK_CREDENTIALS and bank certification required"],
                 ["Vault linking", "Not enabled for Emirates; this pack defines future maker-checker requirements only"],
             ],
@@ -334,7 +333,7 @@ def credentials_document(bank: dict[str, Any], _defaults: dict[str, Any], styles
     story += [Paragraph("Storage and access controls", styles["h1"])]
     story += _bullets(
         [
-            "After rollout, credentials are encrypted before storage in the existing portal's tenant-scoped PVC; the encryption key is injected from kore-security-secrets.",
+            "Credentials are encrypted before storage in the live portal's tenant-scoped PVC; the encryption key is injected from kore-security-secrets.",
             "The existing portal accepts approved file types up to 10 MiB and pasted credentials up to 64 KiB.",
             "Audit records contain metadata, session identity, and ciphertext hash; tenant users cannot reveal deposited cleartext.",
             "Tenant folder isolation, invitation sessions, and append-only audit metadata separate the two banks within the existing portal workload.",
@@ -394,7 +393,7 @@ def technical_document(bank: dict[str, Any], _defaults: dict[str, Any], styles) 
     story += _bullets(
         [
             "TLS 1.3; bank API traffic requires mTLS and certificate revocation validation.",
-            "Credential ciphertext is PVC-backed after rollout; its encryption key is supplied from Key Vault through the existing secret projection.",
+            "Credential ciphertext is backed by the live RWX PVC; its encryption key is supplied from Key Vault through the existing secret projection.",
             "Credential intake records session identity and ciphertext hash; future rail calls must carry correlation and idempotency identifiers.",
             "External payment submission is outside this portal and remains in the bank-certified payment workflow.",
             "Errors emit structured events without credentials, account numbers, or customer PII.",
@@ -468,8 +467,8 @@ def deployment_document(bank: dict[str, Any], defaults: dict[str, Any], styles) 
     story += _bullets(
         [
             "Confirm bank identity/BIC, sandbox contract, CIDRs, FQDNs, ports, and certificate chain.",
-            "Verify the existing portal's Key Vault-backed encryption key and tenant-intake PVC before rollout.",
-            "Build an immutable image from a reviewed main-branch commit; record the digest.",
+            "The existing portal's Key Vault-backed encryption-key reference and Bound tenant-intake PVC are deployed and verified.",
+            "The reviewed immutable portal digest is deployed at two ready replicas with zero restarts at verification time.",
             "Issue tenant invitation tokens through the existing portal administration workflow; do not create a parallel upload-token service.",
             "Run client and server-side manifest validation, sandbox tests, security review, and rollback rehearsal.",
             "Apply DNS/ingress and workload through the governed production rollout; verify health and content by host.",
@@ -499,7 +498,7 @@ def security_document(bank: dict[str, Any], defaults: dict[str, Any], styles) ->
     )
     controls = [
         ("Identity", "Existing portal invitation/session identity; human RBAC; MFA; no shared operator account"),
-        ("Secrets", "Encrypted tenant PVC after rollout; Key Vault-backed encryption key; no secret values in logs or responses"),
+        ("Secrets", "Live encrypted tenant PVC; Key Vault-backed encryption key; no secret values in logs or responses"),
         ("Network", "Approved CIDRs/FQDNs/ports and WAF/mTLS/TLS controls required before bank connectivity"),
         ("Data", "UAE residency decision; encryption; retention; PII minimization; masked references"),
         ("Payments", "Bank-certified rail; idempotency; maker-checker; sanctions/AML; reconciliation"),
@@ -514,7 +513,7 @@ def security_document(bank: dict[str, Any], defaults: dict[str, Any], styles) ->
             "Current disposition: NOT READY FOR PRODUCTION.",
             "Source CIDR and outbound destination allowlists are pending bank input.",
             "BIC confirmation and rail certification are pending bank confirmation.",
-            "The merged portal rollout, shared PVC mount, Key Vault-backed encryption-key injection, EIB DNS, bank allowlists, and invitation issuance remain incomplete.",
+            "Portal API ingress ownership, bank allowlists, invitation issuance, bank credentials, and rail certification remain incomplete.",
             "Production activation remains false until every blocker is independently verified.",
         ],
         styles,
