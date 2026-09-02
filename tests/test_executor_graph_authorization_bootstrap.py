@@ -15,10 +15,31 @@ SPEC = importlib.util.spec_from_file_location("executor_graph_bootstrap", SCRIPT
 assert SPEC and SPEC.loader
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
+WORKFLOW = (
+    Path(__file__).parents[1]
+    / ".github"
+    / "workflows"
+    / "executor-graph-authorization-bootstrap.yml"
+)
 
 
 def graph_state():
     return {"assignments": [], "owners": [], "deleted": [], "hidden_reads": 0}
+
+
+def test_workflow_authenticates_exact_main_fetch_then_removes_credentials():
+    text = WORKFLOW.read_text(encoding="utf-8")
+
+    assert "persist-credentials: true" in text
+    assert "git fetch origin main" in text
+    assert 'test "$(git rev-parse origin/main)" = "${SOURCE_SHA}"' in text
+    assert "git config --local --unset-all http.https://github.com/.extraheader" in text
+    assert text.index("git fetch origin main") < text.index(
+        "git config --local --unset-all http.https://github.com/.extraheader"
+    )
+    assert text.index(
+        "git config --local --unset-all http.https://github.com/.extraheader"
+    ) < text.index("Azure login (OIDC)")
 
 
 def test_windows_cli_resolution_prefers_command_shim(monkeypatch):
@@ -56,8 +77,8 @@ def test_execution_gate_rejects_wrong_workflow_actor(monkeypatch):
         MODULE.require_execution_gate(MODULE.EXPECTED_CONFIRMATION, "a" * 40, "b" * 64)
 
 
-@pytest.mark.parametrize("runner_name", ["FX-4", "FX-5", "FX-12"])
-def test_execution_gate_accepts_fx_runner_pool(monkeypatch, runner_name):
+@pytest.mark.parametrize("runner_name", ["Bryan-4", "FX-4", "FX-5", "FX-12"])
+def test_execution_gate_accepts_trusted_runner_pool(monkeypatch, runner_name):
     expected_environment = {
         "GITHUB_ACTIONS": "true",
         "GITHUB_REF": "refs/heads/main",
@@ -83,8 +104,11 @@ def test_execution_gate_accepts_fx_runner_pool(monkeypatch, runner_name):
     MODULE.require_execution_gate(MODULE.EXPECTED_CONFIRMATION, "a" * 40, "b" * 64)
 
 
-@pytest.mark.parametrize("runner_name", ["Bryan-2", "FX-prod", "FX-4-evil", ""])
-def test_execution_gate_rejects_non_fx_runner_pool(monkeypatch, runner_name):
+@pytest.mark.parametrize(
+    "runner_name",
+    ["Bryan", "Bryan-prod", "Bryan-4-evil", "FX-prod", "FX-4-evil", ""],
+)
+def test_execution_gate_rejects_untrusted_runner_pool(monkeypatch, runner_name):
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
     monkeypatch.setenv("GITHUB_REPOSITORY", MODULE.EXPECTED_REPOSITORY)
@@ -116,7 +140,13 @@ def fake_graph(state, fail_verification=False):
                         "value": MODULE.GRAPH_ROLE_VALUE,
                         "isEnabled": True,
                         "allowedMemberTypes": ["Application"],
-                    }
+                    },
+                    {
+                        "id": "user-read-all-role",
+                        "value": "User.Read.All",
+                        "isEnabled": True,
+                        "allowedMemberTypes": ["Application"],
+                    },
                 ],
             }
         if path.endswith("/appRoleAssignments") and method == "GET":
@@ -201,6 +231,39 @@ def test_execute_is_idempotent(monkeypatch):
     assert first["status"] == second["status"] == "VERIFIED"
     assert len(state["assignments"]) == 1
     assert len(state["owners"]) == 1
+
+
+def test_governed_user_read_all_role_can_coexist(monkeypatch):
+    state = graph_state()
+    state["assignments"].append(
+        {
+            "id": "existing-user-read",
+            "resourceId": "graph-sp",
+            "appRoleId": "user-read-all-role",
+        }
+    )
+    allow_execution(monkeypatch)
+    monkeypatch.setattr(MODULE, "graph_json", fake_graph(state))
+
+    result = MODULE.execute("11111111-1111-4111-8111-111111111111", False)
+
+    assert result["status"] == "VERIFIED"
+    assert {assignment["appRoleId"] for assignment in state["assignments"]} == {
+        "user-read-all-role",
+        "owned-by-role",
+    }
+    assert len(state["owners"]) == 1
+
+
+def test_unknown_graph_role_id_fails_closed(monkeypatch):
+    state = graph_state()
+    state["assignments"].append(
+        {"id": "unknown", "resourceId": "graph-sp", "appRoleId": "unknown-role"}
+    )
+    monkeypatch.setattr(MODULE, "graph_json", fake_graph(state))
+
+    with pytest.raises(MODULE.BootstrapError, match="outside the approved role"):
+        MODULE.execute("11111111-1111-4111-8111-111111111111", True)
 
 
 def test_each_created_authority_requires_fresh_pnr(monkeypatch):
