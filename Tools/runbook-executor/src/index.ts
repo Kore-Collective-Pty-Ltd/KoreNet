@@ -170,6 +170,11 @@ import {
   validateCrmMailSenderProvisionParameters,
 } from './crmMailSenderProvisionRunbook';
 import {
+  dispatchEibTenantDnsRunbook,
+  EIB_TENANT_DNS_RUNBOOK_ID,
+  validateEibTenantDnsParameters,
+} from './eibTenantDnsRunbook';
+import {
   dispatchNcdPortalRolloutRunbook,
   NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
 } from './ncdPortalRolloutRunbook';
@@ -296,6 +301,8 @@ const SEARCH_DISCOVERY_CATALOG_ROLLOUT_RUNBOOK_ID =
   'RB-SEARCH-DISCOVERY-CATALOG-ROLLOUT-001';
 const PORTAL_PACK_AUTH_ROLLOUT_RUNBOOK_ID =
   'RB-PORTAL-PACK-AUTH-ROLLOUT-001';
+const EMIRATES_TENANT_PORTAL_ROLLOUT_RUNBOOK_ID =
+  'RB-EMIRATES-TENANT-PORTAL-ROLLOUT-001';
 const CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID =
   'RB-CRM-BENJII-SEARCH-ROLLOUT-001';
 const HEALTH_RESTART_RUNBOOK_ID = 'RB-HEALTH-RESTART-001';
@@ -2707,6 +2714,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Writes only the hash-bound approved sender to koreconfigsa/CRM-MAIL-SENDER-UPN and default/korenet-secrets, then patches only crm-portal MAIL_SENDER_UPN to the fixed Secret reference. Preserves unrelated Secret keys, image and pod configuration; verifies public health and exact state; restores every prior surface on failure; never logs the sender value.',
   },
   {
+    runbookId: EIB_TENANT_DNS_RUNBOOK_ID,
+    title: 'Emirates Islamic Tenant Portal DNS Publication',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_EIB_TENANT_DNS_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'typescript-handler',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-EIB-TENANT-DNS-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Workload Identity manages only korenet.cloud/A/eib at 172.191.98.135, verifies public resolution, and restores the exact prior record or deletes only a record created by this run on failure.',
+  },
+  {
     runbookId: PROLOGIS_TENANT_PROVISION_RUNBOOK_ID,
     title: 'Prologis Tenant Provisioning',
     registered: true,
@@ -3905,6 +3932,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Rolls out the fix for the unauthenticated welcome-pack credential download. Requires an immutable korenet-portal digest (a minimal overlay on the running digest, NOT a rebuild from main), gates on portal home still 200 AND anonymous pack download 404, and restores the exact prior Deployment revision on failure.',
+  },
+  {
+    runbookId: EMIRATES_TENANT_PORTAL_ROLLOUT_RUNBOOK_ID,
+    title: 'Emirates Tenants on Existing KoreNet Portal Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_EMIRATES_TENANT_PORTAL_ROLLOUT_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['namespace', 'deployment', 'container', 'image', 'sourceCommit', 'rollbackImage', 'rollbackOnFailure', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-EMIRATES-TENANT-PORTAL-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Fixed to korenet/korenet-portal, an attested source/digest pair, the existing encryption-key Secret, and the named RWX PVC. Requires both Emirates hosts to resolve to the existing ingress, preserves the live pod template, verifies tenant routes, and restores the captured Deployment plus removes only a PVC created by this run on failure.',
   },
   {
     runbookId: HEALTH_RESTART_RUNBOOK_ID,
@@ -5502,6 +5549,23 @@ function createMcpServer(): McpServer {
               note: 'Fixed-scope Workload Identity provisioning of the CRM sender across one Key Vault secret, one existing Kubernetes Secret key, and one Deployment environment reference. Server-dry-runs Kubernetes changes, health-gates the rollout, preserves unrelated state, rolls back all completed writes, and emits only sender SHA-256 and length.',
             },
             {
+              runbookId: EIB_TENANT_DNS_RUNBOOK_ID,
+              title: 'Emirates Islamic Tenant Portal DNS Publication',
+              executable: true,
+              executionPath: 'typescript-handler',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-EIB-TENANT-DNS-001',
+              requiredParams: ['executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Fixed to the existing korenet.cloud zone, eib record, 172.191.98.135 address, and 3600-second TTL. No caller-selected DNS target is accepted.',
+            },
+            {
               runbookId: PROLOGIS_TENANT_PROVISION_RUNBOOK_ID,
               title: 'Prologis Tenant Provisioning',
               executable: true,
@@ -6117,6 +6181,23 @@ function createMcpServer(): McpServer {
               note: 'DRY-RUN by default. Digest-pinned korenet-portal security rollout closing the unauthenticated welcome-pack credential download, gated on anonymous /packs/{tenant}/download returning 404 with the public site still 200, and exact-revision rollback.',
             },
             {
+              runbookId: EMIRATES_TENANT_PORTAL_ROLLOUT_RUNBOOK_ID,
+              title: 'Emirates Tenants on Existing KoreNet Portal Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_emirates_tenant_portal_rollout_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-EMIRATES-TENANT-PORTAL-ROLLOUT-001',
+              requiredParams: ['namespace', 'deployment', 'container', 'image', 'sourceCommit', 'rollbackImage', 'rollbackOnFailure', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Fixed-scope existing-portal tenant/PVC rollout with DNS, Secret-key, immutable-image, public-route, anti-reversion, and automatic rollback checks.',
+            },
+            {
               runbookId: CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID,
               title: 'CRM Benjii Search Static Asset Rollout',
               executable: true,
@@ -6645,6 +6726,19 @@ function createMcpServer(): McpServer {
           reason: 'INVALID_RUNBOOK_PARAMETERS',
           detail: validationError,
           gate: 'CRM_MAIL_SENDER_PROVISION_PARAMETER_VALIDATION',
+        });
+        throw new Error(`[RUNBOOK-VALIDATION] ${validationError}`);
+      }
+    }
+    if (runbookId === EIB_TENANT_DNS_RUNBOOK_ID) {
+      const validationError = validateEibTenantDnsParameters(runbookId, parameters);
+      if (validationError) {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_REJECTED',
+          runbookId,
+          reason: 'INVALID_RUNBOOK_PARAMETERS',
+          detail: validationError,
+          gate: 'EIB_TENANT_DNS_PARAMETER_VALIDATION',
         });
         throw new Error(`[RUNBOOK-VALIDATION] ${validationError}`);
       }
@@ -7424,6 +7518,26 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Diagnostic: ${diagnostic}`
+        );
+      }
+    } else if (runbookId === EIB_TENANT_DNS_RUNBOOK_ID) {
+      const dispatched = await dispatchEibTenantDnsRunbook(runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(EIB_TENANT_DNS_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${EIB_TENANT_DNS_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Diagnostic: ${dispatched.stderrTail.slice(-2000)}`
         );
       }
     } else if (runbookId === PROLOGIS_TENANT_PROVISION_RUNBOOK_ID) {
@@ -8504,6 +8618,16 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review portal pack-auth rollout and rollback diagnostics.`);
       }
+    } else if (runbookId === EMIRATES_TENANT_PORTAL_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_emirates_tenant_portal_rollout_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Emirates DNS, portal Deployment/PVC, Secret-key, public-route, anti-reversion, and rollback diagnostics.`);
+      }
     } else if (runbookId === CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_crm_benjii_search_rollout_001.py'), corrId,
@@ -9095,7 +9219,7 @@ function createMcpServer(): McpServer {
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}): ${diagnostic}`);
       }
     } else if (runbookId === ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID) {
-      const dispatched = dispatchAllAccountUnificationOrchestratorRunbook(
+      const dispatched = await dispatchAllAccountUnificationOrchestratorRunbook(
         corrId,
         confirmationPhrase,
         runbookId,
