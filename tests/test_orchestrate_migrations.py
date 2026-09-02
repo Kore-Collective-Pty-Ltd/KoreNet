@@ -186,6 +186,19 @@ def test_sql_files_exist_and_align_with_python_migrations():
     assert not missing, f"missing SQL migration files: {missing}"
 
 
+def test_every_structural_backfill_has_a_sql_file():
+    apply_script = _load_module(
+        "apply_pending_structural_files", REPO_ROOT / "_apply_pending_migrations.py"
+    )
+
+    missing = [
+        migration_id
+        for migration_id in apply_script.STRUCTURAL_BACKFILL
+        if not (apply_script.MIGRATIONS_DIR / f"{migration_id}.sql").is_file()
+    ]
+    assert not missing, f"structural migrations missing SQL files: {missing}"
+
+
 def _registry():
     pkg_dir = REPO_ROOT / "korenet_infrastructure" / "persistence" / "migrations"
     pkg_spec = importlib.util.spec_from_file_location(
