@@ -16,6 +16,7 @@ store is authoritative and errors are raised, never silently swallowed
 (AGENTS.md: "Do not silently suppress errors"). When the connection string is
 absent the caller falls back to the legacy file store.
 """
+
 from __future__ import annotations
 
 import json
@@ -50,6 +51,17 @@ CREATE INDEX IF NOT EXISTS idx_ncd_registry_uetr   ON ncd_instrument_registry (u
 CREATE INDEX IF NOT EXISTS idx_ncd_registry_status ON ncd_instrument_registry (status);
 CREATE INDEX IF NOT EXISTS idx_ncd_registry_pos    ON ncd_instrument_registry (position);
 
+CREATE TABLE IF NOT EXISTS ncd_instrument_revisions (
+    revision_id    TEXT PRIMARY KEY,
+    ncd_id         TEXT NOT NULL,
+    instrument     JSONB NOT NULL,
+    operation      TEXT NOT NULL,
+    actor          TEXT NOT NULL,
+    recorded_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_ncd_revisions_recorded
+    ON ncd_instrument_revisions (ncd_id, recorded_at DESC);
+
 CREATE TABLE IF NOT EXISTS ncd_global_isin_registry (
     registry_key    TEXT PRIMARY KEY,
     payload         JSONB NOT NULL,
@@ -76,10 +88,7 @@ _GLOBAL_KEY = "global_isin_registry"
 
 def dashboard_database_name() -> str:
     """Single shared Postgres DB for all dashboard pods (NCD + CRM)."""
-    return (
-        os.environ.get("KORENET_DASHBOARD_DB", "").strip()
-        or DEFAULT_DASHBOARD_DB
-    )
+    return os.environ.get("KORENET_DASHBOARD_DB", "").strip() or DEFAULT_DASHBOARD_DB
 
 
 def _raw_conn_string() -> str:
@@ -107,13 +116,17 @@ def ensure_schema(cur) -> None:
     cur.execute(
         """INSERT INTO persistence_schema_migrations (migration_id, description)
            VALUES (%s, %s) ON CONFLICT (migration_id) DO NOTHING""",
-        (NCD_STORE_MIGRATION_ID, "NCD dashboard Postgres store (registry/global/audit)"),
+        (
+            NCD_STORE_MIGRATION_ID,
+            "NCD dashboard Postgres store (registry/global/audit)",
+        ),
     )
     _SCHEMA_READY = True
 
 
 def _extract(inst: dict) -> tuple:
     """Pull searchable columns out of an instrument dict for indexed lookup."""
+
     def s(key: str) -> str | None:
         v = inst.get(key)
         return str(v) if v not in (None, "") else None
@@ -179,8 +192,15 @@ def save_registry(instruments: list[dict]) -> None:
                            position            = EXCLUDED.position,
                            updated_at          = NOW()""",
                     (
-                        ncd_id, json.dumps(inst, default=str), isin, cusip, cins,
-                        uetr, status, certified, pos,
+                        ncd_id,
+                        json.dumps(inst, default=str),
+                        isin,
+                        cusip,
+                        cins,
+                        uetr,
+                        status,
+                        certified,
+                        pos,
                     ),
                 )
             if keep_ids:
@@ -190,6 +210,232 @@ def save_registry(instruments: list[dict]) -> None:
                 )
             else:
                 cur.execute("DELETE FROM ncd_instrument_registry")
+    finally:
+        conn.close()
+
+
+def update_instrument(
+    instrument: dict,
+    *,
+    expected_instrument: dict,
+    expected_ncd_id: str,
+    expected_kore_id: str,
+    expected_isin: str,
+    revision_id: str = "",
+    operation: str = "UPDATE_INSTRUMENT",
+    actor: str = "system",
+) -> int:
+    """Update exactly one locked instrument row without rewriting the registry."""
+    conn = _connect()
+    try:
+        with conn, conn.cursor() as cur:
+            ensure_schema(cur)
+            cur.execute(
+                """SELECT instrument
+                     FROM ncd_instrument_registry
+                    WHERE ncd_id = %s
+                      AND COALESCE(instrument->>'instrument_kore_id', '') = %s
+                      AND COALESCE(isin, '') = %s
+                    FOR UPDATE""",
+                (expected_ncd_id, expected_kore_id, expected_isin),
+            )
+            rows = cur.fetchall()
+            if len(rows) != 1:
+                raise RuntimeError(
+                    "Protected Asset Boundary Violation: expected exactly one "
+                    f"locked row, found {len(rows)}"
+                )
+            if rows[0][0] != expected_instrument:
+                raise RuntimeError(
+                    "Protected Asset Boundary Violation: selected instrument "
+                    "changed concurrently"
+                )
+            if revision_id:
+                cur.execute(
+                    """INSERT INTO ncd_instrument_revisions
+                           (revision_id, ncd_id, instrument, operation, actor)
+                       VALUES (%s, %s, %s, %s, %s)""",
+                    (
+                        revision_id,
+                        expected_ncd_id,
+                        json.dumps(expected_instrument, default=str),
+                        operation,
+                        actor,
+                    ),
+                )
+            isin, cusip, cins, uetr, status, certified = _extract(instrument)
+            cur.execute(
+                """UPDATE ncd_instrument_registry
+                      SET instrument = %s,
+                          isin = %s,
+                          cusip = %s,
+                          cins = %s,
+                          uetr = %s,
+                          status = %s,
+                          sovereign_certified = %s,
+                          updated_at = NOW()
+                    WHERE ncd_id = %s
+                      AND COALESCE(instrument->>'instrument_kore_id', '') = %s
+                      AND COALESCE(isin, '') = %s""",
+                (
+                    json.dumps(instrument, default=str),
+                    isin,
+                    cusip,
+                    cins,
+                    uetr,
+                    status,
+                    certified,
+                    expected_ncd_id,
+                    expected_kore_id,
+                    expected_isin,
+                ),
+            )
+            if cur.rowcount != 1:
+                raise RuntimeError(
+                    "Protected Asset Boundary Violation: update affected "
+                    f"{cur.rowcount} rows"
+                )
+            return cur.rowcount
+    finally:
+        conn.close()
+
+
+def list_instrument_revisions(ncd_id: str, *, limit: int = 100) -> list[dict]:
+    """List immutable prior snapshots for one instrument, newest first."""
+    conn = _connect()
+    try:
+        with conn, conn.cursor() as cur:
+            ensure_schema(cur)
+            cur.execute(
+                """SELECT revision_id, operation, actor, recorded_at, instrument
+                     FROM ncd_instrument_revisions
+                    WHERE ncd_id = %s
+                    ORDER BY recorded_at DESC
+                    LIMIT %s""",
+                (ncd_id, max(1, min(int(limit), 500))),
+            )
+            return [
+                {
+                    "revision_id": row[0],
+                    "operation": row[1],
+                    "actor": row[2],
+                    "recorded_at": row[3].isoformat(),
+                    "instrument": row[4],
+                }
+                for row in cur.fetchall()
+            ]
+    finally:
+        conn.close()
+
+
+def get_instrument_revision(ncd_id: str, revision_id: str) -> dict | None:
+    """Load one immutable snapshot scoped to its NCD ID."""
+    conn = _connect()
+    try:
+        with conn, conn.cursor() as cur:
+            ensure_schema(cur)
+            cur.execute(
+                """SELECT revision_id, operation, actor, recorded_at, instrument
+                     FROM ncd_instrument_revisions
+                    WHERE ncd_id = %s AND revision_id = %s""",
+                (ncd_id, revision_id),
+            )
+            row = cur.fetchone()
+            if row is None:
+                return None
+            return {
+                "revision_id": row[0],
+                "operation": row[1],
+                "actor": row[2],
+                "recorded_at": row[3].isoformat(),
+                "instrument": row[4],
+            }
+    finally:
+        conn.close()
+
+
+def insert_instrument(instrument: dict, *, position: int) -> int:
+    """Insert one new instrument and reject every identifier collision."""
+    ncd_id = str(instrument.get("ncd_id") or "")
+    kore_id = str(instrument.get("instrument_kore_id") or "")
+    if not ncd_id or not kore_id:
+        raise RuntimeError("NCD ID and KoreID are required for single-row insert")
+    isin, cusip, cins, uetr, status, certified = _extract(instrument)
+    conn = _connect()
+    try:
+        with conn, conn.cursor() as cur:
+            ensure_schema(cur)
+            cur.execute(
+                """SELECT COUNT(*)
+                     FROM ncd_instrument_registry
+                    WHERE ncd_id = %s
+                       OR COALESCE(instrument->>'instrument_kore_id', '') = %s
+                       OR (%s IS NOT NULL AND isin = %s)
+                       OR (%s IS NOT NULL AND cusip = %s)
+                       OR (%s IS NOT NULL AND cins = %s)""",
+                (ncd_id, kore_id, isin, isin, cusip, cusip, cins, cins),
+            )
+            if int(cur.fetchone()[0]) != 0:
+                raise RuntimeError(
+                    "Protected Asset Boundary Violation: identifier collision"
+                )
+            cur.execute(
+                """INSERT INTO ncd_instrument_registry
+                       (ncd_id, instrument, isin, cusip, cins, uetr, status,
+                        sovereign_certified, position, updated_at)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())""",
+                (
+                    ncd_id,
+                    json.dumps(instrument, default=str),
+                    isin,
+                    cusip,
+                    cins,
+                    uetr,
+                    status,
+                    certified,
+                    int(position),
+                ),
+            )
+            if cur.rowcount != 1:
+                raise RuntimeError(
+                    f"Protected Asset Boundary Violation: insert affected {cur.rowcount} rows"
+                )
+            return cur.rowcount
+    finally:
+        conn.close()
+
+
+def delete_instrument(
+    *,
+    expected_instrument: dict,
+    expected_ncd_id: str,
+    expected_kore_id: str,
+    expected_isin: str,
+) -> int:
+    """Delete exactly one unchanged instrument row."""
+    conn = _connect()
+    try:
+        with conn, conn.cursor() as cur:
+            ensure_schema(cur)
+            cur.execute(
+                """DELETE FROM ncd_instrument_registry
+                    WHERE ncd_id = %s
+                      AND COALESCE(instrument->>'instrument_kore_id', '') = %s
+                      AND COALESCE(isin, '') = %s
+                      AND instrument = %s::jsonb""",
+                (
+                    expected_ncd_id,
+                    expected_kore_id,
+                    expected_isin,
+                    json.dumps(expected_instrument, default=str),
+                ),
+            )
+            if cur.rowcount != 1:
+                raise RuntimeError(
+                    "Protected Asset Boundary Violation: delete affected "
+                    f"{cur.rowcount} rows"
+                )
+            return cur.rowcount
     finally:
         conn.close()
 
