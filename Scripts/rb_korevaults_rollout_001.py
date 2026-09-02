@@ -457,6 +457,7 @@ def main() -> int:
             "kubectl",
             "apply",
             "--server-side",
+            "--force-conflicts",
             f"--field-manager={FIELD_MANAGER}",
         ]
         for rendered_path in rendered_paths:
