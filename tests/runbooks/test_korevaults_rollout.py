@@ -107,6 +107,7 @@ def test_dry_run_validates_all_hashes_and_preserves_two_replicas(
     assert payload["plan"]["replicas"] == 2
     assert set(payload["plan"]["manifestSha256"]) == set(MANIFEST_PARAMETERS)
     assert any("--dry-run=server" in call for call in calls)
+    assert any("--force-conflicts" in call for call in calls)
 
 
 def test_rejects_floating_image() -> None:
