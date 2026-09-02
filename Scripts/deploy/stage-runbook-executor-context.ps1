@@ -136,6 +136,7 @@ $scriptFiles = @(
     "Scripts/rb_koretradex_operational_rollout_001.py",
     "Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py",
     "Scripts/rb_portal_pack_auth_rollout_001.py",
+    "Scripts/rb_emirates_tenant_portal_rollout_001.py",
     "Scripts/rb_search_discovery_catalog_infra_001.py",
     "Scripts/rb_search_discovery_catalog_image_build_001.py",
     "Scripts/rb_search_discovery_catalog_rollout_001.py",
@@ -286,6 +287,8 @@ Copy-RepoPath "config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KORENET-CLOUD-M365-SIGNIN-001.yaml"
 Copy-RepoPath "config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-EMIRATES-TENANT-PORTAL-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-EIB-TENANT-DNS-001.yaml"
 Copy-RepoPath "config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml"
 Copy-RepoPath "deploy/k8s/korenet-platform.yaml"
 Copy-RepoPath "deploy/k8s/korenet-vip-cloud-ingress.yaml"

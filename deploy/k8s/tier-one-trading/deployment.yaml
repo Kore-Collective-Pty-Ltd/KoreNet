@@ -43,7 +43,7 @@ spec:
   parameters:
     usePodIdentity: "false"
     useVMManagedIdentity: "false"
-    clientID: "REPLACE_WITH_TIER_ONE_CLIENT_ID"
+    clientID: "5d840fb2-3819-45ca-b8ca-4448f49942b1"
     keyvaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     objects: |
@@ -67,7 +67,7 @@ metadata:
     app.kubernetes.io/name: tier-one-trading
     app.kubernetes.io/part-of: tier-one-trading-platform
   annotations:
-    azure.workload.identity/client-id: REPLACE_WITH_TIER_ONE_CLIENT_ID
+    azure.workload.identity/client-id: 5d840fb2-3819-45ca-b8ca-4448f49942b1
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -106,7 +106,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: tier-one-trading
-          image: korenetsacr.azurecr.io/korenet/tier-one-trading@sha256:7e55612427a34acf7112019e31530496de10bba74e9746c833a186a008c1f464
+          image: korenetsacr.azurecr.io/korenet/tier-one-trading@sha256:a392166eb9e150633f8adb036df4d31aa8b5395c68be7eb8e578eaca8f1a2d58
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

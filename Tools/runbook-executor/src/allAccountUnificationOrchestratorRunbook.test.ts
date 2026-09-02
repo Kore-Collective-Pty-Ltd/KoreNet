@@ -41,8 +41,15 @@ describe('all-account unification orchestrator runbook', () => {
     expect(source).toContain('dispatchAllAccountUnificationOrchestratorRunbook(');
   });
 
-  it('rejects endpoint drift before starting Python', () => {
-    const result = dispatchAllAccountUnificationOrchestratorRunbook(
+  it('keeps the health server event loop responsive during orchestration', () => {
+    const dispatcher = fs.readFileSync(path.join(__dirname, 'allAccountUnificationOrchestratorRunbook.ts'), 'utf8');
+    expect(dispatcher).toContain("spawn('python'");
+    expect(dispatcher).not.toContain('spawnSync');
+    expect(source).toContain('await dispatchAllAccountUnificationOrchestratorRunbook(');
+  });
+
+  it('rejects endpoint drift before starting Python', async () => {
+    const result = await dispatchAllAccountUnificationOrchestratorRunbook(
       '50be6205-0062-4a5b-9d80-4340cc7d6552',
       `CONFIRM RUNBOOK EXECUTION: ${ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID}`,
       ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID,
