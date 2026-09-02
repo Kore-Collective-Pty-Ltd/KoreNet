@@ -26,7 +26,7 @@ permissions:
 
 env:
   BOOTSTRAP_CLIENT_ID: ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288
-  EXPECTED_RUNNER_PATTERN: '^FX-[0-9]+$'
+  EXPECTED_RUNNER_PATTERN: '^(Bryan-4|FX-[0-9]+)$'
   RESOURCE_GROUP: korenetprod
   AKS_CLUSTER: akskoreneet
   SERVICE_BUS_NAMESPACE: korenet-servicebus

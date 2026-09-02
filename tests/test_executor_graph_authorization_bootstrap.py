@@ -56,8 +56,8 @@ def test_execution_gate_rejects_wrong_workflow_actor(monkeypatch):
         MODULE.require_execution_gate(MODULE.EXPECTED_CONFIRMATION, "a" * 40, "b" * 64)
 
 
-@pytest.mark.parametrize("runner_name", ["FX-4", "FX-5", "FX-12"])
-def test_execution_gate_accepts_fx_runner_pool(monkeypatch, runner_name):
+@pytest.mark.parametrize("runner_name", ["Bryan-4", "FX-4", "FX-5", "FX-12"])
+def test_execution_gate_accepts_trusted_runner_pool(monkeypatch, runner_name):
     expected_environment = {
         "GITHUB_ACTIONS": "true",
         "GITHUB_REF": "refs/heads/main",
@@ -83,8 +83,11 @@ def test_execution_gate_accepts_fx_runner_pool(monkeypatch, runner_name):
     MODULE.require_execution_gate(MODULE.EXPECTED_CONFIRMATION, "a" * 40, "b" * 64)
 
 
-@pytest.mark.parametrize("runner_name", ["Bryan-2", "FX-prod", "FX-4-evil", ""])
-def test_execution_gate_rejects_non_fx_runner_pool(monkeypatch, runner_name):
+@pytest.mark.parametrize(
+    "runner_name",
+    ["Bryan", "Bryan-prod", "Bryan-4-evil", "FX-prod", "FX-4-evil", ""],
+)
+def test_execution_gate_rejects_untrusted_runner_pool(monkeypatch, runner_name):
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
     monkeypatch.setenv("GITHUB_REPOSITORY", MODULE.EXPECTED_REPOSITORY)
