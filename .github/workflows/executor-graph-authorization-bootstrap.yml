@@ -60,7 +60,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Validate reviewed source and confirmation
         shell: bash
@@ -81,6 +81,7 @@ jobs:
           test "$(git rev-parse origin/main)" = "${SOURCE_SHA}"
           git checkout --detach "${SOURCE_SHA}"
           test "$(sha256sum "${SCRIPT}" | awk '{print $1}')" = "${SCRIPT_SHA256}"
+          git config --local --unset-all http.https://github.com/.extraheader || true
 
       - name: Azure login (OIDC)
         uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6
