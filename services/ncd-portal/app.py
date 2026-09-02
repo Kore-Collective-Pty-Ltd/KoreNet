@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 NCD.korenet.cloud — Dynamic NCD Issuance Portal
 =================================================
@@ -41,6 +41,7 @@ _sys.path.insert(
 from custody_registration_guard import (  # noqa: E402
     CustodyRegistrationUnverifiedError,
     is_custody_registration_verified,
+    require_verified_custody_registration,
 )
 
 import barcode
@@ -50,7 +51,7 @@ from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Inches, Pt, RGBColor
-from flask import Flask, Response, jsonify, render_template_string, request, send_file
+from flask import Flask, Response, g, jsonify, render_template_string, request, send_file
 from markupsafe import Markup
 from flask_cors import CORS
 from PIL import Image, ImageDraw, ImageFont
@@ -74,6 +75,11 @@ from identifier_registry import (  # noqa: E402
     populate_anna_fields,
     validate_isin_format,
 )
+from ncd_update_guard import (  # noqa: E402
+    ProtectedAssetBoundaryViolation,
+    validate_instrument_registration,
+    validate_single_instrument_transition,
+)
 from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402
 from forensic_pack import generate_forensic_pack  # noqa: E402
 from portal_migration_orchestrator import (  # noqa: E402
@@ -88,6 +94,7 @@ from portal_sovereign_profile import (  # noqa: E402
     render_ncd_tier_badges_html,
     render_sovereign_banner_html,
 )
+from portal_sync_contract import build_sync_summary, sync_http_status  # noqa: E402
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
@@ -2483,6 +2490,7 @@ def generate_ncd_pack(params):
         "documents": manifest["documents"],
         "files": generated_files,
         "manifest": manifest,
+        "output_dir": output_dir,
     }
 
 
@@ -2492,6 +2500,7 @@ def generate_ncd_pack(params):
 _DATA_DIR = os.environ.get("DATA_DIR", "/data")
 _PACKS_DIR = os.path.join(_DATA_DIR, "packs")
 _REGISTRY_FILE = os.path.join(_DATA_DIR, "ncd_registry.json")
+_REVISION_FILE = os.path.join(_DATA_DIR, "ncd_instrument_revisions.jsonl")
 _BUNDLED_ISIN_REGISTRY = os.path.join(
     _REPO_DATA_ROOT, "registries", "isin_registry.json"
 )
@@ -2679,27 +2688,179 @@ def _persist_instrument_identifiers(instrument: dict) -> None:
             )
 
 
-def _save_registry(instruments: list) -> None:
+def _new_revision(instrument: dict, operation: str, actor: str) -> dict:
+    return {
+        "revision_id": str(uuid.uuid4()),
+        "ncd_id": str(instrument.get("ncd_id") or ""),
+        "operation": operation,
+        "actor": actor,
+        "recorded_at": datetime.now(timezone.utc).isoformat(),
+        "instrument": json.loads(json.dumps(instrument, default=str)),
+    }
+
+
+def _append_local_revision(revision: dict) -> None:
+    with open(_REVISION_FILE, "a", encoding="utf-8") as handle:
+        handle.write(json.dumps(revision, default=str) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def _list_instrument_revisions(ncd_id: str, limit: int = 100) -> list:
+    if _pg_registry_enabled():
+        from korenet_infrastructure.persistence import ncd_dashboard_store
+
+        return ncd_dashboard_store.list_instrument_revisions(ncd_id, limit=limit)
+    revisions = []
+    if os.path.exists(_REVISION_FILE):
+        with open(_REVISION_FILE, "r", encoding="utf-8") as handle:
+            for line in handle:
+                try:
+                    revision = json.loads(line)
+                except (TypeError, ValueError):
+                    continue
+                if revision.get("ncd_id") == ncd_id:
+                    revisions.append(revision)
+    revisions.sort(key=lambda item: item.get("recorded_at", ""), reverse=True)
+    return revisions[: max(1, min(int(limit), 500))]
+
+
+def _get_instrument_revision(ncd_id: str, revision_id: str) -> dict | None:
+    if _pg_registry_enabled():
+        from korenet_infrastructure.persistence import ncd_dashboard_store
+
+        return ncd_dashboard_store.get_instrument_revision(ncd_id, revision_id)
+    return next(
+        (
+            revision
+            for revision in _list_instrument_revisions(ncd_id, limit=500)
+            if revision.get("revision_id") == revision_id
+        ),
+        None,
+    )
+
+
+def _save_registry(instruments: list, *, allow_bulk: bool = False) -> None:
     try:
+        baseline = _load_registry()
+        before_by_id = {
+            str(item.get("ncd_id")): item
+            for item in baseline
+            if isinstance(item, dict) and item.get("ncd_id")
+        }
+        after_by_id = {
+            str(item.get("ncd_id")): item
+            for item in instruments
+            if isinstance(item, dict) and item.get("ncd_id")
+        }
+        if len(before_by_id) != len(baseline) or len(after_by_id) != len(instruments):
+            raise ProtectedAssetBoundaryViolation(
+                {
+                    "targetRecordSelected": False,
+                    "singleRecordMatch": False,
+                    "affectedRecordCount": 0,
+                    "outcome": "BLOCKED",
+                    "reason": "missing or duplicate ncd_id",
+                }
+            )
+        changed_ids = sorted(
+            key
+            for key in set(before_by_id) | set(after_by_id)
+            if before_by_id.get(key) != after_by_id.get(key)
+        )
+        if not allow_bulk and len(changed_ids) != 1:
+            raise ProtectedAssetBoundaryViolation(
+                {
+                    "targetRecordSelected": len(changed_ids) == 1,
+                    "singleRecordMatch": len(changed_ids) == 1,
+                    "affectedRecordCount": len(changed_ids),
+                    "changedRecordIds": changed_ids,
+                    "crossRecordImpactDetected": len(changed_ids) > 1,
+                    "outcome": "BLOCKED",
+                }
+            )
+
         if _pg_registry_enabled():
-            # Postgres (shared dashboard DB) is authoritative. Persist there
-            # first so all pods see the write immediately, then keep a
-            # best-effort local file snapshot (never read as source of truth
-            # when PG is enabled) so a node can still inspect last-known state.
             from korenet_infrastructure.persistence import ncd_dashboard_store
 
-            ncd_dashboard_store.save_registry(instruments)
-            try:
-                with open(_REGISTRY_FILE, "w") as _f:
-                    json.dump(instruments, _f, indent=2, default=str)
-            except Exception:  # snapshot only — failure here is non-fatal
-                pass
+            if allow_bulk:
+                ncd_dashboard_store.save_registry(instruments)
+            else:
+                changed_id = changed_ids[0]
+                before = before_by_id.get(changed_id)
+                after = after_by_id.get(changed_id)
+                if before is None:
+                    validate_instrument_registration(
+                        after,
+                        euroclear_verifier=require_verified_custody_registration,
+                    )
+                    ncd_dashboard_store.insert_instrument(
+                        after, position=instruments.index(after)
+                    )
+                elif after is None:
+                    ncd_dashboard_store.delete_instrument(
+                        expected_instrument=before,
+                        expected_ncd_id=changed_id,
+                        expected_kore_id=str(before.get("instrument_kore_id") or ""),
+                        expected_isin=str(before.get("isin") or ""),
+                    )
+                else:
+                    revision = _new_revision(
+                        before, "REGISTRY_SINGLE_RECORD_UPDATE", "system"
+                    )
+                    validate_single_instrument_transition(
+                        baseline,
+                        instruments,
+                        changed_id,
+                        euroclear_verifier=require_verified_custody_registration,
+                        allow_identifier_change=True,
+                    )
+                    ncd_dashboard_store.update_instrument(
+                        after,
+                        expected_instrument=before,
+                        expected_ncd_id=changed_id,
+                        expected_kore_id=str(before.get("instrument_kore_id") or ""),
+                        expected_isin=str(before.get("isin") or ""),
+                        revision_id=revision["revision_id"],
+                        operation=revision["operation"],
+                        actor=revision["actor"],
+                    )
         else:
-            with open(_REGISTRY_FILE, "w") as _f:
-                json.dump(instruments, _f, indent=2, default=str)
-        for _inst in instruments:
-            if isinstance(_inst, dict) and _inst.get("ncd_id"):
-                _persist_instrument_identifiers(_inst)
+            if not allow_bulk:
+                changed_id = changed_ids[0]
+                after = after_by_id.get(changed_id)
+                if after is not None:
+                    if changed_id not in before_by_id:
+                        validate_instrument_registration(
+                            after,
+                            euroclear_verifier=require_verified_custody_registration,
+                        )
+                    else:
+                        validate_single_instrument_transition(
+                            baseline,
+                            instruments,
+                            changed_id,
+                            euroclear_verifier=require_verified_custody_registration,
+                            allow_identifier_change=True,
+                        )
+            if not allow_bulk and changed_id in before_by_id and changed_id in after_by_id:
+                _append_local_revision(
+                    _new_revision(
+                        before_by_id[changed_id],
+                        "REGISTRY_SINGLE_RECORD_UPDATE",
+                        "system",
+                    )
+                )
+            temp_path = f"{_REGISTRY_FILE}.{uuid.uuid4().hex}.tmp"
+            try:
+                with open(temp_path, "w", encoding="utf-8") as handle:
+                    json.dump(instruments, handle, indent=2, default=str)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                os.replace(temp_path, _REGISTRY_FILE)
+            finally:
+                if os.path.exists(temp_path):
+                    os.remove(temp_path)
     except Exception as _e:
         logging.error(
             json.dumps(
@@ -2712,6 +2873,110 @@ def _save_registry(instruments: list) -> None:
             )
         )
         raise RuntimeError(f"Registry save failed: {_e}") from _e
+
+
+def _save_single_instrument_update(
+    before_registry: list,
+    after_registry: list,
+    target_before: dict,
+    target_after: dict,
+    *,
+    operation: str,
+    actor: str,
+    allow_identifier_change: bool = False,
+) -> dict:
+    """Validate and atomically persist exactly one selected instrument."""
+    ncd_id = str(target_before.get("ncd_id") or "")
+    try:
+        validation = validate_single_instrument_transition(
+            before_registry,
+            after_registry,
+            ncd_id,
+            euroclear_verifier=require_verified_custody_registration,
+            allow_identifier_change=allow_identifier_change,
+        )
+        revision = _new_revision(target_before, operation, actor)
+        if _pg_registry_enabled():
+            from korenet_infrastructure.persistence import ncd_dashboard_store
+
+            try:
+                affected = ncd_dashboard_store.update_instrument(
+                    target_after,
+                    expected_instrument=target_before,
+                    expected_ncd_id=ncd_id,
+                    expected_kore_id=str(
+                        target_before.get("instrument_kore_id") or ""
+                    ),
+                    expected_isin=str(target_before.get("isin") or ""),
+                    revision_id=revision["revision_id"],
+                    operation=operation,
+                    actor=actor,
+                )
+            except RuntimeError as exc:
+                raise ProtectedAssetBoundaryViolation(
+                    {
+                        **validation,
+                        "outcome": "BLOCKED",
+                        "reason": str(exc),
+                        "transaction": "REJECTED",
+                        "rollback": "REQUIRED",
+                    }
+                ) from exc
+            if affected != 1:
+                raise ProtectedAssetBoundaryViolation(
+                    {**validation, "affectedRecordCount": affected, "outcome": "BLOCKED"}
+                )
+        else:
+            _append_local_revision(revision)
+            temp_path = f"{_REGISTRY_FILE}.{uuid.uuid4().hex}.tmp"
+            try:
+                with open(temp_path, "w", encoding="utf-8") as handle:
+                    json.dump(after_registry, handle, indent=2, default=str)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                os.replace(temp_path, _REGISTRY_FILE)
+            finally:
+                if os.path.exists(temp_path):
+                    os.remove(temp_path)
+        validation["rollbackRevisionId"] = revision["revision_id"]
+        _audit_log(
+            "NCD_SINGLE_RECORD_MUTATION",
+            actor,
+            {
+                "recordId": ncd_id,
+                "koreId": target_before.get("instrument_kore_id"),
+                "isin": target_before.get("isin"),
+                "operation": operation,
+                "beforeState": target_before,
+                "afterState": target_after,
+                "validationResults": validation,
+                "outcome": "ALLOW",
+            },
+        )
+        return validation
+    except ProtectedAssetBoundaryViolation as exc:
+        _audit_log(
+            "NCD_PROTECTED_ASSET_BOUNDARY_VIOLATION",
+            actor,
+            {
+                "recordId": ncd_id,
+                "koreId": target_before.get("instrument_kore_id"),
+                "isin": target_before.get("isin"),
+                "operation": operation,
+                "beforeState": target_before,
+                "afterState": target_after,
+                "validationResults": exc.validation_results,
+                "outcome": "BLOCKED",
+                "transaction": "REJECTED",
+                "rollback": "REQUIRED",
+            },
+        )
+        raise
+
+
+def _authenticated_actor() -> str:
+    identity = getattr(g, "_auth_user", {}) or {}
+    return str(identity.get("email") or identity.get("name") or identity.get("sub") or "authenticated-user")
 
 
 def _publish_event(event_type: str, instrument: dict) -> None:
@@ -2824,7 +3089,7 @@ def _migrate_legacy_isins() -> dict:
             inst["isin"] = new_isin
             changed += 1
         if changed:
-            _save_registry(instruments)
+            _save_registry(instruments, allow_bulk=True)
             print(
                 f"[Registry] Migrated {changed} legacy 13-char ISIN(s) "
                 f"to 12-char ISO 6166 format"
@@ -2901,7 +3166,7 @@ def _repair_invalid_isin_check_digits() -> dict:
             inst["isin_check_digit_repaired"] = True
             changed += 1
         if changed:
-            _save_registry(instruments)
+            _save_registry(instruments, allow_bulk=True)
             print(
                 f"[Registry] Repaired {changed} invalid ISIN check digit(s) "
                 f"({legacy_normalized} legacy 13-char normalized); "
@@ -2960,7 +3225,7 @@ def _migrate_kore_ids_and_identifier_locks() -> dict:
             if modified:
                 changed += 1
         if changed:
-            _save_registry(instruments)
+            _save_registry(instruments, allow_bulk=True)
             print(
                 f"[Registry] Migrated {changed} instrument(s): KoreID backfill, "
                 "identifier lock defaults, pack template lock"
@@ -3038,7 +3303,7 @@ def _import_from_isin_registry_file() -> dict:
         )
         repair_stats = repair_duplicate_ncd_ids(existing)
         if merge_stats.get("added") or merge_stats.get("enriched") or repair_stats.get("fixed"):
-            _save_registry(existing)
+            _save_registry(existing, allow_bulk=True)
 
     return {
         "ok": True,
@@ -3076,7 +3341,7 @@ def _restore_signed_isins() -> dict:
             portal_base_url=_PORTAL_BASE_URL,
         )
         if stats.get("changed"):
-            _save_registry(instruments)
+            _save_registry(instruments, allow_bulk=True)
 
     return {
         "ok": True,
@@ -3756,7 +4021,7 @@ function _gridIsActionColumn(th, idx, total) {
 function _gridIsDetailRow(r) {
   // A detail/action row is a single-cell row that spans the full table (colspan>1).
   // Its buttons belong to the preceding primary data row, so it must inherit that
-  // row's visibility and travel with it during sort — never be evaluated on its own.
+    // row visibility and travel with it during sort — never be evaluated on its own.
   return r.cells.length === 1 && (r.cells[0].colSpan || 1) > 1;
 }
 function applyGridFilters(tblId) {
@@ -4164,6 +4429,7 @@ function renderRegistry(instruments) {
         + '<button class="act-btn" style="border-color:#ffd700;color:#ffd700"' + _regOnclick('reprintNcd', eid) + '>&#128438; Reprint</button>'
         + '<button class="act-btn" style="border-color:#a78bfa;color:#a78bfa"' + _regOnclick('regenerateNcd', eid) + '>&#8635; Regenerate</button>'
         + '<button class="act-btn" style="border-color:#22d3ee;color:#22d3ee"' + _regOnclick('reissueInstrument', eid) + '>&#8634; Reissue</button>'
+        + '<button class="act-btn" style="border-color:#d29922;color:#d29922" title="View issue history and restore one prior issue"' + _regOnclick('rollbackInstrument', eid) + '>&#8630; History</button>'
         + '<button class="act-btn" style="border-color:#0078d4;color:#0078d4" title="Send M365 Email Notification"' + _regOnclick('ncdSendEmail', eid) + '>&#9993; M365 Mail</button>'
         + '<button class="act-btn" style="border-color:#5b5ea6;color:#a8a8f0" title="Post Teams Alert"' + _regOnclick('ncdTeamsAlert', eid) + '>&#128172; Teams</button>'
         + '<button class="act-btn" style="border-color:#36b37e;color:#36b37e" title="Share NCD Pack to OneDrive"' + _regOnclick('ncdShareDoc', eid) + '>&#128279; Share</button>'
@@ -4201,6 +4467,50 @@ async function reprintNcd(encodedId) {
     // Pack expired — regenerate then download
     await regenerateNcd(encodedId);
   }
+}
+async function rollbackInstrument(encodedId) {
+    var ncdId = decodeURIComponent(encodedId);
+    try {
+        var historyResp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/revisions?limit=25');
+        var history = await historyResp.json();
+        if (!historyResp.ok || !history.success) {
+            alert('History unavailable: ' + (history.error || history.reason || 'Unknown error'));
+            return;
+        }
+        var revisions = history.revisions || [];
+        if (!revisions.length) {
+            alert('No previous issues are available for this instrument.');
+            return;
+        }
+        var choices = revisions.map(function(item, index) {
+            return (index + 1) + '. ' + item.recorded_at + ' | ' + item.operation
+                + ' | ISIN ' + (item.isin || '-') + ' | Euroclear ' + (item.euroclear_ref || '-');
+        }).join('\\n');
+        var selected = prompt('Select the issue number to restore for ' + ncdId + ':\\n\\n' + choices, '1');
+        if (selected === null) return;
+        var selectedIndex = parseInt(selected, 10) - 1;
+        if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= revisions.length) {
+            alert('Invalid issue selection.');
+            return;
+        }
+        var revision = revisions[selectedIndex];
+        if (!confirm('Restore ' + ncdId + ' to ' + revision.recorded_at + '?\\n\\nIdentifiers and registrations will be revalidated before one-record commit.')) return;
+        var rollbackResp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/rollback', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({revision_id: revision.revision_id})
+        });
+        var result = await rollbackResp.json();
+        if (!rollbackResp.ok || !result.success) {
+            alert('Rollback blocked: ' + (result.reason || result.message || result.error || 'Validation failed'));
+            return;
+        }
+        alert('Previous issue restored. ISIN: ' + (result.instrument.isin || '-') + ' | Euroclear: ' + (result.instrument.pof_euroclear_ref || '-'));
+        _registryLoaded = false;
+        loadRegistry();
+    } catch (err) {
+        alert('Rollback failed: ' + err.message);
+    }
 }
 async function regenerateNcd(encodedId) {
   var ncdId = decodeURIComponent(encodedId);
@@ -5443,6 +5753,7 @@ def index():
 
 
 @app.route("/api/instruments/<ncd_id>/regenerate", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_regenerate_instrument(ncd_id):
     """Regenerate the document pack for an existing instrument using its stored registry data."""
     with _registry_lock:
@@ -5508,6 +5819,7 @@ def api_regenerate_instrument(ncd_id):
 
 
 @app.route("/api/instruments/<ncd_id>/reissue", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_reissue_instrument(ncd_id):
     """Reissue a document pack preserving all identifiers (ncd_id, isin, cusip, uetr, kore_id_ref)
     but allowing override of non-identifier fields via the JSON request body."""
@@ -5810,7 +6122,9 @@ def api_upload_cis():
 
 
 @app.route("/api/generate", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_generate():
+    result = None
     try:
         params = request.get_json()
         if not params:
@@ -5840,6 +6154,37 @@ def api_generate():
         if result.get("success"):
             _append_instrument(result.get("manifest", {}))
         return jsonify(result)
+    except ProtectedAssetBoundaryViolation as exc:
+        if result and result.get("output_dir"):
+            shutil.rmtree(result["output_dir"], ignore_errors=True)
+        _audit_log(
+            "NCD_PROTECTED_ASSET_BOUNDARY_VIOLATION",
+            _authenticated_actor(),
+            {
+                "recordId": (result or {}).get("ncd_id"),
+                "koreId": (result or {}).get("instrument_kore_id"),
+                "isin": (result or {}).get("isin"),
+                "operation": "GENERATE_INSTRUMENT",
+                "beforeState": None,
+                "afterState": (result or {}).get("manifest"),
+                "validationResults": exc.validation_results,
+                "outcome": "BLOCKED",
+                "transaction": "REJECTED",
+                "rollback": "REQUIRED",
+            },
+        )
+        return (
+            jsonify(
+                {
+                    "status": "BLOCKED",
+                    "reason": "Protected Asset Boundary Violation",
+                    "transaction": "REJECTED",
+                    "rollback": "REQUIRED",
+                    "validationResults": exc.validation_results,
+                }
+            ),
+            409,
+        )
     except CustodyRegistrationUnverifiedError as e:
         return (
             jsonify(
@@ -6208,6 +6553,7 @@ def api_instruments():
 
 
 @app.route("/api/instruments/<ncd_id>/archive", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_archive_instrument(ncd_id):
     """Archive an instrument (hides it from the default register view)."""
     with _registry_lock:
@@ -6224,6 +6570,7 @@ def api_archive_instrument(ncd_id):
 
 
 @app.route("/api/instruments/<ncd_id>/unarchive", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_unarchive_instrument(ncd_id):
     """Restore an archived instrument to the active register."""
     with _registry_lock:
@@ -6259,11 +6606,34 @@ def api_instrument_by_kore_id(kore_id):
 
 
 @app.route("/api/instruments/<ncd_id>", methods=["PUT"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_update_instrument(ncd_id):
     """Update editable fields of a registry instrument."""
     data = request.get_json()
-    if not data:
+    if not isinstance(data, dict) or not data:
         return jsonify({"success": False, "error": "No data provided"}), 400
+    try:
+        if "amount" in data and Decimal(str(data["amount"])) <= 0:
+            raise ValueError("amount must be greater than zero")
+        if "deposit_amount" in data and Decimal(str(data["deposit_amount"])) < 0:
+            raise ValueError("deposit_amount cannot be negative")
+        if "coupon_rate" in data and not (
+            Decimal("0") <= Decimal(str(data["coupon_rate"])) <= Decimal("100")
+        ):
+            raise ValueError("coupon_rate must be between 0 and 100")
+        if "period_years" in data:
+            period_years = int(data["period_years"])
+            if period_years < 1 or period_years > 30:
+                raise ValueError("period_years must be between 1 and 30")
+            data["period_years"] = period_years
+        for field in ("currency", "deposit_currency"):
+            if field in data:
+                value = str(data[field] or "").strip().upper()
+                if not re.fullmatch(r"[A-Z]{3}", value):
+                    raise ValueError(f"{field} must be a three-letter currency code")
+                data[field] = value
+    except (ArithmeticError, TypeError, ValueError) as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
     # Fields that MUST NOT be modified after issuance.
     IMMUTABLE_FIELDS = {
         "ncd_id",
@@ -6391,6 +6761,25 @@ def api_update_instrument(ncd_id):
     }
     with _registry_lock:
         instruments = _load_registry()
+        matches = [item for item in instruments if item.get("ncd_id") == ncd_id]
+        if len(matches) != 1:
+            return (
+                jsonify(
+                    {
+                        "status": "BLOCKED",
+                        "reason": "Protected Asset Boundary Violation",
+                        "transaction": "REJECTED",
+                        "rollback": "REQUIRED",
+                        "message": {
+                            "expectedRecordCount": 1,
+                            "detectedRecordCount": len(matches),
+                        },
+                    }
+                ),
+                409,
+            )
+        before_registry = json.loads(json.dumps(instruments, default=str))
+        target_before = json.loads(json.dumps(matches[0], default=str))
         for instrument in instruments:
             if instrument.get("ncd_id") == ncd_id:
                 for key, value in data.items():
@@ -6406,13 +6795,190 @@ def api_update_instrument(ncd_id):
                             break
                 except Exception as ex:
                     print(f"[Registry] Post-edit sync failed: {ex}")
-                _save_registry(instruments)
+                try:
+                    validation = _save_single_instrument_update(
+                        before_registry,
+                        instruments,
+                        target_before,
+                        instrument,
+                        operation="UPDATE_INSTRUMENT",
+                        actor=_authenticated_actor(),
+                    )
+                except ProtectedAssetBoundaryViolation as exc:
+                    return (
+                        jsonify(
+                            {
+                                "status": "BLOCKED",
+                                "reason": "Protected Asset Boundary Violation",
+                                "transaction": "REJECTED",
+                                "rollback": "REQUIRED",
+                                "validationResults": exc.validation_results,
+                            }
+                        ),
+                        409,
+                    )
                 _publish_event("INSTRUMENT_UPDATED", instrument)
-                return jsonify({"success": True, "instrument": instrument})
+                return jsonify(
+                    {
+                        "success": True,
+                        "instrument": instrument,
+                        "validationResults": validation,
+                    }
+                )
     return jsonify({"success": False, "error": "Instrument not found"}), 404
 
 
+@app.route("/api/instruments/<ncd_id>/revisions")
+def api_instrument_revisions(ncd_id):
+    """List rollback points for exactly one selected instrument."""
+    with _registry_lock:
+        matches = [item for item in _load_registry() if item.get("ncd_id") == ncd_id]
+    if len(matches) != 1:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+    try:
+        limit = int(request.args.get("limit", 100))
+    except (TypeError, ValueError):
+        return jsonify({"success": False, "error": "limit must be an integer"}), 400
+    revisions = _list_instrument_revisions(ncd_id, limit=limit)
+    return jsonify(
+        {
+            "success": True,
+            "ncd_id": ncd_id,
+            "revisions": [
+                {
+                    "revision_id": item.get("revision_id"),
+                    "operation": item.get("operation"),
+                    "actor": item.get("actor"),
+                    "recorded_at": item.get("recorded_at"),
+                    "isin": (item.get("instrument") or {}).get("isin"),
+                    "cusip": (item.get("instrument") or {}).get("cusip"),
+                    "cins": (item.get("instrument") or {}).get("cins"),
+                    "euroclear_ref": (item.get("instrument") or {}).get(
+                        "pof_euroclear_ref"
+                    ),
+                }
+                for item in revisions
+            ],
+        }
+    )
+
+
+@app.route("/api/instruments/<ncd_id>/rollback", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
+def api_rollback_instrument(ncd_id):
+    """Restore one server-held prior issue and its registration metadata."""
+    body = request.get_json(silent=True) or {}
+    revision_id = str(body.get("revision_id") or "").strip()
+    if not revision_id or set(body) - {"revision_id"}:
+        return (
+            jsonify(
+                {
+                    "status": "BLOCKED",
+                    "reason": "Protected Asset Boundary Violation",
+                    "transaction": "REJECTED",
+                    "rollback": "REQUIRED",
+                    "message": "Exactly one server-issued revision_id is required",
+                }
+            ),
+            400,
+        )
+    revision = _get_instrument_revision(ncd_id, revision_id)
+    if not revision:
+        return jsonify({"success": False, "error": "Revision not found"}), 404
+    restored = json.loads(json.dumps(revision.get("instrument") or {}, default=str))
+    try:
+        validate_instrument_registration(
+            restored,
+            euroclear_verifier=require_verified_custody_registration,
+        )
+        with _registry_lock:
+            instruments = _load_registry()
+            matches = [item for item in instruments if item.get("ncd_id") == ncd_id]
+            if len(matches) != 1:
+                raise ProtectedAssetBoundaryViolation(
+                    {
+                        "targetRecordSelected": len(matches) == 1,
+                        "singleRecordMatch": len(matches) == 1,
+                        "affectedRecordCount": len(matches),
+                        "outcome": "BLOCKED",
+                    }
+                )
+            current = json.loads(json.dumps(matches[0], default=str))
+            restored["ncd_id"] = current.get("ncd_id")
+            restored["instrument_kore_id"] = current.get("instrument_kore_id")
+            after = [
+                restored if item.get("ncd_id") == ncd_id else item
+                for item in instruments
+            ]
+            validation = _save_single_instrument_update(
+                instruments,
+                after,
+                current,
+                restored,
+                operation=f"ROLLBACK_TO_REVISION:{revision_id}",
+                actor=_authenticated_actor(),
+                allow_identifier_change=True,
+            )
+        _publish_event(
+            "INSTRUMENT_ROLLED_BACK",
+            {
+                "ncd_id": ncd_id,
+                "instrument_kore_id": restored.get("instrument_kore_id"),
+                "isin": restored.get("isin"),
+                "revision_id": revision_id,
+            },
+        )
+        return jsonify(
+            {
+                "success": True,
+                "ncd_id": ncd_id,
+                "revision_id": revision_id,
+                "instrument": restored,
+                "validationResults": validation,
+            }
+        )
+    except ProtectedAssetBoundaryViolation as exc:
+        return (
+            jsonify(
+                {
+                    "status": "BLOCKED",
+                    "reason": "Protected Asset Boundary Violation",
+                    "transaction": "REJECTED",
+                    "rollback": "REQUIRED",
+                    "validationResults": exc.validation_results,
+                }
+            ),
+            409,
+        )
+    except RuntimeError as exc:
+        _audit_log(
+            "NCD_ROLLBACK_BLOCKED",
+            _authenticated_actor(),
+            {
+                "recordId": ncd_id,
+                "operation": f"ROLLBACK_TO_REVISION:{revision_id}",
+                "outcome": "BLOCKED",
+                "transaction": "REJECTED",
+                "rollback": "REQUIRED",
+                "error": str(exc),
+            },
+        )
+        return (
+            jsonify(
+                {
+                    "status": "BLOCKED",
+                    "reason": "Protected Asset Boundary Violation",
+                    "transaction": "REJECTED",
+                    "rollback": "REQUIRED",
+                    "message": str(exc),
+                }
+            ),
+            409,
+        )
+
+
 @app.route("/api/instruments/<ncd_id>", methods=["DELETE"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_delete_instrument(ncd_id):
     """Remove an instrument from the registry (draft/pending/cancelled only)."""
     with _registry_lock:
@@ -6440,6 +7006,7 @@ def api_delete_instrument(ncd_id):
 
 
 @app.route("/api/instruments/<ncd_id>/cancel", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_cancel_instrument(ncd_id):
     """Cancel an instrument and optionally change its ISIN."""
     data = request.get_json() or {}
@@ -6628,14 +7195,30 @@ def api_identifiers_validate():
 
 
 @app.route("/api/instruments/<ncd_id>/repair-identifiers", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_repair_identifiers(ncd_id):
     """Repair identifier set: search, validate, resolve, save."""
     try:
         with _registry_lock:
             instruments = _load_registry()
-        instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
-        if not instrument:
-            return jsonify({"success": False, "error": "Instrument not found"}), 404
+        matches = [item for item in instruments if item.get("ncd_id") == ncd_id]
+        if len(matches) != 1:
+            return (
+                jsonify(
+                    {
+                        "status": "BLOCKED",
+                        "reason": "Protected Asset Boundary Violation",
+                        "transaction": "REJECTED",
+                        "rollback": "REQUIRED",
+                        "message": {
+                            "expectedRecordCount": 1,
+                            "detectedRecordCount": len(matches),
+                        },
+                    }
+                ),
+                409,
+            )
+        instrument = matches[0]
         if instrument.get("identifiers_locked"):
             return (
                 jsonify({"success": False, "error": "Identifiers are locked — cannot repair"}),
@@ -6660,6 +7243,13 @@ def api_repair_identifiers(ncd_id):
         )
         with _registry_lock:
             instruments = _load_registry()
+            before_registry = json.loads(json.dumps(instruments, default=str))
+            target_before = next(
+                json.loads(json.dumps(item, default=str))
+                for item in instruments
+                if item.get("ncd_id") == ncd_id
+            )
+            target_after = None
             for inst in instruments:
                 if inst.get("ncd_id") == ncd_id:
                     inst.update(
@@ -6676,10 +7266,21 @@ def api_repair_identifiers(ncd_id):
                         }
                     )
                     populate_anna_fields(inst, portal_base_url=_PORTAL_BASE_URL)
+                    target_after = inst
                     break
-            _save_registry(instruments)
+            validation = _save_single_instrument_update(
+                before_registry,
+                instruments,
+                target_before,
+                target_after,
+                operation="REPAIR_IDENTIFIERS",
+                actor=_authenticated_actor(),
+                allow_identifier_change=True,
+            )
         _publish_event("INSTRUMENT_IDENTIFIERS_REPAIRED", {"ncd_id": ncd_id, **resolved})
-        return jsonify({"success": True, "ncd_id": ncd_id, **resolved})
+        return jsonify(
+            {"success": True, "ncd_id": ncd_id, "validationResults": validation, **resolved}
+        )
     except Exception as exc:
         logging.exception(
             json.dumps(
@@ -6695,13 +7296,29 @@ def api_repair_identifiers(ncd_id):
 
 
 @app.route("/api/instruments/<ncd_id>/override-identifiers", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_override_identifiers(ncd_id):
     """Override identifiers when not locked (unlocks immutability for this operation)."""
     with _registry_lock:
         instruments = _load_registry()
-    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
-    if not instrument:
-        return jsonify({"success": False, "error": "Instrument not found"}), 404
+    matches = [item for item in instruments if item.get("ncd_id") == ncd_id]
+    if len(matches) != 1:
+        return (
+            jsonify(
+                {
+                    "status": "BLOCKED",
+                    "reason": "Protected Asset Boundary Violation",
+                    "transaction": "REJECTED",
+                    "rollback": "REQUIRED",
+                    "message": {
+                        "expectedRecordCount": 1,
+                        "detectedRecordCount": len(matches),
+                    },
+                }
+            ),
+            409,
+        )
+    instrument = matches[0]
     if instrument.get("identifiers_locked"):
         return (
             jsonify(
@@ -6729,6 +7346,13 @@ def api_override_identifiers(ncd_id):
     )
     with _registry_lock:
         instruments = _load_registry()
+        before_registry = json.loads(json.dumps(instruments, default=str))
+        target_before = next(
+            json.loads(json.dumps(item, default=str))
+            for item in instruments
+            if item.get("ncd_id") == ncd_id
+        )
+        target_after = None
         for inst in instruments:
             if inst.get("ncd_id") == ncd_id:
                 inst.update(
@@ -6744,10 +7368,21 @@ def api_override_identifiers(ncd_id):
                     }
                 )
                 populate_anna_fields(inst, portal_base_url=_PORTAL_BASE_URL)
+                target_after = inst
                 break
-        _save_registry(instruments)
+        validation = _save_single_instrument_update(
+            before_registry,
+            instruments,
+            target_before,
+            target_after,
+            operation="OVERRIDE_IDENTIFIERS",
+            actor=_authenticated_actor(),
+            allow_identifier_change=True,
+        )
     _publish_event("INSTRUMENT_IDENTIFIERS_OVERRIDDEN", {"ncd_id": ncd_id, **resolved})
-    return jsonify({"success": True, "ncd_id": ncd_id, **resolved})
+    return jsonify(
+        {"success": True, "ncd_id": ncd_id, "validationResults": validation, **resolved}
+    )
 
 
 @app.route("/api/import-from-isin-registry", methods=["POST"])
@@ -6900,6 +7535,50 @@ def _korenet_api_post(path: str, payload: dict, timeout: int = 8) -> dict:
     except Exception:
         pass
     return {}
+
+
+def _korenet_api_post_checked(path: str, payload: dict, timeout: int = 8) -> dict:
+    """POST to KoreNet API and preserve transport/application outcome."""
+    try:
+        import requests as _req
+
+        headers = (
+            {"X-Api-Key": _KORENET_API_KEY, "Content-Type": "application/json"}
+            if _KORENET_API_KEY
+            else {"Content-Type": "application/json"}
+        )
+        response = _req.post(
+            f"{_KORENET_API_URL}{path}", json=payload, headers=headers, timeout=timeout
+        )
+        try:
+            body = response.json()
+        except ValueError:
+            body = {}
+        result = {
+            "name": "korenet-api",
+            "path": path,
+            "ok": response.ok,
+            "http_status": response.status_code,
+            "body": body if response.ok else {},
+        }
+        if not response.ok:
+            result["error"] = f"KoreNet API returned HTTP {response.status_code}"
+            logging.error(
+                "ncd sync target rejected path=%s status=%d",
+                path,
+                response.status_code,
+            )
+        return result
+    except Exception as exc:
+        logging.error("ncd sync target unavailable path=%s error=%s", path, exc)
+        return {
+            "name": "korenet-api",
+            "path": path,
+            "ok": False,
+            "http_status": 0,
+            "body": {},
+            "error": str(exc),
+        }
 
 
 def _crm_api_get(path: str, timeout: int = 6) -> dict:
@@ -7316,7 +7995,7 @@ def _build_enterprise_passport(instrument: dict) -> dict:
 
 
 def _sync_instrument_to_onekore(instrument: dict):
-    """Push instrument data to KoreNet API instruments registry."""
+    """Notify KoreNet API after canonical instrument persistence."""
     omega = _omega_stamp(
         instrument.get("ncd_id", ""),
         float(instrument.get("amount", 0)),
@@ -7324,25 +8003,25 @@ def _sync_instrument_to_onekore(instrument: dict):
         instrument.get("isin", ""),
     )
     sovereign = build_instrument_sovereign_envelope(instrument, omega=omega)
-    payload = {
-        "instrument_type": "NCD",
-        "reference": instrument.get("ncd_id"),
-        "isin": instrument.get("isin"),
-        "name": f"NCD-{instrument.get('bank_name', '')}-{instrument.get('currency', '')}-{instrument.get('amount', '')}",
-        "currency": instrument.get("currency"),
-        "face_value": instrument.get("amount"),
-        "coupon_rate": instrument.get("coupon_rate"),
-        "maturity_date": instrument.get("maturity_date"),
-        "issuer": instrument.get("bank_name"),
-        "sovereign_certified": True,
-        "omega777_id": omega.get("omega777_id"),
-        "beneficiary_swift_code": instrument.get("beneficiary_swift_code"),
-        "beneficiary_routing_code": instrument.get("beneficiary_routing_code"),
-        "sovereign_tier_label": sovereign.get("sovereign_tier_label"),
-        "quantum_global_audit": sovereign.get("quantum_global_audit"),
-        "sovereign_apex_grade": sovereign.get("sovereign_apex_grade"),
-    }
-    return _korenet_api_post("/api/v1/instruments", payload)
+    instrument_id = instrument.get("ncd_id") or instrument.get("isin")
+    if not instrument_id:
+        return {
+            "name": "korenet-api",
+            "path": "/api/v1/crm/sync/ncd-instruments",
+            "ok": False,
+            "http_status": 0,
+            "body": {},
+            "error": "instrument has no ncd_id or isin",
+        }
+    return _korenet_api_post_checked(
+        "/api/v1/crm/sync/ncd-instruments",
+        {
+            "source": "ncd-portal",
+            "instrumentIds": [str(instrument_id)],
+            "omega777Id": omega.get("omega777_id"),
+            "sovereignTierLabel": sovereign.get("sovereign_tier_label"),
+        },
+    )
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -7503,7 +8182,7 @@ def api_nexus_quantum_sovereign_bulk():
         })
 
     with _registry_lock:
-        _save_registry(updated_instruments)
+        _save_registry(updated_instruments, allow_bulk=True)
 
     audited    = sum(1 for s in summary if not s.get("skipped"))
     complete   = sum(1 for s in summary if s.get("audit_complete"))
@@ -7542,7 +8221,7 @@ def api_sovereign_certify_all():
     )
 
     with _registry_lock:
-        _save_registry(result["instruments"])
+        _save_registry(result["instruments"], allow_bulk=True)
 
     synced_onekore = []
     for inst in result["instruments"]:
@@ -7655,30 +8334,53 @@ def api_onekore_sync():
     with _registry_lock:
         instruments = _load_registry()
 
-    synced, failed = [], []
+    synced, failed, targets = [], [], []
     for inst in instruments:
         try:
             result = _sync_instrument_to_onekore(inst)
-            if result:
+            targets.append(result)
+            if result.get("ok") is True:
                 synced.append(inst.get("ncd_id"))
             else:
-                failed.append(inst.get("ncd_id"))
+                failed.append(
+                    {
+                        "ncd_id": inst.get("ncd_id"),
+                        "error": result.get("error") or "KoreNet API did not acknowledge sync",
+                    }
+                )
         except Exception as e:
-            failed.append(f"{inst.get('ncd_id')}:{e}")
+            failed.append({"ncd_id": inst.get("ncd_id"), "error": str(e)})
 
-    _audit_log(
-        "ONEKORE_SYNC", "ncd-portal", {"synced": len(synced), "failed": len(failed)}
+    summary = build_sync_summary(
+        attempted=len(instruments),
+        succeeded=len(synced),
+        failures=failed,
+        targets=targets,
     )
 
-    return jsonify(
+    _audit_log(
+        "ONEKORE_SYNC",
+        "ncd-portal",
         {
-            "success": True,
             "synced": len(synced),
             "failed": len(failed),
-            "synced_ids": synced,
-            "failed_ids": failed,
-            "framework": "OneKore Universal Sync v7.7.7",
-        }
+            "synchronized": summary["synchronized"],
+        },
+    )
+
+    return (
+        jsonify(
+            {
+                "success": summary["success"],
+                "synchronized": summary["synchronized"],
+                "synced": len(synced),
+                "failed": len(failed),
+                "synced_ids": synced,
+                "failed_ids": failed,
+                "framework": "OneKore Universal Sync v7.7.7",
+            }
+        ),
+        sync_http_status(summary),
     )
 
 
