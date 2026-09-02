@@ -167,7 +167,11 @@ def test_execution_creates_only_named_pvc_and_patches_existing_deployment(monkey
         return completed(args, stdout="ok")
 
     monkeypatch.setattr(module, "run", fake_run)
-    monkeypatch.setattr(module, "verify_public", lambda: {host: {"/": 200} for host in module.HOSTS})
+    monkeypatch.setattr(
+        module,
+        "verify_public",
+        lambda: {host: dict(module.PUBLIC_EXPECTATIONS) for host in module.HOSTS},
+    )
     assert module.main() == 0
     output = json.loads(capsys.readouterr().out)
     assert output["status"] == "COMPLETED"
@@ -217,14 +221,46 @@ def test_public_verification_retries_transient_transport_failure(monkeypatch):
         calls.append((host, path))
         if len(calls) == 1:
             raise module.urllib.error.URLError("temporary failure")
-        marker = module.HOSTS[host] if path in {"/", "/documents"} else "ok"
-        return 200, marker
+        status = module.PUBLIC_EXPECTATIONS[path]
+        location = "/signin" if status == 303 else ""
+        return status, "authenticated access required", location
 
     monkeypatch.setattr(module, "http_get", fetch)
     monkeypatch.setattr(module.time, "sleep", lambda seconds: sleeps.append(seconds))
     evidence = module.verify_public()
     assert evidence["nbd.korenet.cloud"]["/"] == 200
     assert sleeps == [5]
+
+
+def test_public_verification_rejects_prelogin_disclosure(monkeypatch):
+    def fetch(_host, path):
+        status = module.PUBLIC_EXPECTATIONS[path]
+        location = "/signin" if status == 303 else ""
+        body = "Download Welcome Pack" if path == "/" else "authenticated access required"
+        return status, body, location
+
+    monkeypatch.setattr(module, "http_get", fetch)
+    try:
+        module.verify_public()
+    except RuntimeError as error:
+        assert "disclosed pre-login content" in str(error)
+    else:
+        raise AssertionError("pre-login welcome-pack disclosure was accepted")
+
+
+def test_public_verification_rejects_wrong_signin_redirect(monkeypatch):
+    def fetch(_host, path):
+        status = module.PUBLIC_EXPECTATIONS[path]
+        location = "/packs" if status == 303 else ""
+        return status, "authenticated access required", location
+
+    monkeypatch.setattr(module, "http_get", fetch)
+    try:
+        module.verify_public()
+    except RuntimeError as error:
+        assert "must redirect to /signin" in str(error)
+    else:
+        raise AssertionError("wrong pre-login redirect was accepted")
 
 
 def test_rollback_read_failure_is_evidence_and_still_attempts_created_pvc_cleanup(monkeypatch):

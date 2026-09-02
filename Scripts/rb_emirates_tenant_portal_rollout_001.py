@@ -22,14 +22,38 @@ CONTAINER = "portal"
 PVC = "korenet-portal-data"
 SECRET = "kore-security-secrets"
 SECRET_KEY = "ENCRYPTION_KEY"
-SOURCE_COMMIT = "965334b5bf5d46e44ba28055a7cffb3e26bf3fc2"
-TARGET_IMAGE = "korenetsacr.azurecr.io/korenet-portal@sha256:20fc09e241a708788de043e68fe99b180c7f905299870efb1bd973fbdab3a41e"
+SOURCE_COMMIT = "e810317199e0f6349cd8828064ca6d2cab0a3c35"
+TARGET_IMAGE = "korenetsacr.azurecr.io/korenet-portal@sha256:ad2a2bf22c1be1275c60e620211a59573c0c591b364f4f88d9a51d13c8c557e3"
 ROLLBACK_IMAGE = "korenetsacr.azurecr.io/korenet-portal@sha256:ffbb6b3d4b0af6f194d31b4a09c1abc0cd5e9d19349973c37d39d12b83d84de8"
 INGRESS_IP = "172.191.98.135"
 HOSTS = {
     "nbd.korenet.cloud": "Emirates NBD",
     "eib.korenet.cloud": "Emirates Islamic",
 }
+PUBLIC_EXPECTATIONS = {
+    "/": 200,
+    "/signin": 200,
+    "/intake": 200,
+    "/healthz": 200,
+    "/packs": 404,
+    "/documents": 303,
+    "/credentials": 303,
+    "/vault": 303,
+    "/payments": 303,
+    "/api/v1/health": 401,
+}
+FORBIDDEN_PUBLIC_TERMS = (
+    "welcome pack",
+    "all corridors",
+    "rails posture",
+    "tenant rails",
+    "vault pairing",
+    "client_credentials",
+    "private rails credentials",
+    "pending_bank_credentials",
+    "bootstrap mode",
+    "vz-bootstrap",
+)
 
 
 def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None:
@@ -138,39 +162,61 @@ def verify_dns() -> dict[str, list[str]]:
     return evidence
 
 
-def http_get(host: str, path: str) -> tuple[int, str]:
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001, ANN201
+        return None
+
+
+def http_get(host: str, path: str) -> tuple[int, str, str]:
     request = urllib.request.Request(
         f"https://{host}{path}", headers={"User-Agent": "KoreNet-Emirates-Portal-Rollout/1.0"}
     )
     try:
-        with urllib.request.urlopen(request, timeout=20) as response:
-            return int(response.status), response.read().decode("utf-8", errors="replace")
+        with urllib.request.build_opener(NoRedirect).open(request, timeout=20) as response:
+            return (
+                int(response.status),
+                response.read().decode("utf-8", errors="replace"),
+                response.headers.get("Location", ""),
+            )
     except urllib.error.HTTPError as error:
-        return int(error.code), error.read().decode("utf-8", errors="replace")
+        return (
+            int(error.code),
+            error.read().decode("utf-8", errors="replace"),
+            error.headers.get("Location", ""),
+        )
 
 
 def verify_public() -> dict[str, dict[str, int]]:
     evidence: dict[str, dict[str, int]] = {}
-    for host, marker in HOSTS.items():
+    for host in HOSTS:
         host_evidence: dict[str, int] = {}
-        for path in ("/", "/healthz", "/intake", "/documents"):
+        for path, expected_status in PUBLIC_EXPECTATIONS.items():
             last_error = ""
             status = 0
             body = ""
+            location = ""
             for attempt in range(1, 6):
                 try:
-                    status, body = http_get(host, path)
-                    if status == 200:
+                    status, body, location = http_get(host, path)
+                    if status == expected_status:
                         break
                     last_error = f"HTTP {status}"
                 except (OSError, urllib.error.URLError) as error:
                     last_error = str(error)
                 if attempt < 5:
                     time.sleep(5)
-            if status != 200:
-                raise RuntimeError(f"{host}{path} failed after 5 attempts: {last_error}")
-            if path in {"/", "/documents"} and marker not in body:
-                raise RuntimeError(f"{host}{path} did not contain tenant marker {marker}")
+            if status != expected_status:
+                raise RuntimeError(
+                    f"{host}{path} expected HTTP {expected_status}, got {status} "
+                    f"after 5 attempts: {last_error}"
+                )
+            if status == 303 and location != "/signin":
+                raise RuntimeError(f"{host}{path} must redirect to /signin; observed {location!r}")
+            if status == 200:
+                lowered = body.lower()
+                leaked = [term for term in FORBIDDEN_PUBLIC_TERMS if term in lowered]
+                if leaked:
+                    raise RuntimeError(f"{host}{path} disclosed pre-login content: {leaked}")
             host_evidence[path] = status
         evidence[host] = host_evidence
     return evidence

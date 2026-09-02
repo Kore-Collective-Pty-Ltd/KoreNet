@@ -27,8 +27,8 @@ parameters:
   namespace: { required: true, exact: korenet }
   deployment: { required: true, exact: korenet-portal }
   container: { required: true, exact: portal }
-  image: { required: true, exact: "korenetsacr.azurecr.io/korenet-portal@sha256:20fc09e241a708788de043e68fe99b180c7f905299870efb1bd973fbdab3a41e" }
-  sourceCommit: { required: true, exact: "965334b5bf5d46e44ba28055a7cffb3e26bf3fc2" }
+  image: { required: true, exact: "korenetsacr.azurecr.io/korenet-portal@sha256:ad2a2bf22c1be1275c60e620211a59573c0c591b364f4f88d9a51d13c8c557e3" }
+  sourceCommit: { required: true, exact: "e810317199e0f6349cd8828064ca6d2cab0a3c35" }
   rollbackImage: { required: true, exact: "korenetsacr.azurecr.io/korenet-portal@sha256:ffbb6b3d4b0af6f194d31b4a09c1abc0cd5e9d19349973c37d39d12b83d84de8" }
   rollbackOnFailure: { required: true, exact: true }
   executionIntentObject: { required: true, type: object, nullable: false }
@@ -44,7 +44,8 @@ execution:
   - create only korenet/korenet-portal-data when absent
   - preserve the existing pod template and strategically merge the target image, intake environment, PVC mount, and volume
   - wait for rollout and verify the immutable target image remains selected
-  - verify /, /healthz, /intake, and /documents for both Emirates hosts
+  - verify the anonymous 200/303/401/404 route matrix for both Emirates hosts without following redirects
+  - reject rollout success if public pages disclose welcome packs, rails, credentials, vaults, or bootstrap identity
 
 rollback:
   automatic: true
