@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 
 export const ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID =
   'RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001';
@@ -11,12 +11,12 @@ export type AllAccountUnificationResult = {
   stderrTail: string;
 };
 
-export function dispatchAllAccountUnificationOrchestratorRunbook(
+export async function dispatchAllAccountUnificationOrchestratorRunbook(
   correlationId: string,
   confirmationPhrase: string,
   runbookId: string,
   parameters: Record<string, unknown>,
-): AllAccountUnificationResult {
+): Promise<AllAccountUnificationResult> {
   if (runbookId !== ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID) {
     return { status: 'FAILED', exitCode: 2, stdoutTail: '', stderrTail: 'runbookId mismatch' };
   }
@@ -42,24 +42,37 @@ export function dispatchAllAccountUnificationOrchestratorRunbook(
     'Scripts',
     'rb_all_account_unification_orchestrator_001.py',
   );
-  const processResult = spawnSync('python', [scriptPath], {
-    encoding: 'utf8',
-    timeout: 180_000,
-    env: {
-      ...process.env,
-      KORENET_RUNBOOK_ID: runbookId,
-      KORENET_CORRELATION_ID: correlationId,
-      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
-      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
-    },
+  const processResult = await new Promise<{ exitCode: number | null; stdout: string; stderr: string }>((resolve) => {
+    const child = spawn('python', [scriptPath], {
+      timeout: 180_000,
+      env: {
+        ...process.env,
+        KORENET_RUNBOOK_ID: runbookId,
+        KORENET_CORRELATION_ID: correlationId,
+        KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+        KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      },
+    });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk: Buffer) => {
+      stdout = (stdout + chunk.toString('utf8')).slice(-8000);
+    });
+    child.stderr.on('data', (chunk: Buffer) => {
+      stderr = (stderr + chunk.toString('utf8')).slice(-3000);
+    });
+    child.on('error', (error) => {
+      stderr = (stderr + error.message).slice(-3000);
+    });
+    child.on('close', (exitCode) => resolve({ exitCode, stdout, stderr }));
   });
-  const output = String(processResult.stdout ?? '');
-  let status: AllAccountUnificationResult['status'] = processResult.status === 0 ? 'COMPLETED' : 'FAILED';
-  if (processResult.status === 0 && output.includes('"status": "DRY_RUN"')) status = 'DRY_RUN';
+  const output = processResult.stdout;
+  let status: AllAccountUnificationResult['status'] = processResult.exitCode === 0 ? 'COMPLETED' : 'FAILED';
+  if (processResult.exitCode === 0 && output.includes('"status": "DRY_RUN"')) status = 'DRY_RUN';
   return {
     status,
-    exitCode: processResult.status,
-    stdoutTail: output.slice(-8000),
-    stderrTail: String(processResult.stderr ?? processResult.error?.message ?? '').slice(-3000),
+    exitCode: processResult.exitCode,
+    stdoutTail: output,
+    stderrTail: processResult.stderr,
   };
 }
