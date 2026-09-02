@@ -65,6 +65,8 @@ spec:
         - capitec.korenet.cloud
         - capitec-business.korenet.cloud
         - rmb.korenet.cloud
+        - nbd.korenet.cloud
+        - eib.korenet.cloud
       secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud leaf + intermediate
   rules:
     - host: korenet.cloud
@@ -214,6 +216,29 @@ spec:
                 port:
                   number: 80
     - host: rmb.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    # Emirates tenants use the same authenticated portal runtime. Explicit
+    # ownership keeps their same-origin /api/portal and /api/sentinel routes
+    # away from the wildcard KoreNet API ingress.
+    - host: nbd.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: eib.korenet.cloud
       http:
         paths:
           - path: /
