@@ -167,7 +167,7 @@ def fake_graph(state, fail_verification=False):
             return {"value": [] if hidden else state["owners"]}
         if path.endswith("/owners/$ref") and method == "POST":
             state["owners"].append({"id": MODULE.EXECUTOR_SP_OBJECT_ID})
-            state["hidden_reads"] = 2 if fail_verification else 0
+            state["hidden_reads"] = 100 if fail_verification else 0
             return None
         if "/owners/" in path and method == "DELETE":
             if not state["owners"]:
@@ -229,6 +229,19 @@ def test_execute_is_idempotent(monkeypatch):
     second = MODULE.execute("22222222-2222-4222-8222-222222222222", False)
 
     assert first["status"] == second["status"] == "VERIFIED"
+    assert len(state["assignments"]) == 1
+    assert len(state["owners"]) == 1
+
+
+def test_execute_waits_for_graph_eventual_consistency(monkeypatch):
+    state = graph_state()
+    state["hidden_reads"] = 2
+    allow_execution(monkeypatch)
+    monkeypatch.setattr(MODULE, "graph_json", fake_graph(state))
+
+    result = MODULE.execute("11111111-1111-4111-8111-111111111111", False)
+
+    assert result["status"] == "VERIFIED"
     assert len(state["assignments"]) == 1
     assert len(state["owners"]) == 1
 
@@ -314,6 +327,18 @@ def test_verification_failure_rolls_back_created_authority(monkeypatch):
     assert state["deleted"] == ["owner", "assignment"]
     assert state["assignments"] == []
     assert state["owners"] == []
+
+
+def test_assignment_delete_404_is_idempotent(monkeypatch):
+    monkeypatch.setattr(
+        MODULE,
+        "graph_json",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            MODULE.BootstrapError("Graph DELETE failed (404): absent")
+        ),
+    )
+
+    MODULE.remove_assignment("already-absent")
 
 
 def test_timeout_after_assignment_commit_is_reconciled(monkeypatch):
