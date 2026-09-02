@@ -12,6 +12,7 @@ function build() {
     deployment: 'mcp-runbook-executor',
     container: 'mcp-runbook-executor',
     previousImage: DIGEST_A,
+    previousRestartMarker: '11111111-1111-4111-8111-111111111111',
     targetImage: DIGEST_B,
   });
 }
@@ -63,14 +64,27 @@ describe('executor self-rollout Job', () => {
     expect(script).not.toContain('trap rollback ERR');
     expect(script).toContain('rollout_failed()');
     expect(script).toContain('set image "deployment/$TARGET_DEPLOYMENT" "$TARGET_CONTAINER=$TARGET_IMAGE" || rollout_failed');
+    expect(script).toContain('korenet.cloud/self-rollout-id');
+    expect(script).toContain('"$CORRELATION_ID"');
+    expect(script).toContain('restore_restart_marker');
     expect(script).toContain('rollout status');
     expect(script).toContain('test "$ACTUAL_IMAGE" = "$TARGET_IMAGE" || rollout_failed');
+    expect(script).toContain('test "$ACTUAL_RESTART_MARKER" = "$CORRELATION_ID" || rollout_failed');
+    expect(container.env).toContainEqual({
+      name: 'PREVIOUS_RESTART_MARKER',
+      value: '11111111-1111-4111-8111-111111111111',
+    });
+    expect(container.env).toContainEqual({
+      name: 'CORRELATION_ID',
+      value: '5cfe564e-404c-4a19-b73e-421d8fb91758',
+    });
   });
 
   it.each([
     ['mutable previous image', { previousImage: 'korenetsacr.azurecr.io/mcp/runbook-executor:latest' }],
     ['mutable target image', { targetImage: 'korenetsacr.azurecr.io/mcp/runbook-executor:latest' }],
     ['invalid namespace', { namespace: 'KORENET_COPILOT' }],
+    ['invalid previous restart marker', { previousRestartMarker: 'not-a-uuid' }],
     ['invalid correlation ID', { correlationId: 'not-a-uuid' }],
   ])('rejects %s', (_label, override) => {
     expect(() => buildSelfRolloutJob({
@@ -79,6 +93,7 @@ describe('executor self-rollout Job', () => {
       deployment: 'mcp-runbook-executor',
       container: 'mcp-runbook-executor',
       previousImage: DIGEST_A,
+      previousRestartMarker: '',
       targetImage: DIGEST_B,
       ...override,
     })).toThrow();
