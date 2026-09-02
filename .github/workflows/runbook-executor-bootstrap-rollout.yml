@@ -158,6 +158,7 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mcp-catalog-sync.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-kcm1-frontend-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korevaults-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-default-korenet-api-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-omegafinal-product-fabric-consumers.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-infrastructure-events-teams-dispatcher.yaml
@@ -175,6 +176,21 @@ jobs:
           test "$(kubectl auth can-i patch deployments.apps/korenet-portal \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "yes"
+          test "$(kubectl auth can-i create poddisruptionbudgets.policy \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet-copilot)" = "yes"
+          test "$(kubectl auth can-i create certificates.cert-manager.io \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet-copilot)" = "yes"
+          test "$(kubectl auth can-i patch poddisruptionbudgets.policy/mcp-korevaults \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet-copilot)" = "yes"
+          test "$(kubectl auth can-i patch certificates.cert-manager.io/mcp-korevaults-client \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet-copilot)" = "yes"
+          test "$(kubectl auth can-i patch ingresses.networking.k8s.io/mcp-korevaults \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet-copilot)" = "yes"
           test "$(kubectl auth can-i patch deployments.apps/emirates-bank-edge \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "no"
