@@ -26,6 +26,7 @@ PORTAL_APP_ID = "806affba-91cf-427b-b5bd-2442e24b4961"
 PORTAL_APP_OBJECT_ID = "96d81e5d-0a57-4d1a-8c57-5e52ae092b04"
 GRAPH_APP_ID = "00000003-0000-0000-c000-000000000000"
 GRAPH_ROLE_VALUE = "Application.ReadWrite.OwnedBy"
+ALLOWED_COEXISTING_GRAPH_ROLES = frozenset({"User.Read.All"})
 EXPECTED_CONFIRMATION = (
     "CONFIRM RUNBOOK EXECUTION: RB-EXECUTOR-GRAPH-AUTHORIZATION-BOOTSTRAP-001"
 )
@@ -262,6 +263,8 @@ def current_state(
         for assignment in assignments
         if assignment.get("resourceId") == graph_principal["id"]
         and assignment.get("appRoleId") != role_id
+        and role_values.get(assignment.get("appRoleId"))
+        not in ALLOWED_COEXISTING_GRAPH_ROLES
     }
     if unexpected_graph_roles:
         raise BootstrapError(
