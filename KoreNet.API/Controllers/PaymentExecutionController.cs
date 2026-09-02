@@ -124,16 +124,12 @@ namespace KoreNet.API.Controllers
                 return NotFound(new { success = false, error = "Original payment not found", paymentId = request.OriginalPaymentId });
             }
 
-            return Ok(new
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
             {
-                success = true,
-                refundId = $"RF-{Guid.NewGuid():N}"[..16].ToUpperInvariant(),
+                success = false,
                 originalPaymentId = request.OriginalPaymentId,
-                refundAmount = request.RefundAmount,
-                reason = request.Reason,
-                status = "REFUND_ACCEPTED",
-                service = "PaymentExecution",
-                timestamp = DateTime.UtcNow,
+                error = "refund_provider_unavailable",
+                detail = "No acknowledgement-capable refund or reversal provider is registered for this route."
             });
         }
         /// <summary>
