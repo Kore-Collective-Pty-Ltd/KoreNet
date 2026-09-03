@@ -127,6 +127,9 @@ COPY config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001.yaml ./config/runbo
 COPY Scripts/rb_omegafinal_product_fabric_consumers_rollout_001.py ./Scripts/rb_omegafinal_product_fabric_consumers_rollout_001.py
 COPY config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001.yaml
 COPY services/shared/omegafinal_product_fabric.v1.json ./services/shared/omegafinal_product_fabric.v1.json
+COPY Scripts/rb_emirates_tenant_ingress_rollout_001.py ./Scripts/rb_emirates_tenant_ingress_rollout_001.py
+COPY Infrastructure/k8s/korenet-portal/ingress.yaml ./Infrastructure/k8s/korenet-portal/ingress.yaml
+COPY config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml ./config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml
 
 # Stage 2: Runtime
 FROM node:20-bookworm-slim AS runtime
