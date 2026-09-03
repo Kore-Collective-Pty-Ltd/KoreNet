@@ -46,7 +46,9 @@ MANIFEST = (
     / "ingress.yaml"
 )
 SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
-PUBLIC_VERIFY_ATTEMPTS = 6
+# The production ingress controller took 86 seconds to complete a reload during
+# the first governed rollout. Keep this bounded at 120 seconds between probes.
+PUBLIC_VERIFY_ATTEMPTS = 25
 PUBLIC_VERIFY_DELAY_SECONDS = 5
 
 

@@ -66,6 +66,11 @@ publicExpectations:
     - /api/portal/favorites
   expectedStatus: 401
   redirectsForbidden: true
+  boundedConvergence:
+    attempts: 25
+    delaySeconds: 5
+    maximumSleepSeconds: 120
+    measuredNginxReloadSeconds: 86
   forbiddenDisclosures:
     - welcome pack
     - payment rail
@@ -83,6 +88,7 @@ verification:
   - serverSideDryRun
   - exactIngressSnapshotRollback
   - bothHostsProtectedPublicResponses
+  - boundedIngressControllerConvergence
 
 implementation:
   executionPath: python-script
