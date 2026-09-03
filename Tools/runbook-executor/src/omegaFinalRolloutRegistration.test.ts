@@ -1,0 +1,49 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
+  MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
+  MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
+} from './omegaFinalRolloutRunbook';
+
+describe('OmegaFinal rollout registration', () => {
+  const index = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
+
+  test.each([
+    [
+      FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
+      'config/runbooks/RB-FASTAPI-AUTONOMY-OMEGAFINAL-ROLLOUT-001.yaml',
+      'FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID',
+    ],
+    [
+      MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
+      'config/runbooks/RB-MCP-GOLIVE-SCOPE-ROLLOUT-001.yaml',
+      'MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID',
+    ],
+    [
+      MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
+      'config/runbooks/RB-MCP-GITHUB-ROLLOUT-001.yaml',
+      'MCP_GITHUB_ROLLOUT_RUNBOOK_ID',
+    ],
+  ])('registers and dispatches %s', (_runbookId, specPath, marker) => {
+    expect(index).toContain(`runbookId: ${marker}`);
+    expect(index).toContain(`specPath: '${specPath}'`);
+    expect(index).toContain("executionPath: 'in-process-exact-target-rollout'");
+    expect(index).toContain("registrationStatus: 'ACTIVE'");
+    expect(index).toContain("implementationStatus: 'READY'");
+    expect(index).toContain('dispatchOmegaFinalRolloutRunbook(');
+  });
+
+  test('keeps both runbooks behind arming and execution-intent gates', () => {
+    for (const marker of [
+      'FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID',
+      'MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID',
+      'MCP_GITHUB_ROLLOUT_RUNBOOK_ID',
+    ]) {
+      const registration = index.slice(index.indexOf(`runbookId: ${marker}`));
+      expect(registration.slice(0, 1_800)).toContain('eligibleOnlyAfterArming: true');
+      expect(registration.slice(0, 1_800)).toContain('executionIntentRequired: true');
+      expect(registration.slice(0, 1_800)).toContain('movesMoney: false');
+    }
+  });
+});
