@@ -206,7 +206,7 @@ def create_block(data: Dict[str, Any]) -> Dict[str, Any]:
     previous_block = get_block(block_count - 1) if block_count > 0 else None
     previous_hash = previous_block["hash"] if previous_block else "0" * 64
     block_index = block_count
-    timestamp = datetime.now(timezone.utc).isoformat() + "Z"
+    timestamp = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     
     block_data = {
         "index": block_index,
@@ -261,7 +261,7 @@ async def anchor_transaction(request: AnchorRequest):
             "beneficiary": request.beneficiary,
             "metadata": request.metadata or {},
             "artifacts": request.artifacts or [],
-            "anchoredAt": datetime.now(timezone.utc).isoformat() + "Z"
+            "anchoredAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         }
         
         # Create block with anchor data
@@ -332,7 +332,7 @@ async def broadcast_anchor(request: BroadcastRequest):
         for network in request.targetNetworks:
             broadcast_results[network] = {
                 "status": "confirmed",
-                "confirmedAt": datetime.now(timezone.utc).isoformat() + "Z",
+                "confirmedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                 "networkTxId": f"{network}-{uuid.uuid4().hex[:16]}"
             }
         
@@ -340,7 +340,7 @@ async def broadcast_anchor(request: BroadcastRequest):
             "success": True,
             "anchorHash": request.anchorHash,
             "broadcasts": broadcast_results,
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
+            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         }
     except HTTPException:
         raise
@@ -382,7 +382,7 @@ async def chain_status():
         "totalAnchors": get_anchor_count(),
         "mode": os.getenv("BLOCKCHAIN_MODE", "PRODUCTION"),
         "redisConnected": redis_client is not None,
-        "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
+        "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     }
 
 
@@ -401,7 +401,7 @@ async def validate_integrity():
     return {
         "isValid": is_valid,
         "blockHeight": get_block_count(),
-        "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
+        "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     }
 
 
@@ -420,7 +420,7 @@ async def add_audit_event(request: AuditEventRequest):
             "description": request.description,
             "status": request.status,
             "metadata": request.metadata or {},
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
+            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         }
         
         block = create_block(audit_event)
