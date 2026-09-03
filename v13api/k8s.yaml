@@ -1,5 +1,20 @@
 ﻿---
 apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: v13api-config
+  namespace: default
+data:
+  KORENET_V13_BANK_REGISTRY_PATH: /app/config/accounts/correspondent-index.json
+  KORENET_V13_ROUTING_ENDPOINT: ""
+  KORENET_V13_SANCTIONS_ENDPOINT: ""
+  KORENET_V13_REGULATORY_ENDPOINT: ""
+  KORENET_V13_CONNECTOR_CATALOG_ENDPOINT: ""
+  KORENET_V13_WORKFLOW_ENDPOINT: ""
+  KORENET_V13_WORKFLOW_DEFINITION_ID: ""
+  KORENET_V13_UPSTREAM_TIMEOUT_S: "20"
+---
+apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: v13api-sa
@@ -60,8 +75,8 @@ spec:
               app: v13api
       containers:
         - name: v13api
-          image: korenetsacr.azurecr.io/v13api:latest
-          imagePullPolicy: Always
+          image: ${V13_IMAGE}
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8080
@@ -72,6 +87,8 @@ spec:
             capabilities:
               drop: ["ALL"]
           envFrom:
+            - configMapRef:
+                name: v13api-config
             - secretRef:
                 name: korenet-secrets
                 optional: false
@@ -92,7 +109,7 @@ spec:
             timeoutSeconds: 5
           readinessProbe:
             httpGet:
-              path: /health
+              path: /readyz
               port: 8080
             initialDelaySeconds: 10
             periodSeconds: 10

@@ -30,11 +30,17 @@ def _handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"access_token": "tok", "expires_in": 1800})
     if request.url.path.endswith("/za/pb/v1/accounts"):
         assert request.headers["Authorization"] == "Bearer tok"
+        assert request.headers["x-api-key"] == "apikey"
         return httpx.Response(200, json={"data": {"accounts": [{"accountId": "A1"}]}})
     if request.url.path.endswith("/balance"):
         return httpx.Response(200, json={"data": {"currentBalance": 100.0}})
     if request.url.path.endswith("/transactions"):
         return httpx.Response(200, json={"data": {"transactions": []}})
+    if request.url.path.endswith("/profiles/P1/accounts/A1/beneficiaries"):
+        return httpx.Response(
+            200,
+            json={"data": [{"beneficiaryId": "B1", "accountNumber": "1234"}]},
+        )
     return httpx.Response(404, json={"error": "not found"})
 
 
@@ -72,6 +78,12 @@ def test_get_balance_and_transactions():
         c.get_transactions("A1", "2026-01-01", "2026-02-01")["data"]["transactions"]
         == []
     )
+
+
+def test_get_beneficiaries_uses_official_profile_account_path():
+    c = _client()
+    result = c.get_beneficiaries("P1", "A1")
+    assert result["data"][0]["beneficiaryId"] == "B1"
 
 
 def test_missing_credentials_fails_closed():
