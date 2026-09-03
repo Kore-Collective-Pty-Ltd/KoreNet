@@ -101,7 +101,7 @@ describe('executeFnbKoreCollectiveR25m', () => {
       vaultId: FNB_KORE_COLLECTIVE_SOURCE_VAULT_ID,
       expectedTreasuryAccountId: FNB_KORE_COLLECTIVE_TREASURY_ACCOUNT_ID,
       expectedCorporateAccountId: FNB_KORE_COLLECTIVE_CORPORATE_ACCOUNT_ID,
-      amount: FNB_KORE_COLLECTIVE_AMOUNT,
+      amount: 25000000,
       currency: 'ZAR',
       reference: FNB_KORE_COLLECTIVE_REFERENCE,
       idempotencyKey: correlationId,

@@ -187,7 +187,7 @@ export async function executeFnbKoreCollectiveR25m(
         vaultId: FNB_KORE_COLLECTIVE_SOURCE_VAULT_ID,
         expectedTreasuryAccountId: FNB_KORE_COLLECTIVE_TREASURY_ACCOUNT_ID,
         expectedCorporateAccountId: FNB_KORE_COLLECTIVE_CORPORATE_ACCOUNT_ID,
-        amount: FNB_KORE_COLLECTIVE_AMOUNT,
+        amount: Number(FNB_KORE_COLLECTIVE_AMOUNT),
         currency: 'ZAR',
         reference: FNB_KORE_COLLECTIVE_REFERENCE,
         idempotencyKey: correlationId,
@@ -197,7 +197,11 @@ export async function executeFnbKoreCollectiveR25m(
     },
   );
   if (response.status < 200 || response.status >= 300) {
-    throw new Error(`FNB Kore Collective bound transfer failed with HTTP ${response.status}`);
+    const detail = response.body.replace(/\s+/g, ' ').trim().slice(0, 500);
+    throw new Error(
+      `FNB Kore Collective bound transfer failed with HTTP ${response.status}`
+      + (detail ? `: ${detail}` : ''),
+    );
   }
   const result = parseResponse(response.body);
   if (result['success'] !== true || result['status'] !== 'COMPLETED' || result['flowId'] !== correlationId) {
