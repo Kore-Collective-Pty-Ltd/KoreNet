@@ -69,7 +69,7 @@ spec:
         - name: AUTH_ALLOW_ALL_M365_USERS
           value: "false"
         - name: AUTH_BYPASS_PATHS
-          value: "/health,/health/live,/health/ready,/api/apex/integration-status"
+          value: "/health,/health/live,/health/ready,/api/apex/integration-status,/,/course,/paths,/catalogue,/prospectus,/api/academy/status,/api/academy/catalogue,/api/academy/recommend,/api/academy/paths"
         - name: AUTH_ALLOWED_M365_DOMAINS
           value: "korenet.cloud,korecollective.co.za,korenet.vip,korechain.cloud"
         # Fleet heartbeat / event identity for the academy domain events.
