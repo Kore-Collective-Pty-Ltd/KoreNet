@@ -1,0 +1,101 @@
+"""Configuration for the FNB sovereign edge.
+
+All credentials come from the environment (projected from Azure Key Vault via
+the CSI driver in-cluster) — NEVER hardcoded.
+
+The transport rules mirror ``FnbApiCredentialResolver.EnsureTransportSecurityConfigured``
+in KoreNet.API exactly: FNB admits an origin either by an FNB-issued client
+certificate (mutual TLS) or by an AP/ASN it has explicitly allowlisted. OAuth is
+mandatory for both paths. If neither transport path is provisioned the edge
+fails closed and refuses to forward — it never degrades to plain TLS and never
+fabricates a response.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+
+
+def _env(*names: str, default: str = "") -> str:
+    """First non-empty value across accepted aliases, matching the .NET resolver."""
+    for name in names:
+        value = os.environ.get(name, "").strip()
+        if value:
+            return value
+    return default
+
+
+@dataclass(frozen=True)
+class FnbEdgeConfig:
+    client_id: str
+    client_secret: str
+    transport_cert_pfx_base64: str
+    transport_cert_password: str
+    trusted_topology: bool
+    ap_number: str
+    api_base: str
+    auth_url: str
+    timeout_s: float
+
+    @property
+    def oauth_credentials_present(self) -> bool:
+        return bool(self.client_id and self.client_secret)
+
+    @property
+    def transport_certificate_configured(self) -> bool:
+        return bool(self.transport_cert_pfx_base64)
+
+    @property
+    def trusted_topology_configured(self) -> bool:
+        return self.trusted_topology and bool(self.ap_number)
+
+    @property
+    def transport_configured(self) -> bool:
+        """Either transport path satisfies FNB; neither means fail closed."""
+        return self.transport_certificate_configured or self.trusted_topology_configured
+
+    @property
+    def ready(self) -> bool:
+        return self.transport_configured and self.oauth_credentials_present
+
+    def unmet_requirements(self) -> list[str]:
+        """Human-readable gaps, for /readyz and refusal responses. No secret values."""
+        gaps: list[str] = []
+        if not self.transport_configured:
+            gaps.append(
+                "transport authentication not provisioned: supply the FNB-issued "
+                "client certificate as base64 PKCS#12 (FNB-TRANSPORT-CERT-PFX with "
+                "FNB-TRANSPORT-CERT-PASSWORD), or set FNB_TRUSTED_TOPOLOGY=true with "
+                "the KORENET_AP_NUMBER that FNB allowlisted"
+            )
+        if not self.oauth_credentials_present:
+            gaps.append("OAuth client credentials not provisioned (FNB_CLIENT_ID/FNB_CLIENT_SECRET)")
+        return gaps
+
+
+def _truthy(value: str) -> bool:
+    return value.lower() in {"1", "true", "yes", "on"}
+
+
+def load_config() -> FnbEdgeConfig:
+    """Load from the environment. Missing secrets yield empty values so the
+    service still starts and serves /health, but /readyz is 503 and every proxy
+    call is refused until credentials are projected."""
+    return FnbEdgeConfig(
+        client_id=_env("FNB_CLIENT_ID", "FnbApi__ClientId"),
+        client_secret=_env("FNB_CLIENT_SECRET", "FnbApi__ClientSecret"),
+        transport_cert_pfx_base64=_env(
+            "FNB_TRANSPORT_CERT_PFX_BASE64",
+            "FnbApi__TransportCertificatePfxBase64",
+        ),
+        transport_cert_password=_env(
+            "FNB_TRANSPORT_CERT_PASSWORD",
+            "FnbApi__TransportCertificatePassword",
+        ),
+        trusted_topology=_truthy(_env("FNB_TRUSTED_TOPOLOGY", "FnbApi__TrustedTopology")),
+        ap_number=_env("KORENET_AP_NUMBER", "KORENET_ASN"),
+        api_base=_env("FNB_API_BASE", default="https://api.fnb.co.za").rstrip("/"),
+        auth_url=_env("FNB_AUTH_URL", default="https://api.fnb.co.za/oauth2/token"),
+        timeout_s=float(_env("FNB_TIMEOUT_S", default="30")),
+    )
