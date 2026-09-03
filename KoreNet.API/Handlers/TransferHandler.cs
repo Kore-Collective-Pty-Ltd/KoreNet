@@ -448,6 +448,18 @@ namespace KoreNet.API.Handlers
                     };
                 }
 
+                var acknowledged = blockchainResult.Success &&
+                    (!string.IsNullOrWhiteSpace(blockchainResult.BlockchainTxId) ||
+                     !string.IsNullOrWhiteSpace(blockchainResult.TransactionHash) ||
+                     !string.IsNullOrWhiteSpace(blockchainResult.TransactionId));
+                if (!acknowledged)
+                {
+                    blockchainResult.Success = false;
+                    if (string.IsNullOrWhiteSpace(blockchainResult.Error))
+                        blockchainResult.Error = "Blockchain transfer was not acknowledged.";
+                    return blockchainResult;
+                }
+
                 await _vaultHandler.UpdateBalanceAsync(request.FromVaultId, -request.Amount);
 
                 await _auditTrail.LogAsync("CryptoTransferCompleted", new
