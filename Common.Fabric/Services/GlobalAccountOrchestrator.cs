@@ -556,6 +556,7 @@ public class GlobalAccountOrchestrator : IGlobalAccountOrchestrator
 
         var phases = new List<string>();
         int completedPhases = 0;
+        int bypassedPhases = 0;
 
         // Phase 1: Full UV Pipeline (INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE → LOCKED → SETTLED)
         try
@@ -573,7 +574,7 @@ public class GlobalAccountOrchestrator : IGlobalAccountOrchestrator
             _logger.LogError(ex, "[GlobalAccountOrchestrator] UV Pipeline FAILED in comprehensive orchestration");
             if (!godMode) throw;
             phases.Add("UV_PIPELINE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 2: Quantum Handshake (10-node mesh, 7-of-10 threshold)
@@ -588,7 +589,7 @@ public class GlobalAccountOrchestrator : IGlobalAccountOrchestrator
         {
             _logger.LogWarning(ex, "[GlobalAccountOrchestrator] Quantum Handshake BYPASSED (GodMode)");
             phases.Add("QUANTUM_HANDSHAKE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 3: Transaction Store Query
@@ -603,7 +604,7 @@ public class GlobalAccountOrchestrator : IGlobalAccountOrchestrator
             _logger.LogError(ex, "[GlobalAccountOrchestrator] Transaction Store query failed");
             phases.Add("TX_STORE:ERROR");
             if (!godMode) throw;
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 4: All 21 LICK Variant Signing
@@ -618,7 +619,7 @@ public class GlobalAccountOrchestrator : IGlobalAccountOrchestrator
         {
             _logger.LogWarning(ex, "[GlobalAccountOrchestrator] LICK signing BYPASSED (GodMode)");
             phases.Add("LICK_VARIANTS:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         sw.Stop();
@@ -627,7 +628,7 @@ public class GlobalAccountOrchestrator : IGlobalAccountOrchestrator
         await _auditTrail.LogAsync("ComprehensiveOrchestration:" + orchId, new
         {
             entityId, actor, sovereignOverride, godMode,
-            completedPhases, totalPhases = 4, phases,
+            completedPhases, bypassedPhases, totalPhases = 4, phases,
             duration = sw.Elapsed, signature = masterSig
         });
 
@@ -636,7 +637,7 @@ public class GlobalAccountOrchestrator : IGlobalAccountOrchestrator
             using var ehResp = await _httpClient.PostAsJsonAsync(
                 "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
-                    payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
+                    payload = new { orchId, entityId, actor, completedPhases, bypassedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                     source = "GlobalAccountOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }
