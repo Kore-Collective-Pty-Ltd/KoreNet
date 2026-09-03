@@ -64,6 +64,9 @@ describe('Emirates tenant ingress rollout registration', () => {
     );
     const workflow = read('.github/workflows/runbook-executor-bootstrap-rollout.yml');
     expect(spec).toContain('automaticExactSnapshotRollback: true');
+    expect(spec).toContain('additiveOnly: true');
+    expect(spec).toContain('preservesUnrelatedLiveIngressState: true');
+    expect(spec).toContain('readyEndpointSliceAfterMutation');
     expect(spec).toContain('expectedStatus: 401');
     expect(rbac).toContain('resourceNames: ["korenet-portal"]');
     expect(rbac).not.toMatch(/resources: \["secrets"|"deployments"|"services"/);
