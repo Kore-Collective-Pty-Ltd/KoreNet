@@ -12,6 +12,9 @@ def test_root_renders_all_canonical_panels():
     assert response.status_code == 200
     for label in (
         b"Markets",
+        b"Signals",
+        b"Trunks",
+        b"Lights",
         b"Orders",
         b"Positions",
         b"Risk",
@@ -22,6 +25,26 @@ def test_root_renders_all_canonical_panels():
         b"Audit",
     ):
         assert label in response.data
+
+
+def test_panel_contracts_include_operational_signal_surfaces():
+    client = create_app(register_security=False).test_client()
+    body = client.get("/api/panels").get_json()
+
+    assert [panel["key"] for panel in body["panels"]] == [
+        "markets",
+        "signals",
+        "trunks",
+        "lights",
+        "orders",
+        "positions",
+        "risk",
+        "custody",
+        "tokenization",
+        "mint-proposals",
+        "settlement",
+        "audit",
+    ]
 
 
 def test_health_declares_no_financial_execution():

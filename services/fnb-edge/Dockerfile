@@ -1,12 +1,16 @@
 # FNB sovereign edge — egress point for FNB traffic.
+# Context is this directory, not services/ — the parent holds ~47k files and
+# stalls the ACR client while packing.
 #   az acr build --registry korenetsacr --image fnb-edge:TAG \
-#     --file services/fnb-edge/Dockerfile services
+#     --file Dockerfile services/fnb-edge
 FROM python:3.11-slim
 WORKDIR /app
-COPY fnb-edge/requirements.txt .
+# Plain-ASCII pip output; unicode spinners crash the Windows az acr build client.
+ENV PIP_PROGRESS_BAR=off PIP_NO_COLOR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 ARG CACHEBUST=0
-COPY fnb-edge/config.py fnb-edge/fnb_transport.py fnb-edge/fnb_client.py fnb-edge/eventbus.py fnb-edge/app.py /app/
+COPY config.py fnb_transport.py fnb_client.py eventbus.py app.py /app/
 RUN useradd -m -u 1000 appuser
 USER appuser
 EXPOSE 8080

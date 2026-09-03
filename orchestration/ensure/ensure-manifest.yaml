@@ -1,0 +1,73 @@
+## =====================================================================
+## KoreNet Ensure Orchestrator — Conformance Manifest
+##
+## Declares "all the above": the fleet + platform surface the Ensure
+## Orchestrator verifies exists and is uniform. This file is the single
+## source of truth for WHAT is ensured; the orchestrator only READS.
+##
+## Contract:
+##   * READ-ONLY. Nothing here authorizes a write, deploy, or fund move.
+##   * Every target carries an explicit, measurable expectation.
+##   * Live activation of the digital twin is GATED and lives in a runbook
+##     (orchestration/twin/RB-TWIN-ACTIVATE-001.runbook.yaml) — never here.
+## =====================================================================
+ensure:
+  version: "1.0.0"
+  correlationSource: ensure-orchestrator
+  auditTopic: korenet-infrastructure-errors   # per doctrine error routing
+
+  # ---- Fleet agent definitions (.github/agents/*.agent.md) -----------------
+  agents:
+    path: .github/agents
+    glob: "*.agent.md"
+    expectations:
+      modelUniform: "claude-opus-4-8"          # every agent must declare this model
+      requireFrontmatterKeys: [name, description, model, tools]
+      # Sovereign orchestrator must retain its maximal grant markers.
+      maximalGrant:
+        agent: benjii-prime.agent.md
+        mustContainTools:
+          - "bank-mcp/*"
+          - "runbook-mcp/*"
+          - "control-plane-mcp/*"
+          - "settlement-mcp/*"
+      # Curated builder must NOT hold bank rails.
+      curatedGrant:
+        agent: bob-the-builder.agent.md
+        mustNotContainTools:
+          - "bank-mcp/*"
+
+  # ---- Teams app manifests (v1.24) -----------------------------------------
+  teamsManifests:
+    path: MSTeamsNotification.Module/TeamsAgentManifests
+    glob: "*/manifest.json"
+    expectations:
+      manifestVersion: "1.24"
+      versionUniform: "777777.0.0"             # current fleet manifest version
+      # Observability tab is desired fleet-wide; report (do not fail) on gaps.
+      staticTabToken: "eventbus-dashboard"
+      staticTabSeverity: LOW                   # missing tab is an advisory, not a breach
+
+  # ---- MCP server coverage --------------------------------------------------
+  mcp:
+    hubConfig: .vscode/mcp.json
+    watchdogConfig: infra/mcp-watchdog/mcp-servers.json
+    expectations:
+      # Every server the watchdog monitors should be resolvable in the hub.
+      watchdogSubsetOfHub: true
+      driftSeverity: MEDIUM
+
+  # ---- Digital twin (scaffold only; activation is GATED) -------------------
+  digitalTwin:
+    doctrine: docs/architecture/enhancements/100-digital-twin-environment.md
+    activationRunbook: orchestration/twin/RB-TWIN-ACTIVATE-001.runbook.yaml
+    isolationTemplate: orchestration/twin/twin-namespace.template.yaml
+    provisionTemplate: orchestration/twin/twin-provision.bicep
+    state: SCAFFOLDED                          # NEVER auto-flipped to ACTIVE by the orchestrator
+    isolationInvariants:
+      - "no prod credentials in twin"
+      - "no prod network peering"
+      - "synthetic/anonymized data only"
+      - "no real money rails connected"
+    # The orchestrator emits a runbook PROPOSAL for activation. It never executes it.
+    activationRequiresPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TWIN-ACTIVATE-001"

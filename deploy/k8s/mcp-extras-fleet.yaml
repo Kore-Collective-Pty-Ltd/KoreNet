@@ -1,0 +1,253 @@
+# Extra read-only MCP servers (korepay, korevaults, sentinel) — mirrors deploy/k8s/mcp-readonly-fleet.yaml.
+# Reuses the existing mcp-readonly-sa + mcp-readonly-config in korenet-copilot.
+# Minimal env (MCP_HTTP_ENABLED/HEALTH_PORT/SERVICE_BUS) is enough to start + serve the MCP handshake;
+# upstream API tokens fail-closed per-call per the fleet template.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-korepay
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-korepay, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-korepay } }
+  template:
+    metadata:
+      labels: { app: mcp-korepay, app.kubernetes.io/name: mcp-korepay, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: mcp-readonly-sa
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp-korepay
+          image: "korenetsacr.azurecr.io/mcp/korepay@sha256:5b7fdf5b974349582d6650e65919a3e5bd92170e680d423f4a069144d2f79d35"
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: "50m", memory: "96Mi" }, limits: { cpu: "300m", memory: "256Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
+          startupProbe: { httpGet: { path: /readyz, port: health }, periodSeconds: 5, failureThreshold: 30 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-korepay, namespace: korenet-copilot, labels: { app.kubernetes.io/name: mcp-korepay, app.kubernetes.io/part-of: korenet-mcp } }
+spec: { selector: { app: mcp-korepay }, type: ClusterIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-korepay
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-korepay, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    korenet.cloud/integration-boundary: "machine-to-machine"
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [mcp-korepay.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
+  rules:
+    - host: mcp-korepay.korenet.cloud
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-korepay, port: { number: 8080 } } } }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-korevaults
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-korevaults, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-korevaults } }
+  template:
+    metadata:
+      labels: { app: mcp-korevaults, app.kubernetes.io/name: mcp-korevaults, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: mcp-readonly-sa
+      automountServiceAccountToken: true
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp-korevaults
+          image: "korenetsacr.azurecr.io/mcp/korevaults@sha256:14f2f6818224446f8b3f8fe2f49af3c208e9646b771da70c340d97200f3e7fd8"
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
+          env:
+            - { name: KORENET_API_SCOPE, value: "api://korenet-production/.default" }
+            - { name: KORENET_SOURCE_ID, value: "mcp-korevaults" }
+            - { name: KORENET_SOURCE_ALLOWLIST, value: "mcp-korevaults" }
+            - { name: KORENET_CLIENT_CERT_FILE, value: "/var/run/secrets/korenet-mtls/tls.crt" }
+            - { name: KORENET_CLIENT_KEY_FILE, value: "/var/run/secrets/korenet-mtls/tls.key" }
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom: { secretKeyRef: { name: kore-lick-hmac, key: KORE_LICK_HMAC_KEY } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: "50m", memory: "96Mi" }, limits: { cpu: "300m", memory: "256Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
+          startupProbe: { httpGet: { path: /readyz, port: health }, periodSeconds: 5, failureThreshold: 30 }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: korenet-client-mtls, mountPath: /var/run/secrets/korenet-mtls, readOnly: true }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - { name: korenet-client-mtls, secret: { secretName: korenet-client-mtls } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-korevaults, namespace: korenet-copilot, labels: { app.kubernetes.io/name: mcp-korevaults, app.kubernetes.io/part-of: korenet-mcp } }
+spec: { selector: { app: mcp-korevaults }, type: ClusterIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-korevaults
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-korevaults, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    korenet.cloud/integration-boundary: "machine-to-machine"
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [mcp-korevaults.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
+  rules:
+    - host: mcp-korevaults.korenet.cloud
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-korevaults, port: { number: 8080 } } } }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-sentinel
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-sentinel, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-sentinel } }
+  template:
+    metadata:
+      labels: { app: mcp-sentinel, app.kubernetes.io/name: mcp-sentinel, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: mcp-readonly-sa
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp-sentinel
+          image: "korenetsacr.azurecr.io/mcp/sentinel@sha256:e1a441b091ab48b8585c35b825d755f8247494e013a65f2e1608bd2566ec8386"
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: "50m", memory: "96Mi" }, limits: { cpu: "300m", memory: "256Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
+          startupProbe: { httpGet: { path: /readyz, port: health }, periodSeconds: 5, failureThreshold: 30 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-sentinel, namespace: korenet-copilot, labels: { app.kubernetes.io/name: mcp-sentinel, app.kubernetes.io/part-of: korenet-mcp } }
+spec: { selector: { app: mcp-sentinel }, type: ClusterIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-sentinel
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-sentinel, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    korenet.cloud/integration-boundary: "machine-to-machine"
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [mcp-sentinel.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
+  rules:
+    - host: mcp-sentinel.korenet.cloud
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-sentinel, port: { number: 8080 } } } }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-churn-intelligence
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-churn-intelligence, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-churn-intelligence } }
+  template:
+    metadata:
+      labels: { app: mcp-churn-intelligence, app.kubernetes.io/name: mcp-churn-intelligence, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: mcp-readonly-sa
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp-churn-intelligence
+          image: "korenetsacr.azurecr.io/mcp/churn-intelligence@sha256:336e3b47af40c5b25fb735c7cc689cbbeaef911f0a80b1aa18f5b7e626fe87df"
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: "50m", memory: "96Mi" }, limits: { cpu: "300m", memory: "256Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
+          startupProbe: { httpGet: { path: /readyz, port: health }, periodSeconds: 5, failureThreshold: 30 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-churn-intelligence, namespace: korenet-copilot, labels: { app.kubernetes.io/name: mcp-churn-intelligence, app.kubernetes.io/part-of: korenet-mcp } }
+spec: { selector: { app: mcp-churn-intelligence }, type: ClusterIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-churn-intelligence
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-churn-intelligence, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    korenet.cloud/integration-boundary: "machine-to-machine"
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [mcp-churn-intelligence.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
+  rules:
+    - host: mcp-churn-intelligence.korenet.cloud
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-churn-intelligence, port: { number: 8080 } } } }] }
