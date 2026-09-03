@@ -95,6 +95,43 @@ def validate_isin_format(isin: str) -> bool:
     return isin_validation_error(isin) is None
 
 
+# ISO 6166 requires the NSIN of a US/CA ISIN to be that security's CUSIP.
+CUSIP_EMBEDDING_COUNTRIES = frozenset({"US", "CA"})
+
+
+def isin_check_digit(country_and_nsin: str) -> Optional[str]:
+    """Return the check digit that makes ``country_and_nsin`` a valid ISIN."""
+    body = _clean(country_and_nsin)
+    if len(body) != 11:
+        return None
+    for digit in "0123456789":
+        if _isin_luhn_valid(body + digit):
+            return digit
+    return None
+
+
+def derive_isin_from_cusip(country_code: str, cusip: str) -> str:
+    """Build the ISIN whose NSIN is ``cusip``; empty when that is not possible."""
+    country = _clean(country_code)[:2]
+    nsin = _clean(cusip)
+    if len(country) != 2 or not country.isalpha() or len(nsin) != 9:
+        return ""
+    check = isin_check_digit(country + nsin)
+    if check is None:
+        return ""
+    candidate = country + nsin + check
+    return candidate if validate_isin_format(candidate) else ""
+
+
+def isin_embeds_cusip(isin: str, cusip: str) -> bool:
+    """True when ``isin`` carries ``cusip`` as its NSIN."""
+    isin_clean = _clean(isin)
+    cusip_clean = _clean(cusip)
+    return (
+        bool(cusip_clean) and len(isin_clean) == 12 and isin_clean[2:11] == cusip_clean
+    )
+
+
 def _cusip_check_digit(first_eight: str) -> Optional[str]:
     value = _clean(first_eight)
     if len(value) != 8:
@@ -504,9 +541,7 @@ class IdentifierRegistry:
             if exclude_kore_id:
                 si0 = rec.get("searchable_identifiers") or {}
                 rec_kid = _clean(
-                    rec.get("instrument_kore_id")
-                    or si0.get("instrument_kore_id")
-                    or ""
+                    rec.get("instrument_kore_id") or si0.get("instrument_kore_id") or ""
                 )
                 if rec_kid == _clean(exclude_kore_id):
                     continue
@@ -749,18 +784,50 @@ class IdentifierRegistry:
             self.publish_public(id_type, value, params)
             return value
 
-        isin = _resolve_one(
-            "isin",
-            params.get("isin") or "",
-            generate_isin,
-            validate_isin_format,
-        )
         cusip = _resolve_one(
             "cusip",
             params.get("cusip") or "",
             generate_cusip,
             validate_cusip_format,
         )
+
+        # US/CA ISINs must carry the CUSIP as their NSIN, so the CUSIP is
+        # resolved first and the ISIN is derived from it rather than issued
+        # independently.
+        country = _clean(country_code)[:2].upper()
+        specified_isin = _clean(params.get("isin") or "")
+        if country in CUSIP_EMBEDDING_COUNTRIES and derive_isin_from_cusip(
+            country, cusip
+        ):
+
+            def _reissue_isin_with_cusip() -> str:
+                nonlocal cusip
+                cusip = _clean(generate_cusip())
+                self.publish_public("cusip", cusip, params)
+                trace.append(f"cusip: reissued {cusip} to keep ISIN consistent")
+                return derive_isin_from_cusip(country, cusip)
+
+            if not isin_embeds_cusip(specified_isin, cusip):
+                if specified_isin:
+                    trace.append(
+                        f"isin: {specified_isin} does not embed CUSIP {cusip}"
+                        " - deriving compliant ISIN"
+                    )
+                specified_isin = derive_isin_from_cusip(country, cusip)
+            isin = _resolve_one(
+                "isin",
+                specified_isin,
+                _reissue_isin_with_cusip,
+                validate_isin_format,
+            )
+        else:
+            isin = _resolve_one(
+                "isin",
+                specified_isin,
+                generate_isin,
+                validate_isin_format,
+            )
+
         cins = _resolve_one(
             "cins",
             params.get("cins") or "",
