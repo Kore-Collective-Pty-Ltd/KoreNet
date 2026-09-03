@@ -426,6 +426,7 @@ const APPROVALS_PORTAL_AUTH_REPAIR_RUNBOOK_ID =
 const ABNAMRO_ROUTE_REPAIR_RUNBOOK_ID = 'RB-ABNAMRO-ROUTE-REPAIR-001';
 const EMIRATES_TENANT_INGRESS_ROLLOUT_RUNBOOK_ID =
   'RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001';
+const FNB_EDGE_DEPLOY_RUNBOOK_ID = 'RB-FNB-EDGE-DEPLOY-001';
 const ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID =
   'RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001';
 const STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID =
@@ -2684,6 +2685,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Hash-bound additive-only rollout of nbd.korenet.cloud and eib.korenet.cloud on the existing korenet/korenet-portal ingress while preserving unrelated live state. Verifies exclusive ownership, endpoints before and after mutation, protected public responses, and exact automatic rollback. Never mutates DNS, workloads, storage, secrets, credentials, vaults, payment rails, or financial state.',
+  },
+  {
+    runbookId: FNB_EDGE_DEPLOY_RUNBOOK_ID,
+    title: 'FNB Sovereign Edge Dormant Deployment',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_FNB_EDGE_DEPLOY',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['manifestSha256', 'imageDigest', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Deploys the korenet/fnb-edge workload bound to an approved manifest hash and immutable image digest. Success is the service running and correctly reporting NOT ready, which proves the fail-closed transport gate before any FNB credential exists; a READY edge fails the runbook. Refuses a mutable image tag or an Ingress in the manifest. Never publishes the edge, never enables FnbApi:UseSovereignStack, and never touches secrets, credentials, vaults, payment rails, or financial state.',
   },
   {
     runbookId: ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID,
@@ -5641,6 +5665,24 @@ function createMcpServer(): McpServer {
               note: 'Hash-bound additive-only Emirates host rollout on the existing korenet portal ingress, preserving unrelated live state with exclusive ownership, pre/post EndpointSlice readiness, protected public response verification, and exact rollback.',
             },
             {
+              runbookId: FNB_EDGE_DEPLOY_RUNBOOK_ID,
+              title: 'FNB Sovereign Edge Dormant Deployment',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_fnb_edge_deploy_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-FNB-EDGE-DEPLOY-001',
+              requiredParams: ['manifestSha256', 'imageDigest', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Manifest-hash and immutable-image-digest bound deployment of the korenet/fnb-edge workload. Dormant is the success state: the service must run and report NOT ready, proving the fail-closed transport gate before any FNB credential exists. Refuses a mutable image tag or an Ingress in the manifest; never publishes the edge or enables FnbApi:UseSovereignStack.',
+            },
+            {
               runbookId: ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID,
               title: 'ABN AMRO Business Account Insight API and Route Rollout',
               executable: true,
@@ -7593,6 +7635,32 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${EMIRATES_TENANT_INGRESS_ROLLOUT_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review ingress ownership, EndpointSlice readiness, public 401 verification, and rollback evidence.`
+        );
+      }
+    } else if (runbookId === FNB_EDGE_DEPLOY_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_fnb_edge_deploy_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(FNB_EDGE_DEPLOY_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${FNB_EDGE_DEPLOY_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review manifest and image digest bindings, dormant /readyz verification, and rollback evidence.`
         );
       }
     } else if (runbookId === ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID) {
