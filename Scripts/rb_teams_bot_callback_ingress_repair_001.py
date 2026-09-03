@@ -126,17 +126,25 @@ def apply_patch(operations: list[dict[str, str]]) -> None:
 
 def restore_ingress(raw: str) -> None:
     ingress = json.loads(raw)
-    metadata = ingress["metadata"]
-    for key in (
-        "managedFields",
-        "resourceVersion",
-        "uid",
-        "creationTimestamp",
-        "generation",
-    ):
-        metadata.pop(key, None)
-    ingress.pop("status", None)
-    run_kubectl(["replace", "--filename", "-"], input_text=json.dumps(ingress))
+    annotations = ingress.get("metadata", {}).get("annotations", {})
+    captured = {
+        key: annotations[key] for key in FORBIDDEN_ANNOTATIONS if key in annotations
+    }
+    if not captured:
+        return
+    patch = json.dumps({"metadata": {"annotations": captured}}, separators=(",", ":"))
+    run_kubectl(
+        [
+            "patch",
+            "ingress",
+            INGRESS,
+            "-n",
+            NAMESPACE,
+            "--type=merge",
+            "--patch",
+            patch,
+        ]
+    )
 
 
 def callback_reaches_application() -> tuple[bool, int, str]:

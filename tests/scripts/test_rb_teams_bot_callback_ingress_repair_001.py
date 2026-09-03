@@ -85,7 +85,13 @@ def test_failed_postcondition_restores_exact_ingress(
     )
 
     assert RUNBOOK.execute_repair("2ca2a190-9059-4b75-9494-746579322789", True) == 10
-    assert any(args[:2] == ["replace", "--filename"] for args, _ in calls)
+    rollback = next(args for args, _ in calls if args[:2] == ["patch", "ingress"])
+    assert rollback[rollback.index("--type=merge") : rollback.index("--type=merge") + 1]
+    restored = json.loads(rollback[rollback.index("--patch") + 1])
+    assert restored["metadata"]["annotations"] == {
+        key: original["metadata"]["annotations"][key]
+        for key in RUNBOOK.FORBIDDEN_ANNOTATIONS
+    }
 
 
 def test_executor_packaging_contract() -> None:
