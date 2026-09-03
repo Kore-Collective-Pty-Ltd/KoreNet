@@ -16,6 +16,7 @@ const CONTAINER = 'korenet-korenet-api';
 const SELECTOR = 'app.kubernetes.io/instance=korenet,app.kubernetes.io/name=korenet-api';
 const VECTOR_ZULU_SPC = 'korenet-api-vector-zulu-credentials';
 const VECTOR_ZULU_SECRET = 'korenet-api-vector-zulu-credentials';
+const AGENT_AUTH_SECRET = 'korenet-agent-auth-key';
 const IMAGE = /^korenetsacr\.azurecr\.io\/korenet-api@sha256:[a-f0-9]{64}$/;
 
 function fail(message: string, exitCode = 2): ApiDeploymentRolloutResult {
@@ -31,7 +32,7 @@ function run(args: string[], timeout: number, env: NodeJS.ProcessEnv) {
   });
 }
 
-export function readyPodAttestsImage(document: unknown, image: string): boolean {
+export function readyPodAttestsImage(document: unknown, image: string, containerName = CONTAINER): boolean {
   const podList = document as {
     items?: Array<{
       status?: {
@@ -43,7 +44,7 @@ export function readyPodAttestsImage(document: unknown, image: string): boolean 
   return (podList.items ?? [])
     .filter((pod) => pod.status?.conditions?.some((condition) => condition.type === 'Ready' && condition.status === 'True'))
     .flatMap((pod) => pod.status?.containerStatuses ?? [])
-    .filter((container) => container.name === CONTAINER && container.ready === true)
+    .filter((container) => container.name === containerName && container.ready === true)
     .map((container) => String(container.imageID ?? '').replace(/^docker-pullable:\/\//, ''))
     .includes(image);
 }
@@ -147,7 +148,6 @@ export function dispatchApiDeploymentRolloutRunbook(
         data: [
           { objectName: 'portal-vector-zulu-jwt-signing-secret', key: 'VECTOR_ZULU_JWT_SECRET' },
           { objectName: 'VECTOR-ZULU-LICK-KEY', key: 'VECTOR_ZULU_LICK_KEY' },
-          { objectName: 'AGENT-AUTH-KEY', key: 'AGENT_AUTH_KEY' },
         ],
       }],
     },
@@ -162,7 +162,7 @@ export function dispatchApiDeploymentRolloutRunbook(
             env: [
               { name: 'VECTOR_ZULU_JWT_SECRET', valueFrom: { secretKeyRef: { name: VECTOR_ZULU_SECRET, key: 'VECTOR_ZULU_JWT_SECRET' } } },
               { name: 'VECTOR_ZULU_LICK_KEY', valueFrom: { secretKeyRef: { name: VECTOR_ZULU_SECRET, key: 'VECTOR_ZULU_LICK_KEY' } } },
-              { name: 'KORENET_AGENT_AUTH_KEY', valueFrom: { secretKeyRef: { name: VECTOR_ZULU_SECRET, key: 'AGENT_AUTH_KEY' } } },
+              { name: 'KORENET_AGENT_AUTH_KEY', valueFrom: { secretKeyRef: { name: AGENT_AUTH_SECRET, key: 'KORENET_AGENT_AUTH_KEY' } } },
             ],
           }],
         },

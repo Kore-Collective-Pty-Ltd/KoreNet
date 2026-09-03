@@ -1,0 +1,131 @@
+## =====================================================================
+## RB-TWIN-ACTIVATE-001 — Activate the KoreNet Digital Twin (isolated).
+##
+## Provisions a high-fidelity, FULLY ISOLATED replica of the platform in the
+## tenant, per docs/architecture/enhancements/100-digital-twin-environment.md
+## (Rank 99). The twin mirrors prod TOPOLOGY/CONFIG only — never prod
+## credentials, never prod network peering, never real money rails.
+##
+## Default mode is SHADOW (dryRun): it changes NOTHING — it validates isolation
+## invariants and emits a provisioning plan. Live provisioning of ANY step
+## requires ALL gates below to pass (arm != launch; fail-closed).
+##
+## SECURITY POSTURE (doctrine §H/§I/§N/§O — Risk N is HIGH):
+##   * Separate subscription (no prod peering).
+##   * No prod secrets injected; twin uses its own synthetic key material.
+##   * Synthetic/anonymized data only; replay via #85.
+##   * Automated isolation verification MUST pass before any experiment runs.
+## =====================================================================
+runbook:
+  id: RB-TWIN-ACTIVATE-001
+  title: Activate KoreNet Digital Twin (isolated, synthetic-data)
+  version: "1.0.0"
+  owner: benjii-prime
+  risk: HIGH
+  failClosed: true
+  defaultMode: shadow                  # shadow = plan only, no live change
+  moneyMovement: false                 # twin has NO real rails by construction
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TWIN-ACTIVATE-001"
+  autonomousCredentialProvisioning: false   # agent may NOT mint tenant creds
+  doctrine: docs/architecture/enhancements/100-digital-twin-environment.md
+
+  gates:
+    # A step runs live ONLY when ALL declared gates pass.
+    confirmationPhrase:
+      description: exact phrase required before any live (non-shadow) step
+      required: true
+    isolationVerified:
+      description: >-
+        Automated isolation verification MUST pass — twin subscription has NO
+        network peering to prod, NO prod Key Vault references, NO prod DNS/rail
+        endpoints resolvable from the twin namespace.
+      required: true
+      failClosed: true
+    syntheticDataOnly:
+      description: twin data profile MUST be synthetic|anonymized (never prod copy)
+      required: true
+      failClosed: true
+    costApproved:
+      description: twin cost envelope approved (doctrine §I — provisioning is cost-gated)
+      required: true
+    quorumApproval:
+      description: RS256/Ed25519 sovereign approval envelope (quorumSize >= 1; agent may not sign)
+      required: true
+
+  environment:
+    # Twin lives in its OWN subscription/RG — NOT korenetprod.
+    TWIN_SUBSCRIPTION: ${TWIN_SUBSCRIPTION}     # separate sub; MUST NOT equal prod sub
+    TWIN_RESOURCE_GROUP: korenet-twin
+    TWIN_NAMESPACE: korenet-twin
+    DATA_PROFILE: synthetic                     # synthetic | anonymized ONLY
+    ISOLATION_TEMPLATE: orchestration/twin/twin-namespace.template.yaml
+    PROVISION_TEMPLATE: orchestration/twin/twin-provision.bicep
+    auditTopic: korenet-infrastructure-errors
+    events:
+      provisioned: korenet.twin.provisioned.v1
+      experimentDone: korenet.twin.experiment.completed.v1
+
+  steps:
+    - id: T00-isolation-preflight
+      title: Verify hard isolation from prod (fail-closed)
+      action: read
+      shadow: true                       # always read-only, even in live mode
+      command: >-
+        Assert TWIN_SUBSCRIPTION != prod subscription; assert no VNet peering
+        between twin RG and korenetprod; assert no prod Key Vault names appear
+        in the twin's SecretProviderClass set; assert prod rail/DNS hosts do NOT
+        resolve from the twin namespace. FAIL CLOSED on any breach.
+      verify: isolationVerified gate can be satisfied with measured evidence
+
+    - id: T01-gate
+      title: Gate check (phrase + isolation + synthetic-data + cost + quorum)
+      action: gate
+      requires: [confirmationPhrase, isolationVerified, syntheticDataOnly, costApproved, quorumApproval]
+      failClosed: true
+
+    - id: T02-namespace
+      title: Create isolated twin namespace with default-deny NetworkPolicy
+      action: run
+      dependsOn: T01-gate
+      command: kubectl apply -f ${ISOLATION_TEMPLATE}
+      shadow: echo "[shadow] would apply isolated namespace + default-deny egress"
+      verify: namespace ${TWIN_NAMESPACE} Active AND default-deny NetworkPolicy present
+
+    - id: T03-provision
+      title: Provision isolated twin topology from GitOps (synthetic data)
+      action: run
+      dependsOn: T02-namespace
+      command: >-
+        az deployment group create -g ${TWIN_RESOURCE_GROUP}
+        --subscription ${TWIN_SUBSCRIPTION}
+        --template-file ${PROVISION_TEMPLATE}
+        --parameters dataProfile=${DATA_PROFILE}
+      shadow: echo "[shadow] would provision twin from ${PROVISION_TEMPLATE} (synthetic data)"
+      onFailure: teardown
+      verify: ops.digital_twin row inserted (state=provisioning) AND no prod endpoints wired
+
+    - id: T04-verify-isolation
+      title: Post-provision isolation re-verification (fail-closed) + emit event
+      action: read
+      shadow: true
+      command: >-
+        Re-run isolation checks against the LIVE twin; confirm zero prod
+        reachability; on success emit ${events.provisioned}. Any prod reachability
+        -> immediate teardown (T99) + CRITICAL audit event to ${auditTopic}.
+      verify: zero prod reachability; korenet.twin.provisioned.v1 emitted
+
+    - id: T99-teardown
+      title: Enforced teardown (doctrine §I — teardown enforced)
+      action: run
+      command: >-
+        az group delete -g ${TWIN_RESOURCE_GROUP} --subscription ${TWIN_SUBSCRIPTION} --yes
+        ; set ops.digital_twin.torn_down_at = now()
+      shadow: echo "[shadow] would tear down twin RG and stamp torn_down_at"
+      verify: twin RG deleted AND ops.digital_twin.state=torn_down
+
+  rollbackPlan:
+    description: >-
+      Any isolation breach or provisioning failure triggers T99-teardown
+      immediately and publishes a CRITICAL event to korenet-infrastructure-errors.
+    trigger: [isolation-breach, provision-failure]
+    action: T99-teardown

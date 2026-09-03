@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import yaml
@@ -132,3 +133,178 @@ def test_watchdog_helm_owner_uses_http_and_supports_immutable_digest() -> None:
         ]
         == "HTTP"
     )
+
+
+def test_sentinel_live_monitor_ingress_uses_http_service_protocol() -> None:
+    values = yaml.safe_load(
+        (
+            REPO
+            / "Infrastructure"
+            / "helm"
+            / "korenet-umbrella"
+            / "charts"
+            / "sentinel-live-monitor"
+            / "values.yaml"
+        ).read_text(encoding="utf-8")
+    )
+
+    assert values["service"]["httpPort"] == 80
+    assert values["service"]["httpTargetPort"] == 8080
+    assert (
+        values["ingress"]["annotations"][
+            "nginx.ingress.kubernetes.io/backend-protocol"
+        ]
+        == "HTTP"
+    )
+
+
+def test_prometheus_source_preserves_wal_replay_headroom() -> None:
+    documents = load_documents(REPO / "kip" / "manifests" / "prometheus-stack.yaml")
+    deployment = resource(documents, "Deployment", "prometheus")
+    container = deployment["spec"]["template"]["spec"]["containers"][0]
+
+    assert container["resources"] == {
+        "requests": {"cpu": "200m", "memory": "2Gi"},
+        "limits": {"cpu": "2", "memory": "8Gi"},
+    }
+    assert "--storage.tsdb.retention.time=30d" in container["args"]
+    assert container["startupProbe"] == {
+        "httpGet": {"path": "/-/ready", "port": 9090},
+        "periodSeconds": 10,
+        "failureThreshold": 18,
+        "timeoutSeconds": 10,
+    }
+
+
+def test_release_prerequisites_use_verified_runtime_contracts() -> None:
+    umbrella = yaml.safe_load(
+        (
+            REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "values.yaml"
+        ).read_text(encoding="utf-8")
+    )
+    teams_image = umbrella["teams-approval-integration"]["image"]
+    assert teams_image["repository"] == "korenetsacr.azurecr.io/korenet-api"
+    assert teams_image["tag"] == "deploy-20260613-prime-infinity"
+
+    teams_chart = yaml.safe_load(
+        (
+            REPO
+            / "Infrastructure"
+            / "helm"
+            / "korenet-umbrella"
+            / "charts"
+            / "teams-approval-integration"
+            / "values.yaml"
+        ).read_text(encoding="utf-8")
+    )
+    assert teams_chart["image"] == teams_image
+    assert teams_chart["ingress"] == {
+        "enabled": False,
+        "className": "nginx",
+        "annotations": {},
+        "hosts": [],
+        "tls": [],
+    }
+
+    persona_workloads = (
+        REPO
+        / "Infrastructure"
+        / "helm"
+        / "korenet-umbrella"
+        / "charts"
+        / "fleet-persona-modules"
+        / "templates"
+        / "workloads.yaml"
+    ).read_text(encoding="utf-8")
+    service_bus_binding = re.compile(
+        r"- name: SERVICEBUS_CONNECTION_STRING\s+"
+        r"valueFrom:\s+secretKeyRef:\s+"
+        r"name: korenet-secrets\s+key: SERVICEBUS_CONNECTION_STRING"
+    )
+    assert service_bus_binding.search(persona_workloads)
+
+    dockerfile = (REPO / "KoreAudit.Module" / "Dockerfile").read_text(
+        encoding="utf-8"
+    )
+    assert (
+        'COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", '
+        '"src/KoreNet.Messaging/"]'
+    ) in dockerfile
+
+
+def test_graph_workloads_use_dedicated_secret_contracts() -> None:
+    charts = REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts"
+    expected = {
+        "teams-integration": ("teams-secrets", "tenant-id", "client-id", "client-secret"),
+        "sentinel-omniview": (
+            "korenet-secrets",
+            "MicrosoftGraph__TenantId",
+            "MicrosoftGraph__ClientId",
+            "MicrosoftGraph__ClientSecret",
+        ),
+        "topology": (
+            "korenet-secrets",
+            "MicrosoftGraph__TenantId",
+            "MicrosoftGraph__ClientId",
+            "MicrosoftGraph__ClientSecret",
+        ),
+        "transaction-gate": (
+            "korenet-secrets",
+            "MicrosoftGraph__TenantId",
+            "MicrosoftGraph__ClientId",
+            "MicrosoftGraph__ClientSecret",
+        ),
+        "cardportal": (
+            "korenet-secrets",
+            "MicrosoftGraph__TenantId",
+            "MicrosoftGraph__ClientId",
+            "MicrosoftGraph__ClientSecret",
+        ),
+        "cryptohost": (
+            "korenet-secrets",
+            "MicrosoftGraph__TenantId",
+            "MicrosoftGraph__ClientId",
+            "MicrosoftGraph__ClientSecret",
+        ),
+        "payment-reconciliation": (
+            "korenet-secrets",
+            "MicrosoftGraph__TenantId",
+            "MicrosoftGraph__ClientId",
+            "MicrosoftGraph__ClientSecret",
+        ),
+        "tokenization": (
+            "korenet-secrets",
+            "MicrosoftGraph__TenantId",
+            "MicrosoftGraph__ClientId",
+            "MicrosoftGraph__ClientSecret",
+        ),
+        "ucc": (
+            "korenet-secrets",
+            "MicrosoftGraph__TenantId",
+            "MicrosoftGraph__ClientId",
+            "MicrosoftGraph__ClientSecret",
+        ),
+        "vip-portal": (
+            "korenet-secrets",
+            "MicrosoftGraph__TenantId",
+            "MicrosoftGraph__ClientId",
+            "MicrosoftGraph__ClientSecret",
+        ),
+    }
+
+    for chart, (secret_name, tenant_key, client_key, client_secret_key) in expected.items():
+        deployment = (charts / chart / "templates" / "deployment.yaml").read_text(
+            encoding="utf-8"
+        )
+        for env_name, key in (
+            ("MicrosoftGraph__TenantId", tenant_key),
+            ("MicrosoftGraph__ClientId", client_key),
+            ("MicrosoftGraph__ClientSecret", client_secret_key),
+        ):
+            binding = re.compile(
+                rf"- name: {re.escape(env_name)}\s+"
+                rf"valueFrom:\s+secretKeyRef:\s+"
+                rf"name: {re.escape(secret_name)}\s+"
+                rf"key: {re.escape(key)}"
+            )
+            assert binding.search(deployment)

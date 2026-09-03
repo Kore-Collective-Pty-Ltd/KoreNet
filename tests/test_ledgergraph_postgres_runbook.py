@@ -1,0 +1,65 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "Scripts" / "rb_ledgergraph_postgres_001.py"
+
+
+def load_module():
+    spec = importlib.util.spec_from_file_location("ledgergraph_runbook", SCRIPT)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_dry_run_requires_exact_migration_hash(monkeypatch) -> None:
+    module = load_module()
+    parameters = {
+        "migrationSha256": module.migration_hash(ROOT),
+        "expectSchemaAbsent": True,
+        "execute": False,
+        "executionIntentObject": {
+            "runbookId": module.RUNBOOK_ID,
+            "movesMoney": False,
+        },
+    }
+    monkeypatch.setenv("REPO_ROOT", str(ROOT))
+    monkeypatch.setenv("KORENET_RUNBOOK_ID", module.RUNBOOK_ID)
+    monkeypatch.setenv("KORENET_CONFIRMATION_PHRASE", module.CONFIRMATION)
+    monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", json.dumps(parameters))
+    monkeypatch.setenv("KORENET_CORRELATION_ID", "test")
+    assert module.main() == 0
+
+
+def test_rejects_hash_drift() -> None:
+    module = load_module()
+    parameters = {
+        "migrationSha256": "0" * 64,
+        "expectSchemaAbsent": True,
+        "executionIntentObject": {
+            "runbookId": module.RUNBOOK_ID,
+            "movesMoney": False,
+        },
+    }
+    try:
+        module.validate_parameters(parameters, ROOT)
+    except module.ValidationError as exc:
+        assert "migrationSha256" in str(exc)
+    else:
+        raise AssertionError("hash drift was accepted")
+
+
+def test_runbook_is_additive_and_excludes_sensitive_fields() -> None:
+    text = SCRIPT.read_text(encoding="utf-8")
+    assert "expectSchemaAbsent" in text
+    assert "DROP SCHEMA IF EXISTS korenet_graph CASCADE" in text
+    assert "REQUIRED_SOURCE_COLUMNS" in text
+    assert "EXCLUDED_VIEW_TOKENS" in text
+    assert "KORENET_PG_CONNECTION_STRING" in text
+    assert "INSERT" not in (
+        ROOT / "db/migrations/2026_02_21_ledger_graph_materialization.sql"
+    ).read_text(encoding="utf-8")

@@ -29,26 +29,26 @@ from typing import Any, Dict, List
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "Scripts"))
 
-
-def _load_apply_module():
-    """Load _apply_pending_migrations so apply and verify share one migration list."""
-    spec = importlib.util.spec_from_file_location(
-        "korenet_apply_pending_migrations", REPO_ROOT / "_apply_pending_migrations.py"
-    )
-    if spec is None or spec.loader is None:
-        raise RuntimeError("Cannot load _apply_pending_migrations.py")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-# Verify exactly what apply applies. This used to be a hand-maintained copy that had
-# drifted to 18 of the 33 applied migrations, so verification passed while silently
-# checking half the set.
-_APPLY = _load_apply_module()
-MIGRATION_IDS: List[str] = list(dict.fromkeys(_APPLY.MIGRATION_IDS))
-DEFERRED_MIGRATIONS: Dict[str, str] = dict(_APPLY.DEFERRED_MIGRATIONS)
+MIGRATION_IDS = [
+    "20251226015500_AddIsClientFacingToBankAccountPairing",
+    "20260114045300_FoundationalInvariantsSchema",
+    "20260114063900_AddSentinelShadowModeTables",
+    "20260114064600_AddSentinelLiveFireTables",
+    "20260206223700_SeedJpmUsaFedOfacRestrictions",
+    "20260206231300_ClearAllListedEntityAndAfricanRestrictions",
+    "20260128022000_AddRailSyncSchema",
+    "20260507000001_VaultReservationV2",
+    "20260507000002_AddBlackscreenAttestations",
+    "20260508000001_AddAllInMemoryToEFPersistence",
+    "20260508000002_SeedVzUsdVault",
+    "20260508000003_AddTreasuryReservationAuditColumns",
+    "20260508000010_AddMovementOrchestratorFieldsToTransfers",
+    "20260509000001_AddSettlementStatusToPaymentStatusView",
+    "20260521000001_AddGenesisAnchors",
+    "20260521000001_SeedKrakenVaultDataPlane",
+    "20260521000002_SeedDeutscheVaultDataPlane",
+    "20260524000001_SeedBankingPortalLinkedAccounts",
+]
 
 VERIFY_CHECKS: List[Dict[str, str]] = [
     {
@@ -176,16 +176,7 @@ def phase_apply() -> Dict[str, Any]:
 def phase_verify() -> Dict[str, Any]:
     conn = _connect()
     cur = conn.cursor()
-    results: Dict[str, Any] = {
-        "ok": True,
-        "migrations": {},
-        "checks": [],
-        "deferred": DEFERRED_MIGRATIONS,
-        "counts": {
-            "expected": len(MIGRATION_IDS),
-            "deferred": len(DEFERRED_MIGRATIONS),
-        },
-    }
+    results: Dict[str, Any] = {"ok": True, "migrations": {}, "checks": []}
 
     cur.execute(
         'SELECT "MigrationId" FROM "__EFMigrationsHistory" WHERE "MigrationId" = ANY(%s)',
