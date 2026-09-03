@@ -135,6 +135,7 @@ $scriptFiles = @(
     "Scripts/rb_korebank_site_rollout_001.py",
     "Scripts/rb_korenet_cloud_m365_signin_001.py",
     "Scripts/rb_koretradex_operational_rollout_001.py",
+    "Scripts/rb_mtls_trust_bundle_rotate_001.py",
     "Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py",
     "Scripts/rb_portal_pack_auth_rollout_001.py",
     "Scripts/rb_emirates_tenant_portal_rollout_001.py",
@@ -249,6 +250,7 @@ Copy-RepoPath "config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-00
 Copy-RepoPath "config/runbooks/RB-KOREORACLE-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREVAULTS-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREVAULTS-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-MTLS-TRUST-BUNDLE-ROTATE-001.yaml"
 Copy-RepoPath "config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TEAMS-APPROVALS-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001.yaml"
@@ -261,6 +263,7 @@ Copy-RepoPath "config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml"
 Copy-RepoPath "Infrastructure/helm/korenet-umbrella/charts/korepulse" -Recurse
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-mtls-trust-bundle-rotate.yaml"
 Copy-RepoPath "config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml"
 Copy-RepoPath "config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/releases/omega-control-plane-production.v1.yaml"
