@@ -2654,7 +2654,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Hash-bound fixed-scope rollout of nbd.korenet.cloud and eib.korenet.cloud on the existing korenet/korenet-portal ingress. Verifies exclusive ownership, ready endpoints, protected public responses, and exact automatic rollback. Never mutates DNS, workloads, storage, secrets, credentials, vaults, payment rails, or financial state.',
+    note: 'DRY-RUN by default. Hash-bound additive-only rollout of nbd.korenet.cloud and eib.korenet.cloud on the existing korenet/korenet-portal ingress while preserving unrelated live state. Verifies exclusive ownership, endpoints before and after mutation, protected public responses, and exact automatic rollback. Never mutates DNS, workloads, storage, secrets, credentials, vaults, payment rails, or financial state.',
   },
   {
     runbookId: ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID,
@@ -5578,7 +5578,7 @@ function createMcpServer(): McpServer {
               approvalEnvelopeRequired: true,
               autoRollbackOnFailure: true,
               risk: 'HIGH',
-              note: 'Hash-bound fixed-scope Emirates host rollout on the existing korenet portal ingress, with exclusive ownership, EndpointSlice readiness, protected public response verification, and exact rollback.',
+              note: 'Hash-bound additive-only Emirates host rollout on the existing korenet portal ingress, preserving unrelated live state with exclusive ownership, pre/post EndpointSlice readiness, protected public response verification, and exact rollback.',
             },
             {
               runbookId: ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID,
