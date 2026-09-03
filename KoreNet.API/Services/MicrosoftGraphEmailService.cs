@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Azure.Identity;
 using global::Common.Fabric.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -36,33 +35,13 @@ namespace KoreNet.API.Services
 
             try
             {
-                var tenantId = _configuration["MicrosoftGraph:TenantId"]
-                    ?? Environment.GetEnvironmentVariable("AZURE_TENANT_ID");
-
-                // Graph app-only requires an App Registration. Under AKS Workload Identity
-                // AZURE_CLIENT_ID is a managed identity, which Entra rejects on the
-                // client-secret flow (AADSTS7000232), so never fall back to it there.
-                var underWorkloadIdentity = !string.IsNullOrEmpty(
-                    Environment.GetEnvironmentVariable("AZURE_FEDERATED_TOKEN_FILE"));
-                var clientId = _configuration["MicrosoftGraph:ClientId"]
-                    ?? (underWorkloadIdentity ? null : Environment.GetEnvironmentVariable("AZURE_CLIENT_ID"));
-                var clientSecret = _configuration["MicrosoftGraph:ClientSecret"]
-                    ?? (underWorkloadIdentity ? null : Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET"));
-
-                if (!string.IsNullOrEmpty(tenantId) &&
-                    !string.IsNullOrEmpty(clientId) &&
-                    !string.IsNullOrEmpty(clientSecret))
-                {
-                    var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
-                    _graphClient = new GraphServiceClient(credential, new[] { "https://graph.microsoft.com/.default" });
-                    _logger.LogInformation("Microsoft Graph client initialized successfully for KoreNet email service");
-                    _logger.LogInformation("Configured mailboxes - Ops: {Ops}, TreasuryOps: {TreasuryOps}, BankOps: {BankOps}",
-                        _opsMailbox, _treasuryOpsMailbox, _bankOpsMailbox);
-                }
-                else
-                {
-                    _logger.LogError("CRITICAL: Microsoft Graph credentials not configured - email sending DISABLED. Set MicrosoftGraph:TenantId, MicrosoftGraph:ClientId and MicrosoftGraph:ClientSecret to an App Registration.");
-                }
+                var credential = MicrosoftGraphCredentialFactory.Create(_configuration);
+                _graphClient = new GraphServiceClient(
+                    credential,
+                    new[] { "https://graph.microsoft.com/.default" });
+                _logger.LogInformation("Microsoft Graph client initialized successfully for KoreNet email service");
+                _logger.LogInformation("Configured mailboxes - Ops: {Ops}, TreasuryOps: {TreasuryOps}, BankOps: {BankOps}",
+                    _opsMailbox, _treasuryOpsMailbox, _bankOpsMailbox);
             }
             catch (Exception ex)
             {
@@ -90,7 +69,7 @@ namespace KoreNet.API.Services
 
                 if (_graphClient == null)
                 {
-                    _logger.LogError("MICROSOFT_GRAPH_EMAIL: Cannot send email - Microsoft Graph client not initialized. Check AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET environment variables.");
+                    _logger.LogError("MICROSOFT_GRAPH_EMAIL: Cannot send email - Microsoft Graph client not initialized. Check the Graph app registration or Workload Identity configuration.");
                     result.Success = false;
                     result.ErrorMessage = "Microsoft Graph client not initialized - email credentials not configured";
                     return result;
