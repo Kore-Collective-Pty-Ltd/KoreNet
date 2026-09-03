@@ -20,8 +20,8 @@ spec:
     - execute
   controls:
     - immutable ACR digest validation
-    - exact Entra tenant, application, managed identity, and app-role identifiers
-    - read-only KoreOracle.Read application role
+    - exact Entra tenant, application, MCP identity, Tier One identity, and app-role identifiers
+    - read-only KoreOracle.Read application role assigned only to approved managed identities
     - Kubernetes and Entra snapshots before mutation
     - backend and MCP rollout health gates
     - MCP price-feed protocol verification

@@ -238,7 +238,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/mx/pacs008/generate
         /// </summary>
         [HttpPost("api/v1/mx/pacs008/generate")]
-        [AllowAnonymous]
         public async Task<IActionResult> GeneratePacs008([FromBody] Pacs008GenerateRequest request)
         {
             var gate = ProductionFailGate("api/v1/mx/pacs008/generate");

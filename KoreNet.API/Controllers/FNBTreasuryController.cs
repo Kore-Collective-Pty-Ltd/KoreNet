@@ -56,5 +56,33 @@ namespace KoreNet.API.Controllers
 
             return Ok(result);
         }
+
+        [HttpPost("execute-bound-flow")]
+        [ProducesResponseType(typeof(FnbTreasuryFlowResult), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(FnbTreasuryFlowResult), StatusCodes.Status422UnprocessableEntity)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> ExecuteBoundFlow(
+            [FromBody] FnbBoundTreasuryFlowRequest request,
+            CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            FnbTreasuryFlowResult result;
+            try
+            {
+                result = await _orchestrator.ExecuteBoundVaultToTreasuryToCorporateAsync(request, cancellationToken);
+            }
+            catch (FnbAccountBindingException ex)
+            {
+                _logger.LogWarning(ex, "FNB bound treasury flow rejected before execution.");
+                return BadRequest(new { error = "FNB_ACCOUNT_BINDING_REJECTED" });
+            }
+
+            if (!result.Success)
+                return UnprocessableEntity(result);
+
+            return Ok(result);
+        }
     }
 }

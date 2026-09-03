@@ -869,11 +869,25 @@ builder.Services.AddBankingLayers();
 // + OmegaMonitoringService background service + SentinelEscalationHandler
 var serviceBusCsRaw = builder.Configuration.GetConnectionString("ServiceBus")
     ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING");
-var serviceBusCs = Common.Fabric.Configuration.AzureServiceBusManagedPolicy.ValidateOrNull(serviceBusCsRaw)
-    ?? throw new InvalidOperationException(
-        "Azure Service Bus connection string is required (servicebus.windows.net). " +
-        "In-cluster RabbitMQ is forbidden. Set ConnectionStrings__ServiceBus or AZURE_SERVICEBUS_CONNECTION_STRING.");
-builder.Services.AddOmegaEngine(serviceBusCs);
+var serviceBusCs = Common.Fabric.Configuration.AzureServiceBusManagedPolicy.ValidateOrNull(serviceBusCsRaw);
+var serviceBusNamespace = Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_NAMESPACE");
+var serviceBusNamespaceFqdnRaw = builder.Configuration["ServiceBus:NamespaceFqdn"]
+    ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_FQDN")
+    ?? (System.Text.RegularExpressions.Regex.IsMatch(serviceBusNamespace ?? string.Empty, "^[a-z0-9-]{6,50}$")
+        ? $"{serviceBusNamespace}.servicebus.windows.net"
+        : null);
+var serviceBusNamespaceFqdn = System.Text.RegularExpressions.Regex.IsMatch(
+    serviceBusNamespaceFqdnRaw ?? string.Empty,
+    "^[a-z0-9-]{6,50}\\.servicebus\\.windows\\.net$")
+        ? serviceBusNamespaceFqdnRaw
+        : null;
+if (serviceBusCs is null && serviceBusNamespaceFqdn is null)
+{
+    throw new InvalidOperationException(
+        "Azure Service Bus authentication is required. Configure a servicebus.windows.net FQDN " +
+        "for Workload Identity or a complete managed Service Bus connection string.");
+}
+builder.Services.AddOmegaEngine(serviceBusCs, serviceBusNamespaceFqdn);
 
 // Transaction gate (SettlementReleaseGate + TransactionContextBuilder)
 builder.Services.AddTransactionGate();
@@ -1242,6 +1256,7 @@ builder.Services.AddRailSyncModule();
 builder.Services.AddControllers(options =>
     {
         options.Conventions.Add(new KoreNet.API.Infrastructure.SuppressRootHealthActionConvention());
+        options.Conventions.Add(new KoreNet.API.Authorization.NostroManageAuthorizationConvention());
     })
     .AddApplicationPart(typeof(RailSync.Module.Controllers.SyncController).Assembly)
     // Expose GAPA ops + SCC/SIR controllers from Common.Fabric assembly
@@ -1556,6 +1571,21 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("PdfView", p => p.RequireClaim("permission", "pdf.view"));
     options.AddPolicy("KoreVaultRead", p => p.RequireClaim("permission", "korevault.read"));
     options.AddPolicy("KoreVaultWrite", p => p.RequireClaim("permission", "korevault.write"));
+    options.AddPolicy(KoreNet.API.Authorization.NostroAuthorization.AccessPolicy, p =>
+    {
+        p.AddAuthenticationSchemes(
+            JwtBearerDefaults.AuthenticationScheme,
+            KoreNet.API.Authorization.NostroAuthorization.EntraScheme);
+        p.RequireAuthenticatedUser();
+    });
+    options.AddPolicy(KoreNet.API.Authorization.NostroAuthorization.ManagePolicy, p =>
+    {
+        p.AddAuthenticationSchemes(
+            JwtBearerDefaults.AuthenticationScheme,
+            KoreNet.API.Authorization.NostroAuthorization.EntraScheme);
+        p.RequireAuthenticatedUser();
+        p.RequireAssertion(context => KoreNet.API.Authorization.NostroAuthorization.HasManageScope(context.User));
+    });
 
     // Sentinel Admin policy for Shadow Mode management and live-fire transition
     options.AddPolicy("SentinelAdmin", p => p.RequireClaim("permission", "sentinel.admin"));
@@ -1576,6 +1606,9 @@ builder.Services.AddAuthorization(options =>
 });
 
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<Fabric.Data.Repositories.IVaultRepository, Fabric.Data.Repositories.Impl.VaultRepository>();
+builder.Services.AddScoped<IAtomicVaultTransferService, AtomicVaultTransferService>();
+builder.Services.AddScoped<INostroPartialFundingRecoveryService, NostroPartialFundingRecoveryService>();
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IVaultToCardFundingService, VaultToCardFundingService>();
 
@@ -2474,6 +2507,12 @@ var jwtTvp = new TokenValidationParameters
     ClockSkew = TimeSpan.FromMinutes(5)
 };
 
+var entraTenantId = builder.Configuration["KORENET_ENTRA_TENANT_ID"]
+    ?? KoreNet.API.Authorization.NostroAuthorization.DefaultTenantId;
+var entraAudiences = KoreNet.API.Authorization.NostroAuthorization.ParseAudiences(
+    builder.Configuration["KORENET_ENTRA_AUDIENCE"]);
+var entraAuthority = $"https://login.microsoftonline.com/{entraTenantId}/v2.0";
+
 var vectorZuluJwtSecret = Environment.GetEnvironmentVariable("VECTOR_ZULU_JWT_SECRET");
 if (string.IsNullOrWhiteSpace(vectorZuluJwtSecret))
 {
@@ -2551,6 +2590,26 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 }
                 return Task.CompletedTask;
             }
+        };
+    })
+    .AddJwtBearer(KoreNet.API.Authorization.NostroAuthorization.EntraScheme, options =>
+    {
+        options.Authority = entraAuthority;
+        options.Audience = entraAudiences[0];
+        options.MapInboundClaims = false;
+        options.RequireHttpsMetadata = true;
+        options.SaveToken = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            ValidateIssuer = true,
+            ValidIssuer = entraAuthority,
+            ValidateAudience = true,
+            ValidAudience = entraAudiences[0],
+            ValidAudiences = entraAudiences,
+            ValidateLifetime = true,
+            RequireExpirationTime = true,
+            ClockSkew = TimeSpan.FromMinutes(5)
         };
     })
     .AddJwtBearer("VectorZulu", options =>
@@ -2824,9 +2883,9 @@ builder.Services
 // PR #4462). Runs once at startup — zero cost in the hot path.
 builder.Services.ValidateCommonFabricMessaging();
 
-builder.Services.Replace(ServiceDescriptor.Scoped<
-    global::Common.Fabric.Services.UnifiedAccount.IUnifiedAccountBalanceService,
-    KoreNet.API.Services.UnifiedAccount.MinimalUnifiedAccountBalanceService>());
+builder.Services.AddScoped<
+    global::Common.Fabric.Services.UnifiedAccount.ILinkedBankAccountStore,
+    KoreNet.API.Services.UnifiedAccount.LinkedBankAccountStore>();
 
 builder.Services.AddSingleton<
     KoreNet.API.Services.AbnAmro.IAbnAmroCredentialProvider,

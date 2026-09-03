@@ -151,7 +151,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run Trivy filesystem scan
-        uses: aquasecurity/trivy-action@0.30.0
+        uses: aquasecurity/trivy-action@v0.30.0
         with:
           scan-type: fs
           scan-ref: .
@@ -251,10 +251,10 @@ jobs:
             context: services/bank-dashboard
             dockerfile: services/bank-dashboard/Dockerfile
             image: bank-dashboard
-          - service: banking-portal
+          - service: korebank-portal
             context: services/banking-portal
             dockerfile: services/banking-portal/Dockerfile
-            image: banking-portal
+            image: korebank-portal
           - service: benjii-dashboard
             context: services/benjii-dashboard
             dockerfile: services/benjii-dashboard/Dockerfile

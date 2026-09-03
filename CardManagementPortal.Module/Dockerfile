@@ -25,6 +25,7 @@ RUN dotnet publish "CardManagementPortal.Module.csproj" -c Release -o /app/publi
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+COPY config/fleet/kcm-upstream-sources.v1.json /app/config/fleet/kcm-upstream-sources.v1.json
 
 # Create wwwroot directory for SPA files
 RUN mkdir -p /app/wwwroot

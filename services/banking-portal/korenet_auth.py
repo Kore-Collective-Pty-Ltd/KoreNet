@@ -153,16 +153,26 @@ _DEFAULT_SUPERADMIN_EMAILS = {
     "bryan.maiden@korenet.cloud",
     "millicent@korenet.cloud",
     "millicent.bozeman@korenet.cloud",
-    "buddy@korenet.cloud",
-    "buddyf@korenet.cloud",
     "guy@korenet.cloud",
     "guy.vandal@korenet.cloud",
-    "zaheer@korenet.cloud",
-    "sarah@korenet.cloud",
+    "buddy@korenet.cloud",
+    "buddyf@korenet.cloud",
     "brett@korenet.cloud",
-    "thabiso@korenet.cloud",
-    "kris@korenet.cloud",
+    "brett.riley@korenet.cloud",
+    "francis@korenet.cloud",
+    "sarah@korenet.cloud",
+    "sarah.thompson@korenet.cloud",
+    "lara@korenet.cloud",
+    "benjii@korenet.cloud",
+    "luke@korenet.cloud",
     "michael@korenet.cloud",
+    "kris@korenet.cloud",
+    "quyen@korenet.cloud",
+    "petrus@korenet.cloud",
+    "corne@korenet.cloud",
+    "shaun@korenet.cloud",
+    "zaheer@korenet.cloud",
+    "thabiso@korenet.cloud",
 }
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
@@ -522,6 +532,7 @@ def register_auth(
     service_name: str = "KoreNet Portal",
     brand_name: str = "KORENET",
     tagline: str = "Sovereign Settlement Platform",
+    login_template: str | None = None,
 ) -> None:
     """Register authentication on a Flask app.
 
@@ -695,7 +706,7 @@ def register_auth(
     def login_page():
         error = request.args.get("error", "")
         return render_template_string(
-            _LOGIN_HTML,
+            login_template or _LOGIN_HTML,
             service_name=service_name,
             brand_name=brand_name,
             tagline=tagline,

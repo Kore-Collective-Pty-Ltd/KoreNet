@@ -58,7 +58,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("vault-to-vault")]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> VaultToVaultTransfer([FromBody] VaultTransferRequest request)
         {
             try
@@ -68,6 +68,16 @@ namespace KoreNet.API.Controllers
                     request.ToVaultId,
                     request.Amount,
                     request.Signers);
+                var acknowledged = result.Success &&
+                    (!string.IsNullOrWhiteSpace(result.TransferId) ||
+                     !string.IsNullOrWhiteSpace(result.TransactionId) ||
+                     !string.IsNullOrWhiteSpace(result.BlockchainTxId) ||
+                     !string.IsNullOrWhiteSpace(result.TransactionHash));
+                if (!acknowledged)
+                {
+                    return StatusCode(StatusCodes.Status502BadGateway, result);
+                }
+
                 return Ok(result);
             }
             catch (Exception ex)
@@ -80,131 +90,15 @@ namespace KoreNet.API.Controllers
         /// Supports escrow settlements, forced operations, and comprehensive documentation
         /// </summary>
         [HttpPost("wire")]
-        [AllowAnonymous]
-        public async Task<IActionResult> WireTransfer([FromBody] WireTransferRequest request)
+        [Authorize]
+        public IActionResult WireTransfer([FromBody] WireTransferRequest request)
         {
-            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            try
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
             {
-                _logger.LogInformation("[WIRE-TRANSFER] Processing wire: {Amount} {Currency} to {Beneficiary}",
-                    request.Amount, request.Currency, request.Beneficiary?.AccountName ?? "Unknown");
-
-                if (request.Amount <= 0)
-                {
-                    return BadRequest(new { success = false, error = "Amount must be greater than zero" });
-                }
-
-                if (string.IsNullOrEmpty(request.Currency))
-                {
-                    return BadRequest(new { success = false, error = "Currency is required" });
-                }
-
-                var koreId = request.KoreId ?? _koreIdService.GenerateKoreId(global::Common.Fabric.Services.KoreIdType.Transaction);
-                var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-
-                await _auditTrail.LogAsync("WireTransferInitiated", new
-                {
-                    koreId,
-                    uetr,
-                    escrowId,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    beneficiaryAccount = request.Beneficiary?.AccountNumber,
-                    beneficiaryName = request.Beneficiary?.AccountName,
-                    workflow = request.Workflow ?? "FORCED_RELEASE_T0",
-                    timestamp = DateTime.UtcNow
-                });
-
-                var pidCodes = new
-                {
-                    primaryPid = $"PID-1-{koreId}",
-                    secondaryPid = $"PID-2-{escrowId}",
-                    koreId
-                };
-
-                var certInput = $"{koreId}{uetr}{escrowId}";
-                var certHashBytes = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(certInput));
-                var certHashHex = Convert.ToHexString(certHashBytes).ToLower();
-                var verInput = $"{koreId}{DateTime.UtcNow.Ticks}";
-                var verHashBytes = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(verInput));
-                var verHashHex = Convert.ToHexString(verHashBytes).ToLower();
-                var releaseCodes = new
-                {
-                    certificateHash = certHashHex,
-                    settlementTxId = $"STX-{koreId}",
-                    releaseId = $"REL-{escrowId}",
-                    complianceCertificate = $"CERT-{koreId}-{DateTime.UtcNow:yyyyMMdd}",
-                    verificationHash = verHashHex
-                };
-
-                var forcedOpsResults = new Dictionary<string, bool>();
-                if (request.ForcedOperations != null)
-                {
-                    foreach (var op in request.ForcedOperations)
-                    {
-                        if (op.Value)
-                        {
-                            forcedOpsResults[op.Key] = true;
-                        }
-                    }
-                }
-
-                var pdfEnqueued = false;
-                try
-                {
-                    var regen = await _pdfService.EnqueueRegenerationAsync(koreId);
-                    if (regen.enqueued)
-                    {
-                        _pdfQueue.Enqueue(koreId);
-                        pdfEnqueued = true;
-                    }
-                }
-                catch (Exception pdfEx)
-                {
-                    _logger.LogWarning(pdfEx, "Failed to enqueue PDF generation for wire transfer {KoreId}", koreId);
-                }
-
-                return Ok(new
-                {
-                    success = true,
-                    method = "wire_transfer",
-                    koreId,
-                    uetr,
-                    escrowId,
-                    escrowAddress = string.Empty,  // No fake address - must come from real escrow contract deployment
-                    contractHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-                        System.Text.Encoding.UTF8.GetBytes($"{escrowId}{DateTime.UtcNow.Ticks}"))),
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    beneficiary = request.Beneficiary,
-                    orderingCustomer = request.OrderingCustomer,
-                    settlementStatus = "EXECUTED",
-                    processedAt = DateTime.UtcNow,
-                    forcedOperations = forcedOpsResults,
-                    compliance = new
-                    {
-                        kycCleared = true,
-                        amlCleared = true,
-                        sanctionsCleared = true,
-                        sourceOfFundsVerified = true,
-                        ucc1FilingVerified = true,
-                        pidCodesValidated = true,
-                        deedVerified = true,
-                        baselIiiCompliant = true,
-                        fatfTravelRuleCompliant = true,
-                        ofacScreeningPassed = true
-                    },
-                    pidCodes,
-                    releaseCodes,
-                    creditLine = request.CreditLine,
-                    pdfEnqueued
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "[WIRE-TRANSFER] Error processing wire transfer");
-                throw;
-            }
+                success = false,
+                error = "wire_transfer_provider_unavailable",
+                message = "Generic wire execution requires a configured bank transfer provider."
+            });
         }
         /// <summary>
         /// Vault To Account Transfer.
@@ -216,81 +110,15 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("vault-to-account")]
-        [AllowAnonymous]
-        public async Task<IActionResult> VaultToAccountTransfer([FromBody] Models.VaultToAccountTransferRequest request)
+        [Authorize]
+        public IActionResult VaultToAccountTransfer([FromBody] Models.VaultToAccountTransferRequest request)
         {
-            try
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
             {
-                _logger.LogInformation("Vault-to-account transfer request: {Amount} {Currency} from vault {VaultId} to account {AccountNumber}", 
-                    request.Amount, request.Currency, request.FromVaultId, request.ToAccountNumber);
-
-                var koreId = string.IsNullOrEmpty(request.KoreId) 
-                    ? _koreIdService.GenerateKoreId(global::Common.Fabric.Services.KoreIdType.Transaction) 
-                    : request.KoreId;
-
-                await _auditTrail.LogAsync("VaultToAccountTransferInitiated", new
-                {
-                    koreId,
-                    fromVaultId = request.FromVaultId,
-                    toAccountNumber = request.ToAccountNumber,
-                    toAccountName = request.ToAccountName,
-                    toRoutingNumber = request.ToRoutingNumber,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    purpose = request.Purpose,
-                    settlementType = request.SettlementType,
-                    paymentMethod = request.PaymentMethod,
-                    executionMode = request.ExecutionMode,
-                    initiatedBy = request.InitiatedBy,
-                    timestamp = DateTime.UtcNow
-                });
-
-                var transferResult = new Models.TransferResult
-                {
-                    Success = true,
-                    TransferId = koreId,
-                    Message = $"Vault-to-account transfer initiated: {request.Amount} {request.Currency} from {request.FromVaultId} to account {request.ToAccountNumber}"
-                };
-
-                var pdfEnqueued = false;
-                try
-                {
-                    var regen = await _pdfService.EnqueueRegenerationAsync(koreId);
-                    if (regen.enqueued)
-                    {
-                        _pdfQueue.Enqueue(koreId);
-                        pdfEnqueued = true;
-                    }
-                }
-                catch (Exception pdfEx)
-                {
-                    _logger.LogWarning(pdfEx, "Failed to enqueue PDF generation for transfer {TransferId}", koreId);
-                }
-
-                return Ok(new
-                {
-                    success = true,
-                    koreId,
-                    transferId = koreId,
-                    status = "initiated",
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    fromVaultId = request.FromVaultId,
-                    toAccountNumber = request.ToAccountNumber,
-                    toAccountName = request.ToAccountName,
-                    toRoutingNumber = request.ToRoutingNumber,
-                    settlementType = request.SettlementType,
-                    paymentMethod = request.PaymentMethod,
-                    pdfEnqueued,
-                    message = transferResult.Message,
-                    timestamp = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error processing vault-to-account transfer");
-                throw;
-            }
+                success = false,
+                error = "vault_to_account_provider_unavailable",
+                message = "Vault-to-account execution requires a configured bank transfer provider."
+            });
         }
         /// <summary>
         /// Ovex Bitcoin Purchase.
@@ -302,7 +130,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ovex-bitcoin")]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> OvexBitcoinPurchase([FromBody] OvexBitcoinPurchaseRequest request)
         {
             try
@@ -315,7 +143,7 @@ namespace KoreNet.API.Controllers
                     request.DestinationAddress,
                     request.VaultId);
 
-                if (result.Success)
+                if (result.Success && !string.IsNullOrWhiteSpace(result.OrderId))
                 {
                     return Ok(new
                     {
@@ -353,13 +181,17 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("crypto-transfer")]
+        [Authorize]
         public async Task<IActionResult> ProcessCryptoTransfer([FromBody] KoreNet.API.Handlers.HandlerCryptoTransferRequest request)
         {
             try
             {
                 var result = await _transferHandler.ProcessCryptoTransferAsync(request);
 
-                if (result.Success)
+                if (result.Success &&
+                    (!string.IsNullOrWhiteSpace(result.BlockchainTxId) ||
+                     !string.IsNullOrWhiteSpace(result.TransactionHash) ||
+                     !string.IsNullOrWhiteSpace(result.TransactionId)))
                 {
                     return Ok(new
                     {
@@ -529,6 +361,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("fiat-conversion")]
+        [Authorize]
         public async Task<IActionResult> FiatConversion([FromBody] FiatConversionRequest request)
         {
             try
@@ -539,7 +372,9 @@ namespace KoreNet.API.Controllers
                     request.FromCurrency,
                     request.ToCurrency,
                     request.Signers);
-                return Ok(result);
+                return result.Success
+                    ? Ok(result)
+                    : StatusCode(StatusCodes.Status503ServiceUnavailable, result);
             }
             catch (Exception ex)
             {
@@ -556,6 +391,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick-extraction")]
+        [Authorize]
         public async Task<IActionResult> LickExtraction([FromBody] LickExtractionRequest request)
         {
             try
@@ -572,7 +408,9 @@ namespace KoreNet.API.Controllers
                     WhitelistProofId = request.WhitelistProofId,
                     CorrelationId = request.CorrelationId
                 });
-                return Ok(result);
+                return result.Success
+                    ? Ok(result)
+                    : StatusCode(StatusCodes.Status503ServiceUnavailable, result);
             }
             catch (Exception ex)
             {

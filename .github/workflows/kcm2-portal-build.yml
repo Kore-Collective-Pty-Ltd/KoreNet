@@ -1,0 +1,110 @@
+name: kcm2-portal-build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'CardManagementPortal.Module/**'
+      - 'Common.Fabric/**'
+      - 'KoreNet.Common/**'
+      - 'Fabric.Data/Protos/**'
+      - 'config/fleet/kcm-upstream-sources.v1.json'
+      - '.github/workflows/kcm2-portal-build.yml'
+  workflow_dispatch: {}
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ACR_NAME: korenetsacr
+  IMAGE_REPOSITORY: korenet/kcm2-portal
+
+jobs:
+  build:
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.100'
+
+      - name: Validate KCM2 portal source
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet restore CardManagementPortal.Module/CardManagementPortal.Module.csproj
+          dotnet build CardManagementPortal.Module/CardManagementPortal.Module.csproj \
+            --configuration Release \
+            --no-restore
+          grep -Fq 'KCM2 | Card Operations Platform' CardManagementPortal.Module/wwwroot/index.html
+          grep -Fq 'Card operations, controls and settlement evidence' CardManagementPortal.Module/wwwroot/index.html
+          grep -Fq 'KCM2 | Control Center' CardManagementPortal.Module/wwwroot/control-center.html
+          grep -Fq 'Fleet, topology and recovery evidence' CardManagementPortal.Module/wwwroot/control-center.html
+          grep -Fq -- '--kcm-forest: #123d32' CardManagementPortal.Module/wwwroot/css/kcm-suite.css
+          grep -Fq -- '--kcm-gold: #c99d43' CardManagementPortal.Module/wwwroot/css/kcm-suite.css
+          test -f config/fleet/kcm-upstream-sources.v1.json
+          if grep -Fq 'World Expert Omniversal' CardManagementPortal.Module/wwwroot/index.html; then
+            echo 'KCM2 root reverted to the legacy visual shell'
+            exit 1
+          fi
+
+      - name: Azure login with OIDC
+        uses: azure/login@v2
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}-${{ github.run_attempt }}
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Prepare minimal KCM2 build context
+        shell: bash
+        run: |
+          set -euo pipefail
+          CONTEXT="${RUNNER_TEMP}/kcm2-acr-context-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          rm -rf "$CONTEXT"
+          mkdir -p "$CONTEXT/Fabric.Data" "$CONTEXT/config/fleet"
+          cp -a CardManagementPortal.Module "$CONTEXT/"
+          cp -a Common.Fabric "$CONTEXT/"
+          cp -a KoreNet.Common "$CONTEXT/"
+          cp -a Fabric.Data/Protos "$CONTEXT/Fabric.Data/"
+          cp config/fleet/kcm-upstream-sources.v1.json "$CONTEXT/config/fleet/"
+          find "$CONTEXT" -type d \( -name bin -o -name obj \) -prune -exec rm -rf {} +
+          test -f "$CONTEXT/CardManagementPortal.Module/Dockerfile"
+          test -f "$CONTEXT/Common.Fabric/Common.Fabric.csproj"
+          test -f "$CONTEXT/KoreNet.Common/KoreNet.Common.csproj"
+          test -d "$CONTEXT/Fabric.Data/Protos"
+          test -f "$CONTEXT/config/fleet/kcm-upstream-sources.v1.json"
+          echo "KCM2_ACR_CONTEXT=$CONTEXT" >> "$GITHUB_ENV"
+          du -sh "$CONTEXT"
+
+      - name: Build dedicated KCM2 image in ACR
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          az acr build \
+            --registry "$ACR_NAME" \
+            --image "$IMAGE_REPOSITORY:${{ github.sha }}" \
+            --file CardManagementPortal.Module/Dockerfile \
+            "$KCM2_ACR_CONTEXT"
+
+      - name: Resolve immutable digest
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          DIGEST="$(az acr repository show \
+            --name "$ACR_NAME" \
+            --image "$IMAGE_REPOSITORY:${{ github.sha }}" \
+            --query digest \
+            -o tsv)"
+          [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+          echo "### KCM2 image built" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`$ACR_NAME.azurecr.io/$IMAGE_REPOSITORY@$DIGEST\`" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Deployment is not automatic. Use RB-KCM2-CARDPORTAL-ROLLOUT-001 with an RS256 approval envelope and exact confirmation phrase.' >> "$GITHUB_STEP_SUMMARY"

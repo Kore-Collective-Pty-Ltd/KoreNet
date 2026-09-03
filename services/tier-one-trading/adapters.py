@@ -8,6 +8,8 @@ from typing import Any, Mapping
 from urllib.parse import urljoin, urlparse
 
 import requests
+from azure.core.exceptions import ClientAuthenticationError
+from azure.identity import CredentialUnavailableError, WorkloadIdentityCredential
 from contracts import ACTION_BY_KEY, PANEL_BY_KEY
 
 
@@ -57,9 +59,31 @@ class TierOneUpstreamAdapter:
         self,
         session: requests.Session | None = None,
         timeout_seconds: float = 5.0,
+        credential: Any = None,
     ) -> None:
         self._session = session or requests.Session()
         self._timeout = timeout_seconds
+        self._credential = credential
+
+    def _read_headers(self, correlation_id: str) -> dict[str, str]:
+        headers = {"X-Correlation-ID": correlation_id}
+        scope = os.getenv("TIER_ONE_UPSTREAM_TOKEN_SCOPE", "").strip()
+        if not scope:
+            return headers
+        if self._credential is None:
+            client_id = os.getenv("TIER_ONE_UPSTREAM_CLIENT_ID", "").strip()
+            tenant_id = os.getenv("AZURE_TENANT_ID", "").strip()
+            token_file = os.getenv("AZURE_FEDERATED_TOKEN_FILE", "").strip()
+            if not client_id or not tenant_id or not token_file:
+                raise AdapterError("UPSTREAM_WORKLOAD_IDENTITY_NOT_CONFIGURED")
+            self._credential = WorkloadIdentityCredential(
+                client_id=client_id,
+                tenant_id=tenant_id,
+                token_file_path=token_file,
+            )
+        token = self._credential.get_token(scope)
+        headers["Authorization"] = f"Bearer {token.token}"
+        return headers
 
     def read_panel(self, panel_key: str, correlation_id: str) -> UpstreamResult:
         panel = PANEL_BY_KEY.get(panel_key)
@@ -67,6 +91,7 @@ class TierOneUpstreamAdapter:
             raise AdapterError("UNKNOWN_PANEL")
         try:
             base = _configured_base(panel.environment_variable)
+            headers = self._read_headers(correlation_id)
         except AdapterError as error:
             return UpstreamResult(
                 status="UNAVAILABLE",
@@ -74,11 +99,18 @@ class TierOneUpstreamAdapter:
                 source=None,
                 reason=str(error),
             )
+        except (CredentialUnavailableError, ClientAuthenticationError, ValueError):
+            return UpstreamResult(
+                status="UNAVAILABLE",
+                panel=panel_key,
+                source=None,
+                reason="UPSTREAM_AUTH_UNAVAILABLE",
+            )
         source = urljoin(base, panel.path.lstrip("/"))
         try:
             response = self._session.get(
                 source,
-                headers={"X-Correlation-ID": correlation_id},
+                headers=headers,
                 timeout=self._timeout,
             )
             response.raise_for_status()
@@ -90,6 +122,30 @@ class TierOneUpstreamAdapter:
                 source=source,
                 reason="UPSTREAM_READ_FAILED",
             )
+        if panel_key.startswith("source-"):
+            source_key = panel_key.removeprefix("source-")
+            if not isinstance(payload, dict) or not isinstance(
+                payload.get("dataSources"), list
+            ):
+                return UpstreamResult(
+                    status="UNAVAILABLE",
+                    panel=panel_key,
+                    source=source,
+                    reason="UPSTREAM_SOURCE_SCHEMA_INVALID",
+                )
+            matching = [
+                item
+                for item in payload["dataSources"]
+                if isinstance(item, dict) and item.get("key") == source_key
+            ]
+            if len(matching) != 1:
+                return UpstreamResult(
+                    status="UNAVAILABLE",
+                    panel=panel_key,
+                    source=source,
+                    reason="UPSTREAM_SOURCE_NOT_FOUND",
+                )
+            payload = matching[0]
         return UpstreamResult(
             status="AVAILABLE",
             panel=panel_key,

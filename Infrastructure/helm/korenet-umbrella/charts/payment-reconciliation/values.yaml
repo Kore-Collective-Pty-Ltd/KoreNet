@@ -1,7 +1,9 @@
 fullnameOverride: pay-recon
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/paymentreconciliation
+  # Populated only from a validated RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001 receipt.
+  digest: "sha256:5445d54450af370659bf2f61d31a3eb4cb1516c854931f0a37345cc09bfd1d5e"
   pullPolicy: Always
   tag: 20260429-live1
 imagePullSecrets: []
@@ -277,7 +279,7 @@ env:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /health/live
+    path: /health/ready
     port: 5000
   initialDelaySeconds: 10
   periodSeconds: 5

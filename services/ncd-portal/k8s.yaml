@@ -150,13 +150,13 @@ spec:
             - name: LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED
               value: "true"
             - name: AUTH_BYPASS_PATHS
-              value: "/,/api,/api/internal/migration"
+              value: "/api/internal/migration"
             - name: AUTH_SUPERADMIN_EMAILS
-              value: "millicent@korenet.cloud,millicent.bozeman@korenet.cloud,guy@korenet.cloud,guy.vandal@korenet.cloud,brett@korenet.cloud,brett.riley@korenet.cloud,buddy@korenet.cloud,buddyf@korenet.cloud,sarah@korenet.cloud,sarah.thompson@korenet.cloud,bryan@korenet.cloud,bryan.maiden@korenet.cloud,zaheer@korenet.cloud,thabiso@korenet.cloud"
+              value: "millicent@korenet.cloud,millicent.bozeman@korenet.cloud,guy@korenet.cloud,guy.vandal@korenet.cloud,brett@korenet.cloud,brett.riley@korenet.cloud,buddy@korenet.cloud,buddyf@korenet.cloud,sarah@korenet.cloud,sarah.thompson@korenet.cloud,bryan@korenet.cloud,bryan.maiden@korenet.cloud,zaheer@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud"
             - name: AUTH_ALLOWED_M365_DOMAINS
               value: "korenet.cloud,korecollective.co.za,korenet.vip,korechain.cloud"
             - name: AUTH_ALLOW_ALL_M365_USERS
-              value: "false"
+              value: "true"
             - name: KORENET_OMEGAFINAL_PRODUCT_FABRIC_PATH
               value: /etc/korenet/product-fabric/omegafinal_product_fabric.v1.json
           livenessProbe:

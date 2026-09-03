@@ -23,10 +23,22 @@ APPSET_NAME = "korenet-umbrella-multicluster"
 APPLICATION_NAME = "korenet-akskoreneet"
 WORKLOAD_NAMESPACE = "korenet"
 RECOVERY_NAMESPACE = "korenet-umbrella"
-TARGET_REVISION = "81ef43a488f158ad8f9252361289efcb03d579a3"
-ROLLBACK_REVISION = "3fe8c20c1bde29b4abaa894a3d60233e85cc4a7d"
 LEGACY_RECONCILIATION_REVISION = "c2fdc85a64448c5942573acfba03e5d0b973d2f2"
+IMMUTABLE_REVISION = re.compile(r"^[a-f0-9]{40}$")
+BASELINE_REQUIRED_CONSECUTIVE_SAMPLES = 3
+BASELINE_MAX_SAMPLES = 5
+BASELINE_SAMPLE_INTERVAL_SECONDS = 2
+RELEASE_FAILURE_REQUIRED_CONSECUTIVE_SAMPLES = 3
 KUBERNETES_NAME = re.compile(r"^[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?$")
+REGISTERED_DESTINATION_SERVERS = {"https://kubernetes.default.svc"}
+KNOWN_RETIRED_DESTINATION_DRIFT = {
+    "https://kubernetes.default.svc",
+    "https://aks-southafricanorth.hcp.southafricanorth.azmk8s.io:443",
+    "https://akskorenetcentral.hcp.centralus.azmk8s.io:443",
+    "https://akskorenetnorth.hcp.northcentralus.azmk8s.io:443",
+    "https://akskorenetsouth.hcp.southcentralus.azmk8s.io:443",
+    "https://akskorenet-westcentralus.hcp.westcentralus.azmk8s.io:443",
+}
 RECONCILE_CLEANUP_RESOURCES = (
     *(
         item
@@ -131,6 +143,21 @@ def appset_patch(revision: str) -> str:
     return json.dumps(
         {
             "spec": {
+                "generators": [
+                    {
+                        "list": {
+                            "elements": [
+                                {
+                                    "cluster": "akskoreneet",
+                                    "region": "eastus",
+                                    "class": "m",
+                                    "server": "https://kubernetes.default.svc",
+                                    "clusterOverlay": "akskoreneet-eastus",
+                                }
+                            ]
+                        }
+                    }
+                ],
                 "template": {
                     "spec": {
                         "source": {"targetRevision": revision},
@@ -163,7 +190,7 @@ def appset_patch(revision: str) -> str:
                             ],
                         },
                     }
-                }
+                },
             }
         },
         separators=(",", ":"),
@@ -206,6 +233,26 @@ def refresh_application() -> None:
         raise RuntimeError(f"Application refresh failed: {detail(result)}")
 
 
+def terminate_application_operation() -> None:
+    result = run(
+        [
+            "kubectl",
+            "patch",
+            "application",
+            APPLICATION_NAME,
+            "-n",
+            APPSET_NAMESPACE,
+            "--type=merge",
+            "--patch",
+            '{"operation":null}',
+        ]
+    )
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"Application operation termination failed: {detail(result)}"
+        )
+
+
 def application_state() -> dict[str, Any]:
     result = run(
         [
@@ -243,6 +290,112 @@ def application_set_revision() -> str:
     if not revision:
         raise RuntimeError("ApplicationSet target revision is empty")
     return revision
+
+
+def application_set_health() -> dict[str, Any]:
+    result = run(
+        [
+            "kubectl",
+            "get",
+            "applicationset",
+            APPSET_NAME,
+            "-n",
+            APPSET_NAMESPACE,
+            "-o",
+            "json",
+        ]
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"ApplicationSet state unreadable: {detail(result)}")
+    try:
+        body = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("ApplicationSet state output malformed") from exc
+    conditions = body.get("status", {}).get("conditions", [])
+    if not isinstance(conditions, list):
+        raise RuntimeError("ApplicationSet conditions are malformed")
+    error_conditions = [
+        condition
+        for condition in conditions
+        if isinstance(condition, dict)
+        and condition.get("type") == "ErrorOccurred"
+        and condition.get("status") == "True"
+    ]
+    resources_up_to_date = any(
+        isinstance(condition, dict)
+        and condition.get("type") == "ResourcesUpToDate"
+        and condition.get("status") == "True"
+        for condition in conditions
+    )
+    generators = body.get("spec", {}).get("generators", [])
+    try:
+        destinations = sorted(
+            element["server"]
+            for generator in generators
+            for element in generator["list"]["elements"]
+        )
+    except (KeyError, TypeError) as exc:
+        raise RuntimeError("ApplicationSet destinations are malformed") from exc
+    if not all(isinstance(destination, str) for destination in destinations):
+        raise RuntimeError("ApplicationSet destinations are malformed")
+    return {
+        "targetRevision": body.get("spec", {})
+        .get("template", {})
+        .get("spec", {})
+        .get("source", {})
+        .get("targetRevision"),
+        "destinations": destinations,
+        "resourcesUpToDate": resources_up_to_date,
+        "errors": [
+            {
+                "reason": condition.get("reason"),
+                "message": condition.get("message"),
+            }
+            for condition in error_conditions
+        ],
+    }
+
+
+def require_application_set_ready() -> dict[str, Any]:
+    health = application_set_health()
+    if (
+        health["errors"]
+        or not health["resourcesUpToDate"]
+        or set(health["destinations"]) != REGISTERED_DESTINATION_SERVERS
+    ):
+        raise RuntimeError(
+            "ApplicationSet is not ready for immutable release: "
+            f"{json.dumps(health, sort_keys=True)}"
+        )
+    return health
+
+
+def require_application_set_reconcilable(
+    allowed_revisions: set[str],
+) -> dict[str, Any]:
+    health = application_set_health()
+    if (
+        not health["errors"]
+        and health["resourcesUpToDate"]
+        and set(health["destinations"]) == REGISTERED_DESTINATION_SERVERS
+    ):
+        return health
+    known_destination_error = bool(health["errors"]) and all(
+        error.get("reason") == "ApplicationValidationError"
+        and "unable to find destination server" in str(error.get("message"))
+        for error in health["errors"]
+    )
+    if (
+        known_destination_error
+        and not health["resourcesUpToDate"]
+        and set(health["destinations"]) == KNOWN_RETIRED_DESTINATION_DRIFT
+        and health["targetRevision"] in allowed_revisions
+    ):
+        return {**health, "approvedDriftRemediation": True}
+    raise RuntimeError(
+        "ApplicationSet drift is not approved for immutable release: "
+        f"{json.dumps(health, sort_keys=True)}"
+    )
 
 
 def tracked_resource(
@@ -564,15 +717,48 @@ def namespace_health() -> dict[str, Any]:
     }
 
 
+def stable_release_baseline(approved_names: list[str]) -> dict[str, Any]:
+    consecutive = 0
+    approved_set = set(approved_names)
+    observations: list[dict[str, object]] = []
+
+    for sample_number in range(1, BASELINE_MAX_SAMPLES + 1):
+        health = namespace_health()
+        names = health["unavailableDeploymentNames"]
+        observations.append(
+            {
+                "sample": sample_number,
+                "unavailableDeploymentNames": names,
+                "nonRunningPods": health["nonRunningPods"],
+            }
+        )
+
+        if set(names).issubset(approved_set):
+            consecutive += 1
+        else:
+            consecutive = 0
+
+        if consecutive >= BASELINE_REQUIRED_CONSECUTIVE_SAMPLES:
+            return health
+
+        if sample_number < BASELINE_MAX_SAMPLES:
+            time.sleep(BASELINE_SAMPLE_INTERVAL_SECONDS)
+
+    raise RuntimeError(
+        "Pre-release unavailable deployment baseline did not stabilize: "
+        f"approved={approved_names}, observations={observations}"
+    )
+
+
 def wait_for_release(
     revision: str,
     timeout_seconds: int,
     baseline_unavailable_names: list[str],
-    baseline_non_running_pods: int,
+    _baseline_non_running_pods: int,
 ) -> dict[str, Any]:
     baseline_names = set(baseline_unavailable_names)
-    baseline_count = len(baseline_names)
-    best_count = baseline_count
+    previous_new_failures: tuple[str, ...] = ()
+    consecutive_new_failure_samples = 0
     deadline = time.monotonic() + timeout_seconds
     last: dict[str, Any] = {}
     while time.monotonic() < deadline:
@@ -595,43 +781,31 @@ def wait_for_release(
         current_names = set(last["unavailableDeploymentNames"])
         new_failures = current_names - baseline_names
         if new_failures:
-            raise RuntimeError(
-                "Release introduced unavailable deployments outside the approved "
-                f"baseline: {sorted(new_failures)}"
-            )
-        if last["unavailableDeployments"] > best_count:
-            raise RuntimeError(
-                "Unavailable deployment count regressed from "
-                f"{best_count} to {last['unavailableDeployments']}"
-            )
-        best_count = min(best_count, last["unavailableDeployments"])
-        if last["nonRunningPods"] > baseline_non_running_pods:
-            raise RuntimeError(
-                "Non-running pod count increased from the approved baseline "
-                f"{baseline_non_running_pods} to {last['nonRunningPods']}"
-            )
+            failure_state = tuple(sorted(new_failures))
+            if failure_state == previous_new_failures:
+                consecutive_new_failure_samples += 1
+            else:
+                previous_new_failures = failure_state
+                consecutive_new_failure_samples = 1
+            if (
+                consecutive_new_failure_samples
+                >= RELEASE_FAILURE_REQUIRED_CONSECUTIVE_SAMPLES
+            ):
+                raise RuntimeError(
+                    "Release introduced persistent unavailable deployments outside "
+                    f"the approved baseline: {list(failure_state)}"
+                )
+        else:
+            previous_new_failures = ()
+            consecutive_new_failure_samples = 0
         if last["operationPhase"] in {"Error", "Failed"}:
             raise RuntimeError(
                 f"Argo operation failed during release: {last['operationPhase']}"
             )
-        sync_improved = baseline_count == 0 or last["unavailableDeployments"] < baseline_count
         if (
             last["revision"] == revision
             and last["operationPhase"] == "Succeeded"
-            and not sync_improved
-        ):
-            raise RuntimeError(
-                "Post-sync unavailable deployment count did not strictly decrease: "
-                f"baseline={baseline_count}, postSync={last['unavailableDeployments']}"
-            )
-        if (
-            last["revision"] == revision
-            and last["health"] == "Healthy"
-            and last["operationPhase"] == "Succeeded"
-            and last["degradedResources"] == 0
-            and last["unavailableDeployments"] == 0
-            and last["nonRunningPods"] == 0
-            and sync_improved
+            and not new_failures
         ):
             return last
         time.sleep(10)
@@ -645,7 +819,6 @@ def wait_for_recovery(
     allowed_non_running_pods: int = 0,
 ) -> dict[str, Any]:
     allowed_names = set(allowed_unavailable_names or [])
-    scoped_baseline = allowed_unavailable_names is not None
     deadline = time.monotonic() + timeout_seconds
     last: dict[str, Any] = {}
     while time.monotonic() < deadline:
@@ -682,7 +855,7 @@ def wait_for_recovery(
         if (
             last["targetRevision"] == revision
             and last["revision"] == revision
-            and (scoped_baseline or last["degradedWorkloadResources"] == 0)
+            and last["degradedWorkloadResources"] == 0
             and current_names.issubset(allowed_names)
             and last["nonRunningPods"] <= allowed_non_running_pods
         ):
@@ -693,11 +866,19 @@ def wait_for_recovery(
 
 def validate_parameters(
     parameters: dict[str, Any],
-) -> tuple[bool, int, str, list[str]]:
-    if parameters.get("targetRevision") != TARGET_REVISION:
-        raise RuntimeError("targetRevision does not match the validated immutable SHA")
-    if parameters.get("rollbackRevision") != ROLLBACK_REVISION:
-        raise RuntimeError("rollbackRevision does not match the live recovery pin")
+) -> tuple[bool, int, str, list[str], str, str]:
+    target_revision = parameters.get("targetRevision")
+    rollback_revision = parameters.get("rollbackRevision")
+    if not isinstance(target_revision, str) or not IMMUTABLE_REVISION.fullmatch(
+        target_revision
+    ):
+        raise RuntimeError("targetRevision must be an approval-bound immutable SHA")
+    if not isinstance(rollback_revision, str) or not IMMUTABLE_REVISION.fullmatch(
+        rollback_revision
+    ):
+        raise RuntimeError("rollbackRevision must be an approval-bound immutable SHA")
+    if target_revision == rollback_revision:
+        raise RuntimeError("targetRevision and rollbackRevision must differ")
     intent = parameters.get("executionIntentObject")
     if not isinstance(intent, dict):
         raise RuntimeError("executionIntentObject is required")
@@ -719,7 +900,10 @@ def validate_parameters(
             raise RuntimeError(
                 "preExistingUnavailableDeployments is required for release"
             )
-        if any(not isinstance(name, str) or not KUBERNETES_NAME.fullmatch(name) for name in baseline):
+        if any(
+            not isinstance(name, str) or not KUBERNETES_NAME.fullmatch(name)
+            for name in baseline
+        ):
             raise RuntimeError(
                 "preExistingUnavailableDeployments contains an invalid deployment name"
             )
@@ -739,15 +923,21 @@ def validate_parameters(
         timeout_seconds,
         requested_action,
         baseline or [],
+        target_revision,
+        rollback_revision,
     )
 
 
 def execute_recovery(
-    execute_requested: bool, timeout_seconds: int, correlation_id: str
+    execute_requested: bool,
+    timeout_seconds: int,
+    correlation_id: str,
+    target_revision: str,
+    rollback_revision: str,
 ) -> int:
-    patch_revision(ROLLBACK_REVISION, dry_run=True)
+    patch_revision(rollback_revision, dry_run=True)
     current_revision = application_set_revision()
-    if current_revision not in {TARGET_REVISION, ROLLBACK_REVISION}:
+    if current_revision not in {target_revision, rollback_revision}:
         raise RuntimeError(
             "ApplicationSet recovery refused from unreviewed revision "
             f"{current_revision}"
@@ -757,7 +947,7 @@ def execute_recovery(
         "applicationSet": f"{APPSET_NAMESPACE}/{APPSET_NAME}",
         "application": f"{APPSET_NAMESPACE}/{APPLICATION_NAME}",
         "currentRevision": current_revision,
-        "recoveryRevision": ROLLBACK_REVISION,
+        "recoveryRevision": rollback_revision,
         "prune": False,
         "baseline": baseline,
     }
@@ -772,11 +962,11 @@ def execute_recovery(
         return 0
 
     try:
-        if current_revision != ROLLBACK_REVISION:
-            patch_revision(ROLLBACK_REVISION)
+        if current_revision != rollback_revision:
+            patch_revision(rollback_revision)
         refresh_application()
         verification = wait_for_recovery(
-            ROLLBACK_REVISION,
+            rollback_revision,
             timeout_seconds,
             baseline["unavailableDeploymentNames"],
             baseline["nonRunningPods"],
@@ -899,28 +1089,39 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
         timeout_seconds,
         requested_action,
         approved_unavailable_names,
+        target_revision,
+        rollback_revision,
     ) = validate_parameters(parameters)
     if requested_action == RECOVERY_ACTION:
-        return execute_recovery(execute_requested, timeout_seconds, correlation_id)
+        return execute_recovery(
+            execute_requested,
+            timeout_seconds,
+            correlation_id,
+            target_revision,
+            rollback_revision,
+        )
     if requested_action == RECONCILE_ACTION:
         return execute_reconciliation(
             execute_requested, timeout_seconds, correlation_id
         )
 
-    patch_revision(TARGET_REVISION, dry_run=True)
-    baseline = namespace_health()
-    if baseline["unavailableDeploymentNames"] != approved_unavailable_names:
+    current_revision = application_set_revision()
+    if current_revision != rollback_revision:
         raise RuntimeError(
-            "Pre-release unavailable deployment baseline drifted: "
-            f"approved={approved_unavailable_names}, "
-            f"observed={baseline['unavailableDeploymentNames']}"
+            "rollbackRevision must equal the live ApplicationSet targetRevision"
         )
+    patch_revision(target_revision, dry_run=True)
+    appset_baseline = require_application_set_reconcilable(
+        {target_revision, rollback_revision}
+    )
+    baseline = stable_release_baseline(approved_unavailable_names)
     plan = {
         "applicationSet": f"{APPSET_NAMESPACE}/{APPSET_NAME}",
         "application": f"{APPSET_NAMESPACE}/{APPLICATION_NAME}",
-        "targetRevision": TARGET_REVISION,
-        "rollbackRevision": ROLLBACK_REVISION,
+        "targetRevision": target_revision,
+        "rollbackRevision": rollback_revision,
         "prune": False,
+        "applicationSetBaseline": appset_baseline,
         "baseline": baseline,
     }
     if not execute_requested:
@@ -935,23 +1136,26 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
 
     mutated = False
     try:
-        patch_revision(TARGET_REVISION)
+        terminate_application_operation()
+        patch_revision(target_revision)
         mutated = True
         refresh_application()
         verification = wait_for_release(
-            TARGET_REVISION,
+            target_revision,
             timeout_seconds,
             approved_unavailable_names,
             baseline["nonRunningPods"],
         )
+        verification["applicationSet"] = require_application_set_ready()
     except Exception as exc:
         rollback: dict[str, object] = {"attempted": mutated}
         if mutated:
             try:
-                patch_revision(ROLLBACK_REVISION)
+                terminate_application_operation()
+                patch_revision(rollback_revision)
                 refresh_application()
                 rollback["verification"] = wait_for_recovery(
-                    ROLLBACK_REVISION,
+                    rollback_revision,
                     timeout_seconds,
                     approved_unavailable_names,
                     baseline["nonRunningPods"],

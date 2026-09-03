@@ -1,27 +1,15 @@
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: mcp-korevaults-mtls
+  name: mcp-korevaults-client
   namespace: korenet-copilot
-  labels:
-    app.kubernetes.io/name: mcp-korevaults
-    app.kubernetes.io/part-of: korenet-mcp
-    korenet.cloud/pki-tier: workload
 spec:
-  secretName: mcp-korevaults-mtls
-  duration: 8760h
-  renewBefore: 720h
+  secretName: mcp-korevaults-client-mtls
+  duration: 2160h
+  renewBefore: 360h
   commonName: mcp-korevaults.korenet-copilot.svc.cluster.local
   dnsNames:
     - mcp-korevaults.korenet-copilot.svc.cluster.local
-    - mcp-korevaults.korenet.cloud
-  subject:
-    organizations:
-      - Kore Collective (Pty) Ltd
-    organizationalUnits:
-      - KoreNet MCP Workloads
-    countries:
-      - ZA
   privateKey:
     algorithm: RSA
     size: 3072

@@ -17,6 +17,7 @@ service:
     targetPort: 50051
 ingress:
   enabled: true
+  ownerRelease: korenet-akskoreneet
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
@@ -37,6 +38,7 @@ ingress:
     - koreaudit.korenet.cloud
 grpcIngress:
   enabled: true
+  ownerRelease: korenet-akskoreneet
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
@@ -296,15 +298,15 @@ autoscaling:
 healthCheck:
   enabled: true
   liveness:
-    path: /health/live
-    port: 8080
+    path: /health
+    port: http
     initialDelaySeconds: 30
     periodSeconds: 10
     timeoutSeconds: 5
     failureThreshold: 3
   readiness:
-    path: /health/ready
-    port: 8080
+    path: /health
+    port: http
     initialDelaySeconds: 5
     periodSeconds: 5
     timeoutSeconds: 3

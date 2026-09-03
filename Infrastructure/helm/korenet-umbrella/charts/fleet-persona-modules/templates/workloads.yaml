@@ -19,9 +19,17 @@ spec:
       labels:
         app: {{ $mod.name }}
     spec:
+      {{- with $.Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: {{ $mod.name }}
+          {{- if $mod.digest }}
+          image: "{{ $.Values.registry }}/{{ $mod.image }}@{{ $mod.digest }}"
+          {{- else }}
           image: "{{ $.Values.registry }}/{{ $mod.image }}:{{ $.Values.tag }}"
+          {{- end }}
           imagePullPolicy: {{ $.Values.pullPolicy }}
           ports:
             - name: http
@@ -32,7 +40,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AZURE_SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -124,12 +132,14 @@ spec:
               port: http
             initialDelaySeconds: 15
             periodSeconds: 10
+            timeoutSeconds: {{ $mod.probeTimeoutSeconds | default 1 }}
           livenessProbe:
             httpGet:
               path: /health/live
               port: http
             initialDelaySeconds: 30
             periodSeconds: 15
+            timeoutSeconds: {{ $mod.probeTimeoutSeconds | default 1 }}
           resources:
             requests:
               cpu: 100m

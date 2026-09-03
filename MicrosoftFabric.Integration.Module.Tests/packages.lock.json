@@ -1352,6 +1352,7 @@
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.3, )",
+          "Npgsql": "[10.0.0, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",

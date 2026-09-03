@@ -1,33 +1,38 @@
 bank:
-  name: "Emirates Islamic Bank (Public Joint Stock Company)"
-  swiftCode: "MEBLAEAD"
-  branchCode: "049"
-  country: "AE"
-  currency: "AED"
-  jurisdiction: "CBUAE"
-  riskClass: "MEDIUM"
-  slaPostingMaxHours: 12
-  earlyEscalationEnabled: false
+	bankCode: EIB
+	name: Emirates Islamic Bank PJSC
+	swiftCode: MEBLAEAD
+	bicValidationState: PENDING_BANK_CONFIRMATION
+	branchCode: PENDING_BANK_CONFIRMATION
+	country: AE
+	currency: AED
+	jurisdiction: CBUAE
+	riskClass: MEDIUM
+	slaPostingMaxHours: 12
+	earlyEscalationEnabled: false
 
 integration:
-  apiEndpoint: "https://api.korenet.cloud"
-  vaultType: "INSTITUTIONAL"
-  complianceLevel: "TIER_1_REGIONAL"
-  weeklyLimit: 2000000000.00
-  dailyLimit: 600000000.00
-  singleTransactionLimit: 200000000.00
-  multiSigThreshold: 2
+	portal: https://eib.korenet.cloud
+	apiEndpoint: https://api.korenet.cloud
+	productionEnabled: false
+	activationState: PENDING_BANK_INPUT
+	vaultType: INSTITUTIONAL
+	vaultLinkMode: MAKER_CHECKER_REQUEST
+	complianceLevel: TIER_1_REGIONAL
+	multiSigThreshold: 2
+	credentialCatalog: ../../../config/banks/emirates-banks.yaml
+	deploymentManifest: ../../../Infrastructure/k8s/korenet-portal/deployment.yaml
 
 paymentRails:
-  - type: "UAEFTS"
-    enabled: true
-  - type: "SWIFT"
-    enabled: true
+	- {type: UAEFTS_RTGS, enabled: false, state: PENDING_BANK_CREDENTIALS}
+	- {type: UAE_IPP, enabled: false, state: PENDING_BANK_CREDENTIALS}
+	- {type: SWIFT, enabled: false, state: PENDING_BANK_CREDENTIALS}
+	- {type: H2H_FILE, enabled: false, state: PENDING_BANK_CREDENTIALS}
+	- {type: OPEN_BANKING, enabled: false, state: PENDING_BANK_CREDENTIALS}
+	- {type: FLEXCUBE_CIF, enabled: false, state: PENDING_BANK_CREDENTIALS}
 
-regulators:
-  - "CBUAE"
-  - "HSA"
+regulators: [CBUAE, HSA]
 
 branding:
-  primaryColorHex: "#005F3D"
-  secondaryColorHex: "#FFFFFF"
+	primaryColorHex: "#005F3D"
+	secondaryColorHex: "#FFFFFF"

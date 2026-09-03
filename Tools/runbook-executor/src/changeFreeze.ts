@@ -28,6 +28,31 @@ const PHASE_ZERO_ALLOWED_RUNBOOKS = new Set([
   // Build-only: creates two reviewed, SHA-tagged ACR images and an immutable
   // receipt. It exposes no deployment path and remains PNR/RS256/intent gated.
   'RB-GLOBALPIPELINES-IMAGE-BUILD-001',
+  // Build-only: creates one exact-source PaymentReconciliation image and an
+  // immutable digest receipt. It exposes no Kubernetes or rollout path.
+  'RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001',
+  // Build-only: creates one exact-current-main KorePulse image and an immutable
+  // receipt. Its separately registered AKS rollout remains blocked by the freeze.
+  'RB-KOREPULSE-IMAGE-BUILD-001',
+  // Build-only: creates source-bound KoreOracle backend and MCP images and an
+  // immutable receipt. Deployment remains under the separate repair runbook.
+  'RB-KOREORACLE-IMAGE-BUILD-001',
+  // Build-only: creates one exact-current-main KoreVaults MCP image and an
+  // immutable receipt. The separate rollout remains blocked by the freeze.
+  'RB-KOREVAULTS-IMAGE-BUILD-001',
+  // Build-only: creates the exact-source dedicated approvals host image and an
+  // immutable receipt. It cannot run migrations or mutate AKS resources.
+  'RB-TEAMS-APPROVALS-IMAGE-BUILD-001',
+  // Fixed-target repair: creates only the dedicated Teams approvals subscription
+  // after canonical namespace/topic and Workload Identity role verification.
+  'RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001',
+  // Bootstrap repair: expands only the full infrastructure audit topic without
+  // reading or deleting messages; audit records route explicitly to quest-decision-log.
+  'RB-AUDIT-TOPIC-CAPACITY-REPAIR-001',
+  // Bootstrap repair: expands only the full infrastructure events topic without
+  // reading, deleting, expiring, or changing retention; audit records use the
+  // independent quest-decision-log topic.
+  'RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001',
   // Build-only: creates reviewed KoreOrchestrator and KoreAudit images with
   // immutable digest, SPDX SBOM, and GitHub provenance evidence. No deploy path.
   'RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001',

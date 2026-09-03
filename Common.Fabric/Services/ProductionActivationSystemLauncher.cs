@@ -130,7 +130,7 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         _auditTrail = auditTrail;
         _lickSigner = lickSigner;
         _assessment = assessment;
-        _logger.LogInformation("[ProductionActivationSystemLauncher] v{Version} initialized - GODMODE SOVEREIGN SUPERADMIN QUANTUM-AUTONOMOUS FULLY-ARMED NO-GATES",
+        _logger.LogInformation("[ProductionActivationSystemLauncher] v{Version} initialized - governed, fail-closed production activation",
             VERSION);
     }
 
@@ -140,9 +140,9 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         var started = DateTime.UtcNow;
         var phaseResults = new List<string>();
 
-        _logger.LogInformation("[ProductionActivationSystemLauncher] FULL PRODUCTION LAUNCH starting id={LaunchId} GODMODE=TRUE SOVEREIGN=TRUE SUPERADMIN=TRUE QUANTUM=TRUE ARMED=TRUE GATES=NONE", launchId);
-        await _auditTrail.LogAsync("ProductionLaunch:" + launchId, new { status = "STARTED_GODMODE_SOVEREIGN_SUPERADMIN_QUANTUM_ARMED" });
-        await NotifyLaunchTeamsAsync("production-launch", $"PRODUCTION LAUNCH {launchId} INITIATED - GODMODE SOVEREIGN SUPERADMIN QUANTUM-AUTONOMOUS FULLY-ARMED", ct);
+        _logger.LogInformation("[ProductionActivationSystemLauncher] Governed production launch starting id={LaunchId}", launchId);
+        await _auditTrail.LogAsync("ProductionLaunch:" + launchId, new { status = "STARTED_GOVERNED" });
+        await NotifyLaunchTeamsAsync("production-launch", $"PRODUCTION LAUNCH {launchId} INITIATED - GOVERNED AND FAIL-CLOSED", ct);
 
         // Phase 1: Pre-flight validation
         var preflight = await RunPreFlightChecksAsync(ct);
@@ -166,14 +166,6 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
             await PublishLaunchEventAsync($"LAUNCH_PHASE_{phase}", new { launchId, phase, success = phaseResult.Success }, ct);
         }
 
-        // Final seal
-        var seal = await ApplyProductionSealAsync(ct);
-        phaseResults.Add($"SEAL:{(seal.Sealed ? "OK" : "FAIL")}");
-
-        var sig = _lickSigner.Sign($"PRODUCTION_LAUNCH:{launchId}:{phaseResults.Count}:GODMODE:SOVEREIGN:SUPERADMIN:QUANTUM:ARMED", DateTime.UtcNow.Ticks);
-        await _auditTrail.LogAsync("ProductionLaunch:" + launchId, new { status = "COMPLETED_ALL_PHASES" });
-        await PublishLaunchEventAsync("PRODUCTION_LAUNCH_COMPLETE", new { launchId, phases = phaseResults.Count, godmode = true, sovereign = true }, ct);
-        await NotifyLaunchTeamsAsync("production-launch", $"PRODUCTION LAUNCH {launchId} COMPLETE - ALL {phaseResults.Count} PHASES EXECUTED - FULLY ARMED AND OPERATIONAL", ct);
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -199,12 +191,23 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         }
         catch (Exception _orchEx)
         {
-            _logger.LogError(_orchEx, "[ProductionActivationSystemLauncher] Comprehensive orchestration wiring failed — continuing with main flow");
+            _logger.LogError(_orchEx, "[ProductionActivationSystemLauncher] Comprehensive orchestration wiring failed");
+            await _auditTrail.LogAsync("ProductionLaunch:" + launchId, new { status = "REJECTED_ORCHESTRATION_FAILED" });
+            throw;
         }
 
+        // Final seal only after every phase and downstream orchestration succeed.
+        var seal = await ApplyProductionSealAsync(ct);
+        phaseResults.Add($"SEAL:{(seal.Sealed ? "OK" : "FAIL")}");
+        if (!seal.Sealed)
+            throw new InvalidOperationException("Production seal was not acknowledged - FAIL-GATED ABORT");
 
+        var sig = _lickSigner.Sign($"PRODUCTION_LAUNCH:{launchId}:{phaseResults.Count}:GOVERNED", DateTime.UtcNow.Ticks);
+        await _auditTrail.LogAsync("ProductionLaunch:" + launchId, new { status = "COMPLETED_ALL_PHASES", sealedProduction = true });
+        await PublishLaunchEventAsync("PRODUCTION_LAUNCH_COMPLETE", new { launchId, phases = phaseResults.Count, sealedProduction = true }, ct);
+        await NotifyLaunchTeamsAsync("production-launch", $"PRODUCTION LAUNCH {launchId} COMPLETE - ALL {phaseResults.Count} PHASES ACKNOWLEDGED", ct);
 
-        return new ProductionLaunchResult(launchId, phaseResults.Count, ActivationPhases.Length + 2, false,
+        return new ProductionLaunchResult(launchId, phaseResults.Count, ActivationPhases.Length + 2, true,
             true, true, true, true, true, true, started, DateTime.UtcNow, sig, phaseResults);
     }
 
@@ -298,8 +301,13 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         var sealPayload = $"PRODUCTION_SEAL:{sealId}:GODMODE:SOVEREIGN:SUPERADMIN:QUANTUM:ARMED:{DateTime.UtcNow:O}";
         var sealHash = _lickSigner.Sign(sealPayload, DateTime.UtcNow.Ticks);
 
-        await _httpClient.PostAsJsonAsync($"{ApiEndpoint}/internal/production/seal",
+        var response = await _httpClient.PostAsJsonAsync($"{ApiEndpoint}/internal/production/seal",
             new { sealId, sealHash, authority = "Bryan Wayne Maiden", godmode = true, sovereign = true, timestamp = DateTime.UtcNow }, ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            await _auditTrail.LogAsync("ProductionSeal:" + sealId, new { status = "REJECTED", httpStatus = (int)response.StatusCode });
+            return new ProductionSealResult(sealId, string.Empty, false, DateTime.UtcNow, string.Empty, "Bryan Wayne Maiden");
+        }
 
         await _auditTrail.LogAsync("ProductionSeal:" + sealId, new { status = "SEALED" });
         await PublishLaunchEventAsync("PRODUCTION_SEALED", new { sealId, sealHash }, ct);

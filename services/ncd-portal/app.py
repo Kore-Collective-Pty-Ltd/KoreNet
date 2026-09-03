@@ -106,7 +106,7 @@ CORS(app)
 
 # Local Windows dev defaults (production sets these via k8s / Dockerfile).
 if os.name == "nt":
-    os.environ.setdefault("AUTH_BYPASS_PATHS", "/,/api,/api/internal/migration")
+    os.environ.setdefault("AUTH_BYPASS_PATHS", "/api/internal/migration")
     os.environ.setdefault(
         "DATA_DIR",
         os.path.join(
@@ -1060,6 +1060,8 @@ def generate_ncd_pack(params):
     include_clearstream = params.get("include_clearstream", True)
     include_euroclear = params.get("include_euroclear", True)
     include_binance = params.get("include_binance", True)
+    owner_name = (params.get("owner_name") or "").strip()
+    crm_owner_id = (params.get("crm_owner_id") or "").strip()
     beneficiary_name = params.get("beneficiary_name", "")
     beneficiary_bank = params.get("beneficiary_bank", "")
     beneficiary_swift_code = (params.get("beneficiary_swift_code") or "").strip().upper()
@@ -1091,6 +1093,7 @@ def generate_ncd_pack(params):
     beneficiary_account_type = _ben_resolved.get(
         "beneficiary_account_type", beneficiary_account_type
     )
+    owner_name = owner_name or beneficiary_name
     if beneficiary_swift_code and not _validate_swift_bic(beneficiary_swift_code):
         raise ValueError(
             f"Invalid beneficiary SWIFT/BIC '{beneficiary_swift_code}'. "
@@ -1383,6 +1386,8 @@ def generate_ncd_pack(params):
         "pof_euroclear_ref": pof_euroclear_ref,
         "pof_clearstream_ref": pof_clearstream_ref,
         "pof_custody_ref": pof_custody_ref,
+        "owner_name": owner_name,
+        "crm_owner_id": crm_owner_id,
         "holder_reg_number": holder_reg_number,
         "holder_address": holder_address,
         "holder_contact_person": holder_contact_person,
@@ -1428,6 +1433,7 @@ def generate_ncd_pack(params):
         "instrument_type_label": instrument_type_label,
         "instrument_display_label": instrument_display_label,
         "instrument_id_label": instrument_id_label,
+        "owner_name": owner_name,
         "beneficiary_name": beneficiary_name,
         "beneficiary_bank": beneficiary_bank,
         "beneficiary_swift_code": beneficiary_swift_code,
@@ -3763,8 +3769,16 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
       </div>
     </div>
 
-    <div class="form-section">
-      <h3>Beneficiary / Holder Details</h3>
+        <div class="form-section">
+            <h3>Owner Details</h3>
+            <div class="form-row">
+                <div><label>Legal Owner Name</label><input type="text" name="owner_name" placeholder="Instrument owner or legal holder"></div>
+                <div><label>CRM Owner ID</label><input type="text" name="crm_owner_id" placeholder="Optional CRM beneficiary ID"></div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>Beneficiary Details</h3>
       <div class="form-row">
         <div><label>Beneficiary Name</label><input type="text" name="beneficiary_name" placeholder="e.g. Kore Collective Pty Ltd"></div>
         <div><label>Beneficiary Bank</label><input type="text" name="beneficiary_bank" placeholder="e.g. ABSA Bank"></div>
@@ -4351,12 +4365,6 @@ function renderRegistry(instruments) {
   }
   var order = ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'];
   var visibleGrouped = {};
-  instruments = instruments.filter(function(m) {
-    if ((m.status || '').toUpperCase() === 'HIDDEN') return false;
-    var amt = parseFloat(m.amount || m.face_value || 0);
-    if (amt <= 1 && !['THREE_D_SECURE','CRYPTO_TOKEN_ERC-20','DIGITAL_ASSET','BRIDGE_TOKEN'].includes(m.instrument_type)) return false;
-    return true;
-  });
   instruments.forEach(function(m) {
     var t = m.instrument_type || 'NCD';
     if (!visibleGrouped[t]) visibleGrouped[t] = [];
@@ -4760,7 +4768,11 @@ function buildEditFormHtml(m) {
     + _editChk('immediate_put', 'Immediately Put NCD', m)
     + _editChk('tokenise_beneficiary', 'Tokenise Beneficiary Account', m)
     + '</div></div>';
-  html += '<div class="form-section"><h3>Beneficiary / Holder Details</h3>';
+    html += '<div class="form-section"><h3>Owner Details</h3><div class="form-row">';
+    html += _editInp('owner_name', 'Legal Owner Name', 'text', m);
+    html += _editInp('crm_owner_id', 'CRM Owner ID', 'text', m);
+    html += '</div></div>';
+    html += '<div class="form-section"><h3>Beneficiary Details</h3>';
   html += '<div class="form-row"><div style="grid-column:1/-1">';
   html += '<label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">CRM Entity Lookup</label>';
   html += '<div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="edit-crm-ben-search" placeholder="Search entity name, reg no, SWIFT, account..." style="flex:1;min-width:220px;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">';
@@ -4912,6 +4924,7 @@ async function saveInstrument() {
   var orig = _editingInstrument;
   var textFields = ['bank_name','swift_code','bank_address','bank_jurisdiction','issuer_name','bank_logo_path',
     'amount','currency','coupon_rate','period_years','maturity_date','delivery_method','bond_token_wallet',
+        'owner_name','crm_owner_id',
     'beneficiary_name','beneficiary_bank','beneficiary_account_name','beneficiary_account_number',
     'beneficiary_account_type','beneficiary_swift_code','beneficiary_routing_code',
     'binance_account_id','binance_email','okx_account_id','notes','cis_ref',
@@ -5465,12 +5478,12 @@ async function loadDraft() {
   } catch(e) { alert('Failed to load draft: ' + e.message); }
 }
 
-var _showArchive = false;
+var _showArchive = true;
 function toggleArchiveView() {
   _showArchive = !_showArchive;
   var btn = document.getElementById('archive-toggle-btn');
   if (btn) {
-    btn.innerHTML = _showArchive ? '&#8617; Hide Archive' : '&#128451; Show Archive';
+    btn.innerHTML = _showArchive ? '&#128451; Show Active Only' : '&#8617; Show All Records';
     btn.style.borderColor = _showArchive ? '#58a6ff' : '#30363d';
     btn.style.color = _showArchive ? '#58a6ff' : '';
   }
@@ -5502,7 +5515,7 @@ async function unarchiveInstrument(encodedId) {
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
     <h2 style="margin:0">Instrument Registry</h2>
     <div style="display:flex;gap:8px;align-items:center">
-      <button class="btn btn-secondary" id="archive-toggle-btn" onclick="toggleArchiveView()" style="padding:8px 16px;font-size:12px;background:#21262d;border-color:#30363d">&#128451; Show Archive</button>
+    <button class="btn btn-secondary" id="archive-toggle-btn" onclick="toggleArchiveView()" style="padding:8px 16px;font-size:12px;background:#21262d;border-color:#58a6ff;color:#58a6ff">&#128451; Show Active Only</button>
       <button class="btn btn-secondary" onclick="loadRegistry()" style="padding:8px 16px;font-size:12px">&#8635; REFRESH</button>
     </div>
   </div>
@@ -6523,7 +6536,7 @@ def api_internal_migration_run():
 
 @app.route("/api/instruments")
 def api_instruments():
-    include_archived = request.args.get("include_archived", "false").lower() in ("1", "true", "yes")
+    include_archived = request.args.get("include_archived", "true").lower() in ("1", "true", "yes")
     with _registry_lock:
         instruments = _load_registry()
     from datetime import date as _date
@@ -6709,6 +6722,8 @@ def api_update_instrument(ncd_id):
         "callable",
         "puttable",
         "long_form",
+        "owner_name",
+        "crm_owner_id",
         "beneficiary_name",
         "beneficiary_bank",
         "beneficiary_account_name",
@@ -7130,6 +7145,7 @@ def api_search():
                 or q in (inst.get("escrow_id") or "").lower()
                 or q in (inst.get("instrument_kore_id") or "").lower()
                 or q in (inst.get("bank_name") or "").lower()
+                or q in (inst.get("owner_name") or "").lower()
                 or q in (inst.get("beneficiary_name") or "").lower()
                 or q in (inst.get("binance_account_id") or "").lower()
                 or q in (inst.get("okx_account_id") or "").lower()

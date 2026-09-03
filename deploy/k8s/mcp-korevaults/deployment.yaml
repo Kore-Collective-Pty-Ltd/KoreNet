@@ -8,6 +8,12 @@ metadata:
     app.kubernetes.io/part-of: korenet-mcp
 spec:
   replicas: 2
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app: mcp-korevaults
@@ -18,10 +24,8 @@ spec:
         app.kubernetes.io/name: mcp-korevaults
         azure.workload.identity/use: "true"
     spec:
-      # The shared service account disables the default token mount. This pod
-      # explicitly enables the projected token required by Azure Workload Identity.
-      automountServiceAccountToken: true
       serviceAccountName: mcp-readonly-sa
+      automountServiceAccountToken: true
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -40,18 +44,20 @@ spec:
             - configMapRef:
                 name: mcp-readonly-config
           env:
+            - name: KORENET_API_URL
+              value: https://api.korenet.cloud
             - name: KORENET_API_SCOPE
               value: api://korenet-production/.default
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: korenet-servicebus.servicebus.windows.net
             - name: KORENET_SOURCE_ID
-              value: mcp-korevaults
-            - name: KORENET_SOURCE_ALLOWLIST
-              value: mcp-korevaults
+              value: mcp-korevaults-server
             - name: KORENET_CLIENT_CERT_FILE
               value: /var/run/secrets/korenet-mtls/tls.crt
             - name: KORENET_CLIENT_KEY_FILE
               value: /var/run/secrets/korenet-mtls/tls.key
             - name: KORENET_CA_FILE
-              value: /var/run/secrets/korenet-mtls/ca.crt
+              value: ""
             - name: KORE_LICK_HMAC_KEY
               valueFrom:
                 secretKeyRef:
@@ -69,35 +75,38 @@ spec:
             limits:
               cpu: 300m
               memory: 256Mi
+          startupProbe:
+            httpGet: { path: /readyz, port: health }
+            periodSeconds: 5
+            failureThreshold: 30
           livenessProbe:
-            httpGet:
-              path: /healthz
-              port: health
-            initialDelaySeconds: 15
+            httpGet: { path: /healthz, port: health }
             periodSeconds: 20
             failureThreshold: 3
           readinessProbe:
-            httpGet:
-              path: /readyz
-              port: health
-            initialDelaySeconds: 10
+            httpGet: { path: /readyz, port: health }
             periodSeconds: 10
             failureThreshold: 3
-          startupProbe:
-            httpGet:
-              path: /readyz
-              port: health
-            periodSeconds: 5
-            failureThreshold: 30
           volumeMounts:
             - name: tmp
               mountPath: /tmp
-            - name: korenet-client-mtls
+            - name: client-mtls
               mountPath: /var/run/secrets/korenet-mtls
               readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
-        - name: korenet-client-mtls
+        - name: client-mtls
           secret:
-            secretName: mcp-korevaults-mtls
+            secretName: mcp-korevaults-client-mtls
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-korevaults
+  namespace: korenet-copilot
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-korevaults

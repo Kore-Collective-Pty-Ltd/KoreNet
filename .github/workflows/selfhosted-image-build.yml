@@ -108,6 +108,7 @@ jobs:
           az acr build \
             --registry "${ACR_NAME}" \
             --image "${IMAGE}" \
+            --build-arg "SOURCE_SHA=${SOURCE_SHA}" \
             --file "${DOCKERFILE}" \
             "${BUILD_CONTEXT}"
 

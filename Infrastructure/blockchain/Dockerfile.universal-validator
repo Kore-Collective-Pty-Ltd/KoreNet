@@ -1,116 +1,23 @@
-# Universal Blockchain Validator Container
-# Supports Bitcoin, Ethereum, BSC, Polygon, Tron, Avalanche, Arbitrum, KoreChain
-FROM ubuntu:22.04
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+WORKDIR /app
+EXPOSE 8080
 
-ENV DEBIAN_FRONTEND=noninteractive
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY . .
+WORKDIR /src/UniversalBridges.Module
+RUN dotnet restore UniversalBridges.Module.csproj
+RUN dotnet publish UniversalBridges.Module.csproj \
+    --configuration Release \
+    --output /app/publish \
+    /p:UseAppHost=false \
+    --no-restore
 
-# Install base dependencies
-RUN apt-get update && apt-get install -y \
-    wget \
-    curl \
-    ca-certificates \
-    gnupg \
-    jq \
-    rsync \
-    openssh-client \
-    git \
-    build-essential \
-    software-properties-common \
-    python3 \
-    python3-pip \
-    && rm -rf /var/lib/apt/lists/*
-
-# Install Bitcoin Core
-ENV BITCOIN_VERSION=27.0
-RUN wget https://bitcoincore.org/bin/bitcoin-core-${BITCOIN_VERSION}/bitcoin-${BITCOIN_VERSION}-x86_64-linux-gnu.tar.gz \
-    && tar -xzf bitcoin-${BITCOIN_VERSION}-x86_64-linux-gnu.tar.gz \
-    && install -m 0755 -o root -g root -t /usr/local/bin bitcoin-${BITCOIN_VERSION}/bin/* \
-    && rm -rf bitcoin-${BITCOIN_VERSION}*
-
-# Install Geth (Ethereum)
-RUN add-apt-repository -y ppa:ethereum/ethereum \
-    && apt-get update \
-    && apt-get install -y ethereum \
-    && rm -rf /var/lib/apt/lists/*
-
-# Install Polygon (using Geth-compatible client)
-# Polygon Bor is Geth-based, so we can use geth for Polygon validation
-RUN ln -s /usr/bin/geth /usr/local/bin/bor
-
-# Install Avalanche
-RUN wget https://github.com/ava-labs/avalanchego/releases/download/v1.11.11/avalanchego-linux-amd64-v1.11.11.tar.gz \
-    && tar -xzf avalanchego-linux-amd64-v1.11.11.tar.gz \
-    && mv avalanchego-v1.11.11/avalanchego /usr/local/bin/ \
-    && rm -rf avalanchego-*
-
-# Install Tron (java-tron)
-RUN apt-get update && apt-get install -y openjdk-11-jdk \
-    && wget https://github.com/tronprotocol/java-tron/releases/download/GreatVoyage-v4.7.5/FullNode.jar -O /usr/local/bin/tron-fullnode.jar \
-    && rm -rf /var/lib/apt/lists/*
-
-# Install Arbitrum Nitro (commented out due to download issues - will use geth for now)
-# RUN wget https://github.com/OffchainLabs/nitro/releases/download/v3.2.1/nitro-node-v3.2.1-linux-amd64 -O /usr/local/bin/nitro \
-#     && chmod +x /usr/local/bin/nitro
-RUN ln -s /usr/bin/geth /usr/local/bin/nitro
-
-# Create validator user
-RUN useradd -r -m -s /bin/bash validator
-
-# Install KoreChain (Go-based blockchain)
-RUN wget https://go.dev/dl/go1.21.5.linux-amd64.tar.gz \
-    && tar -C /usr/local -xzf go1.21.5.linux-amd64.tar.gz \
-    && rm go1.21.5.linux-amd64.tar.gz
-ENV PATH="/usr/local/go/bin:${PATH}"
-
-# Create directories for all chains
-RUN mkdir -p \
-    /var/lib/bitcoin \
-    /var/lib/ethereum \
-    /var/lib/bsc \
-    /var/lib/polygon \
-    /var/lib/tron \
-    /var/lib/avalanche \
-    /var/lib/arbitrum \
-    /var/lib/korechain \
-    /etc/validator \
-    && chown -R validator:validator /var/lib/* /etc/validator
-
-# Copy configuration files
-COPY universal-validator-config.yaml /etc/validator/config.yaml
-COPY fast_sync_booster.sh /usr/local/bin/fast_sync_booster.sh
-COPY universal-validator-entrypoint.sh /usr/local/bin/entrypoint.sh
-
-# Normalize line endings (strip CR) so scripts run regardless of host checkout, then make executable
-RUN sed -i 's/\r$//' /usr/local/bin/fast_sync_booster.sh /usr/local/bin/entrypoint.sh /etc/validator/config.yaml \
-    && chmod +x /usr/local/bin/fast_sync_booster.sh /usr/local/bin/entrypoint.sh
-
-# Fetch the canonical java-tron mainnet config (official genesis + seed nodes).
-# Hand-rolling this risks a wrong genesis/fork, so we use the upstream source of truth.
-# NOTE: placed in /opt (NOT /etc/validator) because the StatefulSet mounts the
-# config ConfigMap at /etc/validator, which would mask anything baked in there.
-RUN wget -q https://raw.githubusercontent.com/tronprotocol/TronDeployment/master/main_net_config.conf -O /opt/tron-config.conf
-
-# Expose ports for all chains
-# Bitcoin: 8332, 8333
-# Ethereum: 8545, 8546, 30303
-# BSC: 8575, 8576, 30311
-# Polygon: 8545, 8546, 30303, 26656, 26657
-# Tron: 8090, 50051
-# Avalanche: 9650, 9651
-# Arbitrum: 8547, 8548
-# KoreChain: 8550, 8551, 50052, 30304
-EXPOSE 8332 8333 8545 8546 8575 8576 8090 9650 9651 8547 8548 8550 8551 30303 30311 30304 26656 26657 50051 50052
-
-# Set working directory
-WORKDIR /etc/validator
-
-# Switch to validator user
-USER validator
-
-# Health check
-HEALTHCHECK --interval=60s --timeout=30s --start-period=120s --retries=3 \
-    CMD /usr/local/bin/entrypoint.sh health || exit 1
-
-# Start universal validator
-ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
-CMD ["start"]
+FROM base AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+USER 10001:10001
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=http://+:8080
+ENV NODE_ROLE=universal-validator
+ENTRYPOINT ["dotnet", "UniversalBridges.Module.dll"]

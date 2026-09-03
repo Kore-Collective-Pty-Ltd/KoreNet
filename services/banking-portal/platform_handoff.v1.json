@@ -1,0 +1,227 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "banking_platform_handoff",
+  "platform": "korebank.korenet.cloud",
+  "implementationStatus": "CORE_VERIFIED_EXTERNALS_PENDING",
+  "verification": {
+    "status": "PARTIALLY_VERIFIED",
+    "verifiedAtUtc": "2026-08-28T08:15:15Z",
+    "release": {
+      "sourceCommit": "d366f4349ff9e9a20e540eed29ef6a1026ebfaaf",
+      "imageDigest": "sha256:a531a28daf419707295b3d75b748781730d5a8149aa9e9825ffa20d697499d2c",
+      "acrBuildId": "df5pj",
+      "rolloutRunId": "33154413209"
+    },
+    "evidenceSources": [
+      "https://korebank.korenet.cloud/health",
+      "https://korebank.korenet.cloud/health/site-capabilities",
+      "services/banking-portal/tests/test_korebank_contract.py",
+      "services/banking-portal/tests/test_korebank_views.py",
+      "services/banking-portal/tests/test_platform_handoff.py"
+    ],
+    "verifiedCapabilities": [
+      "accounts.read",
+      "transactions.read",
+      "cards.read",
+      "vaults.read",
+      "payment-rails.read",
+      "fx.read",
+      "payment-request.submit-for-review",
+      "payroll-readiness.read",
+      "pipeline-project.read",
+      "platform-handoff.read"
+    ],
+    "unresolvedExternalEvidence": [
+      "provider availability",
+      "commercial agreements",
+      "security assessment",
+      "network and card-scheme certification"
+    ]
+  },
+  "softwareChanges": {
+    "evidenceStatus": "PARTIALLY_VERIFIED",
+    "payments": {
+      "wise": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "applePay": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "googlePay": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "interac": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "venmo": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "cashApp": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "bankWire": {
+        "requested": true,
+        "implementationStatus": "NOT_VERIFIED",
+        "types": ["domestic", "international", "SWIFT"]
+      }
+    },
+    "wallets": {
+      "multiCurrencyWallets": {
+        "requested": true,
+        "implementationStatus": "NOT_VERIFIED",
+        "supportedFeatures": [
+          "hold_multiple_currencies",
+          "currency_conversion",
+          "cross_border_payments",
+          "real_time_balances",
+          "wallet_to_wallet_transfers"
+        ],
+        "supportedCurrencies": ["USD", "CAD", "EUR", "GBP", "ZAR", "USDT"]
+      }
+    },
+    "cards": {
+      "debitCards": {
+        "requested": true,
+        "implementationStatus": "NOT_VERIFIED",
+        "physical": true,
+        "virtual": true,
+        "tokenization": true,
+        "applePay": true,
+        "googlePay": true,
+        "supportedNetworks": ["Visa", "Mastercard", "Interac"]
+      },
+      "creditCards": {
+        "requested": true,
+        "implementationStatus": "NOT_VERIFIED",
+        "physical": true,
+        "virtual": true,
+        "tokenization": true,
+        "applePay": true,
+        "googlePay": true,
+        "supportedNetworks": ["Visa", "Mastercard", "American Express"]
+      },
+      "virtualCards": {
+        "requested": true,
+        "implementationStatus": "NOT_VERIFIED",
+        "features": [
+          "single_use_cards",
+          "reloadable_cards",
+          "tokenized_payments",
+          "merchant_locked_cards",
+          "spending_limits"
+        ]
+      }
+    },
+    "fxExchange": {
+      "requested": true,
+      "implementationStatus": "PARTIALLY_VERIFIED",
+      "verifiedFeatures": [
+        "real_time_rates"
+      ],
+      "unverifiedRequestedFeatures": [
+        "multi_currency_conversion",
+        "cross_border_settlement",
+        "rate_lock",
+        "scheduled_conversions"
+      ]
+    },
+    "accountManagement": {
+      "requested": true,
+      "implementationStatus": "PARTIALLY_VERIFIED",
+      "verifiedFeatures": [
+        "account_overview",
+        "transaction_history",
+        "wallet_management",
+        "payment_request_review"
+      ],
+      "unverifiedRequestedFeatures": [
+        "profile_management",
+        "beneficiary_management",
+        "security_settings"
+      ]
+    },
+    "api": {
+      "implementationStatus": "PARTIALLY_VERIFIED",
+      "authentication": {
+        "required": true,
+        "methods": ["oauth2", "client_credentials", "mutual_tls"]
+      },
+      "idempotency": { "requiredForStateChangingRequests": true },
+      "verifiedEndpoints": {
+        "accounts": "/api/banking/accounts",
+        "transactions": "/api/banking/transactions",
+        "cards": "/api/banking/cards",
+        "paymentRails": "/api/payment-rails",
+        "fxRates": "/api/banking/fx/rates",
+        "transferReview": "/api/banking/transfers",
+        "platformHandoff": "/api/v1/platform-handoff"
+      },
+      "proposedEndpoints": {
+        "accounts": "/api/v1/accounts",
+        "wallets": "/api/v1/wallets",
+        "payments": "/api/v1/payments",
+        "wires": "/api/v1/wires",
+        "fx": "/api/v1/fx",
+        "cards": "/api/v1/cards",
+        "virtualCards": "/api/v1/cards/virtual",
+        "applePay": "/api/v1/payments/apple-pay",
+        "googlePay": "/api/v1/payments/google-pay",
+        "interac": "/api/v1/payments/interac",
+        "venmo": "/api/v1/payments/venmo",
+        "cashApp": "/api/v1/payments/cashapp",
+        "wise": "/api/v1/integrations/wise"
+      }
+    }
+  },
+  "agreementSupportMatrix": [
+    {
+      "id": "AGR-PAYMENT-PROVIDERS",
+      "category": "payment_provider",
+      "counterparties": ["Wise", "Apple Pay", "Google Pay", "Interac", "Venmo", "Cash App"],
+      "status": "MISSING",
+      "requiredEvidence": ["executed commercial agreement", "production account approval", "territory and product availability confirmation", "pricing and settlement schedule"],
+      "supportRequirements": ["named provider support owner", "L2/L3 escalation contacts", "service hours and channels", "severity acknowledgement and resolution targets", "maintenance and outage notifications"],
+      "requiredReview": "vendor_and_network_certification"
+    },
+    {
+      "id": "AGR-WIRE-SWIFT",
+      "category": "banking_rail",
+      "counterparties": ["domestic wire sponsor", "international correspondent bank", "SWIFT service bureau or direct participant"],
+      "status": "MISSING",
+      "requiredEvidence": ["executed sponsorship or participation agreement", "approved settlement accounts", "BIC and entitlement confirmation", "fee and cutoff schedule"],
+      "supportRequirements": ["operations owner", "payment investigation channel", "return and cancellation procedure", "reconciliation escalation", "business continuity contact"],
+      "requiredReview": "operations_and_support"
+    },
+    {
+      "id": "AGR-CARD-SCHEMES",
+      "category": "card_scheme",
+      "counterparties": ["Visa", "Mastercard", "American Express", "Interac"],
+      "status": "MISSING",
+      "requiredEvidence": ["issuer or program-manager agreement", "processor agreement", "scheme certification", "tokenization and wallet provisioning approval", "BIN or program identifier allocation"],
+      "supportRequirements": ["fraud and authorization escalation", "lost or compromised card support", "chargeback and dispute operations", "scheme incident channel", "processor continuity plan"],
+      "requiredReview": "vendor_and_network_certification"
+    },
+    {
+      "id": "AGR-FX-CUSTODY",
+      "category": "multi_currency_and_fx",
+      "counterparties": ["FX liquidity provider", "currency account or custody provider"],
+      "status": "MISSING",
+      "requiredEvidence": ["executed liquidity or custody agreement", "supported currency schedule", "rate source and spread terms", "safeguarding and settlement terms"],
+      "supportRequirements": ["treasury support owner", "rate dispute process", "liquidity shortfall escalation", "settlement failure procedure", "market-hours support schedule"],
+      "requiredReview": "architecture"
+    },
+    {
+      "id": "AGR-SECURITY-OPERATIONS",
+      "category": "security_and_operations",
+      "counterparties": ["all production providers"],
+      "status": "MISSING",
+      "requiredEvidence": ["security assessment approval", "data processing and privacy terms", "penetration test acceptance", "production readiness sign-off"],
+      "supportRequirements": ["joint incident bridge", "security incident notification window", "evidence exchange and RCA process", "credential and certificate expiry notifications", "disaster recovery test schedule"],
+      "requiredReview": "information_security"
+    }
+  ],
+  "handoff": {
+    "requiredReviews": [
+      "architecture",
+      "information_security",
+      "vendor_and_network_certification",
+      "operations_and_support"
+    ],
+    "requiredChecks": {
+      "providerAvailability": "UNKNOWN",
+      "commercialAgreements": "UNKNOWN",
+      "securityAssessment": "UNKNOWN",
+      "networkCertification": "UNKNOWN",
+      "productionReadiness": "MISSING"
+    },
+    "acceptanceRule": "Do not mark production-ready unless every required check is PASS."
+  }
+}

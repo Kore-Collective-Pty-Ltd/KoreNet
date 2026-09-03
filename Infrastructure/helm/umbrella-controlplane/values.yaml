@@ -1,11 +1,8 @@
 namespace: korenet-umbrella
 
-images:
-  api: korenetsacr.azurecr.io/umbrella/api:prod
-  dashboard: korenetsacr.azurecr.io/umbrella/dashboard:prod
-  evidenceWorker: korenetsacr.azurecr.io/umbrella/evidence-worker:prod
-  pdfRenderer: korenetsacr.azurecr.io/umbrella/pdf-renderer:prod
-  snapshotter: korenetsacr.azurecr.io/umbrella/snapshotter:prod
+retiredWorkloads:
+  enabled: false
+  reason: "No authoritative production implementations exist for the five legacy Umbrella workloads"
 
 replicaCounts:
   api: 2
@@ -106,7 +103,7 @@ config:
   connectorDefaultEnvironment: "PRODUCTION"
 
 host:
-  enabled: true
+  enabled: false
   domain: umbrella.korenet.cloud
   ingressClassName: nginx
   tls:

@@ -1,24 +1,9 @@
--- Migration: AddVaultOwnershipStructure
--- Created: 2026-08-13
--- Description: Adds joint-owner, secondary-custodian, ownership-tier and
---              ownership-evidence columns to "Vaults".
---
--- Rationale: VaultRecord previously carried a single "OwnerId" and a single
--- "Custodian". Instruments such as Investec certificate 103.357.777 record an
--- entity owner PLUS a joint natural-person owner PLUS two named custodians,
--- which the old shape could not represent. Records therefore collapsed the
--- custodian/tenant into "OwnerId", producing ownership that contradicts the
--- governing instruments.
---
--- Additive only. No existing column is altered or dropped, and no ownership
--- value is written here — backfill is performed by a separate gated runbook
--- once the governing instrument for each vault is identified.
-
+-- Additive ownership/custody structure. Backfill is handled by a separate gated runbook.
 ALTER TABLE "Vaults"
     ADD COLUMN IF NOT EXISTS "SecondaryCustodians" text[] NOT NULL DEFAULT '{}',
-    ADD COLUMN IF NOT EXISTS "JointOwners"         text[] NOT NULL DEFAULT '{}',
-    ADD COLUMN IF NOT EXISTS "OwnershipTier"       integer NOT NULL DEFAULT 0,
-    ADD COLUMN IF NOT EXISTS "OwnershipEvidenceRef" text   NOT NULL DEFAULT '';
+    ADD COLUMN IF NOT EXISTS "JointOwners" text[] NOT NULL DEFAULT '{}',
+    ADD COLUMN IF NOT EXISTS "OwnershipTier" integer NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS "OwnershipEvidenceRef" text NOT NULL DEFAULT '';
 
 COMMENT ON COLUMN "Vaults"."OwnerId" IS
     'Beneficial owner of record. Must correspond to the party named in the instrument at OwnershipEvidenceRef. Not a tenant or operator identifier.';

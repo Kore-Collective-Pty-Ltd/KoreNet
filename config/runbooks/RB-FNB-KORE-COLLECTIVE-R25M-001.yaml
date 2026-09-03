@@ -1,0 +1,33 @@
+runbookId: RB-FNB-KORE-COLLECTIVE-R25M-001
+version: "1.0.0"
+status: ACTIVE
+title: FNB Treasury to Kore Collective ZAR 25 Million Internal Transfer
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-KORE-COLLECTIVE-R25M-001"
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  failClosed: true
+scope:
+  sourceVaultId: FNB-ZAR-VAULT-TREASURY-627921
+  treasuryAccountId: "62792142095"
+  corporateAccountId: "63193789155"
+  amount: "25000000.00"
+  currency: ZAR
+  reference: KORE COLLECTIVE TREASURY FUNDING
+implementation:
+  executionPath: in-process-account-bound-fnb-treasury-flow
+  endpoint: http://korenet-api.default.svc.cluster.local:8080/api/v1/fnb/treasury/execute-bound-flow
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  disableEnv: RUNBOOK_DISABLE_FNB_KORE_COLLECTIVE_R25M
+acceptance:
+  - configured treasury and corporate account IDs match the approval-bound request before Leg 1
+  - Leg 1 and Leg 2 each return a nonempty FNB transfer ID
+  - flow ID equals the approval correlation ID
+  - final status is COMPLETED

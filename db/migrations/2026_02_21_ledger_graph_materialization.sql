@@ -2,223 +2,123 @@ BEGIN;
 
 CREATE SCHEMA IF NOT EXISTS korenet_graph;
 
--- Node table
-CREATE TABLE IF NOT EXISTS korenet_graph.graph_nodes (
-  node_id      uuid PRIMARY KEY,
-  node_type    text NOT NULL, -- BANK/LEDGER/ACCOUNT/TX/POSTING/CORRIDOR
-  natural_key  text NOT NULL, -- e.g., BIC, ledger_id, account_id, tx_id
-  props        jsonb NOT NULL DEFAULT '{}'::jsonb,
-  created_at   timestamptz NOT NULL DEFAULT now()
-);
+CREATE OR REPLACE FUNCTION korenet_graph.stable_uuid(p_value text)
+RETURNS uuid
+LANGUAGE sql
+IMMUTABLE
+STRICT
+PARALLEL SAFE
+AS $$
+  SELECT (
+    substr(md5(p_value), 1, 8) || '-' ||
+    substr(md5(p_value), 9, 4) || '-' ||
+    substr(md5(p_value), 13, 4) || '-' ||
+    substr(md5(p_value), 17, 4) || '-' ||
+    substr(md5(p_value), 21, 12)
+  )::uuid;
+$$;
 
-CREATE UNIQUE INDEX IF NOT EXISTS ux_graph_nodes_type_key
-  ON korenet_graph.graph_nodes(node_type, natural_key);
--- Edge table
-CREATE TABLE IF NOT EXISTS korenet_graph.graph_edges (
-  edge_id      uuid PRIMARY KEY,
-  edge_type    text NOT NULL, -- HAS_LEDGER/HAS_ACCOUNT/HAS_POSTING/POSTED_TO/FLOWS_OVER/...
-  from_type    text NOT NULL,
-  from_key     text NOT NULL,
-  to_type      text NOT NULL,
-BEGIN;
-
-CREATE SCHEMA IF NOT EXISTS korenet_graph;
-
--- Node table
-CREATE TABLE IF NOT EXISTS korenet_graph.graph_nodes (
-  node_id      uuid PRIMARY KEY,
-  node_type    text NOT NULL, -- BANK/LEDGER/ACCOUNT/TX/POSTING/CORRIDOR
-  natural_key  text NOT NULL, -- e.g., BIC, ledger_id, account_id, tx_id
-  props        jsonb NOT NULL DEFAULT '{}'::jsonb,
-  created_at   timestamptz NOT NULL DEFAULT now()
-);
-
-CREATE UNIQUE INDEX IF NOT EXISTS ux_graph_nodes_type_key
-  ON korenet_graph.graph_nodes(node_type, natural_key);
-
--- Edge table
-CREATE TABLE IF NOT EXISTS korenet_graph.graph_edges (
-  edge_id      uuid PRIMARY KEY,
-  edge_type    text NOT NULL, -- HAS_LEDGER/HAS_ACCOUNT/HAS_POSTING/POSTED_TO/FLOWS_OVER/...
-  from_type    text NOT NULL,
-  from_key     text NOT NULL,
-  to_type      text NOT NULL,
-  to_key       text NOT NULL,
-  props        jsonb NOT NULL DEFAULT '{}'::jsonb,
-  created_at   timestamptz NOT NULL DEFAULT now()
-);
-
-CREATE INDEX IF NOT EXISTS ix_graph_edges_from
-  ON korenet_graph.graph_edges(from_type, from_key, edge_type);
-
-CREATE INDEX IF NOT EXISTS ix_graph_edges_to
-  ON korenet_graph.graph_edges(to_type, to_key, edge_type);
-
--- Materialization views (don’t mutate; emit canonical nodes/edges from existing tables)
--- Adapt these SELECTs if your canonical table names differ.
-
-CREATE OR REPLACE VIEW korenet_graph.v_nodes_bank AS
-SELECT
-  gen_random_uuid() AS node_id,
-  'BANK'::text AS node_type,
-  upper(b.bank_bic)::text AS natural_key,
-  jsonb_build_object('bank_bic', upper(b.bank_bic), 'name', b.name, 'country', b.country) AS props
-FROM public.banks b;
+DO $$
+DECLARE
+  required_relation text;
+BEGIN
+  FOREACH required_relation IN ARRAY ARRAY[
+    'ledger.ledger_accounts',
+    'ledger.ledger_entries'
+  ]
+  LOOP
+    IF to_regclass(required_relation) IS NULL THEN
+      RAISE EXCEPTION 'LedgerGraph prerequisite relation % is missing', required_relation;
+    END IF;
+  END LOOP;
+END;
+$$;
 
 CREATE OR REPLACE VIEW korenet_graph.v_nodes_account AS
 SELECT
-  gen_random_uuid() AS node_id,
+  korenet_graph.stable_uuid('ACCOUNT|' || a.account_id) AS node_id,
   'ACCOUNT'::text AS node_type,
-  a.account_id::text AS natural_key,
+  a.account_id AS natural_key,
   jsonb_build_object(
     'account_id', a.account_id,
-    'bank_bic', upper(a.bank_bic),
+    'account_type', a.account_type,
+    'account_name', a.account_name,
     'currency', a.currency,
-    'role', a.role,
     'status', a.status,
-    'current_balance', a.current_balance
+    'balance_cents', a.balance_cents,
+    'available_balance_cents', a.available_balance_cents,
+    'pending_balance_cents', a.pending_balance_cents,
+    'created_at', a.created_at,
+    'updated_at', a.updated_at
   ) AS props
-FROM public.ledger_accounts a;
+FROM ledger.ledger_accounts a;
 
 CREATE OR REPLACE VIEW korenet_graph.v_nodes_tx AS
 SELECT
-  gen_random_uuid() AS node_id,
+  korenet_graph.stable_uuid('TX|' || e.transaction_id) AS node_id,
   'TX'::text AS node_type,
-  t.tx_id::text AS natural_key,
+  e.transaction_id AS natural_key,
   jsonb_build_object(
-    'tx_id', t.tx_id,
-    'bank_bic', upper(t.bank_bic),
-    'occurred_at', t.occurred_at,
-    'tx_hash', t.tx_hash,
-    'signature_valid', COALESCE(t.signature_valid,true)
+    'transaction_id', e.transaction_id,
+    'occurred_at', min(e.created_at),
+    'entry_count', count(*),
+    'currencies', array_agg(DISTINCT e.currency ORDER BY e.currency)
   ) AS props
-FROM public.ledger_transactions t;
+FROM ledger.ledger_entries e
+WHERE e.transaction_id IS NOT NULL
+GROUP BY e.transaction_id;
 
 CREATE OR REPLACE VIEW korenet_graph.v_nodes_posting AS
 SELECT
-  gen_random_uuid() AS node_id,
+  korenet_graph.stable_uuid('POSTING|' || e.entry_id) AS node_id,
   'POSTING'::text AS node_type,
-  p.posting_id::text AS natural_key,
+  e.entry_id AS natural_key,
   jsonb_build_object(
-    'posting_id', p.posting_id,
-    'tx_id', p.tx_id,
-    'account_id', p.account_id,
-    'drcr', p.drcr,
-    'amount', p.amount
+    'entry_id', e.entry_id,
+    'transaction_id', e.transaction_id,
+    'account_id', e.account_id,
+    'entry_type', e.entry_type,
+    'amount_cents', e.amount_cents,
+    'currency', e.currency,
+    'balance_after_cents', e.balance_after_cents,
+    'occurred_at', e.created_at
   ) AS props
-FROM public.ledger_postings p;
+FROM ledger.ledger_entries e;
 
--- Edges
 CREATE OR REPLACE VIEW korenet_graph.v_edges_tx_posting AS
 SELECT
-  gen_random_uuid() AS edge_id,
+  korenet_graph.stable_uuid(
+    'TX|' || e.transaction_id || '|HAS_POSTING|POSTING|' || e.entry_id
+  ) AS edge_id,
   'HAS_POSTING'::text AS edge_type,
   'TX'::text AS from_type,
-  t.tx_id::text AS from_key,
+  e.transaction_id AS from_key,
   'POSTING'::text AS to_type,
-  p.posting_id::text AS to_key,
-  jsonb_build_object('bank_bic', upper(t.bank_bic)) AS props
-FROM public.ledger_transactions t
-JOIN public.ledger_postings p ON p.tx_id = t.tx_id;
+  e.entry_id AS to_key,
+  jsonb_build_object(
+    'account_id', e.account_id,
+    'occurred_at', e.created_at
+  ) AS props
+FROM ledger.ledger_entries e
+WHERE e.transaction_id IS NOT NULL;
 
 CREATE OR REPLACE VIEW korenet_graph.v_edges_posting_account AS
 SELECT
-  gen_random_uuid() AS edge_id,
+  korenet_graph.stable_uuid(
+    'POSTING|' || e.entry_id || '|POSTED_TO|ACCOUNT|' || e.account_id
+  ) AS edge_id,
   'POSTED_TO'::text AS edge_type,
   'POSTING'::text AS from_type,
-  p.posting_id::text AS from_key,
+  e.entry_id AS from_key,
   'ACCOUNT'::text AS to_type,
-  p.account_id::text AS to_key,
-  jsonb_build_object('drcr', p.drcr, 'amount', p.amount) AS props
-FROM public.ledger_postings p;
-
-COMMIT;
-  props        jsonb NOT NULL DEFAULT '{}'::jsonb,
-  created_at   timestamptz NOT NULL DEFAULT now()
-);
-
-CREATE INDEX IF NOT EXISTS ix_graph_edges_from
-  ON korenet_graph.graph_edges(from_type, from_key, edge_type);
-
-CREATE INDEX IF NOT EXISTS ix_graph_edges_to
-  ON korenet_graph.graph_edges(to_type, to_key, edge_type);
-
--- Materialization views (don’t mutate; emit canonical nodes/edges from existing tables)
--- Adapt these SELECTs if your canonical table names differ.
-
-CREATE OR REPLACE VIEW korenet_graph.v_nodes_bank AS
-SELECT
-  gen_random_uuid() AS node_id,
-  'BANK'::text AS node_type,
-  upper(b.bank_bic)::text AS natural_key,
-  jsonb_build_object('bank_bic', upper(b.bank_bic), 'name', b.name, 'country', b.country) AS props
-FROM public.banks b;
-
-CREATE OR REPLACE VIEW korenet_graph.v_nodes_account AS
-SELECT
-  gen_random_uuid() AS node_id,
-  'ACCOUNT'::text AS node_type,
-  a.account_id::text AS natural_key,
+  e.account_id AS to_key,
   jsonb_build_object(
-    'account_id', a.account_id,
-    'bank_bic', upper(a.bank_bic),
-    'currency', a.currency,
-    'role', a.role,
-    'status', a.status,
-    'current_balance', a.current_balance
+    'entry_type', e.entry_type,
+    'amount_cents', e.amount_cents,
+    'currency', e.currency,
+    'account_id', e.account_id,
+    'occurred_at', e.created_at
   ) AS props
-FROM public.ledger_accounts a;
-
-CREATE OR REPLACE VIEW korenet_graph.v_nodes_tx AS
-SELECT
-  gen_random_uuid() AS node_id,
-  'TX'::text AS node_type,
-  t.tx_id::text AS natural_key,
-  jsonb_build_object(
-    'tx_id', t.tx_id,
-    'bank_bic', upper(t.bank_bic),
-    'occurred_at', t.occurred_at,
-    'tx_hash', t.tx_hash,
-    'signature_valid', COALESCE(t.signature_valid,true)
-  ) AS props
-FROM public.ledger_transactions t;
-
-CREATE OR REPLACE VIEW korenet_graph.v_nodes_posting AS
-SELECT
-  gen_random_uuid() AS node_id,
-  'POSTING'::text AS node_type,
-  p.posting_id::text AS natural_key,
-  jsonb_build_object(
-    'posting_id', p.posting_id,
-    'tx_id', p.tx_id,
-    'account_id', p.account_id,
-    'drcr', p.drcr,
-    'amount', p.amount
-  ) AS props
-FROM public.ledger_postings p;
-
--- Edges
-CREATE OR REPLACE VIEW korenet_graph.v_edges_tx_posting AS
-SELECT
-  gen_random_uuid() AS edge_id,
-  'HAS_POSTING'::text AS edge_type,
-  'TX'::text AS from_type,
-  t.tx_id::text AS from_key,
-  'POSTING'::text AS to_type,
-  p.posting_id::text AS to_key,
-  jsonb_build_object('bank_bic', upper(t.bank_bic)) AS props
-FROM public.ledger_transactions t
-JOIN public.ledger_postings p ON p.tx_id = t.tx_id;
-
-CREATE OR REPLACE VIEW korenet_graph.v_edges_posting_account AS
-SELECT
-  gen_random_uuid() AS edge_id,
-  'POSTED_TO'::text AS edge_type,
-  'POSTING'::text AS from_type,
-  p.posting_id::text AS from_key,
-  'ACCOUNT'::text AS to_type,
-  p.account_id::text AS to_key,
-  jsonb_build_object('drcr', p.drcr, 'amount', p.amount) AS props
-FROM public.ledger_postings p;
+FROM ledger.ledger_entries e;
 
 COMMIT;

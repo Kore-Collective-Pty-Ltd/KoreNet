@@ -1,27 +1,58 @@
-name: Deploy CRM Portal
+name: Build CRM Portal (Build Only)
+run-name: CRM Portal build-only ${{ inputs.sourceSha }}
 
 on:
   workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact current origin/main source SHA to build
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact governed build-only confirmation phrase
+        required: true
+        type: string
 
 permissions:
   contents: read
   id-token: write
 
 concurrency:
-  group: deploy-crm-portal
+  group: crm-portal-build-${{ inputs.sourceSha }}
   cancel-in-progress: false
 
 env:
+  AZURE_CONFIG_DIR: /tmp/azcli-${{ github.run_id }}
   IMAGE: crm-portal
+  EXPECTED_CONFIRMATION: 'CONFIRM BUILD ONLY: CRM-PORTAL'
 
 jobs:
-  build-push-deploy:
-    name: Build, push, and deploy CRM Portal
+  build-only:
+    name: Build immutable CRM Portal image
     runs-on: self-hosted
     environment: production
     steps:
-      - name: Checkout repository
+      - name: Checkout requested source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.sourceSha }}
+
+      - name: Validate confirmation and bind source to current origin/main
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          set -euo pipefail
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          git fetch --no-tags origin main
+          CURRENT_MAIN_SHA="$(git rev-parse origin/main)"
+          CHECKED_OUT_SHA="$(git rev-parse HEAD)"
+          test "${SOURCE_SHA}" = "${CURRENT_MAIN_SHA}"
+          test "${CHECKED_OUT_SHA}" = "${SOURCE_SHA}"
+          echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
 
       - name: Azure login (OIDC)
         uses: azure/login@v2
@@ -30,49 +61,62 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Build and push crm-portal to ACR
+      - name: Build and push immutable CRM Portal image
+        shell: bash
         run: |
+          set -euo pipefail
           az acr build \
             --registry "${{ vars.ACR_NAME }}" \
-            --image "${{ env.IMAGE }}:${{ github.sha }}" \
-            --image "${{ env.IMAGE }}:latest" \
+            --image "${IMAGE}:${SOURCE_SHA}" \
             --file services/crm-portal/Dockerfile \
             .
 
-      # Re-login before the deploy: the OIDC session obtained above can go
-      # stale during the multi-minute `az acr build`, causing `az aks
-      # get-credentials` to fail with "Please run 'az login'". A fresh login
-      # here mirrors the multi-job pattern used by korenet-api-deploy.
-      - name: Azure login (OIDC) — refresh before deploy
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Deploy to AKS
-        run: |
-          az aks get-credentials \
-            --resource-group "${{ vars.AKS_RESOURCE_GROUP }}" \
-            --name "${{ vars.AKS_CLUSTER_NAME }}" \
-            --overwrite-existing
-          kubectl set image deployment/crm-portal \
-            crm-portal="${{ vars.ACR_LOGIN_SERVER }}/${{ env.IMAGE }}:${{ github.sha }}" \
-            -n default
-          kubectl rollout status deployment/crm-portal -n default --timeout=180s
-
-      - name: Verify M365 auth endpoint
+      - name: Resolve immutable digest and emit receipt
+        shell: bash
+        env:
+          ACR_NAME: ${{ vars.ACR_NAME }}
+          ACR_LOGIN_SERVER: ${{ vars.ACR_LOGIN_SERVER }}
+          RECEIPT_PATH: ${{ runner.temp }}/crm-portal-build-receipt.json
         run: |
           set -euo pipefail
-          code="$(curl -sS -o /tmp/crm-m365-login.json -w "%{http_code}" \
-            "https://crm.korenet.cloud/auth/login/m365" || true)"
-          echo "HTTP $code"
-          cat /tmp/crm-m365-login.json | head -c 400 || true
-          echo
-          if [[ "$code" == "500" ]]; then
-            echo "CRM M365 login still returning 500 after deploy"
-            exit 1
-          fi
+          IMAGE_DIGEST="$(az acr repository show \
+            --name "${ACR_NAME}" \
+            --image "${IMAGE}:${SOURCE_SHA}" \
+            --query digest \
+            --output tsv)"
+          [[ "${IMAGE_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          export IMAGE_DIGEST
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          source_sha = os.environ["SOURCE_SHA"]
+          digest = os.environ["IMAGE_DIGEST"]
+          receipt = {
+              "eventType": "crm.portal.image.build.completed",
+              "timestampUtc": datetime.now(timezone.utc).isoformat(),
+              "sourceSha": source_sha,
+              "image": f'{os.environ["ACR_LOGIN_SERVER"]}/crm-portal@{digest}',
+              "digest": digest,
+              "workflowRunId": os.environ["GITHUB_RUN_ID"],
+              "deploymentPerformed": False,
+          }
+          Path(os.environ["RECEIPT_PATH"]).write_text(
+              json.dumps(receipt, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(receipt, separators=(",", ":")))
+          PY
+
+      - name: Upload immutable build receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: crm-portal-build-receipt-${{ inputs.sourceSha }}
+          path: ${{ runner.temp }}/crm-portal-build-receipt.json
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Logout
         if: always()
