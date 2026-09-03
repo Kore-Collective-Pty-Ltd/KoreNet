@@ -26,6 +26,69 @@ namespace KoreNet.API.Controllers
 
             _lickService = lickService;
         }
+
+        /// <summary>
+        /// Validates the LICK proof presented by the caller.
+        /// </summary>
+        /// <param name="signerId">The claimed signer identity.</param>
+        /// <param name="payload">The payload the caller signed.</param>
+        /// <param name="signature">The LICK signature over <paramref name="payload"/>.</param>
+        /// <param name="variant">The LICK variant being requested.</param>
+        /// <returns>
+        /// <c>null</c> when the presented proof is cryptographically valid; otherwise the
+        /// error result to return to the caller. Authentication is never asserted without
+        /// a verified signature.
+        /// </returns>
+        private async Task<IActionResult?> ValidateLickProofAsync(string? signerId, string? payload, string? signature, string variant)
+        {
+            if (string.IsNullOrWhiteSpace(signerId) ||
+                string.IsNullOrWhiteSpace(payload) ||
+                string.IsNullOrWhiteSpace(signature))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    authenticated = false,
+                    variant,
+                    error = "lick_proof_required",
+                    message = "SignerId, payload, and signature are required to authenticate."
+                });
+            }
+
+            if (_lickService is null)
+            {
+                return StatusCode(503, new
+                {
+                    success = false,
+                    authenticated = false,
+                    variant,
+                    error = "lick_service_unavailable",
+                    message = "LICK signature validation is not configured; authentication cannot be established."
+                });
+            }
+
+            var validation = await _lickService.ValidateLickSignatureAsync(
+                payload!,
+                signature!,
+                signerId!,
+                HttpContext.RequestAborted);
+
+            if (!validation.IsValid)
+            {
+                _logger.LogWarning("LICK authentication rejected for signer {SignerId} on variant {Variant}", signerId, variant);
+                return Unauthorized(new
+                {
+                    success = false,
+                    authenticated = false,
+                    variant,
+                    signerId,
+                    error = "invalid_lick_signature",
+                    message = "The presented LICK signature could not be verified."
+                });
+            }
+
+            return null;
+        }
         /// <summary>
         /// Authenticate.
         /// </summary>
@@ -38,6 +101,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("authenticate")]
         public async Task<IActionResult> Authenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "standard");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             var sessionId = $"LICK-{Guid.NewGuid().ToString()[..12].ToUpper()}";
             return Ok(new
             {
@@ -136,7 +206,14 @@ namespace KoreNet.API.Controllers
         [HttpPost("multi-variant")]
         public async Task<IActionResult> MultiVariantAuth([FromBody] MultiVariantAuthRequest request)
         {
-            var results = new List<object>();
+            var results = new List<object>();            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "multi-variant");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
+
             foreach (var variant in request.Variants)
             {
                 results.Add(new
@@ -170,6 +247,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("uv/authenticate")]
         public async Task<IActionResult> UvAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "uv");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -193,6 +277,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("omni-view/authenticate")]
         public async Task<IActionResult> OmniViewAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "omni-view");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -215,6 +306,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("omega-celestial/authenticate")]
         public async Task<IActionResult> OmegaCelestialAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "omega-celestial");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -237,6 +335,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("omega-ultra-sovereign/authenticate")]
         public async Task<IActionResult> OmegaUltraSovereignAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "omega-ultra-sovereign");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -259,6 +364,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("quantum-sovereign/authenticate")]
         public async Task<IActionResult> QuantumSovereignAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "quantum-sovereign");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -281,6 +393,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("prime-infinity/authenticate")]
         public async Task<IActionResult> PrimeInfinityAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "prime-infinity");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -303,6 +422,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("primeval-grandmaster/authenticate")]
         public async Task<IActionResult> PrimevalGrandmasterAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "primeval-grandmaster");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -325,6 +451,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("genesis/authenticate")]
         public async Task<IActionResult> GenesisAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "genesis");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -347,6 +480,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("transcendental/authenticate")]
         public async Task<IActionResult> TranscendentalAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "transcendental");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -369,6 +509,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("military/authenticate")]
         public async Task<IActionResult> MilitaryAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "military");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -391,6 +538,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("global-audit/authenticate")]
         public async Task<IActionResult> GlobalAuditAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "global-audit");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -413,6 +567,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("passport/authenticate")]
         public async Task<IActionResult> PassportAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "passport");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -434,6 +595,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("novision/authenticate")]
         public async Task<IActionResult> NoVisionAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "novision");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -455,6 +623,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("world-expert/authenticate")]
         public async Task<IActionResult> WorldExpertAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "world-expert");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -479,6 +654,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("symbolic/authenticate")]
         public async Task<IActionResult> SymbolicAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "symbolic");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -502,6 +684,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("ultra/authenticate")]
         public async Task<IActionResult> UltraAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "ultra");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -525,6 +714,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("sovereign/authenticate")]
         public async Task<IActionResult> SovereignAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "sovereign");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -548,6 +744,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("quantum/authenticate")]
         public async Task<IActionResult> QuantumAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "quantum");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -571,6 +774,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("audit/authenticate")]
         public async Task<IActionResult> AuditAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "audit");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -594,6 +804,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("infinity/authenticate")]
         public async Task<IActionResult> InfinityAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "infinity");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -617,6 +834,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("infinite/authenticate")]
         public async Task<IActionResult> InfiniteAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "infinite");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -640,6 +864,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("celestial/authenticate")]
         public async Task<IActionResult> CelestialAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "celestial");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -663,6 +894,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("omega/authenticate")]
         public async Task<IActionResult> OmegaAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "omega");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -686,6 +924,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("prime/authenticate")]
         public async Task<IActionResult> PrimeAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "prime");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -709,6 +954,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("celestial-quantum-sovereign/authenticate")]
         public async Task<IActionResult> CelestialQuantumSovereignAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "celestial-quantum-sovereign");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -733,6 +985,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("world-expert-primeval-grandmaster-military/authenticate")]
         public async Task<IActionResult> WorldExpertPrimevalGrandmasterMilitaryAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "world-expert-primeval-grandmaster-military");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -757,6 +1016,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("omega-prime-infinity-celestial-transcendental/authenticate")]
         public async Task<IActionResult> OmegaPrimeInfinityCelestialTranscendentalAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "omega-prime-infinity-celestial-transcendental");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -781,6 +1047,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("apex/authenticate")]
         public async Task<IActionResult> ApexAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "apex");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -805,6 +1078,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("global/authenticate")]
         public async Task<IActionResult> GlobalAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "global");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -828,6 +1108,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("full-spectrum/authenticate")]
         public async Task<IActionResult> FullSpectrumAuthenticate([FromBody] LickAuthRequest request)
         {
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, "full-spectrum");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 success = true,
@@ -955,19 +1242,20 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
+        public async Task<IActionResult> LickAuthenticate([FromBody] LickAuthRequest request, CancellationToken ct = default)
         {
-            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
-            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "LickAuth-sovereign", ct);
-            var keyRotation = await _lickService.RotateLickKeysAsync("LickAuth", ct);
+            var lickProofFailure = await ValidateLickProofAsync(
+                request?.SignerId, request?.Payload, request?.Signature, request?.Variant ?? "sovereign");
+            if (lickProofFailure is not null)
+            {
+                return lickProofFailure;
+            }
+
             return Ok(new
             {
                 authenticated = true,
                 variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
-                signature = lickResult.Signature,
-                signerId = lickResult.SignerId,
-                algorithm = lickResult.SignatureAlgorithm,
-                keyRotated = keyRotation.Success,
+                signerId = request!.SignerId,
                 service = "LickAuth",
                 timestamp = DateTime.UtcNow
             });
@@ -1260,6 +1548,8 @@ namespace KoreNet.API.Controllers
     {
         public string[] Variants { get; set; } = Array.Empty<string>();
         public string SignerId { get; set; } = string.Empty;
+        public string? Payload { get; set; }
+        public string? Signature { get; set; }
     
 
 
