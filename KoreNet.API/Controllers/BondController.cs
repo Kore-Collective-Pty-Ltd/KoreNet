@@ -522,7 +522,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("isin/{isin}")]
-        public async Task<IActionResult> LookupISIN(string isin) => Ok(new { success = true, isin, found = true, instrumentType = "NCD", status = "ACTIVE", registeredAt = DateTime.UtcNow.AddDays(-30).ToString("O"), timestamp = DateTime.UtcNow.ToString("O") });
+        [Authorize]
+        public Task<IActionResult> LookupISIN(string isin) =>
+            ProductionEndpointHelper.ResolveAsync(this, "get_clearstream_isin", new { isin });
         /// <summary>
         /// Search ISIN.
         /// </summary>
@@ -534,7 +536,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("isin/search")]
-        public async Task<IActionResult> SearchISIN([FromQuery] string? issuer = null, [FromQuery] string? instrumentType = null) => Ok(new { success = true, results = Array.Empty<object>(), totalCount = 0, filters = new { issuer, instrumentType }, timestamp = DateTime.UtcNow.ToString("O") });
+        [Authorize]
+        public Task<IActionResult> SearchISIN([FromQuery] string? issuer = null, [FromQuery] string? instrumentType = null) =>
+            ProductionEndpointHelper.ResolveAsync(this, "search_clearstream_isins", new { issuer, instrumentType });
         /// <summary>
         /// Issue NCD.
         /// </summary>
