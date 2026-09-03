@@ -53,7 +53,12 @@ def _preflight(monkeypatch, previous=None):
     monkeypatch.setattr(
         runbook,
         "verify_ready_endpoints",
-        lambda: {"service": runbook.SERVICE_NAME, "port": 80, "readyAddressCount": 1},
+        lambda: {
+            "service": runbook.SERVICE_NAME,
+            "servicePort": runbook.SERVICE_PORT,
+            "endpointPort": runbook.ENDPOINT_PORT,
+            "readyAddressCount": 1,
+        },
     )
     monkeypatch.setattr(runbook, "server_side_dry_run", lambda *_args: None)
     return previous
@@ -152,7 +157,12 @@ def test_success_rechecks_endpoint_readiness_after_replace(monkeypatch):
 
     def endpoints():
         state["endpointChecks"] += 1
-        return {"service": runbook.SERVICE_NAME, "port": 80, "readyAddressCount": 1}
+        return {
+            "service": runbook.SERVICE_NAME,
+            "servicePort": runbook.SERVICE_PORT,
+            "endpointPort": runbook.ENDPOINT_PORT,
+            "readyAddressCount": 1,
+        }
 
     monkeypatch.setattr(runbook, "verify_ready_endpoints", endpoints)
     monkeypatch.setattr(
@@ -163,6 +173,55 @@ def test_success_rechecks_endpoint_readiness_after_replace(monkeypatch):
 
     assert runbook.rollout(_parameters(execute=True)) == 0
     assert state["endpointChecks"] == 2
+
+
+def test_ready_endpoints_accept_service_port_80_to_target_port_8080(monkeypatch):
+    monkeypatch.setattr(
+        runbook,
+        "kubectl_json",
+        lambda _args: {
+            "items": [
+                {
+                    "endpoints": [
+                        {
+                            "conditions": {"ready": True},
+                            "addresses": ["10.224.23.37"],
+                        }
+                    ],
+                    "ports": [{"port": 8080}],
+                }
+            ]
+        },
+    )
+
+    evidence = runbook.verify_ready_endpoints()
+
+    assert evidence == {
+        "service": "korenet-portal",
+        "servicePort": 80,
+        "endpointPort": 8080,
+        "readyAddressCount": 1,
+    }
+
+
+def test_ready_endpoints_reject_service_port_in_endpoint_slice(monkeypatch):
+    monkeypatch.setattr(
+        runbook,
+        "kubectl_json",
+        lambda _args: {
+            "items": [
+                {
+                    "endpoints": [
+                        {"conditions": {"ready": True}, "addresses": ["10.0.0.1"]}
+                    ],
+                    "ports": [{"port": 80}],
+                }
+            ]
+        },
+    )
+
+    with pytest.raises(runbook.RunbookError, match="target on port 8080"):
+        runbook.verify_ready_endpoints()
 
 
 def test_owner_conflict_is_rejected_before_mutation(monkeypatch):

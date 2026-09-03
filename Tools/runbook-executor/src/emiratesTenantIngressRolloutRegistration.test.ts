@@ -66,7 +66,9 @@ describe('Emirates tenant ingress rollout registration', () => {
     expect(spec).toContain('automaticExactSnapshotRollback: true');
     expect(spec).toContain('additiveOnly: true');
     expect(spec).toContain('preservesUnrelatedLiveIngressState: true');
-    expect(spec).toContain('readyEndpointSliceAfterMutation');
+    expect(spec).toContain('servicePort: 80');
+    expect(spec).toContain('endpointPort: 8080');
+    expect(spec).toContain('readyEndpointSliceAfterMutationOnTargetPort8080');
     expect(spec).toContain('expectedStatus: 401');
     expect(rbac).toContain('resourceNames: ["korenet-portal"]');
     expect(rbac).not.toMatch(/resources: \["secrets"|"deployments"|"services"/);
