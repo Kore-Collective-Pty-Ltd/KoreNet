@@ -105,7 +105,10 @@ def test_bootstrap_applies_and_rolls_back_prologis_signing_key_csi():
         "test -s /mnt/runbook-executor-kv/KORENET_TENANT_PROVISIONING_SIGNING_KEY"
         in workflow
     )
-    assert "test -n \"${JWT_SECRET:-}\"" in workflow
+    assert (
+        "test -s /mnt/runbook-executor-kv/KORENET_API_JWT_SECRET"
+        in workflow
+    )
 
 
 def test_bootstrap_projects_api_jwt_from_key_vault():

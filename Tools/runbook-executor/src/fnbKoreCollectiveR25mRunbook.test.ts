@@ -1,4 +1,7 @@
 import { createHmac } from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import {
   executeFnbKoreCollectiveR25m,
   FNB_KORE_COLLECTIVE_AMOUNT,
@@ -31,6 +34,7 @@ const config: FnbKoreCollectiveConfig = {
   apiToken: 'test-token',
   allowedHosts: ['korenet-api.default.svc.cluster.local'],
   timeoutMs: 330000,
+  jwtSecretFile: '/not-used-with-test-token',
 };
 
 describe('executeFnbKoreCollectiveR25m', () => {
@@ -51,6 +55,33 @@ describe('executeFnbKoreCollectiveR25m', () => {
     const encoded = Buffer.from(raw).toString('base64');
     expect(mintFnbKoreCollectiveApiToken(`base64:${encoded}`, 1_800_000_000))
       .toBe(mintFnbKoreCollectiveApiToken(raw, 1_800_000_000));
+  });
+
+  it('mints from the canonical mounted JWT file when no test token is injected', async () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fnb-r25m-jwt-'));
+    const secretFile = path.join(directory, 'KORENET_API_JWT_SECRET');
+    fs.writeFileSync(secretFile, 'mounted-api-secret', { mode: 0o600 });
+    const request: FnbKoreCollectiveRequest = jest.fn(async (_url, init) => {
+      const token = String((init.headers as Record<string, string>).authorization).slice('Bearer '.length);
+      const [header, payload, signature] = token.split('.');
+      const expected = createHmac('sha256', 'mounted-api-secret')
+        .update(`${header}.${payload}`, 'ascii').digest('base64url');
+      expect(signature).toBe(expected);
+      return {
+        status: 200,
+        body: JSON.stringify({
+          success: true, status: 'COMPLETED', flowId: correlationId,
+          leg1TransferId: 'FNB-L1', leg2TransferId: 'FNB-L2',
+        }),
+      };
+    });
+    try {
+      await executeFnbKoreCollectiveR25m({
+        parameters, correlationId, config: { ...config, apiToken: undefined, jwtSecretFile: secretFile }, request,
+      });
+    } finally {
+      fs.rmSync(directory, { recursive: true, force: true });
+    }
   });
 
   it('submits one account-bound two-leg flow and requires both acknowledgements', async () => {
