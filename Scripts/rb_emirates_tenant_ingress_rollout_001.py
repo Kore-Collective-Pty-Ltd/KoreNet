@@ -25,6 +25,7 @@ NAMESPACE = "korenet"
 INGRESS_NAME = "korenet-portal"
 SERVICE_NAME = "korenet-portal"
 SERVICE_PORT = 80
+ENDPOINT_PORT = 8080
 HOSTS = ("nbd.korenet.cloud", "eib.korenet.cloud")
 TLS_SECRET = "wildcardcloudcert-fullchain"
 PUBLIC_PATHS = ("/api/sentinel/events", "/api/portal/favorites")
@@ -318,13 +319,15 @@ def verify_ready_endpoints() -> dict[str, Any]:
         for port in item.get("ports", [])
         if isinstance(port, dict)
     }
-    if not ready_addresses or SERVICE_PORT not in ports:
+    if not ready_addresses or ENDPOINT_PORT not in ports:
         raise RunbookError(
-            f"Service {SERVICE_NAME}:{SERVICE_PORT} has no ready EndpointSlice target"
+            f"Service {SERVICE_NAME}:{SERVICE_PORT} has no ready EndpointSlice "
+            f"target on port {ENDPOINT_PORT}"
         )
     return {
         "service": SERVICE_NAME,
-        "port": SERVICE_PORT,
+        "servicePort": SERVICE_PORT,
+        "endpointPort": ENDPOINT_PORT,
         "readyAddressCount": len(ready_addresses),
     }
 
