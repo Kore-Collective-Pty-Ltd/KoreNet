@@ -115,7 +115,43 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("bonds-tracking")]
-        public async Task<IActionResult> GetBondsTracking() => Ok(new { success = true, activeBonds = 0, maturedBonds = 0, totalFaceValue = 0m, totalCouponsOutstanding = 0m, timestamp = DateTime.UtcNow.ToString("O") });
+        [Authorize]
+        public async Task<IActionResult> GetBondsTracking()
+        {
+            var now = DateTime.UtcNow;
+            var bonds = await _dbContext.BondRecords
+                .AsNoTracking()
+                .Select(bond => new
+                {
+                    bond.IsActive,
+                    bond.MaturityDate,
+                    bond.FaceValue,
+                    bond.Currency,
+                    bond.Status
+                })
+                .ToListAsync();
+
+            var active = bonds
+                .Where(bond => bond.IsActive && bond.MaturityDate >= now)
+                .ToList();
+            var maturedCount = bonds.Count(bond =>
+                bond.MaturityDate < now || string.Equals(bond.Status, "MATURED", StringComparison.OrdinalIgnoreCase));
+            var activeFaceValueByCurrency = active
+                .GroupBy(bond => bond.Currency, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(group => group.Key, group => group.Sum(bond => bond.FaceValue), StringComparer.OrdinalIgnoreCase);
+
+            return Ok(new
+            {
+                success = true,
+                source = "bond_records",
+                activeBonds = active.Count,
+                maturedBonds = maturedCount,
+                activeFaceValueByCurrency,
+                couponExposureAvailable = false,
+                couponExposureUnavailableReason = "Coupon schedules are not persisted in the bond record schema.",
+                timestamp = now.ToString("O")
+            });
+        }
         /// <summary>
         /// Get NCD Tracking.
         /// </summary>
