@@ -50,6 +50,53 @@ domains:
   - Compliance
   - NCD
 
+operationalTopology:
+  - domain: CRM
+    trunkId: pipeline-crm
+    datasource: { type: discovery-catalog, sourceRef: services/search-events/searchevents/pipeline-project-discovery-catalog.json, recordId: PIPELINE-PROJECT-DOMAIN-CRM }
+    signal: { type: https, target: https://crm.korenet.cloud/ }
+    evidenceKey: siteVerification
+  - domain: Treasury
+    trunkId: pipeline-treasury
+    datasource: { type: discovery-catalog, sourceRef: services/search-events/searchevents/pipeline-project-discovery-catalog.json, recordId: PIPELINE-PROJECT-DOMAIN-TREASURY }
+    signal: { type: https, target: https://treasury.korenet.cloud/ }
+    evidenceKey: treasuryVerification
+  - domain: SWIFT
+    trunkId: pipeline-swift
+    datasource: { type: discovery-catalog, sourceRef: services/search-events/searchevents/pipeline-project-discovery-catalog.json, recordId: PIPELINE-PROJECT-DOMAIN-SWIFT }
+    signal: { type: https, target: https://swift.korenet.cloud/ }
+    evidenceKey: siteVerification
+  - domain: KCM1
+    trunkId: pipeline-kcm1
+    datasource: { type: discovery-catalog, sourceRef: services/search-events/searchevents/pipeline-project-discovery-catalog.json, recordId: PIPELINE-PROJECT-DOMAIN-KCM1 }
+    signal: { type: https, target: https://kcm1.korenet.cloud/ }
+    evidenceKey: payrollVerification
+  - domain: KCM2
+    trunkId: pipeline-kcm2
+    datasource: { type: discovery-catalog, sourceRef: services/search-events/searchevents/pipeline-project-discovery-catalog.json, recordId: PIPELINE-PROJECT-DOMAIN-KCM2 }
+    signal: { type: https, target: https://kcm2.korenet.cloud/ }
+    evidenceKey: payrollVerification
+  - domain: Trading
+    trunkId: pipeline-trading
+    datasource: { type: discovery-catalog, sourceRef: services/search-events/searchevents/pipeline-project-discovery-catalog.json, recordId: PIPELINE-PROJECT-DOMAIN-TRADING }
+    signal: { type: https, target: https://trading.korenet.cloud/ }
+    evidenceKey: siteVerification
+  - domain: Fabric
+    trunkId: pipeline-fabric
+    datasource: { type: kubernetes-manifest, sourceRef: MicrosoftFabric.Integration.Module/k8s.yaml }
+    signal: { type: kubernetes-service, target: microsoftfabric-integration }
+    evidenceKey: fabricVerification
+  - domain: Compliance
+    trunkId: pipeline-compliance
+    datasource: { type: kubernetes-manifest, sourceRef: deploy/k8s/mcp-koreaudit.yaml }
+    signal: { type: https, target: https://mcp-koreaudit.korenet.cloud/ }
+    evidenceKey: complianceVerification
+  - domain: NCD
+    trunkId: pipeline-ncd
+    datasource: { type: discovery-catalog, sourceRef: services/search-events/searchevents/pipeline-project-discovery-catalog.json, recordId: PIPELINE-PROJECT-DOMAIN-NCD }
+    signal: { type: https, target: https://ncd.korenet.cloud/ }
+    evidenceKey: ncdVerification
+
 ownership:
   Payroll:
     - KCM1
