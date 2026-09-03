@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import {
   executeFnbKoreCollectiveR25m,
   FNB_KORE_COLLECTIVE_AMOUNT,
@@ -8,6 +9,7 @@ import {
   FNB_KORE_COLLECTIVE_TREASURY_ACCOUNT_ID,
   FnbKoreCollectiveConfig,
   FnbKoreCollectiveRequest,
+  mintFnbKoreCollectiveApiToken,
 } from './fnbKoreCollectiveR25mRunbook';
 
 const correlationId = '8e7d0c8d-60b5-43e8-9cab-6e067cac91df';
@@ -32,6 +34,25 @@ const config: FnbKoreCollectiveConfig = {
 };
 
 describe('executeFnbKoreCollectiveR25m', () => {
+  it('mints a five-minute API token with the deployed issuer, audience and shared-key signature', () => {
+    const token = mintFnbKoreCollectiveApiToken('test-shared-jwt-secret', 1_800_000_000);
+    const [header, payload, signature] = token.split('.');
+    expect(JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'))).toMatchObject({
+      iss: 'korenet.cloud', aud: 'api.korenet.cloud', sub: 'mcp-runbook-executor',
+      iat: 1_800_000_000, nbf: 1_800_000_000, exp: 1_800_000_300,
+    });
+    const expected = createHmac('sha256', 'test-shared-jwt-secret')
+      .update(`${header}.${payload}`, 'ascii').digest('base64url');
+    expect(signature).toBe(expected);
+  });
+
+  it('honors the API key normalizer base64 prefix', () => {
+    const raw = 'base64-prefixed-secret';
+    const encoded = Buffer.from(raw).toString('base64');
+    expect(mintFnbKoreCollectiveApiToken(`base64:${encoded}`, 1_800_000_000))
+      .toBe(mintFnbKoreCollectiveApiToken(raw, 1_800_000_000));
+  });
+
   it('submits one account-bound two-leg flow and requires both acknowledgements', async () => {
     const request: FnbKoreCollectiveRequest = jest.fn(async () => ({
       status: 200,
