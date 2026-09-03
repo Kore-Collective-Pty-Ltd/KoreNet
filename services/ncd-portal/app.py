@@ -70,9 +70,11 @@ if _shared not in _sys.path:
 from korenet_auth import register_auth, require_role
 from identifier_registry import (  # noqa: E402
     IdentifierRegistry,
+    derive_isin_from_cusip,
     generate_cins_default,
     isin_validation_error,
     populate_anna_fields,
+    validate_cusip_format,
     validate_isin_format,
 )
 from ncd_update_guard import (  # noqa: E402
@@ -7311,21 +7313,27 @@ def api_repair_identifiers(ncd_id):
         return jsonify({"success": False, "error": str(exc)}), 500
 
 
-@app.route("/api/instruments/<ncd_id>/unlock-identifiers", methods=["POST"])
-@require_role("superadmin", "ncd_admin")
-def api_unlock_identifiers(ncd_id):
-    """Release the identifier lock on one record so wrong identifiers can be repaired."""
+@app.route("/api/instruments/<ncd_id>/repair-locked-identifiers", methods=["POST"])
+@require_role("superadmin", "ncd_admin", "service")
+def api_repair_locked_identifiers(ncd_id):
+    """Repair identifiers on a locked record in one coherent transition.
+
+    The boundary guard evaluates the whole post-state, so a record whose ISIN
+    already fails to embed its CUSIP cannot be edited at all until that is
+    corrected. Unlocking, repairing the ISIN, dropping an inapplicable CINS and
+    withdrawing an unevidenced Euroclear claim therefore have to land together.
+    """
     body = request.get_json(silent=True) or {}
-    allowed_keys = {"reason", "confirm"}
+    allowed_keys = {"reason", "confirm", "withdraw_unevidenced_euroclear"}
     extra_keys = sorted(set(body) - allowed_keys)
     reason = str(body.get("reason") or "").strip()
-    expected_confirm = f"UNLOCK IDENTIFIERS {ncd_id}"
+    expected_confirm = f"REPAIR IDENTIFIERS {ncd_id}"
     if extra_keys or len(reason) < 12 or body.get("confirm") != expected_confirm:
         return (
             jsonify(
                 {
                     "status": "BLOCKED",
-                    "reason": "Unlock request rejected",
+                    "reason": "Repair request rejected",
                     "message": {
                         "unexpectedFields": extra_keys,
                         "reasonAccepted": len(reason) >= 12,
@@ -7335,6 +7343,7 @@ def api_unlock_identifiers(ncd_id):
             ),
             400,
         )
+    withdraw_euroclear = _coerce_bool(body.get("withdraw_unevidenced_euroclear"), False)
 
     with _registry_lock:
         instruments = _load_registry()
@@ -7377,23 +7386,80 @@ def api_unlock_identifiers(ncd_id):
                 409,
             )
 
+        current = matches[0]
+        cusip = str(current.get("cusip") or "").strip().upper()
+        isin = str(current.get("isin") or "").strip().upper()
+        if not validate_cusip_format(cusip):
+            return (
+                jsonify(
+                    {
+                        "status": "BLOCKED",
+                        "reason": "CUSIP is not self-consistent",
+                        "message": {
+                            "cusip": cusip,
+                            "remediation": "A repair derives the ISIN from the CUSIP, so the CUSIP must be valid.",
+                        },
+                    }
+                ),
+                409,
+            )
+
+        country = (isin[:2] or "US").upper()
+        repaired_isin = derive_isin_from_cusip(country, cusip)
+        drop_cins = country in {"US", "CA"} and bool(
+            str(current.get("cins") or "").strip()
+        )
+        euroclear_claimed = bool(current.get("include_euroclear"))
+        withdrawing = withdraw_euroclear and euroclear_claimed
+        if euroclear_claimed and not withdrawing:
+            return (
+                jsonify(
+                    {
+                        "status": "BLOCKED",
+                        "reason": "Record asserts Euroclear without evidence",
+                        "message": {
+                            "remediation": "Repairing the ISIN breaks any Euroclear linkage. Re-send with withdraw_unevidenced_euroclear=true, or register the instrument and supply its references.",
+                        },
+                    }
+                ),
+                409,
+            )
+        if isin == repaired_isin and not drop_cins and not withdrawing:
+            return (
+                jsonify(
+                    {
+                        "status": "NOOP",
+                        "reason": "Identifiers are already consistent",
+                        "message": {"isin": isin, "cusip": cusip},
+                    }
+                ),
+                409,
+            )
+
         before_registry = json.loads(json.dumps(instruments, default=str))
-        target_before = json.loads(json.dumps(matches[0], default=str))
-        unlocked_at = datetime.now(timezone.utc).isoformat()
+        target_before = json.loads(json.dumps(current, default=str))
+        repaired_at = datetime.now(timezone.utc).isoformat()
         target_after = None
         for inst in instruments:
             if inst.get("ncd_id") == ncd_id:
                 inst.update(
                     {
+                        "isin": repaired_isin,
+                        "isin_pre_repair": isin,
                         "identifiers_locked": False,
                         "isin_immutable": False,
                         "cusip_immutable": False,
                         "cins_immutable": False,
-                        "identifier_unlock_reason": reason,
-                        "identifier_unlocked_by": _authenticated_actor(),
-                        "identifier_unlocked_at": unlocked_at,
+                        "identifier_repair_reason": reason,
+                        "identifier_repaired_by": _authenticated_actor(),
+                        "identifier_repaired_at": repaired_at,
                     }
                 )
+                if drop_cins:
+                    inst["cins"] = ""
+                if withdrawing:
+                    inst["include_euroclear"] = False
+                populate_anna_fields(inst, portal_base_url=_PORTAL_BASE_URL)
                 target_after = inst
                 break
         validation = _save_single_instrument_update(
@@ -7401,13 +7467,26 @@ def api_unlock_identifiers(ncd_id):
             instruments,
             target_before,
             target_after,
-            operation="UNLOCK_IDENTIFIERS",
+            operation="REPAIR_LOCKED_IDENTIFIERS",
             actor=_authenticated_actor(),
+            allow_identifier_change=True,
         )
     _publish_event(
-        "INSTRUMENT_IDENTIFIERS_UNLOCKED", {"ncd_id": ncd_id, "reason": reason}
+        "INSTRUMENT_LOCKED_IDENTIFIERS_REPAIRED",
+        {"ncd_id": ncd_id, "isin": repaired_isin, "cusip": cusip, "reason": reason},
     )
-    return jsonify({"success": True, "ncd_id": ncd_id, "validationResults": validation})
+    return jsonify(
+        {
+            "success": True,
+            "ncd_id": ncd_id,
+            "isin": repaired_isin,
+            "isinPreRepair": isin,
+            "cusip": cusip,
+            "cinsCleared": drop_cins,
+            "euroclearClaimWithdrawn": withdrawing,
+            "validationResults": validation,
+        }
+    )
 
 
 @app.route("/api/instruments/<ncd_id>/override-identifiers", methods=["POST"])
