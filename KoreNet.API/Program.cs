@@ -2883,9 +2883,9 @@ builder.Services
 // PR #4462). Runs once at startup — zero cost in the hot path.
 builder.Services.ValidateCommonFabricMessaging();
 
-builder.Services.Replace(ServiceDescriptor.Scoped<
-    global::Common.Fabric.Services.UnifiedAccount.IUnifiedAccountBalanceService,
-    KoreNet.API.Services.UnifiedAccount.MinimalUnifiedAccountBalanceService>());
+builder.Services.AddScoped<
+    global::Common.Fabric.Services.UnifiedAccount.ILinkedBankAccountStore,
+    KoreNet.API.Services.UnifiedAccount.LinkedBankAccountStore>();
 
 builder.Services.AddSingleton<
     KoreNet.API.Services.AbnAmro.IAbnAmroCredentialProvider,
