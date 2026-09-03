@@ -61,37 +61,11 @@ namespace KoreNet.API.Controllers
         /// Get instrument details by ID
         /// </summary>
         [HttpGet("instruments/{instrumentId}")]
-        [AllowAnonymous]
-        public async Task<IActionResult> GetInstrument(string instrumentId)
+        [Authorize]
+        public Task<IActionResult> GetInstrument(string instrumentId)
         {
-            try
-            {
-                // Build a JSON key-value fragment to match exactly, avoiding false-positive substring hits.
-                // The audit DetailsJson is serialised as {"instrumentId":"<value>",...} so we look
-                // for the quoted key/value pair rather than a bare substring.
-                var needle = $"\"instrumentId\":\"{instrumentId}\"";
-                var auditRecord = await _dbContext.AuditEvents
-                    .Where(a => a.EventType == "CoreLedgerInstrumentRegistered" && a.DetailsJson!.Contains(needle))
-                    .OrderByDescending(a => a.Timestamp)
-                    .FirstOrDefaultAsync();
-
-                if (auditRecord == null)
-                    return NotFound(new { success = false, instrumentId, error = "Instrument not found in CoreLedger" });
-
-                return Ok(new
-                {
-                    success = true,
-                    instrumentId,
-                    status = "REGISTERED",
-                    registeredAt = auditRecord.Timestamp,
-                    details = auditRecord.DetailsJson
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error getting instrument {InstrumentId}", instrumentId);
-                throw;
-            }
+            _logger.LogInformation("Retrieving CoreLedger instrument {InstrumentId}", instrumentId);
+            return ProductionEndpointHelper.ResolveAsync(this, "coreledger/instruments/get", new { instrumentId });
         }
         /// <summary>
         /// Health check for CoreLedger service
