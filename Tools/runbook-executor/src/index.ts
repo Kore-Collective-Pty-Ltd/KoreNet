@@ -326,6 +326,7 @@ const TREASURY_MIRROR_ROLLOUT_RUNBOOK_ID = 'RB-TREASURY-MIRROR-ROLLOUT-001';
 const KOREORACLE_IMAGE_BUILD_RUNBOOK_ID = 'RB-KOREORACLE-IMAGE-BUILD-001';
 const KOREVAULTS_IMAGE_BUILD_RUNBOOK_ID = 'RB-KOREVAULTS-IMAGE-BUILD-001';
 const KOREVAULTS_ROLLOUT_RUNBOOK_ID = 'RB-KOREVAULTS-ROLLOUT-001';
+const MTLS_TRUST_BUNDLE_ROTATE_RUNBOOK_ID = 'RB-MTLS-TRUST-BUNDLE-ROTATE-001';
 const TEAMS_APPROVALS_IMAGE_BUILD_RUNBOOK_ID = 'RB-TEAMS-APPROVALS-IMAGE-BUILD-001';
 const TEAMS_APPROVALS_MESSAGING_REPAIR_RUNBOOK_ID =
   'RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001';
@@ -4254,6 +4255,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Applies only four hash-bound KoreVaults manifests with an immutable digest, preserves two replicas, verifies certificate/workload/service/ingress readiness, and restores captured resources on partial failure.',
+  },
+  {
+    runbookId: MTLS_TRUST_BUNDLE_ROTATE_RUNBOOK_ID,
+    title: 'KoreNet Ingress mTLS Trust Bundle G3 Rotation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MTLS_TRUST_BUNDLE_ROTATE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['g3CertificateSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-MTLS-TRUST-BUNDLE-ROTATE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Appends the recoverable G3 public CA to two fixed ingress trust bundles, preserves every existing certificate fingerprint, and restores changed Secrets on partial failure.',
   },
   {
     runbookId: TEAMS_APPROVALS_IMAGE_BUILD_RUNBOOK_ID,
@@ -8885,6 +8906,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review KoreVaults rollout and rollback diagnostics.`);
+      }
+    } else if (runbookId === MTLS_TRUST_BUNDLE_ROTATE_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_mtls_trust_bundle_rotate_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review mTLS trust-bundle rotation and rollback diagnostics.`);
       }
     } else if (runbookId === TEAMS_APPROVALS_IMAGE_BUILD_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
