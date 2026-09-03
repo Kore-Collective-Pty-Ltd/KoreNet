@@ -105,7 +105,48 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("progression")]
-        public async Task<IActionResult> GetLedgerProgression() => Ok(new { success = true, progression = new { visible = 0, dependable = 0, available = 0, spendable = 0, held = 0, rejected = 0 }, pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", statusFilter = new { coreStatus = new[] { "POSTED", "SETTLED" }, koreStatus = new[] { "SYNCED", "ANCHORED", "VERIFIED" } }, timestamp = DateTime.UtcNow.ToString("O") });
+        [Authorize]
+        public async Task<IActionResult> GetLedgerProgression()
+        {
+            var statuses = await _dbContext.PaymentStatusViews
+                .AsNoTracking()
+                .Select(payment => new
+                {
+                    payment.CurrentState,
+                    payment.VisibilityState,
+                    payment.CustomerVisible,
+                    payment.FundsAvailable,
+                    payment.IsFrozen
+                })
+                .ToListAsync();
+
+            var terminalFailureStates = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "REJECTED", "RETURNED", "FAILED", "BLOCKED", "IMPAIRED"
+            };
+
+            return Ok(new
+            {
+                success = true,
+                source = "payment_status_view",
+                totalPayments = statuses.Count,
+                progression = new
+                {
+                    visible = statuses.Count(payment => payment.CustomerVisible ||
+                        string.Equals(payment.VisibilityState, "VISIBLE", StringComparison.OrdinalIgnoreCase)),
+                    dependable = (int?)null,
+                    available = statuses.Count(payment => payment.FundsAvailable),
+                    spendable = statuses.Count(payment =>
+                        string.Equals(payment.CurrentState, "SPENDABLE", StringComparison.OrdinalIgnoreCase)),
+                    held = statuses.Count(payment => payment.IsFrozen ||
+                        string.Equals(payment.VisibilityState, "HELD_POST_CREDIT", StringComparison.OrdinalIgnoreCase)),
+                    rejected = statuses.Count(payment => terminalFailureStates.Contains(payment.CurrentState))
+                },
+                dependableEvidenceAvailable = false,
+                dependableEvidenceUnavailableReason = "The payment status projection does not persist a dependable state.",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Get Bonds Tracking.
         /// </summary>
