@@ -361,6 +361,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("fiat-conversion")]
+        [Authorize]
         public async Task<IActionResult> FiatConversion([FromBody] FiatConversionRequest request)
         {
             try
@@ -371,7 +372,9 @@ namespace KoreNet.API.Controllers
                     request.FromCurrency,
                     request.ToCurrency,
                     request.Signers);
-                return Ok(result);
+                return result.Success
+                    ? Ok(result)
+                    : StatusCode(StatusCodes.Status503ServiceUnavailable, result);
             }
             catch (Exception ex)
             {
