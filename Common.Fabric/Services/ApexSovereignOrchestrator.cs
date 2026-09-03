@@ -1015,8 +1015,10 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
             }
             catch { /* EventHub publish best-effort */ }
 
-            return new TransactionStoreQueryResult(uetr, resp.IsSuccessStatusCode, resp.IsSuccessStatusCode ? "POSTED" : "NOT_FOUND",
-                resp.IsSuccessStatusCode ? "SYNCED" : "NOT_FOUND", DateTime.UtcNow, sig);
+            // A non-2xx that is not 404 means the store never answered, so it is not a negative result.
+            var answered = resp.IsSuccessStatusCode || resp.StatusCode == System.Net.HttpStatusCode.NotFound;
+            return new TransactionStoreQueryResult(uetr, resp.IsSuccessStatusCode, resp.IsSuccessStatusCode ? "POSTED" : (answered ? "NOT_FOUND" : "ERROR"),
+                resp.IsSuccessStatusCode ? "SYNCED" : (answered ? "NOT_FOUND" : "ERROR"), DateTime.UtcNow, sig);
         }
         catch (Exception ex)
         {
@@ -1153,7 +1155,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
             {
                 var txResult = await QueryTransactionStoreAsync(entityId, ct);
                 phases.Add($"TX_STORE:{(txResult.Found ? "FOUND" : "NOT_FOUND")}:{txResult.CoreStatus}:{txResult.KoreStatus}");
-                completedPhases++;
+                if (txResult.CoreStatus != "ERROR") completedPhases++;
             }
             catch (Exception ex)
             {
