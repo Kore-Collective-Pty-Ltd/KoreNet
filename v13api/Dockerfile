@@ -1,12 +1,13 @@
-FROM python:3.9-slim
+FROM python:3.12-slim
 LABEL version="7.7.7"
 
 WORKDIR /app
 
-COPY requirements.txt .
+COPY v13api/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app/ app/
+COPY v13api/app/ app/
+COPY config/accounts/correspondent-index.json config/accounts/correspondent-index.json
 
 EXPOSE 8080
 

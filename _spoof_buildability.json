@@ -1,0 +1,191 @@
+[
+  {
+    "name": "azureeventgrid-integration",
+    "csproj": "AzureEventGrid.Integration.Module/AzureEventGrid.Integration.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "cardtokenvault",
+    "csproj": "CardTokenVault.Module/CardTokenVault.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "crypto",
+    "csproj": "CryptoHostService.Module/CryptoHostService.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "cryptohostservice",
+    "csproj": "CryptoHostService.Module/CryptoHostService.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "devinai-integration",
+    "csproj": "DevinAI.Integration.Module/DevinAI.Integration.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "escrow",
+    "csproj": "Escrow.Module/Escrow.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "flashloan",
+    "csproj": "FlashLoan.Module/FlashLoan.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "genesis-reconcile",
+    "csproj": "Genesis.Reconcile.Service/Genesis.Reconcile.Service.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "globalmesh",
+    "csproj": "GlobalMesh.Module/GlobalMesh.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "gssc",
+    "csproj": "GSSC.Module/GSSC.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "hummingbird",
+    "csproj": "Hummingbird.Module/Hummingbird.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "international-receptors",
+    "csproj": "InternationalReceptors.Module/InternationalReceptors.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "kore-jpm-callback-unifier",
+    "csproj": "KoreNet.JPM.Totality/kore-jpm-callback-unifier/kore-jpm-callback-unifier.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "korebridge",
+    "csproj": "KoreBridge.Module/KoreBridge.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "koreexchange",
+    "csproj": "KoreExchange.Module/KoreExchange.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "koreglobal",
+    "csproj": "KoreGlobal.Module/KoreGlobal.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "koreguard",
+    "csproj": "KoreGuard.Module/KoreGuard.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "koreid",
+    "csproj": "KoreID.Module/KoreID.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "koreledger",
+    "csproj": "KoreEcoSystem/repos/KoreLedger/src/KoreLedger.Service/KoreLedger.Service.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "koremesh",
+    "csproj": "ApiKoreMesh.Module/ApiKoreMesh.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "korenation",
+    "csproj": "KoreNation.Genesis.Module/KoreNation.Genesis.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "korenet-accounts-orchestrator",
+    "csproj": "KoreNet.AccountsOrchestrator.Module/KoreNet.AccountsOrchestrator.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "korenet-cardtokenvault",
+    "csproj": "CardTokenVault.Module/CardTokenVault.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "korenet-data",
+    "csproj": "FinancialDataProviders.Module/FinancialDataProviders.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "korenet-globalmesh",
+    "csproj": "GlobalMesh.Module/GlobalMesh.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "korenet-koreid",
+    "csproj": "KoreID.Module/KoreID.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  },
+  {
+    "name": "korenet-koremesh",
+    "csproj": "ApiKoreMesh.Module/ApiKoreMesh.Module.csproj",
+    "result": "BUILDS",
+    "errorCount": 0,
+    "codes": []
+  }
+]

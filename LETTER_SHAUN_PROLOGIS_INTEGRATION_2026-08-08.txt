@@ -1,0 +1,77 @@
+8 August 2026
+
+To: Shaun Johannes
+Tenant: Prologis CA LLC
+Operating location: South Africa
+Subject: Prologis tenant consolidation, Bank of America/HSBC UK integration and ledger pipelines
+
+Dear Shaun,
+
+KoreNet is consolidating Shaun Johannes and Prologis CA LLC into one tenant operating model. Prologis is the service/tenant identity; Shaun Johannes is the authorized human principal. These identities are linked operationally but retain separate credentials: the Prologis tenant signing key signs tenant traffic, while Shaun's mTLS certificate authenticates the human principal.
+
+CURRENT KORENET POSITION
+
+KoreNet has verified the presence of Prologis Bank of America account metadata and the BOFA-PROLOGIS API-key alias in Key Vault. The Bank of America H2H client ID, client secret and transport-certificate aliases are absent. Likely HSBC UK client/API aliases are also absent.
+
+The existing Prologis public hostname is currently claimed by three ingresses feeding three API images. KoreNet has prepared and server-validated a convergence design that removes the mixed ownership and exposes only the canonical Prologis API prefixes through one real application backend. The deployment remains governed and is not represented as complete in this letter.
+
+KoreNet has verified Shaun's enabled PFX in ephemeral memory. The certificate subject is shaun@korenet.cloud, its issuer is KoreNet mTLS CA G3, and it is valid from 2 August 2026 to 2 August 2027. The certificate chain does not show FNB as issuer or co-signer.
+
+KORENET WILL COMPLETE
+
+1. One canonical Prologis tenant contract linking Shaun as authorized principal.
+2. One dedicated ingress owner for prologis.bank.korenet.cloud.
+3. Canonical routes under /api/v1/prologis and operational routes under /api/prologis-bofa.
+4. Enforcement preventing any stock nginx, synthetic 7.7.7 or placeholder backend from serving the tenant.
+5. Separate mTLS human authentication and Prologis HMAC tenant signing.
+6. Bank-specific adapters for Bank of America and HSBC UK once authoritative contracts and credentials are supplied.
+7. Acknowledgement, statement and reconciliation pipelines into the KoreNet ledger.
+8. Immutable evidence and explicit pending/rejected/reversed states; no inferred settlement.
+
+INFORMATION AND ACTION REQUIRED FROM SHAUN / PROLOGIS
+
+For each Bank of America and HSBC UK relationship, please provide or arrange:
+
+1. Evidence of the legal entity/account mandate and the API/H2H services enabled for Prologis.
+2. The bank's authorized technical/onboarding contact.
+3. Production and sandbox API base URLs and documentation.
+4. OAuth client issuance, scopes, audience and token endpoint.
+5. mTLS certificate requirements and bank trust-chain/allowlist process.
+6. API key, channel ID or application identifier requirements.
+7. Callback/webhook registration and signature-verification contract.
+8. Statement or camt.053/camt.054 delivery contract.
+9. pain.002/pacs.002 or equivalent acknowledgement contract.
+10. Incident, fraud and operational escalation contacts.
+
+Please do not send credentials in this letter or by ordinary email. Use the approved secure provisioning channel and provide only documentation/reference identifiers through normal correspondence.
+
+PROPOSED BANK AND LEDGER PIPELINE
+
+Bank of America / HSBC UK API or H2H
+  -> Prologis bank-specific adapter
+  -> mTLS/OAuth/API-key validation
+  -> immutable raw evidence store
+  -> ISO 20022 and status normalization
+  -> Service Bus event fan-out
+  -> Prologis tenant ledger correlation
+  -> statement reconciliation
+  -> exception and reversal queue
+  -> operational alerting
+
+BANK ACKNOWLEDGEMENTS
+
+KoreNet requires distinct evidence for transport receipt, schema validation, processing acceptance/rejection, posting and reversal. A 2xx HTTP response is only transport evidence. Posting must be supported by a bank status and/or statement record carrying an immutable bank reference.
+
+CERTIFICATE TRUST
+
+Shaun's current certificate is a KoreNet-managed principal credential issued by KoreNet mTLS CA G3. If FNB separately trusts or has allowlisted that certificate, please supply the authoritative FNB trust-policy or onboarding reference. KoreNet will not describe the certificate itself as FNB-issued or FNB-co-signed.
+
+ACTIVATION TEST
+
+After the required bank contracts are supplied, KoreNet will run a non-financial rehearsal covering authentication, callback receipt, message validation, duplicate replay, delayed acknowledgement, rejection, statement ingestion and reconciliation. Financial submission remains separately authorized and governed.
+
+Regards,
+
+KoreNet Engineering and Operations
+Kore Collective (Pty) Ltd
+Registration 2020/118214/07
