@@ -8,7 +8,7 @@ spec:
   selector:
     matchLabels: {{ include "korepulse.selectorLabels" . | nindent 6 }}
   endpoints:
-  - port: metrics
+  - port: http
     interval: 30s
     path: /metrics
 {{- end }}

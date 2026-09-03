@@ -31,6 +31,11 @@ import InvestecPaymentYellowscreen from './components/InvestecPaymentYellowscree
 import InvestecPaymentBlackscreen from './components/InvestecPaymentBlackscreen';
 import InvestecCov202Screen from './components/InvestecCov202Screen';
 import PayrollReadinessDashboard from './components/PayrollReadinessDashboard';
+import Kcm1OperationsDashboard, {
+  Kcm1ApexOperations,
+  Kcm1IssuanceControls,
+  Kcm1MonetaryAggregates,
+} from './components/Kcm1OperationsDashboard';
 import './App.css';
 
 function AppContent() {
@@ -43,12 +48,12 @@ function AppContent() {
   useEffect(() => {
     setLoading(false);
     if (isKcm1Portal) {
-      document.title = 'KCM1 | Operational Readiness';
+      document.title = 'KCM1 | Monetary Operations Platform';
       document
         .querySelector('meta[name="description"]')
         ?.setAttribute(
           'content',
-          'KCM1 internal operational platform and payroll readiness status.'
+          'KCM1 monetary operations, treasury, digital assets, controlled issuance and payroll readiness.'
         );
     }
   }, [isKcm1Portal]);
@@ -72,7 +77,11 @@ function AppContent() {
               <h1>KCM1</h1>
             </div>
             <nav className="main-nav kcm1-nav" aria-label="KCM1 navigation">
-              <a href="/" className="nav-link">Readiness</a>
+              <a href="/" className="nav-link">Overview</a>
+              <a href="/monetary-aggregates" className="nav-link">M0-M4</a>
+              <a href="/issuance-controls" className="nav-link">Issuance</a>
+              <a href="/apex-operations" className="nav-link">Apex Operations</a>
+              <a href="/payroll-readiness" className="nav-link">Payroll</a>
               <a href="https://trading.korenet.cloud" className="nav-link">Trading Platform</a>
             </nav>
           </div>
@@ -80,7 +89,10 @@ function AppContent() {
 
         <main className="app-main kcm1-main">
           <Routes>
-            <Route path="/" element={<PayrollReadinessDashboard />} />
+            <Route path="/" element={<Kcm1OperationsDashboard />} />
+            <Route path="/monetary-aggregates" element={<Kcm1MonetaryAggregates />} />
+            <Route path="/issuance-controls" element={<Kcm1IssuanceControls />} />
+            <Route path="/apex-operations" element={<Kcm1ApexOperations />} />
             <Route path="/payroll-readiness" element={<PayrollReadinessDashboard />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

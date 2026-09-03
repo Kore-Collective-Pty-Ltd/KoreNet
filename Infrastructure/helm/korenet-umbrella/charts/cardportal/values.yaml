@@ -1,4 +1,5 @@
 replicaCount: 1
+workloadEnabled: true
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
@@ -99,17 +100,17 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: AZURE_AD_TENANT_ID
+        key: azure-tenant-id
   - name: AZURE_AD_CLIENT_ID
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: AZURE_AD_CLIENT_ID
+        key: azure-client-id
   - name: AZURE_AD_CLIENT_SECRET
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: AZURE_AD_CLIENT_SECRET
+        key: azure-client-secret
   - name: KORECARD_API_URL
     value: https://korecard.korenet.cloud
   - name: QUANTUM_API_URL
@@ -138,6 +139,13 @@ env:
     value: https://koreid.korenet.cloud
   - name: KOREPULSE_API_URL
     value: https://korepulse.korenet.cloud
+  - name: CRM_PAYROLL_API_URL
+    value: http://crm-portal.default.svc.cluster.local:8080/
+  - name: CRM_PAYROLL_SERVICE_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: CRM_PAYROLL_SERVICE_KEY
   - name: PAYLOCKX_API_URL
     value: https://paylockx.korenet.cloud
   - name: FRAUD_API_URL

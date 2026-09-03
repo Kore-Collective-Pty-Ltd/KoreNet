@@ -55,7 +55,7 @@ serviceDomains:
   - name: telemetry-analytics
     services: [korenow, korevalues, korepulse]
   - name: messaging-trading
-    services: [koremessages, koretradex]
+    services: [koremessages, koretradex, tier-one-trading]
   - name: agent-os-foundation
     services: [korenet-prime, gadget-portal]
   - name: compliance-observability
@@ -81,6 +81,16 @@ services:
       root: 302
       health: 200
     adapterHints: [production-read-only, pretrade-risk, surveillance]
+
+  - key: tier-one-trading
+    aliases: [trading, multi-asset-trading]
+    host: trading.korenet.cloud
+    namespace: default
+    domain: messaging-trading
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [authenticated-portal, upstream-verbatim, bpm-financial-approvals]
 
   - key: event-compliance-monitor
     aliases: [eventcompliance, compliance-monitor, quest-diagnostics]

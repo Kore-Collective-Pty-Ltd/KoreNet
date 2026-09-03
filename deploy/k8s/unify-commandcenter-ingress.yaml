@@ -1,5 +1,4 @@
-# unify.korenet.cloud -> the dedicated Unify UI.
-#   kubectl apply -f deploy/k8s/unify-commandcenter-ingress.yaml
+# Canonical public owner for unify.korenet.cloud.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -19,17 +18,17 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-  - host: unify.korenet.cloud
-    http:
-      paths:
-      - path: /
-        pathType: Prefix
-        backend:
-          service:
-            name: unify
-            port:
-              number: 80
+    - host: unify.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: command-dashboard
+                port:
+                  number: 8080
   tls:
-  - hosts:
-    - unify.korenet.cloud
-    secretName: wildcardcloudcert-fullchain
+    - hosts:
+        - unify.korenet.cloud
+      secretName: wildcardcloudcert-fullchain

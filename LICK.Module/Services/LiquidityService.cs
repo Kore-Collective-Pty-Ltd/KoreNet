@@ -53,22 +53,15 @@ namespace LICK.Module.Services
 
         public async Task<string> ExtractLiquidityAsync(string vaultId, double amount)
         {
-            try
+            await _auditTrail.LogAsync("LiquidityExtractionRejected", new
             {
-                await _auditTrail.LogVaultOperationAsync(vaultId, "LiquidityExtraction", new
-                {
-                    amount,
-                    extractionType = "LICK",
-                    timestamp = DateTime.UtcNow
-                });
-
-                return "LIQUIDITY_EXTRACTED";
-            }
-            catch (Exception ex)
-            {
-                await _auditTrail.LogAsync("LiquidityExtractionError", new { error = ex.Message });
-                throw;
-            }
+                vaultId,
+                amount,
+                reason = "provider_unavailable",
+                timestamp = DateTime.UtcNow
+            });
+            throw new InvalidOperationException(
+                "Liquidity extraction provider is unavailable; audit logging is not execution acknowledgement.");
         }
 
         private async Task ValidateKrptSchemaAsync(string krptPayload)

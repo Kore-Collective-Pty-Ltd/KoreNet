@@ -74,4 +74,6 @@ def test_executor_registers_and_packages_search_image_build():
     assert "Scripts/rb_search_discovery_catalog_image_build_001.py" in index
     assert "pnrPreflightRequired: true" in index
     assert "approvalEnvelopeRequired: true" in index
-    assert "COPY Scripts/rb_search_discovery_catalog_image_build_001.py" in dockerfile
+    assert "Scripts/rb_search_discovery_catalog_image_build_001.py" in dockerfile
+    assert "Scripts/rb_search_discovery_catalog_rollout_001.py" in dockerfile
+    assert "./Scripts/" in dockerfile

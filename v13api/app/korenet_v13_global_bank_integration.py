@@ -45,9 +45,7 @@ class V13Settings:
             bank_registry_path=os.environ.get(
                 "KORENET_V13_BANK_REGISTRY_PATH", DEFAULT_REGISTRY_PATH
             ).strip(),
-            routing_endpoint=os.environ.get(
-                "KORENET_V13_ROUTING_ENDPOINT", ""
-            ).strip(),
+            routing_endpoint=os.environ.get("KORENET_V13_ROUTING_ENDPOINT", "").strip(),
             compliance_endpoint=os.environ.get(
                 "KORENET_V13_COMPLIANCE_ENDPOINT", ""
             ).strip(),
@@ -165,7 +163,9 @@ class KoreNetV13GlobalBankRegistry:
             name = record.get("n")
             country = record.get("c")
             region = record.get("r")
-            if not all(isinstance(value, str) and value for value in (name, country, region)):
+            if not all(
+                isinstance(value, str) and value for value in (name, country, region)
+            ):
                 continue
             normalized_swift = str(record.get("k") or swift_code).upper()
             banks[normalized_swift] = GlobalBank(
@@ -280,7 +280,9 @@ class QuantumRoutingEngine:
                 self._headers(correlation_id),
             )
         except Exception as exc:
-            logger.warning("routing provider failed correlationId=%s: %s", correlation_id, exc)
+            logger.warning(
+                "routing provider failed correlationId=%s: %s", correlation_id, exc
+            )
             return _unavailable("corridor_routing", f"routing provider error: {exc}")
 
         success = result.get("success") is True
@@ -332,10 +334,14 @@ class ConnectorCatalogClient:
                 self._headers(correlation_id),
             )
         except Exception as exc:
-            logger.warning("connector catalog failed correlationId=%s: %s", correlation_id, exc)
+            logger.warning(
+                "connector catalog failed correlationId=%s: %s", correlation_id, exc
+            )
             return _unavailable("connector_catalog", f"connector catalog error: {exc}")
 
-        if not isinstance(result, dict) or not isinstance(result.get("connectors"), dict):
+        if not isinstance(result, dict) or not isinstance(
+            result.get("connectors"), dict
+        ):
             return _unavailable(
                 "connector_catalog",
                 "rails catalog response must contain a connectors object keyed by BIC",
@@ -526,7 +532,9 @@ class GlobalComplianceEngine:
                 self._headers(correlation_id),
             )
         except Exception as exc:
-            logger.warning("regulatory provider failed correlationId=%s: %s", correlation_id, exc)
+            logger.warning(
+                "regulatory provider failed correlationId=%s: %s", correlation_id, exc
+            )
             return _unavailable(
                 "cross_border_regulations", f"regulatory provider error: {exc}"
             )
@@ -536,7 +544,7 @@ class GlobalComplianceEngine:
         if status not in {"CLEAR", "BLOCKED", "REJECTED"} or not reference:
             return _unavailable(
                 "cross_border_regulations",
-            "regulatory provider returned no recognized disposition or reference",
+                "regulatory provider returned no recognized disposition or reference",
             )
         return {
             "status": status,
@@ -583,21 +591,26 @@ class SettlementWorkflowClient:
                 "movementExecuted": False,
                 "reason": "routing was not completed",
             }
-        if not connector_result.get("performed") or not connector_result.get("isHealthy"):
+        if not connector_result.get("performed") or not connector_result.get(
+            "isHealthy"
+        ):
             return {
                 "status": "BLOCKED",
                 "movementExecuted": False,
                 "reason": "the selected connector is unavailable or unhealthy",
             }
-        if not compliance_result.get("all_checks_performed") or not compliance_result.get(
-            "overall_compliance"
-        ):
+        if not compliance_result.get(
+            "all_checks_performed"
+        ) or not compliance_result.get("overall_compliance"):
             return {
                 "status": "BLOCKED",
                 "movementExecuted": False,
                 "reason": "compliance checks were unavailable or did not clear",
             }
-        if not self.settings.workflow_endpoint or not self.settings.workflow_definition_id:
+        if (
+            not self.settings.workflow_endpoint
+            or not self.settings.workflow_definition_id
+        ):
             return {
                 "status": "BLOCKED",
                 "movementExecuted": False,
@@ -632,7 +645,9 @@ class SettlementWorkflowClient:
                 self._headers(correlation_id, transaction_data),
             )
         except Exception as exc:
-            logger.warning("BPM handoff failed correlationId=%s: %s", correlation_id, exc)
+            logger.warning(
+                "BPM handoff failed correlationId=%s: %s", correlation_id, exc
+            )
             return {
                 "status": "BLOCKED",
                 "movementExecuted": False,

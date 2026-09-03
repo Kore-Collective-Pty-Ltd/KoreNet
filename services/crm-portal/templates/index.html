@@ -1802,6 +1802,7 @@ function newCorridor() {
 
 // ═══════════════════════ INSTRUMENTS ═══════════════════════
 let _insQ='', _insType='', _insCcy='', _insStatus='', _insGroup='';
+window._insShowArchive = true;
 async function renderInstruments() {
   const url = '/instruments?' + (window._insShowArchive ? 'include_archived=true&' : '') + 'limit=500';
   const data = await api(url);
@@ -1834,7 +1835,7 @@ async function renderInstruments() {
       <option value="8">Group by Status</option>
     </select>
     <div class="filter-bar-actions">
-      <button class="btn-icon" id="ins-archive-btn" style="background:${window._insShowArchive?'rgba(88,166,255,.15)':'rgba(255,255,255,.05)'};border-color:${window._insShowArchive?'#58a6ff':'#30363d'};color:${window._insShowArchive?'#58a6ff':'#8b949e'};padding:6px 12px;font-size:11px" title="Toggle archived / expired instruments" onclick="toggleInstrumentArchive()">&#128451; ${window._insShowArchive?'Hide Archive':'Show Archive'}</button>
+      <button class="btn-icon" id="ins-archive-btn" style="background:${window._insShowArchive?'rgba(88,166,255,.15)':'rgba(255,255,255,.05)'};border-color:${window._insShowArchive?'#58a6ff':'#30363d'};color:${window._insShowArchive?'#58a6ff':'#8b949e'};padding:6px 12px;font-size:11px" title="Toggle complete or active-only inventory" onclick="toggleInstrumentArchive()">&#128451; ${window._insShowArchive?'Show Active Only':'Show All Records'}</button>
       <button class="btn-black" onclick="generateBlackScreens('','')"><i class="fa-solid fa-terminal"></i> Black Screens</button>
       <button class="export-btn" onclick="exportCSV('instruments',_insQ)"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
     </div>
@@ -1897,7 +1898,7 @@ async function toggleInstrumentArchive() {
   await renderInstruments();
 }
 async function crmArchiveInstrument(instrumentId, instrumentName) {
-  if (!confirm(`Archive "${instrumentName||instrumentId}"?\n\nIt will be hidden from the default register view.`)) return;
+  if (!confirm(`Archive "${instrumentName||instrumentId}"?\n\nIt will remain visible and be marked archived.`)) return;
   try {
     await api(`/instruments/${instrumentId}/archive`, {method:'POST'});
     toast('Instrument archived', 'success');
@@ -1915,6 +1916,7 @@ function newInstrument() {
   openModal('New Instrument', `
   <div class="form-grid">
     <div class="form-group full"><label>Name *</label><input id="f-iname" placeholder="RSA 8.875% 2035 Bond"/></div>
+    <div class="form-group"><label>Owner *</label><input id="f-ownerid" list="dl-owner-ins" placeholder="Type name to search…" oninput="loadDL('dl-owner-ins','/lookup/beneficiaries',this.value,'name')"/><datalist id="dl-owner-ins"></datalist></div>
     <div class="form-group"><label>Beneficiary *</label><input id="f-benid" list="dl-ben-ins" placeholder="Type name to search…" oninput="loadDL('dl-ben-ins','/lookup/beneficiaries',this.value,'name')"/><datalist id="dl-ben-ins"></datalist></div>
     <div class="form-group"><label>Instrument Type *</label>
       <select id="f-itype">
@@ -1943,9 +1945,10 @@ function newInstrument() {
     </div>
   </div>`, async () => {
     const iname = v('f-iname'); if(!iname) throw new Error('Name required');
+    const ownerid = v('f-ownerid'); if(!ownerid) throw new Error('Owner ID required');
     const benid = v('f-benid'); if(!benid) throw new Error('Beneficiary ID required');
     await api('/instruments', {method:'POST', body:JSON.stringify({
-      name:iname, instrument_type:v('f-itype'), beneficiary_id:benid,
+      name:iname, instrument_type:v('f-itype'), owner_id:ownerid, beneficiary_id:benid,
       face_value:parseFloat(v('f-fval'))||null, currency:v('f-cur'),
       isin:v('f-isin')||null, maturity_date:optionalDateValue('f-mat', 'Maturity Date'), status:v('f-stat')
     })});
@@ -1957,6 +1960,7 @@ async function editInstrument(id) {
   openModal('Edit Instrument', `
   <div class="form-grid">
     <div class="form-group full"><label>Name *</label><input id="f-iname" value="${esc(r.name)}"/></div>
+    <div class="form-group"><label>Owner ID</label><input id="f-ownerid" value="${esc(r.owner_id||r.beneficiary_id)}"/></div>
     <div class="form-group"><label>Beneficiary ID</label><input id="f-benid" value="${esc(r.beneficiary_id)}"/></div>
     <div class="form-group"><label>Type</label>
       <select id="f-itype">${['NCD','CORPORATE_NCD','SOVEREIGN_NCD','ENTERPRISE_SOVEREIGN_NCD','BOND','FX_FORWARD','LETTER_OF_CREDIT','BANK_GUARANTEE','DERIVATIVE','EQUITY'].map(t=>`<option value="${t}" ${r.instrument_type===t?'selected':''}>${t.replace(/_/g,' ')}</option>`).join('')}</select>
@@ -1970,7 +1974,7 @@ async function editInstrument(id) {
     </div>
   </div>`, async () => {
     await api(`/instruments/${id}`, {method:'PUT', body:JSON.stringify({
-      name:v('f-iname'), instrument_type:v('f-itype'), beneficiary_id:v('f-benid'),
+      name:v('f-iname'), instrument_type:v('f-itype'), owner_id:v('f-ownerid'), beneficiary_id:v('f-benid'),
       face_value:parseFloat(v('f-fval'))||null, currency:v('f-cur'),
       isin:v('f-isin')||null, maturity_date:optionalDateValue('f-mat', 'Maturity Date'), status:v('f-stat')
     })});
@@ -5855,11 +5859,11 @@ async function renderCrypto() {
     </div>
     <div style="overflow-x:auto">
     <table id="tbl-crypto">
-      <thead><tr><th>Tx Hash</th><th>Wallet</th><th>Type</th><th>Asset</th><th>Amount</th><th>To / From</th><th>Network</th><th>Fee</th><th>Block</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>Tx Hash</th><th>From</th><th>Type</th><th>Asset</th><th>Amount</th><th>Counterparty</th><th>Network</th><th>Fee</th><th>Block</th><th>Status</th><th></th></tr></thead>
       <tbody>
         ${rows.length ? rows.map(r => `<tr>
           <td><code style="font-size:10px;word-break:break-all;white-space:normal">${r.tx_hash||''}</code></td>
-          <td><code style="font-size:10px;word-break:break-all;white-space:normal">${r.wallet_address||''}</code></td>
+          <td><code style="font-size:10px;word-break:break-all;white-space:normal">${r.from_address||r.wallet_address||'—'}</code></td>
           <td><span class="badge ${r.tx_type==='SEND'?'badge-red':r.tx_type==='RECEIVE'?'badge-green':'badge-blue'}">${r.tx_type||''}</span></td>
           <td><strong>${r.asset||r.currency||''}</strong></td>
           <td>${r.amount}</td>
@@ -5882,10 +5886,14 @@ function newCryptoTx() {
     <div class="form-group"><label>Transaction Type *</label>
       <select id="f-txtype"><option value="SEND">Send</option><option value="RECEIVE">Receive</option><option value="SWAP">Swap</option><option value="MINT">Mint</option><option value="BURN">Burn</option><option value="STAKE">Stake</option></select>
     </div>
-    <div class="form-group"><label>Source Wallet (Asset) *</label>
-      <select id="f-txwallet"><option value="">Loading assets…</option></select>
+    <div class="form-group"><label>Asset *</label>
+      <select id="f-txasset"><option value="">Loading assets…</option></select>
     </div>
-    <input type="hidden" id="f-txasset"/>
+    <div class="form-group"><label>Source Wallet / Vault</label>
+      <select id="f-txsource"><option value="">Loading sources…</option></select>
+    </div>
+    <input type="hidden" id="f-txvault"/>
+    <div class="form-group full"><label>From Address (optional)</label><input id="f-txfrom" placeholder="Select a wallet above or enter an address manually"/></div>
     <div class="form-group"><label>Amount *</label><input id="f-txamt" type="number" step="0.00000001" placeholder="0.05"/></div>
     <div class="form-group"><label>Network</label>
       <input id="f-txnet" readonly placeholder="Auto from source wallet"/>
@@ -5894,16 +5902,14 @@ function newCryptoTx() {
     <div class="form-group"><label>Tx Hash</label><input id="f-txhash" placeholder="Authoritative chain hash"/></div>
     <div class="form-group"><label>Gas Fee</label><input id="f-txfee" type="number" step="0.000001" placeholder="0.002"/></div>
     <div class="form-group"><label>Beneficiary ID</label><input id="f-txben" placeholder="BEN-..."/></div>
-    <div class="form-group"><label>Vault ID (if linked)</label><input id="f-txvault" placeholder="vault uuid"/></div>
     <div class="form-group"><label>Payment Ref (SWIFT cross-ref)</label><input id="f-txpref" placeholder="PAY-..."/></div>
     <div class="form-group full"><label>Notes</label><textarea id="f-txnotes" placeholder="Transaction notes…"></textarea></div>
   </div>`, async () => {
-    if(!v('f-txwallet')) throw new Error('Source wallet required');
     if(!v('f-txasset')) throw new Error('Asset required');
     if(!v('f-txamt')) throw new Error('Amount required');
     if(!v('f-txhash') && !v('f-txpref')) throw new Error('Tx hash or payment ref required');
     await api('/crypto/transactions', {method:'POST', body:JSON.stringify({
-      tx_type:v('f-txtype'), wallet_address:v('f-txwallet'),
+      tx_type:v('f-txtype'), wallet_address:v('f-txfrom')||null, from_address:v('f-txfrom')||null,
       asset:v('f-txasset'), amount:parseFloat(v('f-txamt')),
       network:v('f-txnet'), counterparty_address:v('f-txcp')||null,
       tx_hash:v('f-txhash')||null, gas_fee:parseFloat(v('f-txfee'))||null,
@@ -5914,8 +5920,10 @@ function newCryptoTx() {
   });
   (async () => {
     try {
-      const data = await api('/crypto/assets');
-      const sel = document.getElementById('f-txwallet');
+      const [data, walletData, vaultData] = await Promise.all([
+        api('/crypto/assets'), api('/wallets?limit=500'), api('/vaults?limit=500')
+      ]);
+      const sel = document.getElementById('f-txasset');
       const assets = data.assets || [];
       if (!assets.length) {
         sel.innerHTML = '<option value="">No assets configured</option>';
@@ -5928,15 +5936,27 @@ function newCryptoTx() {
       const syncAssetFields = () => {
         const opt = sel.options[sel.selectedIndex];
         if (!opt) return;
-        document.getElementById('f-txasset').value = opt.dataset.symbol || '';
         document.getElementById('f-txnet').value = opt.dataset.network || '';
       };
       sel.addEventListener('change', syncAssetFields);
       syncAssetFields();
+      const source = document.getElementById('f-txsource');
+      const wallets = walletData.wallets || [];
+      const vaults = vaultData.vaults || [];
+      source.innerHTML = '<option value="">Manual / no source address</option>'
+        + wallets.map((w, i) => `<option value="wallet:${i}" data-address="${escAttr(w.wallet_address||'')}" data-vault-id="">Wallet: ${esc(w.label||w.wallet_address||'Unnamed')} (${esc(w.network||w.currency||'')})</option>`).join('')
+        + vaults.map((x, i) => `<option value="vault:${i}" data-address="" data-vault-id="${escAttr(x.id||'')}">Vault: ${esc(x.name||x.vault_id||'Unnamed')} (${esc(x.currency||'')})</option>`).join('');
+      source.addEventListener('change', () => {
+        const opt = source.options[source.selectedIndex];
+        document.getElementById('f-txfrom').value = opt ? (opt.dataset.address || '') : '';
+        document.getElementById('f-txvault').value = opt ? (opt.dataset.vaultId || '') : '';
+      });
     } catch (e) {
-      const sel = document.getElementById('f-txwallet');
-      if (sel) sel.innerHTML = '<option value="">Failed to load assets</option>';
-      toast('Could not load crypto assets', 'error');
+      const assetSelect = document.getElementById('f-txasset');
+      const sourceSelect = document.getElementById('f-txsource');
+      if (assetSelect) assetSelect.innerHTML = '<option value="">Failed to load assets</option>';
+      if (sourceSelect) sourceSelect.innerHTML = '<option value="">Failed to load wallets and vaults</option>';
+      toast('Could not load crypto assets or sources', 'error');
     }
   })();
 }

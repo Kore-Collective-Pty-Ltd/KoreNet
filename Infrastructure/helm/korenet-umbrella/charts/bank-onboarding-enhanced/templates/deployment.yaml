@@ -4,6 +4,8 @@ metadata:
   name: {{ .Chart.Name }}
   labels:
     app: {{ .Chart.Name }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
     version: {{ .Chart.AppVersion }}
 spec:
   {{- if not .Values.autoscaling.enabled }}

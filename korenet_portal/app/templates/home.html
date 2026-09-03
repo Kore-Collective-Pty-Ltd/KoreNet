@@ -1,71 +1,16 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="hero">
-  <div class="tag">The Sovereign Rails of the KoreNation</div>
+  <div class="tag">Secure Institutional Access</div>
   <h1>KoreNet Tenant Portal</h1>
   <p>
-    KoreNet is the sovereign-grade universal payment gateway of the KoreNation —
-    a LICK-signed, KoreChain-anchored, five-layer ledger that clears rails
-    across banks, kingdoms, and sovereign treasuries. This portal is the front
-    door for every onboarded tenant: your credentials, your certificates, your
-    vaults, your Sentinel events, and your welcome pack are managed here.
+    Authentication is required to access tenant services. Content and
+    navigation are scoped to the identity and permissions in your signed session.
   </p>
   <div style="margin-top: 22px;">
-    <a class="button alt" href="/packs">View Welcome Packs</a>
     <a class="button" href="/signin">Tenant Sign In</a>
   </div>
 </section>
-
-<div class="grid-3">
-  <div class="card">
-    <h2>Onboarded Tenants</h2>
-    <p style="font-size: 46px; margin: 6px 0; color: var(--navy); font-weight: 700;">{{ tenants|length }}</p>
-    <p style="font-size: 12px; letter-spacing: 1px; color: var(--navy);">
-      Sovereign regulator · commercial · investment · rails partner
-    </p>
-  </div>
-  <div class="card">
-    <h2>Rails Posture</h2>
-    <p style="font-size: 14px; line-height: 1.6;">
-      All corridors <span class="pill ok">GREEN</span><br>
-      KoreChain <span class="pill ok">7/7 validators</span><br>
-      Universal bridges <span class="pill ok">9/9</span><br>
-      Sentinel <span class="pill ok">ARMED</span>
-    </p>
-  </div>
-  <div class="card">
-    <h2>Sovereign Authority</h2>
-    <p style="font-size: 13px; line-height: 1.55;">
-      Four-Signatory Quorum:<br>
-      BW Maiden · The Governor · Kore Society Sovereign DAO Cooperative ·
-      General Benjii.
-    </p>
-  </div>
-</div>
-
-<div class="card">
-  <h2>Tenants on KoreNet Rails</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Tenant</th><th>Type</th><th>Subdomain</th><th>SWIFT</th>
-        <th>Tier</th><th>Sentinel</th>
-      </tr>
-    </thead>
-    <tbody>
-    {% for tid, tt in tenants.items() %}
-      <tr>
-        <td><strong>{{ tt.display }}</strong><br><span class="mono">{{ tt.tenant_id }}</span></td>
-        <td>{{ tt.tenant_type }}</td>
-        <td class="mono">{{ tt.subdomain }}</td>
-        <td class="mono">{{ tt.swift or '—' }}</td>
-        <td>{% if tt.regulatory_tier %}<span class="pill {% if 'TIER_0' in tt.regulatory_tier %}reg{% endif %}">{{ tt.regulatory_tier }}</span>{% else %}—{% endif %}</td>
-        <td><span class="pill ok">Tier-{{ tt.sentinel_tier }}</span></td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-</div>
 
 <div class="seal-strip">
   <img src="/static/seal.png" alt="Sovereign Seal">

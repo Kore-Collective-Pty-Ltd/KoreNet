@@ -6,7 +6,7 @@ metadata:
 spec:
   containers:
   - name: toolbox
-    image: ubuntu:22.04
+    image: ubuntu:26.04
     command: ["/bin/bash", "-c"]
     args:
       - |

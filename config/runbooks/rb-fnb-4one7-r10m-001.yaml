@@ -23,7 +23,8 @@ gate:
   disableEnv: RUNBOOK_DISABLE_FNB_FOURONE7_R10M
 
 payment:
-  sourceVaultId: FNB-ZAR-VAULT-4ONE7-MOVEMENT-627921
+  sourceVaultId: FNB-ZAR-VAULT-TREASURY-627921
+  nostroAccountId: KORE-ENT-F6EEC49B-DF09
   amount: '10000000.00'
   currency: ZAR
   beneficiaryEvidenceSha256: 7f02086d10a4d3919447efd22299c983e82052071eb5de9aa6fb664a6e63fc84
@@ -31,6 +32,9 @@ payment:
   valueDate: T+0
 
 preflight:
+  - name: official_fnb_electronic_stamp_verification
+    status: VERIFIED
+    technicalReference: D3--L-L20260831183753
   - name: signed_approval_envelope
   - name: pnr_armed_and_kill_switch_clear
   - name: source_vault_exact_match
@@ -57,7 +61,8 @@ outputContract:
   executionStatus: SUBMITTED_PENDING_BANK_STATUS
 
 authorityBoundary: >-
-  Tier-2 financial execution. Enabling eligibility does not execute the runbook.
-  Every invocation requires a short-lived parameter-bound RS256 approval envelope,
+  Tier-2 financial execution. Registration does not enable or execute the runbook.
+  Official FNB electronic-stamp verification is recorded. Every invocation still
+  requires a short-lived parameter-bound RS256 approval envelope,
   exact human confirmation, PNR Armed, kill-switch clear, authoritative cleared
   balance, and FNB transmission acknowledgment.

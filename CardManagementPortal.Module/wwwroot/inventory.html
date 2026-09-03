@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="KCM project panels, data sources, software and equipment inventory">
+  <title>KCM2 | Project Inventory</title>
+  <link rel="stylesheet" href="/css/kcm-suite.css">
+</head>
+<body>
+  <div class="kcm-app">
+    <header class="kcm-header">
+      <div class="kcm-header-content">
+        <div>
+          <span class="kcm-eyebrow">Internal operational platform</span>
+          <h1>KCM2</h1>
+        </div>
+        <nav class="kcm-nav" aria-label="KCM2 navigation">
+          <a href="/">Overview</a>
+          <a href="/mycards">Cards</a>
+          <a href="/payments">Payments</a>
+          <a href="/inventory">Inventory</a>
+          <a href="/control-center">Control Center</a>
+          <a href="https://kcm1.korenet.cloud">KCM1</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="kcm-main">
+      <section class="kcm-intro" aria-labelledby="inventory-title">
+        <div>
+          <span class="kcm-section-label">Evidence catalogue</span>
+          <h2 id="inventory-title">Panels, data sources, software and equipment</h2>
+          <p>Source-backed project records with implementation, configuration and availability kept as separate evidence states.</p>
+        </div>
+        <div class="kcm-state-stack">
+          <div id="inventory-state" class="kcm-state">
+            <span>INVENTORY CHECKING</span>
+            <strong>Loading the authorized project catalogue</strong>
+          </div>
+          <div id="equipment-state" class="kcm-state">
+            <span>EQUIPMENT CHECKING</span>
+            <strong>Checking approved equipment records</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="kcm-toolbar" role="group" aria-label="Inventory category">
+        <button class="kcm-button" type="button" data-category="panels">Panels <span id="panel-count">0</span></button>
+        <button class="kcm-button" type="button" data-category="dataSources">Data sources <span id="datasource-count">0</span></button>
+        <button class="kcm-button" type="button" data-category="software">Software <span id="software-count">0</span></button>
+        <button class="kcm-button" type="button" data-category="equipment">Equipment <span id="equipment-count">0</span></button>
+        <span id="stamp" class="kcm-meta">Awaiting correlated snapshot</span>
+      </div>
+
+      <section class="kcm-panel" aria-labelledby="catalog-title">
+        <div class="kcm-panel-heading">
+          <div>
+            <span id="category-label" class="kcm-section-label">Project inventory</span>
+            <h2 id="catalog-title">Inventory records</h2>
+          </div>
+          <a href="/control-center">Open control center</a>
+        </div>
+        <div id="inventory-grid" class="kcm-grid" aria-live="polite">
+          <article><strong>Catalogue</strong><span class="kcm-status">CHECKING</span><small>Awaiting evidence</small></article>
+        </div>
+        <p id="inventory-note" class="kcm-empty">Configured integrations are not represented as available without a live probe.</p>
+      </section>
+    </main>
+
+    <footer class="kcm-footer">KCM2 Project Inventory</footer>
+  </div>
+
+  <script>
+    const api='/api/ecosystem-control/project-inventory';
+    const grid=document.getElementById('inventory-grid');
+    const note=document.getElementById('inventory-note');
+    let inventory=null;
+    const escapeHtml=value=>String(value??'').replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
+    const stateClass=state=>state==='IMPLEMENTED'?'AVAILABLE':state==='MISSING'?'DEGRADED':'UNKNOWN';
+    const setState=(id,label,detail,state)=>{const node=document.getElementById(id);node.className=`kcm-state ${state}`;node.innerHTML=`<span>${escapeHtml(label)}</span><strong>${escapeHtml(detail)}</strong>`;};
+    const detailFor=(category,item)=>category==='panels'?`${item.route} - ${item.evidence}`:category==='dataSources'?`${item.domain} - ${item.configurationSource} - ${item.clientName}`:`${item.category} - ${item.source}`;
+    function render(category){
+      const records=inventory?.[category]||[];
+      document.getElementById('category-label').textContent=category==='dataSources'?'Configured data sources':category;
+      document.getElementById('catalog-title').textContent=category==='dataSources'?'Data source records':`${category[0].toUpperCase()}${category.slice(1)} records`;
+      grid.innerHTML=records.length?records.map(item=>`<article><strong>${escapeHtml(item.name)}</strong><span class="kcm-status ${stateClass(item.state)}">${escapeHtml(item.state)}</span><small>${escapeHtml(detailFor(category,item))}</small></article>`).join(''):`<article><strong>No approved records</strong><span class="kcm-status DEGRADED">MISSING</span><small>${escapeHtml(inventory?.equipmentEvidence||'No records returned')}</small></article>`;
+      note.textContent=category==='equipment'?inventory.equipmentEvidence:'Configured records are not represented as available without current probe evidence.';
+    }
+    async function load(){
+      const response=await fetch(api,{credentials:'same-origin'});if(!response.ok)throw new Error(`inventory HTTP ${response.status}`);inventory=await response.json();
+      document.getElementById('panel-count').textContent=inventory.counts.panels;
+      document.getElementById('datasource-count').textContent=inventory.counts.dataSources;
+      document.getElementById('software-count').textContent=inventory.counts.software;
+      document.getElementById('equipment-count').textContent=inventory.counts.equipment;
+      document.getElementById('stamp').textContent=`Snapshot ${inventory.timestampUtc} - ${inventory.correlationId}`;
+      setState('inventory-state','INVENTORY IMPLEMENTED',`${inventory.counts.panels} panels and ${inventory.counts.dataSources} configured data sources`,'available');
+      setState('equipment-state',`EQUIPMENT ${inventory.equipmentState}`,inventory.equipmentEvidence,inventory.equipmentState==='MISSING'?'degraded':'available');
+      render('panels');
+    }
+    document.querySelectorAll('[data-category]').forEach(button=>button.addEventListener('click',()=>render(button.dataset.category)));
+    load().catch(error=>{setState('inventory-state','INVENTORY DEGRADED',error.message,'degraded');grid.innerHTML='<article><strong>Catalogue unavailable</strong><span class="kcm-status DEGRADED">UNAVAILABLE</span><small>No inventory claims inferred</small></article>';});
+  </script>
+</body>
+</html>

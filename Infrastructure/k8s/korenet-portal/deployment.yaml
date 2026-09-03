@@ -36,7 +36,7 @@ spec:
                 topologyKey: kubernetes.io/hostname
       containers:
         - name: portal
-          image: korenetsacr.azurecr.io/korenet-portal:08cff35917
+          image: korenetsacr.azurecr.io/korenet-portal@sha256:ad2a2bf22c1be1275c60e620211a59573c0c591b364f4f88d9a51d13c8c557e3
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -53,6 +53,17 @@ spec:
                   name: korenet-portal-operators
                   key: PHILIP_PASSWORD
                   optional: true
+            - name: KORENET_TENANT_INTAKE_DATA_DIR
+              value: /var/lib/korenet-portal
+            - name: KORENET_TENANT_INTAKE_CREDENTIAL_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kore-security-secrets
+                  key: ENCRYPTION_KEY
+                  optional: false
+          volumeMounts:
+            - name: tenant-intake-data
+              mountPath: /var/lib/korenet-portal
           readinessProbe:
             httpGet:
               path: /healthz
@@ -84,3 +95,7 @@ spec:
               drop:
                 - ALL
             readOnlyRootFilesystem: false
+      volumes:
+        - name: tenant-intake-data
+          persistentVolumeClaim:
+            claimName: korenet-portal-data

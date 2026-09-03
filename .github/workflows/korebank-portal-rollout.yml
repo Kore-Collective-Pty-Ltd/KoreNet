@@ -1,0 +1,106 @@
+name: KoreBank Portal Digest Rollout
+run-name: KoreBank portal rollout ${{ inputs.image }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: Immutable KoreBank portal ACR image digest
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  RESOURCE_GROUP: korenetprod
+  CLUSTER_NAME: akskoreneet
+  NAMESPACE: default
+  DEPLOYMENT: banking-portal
+  CONTAINER: banking-portal
+  EXPECTED_HOST: korebank.korenet.cloud
+  TARGET_IMAGE: ${{ inputs.image }}
+
+jobs:
+  rollout:
+    runs-on: self-hosted
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - name: Validate authenticated human and immutable scope
+        shell: bash
+        env:
+          DISPATCH_ACTOR: ${{ github.actor }}
+          DISPATCH_ACTOR_TYPE: ${{ github.event.sender.type }}
+        run: |
+          set -euo pipefail
+          test "${DISPATCH_ACTOR_TYPE}" = "User"
+          [[ "${DISPATCH_ACTOR}" != *"[bot]" ]]
+          [[ "${TARGET_IMAGE}" =~ ^korenetsacr\.azurecr\.io/korebank-portal@sha256:[a-f0-9]{64}$ ]]
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Set AKS context
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ env.RESOURCE_GROUP }}
+          cluster-name: ${{ env.CLUSTER_NAME }}
+          use-kubelogin: true
+
+      - name: Roll out digest with automatic rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          owner_count="$(kubectl get ingress -A --request-timeout=30s -o jsonpath='{range .items[*]}{.metadata.namespace}{"\t"}{.metadata.name}{"\t"}{range .spec.rules[*]}{.host}{","}{end}{"\n"}{end}' \
+            | awk -F '\t' -v host="${EXPECTED_HOST}" '$3 ~ host {count++} END {print count+0}')"
+          test "${owner_count}" = "1"
+          kubectl -n "${NAMESPACE}" get ingress banking-portal --request-timeout=30s \
+            -o jsonpath='{.spec.rules[0].host}' | grep -Fx "${EXPECTED_HOST}"
+
+          previous_image="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" --request-timeout=30s \
+            -o jsonpath='{.spec.template.spec.containers[?(@.name=="banking-portal")].image}')"
+          test -n "${previous_image}"
+          rollback() {
+            kubectl -n "${NAMESPACE}" set image "deployment/${DEPLOYMENT}" \
+              "${CONTAINER}=${previous_image}"
+            kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=300s
+          }
+          trap rollback ERR
+
+          kubectl -n "${NAMESPACE}" set env "deployment/${DEPLOYMENT}" \
+            BANKING_WHITELISTED_IPS- --request-timeout=30s
+          kubectl -n "${NAMESPACE}" set image "deployment/${DEPLOYMENT}" \
+            "${CONTAINER}=${TARGET_IMAGE}"
+          kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=300s
+
+          deployed_image="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" --request-timeout=30s \
+            -o jsonpath='{.spec.template.spec.containers[?(@.name=="banking-portal")].image}')"
+          test "${deployed_image}" = "${TARGET_IMAGE}"
+          environment_names="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" --request-timeout=30s \
+            -o jsonpath='{range .spec.template.spec.containers[?(@.name=="banking-portal")].env[*]}{.name}{"\n"}{end}')"
+          ! grep -Fxq 'BANKING_WHITELISTED_IPS' <<<"${environment_names}"
+          curl --fail --silent --show-error --connect-timeout 10 --max-time 30 --retry 6 --retry-all-errors \
+            "https://${EXPECTED_HOST}/health" | grep -q '"status":"ok"'
+          capabilities="$(curl --fail --silent --show-error --connect-timeout 10 --max-time 30 --retry 6 --retry-all-errors \
+            "https://${EXPECTED_HOST}/health/site-capabilities")"
+          grep -q '"/pipeline-project"' <<<"${capabilities}"
+          grep -q '"/payroll-readiness"' <<<"${capabilities}"
+          grep -q '"financialExecution":false' <<<"${capabilities}"
+          trap - ERR
+
+      - name: Summarize rollout
+        shell: bash
+        run: |
+          {
+            echo "### KoreBank portal rollout"
+            echo "- actor: \`${{ github.actor }}\`"
+            echo "- image: \`${TARGET_IMAGE}\`"
+            echo "- deployment: \`${NAMESPACE}/${DEPLOYMENT}\`"
+            echo "- host: \`${EXPECTED_HOST}\`"
+          } >> "${GITHUB_STEP_SUMMARY}"

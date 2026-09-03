@@ -1,0 +1,33 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: emirates-tenant-portal-rollout-executor
+  namespace: korenet
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["korenet-portal"]
+    verbs: ["get", "update", "patch", "watch"]
+  - apiGroups: [""]
+    resources: ["persistentvolumeclaims"]
+    # Kubernetes RBAC cannot apply resourceNames to create; the signed runbook
+    # schema and handler both fix the only creatable object to korenet-portal-data.
+    verbs: ["create"]
+  - apiGroups: [""]
+    resources: ["persistentvolumeclaims"]
+    resourceNames: ["korenet-portal-data"]
+    verbs: ["get", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: emirates-tenant-portal-rollout-executor
+  namespace: korenet
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: emirates-tenant-portal-rollout-executor

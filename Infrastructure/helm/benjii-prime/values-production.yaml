@@ -52,6 +52,9 @@ networkPolicy:
   enabled: true
   restrictEgress: true
 
+ingress:
+  enabled: true
+
 podDisruptionBudget:
   enabled: true
   minAvailable: 1
@@ -67,8 +70,8 @@ resources:
 # Canary metadata for the release pipeline (manual approval gated).
 canary:
   enabled: true
-  weight: 10
-  steps: [10, 25, 50, 100]
+  weight: 100
+  steps: [100]
 
 # Workload Identity: benjii-prime uses the fleet default-ns WI (VERIFIED to reach
 # korenet-servicebus ? benjii.bus.connected). Enables the real Azure Service Bus.

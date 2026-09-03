@@ -25,6 +25,16 @@ REQUIRED_PRODUCTS = {
     "pipeline-project",
     "pog",
 }
+HUMAN_OPERATOR_PRODUCTS = {
+    "kcm1",
+    "kcm2",
+    "crm",
+    "treasury",
+    "settlement",
+    "compliance-security",
+}
+HUMAN_OPERATOR_CAPABILITIES = {"rails", "corridors", "toggles", "control-panes"}
+HUMAN_ONLY_EXTERNAL_INTEGRATIONS = {"euroclear"}
 REQUIRED_TRUNKS = {
     "servicebus",
     "eventhub",
@@ -40,6 +50,41 @@ REQUIRED_SURFACES = {
     "github-copilot",
     "teams",
     "chat.korenet.cloud",
+}
+RELEASE_SCOPE_INGRESS_HOSTS = {
+    "compliance.korenet.cloud",
+    "kcm1.korenet.cloud",
+    "kma.korenet.cloud",
+    "korebank.korenet.cloud",
+    "korechain.korenet.cloud",
+    "settlements.korenet.cloud",
+    "treasury.korenet.cloud",
+    "uma.korenet.cloud",
+}
+REQUIRED_CONTROL_PLANES = {
+    "apex-elite",
+    "koreops",
+    "pnr",
+    "kors",
+    "gbcc",
+    "sentinel",
+    "watchdog",
+}
+REQUIRED_GATEWAYS = {
+    "api.korenet.cloud",
+    "mcp-hub",
+    "fabric-proxy-mcp",
+    "graph-mcp",
+    "eventbus-mcp",
+}
+REQUIRED_PANELS = {
+    "health",
+    "readiness",
+    "integrations",
+    "features",
+    "events",
+    "audit",
+    "exceptions",
 }
 REQUIRED_REGULATORS = {
     "sarb",
@@ -65,6 +110,7 @@ REQUIRED_PROVIDERS_AND_DOMAINS = {
     "vale-liquidity-bridge",
     "infinity-foundation-accounts",
     "omega-platform",
+    "euroclear",
 }
 ALLOWED_INTEGRATION_MATURITY = {
     "DEPLOYED_INTERNAL",
@@ -134,6 +180,29 @@ def _canonical_sha256(value: object) -> str:
     ).hexdigest()
 
 
+def _validate_release_ingress_exclusivity(
+    ingresses: list[dict[str, Any]],
+) -> dict[str, list[str]]:
+    owners: dict[str, set[str]] = {host: set() for host in RELEASE_SCOPE_INGRESS_HOSTS}
+    for ingress in ingresses:
+        owner = f"{ingress.get('namespace') or 'default'}/{ingress.get('name') or ''}"
+        for host in ingress.get("hosts") or []:
+            normalized_host = str(host).strip().lower()
+            if normalized_host in owners:
+                owners[normalized_host].add(owner)
+
+    collisions = {
+        host: sorted(host_owners)
+        for host, host_owners in owners.items()
+        if len(host_owners) > 1
+    }
+    _require(
+        not collisions,
+        f"release-scope ingress ownership collision: {collisions}",
+    )
+    return {host: sorted(host_owners) for host, host_owners in sorted(owners.items())}
+
+
 def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[str, Any]:
     contract_path = repo_root / "services/shared/omegafinal_product_fabric.v1.json"
     document = contract if contract is not None else _read_json(contract_path)
@@ -196,8 +265,44 @@ def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[st
         human_ui.get("approvalActions") == "BPM_APPROVAL",
         "approval actions must use BPM",
     )
+    operator_authority = governance.get("operatorAuthority") or {}
+    _require(
+        operator_authority
+        == {
+            "mode": "HUMAN_ONLY",
+            "sovereigntyTier": "QUANTUM_MASTER_SOVEREIGN",
+            "humanAuthentication": "ENTRA_RBAC",
+            "financialApproval": "BPM_MAKER_CHECKER",
+            "aiOperationalAuthority": "NONE",
+            "aiWriteAccess": False,
+            "aiApprovalParticipation": False,
+            "aiExecutionAccess": False,
+        },
+        "operator authority must remain human-only with no AI action authority",
+    )
 
     shared = document.get("sharedIntegration") or {}
+    operator_plane = shared.get("humanOperatorPlane") or {}
+    _require(
+        operator_plane.get("mode") == "HUMAN_ONLY",
+        "human operator plane mode must be HUMAN_ONLY",
+    )
+    _require(
+        set(operator_plane.get("products") or []) == HUMAN_OPERATOR_PRODUCTS,
+        "human operator plane product coverage is incomplete",
+    )
+    _require(
+        set(operator_plane.get("capabilities") or []) == HUMAN_OPERATOR_CAPABILITIES,
+        "human operator plane capability coverage is incomplete",
+    )
+    _require(
+        operator_plane.get("ordinaryCommands") == "HUMAN_RBAC"
+        and operator_plane.get("sensitiveCommands") == "BPM_APPROVAL"
+        and operator_plane.get("makerCheckerRequired") is True
+        and operator_plane.get("auditRequired") is True
+        and operator_plane.get("aiActionDisposition") == "DENY",
+        "human operator plane controls are not fail-closed",
+    )
     trunks = shared.get("transportTrunks") or {}
     required_trunks = set(trunks.get("required") or [])
     _require(
@@ -410,6 +515,34 @@ def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[st
                     bool(entry.get("blockingGaps")),
                     f"{key} must disclose blockers for maturity {maturity}",
                 )
+            if key in HUMAN_ONLY_EXTERNAL_INTEGRATIONS:
+                autonomy = entry.get("autonomyScope") or {}
+                _require(
+                    entry.get("operatorMode") == "HUMAN_ONLY"
+                    and entry.get("executionMode") == "BPM_APPROVAL"
+                    and entry.get("autonomous") is True,
+                    f"{key} must enable bounded autonomy under human-only execution",
+                )
+                _require(
+                    autonomy
+                    == {
+                        "observability": True,
+                        "statusPolling": True,
+                        "evidenceCapture": True,
+                        "anomalyDetection": True,
+                        "reconciliationProposals": True,
+                        "instructionSubmission": False,
+                        "approvalParticipation": False,
+                        "settlementExecution": False,
+                        "custodyTruthPromotion": False,
+                    },
+                    f"{key} autonomy scope must remain non-executing",
+                )
+                _require(
+                    entry.get("externalTruthPolicy")
+                    == "EUROCLEAR_ISSUED_REFERENCE_AND_INDEPENDENT_RECONCILIATION_REQUIRED",
+                    f"{key} external truth policy is incomplete",
+                )
 
     products = document.get("products") or []
     product_keys = [str(product.get("key")) for product in products]
@@ -417,6 +550,128 @@ def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[st
     _require(
         set(product_keys) == REQUIRED_PRODUCTS,
         f"product coverage mismatch: {sorted(set(product_keys) ^ REQUIRED_PRODUCTS)}",
+    )
+
+    _require(
+        set(shared.get("controlPlanes") or []) == REQUIRED_CONTROL_PLANES,
+        "control plane coverage is incomplete",
+    )
+    _require(
+        set(shared.get("gateways") or []) == REQUIRED_GATEWAYS,
+        "gateway coverage is incomplete",
+    )
+    _require(
+        set((shared.get("boards") or {}).get("requiredPanels") or [])
+        == REQUIRED_PANELS,
+        "control panel coverage is incomplete",
+    )
+    control_graph = shared.get("controlGraph") or {}
+    _require(
+        control_graph.get("schema") == "korenet.omegafinal-control-graph/v1",
+        "unsupported OmegaFinal control graph schema",
+    )
+    _require(
+        control_graph.get("status") == "CONTRACT_DEFINED_RUNTIME_EVIDENCE_REQUIRED",
+        "control graph cannot claim unverified runtime deployment",
+    )
+    master = control_graph.get("masterControlPlane") or {}
+    _require(
+        master.get("id") == "apex-elite"
+        and set(master.get("childControlPlanes") or [])
+        == REQUIRED_CONTROL_PLANES - {"apex-elite"}
+        and master.get("authority") == "OBSERVE_COORDINATE_PROPOSE"
+        and master.get("financialExecution") is False,
+        "master control plane must remain non-executing and cover every child plane",
+    )
+    _require(
+        control_graph.get("signalDisposition") == "OBSERVE_AUDIT_PROPOSE"
+        and control_graph.get("directExecution") is False,
+        "control graph must remain observe-audit-propose only",
+    )
+    _require(
+        set(control_graph.get("fanOut") or [])
+        == set((shared.get("autonomyOrchestration") or {}).get("fanOut") or []),
+        "control graph fan-out must match autonomous operator fan-out",
+    )
+    audit_passport = control_graph.get("auditPassport") or {}
+    _require(
+        audit_passport.get("required") is True
+        and audit_passport.get("runtimeEvidenceRequired") is True
+        and set(audit_passport.get("fields") or [])
+        == {
+            "correlationId",
+            "causationId",
+            "timestampUtc",
+            "eventType",
+            "source",
+            "subject",
+        }
+        and set(audit_passport.get("anchors") or []) == {"KorePassport", "KoreChain"},
+        "audit passport contract is incomplete",
+    )
+    monitoring = control_graph.get("monitoring") or {}
+    _require(
+        monitoring
+        == {
+            "heartbeatRequired": True,
+            "healthPanelRequired": True,
+            "readinessPanelRequired": True,
+            "exceptionsPanelRequired": True,
+            "runtimeEvidenceRequired": True,
+        },
+        "control graph monitoring contract is incomplete",
+    )
+    product_map = {str(product["key"]): product for product in products}
+    routes = control_graph.get("routes") or []
+    route_products = [str(route.get("product")) for route in routes]
+    _require(
+        len(route_products) == len(set(route_products))
+        and set(route_products) == REQUIRED_PRODUCTS,
+        "every product requires exactly one control graph route",
+    )
+    routed_gateways: set[str] = set()
+    routed_planes: set[str] = set()
+    routed_panels: set[str] = set()
+    routed_trunks: set[str] = set()
+    for route in routes:
+        product_key = str(route["product"])
+        gateway = str(route.get("gateway"))
+        control_plane = str(route.get("controlPlane"))
+        route_panels = set(route.get("panels") or [])
+        route_trunks = set(route.get("trunks") or [])
+        _require(
+            gateway in REQUIRED_GATEWAYS, f"{product_key} route has unknown gateway"
+        )
+        _require(
+            control_plane in REQUIRED_CONTROL_PLANES,
+            f"{product_key} route has unknown control plane",
+        )
+        _require(
+            bool(route_panels) and route_panels <= REQUIRED_PANELS,
+            f"{product_key} route has unknown or empty panels",
+        )
+        _require(
+            bool(route_trunks) and route_trunks <= REQUIRED_TRUNKS,
+            f"{product_key} route has unknown or empty trunks",
+        )
+        _require(
+            route.get("linkedSignals") == product_map[product_key].get("eventTopics"),
+            f"{product_key} route signals must exactly match product EventBus topics",
+        )
+        routed_gateways.add(gateway)
+        routed_planes.add(control_plane)
+        routed_panels.update(route_panels)
+        routed_trunks.update(route_trunks)
+    _require(routed_gateways == REQUIRED_GATEWAYS, "one or more gateways are orphaned")
+    _require(
+        routed_planes == REQUIRED_CONTROL_PLANES,
+        "one or more control planes are orphaned",
+    )
+    _require(
+        routed_panels == REQUIRED_PANELS, "one or more control panels are orphaned"
+    )
+    _require(
+        routed_trunks == REQUIRED_TRUNKS, "one or more transport trunks are orphaned"
     )
 
     toggle_count = 0
@@ -455,6 +710,11 @@ def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[st
                     toggle.get("autonomous") is False,
                     f"{key}.{toggle_key} financial control must set autonomous=false",
                 )
+            if key in HUMAN_OPERATOR_PRODUCTS and mode != "STATUS":
+                _require(
+                    toggle.get("autonomous") is False,
+                    f"{key}.{toggle_key} human operator control must set autonomous=false",
+                )
             if toggle_key in BPM_TOGGLES:
                 _require(
                     mode == "BPM_APPROVAL", f"{key}.{toggle_key} must use BPM approval"
@@ -466,6 +726,7 @@ def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[st
         "products": len(products),
         "toggles": toggle_count,
         "trunks": len(required_trunks),
+        "controlRoutes": len(routes),
         "clientSurfaces": len(surfaces),
         "integrations": integration_count,
         "serviceReferences": len(

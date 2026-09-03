@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       sourceSha:
-        description: Exact current main commit SHA
+        description: Exact approved merge SHA at current main
         required: true
         type: string
       confirmationPhrase:
@@ -20,6 +20,7 @@ on:
 permissions:
   contents: read
   id-token: write
+  attestations: write
 
 env:
   ACR_NAME: korenetsacr
@@ -32,7 +33,15 @@ jobs:
     runs-on: [self-hosted, korenet]
     environment: production
     steps:
-      - uses: actions/checkout@v4
+      - name: Require governed executor dispatch
+        shell: bash
+        env:
+          DISPATCH_ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          test "${DISPATCH_ACTOR}" = 'korenet-mcp-github[bot]'
+          test "${{ github.actor == 'korenet-mcp-github[bot]' }}" = 'true'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - name: Validate exact source and governed request
@@ -54,7 +63,7 @@ jobs:
           echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
           echo "CORRELATION_ID=${CORRELATION_ID}" >> "${GITHUB_ENV}"
       - name: Azure login with OIDC
-        uses: azure/login@v2
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
@@ -66,6 +75,7 @@ jobs:
           az acr build --registry "${ACR_NAME}" --image "koreorchestrator:${SOURCE_SHA}" --file KoreOrchestrator.Module/Dockerfile .
           az acr build --registry "${ACR_NAME}" --image "koreaudit:${SOURCE_SHA}" --file KoreAudit.Module/Dockerfile .
       - name: Resolve immutable digests
+        id: digests
         shell: bash
         run: |
           set -euo pipefail
@@ -73,8 +83,64 @@ jobs:
           AUDIT_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "koreaudit:${SOURCE_SHA}" --query digest -o tsv)"
           [[ "${ORCHESTRATOR_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
           [[ "${AUDIT_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
-          export ORCHESTRATOR_IMAGE="${REGISTRY}/koreorchestrator@${ORCHESTRATOR_DIGEST}"
-          export AUDIT_IMAGE="${REGISTRY}/koreaudit@${AUDIT_DIGEST}"
+          echo "orchestrator_digest=${ORCHESTRATOR_DIGEST}" >> "${GITHUB_OUTPUT}"
+          echo "audit_digest=${AUDIT_DIGEST}" >> "${GITHUB_OUTPUT}"
+          echo "ORCHESTRATOR_IMAGE=${REGISTRY}/koreorchestrator@${ORCHESTRATOR_DIGEST}" >> "${GITHUB_ENV}"
+          echo "AUDIT_IMAGE=${REGISTRY}/koreaudit@${AUDIT_DIGEST}" >> "${GITHUB_ENV}"
+      - name: Install Syft
+        uses: anchore/sbom-action/download-syft@e22c389904149dbc22b58101806040fa8d37a610 # v0
+      - name: Generate immutable SPDX SBOMs
+        shell: bash
+        run: |
+          set -euo pipefail
+          az acr login --name "${ACR_NAME}"
+          syft "${ORCHESTRATOR_IMAGE}" -o spdx-json > koreorchestrator.spdx.json
+          syft "${AUDIT_IMAGE}" -o spdx-json > koreaudit.spdx.json
+          test -s koreorchestrator.spdx.json
+          test -s koreaudit.spdx.json
+          echo "ORCHESTRATOR_SBOM_SHA256=$(sha256sum koreorchestrator.spdx.json | cut -d' ' -f1)" >> "${GITHUB_ENV}"
+          echo "AUDIT_SBOM_SHA256=$(sha256sum koreaudit.spdx.json | cut -d' ' -f1)" >> "${GITHUB_ENV}"
+      - name: Attest KoreOrchestrator build provenance
+        id: orchestrator-provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-name: korenetsacr.azurecr.io/koreorchestrator
+          subject-digest: ${{ steps.digests.outputs.orchestrator_digest }}
+      - name: Attest KoreAudit build provenance
+        id: audit-provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-name: korenetsacr.azurecr.io/koreaudit
+          subject-digest: ${{ steps.digests.outputs.audit_digest }}
+      - name: Independently verify signed provenance
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh attestation verify "oci://${ORCHESTRATOR_IMAGE}" \
+            --repo Kore-Collective-Pty-Ltd/KoreNet \
+            --signer-workflow Kore-Collective-Pty-Ltd/KoreNet/.github/workflows/omega-control-plane-image-build.yml \
+            --source-digest "${SOURCE_SHA}" \
+            --format json > koreorchestrator.provenance-verification.json
+          gh attestation verify "oci://${AUDIT_IMAGE}" \
+            --repo Kore-Collective-Pty-Ltd/KoreNet \
+            --signer-workflow Kore-Collective-Pty-Ltd/KoreNet/.github/workflows/omega-control-plane-image-build.yml \
+            --source-digest "${SOURCE_SHA}" \
+            --format json > koreaudit.provenance-verification.json
+          test -s koreorchestrator.provenance-verification.json
+          test -s koreaudit.provenance-verification.json
+          echo "ORCHESTRATOR_PROVENANCE_VERIFICATION_SHA256=$(sha256sum koreorchestrator.provenance-verification.json | cut -d' ' -f1)" >> "${GITHUB_ENV}"
+          echo "AUDIT_PROVENANCE_VERIFICATION_SHA256=$(sha256sum koreaudit.provenance-verification.json | cut -d' ' -f1)" >> "${GITHUB_ENV}"
+      - name: Write immutable build receipt
+        shell: bash
+        env:
+          ORCHESTRATOR_ATTESTATION_ID: ${{ steps.orchestrator-provenance.outputs.attestation-id }}
+          ORCHESTRATOR_ATTESTATION_URL: ${{ steps.orchestrator-provenance.outputs.attestation-url }}
+          AUDIT_ATTESTATION_ID: ${{ steps.audit-provenance.outputs.attestation-id }}
+          AUDIT_ATTESTATION_URL: ${{ steps.audit-provenance.outputs.attestation-url }}
+        run: |
+          set -euo pipefail
           python - <<'PY'
           import json
           import os
@@ -93,14 +159,51 @@ jobs:
                   "orchestratorImage": os.environ["ORCHESTRATOR_IMAGE"],
                   "auditImage": os.environ["AUDIT_IMAGE"],
               },
+                "supplyChain": {
+                  "orchestrator": {
+                    "sbom": {
+                      "format": "spdx-json",
+                      "path": "koreorchestrator.spdx.json",
+                      "sha256": os.environ["ORCHESTRATOR_SBOM_SHA256"],
+                    },
+                    "provenance": {
+                      "provider": "github-artifact-attestations",
+                      "attestationId": os.environ["ORCHESTRATOR_ATTESTATION_ID"],
+                      "url": os.environ["ORCHESTRATOR_ATTESTATION_URL"],
+                      "verified": True,
+                      "verificationPath": "koreorchestrator.provenance-verification.json",
+                      "verificationSha256": os.environ["ORCHESTRATOR_PROVENANCE_VERIFICATION_SHA256"],
+                    },
+                  },
+                  "audit": {
+                    "sbom": {
+                      "format": "spdx-json",
+                      "path": "koreaudit.spdx.json",
+                      "sha256": os.environ["AUDIT_SBOM_SHA256"],
+                    },
+                    "provenance": {
+                      "provider": "github-artifact-attestations",
+                      "attestationId": os.environ["AUDIT_ATTESTATION_ID"],
+                      "url": os.environ["AUDIT_ATTESTATION_URL"],
+                      "verified": True,
+                      "verificationPath": "koreaudit.provenance-verification.json",
+                      "verificationSha256": os.environ["AUDIT_PROVENANCE_VERIFICATION_SHA256"],
+                    },
+                  },
+                },
           }
           with open("omega-control-plane-image-build-receipt.json", "w", encoding="utf-8") as handle:
               json.dump(receipt, handle, indent=2)
           PY
       - name: Upload immutable build receipt
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: omega-control-plane-image-build-receipt-${{ inputs.correlationId }}
-          path: omega-control-plane-image-build-receipt.json
+          path: |
+            omega-control-plane-image-build-receipt.json
+            koreorchestrator.spdx.json
+            koreaudit.spdx.json
+            koreorchestrator.provenance-verification.json
+            koreaudit.provenance-verification.json
           if-no-files-found: error
           retention-days: 90
