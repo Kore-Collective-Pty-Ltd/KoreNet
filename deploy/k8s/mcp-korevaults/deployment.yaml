@@ -56,6 +56,8 @@ spec:
               value: /var/run/secrets/korenet-mtls/tls.crt
             - name: KORENET_CLIENT_KEY_FILE
               value: /var/run/secrets/korenet-mtls/tls.key
+            - name: KORENET_CA_FILE
+              value: ""
             - name: KORE_LICK_HMAC_KEY
               valueFrom:
                 secretKeyRef:
