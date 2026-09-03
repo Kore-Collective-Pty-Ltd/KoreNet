@@ -6,8 +6,18 @@ from __future__ import annotations
 import argparse
 import glob
 import json
+import re
 import shutil
 from pathlib import Path
+
+GLOBALPIPELINES_MANIFEST = Path("deploy/k8s/globalpipelines/deployment.yaml")
+GLOBALPIPELINES_IMAGE_PLACEHOLDER = "GLOBALPIPELINES_IMAGE_PLACEHOLDER"
+GLOBALPIPELINES_IMAGE_PATTERN = re.compile(
+    r"^(?P<prefix>\s*image:\s*)"
+    r"korenetsacr\.azurecr\.io/korenet/globalpipelines@sha256:[a-f0-9]{64}"
+    r"(?P<suffix>\s*)$",
+    re.MULTILINE,
+)
 
 
 class StagingError(RuntimeError):
@@ -51,6 +61,27 @@ def copy_path(source: Path, destination: Path) -> None:
         raise StagingError(f"COPY source is neither a file nor directory: {source}")
 
 
+def normalize_globalpipelines_manifest(stage_root: Path) -> None:
+    manifest = stage_root / GLOBALPIPELINES_MANIFEST
+    if not manifest.is_file():
+        return
+
+    with manifest.open("r", encoding="utf-8", newline="") as stream:
+        content = stream.read()
+    if content.count(GLOBALPIPELINES_IMAGE_PLACEHOLDER) == 1:
+        return
+
+    normalized, replacements = GLOBALPIPELINES_IMAGE_PATTERN.subn(
+        rf"\g<prefix>{GLOBALPIPELINES_IMAGE_PLACEHOLDER}\g<suffix>", content
+    )
+    if replacements != 1:
+        raise StagingError(
+            "GlobalPipelines manifest must contain exactly one immutable image digest"
+        )
+    with manifest.open("w", encoding="utf-8", newline="") as stream:
+        stream.write(normalized)
+
+
 def stage_context(repo_root: Path, stage_root: Path, dockerfile_relative: Path) -> None:
     repo_root = repo_root.resolve()
     stage_root = stage_root.resolve()
@@ -75,6 +106,8 @@ def stage_context(repo_root: Path, stage_root: Path, dockerfile_relative: Path) 
         for source in matches:
             relative_source = source.resolve().relative_to(repo_root)
             copy_path(source, stage_root / relative_source)
+
+    normalize_globalpipelines_manifest(stage_root)
 
 
 def main() -> int:
