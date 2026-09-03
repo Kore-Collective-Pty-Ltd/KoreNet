@@ -249,6 +249,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreNet.Companion.Core.Test
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GBA.Module", "GBA.Module\GBA.Module.csproj", "{0EFE0BE9-9AEE-4D67-A6A0-DEB2C068C4F5}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmperorSatoshi.Module", "EmperorSatoshi.Module\EmperorSatoshi.Module.csproj", "{47980283-3209-4F27-BEBB-1AE2D488320D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -1435,6 +1437,18 @@ Global
 		{0EFE0BE9-9AEE-4D67-A6A0-DEB2C068C4F5}.Release|x64.Build.0 = Release|Any CPU
 		{0EFE0BE9-9AEE-4D67-A6A0-DEB2C068C4F5}.Release|x86.ActiveCfg = Release|Any CPU
 		{0EFE0BE9-9AEE-4D67-A6A0-DEB2C068C4F5}.Release|x86.Build.0 = Release|Any CPU
+		{47980283-3209-4F27-BEBB-1AE2D488320D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{47980283-3209-4F27-BEBB-1AE2D488320D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{47980283-3209-4F27-BEBB-1AE2D488320D}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{47980283-3209-4F27-BEBB-1AE2D488320D}.Debug|x64.Build.0 = Debug|Any CPU
+		{47980283-3209-4F27-BEBB-1AE2D488320D}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{47980283-3209-4F27-BEBB-1AE2D488320D}.Debug|x86.Build.0 = Debug|Any CPU
+		{47980283-3209-4F27-BEBB-1AE2D488320D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{47980283-3209-4F27-BEBB-1AE2D488320D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{47980283-3209-4F27-BEBB-1AE2D488320D}.Release|x64.ActiveCfg = Release|Any CPU
+		{47980283-3209-4F27-BEBB-1AE2D488320D}.Release|x64.Build.0 = Release|Any CPU
+		{47980283-3209-4F27-BEBB-1AE2D488320D}.Release|x86.ActiveCfg = Release|Any CPU
+		{47980283-3209-4F27-BEBB-1AE2D488320D}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
