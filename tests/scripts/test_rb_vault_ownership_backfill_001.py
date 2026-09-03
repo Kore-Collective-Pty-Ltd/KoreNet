@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -248,3 +251,136 @@ def test_snapshot_is_captured_before_any_update():
     rb.capture_snapshot(cursor, _plan(), "11111111-1111-1111-1111-111111111111", "sum")
     assert cursor.executed[0][0].startswith(
         'INSERT INTO "VaultOwnershipSnapshots"')
+
+
+def test_env_parameters_reads_the_executor_contract(monkeypatch):
+    monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", '{"execute": true}')
+    assert rb.env_parameters("corr-k") == {"execute": True}
+
+
+def test_env_parameters_is_empty_when_unset(monkeypatch):
+    monkeypatch.delenv("KORENET_RUNBOOK_PARAMETERS", raising=False)
+    assert rb.env_parameters("corr-l") == {}
+
+
+@pytest.mark.parametrize("raw", ["not json", '"a string"', "[1, 2]"])
+def test_env_parameters_fails_closed_on_a_non_object(monkeypatch, raw):
+    monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", raw)
+    with pytest.raises(SystemExit):
+        rb.env_parameters("corr-m")
+
+
+def test_verified_artifact_accepts_a_matching_digest(tmp_path):
+    artifact = tmp_path / "evidence.json"
+    artifact.write_bytes(b"evidence")
+    digest = rb.sha256_file(artifact)
+    assert rb.verified_artifact("corr-n", "evidenceManifest", artifact, digest) == artifact
+
+
+@pytest.mark.parametrize("digest", ["", "not-a-digest", "0" * 63, "z" * 64])
+def test_verified_artifact_rejects_a_malformed_digest(tmp_path, digest):
+    artifact = tmp_path / "evidence.json"
+    artifact.write_bytes(b"evidence")
+    with pytest.raises(SystemExit):
+        rb.verified_artifact("corr-o", "evidenceManifest", artifact, digest)
+
+
+def test_verified_artifact_rejects_a_tampered_artifact(tmp_path):
+    artifact = tmp_path / "evidence.json"
+    artifact.write_bytes(b"evidence")
+    with pytest.raises(SystemExit):
+        rb.verified_artifact("corr-p", "evidenceManifest", artifact, "0" * 64)
+
+
+def test_verified_artifact_requires_the_named_artifact(tmp_path):
+    with pytest.raises(SystemExit):
+        rb.verified_artifact("corr-q", "evidenceManifest", None, "0" * 64)
+    with pytest.raises(SystemExit):
+        rb.verified_artifact(
+            "corr-r", "evidenceManifest", tmp_path / "absent.json", "0" * 64)
+
+
+def _dispatch(tmp_path, overrides=None, phrase=""):
+    """Invoke the script the way the executor does: env only, no argv."""
+    openpyxl = pytest.importorskip("openpyxl")
+    workbook_path = tmp_path / "mapping.xlsx"
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet.title = "All_Vaults"
+    sheet.append(["Vault ID", "Owner slug RECORDED", "Tier"])
+    sheet.append(["VLT-INF-001", "korenet-sovereign", "InfinityVault"])
+    sheet.append(["VLT-FND-001", "the-4one7-movement", "InfinityFoundationAccount"])
+    sheet.append(["VLT-SYS-001", "korenet-system", "SystemInternal"])
+    book.save(workbook_path)
+
+    evidence_path = tmp_path / "evidence-manifest.json"
+    evidence_path.write_text(json.dumps({"instruments": ["228-159 NPO"]}),
+                             encoding="utf-8")
+
+    parameters = {
+        "mappingWorkbook": str(workbook_path),
+        "mappingWorkbookSha256": rb.sha256_file(workbook_path),
+        "evidenceManifest": str(evidence_path),
+        "evidenceManifestSha256": rb.sha256_file(evidence_path),
+        "executionIntentObject": {
+            "runbookId": rb.RUNBOOK_ID,
+            "requestedAction": rb.REQUESTED_ACTION,
+        },
+    }
+    parameters.update(overrides or {})
+
+    env = {
+        **os.environ,
+        "KORENET_RUNBOOK_ID": rb.RUNBOOK_ID,
+        "KORENET_CORRELATION_ID": "corr-dispatch",
+        "KORENET_CONFIRMATION_PHRASE": phrase,
+        "KORENET_RUNBOOK_PARAMETERS": json.dumps(parameters),
+    }
+    env.pop("KORENET_PG_CONNECTION_STRING", None)
+
+    done = subprocess.run(
+        [sys.executable, str(MODULE_PATH)],
+        env=env, capture_output=True, text=True, check=False,
+    )
+    return done, json.loads(done.stdout) if done.stdout.strip() else {}
+
+
+def test_executor_dispatch_without_argv_reaches_dry_run(tmp_path):
+    """Guards the defect where argparse rejected the executor's env-only call."""
+    done, payload = _dispatch(tmp_path)
+    assert done.returncode == 0
+    assert payload["status"] == "DRY_RUN"
+    assert payload["plannedWrites"] == 2
+    assert payload["phase2SlugResolution"] == 0
+
+
+def test_executor_dispatch_honours_slug_resolution_opt_in(tmp_path):
+    _, payload = _dispatch(tmp_path, {"includeSlugResolution": True})
+    assert payload["slugResolutionEnabled"] is True
+    assert payload["phase2SlugResolution"] == 1
+
+
+def test_tier_filter_restricts_the_plan(tmp_path):
+    _, payload = _dispatch(tmp_path, {"tierFilter": "InfinityFoundationAccount"})
+    assert payload["plannedWrites"] == 1
+    assert payload["tierFilter"] == ["InfinityFoundationAccount"]
+
+
+def test_tier_filter_rejects_a_tier_this_runbook_never_writes(tmp_path):
+    done, payload = _dispatch(tmp_path, {"tierFilter": "Corporate,NoSuchTier"})
+    assert done.returncode == 1
+    assert payload["status"] == "FAILED"
+    assert payload["unknownTiers"] == ["NoSuchTier"]
+
+
+def test_execute_without_the_confirmation_phrase_writes_nothing(tmp_path):
+    done, payload = _dispatch(tmp_path, {"execute": True})
+    assert done.returncode == 1
+    assert "confirmation phrase" in payload["reason"]
+
+
+def test_execute_refuses_when_the_evidence_manifest_is_absent(tmp_path):
+    done, payload = _dispatch(
+        tmp_path, {"evidenceManifest": None, "evidenceManifestSha256": None})
+    assert done.returncode == 1
+    assert "evidenceManifestSha256" in payload["reason"]
