@@ -1,0 +1,59 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: fnb-edge-korenet-cloud-tls
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/component: fnb-edge
+spec:
+  secretName: fnb-edge-korenet-cloud-tls
+  issuerRef:
+    name: azure-sp-issuer
+    kind: ClusterIssuer
+  dnsNames:
+    - fnb.edge.korenet.cloud
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fnb-edge
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/component: fnb-edge
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: fnb.edge.korenet.cloud
+    external-dns.alpha.kubernetes.io/target: 172.191.98.135
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "30"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - fnb.edge.korenet.cloud
+      secretName: fnb-edge-korenet-cloud-tls
+  rules:
+    - host: fnb.edge.korenet.cloud
+      http:
+        paths:
+          # Routes to the fnb-edge egress service, NOT back into korenet-api —
+          # korenet-api is the caller here, so pointing at it would loop.
+          - path: /api/v1/fnb
+            pathType: Prefix
+            backend:
+              service:
+                name: fnb-edge
+                port:
+                  number: 8080
+          - path: /health
+            pathType: Exact
+            backend:
+              service:
+                name: fnb-edge
+                port:
+                  number: 8080
