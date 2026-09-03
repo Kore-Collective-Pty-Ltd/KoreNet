@@ -48,100 +48,15 @@ namespace KoreNet.API.Controllers
         /// Register a new instrument (NCD, bond, etc.) with CoreLedger
         /// </summary>
         [HttpPost("register-instrument")]
-        [AllowAnonymous]
-        public async Task<IActionResult> RegisterInstrument([FromBody] InstrumentRegistrationRequest request)
+        [Authorize]
+        public Task<IActionResult> RegisterInstrument([FromBody] InstrumentRegistrationRequest request)
         {
-            try
-            {
-                _logger.LogInformation("Registering instrument: {InstrumentType} - {InstrumentId}", 
-                    request.InstrumentType, request.InstrumentId);
+            _logger.LogInformation("Registering instrument: {InstrumentType} - {InstrumentId}",
+                request.InstrumentType, request.InstrumentId);
 
-                // Generate CoreLedger instrument ID if not provided
-                var instrumentId = request.InstrumentId ?? 
-                    $"CL-{request.InstrumentType?.ToUpper() ?? "INST"}-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-                // Compute anchor hash for the instrument
-                var anchorData = $"{instrumentId}|{request.Issuer}|{request.Holder}|{request.PrincipalAmount}|{request.Currency}|{DateTime.UtcNow:O}";
-                var anchorHash = ComputeSHA256Hash(anchorData);
-
-                // Create instrument record
-                var instrument = new CoreLedgerInstrument
-                {
-                    InstrumentId = instrumentId,
-                    InstrumentType = request.InstrumentType ?? "NCD",
-                    Issuer = request.Issuer,
-                    IssuerSwift = request.IssuerSwift,
-                    Holder = request.Holder,
-                    HolderRegistration = request.HolderRegistration,
-                    PrincipalAmount = request.PrincipalAmount,
-                    Currency = request.Currency ?? "EUR",
-                    TermYears = request.TermYears,
-                    IssueDate = request.IssueDate ?? DateTime.UtcNow,
-                    MaturityDate = request.MaturityDate ?? DateTime.UtcNow.AddYears(request.TermYears),
-                    InterestRate = request.InterestRate,
-                    SourceVaultId = request.SourceVaultId,
-                    CertificateNumber = request.CertificateNumber,
-                    RegisteredBy = request.RegisteredBy,
-                    RegisteredAt = DateTime.UtcNow,
-                    AnchorHash = anchorHash,
-                    Status = "REGISTERED"
-                };
-
-                // Log to audit trail
-                var auditDetails = new
-                {
-                    instrumentId,
-                    instrumentType = instrument.InstrumentType,
-                    issuer = instrument.Issuer,
-                    holder = instrument.Holder,
-                    principalAmount = instrument.PrincipalAmount,
-                    currency = instrument.Currency,
-                    anchorHash,
-                    registeredAt = instrument.RegisteredAt
-                };
-
-                await _auditTrail.LogAsync("CoreLedgerInstrumentRegistered", auditDetails);
-
-                _dbContext.AuditEvents.Add(new AuditEventEntity
-                {
-                    Id = Guid.NewGuid(),
-                    EventType = "CoreLedgerInstrumentRegistered",
-                    EntityId = instrumentId,
-                    EntityType = "Instrument",
-                    Action = "Register",
-                    DetailsJson = JsonSerializer.Serialize(auditDetails),
-                    Timestamp = DateTime.UtcNow
-                });
-                await _dbContext.SaveChangesAsync();
-
-                _logger.LogInformation("Instrument registered successfully: {InstrumentId} with anchor hash {AnchorHash}", 
-                    instrumentId, anchorHash);
-
-                return Created($"/api/CoreLedger/instruments/{instrumentId}", new
-                {
-                    success = true,
-                    instrumentId,
-                    instrumentType = instrument.InstrumentType,
-                    issuer = instrument.Issuer,
-                    holder = instrument.Holder,
-                    principalAmount = instrument.PrincipalAmount,
-                    currency = instrument.Currency,
-                    termYears = instrument.TermYears,
-                    issueDate = instrument.IssueDate?.ToString("yyyy-MM-dd"),
-                    maturityDate = instrument.MaturityDate?.ToString("yyyy-MM-dd"),
-                    interestRate = instrument.InterestRate,
-                    anchorHash,
-                    status = "REGISTERED",
-                    registeredAt = instrument.RegisteredAt.ToString("O"),
-                    message = "Instrument successfully registered with CoreLedger"
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error registering instrument");
-                throw;
-            }
+            return ProductionEndpointHelper.ResolveAsync(this, "coreledger/register-instrument", request);
         }
+
         /// <summary>
         /// Get instrument details by ID
         /// </summary>
