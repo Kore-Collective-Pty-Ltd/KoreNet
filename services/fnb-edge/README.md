@@ -70,9 +70,12 @@ workaround for a failing direct connection.
 
 ## Build
 
+Context is the service directory, not `services/` — the parent holds ~47k files
+and stalls the ACR client while packing.
+
 ```bash
 az acr build --registry korenetsacr --image fnb-edge:1.0.0 \
-  --file services/fnb-edge/Dockerfile services
+  --file Dockerfile services/fnb-edge
 ```
 
 ## Test
