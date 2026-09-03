@@ -2883,6 +2883,11 @@ builder.Services
 // PR #4462). Runs once at startup — zero cost in the hot path.
 builder.Services.ValidateCommonFabricMessaging();
 
+// Common.Fabric leaves ILedgerService to the host; UnifiedAccountBalanceService cannot activate without it.
+builder.Services.AddScoped<
+    global::Common.Fabric.Services.ILedgerService,
+    KoreNet.API.Services.UnifiedAccount.LedgerServiceAdapter>();
+
 builder.Services.AddScoped<
     global::Common.Fabric.Services.UnifiedAccount.ILinkedBankAccountStore,
     KoreNet.API.Services.UnifiedAccount.LinkedBankAccountStore>();
