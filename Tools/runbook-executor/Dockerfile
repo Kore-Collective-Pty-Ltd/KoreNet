@@ -130,6 +130,9 @@ COPY services/shared/omegafinal_product_fabric.v1.json ./services/shared/omegafi
 COPY Scripts/rb_emirates_tenant_ingress_rollout_001.py ./Scripts/rb_emirates_tenant_ingress_rollout_001.py
 COPY Infrastructure/k8s/korenet-portal/ingress.yaml ./Infrastructure/k8s/korenet-portal/ingress.yaml
 COPY config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml ./config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml
+COPY Scripts/rb_fnb_edge_deploy_001.py ./Scripts/rb_fnb_edge_deploy_001.py
+COPY services/fnb-edge/k8s.yaml ./services/fnb-edge/k8s.yaml
+COPY config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml ./config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml
 
 # Stage 2: Runtime
 FROM node:20-bookworm-slim AS runtime

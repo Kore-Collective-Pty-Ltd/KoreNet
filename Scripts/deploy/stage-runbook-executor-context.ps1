@@ -127,6 +127,7 @@ $scriptFiles = @(
     "Scripts/rb_abnamro_account_information_rollout_001.py",
     "Scripts/rb_abnamro_route_repair_001.py",
     "Scripts/rb_emirates_tenant_ingress_rollout_001.py",
+    "Scripts/rb_fnb_edge_deploy_001.py",
     "Scripts/rb_approvals_portal_auth_repair_001.py",
     "Scripts/rb_argo_appset_multicluster_release_001.py",
     "Scripts/rb_control_planes_rollout_001.py",
@@ -214,6 +215,8 @@ Copy-RepoPath "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bo
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/deployment.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-emirates-tenant-ingress-rollout.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-fnb-edge-deploy.yaml"
+Copy-RepoPath "services/fnb-edge/k8s.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-standardbank-edge.yaml"
 Copy-RepoPath "deploy/k8s/bofa-prologis-edge.yaml"
@@ -287,6 +290,7 @@ Copy-RepoPath "config/fleet/service-inventory.option3.yaml"
 Copy-RepoPath "config/pipeline-project-domain-map.yaml"
 Copy-RepoPath "config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml"
 Copy-RepoPath "config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml"
