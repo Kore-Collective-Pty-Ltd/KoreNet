@@ -27,6 +27,22 @@ def _handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
             200, json={"data": {"transactions": [{"description": "x"}]}}
         )
+    if request.url.path.endswith("/profiles/P1/accounts/A1/beneficiaries"):
+        return httpx.Response(
+            200,
+            json={
+                "data": [
+                    {
+                        "beneficiaryId": "sensitive-beneficiary-id",
+                        "accountNumber": "63143136273",
+                        "bank": "FIRST NATIONAL BANK",
+                        "beneficiaryName": "Sensitive Name",
+                        "lastPaymentDate": "2026-08-01",
+                        "fasterPaymentAllowed": True,
+                    }
+                ]
+            },
+        )
     return httpx.Response(404, json={})
 
 
@@ -89,6 +105,44 @@ def test_balance_and_transactions_endpoints():
         )
         txns = tc.get("/api/v1/accounts/A1/transactions?fromDate=2026-01-01").json()
         assert txns["data"]["data"]["transactions"][0]["description"] == "x"
+
+
+def test_beneficiary_readiness_returns_only_masked_verification():
+    _inject_client()
+    with TestClient(appmod.app) as tc:
+        response = tc.get(
+            "/api/v1/profiles/P1/accounts/A1/beneficiary-readiness",
+            params={"accountLast4": "6273", "bank": "FNB"},
+            headers={"x-correlation-id": "cid-beneficiary"},
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["correlationId"] == "cid-beneficiary"
+    assert body["data"] == {
+        "beneficiaryFound": True,
+        "matchCount": 1,
+        "accountNumberMasked": "*******6273",
+        "bank": "FNB",
+        "beneficiaryIdPresent": True,
+        "priorPaymentRecorded": True,
+        "fasterPaymentAllowed": True,
+    }
+    serialized = response.text
+    assert "sensitive-beneficiary-id" not in serialized
+    assert "Sensitive Name" not in serialized
+    assert "63143136273" not in serialized
+
+
+def test_beneficiary_readiness_rejects_invalid_last_four():
+    _inject_client()
+    with TestClient(appmod.app) as tc:
+        response = tc.get(
+            "/api/v1/profiles/P1/accounts/A1/beneficiary-readiness",
+            params={"accountLast4": "123", "bank": "FNB"},
+        )
+
+    assert response.status_code == 400
 
 
 def test_upstream_error_maps_to_502(monkeypatch):

@@ -6,10 +6,10 @@ using Common.Fabric.Security;
 using Fabric.Data.Data;
 using Fabric.Data.Entities;
 using KoreNet.API.Controllers;
-using KoreNet.API.Handlers;
 using KoreNet.API.Messaging;
 using KoreNet.API.Middleware;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
@@ -23,6 +23,31 @@ namespace KoreNet.API.Tests;
 
 public sealed class VectorZuluFlowCompatibilityTests
 {
+    [Fact]
+    public void VaultBalanceRoutesRequireBearerOrAgentApiKeyAuthentication()
+    {
+        var compatibilityRoutes = typeof(VectorZuluFlowCompatibilityController)
+            .GetMethods()
+            .SelectMany(method => method.GetCustomAttributes<HttpMethodAttribute>())
+            .Select(attribute => attribute.Template);
+        Assert.DoesNotContain(
+            "/api/v1/vaults/{vaultId}/balance",
+            compatibilityRoutes);
+
+        var authorization = Assert.Single(
+            typeof(VaultBalanceController).GetCustomAttributes<AuthorizeAttribute>());
+        Assert.Equal("Bearer,AgentApiKey", authorization.AuthenticationSchemes);
+
+        var method = typeof(VaultBalanceController)
+            .GetMethod(nameof(VaultBalanceController.GetVaultBalance));
+        var routes = method!.GetCustomAttributes<HttpGetAttribute>()
+            .Select(attribute => attribute.Template)
+            .ToArray();
+        Assert.Contains("/api/v1/vaults/{vaultId}/balance", routes);
+        Assert.Contains("/api/v1/vault/{vaultId}/balance", routes);
+        Assert.Contains("/v1/vaults/{vaultId}/balance", routes);
+    }
+
     [Theory]
     [InlineData(nameof(VectorZuluFlowCompatibilityController.GetProposalApprovalInstructions), "GET")]
     [InlineData(nameof(VectorZuluFlowCompatibilityController.AuthorizeProposal), "POST")]
@@ -169,8 +194,7 @@ public sealed class VectorZuluFlowCompatibilityTests
             .ReturnsAsync(true);
         var (context, db) = CreateContext(keys.Object, BuildPayload(), "/api/swift/pacs008/submit");
         await CreateMiddleware().InvokeAsync(context);
-        var vaultHandler = new Mock<IVaultHandler>();
-        var controller = CreateController(db, vaultHandler.Object);
+        var controller = CreateController(db);
 
         var result = await controller.GetPacs002Status(
             "cf404e1a-455b-4a87-a74e-ca81a17c6260",
@@ -282,7 +306,6 @@ public sealed class VectorZuluFlowCompatibilityTests
         context.Request.Headers["x-lick-signer"] = "vector-zulu";
         var controller = new VectorZuluFlowCompatibilityController(
             db,
-            Mock.Of<IVaultHandler>(),
             keys.Object,
             publisher.Object)
         {
@@ -414,8 +437,7 @@ public sealed class VectorZuluFlowCompatibilityTests
             SettledAt = DateTime.UtcNow
         });
         await db.SaveChangesAsync();
-        var vaultHandler = new Mock<IVaultHandler>();
-        var controller = CreateController(db, vaultHandler.Object);
+        var controller = CreateController(db);
 
         var result = await controller.GetPacs002Status(
             "cf404e1a-455b-4a87-a74e-ca81a17c6260",
@@ -432,11 +454,9 @@ public sealed class VectorZuluFlowCompatibilityTests
         new(_ => Task.CompletedTask, NullLogger<VectorZuluFlowCompatibilityMiddleware>.Instance);
 
     private static VectorZuluFlowCompatibilityController CreateController(
-        FabricDbContext db,
-        IVaultHandler? vaultHandler = null) =>
+        FabricDbContext db) =>
         new(
             db,
-            vaultHandler ?? Mock.Of<IVaultHandler>(),
             Mock.Of<ILickKeyService>(),
             Mock.Of<IEventPublisher>());
 
