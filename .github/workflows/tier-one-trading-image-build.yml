@@ -69,6 +69,7 @@ jobs:
           test -f services/tier-one-trading/operational_fanout.py
           test -f services/tier-one-trading/requirements.txt
           test -f services/shared/korenet_auth.py
+          test -f config/fleet/kcm-upstream-sources.v1.json
           grep -Fq 'TIER_ONE_REQUIRE_PERSISTENCE' deploy/k8s/tier-one-trading/deployment.yaml
           grep -Fq 'RB-TIER-ONE-TRADING-IMAGE-BUILD-001' Tools/runbook-executor/src/index.ts
 

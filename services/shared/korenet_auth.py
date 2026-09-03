@@ -16,7 +16,11 @@ Authentication layers (checked in priority order):
 
 Configuration (environment variables):
   AZURE_TENANT_ID             AAD tenant for M365 OAuth
-  AZURE_CLIENT_ID             App registration client ID
+  AZURE_CLIENT_ID             App registration client ID. Ignored for sign-in
+                              when AZURE_FEDERATED_TOKEN_FILE is also set,
+                              because the AKS Workload Identity webhook
+                              injects a managed identity into that name.
+                              Use M365_CLIENT_ID on Workload Identity pods.
   AZURE_CLIENT_SECRET         App registration client secret
   KORENET_JWT_SECRET          HS256 secret for KoreNet-issued JWTs
   KORENET_SERVICE_SECRET      Pre-shared key for service-to-service calls
@@ -218,22 +222,6 @@ def _load_login_ticket(ticket: str) -> Optional[Dict[str, Any]]:
 
 
 _PUBLIC_METHODS = {"OPTIONS"}
-_DEFAULT_SUPERADMIN_EMAILS = {
-    "bryan@korenet.cloud",
-    "bryan.maiden@korenet.cloud",
-    "millicent@korenet.cloud",
-    "millicent.bozeman@korenet.cloud",
-    "buddy@korenet.cloud",
-    "buddyf@korenet.cloud",
-    "guy@korenet.cloud",
-    "guy.vandal@korenet.cloud",
-    "zaheer@korenet.cloud",
-    "sarah@korenet.cloud",
-    "brett@korenet.cloud",
-    "thabiso@korenet.cloud",
-    "kris@korenet.cloud",
-    "michael@korenet.cloud",
-}
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
 
@@ -243,13 +231,9 @@ def _parse_email_set(raw: str) -> set[str]:
 
 
 def _superadmin_emails_from_env() -> set[str]:
-    configured_admins = os.environ.get("AUTH_SUPERADMIN_EMAILS")
-    if configured_admins is not None:
-        return _parse_email_set(configured_admins)
-    return _DEFAULT_SUPERADMIN_EMAILS | _parse_email_set(
-        os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", "")
-    )
-
+    return _parse_email_set(
+        os.environ.get("AUTH_SUPERADMIN_EMAILS", "")
+    ) | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
 
 def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
     if m365:
@@ -266,6 +250,39 @@ def _env_first(*names: str) -> str:
         if value:
             return value
     return ""
+
+
+def _workload_identity_active() -> bool:
+    """True when the AKS Workload Identity webhook has mutated this pod.
+
+    The webhook sets AZURE_CLIENT_ID (alongside AZURE_FEDERATED_TOKEN_FILE) on
+    every pod whose ServiceAccount carries the
+    ``azure.workload.identity/client-id`` annotation. That value is a managed
+    identity: it has a service principal but no app registration, so it has no
+    redirect URIs and cannot complete an interactive authorization-code flow.
+    Using it as the sign-in client yields AADSTS650051.
+    """
+    return bool(os.environ.get("AZURE_FEDERATED_TOKEN_FILE", "").strip())
+
+
+def _signin_client_id() -> str:
+    """Resolve the client ID for the interactive M365 authorization-code flow.
+
+    AZURE_CLIENT_ID normally wins. Under Workload Identity it is demoted to last
+    place because the webhook may have overwritten it with a managed identity;
+    an explicitly configured sign-in client is preferred. It is demoted rather
+    than discarded so a pod that deliberately sets AZURE_CLIENT_ID to a real app
+    registration keeps working.
+    """
+    explicit = (
+        "AzureAd__ClientId",
+        "MicrosoftGraph__ClientId",
+        "GRAPH_CLIENT_ID",
+        "M365_CLIENT_ID",
+    )
+    if _workload_identity_active():
+        return _env_first(*explicit, "AZURE_CLIENT_ID")
+    return _env_first("AZURE_CLIENT_ID", *explicit)
 
 
 def _truthy(value: str) -> bool:
@@ -607,13 +624,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         "GRAPH_TENANT_ID",
         "M365_TENANT_ID",
     )
-    client_id = _env_first(
-        "AZURE_CLIENT_ID",
-        "AzureAd__ClientId",
-        "MicrosoftGraph__ClientId",
-        "GRAPH_CLIENT_ID",
-        "M365_CLIENT_ID",
-    )
+    client_id = _signin_client_id()
     client_secret = _env_first(
         "AZURE_CLIENT_SECRET",
         "AzureAd__ClientSecret",

@@ -8,7 +8,7 @@ metadata:
 spec:
   containers:
   - name: bastion
-    image: ubuntu:22.04
+    image: ubuntu:26.04
     command: ["/bin/bash", "-c", "apt-get update && apt-get install -y curl wget python3 python3-pip grpcurl && pip3 install requests pyjwt && sleep infinity"]
     resources:
       requests:

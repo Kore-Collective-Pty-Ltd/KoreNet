@@ -16,11 +16,10 @@ def _bootstrap_admin_signin(client, password="bootstrap-test-passw0rd-XX"):
     return r
 
 
-def test_overview_is_public(app_client):
-    r = app_client.get("/vector-zulu")
-    assert r.status_code == 200
-    assert "Tenant Rails Onboarding" in r.text
-    assert "encrypted credential vault" in r.text.lower()
+def test_overview_requires_portal_signin(app_client):
+    r = app_client.get("/vector-zulu", follow_redirects=False)
+    assert r.status_code == 303
+    assert r.headers["location"] == "/signin"
 
 
 def test_intake_signin_required(app_client):

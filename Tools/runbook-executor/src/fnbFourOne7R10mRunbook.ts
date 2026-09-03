@@ -4,13 +4,13 @@ import { SecretClient } from '@azure/keyvault-secrets';
 import { XMLParser } from 'fast-xml-parser';
 
 export const FNB_FOURONE7_R10M_RUNBOOK_ID = 'RB-FNB-4ONE7-R10M-001';
-export const FNB_FOURONE7_SOURCE_VAULT_ID = 'FNB-ZAR-VAULT-4ONE7-MOVEMENT-627921';
+export const FNB_FOURONE7_SOURCE_VAULT_ID = 'FNB-ZAR-VAULT-TREASURY-627921';
+export const FNB_FOURONE7_NOSTRO_ACCOUNT_ID = 'KORE-ENT-F6EEC49B-DF09';
 export const FNB_FOURONE7_AMOUNT = '10000000.00';
 export const FNB_BENEFICIARY_EVIDENCE_SHA256 =
   '7f02086d10a4d3919447efd22299c983e82052071eb5de9aa6fb664a6e63fc84';
 const FNB_BENEFICIARY_ACCOUNT_SHA256 =
   '12d60045f6e66f9acbca16fe1b513e3935000763e3bd1f562ec65bd13682b1da';
-
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SHA256 = /^[0-9a-f]{64}$/i;
 
@@ -70,12 +70,6 @@ function requiredString(value: unknown, name: string): string {
   return value.trim();
 }
 
-function requiredEnv(name: string): string {
-  const value = process.env[name]?.trim();
-  if (!value) throw new Error(`Missing required FNB 4one7 configuration: ${name}`);
-  return value;
-}
-
 export function loadFnbFourOne7Config(): FnbFourOne7Config {
   const timeoutMs = Number(process.env['FNB_FOURONE7_API_TIMEOUT_MS'] ?? '330000');
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 360000) {
@@ -92,7 +86,7 @@ export function loadFnbFourOne7Config(): FnbFourOne7Config {
     keyVaultUrl: process.env['FNB_FOURONE7_KEY_VAULT_URL']?.trim()
       || 'https://koreconfigsa.vault.azure.net',
     apiTokenSecretName: process.env['FNB_FOURONE7_API_TOKEN_SECRET_NAME']?.trim()
-      || 'KORENET-PROD-TOKEN',
+      || 'AGENT-AUTH-KEY',
   };
 }
 
@@ -143,7 +137,7 @@ function decimalToCents(value: unknown, name: string): bigint {
 }
 
 function readAvailableBalance(body: Record<string, unknown>): unknown {
-  for (const key of ['availableBalance', 'available_balance', 'clearedBalance', 'cleared_balance', 'balance']) {
+  for (const key of ['availableBalance', 'available_balance', 'clearedBalance', 'cleared_balance', 'currentBalance', 'balance']) {
     if (body[key] !== undefined) return body[key];
   }
   for (const key of ['data', 'vault', 'result']) {
@@ -157,13 +151,15 @@ function readAvailableBalance(body: Record<string, unknown>): unknown {
 }
 
 function collectScalarStrings(value: unknown, output: string[]): void {
-  if (typeof value === 'string' || typeof value === 'number') {
-    output.push(String(value).trim());
-  } else if (Array.isArray(value)) {
-    value.forEach((item) => collectScalarStrings(item, output));
-  } else if (typeof value === 'object' && value !== null) {
+  if (typeof value === 'string' || typeof value === 'number') output.push(String(value).trim());
+  else if (Array.isArray(value)) value.forEach((item) => collectScalarStrings(item, output));
+  else if (typeof value === 'object' && value !== null) {
     Object.values(value).forEach((item) => collectScalarStrings(item, output));
   }
+}
+
+function decimalToCentsSafe(value: string): bigint | undefined {
+  try { return decimalToCents(value, 'pain001 amount'); } catch { return undefined; }
 }
 
 function validatePain001(xml: string): void {
@@ -175,9 +171,7 @@ function validatePain001(xml: string): void {
   }
   const values: string[] = [];
   collectScalarStrings(parsed, values);
-  if (!values.some((value) => value.toUpperCase() === 'ZAR')) {
-    throw new Error('pain001Xml currency must be ZAR');
-  }
+  if (!values.some((value) => value.toUpperCase() === 'ZAR')) throw new Error('pain001Xml currency must be ZAR');
   if (!values.some((value) => decimalToCentsSafe(value) === 1_000_000_000n)) {
     throw new Error('pain001Xml must contain the exact amount 10000000.00');
   }
@@ -187,14 +181,6 @@ function validatePain001(xml: string): void {
       && createHash('sha256').update(digits, 'utf8').digest('hex') === FNB_BENEFICIARY_ACCOUNT_SHA256;
   });
   if (!accountMatched) throw new Error('pain001Xml beneficiary account does not match the verified PDF');
-}
-
-function decimalToCentsSafe(value: string): bigint | undefined {
-  try {
-    return decimalToCents(value, 'pain001 amount');
-  } catch {
-    return undefined;
-  }
 }
 
 export async function executeFnbFourOne7R10m(options: ExecuteOptions): Promise<FnbFourOne7R10mResult> {
@@ -213,8 +199,7 @@ export async function executeFnbFourOne7R10m(options: ExecuteOptions): Promise<F
   const transactionId = requiredString(parameters['transactionId'], 'transactionId');
   const pain001Xml = requiredString(parameters['pain001Xml'], 'pain001Xml');
   const pain001Sha256 = requiredString(parameters['pain001Sha256'], 'pain001Sha256').toLowerCase();
-  const beneficiaryEvidenceSha256 = requiredString(
-    parameters['beneficiaryEvidenceSha256'], 'beneficiaryEvidenceSha256').toLowerCase();
+  const beneficiaryEvidenceSha256 = requiredString(parameters['beneficiaryEvidenceSha256'], 'beneficiaryEvidenceSha256').toLowerCase();
 
   if (sourceVaultId !== FNB_FOURONE7_SOURCE_VAULT_ID) throw new Error(`sourceVaultId must be ${FNB_FOURONE7_SOURCE_VAULT_ID}`);
   if (amount !== FNB_FOURONE7_AMOUNT) throw new Error(`amount must be ${FNB_FOURONE7_AMOUNT}`);
@@ -240,12 +225,28 @@ export async function executeFnbFourOne7R10m(options: ExecuteOptions): Promise<F
     'x-correlation-id': correlationId,
   };
 
-  const balanceUrl = new URL(`api/v1/vaults/${encodeURIComponent(sourceVaultId)}/balance`, baseUrl);
+  const balanceUrl = new URL(
+    `api/institutional/vaults/${encodeURIComponent(sourceVaultId)}/nostro/status`,
+    baseUrl,
+  );
+  balanceUrl.searchParams.set('nostroAccountId', FNB_FOURONE7_NOSTRO_ACCOUNT_ID);
   const balanceResponse = await request(balanceUrl, { method: 'GET', headers, signal: AbortSignal.timeout(config.timeoutMs) });
   if (balanceResponse.status < 200 || balanceResponse.status >= 300) {
     throw new Error(`FNB 4one7 source balance preflight failed with HTTP ${balanceResponse.status}`);
   }
-  const availableBalance = readAvailableBalance(parseObject(balanceResponse.body, 'FNB 4one7 balance'));
+  const balance = parseObject(balanceResponse.body, 'FNB 4one7 balance');
+  if (
+    balance['success'] !== true
+    || balance['vaultId'] !== FNB_FOURONE7_SOURCE_VAULT_ID
+    || balance['nostroAccountId'] !== FNB_FOURONE7_NOSTRO_ACCOUNT_ID
+    || requiredString(balance['currency'], 'FNB 4one7 balance currency').toUpperCase() !== 'ZAR'
+    || balance['status'] !== 'ACTIVE'
+    || balance['isActive'] !== true
+    || balance['isReconciled'] !== true
+  ) {
+    throw new Error('FNB 4one7 authoritative nostro status is not active and reconciled ZAR');
+  }
+  const availableBalance = readAvailableBalance(balance);
   if (availableBalance === undefined) throw new Error('FNB 4one7 balance response lacks an available or cleared balance');
   if (decimalToCents(availableBalance, 'available balance') < decimalToCents(amount, 'amount')) {
     throw new Error('FNB 4one7 cleared balance is insufficient');
@@ -254,7 +255,7 @@ export async function executeFnbFourOne7R10m(options: ExecuteOptions): Promise<F
   const dispatchUrl = new URL('api/v1/fnb/iso20022/initiate', baseUrl);
   const dispatchPayload = JSON.stringify({
     runbookId: FNB_FOURONE7_R10M_RUNBOOK_ID,
-    orderingAccountId: sourceVaultId,
+    orderingAccountId: FNB_FOURONE7_NOSTRO_ACCOUNT_ID,
     beneficiaryBic: 'FIRNZAJJ',
     amount,
     currency,
@@ -271,9 +272,7 @@ export async function executeFnbFourOne7R10m(options: ExecuteOptions): Promise<F
     throw new Error(`FNB 4one7 dispatch failed with HTTP ${dispatchResponse.status}`);
   }
   const dispatch = parseObject(dispatchResponse.body, 'FNB 4one7 dispatch');
-  if (dispatch['success'] !== true) {
-    throw new Error('FNB 4one7 response did not confirm submission');
-  }
+  if (dispatch['success'] !== true) throw new Error('FNB 4one7 response did not confirm submission');
   const bankPaymentId = requiredString(dispatch['fnbPaymentId'], 'FNB acknowledgment fnbPaymentId');
   const bankStatus = requiredString(dispatch['status'], 'FNB acknowledgment status');
 

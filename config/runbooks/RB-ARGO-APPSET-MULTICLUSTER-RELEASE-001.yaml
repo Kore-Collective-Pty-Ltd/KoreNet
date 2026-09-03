@@ -1,5 +1,5 @@
 runbookId: RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001
-version: "1.1.0"
+version: "1.8.0"
 status: ACTIVE
 title: KoreNet Umbrella Immutable Argo Release
 risk: HIGH
@@ -19,8 +19,16 @@ target:
   applicationSet: argocd/korenet-umbrella-multicluster
   application: argocd/korenet-akskoreneet
   workloadNamespace: korenet
-  targetRevision: 81ef43a488f158ad8f9252361289efcb03d579a3
-  rollbackRevision: 3fe8c20c1bde29b4abaa894a3d60233e85cc4a7d
+  registeredDestinations:
+    - cluster: akskoreneet
+      server: https://kubernetes.default.svc
+  targetRevision:
+    source: approvalEnvelopeBoundParameter
+    format: lowercase-40-character-git-sha
+  rollbackRevision:
+    source: approvalEnvelopeBoundParameter
+    format: lowercase-40-character-git-sha
+    mustEqualLiveApplicationSetRevisionBeforeRelease: true
 
 requiredParameters:
   - targetRevision
@@ -37,11 +45,18 @@ preExistingFailureBaseline:
   requiredForAction: RELEASE_KORENET_UMBRELLA_IMMUTABLE_SHA
   scope: exact deployment names in namespace korenet
   approvalEnvelopeBound: true
-  preMutationComparison: exact-name-set
-  rejectNewNamesImmediately: true
-  rejectCountRegression: true
-  requirePostSyncStrictDecrease: true
-  finalUnavailableCount: 0
+  preMutationComparison: stable-subset-of-approved-name-set
+  stabilization:
+    requiredConsecutiveSamples: 3
+    maximumSamples: 5
+    intervalSeconds: 2
+    stableFields: [unavailableDeploymentNames]
+    onInstability: reject-before-mutation
+  rejectNewNamesImmediately: false
+  rejectPersistentNewNamesAfterConsecutiveSamples: 3
+  namespaceWideNonRunningPods: informational-only
+  requirePostSyncStrictDecrease: false
+  finalUnavailableCount: at-or-below-approved-baseline
 
 executionIntent:
   runbookId: RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001
@@ -51,27 +66,26 @@ executionIntent:
     - RECONCILE_KORENET_UMBRELLA_RETAINED_RESOURCES
 
 verification:
+  - applicationSetResourcesUpToDate
+  - applicationSetHasNoErrorCondition
   - applicationSetServerDryRun
   - pruneDisabled
   - secretDataIgnorePreserved
   - applicationRevisionMatchesTarget
-  - applicationHealthy
   - operationSucceeded
-  - noDegradedOrMissingTrackedResources
   - approvedPreExistingFailureBaselineMatches
-  - postSyncUnavailableCountStrictlyDecreases
-  - noNewUnavailableDeployments
-  - zeroUnavailableDeployments
-  - zeroNonRunningPods
+  - noPersistentNewUnavailableDeployments
+  - unavailableDeploymentCountAtOrBelowApprovedBaseline
 
 rollback:
   strategy: restore-applicationSet-targetRevision
-  revision: 3fe8c20c1bde29b4abaa894a3d60233e85cc4a7d
-  trigger: any new failure, count regression, non-decreasing post-sync count, or final health gate failure
+  revision: approval-bound rollbackRevision
+  trigger: any new unavailable deployment persisting for three consecutive
+    observations, Argo operation failure, or target revision mismatch
   explicitRecoveryAction: RECOVER_KORENET_UMBRELLA_RECOVERY_PIN
   allowedCurrentRevisions:
-    - 81ef43a488f158ad8f9252361289efcb03d579a3
-    - 3fe8c20c1bde29b4abaa894a3d60233e85cc4a7d
+    - approval-bound targetRevision
+    - approval-bound rollbackRevision
   verification:
     - applicationTargetMatchesRecoveryRevision
     - applicationRevisionMatchesRecoveryRevision

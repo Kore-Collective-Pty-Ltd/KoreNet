@@ -144,19 +144,19 @@
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-label">Total Payments Today</div>
-                <div class="stat-value" id="totalPaymentsToday">0</div>
+                <div class="stat-value" id="totalPaymentsToday">UNAVAILABLE</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Total Volume Today</div>
-                <div class="stat-value" id="totalVolumeToday">$0</div>
+                <div class="stat-value" id="totalVolumeToday">UNAVAILABLE</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Pending Payments</div>
-                <div class="stat-value" id="pendingPayments">0</div>
+                <div class="stat-value" id="pendingPayments">UNAVAILABLE</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Success Rate</div>
-                <div class="stat-value" id="successRate">100%</div>
+                <div class="stat-value" id="successRate">UNAVAILABLE</div>
             </div>
         </div>
         
@@ -237,15 +237,8 @@
                         <textarea name="notes" class="form-textarea" placeholder="Enter any additional notes"></textarea>
                     </div>
                     
-                    <div class="form-group">
-                        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
-                            <input type="checkbox" name="generatePdf" id="generatePdf" checked>
-                            <span class="form-label" style="margin-bottom: 0;">Generate comprehensive PDF documentation (MT103, PACS008, traces, compliance)</span>
-                        </label>
-                    </div>
-                    
                     <button type="submit" class="btn btn-large" style="width: 100%;">
-                        Initiate Payment & Generate Documentation
+                        Initiate Payment
                     </button>
                 </form>
             </div>
@@ -320,37 +313,32 @@
     <div id="paymentConfirmModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title">Payment Initiated Successfully</h2>
+                <h2 class="modal-title">Payment Initiation Accepted</h2>
                 <button class="modal-close" onclick="KoreUI.ModalManager.close('paymentConfirmModal')">&times;</button>
             </div>
             <div class="modal-body">
                 <div style="text-align: center; margin: 20px 0;">
                     <div style="font-size: 48px; color: var(--kore-success);">✓</div>
-                    <h3 style="color: var(--kore-gray-700); margin: 20px 0;">Payment Submitted</h3>
+                    <h3 style="color: var(--kore-gray-700); margin: 20px 0;">Finality Record Created</h3>
                 </div>
                 
                 <div style="background: var(--kore-gray-50); padding: 20px; border-radius: var(--radius-md); margin: 20px 0;">
                     <div style="margin-bottom: 15px;">
-                        <strong>UETR:</strong>
-                        <div class="uetr-display" id="modalUetr"></div>
+                        <strong>KoreID:</strong>
+                        <div class="uetr-display" id="modalKoreId"></div>
                     </div>
                     <div style="margin-bottom: 15px;">
-                        <strong>PID:</strong>
-                        <div class="uetr-display" id="modalPid"></div>
+                        <strong>Current State:</strong>
+                        <div class="uetr-display" id="modalState"></div>
                     </div>
                     <div style="margin-bottom: 15px;">
-                        <strong>Amount:</strong>
-                        <div id="modalAmount" style="font-size: 24px; font-weight: 700; color: var(--kore-primary);"></div>
-                    </div>
-                    <div>
-                        <strong>PDF Documentation:</strong>
-                        <div id="modalPdfStatus"></div>
+                        <strong>Recorded At:</strong>
+                        <div id="modalTimestamp"></div>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
                 <button class="btn" onclick="KoreUI.ModalManager.close('paymentConfirmModal')">Close</button>
-                <button class="btn btn-success" onclick="downloadPdf()">Download PDF</button>
             </div>
         </div>
     </div>
@@ -360,9 +348,6 @@
     <script src="/js/portals.js"></script>
     <script src="/js/omega-portal-sdk.js"></script>
     <script>
-        let currentPaymentData = null;
-        let pdfJobId = null;
-        
         // Initialize portal
         window.addEventListener('DOMContentLoaded', async () => {
             await initializePortal();
@@ -373,18 +358,12 @@
                 // Try to get user info with redirectOnError: false to prevent automatic redirect
                 let user = await KoreCore.whoAmI({ redirectOnError: false });
                 
-                // If no user returned (auth failed), use fallback user
                 if (!user) {
-                    console.warn('Auth check failed or user not authenticated, using fallback user');
-                    user = {
-                        authenticated: true,
-                        email: 'bryan@korenet.cloud',
-                        roles: ['SuperAdmin', 'Operations', 'CorporateAdmin']
-                    };
+                    console.warn('Payments session is not authenticated; passive data will remain unavailable');
                 }
                 
                 // Initialize OmegaPortalSDK with current user
-                if (typeof OmegaPortalSDK !== 'undefined') {
+                if (user && typeof OmegaPortalSDK !== 'undefined') {
                     OmegaPortalSDK.setCurrentUser(user);
                 }
                 
@@ -489,7 +468,7 @@
                     reference: formData.reference,
                     purpose: formData.purpose,
                     notes: formData.notes || null,
-                    generatePdf: formData.generatePdf === 'on'
+                    rail: 'SWIFT'
                 };
                 
                 // Call BFF endpoint
@@ -498,16 +477,8 @@
                     body: JSON.stringify(paymentRequest)
                 });
                 
-                currentPaymentData = response;
-                
                 // Show confirmation modal
                 showPaymentConfirmation(response);
-                
-                // If PDF generation requested, start polling
-                if (formData.generatePdf === 'on' && response.pdfJobId) {
-                    pdfJobId = response.pdfJobId;
-                    pollPdfStatus(response.pdfJobId);
-                }
                 
                 // Clear form
                 KoreUI.FormHelpers.clearForm('paymentForm');
@@ -528,59 +499,12 @@
         }
         
         function showPaymentConfirmation(data) {
-            document.getElementById('modalUetr').textContent = data.uetr || 'N/A';
-            document.getElementById('modalPid').textContent = data.pid || 'N/A';
-            document.getElementById('modalAmount').textContent = KoreCore.formatCurrency(data.amount, data.currency);
-            
-            const pdfStatus = document.getElementById('modalPdfStatus');
-            if (data.pdfJobId) {
-                pdfStatus.innerHTML = '<span class="pdf-status pdf-generating">⏳ Generating PDF...</span>';
-            } else {
-                pdfStatus.innerHTML = '<span class="pdf-status">PDF generation not requested</span>';
-            }
-            
+            document.getElementById('modalKoreId').textContent = data.koreId || 'Not provided';
+            document.getElementById('modalState').textContent = data.currentState || 'UNKNOWN';
+            document.getElementById('modalTimestamp').textContent = data.timestamp
+                ? KoreCore.formatDateTime(data.timestamp)
+                : 'Not provided';
             KoreUI.ModalManager.open('paymentConfirmModal');
-        }
-        
-        async function pollPdfStatus(jobId) {
-            try {
-                const result = await KoreCore.poll(`/payment-pdf-status/${jobId}`, {
-                    interval: 3000,
-                    maxAttempts: 40,
-                    condition: (data) => data.status === 'completed' || data.status === 'ready',
-                    onProgress: (data, attempts) => {
-                        const pdfStatus = document.getElementById('modalPdfStatus');
-                        if (pdfStatus) {
-                            pdfStatus.innerHTML = `<span class="pdf-status pdf-generating">⏳ Generating PDF... (${data.progress || 0}%)</span>`;
-                        }
-                    }
-                });
-                
-                const pdfStatus = document.getElementById('modalPdfStatus');
-                if (pdfStatus) {
-                    pdfStatus.innerHTML = `<span class="pdf-status pdf-ready">✓ PDF Ready</span>`;
-                }
-                
-                KoreUI.Toast.success('PDF documentation generated successfully');
-                
-            } catch (error) {
-                console.error('PDF generation error:', error);
-                const pdfStatus = document.getElementById('modalPdfStatus');
-                if (pdfStatus) {
-                    pdfStatus.innerHTML = `<span class="pdf-status pdf-failed">✗ PDF generation failed</span>`;
-                }
-            }
-        }
-        
-        function downloadPdf() {
-            if (currentPaymentData && currentPaymentData.pdfUrl) {
-                window.open(currentPaymentData.pdfUrl, '_blank');
-            } else if (currentPaymentData && currentPaymentData.uetr) {
-                // Fallback: generate PDF via postpaymentreport endpoint
-                window.open(`/api/bff/postpaymentreport?uetr=${currentPaymentData.uetr}&pid=${currentPaymentData.pid}`, '_blank');
-            } else {
-                KoreUI.Toast.warning('PDF not yet available');
-            }
         }
         
         function setupReportForm() {
@@ -637,24 +561,13 @@
                 KoreUI.Toast.info('Tracking payment...');
                 
                 const response = await KoreCore.bffFetch(`/payment-tracking/${formData.trackingId}`);
-                
                 const resultContainer = document.getElementById('trackingResultContainer');
                 const resultDiv = document.getElementById('trackingResult');
-                
                 resultContainer.style.display = 'block';
-                resultDiv.innerHTML = `
-                    <div style="background: white; padding: 20px; border-radius: var(--radius-md);">
-                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Payment Details</h4>
-                        <div style="display: grid; gap: 10px;">
-                            <div><strong>Status:</strong> ${KoreUI.renderStatusBadge(response.status || 'pending')}</div>
-                            <div><strong>Amount:</strong> ${KoreCore.formatCurrency(response.amount, response.currency)}</div>
-                            <div><strong>Beneficiary:</strong> ${response.beneficiaryName || 'N/A'}</div>
-                            <div><strong>Reference:</strong> ${response.reference || 'N/A'}</div>
-                            <div><strong>Initiated:</strong> ${KoreCore.formatDateTime(response.createdAt)}</div>
-                            ${response.completedAt ? `<div><strong>Completed:</strong> ${KoreCore.formatDateTime(response.completedAt)}</div>` : ''}
-                        </div>
-                    </div>
-                `;
+                const record = document.createElement('pre');
+                record.style.whiteSpace = 'pre-wrap';
+                record.textContent = JSON.stringify(response, null, 2);
+                resultDiv.replaceChildren(record);
                 
             } catch (error) {
                 console.error('Tracking error:', error);
@@ -664,26 +577,18 @@
         
         async function loadStatistics() {
             try {
-                let stats = { totalPaymentsToday: 0, totalVolumeToday: 0, pendingPayments: 0, successRate: 100 };
-                
-                try {
-                    stats = await KoreCore.bffFetch('/payment-statistics');
-                } catch (fetchError) {
-                    console.warn('Statistics fetch failed, using default data:', fetchError);
-                }
-                
-                document.getElementById('totalPaymentsToday').textContent = stats.totalPaymentsToday || 0;
-                document.getElementById('totalVolumeToday').textContent = KoreCore.formatCurrency(stats.totalVolumeToday || 0, 'USD');
-                document.getElementById('pendingPayments').textContent = stats.pendingPayments || 0;
-                document.getElementById('successRate').textContent = `${stats.successRate || 100}%`;
+                const stats = await KoreCore.bffFetchSafe('/payment-statistics');
+                document.getElementById('totalPaymentsToday').textContent = stats.totalPaymentsToday;
+                document.getElementById('totalVolumeToday').textContent = KoreCore.formatCurrency(stats.totalVolumeToday, stats.currency);
+                document.getElementById('pendingPayments').textContent = stats.pendingPayments;
+                document.getElementById('successRate').textContent = `${stats.successRate}%`;
                 
             } catch (error) {
                 console.error('Statistics loading error:', error);
-                // Set default values
-                document.getElementById('totalPaymentsToday').textContent = '0';
-                document.getElementById('totalVolumeToday').textContent = '$0.00';
-                document.getElementById('pendingPayments').textContent = '0';
-                document.getElementById('successRate').textContent = '100%';
+                document.getElementById('totalPaymentsToday').textContent = 'UNAVAILABLE';
+                document.getElementById('totalVolumeToday').textContent = 'UNAVAILABLE';
+                document.getElementById('pendingPayments').textContent = 'UNAVAILABLE';
+                document.getElementById('successRate').textContent = 'UNAVAILABLE';
             }
         }
         
@@ -692,16 +597,10 @@
                 const container = document.getElementById('paymentHistoryContainer');
                 container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading payment history...</p></div>';
                 
-                let history = [];
-                
-                try {
-                    history = await KoreCore.bffFetch('/payment-history?limit=20');
-                } catch (fetchError) {
-                    console.warn('Payment history fetch failed:', fetchError);
-                }
+                const history = await KoreCore.bffFetchSafe('/payment-history?limit=20');
                 
                 if (!history || history.length === 0) {
-                    container.innerHTML = '<div class="empty-state">No payment history found. Initiate a payment to see it here.</div>';
+                    container.innerHTML = '<div class="empty-state">The verified payment history source returned no records.</div>';
                     return;
                 }
                 
@@ -738,7 +637,7 @@
             } catch (error) {
                 console.error('Payment history loading error:', error);
                 const container = document.getElementById('paymentHistoryContainer');
-                container.innerHTML = '<div class="empty-state">No payment history found. Initiate a payment to see it here.</div>';
+                container.innerHTML = '<div class="alert alert-warning">Payment history source unavailable. No absence claim is made.</div>';
             }
         }
         
@@ -746,7 +645,7 @@
         async function loadPaymentsIntegration() {
             try {
                 if (typeof OmegaPortalSDK !== 'undefined') {
-                    const status = await OmegaPortalSDK.getTreasuryStatus().catch(() => null);
+                    const status = await KoreCore.bffFetchSafe('/treasury/status');
                     if (status) {
                         console.log('Payments treasury integration status:', status.status || 'connected');
                     }

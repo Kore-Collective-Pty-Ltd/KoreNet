@@ -63,3 +63,23 @@ def test_runbook_is_additive_and_excludes_sensitive_fields() -> None:
     assert "INSERT" not in (
         ROOT / "db/migrations/2026_02_21_ledger_graph_materialization.sql"
     ).read_text(encoding="utf-8")
+
+
+def test_executor_registers_discovers_dispatches_and_packages_runbook() -> None:
+    executor = (ROOT / "Tools/runbook-executor/src/index.ts").read_text(
+        encoding="utf-8"
+    )
+    dockerfile = (ROOT / "Tools/runbook-executor/Dockerfile").read_text(
+        encoding="utf-8"
+    )
+
+    assert "const LEDGERGRAPH_POSTGRES_RUNBOOK_ID" in executor
+    assert executor.count("runbookId: LEDGERGRAPH_POSTGRES_RUNBOOK_ID") == 2
+    assert "runbookId === LEDGERGRAPH_POSTGRES_RUNBOOK_ID" in executor
+    assert "Scripts', 'rb_ledgergraph_postgres_001.py" in executor
+    assert "CONFIRM RUNBOOK EXECUTION: RB-LEDGERGRAPH-POSTGRES-001" in executor
+    assert "COPY Scripts/rb_ledgergraph_postgres_001.py" in dockerfile
+    assert "COPY config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml" in dockerfile
+    assert (
+        "COPY db/migrations/2026_02_21_ledger_graph_materialization.sql" in dockerfile
+    )

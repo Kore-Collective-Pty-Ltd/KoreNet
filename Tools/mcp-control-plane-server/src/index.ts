@@ -14,6 +14,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import { buildRestartRunbookProposal } from './restartRunbookProposal.js';
 import { createToolFailureResult } from './toolFailureResult.js';
 
 
@@ -283,16 +284,7 @@ function createMcpServer(): McpServer {
     { serviceId: z.string().min(1), reason: z.string().min(1), correlationId: z.string().uuid().optional() },
     async ({ serviceId, reason, correlationId }: { serviceId: string; reason: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      const runbookId = 'RB-HEALTH-RESTART-001';
-      const proposal = {
-        runbookId,
-        parameters: { serviceId, reason },
-        expectedOutcome: 'Rolling restart requested only through runbook-mcp after human confirmation',
-        confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
-        executionTool: 'runbooks_execute',
-        note: 'This control-plane MCP server never calls restart endpoints directly.',
-        correlationId: corrId,
-      };
+      const proposal = buildRestartRunbookProposal(serviceId, reason, corrId);
       log(corrId, 'MEDIUM', 'controlPlane.proposeRestartRunbook', proposal);
       return { content: [{ type: 'text' as const, text: JSON.stringify(proposal) }] };
     }

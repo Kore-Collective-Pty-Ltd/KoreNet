@@ -24,6 +24,11 @@ GITHUB_API_VERSION = "2022-11-28"
 GITHUB_REPOSITORY = "Kore-Collective-Pty-Ltd/KoreNet"
 WORKFLOW_FILE = "globalpipelines-image-build.yml"
 WORKFLOW_REF = "main"
+WORKFLOW_TITLE_PREFIX = "GlobalPipelines build"
+EVENT_TYPE = "globalpipelines.images.build"
+BUILT_EVENT_TYPE = "globalpipelines.images.built"
+RECEIPT_ARTIFACT_PREFIX = "globalpipelines-image-build-receipt"
+RECEIPT_FILENAME = "globalpipelines-image-build-receipt.json"
 COMMIT_RE = re.compile(r"^[a-f0-9]{40}$")
 CORRELATION_RE = re.compile(
     r"^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
@@ -44,7 +49,7 @@ def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None
     print(
         json.dumps(
             {
-                "eventType": "globalpipelines.images.build",
+                "eventType": EVENT_TYPE,
                 "timestampUtc": datetime.now(timezone.utc).isoformat(),
                 "runbookId": RUNBOOK_ID,
                 "correlationId": correlation_id,
@@ -218,7 +223,7 @@ def resolve_current_main(token: str) -> str:
 
 
 def workflow_title(source_sha: str, correlation_id: str) -> str:
-    return f"GlobalPipelines build {source_sha} ({correlation_id})"
+    return f"{WORKFLOW_TITLE_PREFIX} {source_sha} ({correlation_id})"
 
 
 def find_workflow_run(
@@ -291,7 +296,7 @@ def download_receipt(token: str, run_id: int, correlation_id: str) -> dict[str, 
     artifacts = response.get("artifacts") if isinstance(response, dict) else None
     if not isinstance(artifacts, list):
         raise RunbookError("GitHub workflow-artifacts response was malformed", 14)
-    expected_name = f"globalpipelines-image-build-receipt-{correlation_id}"
+    expected_name = f"{RECEIPT_ARTIFACT_PREFIX}-{correlation_id}"
     artifact = next(
         (
             item
@@ -310,7 +315,7 @@ def download_receipt(token: str, run_id: int, correlation_id: str) -> dict[str, 
     try:
         with zipfile.ZipFile(BytesIO(archive)) as receipt_zip:
             receipt = json.loads(
-                receipt_zip.read("globalpipelines-image-build-receipt.json").decode(
+                receipt_zip.read(RECEIPT_FILENAME).decode(
                     "utf-8"
                 )
             )
@@ -337,7 +342,7 @@ def validate_receipt(
             "Build workflow receipt has an invalid timestamp", 14
         ) from error
     if (
-        receipt.get("eventType") != "globalpipelines.images.built"
+        receipt.get("eventType") != BUILT_EVENT_TYPE
         or receipt.get("runbookId") != RUNBOOK_ID
         or receipt.get("correlationId") != correlation_id
         or receipt.get("causationId") != correlation_id

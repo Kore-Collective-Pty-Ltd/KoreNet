@@ -1,15 +1,17 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/korenet/cryptohostservice
   pullPolicy: Always
-  tag: 20260429-live1
+  tag: real-20260805-1850
+  digest: sha256:a32acfa17f0c0989f2715de265ca7162cee7de8145f04ebcec375829f22825ad
 imagePullSecrets:
 - name: korenetsacr-secret
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
   create: true
-  annotations: {}
+  annotations:
+    azure.workload.identity/client-id: 806affba-91cf-427b-b5bd-2442e24b4961
   name: ''
 podAnnotations: {}
 podSecurityContext:
@@ -71,7 +73,7 @@ tolerations: []
 affinity: {}
 env:
   - name: AUTH_SUPERADMIN_EMAILS
-    value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,shaun-johannes
+    value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

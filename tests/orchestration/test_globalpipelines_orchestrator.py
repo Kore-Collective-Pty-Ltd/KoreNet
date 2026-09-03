@@ -105,17 +105,54 @@ def test_pipeline_project_routes_subjects_and_carry_forward_packages():
 
     assert orch.route_pipeline_subject("payroll") == ("KCM1", "KCM2", "NCD")
     assert orch.route_pipeline_subject("Cards") == ("CRM",)
+    assert orch.route_pipeline_subject("KoreBank") == (
+        "CRM",
+        "KCM1",
+        "KCM2",
+        "Trading",
+        "NCD",
+    )
     assert orch.route_pipeline_subject("Security") == ("Compliance",)
     assert orch.route_pipeline_subject("Trading") == ("Trading",)
     assert orch.route_pipeline_package("payroll_website_korebank_cloud") == (
+        "CRM",
         "KCM1",
         "KCM2",
+        "Trading",
         "NCD",
     )
     assert orch.route_pipeline_package(
         "swift_treasury_compliance_security_package"
     ) == ("SWIFT", "Treasury", "Compliance")
     assert orch.route_pipeline_package("pog_package") == ()
+
+
+def test_pipeline_project_topology_reports_honest_configured_lights():
+    topology = GlobalPipelinesOrchestrator().status()["pipeline_project"][
+        "operational_topology"
+    ]
+
+    assert topology["status"] == "CONFIGURED_UNVERIFIED"
+    assert topology["trunk_count"] == 9
+    assert topology["green_count"] == 0
+    assert topology["amber_count"] == 9
+    assert topology["red_count"] == 0
+    assert {item["domain"] for item in topology["trunks"]} == set(
+        GlobalPipelinesOrchestrator().status()["pipeline_project"]["domains"]
+    )
+    assert all(item["light"] == "AMBER" for item in topology["trunks"])
+
+
+def test_pipeline_project_topology_fails_closed_on_datasource_drift(tmp_path: Path):
+    payload = yaml.safe_load(
+        PIPELINE_PROJECT_DOMAIN_MAP_PATH.read_text(encoding="utf-8")
+    )
+    payload["operationalTopology"][0]["datasource"]["recordPath"] = "domains.Missing"
+    invalid_map = tmp_path / "pipeline-project-domain-map.yaml"
+    invalid_map.write_text(yaml.safe_dump(payload), encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="datasource drift"):
+        GlobalPipelinesOrchestrator(pipeline_project_map_path=invalid_map)
 
 
 def test_pipeline_treasury_mirrors_master_controls_without_execution():

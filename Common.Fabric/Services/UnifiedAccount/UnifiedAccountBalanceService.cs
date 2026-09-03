@@ -75,6 +75,7 @@ namespace Common.Fabric.Services.UnifiedAccount
                 if (linked != null)
                 {
                     result.BankAccountLinked    = true;
+                    result.Currency             = linked.Currency;
                     result.BankName             = linked.BankName;
                     result.BankAccountNumber    = linked.AccountNumber;
                     result.BankSwiftCode        = linked.SwiftCode;
@@ -141,10 +142,28 @@ namespace Common.Fabric.Services.UnifiedAccount
 
             try
             {
+                var existing = await _bankAccountStore.GetByVaultIdAsync(request.VaultId, ct);
+                if (existing != null)
+                {
+                    var sameLink = string.Equals(existing.AccountNumber, request.AccountNumber, StringComparison.Ordinal)
+                        && string.Equals(existing.SwiftCode, request.SwiftCode, StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(existing.KoreId, request.KoreId, StringComparison.OrdinalIgnoreCase);
+
+                    return new LinkBankAccountResult
+                    {
+                        Success = sameLink,
+                        VaultId = request.VaultId,
+                        NostroAccountId = existing.Id,
+                        Role = existing.Role,
+                        Error = sameLink ? null : "Vault is already linked to a different bank account."
+                    };
+                }
+
                 var entry = new LinkedBankAccountEntry
                 {
                     VaultId       = request.VaultId,
                     KoreId        = request.KoreId,
+                    AccountName   = request.AccountName,
                     BankName      = request.BankName,
                     SwiftCode     = request.SwiftCode,
                     AccountNumber = request.AccountNumber,

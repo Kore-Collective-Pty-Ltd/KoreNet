@@ -7,6 +7,8 @@ using System.Security.Cryptography;
 using System.Threading;
 using Common.Fabric.Audit;
 using Common.Fabric.Auth;
+using Common.Fabric.Security;
+using CardManagementPortal.Module.Services;
 
 namespace CardManagementPortal.Module.Controllers;
 
@@ -18,17 +20,52 @@ public class CardPortalBFFController : ControllerBase
     private readonly ILogger<CardPortalBFFController> _logger;
     private readonly IConfiguration _configuration;
     private readonly IAuditTrail _auditTrail;
+    private readonly ILickSigner _lickSigner;
+    private readonly IPayrollReadinessService _payrollReadiness;
 
     public CardPortalBFFController(
         IHttpClientFactory httpClientFactory,
         ILogger<CardPortalBFFController> logger,
         IConfiguration configuration,
-        IAuditTrail auditTrail)
+        IAuditTrail auditTrail,
+        ILickSigner lickSigner,
+        IPayrollReadinessService payrollReadiness)
     {
         _httpClientFactory = httpClientFactory;
         _logger = logger;
         _configuration = configuration;
         _auditTrail = auditTrail;
+        _lickSigner = lickSigner;
+        _payrollReadiness = payrollReadiness;
+    }
+
+    [HttpGet("bff/payroll/readiness-summary")]
+    [Authorize]
+    public async Task<IActionResult> GetPayrollReadinessSummary(CancellationToken cancellationToken)
+    {
+        var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? HttpContext.TraceIdentifier;
+        try
+        {
+            Response.Headers["X-Correlation-Id"] = correlationId;
+            return Ok(await _payrollReadiness.GetAsync(cancellationToken));
+        }
+        catch (PayrollReadinessException exception)
+        {
+            _logger.LogError(exception, "CRM payroll readiness unavailable; correlationId={CorrelationId}", correlationId);
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                status = "UNAVAILABLE",
+                source = "crm-portal",
+                correlationId,
+                error = "CRM_PAYROLL_READINESS_UNAVAILABLE"
+            });
+        }
+    }
+
+    private string SignPayload(object payload, long timestamp)
+    {
+        var canonicalPayload = JsonSerializer.Serialize(payload);
+        return _lickSigner.Sign(canonicalPayload, timestamp);
     }
 
     /// <summary>
@@ -49,6 +86,63 @@ public class CardPortalBFFController : ControllerBase
         }
 
         return client;
+    }
+
+    private string GetCorrelationId()
+    {
+        var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault();
+        correlationId = string.IsNullOrWhiteSpace(correlationId)
+            ? Guid.NewGuid().ToString()
+            : correlationId;
+        Response.Headers["X-Correlation-Id"] = correlationId;
+        return correlationId;
+    }
+
+    private async Task<IActionResult> RelayUpstreamResponseAsync(
+        HttpResponseMessage response,
+        string source,
+        string errorCode,
+        CancellationToken cancellationToken = default)
+    {
+        var correlationId = GetCorrelationId();
+        var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            return StatusCode((int)response.StatusCode, new
+            {
+                error = errorCode,
+                source,
+                correlationId,
+                details = string.IsNullOrWhiteSpace(responseBody) ? response.ReasonPhrase : responseBody
+            });
+        }
+
+        if (string.IsNullOrWhiteSpace(responseBody))
+        {
+            return StatusCode(StatusCodes.Status502BadGateway, new
+            {
+                error = "UPSTREAM_EMPTY_RESPONSE",
+                source,
+                correlationId
+            });
+        }
+
+        return new ContentResult
+        {
+            StatusCode = (int)response.StatusCode,
+            Content = responseBody,
+            ContentType = response.Content.Headers.ContentType?.ToString() ?? "application/json"
+        };
+    }
+
+    private IActionResult UpstreamUnavailable(string source, string errorCode)
+    {
+        return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+        {
+            error = errorCode,
+            source,
+            correlationId = GetCorrelationId()
+        });
     }
 
     /// <summary>
@@ -387,18 +481,16 @@ public class CardPortalBFFController : ControllerBase
     /// No token required - cards are displayed based on owner email
     /// </summary>
     [HttpGet("bff/cards/managed/{ownerEmail}")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> GetManagedCards(string ownerEmail)
     {
         try
         {
             _logger.LogInformation("Fetching managed cards for {OwnerEmail}", ownerEmail);
 
-            // Whitelist of allowed owner emails for anonymous access
-            var allowedOwners = new[] { "bryan@korenet.cloud", "bryan@korechain.cloud" };
-            if (!allowedOwners.Contains(ownerEmail.ToLower()))
+            if (!ValidateOwnerAccess(ownerEmail))
             {
-                return Unauthorized(new { error = "Anonymous access not permitted for this email" });
+                return Forbid();
             }
 
             var client = CreateAuthenticatedClient("KoreCardAPI");
@@ -409,7 +501,12 @@ public class CardPortalBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError("KoreCard API error: {StatusCode}", response.StatusCode);
-                return Ok(new { cards = new object[] { }, message = "No cards found" });
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "MANAGED_CARDS_UPSTREAM_ERROR",
+                    source = "KoreCardAPI",
+                    correlationId = GetCorrelationId()
+                });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -461,7 +558,6 @@ public class CardPortalBFFController : ControllerBase
                 cards = managedCards,
                 count = managedCards.Count,
                 ownerEmail = ownerEmail,
-                accessType = "anonymous",
                 message = $"Found {managedCards.Count} cards managed by {ownerEmail}"
             });
         }
@@ -476,18 +572,16 @@ public class CardPortalBFFController : ControllerBase
     /// Anonymous access to specific card details with DCVV generation
     /// </summary>
     [HttpGet("bff/cards/managed/{ownerEmail}/{cardId}")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> GetManagedCardDetails(string ownerEmail, string cardId)
     {
         try
         {
             _logger.LogInformation("Fetching card {CardId} for owner {OwnerEmail}", cardId, ownerEmail);
 
-            // Whitelist of allowed owner emails for anonymous access
-            var allowedOwners = new[] { "bryan@korenet.cloud", "bryan@korechain.cloud" };
-            if (!allowedOwners.Contains(ownerEmail.ToLower()))
+            if (!ValidateOwnerAccess(ownerEmail))
             {
-                return Unauthorized(new { error = "Anonymous access not permitted for this email" });
+                return Forbid();
             }
 
             var client = CreateAuthenticatedClient("KoreCardAPI");
@@ -554,8 +648,7 @@ public class CardPortalBFFController : ControllerBase
                 card = card,
                 dcvv = dcvv,
                 dcvvExpiresAt = dcvvExpires,
-                ownerEmail = ownerEmail,
-                accessType = "anonymous"
+                ownerEmail = ownerEmail
             });
         }
         catch (Exception ex)
@@ -569,7 +662,7 @@ public class CardPortalBFFController : ControllerBase
     /// Get user cards - allows anonymous access with default email for bryan@korenet.cloud
     /// </summary>
     [HttpGet("bff/cards")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> GetUserCards()
     {
         try
@@ -585,7 +678,12 @@ public class CardPortalBFFController : ControllerBase
 
                 if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
                 {
-                    return Ok(new { cards = new object[] { } });
+                    return StatusCode((int)response.StatusCode, new
+                    {
+                        error = "CARDS_NOT_FOUND",
+                        source = "KoreCardAPI",
+                        correlationId = GetCorrelationId()
+                    });
                 }
 
                 return StatusCode((int)response.StatusCode, new { error = "Failed to fetch cards" });
@@ -1124,12 +1222,16 @@ public class CardPortalBFFController : ControllerBase
     /// Request a new card - allows anonymous access with default email for bryan@korenet.cloud
     /// </summary>
     [HttpPost("bff/cards")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> RequestCard([FromBody] RequestCardRequest request)
     {
         try
         {
             var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrWhiteSpace(userEmail))
+            {
+                return Unauthorized(new { error = "USER_EMAIL_CLAIM_REQUIRED", correlationId = GetCorrelationId() });
+            }
 
             var supportedCurrencies = new[] { "USD", "EUR", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" };
             var currency = request.Currency?.ToUpper() ?? "USD";
@@ -1180,13 +1282,10 @@ public class CardPortalBFFController : ControllerBase
                     shippingAddress = request.ShippingAddress,
                     metadata = new Dictionary<string, string>
                     {
-                        { "cardholderName", request.CardholderName ?? userEmail },
+                        { "cardholderName", request.CardholderName ?? userEmail! },
                         { "cardType", request.CardType ?? "KoreOne Black Physical" },
                         { "requestedBy", userEmail },
-                        { "isPhysical", "True" },
-                        { "omegaSecurityLevel", "PrimeSovereignInfinityPlusPlusPlus" },
-                        { "omegaCelestialUltraEnabled", "True" },
-                        { "quantumSecurityEnabled", "True" }
+                        { "isPhysical", "True" }
                     }
                 };
             }
@@ -1200,13 +1299,10 @@ public class CardPortalBFFController : ControllerBase
                     spendingLimit = request.SpendingLimit ?? 100000,
                     metadata = new Dictionary<string, string>
                     {
-                        { "cardholderName", request.CardholderName ?? userEmail },
+                        { "cardholderName", request.CardholderName ?? userEmail! },
                         { "cardType", request.CardType ?? "KoreOne Black Virtual" },
                         { "requestedBy", userEmail },
-                        { "isPhysical", "False" },
-                        { "omegaSecurityLevel", "PrimeSovereignInfinityPlusPlusPlus" },
-                        { "omegaCelestialUltraEnabled", "True" },
-                        { "quantumSecurityEnabled", "True" }
+                        { "isPhysical", "False" }
                     }
                 };
             }
@@ -1242,7 +1338,7 @@ public class CardPortalBFFController : ControllerBase
                 });
             }
 
-            await LogAuditEvent("CARD_REQUESTED", userEmail, $"{currency} {(isPhysical ? "physical" : "virtual")} card");
+            await LogAuditEvent("CARD_REQUESTED", request.ProductId ?? endpoint, userEmail!);
 
             var result = await response.Content.ReadAsStringAsync();
             var cardData = JsonSerializer.Deserialize<JsonElement>(result);
@@ -1309,7 +1405,7 @@ public class CardPortalBFFController : ControllerBase
             var result = await response.Content.ReadAsStringAsync();
             var authResult = JsonSerializer.Deserialize<JsonElement>(result);
 
-            await LogAuditEvent("BANK_LINK_INITIATED", request.BankName, userEmail);
+            await LogAuditEvent("BANK_LINK_INITIATED", request.BankName ?? "Unknown", userEmail);
 
             return Ok(new
             {
@@ -1347,7 +1443,12 @@ public class CardPortalBFFController : ControllerBase
             if (!consentsResponse.IsSuccessStatusCode)
             {
                 _logger.LogWarning("Failed to fetch consents: {StatusCode}", consentsResponse.StatusCode);
-                return Ok(new { banks = new object[] { } });
+                return StatusCode((int)consentsResponse.StatusCode, new
+                {
+                    error = "LINKED_BANKS_UPSTREAM_ERROR",
+                    source = "KoreNetAPI",
+                    correlationId = GetCorrelationId()
+                });
             }
 
             var consentsContent = await consentsResponse.Content.ReadAsStringAsync();
@@ -1753,6 +1854,14 @@ public class CardPortalBFFController : ControllerBase
         return null;
     }
 
+    private bool ValidateOwnerAccess(string ownerEmail)
+    {
+        var authenticatedOwner = GetEmailFromClaims();
+        return User.Identity?.IsAuthenticated == true
+            && !string.IsNullOrWhiteSpace(authenticatedOwner)
+            && string.Equals(authenticatedOwner, ownerEmail, StringComparison.OrdinalIgnoreCase);
+    }
+
     private async Task LogAuditEvent(string eventType, string cardId, string userEmail)
     {
         try
@@ -1784,7 +1893,7 @@ public class CardPortalBFFController : ControllerBase
     /// Get user bank accounts - allows anonymous access with default email for bryan@korenet.cloud
     /// </summary>
     [HttpGet("bff/accounts")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> GetUserAccounts()
     {
         try
@@ -1800,7 +1909,12 @@ public class CardPortalBFFController : ControllerBase
 
                 if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
                 {
-                    return Ok(new { accounts = new object[] { } });
+                    return StatusCode((int)response.StatusCode, new
+                    {
+                        error = "ACCOUNTS_NOT_FOUND",
+                        source = "KoreNetAPI",
+                        correlationId = GetCorrelationId()
+                    });
                 }
 
                 return StatusCode((int)response.StatusCode, new { error = "Failed to fetch accounts" });
@@ -1852,7 +1966,7 @@ public class CardPortalBFFController : ControllerBase
     /// Get user vaults - allows anonymous access with default email for bryan@korenet.cloud
     /// </summary>
     [HttpGet("bff/vaults")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> GetUserVaults()
     {
         try
@@ -1868,7 +1982,12 @@ public class CardPortalBFFController : ControllerBase
 
                 if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
                 {
-                    return Ok(new { vaults = new object[] { } });
+                    return StatusCode((int)response.StatusCode, new
+                    {
+                        error = "VAULTS_NOT_FOUND",
+                        source = "KoreNetAPI",
+                        correlationId = GetCorrelationId()
+                    });
                 }
 
                 return StatusCode((int)response.StatusCode, new { error = "Failed to fetch vaults" });
@@ -2006,297 +2125,41 @@ public class CardPortalBFFController : ControllerBase
     /// Supports military-grade security, sovereign access, and omniversal features.
     /// </summary>
     [HttpGet("bff/cards/{cardId}/settings")]
-    [AllowAnonymous]
+    [NonAction]
+    [Authorize]
     public async Task<IActionResult> GetCardSettings(string cardId)
     {
+        if (string.IsNullOrWhiteSpace(cardId))
+        {
+            return BadRequest(new { error = "CARD_ID_REQUIRED", correlationId = GetCorrelationId() });
+        }
+
+        var userEmail = GetEmailFromClaims();
+        if (string.IsNullOrWhiteSpace(userEmail))
+        {
+            return Unauthorized(new { error = "USER_IDENTITY_REQUIRED", correlationId = GetCorrelationId() });
+        }
+
         try
         {
-            var userEmail = GetEmailFromClaims();
-            if (string.IsNullOrEmpty(userEmail))
-            {
-                userEmail = "bryan@korenet.cloud"; // Default for portal access
-            }
-
-            // Try to fetch card from KoreCardAPI
-            JsonElement? card = null;
-            string? cardNetwork = null;
-            string? cardStatus = null;
-            decimal? balance = null;
-            string? currency = null;
-            string? last4 = null;
-            string? holderKoreId = null;
-
-            try
-            {
-                var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
-                var cardResponse = await koreCardClient.GetAsync($"/v1/cards/{cardId}");
-
-                if (cardResponse.IsSuccessStatusCode)
-                {
-                    var cardData = await cardResponse.Content.ReadAsStringAsync();
-                    card = JsonSerializer.Deserialize<JsonElement>(cardData);
-
-                    if (card.HasValue)
-                    {
-                        if (card.Value.TryGetProperty("cardNetwork", out var networkProp))
-                            cardNetwork = networkProp.GetString();
-                        if (card.Value.TryGetProperty("status", out var statusProp))
-                            cardStatus = statusProp.ValueKind == JsonValueKind.Number ? (statusProp.GetInt32() == 0 ? "ACTIVE" : "INACTIVE") : statusProp.GetString();
-                        if (card.Value.TryGetProperty("balance", out var balanceProp))
-                            balance = balanceProp.GetDecimal();
-                        if (card.Value.TryGetProperty("currency", out var currencyProp))
-                            currency = currencyProp.GetString();
-                        if (card.Value.TryGetProperty("last4", out var last4Prop))
-                            last4 = last4Prop.GetString();
-                        if (card.Value.TryGetProperty("holderKoreId", out var holderProp))
-                            holderKoreId = holderProp.GetString();
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to fetch card from KoreCardAPI, using defaults");
-            }
-
-            // Generate LICK timestamp and signature for enhanced security
-            var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var lickSignature = $"LICK-{cardId}-{lickTimestamp:X}";
-            // PRODUCTION: UV signature and Sentinel trace generation requires KoreIdService integration
-            // No Guid.NewGuid() allowed for production signatures/traces
-
-#pragma warning disable CS0162 // Unreachable code detected
-            var uvSignature = "PRODUCTION_REQUIRED";
-            var sentinelTrace = "PRODUCTION_REQUIRED";
-
-            return Ok(new
-            {
-                cardId = cardId,
-                cardKoreId = cardId,
-                holderKoreId = holderKoreId ?? userEmail,
-                cardNetwork = cardNetwork ?? "Mastercard",
-                cardStatus = cardStatus ?? "ACTIVE",
-                last4 = last4,
-                balance = balance ?? 0m,
-                currency = currency ?? "USD",
-
-                // 3D Secure Configuration
-                threeDSecure = new
-                {
-                    enabled = true,
-                    otpDeliveryMethod = "email",
-                    version = "2.2",
-                    challengePreference = "no_preference",
-                    exemptionTypes = new[] { "low_value", "trusted_beneficiary", "recurring" }
-                },
-
-                // Funding Source Configuration
-                fundingSource = new
-                {
-                    vaultId = card?.TryGetProperty("pairedVault", out var vault) == true ? vault.GetString() : null,
-                    isPrimaryFunding = true,
-                    autoReload = new { enabled = false, threshold = 100m, amount = 500m }
-                },
-
-                // Enhanced Limits with Military-Grade Controls
-                limits = new
-                {
-                    dailyLimit = 1000000m,
-                    weeklyLimit = 5000000m,
-                    monthlyLimit = 20000000m,
-                    perTransactionLimit = 500000m,
-                    atmDailyLimit = 50000m,
-                    internationalLimit = 10000000m,
-                    onlineLimit = 10000000m
-                },
-
-                // Channel Controls
-                channels = new
-                {
-                    ecommerce = true,
-                    atm = true,
-                    pos = true,
-                    contactless = true,
-                    international = true,
-                    online = true,
-                    recurring = true,
-                    walletPay = true
-                },
-
-                // Advanced Controls
-                controls = new
-                {
-                    velocityLimits = new
-                    {
-                        maxTransactionsPerHour = 100,
-                        maxTransactionsPerDay = 500,
-                        maxAmountPerHour = 100000m
-                    },
-                    geoBlocking = new
-                    {
-                        enabled = false,
-                        blockedCountries = new string[] { },
-                        allowedCountries = new[] { "ALL" }
-                    },
-                    merchantCategoryBlocking = new
-                    {
-                        enabled = false,
-                        blockedCategories = new string[] { }
-                    },
-                    fraudDetection = new
-                    {
-                        enabled = true,
-                        level = "military_grade",
-                        realTimeMonitoring = true,
-                        aiPowered = true
-                    }
-                },
-
-                // Security Features - Omega Celestial Sovereign Level
-                security = new
-                {
-                    omegaSecurityLevel = "OmegaCelestialSovereignUltraPrimeInfinityPlusPlusPlus",
-                    omegaCelestialEnabled = true,
-                    omegaCelestialUltraEnabled = true,
-                    omegaCelestialSovereignEnabled = true,
-                    omegaCelestialPrimeEnabled = true,
-                    quantumSecurityEnabled = true,
-                    quantumEntanglementEnabled = true,
-                    militaryGradeEncryption = true,
-                    sovereignAccessEnabled = true,
-                    omniversalAccessEnabled = true,
-                    biometricAuthEnabled = true,
-                    pinRequired = true,
-                    cvvRequired = true,
-                    dynamicCvvEnabled = true,
-                    zeroTrustEnabled = true,
-                    aiPoweredSecurity = true
-                },
-
-                // LICK/UV Authentication - Omega Celestial Sovereign with ALL variants
-                lickAuthentication = new
-                {
-                    enabled = true,
-                    level = "OmegaCelestialSovereign",
-                    variants = new[] {
-                        // Core LICK variants
-                        "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
-                        // Quantum variants
-                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime",
-                        // Universal variants
-                        "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust",
-                        // Omega Celestial variants
-                        "omega-celestial-ultra", "omega-celestial-prime", "omega-celestial-sovereign",
-                        "omega-celestial-infinity", "omega-celestial-quantum", "omega-celestial-military",
-                        // Sovereign variants
-                        "sovereign-prime", "sovereign-ultra", "sovereign-infinity", "sovereign-omniversal"
-                    },
-                    uvVariants = new[] {
-                        "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign",
-                        "UV-Celestial", "UV-Omega", "UV-Infinity", "UV-Universal", "UV-Zero-Trust", "UV-Biometric"
-                    },
-                    omegaCelestialVariants = new[] {
-                        "OC-Prime", "OC-Ultra", "OC-Sovereign", "OC-Infinity", "OC-Quantum", "OC-Military", "OC-Universal"
-                    },
-                    timestamp = lickTimestamp,
-                    signature = lickSignature,
-                    uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
-                    sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
-                },
-
-                // Cross-Module Integration Status - FINAL Omega Celestial Sovereign
-                integration = new
-                {
-                    // Core Infrastructure
-                    koreRouter = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", priceFeeds = true, omegaCelestial = true, finalEnhanced = true },
-                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true, omegaCelestial = true, finalEnhanced = true },
-                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true, omegaCelestial = true, finalEnhanced = true },
-                    // Smart Contracts & Ledger
-                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    balkLedger = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Security & Monitoring
-                    koreGuard = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreSafe = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreHQ = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Card Networks
-                    visaDirect = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    mastercardSend = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    amexExpress = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    discoverNetwork = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    unionPayGlobal = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Payment Rails
-                    swiftBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    sepaBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    achBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    rtgsBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Blockchain & Crypto
-                    koreChain = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    ethereumBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    bitcoinBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    tronBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    bscBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    polygonBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    solanaBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Expert Systems
-                    koreNow = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    quantumHandshake = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    hummingbird = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreDoctor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    watchdog = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Identity & Compliance
-                    koreId = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    kycAml = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Treasury & Vaults
-                    koreTreasury = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreVault = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // AI & ML
-                    nvidiaAiFoundry = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    fraudDetectionAi = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Global Mesh
-                    globalMesh = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreMesh = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true }
-                },
-
-                // Final Enhancement Metadata
-                finalEnhancement = new
-                {
-                    version = "FINAL",
-                    level = "OmegaCelestialSovereignUltimateFinal",
-                    timestamp = DateTime.UtcNow,
-                    allModulesIntegrated = true,
-                    crossEcosystemEnabled = true,
-                    militaryGradeActive = true,
-                    quantumReady = true,
-                    omniversalAccess = true
-                },
-
-                // Notifications
-                notifications = new
-                {
-                    transactionAlerts = true,
-                    securityAlerts = true,
-                    balanceAlerts = true,
-                    limitAlerts = true,
-                    deliveryMethod = "email_and_push"
-                },
-
-                timestamp = DateTime.UtcNow
-            });
+            var client = CreateAuthenticatedClient("KoreCardAPI");
+            using var response = await client.GetAsync(
+                $"/v1/cards/{Uri.EscapeDataString(cardId)}/settings?email={Uri.EscapeDataString(userEmail)}",
+                HttpContext.RequestAborted);
+            return await RelayUpstreamResponseAsync(
+                response,
+                "KoreCardAPI",
+                "CARD_SETTINGS_UPSTREAM_ERROR",
+                HttpContext.RequestAborted);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            _logger.LogError(ex, $"Error fetching card settings for {cardId}");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            _logger.LogError(
+                ex,
+                "KoreCard settings request failed. CorrelationId={CorrelationId} CardId={CardId}",
+                GetCorrelationId(),
+                cardId);
+            return UpstreamUnavailable("KoreCardAPI", "CARD_SETTINGS_UPSTREAM_UNAVAILABLE");
         }
     }
 
@@ -2530,7 +2393,12 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { logs = new object[] { } });
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "TRANSACTION_LOGS_UPSTREAM_ERROR",
+                    source = "KoreNetAPI",
+                    correlationId = GetCorrelationId()
+                });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -2578,6 +2446,12 @@ public class CardPortalBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogWarning($"Failed to log transaction error: {response.StatusCode}");
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "TRANSACTION_ERROR_LOG_UPSTREAM_ERROR",
+                    source = "KoreNetAPI",
+                    correlationId
+                });
             }
 
             return Ok(new { correlationId = correlationId });
@@ -2600,217 +2474,51 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/banks/{accountId}/settings")]
-    [AllowAnonymous]
+    [NonAction]
+    [Authorize]
     public async Task<IActionResult> GetBankAccountSettings(string accountId)
     {
+        var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault();
+        correlationId = string.IsNullOrWhiteSpace(correlationId) ? Guid.NewGuid().ToString() : correlationId;
+        Response.Headers["X-Correlation-Id"] = correlationId;
+
+        var userEmail = GetEmailFromClaims();
+        if (string.IsNullOrWhiteSpace(userEmail))
+        {
+            return Unauthorized(new { error = "EMAIL_IDENTITY_REQUIRED", source = "CardManagementPortal", correlationId });
+        }
+
+        if (string.IsNullOrWhiteSpace(accountId))
+        {
+            return BadRequest(new { error = "ACCOUNT_ID_REQUIRED", source = "CardManagementPortal", correlationId });
+        }
+
         try
         {
-            var userEmail = GetEmailFromClaims();
-            if (string.IsNullOrEmpty(userEmail))
+            var client = CreateAuthenticatedClient("KoreNetAPI");
+            using var request = new HttpRequestMessage(
+                HttpMethod.Get,
+                $"/api/banks/{Uri.EscapeDataString(accountId)}/settings?email={Uri.EscapeDataString(userEmail)}");
+            request.Headers.TryAddWithoutValidation("X-Correlation-Id", correlationId);
+            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, HttpContext.RequestAborted);
+            var responseBody = await response.Content.ReadAsStringAsync(HttpContext.RequestAborted);
+
+            if (string.IsNullOrWhiteSpace(responseBody))
             {
-                userEmail = "bryan@korenet.cloud"; // Default for portal access
+                return StatusCode(502, new { error = "BANK_SETTINGS_UPSTREAM_EMPTY_RESPONSE", source = "KoreNetAPI", correlationId });
             }
 
-            // Generate LICK timestamp and signature for enhanced security
-            var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var lickSignature = $"LICK-BANK-{accountId}-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
-
-            return Ok(new
+            return new ContentResult
             {
-                accountId = accountId,
-                accountKoreId = accountId,
-                holderKoreId = userEmail,
-                accountType = "checking",
-                accountStatus = "ACTIVE",
-
-                // Enhanced Limits with Military-Grade Controls
-                limits = new
-                {
-                    dailyLimit = 5000000m,
-                    weeklyLimit = 25000000m,
-                    monthlyLimit = 100000000m,
-                    perTransactionLimit = 2500000m,
-                    internationalLimit = 50000000m,
-                    instantTransferLimit = 1000000m
-                },
-
-                // Notifications Configuration
-                notifications = new
-                {
-                    enabled = true,
-                    email = userEmail,
-                    sms = true,
-                    push = true,
-                    transactionAlerts = true,
-                    balanceAlerts = true,
-                    securityAlerts = true,
-                    deliveryMethod = "email_sms_push"
-                },
-
-                // Allowed Recipients and Beneficiaries
-                allowedRecipients = new string[] { },
-                trustedBeneficiaries = new string[] { },
-
-                // Advanced Controls
-                controls = new
-                {
-                    requireApproval = false,
-                    enableFraudDetection = true,
-                    velocityLimits = new
-                    {
-                        maxTransactionsPerHour = 100,
-                        maxTransactionsPerDay = 500,
-                        maxAmountPerHour = 500000m
-                    },
-                    geoBlocking = new
-                    {
-                        enabled = false,
-                        blockedCountries = new string[] { },
-                        allowedCountries = new[] { "ALL" }
-                    },
-                    merchantCategoryBlocking = new
-                    {
-                        enabled = false,
-                        blockedCategories = new string[] { }
-                    }
-                },
-
-                // Security Features - Omega Celestial Sovereign Level
-                security = new
-                {
-                    omegaSecurityLevel = "OmegaCelestialSovereignUltraPrimeInfinityPlusPlusPlus",
-                    omegaCelestialEnabled = true,
-                    omegaCelestialUltraEnabled = true,
-                    omegaCelestialSovereignEnabled = true,
-                    omegaCelestialPrimeEnabled = true,
-                    quantumSecurityEnabled = true,
-                    quantumEntanglementEnabled = true,
-                    militaryGradeEncryption = true,
-                    sovereignAccessEnabled = true,
-                    omniversalAccessEnabled = true,
-                    biometricAuthEnabled = true,
-                    mfaRequired = true,
-                    twoFactorEnabled = true,
-                    zeroTrustEnabled = true,
-                    aiPoweredSecurity = true
-                },
-
-                // LICK/UV Authentication - Omega Celestial Sovereign with ALL variants
-                lickAuthentication = new
-                {
-                    enabled = true,
-                    level = "OmegaCelestialSovereign",
-                    variants = new[] {
-                        // Core LICK variants
-                        "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
-                        // Quantum variants
-                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime",
-                        // Universal variants
-                        "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust",
-                        // Omega Celestial variants
-                        "omega-celestial-ultra", "omega-celestial-prime", "omega-celestial-sovereign",
-                        "omega-celestial-infinity", "omega-celestial-quantum", "omega-celestial-military",
-                        // Sovereign variants
-                        "sovereign-prime", "sovereign-ultra", "sovereign-infinity", "sovereign-omniversal"
-                    },
-                    uvVariants = new[] {
-                        "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign",
-                        "UV-Celestial", "UV-Omega", "UV-Infinity", "UV-Universal", "UV-Zero-Trust", "UV-Biometric"
-                    },
-                    omegaCelestialVariants = new[] {
-                        "OC-Prime", "OC-Ultra", "OC-Sovereign", "OC-Infinity", "OC-Quantum", "OC-Military", "OC-Universal"
-                    },
-                    timestamp = lickTimestamp,
-                    signature = lickSignature,
-                    uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
-                    sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
-                },
-
-                // Cross-Module Integration Status - FINAL Omega Celestial Sovereign
-                integration = new
-                {
-                    // Core Infrastructure
-                    koreRouter = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", priceFeeds = true, omegaCelestial = true, finalEnhanced = true },
-                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true, omegaCelestial = true, finalEnhanced = true },
-                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true, omegaCelestial = true, finalEnhanced = true },
-                    // Smart Contracts & Ledger
-                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    balkLedger = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Payment Rails
-                    swiftBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    sepaBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    achBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    rtgsBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    openBanking = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Security & Monitoring
-                    koreGuard = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreSafe = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreHQ = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Card Networks
-                    visaDirect = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    mastercardSend = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Expert Systems
-                    koreNow = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    quantumHandshake = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    hummingbird = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Identity & Compliance
-                    koreId = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    kycAml = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Treasury & Vaults
-                    koreTreasury = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreVault = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Global Mesh
-                    globalMesh = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true }
-                },
-
-                // Banking Features
-                features = new
-                {
-                    instantTransfers = true,
-                    scheduledPayments = true,
-                    recurringPayments = true,
-                    standingOrders = true,
-                    directDebits = true,
-                    internationalWires = true,
-                    swiftTransfers = true,
-                    sepaTransfers = true,
-                    realTimePayments = true,
-                    batchPayments = true
-                },
-
-                // Final Enhancement Metadata
-                finalEnhancement = new
-                {
-                    version = "FINAL",
-                    level = "OmegaCelestialSovereignUltimateFinal",
-                    timestamp = DateTime.UtcNow,
-                    allModulesIntegrated = true,
-                    crossEcosystemEnabled = true,
-                    militaryGradeActive = true,
-                    quantumReady = true,
-                    omniversalAccess = true
-                },
-
-                timestamp = DateTime.UtcNow
-            });
+                StatusCode = (int)response.StatusCode,
+                Content = responseBody,
+                ContentType = response.Content.Headers.ContentType?.ToString() ?? "application/json"
+            };
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            _logger.LogError(ex, $"Error fetching bank account settings for {accountId}");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            _logger.LogError(ex, "Bank settings relay failed for {AccountId}; correlationId={CorrelationId}", accountId, correlationId);
+            return StatusCode(503, new { error = "BANK_SETTINGS_UPSTREAM_UNAVAILABLE", source = "KoreNetAPI", correlationId });
         }
     }
 
@@ -2855,225 +2563,51 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/crypto/{walletId}/settings")]
-    [AllowAnonymous]
+    [NonAction]
+    [Authorize]
     public async Task<IActionResult> GetCryptoWalletSettings(string walletId)
     {
+        var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault();
+        correlationId = string.IsNullOrWhiteSpace(correlationId) ? Guid.NewGuid().ToString() : correlationId;
+        Response.Headers["X-Correlation-Id"] = correlationId;
+
+        var userEmail = GetEmailFromClaims();
+        if (string.IsNullOrWhiteSpace(userEmail))
+        {
+            return Unauthorized(new { error = "EMAIL_IDENTITY_REQUIRED", source = "CardManagementPortal", correlationId });
+        }
+
+        if (string.IsNullOrWhiteSpace(walletId))
+        {
+            return BadRequest(new { error = "WALLET_ID_REQUIRED", source = "CardManagementPortal", correlationId });
+        }
+
         try
         {
-            var userEmail = GetEmailFromClaims();
-            if (string.IsNullOrEmpty(userEmail))
+            var client = CreateAuthenticatedClient("KoreVaultAPI");
+            using var request = new HttpRequestMessage(
+                HttpMethod.Get,
+                $"/api/wallets/{Uri.EscapeDataString(walletId)}/settings?email={Uri.EscapeDataString(userEmail)}");
+            request.Headers.TryAddWithoutValidation("X-Correlation-Id", correlationId);
+            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, HttpContext.RequestAborted);
+            var responseBody = await response.Content.ReadAsStringAsync(HttpContext.RequestAborted);
+
+            if (string.IsNullOrWhiteSpace(responseBody))
             {
-                userEmail = "bryan@korenet.cloud"; // Default for portal access
+                return StatusCode(502, new { error = "CRYPTO_SETTINGS_UPSTREAM_EMPTY_RESPONSE", source = "KoreVaultAPI", correlationId });
             }
 
-            // Generate LICK timestamp and signature for enhanced security
-            var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var lickSignature = $"LICK-CRYPTO-{walletId}-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
-
-            return Ok(new
+            return new ContentResult
             {
-                walletId = walletId,
-                walletKoreId = walletId,
-                holderKoreId = userEmail,
-                walletType = "multi_chain",
-                walletStatus = "ACTIVE",
-
-                // Supported Networks
-                networks = new[]
-                {
-                    new { network = "bitcoin", symbol = "BTC", enabled = true, address = $"bc1q{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 42) },
-                    new { network = "ethereum", symbol = "ETH", enabled = true, address = $"0x{Guid.NewGuid():N}" },
-                    new { network = "tron", symbol = "TRX", enabled = true, address = $"T{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 34) },
-                    new { network = "bsc", symbol = "BNB", enabled = true, address = $"0x{Guid.NewGuid():N}" },
-                    new { network = "polygon", symbol = "MATIC", enabled = true, address = $"0x{Guid.NewGuid():N}" },
-                    new { network = "solana", symbol = "SOL", enabled = true, address = $"{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 44) },
-                    new { network = "avalanche", symbol = "AVAX", enabled = true, address = $"0x{Guid.NewGuid():N}" }
-                },
-
-                // Supported Tokens
-                tokens = new[]
-                {
-                    new { symbol = "USDT", network = "ethereum", enabled = true },
-                    new { symbol = "USDC", network = "ethereum", enabled = true },
-                    new { symbol = "USDT", network = "tron", enabled = true },
-                    new { symbol = "USDC", network = "polygon", enabled = true },
-                    new { symbol = "DAI", network = "ethereum", enabled = true },
-                    new { symbol = "WBTC", network = "ethereum", enabled = true }
-                },
-
-                // Whitelist Configuration
-                whitelist = new string[] { },
-                whitelistEnabled = false,
-
-                // Enhanced Limits with Military-Grade Controls
-                limits = new
-                {
-                    dailyLimit = 100000000m,
-                    weeklyLimit = 500000000m,
-                    monthlyLimit = 2000000000m,
-                    perTransactionLimit = 50000000m,
-                    btcDailyLimit = 1000m,
-                    ethDailyLimit = 10000m
-                },
-
-                // Network Configuration
-                networkConfig = new
-                {
-                    preferred = "ethereum",
-                    maxGasFee = 500m,
-                    gasStrategy = "optimal",
-                    slippageTolerance = 0.5m,
-                    mevProtection = true
-                },
-
-                // Security Features - Omega Celestial Sovereign Level
-                security = new
-                {
-                    requireConfirmations = new { btc = 3, eth = 12, trx = 19 },
-                    enableMultiSig = true,
-                    multiSigThreshold = 2,
-                    multiSigSigners = 3,
-                    coldStorageEnabled = true,
-                    hotWalletLimit = 10000m,
-                    omegaSecurityLevel = "OmegaCelestialSovereignUltraPrimeInfinityPlusPlusPlus",
-                    omegaCelestialEnabled = true,
-                    omegaCelestialUltraEnabled = true,
-                    omegaCelestialSovereignEnabled = true,
-                    omegaCelestialPrimeEnabled = true,
-                    quantumSecurityEnabled = true,
-                    quantumEntanglementEnabled = true,
-                    militaryGradeEncryption = true,
-                    sovereignAccessEnabled = true,
-                    omniversalAccessEnabled = true,
-                    hardwareWalletRequired = false,
-                    biometricAuthEnabled = true,
-                    mfaRequired = true,
-                    zeroTrustEnabled = true,
-                    aiPoweredSecurity = true
-                },
-
-                // LICK/UV Authentication - Omega Celestial Sovereign with ALL variants
-                lickAuthentication = new
-                {
-                    enabled = true,
-                    level = "OmegaCelestialSovereign",
-                    variants = new[] {
-                        // Core LICK variants
-                        "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
-                        // Quantum variants
-                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime",
-                        // Universal variants
-                        "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust",
-                        // Omega Celestial variants
-                        "omega-celestial-ultra", "omega-celestial-prime", "omega-celestial-sovereign",
-                        "omega-celestial-infinity", "omega-celestial-quantum", "omega-celestial-military",
-                        // Sovereign variants
-                        "sovereign-prime", "sovereign-ultra", "sovereign-infinity", "sovereign-omniversal"
-                    },
-                    uvVariants = new[] {
-                        "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign",
-                        "UV-Celestial", "UV-Omega", "UV-Infinity", "UV-Universal", "UV-Zero-Trust", "UV-Biometric"
-                    },
-                    omegaCelestialVariants = new[] {
-                        "OC-Prime", "OC-Ultra", "OC-Sovereign", "OC-Infinity", "OC-Quantum", "OC-Military", "OC-Universal"
-                    },
-                    timestamp = lickTimestamp,
-                    signature = lickSignature,
-                    uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
-                    sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
-                },
-
-                // Cross-Module Integration Status - FINAL Omega Celestial Sovereign
-                integration = new
-                {
-                    // Core Infrastructure
-                    koreRouter = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", priceFeeds = true, omegaCelestial = true, finalEnhanced = true },
-                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true, omegaCelestial = true, finalEnhanced = true },
-                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true, omegaCelestial = true, finalEnhanced = true },
-                    // Smart Contracts & Ledger
-                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    balkLedger = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Blockchain & DeFi
-                    atomicSwap = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    crossChainBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    defiIntegration = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreChain = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    ethereumBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    bitcoinBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    tronBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    bscBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    polygonBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    solanaBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    avalancheBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Security & Monitoring
-                    koreGuard = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreSafe = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreHQ = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Expert Systems
-                    koreNow = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    quantumHandshake = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // AI & ML
-                    nvidiaAiFoundry = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    fraudDetectionAi = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
-                    // Global Mesh
-                    globalMesh = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true }
-                },
-
-                // DeFi Features
-                defi = new
-                {
-                    stakingEnabled = true,
-                    yieldFarmingEnabled = true,
-                    liquidityPoolsEnabled = true,
-                    lendingEnabled = true,
-                    borrowingEnabled = true,
-                    swapEnabled = true,
-                    bridgeEnabled = true
-                },
-
-                // Notifications
-                notifications = new
-                {
-                    transactionAlerts = true,
-                    priceAlerts = true,
-                    securityAlerts = true,
-                    networkAlerts = true,
-                    deliveryMethod = "email_sms_push"
-                },
-
-                // Final Enhancement Metadata
-                finalEnhancement = new
-                {
-                    version = "FINAL",
-                    level = "OmegaCelestialSovereignUltimateFinal",
-                    timestamp = DateTime.UtcNow,
-                    allModulesIntegrated = true,
-                    crossEcosystemEnabled = true,
-                    militaryGradeActive = true,
-                    quantumReady = true,
-                    omniversalAccess = true
-                },
-
-                timestamp = DateTime.UtcNow
-            });
+                StatusCode = (int)response.StatusCode,
+                Content = responseBody,
+                ContentType = response.Content.Headers.ContentType?.ToString() ?? "application/json"
+            };
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            _logger.LogError(ex, $"Error fetching crypto wallet settings for {walletId}");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            _logger.LogError(ex, "Crypto wallet settings relay failed for {WalletId}; correlationId={CorrelationId}", walletId, correlationId);
+            return StatusCode(503, new { error = "CRYPTO_SETTINGS_UPSTREAM_UNAVAILABLE", source = "KoreVaultAPI", correlationId });
         }
     }
 
@@ -3194,7 +2728,12 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { services = new object[] { }, overallHealth = "unknown" });
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "MONITORING_SUMMARY_UPSTREAM_ERROR",
+                    source = "KorePulseAPI",
+                    correlationId = GetCorrelationId()
+                });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -3211,6 +2750,7 @@ public class CardPortalBFFController : ControllerBase
     /// Get Audit Logs.
     /// </summary>
     /// <param name="cardId">The unique identifier.</param>
+    /// <param name="limit">Maximum number of audit records to return.</param>
     /// <returns>An IActionResult with the operation result.</returns>
     /// <response code="200">Success</response>
     /// <response code="400">Bad Request</response>
@@ -3236,7 +2776,12 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { auditLogs = new object[] { } });
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "AUDIT_LOGS_UPSTREAM_ERROR",
+                    source = "KorePulseAPI",
+                    correlationId = GetCorrelationId()
+                });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -3268,7 +2813,12 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { routes = new object[] { }, failoverState = "unknown" });
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "ROUTING_INTELLIGENCE_UPSTREAM_ERROR",
+                    source = "KoreRouterAPI",
+                    correlationId = GetCorrelationId()
+                });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -3411,7 +2961,8 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/payments/settings")]
-    [AllowAnonymous]
+    [NonAction]
+    [Authorize]
     public async Task<IActionResult> GetPaymentSettings()
     {
         try
@@ -3422,11 +2973,10 @@ public class CardPortalBFFController : ControllerBase
                 userEmail = "bryan@korenet.cloud"; // Default for portal access
             }
 
-            // Generate LICK timestamp and signature for enhanced security
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var lickSignature = $"LICK-PAYMENT-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
+            var lickSignature = SignPayload(
+                new { holderKoreId = userEmail, context = "payment-settings", timestamp = lickTimestamp },
+                lickTimestamp);
 
             return Ok(new
             {
@@ -3476,7 +3026,6 @@ public class CardPortalBFFController : ControllerBase
                 // Security Features - Omega Celestial Sovereign Level
                 security = new
                 {
-                    omegaSecurityLevel = "OmegaCelestialSovereignUltraPrimeInfinityPlusPlusPlus",
                     omegaCelestialEnabled = true,
                     omegaCelestialUltraEnabled = true,
                     omegaCelestialSovereignEnabled = true,
@@ -3521,17 +3070,7 @@ public class CardPortalBFFController : ControllerBase
                         "OC-Prime", "OC-Ultra", "OC-Sovereign", "OC-Infinity", "OC-Quantum", "OC-Military", "OC-Universal"
                     },
                     timestamp = lickTimestamp,
-                    signature = lickSignature,
-                    uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
-                    sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
+                    signature = lickSignature
                 },
 
                 // Cross-Module Integration Status - Omega Celestial Sovereign
@@ -3806,7 +3345,12 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { status = "unknown", steps = new object[] { } });
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "PRODUCTION_WORKFLOW_STATUS_UPSTREAM_ERROR",
+                    source = "KoreCardAPI",
+                    correlationId = GetCorrelationId()
+                });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -3878,7 +3422,12 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { status = "unknown", trackingNumber = trackingNumber });
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "DELIVERY_STATUS_UPSTREAM_ERROR",
+                    source = "KoreCardAPI",
+                    correlationId = GetCorrelationId()
+                });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -3915,12 +3464,11 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new {
-                    workflowStates = new object[] { },
-                    pairingExceptions = new object[] { },
-                    stuckDeliveries = new object[] { },
-                    reconciliationMismatches = new object[] { },
-                    activeAlerts = new object[] { }
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "OPS_CENTER_UPSTREAM_ERROR",
+                    source = "KorePulseAPI",
+                    correlationId = GetCorrelationId()
                 });
             }
 
@@ -4000,7 +3548,12 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { balances = new object[] { }, totalLiquidity = 0m });
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "TREASURY_LIQUIDITY_UPSTREAM_ERROR",
+                    source = "KoreTreasuryAPI",
+                    correlationId = GetCorrelationId()
+                });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -4037,7 +3590,12 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { rails = new object[] { } });
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "SETTLEMENT_RAILS_UPSTREAM_ERROR",
+                    source = "SettlementAPI",
+                    correlationId = GetCorrelationId()
+                });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -4055,250 +3613,160 @@ public class CardPortalBFFController : ControllerBase
     /// Supports military-grade security, LICK/UV authentication, and cross-module integration.
     /// </summary>
     [HttpGet("bff/passport/omniversal")]
-    [AllowAnonymous]
+    [NonAction]
+    [Authorize]
     public async Task<IActionResult> GetOmniversalPassport()
     {
+        var correlationId = Request.Headers["X-Correlation-ID"].FirstOrDefault();
+        correlationId = string.IsNullOrWhiteSpace(correlationId)
+            ? Guid.NewGuid().ToString()
+            : correlationId;
+        Response.Headers["X-Correlation-ID"] = correlationId;
+
+        var userEmail = GetEmailFromClaims();
+        if (string.IsNullOrWhiteSpace(userEmail))
+        {
+            return Unauthorized(new
+            {
+                error = "USER_EMAIL_CLAIM_REQUIRED",
+                source = "CardManagementPortal",
+                correlationId
+            });
+        }
+
+        var currentSource = "KoreIDAPI";
         try
         {
-            var userEmail = GetEmailFromClaims();
-            if (string.IsNullOrEmpty(userEmail))
+            var escapedEmail = Uri.EscapeDataString(userEmail);
+            var koreIdClient = CreateAuthenticatedClient("KoreIDAPI");
+            var koreNationClient = CreateAuthenticatedClient("KoreNationAPI");
+
+            using var identityResponse = await koreIdClient.GetAsync(
+                $"/api/identity/{escapedEmail}",
+                HttpContext.RequestAborted);
+            if (!identityResponse.IsSuccessStatusCode)
             {
-                userEmail = "bryan@korenet.cloud"; // Default for portal access
+                _logger.LogWarning(
+                    "Identity evidence request failed. CorrelationId={CorrelationId} Source={Source} StatusCode={StatusCode}",
+                    correlationId,
+                    currentSource,
+                    identityResponse.StatusCode);
+                return StatusCode((int)identityResponse.StatusCode, new
+                {
+                    error = "IDENTITY_UPSTREAM_ERROR",
+                    source = currentSource,
+                    correlationId
+                });
             }
 
-            // Try to fetch identity and sovereign status from services
-            JsonElement? identity = null;
-            JsonElement? sovereign = null;
-
-            try
+            var identityContent = await identityResponse.Content.ReadAsStringAsync(HttpContext.RequestAborted);
+            using var identityDocument = JsonDocument.Parse(identityContent);
+            if (identityDocument.RootElement.ValueKind != JsonValueKind.Object)
             {
-                var koreIdClient = _httpClientFactory.CreateClient("KoreIDAPI");
-                var koreNationClient = _httpClientFactory.CreateClient("KoreNationAPI");
-
-                var identityTask = koreIdClient.GetAsync($"/api/identity/{Uri.EscapeDataString(userEmail)}");
-                var sovereignTask = koreNationClient.GetAsync($"/api/sovereign/status/{Uri.EscapeDataString(userEmail)}");
-
-                await Task.WhenAll(identityTask, sovereignTask);
-
-                var identityResponse = await identityTask;
-                var sovereignResponse = await sovereignTask;
-
-                if (identityResponse.IsSuccessStatusCode)
+                _logger.LogError(
+                    "Identity evidence response was not a JSON object. CorrelationId={CorrelationId} Source={Source}",
+                    correlationId,
+                    currentSource);
+                return StatusCode(StatusCodes.Status502BadGateway, new
                 {
-                    var identityContent = await identityResponse.Content.ReadAsStringAsync();
-                    identity = JsonSerializer.Deserialize<JsonElement>(identityContent);
-                }
-
-                if (sovereignResponse.IsSuccessStatusCode)
-                {
-                    var sovereignContent = await sovereignResponse.Content.ReadAsStringAsync();
-                    sovereign = JsonSerializer.Deserialize<JsonElement>(sovereignContent);
-                }
+                    error = "IDENTITY_UPSTREAM_INVALID_RESPONSE",
+                    source = currentSource,
+                    correlationId
+                });
             }
-            catch (Exception ex)
+            var identity = identityDocument.RootElement.Clone();
+
+            currentSource = "KoreNationAPI";
+            using var sovereignResponse = await koreNationClient.GetAsync(
+                $"/api/sovereign/status/{escapedEmail}",
+                HttpContext.RequestAborted);
+            if (!sovereignResponse.IsSuccessStatusCode)
             {
-                _logger.LogWarning(ex, "Failed to fetch identity/sovereign data from services, using defaults");
+                _logger.LogWarning(
+                    "Sovereign evidence request failed. CorrelationId={CorrelationId} Source={Source} StatusCode={StatusCode}",
+                    correlationId,
+                    currentSource,
+                    sovereignResponse.StatusCode);
+                return StatusCode((int)sovereignResponse.StatusCode, new
+                {
+                    error = "SOVEREIGN_UPSTREAM_ERROR",
+                    source = currentSource,
+                    correlationId
+                });
             }
 
-            // Generate LICK/UV authentication signatures
-            var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var passportId = $"KORE-PASS-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
-            var lickSignature = $"LICK-PASSPORT-{passportId}-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
-
-            var passport = new
+            var sovereignContent = await sovereignResponse.Content.ReadAsStringAsync(HttpContext.RequestAborted);
+            using var sovereignDocument = JsonDocument.Parse(sovereignContent);
+            if (sovereignDocument.RootElement.ValueKind != JsonValueKind.Object)
             {
-                // Passport Identity
-                passportId = passportId,
-                passportKoreId = passportId,
-                email = userEmail,
-                holderKoreId = userEmail,
-
-                // Identity Information
-                identity = identity.HasValue ? (object)identity.Value : new
+                _logger.LogError(
+                    "Sovereign evidence response was not a JSON object. CorrelationId={CorrelationId} Source={Source}",
+                    correlationId,
+                    currentSource);
+                return StatusCode(StatusCodes.Status502BadGateway, new
                 {
-                    koreId = userEmail,
-                    verified = true,
-                    verificationLevel = "omniversal",
-                    biometricEnabled = true,
-                    mfaEnabled = true
-                },
+                    error = "SOVEREIGN_UPSTREAM_INVALID_RESPONSE",
+                    source = currentSource,
+                    correlationId
+                });
+            }
+            var sovereign = sovereignDocument.RootElement.Clone();
 
-                // Sovereign Status
-                sovereign = sovereign.HasValue ? (object)sovereign.Value : new
+            return Ok(new
+            {
+                correlationId,
+                sources = new
                 {
-                    status = "ACTIVE",
-                    sovereignType = "world_expert_omniversal_military_global_sovereign",
-                    jurisdiction = "global",
-                    level = "PrimeSovereignInfinityPlusPlusPlus"
+                    identity = "KoreIDAPI",
+                    sovereign = "KoreNationAPI"
                 },
-
-                // Passport Classification
-                classification = new
-                {
-                    type = "omniversal",
-                    level = "world_expert_military_global_sovereign",
-                    tier = "symbolic_universal_omniversal",
-                    clearance = "top_secret_cosmic",
-                    accessLevel = "unlimited"
-                },
-
-                // Universal Access Permissions
-                universalAccess = new
-                {
-                    // Core Financial
-                    cards = true,
-                    vaults = true,
-                    banking = true,
-                    crypto = true,
-                    treasury = true,
-
-                    // Governance & Compliance
-                    governance = true,
-                    compliance = true,
-                    audit = true,
-
-                    // Infrastructure
-                    escrow = true,
-                    oracle = true,
-                    router = true,
-                    pulse = true,
-                    nation = true,
-
-                    // Advanced Features
-                    blockchain = true,
-                    smartContracts = true,
-                    atomicSwap = true,
-                    crossChain = true,
-
-                    // Expert Systems
-                    koreNow = true,
-                    koreHQ = true,
-                    koreSafe = true,
-                    koreGuard = true,
-                    sentinel = true,
-
-                    // Settlement & Payments
-                    settlement = true,
-                    ull = true,
-                    balk = true,
-                    swift = true,
-                    sepa = true,
-
-                    // Identity & Verification
-                    koreId = true,
-                    biometric = true,
-                    kyc = true,
-                    aml = true
-                },
-
-                // Security Features - Omega Celestial Sovereign Level
-                security = new
-                {
-                    omegaSecurityLevel = "OmegaCelestialSovereignUltraPrimeInfinityPlusPlusPlus",
-                    omegaCelestialEnabled = true,
-                    omegaCelestialUltraEnabled = true,
-                    omegaCelestialSovereignEnabled = true,
-                    omegaCelestialPrimeEnabled = true,
-                    quantumSecurityEnabled = true,
-                    quantumEntanglementEnabled = true,
-                    militaryGradeEncryption = true,
-                    sovereignAccessEnabled = true,
-                    omniversalAccessEnabled = true,
-                    zeroTrustEnabled = true,
-                    biometricAuthEnabled = true,
-                    mfaRequired = true,
-                    aiPoweredSecurity = true
-                },
-
-                // LICK/UV Authentication - Omega Celestial Sovereign with ALL variants
-                lickAuthentication = new
-                {
-                    enabled = true,
-                    level = "OmegaCelestialSovereign",
-                    variants = new[] {
-                        // Core LICK variants
-                        "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
-                        // Quantum variants
-                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime",
-                        // Universal variants
-                        "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust",
-                        // Omega Celestial variants
-                        "omega-celestial-ultra", "omega-celestial-prime", "omega-celestial-sovereign",
-                        "omega-celestial-infinity", "omega-celestial-quantum", "omega-celestial-military",
-                        // Sovereign variants
-                        "sovereign-prime", "sovereign-ultra", "sovereign-infinity", "sovereign-omniversal"
-                    },
-                    uvVariants = new[] {
-                        "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign",
-                        "UV-Celestial", "UV-Omega", "UV-Infinity", "UV-Universal", "UV-Zero-Trust", "UV-Biometric"
-                    },
-                    omegaCelestialVariants = new[] {
-                        "OC-Prime", "OC-Ultra", "OC-Sovereign", "OC-Infinity", "OC-Quantum", "OC-Military", "OC-Universal"
-                    },
-                    timestamp = lickTimestamp,
-                    signature = lickSignature,
-                    uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
-                    sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
-                },
-
-                // Cross-Module Integration - Omega Celestial Sovereign
-                integration = new
-                {
-                    koreRouter = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", priceFeeds = true, omegaCelestial = true },
-                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true, omegaCelestial = true },
-                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true, omegaCelestial = true },
-                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    balkLedger = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    koreGuard = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    koreSafe = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    koreHQ = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    visaDirect = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    mastercardSend = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    swiftBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    sepaBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true }
-                },
-
-                // Passport Validity
-                validity = new
-                {
-                    issuedAt = DateTime.UtcNow,
-                    expiresAt = DateTime.UtcNow.AddYears(10),
-                    status = "ACTIVE",
-                    renewable = true
-                },
-
-                // Capabilities
-                capabilities = new
-                {
-                    maxTransactionLimit = decimal.MaxValue,
-                    dailyLimit = decimal.MaxValue,
-                    currencies = new[] { "USD", "EUR", "GBP", "ZAR", "BTC", "ETH", "USDT", "USDC" },
-                    networks = new[] { "Visa", "Mastercard", "Amex", "Swift", "SEPA", "Blockchain" },
-                    jurisdictions = new[] { "ALL" }
-                },
-
-                timestamp = DateTime.UtcNow
-            };
-
-            return Ok(passport);
+                identity,
+                sovereign,
+                timestampUtc = DateTime.UtcNow,
+                evidenceProvided = true
+            });
         }
-        catch (Exception ex)
+        catch (JsonException ex)
         {
-            _logger.LogError(ex, "Error fetching omniversal passport");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            _logger.LogError(
+                ex,
+                "Passport evidence response contained malformed JSON. CorrelationId={CorrelationId} Source={Source}",
+                correlationId,
+                currentSource);
+            return StatusCode(StatusCodes.Status502BadGateway, new
+            {
+                error = "UPSTREAM_INVALID_JSON",
+                source = currentSource,
+                correlationId
+            });
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogError(
+                ex,
+                "Passport evidence upstream request failed. CorrelationId={CorrelationId} Source={Source}",
+                correlationId,
+                currentSource);
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                error = "UPSTREAM_UNAVAILABLE",
+                source = currentSource,
+                correlationId
+            });
+        }
+        catch (TaskCanceledException ex)
+        {
+            _logger.LogError(
+                ex,
+                "Passport evidence upstream request timed out. CorrelationId={CorrelationId} Source={Source}",
+                correlationId,
+                currentSource);
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                error = "UPSTREAM_TIMEOUT",
+                source = currentSource,
+                correlationId
+            });
         }
     }
 
@@ -4508,7 +3976,8 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/orchestration/settings")]
-    [AllowAnonymous]
+    [NonAction]
+    [Authorize]
     public async Task<IActionResult> GetOrchestrationSettings()
     {
         try
@@ -4519,11 +3988,10 @@ public class CardPortalBFFController : ControllerBase
                 userEmail = "bryan@korenet.cloud"; // Default for portal access
             }
 
-            // Generate LICK timestamp and signature for enhanced security
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var lickSignature = $"LICK-ORCH-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
+            var lickSignature = SignPayload(
+                new { holderKoreId = userEmail, context = "orchestration-settings", timestamp = lickTimestamp },
+                lickTimestamp);
 
             return Ok(new
             {
@@ -4584,7 +4052,6 @@ public class CardPortalBFFController : ControllerBase
                 // Security Features - Omega Celestial Sovereign Level
                 security = new
                 {
-                    omegaSecurityLevel = "OmegaCelestialSovereignUltraPrimeInfinityPlusPlusPlus",
                     omegaCelestialEnabled = true,
                     omegaCelestialUltraEnabled = true,
                     omegaCelestialSovereignEnabled = true,
@@ -4628,17 +4095,7 @@ public class CardPortalBFFController : ControllerBase
                         "OC-Prime", "OC-Ultra", "OC-Sovereign", "OC-Infinity", "OC-Quantum", "OC-Military", "OC-Universal"
                     },
                     timestamp = lickTimestamp,
-                    signature = lickSignature,
-                    uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
-                    sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
+                    signature = lickSignature
                 },
 
                 // Cross-Module Integration Status - Omega Celestial Sovereign
@@ -4706,7 +4163,8 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/cardportal-orchestration/execute")]
-    [AllowAnonymous]
+    [NonAction]
+    [Authorize]
     public async Task<IActionResult> ExecuteOrchestration([FromBody] JsonElement request)
     {
         try
@@ -4714,38 +4172,25 @@ public class CardPortalBFFController : ControllerBase
             var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
-                userEmail = "bryan@korenet.cloud"; // Default for portal access
+                return Unauthorized(new { error = "USER_IDENTITY_REQUIRED" });
             }
 
-            // Generate LICK timestamp and signature for enhanced security
-            var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var lickSignature = $"LICK-ORCH-EXEC-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
-            var orchestrationId = $"KORE-ORCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
+            var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+            if (!request.TryGetProperty("orchestrationType", out var orchestrationType)
+                || string.IsNullOrWhiteSpace(orchestrationType.GetString()))
+            {
+                return BadRequest(new { error = "ORCHESTRATION_TYPE_REQUIRED" });
+            }
 
             var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
 
             var orchestrationRequest = new
             {
-                orchestrationId = orchestrationId,
+                correlationId,
+                causationId = Request.Headers["X-Causation-Id"].FirstOrDefault(),
                 email = userEmail,
-                orchestrationType = request.TryGetProperty("orchestrationType", out var ot) ? ot.GetString() : "comprehensive",
-                parameters = request.TryGetProperty("parameters", out var p) ? p : default,
-                militaryGrade = true,
-                omniversal = true,
-                crossModuleIntegration = true,
-                omegaSecurityLevel = "PrimeSovereignInfinityPlusPlusPlus",
-                lickAuthentication = new
-                {
-                    enabled = true,
-                    variants = new[] { "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0" },
-                    timestamp = lickTimestamp,
-                    signature = lickSignature,
-                    uvSignature = uvSignature,
-                    sentinelTrace = sentinelTrace
-                },
-                timestamp = DateTime.UtcNow
+                orchestrationType = orchestrationType.GetString(),
+                parameters = request.TryGetProperty("parameters", out var parameters) ? parameters : default
             };
 
             var response = await orchestratorClient.PostAsync(
@@ -4760,46 +4205,17 @@ public class CardPortalBFFController : ControllerBase
                 return Content(result, "application/json");
             }
 
-            await LogAuditEvent("ORCHESTRATION_EXECUTED", userEmail, $"Type: {orchestrationRequest.orchestrationType}");
-
-            return Ok(new
+            var errorBody = await response.Content.ReadAsStringAsync();
+            _logger.LogError(
+                "Orchestration rejected. CorrelationId={CorrelationId} StatusCode={StatusCode}",
+                correlationId,
+                response.StatusCode);
+            return StatusCode((int)response.StatusCode, new
             {
-                success = true,
-                orchestrationId = orchestrationId,
-                email = userEmail,
-                orchestrationType = orchestrationRequest.orchestrationType,
-                status = "Executed",
-                militaryGradeIntegration = true,
-                crossModuleCoordination = true,
-                aiPoweredOptimization = true,
-                realTimeMonitoring = true,
-                modules = new[] { "KoreRouter", "KoreOracle", "KoreVault", "KoreID", "Escrow", "Blockchain", "KoreNow", "KorePulse", "KoreGuard", "KoreSettlement", "KoreTreasury", "KoreCompliance", "KoreGovernance", "KoreHQ", "KoreNation" },
-                security = new
-                {
-                    omegaSecurityLevel = "PrimeSovereignInfinityPlusPlusPlus",
-                    omegaCelestialUltraEnabled = true,
-                    quantumSecurityEnabled = true,
-                    militaryGradeEncryption = true
-                },
-                lickAuthentication = new
-                {
-                    enabled = true,
-                    variants = new[] { "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0" },
-                    timestamp = lickTimestamp,
-                    signature = lickSignature,
-                    uvSignature = uvSignature,
-                    sentinelTrace = sentinelTrace
-                },
-                integration = new
-                {
-                    ullBroadcast = true,
-                    balkLedger = true,
-                    coreLedger = true,
-                    fabricData = true,
-                    allBridges = true,
-                    allSmartContracts = true
-                },
-                timestamp = DateTime.UtcNow
+                error = "ORCHESTRATION_REJECTED",
+                correlationId,
+                source = "KoreOrchestratorAPI",
+                details = errorBody
             });
         }
         catch (Exception ex)
@@ -4830,16 +4246,12 @@ public class CardPortalBFFController : ControllerBase
                 return Unauthorized(new { error = "User email not found in token" });
             }
 
-            var routerClient = _httpClientFactory.CreateClient("KoreRouterAPI");
+            var routerClient = CreateAuthenticatedClient("KoreRouterAPI");
 
             var routingRequest = new
             {
                 email = userEmail,
-                routingData = request.TryGetProperty("routingData", out var rd) ? rd : default,
-                aiPowered = true,
-                loadBalancing = true,
-                failoverEnabled = true,
-                timestamp = DateTime.UtcNow
+                routingData = request.TryGetProperty("routingData", out var rd) ? rd : default
             };
 
             var response = await routerClient.PostAsync(
@@ -4847,26 +4259,16 @@ public class CardPortalBFFController : ControllerBase
                 new StringContent(JsonSerializer.Serialize(routingRequest), Encoding.UTF8, "application/json")
             );
 
-            if (response.IsSuccessStatusCode)
+            var relayResult = await RelayUpstreamResponseAsync(
+                response,
+                "KoreRouterAPI",
+                "INTELLIGENT_ROUTING_FAILED",
+                HttpContext.RequestAborted);
+            if (relayResult is ContentResult)
             {
                 await LogAuditEvent("INTELLIGENT_ROUTING", userEmail, "AI-powered routing executed");
-                var result = await response.Content.ReadAsStringAsync();
-                return Content(result, "application/json");
             }
-
-            return Ok(new
-            {
-                success = true,
-                routingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                email = userEmail,
-                status = "Routed",
-                aiPoweredRouting = true,
-                intelligentFailover = true,
-                loadBalancing = true,
-                performanceMonitoring = true,
-                optimalRoute = new { provider = "KoreRouter", latency = "12ms", reliability = "99.99%" },
-                timestamp = DateTime.UtcNow
-            });
+            return relayResult;
         }
         catch (Exception ex)
         {
@@ -4896,7 +4298,7 @@ public class CardPortalBFFController : ControllerBase
                 return Unauthorized(new { error = "User email not found in token" });
             }
 
-            var oracleClient = _httpClientFactory.CreateClient("KoreOracleAPI");
+            var oracleClient = CreateAuthenticatedClient("KoreOracleAPI");
 
             var enrichmentRequest = new
             {
@@ -4911,25 +4313,16 @@ public class CardPortalBFFController : ControllerBase
                 new StringContent(JsonSerializer.Serialize(enrichmentRequest), Encoding.UTF8, "application/json")
             );
 
-            if (response.IsSuccessStatusCode)
+            var relayResult = await RelayUpstreamResponseAsync(
+                response,
+                "KoreOracleAPI",
+                "ORACLE_ENRICHMENT_FAILED",
+                HttpContext.RequestAborted);
+            if (relayResult is ContentResult)
             {
                 await LogAuditEvent("ORACLE_ENRICHMENT", userEmail, "Data enrichment executed");
-                var result = await response.Content.ReadAsStringAsync();
-                return Content(result, "application/json");
             }
-
-            return Ok(new
-            {
-                success = true,
-                enrichmentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                email = userEmail,
-                status = "Enriched",
-                dataEnrichment = true,
-                attestationServices = true,
-                priceFeeds = new { btcUsd = 97500.00, ethUsd = 3650.00, eurUsd = 1.0523 },
-                externalValidation = true,
-                timestamp = DateTime.UtcNow
-            });
+            return relayResult;
         }
         catch (Exception ex)
         {
@@ -4959,16 +4352,13 @@ public class CardPortalBFFController : ControllerBase
                 return Unauthorized(new { error = "User email not found in token" });
             }
 
-            var koreIdClient = _httpClientFactory.CreateClient("KoreIDAPI");
+            var koreIdClient = CreateAuthenticatedClient("KoreIDAPI");
 
             var passportRequest = new
             {
                 email = userEmail,
-                biometricRequired = request.TryGetProperty("biometricRequired", out var br) && br.GetBoolean(),
-                sovereignType = "WorldExpert",
-                militaryGrade = true,
-                omniversalCapabilities = true,
-                timestamp = DateTime.UtcNow
+                koreId = request.TryGetProperty("koreId", out var koreId) ? koreId.GetString() : null,
+                biometricRequired = request.TryGetProperty("biometricRequired", out var br) && br.GetBoolean()
             };
 
             var response = await koreIdClient.PostAsync(
@@ -4976,27 +4366,16 @@ public class CardPortalBFFController : ControllerBase
                 new StringContent(JsonSerializer.Serialize(passportRequest), Encoding.UTF8, "application/json")
             );
 
-            if (response.IsSuccessStatusCode)
+            var relayResult = await RelayUpstreamResponseAsync(
+                response,
+                "KoreIDAPI",
+                "PASSPORT_ISSUANCE_FAILED",
+                HttpContext.RequestAborted);
+            if (relayResult is ContentResult)
             {
                 await LogAuditEvent("SOVEREIGN_PASSPORT_ISSUED", userEmail, "Sovereign passport issued");
-                var result = await response.Content.ReadAsStringAsync();
-                return Content(result, "application/json");
             }
-
-            return Ok(new
-            {
-                success = true,
-                passportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                email = userEmail,
-                status = "Issued",
-                worldExpertStatus = true,
-                militaryGradeAccess = true,
-                universalRights = true,
-                omniversalCapabilities = true,
-                verifiableCredentials = new[] { "WorldExpert", "MilitaryGrade", "Sovereign", "Universal" },
-                expiresAt = DateTime.UtcNow.AddYears(10),
-                timestamp = DateTime.UtcNow
-            });
+            return relayResult;
         }
         catch (Exception ex)
         {
@@ -5026,7 +4405,7 @@ public class CardPortalBFFController : ControllerBase
                 return Unauthorized(new { error = "User email not found in token" });
             }
 
-            var escrowClient = _httpClientFactory.CreateClient("EscrowAPI");
+            var escrowClient = CreateAuthenticatedClient("EscrowAPI");
 
             var escrowRequest = new
             {
@@ -5046,32 +4425,16 @@ public class CardPortalBFFController : ControllerBase
                 new StringContent(JsonSerializer.Serialize(escrowRequest), Encoding.UTF8, "application/json")
             );
 
-            if (response.IsSuccessStatusCode)
+            var relayResult = await RelayUpstreamResponseAsync(
+                response,
+                "EscrowAPI",
+                "ESCROW_CREATION_FAILED",
+                HttpContext.RequestAborted);
+            if (relayResult is ContentResult)
             {
                 await LogAuditEvent("ESCROW_CREATED", userEmail, $"Amount: {escrowRequest.amount} {escrowRequest.currency}");
-                var result = await response.Content.ReadAsStringAsync();
-                return Content(result, "application/json");
             }
-
-            var escrowId = $"ESCROW-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            return Ok(new
-            {
-                success = true,
-                escrowId = escrowId,
-                escrowAddress = string.Empty,  // No fake address - must come from real escrow contract deployment
-                email = userEmail,
-                status = "Created",
-                multiSigSupport = escrowRequest.requireMultiSig,
-                consensusValidation = true,
-                auditTrail = true,
-                network = escrowRequest.network,
-                amount = escrowRequest.amount,
-                currency = escrowRequest.currency,
-                releaseConditions = escrowRequest.releaseConditions,
-                requiredSigners = 2,
-                disputeWindow = "24h",
-                timestamp = DateTime.UtcNow
-            });
+            return relayResult;
         }
         catch (Exception ex)
         {
@@ -5100,35 +4463,13 @@ public class CardPortalBFFController : ControllerBase
                 return Unauthorized(new { error = "User email not found in token" });
             }
 
-            var blockchainClient = _httpClientFactory.CreateClient("BlockchainAPI");
+            var blockchainClient = CreateAuthenticatedClient("BlockchainAPI");
             var response = await blockchainClient.GetAsync("/api/blockchain/status");
-
-            if (response.IsSuccessStatusCode)
-            {
-                var result = await response.Content.ReadAsStringAsync();
-                return Content(result, "application/json");
-            }
-
-            return Ok(new
-            {
-                success = true,
-                email = userEmail,
-                status = "Operational",
-                multiChainSupport = true,
-                smartContractValidation = true,
-                consensusRequired = true,
-                realTimeStatus = true,
-                networks = new object[]
-                {
-                    new { name = "Ethereum", status = "Active", blockHeight = 21350000, fee = "25 gwei" },
-                    new { name = "Bitcoin", status = "Active", blockHeight = 875000, fee = "15 sat/vB" },
-                    new { name = "Polygon", status = "Active", blockHeight = 65000000, fee = "50 gwei" },
-                    new { name = "Solana", status = "Active", blockHeight = 300000000, fee = "0.00001 SOL" },
-                    new { name = "BNB Chain", status = "Active", blockHeight = 45000000, fee = "3 gwei" },
-                    new { name = "Tron", status = "Active", blockHeight = 68000000, fee = "420 sun" }
-                },
-                timestamp = DateTime.UtcNow
-            });
+            return await RelayUpstreamResponseAsync(
+                response,
+                "BlockchainAPI",
+                "BLOCKCHAIN_STATUS_FAILED",
+                HttpContext.RequestAborted);
         }
         catch (Exception ex)
         {
@@ -5158,7 +4499,7 @@ public class CardPortalBFFController : ControllerBase
                 return Unauthorized(new { error = "User email not found in token" });
             }
 
-            var koreNowClient = _httpClientFactory.CreateClient("KoreNowAPI");
+            var koreNowClient = CreateAuthenticatedClient("KoreNowAPI");
 
             var instantRequest = new
             {
@@ -5175,26 +4516,16 @@ public class CardPortalBFFController : ControllerBase
                 new StringContent(JsonSerializer.Serialize(instantRequest), Encoding.UTF8, "application/json")
             );
 
-            if (response.IsSuccessStatusCode)
+            var relayResult = await RelayUpstreamResponseAsync(
+                response,
+                "KoreNowAPI",
+                "KORENOW_INSTANT_FAILED",
+                HttpContext.RequestAborted);
+            if (relayResult is ContentResult)
             {
                 await LogAuditEvent("KORENOW_INSTANT", userEmail, "Instant processing executed");
-                var result = await response.Content.ReadAsStringAsync();
-                return Content(result, "application/json");
             }
-
-            return Ok(new
-            {
-                success = true,
-                transactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                email = userEmail,
-                status = "Processed",
-                instantProcessing = true,
-                criticalPriority = true,
-                fastTrackValidation = true,
-                crossModuleCoordination = true,
-                processingTime = "47ms",
-                timestamp = DateTime.UtcNow
-            });
+            return relayResult;
         }
         catch (Exception ex)
         {
@@ -5250,7 +4581,8 @@ public class CardPortalBFFController : ControllerBase
 
             return Ok(new
             {
-                success = true,
+                correlationId = GetCorrelationId(),
+                source = "ServiceHealthProbes",
                 email = userEmail,
                 status = healthyCount >= totalCount * 0.9 ? "Operational" : healthyCount >= totalCount * 0.7 ? "Degraded" : "Critical",
                 services = services,
@@ -5261,8 +4593,6 @@ public class CardPortalBFFController : ControllerBase
                     degraded = totalCount - healthyCount,
                     healthPercentage = Math.Round((double)healthyCount / totalCount * 100, 1)
                 },
-                militaryGradeIntegration = true,
-                omniversalAccess = true,
                 timestamp = DateTime.UtcNow
             });
         }
@@ -5313,26 +4643,11 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new
+                return StatusCode((int)response.StatusCode, new
                 {
-                    email = userEmail,
-                    universalAccess = new
-                    {
-                        cards = true,
-                        vaults = true,
-                        banking = true,
-                        crypto = true,
-                        treasury = false,
-                        governance = false,
-                        compliance = false,
-                        escrow = true,
-                        oracle = false,
-                        router = true,
-                        pulse = true,
-                        nation = false
-                    },
-                    symbolicPassport = true,
-                    militaryGrade = false
+                    error = "UNIVERSAL_ACCESS_UPSTREAM_ERROR",
+                    source = "KoreIDAPI",
+                    correlationId = GetCorrelationId()
                 });
             }
 
@@ -5437,7 +4752,7 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { status = "unavailable", blocks = 0, transactions = 0, peers = 0 });
+                return StatusCode((int)response.StatusCode, new { error = "BLOCKCHAIN_EXPERT_UPSTREAM_ERROR", source = "BlockchainAPI", correlationId = GetCorrelationId() });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -5475,7 +4790,7 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { status = "unavailable", quantumReady = false, entanglementActive = false });
+                return StatusCode((int)response.StatusCode, new { error = "QUANTUM_EXPERT_UPSTREAM_ERROR", source = "QuantumAPI", correlationId = GetCorrelationId() });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -5513,7 +4828,7 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { realtime = false, latency = 0, throughput = 0 });
+                return StatusCode((int)response.StatusCode, new { error = "KORENOW_EXPERT_UPSTREAM_ERROR", source = "KoreNowAPI", correlationId = GetCorrelationId() });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -5551,7 +4866,7 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { secured = false, locks = 0, escrows = 0 });
+                return StatusCode((int)response.StatusCode, new { error = "PAYLOCKX_EXPERT_UPSTREAM_ERROR", source = "PayLockXAPI", correlationId = GetCorrelationId() });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -5589,7 +4904,7 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { riskScore = 0, alerts = new object[] { }, blocked = 0 });
+                return StatusCode((int)response.StatusCode, new { error = "FRAUD_EXPERT_UPSTREAM_ERROR", source = "FraudDetectionAPI", correlationId = GetCorrelationId() });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -5750,7 +5065,7 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/bonds/settings")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> GetBondSettings()
     {
         try
@@ -5758,178 +5073,35 @@ public class CardPortalBFFController : ControllerBase
             var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
-                userEmail = "bryan@korenet.cloud"; // Default for portal access
+                return Unauthorized(new { error = "USER_IDENTITY_REQUIRED" });
             }
 
-            // Generate LICK timestamp and signature for enhanced security
-            var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var lickSignature = $"LICK-BOND-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
-
-            return Ok(new
+            var client = CreateAuthenticatedClient("GovernanceAPI");
+            using var response = await client.GetAsync(
+                $"/api/bonds/settings?email={Uri.EscapeDataString(userEmail)}");
+            if (!response.IsSuccessStatusCode)
             {
-                holderKoreId = userEmail,
-                bondStatus = "ACTIVE",
-
-                // Supported Bond Types
-                bondTypes = new[]
+                return StatusCode((int)response.StatusCode, new
                 {
-                    new { type = "corporate", description = "Corporate Bonds", enabled = true, minAmount = 10000m, maxAmount = 10000000000m },
-                    new { type = "government", description = "Government Bonds", enabled = true, minAmount = 1000m, maxAmount = 100000000000m },
-                    new { type = "municipal", description = "Municipal Bonds", enabled = true, minAmount = 5000m, maxAmount = 50000000000m },
-                    new { type = "treasury", description = "Treasury Bonds", enabled = true, minAmount = 100m, maxAmount = 100000000000m },
-                    new { type = "sovereign", description = "Sovereign Bonds", enabled = true, minAmount = 100000m, maxAmount = 1000000000000m },
-                    new { type = "convertible", description = "Convertible Bonds", enabled = true, minAmount = 10000m, maxAmount = 5000000000m },
-                    new { type = "zero_coupon", description = "Zero Coupon Bonds", enabled = true, minAmount = 1000m, maxAmount = 10000000000m },
-                    new { type = "callable", description = "Callable Bonds", enabled = true, minAmount = 10000m, maxAmount = 10000000000m }
-                },
+                    error = "BOND_SETTINGS_UNAVAILABLE",
+                    source = "GovernanceAPI",
+                    statusCode = (int)response.StatusCode
+                });
+            }
 
-                // Supported Currencies
-                currencies = new[] { "USD", "EUR", "GBP", "ZAR", "CHF", "JPY", "AUD", "CAD", "SGD", "AED" },
+            var payload = await response.Content.ReadAsStringAsync();
+            using var document = JsonDocument.Parse(payload);
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                return StatusCode(502, new { error = "BOND_SETTINGS_SCHEMA_INVALID", source = "GovernanceAPI" });
+            }
 
-                // Enhanced Limits with Military-Grade Controls
-                limits = new
-                {
-                    minIssuanceAmount = 1000m,
-                    maxIssuanceAmount = 1000000000000m,
-                    minMaturityDays = 30,
-                    maxMaturityYears = 100,
-                    minInterestRate = 0.0m,
-                    maxInterestRate = 50.0m
-                },
-
-                // Interest Rate Configuration
-                interestRates = new
-                {
-                    fixedRate = new { enabled = true, minRate = 0.0m, maxRate = 25.0m },
-                    floatingRate = new { enabled = true, benchmark = "SOFR", spread = 0.5m },
-                    zeroCoupon = new { enabled = true, discountRate = true }
-                },
-
-                // Maturity Options
-                maturityOptions = new
-                {
-                    shortTerm = new { enabled = true, minDays = 30, maxDays = 365 },
-                    mediumTerm = new { enabled = true, minYears = 1, maxYears = 10 },
-                    longTerm = new { enabled = true, minYears = 10, maxYears = 30 },
-                    perpetual = new { enabled = true, callable = true }
-                },
-
-                // Security Features - Omega Celestial Sovereign Level
-                security = new
-                {
-                    omegaSecurityLevel = "OmegaCelestialSovereignUltraPrimeInfinityPlusPlusPlus",
-                    omegaCelestialEnabled = true,
-                    omegaCelestialUltraEnabled = true,
-                    omegaCelestialSovereignEnabled = true,
-                    omegaCelestialPrimeEnabled = true,
-                    quantumSecurityEnabled = true,
-                    quantumEntanglementEnabled = true,
-                    militaryGradeEncryption = true,
-                    sovereignAccessEnabled = true,
-                    omniversalAccessEnabled = true,
-                    blockchainAnchoring = true,
-                    smartContractEnforcement = true,
-                    complianceVerification = true,
-                    amlScreening = true,
-                    zeroTrustEnabled = true,
-                    aiPoweredSecurity = true
-                },
-
-                // LICK/UV Authentication - Omega Celestial Sovereign with ALL variants
-                lickAuthentication = new
-                {
-                    enabled = true,
-                    level = "OmegaCelestialSovereign",
-                    variants = new[] {
-                        // Core LICK variants
-                        "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
-                        // Quantum variants
-                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime",
-                        // Universal variants
-                        "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust",
-                        // Omega Celestial variants
-                        "omega-celestial-ultra", "omega-celestial-prime", "omega-celestial-sovereign",
-                        "omega-celestial-infinity", "omega-celestial-quantum", "omega-celestial-military",
-                        // Sovereign variants
-                        "sovereign-prime", "sovereign-ultra", "sovereign-infinity", "sovereign-omniversal"
-                    },
-                    uvVariants = new[] {
-                        "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign",
-                        "UV-Celestial", "UV-Omega", "UV-Infinity", "UV-Universal", "UV-Zero-Trust", "UV-Biometric"
-                    },
-                    omegaCelestialVariants = new[] {
-                        "OC-Prime", "OC-Ultra", "OC-Sovereign", "OC-Infinity", "OC-Quantum", "OC-Military", "OC-Universal"
-                    },
-                    timestamp = lickTimestamp,
-                    signature = lickSignature,
-                    uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
-                    sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
-                },
-
-                // Cross-Module Integration Status - Omega Celestial Sovereign
-                integration = new
-                {
-                    koreRouter = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", priceFeeds = true, omegaCelestial = true },
-                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true, omegaCelestial = true },
-                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true, omegaCelestial = true },
-                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    balkLedger = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    governanceModule = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    treasuryModule = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    complianceModule = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    koreGuard = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    koreSafe = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    koreHQ = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true }
-                },
-
-                // Bond Features
-                features = new
-                {
-                    issuance = true,
-                    trading = true,
-                    redemption = true,
-                    couponPayments = true,
-                    callableOptions = true,
-                    convertibleOptions = true,
-                    collateralization = true,
-                    tokenization = true,
-                    fractionalOwnership = true,
-                    automatedPdfGeneration = true,
-                    certificateGeneration = true,
-                    releaseCodeGeneration = true
-                },
-
-                // Notifications
-                notifications = new
-                {
-                    issuanceAlerts = true,
-                    maturityAlerts = true,
-                    couponPaymentAlerts = true,
-                    priceAlerts = true,
-                    complianceAlerts = true,
-                    deliveryMethod = "email_sms_push"
-                },
-
-                timestamp = DateTime.UtcNow
-            });
+            return Content(document.RootElement.GetRawText(), "application/json");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error fetching bond settings");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            return StatusCode(503, new { error = "BOND_SETTINGS_UNAVAILABLE", source = "GovernanceAPI" });
         }
     }
 
@@ -5944,7 +5116,7 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/bonds")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> GetBonds()
     {
         try
@@ -5952,23 +5124,41 @@ public class CardPortalBFFController : ControllerBase
             var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
-                userEmail = "bryan@korenet.cloud";
+                return Unauthorized(new { error = "USER_IDENTITY_REQUIRED" });
             }
 
-            // Return sample bonds data for portal display
-            var bonds = new[]
+            var client = CreateAuthenticatedClient("GovernanceAPI");
+            using var response = await client.GetAsync(
+                $"/api/bonds/portfolio?email={Uri.EscapeDataString(userEmail)}");
+            if (!response.IsSuccessStatusCode)
             {
-                new { id = "KORE-BOND-001", name = "KoreNet Corporate Bond A", faceValue = 1000000m, currency = "USD", interestRate = 5.5m, status = "active", issueDate = DateTime.UtcNow.AddMonths(-6), maturityDate = DateTime.UtcNow.AddYears(5) },
-                new { id = "KORE-BOND-002", name = "KoreNet Treasury Bond", faceValue = 5000000m, currency = "USD", interestRate = 4.25m, status = "active", issueDate = DateTime.UtcNow.AddMonths(-3), maturityDate = DateTime.UtcNow.AddYears(10) },
-                new { id = "KORE-BOND-003", name = "KoreNet Sovereign Bond", faceValue = 10000000m, currency = "EUR", interestRate = 3.75m, status = "active", issueDate = DateTime.UtcNow.AddMonths(-1), maturityDate = DateTime.UtcNow.AddYears(20) }
-            };
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "BOND_PORTFOLIO_UNAVAILABLE",
+                    source = "GovernanceAPI",
+                    statusCode = (int)response.StatusCode
+                });
+            }
 
-            return Ok(bonds);
+            var payload = await response.Content.ReadAsStringAsync();
+            using var document = JsonDocument.Parse(payload);
+            if (document.RootElement.ValueKind == JsonValueKind.Array)
+            {
+                return Content(document.RootElement.GetRawText(), "application/json");
+            }
+            if (document.RootElement.ValueKind == JsonValueKind.Object
+                && document.RootElement.TryGetProperty("bonds", out var bonds)
+                && bonds.ValueKind == JsonValueKind.Array)
+            {
+                return Content(bonds.GetRawText(), "application/json");
+            }
+
+            return StatusCode(502, new { error = "BOND_PORTFOLIO_SCHEMA_INVALID", source = "GovernanceAPI" });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error fetching bonds");
-            return Ok(new object[] { });
+            return StatusCode(503, new { error = "BOND_PORTFOLIO_UNAVAILABLE", source = "GovernanceAPI" });
         }
     }
 
@@ -5982,7 +5172,7 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/bonds")]
-    [AllowAnonymous]
+    [Authorize(Roles = "SuperAdmin,Operations,CorporateAdmin")]
     public async Task<IActionResult> CreateBond([FromBody] JsonElement request)
     {
         try
@@ -5990,26 +5180,40 @@ public class CardPortalBFFController : ControllerBase
             var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
-                userEmail = "bryan@korenet.cloud";
+                return Unauthorized(new { error = "USER_IDENTITY_REQUIRED" });
             }
 
-            var bondId = $"KORE-BOND-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
-
-            await LogAuditEvent("BOND_CREATED", bondId, userEmail);
-
-            return Ok(new
+            var client = CreateAuthenticatedClient("GovernanceAPI");
+            using var response = await client.PostAsync(
+                "/api/bonds/issue",
+                new StringContent(request.GetRawText(), Encoding.UTF8, "application/json"));
+            if (!response.IsSuccessStatusCode)
             {
-                success = true,
-                bondId = bondId,
-                status = "active",
-                message = "Bond created successfully",
-                timestamp = DateTime.UtcNow
-            });
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "BOND_ISSUANCE_REJECTED",
+                    source = "GovernanceAPI",
+                    statusCode = (int)response.StatusCode
+                });
+            }
+
+            var payload = await response.Content.ReadAsStringAsync();
+            if (string.IsNullOrWhiteSpace(payload))
+            {
+                return StatusCode(502, new { error = "BOND_ISSUANCE_RESPONSE_EMPTY", source = "GovernanceAPI" });
+            }
+            using var document = JsonDocument.Parse(payload);
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                return StatusCode(502, new { error = "BOND_ISSUANCE_SCHEMA_INVALID", source = "GovernanceAPI" });
+            }
+            await LogAuditEvent("BOND_ISSUANCE_ACCEPTED", "GovernanceAPI", userEmail);
+            return Content(document.RootElement.GetRawText(), "application/json");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating bond");
-            return StatusCode(500, new { error = "Internal server error" });
+            return StatusCode(503, new { error = "BOND_ISSUANCE_UNAVAILABLE", source = "GovernanceAPI" });
         }
     }
 
@@ -6022,26 +5226,15 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/bonds/custody")]
-    [AllowAnonymous]
-    public async Task<IActionResult> GetBondsCustody()
+    [Authorize]
+    public IActionResult GetBondsCustody()
     {
-        try
+        return StatusCode(StatusCodes.Status501NotImplemented, new
         {
-            return Ok(new
-            {
-                totalBonds = 3,
-                totalValue = 16000000m,
-                securityLevel = "Military-Grade",
-                custodian = "KoreNet Custody Services",
-                blockchainVerified = true,
-                lastAudit = DateTime.UtcNow.AddDays(-7)
-            });
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error fetching bonds custody");
-            return Ok(new { totalBonds = 0, totalValue = 0m, securityLevel = "Military-Grade" });
-        }
+            error = "BOND_CUSTODY_SOURCE_NOT_CONFIGURED",
+            state = "UNAVAILABLE",
+            valuesProvided = false
+        });
     }
 
     /// <summary>
@@ -6053,19 +5246,16 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/bonds/redemption")]
-    [AllowAnonymous]
-    public async Task<IActionResult> GetBondsRedemption()
+    [Authorize]
+    public IActionResult GetBondsRedemption()
     {
-        try
+        return StatusCode(StatusCodes.Status501NotImplemented, new
         {
-            // Return empty array - no bonds currently eligible for redemption
-            return Ok(new object[] { });
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error fetching bonds redemption");
-            return Ok(new object[] { });
-        }
+            error = "BOND_REDEMPTION_SOURCE_NOT_CONFIGURED",
+            state = "UNAVAILABLE",
+            eligibilityProvided = false,
+            mutationPerformed = false
+        });
     }
 
     /// <summary>
@@ -6078,32 +5268,57 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/bonds/{bondId}/redeem")]
-    [AllowAnonymous]
+    [Authorize(Roles = "SuperAdmin,Operations,CorporateAdmin")]
     public async Task<IActionResult> RedeemBond(string bondId)
     {
+        if (string.IsNullOrWhiteSpace(bondId))
+        {
+            return BadRequest(new { error = "BOND_ID_REQUIRED" });
+        }
+        var userEmail = GetEmailFromClaims();
+        if (string.IsNullOrWhiteSpace(userEmail))
+        {
+            return Unauthorized(new { error = "USER_IDENTITY_REQUIRED" });
+        }
+
         try
         {
-            var userEmail = GetEmailFromClaims();
-            if (string.IsNullOrEmpty(userEmail))
+            var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+            var payload = JsonSerializer.Serialize(new
             {
-                userEmail = "bryan@korenet.cloud";
-            }
-
-            await LogAuditEvent("BOND_REDEEMED", bondId, userEmail);
-
-            return Ok(new
-            {
-                success = true,
-                bondId = bondId,
-                status = "redeemed",
-                message = "Bond redeemed successfully",
-                timestamp = DateTime.UtcNow
+                correlationId,
+                bondId,
+                requestedBy = userEmail,
+                executionMode = "propose-only",
+                executionIntentObject = new
+                {
+                    requestedAction = "PROPOSE_BOND_REDEMPTION",
+                    movesMoney = true,
+                    mutatesLedger = true,
+                    runbookConfirmationRequired = true,
+                    pnrPreflightRequired = true
+                }
             });
+            using var response = await CreateAuthenticatedClient("GovernanceAPI").PostAsync(
+                $"/api/bonds/{Uri.EscapeDataString(bondId)}/redemption-proposals",
+                new StringContent(payload, Encoding.UTF8, "application/json"));
+            var responseBody = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "BOND_REDEMPTION_PROPOSAL_REJECTED",
+                    source = "GovernanceAPI",
+                    correlationId
+                });
+            }
+            await LogAuditEvent("BOND_REDEMPTION_PROPOSED", bondId, userEmail);
+            return Content(responseBody, "application/json");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error redeeming bond");
-            return StatusCode(500, new { error = "Internal server error" });
+            _logger.LogError(ex, "Bond redemption proposal failed for {BondId}", bondId);
+            return StatusCode(503, new { error = "BOND_REDEMPTION_UNAVAILABLE", source = "GovernanceAPI" });
         }
     }
 
@@ -6116,26 +5331,15 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/bonds/statistics")]
-    [AllowAnonymous]
-    public async Task<IActionResult> GetBondsStatistics()
+    [Authorize]
+    public IActionResult GetBondsStatistics()
     {
-        try
+        return StatusCode(StatusCodes.Status501NotImplemented, new
         {
-            return Ok(new
-            {
-                totalBonds = 3,
-                totalValue = 16000000m,
-                activeBonds = 3,
-                maturedBonds = 0,
-                averageInterestRate = 4.5m,
-                currency = "USD"
-            });
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error fetching bonds statistics");
-            return Ok(new { totalBonds = 0, totalValue = 0m, activeBonds = 0, maturedBonds = 0 });
-        }
+            error = "BOND_STATISTICS_SOURCE_NOT_CONFIGURED",
+            state = "UNAVAILABLE",
+            valuesProvided = false
+        });
     }
 
     // ==================== Crypto Portal Endpoints ====================
@@ -6226,25 +5430,16 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/payment-statistics")]
-    [AllowAnonymous]
-    public async Task<IActionResult> GetPaymentStatistics()
+    [Authorize]
+    public IActionResult GetPaymentStatistics()
     {
-        try
+        return StatusCode(StatusCodes.Status501NotImplemented, new
         {
-            return Ok(new
-            {
-                totalPaymentsToday = 0,
-                totalVolumeToday = 0m,
-                pendingPayments = 0,
-                successRate = 100m,
-                currency = "USD"
-            });
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error fetching payment statistics");
-            return Ok(new { totalPaymentsToday = 0, totalVolumeToday = 0m, pendingPayments = 0, successRate = 100m });
-        }
+            error = "PAYMENT_STATISTICS_SOURCE_NOT_CONFIGURED",
+            state = "UNAVAILABLE",
+            valuesProvided = false,
+            correlationId = GetCorrelationId()
+        });
     }
 
     /// <summary>
@@ -6256,19 +5451,27 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/payment-history")]
-    [AllowAnonymous]
-    public async Task<IActionResult> GetPaymentHistory([FromQuery] int limit = 20)
+    [Authorize]
+    public IActionResult GetPaymentHistory([FromQuery] int limit = 20)
     {
-        try
+        if (limit < 1 || limit > 100)
         {
-            // Return empty array - no payment history yet
-            return Ok(new object[] { });
+            return BadRequest(new
+            {
+                error = "PAYMENT_HISTORY_LIMIT_OUT_OF_RANGE",
+                minimum = 1,
+                maximum = 100,
+                correlationId = GetCorrelationId()
+            });
         }
-        catch (Exception ex)
+
+        return StatusCode(StatusCodes.Status501NotImplemented, new
         {
-            _logger.LogError(ex, "Error fetching payment history");
-            return Ok(new object[] { });
-        }
+            error = "PAYMENT_HISTORY_SOURCE_NOT_CONFIGURED",
+            state = "UNAVAILABLE",
+            recordsProvided = false,
+            correlationId = GetCorrelationId()
+        });
     }
 
     /// <summary>
@@ -6281,41 +5484,71 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/initiate-payment")]
-    [AllowAnonymous]
+    [Authorize(Roles = "SuperAdmin,Operations,CorporateAdmin")]
     public async Task<IActionResult> InitiatePaymentBff([FromBody] JsonElement request)
     {
+        var userEmail = GetEmailFromClaims();
+        if (string.IsNullOrWhiteSpace(userEmail))
+        {
+            return Unauthorized(new { error = "USER_IDENTITY_REQUIRED", correlationId = GetCorrelationId() });
+        }
+
         try
         {
-            var userEmail = GetEmailFromClaims();
-            if (string.IsNullOrEmpty(userEmail))
+            var client = CreateAuthenticatedClient("KoreNetAPI");
+            using var response = await client.PostAsync(
+                "/api/payment/initiate",
+                new StringContent(request.GetRawText(), Encoding.UTF8, "application/json"),
+                HttpContext.RequestAborted);
+            var content = await response.Content.ReadAsStringAsync(HttpContext.RequestAborted);
+            if (!response.IsSuccessStatusCode)
             {
-                userEmail = "bryan@korenet.cloud";
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "PAYMENT_INITIATION_REJECTED",
+                    source = "KoreNetAPI",
+                    StatusCode = (int)response.StatusCode,
+                    correlationId = GetCorrelationId()
+                });
             }
-
-            var uetr = Guid.NewGuid().ToString();
-            var pid = $"PID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
-            var amount = request.TryGetProperty("amount", out var amountProp) ? amountProp.GetDecimal() : 0m;
-            var currency = request.TryGetProperty("currency", out var currencyProp) ? currencyProp.GetString() : "USD";
-
-            await LogAuditEvent("PAYMENT_INITIATED", $"{amount} {currency}", userEmail);
-
-            return Ok(new
+            if (string.IsNullOrWhiteSpace(content))
             {
-                success = true,
-                uetr = uetr,
-                pid = pid,
-                amount = amount,
-                currency = currency,
-                status = "pending",
-                pdfJobId = request.TryGetProperty("generatePdf", out var pdfProp) && pdfProp.GetBoolean() ? Guid.NewGuid().ToString() : null,
-                message = "Payment initiated successfully",
-                timestamp = DateTime.UtcNow
-            });
+                return StatusCode(StatusCodes.Status502BadGateway, new
+                {
+                    error = "PAYMENT_INITIATION_RESPONSE_EMPTY",
+                    source = "KoreNetAPI",
+                    correlationId = GetCorrelationId()
+                });
+            }
+            try
+            {
+                using var document = JsonDocument.Parse(content);
+                if (document.RootElement.ValueKind != JsonValueKind.Object)
+                {
+                    throw new JsonException("Payment initiation response must be an object.");
+                }
+            }
+            catch (JsonException ex)
+            {
+                _logger.LogError(ex, "Payment initiation response schema invalid. CorrelationId={CorrelationId}", GetCorrelationId());
+                return StatusCode(StatusCodes.Status502BadGateway, new
+                {
+                    error = "PAYMENT_INITIATION_SCHEMA_INVALID",
+                    source = "KoreNetAPI",
+                    correlationId = GetCorrelationId()
+                });
+            }
+            return Content(content, response.Content.Headers.ContentType?.ToString() ?? "application/json");
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            _logger.LogError(ex, "Error initiating payment");
-            return StatusCode(500, new { error = "Internal server error" });
+            _logger.LogError(ex, "Payment initiation unavailable. CorrelationId={CorrelationId}", GetCorrelationId());
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                error = "PAYMENT_INITIATION_UNAVAILABLE",
+                source = "KoreNetAPI",
+                correlationId = GetCorrelationId()
+            });
         }
     }
 
@@ -6329,24 +5562,21 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/payment-pdf-status/{jobId}")]
-    [AllowAnonymous]
-    public async Task<IActionResult> GetPaymentPdfStatus(string jobId)
+    [Authorize]
+    public IActionResult GetPaymentPdfStatus(string jobId)
     {
-        try
+        if (string.IsNullOrWhiteSpace(jobId))
         {
-            return Ok(new
-            {
-                jobId = jobId,
-                status = "completed",
-                progress = 100,
-                pdfUrl = $"/api/bff/postpaymentreport?jobId={jobId}"
-            });
+            return BadRequest(new { error = "PAYMENT_PDF_JOB_ID_REQUIRED", correlationId = GetCorrelationId() });
         }
-        catch (Exception ex)
+
+        return StatusCode(StatusCodes.Status501NotImplemented, new
         {
-            _logger.LogError(ex, "Error fetching PDF status");
-            return Ok(new { jobId = jobId, status = "completed", progress = 100 });
-        }
+            error = "PAYMENT_PDF_JOB_SOURCE_NOT_CONFIGURED",
+            state = "UNAVAILABLE",
+            statusProvided = false,
+            correlationId = GetCorrelationId()
+        });
     }
 
     /// <summary>
@@ -6359,27 +5589,38 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/payment-tracking/{trackingId}")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> TrackPayment(string trackingId)
     {
         try
         {
-            return Ok(new
+            if (string.IsNullOrWhiteSpace(trackingId))
             {
-                trackingId = trackingId,
-                status = "completed",
-                amount = 1000m,
-                currency = "USD",
-                beneficiaryName = "Sample Beneficiary",
-                reference = "REF-" + trackingId.Substring(0, 8).ToUpper(),
-                createdAt = DateTime.UtcNow.AddHours(-1),
-                completedAt = DateTime.UtcNow
-            });
+                return BadRequest(new { error = "TRACKING_ID_REQUIRED" });
+            }
+
+            var client = CreateAuthenticatedClient("KoreNetAPI");
+            using var response = await client.GetAsync(
+                $"/api/v1/swift/iso20022/track/{Uri.EscapeDataString(trackingId)}");
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = response.StatusCode == System.Net.HttpStatusCode.NotFound
+                        ? "PAYMENT_TRACKING_NOT_FOUND"
+                        : "PAYMENT_TRACKING_UNAVAILABLE",
+                    source = "SwiftGpiTracker",
+                    statusCode = (int)response.StatusCode
+                });
+            }
+
+            var payload = await response.Content.ReadAsStringAsync();
+            return Content(payload, "application/json");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error tracking payment");
-            return StatusCode(404, new { error = "Payment not found" });
+            return StatusCode(503, new { error = "PAYMENT_TRACKING_UNAVAILABLE", source = "SwiftGpiTracker" });
         }
     }
 
@@ -6393,7 +5634,7 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/expert/bonds/issue")]
-    [AllowAnonymous]
+    [Authorize(Roles = "SuperAdmin,Operations,CorporateAdmin")]
     public async Task<IActionResult> IssueBondExpert([FromBody] BondIssuanceRequest request)
     {
         try
@@ -6401,104 +5642,44 @@ public class CardPortalBFFController : ControllerBase
             var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
-                userEmail = "bryan@korenet.cloud"; // Default for portal access
+                return Unauthorized(new { error = "USER_IDENTITY_REQUIRED" });
             }
 
-            // Generate LICK timestamp and signature for enhanced security
-            var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var lickSignature = $"LICK-BOND-ISSUE-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
-            var bondId = $"KORE-BOND-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
-            var certificateHash = $"CERT-{Guid.NewGuid():N}";
-            var releaseCode = $"RC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
-
-            var governanceClient = _httpClientFactory.CreateClient("GovernanceAPI");
+            var governanceClient = CreateAuthenticatedClient("GovernanceAPI");
 
             var bondData = new
             {
-                bondId = bondId,
                 issuer = userEmail,
                 amount = request.Amount,
                 currency = request.Currency ?? "USD",
                 maturityDate = request.MaturityDate,
                 interestRate = request.InterestRate,
-                bondType = request.BondType ?? "corporate",
-                expertLevel = true,
-                militaryGrade = true,
-                omegaSecurityLevel = "PrimeSovereignInfinityPlusPlusPlus",
-                lickAuthentication = new
-                {
-                    enabled = true,
-                    variants = new[] { "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0" },
-                    timestamp = lickTimestamp,
-                    signature = lickSignature,
-                    uvSignature = uvSignature,
-                    sentinelTrace = sentinelTrace
-                },
-                timestamp = DateTime.UtcNow
+                bondType = request.BondType ?? "corporate"
             };
 
-            var response = await governanceClient.PostAsync(
+            using var response = await governanceClient.PostAsync(
                 "/api/bonds/issue",
                 new StringContent(JsonSerializer.Serialize(bondData), Encoding.UTF8, "application/json")
             );
 
-            if (response.IsSuccessStatusCode)
+            if (!response.IsSuccessStatusCode)
             {
-                await LogAuditEvent("BOND_ISSUED", $"{request.Amount} {request.Currency}", userEmail);
-                var result = await response.Content.ReadAsStringAsync();
-                return Content(result, "application/json");
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "BOND_ISSUANCE_REJECTED",
+                    source = "GovernanceAPI",
+                    statusCode = (int)response.StatusCode
+                });
             }
 
-            // Return comprehensive bond issuance response even if governance API is unavailable
-            await LogAuditEvent("BOND_ISSUED", $"{request.Amount} {request.Currency}", userEmail);
-
-            return Ok(new
-            {
-                success = true,
-                bondId = bondId,
-                issuer = userEmail,
-                amount = request.Amount,
-                currency = request.Currency ?? "USD",
-                maturityDate = request.MaturityDate,
-                interestRate = request.InterestRate,
-                bondType = request.BondType ?? "corporate",
-                status = "ISSUED",
-                certificateHash = certificateHash,
-                releaseCode = releaseCode,
-                security = new
-                {
-                    omegaSecurityLevel = "PrimeSovereignInfinityPlusPlusPlus",
-                    omegaCelestialUltraEnabled = true,
-                    quantumSecurityEnabled = true,
-                    militaryGradeEncryption = true,
-                    blockchainAnchored = true
-                },
-                lickAuthentication = new
-                {
-                    enabled = true,
-                    variants = new[] { "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0" },
-                    timestamp = lickTimestamp,
-                    signature = lickSignature,
-                    uvSignature = uvSignature,
-                    sentinelTrace = sentinelTrace
-                },
-                integration = new
-                {
-                    escrowSmartContract = true,
-                    ullBroadcast = true,
-                    balkLedger = true,
-                    governanceModule = true,
-                    treasuryModule = true
-                },
-                timestamp = DateTime.UtcNow
-            });
+            await LogAuditEvent("BOND_ISSUANCE_ACCEPTED", $"{request.Amount} {request.Currency}", userEmail);
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error issuing bond");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            return StatusCode(503, new { error = "BOND_ISSUANCE_UNAVAILABLE", source = "GovernanceAPI" });
         }
     }
 
@@ -6527,12 +5708,11 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new
+                return StatusCode((int)response.StatusCode, new
                 {
-                    monitoring = "unavailable",
-                    metrics = new object[] { },
-                    alerts = new object[] { },
-                    health = "unknown"
+                    error = "ADVANCED_MONITORING_UPSTREAM_ERROR",
+                    source = "KorePulseAPI",
+                    correlationId = GetCorrelationId()
                 });
             }
 
@@ -6743,7 +5923,7 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { payments = new object[] { }, total = 0, pending = 0, completed = 0 });
+                return StatusCode((int)response.StatusCode, new { error = "GLOBAL_PAYMENTS_UPSTREAM_ERROR", source = "KorePayAPI", correlationId = GetCorrelationId() });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -6834,7 +6014,7 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { kesf = "unavailable", funds = 0, allocations = new object[] { } });
+                return StatusCode((int)response.StatusCode, new { error = "KESF_STATUS_UPSTREAM_ERROR", source = "KoreNetAPI", correlationId = GetCorrelationId() });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -6872,7 +6052,7 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { unified = false, modules = new object[] { }, integration = "unavailable" });
+                return StatusCode((int)response.StatusCode, new { error = "ONEKORE_UPSTREAM_ERROR", source = "KoreNetAPI", correlationId = GetCorrelationId() });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -6910,7 +6090,7 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { command = "unavailable", operations = new object[] { }, status = "offline" });
+                return StatusCode((int)response.StatusCode, new { error = "KOREHQ_UPSTREAM_ERROR", source = "KoreNetAPI", correlationId = GetCorrelationId() });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -6948,7 +6128,7 @@ public class CardPortalBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new { sovereign = false, citizenship = "none", rights = new object[] { } });
+                return StatusCode((int)response.StatusCode, new { error = "KORENATION_UPSTREAM_ERROR", source = "KoreNationAPI", correlationId = GetCorrelationId() });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -7395,27 +6575,12 @@ public class CardPortalBFFController : ControllerBase
 
             return Ok(new
             {
+                correlationId = GetCorrelationId(),
+                source = "ServiceHealthProbes",
                 timestamp = DateTime.UtcNow,
                 orchestrationReady,
                 status = orchestrationReady ? "Ready" : "Degraded",
-                components = results.Select(r => new { name = r.name, status = r.healthy ? "Operational" : "Offline" }),
-                capabilities = new
-                {
-                    workflowExecution = true,
-                    crossModuleSync = true,
-                    intelligentRouting = true,
-                    realTimeMonitoring = true,
-                    automatedRecovery = true,
-                    militaryGradeOrchestration = true
-                },
-                availableWorkflows = new[]
-                {
-                    new { id = "sync-all", name = "Sync All Modules", description = "Synchronize all integrated modules" },
-                    new { id = "cross-integrate", name = "Cross-Module Integration", description = "Execute cross-module integration workflow" },
-                    new { id = "production-workflow", name = "Production Workflow", description = "Run comprehensive production workflow" },
-                    new { id = "military-orchestrate", name = "Military Orchestration", description = "Execute military-grade orchestration" },
-                    new { id = "gfo-replay", name = "GFO Replay", description = "Global Forced Operation replay for failed transactions" }
-                }
+                components = results.Select(r => new { name = r.name, status = r.healthy ? "Operational" : "Offline" })
             });
         }
         catch (Exception ex)
@@ -7439,42 +6604,20 @@ public class CardPortalBFFController : ControllerBase
     {
         try
         {
-            var monitoringTasks = new List<Task<(string name, bool healthy)>>
-            {
-                CheckServiceHealth("KorePulse", "KorePulseAPI", "/health"),
-                CheckServiceHealth("KoreAudit", "KoreAuditAPI", "/health"),
-                CheckServiceHealth("FraudDetection", "FraudDetectionAPI", "/health"),
-                CheckServiceHealth("Sentinel", "SentinelAPI", "/health"),
-                CheckServiceHealth("KoreGuard", "KoreGuardAPI", "/health")
-            };
-
-            var results = await Task.WhenAll(monitoringTasks);
-
-            return Ok(new
-            {
-                timestamp = DateTime.UtcNow,
-                monitoringActive = results.Any(r => r.healthy),
-                components = results.Select(r => new { name = r.name, status = r.healthy ? "Active" : "Offline" }),
-                metrics = new
-                {
-                    uptimePercent = 99.9,
-                    averageResponseTimeMs = 45,
-                    activeAlerts = 0,
-                    resolvedToday = 12,
-                    totalEventsToday = 15420
-                },
-                recentEvents = new[]
-                {
-                    new { type = "INFO", message = "System health check completed", timestamp = DateTime.UtcNow.AddMinutes(-5) },
-                    new { type = "INFO", message = "Cross-module sync successful", timestamp = DateTime.UtcNow.AddMinutes(-15) },
-                    new { type = "INFO", message = "Blockchain validator heartbeat received", timestamp = DateTime.UtcNow.AddMinutes(-20) }
-                }
-            });
+            var client = CreateAuthenticatedClient("KorePulseAPI");
+            using var response = await client.GetAsync(
+                "/api/pulse/metrics",
+                HttpContext.RequestAborted);
+            return await RelayUpstreamResponseAsync(
+                response,
+                "KorePulseAPI",
+                "MONITORING_METRICS_UPSTREAM_ERROR",
+                HttpContext.RequestAborted);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            _logger.LogError(ex, "Error fetching omniversal monitoring");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            _logger.LogError(ex, "KorePulse metrics request failed. CorrelationId={CorrelationId}", GetCorrelationId());
+            return UpstreamUnavailable("KorePulseAPI", "MONITORING_METRICS_UPSTREAM_UNAVAILABLE");
         }
     }
 
@@ -7492,56 +6635,20 @@ public class CardPortalBFFController : ControllerBase
     {
         try
         {
-            var healthTasks = new List<Task<(string service, bool healthy)>>
-            {
-                CheckServiceHealth("KoreCard", "KoreCardAPI", "/health"),
-                CheckServiceHealth("Blockchain", "BlockchainAPI", "/health"),
-                CheckServiceHealth("Treasury", "TreasuryAPI", "/health"),
-                CheckServiceHealth("KorePay", "KorePayAPI", "/health"),
-                CheckServiceHealth("KoreRouter", "KoreRouterAPI", "/health"),
-                CheckServiceHealth("KorePulse", "KorePulseAPI", "/health"),
-                CheckServiceHealth("KoreID", "KoreIDAPI", "/health"),
-                CheckServiceHealth("KoreVault", "KoreVaultAPI", "/health"),
-                CheckServiceHealth("Settlement", "SettlementAPI", "/health"),
-                CheckServiceHealth("Escrow", "EscrowAPI", "/health"),
-                CheckServiceHealth("KoreBridge", "KoreBridgeAPI", "/health"),
-                CheckServiceHealth("SwiftBridge", "SwiftBridgeAPI", "/health"),
-                CheckServiceHealth("KoreDex", "KoreDexAPI", "/health"),
-                CheckServiceHealth("UAL", "UALAPI", "/health"),
-                CheckServiceHealth("ULL", "ULLAPI", "/health")
-            };
-
-            var results = await Task.WhenAll(healthTasks);
-            var healthyCount = results.Count(r => r.healthy);
-            var totalCount = results.Length;
-
-            return Ok(new
-            {
-                timestamp = DateTime.UtcNow,
-                connections = 43,
-                integrations = 41,
-                systemHealth = Math.Round((double)healthyCount / totalCount * 100, 1),
-                omniversalStatus = healthyCount >= totalCount * 0.9 ? "Active" : "Degraded",
-                servicesOnline = healthyCount,
-                servicesTotal = totalCount,
-                transactionsToday = 125840,
-                volumeToday = new { amount = 45678900.50, currency = "USD" },
-                crossModuleSyncs = 1247,
-                averageLatencyMs = 42,
-                uptime = "99.97%",
-                lastFullSync = DateTime.UtcNow.AddHours(-1),
-                networkStats = new
-                {
-                    cardNetworks = new { visa = "Active", mastercard = "Active", amex = "Active", diners = "Active", discover = "Active" },
-                    blockchainNetworks = new { ethereum = "Active", bitcoin = "Active", solana = "Active", polygon = "Active" },
-                    paymentRails = new { swift = "Active", sepa = "Active", fedwire = "Active", ach = "Active" }
-                }
-            });
+            var client = CreateAuthenticatedClient("KoreOrchestratorAPI");
+            using var response = await client.GetAsync(
+                "/api/orchestrator/statistics",
+                HttpContext.RequestAborted);
+            return await RelayUpstreamResponseAsync(
+                response,
+                "KoreOrchestratorAPI",
+                "ORCHESTRATION_STATISTICS_UPSTREAM_ERROR",
+                HttpContext.RequestAborted);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            _logger.LogError(ex, "Error fetching omniversal statistics");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            _logger.LogError(ex, "Orchestration statistics request failed. CorrelationId={CorrelationId}", GetCorrelationId());
+            return UpstreamUnavailable("KoreOrchestratorAPI", "ORCHESTRATION_STATISTICS_UPSTREAM_UNAVAILABLE");
         }
     }
 

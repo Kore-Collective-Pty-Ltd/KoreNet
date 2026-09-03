@@ -218,22 +218,6 @@ def _load_login_ticket(ticket: str) -> Optional[Dict[str, Any]]:
 
 
 _PUBLIC_METHODS = {"OPTIONS"}
-_DEFAULT_SUPERADMIN_EMAILS = {
-    "bryan@korenet.cloud",
-    "bryan.maiden@korenet.cloud",
-    "millicent@korenet.cloud",
-    "millicent.bozeman@korenet.cloud",
-    "buddy@korenet.cloud",
-    "buddyf@korenet.cloud",
-    "guy@korenet.cloud",
-    "guy.vandal@korenet.cloud",
-    "zaheer@korenet.cloud",
-    "sarah@korenet.cloud",
-    "brett@korenet.cloud",
-    "thabiso@korenet.cloud",
-    "kris@korenet.cloud",
-    "michael@korenet.cloud",
-}
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
 
@@ -243,12 +227,9 @@ def _parse_email_set(raw: str) -> set[str]:
 
 
 def _superadmin_emails_from_env() -> set[str]:
-    configured_admins = os.environ.get("AUTH_SUPERADMIN_EMAILS")
-    if configured_admins is not None:
-        return _parse_email_set(configured_admins)
-    return _DEFAULT_SUPERADMIN_EMAILS | _parse_email_set(
-        os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", "")
-    )
+    return _parse_email_set(
+        os.environ.get("AUTH_SUPERADMIN_EMAILS", "")
+    ) | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
 
 
 def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:

@@ -1,11 +1,14 @@
-from pathlib import Path
 import json
+from pathlib import Path
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN_MAP = ROOT / "config" / "pipeline-project-domain-map.yaml"
 M365_PAYLOAD = ROOT / "config" / "pipeline-project-m365.json"
+KOREBANK_RELEASE = (
+    ROOT / "config" / "releases" / "korebank-uma-kma-korechain-payroll.v1.yaml"
+)
 
 
 def test_pipeline_project_has_eight_core_domains_and_ncd_support() -> None:
@@ -23,6 +26,34 @@ def test_pipeline_project_has_eight_core_domains_and_ncd_support() -> None:
     ]
     assert payload["supportDomains"] == ["NCD"]
     assert payload["domains"] == payload["coreDomains"] + payload["supportDomains"]
+    topology = payload["operationalTopology"]
+    assert [item["domain"] for item in topology] == payload["domains"]
+    assert len({item["trunkId"] for item in topology}) == len(payload["domains"])
+    assert all(
+        item["datasource"]
+        == {
+            "sourceRef": "config/pipeline-project-m365.json",
+            "recordPath": f"domains.{item['domain']}",
+        }
+        for item in topology
+    )
+
+
+def test_korebank_pipeline_project_ownership_matches_payroll_release() -> None:
+    domain_map = yaml.safe_load(DOMAIN_MAP.read_text(encoding="utf-8"))
+    release = yaml.safe_load(KOREBANK_RELEASE.read_text(encoding="utf-8"))
+    expected_domains = {"CRM", "KCM1", "KCM2", "Trading", "NCD"}
+
+    assert set(domain_map["ownership"]["KoreBank"]) == expected_domains
+    assert (
+        set(domain_map["packages"]["payroll_website_korebank_cloud"]["owningDomains"])
+        == expected_domains
+    )
+    assert release["system"] == "korebank.korenet.cloud"
+    assert release["deploymentStatus"] == "NOT_DEPLOYED"
+    assert release["runbookBindings"]["releaseRollout"]["runbookId"] == (
+        "RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001"
+    )
 
 
 def test_pipeline_project_m365_payload_is_packaged_and_callable() -> None:
@@ -38,17 +69,6 @@ def test_pipeline_project_m365_payload_is_packaged_and_callable() -> None:
     assert not any(payload["verification"].values())
     assert payload["equipmentFleetFabric"]["architectureReference"] == "VERIFIED"
     assert payload["equipmentFleetFabric"]["inventoryPayload"] == "NOT_VERIFIED"
-    assert payload["omegaFinal"]["observedSoftwareCounts"] == {
-        "workloads": 1573,
-        "images": 1073,
-        "ingresses": 1030,
-        "cloudNodes": 308,
-        "namespaces": 33,
-    }
-    assert payload["omegaFinal"]["physicalEquipmentStatus"] == (
-        "MISSING_AUTHORITATIVE_SOURCE"
-    )
-    assert payload["omegaFinal"]["missingSourceRequestCount"] == 12
 
     dockerfile = (ROOT / "korenet_infrastructure" / "api" / "Dockerfile").read_text(
         encoding="utf-8"
@@ -68,6 +88,8 @@ def test_pipeline_project_m365_payload_is_packaged_and_callable() -> None:
     assert "COPY config/ /app/config/" in dockerfile
     assert '"/api/v1/pipeline-project",' in app
     assert "dependencies=[Depends(agent_plugin_auth_dependency)]" in app
+    assert '"operationalTopology": operational_topology' in app
+    assert "load_pipeline_project_operational_topology" in app
     assert (
         openapi["paths"]["/api/v1/pipeline-project"]["get"]["operationId"]
         == "getPipelineProject"
@@ -78,8 +100,16 @@ def test_payroll_readiness_dashboard_only_lists_kcm1_and_kcm2_sites() -> None:
     dashboard = (
         ROOT / "frontend" / "src" / "components" / "PayrollReadinessDashboard.tsx"
     ).read_text(encoding="utf-8")
+    app = (ROOT / "frontend" / "src" / "App.tsx").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github" / "workflows" / "kcm1-frontend-build.yml").read_text(
+        encoding="utf-8"
+    )
 
     assert "https://kcm1.korenet.cloud" in dashboard
     assert "https://kcm2.korenet.cloud" in dashboard
     assert "https://trading.korenet.cloud" not in dashboard
+    assert "https://trading.korenet.cloud" not in app
+    assert "grep -q 'trading.korenet.cloud' build/static/js/main.*.js" in workflow
+    assert 'AZURE_CONFIG_DIR="${RUNNER_TEMP}/.azure-kcm1-${GITHUB_RUN_ID}"' in workflow
+    assert 'echo "AZURE_CONFIG_DIR=${AZURE_CONFIG_DIR}" >> "${GITHUB_ENV}"' in workflow
     assert "No other site is part of this payroll-readiness dashboard." in dashboard

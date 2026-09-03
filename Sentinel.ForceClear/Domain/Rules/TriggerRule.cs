@@ -242,10 +242,10 @@ public class RuleEngine
             result.PrimaryClassification = ClassificationType.UnlawfulTrustImpairment;
         else if (result.Classifications.Contains(ClassificationType.BlanketAccountFlag))
             result.PrimaryClassification = ClassificationType.BlanketAccountFlag;
-        else if (result.Classifications.Contains(ClassificationType.LedgerSuppression))
-            result.PrimaryClassification = ClassificationType.LedgerSuppression;
         else if (result.Classifications.Contains(ClassificationType.UnjustifiedPostingDelay))
             result.PrimaryClassification = ClassificationType.UnjustifiedPostingDelay;
+        else if (result.Classifications.Contains(ClassificationType.LedgerSuppression))
+            result.PrimaryClassification = ClassificationType.LedgerSuppression;
         else if (result.Classifications.Contains(ClassificationType.ReviewStallNoBasis))
             result.PrimaryClassification = ClassificationType.ReviewStallNoBasis;
         else

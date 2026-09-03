@@ -60,6 +60,21 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var paymentId = request.PaymentId ?? _koreIdService.GenerateTransactionKoreId();
+
+            if (request.Amount <= 0 ||
+                string.IsNullOrWhiteSpace(request.SourceAccount) ||
+                string.IsNullOrWhiteSpace(request.DestinationAccount) ||
+                string.IsNullOrWhiteSpace(request.Currency) ||
+                request.AuthorizedSigners == null ||
+                request.AuthorizedSigners.Count == 0)
+            {
+                return new GlobalPaymentEscrowResult
+                {
+                    Success = false,
+                    PaymentId = paymentId,
+                    ErrorMessage = "Amount, source account, destination account, currency, and authorized signers are required."
+                };
+            }
             
             try
             {
@@ -68,7 +83,9 @@ namespace Common.Fabric.Services
                     paymentId, request.Amount, request.Currency, request.SourceAccount, request.DestinationAccount);
 
                 var escrowCreationResult = await CreatePaymentEscrowAsync(paymentId, request, ct);
-                if (!escrowCreationResult.Success)
+                if (!escrowCreationResult.Success ||
+                    string.IsNullOrWhiteSpace(escrowCreationResult.EscrowId) ||
+                    string.IsNullOrWhiteSpace(escrowCreationResult.TransactionHash))
                 {
                     return new GlobalPaymentEscrowResult
                     {
@@ -79,7 +96,7 @@ namespace Common.Fabric.Services
                 }
 
                 var fundingResult = await _escrowService.FundEscrowAsync(escrowCreationResult.EscrowId, ct);
-                if (!fundingResult.Success)
+                if (!fundingResult.Success || string.IsNullOrWhiteSpace(fundingResult.TransactionHash))
                 {
                     return new GlobalPaymentEscrowResult
                     {
@@ -91,7 +108,7 @@ namespace Common.Fabric.Services
                 }
 
                 var complianceResult = await VerifyPaymentComplianceAsync(paymentId, request, ct);
-                if (!complianceResult.IsCompliant)
+                if (!complianceResult.IsCompliant || string.IsNullOrWhiteSpace(complianceResult.ProofHash))
                 {
                     return new GlobalPaymentEscrowResult
                     {
@@ -123,7 +140,8 @@ namespace Common.Fabric.Services
                     complianceResult.ProofHash, 
                     ct);
                 
-                if (!escrowComplianceResult.Success)
+                if (!escrowComplianceResult.Success ||
+                    string.IsNullOrWhiteSpace(escrowComplianceResult.TransactionHash))
                 {
                     return new GlobalPaymentEscrowResult
                     {
@@ -135,7 +153,9 @@ namespace Common.Fabric.Services
                 }
 
                 var settlementResult = await ExecutePaymentSettlementAsync(paymentId, request, ct);
-                if (!settlementResult.Success)
+                if (!settlementResult.Success ||
+                    string.IsNullOrWhiteSpace(settlementResult.SettlementId) ||
+                    string.IsNullOrWhiteSpace(settlementResult.TransactionHash))
                 {
                     return new GlobalPaymentEscrowResult
                     {
@@ -147,7 +167,7 @@ namespace Common.Fabric.Services
                 }
 
                 var releaseResult = await _escrowService.ReleaseEscrowAsync(escrowCreationResult.EscrowId, ct);
-                if (!releaseResult.Success)
+                if (!releaseResult.Success || string.IsNullOrWhiteSpace(releaseResult.TransactionHash))
                 {
                     return new GlobalPaymentEscrowResult
                     {
@@ -162,6 +182,19 @@ namespace Common.Fabric.Services
                     paymentId, 
                     escrowCreationResult.EscrowId, 
                     ct);
+
+                if (!ullBroadcastResult.Success || string.IsNullOrWhiteSpace(ullBroadcastResult.BroadcastId))
+                {
+                    return new GlobalPaymentEscrowResult
+                    {
+                        Success = false,
+                        PaymentId = paymentId,
+                        EscrowId = escrowCreationResult.EscrowId,
+                        SettlementId = settlementResult.SettlementId,
+                        TransactionHash = releaseResult.TransactionHash,
+                        ErrorMessage = $"ULL broadcast failed: {ullBroadcastResult.ErrorMessage}"
+                    };
+                }
 
                 await _auditTrail.LogAsync("GlobalPaymentWithEscrowCompleted", new
                 {
@@ -195,42 +228,16 @@ namespace Common.Fabric.Services
             }
         }
 
-        public async Task<EscrowVerificationResult> VerifyPaymentEscrowAsync(
+        public Task<EscrowVerificationResult> VerifyPaymentEscrowAsync(
             string paymentId, 
             CancellationToken ct = default)
         {
-            var escrowDetails = new { 
-                EscrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}", 
-                Status = "Active",
-                State = "FUNDED",
-                ConditionsMet = 5,
-                TotalConditions = 5,
-                IsRegulatory = true
-            };
-            try
+            return Task.FromResult(new EscrowVerificationResult
             {
-                _logger.LogInformation("PRODUCTION: Verifying escrow for payment {PaymentId}", paymentId);
-
-                // PRODUCTION: Real escrow orchestration operation via service
-
-                return new EscrowVerificationResult
-                {
-                    Success = true,
-                    PaymentId = paymentId,
-                    IsEscrowActive = escrowDetails.State != "RELEASED" && escrowDetails.State != "CANCELLED",
-                    IsFullyFunded = escrowDetails.State == "FUNDED" || escrowDetails.State == "IN_PROGRESS" || escrowDetails.State == "RELEASED",
-                    AllConditionsMet = escrowDetails.ConditionsMet >= escrowDetails.TotalConditions,
-                    ComplianceVerified = escrowDetails.IsRegulatory,
-                    VerifiedAt = DateTime.UtcNow
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "PRODUCTION: Escrow verification failed for payment {PaymentId}", paymentId);
-                throw new InvalidOperationException(
-                    $"Failed to verify escrow for payment {paymentId}. " +
-                    "Real escrow verification required - no simulated data allowed in production.", ex);
-            }
+                Success = false,
+                PaymentId = paymentId,
+                ErrorMessage = "Payment-to-escrow lookup provider is unavailable."
+            });
         }
 
         public async Task<ULLBroadcastResult> BroadcastPaymentToULLAsync(
@@ -238,54 +245,47 @@ namespace Common.Fabric.Services
             string escrowId, 
             CancellationToken ct = default)
         {
-            var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            if (string.IsNullOrWhiteSpace(paymentId) || string.IsNullOrWhiteSpace(escrowId))
+            {
+                return new ULLBroadcastResult
+                {
+                    Success = false,
+                    SettlementId = paymentId,
+                    ErrorMessage = "Payment ID and escrow ID are required."
+                };
+            }
+
             try
             {
                 _logger.LogInformation(
                     "Broadcasting payment {PaymentId} with escrow {EscrowId} to ULL", 
                     paymentId, escrowId);
 
-                
-                var targets = new[] 
-                { 
-                    "KoreNetwork", 
-                    "KorePulse", 
-                    "KoreGuard", 
-                    "KoreRouter", 
-                    "KoreSettlement",
-                    "MasterVault",
-                    "KoreChain.Validators",
-                    "EscrowRegistry",
-                    "ComplianceEngine"
-                };
-
-                var broadcastResults = new Dictionary<string, bool>();
-                foreach (var target in targets)
-                {
-                    var success = await BroadcastToTargetAsync(target, paymentId, escrowId, ct);
-                    broadcastResults[target] = success;
-                }
-
-                var allSuccess = broadcastResults.Values.All(s => s);
+                var result = await _settlementService.BroadcastToULLAsync(
+                    $"{paymentId}-{escrowId}",
+                    ct);
+                var acknowledged = result.Success &&
+                                   !string.IsNullOrWhiteSpace(result.BroadcastId) &&
+                                   result.Targets.Count > 0 &&
+                                   result.Targets.Values.All(success => success);
 
                 await _auditTrail.LogAsync("PaymentULLBroadcast", new
                 {
                     paymentId,
                     escrowId,
-                    broadcastId,
-                    targets,
-                    success = allSuccess,
+                    result.BroadcastId,
+                    result.Targets,
+                    success = acknowledged,
                     timestamp = DateTime.UtcNow
                 });
 
-                return new ULLBroadcastResult
+                if (!acknowledged)
                 {
-                    Success = allSuccess,
-                    BroadcastId = broadcastId,
-                    SettlementId = paymentId,
-                    Targets = broadcastResults,
-                    BroadcastedAt = DateTime.UtcNow
-                };
+                    result.Success = false;
+                    result.ErrorMessage = "ULL fan-out did not acknowledge every target.";
+                }
+
+                return result;
             }
             catch (Exception ex)
             {
@@ -328,7 +328,7 @@ namespace Common.Fabric.Services
                 },
                 Purpose = $"Global payment escrow for {request.Purpose}",
                 IsRegulatory = true,
-                AuthorizedSigners = request.AuthorizedSigners ?? new List<string> { "system-authority" }
+                AuthorizedSigners = request.AuthorizedSigners!
             };
 
             return await _escrowService.CreateEscrowAsync(escrowRequest, ct);
@@ -387,11 +387,39 @@ namespace Common.Fabric.Services
                 issues.Add($"OFAC sanctions screening failed: {ofacCompliance.BlockedEntities} blocked entities");
             }
 
+            var proofHash = string.Empty;
+            if (allCompliant)
+            {
+                var proofPayload = string.Join("|", new[]
+                {
+                    paymentId,
+                    request.SourceAccount,
+                    request.DestinationAccount,
+                    request.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    request.Currency,
+                    baselCompliance.ValidationTimestamp.ToUniversalTime().ToString("O"),
+                    fatfCompliance.ValidationTimestamp.ToUniversalTime().ToString("O"),
+                    ofacCompliance.ScreeningTimestamp.ToUniversalTime().ToString("O")
+                });
+                var proof = await _lickService.GenerateLickSignatureAsync(
+                    proofPayload,
+                    "compliance",
+                    ct);
+                if (!proof.Success || string.IsNullOrWhiteSpace(proof.Signature))
+                {
+                    allCompliant = false;
+                    issues.Add("Compliance proof signing failed.");
+                }
+                else
+                {
+                    proofHash = proof.Signature;
+                }
+            }
 
             return new ComplianceValidationResult
             {
                 IsCompliant = allCompliant,
-                ProofHash = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                ProofHash = proofHash,
                 Issues = issues
             };
         }
@@ -441,43 +469,6 @@ namespace Common.Fabric.Services
 
             return await _settlementService.InitiateSettlementAsync(settlementRequest, ct);
         }
-
-        private async Task<bool> BroadcastToTargetAsync(
-            string target, 
-            string paymentId, 
-            string escrowId, 
-            CancellationToken ct)
-        {
-            // PRODUCTION: Real escrow orchestration operation via service
-            _logger.LogInformation(
-                "Broadcasted payment {PaymentId} with escrow {EscrowId} to {Target}", 
-                paymentId, escrowId, target);
-            
-            try
-            {
-                var broadcastResult = await _settlementService.BroadcastToULLAsync($"{paymentId}-{escrowId}", ct);
-                
-                await _auditTrail.LogAsync("PaymentBroadcastedToTarget", new
-                {
-                    paymentId,
-                    escrowId,
-                    target,
-                    success = broadcastResult.Success,
-                    broadcastId = broadcastResult.BroadcastId
-                });
-                
-                return broadcastResult.Success;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "PRODUCTION: Failed to broadcast payment {PaymentId} to {Target}", paymentId, target);
-                throw new InvalidOperationException(
-                    $"Failed to broadcast payment to {target}. PaymentId: {paymentId}, EscrowId: {escrowId}. " +
-                    "Real ULL broadcast required - no simulated broadcasts allowed in production.", ex);
-            }
-        }
-
-        
 
         private string DetermineBlockchainChain(string currency)
         {

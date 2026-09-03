@@ -38,12 +38,12 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-servicebus-connection-string
+                key: SERVICEBUS_CONNECTION_STRING
           - name: AZURE_SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-servicebus-connection-string
+                key: SERVICEBUS_CONNECTION_STRING
           - name: AZURE_TENANT_ID
             valueFrom:
               secretKeyRef:
@@ -58,7 +58,7 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-client-secret
+                key: MicrosoftGraph__ClientSecret
           # Microsoft 365 (Entra ID) SSO app for the korenet.vip login. Distinct from the
           # AZURE_* service principal above; EntraSecretResolver prefers these AZURE_AD_*
           # values for interactive user sign-in. Leave unset to disable M365 (password
@@ -82,7 +82,7 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: ConnectionStrings__ServiceBus
+                key: SERVICEBUS_CONNECTION_STRING
           - name: JWT__SecretKey
             valueFrom:
               secretKeyRef:
@@ -122,22 +122,22 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-servicebus-connection-string
+                key: SERVICEBUS_CONNECTION_STRING
           - name: MicrosoftGraph__TenantId
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-tenant-id
+                key: MicrosoftGraph__TenantId
           - name: MicrosoftGraph__ClientId
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-client-id
+                key: MicrosoftGraph__ClientId
           - name: MicrosoftGraph__ClientSecret
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-client-secret
+                key: MicrosoftGraph__ClientSecret
         envFrom:
           - configMapRef:
               name: korenet-topology-hydration

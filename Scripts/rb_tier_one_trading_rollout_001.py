@@ -16,6 +16,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 RUNBOOK_ID = "RB-TIER-ONE-TRADING-ROLLOUT-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 NAMESPACE = "default"
@@ -29,15 +31,27 @@ CLIENT_ID_RE = re.compile(
     r"^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
     re.IGNORECASE,
 )
-PLACEHOLDER = "korenetsacr.azurecr.io/korenet/tier-one-trading@sha256:REPLACE_WITH_APPROVED_DIGEST"
 CLIENT_ID_PLACEHOLDER = "REPLACE_WITH_TIER_ONE_CLIENT_ID"
+FIELD_MANAGER = "tier-one-trading-rollout"
 RESOURCES = (
+    ("configmap", "tier-one-trading-upstreams"),
+    ("networkpolicy", "allow-tier-one-trading-to-koreoracle"),
     ("secretproviderclass", "tier-one-trading-keyvault"),
     ("serviceaccount", "tier-one-trading"),
     ("deployment", DEPLOYMENT),
     ("service", "tier-one-trading"),
     ("ingress", "korenet-trading"),
     ("ingress", "koretradex"),
+)
+LEGACY_AZURE_CREDENTIAL_ENV = (
+    "AZURE_CLIENT_ID",
+    "AZURE_CLIENT_SECRET",
+    "AZURE_TENANT_ID",
+)
+M365_AUTH_ENV = (
+    "M365_CLIENT_ID",
+    "M365_CLIENT_SECRET",
+    "M365_TENANT_ID",
 )
 
 
@@ -66,6 +80,114 @@ def run(args: list[str], timeout: int = 600) -> subprocess.CompletedProcess[str]
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def render_manifest(manifest_text: str, image: str, client_id: str) -> str:
+    if manifest_text.count(CLIENT_ID_PLACEHOLDER) != 2:
+        raise ValueError("Reviewed manifest must contain two client ID placeholders")
+    documents = [
+        document
+        for document in yaml.safe_load_all(
+            manifest_text.replace(CLIENT_ID_PLACEHOLDER, client_id)
+        )
+        if document
+    ]
+    deployment = next(
+        document for document in documents if document["kind"] == "Deployment"
+    )
+    container = next(
+        item
+        for item in deployment["spec"]["template"]["spec"]["containers"]
+        if item["name"] == DEPLOYMENT
+    )
+    container["image"] = image
+    return yaml.safe_dump_all(documents, sort_keys=False)
+
+
+def build_reconciliation_manifest(rendered: str) -> str:
+    documents = [document for document in yaml.safe_load_all(rendered) if document]
+    by_kind = {document["kind"]: document for document in documents}
+    secret_provider = by_kind["SecretProviderClass"]
+    service_account = by_kind["ServiceAccount"]
+    deployment = by_kind["Deployment"]
+    config_map = by_kind["ConfigMap"]
+    container = next(
+        item
+        for item in deployment["spec"]["template"]["spec"]["containers"]
+        if item["name"] == DEPLOYMENT
+    )
+    m365_env = [item for item in container["env"] if item["name"] in M365_AUTH_ENV]
+    reconciliation = [
+        config_map,
+        {
+            "apiVersion": secret_provider["apiVersion"],
+            "kind": "SecretProviderClass",
+            "metadata": {"name": "tier-one-trading-keyvault", "namespace": NAMESPACE},
+            "spec": {
+                "parameters": {
+                    "clientID": secret_provider["spec"]["parameters"]["clientID"]
+                }
+            },
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "ServiceAccount",
+            "metadata": {
+                "name": "tier-one-trading",
+                "namespace": NAMESPACE,
+                "annotations": {
+                    "azure.workload.identity/client-id": service_account["metadata"][
+                        "annotations"
+                    ]["azure.workload.identity/client-id"]
+                },
+            },
+        },
+        {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "metadata": {"name": DEPLOYMENT, "namespace": NAMESPACE},
+            "spec": {
+                "template": {
+                    "spec": {
+                        "containers": [
+                            {
+                                "name": DEPLOYMENT,
+                                "image": container["image"],
+                                "envFrom": container["envFrom"],
+                                "env": m365_env,
+                            }
+                        ]
+                    }
+                }
+            },
+        },
+    ]
+    return yaml.safe_dump_all(reconciliation, sort_keys=False)
+
+
+def build_remaining_manifest(rendered: str) -> str:
+    reconciled_kinds = {"ConfigMap", "SecretProviderClass", "ServiceAccount", "Deployment"}
+    documents = [
+        document
+        for document in yaml.safe_load_all(rendered)
+        if document and document["kind"] not in reconciled_kinds
+    ]
+    return yaml.safe_dump_all(documents, sort_keys=False)
+
+
+def legacy_azure_env_cleanup_args(*, dry_run: bool) -> list[str]:
+    args = [
+        "kubectl",
+        "set",
+        "env",
+        f"deployment/{DEPLOYMENT}",
+        *(f"{name}-" for name in LEGACY_AZURE_CREDENTIAL_ENV),
+        "-n",
+        NAMESPACE,
+    ]
+    if dry_run:
+        args.extend(["--dry-run=server", "-o", "name"])
+    return args
 
 
 def snapshot(directory: Path) -> dict[tuple[str, str], bool]:
@@ -127,7 +249,9 @@ def validate_m365_auth_contract(
     ):
         raise RuntimeError("Tier One M365 tenant/domain posture is invalid")
     if redirect_status not in {301, 302, 303, 307, 308}:
-        raise RuntimeError("Tier One M365 login did not return an authorization redirect")
+        raise RuntimeError(
+            "Tier One M365 login did not return an authorization redirect"
+        )
     parsed = urllib.parse.urlparse(redirect_location)
     query = urllib.parse.parse_qs(parsed.query)
     redirect_uri = (query.get("redirect_uri") or [""])[0]
@@ -271,12 +395,14 @@ def main() -> int:
         emit("REJECTED", correlation_id, "KoreTradeX ingress SHA-256 mismatch")
         return 8
 
-    rendered = (
-        manifest.read_text(encoding="utf-8")
-        .replace(PLACEHOLDER, image)
-        .replace(CLIENT_ID_PLACEHOLDER, workload_identity_client_id)
-    )
-    if "REPLACE_WITH_APPROVED_DIGEST" in rendered or "${" in rendered:
+    try:
+        rendered = render_manifest(
+            manifest.read_text(encoding="utf-8"), image, workload_identity_client_id
+        )
+    except (KeyError, StopIteration, TypeError, ValueError, yaml.YAMLError) as error:
+        emit("REJECTED", correlation_id, f"Reviewed manifest rendering failed: {error}")
+        return 13
+    if CLIENT_ID_PLACEHOLDER in rendered or "${" in rendered:
         emit("REJECTED", correlation_id, "Unresolved deployment placeholders remain")
         return 9
     plan = {
@@ -309,42 +435,98 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="tier-one-rollout-") as temp:
         directory = Path(temp)
         rendered_manifest = directory / "tier-one.yaml"
+        reconciliation_manifest = directory / "tier-one-reconciliation.yaml"
+        remaining_manifest = directory / "tier-one-remaining.yaml"
         rendered_manifest.write_text(rendered, encoding="utf-8")
+        reconciliation_manifest.write_text(
+            build_reconciliation_manifest(rendered), encoding="utf-8"
+        )
+        remaining_manifest.write_text(
+            build_remaining_manifest(rendered), encoding="utf-8"
+        )
         existed = snapshot(directory)
-        dry_run = run(
+        reconciliation_dry_run = run(
             [
                 "kubectl",
                 "apply",
                 "--server-side",
+                "--force-conflicts",
+                f"--field-manager={FIELD_MANAGER}",
                 "--dry-run=server",
                 "-f",
-                str(rendered_manifest),
+                str(reconciliation_manifest),
+                "-o",
+                "name",
+            ]
+        )
+        credential_cleanup_dry_run = run(
+            legacy_azure_env_cleanup_args(dry_run=True)
+        )
+        full_dry_run = run(
+            [
+                "kubectl",
+                "apply",
+                "--server-side",
+                "--force-conflicts",
+                f"--field-manager={FIELD_MANAGER}",
+                "--dry-run=server",
+                "-f",
+                str(remaining_manifest),
                 "-f",
                 str(koretradex_ingress),
                 "-o",
                 "name",
             ]
         )
-        if dry_run.returncode != 0:
+        if (
+            reconciliation_dry_run.returncode != 0
+            or credential_cleanup_dry_run.returncode != 0
+            or full_dry_run.returncode != 0
+        ):
             emit(
                 "REJECTED",
                 correlation_id,
                 "Server-side dry-run failed",
-                stderr=dry_run.stderr[-3000:],
+                stderr=(
+                    reconciliation_dry_run.stderr
+                    or credential_cleanup_dry_run.stderr
+                    or full_dry_run.stderr
+                )[-3000:],
             )
             return 10
-        applied = run(
-            [
-                "kubectl",
-                "apply",
-                "--server-side",
-                "-f",
-                str(rendered_manifest),
-                "-f",
-                str(koretradex_ingress),
-            ]
-        )
         try:
+            reconciled = run(
+                [
+                    "kubectl",
+                    "apply",
+                    "--server-side",
+                    "--force-conflicts",
+                    f"--field-manager={FIELD_MANAGER}",
+                    "-f",
+                    str(reconciliation_manifest),
+                ]
+            )
+            if reconciled.returncode != 0:
+                raise RuntimeError((reconciled.stderr or reconciled.stdout)[-3000:])
+            credential_cleanup = run(
+                legacy_azure_env_cleanup_args(dry_run=False)
+            )
+            if credential_cleanup.returncode != 0:
+                raise RuntimeError(
+                    (credential_cleanup.stderr or credential_cleanup.stdout)[-3000:]
+                )
+            applied = run(
+                [
+                    "kubectl",
+                    "apply",
+                    "--server-side",
+                    f"--field-manager={FIELD_MANAGER}",
+                    "-f",
+                    str(remaining_manifest),
+                    "-f",
+                    str(koretradex_ingress),
+                ]
+            )
             if applied.returncode != 0:
                 raise RuntimeError((applied.stderr or applied.stdout)[-3000:])
             rolled = run(

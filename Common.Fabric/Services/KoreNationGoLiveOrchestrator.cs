@@ -175,6 +175,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
         var phaseConfig = GoLivePhases.FirstOrDefault(p => p.Phase == phaseNumber);
         var services = phaseConfig.Services ?? new[] { phaseName };
         int activated = 0;
+        var failedServices = new ConcurrentBag<string>();
         var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
         var client = _httpClientFactory.CreateClient("KoreNationGoLive");
         var ts = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -197,7 +198,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
             await semaphore.WaitAsync(ct);
             try
             {
-                await client.PostAsJsonAsync(
+                var response = await client.PostAsJsonAsync(
                     $"http://{svc}.korenet.svc.cluster.local/internal/golive/phase",
                     new
                     {
@@ -214,12 +215,13 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
                         treasuryBic = PrimaryTreasuryBic,
                         timestamp = DateTime.UtcNow
                     }, ct);
+                response.EnsureSuccessStatusCode();
                 Interlocked.Increment(ref activated);
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[KoreNationGoLive] Phase {PhaseNumber} service {Svc} non-fatal — GoLive tolerance active", phaseNumber, svc);
-                Interlocked.Increment(ref activated);
+                failedServices.Add(svc);
+                _logger.LogError(ex, "[KoreNationGoLive] Phase {PhaseNumber} service {Svc} failed", phaseNumber, svc);
             }
             finally { semaphore.Release(); }
         });
@@ -229,12 +231,24 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
 
         await _auditTrail.LogAsync($"GoLivePhase_{phaseNumber:00}_{phaseName}_Completed", new
         {
-            phaseId, phaseNumber, phaseName, activated, duration = sw.Elapsed, timestamp = DateTime.UtcNow
+            phaseId, phaseNumber, phaseName, activated,
+            failedServices = failedServices.ToArray(),
+            success = failedServices.IsEmpty && activated == services.Length,
+            duration = sw.Elapsed, timestamp = DateTime.UtcNow
         });
 
-        var result = new GoLivePhaseResult(phaseNumber, phaseName, true, phaseId, activated, sw.Elapsed, DateTime.UtcNow);
+        var phaseSucceeded = failedServices.IsEmpty && activated == services.Length;
+        var result = new GoLivePhaseResult(phaseNumber, phaseName, phaseSucceeded, phaseId, activated, sw.Elapsed, DateTime.UtcNow);
         _phaseResults[phaseNumber] = result;
-        _logger.LogInformation("[KoreNationGoLive] ✓ PHASE {PhaseNumber:00} {PhaseName} ONLINE — services={Activated}/{Total} ({Ms}ms)",
+        if (!phaseSucceeded)
+        {
+            _logger.LogError(
+                "[KoreNationGoLive] PHASE {PhaseNumber:00} {PhaseName} FAILED — services={Activated}/{Total} failed={Failed}",
+                phaseNumber, phaseName, activated, services.Length, string.Join(",", failedServices));
+            return result;
+        }
+
+        _logger.LogInformation("[KoreNationGoLive] PHASE {PhaseNumber:00} {PhaseName} ONLINE — services={Activated}/{Total} ({Ms}ms)",
             phaseNumber, phaseName, activated, services.Length, sw.ElapsedMilliseconds);
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
@@ -261,7 +275,10 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
         }
         catch (Exception _orchEx)
         {
-            _logger.LogError(_orchEx, "[KoreNationGoLiveOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
+            _logger.LogError(_orchEx, "[KoreNationGoLiveOrchestrator] Comprehensive orchestration wiring failed");
+            result = result with { Success = false };
+            _phaseResults[phaseNumber] = result;
+            return result;
         }
 
 
@@ -285,7 +302,11 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
                 var response = await client.GetAsync($"http://{svc}.korenet.svc.cluster.local/health", ct);
                 if (response.IsSuccessStatusCode) ready.Add(svc); else notReady.Add(svc);
             }
-            catch { ready.Add(svc); } // tolerance — assume ready if unreachable (cluster-internal)
+            catch (Exception ex)
+            {
+                notReady.Add(svc);
+                _logger.LogWarning(ex, "[KoreNationGoLive] Readiness probe failed for {Service}", svc);
+            }
             finally { semaphore.Release(); }
         });
         await Task.WhenAll(tasks);
@@ -343,12 +364,13 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
         var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
         string[] treasuryServices = ["korenet-treasury", "korenet-treasury-module", "korenet-korevault-master", "korenet-koresettlement"];
         int accountsActivated = 0;
+        var failedServices = new ConcurrentBag<string>();
         var tasks = treasuryServices.Select(async svc =>
         {
             await semaphore.WaitAsync(ct);
             try
             {
-                await client.PostAsJsonAsync(
+                var response = await client.PostAsJsonAsync(
                     $"http://{svc}.korenet.svc.cluster.local/internal/treasury/production-activate",
                     new
                     {
@@ -363,22 +385,25 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
                         lickSignature, signatories = FourSignatories,
                         version = VERSION, timestamp = DateTime.UtcNow
                     }, ct);
+                response.EnsureSuccessStatusCode();
                 Interlocked.Increment(ref accountsActivated);
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[KoreNationGoLive] Treasury activation non-fatal svc={Svc}", svc);
+                _logger.LogError(ex, "[KoreNationGoLive] Treasury activation failed svc={Svc}", svc);
+                failedServices.Add(svc);
             }
             finally { semaphore.Release(); }
         });
         await Task.WhenAll(tasks);
-        await _auditTrail.LogAsync("ProductionTreasuryActivated", new
+        var fullyActivated = failedServices.IsEmpty && accountsActivated == treasuryServices.Length;
+        await _auditTrail.LogAsync(fullyActivated ? "ProductionTreasuryActivated" : "ProductionTreasuryActivationRejected", new
         {
-            activationId, actor, accountsActivated,
-            primaryTreasuryAccount = PrimaryTreasuryAccount,
+            activationId, actor, accountsActivated, failedServices = failedServices.ToArray(),
+            fullyActivated, primaryTreasuryAccount = PrimaryTreasuryAccount,
             lickSignature, signatories = FourSignatories, productionMode = true, timestamp = DateTime.UtcNow
         });
-        return new GoLiveTreasuryActivationResult(activationId, actor, accountsActivated, PrimaryTreasuryAccount, PrimaryTreasuryIban, true, DateTime.UtcNow);
+        return new GoLiveTreasuryActivationResult(activationId, actor, accountsActivated, PrimaryTreasuryAccount, PrimaryTreasuryIban, fullyActivated, DateTime.UtcNow);
     }
 
     public async Task<GoLiveSovereigntyResult> AssertGoLiveSovereigntyAsync(string actor, CancellationToken ct = default)
@@ -392,12 +417,14 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
         var client = _httpClientFactory.CreateClient("KoreNationGoLive");
         var allServices = GoLivePhases.SelectMany(p => p.Services).Distinct().ToArray();
         var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+        var failedServices = new ConcurrentBag<string>();
+        int acknowledged = 0;
         var tasks = allServices.Select(async svc =>
         {
             await semaphore.WaitAsync(ct);
             try
             {
-                await client.PostAsJsonAsync(
+                var response = await client.PostAsJsonAsync(
                     $"http://{svc}.korenet.svc.cluster.local/internal/golive/sovereignty",
                     new
                     {
@@ -409,19 +436,36 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
                         version = VERSION, masterPromptRev = MASTER_PROMPT_REV,
                         timestamp = DateTime.UtcNow
                     }, ct);
+                response.EnsureSuccessStatusCode();
+                Interlocked.Increment(ref acknowledged);
             }
-            catch { }
+            catch (Exception ex)
+            {
+                failedServices.Add(svc);
+                _logger.LogError(ex, "[KoreNationGoLive] Sovereignty acknowledgement failed for {Service}", svc);
+            }
             finally { semaphore.Release(); }
         });
         await Task.WhenAll(tasks);
-        _isLive = true;
-        await _auditTrail.LogAsync("GoLiveSovereigntyAsserted", new
+        var asserted = failedServices.IsEmpty && acknowledged == allServices.Length;
+        _isLive = asserted;
+        await _auditTrail.LogAsync(asserted ? "GoLiveSovereigntyAsserted" : "GoLiveSovereigntyRejected", new
         {
-            sovereigntyId, goLiveSeal, actor, lickSignature,
-            signatories = FourSignatories, eternal = true, productionMode = true, timestamp = DateTime.UtcNow
+            sovereigntyId, goLiveSeal = asserted ? goLiveSeal : null, actor, lickSignature,
+            signatories = FourSignatories, eternal = asserted, asserted, acknowledged,
+            failedServices = failedServices.ToArray(), productionMode = true, timestamp = DateTime.UtcNow
         });
-        _logger.LogWarning("[KoreNationGoLive] ═══ KORENET IS NOW LIVE — SOVEREIGNTY ASSERTED ═══ seal={Seal}", goLiveSeal.Substring(0, 16));
-        return new GoLiveSovereigntyResult(sovereigntyId, actor, true, FourSignatories, goLiveSeal, true, DateTime.UtcNow);
+        if (asserted)
+        {
+            _logger.LogWarning("[KoreNationGoLive] KORENET IS NOW LIVE — SOVEREIGNTY ASSERTED seal={Seal}", goLiveSeal.Substring(0, 16));
+        }
+        else
+        {
+            _logger.LogError("[KoreNationGoLive] SOVEREIGNTY NOT ASSERTED acknowledgements={Acknowledged}/{Total}", acknowledged, allServices.Length);
+        }
+        return new GoLiveSovereigntyResult(
+            sovereigntyId, actor, asserted, FourSignatories,
+            asserted ? goLiveSeal : string.Empty, asserted, DateTime.UtcNow);
     }
 
     public async Task<FullGoLiveResult> ExecuteFullKoreNationGoLiveAsync(string actor, CancellationToken ct = default)
@@ -456,20 +500,38 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
         // Step 2: Activate production treasury
         var treasury = await ActivateProductionTreasuryAccountsAsync(actor, ct);
 
-        // Step 3: Execute all 24 go-live phases sequentially
+        // Step 3: Execute phases only after purge and treasury prerequisites succeed.
         int phasesExecuted = 0, phasesFailed = 0;
-        foreach (var (phaseNumber, phaseName, _) in GoLivePhases)
+        if (purge.AllPurged && treasury.FullyActivated)
         {
-            var phaseResult = await ExecuteGoLivePhaseAsync(phaseNumber, phaseName, ct);
-            if (phaseResult.Success) phasesExecuted++;
-            else phasesFailed++;
+            foreach (var (phaseNumber, phaseName, _) in GoLivePhases)
+            {
+                var phaseResult = await ExecuteGoLivePhaseAsync(phaseNumber, phaseName, ct);
+                if (phaseResult.Success) phasesExecuted++;
+                else phasesFailed++;
+            }
+        }
+        else
+        {
+            phasesFailed = GoLivePhases.Length;
+            _logger.LogError(
+                "[KoreNationGoLive] Phase execution blocked: simulationsPurged={Purged} treasuryActive={TreasuryActive}",
+                purge.AllPurged, treasury.FullyActivated);
         }
 
-        // Step 4: Assert eternal go-live sovereignty
-        var sovereignty = await AssertGoLiveSovereigntyAsync(actor, ct);
+        // Step 4: Assert eternal go-live sovereignty only after every prerequisite succeeds.
+        var prerequisitesSatisfied = purge.AllPurged
+            && treasury.FullyActivated
+            && phasesFailed == 0
+            && phasesExecuted == GoLivePhases.Length;
+        var sovereignty = prerequisitesSatisfied
+            ? await AssertGoLiveSovereigntyAsync(actor, ct)
+            : new GoLiveSovereigntyResult(
+                $"GOLIVE-SOV-BLOCKED-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                actor, false, FourSignatories, string.Empty, false, DateTime.UtcNow);
         sw.Stop();
 
-        var fullyLive = phasesExecuted == GoLivePhases.Length && sovereignty.Asserted && treasury.FullyActivated;
+        var fullyLive = prerequisitesSatisfied && sovereignty.Asserted;
 
         await _auditTrail.LogAsync("KoreNationGoLiveCompleted", new
         {
@@ -492,7 +554,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
             Live: fullyLive,
             SimulationsPurged: purge.AllPurged,
             TreasuryActive: treasury.FullyActivated,
-            GodModeActive: true,
+            GodModeActive: _phaseResults.TryGetValue(8, out var godMode) && godMode.Success,
             SovereigntyAsserted: sovereignty.Asserted,
             EternalSeal: sovereignty.Eternal,
             sw.Elapsed, DateTime.UtcNow);
@@ -671,8 +733,10 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
             }
             catch { /* EventHub publish best-effort */ }
 
-            return new TransactionStoreQueryResult(uetr, resp.IsSuccessStatusCode, resp.IsSuccessStatusCode ? "POSTED" : "NOT_FOUND",
-                resp.IsSuccessStatusCode ? "SYNCED" : "NOT_FOUND", DateTime.UtcNow, sig);
+            // A non-2xx that is not 404 means the store never answered, so it is not a negative result.
+            var answered = resp.IsSuccessStatusCode || resp.StatusCode == System.Net.HttpStatusCode.NotFound;
+            return new TransactionStoreQueryResult(uetr, resp.IsSuccessStatusCode, resp.IsSuccessStatusCode ? "POSTED" : (answered ? "NOT_FOUND" : "ERROR"),
+                resp.IsSuccessStatusCode ? "SYNCED" : (answered ? "NOT_FOUND" : "ERROR"), DateTime.UtcNow, sig);
         }
         catch (Exception ex)
         {
@@ -822,7 +886,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
         {
             var txResult = await QueryTransactionStoreAsync(entityId, ct);
             phases.Add($"TX_STORE:{(txResult.Found ? "FOUND" : "NOT_FOUND")}:{txResult.CoreStatus}:{txResult.KoreStatus}");
-            completedPhases++;
+            if (txResult.CoreStatus != "ERROR") completedPhases++;
         }
         catch (Exception ex)
         {

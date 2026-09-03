@@ -25,13 +25,17 @@ namespace Common.Fabric.Services;
 public interface IOmegaCelestialOrchestrator
 {
     Task<QuantumSecuredResult> OrchestrateQuantumSecuredInfrastructureAsync(CancellationToken cancellationToken = default);
+    Task<QuantumSecuredResult> GetQuantumSecuredStatusAsync(CancellationToken cancellationToken = default);
     Task<SettlementRailResult> OrchestrateSettlementRailsAsync(CancellationToken cancellationToken = default);
+    Task<SettlementRailResult> GetSettlementRailsStatusAsync(CancellationToken cancellationToken = default);
     Task<KoreBridgeResult> OrchestrateKoreBridge2ProtocolAsync(CancellationToken cancellationToken = default);
-
-
+    Task<KoreBridgeResult> GetKoreBridge2StatusAsync(CancellationToken cancellationToken = default);
     Task<OmegaCelestialComplianceFrameworkResult> OrchestrateComplianceFrameworksAsync(CancellationToken cancellationToken = default);
+    Task<OmegaCelestialComplianceFrameworkResult> GetComplianceFrameworksStatusAsync(CancellationToken cancellationToken = default);
     Task<QuantumEncryptionResult> OrchestrateQuantumEncryptionAsync(CancellationToken cancellationToken = default);
+    Task<QuantumEncryptionResult> GetQuantumEncryptionStatusAsync(CancellationToken cancellationToken = default);
     Task<GenesisPhase9Result> ExecuteGenesisPhase9Async(CancellationToken cancellationToken = default);
+    Task<GenesisPhase9Result> GetGenesisPhase9StatusAsync(CancellationToken cancellationToken = default);
 }
 
 public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
@@ -41,6 +45,12 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
     private readonly IConfiguration _configuration;
     private readonly HttpClient _httpClient;
     private const int PARALLEL_CONCURRENCY = 10;
+    private static QuantumSecuredResult _quantumSecuredSnapshot = new() { Status = "NotRun", Timestamp = DateTime.UtcNow };
+    private static SettlementRailResult _settlementRailsSnapshot = new() { Status = "NotRun", Timestamp = DateTime.UtcNow };
+    private static KoreBridgeResult _koreBridgeSnapshot = new() { Status = "NotRun", Timestamp = DateTime.UtcNow };
+    private static OmegaCelestialComplianceFrameworkResult _complianceSnapshot = new() { Status = "NotRun", Timestamp = DateTime.UtcNow };
+    private static QuantumEncryptionResult _quantumEncryptionSnapshot = new() { Status = "NotRun", Timestamp = DateTime.UtcNow };
+    private static GenesisPhase9Result _genesisPhase9Snapshot = new() { Status = "NotRun", Timestamp = DateTime.UtcNow };
 
     #region QU.E.S.T. Quantum-Secured Infrastructure
 
@@ -184,6 +194,24 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
         _httpClient = httpClientFactory?.CreateClient("OmegaCelestialOrchestrator") ?? new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
     }
 
+    public Task<QuantumSecuredResult> GetQuantumSecuredStatusAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(Volatile.Read(ref _quantumSecuredSnapshot));
+
+    public Task<SettlementRailResult> GetSettlementRailsStatusAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(Volatile.Read(ref _settlementRailsSnapshot));
+
+    public Task<KoreBridgeResult> GetKoreBridge2StatusAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(Volatile.Read(ref _koreBridgeSnapshot));
+
+    public Task<OmegaCelestialComplianceFrameworkResult> GetComplianceFrameworksStatusAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(Volatile.Read(ref _complianceSnapshot));
+
+    public Task<QuantumEncryptionResult> GetQuantumEncryptionStatusAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(Volatile.Read(ref _quantumEncryptionSnapshot));
+
+    public Task<GenesisPhase9Result> GetGenesisPhase9StatusAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(Volatile.Read(ref _genesisPhase9Snapshot));
+
     public async Task<QuantumSecuredResult> OrchestrateQuantumSecuredInfrastructureAsync(CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Starting QU.E.S.T. quantum-secured infrastructure orchestration with parallel {Concurrency} concurrency", PARALLEL_CONCURRENCY);
@@ -213,6 +241,7 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
         _logger.LogInformation("QU.E.S.T. quantum-secured infrastructure orchestration completed: {Active}/{Total} components active in {Time}ms",
             result.ActiveComponents, result.TotalComponents, result.ProcessingTimeMs);
 
+        Volatile.Write(ref _quantumSecuredSnapshot, result);
         return result;
     }
 
@@ -261,6 +290,7 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
         _logger.LogInformation("Settlement rails orchestration completed: {Active}/{Total} rails active in {Time}ms",
             result.ActiveRails, result.TotalRails, result.ProcessingTimeMs);
 
+        Volatile.Write(ref _settlementRailsSnapshot, result);
         return result;
     }
 
@@ -311,6 +341,7 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
         _logger.LogInformation("KoreBridge 2.0 protocol orchestration completed: {Active}/{Total} networks connected, avg settlement {Avg}ms in {Time}ms",
             result.ActiveNetworks, result.TotalNetworks, result.AverageSettlementTimeMs, result.ProcessingTimeMs);
 
+        Volatile.Write(ref _koreBridgeSnapshot, result);
         return result;
     }
 
@@ -365,6 +396,7 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
         _logger.LogInformation("Compliance frameworks orchestration completed: {Active}/{Total} frameworks compliant, score {Score}% in {Time}ms",
             result.ActiveFrameworks, result.TotalFrameworks, result.OverallComplianceScore, result.ProcessingTimeMs);
 
+        Volatile.Write(ref _complianceSnapshot, result);
         return result;
     }
 
@@ -413,6 +445,7 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
         _logger.LogInformation("Quantum encryption orchestration completed: {Active}/{Total} algorithms active in {Time}ms",
             result.ActiveAlgorithms, result.TotalAlgorithms, result.ProcessingTimeMs);
 
+        Volatile.Write(ref _quantumEncryptionSnapshot, result);
         return result;
     }
 
@@ -565,9 +598,7 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
         {
             _logger.LogError(_orchEx, "[OmegaCelestialOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
         }
-
-
-
+        Volatile.Write(ref _genesisPhase9Snapshot, result);
         return result;
     }
 
@@ -773,8 +804,10 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
             }
             catch { /* EventHub publish best-effort */ }
 
-            return new TransactionStoreQueryResult(uetr, resp.IsSuccessStatusCode, resp.IsSuccessStatusCode ? "POSTED" : "NOT_FOUND",
-                resp.IsSuccessStatusCode ? "SYNCED" : "NOT_FOUND", DateTime.UtcNow, sig);
+            // A non-2xx that is not 404 means the store never answered, so it is not a negative result.
+            var answered = resp.IsSuccessStatusCode || resp.StatusCode == System.Net.HttpStatusCode.NotFound;
+            return new TransactionStoreQueryResult(uetr, resp.IsSuccessStatusCode, resp.IsSuccessStatusCode ? "POSTED" : (answered ? "NOT_FOUND" : "ERROR"),
+                resp.IsSuccessStatusCode ? "SYNCED" : (answered ? "NOT_FOUND" : "ERROR"), DateTime.UtcNow, sig);
         }
         catch (Exception ex)
         {
@@ -911,7 +944,7 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
             {
                 var txResult = await QueryTransactionStoreAsync(entityId, ct);
                 phases.Add($"TX_STORE:{(txResult.Found ? "FOUND" : "NOT_FOUND")}:{txResult.CoreStatus}:{txResult.KoreStatus}");
-                completedPhases++;
+                if (txResult.CoreStatus != "ERROR") completedPhases++;
             }
             catch (Exception ex)
             {

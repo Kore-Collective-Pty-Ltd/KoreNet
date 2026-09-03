@@ -1,48 +1,9 @@
 global:
-  registry: korenetsaacr.azurecr.io
+  registry: korenetsacr.azurecr.io
   services:
     chartedImages:
-      umbrella-api:
-        image: korenetsaacr.azurecr.io/umbrella/api:prod
-        workloadWeight: medium
-        port: 8080
-        secrets:
-        - JWT-SECRET-KEY
-        - DATABASE-CONNECTION
-        - AZURE-CLIENT-ID
-        - AZURE-CLIENT-SECRET
-        - AZURE-TENANT-ID
-        - KORENET-PROD-TOKEN
-      umbrella-dashboard:
-        image: korenetsaacr.azurecr.io/umbrella/dashboard:prod
-        workloadWeight: light
-        port: 3000
-        secrets:
-        - JWT-SECRET-KEY
-        - AZURE-CLIENT-ID
-        - AZURE-TENANT-ID
-      umbrella-evidence-worker:
-        image: korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
-        workloadWeight: medium
-        port: 8080
-        secrets:
-        - DATABASE-CONNECTION
-        - DB-ENCRYPTION-KEY
-        - KORENET-VAULT-TOKEN
-      umbrella-pdf-renderer:
-        image: korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
-        workloadWeight: light
-        port: 8081
-        secrets: []
-      umbrella-snapshotter:
-        image: korenetsaacr.azurecr.io/umbrella/snapshotter:prod
-        workloadWeight: medium
-        port: 8082
-        secrets:
-        - DATABASE-CONNECTION
-        - KORENET-CLUSTER-TOKEN
       korenet-api:
-        image: korenetsaacr.azurecr.io/korenet/api:77.7.11-ps-real
+        image: korenetsacr.azurecr.io/korenet/api@sha256:12854c9239de690299097a39742aa16be37b6c7b953945c9f8fcff5fd70b46fd
         workloadWeight: heavy
         port: 5000
         secrets:
