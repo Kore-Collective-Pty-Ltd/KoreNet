@@ -1,4 +1,5 @@
 using CardManagementPortal.Module.Services;
+using Xunit;
 
 namespace CardManagementPortal.Module.Tests;
 
