@@ -1960,105 +1960,15 @@ namespace KoreNet.API.Controllers
         /// Supports T+0 same-day settlement for internal bank transfers.
         /// </summary>
         [HttpPost("domestic-eft")]
-        [AllowAnonymous]
-        public async Task<IActionResult> DomesticEftTransfer([FromBody] DomesticEftTransferRequest request)
+        [Authorize]
+        public IActionResult DomesticEftTransfer([FromBody] DomesticEftTransferRequest request)
         {
-            try
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
             {
-                _logger.LogInformation("[DOMESTIC-EFT] Processing domestic EFT: {Amount} {Currency} from {SourceAccount} to {DestAccount}",
-                    request.Amount, request.Currency, request.SourceAccountNumber, request.DestinationAccountNumber);
-
-                if (request.Amount <= 0)
-                {
-                    return BadRequest(new { success = false, error = "Amount must be greater than zero" });
-                }
-
-                var koreId = _koreIdService.GenerateKoreId(global::Common.Fabric.Services.KoreIdType.Transaction);
-                var uetr = Guid.NewGuid().ToString();
-                var eftReference = $"EFT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}";
-                var sarbReference = $"SARB-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-                await _auditTrail.LogAsync("DomesticEftTransferInitiated", new
-                {
-                    koreId,
-                    uetr,
-                    transactionId,
-                    eftReference,
-                    sarbReference,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    sourceAccount = request.SourceAccountNumber,
-                    destinationAccount = request.DestinationAccountNumber,
-                    settlementType = request.SettlementCycle ?? "T+0",
-                    timestamp = DateTime.UtcNow
-                });
-
-                var pdfEnqueued = false;
-                try
-                {
-                    var regen = await _pdfService.EnqueueRegenerationAsync(koreId);
-                    if (regen.enqueued)
-                    {
-                        _pdfQueue.Enqueue(koreId);
-                        pdfEnqueued = true;
-                    }
-                }
-                catch (Exception pdfEx)
-                {
-                    _logger.LogWarning(pdfEx, "Failed to enqueue PDF generation for EFT {TransactionId}", transactionId);
-                }
-
-                return Ok(new
-                {
-                    success = true,
-                    transactionId,
-                    koreId,
-                    uetr,
-                    eftReference,
-                    sarbReference,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    sourceAccount = new
-                    {
-                        accountNumber = request.SourceAccountNumber,
-                        accountHolder = request.SourceAccountHolder,
-                        bankName = request.SourceBankName,
-                        swiftCode = request.SourceSwiftCode,
-                        branchCode = request.SourceBranchCode
-                    },
-                    destinationAccount = new
-                    {
-                        accountNumber = request.DestinationAccountNumber,
-                        accountHolder = request.DestinationAccountHolder,
-                        bankName = request.DestinationBankName,
-                        swiftCode = request.DestinationSwiftCode,
-                        branchCode = request.DestinationBranchCode
-                    },
-                    settlementStatus = "EXECUTED",
-                    settlementCycle = request.SettlementCycle ?? "T+0",
-                    transferType = request.TransferType ?? "DOMESTIC_EFT",
-                    compliance = new
-                    {
-                        amlScreening = "PASSED",
-                        sanctionsCheck = "PASSED",
-                        kycVerification = "PASSED",
-                        sourceOfFunds = "VERIFIED"
-                    },
-                    escrowContractId = request.EscrowContractId,
-                    orchestratorWorkflowId = request.OrchestratorWorkflowId,
-                    routerPathId = request.RouterPathId,
-                    pdfEnqueued,
-                    processedAt = DateTime.UtcNow,
-                    service = "Transfer",
-                    timestamp = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "[DOMESTIC-EFT] Error processing domestic EFT transfer");
-                throw;
-            }
+                success = false,
+                error = "domestic_eft_provider_unavailable",
+                message = "Generic domestic EFT execution requires a configured bank rail provider."
+            });
         }
         /// <summary>
         /// Vault To Bank Transfer.
