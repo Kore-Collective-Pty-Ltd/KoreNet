@@ -1,0 +1,80 @@
+# Microsoft Fabric Azure PostgreSQL ledger image rollout. Fail-closed and infrastructure-only.
+runbookId: RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001
+title: Microsoft Fabric Azure PostgreSQL Ledger Rollout
+version: "1.1.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001"
+
+safetyBoundary:
+  scope: INFRASTRUCTURE_ONLY
+  movesMoney: false
+  setsCustomerVisible: true
+  forbidden:
+    - payment, settlement, ledger, wallet, blockchain, treasury, or vault mutation
+    - database INSERT, UPDATE, DELETE, DDL, posting, signing, approval, or release
+    - secret reads, writes, logging, or inline credentials
+
+gates:
+  pnrPreflight: required
+  rs256ApprovalEnvelope: required
+  singleUseNonce: required
+  executionIntent: required
+  exactConfirmationPhrase: required
+  changeFreezeEvaluation: required
+  dryRunFirst: required
+
+parameters:
+  namespace: { required: true, exact: korenet }
+  deployment: { required: true, exact: korenet-akskoreneet-microsoftfabric-integration }
+  container: { required: true, exact: microsoftfabric-integration }
+  image:
+    required: true
+    exact: korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:7c521f669610847fa02a57a08e597addd27fa10ae13ab757c786fc256020305e
+  sourceCommit:
+    required: true
+    exact: 444493d39ab82e17d925615d8d76376a65c35632
+  rollbackImage:
+    required: true
+    exact: korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:c7d68ee0112459d945f7023256a0589e476f9d4ae497ea93caa5a002ef9415a0
+  rollbackOnFailure: { required: true, exact: true }
+  verificationUrls:
+    required: true
+    exact:
+      - https://microsoftfabric-integration.korenet.cloud/health/live
+      - https://microsoftfabric-integration.korenet.cloud/health/ready
+      - https://microsoftfabric-integration.korenet.cloud/health/ledger
+  executionIntentObject:
+    required: true
+    type: object
+    nullable: false
+    approvalBinding: included in approval parameter hash
+  dryRun: { required: false, default: true }
+
+execution:
+  dryRunBehavior: read the exact Deployment container image only; no mutation or HTTP calls
+  apply:
+    - set only the microsoftfabric-integration container image
+    - wait up to 600 seconds for Deployment rollout completion
+    - verify the immutable target digest before and after public checks
+  verification:
+    live: status=live and service=MicrosoftFabric.Integration.Module
+    ready: isHealthy=true, capacityState=Active, itemCount>=2
+    postgresLedger: verified=true, entryCount>=1, accountCount>=1, currencyMismatchCount=0, latestBalanceMismatchCount=0
+  rollback:
+    automatic: true
+    trigger: any rollout, image, live, readiness, PostgreSQL reconciliation, or anti-reversion failure
+    action: restore the exact previously verified PostgreSQL ledger digest and verify rollout completion
+
+audit:
+  topic: korenet-infrastructure-errors
+  correlationId: required
+  teamsAlertOnFailure: required
+  events:
+    - RUNBOOK_EXECUTION_AUTHORIZED
+    - RUNBOOK_EXECUTION_COMPLETED
+    - RUNBOOK_EXECUTION_FAILED
+
+secrets:
+  inline: forbidden
+  required:
+    - korenet/korenet-secrets:LEDGER_DB_CONNECTION_STRING

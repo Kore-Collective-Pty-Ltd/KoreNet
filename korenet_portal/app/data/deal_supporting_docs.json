@@ -1,0 +1,21 @@
+{
+  "KORE-STB-C0DA407176EA": {
+    "account": "020739273",
+    "documents": [
+      {
+        "type": "contract",
+        "label": "Contract (INOTRAH2017/1820/26)",
+        "filename": "contract.pdf",
+        "sha256": "A7DFD2362300A3BCBF71434DAE4F440674B16762378300D5368DCFC6F4D7C401",
+        "size": 4973776
+      },
+      {
+        "type": "invoice",
+        "label": "Invoice",
+        "filename": "invoice.pdf",
+        "sha256": "9FF7E9E6617709E69B4533B8583567141BE31D603A9933B9685F80C957911B50",
+        "size": 2276587
+      }
+    ]
+  }
+}

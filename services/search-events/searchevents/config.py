@@ -50,6 +50,9 @@ class Settings:
             "SEARCHEVENTS_ERROR_TOPIC", "korenet-infrastructure-errors"
         )
     )
+    require_bus: bool = field(
+        default_factory=lambda: _get_bool("SEARCHEVENTS_REQUIRE_BUS", False)
+    )
     # Bounded in-memory recent-event ledger (proves auditability via /recent).
     recent_capacity: int = field(
         default_factory=lambda: _get_int("SEARCHEVENTS_RECENT_CAPACITY", 500)

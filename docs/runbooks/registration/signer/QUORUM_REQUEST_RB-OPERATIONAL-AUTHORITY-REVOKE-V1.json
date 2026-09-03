@@ -1,0 +1,93 @@
+{
+  "requestId": "QUORUM-RB-OPERATIONAL-AUTHORITY-REVOKE-V1",
+  "runbookId": "RB-OPERATIONAL-AUTHORITY-REVOKE-V1",
+  "status": "QUORUM_MET_REVOKED",
+  "createdUtc": "2026-07-07T00:00:00Z",
+  "quorumPolicy": {
+    "quorumSize": 5,
+    "distinctSignersRequired": true,
+    "selfApprovalAllowed": false,
+    "signatureScheme": "Ed25519-over-canonical-request",
+    "agentMayNotSign": true
+  },
+  "authorizedSigners": [
+    {
+      "signerId": "bryan-maiden",
+      "role": "sovereign-signer",
+      "publicKey": "wzVM4dGK/lsx9zJNGjpyOQeXO9NH3/RGziJHzqM6UTI="
+    },
+    {
+      "signerId": "guy",
+      "role": "sovereign-signer",
+      "publicKey": "I+aByfb8IdwU1YE5hoq86uLLLsbkow0gJyXoVI7FNUI="
+    },
+    {
+      "signerId": "zaheer",
+      "role": "sovereign-signer",
+      "publicKey": "KpCFDv6DXicv3z0n5xpzRKkn72UYS3iGEN0SN/ba4Qk="
+    },
+    {
+      "signerId": "buddy",
+      "role": "sovereign-signer",
+      "publicKey": "rHHf5Bt0V4rHMTQpbVfIuGB0OOeaHGXP5Ivfn/Gd6GA="
+    },
+    {
+      "signerId": "millicent",
+      "role": "sovereign-signer",
+      "publicKey": "3tNKLFw+bDSHwS4VEbkjVqSwFmZ1Cg8R0lBthhtSEiE="
+    }
+  ],
+  "canonicalPayloadFields": [
+    "requestId",
+    "runbookId",
+    "quorumPolicy",
+    "authorizedSigners"
+  ],
+  "revokes": {
+    "requestId": "QUORUM-RB-OPERATIONAL-AUTHORITY-V1",
+    "runbookId": "RB-OPERATIONAL-AUTHORITY-V1",
+    "operationalDocumentsSha256": "d9933847500d4a3b7c2c8f0fe3a191f338f53ffc2d2b43664d8237466b133f5d",
+    "reason": "Cancelled at the direction of the Primary Signatory (Bryan Maiden). The operational-authority instrument previously referred to as the 'benjii contract' is revoked and void going forward; a separate internal allocation-of-funds authorization may be issued in its place.",
+    "effect": "The revoked authority is VOID going forward. Original signatures are preserved for audit; they are historical facts and are not deleted."
+  },
+  "signatures": [
+    {
+      "signerId": "bryan-maiden",
+      "signatureB64": "MyzucDmzlKgdZfrkqOPHqR0aY8hQzNQ529SxFI5k6R7z8gJfh7CXFUkPSMXxO2EHPsAAdISpCxHeMwNCoic4Bg==",
+      "signedUtc": "2026-07-07T01:25:58.748782Z"
+    },
+    {
+      "signerId": "zaheer",
+      "signatureB64": "Le5R4nGRdYEU32NzIy5KFi4D6Y2W643GH1EOdnfK/b3aS8PDQ9wR2tE3kV5W0UAYHafYHh0n/poKrIvvNy4VDQ==",
+      "signedUtc": "2026-07-07T01:26:03.317618Z"
+    },
+    {
+      "signerId": "buddy",
+      "signatureB64": "LAdJPaYmXFqIqieanORNRFZH8mfyZ0tMPcwhb263bAHIFeFWMvLL12QM1JiTHeiFebnGrtzf9MS4xMdYn31rDw==",
+      "signedUtc": "2026-07-07T01:26:07.852807Z"
+    },
+    {
+      "signerId": "millicent",
+      "signatureB64": "DqUZ95IZ9eqEezm5NmyxvQUOcA1yaEg+jEW8yhI1gVLNws50LfHhCKJ8afgpVTM/xd4kLB4nZEgRKB4eVwhdCA==",
+      "signedUtc": "2026-07-07T01:26:12.355686Z"
+    },
+    {
+      "signerId": "guy",
+      "signatureB64": "37/iqETWDr+lDQGJMG9syMgTQOZFbYVH8kTnTTGjlD0XDPadZUVxP060LY6wH0RXQeChSYDgYYSX/JqJbDxrBw==",
+      "signedUtc": "2026-07-07T01:26:16.864973Z"
+    }
+  ],
+  "instructions": [
+    "This is a REVOCATION of RB-OPERATIONAL-AUTHORITY-V1. Each sovereign signer signs the canonical JSON of canonicalPayloadFields with their own Ed25519 PRIVATE key (held only by them, in Key Vault koreconfigsa).",
+    "Canonicalization is compact-sorted JSON: json.dumps(payload, separators=(',',':'), sort_keys=True) over exactly the canonicalPayloadFields.",
+    "Signatures from any other request DO NOT carry over: requestId and runbookId differ, so the canonical payload differs.",
+    "Append an entry to signatures: { signerId, signatureB64, signedUtc }.",
+    "The executing agent MUST NOT generate, fabricate, or self-supply any signature, and holds no private keys.",
+    "Revocation is satisfied only when distinct, Ed25519-verified signatures >= quorumSize."
+  ],
+  "currentState": {
+    "signaturesPresent": 5,
+    "signaturesRequired": 5,
+    "quorumObtained": true
+  }
+}
