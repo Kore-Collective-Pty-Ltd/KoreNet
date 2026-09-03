@@ -17,6 +17,8 @@ contract:
   movesMoney: false
   setsCustomerVisible: true
   idempotent: true
+  additiveOnly: true
+  preservesUnrelatedLiveIngressState: true
   dryRunByDefault: true
   rollbackOnFailure: true
   automaticExactSnapshotRollback: true
@@ -75,7 +77,8 @@ publicExpectations:
 verification:
   - manifestSha256Binding
   - exclusiveExplicitIngressOwnership
-  - readyEndpointSlice
+  - readyEndpointSliceBeforeMutation
+  - readyEndpointSliceAfterMutation
   - serverSideDryRun
   - exactIngressSnapshotRollback
   - bothHostsProtectedPublicResponses
