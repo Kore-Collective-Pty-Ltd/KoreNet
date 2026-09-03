@@ -108,6 +108,10 @@ _sovgw_src.tar.gz
 # Ephemeral runbook approvals/parameters (signed, short-lived, never source)
 Tools/runbook-executor/tmp/*.json
 
+# Base64-wrapped key material (the *.pfx/*.p12 patterns miss these)
+*.pfx.b64
+*.p12.b64
+*.pem.b64
 # Decoded Kubernetes rollback snapshots - carry plaintext env values (e.g. AUTH_SESSION_SECRET)
 _rollback/
 

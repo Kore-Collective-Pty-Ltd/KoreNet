@@ -84,8 +84,5 @@
     "chat.tools.autoApprove": true,
     "http.systemCertificates": true,
     "http.proxyStrictSSL": true,
-    "terminal.integrated.env.windows": {
-        "NODE_EXTRA_CA_CERTS": "c:\\Code\\korenetnew\\.certs\\godaddy\\korenet-cloud-godaddy-fullchain.pem"
-    },
     "chat.mcp.access": "all"
 }

@@ -48,6 +48,13 @@ modules:
     ingressHost: eternal-dragon.korenet.cloud
     replicas: 2
     probeTimeoutSeconds: 20
+  emperor-satoshi:
+    enabled: true
+    name: emperor-satoshi
+    image: emperor-satoshi
+    port: 8080
+    ingressHost: emperor-satoshi.korenet.cloud
+    replicas: 2
   fastpass:
     enabled: true
     name: fastpass

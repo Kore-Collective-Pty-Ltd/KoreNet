@@ -1,0 +1,67 @@
+{
+  "eventType": "sentinel.arm.readiness.rehearsal",
+  "causationId": "RB-SENTINEL-ARM-001",
+  "correlationId": "ba01c686-4828-4a03-a51f-e49e97d9607b",
+  "timestampUtc": "2026-07-27T07:17:36.111926+00:00",
+  "runbookId": "RB-SENTINEL-ARM-001",
+  "mode": "SHADOW",
+  "shadowMode": true,
+  "armed": false,
+  "executeMode": false,
+  "armPerformed": false,
+  "failClosed": true,
+  "armReadiness": "READY",
+  "blockingGates": [],
+  "gates": [
+    {
+      "id": "shadow-rehearsal-attestation",
+      "status": "PASS",
+      "detail": "attestation quorum obtained=True (1/1) exit=0"
+    },
+    {
+      "id": "policy-parse",
+      "status": "PASS",
+      "detail": "armed=False failClosed=True executeMode=gated proposeOnly=True"
+    },
+    {
+      "id": "pnr-preflight",
+      "status": "PASS",
+      "detail": "state=1 armed=True killSwitchArmed=False"
+    },
+    {
+      "id": "quorum",
+      "status": "PASS",
+      "detail": "distinctVerified=5 required=3 exit=0"
+    },
+    {
+      "id": "witness-roles",
+      "status": "PASS",
+      "detail": "signedRoles=['gbcc-chair', 'scribe', 'sentinel-witness']"
+    },
+    {
+      "id": "kill-switch",
+      "status": "PASS",
+      "detail": "killSwitchArmed=False"
+    },
+    {
+      "id": "confirmation-phrase",
+      "status": "INFO",
+      "detail": "exact phrase required at execute time: 'CONFIRM RUNBOOK EXECUTION: RB-SENTINEL-ARM-001' (never typed by this tool)"
+    },
+    {
+      "id": "executor-dispatch",
+      "status": "SHADOW",
+      "detail": "SIMULATED ONLY -- no PUT /sentinel/arm issued; no envelope minted; no signature created."
+    }
+  ],
+  "shadowSimulation": {
+    "wouldDispatch": "PUT /sentinel/arm (arming-control-plane, korenetprod)",
+    "requiredHeadersAtExecute": [
+      "authorization (sovereign Bearer)",
+      "x-lick-signature"
+    ],
+    "requiresHumanExecuteModeFlip": true,
+    "requiresFreshRs256ApprovalEnvelope": true,
+    "note": "This rehearsal issued nothing. Real arming is a human, out-of-band, gated action."
+  }
+}
