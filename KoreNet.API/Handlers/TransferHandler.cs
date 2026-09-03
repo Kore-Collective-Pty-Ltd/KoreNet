@@ -737,35 +737,9 @@ namespace KoreNet.API.Handlers
                     return new TransferResult { Success = false, Error = "Invalid signatures", TransferId = transferId };
                 }
 
-                if (fromCurrency == "EUR" && toCurrency == "EURC")
-                {
-                    // var alpha = await _stablecoinService.CalculateTransitionAlphaAsync(1);
-                    // var targetPrice = await _stablecoinService.CalculateTargetPriceAsync(1.0, 1.0, 1.0, alpha);
-                    var convertedAmount = amount * 1.0;
-
-                    await _vaultHandler.UpdateBalanceAsync(vaultId, convertedAmount - amount);
-
-                    await _auditTrail.LogAsync("FiatConversion", new
-                    {
-                        transferId,
-                        vaultId,
-                        amount,
-                        fromCurrency,
-                        toCurrency,
-                        convertedAmount,
-                        signers,
-                        timestamp = DateTime.UtcNow
-                    });
-
-                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
-                    { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
-
-                    return new TransferResult { Success = true, TransferId = transferId, ConvertedAmount = convertedAmount };
-                }
-
-                { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
-                { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = "Conversion pair not supported"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
-                return new TransferResult { Success = false, Error = "Conversion pair not supported", TransferId = transferId };
+                const string error = "Fiat conversion provider is unavailable.";
+                { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; __ts.Error = error; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                return new TransferResult { Success = false, Error = error, TransferId = transferId };
             }
             catch (Exception ex)
             {
