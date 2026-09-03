@@ -1,5 +1,5 @@
-from pathlib import Path
 import json
+from pathlib import Path
 
 import yaml
 
@@ -26,6 +26,10 @@ def test_pipeline_project_has_eight_core_domains_and_ncd_support() -> None:
     ]
     assert payload["supportDomains"] == ["NCD"]
     assert payload["domains"] == payload["coreDomains"] + payload["supportDomains"]
+    topology = payload["operationalTopology"]
+    assert [item["domain"] for item in topology] == payload["domains"]
+    assert len({item["trunkId"] for item in topology}) == len(payload["domains"])
+    assert all((ROOT / item["datasource"]["sourceRef"]).is_file() for item in topology)
 
 
 def test_korebank_pipeline_project_ownership_matches_payroll_release() -> None:
@@ -77,6 +81,8 @@ def test_pipeline_project_m365_payload_is_packaged_and_callable() -> None:
     assert "COPY config/ /app/config/" in dockerfile
     assert '"/api/v1/pipeline-project",' in app
     assert "dependencies=[Depends(agent_plugin_auth_dependency)]" in app
+    assert '"operationalTopology": operational_topology' in app
+    assert "load_pipeline_project_operational_topology" in app
     assert (
         openapi["paths"]["/api/v1/pipeline-project"]["get"]["operationId"]
         == "getPipelineProject"
