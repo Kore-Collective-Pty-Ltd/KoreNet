@@ -58,7 +58,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("vault-to-vault")]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> VaultToVaultTransfer([FromBody] VaultTransferRequest request)
         {
             try
@@ -68,6 +68,16 @@ namespace KoreNet.API.Controllers
                     request.ToVaultId,
                     request.Amount,
                     request.Signers);
+                var acknowledged = result.Success &&
+                    (!string.IsNullOrWhiteSpace(result.TransferId) ||
+                     !string.IsNullOrWhiteSpace(result.TransactionId) ||
+                     !string.IsNullOrWhiteSpace(result.BlockchainTxId) ||
+                     !string.IsNullOrWhiteSpace(result.TransactionHash));
+                if (!acknowledged)
+                {
+                    return StatusCode(StatusCodes.Status502BadGateway, result);
+                }
+
                 return Ok(result);
             }
             catch (Exception ex)
@@ -100,81 +110,15 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("vault-to-account")]
-        [AllowAnonymous]
-        public async Task<IActionResult> VaultToAccountTransfer([FromBody] Models.VaultToAccountTransferRequest request)
+        [Authorize]
+        public IActionResult VaultToAccountTransfer([FromBody] Models.VaultToAccountTransferRequest request)
         {
-            try
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
             {
-                _logger.LogInformation("Vault-to-account transfer request: {Amount} {Currency} from vault {VaultId} to account {AccountNumber}", 
-                    request.Amount, request.Currency, request.FromVaultId, request.ToAccountNumber);
-
-                var koreId = string.IsNullOrEmpty(request.KoreId) 
-                    ? _koreIdService.GenerateKoreId(global::Common.Fabric.Services.KoreIdType.Transaction) 
-                    : request.KoreId;
-
-                await _auditTrail.LogAsync("VaultToAccountTransferInitiated", new
-                {
-                    koreId,
-                    fromVaultId = request.FromVaultId,
-                    toAccountNumber = request.ToAccountNumber,
-                    toAccountName = request.ToAccountName,
-                    toRoutingNumber = request.ToRoutingNumber,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    purpose = request.Purpose,
-                    settlementType = request.SettlementType,
-                    paymentMethod = request.PaymentMethod,
-                    executionMode = request.ExecutionMode,
-                    initiatedBy = request.InitiatedBy,
-                    timestamp = DateTime.UtcNow
-                });
-
-                var transferResult = new Models.TransferResult
-                {
-                    Success = true,
-                    TransferId = koreId,
-                    Message = $"Vault-to-account transfer initiated: {request.Amount} {request.Currency} from {request.FromVaultId} to account {request.ToAccountNumber}"
-                };
-
-                var pdfEnqueued = false;
-                try
-                {
-                    var regen = await _pdfService.EnqueueRegenerationAsync(koreId);
-                    if (regen.enqueued)
-                    {
-                        _pdfQueue.Enqueue(koreId);
-                        pdfEnqueued = true;
-                    }
-                }
-                catch (Exception pdfEx)
-                {
-                    _logger.LogWarning(pdfEx, "Failed to enqueue PDF generation for transfer {TransferId}", koreId);
-                }
-
-                return Ok(new
-                {
-                    success = true,
-                    koreId,
-                    transferId = koreId,
-                    status = "initiated",
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    fromVaultId = request.FromVaultId,
-                    toAccountNumber = request.ToAccountNumber,
-                    toAccountName = request.ToAccountName,
-                    toRoutingNumber = request.ToRoutingNumber,
-                    settlementType = request.SettlementType,
-                    paymentMethod = request.PaymentMethod,
-                    pdfEnqueued,
-                    message = transferResult.Message,
-                    timestamp = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error processing vault-to-account transfer");
-                throw;
-            }
+                success = false,
+                error = "vault_to_account_provider_unavailable",
+                message = "Vault-to-account execution requires a configured bank transfer provider."
+            });
         }
         /// <summary>
         /// Ovex Bitcoin Purchase.
