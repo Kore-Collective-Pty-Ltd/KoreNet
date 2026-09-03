@@ -127,6 +127,34 @@ def test_pipeline_project_routes_subjects_and_carry_forward_packages():
     assert orch.route_pipeline_package("pog_package") == ()
 
 
+def test_pipeline_project_topology_reports_honest_configured_lights():
+    topology = GlobalPipelinesOrchestrator().status()["pipeline_project"][
+        "operational_topology"
+    ]
+
+    assert topology["status"] == "CONFIGURED_UNVERIFIED"
+    assert topology["trunk_count"] == 9
+    assert topology["green_count"] == 0
+    assert topology["amber_count"] == 9
+    assert topology["red_count"] == 0
+    assert {item["domain"] for item in topology["trunks"]} == set(
+        GlobalPipelinesOrchestrator().status()["pipeline_project"]["domains"]
+    )
+    assert all(item["light"] == "AMBER" for item in topology["trunks"])
+
+
+def test_pipeline_project_topology_fails_closed_on_missing_datasource(tmp_path: Path):
+    payload = yaml.safe_load(
+        PIPELINE_PROJECT_DOMAIN_MAP_PATH.read_text(encoding="utf-8")
+    )
+    payload["operationalTopology"][0]["datasource"]["sourceRef"] = "missing.json"
+    invalid_map = tmp_path / "pipeline-project-domain-map.yaml"
+    invalid_map.write_text(yaml.safe_dump(payload), encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="datasource unavailable"):
+        GlobalPipelinesOrchestrator(pipeline_project_map_path=invalid_map)
+
+
 def test_pipeline_treasury_mirrors_master_controls_without_execution():
     orch = GlobalPipelinesOrchestrator()
     treasury = orch.status()["pipeline_project"]["treasury"]
