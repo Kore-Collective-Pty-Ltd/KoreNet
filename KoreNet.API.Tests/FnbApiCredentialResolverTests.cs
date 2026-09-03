@@ -20,8 +20,25 @@ public class FnbApiCredentialResolverTests
     {
         var config = ConfigWith();
 
-        Assert.Throws<InvalidOperationException>(
+        Assert.Throws<FnbTransportNotProvisionedException>(
             () => FnbApiCredentialResolver.EnsureTransportSecurityConfigured(config));
+    }
+
+    [Fact]
+    public void EnsureTransportSecurityConfigured_PassesWhenRoutedViaSovereignStack()
+    {
+        var config = ConfigWith(("FnbApi:UseSovereignStack", "true"));
+
+        FnbApiCredentialResolver.EnsureTransportSecurityConfigured(config);
+    }
+
+    [Fact]
+    public void EnsureOAuthConfigured_ThrowsTransportNotProvisionedWhenCredentialsMissing()
+    {
+        var config = ConfigWith();
+
+        Assert.Throws<FnbTransportNotProvisionedException>(
+            () => FnbApiCredentialResolver.EnsureOAuthConfigured(config));
     }
 
     [Fact]
