@@ -32,7 +32,8 @@ fixedScope:
     - eib.korenet.cloud
   backend:
     service: korenet-portal
-    port: 80
+    servicePort: 80
+    endpointPort: 8080
 
 requiredParameters:
   - ingressManifestSha256
@@ -77,8 +78,8 @@ publicExpectations:
 verification:
   - manifestSha256Binding
   - exclusiveExplicitIngressOwnership
-  - readyEndpointSliceBeforeMutation
-  - readyEndpointSliceAfterMutation
+  - readyEndpointSliceBeforeMutationOnTargetPort8080
+  - readyEndpointSliceAfterMutationOnTargetPort8080
   - serverSideDryRun
   - exactIngressSnapshotRollback
   - bothHostsProtectedPublicResponses
