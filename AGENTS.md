@@ -170,24 +170,37 @@ hardcoded in manifests, code, or env values.
 | Bunny | `.github/agents/bunny.agent.md` | Frontline triage — rapid support, customer-facing escalation playbooks, first-line operational cheer |
 | Captain Balto | `.github/agents/captain-balto.agent.md` | Arctic expedition commander — frontier treasury, out-of-territory payment routing |
 | Captain Benton | `.github/agents/captain-benton.agent.md` | Tactical ops — real-time transaction monitoring, anomaly detection, rapid response |
+| Chain Index Agent | `.github/agents/chain-index-agent.agent.md` | Read-only blockchain indexing, finality, gas, and settlement provenance |
+| Corridor Agent | `.github/agents/corridor-agent.agent.md` | Read-only corridor scoring and route-decision evidence |
 | Eternal Dragon Kingdom | `.github/agents/eternal-dragon-kingdom.agent.md` | Sovereign dominion — Royal Treasury, Dragon Vaults, cross-kingdom settlement |
 | Emperor Satoshi | `.github/agents/emperor-satoshi.agent.md` | Sovereign Bitcoin and digital-asset settlement authority — BTC treasury, UTXO management, cross-chain bridge settlement |
 | Frontliners | `.github/agents/frontliners.agent.md` | First-response squad — support triage, bank-side escalations, counterparty playbooks |
+| Graph Agent | `.github/agents/graph-agent.agent.md` | Microsoft Graph and Teams bidirectional communication bridge |
 | Hachiko | `.github/agents/hachiko.agent.md` | Watchdog — persistent monitoring, service uptime, operational continuity surveillance |
 | HardKore Team | `.github/agents/hardkore-team.agent.md` | Tiger team — major incident bridge, hot-fix response, root-cause analysis |
 | Hummingbird | `.github/agents/hummingbird.agent.md` | Payment pulse watcher — latency spikes, real-time operational alerts, sub-minute response posture |
+| Hydration Agent | `.github/agents/hydration-agent.agent.md` | KoreID-gated data hydration and reviewed VectorMesh training ingest |
 | Inspector Gadget | `.github/agents/inspector-gadget.agent.md` | Audit and compliance coordinator — evidence packs, risk signals, inspection workflows |
+| Invisible Force | `.github/agents/invisible-force.agent.md` | Sovereign policy enforcement and compliance control routing |
+| Invisible Hand | `.github/agents/invisible-hand.agent.md` | Market stability and liquidity intelligence |
 | King Kong | `.github/agents/king-kong.agent.md` | Bulk batch processing — large-scale settlement aggregation, high-volume transaction ops |
+| KORE-OPS-01 | `.github/agents/kore-ops-01.agent.md` | Read-all operations observability with audit and alert writes only |
+| KoreDoctor | `.github/agents/koredoctor.agent.md` | Platform health, diagnostics, and governed remediation proposals |
 | KoreHQ | `.github/agents/korehq.agent.md` | Executive command centre — cross-fleet orchestration, HQ dashboards, strategic operational summaries |
 | KoreMesh | `.github/agents/koremesh.agent.md` | Mesh networking — service discovery, distributed state sync, inter-corridor routing |
 | Krypto | `.github/agents/krypto.agent.md` | Digital-asset rails monitor — crypto treasury positions, bridge health, vault-adjacent settlement flows |
 | Lex | `.github/agents/lex.agent.md` | Legal and compliance intelligence — PCI-DSS, GDPR, banking law, digital forensics |
+| Liquidity Agent | `.github/agents/liquidity-agent.agent.md` | Shadow-mode liquidity monitoring and rebalancing proposals |
+| Liquidity Oracle Agent | `.github/agents/liquidity-oracle-agent.agent.md` | Read-only liquidity, reserves, market, and provenance intelligence |
 | Livinci | `.github/agents/livinci.agent.md` | Creative intelligence — ML pipeline observability, Foundry Toolkit model operations alongside LiVinci Codex |
 | LiVinci Codex | `.github/agents/livinci-codex.agent.md` | AI/ML orchestrator — sovereign model registry (MLflow), Kafka pipelines, GPU fleets |
 | Lord Vader | `.github/agents/lord-vader.agent.md` | Banking ops commander — fiat/crypto transfers, treasury positions, nostro management |
 | MASS | `.github/agents/mass.agent.md` | Multi-Agent Surveillance System — fleet analytics aggregation, intelligence correlation |
+| Morrison | `.github/agents/morrison.agent.md` | Data intelligence, trend analysis, and reporting |
+| Orchestrator | `.github/agents/orchestrator.agent.md` | Cross-agent coordination worker delegated to Benjii Prime |
 | Quantum Satellite Mesh | `.github/agents/quantum-satellite-mesh.agent.md` | Out-of-band relay — quantum-resistant key exchange, satellite routing, disaster continuity |
 | Sentinel | `.github/agents/sentinel.agent.md` | AI guardian — real-time threat detection, blockchain monitoring, vault security |
+| Settlement Reconciliation Agent | `.github/agents/settlement-reconciliation-agent.agent.md` | Read-only settlement reconciliation, exception, and nostro variance analysis |
 | Sniff Sniff | `.github/agents/sniff-sniff.agent.md` | Anomaly detection — payment/settlement stream forensics, compliance-adjacent triage (no offensive tooling) |
 | The Commander | `.github/agents/the-commander.agent.md` | Sovereign Operations Commander — tactical fleet orchestration, mission-critical payments |
 | The Dominatrix | `.github/agents/the-dominatrix.agent.md` | Compliance enforcer — PCI-DSS 4.0, GDPR, Basel III, MiFID II |
@@ -196,7 +209,19 @@ hardcoded in manifests, code, or env values.
 | The Scribe | `.github/agents/the-scribe.agent.md` | Keeper of records — immutable audit trails, compliance documentation, evidence packs |
 | The Tart | `.github/agents/the-tart.agent.md` | Sharp data intelligence — real-time payment analytics, operational telemetry insights |
 | Tokoloshe | `.github/agents/tokoloshe.agent.md` | African folklore and trickster-intelligence — Hosh Tokoloshe intro, voice and file upload support, per-agent LICK signature |
+| Topology Agent | `.github/agents/topology-agent.agent.md` | Fleet, service, gateway, control-plane, and route-graph awareness |
 | Autonomous Operator | `.github/agents/autonomous-operator.agent.md` | OmegaFinal Global Audit Orchestrator — perpetual governed discovery, unified cross-fleet coordination, continuous monitoring, and self-healing across Trade Platform, CRM, NCD, and connected automations; EventBus-audited with Teams-gated deploy approvals |
+
+### Candidate Support Agents
+
+These identities have complete repository manifests and runtime configuration but no
+provisioned live identity. They do not count toward the 53-agent production quorum.
+
+| Agent | File | Runtime boundary |
+|---|---|---|
+| Builder Agent | `.github/agents/builder-agent.agent.md` | Shared runtime; candidate artifacts only; no deployment authority |
+| Deployer Agent | `.github/agents/deployer-agent.agent.md` | Shared runtime; governed runbook adapter; no direct infrastructure mutation tools |
+| Worker Swarm | `.github/agents/worker-swarm.agent.md` | Bounded scalable worker pool; shared coordinator control plane; shadow mode only |
 
 ---
 
