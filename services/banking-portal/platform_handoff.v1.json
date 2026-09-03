@@ -5,16 +5,17 @@
   "implementationStatus": "CORE_VERIFIED_EXTERNALS_PENDING",
   "verification": {
     "status": "PARTIALLY_VERIFIED",
-    "verifiedAtUtc": "2026-08-28T08:15:15Z",
+    "verifiedAtUtc": "2026-09-03T00:00:00Z",
     "release": {
-      "sourceCommit": "d366f4349ff9e9a20e540eed29ef6a1026ebfaaf",
-      "imageDigest": "sha256:a531a28daf419707295b3d75b748781730d5a8149aa9e9825ffa20d697499d2c",
-      "acrBuildId": "df5pj",
-      "rolloutRunId": "33154413209"
+      "sourceCommit": "9313227928776c502225ead2c8ea10a558b3d5ea",
+      "imageDigest": "sha256:b7083ee2d19f9b6705f3a43f24d291a3e994dcec3bd3a96e73cfc32b0aec8412",
+      "acrBuildId": "df5qy",
+      "rolloutRunId": "33290305346"
     },
     "evidenceSources": [
       "https://korebank.korenet.cloud/health",
       "https://korebank.korenet.cloud/health/site-capabilities",
+      "services/banking-portal/k8s.yaml",
       "services/banking-portal/tests/test_korebank_contract.py",
       "services/banking-portal/tests/test_korebank_views.py",
       "services/banking-portal/tests/test_platform_handoff.py"
