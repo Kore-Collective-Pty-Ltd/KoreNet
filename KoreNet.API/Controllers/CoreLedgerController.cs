@@ -287,14 +287,11 @@ namespace KoreNet.API.Controllers
                 }
             }
 
-            return Ok(new
+            return StatusCode(503, new
             {
-                success = true,
-                source = "none",
-                activeNCDs = 0,
-                maturedNCDs = 0,
-                totalFaceValue = 0m,
-                averageInterestRate = 0m,
+                success = false,
+                error = "ncd_source_unavailable",
+                message = "No NCD records or ISIN registry are available; NCD exposure cannot be reported.",
                 timestamp = now.ToString("O")
             });
         }
@@ -380,13 +377,13 @@ namespace KoreNet.API.Controllers
                 var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
                 return Ok(new
                 {
-                    visible = true,
+                    source = "visibility_dashboard",
                     modes = UniversalVisibilityService.SupportedModes.Count,
-                    apoState = "SPENDABLE",
-                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
                     systemHealth = dashboard.SystemHealth.OverallHealth,
                     activeAlerts = dashboard.ActiveAlerts.Count,
                     escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                    apoStateAsserted = false,
+                    apoStateUnavailableReason = "The visibility dashboard reports system health only and does not establish per-payment APO state.",
                     service = "CoreLedger",
                     timestamp = DateTime.UtcNow
                 });
