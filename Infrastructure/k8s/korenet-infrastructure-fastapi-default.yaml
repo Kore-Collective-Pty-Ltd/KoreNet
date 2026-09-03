@@ -136,6 +136,15 @@ spec:
           value: "korenet.cloud"
         - name: JWT__Audience
           value: "api.korenet.cloud"
+        # Entra workload-identity federation -> read-only AUDITOR. Without all three the
+        # middleware skips the path entirely, so MCP servers holding only a workload
+        # identity have no usable auth method. Values are public identifiers, not secrets.
+        - name: KORENET_ENTRA_TENANT_ID
+          value: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+        - name: KORENET_ENTRA_AUDIENCE
+          value: "f6a77858-9d43-4d13-9978-722eefd7558f,api://korenet-api"
+        - name: KORENET_ENTRA_AUDITOR_CLIENT_IDS
+          value: "fa3e9230-7400-47f2-8026-4588331f4689,ec1afaf7-4fd5-4fb3-95e4-4d1fada2ab72"
         - name: KORENET_PG_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
