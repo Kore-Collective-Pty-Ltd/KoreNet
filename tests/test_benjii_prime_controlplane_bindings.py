@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 _REPO = Path(__file__).resolve().parents[1]
 _SHARED = _REPO / "services" / "shared"
@@ -242,6 +243,24 @@ def test_release_workflow_isolates_staging_from_production() -> None:
     workflow = (root / ".github" / "workflows" / "benjii-prime-release.yml").read_text(
         encoding="utf-8"
     )
+    staging_values = yaml.safe_load(
+        (
+            root
+            / "Infrastructure"
+            / "helm"
+            / "benjii-prime"
+            / "values-staging.yaml"
+        ).read_text(encoding="utf-8")
+    )
+    production_values = yaml.safe_load(
+        (
+            root
+            / "Infrastructure"
+            / "helm"
+            / "benjii-prime"
+            / "values-production.yaml"
+        ).read_text(encoding="utf-8")
+    )
 
     assert "STAGING_NAMESPACE: benjii-prime-staging" in workflow
     assert "STAGING_RELEASE_NAME: benjii-prime-staging" in workflow
@@ -264,6 +283,10 @@ def test_release_workflow_isolates_staging_from_production() -> None:
     assert "Canary status probe failed" in workflow
     assert "services/http:${{ env.RELEASE_NAME }}:80/proxy/api/v1/runtime/health" in workflow
     assert "| grep -q '\"status\":\"ok\"'" in workflow
+    assert staging_values["config"]["RUNTIME_ENV"] == "staging"
+    assert staging_values["config"]["BENJII_REQUIRE_SERVICE_BUS"] == "false"
+    assert production_values["config"]["RUNTIME_ENV"] == "production"
+    assert production_values["config"]["BENJII_REQUIRE_SERVICE_BUS"] == "true"
 
 
 def test_verify_lineage_accepts_direct_genesis_anchor(client_and_app) -> None:
