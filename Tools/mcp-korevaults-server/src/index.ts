@@ -41,12 +41,19 @@ const BALANCE_PATH = process.env['KOREVAULTS_BALANCE_PATH'] ?? '/api/v1/vaults/{
 const DASHBOARD_PATH = process.env['KOREVAULTS_DASHBOARD_PATH'] ?? '/api/v1/vault-manager/dashboard';
 const OPERATIONS_PATH = process.env['KOREVAULTS_OPERATIONS_PATH'] ?? '/api/v1/vault/operations';
 const HTTP_TIMEOUT_MS = parseInt(process.env['KOREVAULTS_HTTP_TIMEOUT_MS'] ?? '15000', 10);
+const ERROR_PUBLISH_TIMEOUT_MS = parseInt(process.env['KOREVAULTS_ERROR_PUBLISH_TIMEOUT_MS'] ?? '5000', 10);
 const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? 'api://korenet-production/.default';
 const LICK_HMAC_KEY = process.env['KORE_LICK_HMAC_KEY'] ?? process.env['LICK_HMAC_KEY'] ?? '';
 const CLIENT_CERT_FILE = process.env['KORENET_CLIENT_CERT_FILE'] ?? '';
 const CLIENT_KEY_FILE = process.env['KORENET_CLIENT_KEY_FILE'] ?? '';
 const CA_FILE = process.env['KORENET_CA_FILE'] ?? '';
 const SOURCE_ID = process.env['KORENET_SOURCE_ID'] ?? SERVICE_NAME;
+const SOURCE_ALLOWLIST = new Set(
+  (process.env['KORENET_SOURCE_ALLOWLIST'] ?? SERVICE_NAME)
+    .split(',')
+    .map((source) => source.trim())
+    .filter(Boolean)
+);
 const READ_PATHS = {
   list: LIST_PATH,
   detail: DETAIL_PATH,
@@ -84,7 +91,7 @@ function lickHeaders(path: string, correlationId: string): Record<string, string
   };
 }
 
-function securityReadiness(): { ready: boolean; lick: boolean; mtls: boolean; eventBus: boolean; bearer: string } {
+function securityReadiness(): { ready: boolean; lick: boolean; mtls: boolean; eventBus: boolean; bearer: string; sourceAllowed: boolean } {
   let mtls = false;
   try {
     readTlsMaterial();
@@ -93,17 +100,32 @@ function securityReadiness(): { ready: boolean; lick: boolean; mtls: boolean; ev
     mtls = false;
   }
   const eventBus = Boolean(serviceBusClient);
+  const sourceAllowed = SOURCE_ALLOWLIST.has(SOURCE_ID);
   return {
-    ready: Boolean(LICK_HMAC_KEY && mtls && eventBus),
+    ready: Boolean(LICK_HMAC_KEY && mtls && eventBus && sourceAllowed),
     lick: Boolean(LICK_HMAC_KEY),
     mtls,
     eventBus,
     bearer: 'workload-identity',
+    sourceAllowed,
   };
 }
 
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
   process.stdout.write(JSON.stringify({ timestamp: new Date().toISOString(), source: SERVICE_NAME, correlationId, severity, message, ...(data !== undefined ? { data } : {}) }) + '\n');
+}
+
+async function withTimeout<T>(operation: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const deadline = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} timed out after ${timeoutMs}ms`)), timeoutMs);
+    timer.unref?.();
+  });
+  try {
+    return await Promise.race([operation, deadline]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 async function routeError(correlationId: string, errorCode: string, message: string, context?: unknown): Promise<void> {
@@ -113,18 +135,20 @@ async function routeError(correlationId: string, errorCode: string, message: str
   }
   const sender = serviceBusClient.createSender(ERROR_TOPIC);
   try {
-    await sender.sendMessages({
+    await withTimeout(sender.sendMessages({
       body: { correlationId, severity: 'HIGH', source: SERVICE_NAME, timestamp: new Date().toISOString(), error: { code: errorCode, message, category: 'infrastructure' }, context },
       contentType: 'application/json',
       correlationId,
       applicationProperties: { severity: 'HIGH', source: SERVICE_NAME, errorCode },
-    });
+    }), ERROR_PUBLISH_TIMEOUT_MS, 'error-routing publish');
   } catch (err: unknown) {
     const routingMessage = err instanceof Error ? err.message : String(err);
     log(correlationId, 'CRITICAL', 'Error routing publish failed', { errorCode, message: routingMessage });
     throw new Error(`Error routing publish failed (${errorCode}): ${routingMessage}`, { cause: err });
   } finally {
-    await sender.close();
+    await withTimeout(sender.close(), ERROR_PUBLISH_TIMEOUT_MS, 'error-routing sender close').catch((err: unknown) => {
+      log(correlationId, 'HIGH', 'Error routing sender close failed', { errorCode, message: err instanceof Error ? err.message : String(err) });
+    });
   }
 }
 
@@ -146,6 +170,7 @@ function vaultPath(template: string, vaultId: string): string {
 }
 
 async function httpGet(path: string, correlationId: string): Promise<{ status: number; body: unknown }> {
+  if (!SOURCE_ALLOWLIST.has(SOURCE_ID)) throw new Error(`Source '${SOURCE_ID}' is not allowlisted`);
   const url = `${API_BASE}${path}`;
   const target = new URL(url);
   const token = await getBearerToken();
