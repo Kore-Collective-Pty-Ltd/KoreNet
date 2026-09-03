@@ -5,6 +5,9 @@ Dry-run by default. Cannot move money. Writes only ownership/custody metadata on
 the Vaults table; balance, currency, limit, signer and lock columns are never
 touched and a checksum over them is verified before and after.
 
+Parameters come from CLI flags or, when the runbook executor spawns this script
+with no argv, from KORENET_RUNBOOK_PARAMETERS. Both paths must stay supported.
+
 Two independently gated phases:
   1 EVIDENCED_TIERS - records whose governing instrument is on file. A record
     without an instrument is never written in this phase.
@@ -409,42 +412,113 @@ def verify_plan(plan: list[dict[str, Any]], correlation_id: str) -> None:
                  vaultId=entry["vaultId"], ownerId=entry["OwnerId"])
 
 
+def env_parameters(correlation_id: str) -> dict[str, Any]:
+    """Parameters from the runbook executor, which spawns this script with no argv."""
+    raw = os.environ.get("KORENET_RUNBOOK_PARAMETERS", "").strip()
+    if not raw:
+        return {}
+    try:
+        parameters = json.loads(raw)
+    except json.JSONDecodeError as error:
+        fail(correlation_id,
+             f"KORENET_RUNBOOK_PARAMETERS is not valid JSON: {error}")
+    if not isinstance(parameters, dict):
+        fail(correlation_id, "KORENET_RUNBOOK_PARAMETERS must be a JSON object")
+    return parameters
+
+
+def verified_artifact(correlation_id: str, label: str, supplied_path: Any,
+                      supplied_digest: Any) -> Path:
+    """A digest is only a control if the artifact it names is present and matches it."""
+    if not isinstance(supplied_digest, str) or not SHA256_RE.match(supplied_digest):
+        fail(correlation_id, f"{label}Sha256 is not a sha256 digest")
+    if not supplied_path:
+        fail(correlation_id, f"{label} is required to verify {label}Sha256")
+    path = Path(str(supplied_path))
+    if not path.is_file():
+        fail(correlation_id, f"{label} not found: {path}")
+    actual = sha256_file(path)
+    if actual != supplied_digest:
+        fail(correlation_id,
+             f"{label} sha256 does not match the reviewed artifact",
+             expected=supplied_digest, actual=actual)
+    return path
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=RUNBOOK_ID)
-    parser.add_argument("--correlation-id", required=True)
-    parser.add_argument("--confirmation-phrase", default="")
-    parser.add_argument("--mapping-workbook", required=True)
-    parser.add_argument("--mapping-workbook-sha256", required=True)
-    parser.add_argument("--execution-intent", required=True,
-                        help="JSON execution intent object")
+    parser.add_argument("--correlation-id")
+    parser.add_argument("--confirmation-phrase")
+    parser.add_argument("--mapping-workbook")
+    parser.add_argument("--mapping-workbook-sha256")
+    parser.add_argument("--evidence-manifest")
+    parser.add_argument("--evidence-manifest-sha256")
+    parser.add_argument("--execution-intent", help="JSON execution intent object")
+    parser.add_argument("--tier-filter",
+                        help="comma separated tiers to restrict the plan to")
     parser.add_argument("--execute", action="store_true",
                         help="apply changes; omit for dry run")
     parser.add_argument("--include-slug-resolution", action="store_true",
                         help="enable phase 2 (unevidenced slug resolution)")
     args = parser.parse_args()
 
-    correlation_id = args.correlation_id
+    correlation_id = (args.correlation_id
+                      or os.environ.get("KORENET_CORRELATION_ID", "")).strip()
+    if not correlation_id:
+        fail("unknown", "correlation id was not supplied")
 
-    try:
-        intent = json.loads(args.execution_intent)
-    except json.JSONDecodeError as error:
-        fail(correlation_id, f"execution intent is not valid JSON: {error}")
+    parameters = env_parameters(correlation_id)
+
+    dispatched_id = os.environ.get("KORENET_RUNBOOK_ID")
+    if dispatched_id and dispatched_id != RUNBOOK_ID:
+        fail(correlation_id, "runbook id mismatch")
+
+    confirmation_phrase = (args.confirmation_phrase
+                           or os.environ.get("KORENET_CONFIRMATION_PHRASE", ""))
+    should_execute = bool(args.execute) or parameters.get("execute") is True
+    include_slug = (bool(args.include_slug_resolution)
+                    or parameters.get("includeSlugResolution") is True)
+
+    intent: Any = parameters.get("executionIntentObject")
+    if args.execution_intent:
+        try:
+            intent = json.loads(args.execution_intent)
+        except json.JSONDecodeError as error:
+            fail(correlation_id, f"execution intent is not valid JSON: {error}")
+    if not isinstance(intent, dict):
+        fail(correlation_id, "executionIntentObject is required")
         return 1
     if intent.get("runbookId") != RUNBOOK_ID:
         fail(correlation_id, "execution intent runbookId mismatch")
     if intent.get("requestedAction") != REQUESTED_ACTION:
         fail(correlation_id, "execution intent requestedAction mismatch")
 
-    workbook_path = Path(args.mapping_workbook)
-    if not workbook_path.is_file():
-        fail(correlation_id, f"mapping workbook not found: {workbook_path}")
-    if not SHA256_RE.match(args.mapping_workbook_sha256):
-        fail(correlation_id, "mappingWorkbookSha256 is not a sha256 digest")
+    workbook_path = verified_artifact(
+        correlation_id, "mappingWorkbook",
+        args.mapping_workbook or parameters.get("mappingWorkbook"),
+        args.mapping_workbook_sha256 or parameters.get("mappingWorkbookSha256"))
     actual = sha256_file(workbook_path)
-    if actual != args.mapping_workbook_sha256:
-        fail(correlation_id,
-             "mapping workbook sha256 does not match the reviewed artifact",
-             expected=args.mapping_workbook_sha256, actual=actual)
+
+    evidence_path = verified_artifact(
+        correlation_id, "evidenceManifest",
+        args.evidence_manifest or parameters.get("evidenceManifest"),
+        args.evidence_manifest_sha256 or parameters.get("evidenceManifestSha256"))
+    evidence_sha = sha256_file(evidence_path)
+
+    tier_filter_raw = args.tier_filter or parameters.get("tierFilter")
+    if isinstance(tier_filter_raw, str):
+        tier_filter = {t.strip() for t in tier_filter_raw.split(",") if t.strip()}
+    elif isinstance(tier_filter_raw, list):
+        tier_filter = {str(t).strip() for t in tier_filter_raw if str(t).strip()}
+    elif tier_filter_raw is None:
+        tier_filter = set()
+    else:
+        fail(correlation_id, "tierFilter must be a string or a list of tiers")
+        return 1
+    unknown_tiers = tier_filter - (PHASE1_TIERS | PHASE2_TIERS)
+    if unknown_tiers:
+        fail(correlation_id, "tierFilter names tiers this runbook does not write",
+             unknownTiers=sorted(unknown_tiers))
 
     try:
         records = load_mapping(workbook_path)
@@ -452,7 +526,9 @@ def main() -> int:
         fail(correlation_id, f"could not read mapping workbook: {error}")
         return 1
 
-    plan = build_plan(records, args.include_slug_resolution)
+    plan = build_plan(records, include_slug)
+    if tier_filter:
+        plan = [row for row in plan if row["tier"] in tier_filter]
     verify_plan(plan, correlation_id)
 
     phase1 = [row for row in plan if row["phase"] == "EVIDENCED_TIERS"]
@@ -462,23 +538,26 @@ def main() -> int:
     summary = {
         "mappingWorkbook": str(workbook_path),
         "mappingWorkbookSha256": actual,
+        "evidenceManifest": str(evidence_path),
+        "evidenceManifestSha256": evidence_sha,
+        "tierFilter": sorted(tier_filter),
         "vaultRecordsRead": len(records),
         "plannedWrites": len(plan),
         "phase1EvidencedTiers": len(phase1),
         "phase2SlugResolution": len(phase2),
         "namesMovedToCustodian": len(moved),
-        "slugResolutionEnabled": args.include_slug_resolution,
+        "slugResolutionEnabled": include_slug,
         "allowedColumns": list(OWNERSHIP_COLUMNS),
         "immutableColumns": list(IMMUTABLE_COLUMNS),
         "requiredMigration": REQUIRED_MIGRATION,
     }
 
-    if not args.execute:
+    if not should_execute:
         emit("DRY_RUN", correlation_id,
              "planned ownership backfill; no records were written", **summary)
         return 0
 
-    if args.confirmation_phrase != EXPECTED_PHRASE:
+    if confirmation_phrase != EXPECTED_PHRASE:
         fail(correlation_id,
              "confirmation phrase missing or does not match exactly", **summary)
 
