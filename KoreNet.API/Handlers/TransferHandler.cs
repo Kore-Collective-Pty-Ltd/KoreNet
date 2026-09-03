@@ -776,7 +776,23 @@ namespace KoreNet.API.Handlers
                     return new TransferResult { Success = false, Error = "Invalid signatures", TransferId = transferId };
                 }
 
-                var extractionResult = await _liquidityService.ExtractLiquidityAsync(vaultId, amount);
+                string extractionResult;
+                try
+                {
+                    extractionResult = await _liquidityService.ExtractLiquidityAsync(vaultId, amount);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; __ts.Error = ex.Message; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    return new TransferResult { Success = false, Error = ex.Message, TransferId = transferId };
+                }
+
+                if (string.IsNullOrWhiteSpace(extractionResult))
+                {
+                    const string error = "Liquidity extraction returned no acknowledgement.";
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; __ts.Error = error; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    return new TransferResult { Success = false, Error = error, TransferId = transferId };
+                }
 
                 await _auditTrail.LogAsync("LickExtraction", new
                 {
