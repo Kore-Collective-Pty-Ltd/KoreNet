@@ -455,7 +455,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{bondId}/mature")]
-        public async Task<IActionResult> MatureBond(string bondId) => Ok(new { success = true, bondId, maturityId = $"MAT-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "MATURED", principalReturned = true, maturedAt = DateTime.UtcNow.ToString("O") });
+        [Authorize]
+        public Task<IActionResult> MatureBond(string bondId) =>
+            ProductionEndpointHelper.ResolveAsync(this, "bond/mature", new { bondId });
         /// <summary>
         /// Redeem Bond.
         /// </summary>
@@ -466,7 +468,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{bondId}/redeem")]
-        public async Task<IActionResult> RedeemBond(string bondId) => Ok(new { success = true, bondId, redemptionId = $"RDM-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "REDEEMED", fundsReleased = true, redeemedAt = DateTime.UtcNow.ToString("O") });
+        [Authorize]
+        public Task<IActionResult> RedeemBond(string bondId) =>
+            ProductionEndpointHelper.ResolveAsync(this, "bond/redeem", new { bondId });
         /// <summary>
         /// Pay Coupon.
         /// </summary>
@@ -477,7 +481,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{bondId}/coupon")]
-        public async Task<IActionResult> PayCoupon(string bondId) => Ok(new { success = true, bondId, couponId = $"CPN-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "COUPON_PAID", paymentDate = DateTime.UtcNow.ToString("O") });
+        [Authorize]
+        public Task<IActionResult> PayCoupon(string bondId) =>
+            ProductionEndpointHelper.ResolveAsync(this, "bond/coupon", new { bondId });
         /// <summary>
         /// List Bonds.
         /// </summary>
@@ -500,11 +506,11 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("register-isin")]
-        public async Task<IActionResult> RegisterISIN([FromBody] ISINRegistrationRequest request)
+        [Authorize]
+        public Task<IActionResult> RegisterISIN([FromBody] ISINRegistrationRequest request)
         {
             _logger.LogInformation("Registering ISIN for instrument: {InstrumentType}", request.InstrumentType);
-            var isin = $"{request.CountryCode ?? "ZA"}{Guid.NewGuid().ToString()[..9].ToUpper()}0";
-            return Ok(new { success = true, isin, instrumentType = request.InstrumentType, issuer = request.Issuer, faceValue = request.FaceValue, currency = request.Currency ?? "ZAR", maturityDate = request.MaturityDate, interestRate = request.InterestRate, registeredAt = DateTime.UtcNow.ToString("O"), registry = "KoreNet Global ISIN Registry", clearstream = true });
+            return ProductionEndpointHelper.ResolveAsync(this, "register_clearstream_isin", request);
         }
         /// <summary>
         /// Lookup ISIN.
@@ -539,11 +545,11 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ncd/issue")]
-        public async Task<IActionResult> IssueNCD([FromBody] NCDIssueRequest request)
+        [Authorize]
+        public Task<IActionResult> IssueNCD([FromBody] NCDIssueRequest request)
         {
             _logger.LogInformation("Issuing NCD: FaceValue={FaceValue}, Maturity={MaturityYears}yr", request.FaceValue, request.MaturityYears);
-            var isin = $"ZA{Guid.NewGuid().ToString()[..9].ToUpper()}0";
-            return Ok(new { success = true, ncdId = $"NCD-{Guid.NewGuid().ToString()[..8].ToUpper()}", isin, faceValue = request.FaceValue, currency = request.Currency ?? "ZAR", interestRate = request.InterestRate, maturityYears = request.MaturityYears, issueDate = DateTime.UtcNow.ToString("O"), maturityDate = DateTime.UtcNow.AddYears(request.MaturityYears).ToString("O"), clearstreamRegistered = true, status = "ISSUED" });
+            return ProductionEndpointHelper.ResolveAsync(this, "ncd/issue", request);
         }
         /// <summary>
         /// Lick Authenticate.
