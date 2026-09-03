@@ -1980,14 +1980,18 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("vault-to-bank")]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> VaultToBankTransfer([FromBody] VaultToBankTransferRequest request)
         {
             try
             {
                 var result = await _transferHandler.ProcessVaultToBankTransferAsync(request);
 
-                if (result.Success)
+                if (result.Success &&
+                    (!string.IsNullOrWhiteSpace(result.TransferId) ||
+                     !string.IsNullOrWhiteSpace(result.TransactionId) ||
+                     !string.IsNullOrWhiteSpace(result.BlockchainTxId) ||
+                     !string.IsNullOrWhiteSpace(result.TransactionHash)))
                 {
                     return Ok(new
                     {
@@ -1999,7 +2003,7 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                return BadRequest(new { error = result.Error });
+                return StatusCode(StatusCodes.Status502BadGateway, new { error = result.Error, result });
             }
             catch (Exception ex)
             {
