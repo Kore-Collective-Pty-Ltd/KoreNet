@@ -1,0 +1,78 @@
+## =====================================================================
+## KoreNet Digital Twin — Isolated Namespace Template (isolation guard)
+##
+## Applied ONLY by RB-TWIN-ACTIVATE-001 after all gates pass. It creates a
+## fully isolated namespace with a DEFAULT-DENY NetworkPolicy so the twin
+## cannot reach prod (or anything) unless an explicit allow is later added.
+##
+## Doctrine §H: full network isolation from prod; no prod credentials/endpoints.
+## This template intentionally wires NO prod secrets and NO prod endpoints.
+## =====================================================================
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: korenet-twin
+  labels:
+    korenet.io/environment: digital-twin
+    korenet.io/isolation: hard
+    korenet.io/data-profile: synthetic
+    pod-security.kubernetes.io/enforce: restricted
+  annotations:
+    korenet.io/doctrine: "docs/architecture/enhancements/100-digital-twin-environment.md"
+    korenet.io/activation-runbook: "RB-TWIN-ACTIVATE-001"
+    korenet.io/prod-reachability: "forbidden"
+---
+## Default-deny ALL ingress and egress. The twin starts fully sealed; any
+## allowance must be added explicitly (and must never target prod CIDRs).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: twin-default-deny-all
+  namespace: korenet-twin
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+## Allow ONLY in-namespace traffic + DNS to kube-dns. No route to prod services,
+## no route to the internet, no route to money rails.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: twin-allow-intra-namespace-and-dns
+  namespace: korenet-twin
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector: {}          # same-namespace only
+  egress:
+    - to:
+        - podSelector: {}          # same-namespace only
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+## Resource quota keeps the twin cost-bounded (doctrine §I — cost-gated).
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: twin-cost-envelope
+  namespace: korenet-twin
+spec:
+  hard:
+    requests.cpu: "16"
+    requests.memory: 32Gi
+    limits.cpu: "32"
+    limits.memory: 64Gi
+    pods: "50"

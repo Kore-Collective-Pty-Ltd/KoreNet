@@ -1,0 +1,313 @@
+# KoreNet Omega 40 — Churn & Retention Intelligence (CHURN)
+#
+#   kubectl apply -f deploy/omega40/churn-intelligence/k8s.yaml
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: omega40-churn
+  namespace: default
+  labels:
+    app: omega40-churn-intelligence
+  annotations:
+    azure.workload.identity/client-id: "8d4a2f39-7b5e-4c0f-9a32-3e6b0d1c5f88"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: omega40-churn-config
+  namespace: default
+  labels:
+    app: omega40-churn-intelligence
+data:
+  CHURN_METRICS_API_BASE_URL: "https://api.korenet.cloud"
+  KORENET_JWT_ISSUER: "korenet.cloud"
+  KORENET_JWT_AUDIENCE: "api.korenet.cloud"
+  KORENET_JWT_SUBJECT: "omega40-churn-intelligence"
+  CHURN_AUTH_ENFORCE: "true"
+  CHURN_AUTH_AUDIENCE: "korenet-fleet"
+  CHURN_AUTH_ISSUER: "https://auth.korenet.cloud"
+  CHURN_EVENT_TOPIC: "sentinel-events"
+  CHURN_ERROR_TOPIC: "korenet-infrastructure-errors"
+  CHURN_UPSTREAM_TIMEOUT_SECONDS: "15"
+  CHURN_RISK_CEILING: "0.5"
+  CHURN_DORMANCY_DAYS: "45"
+  CHURN_RETENTION_DRIFT_CEILING: "0.15"
+  CHURN_VIP_VALUE_FLOOR: "10000"
+  CHURN_RECENCY_WARN_RATIO: "0.8"
+  CHURN_MAX_FREQUENCY_DECLINE: "0.5"
+  CHURN_MAX_MONETARY_DECLINE: "0.5"
+  CHURN_MIN_ENGAGEMENT: "0.5"
+  CHURN_TENURE_BASELINE_DAYS: "90"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  HEALTH_PORT: "8080"
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: omega40-churn-secrets
+  namespace: default
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    clientID: "8d4a2f39-7b5e-4c0f-9a32-3e6b0d1c5f88"
+    keyvaultName: "koreconfigsa"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    objects: |
+      array:
+        - |
+          objectName: korenet-jwt-secret
+          objectType: secret
+        - |
+          objectName: korenet-jwt-public-key
+          objectType: secret
+        - |
+          objectName: churn-lick-key
+          objectType: secret
+        - |
+          objectName: korenet-pg-connection-string
+          objectType: secret
+  secretObjects:
+    - secretName: omega40-churn-secrets
+      type: Opaque
+      data:
+        - objectName: korenet-jwt-secret
+          key: KORENET_JWT_SECRET
+        - objectName: korenet-jwt-public-key
+          key: KORENET_JWT_PUBLIC_KEY
+        - objectName: churn-lick-key
+          key: CHURN_LICK_KEY
+        - objectName: korenet-pg-connection-string
+          key: KORENET_PG_CONNECTION_STRING
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omega40-churn-intelligence
+  namespace: default
+  labels:
+    app: omega40-churn-intelligence
+    version: "1.0.0"
+    tier: intelligence
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: omega40-churn-intelligence
+  template:
+    metadata:
+      labels:
+        app: omega40-churn-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: omega40-churn
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: omega40-churn-intelligence
+      containers:
+        - name: churn
+          image: korenetsacr.azurecr.io/omega40-churn-intelligence:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: omega40-churn-config
+            - secretRef:
+                name: omega40-churn-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "768Mi"
+          volumeMounts:
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: omega40-churn-secrets
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: omega40-churn-intelligence
+  namespace: default
+  labels:
+    app: omega40-churn-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: omega40-churn-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-churn-intelligence
+  namespace: default
+  labels:
+    app: mcp-churn-intelligence
+    version: "1.0.0"
+    tier: mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-churn-intelligence
+  template:
+    metadata:
+      labels:
+        app: mcp-churn-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+      annotations:
+        autoheal.korenet.cloud/enabled: "true"
+    spec:
+      restartPolicy: Always
+      serviceAccountName: omega40-churn
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp
+          image: korenetsacr.azurecr.io/mcp-churn-intelligence-server:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            - name: CHURN_API_BASE_URL
+              value: "http://omega40-churn-intelligence.default.svc.cluster.local"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: "korenet-servicebus.servicebus.windows.net"
+            - name: HEALTH_PORT
+              value: "8080"
+          envFrom:
+            - secretRef:
+                name: omega40-churn-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-churn-intelligence
+  namespace: default
+  labels:
+    app: mcp-churn-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: mcp-churn-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: omega40-churn-pdb
+  namespace: default
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: omega40-churn-intelligence
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: omega40-churn-hpa
+  namespace: default
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: omega40-churn-intelligence
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

@@ -1,0 +1,274 @@
+{
+  "withSource": [
+    {
+      "name": "azureeventgrid-integration",
+      "csproj": [
+        "AzureEventGrid.Integration.Module/AzureEventGrid.Integration.Module.csproj"
+      ]
+    },
+    {
+      "name": "cardtokenvault",
+      "csproj": [
+        "CardTokenVault.Module/CardTokenVault.Module.csproj"
+      ]
+    },
+    {
+      "name": "crypto",
+      "csproj": [
+        "CryptoHostService.Module/CryptoHostService.Module.csproj"
+      ]
+    },
+    {
+      "name": "cryptohostservice",
+      "csproj": [
+        "CryptoHostService.Module/CryptoHostService.Module.csproj"
+      ]
+    },
+    {
+      "name": "devinai-integration",
+      "csproj": [
+        "DevinAI.Integration.Module/DevinAI.Integration.Module.csproj"
+      ]
+    },
+    {
+      "name": "escrow",
+      "csproj": [
+        "Escrow.Module/Escrow.Module.csproj",
+        "SovereignEscrow.Module/SovereignEscrow.Module.csproj"
+      ]
+    },
+    {
+      "name": "flashloan",
+      "csproj": [
+        "FlashLoan.Module/FlashLoan.Module.csproj"
+      ]
+    },
+    {
+      "name": "genesis-reconcile",
+      "csproj": [
+        "Genesis.Reconcile.Service/Genesis.Reconcile.Service.csproj"
+      ]
+    },
+    {
+      "name": "globalmesh",
+      "csproj": [
+        "GlobalMesh.Module/GlobalMesh.Module.csproj"
+      ]
+    },
+    {
+      "name": "gssc",
+      "csproj": [
+        "GSSC.Module/GSSC.Module.csproj"
+      ]
+    },
+    {
+      "name": "hummingbird",
+      "csproj": [
+        "Hummingbird.Module/Hummingbird.Module.csproj"
+      ]
+    },
+    {
+      "name": "international-receptors",
+      "csproj": [
+        "InternationalReceptors.Module/InternationalReceptors.Module.csproj"
+      ]
+    },
+    {
+      "name": "kore-jpm-callback-unifier",
+      "csproj": [
+        "KoreNet.JPM.Totality/kore-jpm-callback-unifier/kore-jpm-callback-unifier.csproj"
+      ]
+    },
+    {
+      "name": "korebridge",
+      "csproj": [
+        "KoreBridge.Module.Tests/KoreBridge.Module.Tests.csproj",
+        "KoreBridge.Module/KoreBridge.Module.csproj"
+      ]
+    },
+    {
+      "name": "koreexchange",
+      "csproj": [
+        "KoreExchange.Module/KoreExchange.Module.csproj"
+      ]
+    },
+    {
+      "name": "koreglobal",
+      "csproj": [
+        "KoreGlobal.Module/KoreGlobal.Module.csproj"
+      ]
+    },
+    {
+      "name": "koreguard",
+      "csproj": [
+        "KoreGuard.Module/KoreGuard.Module.csproj"
+      ]
+    },
+    {
+      "name": "koreid",
+      "csproj": [
+        "KoreID.Module/KoreID.Module.csproj",
+        "KoreIdBankSettlement.Module/KoreIdBankSettlement.Module.csproj"
+      ]
+    },
+    {
+      "name": "koreledger",
+      "csproj": [
+        "KoreEcoSystem/repos/KoreLedger/src/KoreLedger.Core/KoreLedger.Core.csproj",
+        "KoreEcoSystem/repos/KoreLedger/src/KoreLedger.Infrastructure/KoreLedger.Infrastructure.csproj",
+        "KoreEcoSystem/repos/KoreLedger/src/KoreLedger.Service/KoreLedger.Service.csproj",
+        "KoreEcoSystem/repos/KoreLedger/tests/KoreLedger.IntegrationTests/KoreLedger.IntegrationTests.csproj"
+      ]
+    },
+    {
+      "name": "koremesh",
+      "csproj": [
+        "ApiKoreMesh.Module/ApiKoreMesh.Module.csproj",
+        "KoreMesh.Module/KoreMesh.Module.csproj"
+      ]
+    },
+    {
+      "name": "korenation",
+      "csproj": [
+        "KoreNation.Genesis.Module/KoreNation.Genesis.Module.csproj",
+        "KoreNation.Genesis.Tests/KoreNation.Genesis.Tests.csproj",
+        "KoreNation.Module/KoreNation.Module.csproj"
+      ]
+    },
+    {
+      "name": "korenet-accounts-orchestrator",
+      "csproj": [
+        "KoreNet.AccountsOrchestrator.Module/KoreNet.AccountsOrchestrator.Module.csproj"
+      ]
+    },
+    {
+      "name": "korenet-cardtokenvault",
+      "csproj": [
+        "CardTokenVault.Module/CardTokenVault.Module.csproj"
+      ]
+    },
+    {
+      "name": "korenet-data",
+      "csproj": [
+        "Fabric.Data/Fabric.Data.csproj",
+        "FinancialDataProviders.Module/FinancialDataProviders.Module.csproj",
+        "KoreNet.Data.Migrator/KoreNet.Data.Migrator.csproj",
+        "KoreNet.Data.Reconciler/KoreNet.Data.Reconciler.csproj"
+      ]
+    },
+    {
+      "name": "korenet-globalmesh",
+      "csproj": [
+        "GlobalMesh.Module/GlobalMesh.Module.csproj"
+      ]
+    },
+    {
+      "name": "korenet-koreid",
+      "csproj": [
+        "KoreID.Module/KoreID.Module.csproj",
+        "KoreIdBankSettlement.Module/KoreIdBankSettlement.Module.csproj"
+      ]
+    },
+    {
+      "name": "korenet-koremesh",
+      "csproj": [
+        "ApiKoreMesh.Module/ApiKoreMesh.Module.csproj",
+        "KoreMesh.Module/KoreMesh.Module.csproj"
+      ]
+    }
+  ],
+  "noSource": [
+    {
+      "name": "autoheal-monitoring",
+      "csproj": []
+    },
+    {
+      "name": "blockchain-monitor-grpc",
+      "csproj": []
+    },
+    {
+      "name": "bonds",
+      "csproj": []
+    },
+    {
+      "name": "bridge-bsc-polygon",
+      "csproj": []
+    },
+    {
+      "name": "bridge-tron-eth",
+      "csproj": []
+    },
+    {
+      "name": "carbon-credits",
+      "csproj": []
+    },
+    {
+      "name": "card-pairing-portal",
+      "csproj": []
+    },
+    {
+      "name": "cards-portal",
+      "csproj": []
+    },
+    {
+      "name": "certifications",
+      "csproj": []
+    },
+    {
+      "name": "community-projects-tax",
+      "csproj": []
+    },
+    {
+      "name": "diamond-certification",
+      "csproj": []
+    },
+    {
+      "name": "digitalbridge",
+      "csproj": []
+    },
+    {
+      "name": "email-service",
+      "csproj": []
+    },
+    {
+      "name": "ethereum-node",
+      "csproj": []
+    },
+    {
+      "name": "frontend",
+      "csproj": []
+    },
+    {
+      "name": "gfv-tokens",
+      "csproj": []
+    },
+    {
+      "name": "grafana-dashboard",
+      "csproj": []
+    },
+    {
+      "name": "green-bonds",
+      "csproj": []
+    },
+    {
+      "name": "inspectorgadget-web",
+      "csproj": []
+    },
+    {
+      "name": "iot-rfid-tracking",
+      "csproj": []
+    },
+    {
+      "name": "koredex",
+      "csproj": []
+    },
+    {
+      "name": "korefleet",
+      "csproj": []
+    },
+    {
+      "name": "korehq",
+      "csproj": []
+    }
+  ]
+}

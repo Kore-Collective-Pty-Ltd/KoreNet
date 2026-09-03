@@ -1,0 +1,17 @@
+KoreNet SA bank-edge responsible-entity correspondence pack
+Generated: 9 August 2026
+Requested reply: within 24 hours of receipt
+
+00_Master_Status_and_Implications_Report.docx
+01_Standard_Bank_H2H_SFTP_and_Salary_Annex.docx
+02_standard_bank_responsible_entity_letter.docx
+03_absa_responsible_entity_letter.docx
+04_fnb_responsible_entity_letter.docx
+05_capitec_responsible_entity_letter.docx
+06_investec_responsible_entity_letter.docx
+07_nedbank_responsible_entity_letter.docx
+08_bidvest_responsible_entity_letter.docx
+09_SARB_Prudential_Authority_letter.docx
+10_KoreNet_Internal_Operations_letter.docx
+
+Important: No document in this pack authorizes a payment, settlement, salary release or credential transmission by email.
