@@ -233,7 +233,7 @@ spec:
             # PermissionError (observed: RB-GOLIVE-REMEDIATION-VALIDATE-001). Point
             # it at the dedicated writable emptyDir mounted below.
             - name: KORENET_SOVEREIGN_EVIDENCE_DIR
-              value: "/app/deployments/sovereign_evidence"
+              value: "/var/lib/runbook-executor/evidence"
 
           securityContext:
             allowPrivilegeEscalation: false
@@ -273,7 +273,7 @@ spec:
             # the authoritative audit trail is the EventBus event stream, this
             # only holds the local working evidence pack a runbook assembles.
             - name: sovereign-evidence
-              mountPath: /app/deployments/sovereign_evidence
+              mountPath: /var/lib/runbook-executor/evidence
             - name: runbook-executor-kv
               mountPath: /mnt/runbook-executor-kv
               readOnly: true
