@@ -297,7 +297,7 @@ namespace Common.Fabric
                                                 // KoreChain Client - HTTP transport for blockchain anchoring
                                                 services.AddSingleton(new KoreChainOptions
                                                 {
-                                                    Endpoint = config["KoreChain:Endpoint"] ?? "https://korechain.korenet.cloud",
+                                                    Endpoint = config["KoreChain:Endpoint"] ?? "https://korechain-api.korenet.cloud/api",
                                                     ApiKey = config["KoreChain:ApiKey"] ?? "",
                                                     Network = config["KoreChain:Network"] ?? "ethereum-mainnet",
                                                     TimeoutSeconds = int.TryParse(config["KoreChain:TimeoutSeconds"], out var t) ? t : 30
