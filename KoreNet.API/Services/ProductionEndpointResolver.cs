@@ -140,6 +140,13 @@ namespace KoreNet.API.Services
                     // believe sanctions/AML screening passed when nothing ran. Fail closed.
                     return FailClosed(operation, serviceName, "no-live-compliance-screening");
 
+                case "compliance/ofac/exact-match":
+                case "compliance/ofac/fuzzy-match":
+                case "compliance/ofac/alias-match":
+                    // An empty match set reads as "sanctions clear". Never assert that
+                    // without a real SDN screening run; fail closed instead.
+                    return FailClosed(operation, serviceName, "no-live-sanctions-screening");
+
                 case "settlement/calculate":
                 case "settlement/execute":
                     // Settlement amounts/finality are real money. Fail closed rather than
