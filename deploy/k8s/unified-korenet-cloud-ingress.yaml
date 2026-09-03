@@ -1,0 +1,47 @@
+# Source-of-truth for the unified.korenet.cloud ingress (default namespace).
+#
+# Serves the ONE.KoreNet admin SPA (default/one-korenet) on unified.korenet.cloud.
+# This host was previously served the KoreNet.API JSON because the umbrella `unify`
+# subchart also claimed unified.korenet.cloud -> unify service (korenet-api image).
+# That claim was removed from charts/unify/values.yaml; this ingress is the single
+# intended owner of the host and points at the one-korenet SPA service.
+#
+# This ingress is NOT part of the ArgoCD umbrella app, so it is applied imperatively
+# and captured here so the live config is reproducible from source:
+#   kubectl apply -f deploy/k8s/unified-korenet-cloud-ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ai-chat-unified
+  namespace: default
+  annotations:
+    korenet.cloud/zero-trust: enabled
+    nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+    nginx.ingress.kubernetes.io/auth-response-headers: X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated
+    nginx.ingress.kubernetes.io/auth-snippet: |-
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: unified.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: one-korenet
+            port:
+              number: 80
+  tls:
+  - hosts:
+    - unified.korenet.cloud
+    secretName: wildcardcloudcert-fullchain

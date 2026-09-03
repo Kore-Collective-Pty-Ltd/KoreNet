@@ -1,0 +1,17 @@
+{
+  "checks": [
+    {
+      "conclusion": "success",
+      "details_url": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/33121252995/job/98688374128",
+      "name": "verify",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "details_url": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/33121252978/job/98688374032",
+      "name": "Compile IaC and verify runtime pins",
+      "status": "completed"
+    }
+  ],
+  "total_count": 2
+}

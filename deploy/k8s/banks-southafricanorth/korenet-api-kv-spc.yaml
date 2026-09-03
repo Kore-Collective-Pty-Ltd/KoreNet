@@ -1,0 +1,175 @@
+---
+# Sources korenet-api's 12 envFrom secrets from Key Vault `koreconfigsa` in the
+# SA banks cluster. Secrets only materialise while a pod mounts this SPC volume.
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: korenet-api-kv
+  namespace: korenet
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: b52dffa6-8f7a-42aa-b98f-7d1d682e38b1
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    objects: |
+      array:
+        - |
+          objectName: KORENET-JWT-SECRET
+          objectType: secret
+          objectAlias: KORENET_JWT_SECRET
+        # Npgsql `Host=` form. KORENET-POSTGRES-URL is deliberately NOT used: stale
+        # password (28P01) and `Server=` form, which Sentinel escalation rejects.
+        - |
+          objectName: FabricDb-ConnectionString
+          objectType: secret
+          objectAlias: POSTGRES_CONNECTION_STRING
+        - |
+          objectName: AZURE-CLIENT-ID
+          objectType: secret
+          objectAlias: AZURE_CLIENT_ID
+        - |
+          objectName: AZURE-CLIENT-SECRET
+          objectType: secret
+          objectAlias: AZURE_CLIENT_SECRET
+        - |
+          objectName: AZURE-TENANT-ID
+          objectType: secret
+          objectAlias: AZURE_TENANT_ID
+        - |
+          objectName: BANK-API-KEYS
+          objectType: secret
+          objectAlias: BANK_API_KEYS
+        - |
+          objectName: KORENET-PROD-TOKEN
+          objectType: secret
+          objectAlias: KORENET_PROD_TOKEN
+        - |
+          objectName: KORENET-CLUSTER-TOKEN
+          objectType: secret
+          objectAlias: KORENET_CLUSTER_TOKEN
+        - |
+          objectName: KORENET-CARD-TOKEN
+          objectType: secret
+          objectAlias: PROD_CARD_BINDING_TOKEN
+        - |
+          objectName: KORENET-VAULT-TOKEN
+          objectType: secret
+          objectAlias: PROD_VAULT_TOKEN
+        - |
+          objectName: UNIVERSAL-LICK-HMAC-KEY
+          objectType: secret
+          objectAlias: LICK_HMAC_KEY
+        - |
+          objectName: SERVICEBUS-CONNECTION-STRING
+          objectType: secret
+          objectAlias: SERVICEBUS_CONNECTION_STRING
+        # Validated by live AUTH+PING. Prod's korenet-secrets copy returns WRONGPASS.
+        - |
+          objectName: Redis-ConnectionString
+          objectType: secret
+          objectAlias: REDIS_CONNECTION_STRING
+        - |
+          objectName: portal-vector-zulu-jwt-signing-secret
+          objectType: secret
+          objectAlias: VECTOR_ZULU_JWT_SECRET
+        - |
+          objectName: VECTOR-ZULU-LICK-KEY
+          objectType: secret
+          objectAlias: VECTOR_ZULU_LICK_KEY
+        - |
+          objectName: AGENT-AUTH-KEY
+          objectType: secret
+          objectAlias: AGENT_AUTH_KEY
+  secretObjects:
+    - secretName: jwt-secret-key
+      type: Opaque
+      data:
+        - objectName: KORENET_JWT_SECRET
+          key: KORENET_JWT_SECRET
+    # Production sets all seven keys to the same connection string; mirrored here.
+    - secretName: database-connection
+      type: Opaque
+      data:
+        - objectName: POSTGRES_CONNECTION_STRING
+          key: POSTGRES_CONNECTION_STRING
+        - objectName: POSTGRES_CONNECTION_STRING
+          key: PostgresConnection
+        - objectName: POSTGRES_CONNECTION_STRING
+          key: DATABASE_CONNECTION_STRING
+        - objectName: POSTGRES_CONNECTION_STRING
+          key: FABRIC_DB_CONNECTION_STRING
+        - objectName: POSTGRES_CONNECTION_STRING
+          key: ConnectionStrings__FabricDb
+        - objectName: POSTGRES_CONNECTION_STRING
+          key: ConnectionStrings__KoreNetDb
+        - objectName: POSTGRES_CONNECTION_STRING
+          key: ConnectionStrings__LedgerFinalityDb
+        - objectName: POSTGRES_CONNECTION_STRING
+          key: ConnectionStrings__SentinelDb
+    - secretName: azure-client-id
+      type: Opaque
+      data:
+        - objectName: AZURE_CLIENT_ID
+          key: AZURE_CLIENT_ID
+    - secretName: azure-client-secret
+      type: Opaque
+      data:
+        - objectName: AZURE_CLIENT_SECRET
+          key: AZURE_CLIENT_SECRET
+    - secretName: azure-tenant-id
+      type: Opaque
+      data:
+        - objectName: AZURE_TENANT_ID
+          key: AZURE_TENANT_ID
+    - secretName: bank-api-keys
+      type: Opaque
+      data:
+        - objectName: BANK_API_KEYS
+          key: BANK_API_KEYS
+    - secretName: korenet-prod-token
+      type: Opaque
+      data:
+        - objectName: KORENET_PROD_TOKEN
+          key: KORENET_PROD_TOKEN
+    - secretName: korenet-cluster-token
+      type: Opaque
+      data:
+        - objectName: KORENET_CLUSTER_TOKEN
+          key: KORENET_CLUSTER_TOKEN
+    - secretName: korenet-card-token
+      type: Opaque
+      data:
+        - objectName: PROD_CARD_BINDING_TOKEN
+          key: PROD_CARD_BINDING_TOKEN
+    - secretName: korenet-vault-token
+      type: Opaque
+      data:
+        - objectName: PROD_VAULT_TOKEN
+          key: PROD_VAULT_TOKEN
+    - secretName: lick-hmac-key
+      type: Opaque
+      data:
+        - objectName: LICK_HMAC_KEY
+          key: LICK_HMAC_KEY
+    - secretName: servicebus-connection
+      type: Opaque
+      data:
+        - objectName: SERVICEBUS_CONNECTION_STRING
+          key: SERVICEBUS_CONNECTION_STRING
+    - secretName: redis-connection
+      type: Opaque
+      data:
+        - objectName: REDIS_CONNECTION_STRING
+          key: REDIS_CONNECTION_STRING
+    - secretName: korenet-api-vector-zulu-credentials
+      type: Opaque
+      data:
+        - objectName: VECTOR_ZULU_JWT_SECRET
+          key: VECTOR_ZULU_JWT_SECRET
+        - objectName: VECTOR_ZULU_LICK_KEY
+          key: VECTOR_ZULU_LICK_KEY
+        - objectName: AGENT_AUTH_KEY
+          key: AGENT_AUTH_KEY
