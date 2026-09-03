@@ -839,6 +839,7 @@ namespace KoreNet.API.Controllers
         public string? Beneficiary { get; set; }
         public string? Counterparty { get; set; }
         public string? Status { get; set; }
+        public string? BondType { get; set; }
         public decimal? MinAmount { get; set; }
         public decimal? MaxAmount { get; set; }
         public string? Currency { get; set; }
