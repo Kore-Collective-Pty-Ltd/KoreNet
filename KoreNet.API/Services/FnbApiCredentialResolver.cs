@@ -170,7 +170,7 @@ public static class FnbApiCredentialResolver
             return;
         }
 
-        throw new InvalidOperationException(
+        throw new FnbTransportNotProvisionedException(
             "FNB transport authentication is not provisioned. Supply the FNB-issued "
             + "client certificate as base64 PKCS#12 in Key Vault alias FNB-TRANSPORT-CERT-PFX "
             + "(with FNB-TRANSPORT-CERT-PASSWORD), or set FnbApi:TrustedTopology=true together "
@@ -208,7 +208,7 @@ public static class FnbApiCredentialResolver
             return;
         }
 
-        throw new InvalidOperationException(
+        throw new FnbTransportNotProvisionedException(
             "FNB OAuth credentials are not configured. Mount sovereign-stack secrets "
             + "(FNB-CLIENT-ID / FNB-CLIENT-SECRET or bank-fnb-client-id / bank-fnb-client-secret "
             + "from koreconfigsa or kv-edge-fnb) as FnbApi__ClientId and FnbApi__ClientSecret.");
