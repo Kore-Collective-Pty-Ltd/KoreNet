@@ -225,6 +225,9 @@ COPY config/runbooks/RB-KORENET-CLOUD-M365-SIGNIN-001.yaml ./config/runbooks/RB-
 COPY Scripts/rb_approvals_portal_auth_repair_001.py ./Scripts/rb_approvals_portal_auth_repair_001.py
 COPY Scripts/rb_abnamro_route_repair_001.py ./Scripts/rb_abnamro_route_repair_001.py
 COPY Infrastructure/k8s/abnamro-ingress.yaml ./Infrastructure/k8s/abnamro-ingress.yaml
+COPY Scripts/rb_emirates_tenant_ingress_rollout_001.py ./Scripts/rb_emirates_tenant_ingress_rollout_001.py
+COPY Infrastructure/k8s/korenet-portal/ingress.yaml ./Infrastructure/k8s/korenet-portal/ingress.yaml
+COPY config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml ./config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml
 COPY Scripts/rb_abnamro_account_information_rollout_001.py ./Scripts/rb_abnamro_account_information_rollout_001.py
 COPY Infrastructure/k8s/abnamro-credentials-page.yaml ./Infrastructure/k8s/abnamro-credentials-page.yaml
 COPY config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml ./config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml
