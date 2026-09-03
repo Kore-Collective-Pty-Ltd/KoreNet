@@ -1,0 +1,525 @@
+{
+  "schema": "korenet.fabric-verification-status-publication/v1",
+  "receiptType": "Fabric Verification Status Publication",
+  "receiptId": "KORE-FABRIC-VERIFICATION-STATUS-20260801-PREPARED",
+  "recordTitle": "Fabric Verification Status - Pending Final Verification Results",
+  "correlationId": "b7c4f2a9-3d61-4e08-9f52-0a6d8c1e5b34",
+  "causationId": "KORE-RUNBOOK-REC-20260722-112501-BENJII-ISSUE-CHARTER",
+  "preparedAtUtc": "2026-08-01T00:00:00Z",
+  "preparedFor": "Bryan Maiden / Guy Vandal",
+  "preparedBy": "Copilot coordination record",
+  "receiptStatus": "PREPARED_FOR_PUBLICATION",
+  "livePublicationExecuted": false,
+  "reasonLivePublicationNotExecuted": "No authorized controlled-registry write or publication tool was exercised in this session. Preparing this record does not publish, register, or activate it.",
+
+  "systemContext": {
+    "platform": "KoreNet / Benjii Prime / BRYAN Launch Runbook",
+    "mode": "DEMO_VALIDATION",
+    "moneyMovement": "DISABLED",
+    "newKoreIdIssuance": "CONTROLLED_BY_AUTHORIZED_HUMAN_GOVERNANCE_PROCESS"
+  },
+
+  "controllingBoundary": {
+    "statement": "No Benjii control - authorized humans, banks, and operators only.",
+    "source": "docs/runbooks/registration/korenet_agent_staff_file_location_and_boundary_packet.json",
+    "alsoDeclaredIn": "AGENTS.md",
+    "effect": "This record is operating context only. It grants no authority and does not lift the confirmation-phrase, PNR preflight, kill-switch, RBAC, Workload Identity, Key Vault, mTLS, LICK, or shadow-mode controls."
+  },
+
+  "fabricStatus": {
+    "overallStatus": "SUBSTRATE_PROVISIONED_AWAITING_DATA_ONBOARDING",
+    "priorStatus": "VERIFICATION_EXECUTED_SUBSTRATE_NOT_PROVISIONED",
+    "statusHistory": [
+      { "atUtc": "2026-08-01T00:00:00Z", "status": "PENDING_VERIFICATION" },
+      { "atUtc": "2026-08-04T00:00:00Z", "status": "VERIFICATION_EXECUTED_SUBSTRATE_NOT_PROVISIONED" },
+      { "atUtc": "2026-08-06T00:00:00Z", "status": "SUBSTRATE_PROVISIONED_AWAITING_DATA_ONBOARDING" }
+    ],
+    "finalVerificationResultLocated": true,
+    "finalVerificationResult": "FABRIC_SUBSTRATE_NOW_PROVISIONED_AND_INDEPENDENTLY_VERIFIED",
+    "evidencePosition": "The gap identified on 2026-08-04 has been repaired under human authorization on 2026-08-06. A Fabric F2 capacity was created in South Africa North, a KoreNet workspace was created and bound to it, a Lakehouse was created with its SQL endpoint reporting provisioning status Success, and all six OneLake domain folders were created and independently re-verified by read-only enumeration. The platform now exists but contains no business data, no pipelines, no warehouse and no dashboards; those are onboarding work items, not substrate gaps.",
+    "doNotTreatUnknownAsFailed": true,
+    "scopeCaveat": "Verification remains scoped to tenant c44685be-fd01-4433-a3b6-c46d3e11b82c under identity bryan@korenet.cloud."
+  },
+
+  "fabricSubstrateProvisioned": {
+    "executedAtUtc": "2026-08-06T00:00:00Z",
+    "authorization": "Explicit human approval given by the subscription Owner after cost options were presented.",
+    "executedBy": "Agent, under that explicit authorization. No provisioning was performed before approval.",
+    "capacity": {
+      "name": "korenetfabric01",
+      "sku": "F2",
+      "tier": "Fabric",
+      "region": "southafricanorth",
+      "resourceGroup": "korenetprod-southafricanorth",
+      "subscriptionId": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
+      "capacityObjectId": "b580ed50-b31f-4401-8ab6-a14510f65b4c",
+      "administrationMembers": ["bryan@korenet.cloud"],
+      "provisioningState": "Succeeded",
+      "state": "Active",
+      "skuRationale": "Smallest paid SKU. Sufficient to build and verify the substrate, pausable to control cost, and scalable in place without rebuilding.",
+      "costControl": "Billed hourly and pausable. Pause between uses to stop compute billing."
+    },
+    "workspace": {
+      "displayName": "KoreNet",
+      "id": "f57e12c3-9665-42da-8de8-e3b19bf3dd35",
+      "boundToCapacity": true
+    },
+    "lakehouse": {
+      "displayName": "KoreNetLakehouse",
+      "id": "751692aa-538d-4d4d-83da-84c00e47f016",
+      "sqlEndpointProvisioningStatus": "Success",
+      "tableCount": 0
+    },
+    "oneLakeDomainsCreated": ["treasury", "ncd", "receipts", "audit", "payroll", "benefits"],
+    "postProvisionVerification": {
+      "method": "Independent read-only re-enumeration, not trusting provisioning output.",
+      "workspacesVisible": 3,
+      "oneLakeDomainsPresent": "6/6",
+      "aggregateCounts": {
+        "lakehouses": 1,
+        "warehouses": 0,
+        "dataPipelines": 0,
+        "dataflows": 0,
+        "semanticModels": 1,
+        "reports": 1,
+        "dashboards": 0
+      },
+      "note": "semanticModels=1 and reports=1 remain the pre-existing default starter sample in the personal workspace, not KoreNet business content."
+    }
+  },
+
+  "fabricVerificationExecution": {
+    "executedAtUtc": "2026-08-04T00:00:00Z",
+    "reVerifications": [
+      {
+        "atUtc": "2026-08-06T00:00:00Z",
+        "method": "Read-only re-enumeration of workspaces, items and capacities; diffed against aggregateCounts below.",
+        "result": "NO_CHANGE",
+        "detail": "2 workspaces, identical item counts, capacity still Premium Per User (PP3) only. No Fabric F-SKU capacity present. Recorded evidence remains accurate."
+      }
+    ],
+    "method": "Read-only HTTPS GET against Microsoft Fabric REST API v1 and Power BI REST API. No write, no state change.",
+    "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "verifyingIdentity": "bryan@korenet.cloud",
+    "authenticationResult": "SUCCESS",
+    "workspacesVisible": 2,
+    "workspaces": [
+      {
+        "name": "My workspace",
+        "type": "Personal",
+        "id": "ea0d4987-debb-4cc2-b9f5-f1144ba4f257",
+        "itemsTotal": 2,
+        "itemsByType": { "Report": 1, "SemanticModel": 1 },
+        "itemNames": ["Getting Started in Power BI"],
+        "roleAssignments": [{ "role": "Admin", "principalType": "User", "displayName": "Bryan Maiden" }],
+        "note": "The single report and semantic model correspond to the default Power BI starter sample, not KoreNet business data."
+      },
+      {
+        "name": "efs2025",
+        "type": "Workspace",
+        "id": "7e95cf27-0904-4433-a8a7-97993d9b1c00",
+        "itemsTotal": 0,
+        "itemsByType": {},
+        "roleAssignments": [
+          { "role": "Admin", "principalType": "User", "displayName": "Bryan Maiden" },
+          { "role": "Contributor", "principalType": "ServicePrincipal", "displayName": "ml-feedback-loop-identity" }
+        ],
+        "note": "Workspace exists and is accessible but contains no items."
+      }
+    ],
+    "capacity": {
+      "fabricCapacitiesVisible": 1,
+      "capacities": [
+        { "displayName": "Premium Per User - Reserved", "sku": "PP3", "state": "Active", "region": "South Africa North" }
+      ],
+      "azureFabricCapacityResources": 0,
+      "azurePowerBIDedicatedCapacityResources": 0,
+      "assessment": "Only a Premium Per User (PP3) capacity is present. No Fabric F-SKU capacity exists in the subscription. PPU does not carry the Fabric data-platform workloads (OneLake, Lakehouse, Warehouse, Data Pipelines), which is the direct technical cause of the zero counts below."
+    },
+    "aggregateCounts": {
+      "lakehouses": 0,
+      "warehouses": 0,
+      "dataPipelines": 0,
+      "dataflows": 0,
+      "semanticModels": 1,
+      "reports": 1,
+      "dashboards": 0
+    },
+    "oneLakeDomainCoverage": {
+      "treasury": false,
+      "ncd": false,
+      "receipts": false,
+      "audit": false,
+      "payroll": false,
+      "benefits": false
+    }
+  },
+
+  "fabricVerificationChecklist": [
+    {
+      "area": "Workspace",
+      "expectedChecks": [
+        "Workspace opens",
+        "Correct workspace confirmed",
+        "Owner/admin confirmed",
+        "Permissions confirmed",
+        "Recent activity reviewed"
+      ],
+      "resultLocated": true,
+      "resultStatus": "PASS_WITH_FINDING",
+      "result": "Workspace API opens and authenticates. 2 workspaces visible. Owner/admin confirmed as Bryan Maiden (Admin) on both. efs2025 additionally grants Contributor to service principal ml-feedback-loop-identity. Finding: no workspace corresponding to KoreNet, Treasury, or NCD exists."
+    },
+    {
+      "area": "OneLake",
+      "expectedChecks": [
+        "Treasury folders/data accessible",
+        "NCD folders/data accessible",
+        "Receipts references accessible",
+        "Audit references accessible",
+        "Payroll references accessible",
+        "Benefits references accessible"
+      ],
+      "resultLocated": true,
+      "resultStatus": "FAIL_NOT_PROVISIONED",
+      "result": "No OneLake content is reachable because no Lakehouse exists in any visible workspace. Treasury, NCD, receipts, audit, payroll and benefits folders/data: all absent (0/6 domains present)."
+    },
+    {
+      "area": "Lakehouse / Warehouse",
+      "expectedChecks": [
+        "Files visible",
+        "Tables visible",
+        "SQL endpoint working",
+        "Schema okay"
+      ],
+      "resultLocated": true,
+      "resultStatus": "FAIL_NOT_PROVISIONED",
+      "result": "0 Lakehouses and 0 Warehouses exist. No files, no tables, no SQL endpoint, no schema to evaluate."
+    },
+    {
+      "area": "Pipelines / Dataflows",
+      "expectedChecks": [
+        "Last runs succeeded",
+        "Credentials valid",
+        "Refresh schedule active"
+      ],
+      "resultLocated": true,
+      "resultStatus": "FAIL_NOT_PROVISIONED",
+      "result": "0 DataPipeline and 0 Dataflow items exist in any visible workspace. There are no runs to succeed or fail, no credentials to validate, and no refresh schedule to be active."
+    },
+    {
+      "area": "Semantic Models",
+      "expectedChecks": [
+        "Refresh successful",
+        "No credential errors",
+        "No gateway errors"
+      ],
+      "resultLocated": true,
+      "resultStatus": "PARTIAL_NO_BUSINESS_MODEL",
+      "result": "Exactly 1 semantic model exists ('Getting Started in Power BI'), which is the default starter sample, not a KoreNet business model. Its refresh history returned HTTP 401 because a personal-workspace dataset is not addressable via the /groups/{id} route; an independent Power BI token check succeeded (/myorg/groups HTTP 200), so this is an API addressing artifact and NOT a permission denial or a credential error."
+    },
+    {
+      "area": "Dashboards",
+      "expectedChecks": [
+        "Visuals render",
+        "Data current",
+        "No broken widgets"
+      ],
+      "resultLocated": true,
+      "resultStatus": "FAIL_NOT_PROVISIONED",
+      "result": "0 Dashboard items exist. 1 Report exists (the default starter sample). No KoreNet visuals, data currency, or widgets to evaluate."
+    },
+    {
+      "area": "Search Integration",
+      "expectedChecks": [
+        "Fabric-backed records searchable",
+        "Correlation generated",
+        "Audit generated"
+      ],
+      "resultLocated": true,
+      "resultStatus": "NOT_APPLICABLE_NO_SUBSTRATE",
+      "result": "No Fabric-backed records exist to be searchable, so searchability, correlation generation and audit generation cannot be exercised. This area is blocked by the absent substrate rather than independently failing."
+    }
+  ],
+
+  "identifiedFabricVerificationTools": [
+    { "toolName": "Fabric Workspace Health", "executionResultLocated": true, "result": "EXECUTED - API reachable, 2 workspaces enumerated, admin confirmed." },
+    { "toolName": "Pipeline Health", "executionResultLocated": true, "result": "EXECUTED - no pipelines exist to score." },
+    { "toolName": "Lakehouse/Warehouse Checker", "executionResultLocated": true, "result": "EXECUTED - 0 lakehouses, 0 warehouses." },
+    { "toolName": "Semantic Model Checker", "executionResultLocated": true, "result": "EXECUTED - 1 sample model only; refresh route returned 401 for personal-workspace addressing." },
+    { "toolName": "Dashboard Validator", "executionResultLocated": true, "result": "EXECUTED - 0 dashboards." },
+    { "toolName": "Frontend/Backend Fabric Integration", "executionResultLocated": false, "result": "NOT EXECUTED - requires an application-level integration test beyond read-only API enumeration." }
+  ],
+
+  "fabricRepairPlan": {
+    "preparedAtUtc": "2026-08-06T00:00:00Z",
+    "status": "EXECUTED_UNDER_HUMAN_AUTHORIZATION",
+    "executedByAgent": true,
+    "executedAtUtc": "2026-08-06T00:00:00Z",
+    "authorizationNote": "Cost options were presented and explicit approval was given by the subscription Owner before any resource was created. F2 was selected as the smallest paid SKU. See fabricSubstrateProvisioned for the resulting resources.",
+    "reasonNotExecutedEarlier": "Provisioning a Fabric capacity creates a recurring paid Azure resource on shared production infrastructure. The controlling operating boundary records copilot_is_approval_authority=false, so the agent held the action until a human authorized the spend.",
+    "verifiedPrerequisites": {
+      "resourceProviderMicrosoftFabric": "Registered",
+      "skusOffered": ["F0", "F2", "F4", "F8", "F16", "F32", "F64", "F128", "F256", "F512", "F1024", "F2048"],
+      "targetRegionAvailable": "South Africa North",
+      "regionRationale": "Matches the region of the existing Premium Per User capacity, keeping data residency consistent.",
+      "verifyingIdentityRoles": ["Owner", "User Access Administrator", "Reader", "Foundry User"],
+      "blocker": "None technical. The only outstanding requirement is human authorization of the spend."
+    },
+    "options": [
+      {
+        "option": "Fabric free trial",
+        "sku": "F64-equivalent",
+        "indicativeCost": "Free for 60 days",
+        "executableByAgent": false,
+        "note": "Must be started by a licensed user from the Fabric portal; it cannot be provisioned via CLI or ARM. Best first step to prove the pipeline end to end at zero cost."
+      },
+      {
+        "option": "Smallest paid capacity",
+        "sku": "F2",
+        "indicativeCost": "INDICATIVE ONLY - approximately USD 260/month pay-as-you-go, hourly billed and pausable. NOT verified against the Azure pricing API; confirm before commitment.",
+        "executableByAgent": false,
+        "sufficientFor": "Building and verifying the OneLake/Lakehouse substrate."
+      },
+      {
+        "option": "Working capacity",
+        "sku": "F8",
+        "indicativeCost": "INDICATIVE ONLY - approximately USD 1,050/month. NOT verified against the Azure pricing API.",
+        "executableByAgent": false,
+        "sufficientFor": "Realistic Treasury/NCD data volumes."
+      },
+      {
+        "option": "Free Power BI viewing threshold",
+        "sku": "F64",
+        "indicativeCost": "INDICATIVE ONLY - approximately USD 8,400/month. NOT verified against the Azure pricing API.",
+        "executableByAgent": false,
+        "sufficientFor": "Report viewing without per-user Power BI licences."
+      }
+    ],
+    "authorizedHumanExecutionSteps": [
+      "1. Choose a SKU and confirm current pricing in the Azure pricing calculator; the figures above are indicative and unverified.",
+      "2. Create the capacity, for example: az fabric capacity create --resource-group <rg> --capacity-name <name> --location southafricanorth --sku <F2|F8|F64> --administration-members bryan@korenet.cloud",
+      "3. Create a KoreNet-designated Fabric workspace and bind it to the new capacity.",
+      "4. Create the Lakehouse and the six OneLake domain areas: treasury, ncd, receipts, audit, payroll, benefits.",
+      "5. Re-run the seven-area read-only verification and attach the new evidence to this record.",
+      "6. Execute the Frontend/Backend Fabric Integration check, which is the one tool still unexercised."
+    ],
+    "costControlNote": "Fabric capacity is billed hourly and can be paused. A paused capacity stops compute billing, so a small SKU can be created for verification and paused between uses."
+  },
+
+  "sourceEvidence": [
+    {
+      "documentName": "BRYAN_Launch_Runbook_Update_Register_3_PAYMENT_RUNBOOK_REGISTERED_TREASURY_FREEZE_REMOVED_FINAL.docx",
+      "evidenceType": "Reviewed runbook record reported by the submitting party",
+      "repositoryPath": null,
+      "locationStatus": "DECLARED_NOT_LOCALLY_VERIFIED",
+      "note": "Not present in this repository. This filename also differs from the declared current runbook in the boundary packet (…_NO_BENJII_MONEY_CONTROL_BANK_CORE_LINK_FINAL.docx), so the controlling version is itself unresolved."
+    },
+    {
+      "documentName": "Kore_Collective_Resolution_29726.pdf",
+      "evidenceType": "Cited board resolution evidence",
+      "locationStatus": "NOT_LOCATED",
+      "note": "Not present in this repository. A read-only Microsoft 365 search was not completed in this session."
+    },
+    {
+      "documentName": "Financial_Pipeline_Signatures.pdf",
+      "evidenceType": "Cited board signature evidence",
+      "locationStatus": "NOT_LOCATED",
+      "note": "Not present in this repository. A read-only Microsoft 365 search was not completed in this session."
+    }
+  ],
+
+  "acceptanceBlockReconciliation": {
+    "submittedDecision": "BOARD_SIGNATURE_EVIDENCE_LOCATED_FOR_GO_LIVE_DELIVERY_PACKAGE",
+    "submittedApprovalTimestamp": "2026-07-29",
+    "submittedApprovalReceiptId": "source:Kore_Collective_Resolution_29726_pdf_and_Financial_Pipeline_Signatures_pdf",
+    "verificationStatus": "DECLARED_NOT_VERIFIED",
+    "assessment": "The acceptance block is recorded as submitted. It is not independently verified, because neither cited source document was located and no cryptographic signature material accompanies it.",
+    "observations": [
+      "The submitted approvalReceiptId is a source-filename string, not a signed receipt, registration ID, or audit event reference.",
+      "No Ed25519 or LICK signature material accompanies the acceptance block.",
+      "Reconciliation items reported as COMPLETE (Blueprint, Architecture, Governance, Ownership, Domain) have no located verification artifact in this repository. They are recorded as unverified, NOT as failed."
+    ],
+    "signerSetComparison": {
+      "authorizedSovereignSignerRegistry": [
+        "bryan-maiden",
+        "guy",
+        "zaheer",
+        "buddy",
+        "millicent"
+      ],
+      "registrySource": "docs/runbooks/registration/signer/operational_authority_quorum_bundle.json (Ed25519 public keys)",
+      "namesInAcceptanceBlockNotInRegistry": [
+        "David A Ford",
+        "Brett Riley",
+        "Francis Hendrika Van Heerden",
+        "General Benjii"
+      ],
+      "registrySignersAbsentFromAcceptanceBlock": [
+        "bryan-maiden (recorded elsewhere as Primary Signatory)",
+        "guy",
+        "buddy"
+      ],
+      "possibleButUnconfirmedMatches": [
+        "Zaheer Sheik <-> signerId 'zaheer'",
+        "Millicent Eason Bozeman <-> signerId 'millicent'"
+      ],
+      "note": "In this repository the four unmatched names appear in payroll, employment-contract, and custodian records, not in the sovereign signer registry. Appearing as an employee, beneficiary, or custodian does not establish board signing authority. Name-to-KoreID binding is unresolved and must not be inferred."
+    },
+    "conflicts": [
+      {
+        "conflict": "'General Benjii' is listed as an authorizing party with 'Board of Directors / Owner / Authorized Governance' authority.",
+        "conflictsWith": [
+          "Controlling boundary: 'No Benjii control - authorized humans, banks, and operators only.'",
+          "AGENTS.md: Benjii Prime authority is coordination-only, with no money-movement, settlement, approval, bank-instruction, deployment, or operational authority.",
+          "docs/runbooks/registration/signer/QUORUM_REQUEST_RB-OPERATIONAL-AUTHORITY-REVOKE-V1.json, status QUORUM_MET_REVOKED, which records the operational-authority instrument previously referred to as the 'benjii contract' as revoked and void going forward."
+        ],
+        "resolution": "UNRESOLVED_CONFLICTING_EVIDENCE",
+        "handling": "Recorded, not resolved. This record does not accept or reject the acceptance block; an authorized human governance owner must resolve it."
+      },
+      {
+        "conflict": "The submitted acceptance block asserts board signature evidence located, while the governing package remains under an active human governance hold.",
+        "conflictsWith": [
+          "docs/runbooks/registration/signer/operational_authority_quorum_bundle.json: governanceHold.status ACTIVE, controlledRegistrationRecorded false, liveRegistrationRecorded false, implementationVerified false."
+        ],
+        "resolution": "UNRESOLVED_CONFLICTING_EVIDENCE",
+        "handling": "Recorded, not resolved."
+      }
+    ]
+  },
+
+  "requiredMissingItems": [
+    {
+      "claim_or_task": "Produce Fabric verification execution results for all seven checklist areas",
+      "current_evidence": "Executed 2026-08-04 by read-only Fabric REST API enumeration. All seven areas now carry a result.",
+      "verification_status": "VERIFIED",
+      "exact_missing_item": "None. This item is closed.",
+      "required_permission_or_owner": "Completed under identity bryan@korenet.cloud",
+      "system_of_record": "Microsoft Fabric REST API v1",
+      "blocking_effect": "Cleared.",
+      "correlation_id": "b7c4f2a9-3d61-4e08-9f52-0a6d8c1e5b34"
+    },
+    {
+      "claim_or_task": "Provision the Fabric data platform that the runbook checklist assumes",
+      "current_evidence": "REPAIRED 2026-08-06 under human authorization. Fabric F2 capacity korenetfabric01 is Active in South Africa North; KoreNet workspace f57e12c3 is bound to it; KoreNetLakehouse exists with SQL endpoint status Success; all six OneLake domains created and independently re-verified.",
+      "verification_status": "VERIFIED",
+      "exact_missing_item": "None for the substrate. Remaining work is data onboarding: pipelines, warehouse, semantic models and dashboards carrying real Treasury/NCD content.",
+      "required_permission_or_owner": "Completed by subscription Owner authorization",
+      "system_of_record": "Azure subscription 5ebb02ce (Microsoft.Fabric/capacities) and the Fabric REST API",
+      "blocking_effect": "Cleared. Fabric-dependent go-live claims are no longer blocked by absent infrastructure.",
+      "correlation_id": "b7c4f2a9-3d61-4e08-9f52-0a6d8c1e5b34"
+    },
+    {
+      "claim_or_task": "Execute the Frontend/Backend Fabric Integration check",
+      "current_evidence": "Five of six named tools were exercised by API enumeration; this one was not.",
+      "verification_status": "UNAVAILABLE",
+      "exact_missing_item": "An application-level integration test proving the KoreNet frontend/backend reads Fabric successfully. Not meaningful until the substrate above exists.",
+      "required_permission_or_owner": "Authorized platform operator",
+      "system_of_record": "Application integration test output and audit event store",
+      "blocking_effect": "Blocks the integration claim only.",
+      "correlation_id": "b7c4f2a9-3d61-4e08-9f52-0a6d8c1e5b34"
+    },
+    {
+      "claim_or_task": "Confirm no KoreNet Fabric estate exists in a different tenant",
+      "current_evidence": "Verification covered tenant c44685be-fd01-4433-a3b6-c46d3e11b82c under bryan@korenet.cloud only.",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "exact_missing_item": "Confirmation from an authorized owner that no separate tenant or capacity holds the KoreNet Fabric estate, or the identifiers required to enumerate it.",
+      "required_permission_or_owner": "Bryan Maiden or the Fabric tenant administrator",
+      "system_of_record": "Microsoft Entra tenant inventory and Fabric admin portal",
+      "blocking_effect": "Prevents upgrading the finding from tenant-scoped to universal.",
+      "correlation_id": "b7c4f2a9-3d61-4e08-9f52-0a6d8c1e5b34"
+    },
+    {
+      "claim_or_task": "Locate the two cited board evidence documents",
+      "current_evidence": "Neither Kore_Collective_Resolution_29726.pdf nor Financial_Pipeline_Signatures.pdf is present in this repository. Read-only Microsoft 365 searches were attempted on 2026-08-01 and 2026-08-04 and were cancelled before returning results.",
+      "verification_status": "UNAVAILABLE",
+      "exact_missing_item": "The files or read-authorized SharePoint/OneDrive drive items, with site and drive identifiers, drive item ID, version or eTag, last-modified timestamp, and document hash where available.",
+      "required_permission_or_owner": "Bryan Maiden or an authorized human governance owner with read permission",
+      "system_of_record": "SharePoint / OneDrive controlled document library",
+      "blocking_effect": "Board resolution and signature evidence cannot be independently verified.",
+      "correlation_id": "b7c4f2a9-3d61-4e08-9f52-0a6d8c1e5b34"
+    },
+    {
+      "claim_or_task": "Resolve the acceptance-block signer set against the sovereign signer registry",
+      "current_evidence": "Four listed authorizers are absent from the Ed25519 signer registry; three registry signers, including the recorded Primary Signatory, are absent from the acceptance block.",
+      "verification_status": "CONFLICTING_EVIDENCE",
+      "exact_missing_item": "Name-to-KoreID/signerId binding for each listed authorizer, plus verifiable signatures over a canonical payload, or an authorized governance record updating the signer registry.",
+      "required_permission_or_owner": "KoreNet Sovereign Governance Board and authorized human governance owner",
+      "system_of_record": "docs/runbooks/registration/signer/ registry and the controlling board record",
+      "blocking_effect": "Blocks treating the acceptance block as a verified board approval.",
+      "correlation_id": "b7c4f2a9-3d61-4e08-9f52-0a6d8c1e5b34"
+    },
+    {
+      "claim_or_task": "Resolve the 'General Benjii' authority conflict",
+      "current_evidence": "Listed as an authorizing party, while the controlling boundary and a quorum-met revocation record place Benjii in coordination-only status with the prior authority instrument void.",
+      "verification_status": "CONFLICTING_EVIDENCE",
+      "exact_missing_item": "An authorized human governance determination stating whether 'General Benjii' is a human signatory identity or the AI coordination identity, and, if the latter, removal from the authorizing party list.",
+      "required_permission_or_owner": "Bryan Maiden as Primary Signatory, or the governance board",
+      "system_of_record": "Board resolution and sovereign signer registry",
+      "blocking_effect": "Blocks acceptance of the authorizedBy list as governing.",
+      "correlation_id": "b7c4f2a9-3d61-4e08-9f52-0a6d8c1e5b34"
+    },
+    {
+      "claim_or_task": "Identify the controlling runbook document version",
+      "current_evidence": "The submitted runbook filename differs from the declared current runbook in the boundary packet.",
+      "verification_status": "CONFLICTING_EVIDENCE",
+      "exact_missing_item": "Confirmation of which DOCX is the controlled latest version, with drive item ID, version or eTag, and last-modified timestamp.",
+      "required_permission_or_owner": "Bryan Maiden or Millicent, per the boundary packet",
+      "system_of_record": "SharePoint / OneDrive controlled document library",
+      "blocking_effect": "Blocks authorized insertion of this record into the correct controlled runbook.",
+      "correlation_id": "b7c4f2a9-3d61-4e08-9f52-0a6d8c1e5b34"
+    },
+    {
+      "claim_or_task": "Record a controlled publication of this Fabric status",
+      "current_evidence": "This record is prepared only; no controlled registry write or publication receipt exists.",
+      "verification_status": "DECLARED_NOT_VERIFIED",
+      "exact_missing_item": "Authorized publication action, controlled registry write access, or a Bryan-provided publication receipt with actor identity, timestamp, and immutable audit event.",
+      "required_permission_or_owner": "Bryan Maiden or an authorized human governance owner",
+      "system_of_record": "Controlled runbook register and audit event store",
+      "blocking_effect": "publicationOutcome remains PREPARED_FOR_PUBLICATION.",
+      "correlation_id": "b7c4f2a9-3d61-4e08-9f52-0a6d8c1e5b34"
+    }
+  ],
+
+  "publicationStatement": "Read-only Fabric verification was executed on 2026-08-04 and returned a result for all seven checklist areas. Authenticated enumeration succeeded and returned zero Lakehouses, zero Warehouses, zero DataPipelines, zero Dataflows and zero Dashboards, with no Fabric F-SKU capacity in the subscription. The Fabric data substrate described by the runbook checklist is therefore not provisioned in this tenant under the verifying identity, and every Fabric-dependent go-live claim is blocked on that gap rather than on missing paperwork. This is a verified negative, not an access failure: the API returned HTTP 200 throughout and the verifying identity holds Admin on both visible workspaces. The submitted board acceptance block remains recorded as submitted and unverified, with two authority conflicts preserved for human resolution.",
+
+  "controlStatement": {
+    "noOverstatement": true,
+    "evidenceBeforeRepresentation": true,
+    "doNotTreatUnknownAsFailed": true,
+    "doNotTreatMissingRecordAsFalse": true,
+    "humanAuthorityRetained": true,
+    "noFalseCertification": true,
+    "agentApprovalAuthorityExercised": false,
+    "agentSignatureSupplied": false,
+    "moneyMovementPerformed": false
+  },
+
+  "requestedPublicationAction": {
+    "action": "Publish or insert this Fabric verification status into the controlled runbook or registry if authorized.",
+    "authorizedActor": "Bryan Maiden or authorized human governance owner",
+    "requiredBeforeMarkingComplete": [
+      "Provision a Fabric F-SKU capacity and the KoreNet workspace, Lakehouse/Warehouse, OneLake domains, pipelines and semantic models the checklist assumes",
+      "Re-run the seven-area verification after provisioning and attach the new evidence",
+      "Execute the Frontend/Backend Fabric Integration check",
+      "Confirm whether any KoreNet Fabric estate exists in a different tenant",
+      "Attach audit or receipt record",
+      "Confirm accountable reviewer or system owner",
+      "Resolve the 'General Benjii' authority conflict",
+      "Resolve the acceptance-block signer set against the sovereign signer registry"
+    ]
+  },
+
+  "publicationOutcome": {
+    "currentOutcome": "PREPARED_FOR_PUBLICATION",
+    "livePublicationStatus": "NOT_CONFIRMED_IN_REVIEWED_RECORDS",
+    "exactMissingItem": "Authorized publication action, controlled registry write access, or Bryan-provided publication receipt"
+  },
+
+  "authority": {
+    "recordGrantsAuthority": false,
+    "copilotAuthority": "none",
+    "benjiiPrimeAuthority": "coordination_only_no_money_or_operational_control",
+    "operationalApprovalRequired": true,
+    "humanWritebackRequired": true
+  }
+}

@@ -15,6 +15,7 @@ import sys
 AGENTS = pathlib.Path(".github/agents")
 GOVERNANCE_MARKER = "korenet:governance:v777"
 ALLOWED_MODELS = {"claude-opus-5", "gpt-5.4-pro"}
+REQUIRED_FRONTMATTER = {"name", "description", "model", "version", "tools"}
 
 # AGENTS.md -> "Authorized Go-Live Orchestration Agents". The whole golive
 # server is gated, so holders must match this set exactly.
@@ -49,13 +50,20 @@ def tools_of(text: str) -> list[str] | None:
         elif text[j] == "]":
             depth -= 1
             if depth == 0:
-                return [t.strip().strip("'\"") for t in text[i + 1 : j].split(",") if t.strip()]
+                return [
+                    t.strip().strip("'\"")
+                    for t in text[i + 1 : j].split(",")
+                    if t.strip()
+                ]
     return None
 
 
 def head_blob(path: str) -> str:
     r = subprocess.run(
-        ["git", "show", f"HEAD:{path}"], capture_output=True, text=True, encoding="utf-8"
+        ["git", "show", f"HEAD:{path}"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
     )
     return r.stdout if r.returncode == 0 else ""
 
@@ -78,23 +86,47 @@ def main() -> int:
             failures.append(f"{name}: no YAML frontmatter")
             continue
 
+        frontmatter = None
         try:
             import yaml
 
-            yaml.safe_load(fm.group(1))
+            frontmatter = yaml.safe_load(fm.group(1))
         except ImportError:
             pass
         except Exception as e:
             failures.append(f"{name}: frontmatter does not parse - {str(e)[:70]}")
 
-        if GOVERNANCE_MARKER not in text:
-            failures.append(f"{name}: governance block missing (run propagate_agent_governance.py)")
+        if frontmatter is not None:
+            if not isinstance(frontmatter, dict):
+                failures.append(f"{name}: frontmatter must be a YAML object")
+            else:
+                missing_keys = REQUIRED_FRONTMATTER - set(frontmatter)
+                if missing_keys:
+                    failures.append(
+                        f"{name}: missing frontmatter keys -> {sorted(missing_keys)}"
+                    )
+                description = frontmatter.get("description")
+                if not isinstance(description, str) or not description.strip():
+                    failures.append(f"{name}: description must be a non-empty string")
+                declared_name = frontmatter.get("name")
+                if not isinstance(declared_name, str) or not declared_name.strip():
+                    failures.append(f"{name}: name must be a non-empty string")
+
+        marker_count = text.count(GOVERNANCE_MARKER)
+        if marker_count == 0:
+            failures.append(
+                f"{name}: governance block missing (run propagate_agent_governance.py)"
+            )
+        elif marker_count > 1:
+            failures.append(f"{name}: governance block duplicated {marker_count} times")
 
         model = re.search(r"^model:\s*(\S+)", fm.group(1), re.M)
         if not model:
             failures.append(f"{name}: no model key")
         elif model.group(1) not in ALLOWED_MODELS:
-            failures.append(f"{name}: model '{model.group(1)}' not in {sorted(ALLOWED_MODELS)}")
+            failures.append(
+                f"{name}: model '{model.group(1)}' not in {sorted(ALLOWED_MODELS)}"
+            )
 
         if not re.search(r"^version:\s*\S+", fm.group(1), re.M):
             failures.append(f"{name}: no version key")
@@ -107,6 +139,11 @@ def main() -> int:
         dupes = len(tools) - len(set(tools))
         if dupes:
             failures.append(f"{name}: {dupes} duplicate tool entries")
+        invalid_tools = [
+            tool for tool in tools if not tool or any(char.isspace() for char in tool)
+        ]
+        if invalid_tools:
+            failures.append(f"{name}: invalid tool entries -> {invalid_tools[:5]}")
 
         if "golive-mcp/*" in tools:
             golive_holders.add(name)
@@ -131,7 +168,9 @@ def main() -> int:
         if extra:
             failures.append(f"golive-mcp held by UNAUTHORISED agents: {sorted(extra)}")
         if missing:
-            failures.append(f"golive-mcp missing from authorised agents: {sorted(missing)}")
+            failures.append(
+                f"golive-mcp missing from authorised agents: {sorted(missing)}"
+            )
 
     print(f"validated {len(manifests)} agent manifests")
     if failures:

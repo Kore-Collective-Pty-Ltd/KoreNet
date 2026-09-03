@@ -1,0 +1,140 @@
+# KoreOne Multi-Application Chip
+
+A single KoreOne smart card carries **one secure element (chip)** running six
+isolated ISO/IEC 7816 applets under GlobalPlatform Security Domains:
+
+| Applet | AID (example) | Holds (tokens / hashes only) |
+|---|---|---|
+| `payment` | `A0000000031010` | KoreOne Black card — network **token**, BIN, last-4, HSM key refs. Never the PAN. |
+| `medical_aid` | `A0000006271001` | Scheme, plan, **tokenized** membership, hashed dependents, break-glass emergency fields |
+| `kore_id` | `A0000005271001` | KoreID reference, assurance level, identity **hash** |
+| `passport` | `A0000002471001` | ICAO 9303 LDS — data-group **hashes**, SOD hash, tokenized document number |
+| `biometric` | `A0000007271001` | CBEFF / ISO 19794 **templates + hashes** (match-on-card). No raw images |
+| `esim` | `A0000008271001` | GSMA eUICC — EID, **tokenized** ICCID profiles, optional biometric gating |
+
+## Privacy & security invariants (non-negotiable)
+
+- **No clear PAN.** The payment applet stores the network token / BIN / last-4,
+  aligned with `services/korecard-issuing` (`KORE-CRD-*` card ids).
+- **No raw PII.** Names / DOB / national-id / passport-number / membership-number /
+  ICCID are converted at the API boundary into SHA-256 **hashes** or HMAC **tokens**
+  (`/api/v1/util/hash`, `/api/v1/util/tokenize`). The raw values never reach the chip.
+- **No raw biometrics.** Only ISO/IEC 19794 templates + SHA-256 hashes; match-on-card
+  keeps templates inside the secure element.
+- **HSM-first.** Chip attestation is signed with an HSM-resident key (digest-in /
+  sig-out, key never leaves the HSM); the payment applet's EMV / card keys are
+  HSM-resident and addressed only by **Key Check Value** in personalization.
+- **Fail-closed.** Invalid values/transitions raise; `KORECHIP_REQUIRE_HSM=true` and
+  `KORECHIP_REQUIRE_TOKENIZATION_KEY=true` forbid software/dev fallbacks in production.
+- **Gated destruction.** Chip termination is irreversible and therefore propose-only
+  (`RB-CHIP-TERMINATE-001` + `CONFIRM RUNBOOK EXECUTION` phrase).
+
+## Data model
+
+- Authoritative, language-neutral contract: [`schema/koreone-chip.schema.json`](schema/koreone-chip.schema.json)
+  (JSON Schema 2020-12).
+- Reference implementation (event-sourced): [`chip_domain.py`](chip_domain.py).
+
+Chip lifecycle: `PROVISIONING → ACTIVE ⇄ SUSPENDED → REVOKED | TERMINATED`.
+Applet state: `INSTALLED → SELECTABLE → PERSONALIZED`, plus `BLOCKED` / `LOCKED`.
+
+## HTTP API
+
+Provision & lifecycle:
+- `POST /api/v1/chips` — provision (`eid`, `kore_id`, manufacturer, hardware profile)
+- `GET /api/v1/chips/{chipId}` · `GET /api/v1/chips/{chipId}/audit` · `GET /api/v1/chips`
+- `POST /api/v1/chips/{chipId}/security-domains`
+- `POST /api/v1/chips/{chipId}/applets` — install (any of the six types)
+- `POST /api/v1/chips/{chipId}/applets/{aid}/personalize` · `/block` · `/unblock`
+- `POST /api/v1/chips/{chipId}/access-control`
+- `POST /api/v1/chips/{chipId}/activate` · `/suspend` · `/resume` · `/revoke`
+- `POST /api/v1/chips/{chipId}/terminate` — **gated** (propose → confirm)
+
+Payment HSM keys:
+- `POST /api/v1/util/payment-key-references` — derive HSM key **references** (no material)
+- `POST /api/v1/chips/{chipId}/applets/{aid}/payment/hsm-keys` — bind/rotate them
+
+eSIM (BIO-gated):
+- `POST /api/v1/chips/{chipId}/applets/{aid}/esim/enable` · `/disable`
+
+Attestation & bureau:
+- `POST /api/v1/chips/{chipId}/attest` — HSM-sign the canonical container
+- `POST /api/v1/chips/{chipId}/verify` — verify the detached signature
+- `GET  /api/v1/chips/{chipId}/personalization-script` — GlobalPlatform APDU script
+
+Boundary utilities:
+- `POST /api/v1/util/tokenize` · `POST /api/v1/util/hash`
+
+## Ecosystem integration / fan-out
+
+- **Events** — every mutation is an immutable event (`korenet.chip.*.v1`) written to
+  the `chip_events` stream, logged as a canonical envelope, and published to Service
+  Bus. Default topic `korenet-card-events` so chip events fan into the existing card
+  event stream consumed by the fleet.
+- **korecard-issuing** — the payment applet references the issued `KORE-CRD-*` card;
+  the token / BIN / last-4 shape matches the card aggregate exactly.
+- **KoreID** — `cardholderRef.koreId` and the `kore_id` applet bind the chip to the
+  sovereign identity; only the reference + identity hash are held.
+- **HSM / sovereign-crypto-core** — attestation uses the same digest-in/sig-out
+  contract as `korenet_infrastructure/sovereign_crypto_core/hsm_backend.py`, backed by
+  the Premium (FIPS) vault key `kv-korenet-cjyr25pvnbxgm/keys/korenet-lick-sign-rsa`.
+- **Errors** — routed to `korenet-*-errors` topics (vault errors for signing,
+  infrastructure otherwise) with `correlationId` + severity.
+
+---
+
+# Instructions to the chip programmer / card bureau
+
+The chip is personalized with a **GlobalPlatform 2.3** flow over an **SCP03** secure
+channel. `GET /api/v1/chips/{chipId}/personalization-script` returns the exact ordered
+APDU script for a given chip. Executing it is a physical bureau operation and changes
+no KoreNet state.
+
+### 1. Prerequisites (bureau side)
+
+- A GlobalPlatform-compliant Java Card (target `JAVACARD_3_1`, GP 2.3) with the KoreOne
+  applet packages loaded (payment / medical / identity / passport / biometric / eUICC).
+- A bureau **HSM** holding: the ISD static keys (SCP03), the per-Security-Domain keys,
+  and the EMV / card keys referenced by the payment applet. **Key material is never in
+  the script** — it is injected by the HSM under the SCP03 session; the script only
+  names each key and carries its **KCV** so you can confirm the correct key was loaded.
+
+### 2. Flow (as emitted in `steps[]`)
+
+1. **`SELECT` ISD** (`A000000151000000`).
+2. **`INITIALIZE UPDATE`** → **`EXTERNAL AUTHENTICATE`** — open SCP03 at security level
+   C-DECRYPTION + C-MAC. Fill `<host-challenge:8>`, `<host-cryptogram:8>`, `<C-MAC:8>`
+   from your terminal/HSM.
+3. **`INSTALL [for install]`** each Security Domain (payment / gov / mno / medical /
+   biometric); HSM injects its keys.
+4. For each applet, in AID order:
+   - **`INSTALL [for install and make selectable]`** the applet.
+   - **`SELECT`** the applet.
+   - Payment only: **`PUT KEY`** for each EMV/card key — reference by KCV
+     (`emv-issuer-master`, `card-authentication`, `secure-messaging-enc/-mac`,
+     `pin-encryption`). Verify the returned KCV matches the script's.
+   - **`STORE DATA`** — BER-TLV payload of the applet's tokens/hashes. Proprietary tags
+     `DF01…DF62` (see `apdu.py` `_TAG`). Confirm no clear PAN / raw PII / raw biometric
+     is present (by construction there is none).
+5. **`SET STATUS`** — move the card life-cycle to **SECURED**. Post-issuance changes
+   then require a fresh authenticated SCP03 session.
+
+### 3. BER-TLV encoding
+
+- Tag (2 bytes, `DFxx`), length (short form `<0x80`, or `81 LL` / `82 LLLL`), value.
+- Values are ASCII-hex of the token/hash string. Data-group hashes are `DG-tag ‖ hash`.
+- Reference encoder: `ber_tlv(tag, value_hex)` in [`apdu.py`](apdu.py).
+
+### 4. Attestation
+
+After personalization, call `POST /api/v1/chips/{chipId}/attest`. KoreNet signs the
+canonical container with the HSM key and records a LICK-anchored attestation. Relying
+parties verify with `POST /api/v1/chips/{chipId}/verify` (or independently over the
+canonical payload). The chip's on-card SOD / passive-authentication data must match the
+attested `payloadHash`.
+
+### 5. Placeholders
+
+Angle-bracket tokens in the script (`<host-challenge:8>`, `<install-for-install…>`,
+`<isd-aid>`) are filled by the bureau terminal / HSM at execution time. Everything else
+is literal APDU bytes.
