@@ -25,6 +25,24 @@ class ActionContract:
 
 PANELS: Final[tuple[PanelContract, ...]] = (
     PanelContract("markets", "Markets", "TIER_ONE_MARKET_DATA_URL", "/api/markets"),
+    PanelContract(
+        "signals",
+        "Signals",
+        "TIER_ONE_SIGNALS_URL",
+        "/api/signals",
+    ),
+    PanelContract(
+        "trunks",
+        "Trunks",
+        "TIER_ONE_TRUNKS_URL",
+        "/api/trunks",
+    ),
+    PanelContract(
+        "lights",
+        "Lights",
+        "TIER_ONE_LIGHTS_URL",
+        "/api/lights",
+    ),
     PanelContract("orders", "Orders", "TIER_ONE_ORDERS_URL", "/api/orders"),
     PanelContract("positions", "Positions", "TIER_ONE_POSITIONS_URL", "/api/positions"),
     PanelContract("risk", "Risk", "TIER_ONE_RISK_URL", "/api/risk"),

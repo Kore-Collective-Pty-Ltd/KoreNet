@@ -1,0 +1,16 @@
+[
+  {
+    "publicKeyPem": null,
+    "authorityId": "bryan-maiden",
+    "sourceChannels": [
+      "sovereign-quorum-approvals"
+    ],
+    "roles": [
+      "sovereign-signer"
+    ],
+    "algorithms": [
+      "RS256"
+    ],
+    "enabled": true
+  }
+]

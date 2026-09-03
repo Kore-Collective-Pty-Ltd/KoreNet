@@ -1,0 +1,75 @@
+# KoreNet MCP Service Bus Server — read-only Azure Service Bus management observability.
+# Reuses mcp-readonly-sa (workload identity ec1afaf7). Fail-closed: tool calls
+# require the identity to have Service Bus Reader; health/readyz pass on env config.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-servicebus
+  namespace: korenet-copilot
+  labels: { app: mcp-servicebus, app.kubernetes.io/name: mcp-servicebus, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-servicebus } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  template:
+    metadata:
+      labels: { app: mcp-servicebus, app.kubernetes.io/name: mcp-servicebus, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: mcp-readonly-sa
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp
+          image: korenetsacr.azurecr.io/mcp/servicebus:1.0.0-20260721-mcpfleet
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          env:
+            - { name: MCP_HTTP_ENABLED, value: "true" }
+            - { name: HEALTH_PORT, value: "8080" }
+            - { name: AZURE_SUBSCRIPTION_ID, value: "5ebb02ce-71f3-409b-91d3-e33bd7352b03" }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: ["ALL"] } }
+          resources: { requests: { cpu: "50m", memory: "128Mi" }, limits: { cpu: "500m", memory: "256Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: 8080 }, initialDelaySeconds: 10, periodSeconds: 20 }
+          readinessProbe: { httpGet: { path: /readyz, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-servicebus
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-servicebus, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  type: ClusterIP
+  sessionAffinity: ClientIP
+  selector: { app: mcp-servicebus }
+  ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-servicebus
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-servicebus, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    korenet.cloud/integration-boundary: machine-to-machine
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-servicebus.korenet.cloud
+      http:
+        paths:
+          - backend: { service: { name: mcp-servicebus, port: { number: 8080 } } }
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts: [mcp-servicebus.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain

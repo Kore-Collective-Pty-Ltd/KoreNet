@@ -1,0 +1,75 @@
+# KoreNet MCP Suite Products — read-only BPM, PMO, projects, workflow and account visibility.
+# Uses live OpenAPI discovery; only whitelisted GET views are invokable.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-suite-products
+  namespace: korenet-copilot
+  labels: { app: mcp-suite-products, app.kubernetes.io/name: mcp-suite-products, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-suite-products } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  template:
+    metadata:
+      labels: { app: mcp-suite-products, app.kubernetes.io/name: mcp-suite-products, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: mcp-readonly-sa
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp
+          image: korenetsacr.azurecr.io/mcp/suite-products:1.0.0-20260721-mcpfleet
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          env:
+            - { name: MCP_HTTP_ENABLED, value: "true" }
+            - { name: HEALTH_PORT, value: "8080" }
+            - { name: SUITE_API_PRIMARY_URL, value: "http://korenet-akskoreneet-unified-account-view.korenet.svc.cluster.local:80" }
+            - { name: SUITE_API_FALLBACK_URLS, value: "https://api.korenet.cloud" }
+            - { name: SUITE_HTTP_TIMEOUT_MS, value: "12000" }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: ["ALL"] } }
+          resources: { requests: { cpu: "50m", memory: "128Mi" }, limits: { cpu: "500m", memory: "256Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: 8080 }, initialDelaySeconds: 10, periodSeconds: 20 }
+          readinessProbe: { httpGet: { path: /readyz, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-suite-products
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-suite-products, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  sessionAffinity: ClientIP
+  selector: { app: mcp-suite-products }
+  ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-suite-products
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-suite-products, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    korenet.cloud/integration-boundary: machine-to-machine
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-suite-products.korenet.cloud
+      http:
+        paths:
+          - backend: { service: { name: mcp-suite-products, port: { number: 8080 } } }
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts: [mcp-suite-products.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
