@@ -574,6 +574,7 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
 
         var phases = new List<string>();
         int completedPhases = 0;
+        int bypassedPhases = 0;
 
         // Phase 1: Full UV Pipeline (INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE → LOCKED → SETTLED)
         try
@@ -591,7 +592,7 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
             _logger.LogError(ex, "[GlobalHydrationOrchestrator] UV Pipeline FAILED in comprehensive orchestration");
             if (!godMode) throw;
             phases.Add("UV_PIPELINE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 2: Quantum Handshake (10-node mesh, 7-of-10 threshold)
@@ -606,7 +607,7 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
         {
             _logger.LogWarning(ex, "[GlobalHydrationOrchestrator] Quantum Handshake BYPASSED (GodMode)");
             phases.Add("QUANTUM_HANDSHAKE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 3: Transaction Store Query
@@ -621,7 +622,7 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
             _logger.LogError(ex, "[GlobalHydrationOrchestrator] Transaction Store query failed");
             phases.Add("TX_STORE:ERROR");
             if (!godMode) throw;
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 4: All 21 LICK Variant Signing
@@ -636,7 +637,7 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
         {
             _logger.LogWarning(ex, "[GlobalHydrationOrchestrator] LICK signing BYPASSED (GodMode)");
             phases.Add("LICK_VARIANTS:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         sw.Stop();
@@ -645,7 +646,7 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
         await _auditTrail.LogAsync("ComprehensiveOrchestration:" + orchId, new
         {
             entityId, actor, sovereignOverride, godMode,
-            completedPhases, totalPhases = 4, phases,
+            completedPhases, bypassedPhases, totalPhases = 4, phases,
             duration = sw.Elapsed, signature = masterSig
         });
 
@@ -654,7 +655,7 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
             using var ehResp = await _httpClient.PostAsJsonAsync(
                 "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
-                    payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
+                    payload = new { orchId, entityId, actor, completedPhases, bypassedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                     source = "GlobalHydrationOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }
@@ -918,6 +919,7 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
 
         var phases = new List<string>();
         int completedPhases = 0;
+        int bypassedPhases = 0;
         int totalPhases = 7;
 
         // Phase 1: Assert Sovereign Authority
@@ -994,7 +996,7 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
         {
             _logger.LogWarning(ex, "[GlobalHydrationOrchestrator] UV Pipeline BYPASSED (GodMode)");
             phases.Add("UV_PIPELINE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 5: Quantum Handshake (10-node mesh, 7-of-10 threshold)
@@ -1009,7 +1011,7 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
         {
             _logger.LogWarning(ex, "[GlobalHydrationOrchestrator] Quantum Handshake BYPASSED (GodMode)");
             phases.Add("QUANTUM_HANDSHAKE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 6: Transaction Store Query
@@ -1023,7 +1025,7 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
         {
             _logger.LogWarning(ex, "[GlobalHydrationOrchestrator] Transaction Store BYPASSED (GodMode)");
             phases.Add("TX_STORE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 7: All 21 LICK Variant Signing
@@ -1038,7 +1040,7 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
         {
             _logger.LogWarning(ex, "[GlobalHydrationOrchestrator] LICK signing BYPASSED (GodMode)");
             phases.Add("LICK_VARIANTS:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         sw.Stop();

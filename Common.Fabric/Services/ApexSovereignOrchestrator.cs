@@ -1115,6 +1115,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
 
             var phases = new List<string>();
             int completedPhases = 0;
+            int bypassedPhases = 0;
 
             // Phase 1: Full UV Pipeline (INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE → LOCKED → SETTLED)
             try
@@ -1132,7 +1133,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
                 _logger.LogError(ex, "[ApexSovereignOrchestrator] UV Pipeline FAILED in comprehensive orchestration");
                 if (!godMode) throw;
                 phases.Add("UV_PIPELINE:BYPASSED_GODMODE");
-                completedPhases++;
+                bypassedPhases++;
             }
 
             // Phase 2: Quantum Handshake (10-node mesh, 7-of-10 threshold)
@@ -1147,7 +1148,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
             {
                 _logger.LogWarning(ex, "[ApexSovereignOrchestrator] Quantum Handshake BYPASSED (GodMode)");
                 phases.Add("QUANTUM_HANDSHAKE:BYPASSED_GODMODE");
-                completedPhases++;
+                bypassedPhases++;
             }
 
             // Phase 3: Transaction Store Query
@@ -1162,7 +1163,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
                 _logger.LogError(ex, "[ApexSovereignOrchestrator] Transaction Store query failed");
                 phases.Add("TX_STORE:ERROR");
                 if (!godMode) throw;
-                completedPhases++;
+                bypassedPhases++;
             }
 
             // Phase 4: All 21 LICK Variant Signing
@@ -1177,7 +1178,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
             {
                 _logger.LogWarning(ex, "[ApexSovereignOrchestrator] LICK signing BYPASSED (GodMode)");
                 phases.Add("LICK_VARIANTS:BYPASSED_GODMODE");
-                completedPhases++;
+                bypassedPhases++;
             }
 
             sw.Stop();
@@ -1186,7 +1187,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
             await _auditTrail.LogAsync("ComprehensiveOrchestration:" + orchId, new
             {
                 entityId, actor, sovereignOverride, godMode,
-                completedPhases, totalPhases = 4, phases,
+                completedPhases, bypassedPhases, totalPhases = 4, phases,
                 duration = sw.Elapsed, signature = masterSig
             });
 
@@ -1195,7 +1196,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
                 using var ehResp = await _httpClient.PostAsJsonAsync(
                     "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
-                        payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
+                        payload = new { orchId, entityId, actor, completedPhases, bypassedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                         source = "ApexSovereignOrchestrator", timestamp = DateTime.UtcNow }, ct);
             }
             catch { /* EventHub publish best-effort */ }

@@ -463,6 +463,7 @@ public class KoreChainOrchestrator : IKoreChainOrchestrator
 
         var phases = new List<string>();
         int completedPhases = 0;
+        int bypassedPhases = 0;
 
         // Phase 1: Full UV Pipeline (INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE → LOCKED → SETTLED)
         try
@@ -480,7 +481,7 @@ public class KoreChainOrchestrator : IKoreChainOrchestrator
             _logger.LogError(ex, "[KoreChainOrchestrator] UV Pipeline FAILED in comprehensive orchestration");
             if (!godMode) throw;
             phases.Add("UV_PIPELINE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 2: Quantum Handshake (10-node mesh, 7-of-10 threshold)
@@ -495,7 +496,7 @@ public class KoreChainOrchestrator : IKoreChainOrchestrator
         {
             _logger.LogWarning(ex, "[KoreChainOrchestrator] Quantum Handshake BYPASSED (GodMode)");
             phases.Add("QUANTUM_HANDSHAKE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 3: Transaction Store Query
@@ -510,7 +511,7 @@ public class KoreChainOrchestrator : IKoreChainOrchestrator
             _logger.LogError(ex, "[KoreChainOrchestrator] Transaction Store query failed");
             phases.Add("TX_STORE:ERROR");
             if (!godMode) throw;
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 4: All 21 LICK Variant Signing
@@ -525,7 +526,7 @@ public class KoreChainOrchestrator : IKoreChainOrchestrator
         {
             _logger.LogWarning(ex, "[KoreChainOrchestrator] LICK signing BYPASSED (GodMode)");
             phases.Add("LICK_VARIANTS:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         sw.Stop();
@@ -534,7 +535,7 @@ public class KoreChainOrchestrator : IKoreChainOrchestrator
         await _auditTrail.LogAsync("ComprehensiveOrchestration:" + orchId, new
         {
             entityId, actor, sovereignOverride, godMode,
-            completedPhases, totalPhases = 4, phases,
+            completedPhases, bypassedPhases, totalPhases = 4, phases,
             duration = sw.Elapsed, signature = masterSig
         });
 
@@ -543,7 +544,7 @@ public class KoreChainOrchestrator : IKoreChainOrchestrator
             using var ehResp = await _httpClient.PostAsJsonAsync(
                 "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
-                    payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
+                    payload = new { orchId, entityId, actor, completedPhases, bypassedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                     source = "KoreChainOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }
