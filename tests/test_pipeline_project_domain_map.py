@@ -29,7 +29,14 @@ def test_pipeline_project_has_eight_core_domains_and_ncd_support() -> None:
     topology = payload["operationalTopology"]
     assert [item["domain"] for item in topology] == payload["domains"]
     assert len({item["trunkId"] for item in topology}) == len(payload["domains"])
-    assert all((ROOT / item["datasource"]["sourceRef"]).is_file() for item in topology)
+    assert all(
+        item["datasource"]
+        == {
+            "sourceRef": "config/pipeline-project-m365.json",
+            "recordPath": f"domains.{item['domain']}",
+        }
+        for item in topology
+    )
 
 
 def test_korebank_pipeline_project_ownership_matches_payroll_release() -> None:

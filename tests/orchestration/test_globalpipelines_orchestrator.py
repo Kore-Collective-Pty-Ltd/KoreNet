@@ -143,15 +143,15 @@ def test_pipeline_project_topology_reports_honest_configured_lights():
     assert all(item["light"] == "AMBER" for item in topology["trunks"])
 
 
-def test_pipeline_project_topology_fails_closed_on_missing_datasource(tmp_path: Path):
+def test_pipeline_project_topology_fails_closed_on_datasource_drift(tmp_path: Path):
     payload = yaml.safe_load(
         PIPELINE_PROJECT_DOMAIN_MAP_PATH.read_text(encoding="utf-8")
     )
-    payload["operationalTopology"][0]["datasource"]["sourceRef"] = "missing.json"
+    payload["operationalTopology"][0]["datasource"]["recordPath"] = "domains.Missing"
     invalid_map = tmp_path / "pipeline-project-domain-map.yaml"
     invalid_map.write_text(yaml.safe_dump(payload), encoding="utf-8")
 
-    with pytest.raises(RuntimeError, match="datasource unavailable"):
+    with pytest.raises(RuntimeError, match="datasource drift"):
         GlobalPipelinesOrchestrator(pipeline_project_map_path=invalid_map)
 
 
