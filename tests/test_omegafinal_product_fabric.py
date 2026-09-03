@@ -42,6 +42,7 @@ def test_complete_product_fabric_validates() -> None:
         "products": 14,
         "toggles": 34,
         "trunks": 8,
+        "controlRoutes": 14,
         "clientSurfaces": 4,
         "integrations": 24,
         "serviceReferences": 21,
@@ -54,6 +55,43 @@ def test_complete_product_fabric_validates() -> None:
         },
         "physicalEquipmentStatus": "MISSING_AUTHORITATIVE_SOURCE",
     }
+
+
+def test_release_scope_ingress_ownership_is_exclusive() -> None:
+    owners = verifier._validate_release_ingress_exclusivity(
+        [
+            {
+                "namespace": "default",
+                "name": "banking-portal",
+                "hosts": ["korebank.korenet.cloud"],
+            },
+            {
+                "namespace": "default",
+                "name": "treasury",
+                "hosts": ["treasury.korenet.cloud"],
+            },
+        ]
+    )
+    assert owners["korebank.korenet.cloud"] == ["default/banking-portal"]
+    assert owners["treasury.korenet.cloud"] == ["default/treasury"]
+
+
+def test_release_scope_ingress_collision_fails_closed() -> None:
+    with pytest.raises(ValueError, match="ingress ownership collision"):
+        verifier._validate_release_ingress_exclusivity(
+            [
+                {
+                    "namespace": "default",
+                    "name": "banking-portal",
+                    "hosts": ["korebank.korenet.cloud"],
+                },
+                {
+                    "namespace": "korenet",
+                    "name": "legacy-banking",
+                    "hosts": ["korebank.korenet.cloud"],
+                },
+            ]
+        )
 
 
 def test_human_ui_controls_use_rbac_or_bpm() -> None:
@@ -252,6 +290,60 @@ def test_trunk_without_fallback_fails_closed() -> None:
         verifier.validate(REPO_ROOT, document)
 
 
+def test_control_graph_links_every_gateway_plane_panel_trunk_and_product() -> None:
+    document = _contract()
+    shared = document["sharedIntegration"]
+    graph = shared["controlGraph"]
+    routes = graph["routes"]
+    assert graph["status"] == "CONTRACT_DEFINED_RUNTIME_EVIDENCE_REQUIRED"
+    assert graph["directExecution"] is False
+    assert graph["masterControlPlane"] == {
+        "id": "apex-elite",
+        "childControlPlanes": [
+            "koreops",
+            "pnr",
+            "kors",
+            "gbcc",
+            "sentinel",
+            "watchdog",
+        ],
+        "authority": "OBSERVE_COORDINATE_PROPOSE",
+        "financialExecution": False,
+    }
+    assert {route["product"] for route in routes} == {
+        product["key"] for product in document["products"]
+    }
+    assert {route["gateway"] for route in routes} == set(shared["gateways"])
+    assert {route["controlPlane"] for route in routes} == set(shared["controlPlanes"])
+    assert {panel for route in routes for panel in route["panels"]} == set(
+        shared["boards"]["requiredPanels"]
+    )
+    assert {trunk for route in routes for trunk in route["trunks"]} == set(
+        shared["transportTrunks"]["required"]
+    )
+
+
+def test_control_graph_orphans_and_signal_drift_fail_closed() -> None:
+    document = _contract()
+    for route in document["sharedIntegration"]["controlGraph"]["routes"]:
+        if route["gateway"] == "api.korenet.cloud":
+            route["gateway"] = "mcp-hub"
+    with pytest.raises(ValueError, match="gateway.*orphaned"):
+        verifier.validate(REPO_ROOT, document)
+
+    document = _contract()
+    document["sharedIntegration"]["controlGraph"]["routes"][0]["linkedSignals"] = []
+    with pytest.raises(ValueError, match="signals must exactly match"):
+        verifier.validate(REPO_ROOT, document)
+
+    document = _contract()
+    document["sharedIntegration"]["controlGraph"]["masterControlPlane"][
+        "financialExecution"
+    ] = True
+    with pytest.raises(ValueError, match="master control plane"):
+        verifier.validate(REPO_ROOT, document)
+
+
 def test_deployment_commit_cannot_be_ungated() -> None:
     document = _contract()
     document["sharedIntegration"]["pipeline"]["deploymentCommit"] = "DIRECT"
@@ -281,6 +373,7 @@ def test_configmap_render_is_immutable_and_exact() -> None:
     assert rendered["metadata"]["annotations"] == {
         "korenet.io/validated-products": "14",
         "korenet.io/validated-trunks": "8",
+        "korenet.io/validated-control-routes": "14",
         "korenet.io/software-inventory-sha256": (
             "a8be71570c3e44c1114e69f01ecff4f1ae67b24fad2fa491287c55ad0bc38758"
         ),

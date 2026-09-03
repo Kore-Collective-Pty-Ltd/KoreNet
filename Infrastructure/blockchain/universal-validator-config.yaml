@@ -31,7 +31,7 @@ bitcoin:
   rpc:
     port: 8332
     user: validator
-    password: S!exy123!@#
+    password_env: BITCOIN_RPC_PASSWORD
   p2p:
     port: 8333
     max_connections: 500

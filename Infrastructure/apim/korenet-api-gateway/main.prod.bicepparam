@@ -13,6 +13,8 @@ param skuCapacity = 1
 param unifiedBackendUrl = 'https://api-origin.korenet.cloud'
 param apiPath = 'korenet'
 param apiVersion = 'v1'
+param v13BackendUrl = 'https://v13api.korenet.cloud'
+param v13ApiPath = 'v13'
 
 param openIdConfigurationUrl = 'https://auth.korenet.cloud/.well-known/openid-configuration'
 param jwtAudience = 'korenet-fleet'

@@ -81,29 +81,6 @@ _AAD_JWKS_LOCK = threading.Lock()
 _JWKS_CACHE_TTL = 3600  # seconds
 
 _PUBLIC_METHODS = {"OPTIONS"}
-_DEFAULT_SUPERADMIN_EMAILS = {
-    "zintle@zintle.org",
-    "bryan@korenet.cloud",
-    "bryan.maiden@korenet.cloud",
-    "millicent@korenet.cloud",
-    "millicent.bozeman@korenet.cloud",
-    "guy@korenet.cloud",
-    "guy.vandal@korenet.cloud",
-    "buddy@korenet.cloud",
-    "buddyf@korenet.cloud",
-    "brett@korenet.cloud",
-    "francis@korenet.cloud",
-    "sarah@korenet.cloud",
-    "lara@korenet.cloud",
-    "benjii@korenet.cloud",
-    "luke@korenet.cloud",
-    "michael@korenet.cloud",
-    "kris@korenet.cloud",
-    "quyen@korenet.cloud",
-    "petrus@korenet.cloud",
-    "zaheer@korenet.cloud",
-    "thabiso@korenet.cloud",
-}
 FLEET_ALLOWED_M365_DOMAINS = frozenset({
     "korenet.cloud",
     "korecollective.co.za",
@@ -158,25 +135,17 @@ def _is_allowed_m365_email(email: str) -> bool:
 
 
 def _superadmin_emails_from_env() -> set[str]:
-    base = (
-        _DEFAULT_SUPERADMIN_EMAILS
-        | FLEET_EXEC_SUPERADMIN_EMAILS
-        | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
-    )
-    configured_admins = os.environ.get("AUTH_SUPERADMIN_EMAILS")
-    if configured_admins is not None:
-        return base | _parse_email_set(configured_admins)
-    return base
-
+    return _parse_email_set(
+        os.environ.get("AUTH_SUPERADMIN_EMAILS", "")
+    ) | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
 
 def _is_fleet_superadmin(email: str) -> bool:
     em = (email or "").lower().strip()
     if not em:
         return False
-    if _is_allowed_m365_email(em):
+    if em.endswith("@korenet.cloud"):
         return True
     return em in _superadmin_emails_from_env()
-
 
 def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
     if _is_fleet_superadmin(email):

@@ -5,6 +5,19 @@ import requests
 from adapters import AdapterError, TierOneUpstreamAdapter
 
 
+class Token:
+    token = "federated-access-token"
+
+
+class Credential:
+    def __init__(self):
+        self.scopes = []
+
+    def get_token(self, scope):
+        self.scopes.append(scope)
+        return Token()
+
+
 class Response:
     def __init__(self, payload=None, status_code=200):
         self._payload = payload
@@ -56,6 +69,76 @@ def test_panel_returns_upstream_payload_without_inventing_values(monkeypatch):
 
     assert result.data is payload
     assert session.calls[0][2]["headers"]["X-Correlation-ID"] == "corr-2"
+
+
+def test_market_panel_uses_workload_identity_and_koreoracle_summary(monkeypatch):
+    monkeypatch.setenv(
+        "TIER_ONE_MARKET_DATA_URL",
+        "http://koreoracle.korenet.svc.cluster.local:8080",
+    )
+    monkeypatch.setenv(
+        "TIER_ONE_ALLOWED_UPSTREAM_HOSTS",
+        "koreoracle.korenet.svc.cluster.local",
+    )
+    monkeypatch.setenv(
+        "TIER_ONE_UPSTREAM_TOKEN_SCOPE", "api://korenet-production/.default"
+    )
+    credential = Credential()
+    session = Session(get_response=Response({"markets": []}))
+
+    result = TierOneUpstreamAdapter(
+        session=session, credential=credential
+    ).read_panel("markets", "corr-market")
+
+    method, url, options = session.calls[0]
+    assert method == "GET"
+    assert url == (
+        "http://koreoracle.korenet.svc.cluster.local:8080/api/v1/market/summary"
+        "?symbol=BTC/USD&symbol=ETH/USD&symbol=USD/ZAR"
+    )
+    assert options["headers"] == {
+        "X-Correlation-ID": "corr-market",
+        "Authorization": "Bearer federated-access-token",
+    }
+    assert credential.scopes == ["api://korenet-production/.default"]
+    assert result.status == "AVAILABLE"
+
+
+def test_source_panel_selects_one_record_from_project_inventory(monkeypatch):
+    monkeypatch.setenv("TIER_ONE_DATA_SOURCES_URL", "https://kcm2.example")
+    monkeypatch.setenv("TIER_ONE_ALLOWED_UPSTREAM_HOSTS", "kcm2.example")
+    payload = {
+        "dataSources": [
+            {"key": "crm", "name": "CRM", "state": "CONFIGURED"},
+            {"key": "ncd", "name": "NCD", "state": "CONFIGURED"},
+        ]
+    }
+    session = Session(get_response=Response(payload))
+
+    result = TierOneUpstreamAdapter(session).read_panel("source-crm", "corr-source")
+
+    assert result.status == "AVAILABLE"
+    assert result.data == payload["dataSources"][0]
+    assert session.calls[0][1] == (
+        "https://kcm2.example/api/ecosystem-control/project-inventory"
+    )
+
+
+def test_source_panel_fails_closed_for_missing_or_invalid_inventory(monkeypatch):
+    monkeypatch.setenv("TIER_ONE_DATA_SOURCES_URL", "https://kcm2.example")
+    monkeypatch.setenv("TIER_ONE_ALLOWED_UPSTREAM_HOSTS", "kcm2.example")
+
+    invalid = TierOneUpstreamAdapter(
+        Session(get_response=Response({"sources": []}))
+    ).read_panel("source-crm", "corr-invalid")
+    missing = TierOneUpstreamAdapter(
+        Session(get_response=Response({"dataSources": []}))
+    ).read_panel("source-crm", "corr-missing")
+
+    assert invalid.status == "UNAVAILABLE"
+    assert invalid.reason == "UPSTREAM_SOURCE_SCHEMA_INVALID"
+    assert missing.status == "UNAVAILABLE"
+    assert missing.reason == "UPSTREAM_SOURCE_NOT_FOUND"
 
 
 def test_mint_is_only_a_bpm_proposal(monkeypatch):

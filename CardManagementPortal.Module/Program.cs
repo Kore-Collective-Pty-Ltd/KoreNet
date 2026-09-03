@@ -17,6 +17,8 @@ using CardManagementPortal.Module.Data;
 using CardManagementPortal.Module.Services;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
+using Azure.Identity;
+using Azure.Security.KeyVault.Secrets;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -85,6 +87,16 @@ builder.Services.AddHttpClient("KoreCardAPI", client =>
     client.BaseAddress = new Uri(builder.Configuration["KORECARD_API_URL"] ?? "https://korecard.korenet.cloud");
 });
 
+builder.Services.AddHttpClient("KMAAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KMA_API_URL"] ?? "https://kma.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("UVAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["UV_API_URL"] ?? "https://uv.korenet.cloud");
+});
+
 builder.Services.AddHttpClient("QuantumAPI", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["QUANTUM_API_URL"] ?? "https://quantum-handshake.korenet.cloud");
@@ -97,6 +109,22 @@ builder.Services.AddSingleton<ILickSigner, LickSigner>();
 
 // Register AuditTrail service
 builder.Services.AddSingleton<IAuditTrail, ConsoleAuditTrail>();
+
+builder.Services.AddSingleton(sp =>
+{
+    var configuration = sp.GetRequiredService<IConfiguration>();
+    var options = new DefaultAzureCredentialOptions();
+    var managedIdentityClientId = configuration["AZURE_CLIENT_ID"];
+    if (!string.IsNullOrWhiteSpace(managedIdentityClientId))
+    {
+        options.ManagedIdentityClientId = managedIdentityClientId;
+    }
+
+    var vaultUrl = configuration["KORECONFIGSA_VAULT_URL"]
+        ?? "https://koreconfigsa.vault.azure.net/";
+    return new SecretClient(new Uri(vaultUrl), new DefaultAzureCredential(options));
+});
+builder.Services.AddSingleton<ISecretSettingsService, SecretSettingsService>();
 
 // Register Cards-KMA Omniversal Integration Service
 // Version 7.7.7 - Genesis Celestial Quantum State with Parallel 80 and 5x Execution Cycles
@@ -117,6 +145,13 @@ builder.Services.AddHttpClient("KoreNetAPI", client =>
     var baseUrl = builder.Configuration["KORENET_API_URL"] ?? "https://api.korenet.cloud/api";
     if (!baseUrl.EndsWith("/")) baseUrl += "/";
     client.BaseAddress = new Uri(baseUrl);
+})
+.AddHttpMessageHandler<CardManagementPortal.Module.Handlers.AuthorizationHeaderHandler>();
+
+builder.Services.AddHttpClient("TierOneTradingAPI", client =>
+{
+    client.BaseAddress = new Uri("http://tier-one-trading.default.svc.cluster.local/");
+    client.Timeout = TimeSpan.FromSeconds(6);
 })
 .AddHttpMessageHandler<CardManagementPortal.Module.Handlers.AuthorizationHeaderHandler>();
 
@@ -175,6 +210,83 @@ builder.Services.AddHttpClient("KorePulseAPI", client =>
     client.BaseAddress = new Uri(builder.Configuration["KOREPULSE_API_URL"] ?? "https://korepulse.korenet.cloud");
 });
 
+builder.Services.AddHttpClient("CrmPayrollAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["CRM_PAYROLL_API_URL"] ?? "http://crm-portal.default.svc.cluster.local:8080/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+builder.Services.AddScoped<CardManagementPortal.Module.Services.IPayrollReadinessService, CardManagementPortal.Module.Services.PayrollReadinessService>();
+
+builder.Services.AddHttpClient("NcdAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["NCD_API_URL"] ?? "https://ncd.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreBankAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREBANK_API_URL"] ?? "https://korebank.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("SwiftDashboardAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["SWIFT_DASHBOARD_URL"] ?? "https://api.korenet.cloud/swift-dashboard.html");
+});
+
+builder.Services.AddHttpClient("UMAAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["UMA_API_URL"] ?? "https://uma.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("UmaMeAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["UMA_ME_URL"] ?? "https://www.uma.me");
+});
+
+builder.Services.AddHttpClient("VaultsAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["VAULTS_API_URL"] ?? "https://vaults.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("PaymentsAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["PAYMENTS_API_URL"] ?? "https://payments.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("CryptoAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["CRYPTO_API_URL"] ?? "https://crypto.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreOneAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREONE_API_URL"] ?? "https://koreone.korenet.cloud");
+});
+
+foreach (var source in new[]
+{
+    ("AdminPortalAPI", "ADMIN_PORTAL_URL", "https://admin.korenet.cloud"),
+    ("SuperAdminAPI", "SUPERADMIN_URL", "https://superadmin.korenet.cloud"),
+    ("KoreAcademyAPI", "KOREACADEMY_URL", "https://academy.korenet.cloud"),
+    ("KoreSuiteAPI", "KORE_SUITE_URL", "https://suite.korenet.cloud"),
+    ("OnePortalAPI", "ONE_PORTAL_URL", "https://one.korenet.cloud"),
+    ("CardsPortalAPI", "CARDS_PORTAL_URL", "https://cards.korenet.cloud"),
+    ("CardPairingAPI", "CARDPAIRING_URL", "https://cardpairing.korenet.cloud"),
+    ("OmniviewAPI", "OMNIVIEW_URL", "https://omniview.korenet.cloud"),
+    ("SettlementsDashboardAPI", "SETTLEMENTS_DASHBOARD_URL", "https://settlements.korenet.cloud"),
+    ("ExchangeDashboardAPI", "EXCHANGE_DASHBOARD_URL", "https://exchange.korenet.cloud"),
+    ("TradingDashboardAPI", "TRADING_DASHBOARD_URL", "https://trading.korenet.cloud"),
+    ("DexDashboardAPI", "DEX_DASHBOARD_URL", "https://dex.korenet.cloud"),
+    ("EliteBankAPI", "ELITE_BANK_URL", "https://elite.korenet.cloud"),
+    ("MorrisonBankAPI", "MORRISON_BANK_URL", "https://morrison.korenet.cloud"),
+    ("Omega777API", "OMEGA777_URL", "https://omega777.korenet.cloud")
+})
+{
+    builder.Services.AddHttpClient(source.Item1, client =>
+    {
+        client.BaseAddress = new Uri(builder.Configuration[source.Item2] ?? source.Item3);
+    });
+}
+
 builder.Services.AddHttpClient("PayLockXAPI", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["PAYLOCKX_API_URL"] ?? "https://paylockx.korenet.cloud");
@@ -218,6 +330,21 @@ builder.Services.AddHttpClient("KoreTreasuryAPI", client =>
 builder.Services.AddHttpClient("KoreLedgerAPI", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["KORELEDGER_API_URL"] ?? "https://koreledger.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("MoneySupplyAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["MONEY_SUPPLY_API_URL"] ?? "http://korenet-akskoreneet-moneysupply.korenet.svc.cluster.local");
+});
+
+builder.Services.AddHttpClient("CorridorAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["CORRIDOR_API_URL"] ?? "http://korenet-akskoreneet-corridor-management.korenet.svc.cluster.local");
+});
+
+builder.Services.AddHttpClient("TierOneTradingAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["TIER_ONE_TRADING_API_URL"] ?? "http://tier-one-trading.default.svc.cluster.local");
 });
 
 builder.Services.AddHttpClient("KoreAuditAPI", client =>
@@ -335,6 +462,8 @@ builder.Services.AddDbContext<CardManagementPortalDbContext>(options =>
     options.UseNpgsql(cardMgmtConnectionString, npgsqlOptions =>
         npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "cardmgmt")));
 builder.Services.AddScoped<ICardManagementPortalService, CardManagementPortalService>();
+builder.Services.AddSingleton<IKcmProjectInventoryCatalog, KcmProjectInventoryCatalog>();
+builder.Services.AddSingleton<IOmegaFinalHealthService, OmegaFinalHealthService>();
 
 // Fail fast if the canonical mesh IMessageBus wiring got shadowed by a later registration.
 // KoreID-enforcement rollout Stage 1 - Warn (non-breaking): logs any publish lacking a
@@ -405,9 +534,11 @@ var rewriteOptions = new RewriteOptions()
     .AddRewrite("^(dex)/?$", "dex.html", skipRemainingRules: true)
     .AddRewrite("^(exchange)/?$", "exchange.html", skipRemainingRules: true)
     .AddRewrite("^(configuration)/?$", "configuration.html", skipRemainingRules: true)
+    .AddRewrite("^(secret-settings)/?$", "configuration.html", skipRemainingRules: true)
     .AddRewrite("^(governance)/?$", "governance.html", skipRemainingRules: true)
     .AddRewrite("^(korenation)/?$", "korenation.html", skipRemainingRules: true)
     .AddRewrite("^(omniversal)/?$", "omniversal.html", skipRemainingRules: true)
+    .AddRewrite("^(inventory)/?$", "inventory.html", skipRemainingRules: true)
     .AddRewrite("^(cryptohost)/?$", "cryptohost.html", skipRemainingRules: true)
     .AddRewrite("^(kesf)/?$", "kesf.html", skipRemainingRules: true)
     .AddRewrite("^(korenow)/?$", "korenow.html", skipRemainingRules: true);
@@ -445,89 +576,18 @@ app.MapGet("/health/live", () => Results.Ok(new {
     version = "7.7.7",
     grandmasterMode = true
 }));
-app.MapGet("/health/omniversal", () => Results.Ok(new {
-    status = "omniversal",
-    module = "CardManagementPortal",
-    version = "7.7.7",
-    aiMlEnabled = true,
-    monitoringEnabled = true,
-    orchestrationEnabled = true,
-    validationEnabled = true,
-    crossModuleIntegration = true,
-    questEnabled = true,
-    grandmasterMode = true,
-    symbolicPassport = true,
-    primevalAudit = true,
-    imaxVisualization = true,
-    totalityMode = true,
-    quantumSignatures = true,
-    militaryGradeSecurity = true,
-    worldExpertLevel = true,
-    dltIntegration = new {
-        ullEnabled = true,
-        ublEnabled = true,
-        ualEnabled = true,
-        uvEnabled = true,
-        ledgerSyncActive = true
-    },
-    paymentProviders = new {
-        stripeEnabled = true,
-        wiseEnabled = true,
-        okxEnabled = true,
-        binanceEnabled = true,
-        coinbaseEnabled = true,
-        valeEnabled = true,
-        krakenEnabled = true,
-        ovexEnabled = true,
-        vertofxEnabled = true,
-        korePayEnabled = true,
-        korePayXEnabled = true
-    }
-}));
-app.MapGet("/health/quantum", () => Results.Ok(new {
-    status = "quantum-ready",
-    module = "CardManagementPortal",
-    version = "7.7.7",
-    entanglementState = "coherent",
-    quantumSignatureVerification = true,
-    postQuantumCryptography = true,
-    quantumKeyDistribution = true
-}));
-app.MapGet("/health/grandmaster", () => Results.Ok(new {
-    status = "grandmaster-active",
-    module = "CardManagementPortal",
-    version = "7.7.7",
-    aiOrchestration = true,
-    totalityControl = true,
-    omniversalIntegration = true,
-    symbolicPassportValidation = true,
-    primevalAuditTrail = true
-}));
-app.MapGet("/health/dlt", () => Results.Ok(new {
-    status = "dlt-integrated",
-    module = "CardManagementPortal",
-    version = "7.7.7",
-    universalLiquidityLedger = new { enabled = true, syncStatus = "active", broadcastReady = true },
-    universalBankingLedger = new { enabled = true, syncStatus = "active", reconciliationActive = true },
-    universalAssetLedger = new { enabled = true, syncStatus = "active", assetTrackingEnabled = true },
-    universalVisibility = new { enabled = true, syncStatus = "active", realTimeTracking = true }
-}));
-app.MapGet("/health/payments", () => Results.Ok(new {
-    status = "payments-integrated",
-    module = "CardManagementPortal",
-    version = "7.7.7",
-    stripe = new { enabled = true, webhooksActive = true, settlementReady = true },
-    wise = new { enabled = true, apiConnected = true, multiCurrencyEnabled = true },
-    okx = new { enabled = true, tradingEnabled = true, withdrawalsEnabled = true },
-    binance = new { enabled = true, spotEnabled = true, futuresEnabled = true },
-    coinbase = new { enabled = true, primeEnabled = true, custodyEnabled = true },
-    vale = new { enabled = true, bridgeActive = true, liquidityPoolEnabled = true },
-    kraken = new { enabled = true, tradingEnabled = true, stakingEnabled = true },
-    ovex = new { enabled = true, otcEnabled = true, institutionalEnabled = true },
-    vertofx = new { enabled = true, fxEnabled = true, hedgingEnabled = true },
-    korePay = new { enabled = true, instantSettlement = true, crossBorderEnabled = true },
-    korePayX = new { enabled = true, enterpriseEnabled = true, bulkPaymentsEnabled = true }
-}));
+foreach (var surface in new[] { "omniversal", "quantum", "grandmaster", "dlt", "payments" })
+{
+    app.MapGet($"/health/{surface}", async (
+        IOmegaFinalHealthService healthService,
+        CancellationToken cancellationToken) =>
+    {
+        var snapshot = await healthService.GetAsync(surface, cancellationToken);
+        return snapshot.Verified
+            ? Results.Ok(snapshot)
+            : Results.Json(snapshot, statusCode: StatusCodes.Status503ServiceUnavailable);
+    });
+}
 
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
@@ -567,7 +627,7 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
         }
     }
 
-    return Results.Ok(new {
+    return Results.Json(new {
         status = isAuthenticated ? "lick-authenticated" : "lick-capabilities",
         authenticated = isAuthenticated,
         authMessage,
@@ -575,20 +635,10 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
         module = "CardManagementPortal",
         version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
-        lickVariants = new {
-            standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },
-            uvLick = new { enabled = true, universalVisibility = true, realTimeTracking = true },
-            omniViewLick = new { enabled = true, omniVisionIntegration = true, crossLayerVisibility = true },
-            omegaCelestialLick = new { enabled = true, sovereignLevel = true, quantumSignatures = true },
-            omegaUltraPrimeInfinityLick = new { enabled = true, enhancedSovereignTier = true, militaryGrade = true },
-            sovereignLick = new { enabled = true, zeroTrust = true, primevalAudit = true },
-            liquidityLick = new { enabled = true, liquidityBridge = true, cryptoMovement = true },
-            settlementLick = new { enabled = true, universalSettlement = true, t0Settlement = true }
-        },
         authentication = new {
             required = !isAuthenticated,
             algorithm = "HMAC-SHA256",
-            hmacSecret = "azure-key-vault://koreconfigsa/KORE-LICK-HMAC-KEY",
+            keyStorage = "Azure Key Vault via Workload Identity",
             timestampHeader = "x-lick-ts",
             signatureHeader = "x-lick-sig",
             traceHeader = "x-sentinel-trace",
@@ -597,21 +647,8 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
             signatureFormat = "hex",
             messageFormat = "body + newline + timestamp"
         },
-        visibility = new {
-            totalVisibility = true,
-            apoStates = new[] { "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE" },
-            realTimeTracking = true,
-            auditTrailEnabled = true,
-            crossLayerVisibility = true
-        },
-        keyDomains = new {
-            standard = "lick.korenet.cloud",
-            uv = "uv.lick.korenet.cloud",
-            omniView = "omniview.lick.korenet.cloud",
-            omegaCelestial = "omega.lick.korenet.cloud",
-            sovereign = "sovereign.lick.korenet.cloud"
-        }
-    });
+        evidenceProvided = isAuthenticated
+    }, statusCode: isAuthenticated ? StatusCodes.Status200OK : StatusCodes.Status401Unauthorized);
 });
 
 app.Run();

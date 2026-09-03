@@ -13,6 +13,13 @@ RUN npm run build
 # staging workflow still resolves every explicit source before ACR sees it.
 FROM scratch AS runtime-payload
 WORKDIR /payload
+COPY KoreOracle.Module/k8s.yaml ./KoreOracle.Module/k8s.yaml
+COPY deploy/k8s/mcp-koreoracle/configmap.yaml ./deploy/k8s/mcp-koreoracle/configmap.yaml
+COPY deploy/k8s/mcp-koreoracle/deployment.yaml ./deploy/k8s/mcp-koreoracle/deployment.yaml
+COPY deploy/k8s/mcp-koreoracle/service.yaml ./deploy/k8s/mcp-koreoracle/service.yaml
+COPY Scripts/rb_tygenpay_tenant_onboard_001.py ./Scripts/rb_tygenpay_tenant_onboard_001.py
+COPY deploy/k8s/tygenpay-tenant.yaml ./deploy/k8s/tygenpay-tenant.yaml
+COPY config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml ./config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml
 COPY config/releases/omega-control-plane-production.v1.yaml ./config/releases/omega-control-plane-production.v1.yaml
 COPY korenet_infrastructure/__init__.py ./korenet_infrastructure/__init__.py
 COPY korenet_infrastructure/sovereign/__init__.py ./korenet_infrastructure/sovereign/__init__.py
@@ -48,18 +55,59 @@ COPY Scripts/rb_korebank_site_rollout_001.py ./Scripts/rb_korebank_site_rollout_
 COPY config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml ./config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml
 COPY config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml ./config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml
 COPY config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml ./config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml
+COPY config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml ./config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml
 COPY config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml ./config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml
 COPY Scripts/rb_portal_pack_auth_rollout_001.py ./Scripts/rb_portal_pack_auth_rollout_001.py
 COPY config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml ./config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml
+COPY Scripts/rb_emirates_tenant_portal_rollout_001.py ./Scripts/rb_emirates_tenant_portal_rollout_001.py
+COPY config/runbooks/RB-EMIRATES-TENANT-PORTAL-ROLLOUT-001.yaml ./config/runbooks/RB-EMIRATES-TENANT-PORTAL-ROLLOUT-001.yaml
+COPY config/runbooks/RB-EIB-TENANT-DNS-001.yaml ./config/runbooks/RB-EIB-TENANT-DNS-001.yaml
 COPY Scripts/rb_argo_appset_multicluster_release_001.py ./Scripts/rb_argo_appset_multicluster_release_001.py
 COPY config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml ./config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml
-COPY Scripts/rb_vault_ownership_backfill_001.py Scripts/rb_admin_controlcentre_deploy_001.py Scripts/rb_kcm_host_swap_001.py Scripts/rb_crm_benjii_search_rollout_001.py ./Scripts/
-COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml ./config/runbooks/
+COPY config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml ./config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml
+COPY Scripts/rb_health_restart_001.py ./Scripts/rb_health_restart_001.py
+COPY config/runbooks/RB-HEALTH-RESTART-001.yaml ./config/runbooks/RB-HEALTH-RESTART-001.yaml
+COPY Scripts/rb_missing_image_remediation_001.py ./Scripts/rb_missing_image_remediation_001.py
+COPY Scripts/missing_image_remediation_worker.py ./Scripts/missing_image_remediation_worker.py
+COPY config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml ./config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml
+COPY config/releases/missing-image-remediation.v1.json ./config/releases/missing-image-remediation.v1.json
+COPY config/releases/teams-approval-pod-template.v1.json ./config/releases/teams-approval-pod-template.v1.json
+COPY config/releases/treasury-regional-pod-template.v1.json ./config/releases/treasury-regional-pod-template.v1.json
+COPY Scripts/rb_vault_ownership_backfill_001.py Scripts/rb_vault_canonical_import_001.py Scripts/rb_admin_controlcentre_deploy_001.py Scripts/rb_kcm_host_swap_001.py Scripts/rb_crm_benjii_search_rollout_001.py Scripts/rb_korepulse_image_build_001.py Scripts/rb_korepulse_rbac_apply_001.py Scripts/rb_korepulse_rollout_001.py ./Scripts/
+COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml ./config/runbooks/
+COPY deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml ./deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml
+COPY Infrastructure/helm/korenet-umbrella/charts/korepulse ./Infrastructure/helm/korenet-umbrella/charts/korepulse
 COPY Scripts/rb_admin_ingress_duplicate_cleanup_001.py ./Scripts/rb_admin_ingress_duplicate_cleanup_001.py
 COPY config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml ./config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml
+COPY Scripts/rb_verify_ingress_duplicate_cleanup_001.py ./Scripts/rb_verify_ingress_duplicate_cleanup_001.py
+COPY config/runbooks/RB-VERIFY-INGRESS-DUPLICATE-CLEANUP-001.yaml ./config/runbooks/RB-VERIFY-INGRESS-DUPLICATE-CLEANUP-001.yaml
+COPY Scripts/rb_korebank_payroll_ingress_consolidate_001.py ./Scripts/rb_korebank_payroll_ingress_consolidate_001.py
+COPY config/runbooks/RB-KOREBANK-PAYROLL-INGRESS-CONSOLIDATE-001.yaml ./config/runbooks/RB-KOREBANK-PAYROLL-INGRESS-CONSOLIDATE-001.yaml
+COPY Scripts/rb_korebank_payroll_release_rollout_001.py ./Scripts/rb_korebank_payroll_release_rollout_001.py
+COPY config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml ./config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml
 COPY config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml ./config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml
 COPY config/pipeline-project-domain-map.yaml ./config/pipeline-project-domain-map.yaml
+COPY config/pipeline-project-one-install.json ./config/pipeline-project-one-install.json
+COPY config/pipeline-project-runtime-evidence.json ./config/pipeline-project-runtime-evidence.json
+COPY config/pipeline-project-operational-evidence.json ./config/pipeline-project-operational-evidence.json
+COPY config/pipeline-project-registration-receipt.json ./config/pipeline-project-registration-receipt.json
 COPY config/fleet/service-inventory.option3.yaml ./config/fleet/service-inventory.option3.yaml
+COPY Scripts/rb_koreoracle_image_build_001.py ./Scripts/rb_koreoracle_image_build_001.py
+COPY Scripts/rb_korevaults_image_build_001.py ./Scripts/rb_korevaults_image_build_001.py
+COPY config/runbooks/RB-KOREORACLE-IMAGE-BUILD-001.yaml ./config/runbooks/RB-KOREORACLE-IMAGE-BUILD-001.yaml
+COPY config/runbooks/RB-KOREVAULTS-IMAGE-BUILD-001.yaml ./config/runbooks/RB-KOREVAULTS-IMAGE-BUILD-001.yaml
+COPY Scripts/rb_payment_reconciliation_image_build_001.py ./Scripts/rb_payment_reconciliation_image_build_001.py
+COPY config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml ./config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml
+COPY Scripts/rb_teams_approvals_image_build_001.py ./Scripts/rb_teams_approvals_image_build_001.py
+COPY config/runbooks/RB-TEAMS-APPROVALS-IMAGE-BUILD-001.yaml ./config/runbooks/RB-TEAMS-APPROVALS-IMAGE-BUILD-001.yaml
+COPY Scripts/rb_teams_approvals_messaging_repair_001.py ./Scripts/rb_teams_approvals_messaging_repair_001.py
+COPY config/runbooks/RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001.yaml ./config/runbooks/RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001.yaml
+COPY Scripts/rb_audit_topic_capacity_repair_001.py ./Scripts/rb_audit_topic_capacity_repair_001.py
+COPY config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml ./config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml
+COPY Scripts/rb_infrastructure_events_capacity_repair_001.py ./Scripts/rb_infrastructure_events_capacity_repair_001.py
+COPY config/runbooks/RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001.yaml ./config/runbooks/RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001.yaml
+COPY MSTeamsNotification.Module/Runbooks/rb_infrastructure_events_teams_dispatcher_rollout_001.py ./MSTeamsNotification.Module/Runbooks/rb_infrastructure_events_teams_dispatcher_rollout_001.py
+COPY config/runbooks/RB-INFRASTRUCTURE-EVENTS-TEAMS-DISPATCHER-ROLLOUT-001.yaml ./config/runbooks/RB-INFRASTRUCTURE-EVENTS-TEAMS-DISPATCHER-ROLLOUT-001.yaml
 COPY Scripts/rb_koreoracle_repair_001.py ./Scripts/rb_koreoracle_repair_001.py
 COPY Scripts/rb_microsoft_fabric_e2e_001.py ./Scripts/rb_microsoft_fabric_e2e_001.py
 COPY config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml ./config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml
@@ -74,9 +122,22 @@ COPY Scripts/rb_benjii_dashboard_rollout_001.py ./Scripts/rb_benjii_dashboard_ro
 COPY deploy/k8s/globalpipelines/deployment.yaml ./deploy/k8s/globalpipelines/deployment.yaml
 COPY services/koretreasury/k8s.yaml ./services/koretreasury/k8s.yaml
 COPY deploy/omega10/treasury-os/k8s.yaml ./deploy/omega10/treasury-os/k8s.yaml
+COPY Scripts/rb_omegafinal_product_fabric_deploy_001.py ./Scripts/rb_omegafinal_product_fabric_deploy_001.py
+COPY config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001.yaml ./config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001.yaml
+COPY Scripts/rb_omegafinal_product_fabric_consumers_rollout_001.py ./Scripts/rb_omegafinal_product_fabric_consumers_rollout_001.py
+COPY config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001.yaml
+COPY services/shared/omegafinal_product_fabric.v1.json ./services/shared/omegafinal_product_fabric.v1.json
+COPY Scripts/rb_emirates_tenant_ingress_rollout_001.py ./Scripts/rb_emirates_tenant_ingress_rollout_001.py
+COPY Infrastructure/k8s/korenet-portal/ingress.yaml ./Infrastructure/k8s/korenet-portal/ingress.yaml
+COPY config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml ./config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml
+COPY Scripts/rb_fnb_edge_deploy_001.py ./Scripts/rb_fnb_edge_deploy_001.py
+COPY services/fnb-edge/k8s.yaml ./services/fnb-edge/k8s.yaml
+COPY config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml ./config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml
 
 # Stage 2: Runtime
-FROM node:20-alpine AS runtime
+FROM node:20-bookworm-slim AS runtime
+ARG SOURCE_SHA
+ENV KORENET_IMAGE_SOURCE_SHA=${SOURCE_SHA}
 LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
 LABEL org.opencontainers.image.description="KoreNet Runbook Executor — Gated State-Change API"
 
@@ -87,14 +148,16 @@ ARG KUBELOGIN_SHA256=ebaeff02aa899c5cae6a2b954b64fc02738185319df2570f7dc053451ef
 ARG TERRAFORM_VERSION=1.13.3
 ARG TERRAFORM_SHA256=71fc43d92ea09907be5d416d2405a6a9c2d1ceaed633f5e175c0af26e8c4b365
 
-RUN apk add --no-cache python3 py3-requests py3-pip unzip
+RUN apt-get -o Acquire::Retries=5 update \
+  && apt-get -o Acquire::Retries=5 install -y --no-install-recommends ca-certificates python3 python3-pip python3-requests tar unzip wget \
+  && ln -s /usr/bin/python3 /usr/local/bin/python \
+  && rm -rf /var/lib/apt/lists/*
 # Azure SDK for the corridor.scored publish path (RB-CORRIDOR-RESCORE-001).
-# musllinux wheels exist for cryptography/azure-identity so no build toolchain
-# is required. --break-system-packages is needed on PEP 668 (externally-managed)
-# alpine python.
+# Binary wheels exist for cryptography/azure-identity so no build toolchain is
+# required. --break-system-packages is needed on PEP 668 Debian Python.
 RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity cryptography pyyaml psycopg2-binary
 
-RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
+RUN addgroup --system mcpgroup && adduser --system --ingroup mcpgroup mcpuser
 
 RUN wget -qO /usr/local/bin/kubectl "https://dl.k8s.io/release/$(wget -qO- https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" \
   && chmod +x /usr/local/bin/kubectl
@@ -150,9 +213,11 @@ COPY Scripts/rb_sa_bank_edge_observers_rollout_001.py ./Scripts/rb_sa_bank_edge_
 COPY Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py ./Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py
 COPY Scripts/rb_sa_bank_edge_postgres_infra_001.py ./Scripts/rb_sa_bank_edge_postgres_infra_001.py
 COPY Scripts/rb_globalpipelines_image_build_001.py ./Scripts/rb_globalpipelines_image_build_001.py
+COPY Scripts/rb_korebank_payroll_images_build_001.py ./Scripts/rb_korebank_payroll_images_build_001.py
 COPY Scripts/rb_omega_control_plane_image_build_001.py ./Scripts/rb_omega_control_plane_image_build_001.py
-COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml ./config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml
-COPY Scripts/rb_globalpipelines_rollout_001.py ./Scripts/rb_globalpipelines_rollout_001.py
+COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREVAULTS-ROLLOUT-001.yaml config/runbooks/RB-MTLS-TRUST-BUNDLE-ROTATE-001.yaml ./config/runbooks/
+COPY Scripts/rb_globalpipelines_rollout_001.py Scripts/rb_korevaults_rollout_001.py Scripts/rb_mtls_trust_bundle_rotate_001.py Scripts/rb_search_discovery_catalog_infra_001.py Scripts/rb_search_discovery_catalog_image_build_001.py Scripts/rb_search_discovery_catalog_rollout_001.py ./Scripts/
+COPY deploy/k8s/mcp-korevaults ./deploy/k8s/mcp-korevaults
 COPY Scripts/rb_tier_one_trading_image_build_001.py ./Scripts/rb_tier_one_trading_image_build_001.py
 COPY config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml ./config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml
 COPY Scripts/rb_tier_one_trading_rollout_001.py ./Scripts/rb_tier_one_trading_rollout_001.py
@@ -169,9 +234,6 @@ COPY Infrastructure/k8s/abnamro-ingress.yaml ./Infrastructure/k8s/abnamro-ingres
 COPY Scripts/rb_abnamro_account_information_rollout_001.py ./Scripts/rb_abnamro_account_information_rollout_001.py
 COPY Infrastructure/k8s/abnamro-credentials-page.yaml ./Infrastructure/k8s/abnamro-credentials-page.yaml
 COPY config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml ./config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml
-COPY Scripts/rb_search_discovery_catalog_infra_001.py ./Scripts/rb_search_discovery_catalog_infra_001.py
-COPY Scripts/rb_search_discovery_catalog_image_build_001.py ./Scripts/rb_search_discovery_catalog_image_build_001.py
-COPY Scripts/rb_search_discovery_catalog_rollout_001.py ./Scripts/rb_search_discovery_catalog_rollout_001.py
 COPY services/search-events/searchevents/pipeline-project-discovery-catalog.json ./services/search-events/searchevents/pipeline-project-discovery-catalog.json
 COPY Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py ./Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py
 COPY services/benjii-prime/ingress.yaml ./services/benjii-prime/ingress.yaml
@@ -192,7 +254,7 @@ COPY Scripts/rb_vz_mtls_cert_reissue_001.py ./Scripts/rb_vz_mtls_cert_reissue_00
 COPY Scripts/rb_swift_confirmation_escalation_tx_001.py ./Scripts/rb_swift_confirmation_escalation_tx_001.py
 COPY Scripts/rb_bofa_prologis_edge_converge_001.py ./Scripts/rb_bofa_prologis_edge_converge_001.py
 COPY Scripts/rb_standardbank_edge_letsencrypt_001.py ./Scripts/rb_standardbank_edge_letsencrypt_001.py
-COPY Scripts/execute_pnr_golive_route_repair_20260612.py ./Scripts/execute_pnr_golive_route_repair_20260612.py
+COPY Scripts/execute_pnr_golive_route_repair_20260612.py Scripts/rb_fnb_kore_collective_account_pair_sync_001.py Scripts/rb_all_account_unification_orchestrator_001.py ./Scripts/
 COPY Scripts/rb_prologis_tenant_provision_001.py ./Scripts/rb_prologis_tenant_provision_001.py
 COPY Scripts/rb_standardbank_credential_identity_provision_001.py ./Scripts/rb_standardbank_credential_identity_provision_001.py
 COPY Scripts/rb_investec_pb_secret_provision_001.py ./Scripts/rb_investec_pb_secret_provision_001.py

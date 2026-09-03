@@ -24,6 +24,11 @@ on:
       - 'config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml'
       - 'deploy/k8s/mcp-runbook-executor/investec-pb-secret-provision-rbac.yaml'
       - 'tests/test_rb_investec_pb_secret_provision_001.py'
+      - 'Scripts/rb_search_discovery_catalog_infra_001.py'
+      - 'config/runbooks/RB-SEARCH-DISCOVERY-CATALOG-INFRA-001.yaml'
+      - 'infra/search-events/bootstrap.bicep'
+      - '.github/workflows/search-events-infrastructure.yml'
+      - 'tests/scripts/test_rb_search_discovery_catalog_infra_001.py'
       - '.github/workflows/runbook-executor-ci.yml'
   push:
     branches: [main]
@@ -44,6 +49,11 @@ on:
       - 'config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml'
       - 'deploy/k8s/mcp-runbook-executor/investec-pb-secret-provision-rbac.yaml'
       - 'tests/test_rb_investec_pb_secret_provision_001.py'
+      - 'Scripts/rb_search_discovery_catalog_infra_001.py'
+      - 'config/runbooks/RB-SEARCH-DISCOVERY-CATALOG-INFRA-001.yaml'
+      - 'infra/search-events/bootstrap.bicep'
+      - '.github/workflows/search-events-infrastructure.yml'
+      - 'tests/scripts/test_rb_search_discovery_catalog_infra_001.py'
       - '.github/workflows/runbook-executor-ci.yml'
 
 permissions:
@@ -96,6 +106,10 @@ jobs:
       - name: Test Vault ownership backfill runbook
         working-directory: ${{ github.workspace }}
         run: python -m pytest tests/scripts/test_rb_vault_ownership_backfill_001.py -q
+
+      - name: Test Search infrastructure runbook
+        working-directory: ${{ github.workspace }}
+        run: python -m pytest tests/scripts/test_rb_search_discovery_catalog_infra_001.py -q
 
       - name: Build
         run: npm run build

@@ -62,6 +62,12 @@
       "displayName": "KoreBank",
       "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KOREBANK",
       "aliases": ["korebank", "payroll website"]
+    },
+    {
+      "domain": "verify.korenet.cloud",
+      "displayName": "KoreNet Verification Portal",
+      "sourceRecordId": "KORENET-DOMAIN-VERIFY-PORTAL",
+      "aliases": ["verification portal", "verify portal"]
     }
   ]
 }

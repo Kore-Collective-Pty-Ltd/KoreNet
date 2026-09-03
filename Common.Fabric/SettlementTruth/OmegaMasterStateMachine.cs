@@ -242,12 +242,20 @@ public sealed class RedisEvidenceStore(IConnectionMultiplexer redis, IEvidenceCh
             var serialized = JsonSerializer.Serialize(record, JsonOptions);
             var transaction = database.CreateTransaction();
             transaction.AddCondition(Condition.HashNotExists(IndexKey, evidence.EvidenceId));
-            _ = transaction.HashSetAsync(IndexKey, evidence.EvidenceId, serialized);
-            _ = transaction.ListRightPushAsync(ChainKey, serialized);
+            var indexWrite = transaction.HashSetAsync(IndexKey, evidence.EvidenceId, serialized);
+            var chainAppend = transaction.ListRightPushAsync(ChainKey, serialized);
             if (!await transaction.ExecuteAsync())
             {
                 throw new InvalidOperationException($"Evidence {evidence.EvidenceId} already exists.");
             }
+
+            var indexWritten = await indexWrite;
+            var chainLength = await chainAppend;
+            if (!indexWritten || chainLength <= 0)
+            {
+                throw new InvalidOperationException($"Evidence {evidence.EvidenceId} was not durably acknowledged.");
+            }
+
             return record;
         }
         finally

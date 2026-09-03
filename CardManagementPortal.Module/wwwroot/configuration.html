@@ -75,6 +75,7 @@
             <button class="tab" data-tab="services">Services Config</button>
             <button class="tab" data-tab="security">Security Config</button>
             <button class="tab" data-tab="integration">Integration Config</button>
+            <button class="tab" data-tab="secrets">Node Secrets</button>
         </div>
         
         <div id="alertContainer"></div>
@@ -129,6 +130,47 @@
                 </div>
             </div>
         </div>
+
+        <div id="tab-secrets" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 10px; color: var(--kore-gray-700);">Node Secret References</h2>
+                <p style="margin-bottom: 20px; color: var(--kore-gray-500);">
+                    Maintain URL references for KCM1, KCM2, Trading1 and Trading2. Stored values are never displayed.
+                </p>
+                <div style="display:grid;grid-template-columns:minmax(180px,1fr) minmax(260px,2fr) auto;gap:12px;align-items:end;margin-bottom:20px;">
+                    <label>Scope
+                        <select id="secretScope" class="form-control">
+                            <option value="">All four scopes</option>
+                            <option>KCM1</option><option>KCM2</option><option>TRADING1</option><option>TRADING2</option>
+                        </select>
+                    </label>
+                    <label>Filter aliases
+                        <input id="secretFilter" class="form-control" type="search" placeholder="Search by alias">
+                    </label>
+                    <button class="btn" type="button" onclick="loadSecretSettings()">Refresh</button>
+                </div>
+                <div id="secretSettingsContainer"><div class="loading-spinner"><div class="spinner"></div></div></div>
+            </div>
+
+            <div class="kore-card" style="margin-top:20px;">
+                <h3 style="margin-bottom:15px;color:var(--kore-gray-700);">Create or rotate a URL reference</h3>
+                <form id="secretSettingForm" style="display:grid;gap:14px;">
+                    <label>Alias
+                        <input id="secretName" class="form-control" required pattern="[a-z0-9-]+" autocomplete="off" placeholder="kcm1-, kcm2-, tier-one-, or trading2-">
+                    </label>
+                    <label>Replacement URL
+                        <input id="secretValue" class="form-control" type="password" required autocomplete="new-password" placeholder="Value is write-only">
+                    </label>
+                    <label>Expires (optional)
+                        <input id="secretExpiry" class="form-control" type="datetime-local">
+                    </label>
+                    <div>
+                        <button class="btn" type="submit">Save new version</button>
+                        <span id="secretSaveState" style="margin-left:12px;color:var(--kore-gray-500);"></span>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
     
     <script src="/js/kore-core.js"></script>
@@ -165,6 +207,9 @@
                 });
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
+                if (window.location.pathname.replace(/\/$/, '') === '/secret-settings') {
+                    KoreUI.TabManager.switchTab('secrets', 'tab-');
+                }
                 
                 // Load data using parallel loading for better performance
                 await Promise.all([
@@ -172,6 +217,7 @@
                     loadServicesConfig(),
                     loadSecurityConfig(),
                     loadIntegrationConfig(),
+                    loadSecretSettings(),
                     loadStatistics(),
                     loadConfigurationIntegration()
                 ]);
@@ -304,6 +350,79 @@ ${JSON.stringify(config, null, 2)}
                 console.error('Statistics loading error:', error);
             }
         }
+
+        let secretSettingRows = [];
+
+        async function loadSecretSettings() {
+            const container = document.getElementById('secretSettingsContainer');
+            try {
+                const scope = document.getElementById('secretScope').value;
+                const result = await KoreCore.bffFetch(`/settings/secrets${scope ? `?scope=${encodeURIComponent(scope)}` : ''}`);
+                secretSettingRows = result.settings || [];
+                renderSecretSettings();
+            } catch (error) {
+                container.innerHTML = '<div class="alert alert-error">Secret metadata is unavailable.</div>';
+            }
+        }
+
+        function renderSecretSettings() {
+            const container = document.getElementById('secretSettingsContainer');
+            const filter = document.getElementById('secretFilter').value.trim().toLowerCase();
+            const rows = secretSettingRows.filter(item => item.name.toLowerCase().includes(filter));
+            if (!rows.length) {
+                container.innerHTML = '<div class="empty-state">No matching aliases</div>';
+                return;
+            }
+
+            const table = document.createElement('table');
+            table.className = 'kore-table';
+            table.innerHTML = '<thead><tr><th>Scope</th><th>Alias</th><th>State</th><th>Updated</th><th></th></tr></thead>';
+            const body = document.createElement('tbody');
+            rows.forEach(item => {
+                const row = document.createElement('tr');
+                [item.scope, item.name, item.exists && item.enabled ? 'CONFIGURED' : item.exists ? 'DISABLED' : 'MISSING', item.updatedOn ? KoreCore.formatRelativeTime(item.updatedOn) : 'Never'].forEach(value => {
+                    const cell = document.createElement('td');
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+                const actionCell = document.createElement('td');
+                const button = document.createElement('button');
+                button.className = 'btn btn-small';
+                button.type = 'button';
+                button.textContent = item.exists ? 'Rotate' : 'Configure';
+                button.addEventListener('click', () => {
+                    document.getElementById('secretName').value = item.name;
+                    document.getElementById('secretValue').focus();
+                });
+                actionCell.appendChild(button);
+                row.appendChild(actionCell);
+                body.appendChild(row);
+            });
+            table.appendChild(body);
+            container.replaceChildren(table);
+        }
+
+        document.getElementById('secretFilter').addEventListener('input', renderSecretSettings);
+        document.getElementById('secretScope').addEventListener('change', loadSecretSettings);
+        document.getElementById('secretSettingForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            const state = document.getElementById('secretSaveState');
+            const name = document.getElementById('secretName').value.trim().toLowerCase();
+            const value = document.getElementById('secretValue').value;
+            const expiry = document.getElementById('secretExpiry').value;
+            state.textContent = 'Saving...';
+            try {
+                await KoreCore.bffFetch(`/settings/secrets/${encodeURIComponent(name)}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ value, expiresOn: expiry ? new Date(expiry).toISOString() : null })
+                });
+                document.getElementById('secretValue').value = '';
+                state.textContent = 'New version saved. Stored value remains hidden.';
+                await loadSecretSettings();
+            } catch (error) {
+                state.textContent = KoreCore.mapError(error);
+            }
+        });
         
         function editSystemConfig() {
             KoreUI.Toast.info('System configuration editor would open here');

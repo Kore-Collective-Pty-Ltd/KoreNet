@@ -6,6 +6,12 @@ REPO = Path(__file__).resolve().parents[1]
 WORKFLOW = REPO / ".github" / "workflows" / "runbook-executor-bootstrap-rollout.yml"
 
 
+def test_rollout_isolates_azure_cli_state_for_the_entire_job() -> None:
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+
+    assert workflow["env"]["AZURE_CONFIG_DIR"] == "/tmp/azcli-${{ github.run_id }}"
+
+
 def test_rollout_uses_live_masked_token_and_requires_pnr_before_mutation() -> None:
     workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     steps = workflow["jobs"]["rollout"]["steps"]

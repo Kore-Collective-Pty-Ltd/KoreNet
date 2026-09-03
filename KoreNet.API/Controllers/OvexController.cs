@@ -94,7 +94,10 @@ public class OvexController : ControllerBase
             _logger.LogInformation("OVEX Bitcoin purchase: {Amount} ZAR to {Address}", request.AmountZar, request.DestinationAddress);
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
             await _auditTrail.LogAsync("OVEX.PurchaseBitcoin", new { koreId, amountZar = request.AmountZar, destinationAddress = request.DestinationAddress, vaultId = request.VaultId, timestamp = DateTime.UtcNow });
-            var result = await _ovexBitcoinService.PurchaseBitcoinAsync(request.AmountZar, request.DestinationAddress, request.VaultId);
+            var result = await _ovexBitcoinService.PurchaseBitcoinForZarAsync(request.AmountZar, request.DestinationAddress, request.VaultId);
+            if (!result.Success || string.IsNullOrWhiteSpace(result.OrderId))
+                return StatusCode(StatusCodes.Status502BadGateway, result);
+
             return Ok(new { success = true, koreId, purchaseId = result.PurchaseId, btcAmount = result.BtcAmount, zarAmount = result.ZarAmount, txHash = result.TransactionHash, exchange = "ovex", timestamp = DateTime.UtcNow });
         }
         catch (Exception ex)

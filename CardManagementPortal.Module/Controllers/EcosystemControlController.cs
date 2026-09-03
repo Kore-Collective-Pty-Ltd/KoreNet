@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using CardManagementPortal.Module.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,6 +15,8 @@ public sealed class EcosystemControlController : ControllerBase
     private const string AutohealRunbook = "RB-PORTAL-AUTOHEAL-001";
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
+    private readonly IKcmProjectInventoryCatalog _projectInventory;
+    private readonly IOmegaFinalHealthService _omegaFinalHealth;
     private readonly ILogger<EcosystemControlController> _logger;
 
     private static readonly PortalSurface[] Portals =
@@ -27,10 +30,14 @@ public sealed class EcosystemControlController : ControllerBase
     public EcosystemControlController(
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
+        IKcmProjectInventoryCatalog projectInventory,
+        IOmegaFinalHealthService omegaFinalHealth,
         ILogger<EcosystemControlController> logger)
     {
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
+        _projectInventory = projectInventory;
+        _omegaFinalHealth = omegaFinalHealth;
         _logger = logger;
     }
 
@@ -69,6 +76,30 @@ public sealed class EcosystemControlController : ControllerBase
         var peerGaps = portalRows
             .Where(portal => portal.Status is "DEGRADED" or "UNKNOWN")
             .ToArray();
+        var localHealth = await _omegaFinalHealth.GetAsync("omniversal", cancellationToken);
+        var localGaps = localHealth.Dependencies
+            .Where(dependency => !dependency.Available)
+            .Select(dependency => new
+            {
+                component = dependency.Name,
+                status = "DEGRADED",
+                evidence = "bounded-live-probe",
+                dependency.StatusCode,
+                dependency.Error
+            })
+            .Cast<object>()
+            .ToList();
+        if (!AutohealRunbookRegistered())
+        {
+            localGaps.Add(new
+            {
+                component = AutohealRunbook,
+                status = "MISSING",
+                evidence = "configuration",
+                StatusCode = (int?)null,
+                Error = "runbook-not-registered"
+            });
+        }
 
         return Ok(new
         {
@@ -77,10 +108,79 @@ public sealed class EcosystemControlController : ControllerBase
             timestampUtc = DateTimeOffset.UtcNow,
             eventType = "korenet.portal.control.gaps.v1",
             portal = Portals.Single(portal => portal.Key == "kcm2"),
-            gaps = Array.Empty<object>(),
+            gaps = localGaps,
             peerGaps,
-            count = peerGaps.Length
+            count = peerGaps.Length + localGaps.Count
         });
+    }
+
+    [HttpGet("integration-topology")]
+    public async Task<IActionResult> GetIntegrationTopology(
+        [FromQuery] bool probe = false,
+        CancellationToken cancellationToken = default)
+    {
+        var correlationId = CorrelationId();
+        var integrations = IntegrationTopology();
+        var rows = await Task.WhenAll(integrations.Select(integration =>
+            BuildIntegrationRow(integration, probe, correlationId, cancellationToken)));
+
+        return Ok(new
+        {
+            correlationId,
+            causationId = CausationId(),
+            timestampUtc = DateTimeOffset.UtcNow,
+            eventType = "korenet.portal.integration.topology.v1",
+            contractVersion = "1.0.0",
+            portal = Portals.Single(portal => portal.Key == "kcm2"),
+            executionMode = "human-rbac-and-bpm",
+            trunks = new[] { "servicebus", "eventhub", "eventgrid", "graph", "signalr", "mcp", "fabric", "koremesh" },
+            integrations = rows
+        });
+    }
+
+    [HttpGet("trading/panels")]
+    public Task<IActionResult> GetTradingPanels(CancellationToken cancellationToken = default) =>
+        RelayTradingRead("api/panels", cancellationToken);
+
+    [HttpGet("project-inventory")]
+    public IActionResult GetProjectInventory()
+    {
+        var snapshot = _projectInventory.GetSnapshot();
+        return Ok(new
+        {
+            correlationId = CorrelationId(),
+            causationId = CausationId(),
+            timestampUtc = DateTimeOffset.UtcNow,
+            eventType = "korenet.kcm.project.inventory.v1",
+            contractVersion = "1.0.0",
+            evidencePolicy = "configuration-is-not-availability",
+            snapshot.Counts,
+            snapshot.Panels,
+            snapshot.DataSources,
+            snapshot.Software,
+            snapshot.Equipment,
+            snapshot.EquipmentState,
+            snapshot.EquipmentEvidence
+        });
+    }
+
+    [HttpGet("trading/panels/{panelKey}")]
+    public Task<IActionResult> GetTradingPanel(
+        string panelKey,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(panelKey)
+            || panelKey.Length > 100
+            || panelKey.Any(character => !char.IsAsciiLetterOrDigit(character) && character != '-'))
+        {
+            return Task.FromResult<IActionResult>(NotFound(new
+            {
+                error = "UNKNOWN_TRADING_PANEL",
+                correlationId = CorrelationId()
+            }));
+        }
+
+        return RelayTradingRead($"api/panels/{panelKey}", cancellationToken);
     }
 
     [HttpPost("autoheal/proposals")]
@@ -172,6 +272,136 @@ public sealed class EcosystemControlController : ControllerBase
         return await Task.WhenAll(tasks);
     }
 
+    private async Task<IntegrationStatus> BuildIntegrationRow(
+        IntegrationSurface integration,
+        bool probe,
+        string correlationId,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(integration.HealthUrl))
+        {
+            return new IntegrationStatus(
+                integration.Key,
+                integration.Label,
+                integration.Domain,
+                integration.Trunk,
+                "CONFIGURATION_REQUIRED",
+                "health-url-not-configured",
+                null,
+                integration.Panels);
+        }
+
+        if (!probe)
+        {
+            return new IntegrationStatus(
+                integration.Key,
+                integration.Label,
+                integration.Domain,
+                integration.Trunk,
+                "UNKNOWN",
+                "configured-not-probed",
+                null,
+                integration.Panels);
+        }
+
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(1.5));
+            using var response = await _httpClientFactory.CreateClient().GetAsync(integration.HealthUrl, timeout.Token);
+            var available = (int)response.StatusCode is >= 200 and < 400;
+            return new IntegrationStatus(
+                integration.Key,
+                integration.Label,
+                integration.Domain,
+                integration.Trunk,
+                available ? "AVAILABLE" : "DEGRADED",
+                "bounded-health-probe",
+                (int)response.StatusCode,
+                integration.Panels);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            _logger.LogError(
+                exception,
+                "Integration probe failed. CorrelationId={CorrelationId} Source=kcm2 Target={Target} EventType={EventType}",
+                correlationId,
+                integration.Key,
+                "korenet.portal.integration.probe.failed.v1");
+            return new IntegrationStatus(
+                integration.Key,
+                integration.Label,
+                integration.Domain,
+                integration.Trunk,
+                "DEGRADED",
+                "bounded-health-probe",
+                null,
+                integration.Panels);
+        }
+    }
+
+    private async Task<IActionResult> RelayTradingRead(
+        string path,
+        CancellationToken cancellationToken)
+    {
+        var correlationId = CorrelationId();
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, path);
+            request.Headers.TryAddWithoutValidation("X-Correlation-Id", correlationId);
+            request.Headers.TryAddWithoutValidation("X-Causation-Id", CausationId());
+            using var response = await _httpClientFactory
+                .CreateClient("TierOneTradingAPI")
+                .SendAsync(request, cancellationToken);
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            return new ContentResult
+            {
+                Content = body,
+                ContentType = response.Content.Headers.ContentType?.ToString() ?? "application/json",
+                StatusCode = (int)response.StatusCode
+            };
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            _logger.LogError(
+                exception,
+                "Tier One read failed. CorrelationId={CorrelationId} Source=kcm2 Path={Path} EventType={EventType}",
+                correlationId,
+                path,
+                "korenet.portal.trading.read.failed.v1");
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                error = "TIER_ONE_TRADING_UNAVAILABLE",
+                correlationId
+            });
+        }
+    }
+
+    private IReadOnlyList<IntegrationSurface> IntegrationTopology() =>
+    [
+        Integration("fleet", "Fleet mesh", "fleet", "koremesh", "fleet-heartbeats", "agents", "topology"),
+        Integration("control-planes", "Control planes", "control-plane", "mcp", "health", "readiness", "audit"),
+        Integration("payments", "Payments and settlement", "payments", "servicebus", "payments", "settlement", "exceptions"),
+        Integration("crypto", "Crypto and blockchain", "crypto", "eventhub", "wallets", "chains", "bridges"),
+        Integration("bonds", "Bonds and NCDs", "capital-markets", "fabric", "bonds", "ncds", "reporting"),
+        Integration("crm", "CRM and tenant operations", "crm", "graph", "accounts", "tenants", "cases"),
+        Integration("messaging", "Messaging and signals", "communications", "signalr", "signals", "lights", "notifications"),
+        Integration("data", "Data and Fabric", "data", "fabric", "lakehouse", "warehouse", "lineage")
+    ];
+
+    private IntegrationSurface Integration(
+        string key,
+        string label,
+        string domain,
+        string trunk,
+        params string[] panels) => new(
+        key,
+        label,
+        domain,
+        trunk,
+        _configuration[$"PortalControl:Integrations:{key}:HealthUrl"],
+        panels);
+
     private static object CapabilityGroups() => new
     {
         controlPlanes = new[] { "apex-elite", "banking", "cards", "compliance", "ecosystem", "payments", "settlement", "trading", "treasury", "vault" },
@@ -186,13 +416,18 @@ public sealed class EcosystemControlController : ControllerBase
         Capability("controlCenter", "/control-center"),
         Capability("overview", "/api/ecosystem-control/overview"),
         Capability("gaps", "/api/ecosystem-control/gaps"),
+        Capability("integrationTopology", "/api/ecosystem-control/integration-topology"),
+        Capability("tradingPanels", "/api/ecosystem-control/trading/panels"),
+        Capability("upstreamDataSources", "/api/ecosystem-control/project-inventory"),
+        Capability("projectInventory", "/api/ecosystem-control/project-inventory"),
         Capability("autohealProposal", "/api/ecosystem-control/autoheal/proposals")
     ];
 
     private static object Capability(string name, string route) => new
     {
         name,
-        status = "AVAILABLE",
+        status = "ROUTE_REGISTERED",
+        evidencePolicy = "route-registration-is-not-runtime-availability",
         evidence = new[] { route }
     };
 
@@ -226,5 +461,21 @@ public sealed record PortalStatus(
     string Evidence,
     int? StatusCode,
     string? Error);
+public sealed record IntegrationSurface(
+    string Key,
+    string Label,
+    string Domain,
+    string Trunk,
+    string? HealthUrl,
+    IReadOnlyList<string> Panels);
+public sealed record IntegrationStatus(
+    string Key,
+    string Label,
+    string Domain,
+    string Trunk,
+    string Status,
+    string Evidence,
+    int? StatusCode,
+    IReadOnlyList<string> Panels);
 public sealed record AutohealProposalRequest(IReadOnlyList<AutohealSignal>? Signals);
 public sealed record AutohealSignal(string? Component, string? Status, string? Detail);

@@ -72,13 +72,14 @@ describe('NCD Portal StatefulSet rollout runbook registration', () => {
       'const TARGET_IMAGE_PATTERN = /^korenetsacr\\.azurecr\\.io\\/korenet\\/ncd-portal:([0-9a-f]{40})$/'
     );
     expect(handler).toContain(
-      "'korenetsacr.azurecr.io/korenet/ncd-portal:8fbd02785255c02ecf681b2f2b6c9f56f7c902c2'"
+      "'korenetsacr.azurecr.io/korenet/ncd-portal:581fcda5ae35ea9b6c07cb7b62959b04fa249828'"
     );
     expect(handler).toContain("'set',\n    'image'");
     expect(handler).toContain("'rollout',\n    'status'");
 
     const mutationTargets = handler.match(/`statefulset\/\$\{[^`]+`/g) ?? [];
     expect(mutationTargets).toEqual([
+      '`statefulset/${ALLOWED_STATEFUL_SET}`',
       '`statefulset/${ALLOWED_STATEFUL_SET}`',
       '`statefulset/${ALLOWED_STATEFUL_SET}`',
     ]);

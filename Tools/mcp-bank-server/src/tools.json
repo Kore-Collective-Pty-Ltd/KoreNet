@@ -2,8 +2,8 @@
   "service": "bank",
   "baseEnv": "FASTAPI_URL",
   "baseDefault": "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000",
-  "errorTopic": "korenet-settlement-errors",
-  "category": "settlement",
+  "errorTopic": "korenet-infrastructure-errors",
+  "category": "infra",
   "tools": [
     {
       "name": "bank_getStatus",

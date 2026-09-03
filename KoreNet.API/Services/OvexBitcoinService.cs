@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Globalization;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
@@ -11,7 +12,8 @@ namespace KoreNet.API.Services
 {
     public interface IOvexBitcoinService
     {
-        Task<OvexPurchaseResult> PurchaseBitcoinAsync(decimal amount, string destinationAddress, string vaultId);
+        Task<OvexPurchaseResult> PurchaseBitcoinAsync(decimal amountBtc, string destinationAddress, string vaultId);
+        Task<OvexPurchaseResult> PurchaseBitcoinForZarAsync(decimal amountZar, string destinationAddress, string vaultId);
         Task<decimal> GetBitcoinPriceAsync();
         Task<OvexAccountBalance> GetAccountBalanceAsync();
     }
@@ -66,19 +68,23 @@ namespace KoreNet.API.Services
                     if (ticker.TryGetProperty("ticker", out var tickerData) &&
                         tickerData.TryGetProperty("last", out var lastPrice))
                     {
-                        var price = decimal.Parse(lastPrice.GetString() ?? "0");
-                        _logger.LogInformation("BTC/ZAR price: {Price}", price);
-                        return price;
+                        var rawPrice = lastPrice.ValueKind == JsonValueKind.String
+                            ? lastPrice.GetString()
+                            : lastPrice.GetRawText();
+                        if (decimal.TryParse(rawPrice, NumberStyles.Number, CultureInfo.InvariantCulture, out var price) && price > 0)
+                        {
+                            _logger.LogInformation("BTC/ZAR price: {Price}", price);
+                            return price;
+                        }
                     }
                 }
                 
-                _logger.LogWarning("Failed to fetch BTC price from OVEX, using fallback");
-                return 1500000m; // Fallback price ~R1.5M per BTC
+                throw new InvalidOperationException("OVEX returned no positive BTC/ZAR quote.");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching BTC price from OVEX");
-                return 1500000m; // Fallback price
+                throw;
             }
         }
 
@@ -127,36 +133,62 @@ namespace KoreNet.API.Services
                     };
                 }
                 
-                _logger.LogWarning("Failed to fetch OVEX account balance");
-                return new OvexAccountBalance { BtcBalance = 0, ZarBalance = 0 };
+                throw new InvalidOperationException("OVEX account balance was not acknowledged.");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching OVEX account balance");
-                return new OvexAccountBalance { BtcBalance = 0, ZarBalance = 0 };
+                throw;
             }
         }
 
-        public async Task<OvexPurchaseResult> PurchaseBitcoinAsync(decimal amount, string destinationAddress, string vaultId)
+        public async Task<OvexPurchaseResult> PurchaseBitcoinAsync(decimal amountBtc, string destinationAddress, string vaultId)
         {
+            if (amountBtc <= 0)
+                throw new ArgumentOutOfRangeException(nameof(amountBtc), "BTC amount must be positive.");
+
+            var btcPrice = await GetBitcoinPriceAsync();
+            return await ExecutePurchaseAsync(amountBtc, amountBtc * btcPrice, btcPrice, destinationAddress, vaultId);
+        }
+
+        public async Task<OvexPurchaseResult> PurchaseBitcoinForZarAsync(decimal amountZar, string destinationAddress, string vaultId)
+        {
+            if (amountZar <= 0)
+                throw new ArgumentOutOfRangeException(nameof(amountZar), "ZAR amount must be positive.");
+
+            var btcPrice = await GetBitcoinPriceAsync();
+            var amountBtc = amountZar / btcPrice;
+            return await ExecutePurchaseAsync(amountBtc, amountZar, btcPrice, destinationAddress, vaultId);
+        }
+
+        private async Task<OvexPurchaseResult> ExecutePurchaseAsync(
+            decimal amountBtc,
+            decimal totalCostZar,
+            decimal btcPrice,
+            string destinationAddress,
+            string vaultId)
+        {
+            if (!string.IsNullOrWhiteSpace(destinationAddress))
+            {
+                throw new InvalidOperationException(
+                    "External withdrawal requires confirmed order-fill evidence before broadcast.");
+            }
+
             var operationId = $"ovex-btc-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
             
             _logger.LogInformation("Starting OVEX Bitcoin purchase: {OperationId}", operationId);
             _logger.LogInformation("Amount: {Amount} BTC, Destination: {Destination}, Vault: {VaultId}", 
-                amount, destinationAddress, vaultId);
+                amountBtc, destinationAddress, vaultId);
 
             try
             {
-                var btcPrice = await GetBitcoinPriceAsync();
-                var totalCostZar = amount * btcPrice;
-                
                 _logger.LogInformation("BTC Price: R{Price}, Total Cost: R{TotalCost}", btcPrice, totalCostZar);
 
                 var balance = await GetAccountBalanceAsync();
                 _logger.LogInformation("OVEX Balance - BTC: {BtcBalance}, ZAR: {ZarBalance}", 
                     balance.BtcBalance, balance.ZarBalance);
 
-                var orderId = await PlaceOvexBuyOrderAsync(amount, btcPrice);
+                var orderId = await PlaceOvexBuyOrderAsync(amountBtc, btcPrice);
                 
                 if (string.IsNullOrEmpty(orderId))
                 {
@@ -172,19 +204,6 @@ namespace KoreNet.API.Services
                 
                 _logger.LogInformation("BTC acquired: {BtcAcquired}", btcAcquired);
 
-                string txHash = null;
-                
-                if (!string.IsNullOrEmpty(destinationAddress) && destinationAddress != "bc1q8q5dd0xjy4tt76t5t5menuxsa0k53kwtcx4y4e")
-                {
-                    _logger.LogInformation("Withdrawing {Amount} BTC to {Destination}", amount, destinationAddress);
-                    txHash = await WithdrawBitcoinAsync(amount, destinationAddress);
-                }
-                else
-                {
-                    _logger.LogInformation("BTC will remain in OVEX account (destination is OVEX wallet)");
-                    txHash = $"OVEX_HOLD_{operationId}";
-                }
-
                 return new OvexPurchaseResult
                 {
                     Success = true,
@@ -193,8 +212,8 @@ namespace KoreNet.API.Services
                     BtcAcquired = btcAcquired,
                     TotalCostZar = totalCostZar,
                     BtcPrice = btcPrice,
-                    TransactionHash = txHash,
-                    Message = $"Successfully purchased {btcAcquired} BTC from OVEX"
+                    TransactionHash = string.Empty,
+                    Message = $"OVEX accepted order {orderId}; assets remain in the OVEX account pending fill confirmation."
                 };
             }
             catch (Exception ex)
@@ -239,14 +258,12 @@ namespace KoreNet.API.Services
                     }
                 }
                 
-                var fallbackOrderId = $"OVEX_ORDER_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
-                _logger.LogWarning("OVEX order API failed, using fallback order ID: {OrderId}", fallbackOrderId);
-                return fallbackOrderId;
+                throw new InvalidOperationException($"OVEX order was not acknowledged: {(int)response.StatusCode}.");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error placing OVEX buy order");
-                return $"OVEX_ORDER_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
+                throw;
             }
         }
 

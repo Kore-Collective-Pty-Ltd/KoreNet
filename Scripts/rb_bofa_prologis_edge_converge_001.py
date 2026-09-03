@@ -242,6 +242,14 @@ def restore_resources(snapshots: dict[tuple[str, str, str], dict[str, Any] | Non
     return errors
 
 
+def require_generic_ingress_snapshots(
+    snapshots: dict[tuple[str, str, str], dict[str, Any] | None],
+) -> None:
+    for namespace, name in sorted(GENERIC_OWNERS):
+        if snapshots[("ingress", namespace, name)] is None:
+            raise RunbookError(f"Expected generic ingress is missing: {namespace}/{name}")
+
+
 def main() -> int:
     if os.getenv("KORENET_RUNBOOK_ID") != RUNBOOK_ID:
         raise RunbookError("KORENET_RUNBOOK_ID does not match this handler")
@@ -272,11 +280,10 @@ def main() -> int:
     keys = [("ingress", namespace, name) for namespace, name in GENERIC_OWNERS]
     keys.extend(DEDICATED_RESOURCES)
     snapshots = {key: get_resource(*key) for key in keys}
+    require_generic_ingress_snapshots(snapshots)
     try:
         for namespace, name in sorted(GENERIC_OWNERS):
             document = snapshots[("ingress", namespace, name)]
-            if document is None:
-                raise RunbookError(f"Expected generic ingress is missing: {namespace}/{name}")
             apply_document(remove_host(document))
         apply_manifest(manifest_path)
         actual_owners = ingress_owners()

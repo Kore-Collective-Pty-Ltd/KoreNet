@@ -1,0 +1,175 @@
+name: KoreOracle Images - Build Only
+run-name: KoreOracle build ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact current main commit SHA to build
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact image-build confirmation phrase
+        required: true
+        type: string
+      correlationId:
+        description: UUID linking approval, executor audit, workflow, and receipt
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ACR_NAME: korenetsacr
+  REGISTRY: korenetsacr.azurecr.io
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-KOREORACLE-IMAGE-BUILD-001'
+  CORRELATION_ID: ${{ inputs.correlationId }}
+  RECEIPT_PATH: ''
+
+jobs:
+  build-only:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate exact source and confirmation
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          git fetch origin main
+          test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"
+          git checkout --detach "${SOURCE_SHA}"
+          test -f KoreOracle.Module/Dockerfile
+          test -f KoreOracle.Module/KoreOracle.Module.csproj
+          test -f Tools/mcp-koreoracle-server/Dockerfile
+          test -f Tools/mcp-koreoracle-server/package-lock.json
+          test -f Scripts/rb_koreoracle_image_build_001.py
+          test -f config/runbooks/RB-KOREORACLE-IMAGE-BUILD-001.yaml
+          echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: Tools/mcp-koreoracle-server/package-lock.json
+
+      - name: Test KoreOracle backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet test tests/KoreOracle.Module.Tests/KoreOracle.Module.Tests.csproj --configuration Release
+          dotnet list tests/KoreOracle.Module.Tests/KoreOracle.Module.Tests.csproj package \
+            --vulnerable --include-transitive --format json > "${RUNNER_TEMP}/koreoracle-nuget-audit.json"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          report = json.loads(
+              (Path(os.environ["RUNNER_TEMP"]) / "koreoracle-nuget-audit.json").read_text()
+          )
+          vulnerable = []
+          for project in report.get("projects", []):
+              for framework in project.get("frameworks", []):
+                  vulnerable.extend(framework.get("topLevelPackages", []))
+                  vulnerable.extend(framework.get("transitivePackages", []))
+          if vulnerable:
+              raise SystemExit(f"Vulnerable NuGet packages block KoreOracle build: {vulnerable}")
+          PY
+
+      - name: Test and typecheck KoreOracle MCP
+        shell: bash
+        working-directory: Tools/mcp-koreoracle-server
+        run: |
+          set -euo pipefail
+          npm ci
+          npm test -- --runInBand
+          npm run typecheck
+          npm audit --omit=dev --audit-level=high
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build KoreOracle backend image
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          az acr build --registry "${ACR_NAME}" --image "koreoracle:${SOURCE_SHA}" --file KoreOracle.Module/Dockerfile .
+
+      - name: Build KoreOracle MCP image
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          az acr build --registry "${ACR_NAME}" --image "mcp/koreoracle:${SOURCE_SHA}" --file Dockerfile Tools/mcp-koreoracle-server
+
+      - name: Resolve immutable digests and emit receipt
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          BACKEND_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "koreoracle:${SOURCE_SHA}" --query digest -o tsv)"
+          MCP_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "mcp/koreoracle:${SOURCE_SHA}" --query digest -o tsv)"
+          [[ "${BACKEND_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          [[ "${MCP_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          RECEIPT_PATH="${RUNNER_TEMP}/koreoracle-image-build-receipt.json"
+          export BACKEND_DIGEST MCP_DIGEST RECEIPT_PATH
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          receipt = {
+              "eventType": "koreoracle.images.built",
+              "runbookId": "RB-KOREORACLE-IMAGE-BUILD-001",
+              "correlationId": os.environ["CORRELATION_ID"],
+              "causationId": os.environ["CORRELATION_ID"],
+              "timestampUtc": datetime.now(timezone.utc).isoformat(),
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "movesMoney": False,
+              "deploymentPerformed": False,
+              "images": {
+                  "backend": f"{os.environ['REGISTRY']}/koreoracle@{os.environ['BACKEND_DIGEST']}",
+                  "mcp": f"{os.environ['REGISTRY']}/mcp/koreoracle@{os.environ['MCP_DIGEST']}",
+              },
+          }
+          Path(os.environ["RECEIPT_PATH"]).write_text(
+              json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+          echo "RECEIPT_PATH=${RECEIPT_PATH}" >> "${GITHUB_ENV}"
+          cat "${RECEIPT_PATH}"
+
+      - name: Upload immutable build receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: koreoracle-image-build-receipt-${{ inputs.correlationId }}
+          path: ${{ env.RECEIPT_PATH }}
+          if-no-files-found: error
+          retention-days: 90
