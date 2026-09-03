@@ -1,0 +1,160 @@
+from __future__ import annotations
+
+import copy
+import importlib.util
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "Scripts" / "rb_emirates_tenant_ingress_rollout_001.py"
+SPEC = importlib.util.spec_from_file_location("rb_emirates_tenant_ingress_rollout_001", SCRIPT)
+assert SPEC and SPEC.loader
+runbook = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(runbook)
+
+
+def _manifest():
+    return yaml.safe_load(runbook.MANIFEST.read_text(encoding="utf-8"))
+
+
+def _parameters(execute=False):
+    return {
+        "ingressManifestSha256": runbook.manifest_sha256(),
+        "executionIntentObject": {
+            "runbookId": runbook.RUNBOOK_ID,
+            "requestedAction": runbook.REQUESTED_ACTION,
+            "movesMoney": False,
+            "financialExecution": False,
+            "enablesPaymentRails": False,
+            "linksVaults": False,
+        },
+        "execute": execute,
+    }
+
+
+def _previous():
+    value = _manifest()
+    value["metadata"]["resourceVersion"] = "10"
+    return value
+
+
+def _preflight(monkeypatch, previous=None):
+    previous = previous or _previous()
+    monkeypatch.setattr(runbook, "get_ingress", lambda: copy.deepcopy(previous))
+    monkeypatch.setattr(
+        runbook,
+        "explicit_host_owners",
+        lambda: {f"{runbook.NAMESPACE}/{runbook.INGRESS_NAME}"},
+    )
+    monkeypatch.setattr(
+        runbook,
+        "verify_ready_endpoints",
+        lambda: {"service": runbook.SERVICE_NAME, "port": 80, "readyAddressCount": 1},
+    )
+    monkeypatch.setattr(runbook, "server_side_dry_run", lambda *_args: None)
+    return previous
+
+
+def test_parameters_reject_unknown_and_require_exact_intent():
+    runbook.validate_parameters(_parameters())
+    unknown = _parameters()
+    unknown["namespace"] = "korenet"
+    with pytest.raises(runbook.RunbookError, match="Unknown parameters"):
+        runbook.validate_parameters(unknown)
+    invalid = _parameters()
+    invalid["executionIntentObject"]["requestedAction"] = "OTHER"
+    with pytest.raises(runbook.RunbookError, match="requestedAction"):
+        runbook.validate_parameters(invalid)
+
+
+def test_manifest_contract_requires_only_fixed_emirates_routes():
+    manifest = _manifest()
+    runbook.validate_manifest_contract(manifest)
+    broken = copy.deepcopy(manifest)
+    rule = next(item for item in broken["spec"]["rules"] if item["host"] == runbook.HOSTS[0])
+    rule["http"]["paths"][0]["backend"]["service"]["name"] = "other"
+    with pytest.raises(runbook.RunbookError, match="fixed contract"):
+        runbook.validate_manifest_contract(broken)
+
+
+def test_dry_run_never_mutates(monkeypatch):
+    _preflight(monkeypatch)
+    monkeypatch.setattr(runbook, "replace_ingress", lambda *_args: pytest.fail("must not mutate"))
+    assert runbook.rollout(_parameters()) == 0
+
+
+def test_success_replaces_existing_and_verifies_public(monkeypatch):
+    previous = _preflight(monkeypatch)
+    state = {"ingress": copy.deepcopy(previous)}
+    monkeypatch.setattr(runbook, "get_ingress", lambda: copy.deepcopy(state["ingress"]))
+    monkeypatch.setattr(
+        runbook,
+        "replace_ingress",
+        lambda document, version: state.update({"ingress": copy.deepcopy(document)}),
+    )
+    monkeypatch.setattr(runbook, "verify_public_with_retry", lambda: {host: {} for host in runbook.HOSTS})
+    assert runbook.rollout(_parameters(execute=True)) == 0
+
+
+def test_owner_conflict_is_rejected_before_mutation(monkeypatch):
+    _preflight(monkeypatch)
+    monkeypatch.setattr(runbook, "explicit_host_owners", lambda: {"default/korenet-cloud-wildcard"})
+    monkeypatch.setattr(runbook, "replace_ingress", lambda *_args: pytest.fail("must not mutate"))
+    with pytest.raises(runbook.RunbookError, match="Unexpected explicit"):
+        runbook.rollout(_parameters(execute=True))
+
+
+@pytest.mark.parametrize(
+    ("response", "message"),
+    [((302, "", "/signin"), "without redirect"), ((401, "vault credentials", ""), "protected payload")],
+)
+def test_public_verification_rejects_status_redirect_or_leak(monkeypatch, response, message):
+    monkeypatch.setattr(runbook, "http_get", lambda *_args: response)
+    with pytest.raises(runbook.RunbookError, match=message):
+        runbook.verify_public()
+
+
+def test_post_mutation_failure_rolls_back_and_preserves_original(monkeypatch):
+    previous = _preflight(monkeypatch)
+    state = {"ingress": copy.deepcopy(previous)}
+    monkeypatch.setattr(runbook, "get_ingress", lambda: copy.deepcopy(state["ingress"]))
+
+    def replace(document, version):
+        updated = copy.deepcopy(document)
+        updated.setdefault("metadata", {})["resourceVersion"] = str(int(version) + 1)
+        state["ingress"] = updated
+
+    monkeypatch.setattr(runbook, "replace_ingress", replace)
+    monkeypatch.setattr(
+        runbook,
+        "verify_public_with_retry",
+        lambda: (_ for _ in ()).throw(runbook.RunbookError("public failed")),
+    )
+    with pytest.raises(runbook.RunbookError, match="public failed") as caught:
+        runbook.rollout(_parameters(execute=True))
+    assert '"verified": true' in str(caught.value)
+    assert runbook.content_hash(state["ingress"]) == runbook.content_hash(previous)
+
+
+def test_rollback_failure_is_evidence_not_replacement_error(monkeypatch):
+    previous = _preflight(monkeypatch)
+    monkeypatch.setattr(runbook, "get_ingress", lambda: copy.deepcopy(previous))
+    calls = 0
+
+    def replace(document, version):
+        nonlocal calls
+        calls += 1
+        if calls > 1:
+            raise runbook.RunbookError("restore failed")
+
+    monkeypatch.setattr(runbook, "replace_ingress", replace)
+    monkeypatch.setattr(
+        runbook,
+        "verify_public_with_retry",
+        lambda: (_ for _ in ()).throw(runbook.RunbookError("original public failure")),
+    )
+    with pytest.raises(runbook.RunbookError, match="original public failure") as caught:
+        runbook.rollout(_parameters(execute=True))
+    assert "restore failed" in str(caught.value)
