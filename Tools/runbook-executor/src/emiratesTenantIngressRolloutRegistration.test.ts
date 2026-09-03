@@ -70,6 +70,11 @@ describe('Emirates tenant ingress rollout registration', () => {
     expect(spec).toContain('endpointPort: 8080');
     expect(spec).toContain('readyEndpointSliceAfterMutationOnTargetPort8080');
     expect(spec).toContain('expectedStatus: 401');
+    expect(spec).toContain('attempts: 25');
+    expect(spec).toContain('delaySeconds: 5');
+    expect(spec).toContain('maximumSleepSeconds: 120');
+    expect(spec).toContain('measuredNginxReloadSeconds: 86');
+    expect(spec).toContain('boundedIngressControllerConvergence');
     expect(rbac).toContain('resourceNames: ["korenet-portal"]');
     expect(rbac).not.toMatch(/resources: \["secrets"|"deployments"|"services"/);
     expect(workflow).toContain(
