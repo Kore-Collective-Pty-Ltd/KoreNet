@@ -650,7 +650,7 @@ jobs:
           kubectl -n "${NAMESPACE}" exec "${EXECUTOR_POD}" -- \
             test -s /mnt/runbook-executor-kv/KORENET_TENANT_PROVISIONING_SIGNING_KEY
           kubectl -n "${NAMESPACE}" exec "${EXECUTOR_POD}" -- \
-            sh -c 'test -n "${JWT_SECRET:-}"'
+            test -s /mnt/runbook-executor-kv/KORENET_API_JWT_SECRET
 
           kubectl -n "${NAMESPACE}" port-forward \
             "service/${DEPLOYMENT}" 19094:8080 >/tmp/runbook-executor-port-forward.log 2>&1 &
