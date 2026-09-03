@@ -34,7 +34,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mcp-korevaults
-          image: korenetsacr.azurecr.io/mcp/korevaults@sha256:6d9a1568e74e0d920328ea48ae55c029a67996908b6883ed9a1029049786449f
+          image: korenetsacr.azurecr.io/mcp/korevaults@sha256:eebaeac0839f17b1646832f4b8c6de1b015eaba93ba888c9e6aaebcecc90445d
           imagePullPolicy: IfNotPresent
           ports:
             - name: health
