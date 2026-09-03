@@ -120,6 +120,22 @@ def test_additive_desired_rejects_conflicting_existing_emirates_rule():
         runbook.build_additive_desired(previous, reviewed)
 
 
+def test_comparison_ignores_only_server_managed_last_applied_annotation():
+    desired = _manifest()
+    after = copy.deepcopy(desired)
+    desired["metadata"].setdefault("annotations", {})[
+        "kubectl.kubernetes.io/last-applied-configuration"
+    ] = "before"
+    after["metadata"].setdefault("annotations", {})[
+        "kubectl.kubernetes.io/last-applied-configuration"
+    ] = "server-normalized"
+
+    assert runbook.comparable_resource(after) == runbook.comparable_resource(desired)
+
+    after["metadata"]["annotations"]["nginx.ingress.kubernetes.io/limit-rps"] = "999"
+    assert runbook.comparable_resource(after) != runbook.comparable_resource(desired)
+
+
 def test_dry_run_never_mutates(monkeypatch):
     _preflight(monkeypatch)
     monkeypatch.setattr(
