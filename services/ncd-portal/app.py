@@ -913,6 +913,24 @@ def generate_cins(country: str) -> str:
     return cins8 + str(check)
 
 
+_CINS_EXCLUDED_JURISDICTIONS = {
+    "US",
+    "USA",
+    "UNITED STATES",
+    "UNITED STATES OF AMERICA",
+    "CA",
+    "CAN",
+    "CANADA",
+}
+
+
+def _cins_applicable(country_code: str, isin: str = "") -> bool:
+    """CINS numbers securities of non-US/non-Canadian issuers only."""
+    if (country_code or "").strip().upper() in _CINS_EXCLUDED_JURISDICTIONS:
+        return False
+    return (isin or "").strip().upper()[:2] not in {"US", "CA"}
+
+
 def validate_cins(cins: str) -> bool:
     """
     Return True if *cins* is a structurally valid 9-character CINS.
@@ -1272,7 +1290,7 @@ def generate_ncd_pack(params):
             "cusip_immutable",
             lambda: generate_cusip(swift_code[:6] if swift_code else "XXXXXX"),
         )
-        if not cins:
+        if not cins and _cins_applicable(_country, isin):
             cins = generate_cins_default(swift_code)
         _anna_meta = populate_anna_fields(
             {"isin": isin, "cusip": cusip, "cins": cins},
@@ -1289,13 +1307,19 @@ def generate_ncd_pack(params):
             generate_cusip=lambda: generate_cusip(
                 swift_code[:6] if swift_code else "XXXXXX"
             ),
-            generate_cins=lambda: generate_cins_default(swift_code),
+            generate_cins=lambda: (
+                generate_cins_default(swift_code)
+                if _cins_applicable(_country, params.get("isin") or "")
+                else ""
+            ),
             exclude_ncd_id=_exclude_ncd,
             exclude_kore_id=instrument_kore_id,
         )
         isin = _resolved["isin"]
         cusip = _resolved["cusip"]
-        cins = _resolved.get("cins") or cins or generate_cins_default(swift_code)
+        cins = _resolved.get("cins") or cins
+        if not cins and _cins_applicable(_country, isin):
+            cins = generate_cins_default(swift_code)
         _anna_meta = populate_anna_fields(
             {
                 "isin": isin,
@@ -7205,7 +7229,11 @@ def api_identifiers_validate():
         swift_code=swift,
         generate_isin=lambda: generate_isin(country),
         generate_cusip=lambda: generate_cusip((swift or "XXXXXX")[:6]),
-        generate_cins=lambda: generate_cins_default(swift),
+        generate_cins=lambda: (
+            generate_cins_default(swift)
+            if _cins_applicable(country, data.get("isin") or "")
+            else ""
+        ),
         exclude_ncd_id=data.get("ncd_id") or data.get("existing_ncd_id") or "",
         exclude_kore_id=data.get("instrument_kore_id") or "",
     )
@@ -7255,7 +7283,11 @@ def api_repair_identifiers(ncd_id):
             swift_code=merged.get("swift_code", ""),
             generate_isin=lambda: generate_isin(country),
             generate_cusip=lambda: generate_cusip((merged.get("swift_code") or "XXXXXX")[:6]),
-            generate_cins=lambda: generate_cins_default(merged.get("swift_code", "")),
+            generate_cins=lambda: (
+                generate_cins_default(merged.get("swift_code", ""))
+                if _cins_applicable(country, merged.get("isin") or "")
+                else ""
+            ),
             exclude_ncd_id=ncd_id,
             exclude_kore_id=merged.get("instrument_kore_id", ""),
         )
@@ -7534,7 +7566,11 @@ def api_override_identifiers(ncd_id):
         swift_code=merged.get("swift_code", ""),
         generate_isin=lambda: generate_isin(country),
         generate_cusip=lambda: generate_cusip((merged.get("swift_code") or "XXXXXX")[:6]),
-        generate_cins=lambda: generate_cins_default(merged.get("swift_code", "")),
+        generate_cins=lambda: (
+            generate_cins_default(merged.get("swift_code", ""))
+            if _cins_applicable(country, merged.get("isin") or "")
+            else ""
+        ),
         exclude_ncd_id=ncd_id,
         exclude_kore_id=merged.get("instrument_kore_id", ""),
     )
