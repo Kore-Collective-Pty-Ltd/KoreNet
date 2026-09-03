@@ -7311,6 +7311,105 @@ def api_repair_identifiers(ncd_id):
         return jsonify({"success": False, "error": str(exc)}), 500
 
 
+@app.route("/api/instruments/<ncd_id>/unlock-identifiers", methods=["POST"])
+@require_role("superadmin", "ncd_admin")
+def api_unlock_identifiers(ncd_id):
+    """Release the identifier lock on one record so wrong identifiers can be repaired."""
+    body = request.get_json(silent=True) or {}
+    allowed_keys = {"reason", "confirm"}
+    extra_keys = sorted(set(body) - allowed_keys)
+    reason = str(body.get("reason") or "").strip()
+    expected_confirm = f"UNLOCK IDENTIFIERS {ncd_id}"
+    if extra_keys or len(reason) < 12 or body.get("confirm") != expected_confirm:
+        return (
+            jsonify(
+                {
+                    "status": "BLOCKED",
+                    "reason": "Unlock request rejected",
+                    "message": {
+                        "unexpectedFields": extra_keys,
+                        "reasonAccepted": len(reason) >= 12,
+                        "expectedConfirmation": expected_confirm,
+                    },
+                }
+            ),
+            400,
+        )
+
+    with _registry_lock:
+        instruments = _load_registry()
+        matches = [item for item in instruments if item.get("ncd_id") == ncd_id]
+        if len(matches) != 1:
+            return (
+                jsonify(
+                    {
+                        "status": "BLOCKED",
+                        "reason": "Protected Asset Boundary Violation",
+                        "transaction": "REJECTED",
+                        "rollback": "REQUIRED",
+                        "message": {
+                            "expectedRecordCount": 1,
+                            "detectedRecordCount": len(matches),
+                        },
+                    }
+                ),
+                409,
+            )
+        # A record carrying a real depository reference must be corrected at the
+        # depository, not by unlocking it here.
+        depository_refs = {
+            field: str(matches[0].get(field) or "").strip()
+            for field in ("pof_euroclear_ref", "pof_custody_ref", "pof_account_ref")
+            if str(matches[0].get(field) or "").strip()
+        }
+        if depository_refs:
+            return (
+                jsonify(
+                    {
+                        "status": "BLOCKED",
+                        "reason": "Instrument carries depository references",
+                        "message": {
+                            "depositoryReferences": depository_refs,
+                            "remediation": "Withdraw or amend the depository registration before unlocking.",
+                        },
+                    }
+                ),
+                409,
+            )
+
+        before_registry = json.loads(json.dumps(instruments, default=str))
+        target_before = json.loads(json.dumps(matches[0], default=str))
+        unlocked_at = datetime.now(timezone.utc).isoformat()
+        target_after = None
+        for inst in instruments:
+            if inst.get("ncd_id") == ncd_id:
+                inst.update(
+                    {
+                        "identifiers_locked": False,
+                        "isin_immutable": False,
+                        "cusip_immutable": False,
+                        "cins_immutable": False,
+                        "identifier_unlock_reason": reason,
+                        "identifier_unlocked_by": _authenticated_actor(),
+                        "identifier_unlocked_at": unlocked_at,
+                    }
+                )
+                target_after = inst
+                break
+        validation = _save_single_instrument_update(
+            before_registry,
+            instruments,
+            target_before,
+            target_after,
+            operation="UNLOCK_IDENTIFIERS",
+            actor=_authenticated_actor(),
+        )
+    _publish_event(
+        "INSTRUMENT_IDENTIFIERS_UNLOCKED", {"ncd_id": ncd_id, "reason": reason}
+    )
+    return jsonify({"success": True, "ncd_id": ncd_id, "validationResults": validation})
+
+
 @app.route("/api/instruments/<ncd_id>/override-identifiers", methods=["POST"])
 @require_role("admin", "superadmin", "ncd_admin", "service")
 def api_override_identifiers(ncd_id):
