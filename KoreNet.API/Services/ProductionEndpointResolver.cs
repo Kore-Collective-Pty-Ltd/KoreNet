@@ -147,6 +147,12 @@ namespace KoreNet.API.Services
                     // without a real SDN screening run; fail closed instead.
                     return FailClosed(operation, serviceName, "no-live-sanctions-screening");
 
+                case "isdo/register":
+                case "isdo/get":
+                    // Minting an ISDO id or reporting ACTIVE without a registry read
+                    // invents standards-body registration state. Fail closed.
+                    return FailClosed(operation, serviceName, "no-live-isdo-registry");
+
                 case "settlement/calculate":
                 case "settlement/execute":
                     // Settlement amounts/finality are real money. Fail closed rather than
