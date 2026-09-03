@@ -1,0 +1,98 @@
+{
+  "provenance": {
+    "database": "korenet CRM + korenet_fabric (Azure Database for PostgreSQL: korenetprog.postgres.database.azure.com)",
+    "accessPath": "read-only asyncpg query executed in-cluster via crm-portal pod (akskoreneet/default)",
+    "extractedAtUtc": "2026-09-03T18:05:00Z",
+    "extractedBy": "GitHub Copilot session 405b7860",
+    "queries": [
+      "SELECT account_number,bank_name,account_type,currency,balance,status,beneficiary_id FROM crm_banking_accounts WHERE bank_name ILIKE '%fnb%' OR bank_name ILIKE '%first national%'",
+      "SELECT vault_id,name,vault_type,currency,balance,status FROM crm_vaults WHERE vault_id ILIKE 'FNB%'",
+      "SELECT * FROM \"TreasuryTransfers\" WHERE \"TransferId\"='ID-20260903172305-b8d5ca6b78444e'"
+    ]
+  },
+  "fnbAccounts": [
+    { "accountNumber": "FIRN94980496", "bankName": "FNB", "accountType": "SETTLEMENT", "currency": "ZAR", "balance": "17507503.55", "status": "ACTIVE", "koreCollective": false },
+    { "accountNumber": "FIRN23728341", "bankName": "FNB", "accountType": "CALL", "currency": "ZAR", "balance": "9662433.32", "status": "ACTIVE", "koreCollective": false },
+    { "accountNumber": "KORE-FNBS-ZAR-001", "bankName": "Bank FNBSZAJJ", "accountType": "CORPORATE_CURRENT", "currency": "ZAR", "balance": "0.00", "status": "PENDING_ONBOARDING", "koreCollective": true },
+    { "accountNumber": "KORE-FIRN-ZAR-001", "bankName": "First National Bank", "accountType": "CORPORATE_CURRENT", "currency": "ZAR", "balance": "0.00", "status": "PENDING_ONBOARDING", "koreCollective": true },
+    { "accountNumber": "KORE-SCBL-BWP-001", "bankName": "First National Bank Botswana", "accountType": "CORPORATE_CURRENT", "currency": "BWP", "balance": "0.00", "status": "PENDING_ONBOARDING", "koreCollective": true }
+  ],
+  "fnbVaults": [
+    { "vaultId": "FNB-ZAR-VAULT-SOVEREIGN", "name": "FNB ZAR Sovereign Vault", "currency": "ZAR", "balance": "100000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-SO", "name": "FNB ZAR Sovereign Vault", "currency": "ZAR", "balance": "100000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-SOVEREIGN-001", "name": "FNB ZAR Sovereign Vault 001", "currency": "ZAR", "balance": "100000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-50B", "name": "FNB ZAR Vault 50B", "currency": "ZAR", "balance": "50000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-50", "name": "FNB ZAR Vault 50B", "currency": "ZAR", "balance": "50000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-MAIN", "name": "FNB ZAR Main Vault", "currency": "ZAR", "balance": "50000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-MA", "name": "FNB ZAR Main Vault", "currency": "ZAR", "balance": "50000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-BW-MAIDEN-631431", "name": "FNB ZAR BW Maiden", "currency": "ZAR", "balance": "25000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-BW", "name": "FNB ZAR BW Maiden", "currency": "ZAR", "balance": "25000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-TREASURY", "name": "FNB ZAR Treasury Vault", "currency": "ZAR", "balance": "25000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-TR", "name": "FNB ZAR Treasury Vault", "currency": "ZAR", "balance": "25000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-TREASURY-627921", "name": "FNB ZAR Treasury 627921", "currency": "ZAR", "balance": "25000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-LEDGER-20B", "name": "FNB ZAR Ledger 20B", "currency": "ZAR", "balance": "20000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-LE", "name": "FNB ZAR Ledger 20B", "currency": "ZAR", "balance": "20000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-KORECHAIN-631937", "name": "FNB ZAR KoreChain 631937", "currency": "ZAR", "balance": "10000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-KO", "name": "FNB ZAR KoreChain 631937", "currency": "ZAR", "balance": "10000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-1053597150", "name": "FNB ZAR Account 1053597150", "currency": "ZAR", "balance": "5000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-10", "name": "FNB ZAR Account 1053597150", "currency": "ZAR", "balance": "5000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-63172234460", "name": "FNB ZAR Account 63172234460", "currency": "ZAR", "balance": "5000000000.00", "status": "ACTIVE" },
+    { "vaultId": "FNB-ZAR-VAULT-63", "name": "FNB ZAR Account 63172234460", "currency": "ZAR", "balance": "5000000000.00", "status": "ACTIVE" }
+  ],
+  "transfer": {
+    "runbookId": "RB-FNB-KORE-COLLECTIVE-R25M-001",
+    "correlationId": "bc88693c-2eca-4a6e-ab8c-882b43f91fa8",
+    "transferId": "ID-20260903172305-b8d5ca6b78444e",
+    "amount": "25000000.00",
+    "currency": "ZAR",
+    "transferType": "FNB_VAULT_TO_TREASURY_TO_CORPORATE",
+    "fromVaultId": "FNB-ZAR-VAULT-TREASURY-627921",
+    "treasuryAccountId": "62792142095",
+    "toRecipientCode": "63193789155",
+    "reference": "KORE COLLECTIVE TREASURY FUNDING",
+    "status": "FAILED",
+    "movementStatus": "DLQ",
+    "attemptCount": 5,
+    "completedAt": null,
+    "failedAtUtc": "2026-09-03T17:23:07.905Z",
+    "lastError": "Recipient 63193789155 not found",
+    "fundsMoved": false
+  },
+  "governance": {
+    "authorityId": "bryan-maiden",
+    "authorityRole": "sovereign-signer",
+    "algorithm": "RS256",
+    "parametersSha256": "11c5482eff788a0db9582aca4bf662bb93f41730e0799832dc67f92e9190ab34",
+    "nonceSha256": "7b19c3e12a7cd1fc75024289c46be956fe7aae3bb2ad2f0581051692c95f38a7",
+    "pnrState": "Armed",
+    "killSwitchArmed": false,
+    "authorizedAtUtc": "2026-09-03T17:23:03.811Z",
+    "failedAtUtc": "2026-09-03T17:23:05.895Z"
+  },
+  "rootCause": {
+    "primary": "FNB transport authentication is not provisioned (FnbApiCredentialResolver.EnsureTransportSecurityConfigured, line 173). Thrown inside GetAccessTokenAsync before any outbound FNB API call.",
+    "secondary": "Recipient 63193789155 not found - the beneficiary is not registered in crm_banking_accounts.",
+    "httpStatusObserved": 500,
+    "keyVaultSecrets": [
+      { "name": "FNB-TRANSPORT-CERT-PFX", "state": "ABSENT" },
+      { "name": "FNB-TRANSPORT-CERT-PASSWORD", "state": "ABSENT" },
+      { "name": "KORENET-AP-NUMBER", "state": "ABSENT" }
+    ],
+    "remediationShipped": "PR #7045 (merged) - FnbTransportNotProvisionedException surfaces as structured HTTP 503 FNB_TRANSPORT_NOT_PROVISIONED instead of an unhandled 500."
+  },
+  "interpretationShared": [
+    "Vault balances are internal KoreNet ledger entries. They do not evidence cleared funds at FNB.",
+    "Bank and vault balances are not additive.",
+    "Source status does not prove external settlement."
+  ],
+  "interpretationAccount": [
+    "All Kore Collective FNB accounts are zero-balance and PENDING_ONBOARDING.",
+    "Vault rows are duplicated: every vault has a 16-character truncated twin holding an identical balance. Summing the balance column double-counts.",
+    "Accounts 62792142095 and 63193789155 are not present in crm_banking_accounts."
+  ],
+  "interpretationTransaction": [
+    "No funds moved. The transfer failed at OAuth token acquisition, before any outbound FNB API call was made.",
+    "The beneficiary 63193789155 is not registered in crm_banking_accounts, so the retry path could not resolve it.",
+    "An accepted approval envelope authorises execution; it does not evidence settlement."
+  ]
+}
