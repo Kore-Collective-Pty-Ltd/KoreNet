@@ -21,6 +21,7 @@ public class GenesisBlock07Service : IGenesisBlock07Service
     private static readonly string[] ValidLayers = { "M0", "M1", "M2", "M3", "M4" };
     private const int RequiredSignatories = 3;
     private const int RequiredSignaturesForSeal = 3;
+    private const string AnchorNotAcknowledged = "KoreChain did not acknowledge the anchor; no genesis state was recorded";
 
     public GenesisBlock07Service(
         ILogger<GenesisBlock07Service> logger,
@@ -68,6 +69,13 @@ public class GenesisBlock07Service : IGenesisBlock07Service
             var pid = $"PID-GB07-{DateTime.UtcNow:yyyyMMddHHmmss}-{epochId[^8..]}";
             var anchorRequest = new AnchorRequest(koreId, pid, epochId, artifacts);
             var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
+
+            if (!IsAnchorAcknowledged(anchorResult))
+            {
+                await _auditTrail.LogAsync("GenesisBlock07AnchorNotAcknowledged", new { epochId, koreId, pid });
+                _logger.LogError("Genesis Block 07 anchor was not acknowledged by KoreChain for epoch {EpochId}", epochId);
+                return new GenesisBlockResult(false, null, null, null, null, DateTime.UtcNow, AnchorNotAcknowledged);
+            }
 
             // Broadcast genesis block creation to ULL
             await _koreChainClient.BroadcastAsync(epochId, koreId, pid, anchorResult.TxId, ct);
@@ -137,6 +145,13 @@ public class GenesisBlock07Service : IGenesisBlock07Service
 
             var anchorRequest = new AnchorRequest(koreId, pid, request.EpochId, artifacts);
             var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
+
+            if (!IsAnchorAcknowledged(anchorResult))
+            {
+                await _auditTrail.LogAsync("GenesisEpochSealNotAcknowledged", new { epochId = request.EpochId, koreId, pid });
+                _logger.LogError("Genesis epoch seal was not acknowledged by KoreChain for epoch {EpochId}", request.EpochId);
+                return new SealEpochResult(false, null, null, null, DateTime.UtcNow, AnchorNotAcknowledged);
+            }
 
             await _koreChainClient.BroadcastAsync(request.EpochId, koreId, pid, anchorResult.TxId, ct);
 
@@ -230,6 +245,13 @@ public class GenesisBlock07Service : IGenesisBlock07Service
             var anchorRequest = new AnchorRequest(koreId, pid, request.EpochId, artifacts);
             var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
 
+            if (!IsAnchorAcknowledged(anchorResult))
+            {
+                await _auditTrail.LogAsync("SignatoryRegistrationNotAcknowledged", new { epochId = request.EpochId, signatoryId, koreId, pid });
+                _logger.LogError("Signatory registration was not acknowledged by KoreChain for epoch {EpochId}", request.EpochId);
+                return new SignatoryRegistrationResult(false, null, null, AnchorNotAcknowledged);
+            }
+
             await _auditTrail.LogAsync("SignatoryRegistered", new
             {
                 epochId = request.EpochId,
@@ -284,6 +306,13 @@ public class GenesisBlock07Service : IGenesisBlock07Service
 
             var anchorRequest = new AnchorRequest(koreId, pid, request.EpochId, artifacts);
             var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
+
+            if (!IsAnchorAcknowledged(anchorResult))
+            {
+                await _auditTrail.LogAsync("OperationAuthorizationNotAcknowledged", new { epochId = request.EpochId, authorizationId, koreId, pid });
+                _logger.LogError("Operation authorization was not acknowledged by KoreChain for epoch {EpochId}", request.EpochId);
+                return new AuthorizationResult(false, null, null, signaturesCollected, RequiredSignaturesForSeal, false, AnchorNotAcknowledged);
+            }
 
             if (fullyAuthorized)
             {
@@ -361,6 +390,13 @@ public class GenesisBlock07Service : IGenesisBlock07Service
             var anchorRequest = new AnchorRequest(koreId, pid, request.EpochId, artifacts);
             var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
 
+            if (!IsAnchorAcknowledged(anchorResult))
+            {
+                await _auditTrail.LogAsync("LedgerAnchorNotAcknowledged", new { epochId = request.EpochId, layer = request.Layer, koreId, pid });
+                _logger.LogError("Ledger anchor was not acknowledged by KoreChain for epoch {EpochId}, layer {Layer}", request.EpochId, request.Layer);
+                return new LedgerAnchorResult(false, null, null, DateTime.UtcNow, AnchorNotAcknowledged);
+            }
+
             await _koreChainClient.BroadcastAsync(request.EpochId, koreId, pid, anchorResult.TxId, ct);
 
             await _auditTrail.LogAsync("LedgerAnchored", new
@@ -436,6 +472,13 @@ public class GenesisBlock07Service : IGenesisBlock07Service
 
             var anchorRequest = new AnchorRequest(koreId, pid, request.EpochId, artifacts);
             var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
+
+            if (!IsAnchorAcknowledged(anchorResult))
+            {
+                await _auditTrail.LogAsync("MoneySupplyLayerNotAcknowledged", new { epochId = request.EpochId, layerId, layer = request.Layer, koreId, pid });
+                _logger.LogError("Money supply layer anchor was not acknowledged by KoreChain for layer {Layer}", request.Layer);
+                return new MoneySupplyLayerResult(false, null, null, 0, AnchorNotAcknowledged);
+            }
 
             await _koreChainClient.BroadcastAsync(request.EpochId, koreId, pid, anchorResult.TxId, ct);
 
@@ -518,6 +561,17 @@ public class GenesisBlock07Service : IGenesisBlock07Service
     {
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
         return Convert.ToHexStringLower(bytes);
+    }
+
+    /// <summary>
+    /// A genesis operation is only real once KoreChain returns both an anchor hash and a
+    /// transaction id; the client yields empty strings when the chain omits them.
+    /// </summary>
+    private static bool IsAnchorAcknowledged(AnchorResult? anchorResult)
+    {
+        return anchorResult is not null
+            && !string.IsNullOrWhiteSpace(anchorResult.AnchorHash)
+            && !string.IsNullOrWhiteSpace(anchorResult.TxId);
     }
 
     #endregion
