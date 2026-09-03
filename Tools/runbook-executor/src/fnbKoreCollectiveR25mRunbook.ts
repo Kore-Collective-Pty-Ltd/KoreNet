@@ -1,5 +1,4 @@
-import { DefaultAzureCredential } from '@azure/identity';
-import { SecretClient } from '@azure/keyvault-secrets';
+import { createHmac } from 'node:crypto';
 
 export const FNB_KORE_COLLECTIVE_R25M_RUNBOOK_ID = 'RB-FNB-KORE-COLLECTIVE-R25M-001';
 export const FNB_KORE_COLLECTIVE_SOURCE_VAULT_ID = 'FNB-ZAR-VAULT-TREASURY-627921';
@@ -13,8 +12,6 @@ export type FnbKoreCollectiveConfig = {
   apiToken?: string;
   allowedHosts: string[];
   timeoutMs: number;
-  keyVaultUrl?: string;
-  apiTokenSecretName?: string;
 };
 
 export type FnbKoreCollectiveRequest = (
@@ -76,20 +73,41 @@ export function loadFnbKoreCollectiveConfig(): FnbKoreCollectiveConfig {
       || 'korenet-api.default.svc.cluster.local')
       .split(',').map((host) => host.trim().toLowerCase()).filter(Boolean),
     timeoutMs,
-    keyVaultUrl: process.env['FNB_KORE_COLLECTIVE_KEY_VAULT_URL']?.trim()
-      || 'https://koreconfigsa.vault.azure.net',
-    apiTokenSecretName: process.env['FNB_KORE_COLLECTIVE_API_TOKEN_SECRET_NAME']?.trim()
-      || 'KORENET-PROD-TOKEN',
   };
 }
 
-async function resolveApiToken(config: FnbKoreCollectiveConfig): Promise<string> {
+function base64Url(value: Buffer | string): string {
+  return Buffer.from(value).toString('base64url');
+}
+
+function jwtKeyBytes(secret: string): Buffer {
+  return secret.startsWith('base64:')
+    ? Buffer.from(secret.slice('base64:'.length), 'base64')
+    : Buffer.from(secret, 'utf8');
+}
+
+export function mintFnbKoreCollectiveApiToken(secret: string, nowSeconds = Math.floor(Date.now() / 1000)): string {
+  if (!secret.trim()) throw new Error('JWT_SECRET is not configured for the FNB Kore Collective API');
+  const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = base64Url(JSON.stringify({
+    iss: 'korenet.cloud',
+    aud: 'api.korenet.cloud',
+    sub: 'mcp-runbook-executor',
+    email: 'mcp-runbook-executor@korenet.cloud',
+    role: 'orchestration_operator',
+    roles: ['orchestration_operator'],
+    iat: nowSeconds,
+    nbf: nowSeconds,
+    exp: nowSeconds + 300,
+  }));
+  const signingInput = `${header}.${payload}`;
+  const signature = createHmac('sha256', jwtKeyBytes(secret)).update(signingInput, 'ascii').digest();
+  return `${signingInput}.${base64Url(signature)}`;
+}
+
+function resolveApiToken(config: FnbKoreCollectiveConfig): string {
   if (config.apiToken?.trim()) return config.apiToken.trim();
-  const keyVaultUrl = requiredString(config.keyVaultUrl, 'FNB keyVaultUrl');
-  const secretName = requiredString(config.apiTokenSecretName, 'FNB apiTokenSecretName');
-  const secret = await new SecretClient(keyVaultUrl, new DefaultAzureCredential()).getSecret(secretName);
-  if (!secret.value?.trim()) throw new Error(`Key Vault secret ${secretName} has no value`);
-  return secret.value.trim();
+  return mintFnbKoreCollectiveApiToken(process.env['JWT_SECRET'] ?? '');
 }
 
 function validateBaseUrl(config: FnbKoreCollectiveConfig): URL {
@@ -144,7 +162,7 @@ export async function executeFnbKoreCollectiveR25m(
     const response = await fetch(url, init);
     return { status: response.status, body: await response.text() };
   });
-  const token = await resolveApiToken(config);
+  const token = resolveApiToken(config);
   const response = await request(
     new URL('api/v1/fnb/treasury/execute-bound-flow', validateBaseUrl(config)),
     {
