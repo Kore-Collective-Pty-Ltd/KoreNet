@@ -130,7 +130,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ovex-bitcoin")]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> OvexBitcoinPurchase([FromBody] OvexBitcoinPurchaseRequest request)
         {
             try
@@ -143,7 +143,7 @@ namespace KoreNet.API.Controllers
                     request.DestinationAddress,
                     request.VaultId);
 
-                if (result.Success)
+                if (result.Success && !string.IsNullOrWhiteSpace(result.OrderId))
                 {
                     return Ok(new
                     {
