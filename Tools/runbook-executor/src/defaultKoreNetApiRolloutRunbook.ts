@@ -9,6 +9,13 @@ const DEPLOYMENT = 'korenet-korenet-api';
 const CONTAINER = 'korenet-korenet-api';
 const SELECTOR = 'app.kubernetes.io/instance=korenet,app.kubernetes.io/name=korenet-api';
 const IMAGE = /^korenetsacr\.azurecr\.io\/korenet-api@sha256:[a-f0-9]{64}$/;
+const FNB_ACCOUNT_BINDINGS = ['FNB__TreasuryAccountId', 'FNB__CorporateAccountId'] as const;
+
+type EnvEntry = { name?: string; [key: string]: unknown };
+
+function fnbAccountBinding(name: typeof FNB_ACCOUNT_BINDINGS[number]): EnvEntry {
+  return { name, valueFrom: { secretKeyRef: { name: 'korenet-secrets', key: name } } };
+}
 
 function fail(message: string, exitCode = 2): ApiDeploymentRolloutResult {
   return { status: 'FAILED', exitCode, stdoutTail: '', stderrTail: message };
@@ -98,11 +105,15 @@ export async function dispatchDefaultKoreNetApiRolloutRunbook(
     return fail(current.stderrTail || 'deployment query failed', current.exitCode ?? 1);
   }
   let replacedSpecImage = '';
+  let previousBindings: EnvEntry[] = [];
   try {
     const document = JSON.parse(current.stdoutTail || '{}') as {
-      spec?: { template?: { spec?: { containers?: Array<{ name?: string; image?: string }> } } };
+      spec?: { template?: { spec?: { containers?: Array<{ name?: string; image?: string; env?: EnvEntry[] }> } } };
     };
-    replacedSpecImage = document.spec?.template?.spec?.containers?.find((item) => item.name === CONTAINER)?.image ?? '';
+    const container = document.spec?.template?.spec?.containers?.find((item) => item.name === CONTAINER);
+    replacedSpecImage = container?.image ?? '';
+    previousBindings = (container?.env ?? []).filter((entry) =>
+      FNB_ACCOUNT_BINDINGS.includes(entry.name as typeof FNB_ACCOUNT_BINDINGS[number]));
   } catch (error) {
     return fail(`deployment JSON invalid: ${String(error)}`);
   }
@@ -132,7 +143,11 @@ export async function dispatchDefaultKoreNetApiRolloutRunbook(
   }
 
   const deploymentPatch = JSON.stringify({
-    spec: { template: { spec: { containers: [{ name: CONTAINER, image }] } } },
+    spec: { template: { spec: { containers: [{
+      name: CONTAINER,
+      image,
+      env: FNB_ACCOUNT_BINDINGS.map(fnbAccountBinding),
+    }] } } },
   });
   const dryRun = await run(
     'kubectl',
@@ -160,18 +175,36 @@ export async function dispatchDefaultKoreNetApiRolloutRunbook(
     childEnv,
   );
   const verify = await run(
-    'kubectl',
-    ['-n', NAMESPACE, 'get', 'deployment', DEPLOYMENT, '-o', `jsonpath={.spec.template.spec.containers[?(@.name=="${CONTAINER}")].image}`],
+    'kubectl', ['-n', NAMESPACE, 'get', 'deployment', DEPLOYMENT, '-o', 'json'],
     60_000,
     childEnv,
+    1_000_000,
   );
   const serviceHealth = await probeHttp('http://korenet-api.default.svc.cluster.local:8080/health');
   const publicHealth = await probeHttp('https://api.korenet.cloud/api/health');
-  const liveImage = verify.stdoutTail.trim();
+  let liveImage = '';
+  let bindingsVerified = false;
+  try {
+    const document = JSON.parse(verify.stdoutTail || '{}') as {
+      spec?: { template?: { spec?: { containers?: Array<{ name?: string; image?: string; env?: EnvEntry[] }> } } };
+    };
+    const container = document.spec?.template?.spec?.containers?.find((item) => item.name === CONTAINER);
+    liveImage = container?.image ?? '';
+    bindingsVerified = FNB_ACCOUNT_BINDINGS.every((name) => {
+      const matches = (container?.env ?? []).filter((entry) => entry.name === name);
+      const reference = matches[0]?.['valueFrom'] as { secretKeyRef?: { name?: string; key?: string } } | undefined;
+      return matches.length === 1
+        && reference?.secretKeyRef?.name === 'korenet-secrets'
+        && reference.secretKeyRef.key === name;
+    });
+  } catch {
+    bindingsVerified = false;
+  }
   if (
     rollout.status === 'COMPLETED'
     && verify.status === 'COMPLETED'
     && liveImage === image
+    && bindingsVerified
     && serviceHealth.status === 'COMPLETED'
     && publicHealth.status === 'COMPLETED'
   ) {
@@ -183,9 +216,18 @@ export async function dispatchDefaultKoreNetApiRolloutRunbook(
     };
   }
 
+  const rollbackBindings = FNB_ACCOUNT_BINDINGS.map((name) =>
+    previousBindings.find((entry) => entry.name === name) ?? { name, $patch: 'delete' });
+  const rollbackPatch = JSON.stringify({
+    spec: { template: { spec: { containers: [{
+      name: CONTAINER,
+      image: rollbackImage,
+      env: rollbackBindings,
+    }] } } },
+  });
   const rollbackSet = await run(
     'kubectl',
-    ['-n', NAMESPACE, 'set', 'image', `deployment/${DEPLOYMENT}`, `${CONTAINER}=${rollbackImage}`],
+    ['-n', NAMESPACE, 'patch', 'deployment', DEPLOYMENT, '--type=strategic', '--patch', rollbackPatch],
     300_000,
     childEnv,
   );
@@ -198,7 +240,7 @@ export async function dispatchDefaultKoreNetApiRolloutRunbook(
   return {
     status: 'FAILED',
     exitCode: rollout.exitCode ?? verify.exitCode ?? serviceHealth.exitCode ?? publicHealth.exitCode ?? 1,
-    stdoutTail: `${JSON.stringify(plan)}\nliveImage=${liveImage}\nrollbackImage=${rollbackImage}\nrollbackSet=${rollbackSet.status}\nrollbackRollout=${rollbackRollout.status}`,
+    stdoutTail: `${JSON.stringify(plan)}\nliveImage=${liveImage}\nbindingsVerified=${bindingsVerified}\nrollbackImage=${rollbackImage}\nrollbackSet=${rollbackSet.status}\nrollbackRollout=${rollbackRollout.status}`,
     stderrTail: `${rollout.stderrTail.slice(-1000)}\n${verify.stderrTail.slice(-1000)}\n${serviceHealth.stderrTail.slice(-1000)}\n${publicHealth.stderrTail.slice(-1000)}\n${rollbackSet.stderrTail.slice(-1000)}\n${rollbackRollout.stderrTail.slice(-1000)}`,
   };
 }

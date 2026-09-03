@@ -120,6 +120,22 @@ def test_additive_desired_rejects_conflicting_existing_emirates_rule():
         runbook.build_additive_desired(previous, reviewed)
 
 
+def test_comparison_ignores_only_server_managed_last_applied_annotation():
+    desired = _manifest()
+    after = copy.deepcopy(desired)
+    desired["metadata"].setdefault("annotations", {})[
+        "kubectl.kubernetes.io/last-applied-configuration"
+    ] = "before"
+    after["metadata"].setdefault("annotations", {})[
+        "kubectl.kubernetes.io/last-applied-configuration"
+    ] = "server-normalized"
+
+    assert runbook.comparable_resource(after) == runbook.comparable_resource(desired)
+
+    after["metadata"]["annotations"]["nginx.ingress.kubernetes.io/limit-rps"] = "999"
+    assert runbook.comparable_resource(after) != runbook.comparable_resource(desired)
+
+
 def test_dry_run_never_mutates(monkeypatch):
     _preflight(monkeypatch)
     monkeypatch.setattr(
@@ -249,6 +265,42 @@ def test_public_verification_rejects_status_redirect_or_leak(
     monkeypatch.setattr(runbook, "http_get", lambda *_args: response)
     with pytest.raises(runbook.RunbookError, match=message):
         runbook.verify_public()
+
+
+def test_public_verification_retry_budget_covers_measured_nginx_reload(monkeypatch):
+    calls = 0
+    sleeps = []
+
+    def verify():
+        nonlocal calls
+        calls += 1
+        if calls < runbook.PUBLIC_VERIFY_ATTEMPTS:
+            raise runbook.RunbookError("ingress controller still converging")
+        return {
+            host: {path: 401 for path in runbook.PUBLIC_PATHS} for host in runbook.HOSTS
+        }
+
+    monkeypatch.setattr(runbook, "verify_public", verify)
+    monkeypatch.setattr(runbook.time, "sleep", sleeps.append)
+
+    evidence = runbook.verify_public_with_retry()
+
+    assert evidence[runbook.HOSTS[0]][runbook.PUBLIC_PATHS[0]] == 401
+    assert calls == 25
+    assert sleeps == [5] * 24
+    assert sum(sleeps) == 120
+
+
+def test_public_verification_retry_remains_fail_closed_after_budget(monkeypatch):
+    monkeypatch.setattr(
+        runbook,
+        "verify_public",
+        lambda: (_ for _ in ()).throw(runbook.RunbookError("not converged")),
+    )
+    monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
+
+    with pytest.raises(runbook.RunbookError, match="failed after 25 attempts"):
+        runbook.verify_public_with_retry()
 
 
 def test_post_mutation_failure_rolls_back_and_preserves_original(monkeypatch):

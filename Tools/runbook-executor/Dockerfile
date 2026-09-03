@@ -73,8 +73,8 @@ COPY config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml ./config/runbooks/RB-
 COPY config/releases/missing-image-remediation.v1.json ./config/releases/missing-image-remediation.v1.json
 COPY config/releases/teams-approval-pod-template.v1.json ./config/releases/teams-approval-pod-template.v1.json
 COPY config/releases/treasury-regional-pod-template.v1.json ./config/releases/treasury-regional-pod-template.v1.json
-COPY Scripts/rb_vault_ownership_backfill_001.py Scripts/rb_admin_controlcentre_deploy_001.py Scripts/rb_kcm_host_swap_001.py Scripts/rb_crm_benjii_search_rollout_001.py Scripts/rb_korepulse_image_build_001.py Scripts/rb_korepulse_rbac_apply_001.py Scripts/rb_korepulse_rollout_001.py ./Scripts/
-COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml ./config/runbooks/
+COPY Scripts/rb_vault_ownership_backfill_001.py Scripts/rb_vault_canonical_import_001.py Scripts/rb_admin_controlcentre_deploy_001.py Scripts/rb_kcm_host_swap_001.py Scripts/rb_crm_benjii_search_rollout_001.py Scripts/rb_korepulse_image_build_001.py Scripts/rb_korepulse_rbac_apply_001.py Scripts/rb_korepulse_rollout_001.py ./Scripts/
+COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml ./config/runbooks/
 COPY deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml ./deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml
 COPY Infrastructure/helm/korenet-umbrella/charts/korepulse ./Infrastructure/helm/korenet-umbrella/charts/korepulse
 COPY Scripts/rb_admin_ingress_duplicate_cleanup_001.py ./Scripts/rb_admin_ingress_duplicate_cleanup_001.py
@@ -212,8 +212,8 @@ COPY Scripts/rb_sa_bank_edge_postgres_infra_001.py ./Scripts/rb_sa_bank_edge_pos
 COPY Scripts/rb_globalpipelines_image_build_001.py ./Scripts/rb_globalpipelines_image_build_001.py
 COPY Scripts/rb_korebank_payroll_images_build_001.py ./Scripts/rb_korebank_payroll_images_build_001.py
 COPY Scripts/rb_omega_control_plane_image_build_001.py ./Scripts/rb_omega_control_plane_image_build_001.py
-COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREVAULTS-ROLLOUT-001.yaml ./config/runbooks/
-COPY Scripts/rb_globalpipelines_rollout_001.py Scripts/rb_korevaults_rollout_001.py Scripts/rb_search_discovery_catalog_infra_001.py Scripts/rb_search_discovery_catalog_image_build_001.py Scripts/rb_search_discovery_catalog_rollout_001.py ./Scripts/
+COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREVAULTS-ROLLOUT-001.yaml config/runbooks/RB-MTLS-TRUST-BUNDLE-ROTATE-001.yaml ./config/runbooks/
+COPY Scripts/rb_globalpipelines_rollout_001.py Scripts/rb_korevaults_rollout_001.py Scripts/rb_mtls_trust_bundle_rotate_001.py Scripts/rb_search_discovery_catalog_infra_001.py Scripts/rb_search_discovery_catalog_image_build_001.py Scripts/rb_search_discovery_catalog_rollout_001.py ./Scripts/
 COPY deploy/k8s/mcp-korevaults ./deploy/k8s/mcp-korevaults
 COPY Scripts/rb_tier_one_trading_image_build_001.py ./Scripts/rb_tier_one_trading_image_build_001.py
 COPY config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml ./config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
@@ -495,7 +495,19 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("list")]
-        public async Task<IActionResult> ListBonds([FromQuery] string? status = null, [FromQuery] string? bondType = null) => Ok(new { success = true, bonds = Array.Empty<object>(), totalCount = 0, filters = new { status, bondType }, timestamp = DateTime.UtcNow.ToString("O") });
+        [Authorize]
+        public async Task<IActionResult> ListBonds([FromQuery] string? status = null, [FromQuery] string? bondType = null)
+        {
+            var result = await _bondManagementService.SearchBondsAsync(new BondSearchCriteria
+            {
+                Status = status,
+                BondType = bondType,
+                Page = 1,
+                PageSize = 100
+            });
+
+            return Ok(result);
+        }
         /// <summary>
         /// Register ISIN.
         /// </summary>

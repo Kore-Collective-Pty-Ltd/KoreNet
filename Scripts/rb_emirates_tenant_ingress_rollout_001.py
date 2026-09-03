@@ -46,7 +46,9 @@ MANIFEST = (
     / "ingress.yaml"
 )
 SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
-PUBLIC_VERIFY_ATTEMPTS = 6
+# The production ingress controller took 86 seconds to complete a reload during
+# the first governed rollout. Keep this bounded at 120 seconds between probes.
+PUBLIC_VERIFY_ATTEMPTS = 25
 PUBLIC_VERIFY_DELAY_SECONDS = 5
 
 
@@ -356,7 +358,11 @@ def sanitized_resource(document: dict[str, Any]) -> dict[str, Any]:
 
 def comparable_resource(document: dict[str, Any]) -> dict[str, Any]:
     result = sanitized_resource(document)
-    result.get("metadata", {}).pop("resourceVersion", None)
+    metadata = result.get("metadata", {})
+    metadata.pop("resourceVersion", None)
+    annotations = metadata.get("annotations", {})
+    if isinstance(annotations, dict):
+        annotations.pop("kubectl.kubernetes.io/last-applied-configuration", None)
     return result
 
 

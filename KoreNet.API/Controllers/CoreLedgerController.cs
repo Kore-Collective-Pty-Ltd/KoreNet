@@ -105,7 +105,48 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("progression")]
-        public async Task<IActionResult> GetLedgerProgression() => Ok(new { success = true, progression = new { visible = 0, dependable = 0, available = 0, spendable = 0, held = 0, rejected = 0 }, pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", statusFilter = new { coreStatus = new[] { "POSTED", "SETTLED" }, koreStatus = new[] { "SYNCED", "ANCHORED", "VERIFIED" } }, timestamp = DateTime.UtcNow.ToString("O") });
+        [Authorize]
+        public async Task<IActionResult> GetLedgerProgression()
+        {
+            var statuses = await _dbContext.PaymentStatusViews
+                .AsNoTracking()
+                .Select(payment => new
+                {
+                    payment.CurrentState,
+                    payment.VisibilityState,
+                    payment.CustomerVisible,
+                    payment.FundsAvailable,
+                    payment.IsFrozen
+                })
+                .ToListAsync();
+
+            var terminalFailureStates = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "REJECTED", "RETURNED", "FAILED", "BLOCKED", "IMPAIRED"
+            };
+
+            return Ok(new
+            {
+                success = true,
+                source = "payment_status_view",
+                totalPayments = statuses.Count,
+                progression = new
+                {
+                    visible = statuses.Count(payment => payment.CustomerVisible ||
+                        string.Equals(payment.VisibilityState, "VISIBLE", StringComparison.OrdinalIgnoreCase)),
+                    dependable = (int?)null,
+                    available = statuses.Count(payment => payment.FundsAvailable),
+                    spendable = statuses.Count(payment =>
+                        string.Equals(payment.CurrentState, "SPENDABLE", StringComparison.OrdinalIgnoreCase)),
+                    held = statuses.Count(payment => payment.IsFrozen ||
+                        string.Equals(payment.VisibilityState, "HELD_POST_CREDIT", StringComparison.OrdinalIgnoreCase)),
+                    rejected = statuses.Count(payment => terminalFailureStates.Contains(payment.CurrentState))
+                },
+                dependableEvidenceAvailable = false,
+                dependableEvidenceUnavailableReason = "The payment status projection does not persist a dependable state.",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Get Bonds Tracking.
         /// </summary>
@@ -246,14 +287,11 @@ namespace KoreNet.API.Controllers
                 }
             }
 
-            return Ok(new
+            return StatusCode(503, new
             {
-                success = true,
-                source = "none",
-                activeNCDs = 0,
-                maturedNCDs = 0,
-                totalFaceValue = 0m,
-                averageInterestRate = 0m,
+                success = false,
+                error = "ncd_source_unavailable",
+                message = "No NCD records or ISIN registry are available; NCD exposure cannot be reported.",
                 timestamp = now.ToString("O")
             });
         }
@@ -267,21 +305,46 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
+        public async Task<IActionResult> LickAuthenticate([FromBody] LickAuthRequest request, CancellationToken ct = default)
         {
+            if (string.IsNullOrWhiteSpace(request.SignerId) ||
+                string.IsNullOrWhiteSpace(request.Payload) ||
+                string.IsNullOrWhiteSpace(request.Signature))
+            {
+                return BadRequest(new
+                {
+                    authenticated = false,
+                    error = "lick_proof_required",
+                    message = "SignerId, payload, and signature are required."
+                });
+            }
+
             try
             {
-                var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
-                var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "CoreLedger-sovereign", ct);
-                var keyRotation = await _lickService.RotateLickKeysAsync("CoreLedger", ct);
+                var validation = await _lickService.ValidateLickSignatureAsync(
+                    request.Payload!,
+                    request.Signature!,
+                    request.SignerId,
+                    ct);
+
+                if (!validation.IsValid)
+                {
+                    return Unauthorized(new
+                    {
+                        authenticated = false,
+                        error = "invalid_lick_signature",
+                        signerId = request.SignerId,
+                        service = "CoreLedger"
+                    });
+                }
+
                 return Ok(new
                 {
                     authenticated = true,
-                    variants = UniversalLickService.SupportedVariants.Count,
-                    signature = lickResult.Signature,
-                    signerId = lickResult.SignerId,
-                    algorithm = lickResult.SignatureAlgorithm,
-                    keyRotated = keyRotation.Success,
+                    signerId = validation.SignerId,
+                    validationMethod = validation.ValidationMethod,
+                    complianceLevel = validation.ComplianceLevel,
+                    validatedAt = validation.ValidatedAt,
                     service = "CoreLedger",
                     timestamp = DateTime.UtcNow
                 });
@@ -289,7 +352,12 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CoreLedger LICK authenticate failed");
-                return StatusCode(500, new { success = false, error = "lick_authenticate_failed", message = ex.Message });
+                return StatusCode(503, new
+                {
+                    authenticated = false,
+                    error = "lick_verifier_unavailable",
+                    message = "LICK verification is temporarily unavailable."
+                });
             }
         }
         /// <summary>
@@ -309,13 +377,13 @@ namespace KoreNet.API.Controllers
                 var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
                 return Ok(new
                 {
-                    visible = true,
+                    source = "visibility_dashboard",
                     modes = UniversalVisibilityService.SupportedModes.Count,
-                    apoState = "SPENDABLE",
-                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
                     systemHealth = dashboard.SystemHealth.OverallHealth,
                     activeAlerts = dashboard.ActiveAlerts.Count,
                     escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                    apoStateAsserted = false,
+                    apoStateUnavailableReason = "The visibility dashboard reports system health only and does not establish per-payment APO state.",
                     service = "CoreLedger",
                     timestamp = DateTime.UtcNow
                 });
