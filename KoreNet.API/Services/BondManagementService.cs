@@ -426,6 +426,9 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
             if (!string.IsNullOrEmpty(criteria.Status))
                 query = query.Where(b => b.Status == criteria.Status);
 
+            if (!string.IsNullOrEmpty(criteria.BondType))
+                query = query.Where(b => b.BondType == criteria.BondType);
+
             if (!string.IsNullOrEmpty(criteria.Currency))
                 query = query.Where(b => b.Currency == criteria.Currency);
 
