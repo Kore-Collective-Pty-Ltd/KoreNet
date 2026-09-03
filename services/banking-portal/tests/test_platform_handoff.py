@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -8,6 +9,11 @@ SERVICE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SERVICE_ROOT))
 
 from platform_handoff import CONTRACT_PATH, EQUIPMENT_ENV, evaluate_platform_handoff
+
+DEPLOYED_IMAGE = re.compile(
+    r"^\s*image:\s*(korenetsacr\.azurecr\.io/korebank-portal@sha256:[a-f0-9]{64})\s*$",
+    re.MULTILINE,
+)
 
 
 def test_contract_preserves_proposed_provider_and_certification_states() -> None:
@@ -122,3 +128,19 @@ def test_contract_path_matches_container_configuration() -> None:
 
     assert 'name: KOREBANK_PLATFORM_HANDOFF_PATH' in manifest
     assert 'value: "/app/platform_handoff.v1.json"' in manifest
+
+
+def test_release_attestation_matches_deployed_digest() -> None:
+    """The attestation drifted from the deployed pin once; this binds them."""
+    manifest = (SERVICE_ROOT / "k8s.yaml").read_text(encoding="utf-8")
+    pinned = DEPLOYED_IMAGE.findall(manifest)
+    assert len(pinned) == 1, "k8s.yaml must pin exactly one immutable portal digest"
+
+    release = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))["verification"][
+        "release"
+    ]
+
+    assert pinned[0].endswith("@" + release["imageDigest"])
+    assert re.fullmatch(r"[a-f0-9]{40}", release["sourceCommit"])
+    assert re.fullmatch(r"[a-z0-9]+", release["acrBuildId"])
+    assert re.fullmatch(r"[0-9]+", release["rolloutRunId"])
