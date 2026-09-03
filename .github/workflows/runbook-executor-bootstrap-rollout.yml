@@ -460,6 +460,7 @@ jobs:
             -n korenet)" = "yes"
           kubectl apply -f deploy/k8s/mcp-runbook-executor/benjii-dashboard-rollout-rbac.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/abnamro-route-repair-rbac.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-emirates-tenant-ingress-rollout.yaml
           test "$(kubectl auth can-i create jobs.batch \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n "${NAMESPACE}")" = "yes"
@@ -511,6 +512,30 @@ jobs:
           test "$(kubectl auth can-i delete ingress.networking.k8s.io/abnamro-tenant \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "yes"
+          test "$(kubectl auth can-i list ingresses.networking.k8s.io \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            --all-namespaces)" = "yes"
+          test "$(kubectl auth can-i get ingress.networking.k8s.io/korenet-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i update ingress.networking.k8s.io/korenet-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch ingress.networking.k8s.io/korenet-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i list endpointslices.discovery.k8s.io \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch ingress.networking.k8s.io/emirates-rbac-scope-sentinel \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "no"
+          test "$(kubectl auth can-i get secret/emirates-rbac-scope-sentinel \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "no"
+          test "$(kubectl auth can-i patch deployment.apps/emirates-rbac-scope-sentinel \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "no"
 
       - name: Roll out and verify registered Vector Zulu preflight
         shell: bash

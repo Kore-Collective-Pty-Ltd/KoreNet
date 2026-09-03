@@ -422,6 +422,8 @@ const KORETRADEX_OPERATIONAL_ROLLOUT_RUNBOOK_ID = 'RB-KORETRADEX-OPERATIONAL-ROL
 const APPROVALS_PORTAL_AUTH_REPAIR_RUNBOOK_ID =
   'RB-APPROVALS-PORTAL-AUTH-REPAIR-001';
 const ABNAMRO_ROUTE_REPAIR_RUNBOOK_ID = 'RB-ABNAMRO-ROUTE-REPAIR-001';
+const EMIRATES_TENANT_INGRESS_ROLLOUT_RUNBOOK_ID =
+  'RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001';
 const ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID =
   'RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001';
 const STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID =
@@ -2630,6 +2632,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Hash-bound, fixed-scope ingress repair for canonical and legacy ABN AMRO hosts. Verifies ready API/UI endpoints and all public read-only contracts; restores the exact prior ingress on failure. Never submits a sandbox payment.',
+  },
+  {
+    runbookId: EMIRATES_TENANT_INGRESS_ROLLOUT_RUNBOOK_ID,
+    title: 'Emirates Tenant Ingress Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_EMIRATES_TENANT_INGRESS_ROLLOUT',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['ingressManifestSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Hash-bound fixed-scope rollout of nbd.korenet.cloud and eib.korenet.cloud on the existing korenet/korenet-portal ingress. Verifies exclusive ownership, ready endpoints, protected public responses, and exact automatic rollback. Never mutates DNS, workloads, storage, secrets, credentials, vaults, payment rails, or financial state.',
   },
   {
     runbookId: ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID,
@@ -5537,6 +5562,25 @@ function createMcpServer(): McpServer {
               note: 'Hash-bound fixed-scope ABN AMRO ingress repair for both host spellings, with endpoint readiness, public contract verification, and exact rollback. Never submits a sandbox payment.',
             },
             {
+              runbookId: EMIRATES_TENANT_INGRESS_ROLLOUT_RUNBOOK_ID,
+              title: 'Emirates Tenant Ingress Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_emirates_tenant_ingress_rollout_001.py',
+              confirmationPhrase:
+                'CONFIRM RUNBOOK EXECUTION: RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001',
+              requiredParams: ['ingressManifestSha256', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Hash-bound fixed-scope Emirates host rollout on the existing korenet portal ingress, with exclusive ownership, EndpointSlice readiness, protected public response verification, and exact rollback.',
+            },
+            {
               runbookId: ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID,
               title: 'ABN AMRO Business Account Insight API and Route Rollout',
               executable: true,
@@ -7433,6 +7477,35 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${ABNAMRO_ROUTE_REPAIR_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review ingress ownership, public verification, and rollback evidence.`
+        );
+      }
+    } else if (runbookId === EMIRATES_TENANT_INGRESS_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_emirates_tenant_ingress_rollout_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(
+          EMIRATES_TENANT_INGRESS_ROLLOUT_RUNBOOK_ID,
+          dispatched
+        ),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${EMIRATES_TENANT_INGRESS_ROLLOUT_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review ingress ownership, EndpointSlice readiness, public 401 verification, and rollback evidence.`
         );
       }
     } else if (runbookId === ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID) {
