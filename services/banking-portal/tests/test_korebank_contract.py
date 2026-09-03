@@ -27,17 +27,27 @@ def test_korebank_is_the_only_public_hostname():
     ]
 
 
-def test_korebank_uses_pipeline_project_brand_and_navigation_only():
+def test_korebank_has_standalone_identity_and_navigation():
     source = (SERVICE_ROOT / "app.py").read_text(encoding="utf-8")
     auth_source = (SERVICE_ROOT / "korenet_auth.py").read_text(encoding="utf-8")
 
-    assert 'brand_name="KOREBANK"' in source
-    assert 'tagline="CRM Banking · KCM1 + KCM2"' in source
-    assert '<h1>KOREBANK</h1><span class="badge">CRM</span>' in source
+    assert 'service_name="KoreBank"' in source
+    assert 'brand_name="KoreBank"' in source
+    assert 'tagline="Your money, clearly connected"' in source
+    assert 'login_template=KOREBANK_AUTH_TEMPLATE' in source
+    assert 'data-korebank-surface="independent-v2"' in source
+    assert "Money in motion." in source
+    assert '<span class="brand-mark">K</span>' in source
+    assert '<h1>KoreBank</h1><small>Private banking workspace</small>' in source
+    assert "CRM Banking" not in source
+    assert ">CRM<" not in source
+    assert '"service": "banking-portal"' not in source
+    assert '"source":    "banking-portal"' not in source
+    assert '"service": "korebank-portal"' in source
     assert "<title>KoreNet Banking" not in source
     assert '<div class="korenet-brand">KORENET</div>' not in source
-    assert "{{ brand_name }} — Sign In" in auth_source
-    assert "{{ tagline }}" in auth_source
+    assert "login_template: str | None = None" in auth_source
+    assert "login_template or _LOGIN_HTML" in auth_source
 
     sidebar = source.split('_SIDEBAR = """', 1)[1].split('</nav>"""', 1)[0]
     for path in (
@@ -47,6 +57,8 @@ def test_korebank_uses_pipeline_project_brand_and_navigation_only():
         "/cards",
         "/vaults",
         "/wallets",
+        "/payroll-readiness",
+        "/pipeline-project",
     ):
         assert f'href="{path}"' in sidebar
     assert 'href="/fx"' not in sidebar
@@ -55,12 +67,23 @@ def test_korebank_uses_pipeline_project_brand_and_navigation_only():
     assert "korevault.korenet.cloud" not in sidebar
 
 
+def test_manifest_uses_dedicated_korebank_image():
+    deployment, _ = _deployment_and_ingress()
+    image = deployment["spec"]["template"]["spec"]["containers"][0]["image"]
+    assert image.startswith("korenetsacr.azurecr.io/korebank-portal@sha256:")
+    assert len(image.rsplit("@sha256:", 1)[1]) == 64
+    assert ":latest" not in image
+    assert "/banking-portal:" not in image
+
+
 def test_manifest_wires_mandatory_secrets():
     deployment, _ = _deployment_and_ingress()
     environment = {
         item["name"]: item
         for item in deployment["spec"]["template"]["spec"]["containers"][0]["env"]
     }
+    assert environment["BANKING_AUTHORIZED_EMAILS"]["value"] == "@korenet.cloud"
+    assert "BANKING_WHITELISTED_IPS" not in environment
     assert environment["SERVICE_BUS_CONNECTION_STRING"]["valueFrom"][
         "secretKeyRef"
     ] == {"name": "korenet-secrets", "key": "SERVICE_BUS_CONNECTION_STRING"}
@@ -93,6 +116,9 @@ def test_user_submission_creates_review_without_ledger_execution():
     assert "Additional human approvals:" in source
     assert "INSERT INTO ledger_finality.transactions" not in controller
     assert "financialExecution = false" in controller
+    assert "Decimal(amount_text)" in source
+    assert '"amount": format(amount, "f")' in source
+    assert "amount = float(amount_text)" not in source
     assert "register_apex_elite" not in source
     assert "register_ux" not in source
     assert "KoreObservability" not in source
@@ -119,6 +145,12 @@ def test_portal_read_routes_exist_in_the_backend_controller():
         assert route in route_source
         assert route.lstrip("/") in controller
 
+    assert 'PIPELINE_PROJECT = "/api/v1/pipeline-project"' in route_source
+    assert (
+        'PAYROLL_READINESS = "/api/korenet/orchestrator/kcm1-go-live/health"'
+        in route_source
+    )
+
 
 def test_manifest_targets_live_gateway_and_dependency_readiness():
     deployment, _ = _deployment_and_ingress()
@@ -130,14 +162,46 @@ def test_manifest_targets_live_gateway_and_dependency_readiness():
     assert container["readinessProbe"]["httpGet"]["path"] == "/health/ready"
 
 
+def test_public_capability_contract_includes_new_read_only_views():
+    source = (SERVICE_ROOT / "app.py").read_text(encoding="utf-8")
+
+    for capability in (
+        '"payroll-readiness.read"',
+        '"pipeline-project.read"',
+    ):
+        assert capability in source
+    for route in ('"/payroll-readiness"', '"/pipeline-project"'):
+        assert route in source
+
+
+def test_mobile_layout_removes_fixed_sidebar_and_horizontal_overflow():
+    source = (SERVICE_ROOT / "app.py").read_text(encoding="utf-8")
+
+    assert "@media (max-width:720px)" in source
+    assert ".sidebar{{padding:0 12px;overflow-x:auto}}" in source
+    assert "position:fixed;left:0" not in source
+    assert "margin-left:220px" not in source
+    assert ".col2{{grid-template-columns:minmax(0,1fr)}}" in source
+
+
 def test_pipeline_project_binds_bank_to_crm_and_kcm():
     pipeline = yaml.safe_load(
         (REPO_ROOT / "config" / "pipeline-project-domain-map.yaml").read_text(
             encoding="utf-8"
         )
     )
-    assert pipeline["ownership"]["Banking"] == ["CRM", "KCM1", "KCM2"]
+    assert pipeline["ownership"]["KoreBank"] == [
+        "CRM",
+        "KCM1",
+        "KCM2",
+        "Trading",
+        "NCD",
+    ]
     assert pipeline["ownership"]["Cards"] == ["CRM"]
-    assert pipeline["packages"]["payroll_website_korebank_cloud"][
-        "owningDomains"
-    ] == ["CRM", "KCM1", "KCM2", "NCD"]
+    assert pipeline["packages"]["payroll_website_korebank_cloud"]["owningDomains"] == [
+        "CRM",
+        "KCM1",
+        "KCM2",
+        "Trading",
+        "NCD",
+    ]

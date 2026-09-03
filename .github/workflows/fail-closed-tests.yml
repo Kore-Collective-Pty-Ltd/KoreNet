@@ -21,6 +21,8 @@ on:
       - 'KoreLedger.Module/**'
       - 'EternalGateway.Module/**'
       - 'EternalGateway.Module.Tests/**'
+      - 'PaymentReconciliation.Module/**'
+      - 'PaymentReconciliation.Module.Tests/**'
       - '.github/workflows/fail-closed-tests.yml'
   workflow_dispatch:
 
@@ -62,4 +64,9 @@ jobs:
       - name: Eternal Gateway treaty registration is idempotent (no duplicate treaties)
         run: >-
           dotnet test EternalGateway.Module.Tests/EternalGateway.Module.Tests.csproj
+          --configuration Release
+
+      - name: Payment reconciliation fails closed without a reachable backend
+        run: >-
+          dotnet test PaymentReconciliation.Module.Tests/PaymentReconciliation.Module.Tests.csproj
           --configuration Release

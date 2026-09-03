@@ -154,6 +154,8 @@ def require_intake(request: Request) -> dict:
 @router.get("", response_class=HTMLResponse)
 @router.get("/", response_class=HTMLResponse)
 def overview(request: Request):
+    if not request.session.get("tenant_id") and not request.session.get("operator_email"):
+        return RedirectResponse("/signin", status_code=303)
     assert _templates is not None
     return _templates.TemplateResponse(
         "vector_zulu/overview.html",
@@ -449,9 +451,6 @@ def admin_home(request: Request):
             _ctx(
                 request,
                 error=request.session.pop("vz_admin_error", None),
-                bootstrap_enabled=bool(config.BOOTSTRAP_ADMIN_PASSWORD)
-                and not auth.list_users(),
-                bootstrap_username=config.BOOTSTRAP_ADMIN_USERNAME,
             ),
         )
     # Re-validate the session against the live user store (handles the
@@ -787,10 +786,4 @@ def admin_create_user(
 # ---------------------------------------------------------------------------
 @router.get("/api/v1/health")
 def vz_health() -> dict:
-    return {
-        "status": "ok",
-        "feature": "vector-zulu-tenant-onboarding",
-        "data_dir": str(config.DATA_DIR),
-        "submissions": len(intake.list_submissions()),
-        "invitations": len(intake.list_invitations()),
-    }
+    return {"status": "ok"}

@@ -1,0 +1,45 @@
+# Least-privilege permissions for RB-KOREPULSE-ROLLOUT-001.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: korepulse-rollout-executor
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: korepulse
+    app.kubernetes.io/part-of: korenet
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["korenet-akskoreneet-korepulse"]
+    verbs: ["get", "update", "patch"]
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["services"]
+    resourceNames: ["korenet-akskoreneet-korepulse"]
+    verbs: ["get", "update", "patch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    resourceNames: ["korenet-akskoreneet-korepulse", "korepulse"]
+    verbs: ["get", "update", "patch", "delete"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: korepulse-rollout-executor
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: korepulse
+    app.kubernetes.io/part-of: korenet
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: korepulse-rollout-executor

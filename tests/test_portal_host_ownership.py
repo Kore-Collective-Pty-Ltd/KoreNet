@@ -23,6 +23,36 @@ SUPERADMIN_VALUES = (
 )
 FLEET_INGRESS = ROOT / "Infrastructure/k8s/ingress/fleet-portals-canonical.yaml"
 CRM_TEMPLATE = ROOT / "services/crm-portal/templates/index.html"
+VERIFY_ALTERNATE_MANIFESTS = (
+    ROOT / "_manifests/verify-module.yaml",
+    ROOT / "services/verification-portal/deployment-prod.yaml",
+    ROOT / "services/verification-portal/deployment.yaml",
+    ROOT / "services/verification-portal/k8s.yaml",
+)
+
+
+def _root_owners(path: Path, host: str) -> list[str]:
+    owners = []
+    for document in yaml.safe_load_all(path.read_text(encoding="utf-8")):
+        if not document or document.get("kind") != "Ingress":
+            continue
+        for rule in document.get("spec", {}).get("rules", []):
+            if rule.get("host") != host:
+                continue
+            if any(
+                route.get("path") == "/"
+                for route in rule.get("http", {}).get("paths", [])
+            ):
+                owners.append(document["metadata"]["name"])
+    return owners
+
+
+def test_verify_host_has_one_canonical_root_owner() -> None:
+    assert _root_owners(FLEET_INGRESS, "verify.korenet.cloud") == [
+        "fleet-portals-canonical"
+    ]
+    for manifest in VERIFY_ALTERNATE_MANIFESTS:
+        assert _root_owners(manifest, "verify.korenet.cloud") == []
 
 
 def test_admin_and_approvals_hosts_have_distinct_canonical_owners() -> None:

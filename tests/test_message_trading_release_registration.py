@@ -36,9 +36,10 @@ def test_fleet_inventory_registers_both_services_in_one_domain() -> None:
 
     assert services["koremessages"]["namespace"] == "korenet-prod"
     assert services["koretradex"]["host"] == "koretradex.korenet.cloud"
-    assert domains["messaging-trading"] == ["koremessages", "koretradex"]
+    assert domains["messaging-trading"] == ["koremessages", "koretradex", "tier-one-trading"]
     assert services["koremessages"]["domain"] == "messaging-trading"
     assert services["koretradex"]["domain"] == "messaging-trading"
+    assert services["tier-one-trading"]["domain"] == "messaging-trading"
 
 
 def test_production_workflow_resolves_charts_and_validates_non_secret_module_inventory() -> None:

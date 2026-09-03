@@ -507,6 +507,64 @@ def test_create_crypto_transaction_returns_conflict_for_duplicate(monkeypatch):
     assert response.get_json()["error"] == "Transaction identifier already exists"
 
 
+def test_create_crypto_transaction_persists_optional_source_and_vault(monkeypatch):
+    module = _load_crm_module(monkeypatch)
+    transaction_id = uuid.uuid4()
+    vault_id = uuid.uuid4()
+    conn = FakeConn(fetchrow_results=[{"id": transaction_id}])
+    client, headers = _build_client(module, conn)
+
+    response = client.post(
+        "/api/crypto/transactions",
+        headers=headers,
+        json={
+            "asset": "BTC:BITCOIN",
+            "amount": "0.125",
+            "tx_hash": "0xauthoritative-source",
+            "tx_type": "SEND",
+            "wallet_address": "bc1-source",
+            "from_address": "bc1-manual-override",
+            "vault_id": str(vault_id),
+            "network": "BITCOIN",
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.get_json() == {
+        "id": str(transaction_id),
+        "tx_hash": "0xauthoritative-source",
+        "payment_ref": None,
+        "status": "PENDING",
+    }
+    insert_sql, insert_args = conn.fetchrow_calls[0]
+    assert "wallet_address,from_address" in insert_sql
+    assert insert_args[2] == "bc1-source"
+    assert insert_args[3] == "bc1-manual-override"
+    assert insert_args[4] == "BTC"
+    assert insert_args[6] == 0.125
+    assert insert_args[11] == vault_id
+
+
+def test_create_crypto_transaction_rejects_invalid_amount_before_write(monkeypatch):
+    module = _load_crm_module(monkeypatch)
+    conn = FakeConn()
+    client, headers = _build_client(module, conn)
+
+    response = client.post(
+        "/api/crypto/transactions",
+        headers=headers,
+        json={
+            "asset": "BTC",
+            "amount": "not-a-number",
+            "tx_hash": "0xinvalid-amount",
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "amount must be a positive number"
+    assert conn.fetchrow_calls == []
+
+
 def test_reconcile_crypto_transactions_applies_terminal_fabric_status(monkeypatch):
     module = _load_crm_module(monkeypatch)
     module.KORENET_DSN = "postgresql://test@localhost/postgres"

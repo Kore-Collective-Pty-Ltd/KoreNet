@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import base64
 import importlib.util
 import json
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +24,8 @@ def test_runbook_is_bound_to_verified_fabric_resources() -> None:
     assert module.CAPACITY_ID == "b580ed50-b31f-4401-8ab6-a14510f65b4c"
     assert module.LAKEHOUSE_ID == "751692aa-538d-4d4d-83da-84c00e47f016"
     assert module.SQL_ENDPOINT_ID == "a7bccf30-9293-4fd4-a21f-346dbf1a1d97"
+    assert module.LEDGER_POSTGRES_HOST == "korenetprog.postgres.database.azure.com"
+    assert module.LEDGER_POSTGRES_DATABASE == "korenet_fabric"
 
 
 def test_runbook_accepts_only_immutable_image_and_exact_hash(monkeypatch) -> None:
@@ -60,3 +64,53 @@ def test_runbook_verifies_ledger_after_rollout() -> None:
     assert "assignment_added" in text
     assert '"--dry-run=server"' in text
     assert "verify_application()" in text
+
+
+def test_postgres_ledger_preflight_accepts_approved_secret(monkeypatch) -> None:
+    module = load_module()
+    connection = (
+        "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;"
+        "Username=test;Password=test;SSL Mode=Require"
+    )
+    secret = {
+        "data": {
+            "LEDGER_DB_CONNECTION_STRING": base64.b64encode(
+                connection.encode()
+            ).decode()
+        }
+    }
+    monkeypatch.setattr(
+        module,
+        "run",
+        lambda *args: subprocess.CompletedProcess(args, 0, json.dumps(secret), ""),
+    )
+
+    evidence = module.verify_postgres_ledger_secret()
+
+    assert evidence["provider"] == "AzurePostgreSQL"
+    assert evidence["database"] == "korenet_fabric"
+    assert "Password" not in json.dumps(evidence)
+
+
+def test_postgres_ledger_preflight_rejects_azure_sql(monkeypatch) -> None:
+    module = load_module()
+    connection = "Server=koresql0001.database.windows.net;Database=KoreNetFabricLedger"
+    secret = {
+        "data": {
+            "LEDGER_DB_CONNECTION_STRING": base64.b64encode(
+                connection.encode()
+            ).decode()
+        }
+    }
+    monkeypatch.setattr(
+        module,
+        "run",
+        lambda *args: subprocess.CompletedProcess(args, 0, json.dumps(secret), ""),
+    )
+
+    try:
+        module.verify_postgres_ledger_secret()
+    except module.RunbookError as error:
+        assert "approved Azure PostgreSQL" in str(error)
+    else:
+        raise AssertionError("Azure SQL ledger secret was accepted")

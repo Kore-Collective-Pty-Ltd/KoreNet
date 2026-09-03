@@ -48,7 +48,7 @@ forbiddenCapabilities:
 verification:
   - image is an immutable korenetsacr.azurecr.io/korenet/tier-one-trading digest
   - Tier One and KoreTradeX artifacts match reviewed SHA-256 values
-  - server-side Kubernetes dry-run succeeds
+  - scoped conflict reconciliation and full desired-state server-side dry-runs succeed
   - deployment rollout completes
   - internal readyz reports ready=true
   - internal readyz reports workspace.writable=true
@@ -69,6 +69,24 @@ rollback:
     - service/tier-one-trading
     - ingress/korenet-trading
     - ingress/koretradex
+
+applyStrategy:
+  fieldManager: tier-one-trading-rollout
+  forcedOwnership:
+    scope: approved ConfigMap creation plus exact partial fields only
+    fields:
+      - configmap/tier-one-trading-upstreams complete approved data contract
+      - secretproviderclass/tier-one-trading-keyvault spec.parameters.clientID
+      - serviceaccount/tier-one-trading metadata.annotations.azure.workload.identity/client-id
+      - deployment/tier-one-trading container image, envFrom, and M365_* secret references
+  fullManifestApply:
+    forceConflicts: false
+    excludes:
+      - ConfigMap
+      - SecretProviderClass
+      - ServiceAccount
+      - Deployment
+  rationale: create required upstream configuration before reconciling the approved identity, image, and envFrom fields while preserving unrelated ownership
 
 implementation:
   executionPath: python-script

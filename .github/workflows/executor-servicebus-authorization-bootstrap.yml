@@ -1,0 +1,195 @@
+name: Executor Service Bus Authorization Bootstrap
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact current main commit containing the reviewed bootstrap
+        required: true
+        type: string
+      scriptSha256:
+        description: SHA-256 of the reviewed bootstrap script
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact Service Bus authorization confirmation phrase
+        required: true
+        type: string
+      correlationId:
+        description: Correlation UUID for the authorization receipt
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  BOOTSTRAP_CLIENT_ID: ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288
+  EXPECTED_RUNNER_PATTERN: '^FX-[0-9]+$'
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  SERVICE_BUS_NAMESPACE: korenet-servicebus
+  SCRIPT: Scripts/rb_executor_servicebus_authorization_bootstrap_001.py
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-EXECUTOR-SERVICEBUS-AUTHORIZATION-BOOTSTRAP-001'
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
+  KUBECONFIG: ${{ github.workspace }}/.kube-executor-servicebus-${{ github.run_id }}-${{ github.run_attempt }}
+
+concurrency:
+  group: executor-servicebus-authorization-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  authorize:
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - name: Verify runner allowlist before credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "${RUNNER_NAME}" =~ ${EXPECTED_RUNNER_PATTERN} ]]
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate reviewed source and confirmation
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          SCRIPT_SHA256: ${{ inputs.scriptSha256 }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+          CORRELATION_ID: ${{ inputs.correlationId }}
+          AZURE_LOGIN_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+        run: |
+          set -euo pipefail
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          test "${AZURE_LOGIN_CLIENT_ID}" = "${BOOTSTRAP_CLIENT_ID}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${SCRIPT_SHA256}" =~ ^[a-f0-9]{64}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          test "${GITHUB_SHA}" = "${SOURCE_SHA}"
+          git checkout --detach "${SOURCE_SHA}"
+          test "$(sha256sum "${SCRIPT}" | awk '{print $1}')" = "${SCRIPT_SHA256}"
+
+      - name: Azure login (OIDC)
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/use-kubelogin@76597ae0fcbaace21b05e13a2cbf8daee2c6e820
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Get AKS credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          az aks get-credentials --resource-group "${RESOURCE_GROUP}" --name "${AKS_CLUSTER}" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+
+      - name: Validate fixed authorization scope
+        shell: bash
+        env:
+          CORRELATION_ID: ${{ inputs.correlationId }}
+        run: |
+          set -euo pipefail
+          python "${SCRIPT}" --correlation-id "${CORRELATION_ID}" | tee "${RUNNER_TEMP}/executor-servicebus-dry-run.json"
+
+      - name: Apply and verify fixed authorization scope
+        shell: bash
+        env:
+          CORRELATION_ID: ${{ inputs.correlationId }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          SCRIPT_SHA256: ${{ inputs.scriptSha256 }}
+          PNR_PREFLIGHT_URL: http://127.0.0.1:28080
+          PNR_PREFLIGHT_DISABLED: 'false'
+        run: |
+          set -euo pipefail
+          PNR_LOG="${RUNNER_TEMP}/executor-servicebus-pnr.log"
+          kubectl -n korenet port-forward service/koreops-pnr 28080:8080 >"${PNR_LOG}" 2>&1 &
+          PNR_PID=$!
+          trap 'kill "${PNR_PID}" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if python -c 'import socket; s=socket.create_connection(("127.0.0.1", 28080), 1); s.close()' 2>/dev/null; then break; fi
+            if ! kill -0 "${PNR_PID}" 2>/dev/null || [ "${attempt}" = "20" ]; then cat "${PNR_LOG}"; exit 1; fi
+            sleep 1
+          done
+          PNR_PREFLIGHT_TOKEN="$(kubectl -n korenet-copilot get secret pnr-ops-auth -o jsonpath='{.data.SENTINEL_BEARER}' | base64 --decode)"
+          test -n "${PNR_PREFLIGHT_TOKEN}"
+          echo "::add-mask::${PNR_PREFLIGHT_TOKEN}"
+          export PNR_PREFLIGHT_TOKEN
+          python "${SCRIPT}" \
+            --correlation-id "${CORRELATION_ID}" \
+            --execute \
+            --confirmation-phrase "${CONFIRMATION_PHRASE}" \
+            --source-sha "${SOURCE_SHA}" \
+            --script-sha256 "${SCRIPT_SHA256}" \
+            | tee "${RUNNER_TEMP}/executor-servicebus-receipt.json"
+
+      - name: Retain authorization receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: executor-servicebus-authorization-${{ inputs.correlationId }}
+          path: |
+            ${{ runner.temp }}/executor-servicebus-dry-run.json
+            ${{ runner.temp }}/executor-servicebus-receipt.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Route failure to bootstrap audit and Teams
+        if: failure() && startsWith(runner.name, 'FX-')
+        shell: bash
+        env:
+          CORRELATION_ID: ${{ inputs.correlationId }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        run: |
+          set -euo pipefail
+          test -n "${TEAMS_WEBHOOK_URL}"
+          echo "::add-mask::${TEAMS_WEBHOOK_URL}"
+          SERVICEBUS_TOKEN="$(az account get-access-token --resource https://servicebus.azure.net --query accessToken -o tsv)"
+          echo "::add-mask::${SERVICEBUS_TOKEN}"
+          export SERVICEBUS_TOKEN
+          python - <<'PY'
+          import json, os, urllib.request
+          from datetime import datetime, timezone
+          correlation_id = os.environ["CORRELATION_ID"]
+          event = {
+              "correlationId": correlation_id,
+              "severity": "CRITICAL",
+              "topic": "quest-decision-log",
+              "source": "executor-servicebus-authorization-bootstrap",
+              "timestamp": datetime.now(timezone.utc).isoformat(),
+              "error": {"code": "EXECUTOR_SERVICEBUS_AUTHORIZATION_FAILED", "category": "infrastructure"},
+              "context": {"runbookId": "RB-EXECUTOR-SERVICEBUS-AUTHORIZATION-BOOTSTRAP-001", "runId": os.environ["GITHUB_RUN_ID"]},
+          }
+          requests = [
+              urllib.request.Request(
+                  "https://korenet-servicebus.servicebus.windows.net/quest-decision-log/messages",
+                  data=json.dumps(event, separators=(",", ":")).encode(), method="POST",
+                  headers={"Authorization": f"Bearer {os.environ['SERVICEBUS_TOKEN']}", "Content-Type": "application/json"},
+              ),
+              urllib.request.Request(
+                  os.environ["TEAMS_WEBHOOK_URL"],
+                  data=json.dumps({"text": f"CRITICAL: Executor Service Bus authorization bootstrap failed. CorrelationId: {correlation_id}"}).encode(),
+                  method="POST", headers={"Content-Type": "application/json"},
+              ),
+          ]
+          errors = []
+          for request in requests:
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      if response.status not in (200, 201, 202):
+                          raise RuntimeError(f"notification returned {response.status}")
+              except Exception as error:
+                  errors.append(str(error))
+          if errors:
+              raise SystemExit("; ".join(errors))
+          PY

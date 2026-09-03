@@ -628,15 +628,23 @@ async def get_ull_transaction(kore_id: str):
 
 @router.get("/vaults/{vault_id}/status")
 async def get_vault_status(vault_id: str):
-    """Get vault status"""
+    """Fail closed until this compatibility route has an authoritative vault adapter."""
 
-    return {
-        "vaultId": vault_id,
-        "status": "ACTIVE",
-        "balance": 1000000000.00,
-        "currency": "USD",
-        "lastUpdated": datetime.now(timezone.utc).isoformat(),
-    }
+    logger.error(
+        "Vault status lookup rejected because no authoritative vault source is configured",
+        extra={"vaultId": vault_id},
+    )
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail={
+            "code": "VAULT_STATUS_SOURCE_UNAVAILABLE",
+            "vaultId": vault_id,
+            "message": (
+                "Vault status cannot be determined from this transaction API. "
+                "Use an authenticated vault-manager or vault-balance endpoint."
+            ),
+        },
+    )
 
 
 @router.get("/settlements/{kore_id}")

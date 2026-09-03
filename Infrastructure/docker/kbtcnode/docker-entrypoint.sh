@@ -68,6 +68,10 @@ echo "INFO: bitcoin.conf written for network=${NETWORK} rpcport=${RPC_PORT}"
 # -------------------------------------------------------------------
 # Launch bitcoind
 # -------------------------------------------------------------------
+if [ "${1:-}" = "bitcoind" ]; then
+    shift
+fi
+
 NETWORK_FLAG=""
 case "${NETWORK}" in
     signet)  NETWORK_FLAG="-signet" ;;

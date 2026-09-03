@@ -27,7 +27,7 @@ consume oracle data through a single audited, LICK-signed surface.
 
 | Tool | Backend | Notes |
 |---|---|---|
-| `koreoracle_getPriceFeed` | `/api/v1/price-feed/{pair}/samples` | MAD-filter + TWAP |
+| `koreoracle_getPriceFeed` | `/api/v1/price-feed/batch?pair={pair}` | MAD-filter + TWAP |
 | `koreoracle_getMultiplePriceFeeds` | `/api/v1/price-feed/batch` | per-pair MAD filter |
 | `koreoracle_getHistoricalPrice` | `/api/v1/price-feed/{pair}/historical` | ISO-8601 timestamp |
 | `koreoracle_getExchangeRate` | `/api/v1/fx/rate` | ISO-4217 currency pair |

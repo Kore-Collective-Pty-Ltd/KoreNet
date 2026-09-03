@@ -44,6 +44,7 @@ image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
   tag: 20260804-8275b4021a7b
+  digest: sha256:6b8c62dfac61995a137be225e124887f92d5a6028c031d977095edce769d2fb2
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -130,12 +131,6 @@ ingress:
         pathType: Exact
       - path: /api/v1/oracle/sanctions
         pathType: Exact
-      - path: /api/v1/vaults
-        pathType: Prefix
-      - path: /v1/vaults
-        pathType: Prefix
-      - path: /api/v1/vaults/
-        pathType: Prefix
       - path: /api/v1/vaults/VZ-USD-VAULT/balance
         pathType: Exact
       - path: /api/v1/vaults/VZ-USDT-VAULT/balance

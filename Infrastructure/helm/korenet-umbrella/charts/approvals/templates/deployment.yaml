@@ -5,6 +5,8 @@ metadata:
   labels: {{ include "approvals.labels" . | nindent 4 }}
     orchestration: military
     category: financial
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
@@ -46,12 +48,12 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-servicebus-connection-string
+                key: SERVICEBUS_CONNECTION_STRING
           - name: AZURE_SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-servicebus-connection-string
+                key: SERVICEBUS_CONNECTION_STRING
           - name: AZURE_TENANT_ID
             valueFrom:
               secretKeyRef:
@@ -66,12 +68,12 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-client-secret
+                key: MicrosoftGraph__ClientSecret
           - name: ConnectionStrings__ServiceBus
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: ConnectionStrings__ServiceBus
+                key: SERVICEBUS_CONNECTION_STRING
           - name: JWT__SecretKey
             valueFrom:
               secretKeyRef:
@@ -106,7 +108,7 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-servicebus-connection-string
+                key: SERVICEBUS_CONNECTION_STRING
           - name: MicrosoftGraph__TenantId
             valueFrom:
               secretKeyRef:
@@ -121,7 +123,22 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-client-secret
+                key: MicrosoftGraph__ClientSecret
+          - name: REDIS_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: REDIS_CONNECTION_STRING
+          - name: ConnectionStrings__Redis
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: REDIS_CONNECTION_STRING
+          - name: Redis__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: REDIS_CONNECTION_STRING
         envFrom:
         {{- if .Values.secretProvider.enabled }}
           - secretRef:

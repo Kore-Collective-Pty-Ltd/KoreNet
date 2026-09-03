@@ -53,6 +53,8 @@ public static class DependencyInjection
         services.AddScoped<IGenesisAuditRepository, GenesisAuditRepository>();
         services.AddScoped<IGenesisReportRepository, GenesisReportRepository>();
 
+        services.AddScoped<IGenesisLedgerEvidence, Evidence.ShadowLedgerEvidenceProvider>();
+
         return services;
     }
 }

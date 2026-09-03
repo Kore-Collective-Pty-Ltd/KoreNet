@@ -1,8 +1,11 @@
 import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   executeFnbFourOne7R10m,
   FNB_BENEFICIARY_EVIDENCE_SHA256,
   FNB_FOURONE7_AMOUNT,
+  FNB_FOURONE7_NOSTRO_ACCOUNT_ID,
   FNB_FOURONE7_R10M_RUNBOOK_ID,
   FNB_FOURONE7_SOURCE_VAULT_ID,
   FnbApiRequest,
@@ -34,12 +37,25 @@ const config: FnbFourOne7Config = {
 };
 
 describe('executeFnbFourOne7R10m', () => {
+  it('is registered for the verified FNB confirmation letter', () => {
+    const index = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
+    const spec = fs.readFileSync(
+      path.join(__dirname, '..', '..', '..', 'config', 'runbooks', 'rb-fnb-4one7-r10m-001.yaml'),
+      'utf8',
+    );
+
+    expect(index).toContain("parseBooleanEnv('RUNBOOK_DISABLE_FNB_FOURONE7_R10M', false)");
+    expect(spec).toContain('disabledByDefault: false');
+    expect(spec).toContain('official_fnb_electronic_stamp_verification');
+    expect(spec).toContain('technicalReference: D3--L-L20260831183753');
+  });
+
   it('checks cleared balance then submits one UETR-idempotent instruction', async () => {
     const calls: Array<{ url: URL; init: RequestInit }> = [];
     const request: FnbApiRequest = async (url, init) => {
       calls.push({ url, init });
       return calls.length === 1
-        ? { status: 200, body: '{"availableBalance":"10000000.00","currency":"ZAR"}' }
+        ? { status: 200, body: `{"success":true,"vaultId":"${FNB_FOURONE7_SOURCE_VAULT_ID}","nostroAccountId":"${FNB_FOURONE7_NOSTRO_ACCOUNT_ID}","currentBalance":"500000000000.00","pendingAmount":"0.00","currency":"ZAR","status":"ACTIVE","isActive":true,"isReconciled":true}` }
         : { status: 200, body: '{"success":true,"fnbPaymentId":"FNB-123","status":"SUBMITTED"}' };
     };
 
@@ -48,10 +64,11 @@ describe('executeFnbFourOne7R10m', () => {
     });
 
     expect(calls).toHaveLength(2);
-    expect(calls[0].url.pathname).toContain('/api/v1/vaults/');
+    expect(calls[0].url.pathname).toContain('/api/institutional/vaults/');
+    expect(calls[0].url.searchParams.get('nostroAccountId')).toBe(FNB_FOURONE7_NOSTRO_ACCOUNT_ID);
     const payload = JSON.parse(String(calls[1].init.body)) as Record<string, unknown>;
     expect(payload['idempotencyKey']).toBe(parameters.uetr);
-    expect(payload['orderingAccountId']).toBe(FNB_FOURONE7_SOURCE_VAULT_ID);
+    expect(payload['orderingAccountId']).toBe(FNB_FOURONE7_NOSTRO_ACCOUNT_ID);
     expect(result.bankInstructionSent).toBe(true);
     expect(result.bankPaymentId).toBe('FNB-123');
   });
@@ -68,13 +85,40 @@ describe('executeFnbFourOne7R10m', () => {
   });
 
   it('fails closed on insufficient balance, non-allowlisted API, or missing bank acknowledgment', async () => {
-    const lowBalance: FnbApiRequest = async () => ({ status: 200, body: '{"availableBalance":"9999999.99"}' });
+    const lowBalance: FnbApiRequest = async () => ({ status: 200, body: `{"success":true,"vaultId":"${FNB_FOURONE7_SOURCE_VAULT_ID}","nostroAccountId":"${FNB_FOURONE7_NOSTRO_ACCOUNT_ID}","currentBalance":"9999999.99","currency":"ZAR","status":"ACTIVE","isActive":true,"isReconciled":true}` });
     await expect(executeFnbFourOne7R10m({ parameters, correlationId: '8389a25e-4f54-4568-9dbe-1d0c9c451570', config, request: lowBalance })).rejects.toThrow('insufficient');
     await expect(executeFnbFourOne7R10m({ parameters, correlationId: '8259d12f-67cd-401a-95c6-758c4d578a1f', config: { ...config, apiBaseUrl: 'https://attacker.example' }, request: jest.fn() })).rejects.toThrow('not in FNB_FOURONE7_ALLOWED_HOSTS');
     let count = 0;
     const noAck: FnbApiRequest = async () => ++count === 1
-      ? { status: 200, body: '{"availableBalance":"10000000.00"}' }
+      ? { status: 200, body: `{"success":true,"vaultId":"${FNB_FOURONE7_SOURCE_VAULT_ID}","nostroAccountId":"${FNB_FOURONE7_NOSTRO_ACCOUNT_ID}","currentBalance":"500000000000.00","currency":"ZAR","status":"ACTIVE","isActive":true,"isReconciled":true}` }
       : { status: 200, body: '{"success":true,"status":"SUBMITTED"}' };
     await expect(executeFnbFourOne7R10m({ parameters, correlationId: 'b78475d6-81e7-412a-a034-7abf57ec53cb', config, request: noAck })).rejects.toThrow('fnbPaymentId');
+  });
+
+  it('rejects non-ZAR, inactive, or unreconciled authoritative nostro status', async () => {
+    const invalidStatuses = [
+      { currency: 'USD', status: 'ACTIVE', isActive: true, isReconciled: true },
+      { currency: 'ZAR', status: 'INACTIVE', isActive: false, isReconciled: true },
+      { currency: 'ZAR', status: 'ACTIVE', isActive: true, isReconciled: false },
+    ];
+
+    for (const status of invalidStatuses) {
+      const request: FnbApiRequest = async () => ({
+        status: 200,
+        body: JSON.stringify({
+          success: true,
+          vaultId: FNB_FOURONE7_SOURCE_VAULT_ID,
+          nostroAccountId: FNB_FOURONE7_NOSTRO_ACCOUNT_ID,
+          currentBalance: '500000000000.00',
+          ...status,
+        }),
+      });
+      await expect(executeFnbFourOne7R10m({
+        parameters,
+        correlationId: '4f57d31b-1a9e-4d59-8ce2-069566bed5ca',
+        config,
+        request,
+      })).rejects.toThrow('not active and reconciled ZAR');
+    }
   });
 });

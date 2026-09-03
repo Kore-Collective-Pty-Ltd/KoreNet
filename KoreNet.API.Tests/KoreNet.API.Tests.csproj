@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\KoreNet.API\KoreNet.API.csproj" />
+    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -35,6 +36,8 @@
     <Compile Include="..\KoreNet.API\Tests\VectorZuluFlowCompatibilityTests.cs" Link="Tests\VectorZuluFlowCompatibilityTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\TrustTransparencyControllerTests.cs" Link="Tests\TrustTransparencyControllerTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\AgentApiKeyAuthenticationHandlerTests.cs" Link="Tests\AgentApiKeyAuthenticationHandlerTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\AgentApiKeyZeroTrustBridgeMiddlewareTests.cs" Link="Tests\AgentApiKeyZeroTrustBridgeMiddlewareTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\MicrosoftGraphCredentialFactoryTests.cs" Link="Tests\MicrosoftGraphCredentialFactoryTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\TenantProvisioningServiceTests.cs" Link="Tests\TenantProvisioningServiceTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\DelegatedAuthorityApprovalPolicyTests.cs" Link="Tests\DelegatedAuthorityApprovalPolicyTests.cs" />
   </ItemGroup>
