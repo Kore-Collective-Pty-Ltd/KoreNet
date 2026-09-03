@@ -1,0 +1,54 @@
+# Least-privilege RBAC enabling the runbook-executor service account
+# (mcp-eventbus-sa) to execute RB-GLOBALPIPELINES-ROLLOUT-001 in the
+# korenet-copilot namespace. Scoped to exactly the resources the runbook
+# creates/manages plus the reads its readiness/rollout verification needs.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: globalpipelines-rollout-executor
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: globalpipelines
+    app.kubernetes.io/part-of: korenet
+rules:
+  # Manage the Deployment created/rolled out by the runbook.
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # Rollout status reads the deployment's replicasets.
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["get", "list", "watch"]
+  # Manage the Service created by the runbook.
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # Manage the SecretProviderClass created by the runbook.
+  - apiGroups: ["secrets-store.csi.x-k8s.io"]
+    resources: ["secretproviderclasses"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # Read pods for rollout diagnostics and to resolve the port-forward target.
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+  # Readiness verification port-forwards to the service's backing pod.
+  - apiGroups: [""]
+    resources: ["pods/portforward"]
+    verbs: ["get", "create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: globalpipelines-rollout-executor
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: globalpipelines
+    app.kubernetes.io/part-of: korenet
+subjects:
+  - kind: ServiceAccount
+    name: mcp-eventbus-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: globalpipelines-rollout-executor

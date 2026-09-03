@@ -1,0 +1,59 @@
+KORE COLLECTIVE PTY LTD — OPERATIONAL AUTHORITY QUORUM (5-of-5)
+SIGNING INSTRUCTIONS — CONFIDENTIAL, AUTHORIZED DIRECTORS ONLY
+================================================================
+
+WHAT THIS IS
+  A 5-of-5 quorum signing bundle for the operational-authority governance
+  documents. Slot 1 (Bryan Maiden, Primary Signatory) is already signed and
+  verifies VALID. The remaining four directors each sign their own slot with
+  their own LICK key. The bundle only becomes authoritative when all 5 distinct
+  slots are signed and independently verify.
+
+  signingDigest (what you sign): d356d368851f2fc6769b96c5f8054641f20d702777db14b24203104d58db3507
+  (Confirm this digest matches before signing. If it differs, DO NOT sign —
+   the bundle has changed.)
+
+FILES IN THIS PACKAGE
+  operational_authority_quorum_bundle.json   the bundle (carries all signatures)
+  prep_quorum_signing.py                     the signing/verify tool
+  SIGNING-INSTRUCTIONS.txt                    this file
+
+PREREQUISITES
+  - Python 3.10+ (standard library only; no third-party packages needed).
+  - Your director LICK HMAC key set in the environment as ONE of:
+        KORE_LICK_HMAC_KEY   (preferred)
+        LICK_HMAC_KEY
+        UNIVERSAL_LICK_HMAC_KEY
+    NEVER type the key into chat, a ticket, or this file — set it only in your
+    own shell/Key Vault-backed environment. The tool refuses (fail-closed) if no
+    key is present; it never fabricates a signature.
+
+STEP 1 — VERIFY THE CURRENT STATE (before signing)
+    python prep_quorum_signing.py verify
+  Expect: digestIntegrity OK, slot 1 VALID, your slot PENDING.
+
+STEP 2 — SIGN YOUR SLOT (use YOUR slot number, name and koreId)
+    Buddy     : python prep_quorum_signing.py sign 2 "Buddy"     "kore:person:buddy"     "Board Director"
+    Guy       : python prep_quorum_signing.py sign 3 "Guy"       "kore:person:guy"       "Board Director"
+    Zaheer    : python prep_quorum_signing.py sign 4 "Zaheer"    "kore:person:zaheer"    "Board Director"
+    Millicent : python prep_quorum_signing.py sign 5 "Millicent" "kore:person:millicent" "Board Director"
+
+  The tool binds your koreId + slot + a fresh nonce into the signature, so it
+  cannot be replayed into another slot or identity. It refuses to double-sign a
+  slot or let one koreId sign two slots.
+
+STEP 3 — RETURN THE UPDATED BUNDLE
+  Send the updated operational_authority_quorum_bundle.json back to the
+  coordinator (Bryan) so the next director can add their slot. Signing must be
+  sequential on a single canonical bundle (each sign updates the same file).
+
+FINAL — QUORUM MET
+  When the 5th distinct signature lands, the bundle reports:
+      quorumState: QUORUM_MET (5/5)  authoritative: true
+  Anyone can then run `python prep_quorum_signing.py verify` (with the relevant
+  LICK key available) to independently confirm all five signatures.
+
+NOTES
+  - This package contains NO secrets. Signatures are HMACs, not keys.
+  - Do not edit the JSON by hand; any tamper changes signingDigest and
+    invalidates every signature.

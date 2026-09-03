@@ -1,0 +1,68 @@
+- generic [ref=e1] [box=0,0,780,1688]:
+  - banner [ref=e2] [box=0,0,780,68]:
+    - generic [ref=e3] [box=14,13,255,38]:
+      - generic [ref=e4] [box=14,13,38,38]: T1
+      - generic [ref=e5] [box=64,16,205,32]:
+        - strong [ref=e6] [box=64,16,205,18]: Tier One Trading Platform
+        - generic [ref=e7] [box=64,34,205,14]: Multi-asset operations
+  - generic [ref=e8] [box=0,68,780,1620]:
+    - navigation "Trading workspaces" [ref=e9] [box=0,68,780,247]:
+      - button "01 Markets" [ref=e10] [cursor=pointer] [box=0,68,150,44]:
+        - generic [ref=e11] [box=20,84,12,12]: "01"
+        - text: Markets
+      - button "02 Orders" [ref=e12] [cursor=pointer] [box=150,68,150,44]:
+        - generic [ref=e13] [box=170,84,12,12]: "02"
+        - text: Orders
+      - button "03 Positions" [ref=e14] [cursor=pointer] [box=300,68,150,44]:
+        - generic [ref=e15] [box=320,84,12,12]: "03"
+        - text: Positions
+      - button "04 Risk" [ref=e16] [cursor=pointer] [box=450,68,150,44]:
+        - generic [ref=e17] [box=470,84,12,12]: "04"
+        - text: Risk
+      - button "05 Custody" [ref=e18] [cursor=pointer] [box=600,68,150,44]:
+        - generic [ref=e19] [box=620,84,12,12]: "05"
+        - text: Custody
+      - button "06 Tokenization" [ref=e20] [cursor=pointer] [box=750,68,150,44]:
+        - generic [ref=e21] [box=770,84,12,12]: "06"
+        - text: Tokenization
+      - button "07 Mint proposals" [ref=e22] [cursor=pointer] [box=900,68,150,44]:
+        - generic [ref=e23] [box=920,84,12,12]: "07"
+        - text: Mint proposals
+      - button "08 Settlement" [ref=e24] [cursor=pointer] [box=1050,68,150,44]:
+        - generic [ref=e25] [box=1070,84,12,12]: "08"
+        - text: Settlement
+      - button "09 Audit" [ref=e26] [cursor=pointer] [box=1200,68,150,44]:
+        - generic [ref=e27] [box=1220,84,12,12]: "09"
+        - text: Audit
+    - main [ref=e28] [box=0,315,780,1373]:
+      - generic [ref=e29] [box=31,345,718,50]:
+        - generic [ref=e30] [box=31,345,156,50]:
+          - paragraph [ref=e31] [box=31,345,156,12]: OMEGAFINAL / TIER ONE
+          - heading "Markets" [level=1] [ref=e32] [box=31,361,156,34]
+        - button "Refresh panel" [ref=e33] [cursor=pointer] [box=711,357,38,38]: ↻
+      - generic [ref=e34] [box=31,417,718,124]:
+        - generic [ref=e35] [box=33,419,357,60]:
+          - generic [ref=e36] [box=49,433,323,12]: Workspace
+          - strong [ref=e37] [box=49,449,323,16]: Durable operator writes
+        - generic [ref=e38] [box=390,419,357,60]:
+          - generic [ref=e39] [box=406,433,323,12]: Autonomous mint
+          - strong [ref=e40] [box=406,449,323,16]: Blocked
+        - generic [ref=e41] [box=33,479,357,60]:
+          - generic [ref=e42] [box=49,493,323,12]: External execution
+          - strong [ref=e43] [box=49,509,323,16]: BPM approval
+        - generic [ref=e44] [box=390,479,357,60]:
+          - generic [ref=e45] [box=406,493,325,12]: Correlation
+          - strong [ref=e46] [box=406,509,325,16]: 9694613f-9e07-4114-b77c-d6f52d8750db
+      - generic [ref=e47] [box=31,561,718,330]:
+        - strong [ref=e48] [box=325,688,131,22]: Panel unavailable
+        - paragraph [ref=e49] [box=213,726,356,22]: TIER_ONE_MARKET_DATA_URL_NOT_CONFIGURED
+      - generic [ref=e50] [box=31,911,718,576]:
+        - generic [ref=e51] [box=49,929,682,44]:
+          - generic [ref=e52] [box=49,929,148,44]
+          - button "New record" [ref=e55] [cursor=pointer] [box=631,934,100,34]
+        - generic [ref=e56] [box=49,991,682,90]: No active records
+        - generic [ref=e58] [box=49,1081,682,388]:
+          - generic [ref=e59] [box=49,1101,682,58]
+          - generic [ref=e61] [box=49,1173,682,58]
+          - generic [ref=e63] [box=49,1245,682,172]
+          - generic [ref=e65] [box=49,1431,682,38]

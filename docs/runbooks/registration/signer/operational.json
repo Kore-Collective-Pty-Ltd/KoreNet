@@ -1,0 +1,51 @@
+{
+  "message_type": "operational_authority_confirmation",
+  "access": {
+    "authorized_recipient": "Bryan Maiden",
+    "restriction": "Confidential – Authorized access only"
+  },
+  "content": {
+    "statement": "Full authority has been confirmed and operational status has been duly granted.",
+    "approval": {
+      "board_members": 5,
+      "status": "Unanimous Approval",
+      "structure_reviewed": true,
+      "foundational_elements_complete": true
+    },
+    "operational_status": {
+      "state": "Active",
+      "authority": "Clear and Unified",
+      "readiness": "Confirmed"
+    },
+    "documentation": [
+      "Board Resolution (executed)",
+      "Provisional Operational License (executed)",
+      "Meeting Minutes",
+      "Governance Package"
+    ]
+  },
+  "issued_by": {
+    "name": "Bryan Maiden",
+    "role": "On behalf of the Board of Directors",
+    "entity": "Kore Collective Pty Ltd",
+    "authorization_status": "Primary Signatory"
+  },
+  "timestamp": "2026-07-06"
+}
+{
+  "message_type": "sealed_operational_authority",
+  "security": {
+    "status": "ENCRYPTION_REQUIRED",
+    "intended_recipient": "Bryan Maiden",
+    "access_rule": "Decryptable only by the designated recipient",
+    "handling": "Do not open or distribute without authorization"
+  },
+  "payload": {
+    "statement": "Full authority has been confirmed and operational status has been granted.",
+    "board_status": "Unanimous (5/5)",
+    "operational_state": "Active",
+    "documentation_complete": true
+  },
+  "issued_by": "Board of Directors",
+  "date": "2026-07-06"
+}

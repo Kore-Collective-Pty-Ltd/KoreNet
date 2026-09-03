@@ -1,0 +1,80 @@
+- generic [ref=e2] [box=0,0,780,1688]:
+  - banner [ref=e3] [box=0,0,780,96]:
+    - generic [ref=e4] [box=16,0,748,92]:
+      - generic [ref=e5] [box=16,18,233,55]:
+        - generic [ref=e6] [box=16,18,233,17]: Internal operational platform
+        - heading "KCM2" [level=1] [ref=e7] [box=16,36,233,38]
+      - navigation "KCM2 navigation" [ref=e8] [box=337,35,427,22]:
+        - link "Overview" [ref=e9] [cursor=pointer] [box=337,35,64,22]:
+          - /url: /
+        - link "Cards" [ref=e10] [cursor=pointer] [box=416,35,38,22]:
+          - /url: /mycards
+        - link "Payments" [ref=e11] [cursor=pointer] [box=470,35,66,22]:
+          - /url: /payments
+        - link "Vaults" [ref=e12] [cursor=pointer] [box=552,35,41,22]:
+          - /url: /vaults
+        - link "Control Center" [ref=e13] [cursor=pointer] [box=609,35,99,22]:
+          - /url: /control-center
+        - link "KCM1" [ref=e14] [cursor=pointer] [box=724,35,40,22]:
+          - /url: https://kcm1.korenet.cloud
+  - main [ref=e15] [box=16,96,748,1142]:
+    - region "Card operations, controls and settlement evidence" [ref=e16] [box=16,128,748,204]:
+      - generic [ref=e17] [box=16,128,476,204]:
+        - generic [ref=e18] [box=16,128,476,17]: Command overview
+        - heading "Card operations, controls and settlement evidence" [level=2] [ref=e19] [box=16,151,476,123]
+        - paragraph [ref=e20] [box=16,286,476,47]: One operational view for card lifecycle workflows, authenticated payments, monitored data sources and governed recovery.
+      - generic [ref=e21] [box=524,128,240,155]:
+        - generic [ref=e22] [box=524,128,240,72]
+        - generic [ref=e25] [box=524,210,240,72]
+    - region "KCM2 workspaces" [ref=e28] [box=16,356,748,495]:
+      - link "Card operations Card portfolio Lifecycle, controls and card status" [ref=e29] [cursor=pointer] [box=18,358,372,122]:
+        - /url: /mycards
+        - generic [ref=e30] [box=34,385,340,17]: Card operations
+        - strong [ref=e31] [box=34,408,340,20]: Card portfolio
+        - generic [ref=e32] [box=34,434,340,19]: Lifecycle, controls and card status
+      - link "Payments Payment operations Authenticated human workflows" [ref=e33] [cursor=pointer] [box=391,358,372,122]:
+        - /url: /payments
+        - generic [ref=e34] [box=407,385,340,17]: Payments
+        - strong [ref=e35] [box=407,408,340,20]: Payment operations
+        - generic [ref=e36] [box=407,434,340,19]: Authenticated human workflows
+      - link "Custody Vault controls Asset and access evidence" [ref=e37] [cursor=pointer] [box=18,481,372,122]:
+        - /url: /vaults
+        - generic [ref=e38] [box=34,508,340,17]: Custody
+        - strong [ref=e39] [box=34,531,340,20]: Vault controls
+        - generic [ref=e40] [box=34,557,340,19]: Asset and access evidence
+      - link "Operations Control Center Fleet, topology and recovery proposals" [ref=e41] [cursor=pointer] [box=391,481,372,122]:
+        - /url: /control-center
+        - generic [ref=e42] [box=407,508,340,17]: Operations
+        - strong [ref=e43] [box=407,531,340,20]: Control Center
+        - generic [ref=e44] [box=407,557,340,19]: Fleet, topology and recovery proposals
+      - link "Orchestration Workflow status Correlated service operations" [ref=e45] [cursor=pointer] [box=18,604,372,122]:
+        - /url: /orchestration
+        - generic [ref=e46] [box=34,631,340,17]: Orchestration
+        - strong [ref=e47] [box=34,654,340,20]: Workflow status
+        - generic [ref=e48] [box=34,680,340,19]: Correlated service operations
+      - link "Post-trade Settlement evidence Status, receipts and exceptions" [ref=e49] [cursor=pointer] [box=391,604,372,122]:
+        - /url: /settlement
+        - generic [ref=e50] [box=407,631,340,17]: Post-trade
+        - strong [ref=e51] [box=407,654,340,20]: Settlement evidence
+        - generic [ref=e52] [box=407,680,340,19]: Status, receipts and exceptions
+      - link "Assurance Security controls Access and policy posture" [ref=e53] [cursor=pointer] [box=18,727,372,122]:
+        - /url: /security
+        - generic [ref=e54] [box=34,754,340,17]: Assurance
+        - strong [ref=e55] [box=34,777,340,20]: Security controls
+        - generic [ref=e56] [box=34,803,340,19]: Access and policy posture
+      - link "Audit Verification records Evidence and trace review" [ref=e57] [cursor=pointer] [box=391,727,372,122]:
+        - /url: /verifications
+        - generic [ref=e58] [box=407,754,340,17]: Audit
+        - strong [ref=e59] [box=407,777,340,20]: Verification records
+        - generic [ref=e60] [box=407,803,340,19]: Evidence and trace review
+    - region "Monitored data sources" [ref=e61] [box=16,875,748,299]:
+      - generic [ref=e62] [box=42,901,696,78]:
+        - generic [ref=e63] [box=42,901,342,78]
+        - link "Open control center" [ref=e66] [cursor=pointer] [box=591,929,147,23]:
+          - /url: /control-center
+      - article [ref=e76] [box=44,998,346,93]:
+        - strong [ref=e77] [box=60,1014,314,23]: Catalogue
+        - generic [ref=e78] [box=60,1037,314,19]: UNAVAILABLE
+        - generic [ref=e79] [box=60,1055,314,19]: Authenticated source evidence is unavailable
+      - paragraph [ref=e72] [box=42,1093,696,55]: Datasource catalogue unavailable. No operational values are inferred.
+  - contentinfo [ref=e73] [box=16,1238,748,70]: KCM2 Card Operations Platform

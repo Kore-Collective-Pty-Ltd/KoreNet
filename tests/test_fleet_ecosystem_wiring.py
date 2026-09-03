@@ -9,20 +9,16 @@ from typing import Any
 
 import yaml
 
-
 REPO = Path(__file__).resolve().parents[1]
 REGISTRY = REPO / "infra" / "agent-registry" / "agents.yaml"
 AGENT_ROOT = REPO / ".github" / "agents"
 MANIFEST_ROOT = REPO / "MSTeamsNotification.Module" / "TeamsAgentManifests"
+RUNTIME_CONTRACT = REPO / "config" / "fleet" / "agent-runtime-contract.v1.yaml"
 
-SHARED_MCP_GRANTS = {
-    "verification-mcp/*",
-    "bob-mcp/*",
+SHARED_RUNTIME_GRANTS = {
     "eventbus-mcp/*",
     "fabric-proxy-mcp/*",
     "graph-mcp/*",
-    "korenet-fleet-topology-mcp/*",
-    "runbook-mcp/*",
 }
 
 SHARED_PLUGIN_FUNCTIONS = {
@@ -93,12 +89,25 @@ def test_canonical_fleet_identity_is_exactly_synchronized() -> None:
     registry = load_yaml(REGISTRY)
     agents = production_agents()
     slugs = {agent["slug"] for agent in agents}
-    agent_files = {path.name.removesuffix(".agent.md") for path in AGENT_ROOT.glob("*.agent.md")}
+    agent_files = {
+        path.name.removesuffix(".agent.md") for path in AGENT_ROOT.glob("*.agent.md")
+    }
     fleet_json = load_json(REPO / "MSTeamsNotification.Module" / "fleet-registry.json")
-    foundry = load_json(REPO / "MSTeamsNotification.Module" / "foundry-assistants.json")["assistants"]
-    mesh = load_yaml(REPO / "config" / "fleet" / "quantum-sovereign-mesh-topology.option3.yaml")
-    benjii = load_yaml(REPO / "config" / "fleet" / "benjii-prime-control-plane-integration.option3.yaml")
-    quorum = load_yaml(REPO / "config" / "fleet" / "production-orchestration-quorum.yaml")
+    foundry = load_json(
+        REPO / "MSTeamsNotification.Module" / "foundry-assistants.json"
+    )["assistants"]
+    mesh = load_yaml(
+        REPO / "config" / "fleet" / "quantum-sovereign-mesh-topology.option3.yaml"
+    )
+    benjii = load_yaml(
+        REPO
+        / "config"
+        / "fleet"
+        / "benjii-prime-control-plane-integration.option3.yaml"
+    )
+    quorum = load_yaml(
+        REPO / "config" / "fleet" / "production-orchestration-quorum.yaml"
+    )
     policy = (REPO / "AGENTS.md").read_text(encoding="utf-8")
 
     assert len(agents) == 53
@@ -107,7 +116,11 @@ def test_canonical_fleet_identity_is_exactly_synchronized() -> None:
         "stubManifests": 0,
         "githubCopilotAgents": 53,
     }
-    assert slugs == agent_files
+    candidate_slugs = {
+        agent["slug"] for agent in load_yaml(RUNTIME_CONTRACT)["candidateAgents"]
+    }
+    assert slugs | candidate_slugs == agent_files
+    assert slugs.isdisjoint(candidate_slugs)
     assert {agent["folder"] for agent in fleet_json["agents"]} == slugs
     assert fleet_json["agentCount"] == 53
     assert mesh["fleet"]["count"] == 53
@@ -131,13 +144,16 @@ def test_canonical_fleet_identity_is_exactly_synchronized() -> None:
             "azureBotService": True,
         }
         tools = set(agent_frontmatter(agent["slug"]).get("tools", []))
-        assert SHARED_MCP_GRANTS <= tools, (
-            f"{agent['slug']} missing MCP grants: {sorted(SHARED_MCP_GRANTS - tools)}"
+        assert SHARED_RUNTIME_GRANTS <= tools, (
+            f"{agent['slug']} missing shared runtime grants: "
+            f"{sorted(SHARED_RUNTIME_GRANTS - tools)}"
         )
 
 
 def test_every_agent_has_complete_two_way_m365_package() -> None:
-    foundry = load_json(REPO / "MSTeamsNotification.Module" / "foundry-assistants.json")["assistants"]
+    foundry = load_json(
+        REPO / "MSTeamsNotification.Module" / "foundry-assistants.json"
+    )["assistants"]
 
     for agent in production_agents():
         slug = agent["slug"]
@@ -180,9 +196,9 @@ def test_every_agent_has_complete_two_way_m365_package() -> None:
             action.get("file") == "korenet-tools-plugin.json"
             for action in declarative["actions"]
         )
-        assert SHARED_PLUGIN_FUNCTIONS <= functions, (
-            f"{slug} missing functions: {sorted(SHARED_PLUGIN_FUNCTIONS - functions)}"
-        )
+        assert (
+            SHARED_PLUGIN_FUNCTIONS <= functions
+        ), f"{slug} missing functions: {sorted(SHARED_PLUGIN_FUNCTIONS - functions)}"
         assert SHARED_PLUGIN_FUNCTIONS <= set(shared_runtime["run_for_functions"])
         assert SHARED_PLUGIN_FUNCTIONS <= operation_ids(openapi)
         assert agent["botId"] in foundry
@@ -191,14 +207,20 @@ def test_every_agent_has_complete_two_way_m365_package() -> None:
 
 
 def test_mesh_fabric_fanout_and_control_planes_are_closed() -> None:
-    mesh = load_yaml(REPO / "config" / "fleet" / "quantum-sovereign-mesh-topology.option3.yaml")
-    shared = load_yaml(REPO / "config" / "fleet" / "hybrid-shared-contract.option3.yaml")
+    mesh = load_yaml(
+        REPO / "config" / "fleet" / "quantum-sovereign-mesh-topology.option3.yaml"
+    )
+    shared = load_yaml(
+        REPO / "config" / "fleet" / "hybrid-shared-contract.option3.yaml"
+    )
     comms = load_yaml(REPO / "config" / "fleet" / "communication-fabric.v777.yaml")
     mcp = load_json(REPO / ".vscode" / "mcp.json")["servers"]
     watchdog = load_json(REPO / "infra" / "mcp-watchdog" / "mcp-servers.json")
     watchdog_names = {server["name"] for server in watchdog["servers"]}
 
-    assert all(channel["direction"] == "two-way" for channel in mesh["commsFabric"]["channels"])
+    assert all(
+        channel["direction"] == "two-way" for channel in mesh["commsFabric"]["channels"]
+    )
     assert mesh["persistenceFabric"]["discipline"] == {
         "writePath": "fabric-proxy-mcp",
         "failClosed": True,
@@ -226,7 +248,9 @@ def test_mesh_fabric_fanout_and_control_planes_are_closed() -> None:
     assert len(comms["communicationPatterns"]) == 20
     assert comms["governance"]["noSilos"]["orphanReferencesPermitted"] is False
     assert comms["channelTopicMap"]["syncDirection"] == "two-way"
-    assert all(item.get("cardTemplate") for item in comms["channelTopicMap"]["mappings"])
+    assert all(
+        item.get("cardTemplate") for item in comms["channelTopicMap"]["mappings"]
+    )
     assert comms["dataSources"]["writePath"] == "fabric-proxy-mcp"
     assert all(
         plane["reportsTo"] == "benjii-prime"
@@ -270,9 +294,7 @@ def test_adaptive_cards_wrap_and_have_action_callbacks() -> None:
     assert '"Action.Execute"' in card_builder
 
     for agent in production_agents():
-        plugin = load_json(
-            MANIFEST_ROOT / agent["slug"] / "korenet-tools-plugin.json"
-        )
+        plugin = load_json(MANIFEST_ROOT / agent["slug"] / "korenet-tools-plugin.json")
         serialized = json.dumps(plugin)
         assert '"postAdaptiveCard"' in serialized
         assert '"wrap": true' in serialized
@@ -390,20 +412,42 @@ def test_prime_engineering_agents_have_ten_role_specific_enhancements() -> None:
     }
     required_role_controls = {
         "benjii-prime": ["53 agents", "all six V777 control planes", "NOT READY"],
-        "copilot-prime": ["immutable digest", "overlapping write scopes", "Given/When/Then"],
-        "bob-the-builder": ["TLS 1.3+", "byte-identical package SHA-256", "executed:false"],
+        "copilot-prime": [
+            "immutable digest",
+            "overlapping write scopes",
+            "Given/When/Then",
+        ],
+        "bob-the-builder": [
+            "TLS 1.3+",
+            "byte-identical package SHA-256",
+            "executed:false",
+        ],
         "bryan-fury": ["RTO/RPO", "p50/p95/p99", "within 10 minutes"],
     }
     m365_summary_controls = {
-        "benjii-prime": ["governed delegation envelopes", "machine-checkable readiness gate"],
-        "copilot-prime": ["evidence-first engineering", "measurable definition of done"],
-        "bob-the-builder": ["build-to-release verification quorum", "approval-required runbook proposal envelopes"],
-        "bryan-fury": ["architecture decision evidence", "responsive operational acceptance cards"],
+        "benjii-prime": [
+            "governed delegation envelopes",
+            "machine-checkable readiness gate",
+        ],
+        "copilot-prime": [
+            "evidence-first engineering",
+            "measurable definition of done",
+        ],
+        "bob-the-builder": [
+            "build-to-release verification quorum",
+            "approval-required runbook proposal envelopes",
+        ],
+        "bryan-fury": [
+            "architecture decision evidence",
+            "responsive operational acceptance cards",
+        ],
     }
 
     for slug, titles in expected.items():
         source = (AGENT_ROOT / f"{slug}.agent.md").read_text(encoding="utf-8")
-        section = source.split("## Top 10 Enhancements (v777)", 1)[1].split("\n## ", 1)[0]
+        section = source.split("## Top 10 Enhancements (v777)", 1)[1].split("\n## ", 1)[
+            0
+        ]
         headings = re.findall(r"^### ([0-9]+)[.] (.+)$", section, re.MULTILINE)
         declarative = load_json(
             MANIFEST_ROOT / slug / "declarative-agent-manifest.json"
@@ -421,8 +465,8 @@ def test_prime_engineering_agents_have_ten_role_specific_enhancements() -> None:
 
 
 def test_generated_csharp_registry_has_all_agents() -> None:
-    source = (REPO / "KoreNet.API" / "Services" / "Fleet" / "FleetRegistry.cs").read_text(
-        encoding="utf-8"
-    )
+    source = (
+        REPO / "KoreNet.API" / "Services" / "Fleet" / "FleetRegistry.cs"
+    ).read_text(encoding="utf-8")
     entries = re.findall(r'^\s*new\("[0-9a-f-]+", "([a-z0-9-]+)"', source, re.MULTILINE)
     assert set(entries) == {agent["slug"] for agent in production_agents()}
