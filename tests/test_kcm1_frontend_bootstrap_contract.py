@@ -8,6 +8,11 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "deploy" / "k8s" / "kcm1-frontend" / "deployment.yaml"
 INGRESS = ROOT / "deploy" / "k8s" / "ingress" / "korenet-kcm1.ingress.json"
 WORKFLOW = ROOT / ".github" / "workflows" / "kcm1-frontend-bootstrap.yml"
+DOCKERFILE = ROOT / "frontend" / "Dockerfile"
+KCM1_NGINX = ROOT / "frontend" / "nginx.kcm1.conf"
+APP = ROOT / "frontend" / "src" / "App.tsx"
+KCM1_DASHBOARD = ROOT / "frontend" / "src" / "components" / "Kcm1OperationsDashboard.tsx"
+BUILD_WORKFLOW = ROOT / ".github" / "workflows" / "kcm1-frontend-build.yml"
 
 
 def test_kcm1_manifest_is_digest_pinned_and_two_replica() -> None:
@@ -43,6 +48,45 @@ def test_kcm1_desired_ingress_targets_dedicated_service() -> None:
     backend = ingress["spec"]["rules"][0]["http"]["paths"][0]["backend"]["service"]
 
     assert backend == {"name": "kcm1-frontend", "port": {"number": 80}}
+
+
+def test_kcm1_image_selects_kcm_proxy_and_keeps_other_api_paths_closed() -> None:
+    dockerfile = DOCKERFILE.read_text(encoding="utf-8")
+    nginx = KCM1_NGINX.read_text(encoding="utf-8")
+
+    assert "ARG PORTAL_VARIANT=default" in dockerfile
+    assert 'if [ "$PORTAL_VARIANT" = "kcm1" ]' in dockerfile
+    assert "cp /tmp/nginx.kcm1.conf /etc/nginx/conf.d/default.conf" in dockerfile
+    assert "location = /api/korenet/orchestrator/kcm1-go-live/health" in nginx
+    assert "proxy_pass https://api.korenet.cloud;" in nginx
+    assert "location /api/" in nginx
+    assert "KCM1_DEPENDENCY_API_NOT_CONFIGURED" in nginx
+
+
+def test_kcm1_build_contains_the_complete_operational_route_surface() -> None:
+    app = APP.read_text(encoding="utf-8")
+    dashboard = KCM1_DASHBOARD.read_text(encoding="utf-8")
+    workflow = BUILD_WORKFLOW.read_text(encoding="utf-8")
+
+    for route in (
+        "/monetary-aggregates",
+        "/issuance-controls",
+        "/apex-operations",
+        "/payroll-readiness",
+    ):
+        assert f'path="{route}"' in app
+
+    for marker in (
+        "Monetary operations, treasury and workforce control",
+        "M0-M4 aggregate register",
+        "Mint, burn and tokenization proposals",
+        "Apex Elite operational catalogue",
+        "CryptoHost operations",
+        "Liquidity and positions",
+        "Approvals and audit",
+    ):
+        assert marker in dashboard
+        assert marker in workflow
 
 
 def test_kcm1_bootstrap_is_hash_bound_pnr_gated_and_rolls_back() -> None:

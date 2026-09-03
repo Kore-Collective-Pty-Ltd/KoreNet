@@ -2247,14 +2247,15 @@ class TestRailDispatcher:
         health = dispatcher.health_check()
         assert health["initialized"]
         # Connectors load from SA_BANK_REGISTRY + INTERNATIONAL_BANK_REGISTRY plus
-        # explicit sovereign rails; the total grows as those registries expand, so
-        # assert the stable invariants instead of a brittle hardcoded count: every
-        # registry bank is wired, and all but the single fail-gated connector come
-        # up connected.
+        # explicit sovereign rails. External providers without credentials remain
+        # registered but disconnected rather than using sovereign fallbacks.
         assert health["total_connectors"] >= len(SA_BANK_REGISTRY) + len(
             INTERNATIONAL_BANK_REGISTRY
         )
-        assert health["connected_connectors"] == health["total_connectors"] - 1
+        euroclear = health["connectors"]["MGTCBEBEECL"]
+        assert euroclear["connected"] is False
+        assert euroclear["connectivity_status"] == "BLOCKED_AUTH_OR_TRANSPORT"
+        assert health["connected_connectors"] < health["total_connectors"]
 
     def test_sa_bank_registry(self):
         assert "SBZAZAJJ" in SA_BANK_REGISTRY

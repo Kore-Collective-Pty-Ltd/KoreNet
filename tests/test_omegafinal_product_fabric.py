@@ -43,7 +43,7 @@ def test_complete_product_fabric_validates() -> None:
         "toggles": 34,
         "trunks": 8,
         "clientSurfaces": 4,
-        "integrations": 23,
+        "integrations": 24,
         "serviceReferences": 21,
         "observedSoftware": {
             "workloads": 1573,
@@ -76,6 +76,70 @@ def test_human_ui_controls_use_rbac_or_bpm() -> None:
     assert modes == {"STATUS", "HUMAN_RBAC", "BPM_APPROVAL"}
 
 
+def test_requested_operator_plane_is_human_only() -> None:
+    document = _contract()
+    assert document["governance"]["operatorAuthority"] == {
+        "mode": "HUMAN_ONLY",
+        "sovereigntyTier": "QUANTUM_MASTER_SOVEREIGN",
+        "humanAuthentication": "ENTRA_RBAC",
+        "financialApproval": "BPM_MAKER_CHECKER",
+        "aiOperationalAuthority": "NONE",
+        "aiWriteAccess": False,
+        "aiApprovalParticipation": False,
+        "aiExecutionAccess": False,
+    }
+    plane = document["sharedIntegration"]["humanOperatorPlane"]
+    assert set(plane["products"]) == {
+        "kcm1",
+        "kcm2",
+        "crm",
+        "treasury",
+        "settlement",
+        "compliance-security",
+    }
+    assert set(plane["capabilities"]) == {
+        "rails",
+        "corridors",
+        "toggles",
+        "control-panes",
+    }
+    assert plane["aiActionDisposition"] == "DENY"
+    for key in plane["products"]:
+        product = _product(document, key)
+        for toggle in product["toggles"]:
+            if toggle["mode"] != "STATUS":
+                assert toggle["autonomous"] is False
+
+
+def test_ai_authority_drift_fails_closed() -> None:
+    document = _contract()
+    document["governance"]["operatorAuthority"]["aiWriteAccess"] = True
+    with pytest.raises(ValueError, match="human-only"):
+        verifier.validate(REPO_ROOT, document)
+
+
+def test_euroclear_autonomy_or_false_truth_drift_fails_closed() -> None:
+    document = _contract()
+    euroclear = next(
+        item
+        for item in document["integrationCatalog"]["providersAndDomains"]
+        if item["key"] == "euroclear"
+    )
+    euroclear["autonomyScope"]["settlementExecution"] = True
+    with pytest.raises(ValueError, match="non-executing"):
+        verifier.validate(REPO_ROOT, document)
+
+    document = _contract()
+    euroclear = next(
+        item
+        for item in document["integrationCatalog"]["providersAndDomains"]
+        if item["key"] == "euroclear"
+    )
+    euroclear["externalTruthPolicy"] = "INTERNAL_REPORT_ACCEPTED"
+    with pytest.raises(ValueError, match="external truth policy"):
+        verifier.validate(REPO_ROOT, document)
+
+
 def test_tier_one_trading_is_multi_asset_and_bpm_controlled() -> None:
     trading = _product(_contract(), "tier-one-trading")
     assert {
@@ -103,7 +167,7 @@ def test_regulatory_and_provider_catalog_is_evidence_linked() -> None:
         for section in ("regulators", "paymentInfrastructure", "providersAndDomains")
         for item in catalog[section]
     }
-    assert len(entries) == 23
+    assert len(entries) == 24
     assert entries["bankservafrica"]["deploymentRef"] == (
         "korenet/korenet-akskoreneet-bankserv-sa"
     )
@@ -115,6 +179,21 @@ def test_regulatory_and_provider_catalog_is_evidence_linked() -> None:
     assert entries["wells-fargo"]["maturity"] == "BLOCKED_EVIDENCE_INTEGRITY"
     assert entries["ebury"]["maturity"] == "BLOCKED_NO_CONNECTOR"
     assert entries["clearbank"]["maturity"] == "BLOCKED_NO_CONNECTOR"
+    assert entries["euroclear"]["maturity"] == "BLOCKED_EVIDENCE_INTEGRITY"
+    assert entries["euroclear"]["operatorMode"] == "HUMAN_ONLY"
+    assert entries["euroclear"]["executionMode"] == "BPM_APPROVAL"
+    assert entries["euroclear"]["autonomous"] is True
+    assert entries["euroclear"]["autonomyScope"] == {
+        "observability": True,
+        "statusPolling": True,
+        "evidenceCapture": True,
+        "anomalyDetection": True,
+        "reconciliationProposals": True,
+        "instructionSubmission": False,
+        "approvalParticipation": False,
+        "settlementExecution": False,
+        "custodyTruthPromotion": False,
+    }
     for entry in entries.values():
         if entry["maturity"] != "DEPLOYED_INTERNAL":
             assert entry["blockingGaps"]

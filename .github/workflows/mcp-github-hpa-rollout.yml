@@ -1,0 +1,145 @@
+name: GitHub MCP HPA Rollout
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmationPhrase:
+        description: Exact GitHub MCP HPA rollout confirmation phrase
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  NAMESPACE: korenet-copilot
+  DEPLOYMENT: mcp-github
+  HPA: mcp-github
+  MANIFEST: deploy/k8s/mcp-github/hpa.yaml
+  EXPECTED_MANIFEST_SHA256: f55f5fd6be4968456a881d7ccc16946694716fa094eb0351bd683035c02f7a93
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-MCP-GITHUB-HPA-ROLLOUT-001'
+
+jobs:
+  rollout:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate confirmation and reviewed manifest
+        shell: bash
+        env:
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          set -euo pipefail
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          test -f "${MANIFEST}"
+          echo "${EXPECTED_MANIFEST_SHA256}  ${MANIFEST}" | sha256sum --check --strict
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Get AKS credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          az aks get-credentials \
+            --resource-group "${RESOURCE_GROUP}" \
+            --name "${AKS_CLUSTER}" \
+            --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+
+      - name: Verify PNR armed and kill-switch clear
+        shell: bash
+        env:
+          PNR_PREFLIGHT_URL: http://127.0.0.1:28080
+          PNR_PREFLIGHT_DISABLED: 'false'
+        run: |
+          set -euo pipefail
+          PNR_PORT_FORWARD_LOG="${RUNNER_TEMP}/pnr-port-forward.log"
+          kubectl -n korenet port-forward service/koreops-pnr 28080:8080 \
+            >"${PNR_PORT_FORWARD_LOG}" 2>&1 &
+          PNR_PORT_FORWARD_PID=$!
+          trap 'kill "${PNR_PORT_FORWARD_PID}" 2>/dev/null || true' EXIT
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if python -c 'import socket; s=socket.create_connection(("127.0.0.1", 28080), 1); s.close()' 2>/dev/null; then
+              break
+            fi
+            kill -0 "${PNR_PORT_FORWARD_PID}" 2>/dev/null
+            test "${attempt}" != "10"
+            sleep 1
+          done
+          PNR_PREFLIGHT_TOKEN="$(kubectl -n "${NAMESPACE}" get secret pnr-ops-auth \
+            -o jsonpath='{.data.SENTINEL_BEARER}' | base64 --decode)"
+          test -n "${PNR_PREFLIGHT_TOKEN}"
+          echo "::add-mask::${PNR_PREFLIGHT_TOKEN}"
+          export PNR_PREFLIGHT_TOKEN
+          python - <<'PY'
+          from Scripts.pnr_preflight_check import check_pnr_preflight
+
+          result = check_pnr_preflight()
+          raise SystemExit(0 if result.get("allowed") is True else 1)
+          PY
+
+      - name: Apply and verify GitHub MCP autoscaling
+        shell: bash
+        run: |
+          set -euo pipefail
+          PREVIOUS_HPA="${RUNNER_TEMP}/mcp-github-hpa.previous.json"
+          HAD_HPA=false
+          if kubectl -n "${NAMESPACE}" get hpa "${HPA}" -o json >"${PREVIOUS_HPA}" 2>/dev/null; then
+            HAD_HPA=true
+          fi
+          rollback() {
+            if [ "${HAD_HPA}" = true ]; then
+              kubectl apply -f "${PREVIOUS_HPA}" || true
+            else
+              kubectl -n "${NAMESPACE}" delete hpa "${HPA}" --ignore-not-found || true
+            fi
+          }
+          trap rollback ERR
+
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}')" = "100m"
+          kubectl top pod -n "${NAMESPACE}" -l app=mcp-github --no-headers >/dev/null
+          kubectl apply --dry-run=server -f "${MANIFEST}" -o name
+          kubectl apply -f "${MANIFEST}"
+
+          test "$(kubectl -n "${NAMESPACE}" get hpa "${HPA}" -o jsonpath='{.spec.minReplicas}')" = "2"
+          test "$(kubectl -n "${NAMESPACE}" get hpa "${HPA}" -o jsonpath='{.spec.maxReplicas}')" = "6"
+          test "$(kubectl -n "${NAMESPACE}" get hpa "${HPA}" -o jsonpath='{.spec.scaleTargetRef.name}')" = "${DEPLOYMENT}"
+          test "$(kubectl -n "${NAMESPACE}" get hpa "${HPA}" -o jsonpath='{.spec.metrics[0].resource.target.averageUtilization}')" = "70"
+          kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=300s
+
+          for attempt in $(seq 1 30); do
+            desired="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.replicas}')"
+            ready="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.status.readyReplicas}')"
+            able="$(kubectl -n "${NAMESPACE}" get hpa "${HPA}" -o jsonpath='{.status.conditions[?(@.type=="AbleToScale")].status}')"
+            active="$(kubectl -n "${NAMESPACE}" get hpa "${HPA}" -o jsonpath='{.status.conditions[?(@.type=="ScalingActive")].status}')"
+            if [ "${desired}" -ge 2 ] && [ "${ready:-0}" -eq "${desired}" ] && [ "${able}" = "True" ] && [ "${active}" = "True" ]; then
+              break
+            fi
+            test "${attempt}" != "30"
+            sleep 10
+          done
+
+          for pod in $(kubectl -n "${NAMESPACE}" get pods -l app=mcp-github -o name); do
+            kubectl -n "${NAMESPACE}" exec "${pod}" -- node -e '
+              fetch("http://127.0.0.1:8080/readyz")
+                .then(async response => ({ status: response.status, body: await response.json() }))
+                .then(({ status, body }) => {
+                  if (status !== 200 || body.status !== "ready" || body.githubAppAuthenticated !== true) process.exit(1);
+                })
+                .catch(() => process.exit(1));'
+          done
+          trap - ERR
