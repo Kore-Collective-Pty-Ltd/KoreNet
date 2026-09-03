@@ -67,9 +67,9 @@ def test_guard_precedes_success_reporting(method: str, success_event: str) -> No
     body = _method_body(_source(), method)
     guard_at = body.index(GUARD)
     success_at = body.index(f'_auditTrail.LogAsync("{success_event}"')
-    assert guard_at < success_at, (
-        f"{method} records {success_event} before verifying the anchor"
-    )
+    assert (
+        guard_at < success_at
+    ), f"{method} records {success_event} before verifying the anchor"
 
 
 @pytest.mark.parametrize("method", sorted(STATE_CHANGING_OPERATIONS))
@@ -77,9 +77,9 @@ def test_guard_precedes_broadcast(method: str) -> None:
     body = _method_body(_source(), method)
     if "BroadcastAsync" not in body:
         pytest.skip(f"{method} does not broadcast")
-    assert body.index(GUARD) < body.index("BroadcastAsync"), (
-        f"{method} broadcasts an unacknowledged anchor"
-    )
+    assert body.index(GUARD) < body.index(
+        "BroadcastAsync"
+    ), f"{method} broadcasts an unacknowledged anchor"
 
 
 def test_unacknowledged_anchor_is_reported_as_failure() -> None:
