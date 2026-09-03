@@ -1,0 +1,23 @@
+# Genesis Block 07 Service. Previously untracked and live-only.
+# grpc must target 50051: Program.cs binds 8080 as Http1 and 50051 as Http2,
+# so pointing grpc at 8080 makes every gRPC call time out.
+apiVersion: v1
+kind: Service
+metadata:
+  name: genesisblock07
+  namespace: default
+  labels:
+    app: genesisblock07
+spec:
+  type: ClusterIP
+  selector:
+    app: genesisblock07
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
+    - name: grpc
+      port: 50051
+      targetPort: 50051
+      protocol: TCP
