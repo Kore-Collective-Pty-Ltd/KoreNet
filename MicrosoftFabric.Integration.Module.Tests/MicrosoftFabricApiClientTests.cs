@@ -22,9 +22,9 @@ public sealed class MicrosoftFabricApiClientTests
                 "capacityId":"b580ed50-b31f-4401-8ab6-a14510f65b4c","capacityRegion":"South Africa North",
                 "capacityAssignmentProgress":"Completed"}
                 """),
-            "/v1/capacities" => Json("""
-                {"value":[{"id":"b580ed50-b31f-4401-8ab6-a14510f65b4c","displayName":"korenetfabric01",
-                "sku":"F2","region":"South Africa North","state":"Active"}]}
+            "/v1/capacities/" + CapacityId => Json("""
+                {"id":"b580ed50-b31f-4401-8ab6-a14510f65b4c","displayName":"korenetfabric01",
+                "sku":"F2","region":"South Africa North","state":"Active"}
                 """),
             "/v1/workspaces/" + WorkspaceId + "/items" => Json("""
                 {"value":[{"id":"751692aa-538d-4d4d-83da-84c00e47f016","displayName":"KoreNetLakehouse",
@@ -60,15 +60,22 @@ public sealed class MicrosoftFabricApiClientTests
     }
 
     [Fact]
-    public async Task FailsWhenConfiguredCapacityIsNotVisible()
+    public async Task ReadsOnlyTheConfiguredCapacity()
     {
-        var handler = new RoutingHandler(_ => Json("""{"value":[]}"""));
+        var handler = new RoutingHandler(request =>
+            request.RequestUri!.PathAndQuery == "/v1/capacities/" + CapacityId
+                ? Json("""
+                    {"id":"b580ed50-b31f-4401-8ab6-a14510f65b4c","displayName":"korenetfabric01",
+                    "sku":"F2","region":"South Africa North","state":"Active"}
+                    """)
+                : new HttpResponseMessage(HttpStatusCode.NotFound));
         var client = CreateClient(handler);
 
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => client.GetCapacityAsync());
+        var capacity = await client.GetCapacityAsync();
 
-        Assert.Contains("capacity is not visible", error.Message);
+        Assert.Equal(CapacityId, capacity.Id);
+        Assert.Single(handler.Requests);
+        Assert.Equal("/v1/capacities/" + CapacityId, handler.Requests[0].Path);
     }
 
     private static MicrosoftFabricApiClient CreateClient(HttpMessageHandler handler)

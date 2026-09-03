@@ -112,3 +112,12 @@ Tools/runbook-executor/tmp/*.json
 *.pfx.b64
 *.p12.b64
 *.pem.b64
+# Decoded Kubernetes rollback snapshots - carry plaintext env values (e.g. AUTH_SESSION_SECRET)
+_rollback/
+
+# Transient agent/session workspaces created at the repo root (multi-GB, never source of truth)
+.tmp-*/
+.artifacts/
+
+# Generated unified-account evidence packs (regenerable from the database)
+deliverables/unified-account-view/

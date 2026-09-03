@@ -48,135 +48,24 @@ namespace KoreNet.API.Controllers
         /// Register a new instrument (NCD, bond, etc.) with CoreLedger
         /// </summary>
         [HttpPost("register-instrument")]
-        [AllowAnonymous]
-        public async Task<IActionResult> RegisterInstrument([FromBody] InstrumentRegistrationRequest request)
+        [Authorize]
+        public Task<IActionResult> RegisterInstrument([FromBody] InstrumentRegistrationRequest request)
         {
-            try
-            {
-                _logger.LogInformation("Registering instrument: {InstrumentType} - {InstrumentId}", 
-                    request.InstrumentType, request.InstrumentId);
+            _logger.LogInformation("Registering instrument: {InstrumentType} - {InstrumentId}",
+                request.InstrumentType, request.InstrumentId);
 
-                // Generate CoreLedger instrument ID if not provided
-                var instrumentId = request.InstrumentId ?? 
-                    $"CL-{request.InstrumentType?.ToUpper() ?? "INST"}-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-                // Compute anchor hash for the instrument
-                var anchorData = $"{instrumentId}|{request.Issuer}|{request.Holder}|{request.PrincipalAmount}|{request.Currency}|{DateTime.UtcNow:O}";
-                var anchorHash = ComputeSHA256Hash(anchorData);
-
-                // Create instrument record
-                var instrument = new CoreLedgerInstrument
-                {
-                    InstrumentId = instrumentId,
-                    InstrumentType = request.InstrumentType ?? "NCD",
-                    Issuer = request.Issuer,
-                    IssuerSwift = request.IssuerSwift,
-                    Holder = request.Holder,
-                    HolderRegistration = request.HolderRegistration,
-                    PrincipalAmount = request.PrincipalAmount,
-                    Currency = request.Currency ?? "EUR",
-                    TermYears = request.TermYears,
-                    IssueDate = request.IssueDate ?? DateTime.UtcNow,
-                    MaturityDate = request.MaturityDate ?? DateTime.UtcNow.AddYears(request.TermYears),
-                    InterestRate = request.InterestRate,
-                    SourceVaultId = request.SourceVaultId,
-                    CertificateNumber = request.CertificateNumber,
-                    RegisteredBy = request.RegisteredBy,
-                    RegisteredAt = DateTime.UtcNow,
-                    AnchorHash = anchorHash,
-                    Status = "REGISTERED"
-                };
-
-                // Log to audit trail
-                var auditDetails = new
-                {
-                    instrumentId,
-                    instrumentType = instrument.InstrumentType,
-                    issuer = instrument.Issuer,
-                    holder = instrument.Holder,
-                    principalAmount = instrument.PrincipalAmount,
-                    currency = instrument.Currency,
-                    anchorHash,
-                    registeredAt = instrument.RegisteredAt
-                };
-
-                await _auditTrail.LogAsync("CoreLedgerInstrumentRegistered", auditDetails);
-
-                _dbContext.AuditEvents.Add(new AuditEventEntity
-                {
-                    Id = Guid.NewGuid(),
-                    EventType = "CoreLedgerInstrumentRegistered",
-                    EntityId = instrumentId,
-                    EntityType = "Instrument",
-                    Action = "Register",
-                    DetailsJson = JsonSerializer.Serialize(auditDetails),
-                    Timestamp = DateTime.UtcNow
-                });
-                await _dbContext.SaveChangesAsync();
-
-                _logger.LogInformation("Instrument registered successfully: {InstrumentId} with anchor hash {AnchorHash}", 
-                    instrumentId, anchorHash);
-
-                return Created($"/api/CoreLedger/instruments/{instrumentId}", new
-                {
-                    success = true,
-                    instrumentId,
-                    instrumentType = instrument.InstrumentType,
-                    issuer = instrument.Issuer,
-                    holder = instrument.Holder,
-                    principalAmount = instrument.PrincipalAmount,
-                    currency = instrument.Currency,
-                    termYears = instrument.TermYears,
-                    issueDate = instrument.IssueDate?.ToString("yyyy-MM-dd"),
-                    maturityDate = instrument.MaturityDate?.ToString("yyyy-MM-dd"),
-                    interestRate = instrument.InterestRate,
-                    anchorHash,
-                    status = "REGISTERED",
-                    registeredAt = instrument.RegisteredAt.ToString("O"),
-                    message = "Instrument successfully registered with CoreLedger"
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error registering instrument");
-                throw;
-            }
+            return ProductionEndpointHelper.ResolveAsync(this, "coreledger/register-instrument", request);
         }
+
         /// <summary>
         /// Get instrument details by ID
         /// </summary>
         [HttpGet("instruments/{instrumentId}")]
-        [AllowAnonymous]
-        public async Task<IActionResult> GetInstrument(string instrumentId)
+        [Authorize]
+        public Task<IActionResult> GetInstrument(string instrumentId)
         {
-            try
-            {
-                // Build a JSON key-value fragment to match exactly, avoiding false-positive substring hits.
-                // The audit DetailsJson is serialised as {"instrumentId":"<value>",...} so we look
-                // for the quoted key/value pair rather than a bare substring.
-                var needle = $"\"instrumentId\":\"{instrumentId}\"";
-                var auditRecord = await _dbContext.AuditEvents
-                    .Where(a => a.EventType == "CoreLedgerInstrumentRegistered" && a.DetailsJson!.Contains(needle))
-                    .OrderByDescending(a => a.Timestamp)
-                    .FirstOrDefaultAsync();
-
-                if (auditRecord == null)
-                    return NotFound(new { success = false, instrumentId, error = "Instrument not found in CoreLedger" });
-
-                return Ok(new
-                {
-                    success = true,
-                    instrumentId,
-                    status = "REGISTERED",
-                    registeredAt = auditRecord.Timestamp,
-                    details = auditRecord.DetailsJson
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error getting instrument {InstrumentId}", instrumentId);
-                throw;
-            }
+            _logger.LogInformation("Retrieving CoreLedger instrument {InstrumentId}", instrumentId);
+            return ProductionEndpointHelper.ResolveAsync(this, "coreledger/instruments/get", new { instrumentId });
         }
         /// <summary>
         /// Health check for CoreLedger service
@@ -216,7 +105,48 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("progression")]
-        public async Task<IActionResult> GetLedgerProgression() => Ok(new { success = true, progression = new { visible = 0, dependable = 0, available = 0, spendable = 0, held = 0, rejected = 0 }, pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", statusFilter = new { coreStatus = new[] { "POSTED", "SETTLED" }, koreStatus = new[] { "SYNCED", "ANCHORED", "VERIFIED" } }, timestamp = DateTime.UtcNow.ToString("O") });
+        [Authorize]
+        public async Task<IActionResult> GetLedgerProgression()
+        {
+            var statuses = await _dbContext.PaymentStatusViews
+                .AsNoTracking()
+                .Select(payment => new
+                {
+                    payment.CurrentState,
+                    payment.VisibilityState,
+                    payment.CustomerVisible,
+                    payment.FundsAvailable,
+                    payment.IsFrozen
+                })
+                .ToListAsync();
+
+            var terminalFailureStates = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "REJECTED", "RETURNED", "FAILED", "BLOCKED", "IMPAIRED"
+            };
+
+            return Ok(new
+            {
+                success = true,
+                source = "payment_status_view",
+                totalPayments = statuses.Count,
+                progression = new
+                {
+                    visible = statuses.Count(payment => payment.CustomerVisible ||
+                        string.Equals(payment.VisibilityState, "VISIBLE", StringComparison.OrdinalIgnoreCase)),
+                    dependable = (int?)null,
+                    available = statuses.Count(payment => payment.FundsAvailable),
+                    spendable = statuses.Count(payment =>
+                        string.Equals(payment.CurrentState, "SPENDABLE", StringComparison.OrdinalIgnoreCase)),
+                    held = statuses.Count(payment => payment.IsFrozen ||
+                        string.Equals(payment.VisibilityState, "HELD_POST_CREDIT", StringComparison.OrdinalIgnoreCase)),
+                    rejected = statuses.Count(payment => terminalFailureStates.Contains(payment.CurrentState))
+                },
+                dependableEvidenceAvailable = false,
+                dependableEvidenceUnavailableReason = "The payment status projection does not persist a dependable state.",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
         /// <summary>
         /// Get Bonds Tracking.
         /// </summary>
@@ -226,7 +156,43 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("bonds-tracking")]
-        public async Task<IActionResult> GetBondsTracking() => Ok(new { success = true, activeBonds = 0, maturedBonds = 0, totalFaceValue = 0m, totalCouponsOutstanding = 0m, timestamp = DateTime.UtcNow.ToString("O") });
+        [Authorize]
+        public async Task<IActionResult> GetBondsTracking()
+        {
+            var now = DateTime.UtcNow;
+            var bonds = await _dbContext.BondRecords
+                .AsNoTracking()
+                .Select(bond => new
+                {
+                    bond.IsActive,
+                    bond.MaturityDate,
+                    bond.FaceValue,
+                    bond.Currency,
+                    bond.Status
+                })
+                .ToListAsync();
+
+            var active = bonds
+                .Where(bond => bond.IsActive && bond.MaturityDate >= now)
+                .ToList();
+            var maturedCount = bonds.Count(bond =>
+                bond.MaturityDate < now || string.Equals(bond.Status, "MATURED", StringComparison.OrdinalIgnoreCase));
+            var activeFaceValueByCurrency = active
+                .GroupBy(bond => bond.Currency, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(group => group.Key, group => group.Sum(bond => bond.FaceValue), StringComparer.OrdinalIgnoreCase);
+
+            return Ok(new
+            {
+                success = true,
+                source = "bond_records",
+                activeBonds = active.Count,
+                maturedBonds = maturedCount,
+                activeFaceValueByCurrency,
+                couponExposureAvailable = false,
+                couponExposureUnavailableReason = "Coupon schedules are not persisted in the bond record schema.",
+                timestamp = now.ToString("O")
+            });
+        }
         /// <summary>
         /// Get NCD Tracking.
         /// </summary>
@@ -321,14 +287,11 @@ namespace KoreNet.API.Controllers
                 }
             }
 
-            return Ok(new
+            return StatusCode(503, new
             {
-                success = true,
-                source = "none",
-                activeNCDs = 0,
-                maturedNCDs = 0,
-                totalFaceValue = 0m,
-                averageInterestRate = 0m,
+                success = false,
+                error = "ncd_source_unavailable",
+                message = "No NCD records or ISIN registry are available; NCD exposure cannot be reported.",
                 timestamp = now.ToString("O")
             });
         }
@@ -342,21 +305,46 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
+        public async Task<IActionResult> LickAuthenticate([FromBody] LickAuthRequest request, CancellationToken ct = default)
         {
+            if (string.IsNullOrWhiteSpace(request.SignerId) ||
+                string.IsNullOrWhiteSpace(request.Payload) ||
+                string.IsNullOrWhiteSpace(request.Signature))
+            {
+                return BadRequest(new
+                {
+                    authenticated = false,
+                    error = "lick_proof_required",
+                    message = "SignerId, payload, and signature are required."
+                });
+            }
+
             try
             {
-                var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
-                var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "CoreLedger-sovereign", ct);
-                var keyRotation = await _lickService.RotateLickKeysAsync("CoreLedger", ct);
+                var validation = await _lickService.ValidateLickSignatureAsync(
+                    request.Payload!,
+                    request.Signature!,
+                    request.SignerId,
+                    ct);
+
+                if (!validation.IsValid)
+                {
+                    return Unauthorized(new
+                    {
+                        authenticated = false,
+                        error = "invalid_lick_signature",
+                        signerId = request.SignerId,
+                        service = "CoreLedger"
+                    });
+                }
+
                 return Ok(new
                 {
                     authenticated = true,
-                    variants = UniversalLickService.SupportedVariants.Count,
-                    signature = lickResult.Signature,
-                    signerId = lickResult.SignerId,
-                    algorithm = lickResult.SignatureAlgorithm,
-                    keyRotated = keyRotation.Success,
+                    signerId = validation.SignerId,
+                    validationMethod = validation.ValidationMethod,
+                    complianceLevel = validation.ComplianceLevel,
+                    validatedAt = validation.ValidatedAt,
                     service = "CoreLedger",
                     timestamp = DateTime.UtcNow
                 });
@@ -364,7 +352,12 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CoreLedger LICK authenticate failed");
-                return StatusCode(500, new { success = false, error = "lick_authenticate_failed", message = ex.Message });
+                return StatusCode(503, new
+                {
+                    authenticated = false,
+                    error = "lick_verifier_unavailable",
+                    message = "LICK verification is temporarily unavailable."
+                });
             }
         }
         /// <summary>
@@ -384,13 +377,13 @@ namespace KoreNet.API.Controllers
                 var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
                 return Ok(new
                 {
-                    visible = true,
+                    source = "visibility_dashboard",
                     modes = UniversalVisibilityService.SupportedModes.Count,
-                    apoState = "SPENDABLE",
-                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
                     systemHealth = dashboard.SystemHealth.OverallHealth,
                     activeAlerts = dashboard.ActiveAlerts.Count,
                     escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                    apoStateAsserted = false,
+                    apoStateUnavailableReason = "The visibility dashboard reports system health only and does not establish per-payment APO state.",
                     service = "CoreLedger",
                     timestamp = DateTime.UtcNow
                 });

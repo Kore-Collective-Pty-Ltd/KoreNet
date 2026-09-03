@@ -16,7 +16,7 @@ namespace KoreNet.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/sovereign/signoff")]
-[AllowAnonymous]
+[Authorize]
 public class SovereignSignoffOverrideController : ControllerBase
 {
     private readonly ISovereignStackOverrideService _sovereignOverride;

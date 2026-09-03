@@ -13,8 +13,44 @@ type OperationalPanel = {
   label: string;
   domain: string;
   description: string;
-  source: string;
   href?: string;
+};
+
+type TradingReadiness = {
+  configuredPanels?: string[];
+};
+
+type DataSourceState = {
+  id: string;
+  name: string;
+  domain: string;
+  required: boolean;
+  state: 'ACTIVE' | 'UNAVAILABLE';
+  statusCode: number;
+};
+
+type MonetaryAggregateState = {
+  code: string;
+  state: string;
+  valueProvided: boolean;
+  sourceIds: string[];
+};
+
+type DataSourceCatalog = {
+  observedAtUtc?: string;
+  sources?: DataSourceState[];
+  monetaryAggregates?: MonetaryAggregateState[];
+  allRequiredActive?: boolean;
+};
+
+type ProjectInventory = {
+  dataSources?: Array<{
+    key: string;
+    name: string;
+    domain: string;
+    screenUrl?: string;
+    signals: Array<{ type: string; url: string }>;
+  }>;
 };
 
 const AGGREGATES = [
@@ -25,18 +61,30 @@ const AGGREGATES = [
   { code: 'M4', label: 'Broad liquidity and market instruments' },
 ] as const;
 
+const safeExternalUrl = (value?: string) => {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 const OPERATIONAL_PANELS: OperationalPanel[] = [
-  { id: 'markets', label: 'Markets', domain: 'Trading', description: 'Market data and instrument discovery.', source: 'Trading markets node', href: '/api/trading/panels/markets' },
-  { id: 'signals', label: 'Signals', domain: 'Observability', description: 'Verified operational and market signal records.', source: 'Trading signals node', href: '/api/trading/panels/signals' },
-  { id: 'trunks', label: 'Trunks', domain: 'Connectivity', description: 'Read-only transport and route health.', source: 'Trading trunks node', href: '/api/trading/panels/trunks' },
-  { id: 'lights', label: 'Lights', domain: 'Observability', description: 'Service-state indicators derived from verified health evidence.', source: 'Trading lights node', href: '/api/trading/panels/lights' },
-  { id: 'nodes', label: 'Nodes', domain: 'Operations', description: 'Configured KCM2 datasource nodes and their health evidence.', source: 'KCM2 datasource catalogue', href: '/api/kcm2/api/bff/orchestration/data-sources' },
-  { id: 'supernodes', label: 'Supernodes', domain: 'Network', description: 'Read-only supernode topology and availability.', source: 'KCM2 orchestration node', href: '/api/kcm2/api/bff/orchestration/capabilities' },
-  { id: 'minting', label: 'Minting', domain: 'Issuance', description: 'Maker-checker mint proposal intake.', source: 'Approvals service', href: '/issuance-controls' },
-  { id: 'tokenization', label: 'Tokenization', domain: 'Issuance', description: 'Asset tokenization proposal intake.', source: 'Approvals service', href: '/issuance-controls' },
-  { id: 'bonds', label: 'Bonds', domain: 'Capital markets', description: 'Bond lifecycle and inventory workspace.', source: 'Universal Portal', href: '/bonds' },
-  { id: 'payments', label: 'Payments', domain: 'Payments', description: 'Authenticated payment operations workspace.', source: 'Universal Portal', href: '/payments' },
-  { id: 'approvals', label: 'Approvals', domain: 'Governance', description: 'Human review, maker-checker and audit records.', source: 'Approvals service', href: 'https://approvals.korenet.cloud' },
+  { id: 'data-sources', label: 'Data sources', domain: 'Observability', description: 'Live upstream and monitor source health from KCM2.' },
+  { id: 'markets', label: 'Markets', domain: 'Trading', description: 'KoreOracle market summaries and instrument discovery.' },
+  { id: 'signals', label: 'Signals', domain: 'Observability', description: 'Verified operational and market signal records.' },
+  { id: 'trunks', label: 'Trunks', domain: 'Connectivity', description: 'Transport and route health evidence.' },
+  { id: 'lights', label: 'Lights', domain: 'Observability', description: 'Service-state indicators derived from health evidence.' },
+  { id: 'orders', label: 'Orders', domain: 'Trading', description: 'Authenticated order workspace records.' },
+  { id: 'positions', label: 'Positions', domain: 'Portfolio', description: 'Source-backed position records.' },
+  { id: 'risk', label: 'Risk', domain: 'Controls', description: 'Trading and portfolio risk evidence.' },
+  { id: 'custody', label: 'Custody', domain: 'Assets', description: 'Custody inventory and control evidence.' },
+  { id: 'tokenization', label: 'Tokenization', domain: 'Issuance', description: 'Asset tokenization proposal records.' },
+  { id: 'mint-proposals', label: 'Mint proposals', domain: 'Issuance', description: 'Maker-checker mint proposal intake.' },
+  { id: 'settlement', label: 'Settlement', domain: 'Post-trade', description: 'Settlement status and exception evidence.' },
+  { id: 'audit', label: 'Audit', domain: 'Governance', description: 'Correlated trading audit records.' },
 ];
 
 const Kcm1OperationsDashboard: React.FC = () => {
@@ -44,6 +92,11 @@ const Kcm1OperationsDashboard: React.FC = () => {
     state: 'checking',
     detail: 'Checking the KCM1 platform health contract',
   });
+  const [orchestrator, setOrchestrator] = useState<PlatformProbe>({
+    state: 'checking',
+    detail: 'Checking the Unify orchestration contract',
+  });
+  const [catalog, setCatalog] = useState<DataSourceCatalog>({});
 
   useEffect(() => {
     const controller = new AbortController();
@@ -63,6 +116,30 @@ const Kcm1OperationsDashboard: React.FC = () => {
         }
       });
 
+    fetch('/api/unify/health', { signal: controller.signal })
+      .then(async (response) => {
+        const body = (await response.text()).trim().toLowerCase();
+        if (response.ok && body.includes('healthy')) {
+          setOrchestrator({ state: 'available', detail: 'Unify accounts orchestrator verified' });
+          return;
+        }
+        setOrchestrator({ state: 'degraded', detail: `Unify returned HTTP ${response.status}` });
+      })
+      .catch((error: Error) => {
+        if (error.name !== 'AbortError') {
+          setOrchestrator({ state: 'degraded', detail: 'Unify orchestration evidence is unavailable' });
+        }
+      });
+
+    fetch('/api/kcm2/data-sources', { signal: controller.signal })
+      .then(async (response) => {
+        const body = await response.json() as DataSourceCatalog;
+        setCatalog(response.ok ? body : {});
+      })
+      .catch((error: Error) => {
+        if (error.name !== 'AbortError') setCatalog({});
+      });
+
     return () => controller.abort();
   }, []);
 
@@ -77,9 +154,15 @@ const Kcm1OperationsDashboard: React.FC = () => {
             controlled issuance proposals and payroll readiness.
           </p>
         </div>
-        <div className={`kcm1-platform-state ${platform.state}`}>
-          <span>{platform.state === 'available' ? 'AVAILABLE' : platform.state.toUpperCase()}</span>
-          <strong>{platform.detail}</strong>
+        <div className="kcm1-state-stack">
+          <div className={`kcm1-platform-state ${platform.state}`}>
+            <span>KCM1 {platform.state === 'available' ? 'AVAILABLE' : platform.state.toUpperCase()}</span>
+            <strong>{platform.detail}</strong>
+          </div>
+          <div className={`kcm1-platform-state ${orchestrator.state}`}>
+            <span>UNIFY {orchestrator.state === 'available' ? 'AVAILABLE' : orchestrator.state.toUpperCase()}</span>
+            <strong>{orchestrator.detail}</strong>
+          </div>
         </div>
       </section>
 
@@ -117,7 +200,7 @@ const Kcm1OperationsDashboard: React.FC = () => {
         <Link className="kcm1-workspace primary" to="/apex-operations">
           <span>Apex Elite</span>
           <strong>Signals, trunks and lights</strong>
-          <small>Nodes, supernodes, bonds and payments</small>
+          <small>Modes, supernodes, bonds and payments</small>
         </Link>
       </section>
 
@@ -133,37 +216,61 @@ const Kcm1OperationsDashboard: React.FC = () => {
           {AGGREGATES.map((aggregate) => (
             <article key={aggregate.code}>
               <strong>{aggregate.code}</strong>
-              <span>NOT PROVIDED</span>
+              <span>{catalog.monetaryAggregates?.find((item) => item.code === aggregate.code)?.state ?? 'NOT PROVIDED'}</span>
               <small>{aggregate.label}</small>
             </article>
           ))}
         </div>
         <p className="kcm1-source-note">
-          No approved aggregate data source is connected to this frontend. Values remain undisclosed
-          until a dated, attributable source is available.
+          {catalog.sources?.length
+            ? `${catalog.sources.filter((source) => source.state === 'ACTIVE').length}/${catalog.sources.length} monitored sources active. Aggregate values remain undisclosed until an attributable monetary feed provides them.`
+            : 'Datasource catalogue unavailable. Values remain undisclosed until a dated, attributable source is available.'}
         </p>
+        <div className="kcm1-source-grid" aria-label="Monitored datasource status">
+          {catalog.sources?.map((source) => (
+            <article key={source.id}>
+              <strong>{source.name}</strong>
+              <span className={source.state === 'ACTIVE' ? 'active' : 'unavailable'}>{source.state}</span>
+              <small>{source.domain}{source.required ? ' · required' : ' · optional'}</small>
+            </article>
+          ))}
+        </div>
       </section>
     </div>
   );
 };
 
-export const Kcm1MonetaryAggregates: React.FC = () => (
-  <section className="kcm1-panel kcm1-detail-page">
+export const Kcm1MonetaryAggregates: React.FC = () => {
+  const [catalog, setCatalog] = useState<DataSourceCatalog>({});
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/kcm2/data-sources', { signal: controller.signal })
+      .then(async (response) => setCatalog(response.ok ? await response.json() as DataSourceCatalog : {}))
+      .catch((error: Error) => { if (error.name !== 'AbortError') setCatalog({}); });
+    return () => controller.abort();
+  }, []);
+
+  return <section className="kcm1-panel kcm1-detail-page">
     <span className="kcm1-section-label">Monetary intelligence</span>
     <h2>M0-M4 aggregate register</h2>
     <p>Coverage is reported separately from value. Missing observations are never represented as zero.</p>
     <div className="kcm1-aggregate-table" role="table" aria-label="M0 to M4 reporting coverage">
       {AGGREGATES.map((aggregate) => (
         <div role="row" key={aggregate.code}>
+          {(() => {
+            const observation = catalog.monetaryAggregates?.find((item) => item.code === aggregate.code);
+            return <>
           <strong role="cell">{aggregate.code}</strong>
           <span role="cell">{aggregate.label}</span>
-          <span role="cell" className="not-provided">NOT PROVIDED</span>
-          <span role="cell">Source not connected</span>
+          <span role="cell" className="not-provided">{observation?.valueProvided ? 'REPORTED' : 'NOT PROVIDED'}</span>
+          <span role="cell">{observation?.state ?? 'CATALOG UNAVAILABLE'}</span>
+            </>;
+          })()}
         </div>
       ))}
     </div>
-  </section>
-);
+  </section>;
+};
 
 export const Kcm1IssuanceControls: React.FC = () => (
   <section className="kcm1-panel kcm1-detail-page">
@@ -187,20 +294,62 @@ export const Kcm1IssuanceControls: React.FC = () => (
 
 export const Kcm1ApexOperations: React.FC = () => {
   const [selectedPanelId, setSelectedPanelId] = useState(OPERATIONAL_PANELS[0].id);
-  const selectedPanel = OPERATIONAL_PANELS.find((panel) => panel.id === selectedPanelId)
-    ?? OPERATIONAL_PANELS[0];
+  const [configuredPanelIds, setConfiguredPanelIds] = useState<string[]>([]);
+  const [inventorySources, setInventorySources] = useState<NonNullable<ProjectInventory['dataSources']>>([]);
+  const [readiness, setReadiness] = useState<ProbeState>('checking');
+  const panels: OperationalPanel[] = [
+    ...OPERATIONAL_PANELS,
+    ...inventorySources.map((source) => ({
+      id: `source-${source.key}`,
+      label: source.name,
+      domain: source.domain,
+      description: `${source.name} upstream datasource. Configuration is not represented as runtime availability.`,
+      href: safeExternalUrl(source.screenUrl),
+    })),
+  ];
+  const selectedPanel = panels.find((panel) => panel.id === selectedPanelId) ?? panels[0];
+  const selectedPanelConfigured = configuredPanelIds.includes(selectedPanel.id);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/trading/readiness', { signal: controller.signal })
+      .then(async (response) => {
+        const body = await response.json() as TradingReadiness;
+        const allowedPanels = new Set(OPERATIONAL_PANELS.map((panel) => panel.id));
+        setConfiguredPanelIds(
+          Array.isArray(body.configuredPanels)
+            ? body.configuredPanels.filter((panel) => allowedPanels.has(panel))
+            : [],
+        );
+        setReadiness(response.ok ? 'available' : 'degraded');
+      })
+      .catch((error: Error) => {
+        if (error.name !== 'AbortError') {
+          setReadiness('degraded');
+        }
+      });
+    fetch('/api/kcm2/api/ecosystem-control/project-inventory', { signal: controller.signal })
+      .then(async (response) => {
+        const body = await response.json() as ProjectInventory;
+        setInventorySources(response.ok && Array.isArray(body.dataSources) ? body.dataSources : []);
+      })
+      .catch((error: Error) => {
+        if (error.name !== 'AbortError') setInventorySources([]);
+      });
+    return () => controller.abort();
+  }, []);
 
   return (
     <section className="kcm1-panel kcm1-detail-page" aria-labelledby="apex-operations-title">
       <span className="kcm1-section-label">Apex Elite operational catalogue</span>
       <h2 id="apex-operations-title">Trading, capital markets and network command surfaces</h2>
       <p>
-        Each workspace keeps its evidence boundary explicit. Unconnected signals, trunks and lights are
-        reported as unavailable rather than represented as healthy or empty.
+        Tier One publishes the canonical workspace catalogue. KCM1 shows configuration evidence only;
+        authenticated records remain in the Trading Platform and KCM2 control plane.
       </p>
       <div className="kcm1-operation-layout">
         <div className="kcm1-operation-tabs" role="tablist" aria-label="KCM1 operational panels">
-          {OPERATIONAL_PANELS.map((panel) => (
+          {panels.map((panel) => (
             <button
               key={panel.id}
               type="button"
@@ -218,14 +367,12 @@ export const Kcm1ApexOperations: React.FC = () => {
           <h3>{selectedPanel.label}</h3>
           <p>{selectedPanel.description}</p>
           <dl>
-            <div><dt>Evidence source</dt><dd>{selectedPanel.source}</dd></div>
-            <div><dt>Current state</dt><dd>{selectedPanel.source === 'Source not connected' ? 'UNAVAILABLE' : 'DISCOVERABLE'}</dd></div>
+            <div><dt>Evidence source</dt><dd>{selectedPanelConfigured ? 'Tier One Trading Platform' : 'Source not connected'}</dd></div>
+            <div><dt>Current state</dt><dd>{readiness === 'checking' ? 'CHECKING' : selectedPanelConfigured ? 'CONFIGURED' : 'UNAVAILABLE'}</dd></div>
           </dl>
-          {selectedPanel.href && (
-            selectedPanel.href.startsWith('/')
-              ? <Link to={selectedPanel.href}>Open {selectedPanel.label}</Link>
-              : <a href={selectedPanel.href}>Open {selectedPanel.label}</a>
-          )}
+          <a href={selectedPanel.href ?? 'https://trading.korenet.cloud'}>
+            Open {selectedPanel.href ? selectedPanel.label : 'authenticated Trading Platform'}
+          </a>
         </article>
       </div>
     </section>

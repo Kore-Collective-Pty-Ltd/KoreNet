@@ -32,7 +32,8 @@ spec:
           - '--storage.tsdb.path=/prometheus/'
           - '--web.console.libraries=/etc/prometheus/console_libraries'
           - '--web.console.templates=/etc/prometheus/consoles'
-          - '--storage.tsdb.retention.time=30d'
+          - '--storage.tsdb.retention.time=7d'
+          - '--storage.tsdb.retention.size=6GB'
           - '--web.enable-lifecycle'
           - '--web.enable-admin-api'
         ports:
@@ -48,10 +49,10 @@ spec:
         resources:
           requests:
             cpu: 200m
-            memory: 512Mi
-          limits:
-            cpu: 1000m
             memory: 2Gi
+          limits:
+            cpu: "2"
+            memory: 8Gi
         livenessProbe:
           httpGet:
             path: /-/healthy
@@ -63,6 +64,13 @@ spec:
             path: /-/ready
             port: 9090
           initialDelaySeconds: 30
+          timeoutSeconds: 10
+        startupProbe:
+          httpGet:
+            path: /-/ready
+            port: 9090
+          periodSeconds: 10
+          failureThreshold: 18
           timeoutSeconds: 10
       volumes:
       - name: prometheus-config
@@ -78,7 +86,8 @@ spec:
           - key: rules.yml
             path: rules.yml
       - name: prometheus-storage
-        emptyDir: {}
+        emptyDir:
+          sizeLimit: 8Gi
 ---
 apiVersion: v1
 kind: Service

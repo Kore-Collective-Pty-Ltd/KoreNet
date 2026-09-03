@@ -54,7 +54,6 @@ public class ApexSovereignController : ControllerBase
     /// Networks include: Federal Reserve, ECB, BOE, BOJ, PBOC, SARB, RBI, BCB, IMF, World Bank, BIS, ADB, AfDB, EBRD, IDB, GPIF, NBIM, ADIA, GIC, CIC
     /// </summary>
     [HttpPost("treasury/orchestrate")]
-    [AllowAnonymous]
     public async Task<ActionResult<ApexTreasuryResult>> OrchestrateTreasuryNetworks(CancellationToken cancellationToken)
     {
         _logger.LogInformation("Phase 10: Orchestrating Apex Treasury Networks");
@@ -113,7 +112,6 @@ public class ApexSovereignController : ControllerBase
     /// Rails include: SWIFT gpi, TARGET2, CHAPS, Fedwire, CHIPS, SARB RTGS, CIPS, SPFS, TIPS, RTP, FedNow, UPI, PIX, NPP, FPS
     /// </summary>
     [HttpPost("payment-rails/orchestrate")]
-    [AllowAnonymous]
     public async Task<ActionResult<SovereignPaymentRailResult>> OrchestratePaymentRails(CancellationToken cancellationToken)
     {
         _logger.LogInformation("Phase 10: Orchestrating Sovereign Payment Rails");
@@ -161,7 +159,6 @@ public class ApexSovereignController : ControllerBase
     /// Protocols include: Ethereum 2.0, Bitcoin Lightning, Polkadot, Cosmos, Avalanche, Solana, Arbitrum, Optimism, zkSync Era, StarkNet, Polygon zkEVM, Base, Linea, Scroll, LayerZero, Axelar, Wormhole, Chainlink CCIP
     /// </summary>
     [HttpPost("blockchain/orchestrate")]
-    [AllowAnonymous]
     public async Task<ActionResult<ApexBlockchainResult>> OrchestrateBlockchainProtocols(CancellationToken cancellationToken)
     {
         _logger.LogInformation("Phase 10: Orchestrating Apex Blockchain Protocols");
@@ -220,7 +217,6 @@ public class ApexSovereignController : ControllerBase
     /// Engines include: Basel IV, FATF 2025, MiCA 2.0, DORA, PSD3, AML6, GDPR 2.0, SOX, Dodd-Frank, EMIR, MiFID III, SFDR
     /// </summary>
     [HttpPost("compliance/orchestrate")]
-    [AllowAnonymous]
     public async Task<ActionResult<SovereignComplianceResult>> OrchestrateComplianceEngines(CancellationToken cancellationToken)
     {
         _logger.LogInformation("Phase 10: Orchestrating Sovereign Compliance Engines");
@@ -268,7 +264,6 @@ public class ApexSovereignController : ControllerBase
     /// Models include: Fraud Detection v3, Risk Assessment v2, Liquidity Optimizer, Settlement Predictor, Compliance Automation, AML Screening, Credit Scoring, Market Sentiment, Anomaly Detection, Portfolio Optimizer
     /// </summary>
     [HttpPost("aiml/orchestrate")]
-    [AllowAnonymous]
     public async Task<ActionResult<ApexAIMLResult>> OrchestrateAIMLModels(CancellationToken cancellationToken)
     {
         _logger.LogInformation("Phase 10: Orchestrating Apex AI/ML Models");
@@ -316,7 +311,6 @@ public class ApexSovereignController : ControllerBase
     /// Layers include: Zero Trust, HSM Cluster, MPC Signing, Quantum-Safe, Biometric Auth, Hardware Keys, Secure Enclave, Confidential Computing
     /// </summary>
     [HttpPost("security/orchestrate")]
-    [AllowAnonymous]
     public async Task<ActionResult<SovereignSecurityResult>> OrchestrateSecurityLayers(CancellationToken cancellationToken)
     {
         _logger.LogInformation("Phase 10: Orchestrating Sovereign Security Layers");
@@ -364,7 +358,6 @@ public class ApexSovereignController : ControllerBase
     /// Steps: Initialize Infrastructure, Activate Treasury, Configure Rails, Deploy Blockchain, Initialize Compliance, Load AI/ML, Activate Security, Sync Ledgers, Validate Connectivity, Enable Settlement, Activate Instant Payments, Initialize Quantum-Safe, Deploy Confidential Computing, Activate Zero Trust, Complete Genesis
     /// </summary>
     [HttpPost("genesis/phase10/execute")]
-    [AllowAnonymous]
     public async Task<ActionResult<GenesisPhase10Result>> ExecuteGenesisPhase10(CancellationToken cancellationToken)
     {
         _logger.LogInformation("Phase 10: Executing Genesis Phase 10");
@@ -376,11 +369,13 @@ public class ApexSovereignController : ControllerBase
     /// </summary>
     [HttpGet("genesis/phase10/status")]
     [AllowAnonymous]
-    public async Task<ActionResult<GenesisPhase10Result>> GetGenesisPhase10Status(CancellationToken cancellationToken)
+    public ActionResult<GenesisPhase10Result> GetGenesisPhase10Status(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Phase 10: Getting Genesis Phase 10 status");
-        var result = await _orchestrator.ExecuteGenesisPhase10Async(cancellationToken);
-        return Ok(result);
+        _logger.LogWarning("Phase 10 status requested, but no read-only status provider is configured");
+        return StatusCode(501, new
+        {
+            error = "A read-only Genesis Phase 10 status provider is not configured. Use the governed execution endpoint to start a run."
+        });
     }
 
     #endregion
@@ -391,32 +386,12 @@ public class ApexSovereignController : ControllerBase
     /// </summary>
     [HttpGet("status")]
     [AllowAnonymous]
-    public async Task<ActionResult<object>> GetSystemStatus(CancellationToken cancellationToken)
+    public ActionResult<object> GetSystemStatus(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Phase 10: Getting comprehensive Apex Sovereign system status");
-
-        var treasuryTask = _orchestrator.OrchestrateApexTreasuryNetworksAsync(cancellationToken);
-        var railsTask = _orchestrator.OrchestrateSovereignPaymentRailsAsync(cancellationToken);
-        var blockchainTask = _orchestrator.OrchestrateApexBlockchainProtocolsAsync(cancellationToken);
-        var complianceTask = _orchestrator.OrchestrateSovereignComplianceEnginesAsync(cancellationToken);
-        var aimlTask = _orchestrator.OrchestrateApexAIMLModelsAsync(cancellationToken);
-        var securityTask = _orchestrator.OrchestrateSovereignSecurityLayersAsync(cancellationToken);
-
-        await Task.WhenAll(treasuryTask, railsTask, blockchainTask, complianceTask, aimlTask, securityTask);
-
-        return Ok(new
+        _logger.LogWarning("Apex Sovereign status requested, but no read-only status provider is configured");
+        return StatusCode(501, new
         {
-            Phase = "Phase10",
-            Version = "10.0.0",
-            ParallelConcurrency = 50,
-            Treasury = treasuryTask.Result,
-            PaymentRails = railsTask.Result,
-            Blockchain = blockchainTask.Result,
-            Compliance = complianceTask.Result,
-            AIML = aimlTask.Result,
-            Security = securityTask.Result,
-            Timestamp = DateTime.UtcNow,
-            Status = "Operational"
+            error = "A read-only Apex Sovereign status provider is not configured. Status reads never execute orchestration."
         });
     }
     /// <summary>

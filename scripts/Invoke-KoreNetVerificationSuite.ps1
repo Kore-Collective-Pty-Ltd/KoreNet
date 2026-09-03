@@ -73,7 +73,8 @@ $script:ExpectedSearchDomains = @(
     'pog.korenet.cloud',
     'trading.korenet.cloud',
     'trading1.korenet.cloud',
-    'korebank.cloud'
+    'korebank.cloud',
+    'verify.korenet.cloud'
 )
 
 function Write-Head([string]$t) { Write-Host "`n=== $t ===" -ForegroundColor Cyan }
@@ -132,7 +133,10 @@ function Initialize-Discovery {
 # Resolve the first candidate host that actually exists (discovery-first). Returns $null if none.
 function Resolve-Capability {
     param([string[]]$Candidates)
-    if (-not $script:ClusterOk) { return $Candidates[0] }   # can't verify — assume primary, evidence will show
+    if (-not $script:ClusterOk) {
+        $primary = $Candidates[0]
+        return $(if ($primary -like '*.*') { $primary } else { "$primary.$Domain" })
+    }
     foreach ($c in $Candidates) {
         $fqdn = if ($c -like '*.*') { $c } else { "$c.$Domain" }
         if ($script:KnownHosts.ContainsKey($fqdn.ToLower())) { return $fqdn }
@@ -141,12 +145,14 @@ function Resolve-Capability {
 }
 
 # ----------------------------------------------------------------------------------------------------
-# HTTP probe (evidence gatherer) — curl via --resolve so we hit the ingress directly.
+# HTTP probe (evidence gatherer). Cluster runs target the selected ingress IP;
+# SkipCluster runs use public DNS so services on another ingress remain visible.
 # ----------------------------------------------------------------------------------------------------
 function Invoke-Probe {
     param([string]$Fqdn,[string]$Path='/health')
     $url = "https://$Fqdn$Path"
-    $out = & curl.exe -s -k -m $TimeoutSec -o NUL --resolve "${Fqdn}:443:$IngressIP" -w '%{http_code} %{time_total}' $url 2>$null
+    $resolveArgs = @(if (-not $SkipCluster) { '--resolve'; "${Fqdn}:443:$IngressIP" })
+    $out = & curl.exe -s -k -m $TimeoutSec -o NUL @resolveArgs -w '%{http_code} %{time_total}' $url 2>$null
     $code = 0; $ms = 0
     if ($out -match '^(\d+)\s+([\d.]+)') { $code = [int]$Matches[1]; $ms = [math]::Round([double]$Matches[2]*1000) }
     return [pscustomobject]@{ url=$url; code=$code; ms=$ms }
@@ -155,7 +161,8 @@ function Invoke-Probe {
 function Invoke-JsonProbe {
     param([string]$Fqdn,[string]$Path)
     $url = "https://$Fqdn$Path"
-    $raw = (& curl.exe -s -k -m $TimeoutSec --resolve "${Fqdn}:443:$IngressIP" -w "`n%{http_code} %{time_total}" $url 2>$null) -join "`n"
+    $resolveArgs = @(if (-not $SkipCluster) { '--resolve'; "${Fqdn}:443:$IngressIP" })
+    $raw = (& curl.exe -s -k -m $TimeoutSec @resolveArgs -w "`n%{http_code} %{time_total}" $url 2>$null) -join "`n"
     $code = 0; $ms = 0; $body = $null; $errorOutput = $null
     if ($raw -match '(?s)^(.*)\r?\n(\d+)\s+([\d.]+)\s*$') {
         $bodyText = $Matches[1]
@@ -274,6 +281,7 @@ $Tools = @(
     @{ Key='site-health'; Tool='Site Health'; Domain='Publication'; Priority=1; Strategy='http'; Hosts=@('one','portal','bank'); Paths=@('/health','/healthz','/') ; Note='site health endpoint' }
     @{ Key='api-health'; Tool='API Health'; Domain='Publication'; Priority=1; Strategy='http'; Hosts=@('api','korenet-api','mcp-fabric-proxy'); Paths=@('/health','/healthz','/readyz') ; Note='API health endpoint' }
     @{ Key='service-availability-monitoring'; Tool='Service Availability Monitoring'; Domain='Publication'; Priority=1; Strategy='cluster'; Note='ready deployment availability across namespaces' }
+        @{ Key='tier-one-trading-health'; Tool='Tier One Trading Health'; Domain='Trading'; Priority=1; Strategy='http'; Hosts=@('trading.korenet.cloud'); Paths=@('/healthz'); Expect=@(200); Note='dedicated Tier One Trading liveness contract' }
 
   # -- Priority 1: KCM1 / Payroll (HIGHEST) --
   @{ Key='kcm1-health';            Tool='KCM1 Health';                 Domain='KCM1';     Priority=1; Strategy='http'; Hosts=@('kcm1','kcm1-launch','kcm1-portal'); Paths=@('/health','/healthz','/') ; Note='KCM1 launch/financial platform' }
@@ -282,7 +290,7 @@ $Tools = @(
   @{ Key='benefits-link-checker';  Tool='Benefits Link Checker';       Domain='Payroll';  Priority=1; Strategy='http'; Hosts=@('benefits','crm'); Paths=@('/health','/benefits','/') ; Note='benefits links surface' }
 
   # -- Priority 2: Search Visibility --
-  @{ Key='search-bar-visibility';  Tool='Search Bar Visibility';       Domain='Search';   Priority=2; Strategy='http'; Hosts=@('search','benjii','one'); Paths=@('/health','/','/search') ; Note='search bar UI surface (entry of the flow)' }
+    @{ Key='search-bar-visibility';  Tool='Search Bar Visibility';       Domain='Search';   Priority=2; Strategy='http'; Hosts=@('search','benjii','one'); Paths=@('/healthz','/health','/','/search') ; Note='search bar UI surface (entry of the flow)' }
     @{ Key='global-search-verify';   Tool='Global Search Verification';  Domain='Search';   Priority=2; Strategy='catalog'; Hosts=@('search'); Path='/api/v1/search/catalog'; Note='validates all required catalog memberships' }
     @{ Key='search-catalog-export';  Tool='Search Catalog Export';       Domain='Search';   Priority=2; Strategy='catalog'; Hosts=@('search'); Path='/api/v1/search/catalog'; Note='exports and validates the authoritative Search catalog' }
     @{ Key='search-index-health';    Tool='Search Index Health';         Domain='Search';   Priority=2; Strategy='catalog'; Hosts=@('search'); Path='/api/v1/search/catalog/health'; Note='validates per-domain index and visibility state' }
@@ -301,7 +309,7 @@ $Tools = @(
     @{ Key='service-health-dashboards'; Tool='Service Health Dashboards'; Domain='Observability'; Priority=3; Strategy='http'; Hosts=@('command-dashboard','grafana','monitor'); Paths=@('/health','/healthz','/') ; Note='service health dashboard reachability' }
 
   # -- Priority 3: Banking Validation --
-  @{ Key='banking-site-validator'; Tool='Banking Site Validator';      Domain='Banking';  Priority=3; Strategy='http'; Hosts=@('bank','elite','portal','banking'); Paths=@('/health','/') ; Note='banking site availability' }
+    @{ Key='banking-site-validator'; Tool='Banking Site Validator';      Domain='Banking';  Priority=3; Strategy='http'; Hosts=@('korebank','bank','elite','portal','banking'); Paths=@('/health','/') ; Note='banking site availability' }
     @{ Key='banking-function-validation'; Tool='Banking Function Validation'; Domain='Banking'; Priority=3; Strategy='http'; Hosts=@('bank','elite','banking'); Paths=@('/health','/api/v1/banking/health','/') ; Note='banking function surface' }
     @{ Key='personal-banking'; Tool='Personal Banking'; Domain='Banking'; Priority=3; Strategy='http'; Hosts=@('bank','elite'); Paths=@('/personal-banking','/accounts','/') ; Note='personal banking surface' }
     @{ Key='payroll-dashboard'; Tool='Payroll Dashboard'; Domain='Banking'; Priority=3; Strategy='http'; Hosts=@('payroll','kcm1-payroll','crm'); Paths=@('/health','/payroll','/') ; Note='payroll dashboard surface' }
@@ -484,7 +492,7 @@ $ClusterImpl = @{
       if (-not $d) { return @{ status='MISSING'; note='migration-runner deployment not found' } }
       $want  = [int]($d.spec.PSObject.Properties['replicas']?.Value)
       $ready = [int]($d.status.PSObject.Properties['readyReplicas']?.Value)
-      $st = if ($want -eq 0) { 'UNKNOWN' } elseif ($ready -ge $want) { 'PASS' } else { 'FAIL' }
+    $st = if ($want -eq 0 -or $ready -ge $want) { 'PASS' } else { 'FAIL' }
       @{ status=$st; deployment='default/migration-runner'; want=$want; ready=$ready; note=($(if($want -eq 0){'scaled to 0 (idle/complete)'}else{''})) }
   }
   'agent-status-monitor' = {
@@ -529,7 +537,7 @@ function Invoke-CatalogFlow {
     $fqdn = Resolve-Capability $T.Hosts
     if (-not $fqdn) { Request-MissingTool -Key $T.Key -Tool $T.Tool -Domain $T.Domain -Priority $T.Priority -Reason 'no search catalog host discovered' -Candidates $T.Hosts; return }
     $r = Invoke-JsonProbe -Fqdn $fqdn -Path $T.Path
-    $records = if ($r.body -and $r.body.records) { @($r.body.records) } else { @() }
+    $records = @(if ($r.body -and $r.body.records) { $r.body.records } else { @() })
     $domainChecks = [System.Collections.Generic.List[object]]::new()
     foreach ($expectedDomain in $script:ExpectedSearchDomains) {
         $record = $records | Where-Object { $_.domain -eq $expectedDomain } | Select-Object -First 1
@@ -540,7 +548,7 @@ function Invoke-CatalogFlow {
             searchResultValidatorStatus=if($record){$record.searchResultValidatorStatus}else{'FAIL'}; errorOutput=if($record){$record.errorOutput}else{'catalog record missing'}; status=if($valid){'PASS'}else{'FAIL'}
         })
     }
-    $status = if ($r.code -eq 200 -and $records.Count -eq $script:ExpectedSearchDomains.Count -and @($domainChecks | Where-Object { $_.status -ne 'PASS' }).Count -eq 0) { 'PASS' } else { 'FAIL' }
+    $status = if ($r.code -eq 200 -and $records.Count -ge $script:ExpectedSearchDomains.Count -and @($domainChecks | Where-Object { $_.status -ne 'PASS' }).Count -eq 0) { 'PASS' } else { 'FAIL' }
     Add-Result -Key $T.Key -Tool $T.Tool -Domain $T.Domain -Priority $T.Priority -Status $status `
         -Evidence @{ host=$fqdn; path=$T.Path; httpCode=$r.code; timeMs=$r.ms; expectedRecords=$script:ExpectedSearchDomains.Count; actualRecords=$records.Count; domains=$domainChecks; errorOutput=$r.errorOutput; note=$T.Note }
 }

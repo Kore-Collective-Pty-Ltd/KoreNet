@@ -224,6 +224,48 @@
       "controlCenter": "https://kcm1.korenet.cloud/control-center",
       "productFabricApi": "/api/ecosystem-control/product-fabric"
     },
+    "controlGraph": {
+      "schema": "korenet.omegafinal-control-graph/v1",
+      "status": "CONTRACT_DEFINED_RUNTIME_EVIDENCE_REQUIRED",
+      "masterControlPlane": {
+        "id": "apex-elite",
+        "childControlPlanes": ["koreops", "pnr", "kors", "gbcc", "sentinel", "watchdog"],
+        "authority": "OBSERVE_COORDINATE_PROPOSE",
+        "financialExecution": false
+      },
+      "signalDisposition": "OBSERVE_AUDIT_PROPOSE",
+      "directExecution": false,
+      "fanOut": ["servicebus", "teams", "mcp", "fabric", "koremesh"],
+      "auditPassport": {
+        "required": true,
+        "fields": ["correlationId", "causationId", "timestampUtc", "eventType", "source", "subject"],
+        "anchors": ["KorePassport", "KoreChain"],
+        "runtimeEvidenceRequired": true
+      },
+      "monitoring": {
+        "heartbeatRequired": true,
+        "healthPanelRequired": true,
+        "readinessPanelRequired": true,
+        "exceptionsPanelRequired": true,
+        "runtimeEvidenceRequired": true
+      },
+      "routes": [
+        {"product": "kcm1", "gateway": "api.korenet.cloud", "controlPlane": "apex-elite", "panels": ["health", "readiness", "features"], "trunks": ["signalr", "graph"], "linkedSignals": ["korenet-payment-errors", "korenet-compliance-errors", "korenet-infrastructure-errors"]},
+        {"product": "tier-one-trading", "gateway": "mcp-hub", "controlPlane": "kors", "panels": ["integrations", "events", "audit"], "trunks": ["mcp", "koremesh"], "linkedSignals": ["korenet-payment-errors", "korenet-settlement-errors", "korenet-compliance-errors", "korenet-infrastructure-errors", "korenet-vault-errors"]},
+        {"product": "koretradex", "gateway": "api.korenet.cloud", "controlPlane": "koreops", "panels": ["features", "audit"], "trunks": ["servicebus", "eventgrid"], "linkedSignals": ["korenet-settlement-errors", "korenet-compliance-errors", "korenet-infrastructure-errors"]},
+        {"product": "treasury", "gateway": "fabric-proxy-mcp", "controlPlane": "gbcc", "panels": ["integrations", "audit", "exceptions"], "trunks": ["fabric", "servicebus"], "linkedSignals": ["korenet-payment-errors", "korenet-settlement-errors", "korenet-vault-errors", "korenet-infrastructure-errors"]},
+        {"product": "settlement", "gateway": "eventbus-mcp", "controlPlane": "pnr", "panels": ["readiness", "events", "exceptions", "audit"], "trunks": ["servicebus", "eventhub"], "linkedSignals": ["korenet-settlement-errors", "korenet-compliance-errors", "korenet-infrastructure-errors"]},
+        {"product": "atomic-settlement", "gateway": "eventbus-mcp", "controlPlane": "pnr", "panels": ["health", "events", "audit"], "trunks": ["servicebus", "eventgrid"], "linkedSignals": ["korenet-settlement-errors", "korenet-compliance-errors", "korenet-infrastructure-errors"]},
+        {"product": "escrow", "gateway": "eventbus-mcp", "controlPlane": "sentinel", "panels": ["events", "audit", "exceptions"], "trunks": ["eventhub", "eventgrid"], "linkedSignals": ["korenet-settlement-errors", "korenet-compliance-errors", "korenet-infrastructure-errors"]},
+        {"product": "crm", "gateway": "graph-mcp", "controlPlane": "koreops", "panels": ["integrations", "features", "audit"], "trunks": ["graph", "signalr"], "linkedSignals": ["korenet-compliance-errors", "korenet-infrastructure-errors"]},
+        {"product": "ncd", "gateway": "fabric-proxy-mcp", "controlPlane": "gbcc", "panels": ["integrations", "audit", "exceptions"], "trunks": ["fabric", "servicebus"], "linkedSignals": ["korenet-compliance-errors", "korenet-settlement-errors", "korenet-infrastructure-errors"]},
+        {"product": "kcm2", "gateway": "api.korenet.cloud", "controlPlane": "apex-elite", "panels": ["health", "readiness", "features", "exceptions"], "trunks": ["signalr", "graph"], "linkedSignals": ["korenet-payment-errors", "korenet-compliance-errors", "korenet-infrastructure-errors"]},
+        {"product": "compliance-security", "gateway": "eventbus-mcp", "controlPlane": "sentinel", "panels": ["events", "audit", "exceptions"], "trunks": ["servicebus", "eventhub", "eventgrid"], "linkedSignals": ["korenet-compliance-errors", "korenet-vault-errors", "korenet-infrastructure-errors", "sentinel-events"]},
+        {"product": "korebank", "gateway": "api.korenet.cloud", "controlPlane": "watchdog", "panels": ["health", "readiness", "audit"], "trunks": ["servicebus", "koremesh"], "linkedSignals": ["korenet-payment-errors", "korenet-settlement-errors", "korenet-infrastructure-errors"]},
+        {"product": "pipeline-project", "gateway": "mcp-hub", "controlPlane": "watchdog", "panels": ["health", "readiness", "integrations"], "trunks": ["mcp", "fabric"], "linkedSignals": ["korenet-compliance-errors", "korenet-infrastructure-errors"]},
+        {"product": "pog", "gateway": "graph-mcp", "controlPlane": "kors", "panels": ["features", "audit"], "trunks": ["graph", "koremesh"], "linkedSignals": ["korenet-compliance-errors", "korenet-infrastructure-errors"]}
+      ]
+    },
     "agentAndToolSurface": {
       "toolDiscovery": "tool_search",
       "mcpHub": "config/fleet/mcp-hub.json",

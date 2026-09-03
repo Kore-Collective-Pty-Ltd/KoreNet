@@ -62,15 +62,12 @@ def test_visually_hidden_utility_defined(app_client):
     assert ".visually-hidden" in r.text
 
 
-def test_external_new_tab_link_is_announced(app_client):
-    """WCAG 3.2.5: links opening a new tab must warn the user. The Academy
-    link carries a visible marker (aria-hidden) plus screen-reader text."""
+def test_public_navigation_opens_no_unannounced_new_tabs(app_client):
+    """The concealed public navigation has no external new-tab links."""
     r = app_client.get("/")
     assert r.status_code == 200
     html = r.text
-    assert 'target="_blank"' in html
-    assert 'rel="noopener"' in html
-    assert "(opens in a new tab)" in html
+    assert 'target="_blank"' not in html
 
 
 # --- Increment #3: current-page indication on navigation ---

@@ -19,12 +19,25 @@ def test_executor_registers_fully_gated_tier_one_rollout():
     assert "autoRollbackOnFailure: true" in text
 
 
+def test_executor_registers_build_only_tier_one_launch():
+    text = INDEX.read_text(encoding="utf-8")
+
+    assert "const TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID" in text
+    assert text.count("runbookId: TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID") == 2
+    assert "RUNBOOK_DISABLE_TIER_ONE_TRADING_IMAGE_BUILD" in text
+    assert "runbookId === TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID" in text
+    assert "Scripts', 'rb_tier_one_trading_image_build_001.py" in text
+    assert "CONFIRM RUNBOOK EXECUTION: RB-TIER-ONE-TRADING-IMAGE-BUILD-001" in text
+
+
 def test_executor_image_contains_handler_and_both_reviewed_manifests():
     text = DOCKERFILE.read_text(encoding="utf-8")
 
     assert "COPY Scripts/rb_tier_one_trading_rollout_001.py" in text
     assert "COPY deploy/k8s/tier-one-trading/deployment.yaml" in text
     assert "COPY clients/kcm1-trading/ingress.yaml" in text
+    assert "COPY Scripts/rb_tier_one_trading_image_build_001.py" in text
+    assert "COPY config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml" in text
 
 
 def test_spec_forbids_direct_financial_execution():

@@ -5,6 +5,7 @@ import {
   KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID,
   type PortalDeploymentHttpRunner,
   type PortalDeploymentKubectlRunner,
+  type PortalDeploymentSleepRunner,
 } from './portalDeploymentRolloutRunbook';
 
 type Case = {
@@ -16,13 +17,16 @@ type Case = {
   verificationUrls: string[];
 };
 
+const KCM2_REVIEWED_SOURCE = 'ba486e7fcb551e65f6822b15a54b791f8a081724';
+const KCM2_REVIEWED_IMAGE = 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:5228c6ec7c0c1b896424023c6cfcae86a4a07f80c5331a6d0a43ff5c1cf5fb76';
+
 const cases: Case[] = [
   {
     runbookId: KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
     deployment: 'cardportal',
     container: 'cardportal',
-    repository: 'korenet/cardportal',
-    rollbackImage: 'korenetsacr.azurecr.io/korenet/cardportal:m365-20260727',
+    repository: 'korenet/kcm2-portal',
+    rollbackImage: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:1dce3695698d692a8b4f41aa23b05f24981a265b44def33350b52afcb3093638',
     verificationUrls: [
       'https://kcm2.korenet.cloud/health',
       'https://kcm2.korenet.cloud/control-center',
@@ -42,12 +46,19 @@ const cases: Case[] = [
   },
 ];
 
-function parameters(item: Case, commit = '1'.repeat(40)): Record<string, unknown> {
+function parameters(
+  item: Case,
+  commit = item.runbookId === KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID
+    ? KCM2_REVIEWED_SOURCE
+    : '1'.repeat(40),
+): Record<string, unknown> {
   return {
     namespace: 'default',
     deployment: item.deployment,
     container: item.container,
-    image: `korenetsacr.azurecr.io/${item.repository}:${commit}`,
+    image: item.runbookId === KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID
+      ? KCM2_REVIEWED_IMAGE
+      : `korenetsacr.azurecr.io/${item.repository}:${commit}`,
     sourceCommit: commit,
     rollbackImage: item.rollbackImage,
     rollbackOnFailure: true,
@@ -71,7 +82,7 @@ function successfulHttp(item: Case, calls: string[] = []): PortalDeploymentHttpR
       };
     }
     if (url === 'https://kcm2.korenet.cloud/control-center') {
-      return { status: 0, stdout: '<h1>KCM2 Control Center</h1>', stderr: '' };
+      return { status: 0, stdout: '<title>KCM2 | Control Center</title>', stderr: '' };
     }
     if (url === 'https://trading.korenet.cloud/healthz') {
       return {
@@ -91,7 +102,11 @@ function successfulHttp(item: Case, calls: string[] = []): PortalDeploymentHttpR
   };
 }
 
-function successfulKubectl(item: Case, initialImage = item.rollbackImage): {
+function successfulKubectl(
+  item: Case,
+  initialImage = item.rollbackImage,
+  runtimeImage = initialImage,
+): {
   runner: PortalDeploymentKubectlRunner;
   calls: string[][];
   setImages: string[];
@@ -101,8 +116,26 @@ function successfulKubectl(item: Case, initialImage = item.rollbackImage): {
   const setImages: string[] = [];
   const runner: PortalDeploymentKubectlRunner = (args) => {
     calls.push(args);
+    if (args.includes('pods')) {
+      return {
+        status: 0,
+        stdout: JSON.stringify({
+          items: [{
+            status: {
+              conditions: [{ type: 'Ready', status: 'True' }],
+              containerStatuses: [{
+                name: item.container,
+                ready: true,
+                imageID: `docker-pullable://${runtimeImage}`,
+              }],
+            },
+          }],
+        }),
+        stderr: '',
+      };
+    }
     if (args.includes('get')) return { status: 0, stdout: currentImage, stderr: '' };
-    if (args.includes('set')) {
+    if (args.includes('set') && args.includes('image')) {
       currentImage = (args.at(-1) ?? '').split('=', 2)[1] ?? '';
       setImages.push(currentImage);
       return { status: 0, stdout: `image set to ${currentImage}`, stderr: '' };
@@ -159,8 +192,8 @@ describe.each(cases)('$deployment rollout', (item) => {
     ['namespace', { namespace: 'other' }],
     ['deployment', { deployment: 'other' }],
     ['container', { container: 'other' }],
-    ['image', { image: `korenetsacr.azurecr.io/${item.repository}:${'A'.repeat(40)}` }],
-    ['sourceCommit', { sourceCommit: '2'.repeat(40) }],
+    ['image', { image: `korenetsacr.azurecr.io/${item.repository}:invalid` }],
+    ['sourceCommit', { sourceCommit: 'not-a-commit' }],
     ['rollbackImage', { rollbackImage: 'other' }],
     ['rollbackOnFailure', { rollbackOnFailure: false }],
     ['verificationUrls', { verificationUrls: [...item.verificationUrls].reverse() }],
@@ -189,7 +222,7 @@ describe.each(cases)('$deployment rollout', (item) => {
     const setImages: string[] = [];
     const runner: PortalDeploymentKubectlRunner = (args) => {
       if (args.includes('get')) return { status: 0, stdout: currentImage, stderr: '' };
-      if (args.includes('set')) {
+      if (args.includes('set') && args.includes('image')) {
         currentImage = (args.at(-1) ?? '').split('=', 2)[1] ?? '';
         setImages.push(currentImage);
         return { status: 0, stdout: 'set', stderr: '' };
@@ -226,7 +259,109 @@ describe.each(cases)('$deployment rollout', (item) => {
     );
 
     expect(result.status).toBe('FAILED');
-    expect(result.stderrTail).toContain('control-center response must contain');
+    expect(result.stderrTail).toContain(
+      item.runbookId === KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID
+        ? 'KCM2 | Control Center marker'
+        : 'KoreTradeX Control Center marker',
+    );
+    expect(kubectl.setImages.at(-1)).toBe(item.rollbackImage);
+  });
+
+  test('retries a stale KCM2 public shell before accepting the current marker', () => {
+    if (item.runbookId !== KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID) return;
+    const kubectl = successfulKubectl(item);
+    let controlCenterCalls = 0;
+    const sleepCalls: number[] = [];
+    const sleep: PortalDeploymentSleepRunner = (milliseconds) => {
+      sleepCalls.push(milliseconds);
+    };
+
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-ingress-propagation',
+      item.runbookId,
+      parameters(item),
+      kubectl.runner,
+      (url) => {
+        if (url.endsWith('/health')) {
+          return {
+            status: 0,
+            stdout: JSON.stringify({ status: 'healthy', module: 'CardManagementPortal' }),
+            stderr: '',
+          };
+        }
+        controlCenterCalls += 1;
+        return {
+          status: 0,
+          stdout: controlCenterCalls === 1
+            ? '<html>legacy card portal shell</html>'
+            : '<title>KCM2 | Control Center</title>',
+          stderr: '',
+        };
+      },
+      sleep,
+    );
+
+    expect(result.status).toBe('COMPLETED');
+    expect(result.stdoutTail).toContain('verified on attempt 2');
+    expect(controlCenterCalls).toBe(2);
+    expect(sleepCalls).toEqual([5_000]);
+    expect(kubectl.setImages).toEqual([parameters(item)['image']]);
+  });
+
+  test('retries a transient KCM2 health transport failure before accepting the current surface', () => {
+    if (item.runbookId !== KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID) return;
+    const kubectl = successfulKubectl(item);
+    const fallback = successfulHttp(item);
+    let healthCalls = 0;
+    const sleepCalls: number[] = [];
+
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-ingress-transport-recovery',
+      item.runbookId,
+      parameters(item),
+      kubectl.runner,
+      (url) => {
+        if (url.endsWith('/health')) {
+          healthCalls += 1;
+          if (healthCalls === 1) {
+            return { status: 1, stdout: '', stderr: 'connection refused' };
+          }
+        }
+        return fallback(url);
+      },
+      (milliseconds) => sleepCalls.push(milliseconds),
+    );
+
+    expect(result.status).toBe('COMPLETED');
+    expect(result.stdoutTail).toContain('verified on attempt 2');
+    expect(healthCalls).toBe(2);
+    expect(sleepCalls).toEqual([5_000]);
+    expect(kubectl.setImages).toEqual([parameters(item)['image']]);
+  });
+
+  test('rolls KCM2 back after bounded transport retries are exhausted', () => {
+    if (item.runbookId !== KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID) return;
+    const kubectl = successfulKubectl(item);
+    let healthCalls = 0;
+    const sleepCalls: number[] = [];
+
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-ingress-transport-exhausted',
+      item.runbookId,
+      parameters(item),
+      kubectl.runner,
+      (url) => {
+        if (url.endsWith('/health')) healthCalls += 1;
+        return { status: 1, stdout: '', stderr: 'connection refused' };
+      },
+      (milliseconds) => sleepCalls.push(milliseconds),
+    );
+
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toContain('connection refused after 5 attempts');
+    expect(result.stderrTail).toContain('rollback succeeded');
+    expect(healthCalls).toBe(5);
+    expect(sleepCalls).toEqual([5_000, 5_000, 5_000, 5_000]);
     expect(kubectl.setImages.at(-1)).toBe(item.rollbackImage);
   });
 
@@ -243,6 +378,161 @@ describe.each(cases)('$deployment rollout', (item) => {
     expect(result.stderrTail).toContain('refusing unexpected current image');
     expect(kubectl.calls).toHaveLength(1);
   });
+});
+
+test('KCM2 accepts the attested legacy portal tag and never treats the sidecar as rollback', () => {
+  const item = cases[0];
+  const kubectl = successfulKubectl(
+    item,
+    'korenetsacr.azurecr.io/korenet/cardportal:m365-20260727',
+  );
+
+  const result = dispatchPortalDeploymentRolloutRunbook(
+    'corr-kcm2-current',
+    item.runbookId,
+    { ...parameters(item), dryRun: true },
+    kubectl.runner,
+    successfulHttp(item),
+  );
+
+  expect(result.status).toBe('COMPLETED');
+  expect(result.stdoutTail).toContain('DRY_RUN');
+  expect(item.rollbackImage).toContain('/korenet/kcm2-portal@sha256:');
+  expect(item.rollbackImage).not.toContain('african-ai-engine');
+});
+
+test('KCM2 accepts only the attested African AI migration digest', () => {
+  const item = cases[0];
+  const attestedDigest =
+    'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9';
+
+  const accepted = dispatchPortalDeploymentRolloutRunbook(
+    'corr-kcm2-african-source',
+    item.runbookId,
+    { ...parameters(item), dryRun: true },
+    successfulKubectl(item, attestedDigest).runner,
+    successfulHttp(item),
+  );
+  const mutableTag = dispatchPortalDeploymentRolloutRunbook(
+    'corr-kcm2-african-tag',
+    item.runbookId,
+    { ...parameters(item), dryRun: true },
+    successfulKubectl(item, 'korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3').runner,
+    successfulHttp(item),
+  );
+  const otherDigest = dispatchPortalDeploymentRolloutRunbook(
+    'corr-kcm2-african-other',
+    item.runbookId,
+    { ...parameters(item), dryRun: true },
+    successfulKubectl(
+      item,
+      'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede8',
+    ).runner,
+    successfulHttp(item),
+  );
+
+  expect(accepted.status).toBe('COMPLETED');
+  expect(accepted.stdoutTail).toContain('DRY_RUN');
+  expect(mutableTag.status).toBe('FAILED');
+  expect(mutableTag.stderrTail).toContain('Ready pod does not attest');
+  expect(otherDigest.status).toBe('FAILED');
+  expect(otherDigest.stderrTail).toContain('refusing unexpected current image');
+});
+
+test('KCM2 accepts the African AI tag only when a Ready pod attests the approved digest', () => {
+  const item = cases[0];
+  const mutableTag = 'korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3';
+  const attestedDigest =
+    'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9';
+  const wrongDigest =
+    'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede8';
+
+  const acceptedKubectl = successfulKubectl(item, mutableTag, attestedDigest);
+  const accepted = dispatchPortalDeploymentRolloutRunbook(
+    'corr-kcm2-african-tag-attested',
+    item.runbookId,
+    { ...parameters(item), dryRun: true },
+    acceptedKubectl.runner,
+    successfulHttp(item),
+  );
+  const rejectedKubectl = successfulKubectl(item, mutableTag, wrongDigest);
+  const rejected = dispatchPortalDeploymentRolloutRunbook(
+    'corr-kcm2-african-tag-wrong-digest',
+    item.runbookId,
+    { ...parameters(item), dryRun: true },
+    rejectedKubectl.runner,
+    successfulHttp(item),
+  );
+
+  expect(accepted.status).toBe('COMPLETED');
+  expect(accepted.stdoutTail).toContain('DRY_RUN');
+  expect(acceptedKubectl.calls.filter((call) => call.includes('pods'))).toHaveLength(1);
+  expect(rejected.status).toBe('FAILED');
+  expect(rejected.stderrTail).toContain('Ready pod does not attest');
+  expect(rejectedKubectl.calls.filter((call) => call.includes('set'))).toHaveLength(0);
+});
+
+test('KCM2 accepts the current dedicated digest as rollback and restores it on failure', () => {
+  const item = cases[0];
+  const liveDigest = `korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:${'c'.repeat(64)}`;
+  let currentImage = liveDigest;
+  let rolloutCalls = 0;
+  const setImages: string[] = [];
+  const runner: PortalDeploymentKubectlRunner = (args) => {
+    if (args.includes('get')) return { status: 0, stdout: currentImage, stderr: '' };
+    if (args.includes('set') && args.includes('image')) {
+      currentImage = (args.at(-1) ?? '').split('=', 2)[1] ?? '';
+      setImages.push(currentImage);
+      return { status: 0, stdout: 'set', stderr: '' };
+    }
+    rolloutCalls += 1;
+    return rolloutCalls === 1
+      ? { status: 1, stdout: '', stderr: 'target rollout failed' }
+      : { status: 0, stdout: 'rollback complete', stderr: '' };
+  };
+
+  const result = dispatchPortalDeploymentRolloutRunbook(
+    'corr-kcm2-repeat-rollout',
+    item.runbookId,
+    { ...parameters(item), rollbackImage: liveDigest },
+    runner,
+    successfulHttp(item),
+  );
+
+  expect(result.status).toBe('FAILED');
+  expect(result.stderrTail).toContain('rollback succeeded');
+  expect(setImages).toEqual([parameters(item)['image'], liveDigest]);
+});
+
+test('KCM2 accepts only reviewed source commit and digest pairs', () => {
+  const item = cases[0];
+  const reviewedImage = 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:e55408f4fdd83e918115849ed6e12e9a532cd7206b2fb64eaeaf03f48e339b6c';
+  const reviewedSource = '5e457ddab594ea6f88db72c041e56fe965111848';
+  const current = 'korenetsacr.azurecr.io/korenet/cardportal:m365-20260727';
+
+  const accepted = dispatchPortalDeploymentRolloutRunbook(
+    'corr-reviewed-kcm2',
+    item.runbookId,
+    { ...parameters(item), image: reviewedImage, sourceCommit: reviewedSource, execute: false },
+    successfulKubectl(item, current).runner,
+    successfulHttp(item),
+  );
+  expect(accepted.status).toBe('COMPLETED');
+
+  const rejected = dispatchPortalDeploymentRolloutRunbook(
+    'corr-mismatched-kcm2',
+    item.runbookId,
+    {
+      ...parameters(item),
+      image: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:4100735f2d4d5cf572b5069bafab56ca7a2840f15a5d128cdecd0d78d138382c',
+      sourceCommit: reviewedSource,
+      execute: false,
+    },
+    successfulKubectl(item, current).runner,
+    successfulHttp(item),
+  );
+  expect(rejected.status).toBe('FAILED');
+  expect(rejected.stderrTail).toContain('reviewed digest for sourceCommit');
 });
 
 test('rejects unknown runbooks before Kubernetes', () => {
@@ -309,6 +599,57 @@ describe('CRM Portal rollout', () => {
     expect(result.stdoutTail).toContain('APPLIED');
     expect(kubectl.setImages).toEqual([targetImage]);
     expect(kubectl.calls.filter((call) => call.includes('get'))).toHaveLength(3);
+    expect(kubectl.calls).toContainEqual([
+      '-n', 'default', 'set', 'env', 'deployment/crm-portal',
+      '--containers=crm-portal', 'AUTH_ALLOW_ALL_M365_USERS=true', 'AUTH_REQUIRE_M365_DOMAIN-',
+    ]);
+  });
+
+  test('accepts the attested current CRM tag and applies the reviewed digest', () => {
+    const currentTag =
+      'korenetsacr.azurecr.io/crm-portal:3731d1111f9a15f3fc82ad1166510fa2ae0c50cb';
+    const currentDigest =
+      'korenetsacr.azurecr.io/crm-portal@sha256:f2cdcd8f2960c994b24eb49a2b427216545bb54a43efb8a83ea0ce14182294ce';
+    const kubectl = successfulKubectl(item, currentTag, currentDigest);
+
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-crm-tag-attested',
+      CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
+      request(),
+      kubectl.runner,
+      healthy,
+    );
+
+    expect(result.status).toBe('COMPLETED');
+    expect(kubectl.setImages).toEqual([targetImage]);
+    expect(kubectl.calls.filter((call) => call.includes('pods'))).toHaveLength(1);
+  });
+
+  test('restores domain-restricted access when image mutation fails', () => {
+    const calls: string[][] = [];
+    const runner: PortalDeploymentKubectlRunner = (args) => {
+      calls.push(args);
+      if (args.includes('get')) return { status: 0, stdout: rollbackImage, stderr: '' };
+      if (args.includes('set') && args.includes('image')) {
+        return { status: 1, stdout: '', stderr: 'image mutation refused' };
+      }
+      return { status: 0, stdout: 'env set', stderr: '' };
+    };
+
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-crm-image-refused',
+      CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
+      request(),
+      runner,
+      healthy,
+    );
+
+    expect(result.status).toBe('FAILED');
+    expect(calls).toContainEqual([
+      '-n', 'default', 'set', 'env', 'deployment/crm-portal',
+      '--containers=crm-portal', 'AUTH_ALLOW_ALL_M365_USERS=false',
+      'AUTH_REQUIRE_M365_DOMAIN=korenet.cloud',
+    ]);
   });
 
   test.each([
@@ -354,10 +695,13 @@ describe('CRM Portal rollout', () => {
     const setImages: string[] = [];
     const runner: PortalDeploymentKubectlRunner = (args) => {
       if (args.includes('get')) return { status: 0, stdout: currentImage, stderr: '' };
-      if (args.includes('set')) {
+      if (args.includes('set') && args.includes('image')) {
         currentImage = (args.at(-1) ?? '').split('=', 2)[1] ?? '';
         setImages.push(currentImage);
         return { status: 0, stdout: 'set', stderr: '' };
+      }
+      if (args.includes('set') && args.includes('env')) {
+        return { status: 0, stdout: 'env set', stderr: '' };
       }
       rolloutCalls += 1;
       return rolloutCalls === 1

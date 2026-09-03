@@ -1,0 +1,177 @@
+name: KoreBank Payroll Images - Build Only
+run-name: KoreBank payroll images build ${{ inputs.sourceSha }} (${{ inputs.correlationId || github.run_id }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact 40-character commit SHA from main to build
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Required only for governed bot/app dispatch; direct authenticated human dispatch leaves this blank
+        required: false
+        type: string
+      correlationId:
+        description: Optional UUID; generated for direct human dispatch when omitted
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ACR_NAME: korenetsacr
+  REGISTRY: korenetsacr.azurecr.io
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-KOREBANK-PAYROLL-IMAGES-BUILD-001'
+  REQUESTED_CORRELATION_ID: ${{ inputs.correlationId }}
+  MAX_COMMITS_BEHIND_MAIN: '25'
+  RECEIPT_PATH: ''
+
+jobs:
+  build-only:
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate source SHA and caller boundary
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+          DISPATCH_ACTOR: ${{ github.actor }}
+          DISPATCH_ACTOR_TYPE: ${{ github.event.sender.type }}
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+          if [ "${DISPATCH_ACTOR_TYPE}" = "User" ] && [[ "${DISPATCH_ACTOR}" != *"[bot]" ]]; then
+            INVOCATION_MODE="AUTHENTICATED_HUMAN"
+          else
+            test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+            INVOCATION_MODE="GOVERNED_AUTOMATION"
+          fi
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          if [ -n "${REQUESTED_CORRELATION_ID}" ]; then
+            CORRELATION_ID="${REQUESTED_CORRELATION_ID}"
+          else
+            CORRELATION_ID="$(python -c 'import uuid; print(uuid.uuid4())')"
+          fi
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          git fetch origin main
+          git cat-file -e "${SOURCE_SHA}^{commit}"
+          git merge-base --is-ancestor "${SOURCE_SHA}" origin/main
+          behind="$(git rev-list --count "${SOURCE_SHA}..origin/main")"
+          test "${behind}" -le "${MAX_COMMITS_BEHIND_MAIN}"
+          git checkout --detach "${SOURCE_SHA}"
+          {
+            echo "SOURCE_SHA=${SOURCE_SHA}"
+            echo "CORRELATION_ID=${CORRELATION_ID}"
+            echo "INVOCATION_MODE=${INVOCATION_MODE}"
+            echo "DISPATCH_ACTOR=${DISPATCH_ACTOR}"
+            echo "DISPATCH_ACTOR_TYPE=${DISPATCH_ACTOR_TYPE}"
+          } >> "${GITHUB_ENV}"
+
+      - name: Verify exact build inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          required_inputs=(
+            frontend/Dockerfile
+            services/banking-portal/Dockerfile
+            services/compliance-dashboard/Dockerfile
+            services/treasury-dashboard/Dockerfile
+            services/settlements-dashboard/Dockerfile
+            KMA.Module/Dockerfile
+            UMA.Module/Dockerfile
+          )
+          for path in "${required_inputs[@]}"; do
+            test -f "${path}"
+          done
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build seven release images in ACR
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          az acr build --registry "${ACR_NAME}" --image "korenet/kcm1-frontend:${SOURCE_SHA}" --file frontend/Dockerfile --build-arg PORTAL_VARIANT=kcm1 frontend
+          az acr build --registry "${ACR_NAME}" --image "banking-portal:${SOURCE_SHA}" --file services/banking-portal/Dockerfile services/banking-portal
+          az acr build --registry "${ACR_NAME}" --image "compliance-dashboard:${SOURCE_SHA}" --file services/compliance-dashboard/Dockerfile services/compliance-dashboard
+          az acr build --registry "${ACR_NAME}" --image "treasury-dashboard:${SOURCE_SHA}" --file services/treasury-dashboard/Dockerfile services/treasury-dashboard
+          az acr build --registry "${ACR_NAME}" --image "settlements-dashboard:${SOURCE_SHA}" --file services/settlements-dashboard/Dockerfile services/settlements-dashboard
+          az acr build --registry "${ACR_NAME}" --image "kma:${SOURCE_SHA}" --file KMA.Module/Dockerfile .
+          az acr build --registry "${ACR_NAME}" --image "uma:${SOURCE_SHA}" --file UMA.Module/Dockerfile .
+
+      - name: Resolve immutable digests and emit receipt
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          KCM1_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "korenet/kcm1-frontend:${SOURCE_SHA}" --query digest -o tsv)"
+          KOREBANK_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "banking-portal:${SOURCE_SHA}" --query digest -o tsv)"
+          COMPLIANCE_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "compliance-dashboard:${SOURCE_SHA}" --query digest -o tsv)"
+          TREASURY_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "treasury-dashboard:${SOURCE_SHA}" --query digest -o tsv)"
+          KMA_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "kma:${SOURCE_SHA}" --query digest -o tsv)"
+          SETTLEMENTS_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "settlements-dashboard:${SOURCE_SHA}" --query digest -o tsv)"
+          UMA_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "uma:${SOURCE_SHA}" --query digest -o tsv)"
+          for digest in "${KCM1_DIGEST}" "${KOREBANK_DIGEST}" "${COMPLIANCE_DIGEST}" "${TREASURY_DIGEST}" "${KMA_DIGEST}" "${SETTLEMENTS_DIGEST}" "${UMA_DIGEST}"; do
+            [[ "${digest}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          done
+          RECEIPT_PATH="${RUNNER_TEMP}/korebank-payroll-images-build-receipt.json"
+          export KCM1_DIGEST KOREBANK_DIGEST COMPLIANCE_DIGEST TREASURY_DIGEST KMA_DIGEST SETTLEMENTS_DIGEST UMA_DIGEST RECEIPT_PATH
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          registry = os.environ["REGISTRY"]
+          receipt = {
+              "eventType": "korebank.payroll.images.built",
+              "runbookId": "RB-KOREBANK-PAYROLL-IMAGES-BUILD-001",
+              "correlationId": os.environ["CORRELATION_ID"],
+              "causationId": os.environ["CORRELATION_ID"],
+              "timestampUtc": datetime.now(timezone.utc).isoformat(),
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "invocationMode": os.environ["INVOCATION_MODE"],
+              "dispatchActor": os.environ["DISPATCH_ACTOR"],
+              "dispatchActorType": os.environ["DISPATCH_ACTOR_TYPE"],
+              "movesMoney": False,
+              "deploymentPerformed": False,
+              "images": {
+                  "kcm1": f"{registry}/korenet/kcm1-frontend@{os.environ['KCM1_DIGEST']}",
+                  "korebank": f"{registry}/banking-portal@{os.environ['KOREBANK_DIGEST']}",
+                  "compliance": f"{registry}/compliance-dashboard@{os.environ['COMPLIANCE_DIGEST']}",
+                  "treasury": f"{registry}/treasury-dashboard@{os.environ['TREASURY_DIGEST']}",
+                  "kma": f"{registry}/kma@{os.environ['KMA_DIGEST']}",
+                  "settlements": f"{registry}/settlements-dashboard@{os.environ['SETTLEMENTS_DIGEST']}",
+                  "uma": f"{registry}/uma@{os.environ['UMA_DIGEST']}",
+              },
+          }
+          Path(os.environ["RECEIPT_PATH"]).write_text(
+              json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+          echo "RECEIPT_PATH=${RECEIPT_PATH}" >> "${GITHUB_ENV}"
+          cat "${RECEIPT_PATH}"
+
+      - name: Upload immutable build receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: korebank-payroll-images-build-receipt-${{ inputs.correlationId }}
+          path: ${{ env.RECEIPT_PATH }}
+          if-no-files-found: error
+          retention-days: 90

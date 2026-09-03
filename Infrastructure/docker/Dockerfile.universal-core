@@ -8,116 +8,44 @@ EXPOSE 8332 8545 8575 8576 8547 8548 9650
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-
-# Copy project files
-COPY ["UniversalBridges.Service/UniversalBridges.Service.csproj", "UniversalBridges.Service/"]
-RUN dotnet restore "UniversalBridges.Service/UniversalBridges.Service.csproj"
-
-# Copy source code
 COPY . .
-WORKDIR "/src/UniversalBridges.Service"
-RUN dotnet build "UniversalBridges.Service.csproj" -c Release -o /app/build
+WORKDIR "/src/UniversalBridges.Module"
+RUN dotnet restore "UniversalBridges.Module.csproj"
+RUN dotnet build "UniversalBridges.Module.csproj" -c Release -o /app/build --no-restore
 
 FROM build AS publish
-RUN dotnet publish "UniversalBridges.Service.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "UniversalBridges.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false --no-restore
 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 
-# Install required packages for blockchain RPC clients and monitoring
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
-    wget \
     ca-certificates \
     jq \
     netcat-openbsd \
-    python3 \
-    python3-pip \
-    git \
-    && rm -rf /var/lib/apt/lists/*
-
-# Install blockchain RPC client libraries
-RUN pip3 install --no-cache-dir --break-system-packages \
-    web3==6.15.1 \
-    bitcoinlib==0.6.15 \
-    tronpy==0.4.0 \
-    python-bitcoinrpc==1.0 \
-    eth-account==0.11.0 \
-    requests==2.31.0
-
-# Create blockchain data directories
-RUN mkdir -p /var/lib/bitcoin \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /var/lib/bitcoin \
     /var/lib/ethereum \
     /var/lib/bsc \
     /var/lib/polygon \
     /var/lib/tron \
     /var/lib/avalanche \
     /var/lib/arbitrum \
-    /var/lib/korechain
+    /var/lib/korechain \
+    && chown -R 10001:10001 /var/lib/bitcoin /var/lib/ethereum /var/lib/bsc \
+    /var/lib/polygon /var/lib/tron /var/lib/avalanche /var/lib/arbitrum /var/lib/korechain
 
-# Set environment variables
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV ASPNETCORE_URLS=http://+:8080;http://+:50051;http://+:9090
 ENV ENABLE_GRPC=true
 ENV ENABLE_HTTP2=true
 ENV SERVICE_TYPE=universal-core
-ENV MULTI_CHAIN_SYNC=fast
-ENV SUPERSONIC_SYNC=enabled
-ENV BITCOIN_SUPERSONIC=true
-ENV ETHEREUM_FAST_SYNC=true
-ENV BSC_FAST_SYNC=true
-ENV POLYGON_FAST_SYNC=true
-ENV AVALANCHE_FAST_SYNC=true
-ENV ARBITRUM_FAST_SYNC=true
-ENV CACHE_SIZE=65536
-ENV MEMPOOL_SIZE=32768
-ENV PARALLEL_THREADS=32
-ENV MAX_CONNECTIONS=500
+ENV NODE_ROLE=universal-core
 
-# Blockchain RPC endpoints - External providers for instant access
-# Bitcoin - Public nodes
-ENV BITCOIN_RPC_URL=https://bitcoin-mainnet.public.blastapi.io
-ENV BITCOIN_TESTNET_RPC_URL=https://bitcoin-testnet.public.blastapi.io
-
-# Ethereum - Infura/Alchemy/QuickNode
-ENV ETHEREUM_RPC_URL=https://eth-mainnet.g.alchemy.com/v2/demo
-ENV ETHEREUM_WS_URL=wss://eth-mainnet.g.alchemy.com/v2/demo
-
-# BSC - Public nodes
-ENV BSC_RPC_URL=https://bsc-dataseed1.binance.org
-ENV BSC_RPC_URL_BACKUP=https://bsc-dataseed2.binance.org
-
-# Polygon - Alchemy/Infura
-ENV POLYGON_RPC_URL=https://polygon-mainnet.g.alchemy.com/v2/demo
-ENV POLYGON_WS_URL=wss://polygon-mainnet.g.alchemy.com/v2/demo
-
-# Tron - Public nodes
-ENV TRON_RPC_URL=https://api.trongrid.io
-ENV TRON_SOLIDITY_URL=https://api.trongrid.io
-
-# Avalanche - Public C-Chain
-ENV AVALANCHE_RPC_URL=https://api.avax.network/ext/bc/C/rpc
-ENV AVALANCHE_WS_URL=wss://api.avax.network/ext/bc/C/ws
-
-# Arbitrum - Alchemy/Infura
-ENV ARBITRUM_RPC_URL=https://arb-mainnet.g.alchemy.com/v2/demo
-ENV ARBITRUM_WS_URL=wss://arb-mainnet.g.alchemy.com/v2/demo
-
-# KoreChain - Internal
-ENV KORECHAIN_RPC_URL=http://korechain-api.default.svc.cluster.local:8080
-ENV KORECHAIN_WS_URL=ws://korechain-api.default.svc.cluster.local:8080/ws
-
-# RPC Connection Pool Settings - Cache/Bytes Optimization
-ENV RPC_POOL_SIZE=500
-ENV RPC_POOL_TIMEOUT=30
-ENV RPC_MAX_RETRIES=3
-ENV RPC_RETRY_DELAY=1000
-ENV RPC_CACHE_TTL=60
-ENV RPC_BATCH_SIZE=100
-
-# Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
   CMD curl -f http://localhost:8080/health || exit 1
 
-ENTRYPOINT ["dotnet", "UniversalBridges.Service.dll"]
+USER 10001:10001
+ENTRYPOINT ["dotnet", "UniversalBridges.Module.dll"]

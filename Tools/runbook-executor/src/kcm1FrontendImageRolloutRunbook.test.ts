@@ -6,12 +6,12 @@ import {
 import fs from 'node:fs';
 import path from 'node:path';
 
-const targetImage = `korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:${'a'.repeat(64)}`;
+const targetImage = 'korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:fe38b17350fb6f02e22067f0fa1a422f2260b3c7a6856f4eb9bef1f4d87b9eeb';
 const rollbackImage = `korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:${'b'.repeat(64)}`;
 const parameters = {
   image: targetImage,
   rollbackImage,
-  sourceCommit: '3145e389ac1f6ff1f1b3098922705387b626d112',
+  sourceCommit: '6739a9f2be804159b8509af37e34f1f42de1f7b0',
   autoRollbackOnFailure: true,
   execute: true,
   executionIntentObject: {
@@ -55,7 +55,7 @@ test('applies the digest, requires 2/2 readiness, and verifies the public bundle
     if (command === 'wget') {
       return {
         status: 0,
-        stdout: 'payroll-readiness KCM1 & KCM2 Payroll Readiness RB-KCM1-PAYROLL-READINESS-001 STOP CONDITION',
+        stdout: 'payroll-readiness KCM1 & KCM2 Payroll Readiness RB-KCM1-PAYROLL-READINESS-001 STOP CONDITION /api/kcm2/payroll/readiness-summary',
         stderr: '',
       };
     }
@@ -120,7 +120,7 @@ test('rolls back to the attested digest when public verification fails', () => {
     if (command === 'wget' && args.at(-1)?.endsWith('/payroll-readiness')) {
       return { status: 0, stdout: '<script src="/static/js/main.hash.js"></script>', stderr: '' };
     }
-    if (command === 'wget') return { status: 0, stdout: 'trading.korenet.cloud', stderr: '' };
+    if (command === 'wget') return { status: 0, stdout: 'incomplete bundle', stderr: '' };
     return { status: 0, stdout: 'ok', stderr: '' };
   };
 

@@ -1,0 +1,97 @@
+name: Ledger Dashboard Image Build Only
+run-name: Ledger dashboard build ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact current main commit to build
+        required: true
+        type: string
+      correlationId:
+        description: UUID for the immutable build receipt
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ACR_NAME: korenetsacr
+  REGISTRY: korenetsacr.azurecr.io
+
+jobs:
+  build-only:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate immutable request
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CORRELATION_ID: ${{ inputs.correlationId }}
+        run: |
+          set -euo pipefail
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          git fetch origin main
+          test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"
+          git checkout --detach "${SOURCE_SHA}"
+          echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+          echo "CORRELATION_ID=${CORRELATION_ID}" >> "${GITHUB_ENV}"
+      - name: Test ledger dashboard
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "${RUNNER_TEMP}/ledger-dashboard-venv"
+          "${RUNNER_TEMP}/ledger-dashboard-venv/bin/python" -m pip install \
+            -r services/ledger-dashboard/requirements.txt pytest
+          pushd services/ledger-dashboard
+          "${RUNNER_TEMP}/ledger-dashboard-venv/bin/python" -m pytest test_app.py -q
+          popd
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build immutable image in ACR
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: az acr build -r "${ACR_NAME}" -t "ledger-dashboard:${SOURCE_SHA}" -f Dockerfile services/ledger-dashboard
+      - name: Emit immutable build receipt
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          DIGEST="$(az acr repository show -n "${ACR_NAME}" --image "ledger-dashboard:${SOURCE_SHA}" --query digest -o tsv)"
+          [[ "${DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          RECEIPT="${RUNNER_TEMP}/ledger-dashboard-build-receipt.json"
+          export DIGEST RECEIPT
+          python - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          receipt = {
+              "eventType": "ledger_dashboard.image.built",
+              "timestampUtc": datetime.now(timezone.utc).isoformat(),
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "correlationId": os.environ["CORRELATION_ID"],
+              "deploymentPerformed": False,
+              "image": f"{os.environ['REGISTRY']}/ledger-dashboard@{os.environ['DIGEST']}",
+          }
+          Path(os.environ["RECEIPT"]).write_text(json.dumps(receipt, indent=2) + "\n")
+          PY
+          echo "RECEIPT=${RECEIPT}" >> "${GITHUB_ENV}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ledger-dashboard-build-receipt-${{ inputs.correlationId }}
+          path: ${{ env.RECEIPT }}
+          retention-days: 90

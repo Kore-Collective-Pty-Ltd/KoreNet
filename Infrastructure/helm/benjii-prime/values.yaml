@@ -117,6 +117,45 @@ networkPolicy:
 
 ingress:
   enabled: false
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+  hosts:
+    - benjii-prime.korenet.cloud
+    - benjiiprime.korenet.cloud
+  tlsSecretName: wildcardcloudcert-fullchain
+  paths:
+    - path: /
+      pathType: Exact
+    - path: /health
+      pathType: Prefix
+    - path: /healthz
+      pathType: Exact
+    - path: /api/v1/agentos/overview
+      pathType: Exact
+    - path: /api/v1/controlplane/bindings
+      pathType: Exact
+    - path: /api/v1/prime/operational
+      pathType: Prefix
+    - path: /api/v1/prime/status
+      pathType: Exact
+    - path: /api/v1/prime/autonomy-policy
+      pathType: Exact
+    - path: /api/v1/prime/orchestrate
+      pathType: Prefix
+    - path: /api/v1/mesh/records
+      pathType: Exact
+    - path: /api/v1/memory
+      pathType: Prefix
+    - path: /api/v1/presence
+      pathType: Prefix
+    - path: /api/v1/koreid/verify-lineage
+      pathType: Exact
 
 securityContext:
   pod:
@@ -163,5 +202,5 @@ topologySpreadConstraints: []
 # this chart directly). Present so the rollback/canary plan can be validated.
 canary:
   enabled: false
-  weight: 10
-  steps: [10, 25, 50, 100]
+  weight: 100
+  steps: [100]

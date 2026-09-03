@@ -99,7 +99,24 @@ def test_bootstrap_applies_and_rolls_back_prologis_signing_key_csi():
         in workflow
     )
     assert "objectAlias: KORENET_TENANT_PROVISIONING_SIGNING_KEY" in workflow
+    assert "objectAlias: KORENET_API_JWT_SECRET" in workflow
+    assert "get secret korenet-api-jwt" in workflow
     assert (
         "test -s /mnt/runbook-executor-kv/KORENET_TENANT_PROVISIONING_SIGNING_KEY"
         in workflow
     )
+    assert (
+        "test -s /mnt/runbook-executor-kv/KORENET_API_JWT_SECRET"
+        in workflow
+    )
+
+
+def test_bootstrap_projects_api_jwt_from_key_vault():
+    provider = (
+        ROOT / "deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml"
+    ).read_text(encoding="utf-8")
+
+    assert "objectName: JWT--SecretKey" in provider
+    assert "objectAlias: KORENET_API_JWT_SECRET" in provider
+    assert "secretName: korenet-api-jwt" in provider
+    assert "key: jwt-secret" in provider

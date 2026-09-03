@@ -717,7 +717,7 @@ spec:
         - name: ZeroTrust__mTLS__TrustedCertificates__1__subject
           value: ops@vector.korenet.cloud
         - name: AUTH_SUPERADMIN_EMAILS
-          value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud
+          value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
         - name: FABRIC_GRPC_URL
           value: http://fabric-data.default.svc.cluster.local:8080
         - name: UniversalLedger__Endpoint
@@ -1508,7 +1508,7 @@ spec:
         - name: Fleet__ExpectedAgentCount
           value: '43'
         - name: AUTH_SUPERADMIN_EMAILS
-          value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud
+          value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
         - name: Fleet__GovernanceProbeKey
           value: sovereign-fleet-readiness
         - name: Fleet__HeartbeatStaleSeconds
@@ -2476,6 +2476,20 @@ spec:
               number: 8080
         path: /api/v1/crypto
         pathType: Prefix
+      - backend:
+          service:
+            name: korenet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/vaults
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/vaults/KORE-VLT-INFINITY-F41C8DB1/balance
+        pathType: Exact
       - backend:
           service:
             name: korenet-korenet-api
