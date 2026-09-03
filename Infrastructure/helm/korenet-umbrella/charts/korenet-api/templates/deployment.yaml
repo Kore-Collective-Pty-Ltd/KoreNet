@@ -298,6 +298,16 @@ spec:
                   name: {{ $fnbCredSecret }}
                   key: {{ $fnbClientSecretKey }}
                   optional: {{ .Values.fnbBankCredentials.optional }}
+            - name: FNB__TreasuryAccountId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: FNB__TreasuryAccountId
+            - name: FNB__CorporateAccountId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: FNB__CorporateAccountId
             {{- if and .Values.fnbBankCredentials.useKeyVaultCsi .Values.fnbBankCredentials.baseUrlKey }}
             - name: FnbApi__BaseUrl
               valueFrom:
