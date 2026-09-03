@@ -2885,7 +2885,7 @@ builder.Services.ValidateCommonFabricMessaging();
 
 builder.Services.AddScoped<
     global::Common.Fabric.Services.UnifiedAccount.ILinkedBankAccountStore,
-    Fabric.Data.Repositories.Impl.LinkedBankAccountStore>();
+    KoreNet.API.Services.UnifiedAccount.LinkedBankAccountStore>();
 
 builder.Services.AddSingleton<
     KoreNet.API.Services.AbnAmro.IAbnAmroCredentialProvider,
