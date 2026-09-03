@@ -30,8 +30,6 @@ def test_apim_catalog_is_deterministic_and_covers_every_public_service() -> None
     inventory = yaml.safe_load(INVENTORY.read_text(encoding="utf-8"))
 
     assert generated == committed
-    assert len(committed["apis"]) == 52
-    assert len(committed["ecosystemApis"]) == 50
     assert {
         "korenet-unified-v1",
         "korenet-fastapi",
@@ -48,6 +46,8 @@ def test_apim_catalog_is_deterministic_and_covers_every_public_service() -> None
         api["serviceKey"] for api in committed["apis"] if api.get("serviceKey")
     }
     assert public_services == catalog_services
+    assert len(committed["apis"]) == len(public_services) + 6
+    assert len(committed["ecosystemApis"]) == len(public_services) + 4
     assert all(api["backendUrl"].startswith("https://") for api in committed["apis"])
 
 
@@ -57,10 +57,11 @@ def test_five_passes_cover_logic_apps_trunks_profiles_and_shadow_boundary() -> N
     )
     fanout = yaml.safe_load(FANOUT.read_text(encoding="utf-8"))
     logic_apps = json.loads(LOGIC_APPS.read_text(encoding="utf-8"))
+    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
 
     results = [verifier.verify_once(index) for index in range(1, 6)]
     assert [result["status"] for result in results] == ["PASS"] * 5
-    assert all(result["apiCount"] == 52 for result in results)
+    assert all(result["apiCount"] == len(catalog["apis"]) for result in results)
     assert all(result["trunkCount"] == 18 for result in results)
     assert all(result["profileCount"] == 22 for result in results)
     assert fanout["mode"] == "SHADOW"

@@ -26,6 +26,7 @@ namespace KoreNet.API.Controllers;
 [ApiController]
 [Route("api/military")]
 [Produces("application/json")]
+[Authorize]
 public partial class MilitarySovereignController : ControllerBase
 {
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -128,7 +129,6 @@ public partial class MilitarySovereignController : ControllerBase
     /// Aggregate health across all military-sovereign infrastructure with parallel 20 concurrency
     /// </summary>
     [HttpPost("health/aggregate")]
-    [AllowAnonymous]
     public async Task<ActionResult<MilitarySovereignHealthResult>> AggregateHealth(CancellationToken ct)
     {
         _logger.LogInformation("Aggregating military-sovereign health with parallel 20 concurrency");
@@ -140,7 +140,6 @@ public partial class MilitarySovereignController : ControllerBase
     /// Orchestrate all blockchain bridges with parallel 20 concurrency
     /// </summary>
     [HttpPost("bridges/orchestrate")]
-    [AllowAnonymous]
     public async Task<ActionResult<BlockchainBridgeResult>> OrchestrateBlockchainBridges(CancellationToken ct)
     {
         _logger.LogInformation("Orchestrating blockchain bridges with parallel 20 concurrency");
@@ -152,7 +151,6 @@ public partial class MilitarySovereignController : ControllerBase
     /// Orchestrate all compliance frameworks with parallel 20 concurrency
     /// </summary>
     [HttpPost("compliance/orchestrate")]
-    [AllowAnonymous]
     public async Task<ActionResult<ComplianceOrchestrationResult>> OrchestrateCompliance(CancellationToken ct)
     {
         _logger.LogInformation("Orchestrating compliance frameworks with parallel 20 concurrency");
@@ -164,7 +162,6 @@ public partial class MilitarySovereignController : ControllerBase
     /// Execute a military command with appropriate priority handling
     /// </summary>
     [HttpPost("commands/execute")]
-    [AllowAnonymous]
     public async Task<ActionResult<MilitaryCommandResult>> ExecuteMilitaryCommand([FromBody] MilitaryCommandRequest request, CancellationToken ct)
     {
         _logger.LogInformation("Executing military command: {CommandType} with priority {Priority}", request.CommandType, request.Priority);
@@ -183,7 +180,6 @@ public partial class MilitarySovereignController : ControllerBase
     /// Execute full Genesis Phase 5 orchestration with parallel 20 concurrency
     /// </summary>
     [HttpPost("genesis/phase5/execute")]
-    [AllowAnonymous]
     public async Task<ActionResult<GenesisPhase5Result>> ExecuteGenesisPhase5(CancellationToken ct)
     {
         _logger.LogInformation("Executing Genesis Phase 5 with parallel 20 concurrency");

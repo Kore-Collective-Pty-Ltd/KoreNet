@@ -69,9 +69,7 @@ spec:
         - name: AUTH_ALLOW_ALL_M365_USERS
           value: "false"
         - name: AUTH_BYPASS_PATHS
-          value: "/health,/health/live,/health/ready,/api/apex/integration-status"
-        - name: AUTH_SUPERADMIN_EMAILS
-          value: "millicent@korenet.cloud,millicent.bozeman@korenet.cloud,guy@korenet.cloud,guy.vandal@korenet.cloud,brett@korenet.cloud,brett.riley@korenet.cloud,buddy@korenet.cloud,buddyf@korenet.cloud,sarah@korenet.cloud,sarah.thompson@korenet.cloud,bryan@korenet.cloud,bryan.maiden@korenet.cloud,zaheer@korenet.cloud,thabiso@korenet.cloud"
+          value: "/health,/health/live,/health/ready,/api/apex/integration-status,/,/course,/paths,/catalogue,/prospectus,/api/academy/status,/api/academy/catalogue,/api/academy/recommend,/api/academy/paths"
         - name: AUTH_ALLOWED_M365_DOMAINS
           value: "korenet.cloud,korecollective.co.za,korenet.vip,korechain.cloud"
         # Fleet heartbeat / event identity for the academy domain events.

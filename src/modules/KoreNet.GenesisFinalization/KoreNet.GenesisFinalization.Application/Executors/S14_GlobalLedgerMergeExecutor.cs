@@ -17,21 +17,45 @@ public sealed class S14_GlobalLedgerMergeExecutor : ISectionExecutor
 
     private readonly ILedgerMergeJobRepository _mergeJobRepo;
     private readonly IGenesisAuditRepository _auditRepo;
+    private readonly IGenesisLedgerEvidence _evidence;
     private readonly ILogger<S14_GlobalLedgerMergeExecutor> _logger;
 
     public S14_GlobalLedgerMergeExecutor(
         ILedgerMergeJobRepository mergeJobRepo,
         IGenesisAuditRepository auditRepo,
+        IGenesisLedgerEvidence evidence,
         ILogger<S14_GlobalLedgerMergeExecutor> logger)
     {
         _mergeJobRepo = mergeJobRepo;
         _auditRepo = auditRepo;
+        _evidence = evidence;
         _logger = logger;
     }
 
     public async Task<SectionExecutionResult> ExecuteAsync(GenesisExecutionContext context, CancellationToken ct = default)
     {
         _logger.LogInformation("Section 14: Executing global ledger merge across KoreNet");
+
+        var evidence = await _evidence.GetEvidenceAsync(ct);
+        if (evidence is null || !evidence.ChainIntact)
+        {
+            _logger.LogError("Section 14 failed: ledger evidence unavailable or chain not intact");
+            await _auditRepo.AddAsync(GenesisAuditEntry.Create(
+                context.TenantId, context.RunId, Section,
+                "GlobalLedgerMergeBlocked", "LedgerMergeJob", null,
+                "ledger_evidence_unavailable_or_broken", false,
+                JsonSerializer.Serialize(new { hasEvidence = evidence is not null, chainIntact = evidence?.ChainIntact }),
+                context.CorrelationId), ct);
+            await _auditRepo.SaveChangesAsync(ct);
+
+            return new SectionExecutionResult
+            {
+                Section = Section,
+                Status = SectionStatus.Failed,
+                ErrorCount = 1,
+                ErrorJson = JsonSerializer.Serialize(new { error = "ledger_evidence_unavailable_or_broken" })
+            };
+        }
 
         int mergedCount = 0;
 
@@ -54,15 +78,16 @@ public sealed class S14_GlobalLedgerMergeExecutor : ISectionExecutor
             var mergeResult = JsonSerializer.Serialize(new
             {
                 ledgerType = ledgerKey,
-                duplicatesDetected = 0,
-                duplicatesResolved = 0,
-                namingNormalized = true,
-                hierarchiesMerged = true,
-                balancesReconciled = true,
+                evidenceSource = evidence.Source,
+                entryCount = evidence.EntryCount,
+                duplicatesDetected = evidence.DuplicateEntryHashes,
+                orphanChainLinks = evidence.OrphanChainLinks,
+                chainIntact = evidence.ChainIntact,
+                checksum = evidence.Checksum,
                 mergeCommittedAt = DateTime.UtcNow
             });
 
-            job.Complete(0, 0, 1, 1, mergeResult);
+            job.Complete(evidence.DuplicateEntryHashes, evidence.DuplicateEntryHashes, 1, evidence.EntryCount, mergeResult);
             await _mergeJobRepo.UpdateAsync(job, ct);
             mergedCount++;
         }

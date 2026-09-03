@@ -228,8 +228,12 @@ def validate_single_instrument_transition(
         if euroclear_changed and euroclear_requested
         else None
     )
-    euroclear_verified = not euroclear_changed or confirmation is not None
-    euroclear_reference_matches = not euroclear_changed or (
+    # Evidence is owed when the post-state asserts Euroclear, not when an
+    # unevidenced claim is withdrawn; euroclearStateConsistent still blocks
+    # withdrawing a claim that carries a real Euroclear reference.
+    euroclear_asserted = euroclear_changed and euroclear_requested
+    euroclear_verified = not euroclear_asserted or confirmation is not None
+    euroclear_reference_matches = not euroclear_asserted or (
         confirmation is not None
         and (
             not confirmation.get("reference")
@@ -237,7 +241,7 @@ def validate_single_instrument_transition(
             == _clean(target_after.get("pof_euroclear_ref"))
         )
     )
-    funds_evidence = not euroclear_changed or _funds_evidence(target_after)
+    funds_evidence = not euroclear_asserted or _funds_evidence(target_after)
 
     results = {
         "targetRecordSelected": len(before_matches) == 1,

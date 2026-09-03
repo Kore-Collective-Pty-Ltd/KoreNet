@@ -710,6 +710,7 @@ CREATE TABLE IF NOT EXISTS crm_instruments (
     name                    TEXT NOT NULL,
     instrument_type         TEXT NOT NULL,
     issuer_entity_id        UUID REFERENCES crm_bank_entities(id) ON DELETE SET NULL,
+    owner_id                UUID REFERENCES crm_beneficiaries(id) ON DELETE SET NULL,
     beneficiary_id          UUID REFERENCES crm_beneficiaries(id) ON DELETE SET NULL,
     currency                TEXT DEFAULT 'ZAR',
     face_value              NUMERIC(20,2),
@@ -734,6 +735,7 @@ CREATE TABLE IF NOT EXISTS crm_instruments (
 
 -- Migration: add new columns to existing crm_instruments tables
 DO $$ BEGIN
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS owner_id UUID REFERENCES crm_beneficiaries(id) ON DELETE SET NULL;
     ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS cusip TEXT;
     ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS cins TEXT;
     ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS okx_trading_symbol TEXT;
@@ -2083,6 +2085,17 @@ def _graph_post(
     return {"error": resp.status_code, "message": resp.text[:500]}
 
 
+def _configured_mail_sender_upn() -> Optional[str]:
+    return (os.environ.get("MAIL_SENDER_UPN") or "").strip() or None
+
+
+def _required_mail_sender_upn() -> str:
+    sender = _configured_mail_sender_upn()
+    if not sender:
+        raise RuntimeError("MAIL_SENDER_UPN is required for Microsoft Graph mail")
+    return sender
+
+
 # ─────────────────────────── Route Helpers ──────────────────────────────────
 
 
@@ -2666,7 +2679,7 @@ def _notify_desk_email(case, event, actor, note=None):
         if not token:
             log.info("CRM case notify: no Graph token, skipping email for %s", case.get("reference"))
             return
-        sender = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+        sender = _required_mail_sender_upn()
         recipients = [{"emailAddress": {"address": to}}]
         cc = []
         assignee = case.get("assignee_email")
@@ -3136,7 +3149,8 @@ def api_cases_config():
             "email_notify": str(os.environ.get("CRM_CASE_EMAIL_NOTIFY", "true")).lower()
             in ("1", "true", "yes", "on"),
             "teams_webhook_configured": bool((os.environ.get("CRM_CASE_TEAMS_WEBHOOK") or "").strip()),
-            "mail_sender": os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud"),
+            "mail_sender": _configured_mail_sender_upn(),
+            "mail_sender_configured": _configured_mail_sender_upn() is not None,
             "graph_configured": bool((os.environ.get("AZURE_CLIENT_ID") or "").strip()),
             "statuses": list(_CASE_STATUSES),
             "priorities": list(_CASE_PRIORITIES),
@@ -4190,7 +4204,7 @@ def list_instruments():
     status = request.args.get("status", "")
     q = request.args.get("q", "")
     currency = request.args.get("currency", "")
-    include_archived = request.args.get("include_archived", "false").lower() in ("1", "true", "yes")
+    include_archived = request.args.get("include_archived", "true").lower() in ("1", "true", "yes")
     page = max(1, int(request.args.get("page", 1)))
     page_size = min(200, int(request.args.get("page_size", 50)))
     offset = (page - 1) * page_size
@@ -4234,11 +4248,13 @@ def list_instruments():
                 f"SELECT COUNT(*) FROM crm_instruments i WHERE {where}", *params
             )
             rows = await conn.fetch(
-                f"""SELECT i.*, be.name AS issuer_name, b.name AS beneficiary_name,
+                f"""SELECT i.*, be.name AS issuer_name, o.name AS owner_name,
+                        b.name AS beneficiary_name,
                         (COALESCE(i.is_archived, false) OR i.status IN ('CANCELLED','MATURED')
                          OR (i.maturity_date IS NOT NULL AND i.maturity_date < CURRENT_DATE)) AS _is_archived
                     FROM crm_instruments i
                     LEFT JOIN crm_bank_entities be ON be.id=i.issuer_entity_id
+                    LEFT JOIN crm_beneficiaries o ON o.id=i.owner_id
                     LEFT JOIN crm_beneficiaries b ON b.id=i.beneficiary_id
                     WHERE {where}
                     ORDER BY i.created_at DESC LIMIT ${i} OFFSET ${i+1}""",
@@ -4315,6 +4331,7 @@ def create_instrument():
     name = body.get("name", "").strip()
     instrument_type = body.get("instrument_type", "").strip()
     beneficiary_id = body.get("beneficiary_id", "").strip()
+    owner_id = (body.get("owner_id") or beneficiary_id).strip()
     if not name or not instrument_type or not beneficiary_id:
         return _err("name, instrument_type, and beneficiary_id are required")
     try:
@@ -4355,9 +4372,10 @@ def create_instrument():
                     }
             row = await conn.fetchrow(
                 """INSERT INTO crm_instruments
-                   (instrument_id, name, instrument_type, issuer_entity_id, beneficiary_id,
-                    currency, face_value, maturity_date, isin, cusip, cins, status)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *""",
+                   (instrument_id, name, instrument_type, issuer_entity_id, owner_id,
+                    beneficiary_id, currency, face_value, maturity_date, isin, cusip, cins,
+                    status)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *""",
                 instrument_id,
                 name,
                 instrument_type,
@@ -4366,6 +4384,7 @@ def create_instrument():
                     if body.get("issuer_entity_id")
                     else None
                 ),
+                _try_uuid(owner_id),
                 _try_uuid(beneficiary_id),
                 body.get("currency", "ZAR"),
                 body.get("face_value"),
@@ -8872,7 +8891,10 @@ def _send_employee_graph_mail(emp_dict: dict, subject: str, html_body: str) -> d
     token = _get_graph_token()
     if not token:
         return {"error": "no_token", "message": "M365 not configured"}
-    sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+    try:
+        sender_upn = _required_mail_sender_upn()
+    except RuntimeError as error:
+        return {"error": "sender_not_configured", "message": str(error)}
     mail_payload = {
         "message": {
             "subject": subject,
@@ -10461,7 +10483,8 @@ def m365_portal_status():
             "graph_reachable": True,
             "tenant": orgs[0].get("displayName", ""),
             "tenant_id": orgs[0].get("id", ""),
-            "mail_sender": os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud"),
+            "mail_sender": _configured_mail_sender_upn(),
+            "mail_sender_configured": _configured_mail_sender_upn() is not None,
             "employees": {
                 "total": total,
                 "m365_provisioned": provisioned,
@@ -14250,6 +14273,7 @@ CREATE TABLE IF NOT EXISTS crm_crypto_transactions (
     tx_hash                 TEXT UNIQUE,
     tx_type                 TEXT NOT NULL,
     wallet_address          TEXT,
+    from_address            TEXT,
     asset                   TEXT NOT NULL,
     currency                TEXT,
     amount                  NUMERIC(30,12) NOT NULL,
@@ -14265,6 +14289,10 @@ CREATE TABLE IF NOT EXISTS crm_crypto_transactions (
     confirmed_at            TIMESTAMPTZ,
     created_at              TIMESTAMPTZ DEFAULT NOW()
 );
+
+DO $$ BEGIN
+    ALTER TABLE crm_crypto_transactions ADD COLUMN IF NOT EXISTS from_address TEXT;
+END $$;
 
 -- Nostro accounts (our accounts held at correspondent banks)
 CREATE TABLE IF NOT EXISTS crm_nostro_accounts (
@@ -14887,12 +14915,13 @@ def put_instrument(inst_id: str):
             fv = float(fv) if fv else None
             await conn.execute(
                 """UPDATE crm_instruments SET
-                   name=$1,instrument_type=$2,beneficiary_id=$3,face_value=$4,
-                   currency=$5,isin=$6,maturity_date=$7,status=$8,updated_at=NOW()
-                   WHERE id=$9""",
+                   name=$1,instrument_type=$2,owner_id=$3,beneficiary_id=$4,face_value=$5,
+                   currency=$6,isin=$7,maturity_date=$8,status=$9,updated_at=NOW()
+                   WHERE id=$10""",
                 data.get("name"),
                 data.get("instrument_type"),
-                data.get("beneficiary_id"),
+                _try_uuid(data.get("owner_id") or data.get("beneficiary_id")),
+                _try_uuid(data.get("beneficiary_id")),
                 fv,
                 data.get("currency"),
                 data.get("isin"),
@@ -14912,13 +14941,14 @@ def put_instrument(inst_id: str):
 
 
 def _resolve_instrument_parties(subject: dict) -> dict:
-    """Resolve issuer + beneficiary display names for a crm_instruments row so the
+    """Resolve issuer, owner, and beneficiary names for a crm_instruments row so the
     certificate shows human-readable parties (matching the exact instrument)."""
     issuer_name = subject.get("issuer") or ""
+    owner_name = ""
     beneficiary_name = ""
 
     async def _q():
-        nonlocal issuer_name, beneficiary_name
+        nonlocal issuer_name, owner_name, beneficiary_name
         async with _pool.acquire() as conn:
             if subject.get("issuer_entity_id"):
                 r = await conn.fetchrow(
@@ -14927,6 +14957,13 @@ def _resolve_instrument_parties(subject: dict) -> dict:
                 )
                 if r:
                     issuer_name = r["name"] + (f" ({r['swift_bic']})" if r["swift_bic"] else "")
+            if subject.get("owner_id"):
+                r = await conn.fetchrow(
+                    "SELECT name, bic FROM crm_beneficiaries WHERE id::text=$1",
+                    str(subject["owner_id"]),
+                )
+                if r:
+                    owner_name = r["name"] + (f" ({r['bic']})" if r["bic"] else "")
             if subject.get("beneficiary_id"):
                 r = await conn.fetchrow(
                     "SELECT name, bic FROM crm_beneficiaries WHERE id::text=$1",
@@ -14939,7 +14976,11 @@ def _resolve_instrument_parties(subject: dict) -> dict:
         run_async(_q())
     except Exception as exc:  # best-effort — fall back to raw values
         log.warning("instrument party resolve failed for %s: %s", subject.get("instrument_id"), exc)
-    return {"issuer_name": issuer_name, "beneficiary_name": beneficiary_name}
+    return {
+        "issuer_name": issuer_name,
+        "owner_name": owner_name or beneficiary_name,
+        "beneficiary_name": beneficiary_name,
+    }
 
 
 def _generate_instrument_certificate_pdf(subject: dict) -> tuple[str, str]:
@@ -14974,6 +15015,7 @@ def _generate_instrument_certificate_pdf(subject: dict) -> tuple[str, str]:
         ("Type", itype),
         ("Status", subject.get("status") or ""),
         ("Issuer", parties["issuer_name"] or "—"),
+        ("Owner", parties["owner_name"] or "—"),
         ("Beneficiary", parties["beneficiary_name"] or "—"),
         ("Currency", subject.get("currency") or ""),
         ("Face Value", _fmt_money(subject.get("face_value"))),
@@ -17727,6 +17769,16 @@ def create_crypto_transaction():
     data = request.get_json(force=True) or {}
     tx_hash = str(data.get("tx_hash") or "").strip() or None
     payment_ref = str(data.get("payment_ref") or "").strip() or None
+    asset_selection = str(data.get("asset") or "").strip().upper()
+    asset = asset_selection.split(":", 1)[0]
+    try:
+        amount = float(data.get("amount"))
+    except (TypeError, ValueError):
+        return _err("amount must be a positive number")
+    if not asset:
+        return _err("asset is required")
+    if amount <= 0:
+        return _err("amount must be a positive number")
     if not tx_hash and not payment_ref:
         return _err(
             "tx_hash or payment_ref is required for authoritative reconciliation"
@@ -17734,19 +17786,21 @@ def create_crypto_transaction():
 
     async def _do():
         async with _pool.acquire() as conn:
-            vid = data.get("vault_id") or None
+            vid = _try_uuid(data.get("vault_id")) if data.get("vault_id") else None
             row = await conn.fetchrow(
                 """INSERT INTO crm_crypto_transactions
-                   (tx_hash,tx_type,wallet_address,asset,currency,amount,network,
-                    counterparty_address,gas_fee,beneficiary_id,vault_id,payment_ref,notes,status)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+                   (tx_hash,tx_type,wallet_address,from_address,asset,currency,amount,
+                    network,counterparty_address,gas_fee,beneficiary_id,vault_id,
+                  payment_ref,notes,status)
+                 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
                    ON CONFLICT (tx_hash) DO NOTHING RETURNING id""",
                 tx_hash,
                 data.get("tx_type", "SEND"),
-                data.get("wallet_address"),
-                data.get("asset"),
-                data.get("asset"),
-                float(data.get("amount", 0)),
+                str(data.get("wallet_address") or "").strip() or None,
+                str(data.get("from_address") or "").strip() or None,
+                asset,
+                asset,
+                amount,
                 data.get("network", "ETHEREUM"),
                 data.get("counterparty_address"),
                 float(data.get("gas_fee", 0)) if data.get("gas_fee") else None,
@@ -17762,7 +17816,12 @@ def create_crypto_transaction():
     if transaction_id is None:
         return jsonify({"error": "Transaction identifier already exists"}), 409
     return jsonify(
-        {"id": transaction_id, "tx_hash": tx_hash, "payment_ref": payment_ref}
+        {
+            "id": transaction_id,
+            "tx_hash": tx_hash,
+            "payment_ref": payment_ref,
+            "status": "PENDING",
+        }
     ), 201
 
 
@@ -19849,7 +19908,7 @@ def _crm_email_forensic_report(subject: dict, result: dict) -> bool:
     """Queue + email the forensic pack PDF via M365 Graph (best-effort)."""
     try:
         recipient = os.environ.get("FORENSIC_REPORT_RECIPIENT", "compliance@korenet.cloud")
-        sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+        sender_upn = _required_mail_sender_upn()
         import base64 as _b64
 
         with open(result["pdf_path"], "rb") as fh:

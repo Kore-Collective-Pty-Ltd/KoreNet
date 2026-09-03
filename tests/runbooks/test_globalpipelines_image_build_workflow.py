@@ -30,6 +30,28 @@ def test_workflow_is_manual_build_only_and_sha_bound():
     assert '"deploymentPerformed": False' in text
 
 
+def test_authenticated_human_build_dispatch_does_not_require_confirmation_phrase():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    workflow = yaml.safe_load(text)
+    inputs = workflow[True]["workflow_dispatch"]["inputs"]
+
+    assert inputs["confirmationPhrase"]["required"] is False
+    assert inputs["correlationId"]["required"] is False
+    assert "DISPATCH_ACTOR_TYPE: ${{ github.event.sender.type }}" in text
+    assert '[ "${DISPATCH_ACTOR_TYPE}" = "User" ]' in text
+    assert 'INVOCATION_MODE="AUTHENTICATED_HUMAN"' in text
+    assert "CORRELATION_ID=\"$(python -c 'import uuid; print(uuid.uuid4())')\"" in text
+
+
+def test_automated_build_dispatch_remains_confirmation_bound():
+    text = WORKFLOW.read_text(encoding="utf-8")
+
+    assert 'test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"' in text
+    assert 'INVOCATION_MODE="GOVERNED_AUTOMATION"' in text
+    assert '"invocationMode": os.environ["INVOCATION_MODE"]' in text
+    assert '"dispatchActor": os.environ["DISPATCH_ACTOR"]' in text
+
+
 def test_workflow_builds_both_required_images_and_resolves_digests():
     text = WORKFLOW.read_text(encoding="utf-8")
 
@@ -74,6 +96,8 @@ def test_workflow_materializes_required_inputs_from_validated_commit():
     text = WORKFLOW.read_text(encoding="utf-8")
 
     assert 'git show "${SOURCE_SHA}:${path}" > "${path}"' in text
+    assert "config/releases/korebank-uma-kma-korechain-payroll.v1.yaml" in text
+    assert '"${GLOBALPIPELINES_CONTEXT}/config/releases"' in text
     assert "config/treasury/pipeline-project-treasury.proposal.yaml" in text
     assert "config/treasury/treasury-accounts-global.yaml" in text
     assert '"${GLOBALPIPELINES_CONTEXT}/config/treasury"' in text

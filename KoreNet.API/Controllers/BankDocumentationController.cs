@@ -9,6 +9,8 @@ using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
+
+using System.Text.Json;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -41,26 +43,14 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("pop")]
-        public async Task<IActionResult> GenerateProofOfPayment([FromBody] PopRequest request)
+        public async Task<IActionResult> GenerateProofOfPayment([FromBody] PopRequest request, CancellationToken ct)
+
         {
-            return Ok(new
-            {
-                success = true,
-                documentId = $"POP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
-                documentType = "PROOF_OF_PAYMENT",
-                branding = request.BankBrand ?? "KORE_COLLECTIVE",
-                registrationNumber = "2020/118214/07",
-                transactionId = request.TransactionId,
-                amount = request.Amount,
-                currency = request.Currency,
-                beneficiary = request.BeneficiaryName,
-                beneficiaryAccount = request.BeneficiaryAccount,
-                paymentDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
-                referenceNumber = $"REF-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
-                status = "GENERATED",
-                generatedAt = DateTime.UtcNow.ToString("O")
-            });
+
+            return await ExecuteDocumentOperationAsync("proof-of-payment", request, ct);
+
         }
+
         /// <summary>
         /// Generate Deposit Slip.
         /// </summary>
@@ -71,24 +61,14 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("deposit-slip")]
-        public async Task<IActionResult> GenerateDepositSlip([FromBody] DepositSlipRequest request)
+        public async Task<IActionResult> GenerateDepositSlip([FromBody] DepositSlipRequest request, CancellationToken ct)
+
         {
-            return Ok(new
-            {
-                success = true,
-                documentId = $"DS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
-                documentType = "DEPOSIT_SLIP",
-                branding = request.BankBrand ?? "KORE_COLLECTIVE",
-                registrationNumber = "2020/118214/07",
-                accountNumber = request.AccountNumber,
-                amount = request.Amount,
-                currency = request.Currency,
-                depositDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
-                referenceNumber = $"DEP-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
-                status = "GENERATED",
-                generatedAt = DateTime.UtcNow.ToString("O")
-            });
+
+            return await ExecuteDocumentOperationAsync("deposit-slip", request, ct);
+
         }
+
         /// <summary>
         /// Generate Release Notes.
         /// </summary>
@@ -99,24 +79,14 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("release-notes")]
-        public async Task<IActionResult> GenerateReleaseNotes([FromBody] ReleaseNotesRequest request)
+        public async Task<IActionResult> GenerateReleaseNotes([FromBody] ReleaseNotesRequest request, CancellationToken ct)
+
         {
-            return Ok(new
-            {
-                success = true,
-                documentId = $"RN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
-                documentType = "RELEASE_NOTES",
-                branding = request.BankBrand ?? "KORE_COLLECTIVE",
-                registrationNumber = "2020/118214/07",
-                transactionId = request.TransactionId,
-                releaseCode = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
-                certificateHash = $"0x{Guid.NewGuid():N}",
-                complianceCertNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
-                digitalNotarization = new { notarizedBy = "KORE_SOVEREIGN_DAO", timestamp = DateTime.UtcNow.ToString("O") },
-                status = "GENERATED",
-                generatedAt = DateTime.UtcNow.ToString("O")
-            });
+
+            return await ExecuteDocumentOperationAsync("release-notes", request, ct);
+
         }
+
         /// <summary>
         /// Generate Mt103Confirmation.
         /// </summary>
@@ -127,34 +97,31 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("mt103-confirmation")]
-        public async Task<IActionResult> GenerateMt103Confirmation([FromBody] Mt103ConfirmationRequest request)
+        public async Task<IActionResult> GenerateMt103Confirmation([FromBody] Mt103ConfirmationRequest request, CancellationToken ct)
+
         {
-            return Ok(new
+
+            return await ExecuteDocumentOperationAsync("mt103-confirmation", request, ct);
+
+        }
+
+        private async Task<IActionResult> ExecuteDocumentOperationAsync(
+            string operation,
+            object request,
+            CancellationToken ct)
+        {
+            var parameters = JsonSerializer.Deserialize<Dictionary<string, object>>(
+                JsonSerializer.Serialize(request)) ?? new Dictionary<string, object>();
+            var result = await _bankDocumentationService.ExecuteAsync(operation, parameters, ct);
+            var payload = JsonSerializer.SerializeToElement(result);
+
+            if (!payload.TryGetProperty("success", out var success) ||
+                success.ValueKind != JsonValueKind.True)
             {
-                success = true,
-                documentId = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
-                documentType = "MT103_CONFIRMATION",
-                branding = request.BankBrand ?? "KORE_COLLECTIVE",
-                registrationNumber = "2020/118214/07",
-                swiftFields = new
-                {
-                    field20 = request.TransactionReference,
-                    field23B = "CRED",
-                    field32A = new { date = DateTime.UtcNow.ToString("yyMMdd"), currency = request.Currency, amount = request.Amount },
-                    field50K = request.OrderingCustomer,
-                    field52A = request.OrderingInstitution,
-                    field57A = request.BeneficiaryInstitution,
-                    field59 = new { account = request.BeneficiaryAccount, name = request.BeneficiaryName },
-                    field70 = request.KoreId,
-                    field71A = "OUR",
-                    field72 = "/ACK/REQUEST"
-                },
-                block3 = new { tag108 = request.Uetr },
-                barcodeGenerated = true,
-                riskClassification = request.BeneficiaryCountry == "ZA" ? "domestic" : "international",
-                status = "GENERATED",
-                generatedAt = DateTime.UtcNow.ToString("O")
-            });
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, result);
+            }
+
+            return Ok(result);
         }
         /// <summary>
         /// Generate Pay Pack.
@@ -166,37 +133,14 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("pay-pack")]
-        public async Task<IActionResult> GeneratePayPack([FromBody] PayPackRequest request)
+        public async Task<IActionResult> GeneratePayPack([FromBody] PayPackRequest request, CancellationToken ct)
+
         {
-            var packId = $"PACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}";
-            return Ok(new
-            {
-                success = true,
-                documentId = packId,
-                documentType = "COMPREHENSIVE_PAY_PACK",
-                version = "7.7.7",
-                branding = request.BankBrand ?? "KORE_COLLECTIVE",
-                registrationNumber = "2020/118214/07",
-                sections = new[]
-                {
-                    "MT103_CONFIRMATION_WITH_BARCODE", "PACS008_MESSAGE", "MT199_ACK",
-                    "PROOF_OF_PAYMENT", "DEPOSIT_SLIP", "PAYMENT_SLIP",
-                    "HUMMINGBIRD_TRACES_L1_L5", "SNIFFSNIFF_TRACES_L1_L5",
-                    "DEEP_LEDGER_TRACES_L3_L4", "DEEP_DOWNSTREAM_VERBOSE",
-                    "SENDER_LEDGER", "RECEIVER_LEDGER",
-                    "AML_COMPLIANCE_PACK", "SUPPORTING_DOCUMENTS",
-                    "CERTIFICATIONS_AND_APPROVALS", "PID_CODES",
-                    "COMPLIANCE_CERTIFICATE", "OTT_DOCUMENT",
-                    "REMITTANCE_ADVICE", "VAULT_RELEASE_WORKFLOW",
-                    "DIGITAL_NOTARIZATION", "RELEASE_NOTES"
-                },
-                transactionId = request.TransactionId,
-                digitalNotarization = new { notarizedBy = "KORE_SOVEREIGN_DAO", timestamp = DateTime.UtcNow.ToString("O") },
-                apoState = "SPENDABLE",
-                status = "GENERATED",
-                generatedAt = DateTime.UtcNow.ToString("O")
-            });
+
+            return await ExecuteDocumentOperationAsync("pay-pack", request, ct);
+
         }
+
         /// <summary>
         /// Generate Final Pack.
         /// </summary>
@@ -207,28 +151,14 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("final-pack")]
-        public async Task<IActionResult> GenerateFinalPack([FromBody] PayPackRequest request)
+        public async Task<IActionResult> GenerateFinalPack([FromBody] PayPackRequest request, CancellationToken ct)
+
         {
-            return Ok(new
-            {
-                success = true,
-                documentId = $"FPACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
-                documentType = "FINAL_PACK",
-                version = "7.7.7",
-                branding = request.BankBrand ?? "KORE_COLLECTIVE",
-                registrationNumber = "2020/118214/07",
-                sections = new[]
-                {
-                    "EXECUTIVE_SUMMARY", "MT103_CONFIRMATION", "PACS008_MESSAGE",
-                    "SETTLEMENT_CONFIRMATION", "ULL_BROADCAST_RECEIPT",
-                    "KORECHAIN_ANCHOR_CERTIFICATE", "LICK_SEAL_CERTIFICATE",
-                    "APO_FINALIZE_RECEIPT", "COMPLIANCE_CLEARANCE",
-                    "DIGITAL_NOTARIZATION", "RELEASE_NOTES"
-                },
-                status = "GENERATED",
-                generatedAt = DateTime.UtcNow.ToString("O")
-            });
+
+            return await ExecuteDocumentOperationAsync("final-pack", request, ct);
+
         }
+
         /// <summary>
         /// Generate Remittance Advice.
         /// </summary>
@@ -239,24 +169,14 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("remittance-advice")]
-        public async Task<IActionResult> GenerateRemittanceAdvice([FromBody] RemittanceAdviceRequest request)
+        public async Task<IActionResult> GenerateRemittanceAdvice([FromBody] RemittanceAdviceRequest request, CancellationToken ct)
+
         {
-            return Ok(new
-            {
-                success = true,
-                documentId = $"RA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
-                documentType = "REMITTANCE_ADVICE",
-                branding = "KORE_COLLECTIVE",
-                registrationNumber = "2020/118214/07",
-                letterhead = "Kore Collective (Pty) Ltd",
-                transactionId = request.TransactionId,
-                amount = request.Amount,
-                currency = request.Currency,
-                beneficiary = request.BeneficiaryName,
-                status = "GENERATED",
-                generatedAt = DateTime.UtcNow.ToString("O")
-            });
+
+            return await ExecuteDocumentOperationAsync("remittance-advice", request, ct);
+
         }
+
         /// <summary>
         /// Generate Ott.
         /// </summary>
@@ -267,22 +187,14 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ott")]
-        public async Task<IActionResult> GenerateOtt([FromBody] OttRequest request)
+        public async Task<IActionResult> GenerateOtt([FromBody] OttRequest request, CancellationToken ct)
+
         {
-            return Ok(new
-            {
-                success = true,
-                documentId = $"OTT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
-                documentType = "ONE_TIME_TOKEN",
-                branding = "KORE_COLLECTIVE",
-                registrationNumber = "2020/118214/07",
-                transactionId = request.TransactionId,
-                token = Guid.NewGuid().ToString().ToUpper(),
-                expiresAt = DateTime.UtcNow.AddHours(24).ToString("O"),
-                status = "GENERATED",
-                generatedAt = DateTime.UtcNow.ToString("O")
-            });
+
+            return await ExecuteDocumentOperationAsync("ott", request, ct);
+
         }
+
         /// <summary>
         /// Generate Compliance Certificate.
         /// </summary>
@@ -293,23 +205,14 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("compliance-certificate")]
-        public async Task<IActionResult> GenerateComplianceCertificate([FromBody] ComplianceCertRequest request)
+        public async Task<IActionResult> GenerateComplianceCertificate([FromBody] ComplianceCertRequest request, CancellationToken ct)
+
         {
-            return Ok(new
-            {
-                success = true,
-                documentId = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
-                documentType = "COMPLIANCE_CERTIFICATE",
-                branding = "KORE_COLLECTIVE",
-                registrationNumber = "2020/118214/07",
-                transactionId = request.TransactionId,
-                amlScreening = new { status = "CLEARED", screenedAt = DateTime.UtcNow.ToString("O") },
-                sanctionsScreening = new { status = "CLEARED", screenedAt = DateTime.UtcNow.ToString("O") },
-                kycVerification = new { status = "VERIFIED", verifiedAt = DateTime.UtcNow.ToString("O") },
-                status = "GENERATED",
-                generatedAt = DateTime.UtcNow.ToString("O")
-            });
+
+            return await ExecuteDocumentOperationAsync("compliance-certificate", request, ct);
+
         }
+
         /// <summary>
         /// Generate Blackscreen.
         /// </summary>
@@ -320,20 +223,14 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("blackscreen")]
-        public async Task<IActionResult> GenerateBlackscreen([FromBody] BlackscreenRequest request)
+        public async Task<IActionResult> GenerateBlackscreen([FromBody] BlackscreenRequest request, CancellationToken ct)
+
         {
-            return Ok(new
-            {
-                success = true,
-                documentId = $"BS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
-                documentType = "BLACKSCREEN",
-                branding = request.BankBrand ?? "KORE_COLLECTIVE",
-                transactionId = request.TransactionId,
-                confirmationType = request.ConfirmationType ?? "PAYMENT",
-                status = "GENERATED",
-                generatedAt = DateTime.UtcNow.ToString("O")
-            });
+
+            return await ExecuteDocumentOperationAsync("blackscreen", request, ct);
+
         }
+
         /// <summary>
         /// Generate Wire Confirmation.
         /// </summary>
@@ -344,23 +241,14 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("wire-confirmation")]
-        public async Task<IActionResult> GenerateWireConfirmation([FromBody] WireConfirmationRequest request)
+        public async Task<IActionResult> GenerateWireConfirmation([FromBody] WireConfirmationRequest request, CancellationToken ct)
+
         {
-            return Ok(new
-            {
-                success = true,
-                documentId = $"WC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
-                documentType = "WIRE_CONFIRMATION",
-                branding = request.BankBrand ?? "KORE_COLLECTIVE",
-                registrationNumber = "2020/118214/07",
-                transactionId = request.TransactionId,
-                wireReference = $"WIRE-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
-                amount = request.Amount,
-                currency = request.Currency,
-                status = "GENERATED",
-                generatedAt = DateTime.UtcNow.ToString("O")
-            });
+
+            return await ExecuteDocumentOperationAsync("wire-confirmation", request, ct);
+
         }
+
         /// <summary>
         /// Health.
         /// </summary>
@@ -475,7 +363,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-    public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+    public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
         /// <summary>
         /// Cross Integration Sync.
@@ -487,7 +375,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
-    public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+    public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
         /// <summary>
         /// Orchestrator Execute.
@@ -499,7 +387,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-    public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+    public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
         /// <summary>
         /// Validate Global.

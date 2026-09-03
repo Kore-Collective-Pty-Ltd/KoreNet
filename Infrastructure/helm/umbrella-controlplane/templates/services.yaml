@@ -1,3 +1,4 @@
+{{- if .Values.retiredWorkloads.enabled }}
 apiVersion: v1
 kind: Service
 metadata:
@@ -77,3 +78,4 @@ spec:
   selector:
     app.kubernetes.io/component: pdf-renderer
     {{- include "umbrella-controlplane.selectorLabels" . | nindent 4 }}
+{{- end }}
