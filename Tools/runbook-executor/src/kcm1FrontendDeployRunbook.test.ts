@@ -14,7 +14,7 @@ const parameters = {
   verificationPaths: ['/', '/health', '/payroll-readiness'],
   expectedBundleSignals: [
     'payroll-readiness',
-    'KCM1 Payroll Readiness',
+    'KCM1 & KCM2 Payroll Readiness',
     'RB-KCM1-PAYROLL-READINESS-001',
     'STOP CONDITION',
   ],
@@ -46,7 +46,7 @@ function successfulHttp(): HttpRunner {
     }
     return {
       status: 0,
-      stdout: 'payroll-readiness KCM1 Payroll Readiness RB-KCM1-PAYROLL-READINESS-001 STOP CONDITION',
+      stdout: 'payroll-readiness KCM1 & KCM2 Payroll Readiness RB-KCM1-PAYROLL-READINESS-001 STOP CONDITION',
       stderr: '',
     };
   };
