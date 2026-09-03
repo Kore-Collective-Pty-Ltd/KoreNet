@@ -16395,7 +16395,7 @@ items:
               secretKeyRef:
                 key: POSTGRES_CONNECTION_STRING
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/korenet/genesisblock07:pg-persist-krb5-20260622
+          image: korenetsacr.azurecr.io/korenet/genesisblock07:main-40cf01c5178d
           imagePullPolicy: IfNotPresent
           name: genesisblock07
           resources: {}
