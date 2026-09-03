@@ -17,15 +17,18 @@ public sealed class S15_PermanentLedgerSyncExecutor : ISectionExecutor
 
     private readonly ILedgerSyncEventRepository _syncRepo;
     private readonly IGenesisAuditRepository _auditRepo;
+    private readonly IGenesisLedgerEvidence _evidence;
     private readonly ILogger<S15_PermanentLedgerSyncExecutor> _logger;
 
     public S15_PermanentLedgerSyncExecutor(
         ILedgerSyncEventRepository syncRepo,
         IGenesisAuditRepository auditRepo,
+        IGenesisLedgerEvidence evidence,
         ILogger<S15_PermanentLedgerSyncExecutor> logger)
     {
         _syncRepo = syncRepo;
         _auditRepo = auditRepo;
+        _evidence = evidence;
         _logger = logger;
     }
 
@@ -54,24 +57,47 @@ public sealed class S15_PermanentLedgerSyncExecutor : ISectionExecutor
             "emit_sync_completion"
         };
 
+        var evidence = await _evidence.GetEvidenceAsync(ct);
+        if (evidence is null || !evidence.ChainIntact)
+        {
+            _logger.LogError("Section 15 failed: ledger evidence unavailable or chain not intact");
+            await _auditRepo.AddAsync(GenesisAuditEntry.Create(
+                context.TenantId, context.RunId, Section,
+                "LedgerSyncBlocked", "LedgerSyncEvent", null,
+                "ledger_evidence_unavailable_or_broken", false,
+                JsonSerializer.Serialize(new { hasEvidence = evidence is not null, chainIntact = evidence?.ChainIntact }),
+                context.CorrelationId), ct);
+            await _auditRepo.SaveChangesAsync(ct);
+
+            return new SectionExecutionResult
+            {
+                Section = Section,
+                Status = SectionStatus.Failed,
+                ErrorCount = 1,
+                ErrorJson = JsonSerializer.Serialize(new { error = "ledger_evidence_unavailable_or_broken" })
+            };
+        }
+
         var events = new List<LedgerSyncEvent>();
 
         foreach (var ledgerType in Enum.GetValues<LedgerType>())
         {
-            var checksum = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
-
             var syncEvent = LedgerSyncEvent.Create(
                 context.TenantId, context.RunId,
                 ledgerType);
 
-            syncEvent.Complete(checksum, true,
+            // Cross-node parity needs a second node to compare against; none is wired, so it is
+            // recorded as unverified rather than asserted.
+            syncEvent.Complete(evidence.Checksum, false,
                 JsonSerializer.Serialize(new
                 {
                     ledgerType = ledgerType.ToString(),
                     syncSteps,
-                    checksumValue = checksum,
-                    crossNodeParityConfirmed = true,
-                    syncedAt = DateTime.UtcNow
+                    evidenceSource = evidence.Source,
+                    entryCount = evidence.EntryCount,
+                    checksumValue = evidence.Checksum,
+                    crossNodeParityConfirmed = "not_verified_no_peer_node",
+                    observedAt = evidence.ObservedAtUtc
                 }));
             events.Add(syncEvent);
             context.LedgerSyncEventIds[ledgerType.ToString()] = syncEvent.Id;
