@@ -47,7 +47,7 @@ spec:
             - name: KORENET_API_URL
               value: https://api.korenet.cloud
             - name: KORENET_API_SCOPE
-              value: api://korenet-production/.default
+              value: api://korenet-api/.default
             - name: SERVICE_BUS_NAMESPACE_FQDN
               value: korenet-servicebus.servicebus.windows.net
             - name: KORENET_SOURCE_ID
