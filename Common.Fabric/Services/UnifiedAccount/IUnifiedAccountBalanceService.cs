@@ -101,6 +101,7 @@ namespace Common.Fabric.Services.UnifiedAccount
         public string VaultId { get; set; } = string.Empty;
         public string KoreId { get; set; } = string.Empty;
         public AccountRole Role { get; set; } = AccountRole.Nostro;
+        public string AccountName { get; set; } = string.Empty;
         public string BankName { get; set; } = string.Empty;
         public string SwiftCode { get; set; } = string.Empty;
         public string AccountNumber { get; set; } = string.Empty;
