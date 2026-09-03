@@ -308,21 +308,46 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
+        public async Task<IActionResult> LickAuthenticate([FromBody] LickAuthRequest request, CancellationToken ct = default)
         {
+            if (string.IsNullOrWhiteSpace(request.SignerId) ||
+                string.IsNullOrWhiteSpace(request.Payload) ||
+                string.IsNullOrWhiteSpace(request.Signature))
+            {
+                return BadRequest(new
+                {
+                    authenticated = false,
+                    error = "lick_proof_required",
+                    message = "SignerId, payload, and signature are required."
+                });
+            }
+
             try
             {
-                var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
-                var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "CoreLedger-sovereign", ct);
-                var keyRotation = await _lickService.RotateLickKeysAsync("CoreLedger", ct);
+                var validation = await _lickService.ValidateLickSignatureAsync(
+                    request.Payload!,
+                    request.Signature!,
+                    request.SignerId,
+                    ct);
+
+                if (!validation.IsValid)
+                {
+                    return Unauthorized(new
+                    {
+                        authenticated = false,
+                        error = "invalid_lick_signature",
+                        signerId = request.SignerId,
+                        service = "CoreLedger"
+                    });
+                }
+
                 return Ok(new
                 {
                     authenticated = true,
-                    variants = UniversalLickService.SupportedVariants.Count,
-                    signature = lickResult.Signature,
-                    signerId = lickResult.SignerId,
-                    algorithm = lickResult.SignatureAlgorithm,
-                    keyRotated = keyRotation.Success,
+                    signerId = validation.SignerId,
+                    validationMethod = validation.ValidationMethod,
+                    complianceLevel = validation.ComplianceLevel,
+                    validatedAt = validation.ValidatedAt,
                     service = "CoreLedger",
                     timestamp = DateTime.UtcNow
                 });
@@ -330,7 +355,12 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CoreLedger LICK authenticate failed");
-                return StatusCode(500, new { success = false, error = "lick_authenticate_failed", message = ex.Message });
+                return StatusCode(503, new
+                {
+                    authenticated = false,
+                    error = "lick_verifier_unavailable",
+                    message = "LICK verification is temporarily unavailable."
+                });
             }
         }
         /// <summary>
