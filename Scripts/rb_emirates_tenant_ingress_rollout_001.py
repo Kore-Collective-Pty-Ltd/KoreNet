@@ -141,7 +141,9 @@ def load_manifest() -> dict[str, Any]:
     try:
         document = yaml.safe_load(MANIFEST.read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError) as error:
-        raise RunbookError("KoreNet portal ingress manifest could not be parsed") from error
+        raise RunbookError(
+            "KoreNet portal ingress manifest could not be parsed"
+        ) from error
     if not isinstance(document, dict):
         raise RunbookError("KoreNet portal ingress manifest must contain one object")
     validate_manifest_contract(document)
@@ -161,7 +163,11 @@ def validate_manifest_contract(document: dict[str, Any]) -> None:
     if not isinstance(rules, list):
         raise RunbookError("Ingress rules must be a list")
     for host in HOSTS:
-        matching = [rule for rule in rules if isinstance(rule, dict) and rule.get("host") == host]
+        matching = [
+            rule
+            for rule in rules
+            if isinstance(rule, dict) and rule.get("host") == host
+        ]
         if len(matching) != 1:
             raise RunbookError(f"Ingress must contain exactly one rule for {host}")
         paths = matching[0].get("http", {}).get("paths", [])
@@ -175,7 +181,9 @@ def validate_manifest_contract(document: dict[str, Any]) -> None:
             or service.get("name") != SERVICE_NAME
             or service.get("port", {}).get("number") != SERVICE_PORT
         ):
-            raise RunbookError(f"Ingress route for {host} does not match the fixed contract")
+            raise RunbookError(
+                f"Ingress route for {host} does not match the fixed contract"
+            )
     tls_entries = [
         item
         for item in spec.get("tls", [])
@@ -185,6 +193,62 @@ def validate_manifest_contract(document: dict[str, Any]) -> None:
         not any(host in item.get("hosts", []) for item in tls_entries) for host in HOSTS
     ):
         raise RunbookError("wildcardcloudcert-fullchain must cover both Emirates hosts")
+
+
+def build_additive_desired(
+    previous: dict[str, Any], reviewed_manifest: dict[str, Any]
+) -> dict[str, Any]:
+    desired = copy.deepcopy(previous)
+    previous_spec = desired.setdefault("spec", {})
+    previous_rules = previous_spec.get("rules")
+    if not isinstance(previous_rules, list):
+        raise RunbookError("Existing ingress rules must be a list")
+    reviewed_rules = reviewed_manifest.get("spec", {}).get("rules", [])
+
+    for host in HOSTS:
+        template = next(
+            (
+                copy.deepcopy(rule)
+                for rule in reviewed_rules
+                if isinstance(rule, dict) and rule.get("host") == host
+            ),
+            None,
+        )
+        if template is None:
+            raise RunbookError(f"Reviewed manifest has no rule for {host}")
+        existing = [
+            rule
+            for rule in previous_rules
+            if isinstance(rule, dict) and rule.get("host") == host
+        ]
+        if len(existing) > 1:
+            raise RunbookError(f"Existing ingress contains duplicate rules for {host}")
+        if existing and existing[0] != template:
+            raise RunbookError(
+                f"Existing ingress rule for {host} conflicts with the reviewed manifest"
+            )
+        if not existing:
+            previous_rules.append(template)
+
+    tls_entries = previous_spec.get("tls")
+    if not isinstance(tls_entries, list):
+        raise RunbookError("Existing ingress TLS entries must be a list")
+    matching_tls = [
+        entry
+        for entry in tls_entries
+        if isinstance(entry, dict) and entry.get("secretName") == TLS_SECRET
+    ]
+    if len(matching_tls) != 1 or not isinstance(matching_tls[0].get("hosts"), list):
+        raise RunbookError(
+            f"Existing ingress must have exactly one {TLS_SECRET} TLS entry"
+        )
+    tls_hosts = matching_tls[0]["hosts"]
+    for host in HOSTS:
+        if host not in tls_hosts:
+            tls_hosts.append(host)
+
+    validate_manifest_contract(desired)
+    return desired
 
 
 def kubectl_json(args: list[str]) -> dict[str, Any]:
@@ -203,9 +267,7 @@ def kubectl_json(args: list[str]) -> dict[str, Any]:
 
 
 def get_ingress() -> dict[str, Any]:
-    return kubectl_json(
-        ["-n", NAMESPACE, "get", "ingress", INGRESS_NAME, "-o", "json"]
-    )
+    return kubectl_json(["-n", NAMESPACE, "get", "ingress", INGRESS_NAME, "-o", "json"])
 
 
 def explicit_host_owners() -> set[str]:
@@ -224,7 +286,9 @@ def explicit_host_owners() -> set[str]:
 def validate_owners(owners: set[str]) -> None:
     unexpected = owners - {f"{NAMESPACE}/{INGRESS_NAME}"}
     if unexpected:
-        raise RunbookError(f"Unexpected explicit Emirates ingress owners: {sorted(unexpected)}")
+        raise RunbookError(
+            f"Unexpected explicit Emirates ingress owners: {sorted(unexpected)}"
+        )
 
 
 def verify_ready_endpoints() -> dict[str, Any]:
@@ -255,8 +319,14 @@ def verify_ready_endpoints() -> dict[str, Any]:
         if isinstance(port, dict)
     }
     if not ready_addresses or SERVICE_PORT not in ports:
-        raise RunbookError(f"Service {SERVICE_NAME}:{SERVICE_PORT} has no ready EndpointSlice target")
-    return {"service": SERVICE_NAME, "port": SERVICE_PORT, "readyAddressCount": len(ready_addresses)}
+        raise RunbookError(
+            f"Service {SERVICE_NAME}:{SERVICE_PORT} has no ready EndpointSlice target"
+        )
+    return {
+        "service": SERVICE_NAME,
+        "port": SERVICE_PORT,
+        "readyAddressCount": len(ready_addresses),
+    }
 
 
 def server_side_dry_run(document: dict[str, Any], resource_version: str) -> None:
@@ -288,7 +358,9 @@ def comparable_resource(document: dict[str, Any]) -> dict[str, Any]:
 
 
 def content_hash(document: dict[str, Any]) -> str:
-    encoded = json.dumps(comparable_resource(document), sort_keys=True, separators=(",", ":"))
+    encoded = json.dumps(
+        comparable_resource(document), sort_keys=True, separators=(",", ":")
+    )
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
@@ -300,7 +372,9 @@ def replace_ingress(document: dict[str, Any], resource_version: str) -> None:
         input_text=json.dumps(desired),
     )
     if result.returncode != 0:
-        raise RunbookError(f"Ingress replace failed: {(result.stderr or result.stdout)[-1000:]}")
+        raise RunbookError(
+            f"Ingress replace failed: {(result.stderr or result.stdout)[-1000:]}"
+        )
 
 
 def rollback(previous: dict[str, Any]) -> list[dict[str, Any]]:
@@ -324,27 +398,52 @@ def rollback(previous: dict[str, Any]) -> list[dict[str, Any]]:
             }
         )
         if not verified:
-            evidence.append({"action": "verifyRollback", "verified": False, "error": "restored content hash mismatch"})
-    except Exception as error:  # noqa: BLE001 - rollback evidence must preserve the original failure
-        evidence.append({"action": "restoreIngress", "verified": False, "error": str(error)})
+            evidence.append(
+                {
+                    "action": "verifyRollback",
+                    "verified": False,
+                    "error": "restored content hash mismatch",
+                }
+            )
+    except (
+        Exception
+    ) as error:  # noqa: BLE001 - rollback evidence must preserve the original failure
+        evidence.append(
+            {"action": "restoreIngress", "verified": False, "error": str(error)}
+        )
     return evidence
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001, ANN201
+    def redirect_request(
+        self, req, fp, code, msg, headers, newurl
+    ):  # noqa: ANN001, ANN201
         return None
 
 
 def http_get(host: str, path: str) -> tuple[int, str, str]:
     request = urllib.request.Request(
         f"https://{host}{path}",
-        headers={"Accept": "application/json", "User-Agent": "KoreNet-Emirates-Ingress-Rollout/1"},
+        headers={
+            "Accept": "application/json",
+            "User-Agent": "KoreNet-Emirates-Ingress-Rollout/1",
+        },
     )
     try:
-        with urllib.request.build_opener(NoRedirect).open(request, timeout=20) as response:
-            return int(response.status), response.read().decode("utf-8", errors="replace"), response.headers.get("Location", "")
+        with urllib.request.build_opener(NoRedirect).open(
+            request, timeout=20
+        ) as response:
+            return (
+                int(response.status),
+                response.read().decode("utf-8", errors="replace"),
+                response.headers.get("Location", ""),
+            )
     except urllib.error.HTTPError as error:
-        return int(error.code), error.read().decode("utf-8", errors="replace"), error.headers.get("Location", "")
+        return (
+            int(error.code),
+            error.read().decode("utf-8", errors="replace"),
+            error.headers.get("Location", ""),
+        )
 
 
 def verify_public() -> dict[str, dict[str, int]]:
@@ -354,11 +453,15 @@ def verify_public() -> dict[str, dict[str, int]]:
         for path in PUBLIC_PATHS:
             status, body, location = http_get(host, path)
             if status != 401 or location:
-                raise RunbookError(f"{host}{path} must return HTTP 401 without redirect; observed {status} location={location!r}")
+                raise RunbookError(
+                    f"{host}{path} must return HTTP 401 without redirect; observed {status} location={location!r}"
+                )
             lowered = body.lower()
             leaked = [term for term in FORBIDDEN_PUBLIC_TERMS if term in lowered]
             if leaked:
-                raise RunbookError(f"{host}{path} disclosed protected payload markers: {leaked}")
+                raise RunbookError(
+                    f"{host}{path} disclosed protected payload markers: {leaked}"
+                )
             host_evidence[path] = status
         evidence[host] = host_evidence
     return evidence
@@ -378,13 +481,16 @@ def verify_public_with_retry(
             last_error = error
             if attempt < attempts:
                 time.sleep(delay_seconds)
-    raise RunbookError(f"Public verification failed after {attempts} attempts: {last_error}") from last_error
+    raise RunbookError(
+        f"Public verification failed after {attempts} attempts: {last_error}"
+    ) from last_error
 
 
 def rollout(parameters: dict[str, Any]) -> int:
     validate_parameters(parameters)
-    desired = load_manifest()
+    reviewed_manifest = load_manifest()
     previous = get_ingress()
+    desired = build_additive_desired(previous, reviewed_manifest)
     resource_version = previous.get("metadata", {}).get("resourceVersion")
     if not isinstance(resource_version, str) or not resource_version:
         raise RunbookError("Existing korenet-portal ingress has no resourceVersion")
@@ -411,10 +517,15 @@ def rollout(parameters: dict[str, Any]) -> int:
         after = get_ingress()
         validate_manifest_contract(after)
         if comparable_resource(after) != comparable_resource(desired):
-            raise RunbookError("Post-replace ingress content does not match the reviewed manifest")
+            raise RunbookError(
+                "Post-replace ingress content does not match the reviewed manifest"
+            )
+        post_endpoint_evidence = verify_ready_endpoints()
         owners = explicit_host_owners()
         if owners != {f"{NAMESPACE}/{INGRESS_NAME}"}:
-            raise RunbookError(f"Post-replace explicit ingress ownership is invalid: {sorted(owners)}")
+            raise RunbookError(
+                f"Post-replace explicit ingress ownership is invalid: {sorted(owners)}"
+            )
         public_evidence = verify_public_with_retry()
     except Exception as error:
         rollback_evidence = rollback(previous) if mutated else []
@@ -430,6 +541,7 @@ def rollout(parameters: dict[str, Any]) -> int:
         priorIngressHash=content_hash(previous),
         appliedIngressHash=content_hash(desired),
         endpointEvidence=endpoint_evidence,
+        postEndpointEvidence=post_endpoint_evidence,
         verification=public_evidence,
     )
     return 0
