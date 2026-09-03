@@ -391,6 +391,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick-extraction")]
+        [Authorize]
         public async Task<IActionResult> LickExtraction([FromBody] LickExtractionRequest request)
         {
             try
@@ -407,7 +408,9 @@ namespace KoreNet.API.Controllers
                     WhitelistProofId = request.WhitelistProofId,
                     CorrelationId = request.CorrelationId
                 });
-                return Ok(result);
+                return result.Success
+                    ? Ok(result)
+                    : StatusCode(StatusCodes.Status503ServiceUnavailable, result);
             }
             catch (Exception ex)
             {
