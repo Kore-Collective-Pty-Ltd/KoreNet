@@ -8,6 +8,15 @@ namespace KoreNet.API.Services
     }
 
     /// <summary>
+    /// FNB transport authentication material has not been provisioned yet. This is a
+    /// dependency-readiness condition owned by the bank, not a caller error.
+    /// </summary>
+    public sealed class FnbTransportNotProvisionedException : Exception
+    {
+        public FnbTransportNotProvisionedException(string message) : base(message) { }
+    }
+
+    /// <summary>
     /// Sequences the two-leg FNB internal book transfer:
     ///   Leg 1 — KoreNet Vault  →  FNB Treasury Account (vault-to-account)
     ///   Leg 2 — FNB Treasury Account  →  FNB Corporate Account (account-to-account)
