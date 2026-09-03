@@ -1,0 +1,52 @@
+apiVersion: runbooks.korenet.cloud/v1
+kind: Runbook
+metadata:
+  id: RB-TEAMS-BOT-CALLBACK-INGRESS-REPAIR-001
+  title: Teams Bot Framework callback ingress repair
+  risk: HIGH
+spec:
+  registered: true
+  disabledForExecutionByDefault: false
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  eligibleOnlyAfterArming: true
+  executionIntentRequired: true
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  durableNonceRequired: true
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TEAMS-BOT-CALLBACK-INGRESS-REPAIR-001"
+  movesMoney: false
+  setsCustomerVisible: true
+  dryRunDefault: true
+  idempotent: true
+  parameters:
+    execute:
+      type: boolean
+      default: false
+    executionIntentObject:
+      type: object
+      required:
+        runbookId: RB-TEAMS-BOT-CALLBACK-INGRESS-REPAIR-001
+        requestedAction: REPAIR_TEAMS_BOT_CALLBACK_INGRESS
+        movesMoney: false
+        setsCustomerVisible: true
+  resource:
+    kind: Ingress
+    namespace: default
+    name: korenet-comms-teams-bot
+    host: teams-bot.korenet.cloud
+  controls:
+    removeOnly:
+      - nginx.ingress.kubernetes.io/auth-url
+      - nginx.ingress.kubernetes.io/auth-snippet
+      - nginx.ingress.kubernetes.io/auth-response-headers
+    preserveTlsAndRateLimits: true
+    applicationAuthentication: MSTeamsNotification.Module/Services/MultiBotAuthentication.cs
+    callbackMustNotReturnNginxHtml401: true
+    restoreExactCapturedIngressOnFailure: true
+  dispatcher: Scripts/rb_teams_bot_callback_ingress_repair_001.py
+  audit:
+    eventType: teams.bot.callback.ingress.repair
+    structuredJsonRequired: true
+    correlationIdRequired: true
+    errorTopic: korenet-infrastructure-errors
