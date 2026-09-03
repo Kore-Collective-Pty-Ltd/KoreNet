@@ -356,7 +356,11 @@ def sanitized_resource(document: dict[str, Any]) -> dict[str, Any]:
 
 def comparable_resource(document: dict[str, Any]) -> dict[str, Any]:
     result = sanitized_resource(document)
-    result.get("metadata", {}).pop("resourceVersion", None)
+    metadata = result.get("metadata", {})
+    metadata.pop("resourceVersion", None)
+    annotations = metadata.get("annotations", {})
+    if isinstance(annotations, dict):
+        annotations.pop("kubectl.kubernetes.io/last-applied-configuration", None)
     return result
 
 
