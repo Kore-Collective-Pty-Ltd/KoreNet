@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import fs from 'node:fs';
 
 export const FNB_KORE_COLLECTIVE_R25M_RUNBOOK_ID = 'RB-FNB-KORE-COLLECTIVE-R25M-001';
 export const FNB_KORE_COLLECTIVE_SOURCE_VAULT_ID = 'FNB-ZAR-VAULT-TREASURY-627921';
@@ -12,6 +13,7 @@ export type FnbKoreCollectiveConfig = {
   apiToken?: string;
   allowedHosts: string[];
   timeoutMs: number;
+  jwtSecretFile: string;
 };
 
 export type FnbKoreCollectiveRequest = (
@@ -73,6 +75,8 @@ export function loadFnbKoreCollectiveConfig(): FnbKoreCollectiveConfig {
       || 'korenet-api.default.svc.cluster.local')
       .split(',').map((host) => host.trim().toLowerCase()).filter(Boolean),
     timeoutMs,
+    jwtSecretFile: process.env['FNB_KORE_COLLECTIVE_JWT_SECRET_FILE']?.trim()
+      || '/mnt/runbook-executor-kv/KORENET_API_JWT_SECRET',
   };
 }
 
@@ -107,7 +111,13 @@ export function mintFnbKoreCollectiveApiToken(secret: string, nowSeconds = Math.
 
 function resolveApiToken(config: FnbKoreCollectiveConfig): string {
   if (config.apiToken?.trim()) return config.apiToken.trim();
-  return mintFnbKoreCollectiveApiToken(process.env['JWT_SECRET'] ?? '');
+  let secret: string;
+  try {
+    secret = fs.readFileSync(config.jwtSecretFile, 'utf8').trim();
+  } catch (error) {
+    throw new Error(`FNB Kore Collective JWT secret file is unavailable: ${String(error)}`);
+  }
+  return mintFnbKoreCollectiveApiToken(secret);
 }
 
 function validateBaseUrl(config: FnbKoreCollectiveConfig): URL {
