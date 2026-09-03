@@ -43,7 +43,7 @@ spec:
   parameters:
     usePodIdentity: "false"
     useVMManagedIdentity: "false"
-    clientID: "5d840fb2-3819-45ca-b8ca-4448f49942b1"
+    clientID: "REPLACE_WITH_TIER_ONE_CLIENT_ID"
     keyvaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     objects: |
@@ -67,7 +67,7 @@ metadata:
     app.kubernetes.io/name: tier-one-trading
     app.kubernetes.io/part-of: tier-one-trading-platform
   annotations:
-    azure.workload.identity/client-id: 5d840fb2-3819-45ca-b8ca-4448f49942b1
+    azure.workload.identity/client-id: REPLACE_WITH_TIER_ONE_CLIENT_ID
 ---
 apiVersion: apps/v1
 kind: Deployment
