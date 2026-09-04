@@ -201,6 +201,7 @@ COPY Scripts/issue_fleet_koreids.py ./Scripts/issue_fleet_koreids.py
 COPY Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py ./Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py
 COPY Scripts/rb_fnb_duplicate_pairing_retire_001.py ./Scripts/rb_fnb_duplicate_pairing_retire_001.py
 COPY Scripts/rb_fnb_account_onboard_001.py ./Scripts/rb_fnb_account_onboard_001.py
+COPY Scripts/rb_bank_pairing_nostro_classify_001.py ./Scripts/rb_bank_pairing_nostro_classify_001.py
 # Stage 2: Runtime
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA
