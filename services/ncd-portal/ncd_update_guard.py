@@ -68,6 +68,13 @@ def _clean(value: Any) -> str:
     return str(value or "").strip().upper()
 
 
+# Reported alongside the results so callers never have to re-derive which checks
+# failed. Deriving it from raw booleans is wrong for inverted-sense keys such as
+# crossRecordImpactDetected, where False is the passing value.
+def _failed_checks(conditions: dict[str, bool]) -> list[str]:
+    return sorted(name for name, passed in conditions.items() if not passed)
+
+
 def _confirmation(
     verifier: Callable[[str, str], Any], system: str, isin: str
 ) -> dict[str, Any] | None:
@@ -176,8 +183,25 @@ def validate_instrument_registration(
         )
     ):
         results["outcome"] = "BLOCKED"
+        results["failedChecks"] = _failed_checks(
+            {
+                name: bool(results[name])
+                for name in (
+                    "isinValid",
+                    "cusipValid",
+                    "cusipMatchesIsin",
+                    "cinsValid",
+                    "cinsMatchesIsinCountry",
+                    "euroclearStateConsistent",
+                    "euroclearVerification",
+                    "euroclearReferenceMatches",
+                    "fundsEvidenceLinked",
+                )
+            }
+        )
         raise ProtectedAssetBoundaryViolation(results)
     results["outcome"] = "ALLOW"
+    results["failedChecks"] = []
     return results
 
 
@@ -274,6 +298,24 @@ def validate_single_instrument_transition(
         and results["cinsMatchesIsinCountry"]
     )
     results["outcome"] = "ALLOW" if allowed else "BLOCKED"
+    results["failedChecks"] = _failed_checks(
+        {
+            "targetRecordSelected": bool(results["targetRecordSelected"]),
+            "singleRecordMatch": bool(results["singleRecordMatch"]),
+            "exactlyOneRecordAffected": results["affectedRecordCount"] == 1,
+            "noCrossRecordImpact": not results["crossRecordImpactDetected"],
+            "identityPreserved": bool(results["identityPreserved"]),
+            "euroclearStateConsistent": bool(results["euroclearStateConsistent"]),
+            "euroclearVerification": bool(results["euroclearVerification"]),
+            "euroclearReferenceMatches": bool(results["euroclearReferenceMatches"]),
+            "fundsEvidenceLinked": bool(results["fundsEvidenceLinked"]),
+            "isinValid": bool(results["isinValid"]),
+            "cusipValid": bool(results["cusipValid"]),
+            "cusipMatchesIsin": bool(results["cusipMatchesIsin"]),
+            "cinsValid": bool(results["cinsValid"]),
+            "cinsMatchesIsinCountry": bool(results["cinsMatchesIsinCountry"]),
+        }
+    )
     if not allowed:
         raise ProtectedAssetBoundaryViolation(results)
     return results
