@@ -159,6 +159,10 @@ import {
   dispatchDefaultKoreNetApiRolloutRunbook,
 } from './defaultKoreNetApiRolloutRunbook';
 import {
+  GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID,
+  dispatchGenesisFinalizationExecuteRunbook,
+} from './genesisFinalizationExecuteRunbook';
+import {
   API_GRAPH_SECRET_REFERENCE_REPAIR_RUNBOOK_ID,
   dispatchApiGraphSecretReferenceRepairRunbook,
 } from './apiGraphSecretReferenceRepairRunbook';
@@ -3555,6 +3559,25 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Restricts mutation to default/korenet-korenet-api and container korenet-korenet-api, requires immutable target and Ready-pod-attested rollback digests, verifies direct service and public health, and restores the attested rollback image on any failure.',
+  },
+  {
+    runbookId: GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID,
+    title: 'Genesis Finalization Execute',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_GENESIS_FINALIZATION_EXECUTE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-http',
+    requiredParams: ['tenantId', 'executionIntentObject'],
+    optionalParams: ['execute', 'sections'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Tenant-scoped and idempotent (S01 skips creation when the institution already exists). Calls POST /api/genesis/finalization/execute (or /execute/partial for an approval-bound sections subset) against default/korenet-korenet-api and requires the response to report CompletedSuccess with zero failed sections; does not move money, only creates/updates institution, treasury, vault, corridor and ledger-reconciliation records.',
   },
   {
     runbookId: API_GRAPH_SECRET_REFERENCE_REPAIR_RUNBOOK_ID,
@@ -8665,6 +8688,35 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). `
           + 'Review exact-target rollout, service health, public health, and rollback diagnostics.'
+        );
+      }
+    } else if (runbookId === GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID) {
+      const dispatched = await dispatchGenesisFinalizationExecuteRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-compliance-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). `
+          + 'Review the run/section status and tenant scoping before retrying.'
         );
       }
     } else if (runbookId === API_GRAPH_SECRET_REFERENCE_REPAIR_RUNBOOK_ID) {
