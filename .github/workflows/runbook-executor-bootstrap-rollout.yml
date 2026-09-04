@@ -128,6 +128,15 @@ jobs:
           raise SystemExit(0 if result.get("allowed") is True else 1)
           PY
 
+      - name: Repair writable evidence path without masking bundled plans
+        shell: bash
+        run: |
+          set -euo pipefail
+          kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=strategic -p \
+            '{"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","env":[{"name":"KORENET_SOVEREIGN_EVIDENCE_DIR","value":"/var/lib/runbook-executor/evidence"}],"volumeMounts":[{"name":"sovereign-evidence","mountPath":"/var/lib/runbook-executor/evidence"}]}]}}}}'
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].env[?(@.name=="KORENET_SOVEREIGN_EVIDENCE_DIR")].value}')" = "/var/lib/runbook-executor/evidence"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].volumeMounts[?(@.name=="sovereign-evidence")].mountPath}')" = "/var/lib/runbook-executor/evidence"
+
       - name: Apply and verify detached self-rollout RBAC
         shell: bash
         run: |
