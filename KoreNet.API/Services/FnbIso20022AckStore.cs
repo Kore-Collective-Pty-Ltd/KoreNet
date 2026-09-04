@@ -8,22 +8,24 @@ public class FnbIso20022AckStore : IFnbIso20022AckStore
     private readonly ConcurrentDictionary<string, FnbIso20022AckState> _byUetr =
         new(StringComparer.OrdinalIgnoreCase);
 
-    public void RegisterInitiation(string uetr, string? runbookId, string? fnbPaymentId)
+    public void RegisterInitiation(FnbIso20022InitiationContext initiation)
     {
         _byUetr.AddOrUpdate(
-            uetr,
+            initiation.Uetr,
             _ => new FnbIso20022AckState
             {
-                Uetr = uetr,
-                RunbookId = runbookId,
-                FnbPaymentId = fnbPaymentId,
+                Uetr = initiation.Uetr,
+                RunbookId = initiation.RunbookId,
+                FnbPaymentId = initiation.FnbPaymentId,
+                ReservationId = initiation.ReservationId,
                 InitiationStatus = "SUBMITTED",
                 UpdatedAtUtc = DateTime.UtcNow
             },
             (_, existing) =>
             {
-                existing.RunbookId ??= runbookId;
-                existing.FnbPaymentId ??= fnbPaymentId;
+                existing.RunbookId ??= initiation.RunbookId;
+                existing.FnbPaymentId ??= initiation.FnbPaymentId;
+                existing.ReservationId ??= initiation.ReservationId;
                 existing.InitiationStatus = "SUBMITTED";
                 existing.UpdatedAtUtc = DateTime.UtcNow;
                 return existing;
