@@ -38,6 +38,7 @@ using KoreOps.PNR.Module;
 using Genesys.Module;
 using KoreOrchestrator.Module;
 using KoreNet.GenesisFinalization.Application;
+using KoreNet.GenesisFinalization.Infrastructure;
 using Common.Fabric.Genesis;
 using KoreNet.PreGenesisReadiness.Host;
 using Sentinel.Escalation.Module;
@@ -1021,6 +1022,7 @@ builder.Services.AddGenesisServices(builder.Configuration);
 // S16 Topology Graph Update, S17 Readiness Validation, S18 Final Report.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddGenesisFinalizationApplication();
+builder.Services.AddGenesisFinalizationInfrastructure(builder.Configuration);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // PRE-GENESIS READINESS — Full readiness validation pipeline:
