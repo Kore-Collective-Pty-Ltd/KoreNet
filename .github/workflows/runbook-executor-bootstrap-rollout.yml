@@ -132,10 +132,74 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # volumeMounts' strategic-merge key is mountPath, not name. A naive
+          # strategic patch adding the new mount therefore does NOT remove a
+          # stale entry at a different path (observed live: run 33822108546
+          # left BOTH mounts, re-masking /app/deployments/sovereign_evidence).
+          # env's merge key is name, so that half is safe via strategic merge;
+          # volumeMounts is repaired surgically via an index-targeted JSON
+          # patch computed from the live object.
           kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=strategic -p \
-            '{"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","env":[{"name":"KORENET_SOVEREIGN_EVIDENCE_DIR","value":"/var/lib/runbook-executor/evidence"}],"volumeMounts":[{"name":"sovereign-evidence","mountPath":"/var/lib/runbook-executor/evidence"}]}]}}}}'
+            '{"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","env":[{"name":"KORENET_SOVEREIGN_EVIDENCE_DIR","value":"/var/lib/runbook-executor/evidence"}]}]}}}}'
+
+          CONTAINER_INDEX="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o json | python - <<'PY'
+          import json
+          import sys
+
+          d = json.load(sys.stdin)
+          c = d["spec"]["template"]["spec"]["containers"]
+          print(next(i for i, x in enumerate(c) if x["name"] == "mcp-runbook-executor"))
+          PY
+          )"
+
+          STALE_INDEX="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o json | CONTAINER_INDEX="${CONTAINER_INDEX}" python - <<'PY'
+          import json
+          import os
+          import sys
+
+          d = json.load(sys.stdin)
+          ci = int(os.environ["CONTAINER_INDEX"])
+          vms = d["spec"]["template"]["spec"]["containers"][ci].get("volumeMounts", [])
+          stale = [
+              i
+              for i, v in enumerate(vms)
+              if v.get("name") == "sovereign-evidence"
+              and v.get("mountPath") != "/var/lib/runbook-executor/evidence"
+          ]
+          print(stale[0] if stale else -1)
+          PY
+          )"
+
+          if [ "${STALE_INDEX}" != "-1" ]; then
+            kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=json -p \
+              "[{\"op\":\"remove\",\"path\":\"/spec/template/spec/containers/${CONTAINER_INDEX}/volumeMounts/${STALE_INDEX}\"}]"
+          fi
+
+          HAS_NEW="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o json | CONTAINER_INDEX="${CONTAINER_INDEX}" python - <<'PY'
+          import json
+          import os
+          import sys
+
+          d = json.load(sys.stdin)
+          ci = int(os.environ["CONTAINER_INDEX"])
+          vms = d["spec"]["template"]["spec"]["containers"][ci].get("volumeMounts", [])
+          found = any(
+              v.get("name") == "sovereign-evidence"
+              and v.get("mountPath") == "/var/lib/runbook-executor/evidence"
+              for v in vms
+          )
+          print("yes" if found else "no")
+          PY
+          )"
+
+          if [ "${HAS_NEW}" != "yes" ]; then
+            kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=strategic -p \
+              '{"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","volumeMounts":[{"name":"sovereign-evidence","mountPath":"/var/lib/runbook-executor/evidence"}]}]}}}}'
+          fi
+
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].env[?(@.name=="KORENET_SOVEREIGN_EVIDENCE_DIR")].value}')" = "/var/lib/runbook-executor/evidence"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].volumeMounts[?(@.name=="sovereign-evidence")].mountPath}')" = "/var/lib/runbook-executor/evidence"
+          kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=180s
 
       - name: Apply and verify detached self-rollout RBAC
         shell: bash
