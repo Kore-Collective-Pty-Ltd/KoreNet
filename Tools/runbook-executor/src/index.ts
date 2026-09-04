@@ -117,6 +117,10 @@ import {
   FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC_RUNBOOK_ID,
 } from './fnbKoreCollectiveAccountPairSyncRunbook';
 import {
+  dispatchFnbBwMaidenChequePairSyncRunbook,
+  FNB_BW_MAIDEN_CHEQUE_PAIR_SYNC_RUNBOOK_ID,
+} from './fnbBwMaidenChequePairSyncRunbook';
+import {
   ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID,
   dispatchAllAccountUnificationOrchestratorRunbook,
 } from './allAccountUnificationOrchestratorRunbook';
@@ -2397,6 +2401,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Fixed account and vault only. Atomically synchronizes BankAccountPairings and linked_bank_accounts with zero balances, no STP, no auto-approval, and no payment authority.',
+  },
+  {
+    runbookId: FNB_BW_MAIDEN_CHEQUE_PAIR_SYNC_RUNBOOK_ID,
+    title: 'FNB BW Maiden Cheque Account Pair Repair and Sync',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_BW_MAIDEN_CHEQUE_PAIR_SYNC', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'fixed-scope-atomic-postgres',
+    requiredParams: ['vaultId', 'accountNumber', 'accountHolder', 'bankName', 'swiftCode', 'currency', 'routingNumber', 'iban', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-FNB-BW-MAIDEN-CHEQUE-PAIR-SYNC-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Repairs a half-finished onboarding: repoints account 63143136273 from a locked XXX-currency placeholder vault to the real ZAR vault and creates the missing linked_bank_accounts row. Refuses to run if the account is paired to any vault other than that placeholder. Deactivates, never deletes. Asserts the vault balance is unchanged.',
   },
   {
     runbookId: ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID,
@@ -9549,6 +9573,34 @@ function createMcpServer(): McpServer {
       });
     } else if (runbookId === FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC_RUNBOOK_ID) {
       const dispatched = dispatchFnbKoreCollectiveAccountPairSyncRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters,
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        const diagnostic = dispatched.stderrTail
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .at(-1)
+          ?.slice(0, 500) ?? 'no Python diagnostic captured';
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}): ${diagnostic}`);
+      }
+    } else if (runbookId === FNB_BW_MAIDEN_CHEQUE_PAIR_SYNC_RUNBOOK_ID) {
+      const dispatched = dispatchFnbBwMaidenChequePairSyncRunbook(
         corrId,
         confirmationPhrase,
         runbookId,
