@@ -1,0 +1,50 @@
+runbookId: RB-CRM-PAYROLL-BIC-NORMALISE-001
+version: "1.0.0"
+status: ACTIVE
+title: Normalise CRM Payroll SWIFT BICs
+risk: MEDIUM
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CRM-PAYROLL-BIC-NORMALISE-001"
+contract:
+  movesMoney: false
+  createsNonZeroBalance: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+requiredParameters: [executionIntentObject]
+optionalParameters: [execute]
+executionIntent:
+  runbookId: RB-CRM-PAYROLL-BIC-NORMALISE-001
+  requestedAction: NORMALISE_CRM_PAYROLL_SWIFT_BIC
+script: Scripts/rb_crm_payroll_bic_normalise_001.py
+target:
+  table: public.crm_payroll_employees
+  column: swift_bic
+normalisationPolicy:
+  # A literal XXX means primary office and is equivalent to the 8-character
+  # form, so stripping it changes no routing. A genuine branch code is kept.
+  stripPrimaryOfficeSuffix: true
+  preserveRealBranchCodes: true
+  collapseWhitespace: true
+  explicitRepairs:
+    FIRNZJJ: FIRNZAJJ
+    CHASUS33XX: CHASUS33
+    PNCCUS33XX: PNCCUS33
+    TRWIUS35XX: TRWIUS35
+    TRWIGB2LXX: TRWIGB2L
+failClosed:
+  - Any BIC the normaliser cannot explain aborts the run before any write.
+  - Every UPDATE is matched on the previous value, so a concurrent edit aborts.
+  - A post-write validation sweep rolls back if any row still fails BIC shape.
+postConditions:
+  - Every non-empty swift_bic satisfies ISO 9362.
+  - No swift_bic carries a literal XXX primary-office suffix.
+  - Genuine branch codes such as TDOMCATTTOR are unchanged.
+  - Re-running the runbook plans zero changes.
+notes:
+  - >-
+    Corrects 7 values that SWIFT would reject outright, including FIRNZJJ at
+    seven characters and IVESZAJJ XXX with an embedded space, and normalises 73
+    rows carrying the XXX suffix.
