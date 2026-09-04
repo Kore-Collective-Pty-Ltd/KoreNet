@@ -138,26 +138,35 @@ jobs:
           # left BOTH mounts, re-masking /app/deployments/sovereign_evidence).
           # env's merge key is name, so that half is safe via strategic merge;
           # volumeMounts is repaired surgically via an index-targeted JSON
-          # patch computed from the live object.
+          # patch computed from the live object. The deployment JSON is
+          # written to a temp file and read via argv, not piped over stdin:
+          # `python - <<'PY'` makes the heredoc itself stdin (the script
+          # source), so a piped `sys.stdin` read gets EOF (observed: run
+          # 33823356525, "Expecting value: line 1 column 1 (char 0)").
+          DEPLOY_JSON="$(mktemp)"
+          trap 'rm -f "${DEPLOY_JSON}"' EXIT
+
           kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=strategic -p \
             '{"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","env":[{"name":"KORENET_SOVEREIGN_EVIDENCE_DIR","value":"/var/lib/runbook-executor/evidence"}]}]}}}}'
 
-          CONTAINER_INDEX="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o json | python - <<'PY'
+          kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o json > "${DEPLOY_JSON}"
+
+          CONTAINER_INDEX="$(python - "${DEPLOY_JSON}" <<'PY'
           import json
           import sys
 
-          d = json.load(sys.stdin)
+          d = json.load(open(sys.argv[1], encoding="utf-8"))
           c = d["spec"]["template"]["spec"]["containers"]
           print(next(i for i, x in enumerate(c) if x["name"] == "mcp-runbook-executor"))
           PY
           )"
 
-          STALE_INDEX="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o json | CONTAINER_INDEX="${CONTAINER_INDEX}" python - <<'PY'
+          STALE_INDEX="$(CONTAINER_INDEX="${CONTAINER_INDEX}" python - "${DEPLOY_JSON}" <<'PY'
           import json
           import os
           import sys
 
-          d = json.load(sys.stdin)
+          d = json.load(open(sys.argv[1], encoding="utf-8"))
           ci = int(os.environ["CONTAINER_INDEX"])
           vms = d["spec"]["template"]["spec"]["containers"][ci].get("volumeMounts", [])
           stale = [
@@ -173,14 +182,15 @@ jobs:
           if [ "${STALE_INDEX}" != "-1" ]; then
             kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=json -p \
               "[{\"op\":\"remove\",\"path\":\"/spec/template/spec/containers/${CONTAINER_INDEX}/volumeMounts/${STALE_INDEX}\"}]"
+            kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o json > "${DEPLOY_JSON}"
           fi
 
-          HAS_NEW="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o json | CONTAINER_INDEX="${CONTAINER_INDEX}" python - <<'PY'
+          HAS_NEW="$(CONTAINER_INDEX="${CONTAINER_INDEX}" python - "${DEPLOY_JSON}" <<'PY'
           import json
           import os
           import sys
 
-          d = json.load(sys.stdin)
+          d = json.load(open(sys.argv[1], encoding="utf-8"))
           ci = int(os.environ["CONTAINER_INDEX"])
           vms = d["spec"]["template"]["spec"]["containers"][ci].get("volumeMounts", [])
           found = any(
