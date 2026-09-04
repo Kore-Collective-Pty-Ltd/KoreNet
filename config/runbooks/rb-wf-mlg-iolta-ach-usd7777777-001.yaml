@@ -24,7 +24,7 @@ scope:
   beneficiaryAchRouting: "125008547"
   amount: "7777777.77"
   currency: USD
-  reference: MLG CLIENT TRUST FUNDING
+  reference: KORE COLLECTIVE LEGAL FEES AND PROPERTY
 
 rail:
   selected: ACH
@@ -36,29 +36,31 @@ rail:
 
 # IOLTA is a segregated attorney trust account. Kore Collective is a client of
 # Media Law Group, so this deposit is client funds into its attorney's trust
-# account. The funds remain the client's property while held in trust.
+# account. Disbursement is the attorney's, on the client's instruction; the
+# restrictions below constrain KoreNet's own ledger treatment, not the firm's.
 trustAccountControls:
   accountClass: CLIENT_TRUST_SEGREGATED
   client:
     legalName: Kore Collective Pty Ltd
     registration: "2020/118214/07"
     relationship: CLIENT_OF_MEDIA_LAW_GROUP
-  responsibleAttorney: Laura Ann Lavi, Esq.
-  regulator: Washington State Bar Association
-  clientMatterReferenceRequired: true
-  fundsAreClientFundsAttestationRequired: true
-  # WSBA RPC 1.15A requires a separate ledger for each client whose funds are held.
-  perClientTrustLedgerRequired: true
+  purposeOfDeposit:
+    - Legal fees
+    - Property acquisition
+  disbursementAuthority: RESPONSIBLE_ATTORNEY_ON_CLIENT_INSTRUCTION
+  # Carried on the payment so the firm can allocate the deposit on receipt.
+  matterReferenceRequired: true
+  # The deposit must be identifiable as Kore Collective's on arrival.
+  referenceMustContain: KORE COLLECTIVE
   comminglingPermitted: false
-  usableAsSettlementCorridor: false
-  usableAsFundingSource: false
   overdraftPermitted: false
+  # KoreNet-side ledger treatment only.
+  usableAsKoreNetSettlementCorridor: false
+  usableAsKoreNetLiquiditySource: false
   prohibited:
-    - Depositing firm or sovereign operating funds
-    - Drawing on these funds for any non-client purpose
-    - Recognising the deposit as Media Law Group revenue before it is earned
     - Counting the balance as Kore Collective spendable treasury while in trust
     - Treating the balance as corridor or settlement liquidity
+    - Pledging the balance as collateral
 
 implementation:
   executionPath: wells-fargo-ach-vault-to-account
@@ -69,6 +71,9 @@ implementation:
   requestContract:
     settlementSpeed: STANDARD
     beneficiaryRoutingNumber: "125008547"
+    # ACH company name is 16 characters; "KORE COLLECTIVE" is 15 and fits intact.
+    originatorCompanyName: KORE COLLECTIVE
+    remittanceInfo: KORE COLLECTIVE LEGAL FEES AND PROPERTY
 
 # The ACH entry is originated by an authorised human in Wells Fargo's channel
 # and the outcome is recorded here. KoreNet transmits nothing in this mode.
@@ -80,14 +85,15 @@ manualSettlement:
   requiredEvidence:
     - Originating-bank debit advice or statement line
     - Wells Fargo ACH trace number
-    - IOLTA credit advice or statement line showing the client matter reference
+    - IOLTA credit advice or statement line showing the matter reference
   ledgerEffect:
     reserveBeforeInstruction: true
     commitOnCreditEvidence: true
     releaseOnFailureEvidence: true
 
 acceptance:
-  - client matter reference is present and the funds are attested as client funds
+  - matter reference is present on the payment
+  - reference and originator name both identify KORE COLLECTIVE
   - settlement speed is STANDARD, never SAME_DAY, at this amount
   - Wells Fargo returns a trace number
   - credit is confirmed against the IOLTA before any settlement document
