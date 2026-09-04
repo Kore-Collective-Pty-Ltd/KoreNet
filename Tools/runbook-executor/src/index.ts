@@ -125,6 +125,10 @@ import {
   FNB_DUPLICATE_PAIRING_RETIRE_RUNBOOK_ID,
 } from './fnbDuplicatePairingRetireRunbook';
 import {
+  dispatchFnbAccountOnboardRunbook,
+  FNB_ACCOUNT_ONBOARD_RUNBOOK_ID,
+} from './fnbAccountOnboardRunbook';
+import {
   ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID,
   dispatchAllAccountUnificationOrchestratorRunbook,
 } from './allAccountUnificationOrchestratorRunbook';
@@ -2446,6 +2450,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'FNB account 62890547123 carries two active pairing rows created 80 minutes apart on the same vault, differing only in BankName. Deactivates the later duplicate and keeps the earlier row. Refuses unless exactly two rows exist, both active, both on the pinned vault. Deletes nothing and touches no balance.',
+  },
+  {
+    runbookId: FNB_ACCOUNT_ONBOARD_RUNBOOK_ID,
+    title: 'FNB Account Onboarding with Vault Creation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_ACCOUNT_ONBOARD', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'create-only-atomic-postgres',
+    requiredParams: ['vaultId', 'vaultName', 'ownerId', 'accountNumber', 'accountHolder', 'koreId', 'bankName', 'swiftCode', 'currency', 'jurisdiction', 'role', 'pairingId', 'linkId', 'executionIntentObject'],
+    optionalParams: ['execute', 'accountNumberSha256', 'authorizedSigners', 'linkedBy', 'routingNumber', 'iban'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-FNB-ACCOUNT-ONBOARD-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Creates a new vault and onboards a new FNB account against it in one transaction. Create path only: refuses if the account already has a pairing or link, or if the vault id exists. The vault is created at zero balance with zero per-transaction, daily, and weekly limits and all movement features off, so onboarding cannot assert funds or open a payment path. Account details are parameters because the approval envelope is signed over them, which pins the exact account at approval time.',
   },
   {
     runbookId: ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID,
@@ -9708,6 +9734,34 @@ function createMcpServer(): McpServer {
       }
     } else if (runbookId === FNB_DUPLICATE_PAIRING_RETIRE_RUNBOOK_ID) {
       const dispatched = dispatchFnbDuplicatePairingRetireRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters,
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        const diagnostic = dispatched.stderrTail
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .at(-1)
+          ?.slice(0, 500) ?? 'no Python diagnostic captured';
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}): ${diagnostic}`);
+      }
+    } else if (runbookId === FNB_ACCOUNT_ONBOARD_RUNBOOK_ID) {
+      const dispatched = dispatchFnbAccountOnboardRunbook(
         corrId,
         confirmationPhrase,
         runbookId,
