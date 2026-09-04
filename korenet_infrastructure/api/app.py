@@ -42,6 +42,7 @@ import importlib.util
 import json
 import logging
 import os
+import re
 import shutil
 import tempfile
 import uuid
@@ -2470,6 +2471,43 @@ def create_app(
             email="admin@korenet.cloud",
             role=Role.ADMIN,
         )
+
+    # Seed additional durable users from env (survives pod restarts because it
+    # re-runs on every boot). Format: KORENET_SEED_USERS="user:email:ROLE;..."
+    # with each password in KORENET_SEED_PASSWORD_<USERNAME> (non-alnum -> _).
+    _seed_users_raw = os.environ.get("KORENET_SEED_USERS", "").strip()
+    if _seed_users_raw:
+        for _entry in _seed_users_raw.split(";"):
+            _entry = _entry.strip()
+            if not _entry:
+                continue
+            _parts = _entry.split(":")
+            if len(_parts) != 3:
+                logger.warning("[SEED_USERS] Skipping malformed entry (want user:email:ROLE)")
+                continue
+            _s_user, _s_email, _s_role = (p.strip() for p in _parts)
+            if auth_engine.get_user_by_username(_s_user):
+                continue
+            try:
+                _s_role_enum = Role(_s_role.upper())
+            except ValueError:
+                logger.warning("[SEED_USERS] Skipping %s: invalid role %s", _s_user, _s_role)
+                continue
+            _pw_env = "KORENET_SEED_PASSWORD_" + re.sub(r"[^A-Za-z0-9]", "_", _s_user).upper()
+            _s_password = os.environ.get(_pw_env)
+            if not _s_password:
+                logger.warning("[SEED_USERS] Skipping %s: %s not set", _s_user, _pw_env)
+                continue
+            try:
+                auth_engine.create_user(
+                    username=_s_user,
+                    password=_s_password,
+                    email=_s_email,
+                    role=_s_role_enum,
+                )
+                logger.info("[SEED_USERS] Seeded user %s role=%s", _s_user, _s_role_enum.value)
+            except Exception as _seed_exc:  # noqa: BLE001
+                logger.warning("[SEED_USERS] Failed to seed %s: %s", _s_user, _seed_exc)
 
     # Expose the auth engine on app.state so operational tooling and the
     # test harness can introspect / re-synchronise the bootstrap admin
