@@ -199,6 +199,7 @@ COPY Scripts/rb_standardbank_credential_identity_provision_001.py ./Scripts/rb_s
 COPY Scripts/rb_investec_pb_secret_provision_001.py ./Scripts/rb_investec_pb_secret_provision_001.py
 COPY Scripts/issue_fleet_koreids.py ./Scripts/issue_fleet_koreids.py
 COPY Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py ./Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py
+COPY Scripts/rb_fnb_duplicate_pairing_retire_001.py ./Scripts/rb_fnb_duplicate_pairing_retire_001.py
 # Stage 2: Runtime
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA
