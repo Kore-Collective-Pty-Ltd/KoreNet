@@ -9,8 +9,10 @@ COPY Tools/runbook-executor/tsconfig.json ./
 COPY Tools/runbook-executor/src/ ./src/
 RUN npm run build
 
-# Assemble late runtime assets in a low-depth scratch stage. The governed
-# staging workflow still resolves every explicit source before ACR sees it.
+# Assemble late runtime assets across independent low-depth scratch stages
+# (each FROM scratch resets the graph-driver layer-depth counter; a single
+# stage hit "max depth exceeded" once this crossed ~130 individual COPY
+# layers, so new files are added to whichever stage below has headroom).
 FROM scratch AS runtime-payload
 WORKDIR /payload
 COPY KoreOracle.Module/k8s.yaml ./KoreOracle.Module/k8s.yaml
@@ -73,6 +75,9 @@ COPY config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml ./config/runbooks/RB-
 COPY config/releases/missing-image-remediation.v1.json ./config/releases/missing-image-remediation.v1.json
 COPY config/releases/teams-approval-pod-template.v1.json ./config/releases/teams-approval-pod-template.v1.json
 COPY config/releases/treasury-regional-pod-template.v1.json ./config/releases/treasury-regional-pod-template.v1.json
+
+FROM scratch AS runtime-payload-2
+WORKDIR /payload
 COPY Scripts/rb_vault_ownership_backfill_001.py Scripts/rb_vault_canonical_import_001.py Scripts/rb_admin_controlcentre_deploy_001.py Scripts/rb_kcm_host_swap_001.py Scripts/rb_crm_benjii_search_rollout_001.py Scripts/rb_korepulse_image_build_001.py Scripts/rb_korepulse_rbac_apply_001.py Scripts/rb_korepulse_rollout_001.py ./Scripts/
 COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml ./config/runbooks/
 COPY deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml ./deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml
@@ -133,6 +138,9 @@ COPY config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml ./config/runboo
 COPY Scripts/rb_fnb_edge_deploy_001.py ./Scripts/rb_fnb_edge_deploy_001.py
 COPY services/fnb-edge/k8s.yaml ./services/fnb-edge/k8s.yaml
 COPY config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml ./config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml
+
+FROM scratch AS runtime-payload-3
+WORKDIR /payload
 COPY Scripts/sovereign_cutover_v1_runbook.py ./Scripts/sovereign_cutover_v1_runbook.py
 COPY Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py ./Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py
 COPY Scripts/execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py ./Scripts/execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
@@ -191,7 +199,6 @@ COPY Scripts/rb_standardbank_credential_identity_provision_001.py ./Scripts/rb_s
 COPY Scripts/rb_investec_pb_secret_provision_001.py ./Scripts/rb_investec_pb_secret_provision_001.py
 COPY Scripts/issue_fleet_koreids.py ./Scripts/issue_fleet_koreids.py
 COPY Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py ./Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py
-
 # Stage 2: Runtime
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA
@@ -296,6 +303,8 @@ COPY deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_registratio
 COPY deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json ./deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json
 COPY deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_registration_request.json ./deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_registration_request.json
 COPY --from=runtime-payload /payload/ ./
+COPY --from=runtime-payload-2 /payload/ ./
+COPY --from=runtime-payload-3 /payload/ ./
 
 USER mcpuser
 
