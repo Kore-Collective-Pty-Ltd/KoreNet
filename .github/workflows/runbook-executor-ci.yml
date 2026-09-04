@@ -29,6 +29,10 @@ on:
       - 'infra/search-events/bootstrap.bicep'
       - '.github/workflows/search-events-infrastructure.yml'
       - 'tests/scripts/test_rb_search_discovery_catalog_infra_001.py'
+      - 'config/pipeline-project-one-install.json'
+      - 'config/pipeline-project-operational-evidence.json'
+      - 'config/pipeline-project-runtime-evidence.json'
+      - 'config/pipeline-project-registration-receipt.json'
       - '.github/workflows/runbook-executor-ci.yml'
   push:
     branches: [main]
@@ -54,6 +58,10 @@ on:
       - 'infra/search-events/bootstrap.bicep'
       - '.github/workflows/search-events-infrastructure.yml'
       - 'tests/scripts/test_rb_search_discovery_catalog_infra_001.py'
+      - 'config/pipeline-project-one-install.json'
+      - 'config/pipeline-project-operational-evidence.json'
+      - 'config/pipeline-project-runtime-evidence.json'
+      - 'config/pipeline-project-registration-receipt.json'
       - '.github/workflows/runbook-executor-ci.yml'
 
 permissions:
