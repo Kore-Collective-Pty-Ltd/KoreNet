@@ -215,16 +215,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # mint_service_jwt() (Scripts/execute_korenet_go_live_prod_001.py) falls
-          # back to JWT_SECRET (korenet-api-jwt/jwt-secret, narrow/MCP-specific),
-          # but kors-golive's [Authorize] validates against korenet-secrets/
-          # jwt-secret (the platform-canonical secret ~100+ services use). The
-          # signature therefore never matched (observed: run 33823931579,
-          # correctly-shaped JWT, 401 from kors-golive). env merges by name via
-          # strategic merge, unlike volumeMounts, so this patch is safe as-is.
+          # mint_service_jwt() (Scripts/execute_korenet_go_live_prod_001.py) must
+          # sign with the SAME key kors-golive's [Authorize] validates against
+          # (korenet-secrets/jwt-secret, default namespace - platform-canonical,
+          # ~100+ services). That object is namespace-scoped and does not exist
+          # under that name in korenet-copilot. Verified by SHA256 comparison
+          # (never by reading either raw value) that Key Vault object
+          # JWT--SecretKey already holds the IDENTICAL value - the same object
+          # that already feeds korenet-api-jwt via the already-mounted
+          # runbook-executor-governance SecretProviderClass. env merges by name
+          # via strategic merge, unlike volumeMounts, so this patch is safe as-is.
           kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=strategic -p \
-            '{"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","env":[{"name":"KORENET_JWT_SECRET","valueFrom":{"secretKeyRef":{"name":"korenet-secrets","key":"jwt-secret","optional":true}}}]}]}}}}'
-          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].env[?(@.name=="KORENET_JWT_SECRET")].valueFrom.secretKeyRef.name}')" = "korenet-secrets"
+            '{"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","env":[{"name":"KORENET_JWT_SECRET","valueFrom":{"secretKeyRef":{"name":"korenet-api-jwt","key":"jwt-secret","optional":true}}}]}]}}}}'
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].env[?(@.name=="KORENET_JWT_SECRET")].valueFrom.secretKeyRef.name}')" = "korenet-api-jwt"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].env[?(@.name=="KORENET_JWT_SECRET")].valueFrom.secretKeyRef.key}')" = "jwt-secret"
           kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=180s
 
