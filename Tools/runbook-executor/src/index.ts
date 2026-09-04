@@ -458,6 +458,7 @@ const VZ_MTLS_CERT_REISSUE_RUNBOOK_ID = 'RB-VZ-MTLS-CERT-REISSUE-001';
 // explicitly keeps SWIFT_LIVE_OUTBOUND=false. It cannot move money and fabricates
 // no messageId. Fail-closed.
 const SWIFT_CONFIRMATION_ESCALATION_TX_RUNBOOK_ID = 'RB-SWIFT-CONFIRMATION-ESCALATION-TX-001';
+const RTGS_PRIVATE_EGRESS_RUNBOOK_ID = 'RB-RTGS-PRIVATE-EGRESS-001';
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
 const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
@@ -4801,6 +4802,30 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARDING_BACKFILL_PURGE_001', false),
     eligibleOnlyAfterArming: false,
     executionIntentRequired: true,
+  },
+  {
+    // Private RTGS dedicated egress and outbound-mTLS rollout — creates only a
+    // dedicated public IP, NAT Gateway, subnet, Workload Identity, vault role
+    // assignment, and node pool for the RTGS connector. Create-only allowlist;
+    // fails closed on delete, out-of-scope modification, or partial
+    // pre-existing infrastructure. No payment, settlement, ledger, vault-value,
+    // or bank-instruction operation is performed.
+    runbookId: RTGS_PRIVATE_EGRESS_RUNBOOK_ID,
+    title: 'Private RTGS Dedicated Egress and mTLS Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_RTGS_PRIVATE_EGRESS_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['image', 'infrastructureSha256', 'manifestSha256', 'executionIntentObject'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN unless execute=true. Immutable ACR digest only; exact reviewed infrastructure and Kubernetes manifest hashes; Azure validate and what-if before mutation; dedicated Workload Identity with exact ServiceAccount federation; Key Vault Secrets User scoped only to koreconfigsa; no secret values logged or returned; health-gated rollout with bounded Kubernetes rollback restoring only resources this execution created.',
   },
   {
     // SWIFT confirmation-escalation transmit — non-value-bearing MT199/pacs.028
@@ -9311,6 +9336,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review SWIFT non-value activation and rollback diagnostics.`);
+      }
+    } else if (runbookId === RTGS_PRIVATE_EGRESS_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_rtgs_private_egress_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review RTGS private egress rollout and rollback diagnostics.`);
       }
     } else if (isEmergencyPayrollRunbookId(runbookId)) {
       const dispatched = dispatchEmergencyPayrollRunbook(
