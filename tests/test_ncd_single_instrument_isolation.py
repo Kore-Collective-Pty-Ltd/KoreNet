@@ -307,3 +307,53 @@ def test_postgres_update_captures_revision_in_same_transaction(monkeypatch) -> N
         for index, sql in enumerate(statements)
         if "UPDATE ncd_instrument_registry" in sql
     )
+
+
+def test_failed_checks_lists_only_genuine_failures() -> None:
+    """A passing inverted-sense check must never appear as a failure."""
+    selected = _us_record()
+    selected["cusip"] = "594918104"  # valid CUSIP, but not the one for this ISIN
+    after = [{**selected, "notes": "updated"}]
+
+    with pytest.raises(ProtectedAssetBoundaryViolation) as excinfo:
+        validate_single_instrument_transition(
+            [dict(selected)],
+            after,
+            "NCD-1",
+            euroclear_verifier=lambda system, isin: None,
+        )
+
+    failed = excinfo.value.validation_results["failedChecks"]
+    assert failed == ["cusipMatchesIsin"]
+    # crossRecordImpactDetected is False here, which is the PASSING value.
+    assert "noCrossRecordImpact" not in failed
+    assert "crossRecordImpactDetected" not in failed
+
+
+def test_failed_checks_empty_when_allowed() -> None:
+    selected = _us_record()
+    after = [{**selected, "notes": "updated"}]
+
+    result = validate_single_instrument_transition(
+        [dict(selected)],
+        after,
+        "NCD-1",
+        euroclear_verifier=lambda system, isin: None,
+    )
+
+    assert result["outcome"] == "ALLOW"
+    assert result["failedChecks"] == []
+
+
+def test_registration_failed_checks_names_the_broken_rule() -> None:
+    record = _euroclear_record()
+    record["deposit_status"] = "PENDING"
+
+    with pytest.raises(ProtectedAssetBoundaryViolation) as excinfo:
+        validate_instrument_registration(
+            record, euroclear_verifier=lambda system, isin: None
+        )
+
+    failed = excinfo.value.validation_results["failedChecks"]
+    assert "fundsEvidenceLinked" in failed
+    assert "euroclearVerification" in failed
