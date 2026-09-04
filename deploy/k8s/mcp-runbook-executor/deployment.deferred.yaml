@@ -160,16 +160,15 @@ spec:
                   name: korenet-api-jwt
                   key: jwt-secret
                   optional: true
-            # See canonical deployment.yaml for rationale: korenet-secrets/jwt-secret
-            # is namespace-scoped to default and does not exist under that name
-            # here; sourced from korenet-platform-jwt-signing-key instead, synced
-            # via the (currently unmounted) runbook-executor-jwt-canonical
-            # SecretProviderClass — see secretproviderclass.yaml for the
-            # required activation order.
+            # See canonical deployment.yaml for rationale: Key Vault object
+            # JWT--SecretKey (verified via SHA256 comparison, never by reading the
+            # raw value) already holds the identical value korenet-secrets/jwt-secret
+            # (default namespace) does; sourced from korenet-api-jwt, the same
+            # secret that object already feeds via runbook-executor-governance.
             - name: KORENET_JWT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: korenet-platform-jwt-signing-key
+                  name: korenet-api-jwt
                   key: jwt-secret
                   optional: true
             # See canonical deployment.yaml for rationale: internal cluster-local
