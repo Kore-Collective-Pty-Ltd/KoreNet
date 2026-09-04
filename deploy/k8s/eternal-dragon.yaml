@@ -1,0 +1,90 @@
+# Eternal Dragon chronicle/doctrine module.
+# Uses its own korenet_eternal_dragon database, not the shared fabric DB.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eternal-dragon
+  namespace: default
+  labels:
+    app: eternal-dragon
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: eternal-dragon
+  template:
+    metadata:
+      labels:
+        app: eternal-dragon
+    spec:
+      containers:
+        - name: eternal-dragon
+          image: korenetsacr.azurecr.io/korenet/eternal-dragon:main-39c244f621
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ASPNETCORE_URLS
+              value: http://+:8080
+            - name: ETERNAL_DRAGON_DB_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: eternal-dragon-db
+                  key: ETERNAL_DRAGON_DB_CONNECTION_STRING
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SERVICEBUS_CONNECTION_STRING
+            # Common.Fabric returns 500 on every request without this, including health.
+            - name: JWT__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1654
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: eternal-dragon
+  namespace: default
+  labels:
+    app: eternal-dragon
+spec:
+  type: ClusterIP
+  selector:
+    app: eternal-dragon
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
