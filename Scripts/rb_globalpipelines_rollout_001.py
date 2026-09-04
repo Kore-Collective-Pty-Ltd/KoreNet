@@ -242,12 +242,36 @@ def main() -> int:
         )
         return 7
 
-    rendered = manifest_path.read_text(encoding="utf-8").replace(
+    # Two placeholder spellings exist across manifest generations. Substituting
+    # only one silently leaves the other in place, and the residual check below
+    # did not cover it, so an unresolved token could reach the cluster as an
+    # unpullable image reference.
+    rendered = manifest_path.read_text(encoding="utf-8")
+    for token in (
         "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:REPLACE_WITH_APPROVED_DIGEST",
-        image,
-    )
-    if "REPLACE_WITH_APPROVED_DIGEST" in rendered or "${" in rendered:
-        emit("REJECTED", correlation_id, "Unresolved deployment placeholders remain")
+        "GLOBALPIPELINES_IMAGE_PLACEHOLDER",
+    ):
+        rendered = rendered.replace(token, image)
+    residual = [
+        marker
+        for marker in ("REPLACE_WITH_APPROVED_DIGEST", "PLACEHOLDER", "${")
+        if marker in rendered
+    ]
+    if residual:
+        emit(
+            "REJECTED",
+            correlation_id,
+            "Unresolved deployment placeholders remain",
+            residualMarkers=residual,
+        )
+        return 8
+
+    if image not in rendered:
+        emit(
+            "REJECTED",
+            correlation_id,
+            "Approved image is absent from the rendered manifest",
+        )
         return 8
 
     plan = {
