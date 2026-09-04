@@ -203,6 +203,27 @@ spec:
                   name: korenet-api-jwt
                   key: jwt-secret
                   optional: true
+            # mint_service_jwt()'s highest-priority fallback. Self-minted service
+            # JWTs (e.g. RB-KORENET-GO-LIVE-PROD-001 calling kors-golive's
+            # [Authorize]) must be signed with the SAME secret the validating
+            # service checks against. kors-golive validates against
+            # korenet-secrets/jwt-secret (the platform-canonical secret used by
+            # ~100+ services), not korenet-api-jwt (narrower, MCP-specific).
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret
+                  optional: true
+            # Internal cluster-local kors-golive endpoint. Without this, the
+            # dispatcher's default falls back to the external, zero-trust-gated
+            # https://kors-golive.korenet.cloud hostname, which nginx itself
+            # rejects for any anonymous/service caller before the request ever
+            # reaches the app's [Authorize] JWT check. Previously configured on
+            # this exact deployment (see deploy/staging/prod-ns-korenet-copilot.yaml)
+            # and since dropped; restoring it, matching the PNR_PREFLIGHT_URL pattern.
+            - name: GOLIVE_API_URL
+              value: "http://kors-golive.default.svc.cluster.local:8080/api/v1/golive"
             - name: KORE_LICK_HMAC_KEY
               value: null
               valueFrom:
