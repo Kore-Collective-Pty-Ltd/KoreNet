@@ -1,0 +1,54 @@
+runbookId: RB-LINKED-ACCOUNT-RECONCILE-FLAG-001
+version: "1.0.0"
+status: ACTIVE
+title: Reconcile Linked Bank Accounts Against Nostro Evidence
+risk: MEDIUM
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-LINKED-ACCOUNT-RECONCILE-FLAG-001"
+contract:
+  movesMoney: false
+  createsNonZeroBalance: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+requiredParameters: [executionIntentObject, expectedRowCount]
+optionalParameters: [execute]
+executionIntent:
+  runbookId: RB-LINKED-ACCOUNT-RECONCILE-FLAG-001
+  requestedAction: RECONCILE_LINKED_ACCOUNTS_WITH_NOSTRO_EVIDENCE
+script: Scripts/rb_linked_account_reconcile_flag_001.py
+target:
+  table: public.linked_bank_accounts
+  column: is_reconciled
+evidenceRule:
+  # Every clause is required. Identity alone is not evidence of reconciliation.
+  - Nostro matches the link on account number, SWIFT code and currency.
+  - The nostro row is itself reconciled.
+  - available_balance equals the nostro current_balance exactly.
+deliberatelyNotCompared:
+  vaultId: >-
+    A link and its nostro may sit under different vaults. Forcing them together
+    would be a topology change, not a reconciliation, so vault identifiers are
+    excluded from the match and reported instead.
+failClosed:
+  - expectedRowCount is mandatory and is compared against the live eligible set.
+  - The table is locked SHARE ROW EXCLUSIVE for the duration.
+  - Each UPDATE re-asserts is_reconciled = false, so a concurrent flip aborts.
+  - A post-write check rolls back if any eligible row remains unreconciled.
+postConditions:
+  - Only rows carrying matching reconciled nostro evidence are flipped.
+  - Links with no matching evidence remain unreconciled and are reported.
+  - No balance, vault, pairing or settlement value is written.
+  - Re-running finds zero eligible rows.
+measuredState:
+  # Live at 2026-09-04.
+  linkedBankAccounts: 20
+  unreconciled: 6
+  eligible: 1
+  note: >-
+    Only LINK-SBZAZAJJ-BW-MAIDEN qualifies. Nostro KORE-ENT-F2810EDB-EDD7 was
+    reconciled on 2026-08-30 and reports ZAR 9,500,000.00, matching the link
+    exactly. The other five carry zero balances and no matching reconciled
+    nostro, so they are genuinely unreconciled.
