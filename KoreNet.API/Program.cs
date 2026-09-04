@@ -2044,7 +2044,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.AfricanBankApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IIthalaApiService, KoreNet.API.Services.IthalaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.IthalaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbApiService, KoreNet.API.Services.FnbApiService>();
-builder.Services.AddSingleton<KoreNet.API.Services.IFnbIso20022AckStore, KoreNet.API.Services.FnbIso20022AckStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.IFnbIso20022AckStore, KoreNet.API.Services.FnbIso20022LedgerAckStore>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbIso20022OrchestrationService, KoreNet.API.Services.FnbIso20022OrchestrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>()
     .ConfigurePrimaryHttpMessageHandler(sp =>
@@ -2243,7 +2243,6 @@ builder.Services.AddHttpClient<KoreNet.API.Services.AfricanBankApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IIthalaApiService, KoreNet.API.Services.IthalaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.IthalaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbApiService, KoreNet.API.Services.FnbApiService>();
-builder.Services.AddSingleton<KoreNet.API.Services.IFnbIso20022AckStore, KoreNet.API.Services.FnbIso20022AckStore>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbIso20022OrchestrationService, KoreNet.API.Services.FnbIso20022OrchestrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>()
     .ConfigurePrimaryHttpMessageHandler(sp =>
