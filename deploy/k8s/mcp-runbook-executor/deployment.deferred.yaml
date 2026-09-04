@@ -170,7 +170,7 @@ spec:
             # canonical deployment.yaml for rationale — prevents PermissionError
             # when a runbook persists an evidence pack.
             - name: KORENET_SOVEREIGN_EVIDENCE_DIR
-              value: "/app/deployments/sovereign_evidence"
+              value: "/var/lib/runbook-executor/evidence"
 
           securityContext:
             allowPrivilegeEscalation: false
@@ -211,7 +211,7 @@ spec:
               mountPath: /tmp
             # Writable evidence root (rootfs is read-only); ephemeral per pod.
             - name: sovereign-evidence
-              mountPath: /app/deployments/sovereign_evidence
+              mountPath: /var/lib/runbook-executor/evidence
             # NOTE: the canonical CSI governance mount is intentionally OMITTED
             # here — a CSI mount crashes the pod if any referenced KV object is
             # missing, which is exactly the pre-Phase-0 state. Full secret sync is
