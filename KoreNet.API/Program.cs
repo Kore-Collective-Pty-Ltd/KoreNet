@@ -1611,6 +1611,13 @@ builder.Services.AddScoped<IAtomicVaultTransferService, AtomicVaultTransferServi
 builder.Services.AddScoped<INostroPartialFundingRecoveryService, NostroPartialFundingRecoveryService>();
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IVaultToCardFundingService, VaultToCardFundingService>();
+// Backs CoreBanking.Connectors.Module's ObApiGateway fallback (FLEXCUBE/HOGAN/
+// FINACLE/TEMENOS_T24/SAP_BANKING health + account/balance/transaction routes)
+// with real vault/CoreLedger data instead of the connector-loop BadGateway that
+// results when this optional DI dependency is left unregistered.
+builder.Services.AddScoped<
+    CoreBanking.Connectors.Module.Services.IConnectorInstitutionalCatalog,
+    KoreNet.API.Services.ConnectorInstitutionalCatalog>();
 
 // Bank of America services
 builder.Services.AddScoped<IPrologisBankOfAmericaService, PrologisBankOfAmericaService>();
