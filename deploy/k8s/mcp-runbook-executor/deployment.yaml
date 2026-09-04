@@ -207,12 +207,18 @@ spec:
             # JWTs (e.g. RB-KORENET-GO-LIVE-PROD-001 calling kors-golive's
             # [Authorize]) must be signed with the SAME secret the validating
             # service checks against. kors-golive validates against
-            # korenet-secrets/jwt-secret (the platform-canonical secret used by
-            # ~100+ services), not korenet-api-jwt (narrower, MCP-specific).
+            # korenet-secrets/jwt-secret in the DEFAULT namespace (the
+            # platform-canonical secret used by ~100+ services); that object does
+            # NOT exist under the same name in THIS namespace (korenet-copilot),
+            # so a same-name secretKeyRef silently resolved to nothing here.
+            # Sourced instead from korenet-platform-jwt-signing-key, synced via
+            # the (currently unmounted) runbook-executor-jwt-canonical
+            # SecretProviderClass in secretproviderclass.yaml — see its header
+            # comment for the required activation order before this resolves.
             - name: KORENET_JWT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
+                  name: korenet-platform-jwt-signing-key
                   key: jwt-secret
                   optional: true
             # Internal cluster-local kors-golive endpoint. Without this, the
