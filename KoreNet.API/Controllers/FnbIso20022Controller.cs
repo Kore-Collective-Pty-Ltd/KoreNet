@@ -70,7 +70,7 @@ public class FnbIso20022Controller : ControllerBase
     }
     [HttpPost("inbound/pain002")]
     [AllowAnonymous]
-    public IActionResult InboundPain002([FromBody] FnbIso20022InboundAckRequest request)
+    public async Task<IActionResult> InboundPain002([FromBody] FnbIso20022InboundAckRequest request, CancellationToken ct)
     {
         if (!ValidateInboundWebhook())
         {
@@ -80,12 +80,13 @@ public class FnbIso20022Controller : ControllerBase
         request.MessageType = string.IsNullOrWhiteSpace(request.MessageType) ? "pain.002.001.10" : request.MessageType;
         request.Source = "FNB_WEBHOOK";
         _ackStore.UpsertAck(request);
+        await _orchestration.ResolveReservationAsync(request.Uetr, ct);
         _logger.LogInformation("FNB pain.002 received UETR={Uetr} status={Status}", request.Uetr, request.GroupStatus);
         return Ok(new { accepted = true, uetr = request.Uetr, messageType = request.MessageType });
     }
     [HttpPost("inbound/pacs002")]
     [AllowAnonymous]
-    public IActionResult InboundPacs002([FromBody] FnbIso20022InboundAckRequest request)
+    public async Task<IActionResult> InboundPacs002([FromBody] FnbIso20022InboundAckRequest request, CancellationToken ct)
     {
         if (!ValidateInboundWebhook())
         {
@@ -95,6 +96,7 @@ public class FnbIso20022Controller : ControllerBase
         request.MessageType = string.IsNullOrWhiteSpace(request.MessageType) ? "pacs.002.001.10" : request.MessageType;
         request.Source = "FNB_WEBHOOK";
         _ackStore.UpsertAck(request);
+        await _orchestration.ResolveReservationAsync(request.Uetr, ct);
         _logger.LogInformation("FNB pacs.002 received UETR={Uetr} status={Status}", request.Uetr, request.GroupStatus);
         return Ok(new { accepted = true, uetr = request.Uetr, messageType = request.MessageType });
     }

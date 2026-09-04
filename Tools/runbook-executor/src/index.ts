@@ -129,6 +129,10 @@ import {
   FNB_ACCOUNT_ONBOARD_RUNBOOK_ID,
 } from './fnbAccountOnboardRunbook';
 import {
+  dispatchBankPairingNostroClassifyRunbook,
+  BANK_PAIRING_NOSTRO_CLASSIFY_RUNBOOK_ID,
+} from './bankPairingNostroClassifyRunbook';
+import {
   ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID,
   dispatchAllAccountUnificationOrchestratorRunbook,
 } from './allAccountUnificationOrchestratorRunbook';
@@ -2476,6 +2480,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Creates a new vault and onboards a new FNB account against it in one transaction. Create path only: refuses if the account already has a pairing or link, or if the vault id exists. The vault is created at zero balance with zero per-transaction, daily, and weekly limits and all movement features off, so onboarding cannot assert funds or open a payment path. Account details are parameters because the approval envelope is signed over them, which pins the exact account at approval time.',
+  },
+  {
+    runbookId: BANK_PAIRING_NOSTRO_CLASSIFY_RUNBOOK_ID,
+    title: 'Consolidated Ledger Nostro Pairing Classification Backfill',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BANK_PAIRING_NOSTRO_CLASSIFY', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'fixed-scope-atomic-postgres',
+    requiredParams: ['expectedRowCount', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    risk: 'MEDIUM',
+    specPath: 'config/runbooks/RB-BANK-PAIRING-NOSTRO-CLASSIFY-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'CollateralAccountType is null on 97 of 100 pairings, so the consolidated multi-bank ledger cannot roll up by position type. Types only the 36 rows already carrying IsNostroAccount=true, derived from a flag on the same row rather than a join. Deriving from linked_bank_accounts.role was rejected: 19 pairings carry AccountNumber PENDING-ASSIGNMENT, which normalises to zero digits and cross-joins every zero-digit link, manufacturing a false five-role match. The approver pins expectedRowCount so an approval cannot apply to a larger set than reviewed. Touches no balance, vault or linked account.',
   },
   {
     runbookId: ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID,
@@ -9814,6 +9840,34 @@ function createMcpServer(): McpServer {
       }
     } else if (runbookId === FNB_ACCOUNT_ONBOARD_RUNBOOK_ID) {
       const dispatched = dispatchFnbAccountOnboardRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters,
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        const diagnostic = dispatched.stderrTail
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .at(-1)
+          ?.slice(0, 500) ?? 'no Python diagnostic captured';
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}): ${diagnostic}`);
+      }
+    } else if (runbookId === BANK_PAIRING_NOSTRO_CLASSIFY_RUNBOOK_ID) {
+      const dispatched = dispatchBankPairingNostroClassifyRunbook(
         corrId,
         confirmationPhrase,
         runbookId,

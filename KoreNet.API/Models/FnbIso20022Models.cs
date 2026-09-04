@@ -17,6 +17,9 @@ public class FnbIso20022InitiationRequest
     public string? Pacs008MessageId { get; set; }
     public decimal? Amount { get; set; }
     public string Currency { get; set; } = "EUR";
+
+    /// <summary>Vault the funds are reserved against before dispatch.</summary>
+    public string? SourceVaultId { get; set; }
 }
 
 public class FnbIso20022InitiationContext
@@ -35,6 +38,7 @@ public class FnbIso20022InitiationContext
     public string? InstructionId { get; set; }
     public string? EndToEndId { get; set; }
     public string? CorrelationId { get; set; }
+    public string? ReservationId { get; set; }
 }
 public class FnbIso20022InitiationResult
 {
@@ -66,6 +70,7 @@ public class FnbIso20022AckState
     public string? RunbookId { get; set; }
     public string? FnbPaymentId { get; set; }
     public string InitiationStatus { get; set; } = "PENDING";
+    public string? ReservationId { get; set; }
     public FnbIso20022AckRecord? Pain002 { get; set; }
     public FnbIso20022AckRecord? Pacs002 { get; set; }
     public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
@@ -98,6 +103,11 @@ public class FourOne7FnbDispatchRequest
     public bool WaitForAcks { get; set; } = true;
     public int AckTimeoutSeconds { get; set; } = 300;
     public int PollIntervalSeconds { get; set; } = 5;
+
+    /// <summary>Required to reserve funds before the instruction is transmitted.</summary>
+    public string? SourceVaultId { get; set; }
+    public decimal? Amount { get; set; }
+    public string? Currency { get; set; }
 }
 
 public class FourOne7FnbDispatchResult

@@ -29,11 +29,13 @@
     <Compile Include="..\KoreNet.API\Tests\StandardBankIso20022Tests.cs" Link="Tests\StandardBankIso20022Tests.cs" />
     <Compile Include="..\KoreNet.API\Tests\FnbIso20022ControllerTests.cs" Link="Tests\FnbIso20022ControllerTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\FnbIso20022LedgerAckStoreTests.cs" Link="Tests\FnbIso20022LedgerAckStoreTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\FnbIso20022ReservationTests.cs" Link="Tests\FnbIso20022ReservationTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\AbnAmroIso20022Tests.cs" Link="Tests\AbnAmroIso20022Tests.cs" />
     <Compile Include="..\KoreNet.API\Tests\AbnAmroAccountInformationTests.cs" Link="Tests\AbnAmroAccountInformationTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\AbnAmroAccountInformationCredentialTests.cs" Link="Tests\AbnAmroAccountInformationCredentialTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\BankSovereignStackRoutingTests.cs" Link="Tests\BankSovereignStackRoutingTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\MovementOrchestratorTests.cs" Link="Tests\MovementOrchestratorTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\TreasuryReservationServiceTests.cs" Link="Tests\TreasuryReservationServiceTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\GfoForcedSettlementControllerTests.cs" Link="Tests\GfoForcedSettlementControllerTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\VectorZuluFlowCompatibilityTests.cs" Link="Tests\VectorZuluFlowCompatibilityTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\TrustTransparencyControllerTests.cs" Link="Tests\TrustTransparencyControllerTests.cs" />

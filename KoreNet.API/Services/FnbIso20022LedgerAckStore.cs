@@ -73,6 +73,7 @@ public class FnbIso20022LedgerAckStore : IFnbIso20022AckStore
             var meta = ReadMetadata(payment);
             meta.RunbookId ??= initiation.RunbookId;
             meta.FnbPaymentId ??= initiation.FnbPaymentId;
+            meta.ReservationId ??= initiation.ReservationId;
             WriteMetadata(payment, meta);
         });
     }
@@ -182,6 +183,7 @@ public class FnbIso20022LedgerAckStore : IFnbIso20022AckStore
             Uetr = meta.Uetr ?? key,
             RunbookId = meta.RunbookId,
             FnbPaymentId = meta.FnbPaymentId,
+            ReservationId = meta.ReservationId,
             InitiationStatus = payment.CurrentState,
             UpdatedAtUtc = payment.UpdatedAt ?? payment.CreatedAt,
             Pain002 = ToRecord(acks.FirstOrDefault(a => Family(a.MessageType ?? string.Empty) == "pain.002")),
@@ -347,6 +349,7 @@ public class FnbIso20022LedgerAckStore : IFnbIso20022AckStore
         public string? Uetr { get; set; }
         public string? RunbookId { get; set; }
         public string? FnbPaymentId { get; set; }
+        public string? ReservationId { get; set; }
         public string Channel { get; set; } = FnbIso20022LedgerAckStore.Channel;
     }
 

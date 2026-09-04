@@ -17,6 +17,7 @@ public class FnbIso20022AckStore : IFnbIso20022AckStore
                 Uetr = initiation.Uetr,
                 RunbookId = initiation.RunbookId,
                 FnbPaymentId = initiation.FnbPaymentId,
+                ReservationId = initiation.ReservationId,
                 InitiationStatus = "SUBMITTED",
                 UpdatedAtUtc = DateTime.UtcNow
             },
@@ -24,6 +25,7 @@ public class FnbIso20022AckStore : IFnbIso20022AckStore
             {
                 existing.RunbookId ??= initiation.RunbookId;
                 existing.FnbPaymentId ??= initiation.FnbPaymentId;
+                existing.ReservationId ??= initiation.ReservationId;
                 existing.InitiationStatus = "SUBMITTED";
                 existing.UpdatedAtUtc = DateTime.UtcNow;
                 return existing;
