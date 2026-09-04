@@ -172,4 +172,8 @@
         Condition="'%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'appsettings.json' AND !$([System.String]::Copy('%(ResolvedFileToPublish.FullPath)').StartsWith('$(MSBuildProjectDirectory)'))" />
     </ItemGroup>
   </Target>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KoreNet.API.Tests" />
+  </ItemGroup>
+
 </Project>
