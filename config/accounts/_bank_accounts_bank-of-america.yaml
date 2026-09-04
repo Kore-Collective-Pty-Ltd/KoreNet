@@ -19,16 +19,10 @@ liquidityPool:
   status: ACTIVE
   edgeNodeId: edge-bank-of-america-eastus
 
-creditLines:
-  - accountNumber: "138135116634"
-    accountId: SOV-BOFAUS3N-138135116634
-    currency: USD
-    creditLineType: OVERDRAFT
-    creditLineAmount: 1000000000
-    overdraftLimit: 100000000
-    pairingId: PAIR-BOFAUS3N
-    vaultId: BOFAUS3N_CORRIDOR
-    status: ACTIVE
+# No credit facility is defined here. 138135116634 is the Media Law Group Inc
+# IOLTA attorney trust account, and client trust funds cannot be pledged as
+# collateral or overdrawn.
+creditLines: []
 
 accounts:
   - accountNumber: "138135116634"

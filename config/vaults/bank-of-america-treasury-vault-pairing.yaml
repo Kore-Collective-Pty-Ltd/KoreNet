@@ -24,7 +24,6 @@ vaults:
     account_ref: "138135116634"
     treasury_account_id: SOV-BOFAUS3N-138135116634
     liquidity_pool_id: POOL-BOFAUS3N
-    overdraft_limit_usd: 100000000
     edge_node_id: edge-bank-of-america-eastus
     rails:
       - FEDWIRE
