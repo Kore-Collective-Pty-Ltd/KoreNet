@@ -175,6 +175,14 @@ spec:
             # kors-golive endpoint, restoring a previously-configured value.
             - name: GOLIVE_API_URL
               value: "http://kors-golive.default.svc.cluster.local:8080/api/v1/golive"
+            # See canonical deployment.yaml for rationale: pins the same in-cluster
+            # target loadFnbFourOne7Config() (RB-FNB-4ONE7-R10M-001) already
+            # defaults to in code - no behavior change, execution stays fully
+            # gated regardless.
+            - name: FNB_FOURONE7_API_BASE_URL
+              value: "http://korenet-korenet-api.default.svc.cluster.local:8080"
+            - name: FNB_FOURONE7_ALLOWED_HOSTS
+              value: "korenet-korenet-api.default.svc.cluster.local"
             - name: KORE_LICK_HMAC_KEY
               valueFrom:
                 secretKeyRef:
