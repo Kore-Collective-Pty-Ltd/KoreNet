@@ -169,6 +169,10 @@ spec:
                   name: korenet-secrets
                   key: jwt-secret
                   optional: true
+            # See canonical deployment.yaml for rationale: internal cluster-local
+            # kors-golive endpoint, restoring a previously-configured value.
+            - name: GOLIVE_API_URL
+              value: "http://kors-golive.default.svc.cluster.local:8080/api/v1/golive"
             - name: KORE_LICK_HMAC_KEY
               valueFrom:
                 secretKeyRef:
