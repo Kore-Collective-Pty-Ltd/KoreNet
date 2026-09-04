@@ -1,0 +1,99 @@
+runbookId: RB-WF-MLG-IOLTA-ACH-USD7777777-001
+version: "1.0.0"
+status: ACTIVE
+title: Wells Fargo ACH to Media Law Group IOLTA Trust USD 7,777,777.77
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-WF-MLG-IOLTA-ACH-USD7777777-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  failClosed: true
+
+scope:
+  destinationVaultId: WFBIUS6S_MLG_IOLTA_TRUST
+  beneficiaryName: Media Law Group Inc. IOLTA Trust
+  beneficiaryBank: Wells Fargo Bank, N.A.
+  beneficiaryAccountSuffix: "8850"
+  beneficiaryAchRouting: "125008547"
+  amount: "7777777.77"
+  currency: USD
+  reference: MLG CLIENT TRUST FUNDING
+
+rail:
+  selected: ACH
+  # NACHA caps same-day ACH at USD 1,000,000 per transaction, so the API
+  # default of SAME_DAY would be rejected at this amount.
+  settlementSpeed: STANDARD
+  sameDayIneligibleReason: EXCEEDS_NACHA_SAME_DAY_PER_TRANSACTION_LIMIT
+  originationExposureLimitConfirmed: false
+
+# IOLTA is a segregated attorney trust account. Only client funds may enter it,
+# and it is never a funding source for firm or sovereign balances.
+trustAccountControls:
+  accountClass: CLIENT_TRUST_SEGREGATED
+  clientMatterReferenceRequired: true
+  fundsAreClientFundsAttestationRequired: true
+  comminglingPermitted: false
+  usableAsSettlementCorridor: false
+  usableAsFundingSource: false
+  overdraftPermitted: false
+  prohibited:
+    - Depositing firm or sovereign operating funds
+    - Drawing on these funds for any non-client purpose
+    - Treating the balance as treasury or corridor liquidity
+
+implementation:
+  executionPath: wells-fargo-ach-vault-to-account
+  endpoint: http://korenet-api.default.svc.cluster.local:8080/api/wells-fargo-ach/vault-to-account
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  disableEnv: RUNBOOK_DISABLE_WF_MLG_IOLTA_ACH_USD7777777
+  requestContract:
+    settlementSpeed: STANDARD
+    beneficiaryRoutingNumber: "125008547"
+
+# The ACH entry is originated by an authorised human in Wells Fargo's channel
+# and the outcome is recorded here. KoreNet transmits nothing in this mode.
+manualSettlement:
+  permitted: true
+  transmitsBankInstruction: false
+  requiresDualApproval: true
+  recordEndpoint: /api/wells-fargo-ach/payment-status
+  requiredEvidence:
+    - Originating-bank debit advice or statement line
+    - Wells Fargo ACH trace number
+    - IOLTA credit advice or statement line showing the client matter reference
+  ledgerEffect:
+    reserveBeforeInstruction: true
+    commitOnCreditEvidence: true
+    releaseOnFailureEvidence: true
+
+acceptance:
+  - client matter reference is present and the funds are attested as client funds
+  - settlement speed is STANDARD, never SAME_DAY, at this amount
+  - Wells Fargo returns a trace number
+  - credit is confirmed against the IOLTA before any settlement document
+
+evidenceContract:
+  submittedStatusRequires: ACH trace number from Wells Fargo
+  debitStatusRequires: Originating-bank statement line or debit advice
+  creditStatusRequires: IOLTA credit advice or statement line
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+
+idempotency:
+  retries: 0
+  referenceUniquenessRequired: true
+  reservationRequiredBeforeDispatch: true
+  # ACH returns can arrive days later; a credit is not final until the return
+  # window has passed.
+  returnWindowDays: 5
+  note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.
