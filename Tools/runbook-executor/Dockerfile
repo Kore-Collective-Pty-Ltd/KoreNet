@@ -178,6 +178,11 @@ COPY Scripts/rb_teams_bot_callback_ingress_repair_001.py ./Scripts/rb_teams_bot_
 COPY Scripts/rb_deploy_001.py ./Scripts/rb_deploy_001.py
 COPY Scripts/rb_vz_mtls_cert_reissue_001.py ./Scripts/rb_vz_mtls_cert_reissue_001.py
 COPY Scripts/rb_swift_confirmation_escalation_tx_001.py ./Scripts/rb_swift_confirmation_escalation_tx_001.py
+COPY Scripts/rb_rtgs_private_egress_001.py ./Scripts/rb_rtgs_private_egress_001.py
+COPY config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml ./config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml
+COPY infra/generated/rtgs-private-egress.json ./infra/generated/rtgs-private-egress.json
+COPY infra/generated/rtgs-private-egress.prod.parameters.json ./infra/generated/rtgs-private-egress.prod.parameters.json
+COPY RTGSConnector.Module/k8s.yaml ./RTGSConnector.Module/k8s.yaml
 COPY Scripts/rb_bofa_prologis_edge_converge_001.py ./Scripts/rb_bofa_prologis_edge_converge_001.py
 COPY Scripts/rb_standardbank_edge_letsencrypt_001.py ./Scripts/rb_standardbank_edge_letsencrypt_001.py
 COPY Scripts/execute_pnr_golive_route_repair_20260612.py Scripts/rb_fnb_kore_collective_account_pair_sync_001.py Scripts/rb_all_account_unification_orchestrator_001.py ./Scripts/
