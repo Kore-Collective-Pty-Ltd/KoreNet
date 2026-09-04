@@ -19,10 +19,20 @@ liquidityPool:
   status: ACTIVE
   edgeNodeId: edge-bank-of-america-eastus
 
-# No credit facility is defined here. 138135116634 is the Media Law Group Inc
-# IOLTA attorney trust account, and client trust funds cannot be pledged as
-# collateral or overdrawn.
-creditLines: []
+# The facility sits on the Triple Seven Capital LLC treasury account. It must
+# never be attached to 138135116634, the Media Law Group Inc IOLTA attorney
+# trust account, because client trust funds cannot be pledged as collateral or
+# overdrawn.
+creditLines:
+  - accountNumber: "325219189099"
+    accountId: SOV-BOFAUS3N-325219189099
+    currency: USD
+    creditLineType: OVERDRAFT
+    creditLineAmount: 1000000000
+    overdraftLimit: 100000000
+    pairingId: PAIR-BOFAUS3N
+    vaultId: BOFAUS3N_CORRIDOR
+    status: ACTIVE
 
 accounts:
   # Triple Seven Capital LLC treasury-operational account backs the corridor.
