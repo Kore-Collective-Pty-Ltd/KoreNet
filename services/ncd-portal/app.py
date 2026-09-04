@@ -2894,17 +2894,29 @@ def _save_registry(instruments: list, *, allow_bulk: bool = False) -> None:
                 if os.path.exists(temp_path):
                     os.remove(temp_path)
     except Exception as _e:
+        # ProtectedAssetBoundaryViolation.__str__ is a bare label, so without the
+        # guard's own failedChecks list every distinct failure looks identical.
+        _validation = getattr(_e, "validation_results", None)
+        _failed = (
+            _validation.get("failedChecks") or []
+            if isinstance(_validation, dict)
+            else []
+        )
         logging.error(
             json.dumps(
                 {
                     "event": "registry_save_failed",
                     "severity": "HIGH",
                     "error": str(_e),
+                    "failedChecks": _failed,
+                    "validationResults": _validation,
                     "registry_file": _REGISTRY_FILE,
-                }
+                },
+                default=str,
             )
         )
-        raise RuntimeError(f"Registry save failed: {_e}") from _e
+        _detail = f" (failed checks: {', '.join(_failed)})" if _failed else ""
+        raise RuntimeError(f"Registry save failed: {_e}{_detail}") from _e
 
 
 def _save_single_instrument_update(
