@@ -1,3 +1,5 @@
+using System.Text;
+using System.Security.Cryptography;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -103,11 +105,23 @@ public class FnbIso20022Controller : ControllerBase
             ?? _configuration["FnbApi:WebhookSecret"];
         if (string.IsNullOrWhiteSpace(expected))
         {
-            return true;
+            // Fail closed: these endpoints are anonymous, so an unset secret would let any
+            // caller inject a bank acknowledgement for an arbitrary UETR.
+            _logger.LogError(
+                "HIGH FNB inbound webhook rejected: FNB_WEBHOOK_SECRET is not configured "
+                + "errorTopic={ErrorTopic}", "korenet-settlement-errors");
+            return false;
         }
 
         var provided = Request.Headers["X-FNB-Webhook-Secret"].FirstOrDefault();
-        return string.Equals(provided, expected, StringComparison.Ordinal);
+        if (string.IsNullOrEmpty(provided))
+        {
+            return false;
+        }
+
+        return CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(provided),
+            Encoding.UTF8.GetBytes(expected));
     }
 
     private static bool IsEnabled(string? raw) =>

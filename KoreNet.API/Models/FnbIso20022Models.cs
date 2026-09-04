@@ -19,6 +19,23 @@ public class FnbIso20022InitiationRequest
     public string Currency { get; set; } = "EUR";
 }
 
+public class FnbIso20022InitiationContext
+{
+    public string Uetr { get; set; } = string.Empty;
+    public string? RunbookId { get; set; }
+    public string? FnbPaymentId { get; set; }
+    public string? KoreId { get; set; }
+    public decimal? Amount { get; set; }
+    public string? Currency { get; set; }
+    public string? SourceVaultId { get; set; }
+    public string? SenderAccount { get; set; }
+    public string? BeneficiaryName { get; set; }
+    public string? BeneficiaryAccount { get; set; }
+    public string? BeneficiaryBic { get; set; }
+    public string? InstructionId { get; set; }
+    public string? EndToEndId { get; set; }
+    public string? CorrelationId { get; set; }
+}
 public class FnbIso20022InitiationResult
 {
     public bool Success { get; set; }

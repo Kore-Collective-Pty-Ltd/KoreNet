@@ -64,7 +64,22 @@ public class FnbIso20022OrchestrationService : IFnbIso20022OrchestrationService
         var result = await _fnbApi.SubmitCrossBorderPain001Async(request, ct);
         if (result.Success)
         {
-            _ackStore.RegisterInitiation(request.Uetr, request.RunbookId, result.FnbPaymentId);
+            _ackStore.RegisterInitiation(new FnbIso20022InitiationContext
+            {
+                Uetr = request.Uetr,
+                RunbookId = request.RunbookId,
+                FnbPaymentId = result.FnbPaymentId,
+                KoreId = request.KoreId,
+                Amount = request.Amount,
+                Currency = request.Currency,
+                SenderAccount = request.SenderAccount,
+                BeneficiaryName = request.BeneficiaryName,
+                BeneficiaryAccount = request.BeneficiaryAccount,
+                BeneficiaryBic = request.BeneficiaryBic,
+                InstructionId = request.TransactionId,
+                EndToEndId = request.KoreId,
+                CorrelationId = request.CorrelationId,
+            });
         }
         return result;
     }
