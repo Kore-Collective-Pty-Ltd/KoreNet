@@ -228,6 +228,23 @@ jobs:
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].env[?(@.name=="KORENET_JWT_SECRET")].valueFrom.secretKeyRef.key}')" = "jwt-secret"
           kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=180s
 
+      - name: Wire GOLIVE_API_URL to the internal kors-golive service
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Without this override the dispatcher's default falls back to the
+          # external, zero-trust-gated https://kors-golive.korenet.cloud
+          # hostname, which nginx itself rejects for any anonymous/service
+          # caller before the request ever reaches the app's [Authorize] check
+          # (observed: run 33826257076, 401 even after the JWT secret fix).
+          # Previously configured on this exact deployment (see
+          # deploy/staging/prod-ns-korenet-copilot.yaml) and since dropped;
+          # restoring it, matching the existing PNR_PREFLIGHT_URL pattern.
+          kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=strategic -p \
+            '{"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","env":[{"name":"GOLIVE_API_URL","value":"http://kors-golive.default.svc.cluster.local:8080/api/v1/golive"}]}]}}}}'
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].env[?(@.name=="GOLIVE_API_URL")].value}')" = "http://kors-golive.default.svc.cluster.local:8080/api/v1/golive"
+          kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=180s
+
       - name: Apply and verify detached self-rollout RBAC
         shell: bash
         run: |
