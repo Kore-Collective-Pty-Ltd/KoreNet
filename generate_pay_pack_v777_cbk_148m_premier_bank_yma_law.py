@@ -31,7 +31,7 @@ import json
 from decimal import Decimal
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent / 'scripts'))
+sys.path.insert(0, str(Path(__file__).parent / 'Scripts'))
 from pay_pack_v7_7_7_locked_template import FinalPackPDFGenerator
 
 EXECUTION_RESULTS_PATH = Path('/home/ubuntu/repos/KoreNet/cbk_treasury_148m_premier_bank_nostro_1770911123/execution_results_1770911123.json')

@@ -4,7 +4,7 @@ import time
 from dataclasses import replace
 from decimal import Decimal
 
-from scripts.emergency_payroll_run import (
+from Scripts.emergency_payroll_run import (
     FULL_SOVEREIGN_AUTH_TIERS,
     FULL_SOVEREIGN_LICK_VARIANTS,
     FULL_SOVEREIGN_UV_MODES,
