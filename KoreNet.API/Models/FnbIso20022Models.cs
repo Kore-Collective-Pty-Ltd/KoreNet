@@ -108,6 +108,9 @@ public class FourOne7FnbDispatchRequest
     public string? SourceVaultId { get; set; }
     public decimal? Amount { get; set; }
     public string? Currency { get; set; }
+
+    /// <summary>Optional, but enforced when supplied - omitting it keeps existing callers working.</summary>
+    public string? Pain001Sha256 { get; set; }
 }
 
 public class FourOne7FnbDispatchResult
