@@ -1,6 +1,6 @@
 import os, sys, subprocess
 from pathlib import Path
-sys.path.insert(0, "scripts")
+sys.path.insert(0, "Scripts")
 from korenet_lick_client import load_dotenv
 load_dotenv(Path("."))
 # force .env values for payroll keys (override stale shell env)

@@ -47,7 +47,7 @@ Programmatic API
 You can import and call the helper directly from Python:
 
 ```python
-from scripts.generate_kip_reports import generate_reports
+from Scripts.generate_kip_reports import generate_reports
 
 paths = generate_reports('path/to/outdir', formats=('pdf','xlsx','csv','json'))
 print(paths)  # dict mapping format -> file path
