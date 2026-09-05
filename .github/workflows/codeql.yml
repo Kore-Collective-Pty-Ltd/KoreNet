@@ -6,7 +6,7 @@
 # schedule and on every push to main.
 #
 # Matrix rationale:
-#   - ruby dropped: repo has 1 .rb file (`tools/rails_config_eddy.rb`).
+#   - ruby dropped: repo has 1 .rb file (`Tools/rails_config_eddy.rb`).
 #   - java-kotlin kept schedule-only: 1 .java + 2 .kt files, Sentinel mobile, rarely changed.
 #   - actions / csharp / go / javascript-typescript / python kept on PR.
 

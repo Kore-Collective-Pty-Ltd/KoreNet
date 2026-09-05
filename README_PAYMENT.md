@@ -12,7 +12,7 @@ This code does NOT and cannot send real money. Do not treat generated files as a
 
 Files added
 -----------
-- `tools/generate_payment.py` - CLI and functions to validate and generate an XML/JSON payment instruction.
+- `Tools/generate_payment.py` - CLI and functions to validate and generate an XML/JSON payment instruction.
 - `tests/test_generate_payment.py` - unit tests for the generator (happy path + file creation).
 
 Quick usage (example)

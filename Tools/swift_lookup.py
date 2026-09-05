@@ -59,7 +59,7 @@ def build_urls(ids):
 
 def main():
     if len(sys.argv) < 3:
-        print("usage: python tools/swift_lookup.py <ids.json> <out.json>")
+        print("usage: python Tools/swift_lookup.py <ids.json> <out.json>")
         sys.exit(2)
     ids_path = sys.argv[1]
     outp = sys.argv[2]
