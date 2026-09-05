@@ -34,6 +34,19 @@ def _get_float(key: str, default: float) -> float:
         return default
 
 
+# Retired/fabricated BIC prefixes that must never reach the SWIFT network.
+# "MABOR..." is the decommissioned French intermediary that appears across old
+# fabricated Euroclear evidence; the genuine Euroclear BIC is MGTCBEBEECL.
+# Matched as a PREFIX so legitimate BICs that merely contain the substring
+# (e.g. IMABORWK, I&M Bank Rwanda) are not rejected.
+BANNED_BIC_PREFIXES = ("MABOR",)
+
+
+def is_banned_bic(bic: Optional[str]) -> bool:
+    normalised = (bic or "").strip().upper()
+    return normalised.startswith(BANNED_BIC_PREFIXES)
+
+
 # Reconcile modes. OBSERVE never transmits; ACTIVE may (re)transmit via the gateway.
 MODE_OBSERVE = "observe"
 MODE_ACTIVE = "active"
@@ -232,7 +245,14 @@ class Settings:
 
     @property
     def transmit_configured(self) -> bool:
-        return bool(self.swift_gateway_url and self.sender_bic)
+        # Readiness only needs the gateway. A sender BIC is NOT invented here: PCR's
+        # source carries only the beneficiary, so transmit fails closed at send time
+        # unless a real KORE_SENDER_BIC is supplied.
+        return bool(self.swift_gateway_url)
+
+    @property
+    def sender_bic_is_banned(self) -> bool:
+        return is_banned_bic(self.sender_bic)
 
     def ack_format_for(self, receiver_bic: Optional[str]) -> str:
         """Which outbound nudge format to use for a given receiver BIC.
