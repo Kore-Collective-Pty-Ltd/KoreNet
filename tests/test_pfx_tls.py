@@ -15,7 +15,7 @@ from cryptography.hazmat.primitives.serialization import pkcs12
 from cryptography.x509.oid import NameOID
 from OpenSSL import crypto
 
-from scripts.mt199_sender import (
+from Scripts.mt199_sender import (
     extract_pfx_to_pems_from_bytes,
     extract_pfx_to_pems_from_file,
     send_mt199,
