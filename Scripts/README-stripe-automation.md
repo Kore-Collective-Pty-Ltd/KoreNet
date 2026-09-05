@@ -27,17 +27,17 @@ The script expects these secrets in koreconfigsa Key Vault:
 
 ### Register All Environments
 ```bash
-python scripts/stripe_webhook_automation.py --config stripe_korevault_integration.json
+python Scripts/stripe_webhook_automation.py --config stripe_korevault_integration.json
 ```
 
 ### Register Specific Environment
 ```bash
-python scripts/stripe_webhook_automation.py --config stripe_korevault_integration.json --environments production
+python Scripts/stripe_webhook_automation.py --config stripe_korevault_integration.json --environments production
 ```
 
 ### Dry Run (No Changes)
 ```bash
-python scripts/stripe_webhook_automation.py --config stripe_korevault_integration.json --dry-run
+python Scripts/stripe_webhook_automation.py --config stripe_korevault_integration.json --dry-run
 ```
 
 ## Configuration File
@@ -85,8 +85,8 @@ Then call the script in your workflow:
 ```yaml
 - name: Register Stripe Webhooks
   run: |
-    pip install -r scripts/requirements-stripe-automation.txt
-    python scripts/stripe_webhook_automation.py --config stripe_korevault_integration.json --environments production
+    pip install -r Scripts/requirements-stripe-automation.txt
+    python Scripts/stripe_webhook_automation.py --config stripe_korevault_integration.json --environments production
   env:
     AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
     AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}

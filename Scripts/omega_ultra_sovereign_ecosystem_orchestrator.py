@@ -9,9 +9,9 @@ preflight.
 Default profile: --parallel 50 --repeat 5
 
 Examples:
-  python scripts/omega_ultra_sovereign_ecosystem_orchestrator.py
-  python scripts/omega_ultra_sovereign_ecosystem_orchestrator.py --parallel 50 --repeat 5 --full-sovereign-stack
-  python scripts/omega_ultra_sovereign_ecosystem_orchestrator.py --live-health --evidence-dir /tmp/kore-evidence
+  python Scripts/omega_ultra_sovereign_ecosystem_orchestrator.py
+  python Scripts/omega_ultra_sovereign_ecosystem_orchestrator.py --parallel 50 --repeat 5 --full-sovereign-stack
+  python Scripts/omega_ultra_sovereign_ecosystem_orchestrator.py --live-health --evidence-dir /tmp/kore-evidence
 """
 
 from __future__ import annotations

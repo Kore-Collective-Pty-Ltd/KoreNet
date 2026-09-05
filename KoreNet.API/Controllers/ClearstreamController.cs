@@ -540,7 +540,7 @@ namespace KoreNet.API.Controllers
         /// back-fill path. Anything else in the KoreNet ISIN registry (equities,
         /// surety bonds, structured guarantees, etc.) is skipped so the Clearstream
         /// registry does not end up with instruments the depository does not handle.
-        /// Superset of the NCD-only filter in <c>scripts/backfill_clearstream_registry.py</c>,
+        /// Superset of the NCD-only filter in <c>Scripts/backfill_clearstream_registry.py</c>,
         /// intentionally broader because Clearstream accepts the full money-market /
         /// fixed-income instrument set.
         /// </summary>

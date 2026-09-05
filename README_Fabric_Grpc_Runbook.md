@@ -27,21 +27,21 @@ This will:
 
 4) Enumerate payments/wire methods
 - From any environment with grpcurl:
-  KORE_ENDPOINT="fabric.korenet.cloud:443" ./scripts/fabric_ops/enumerate_fabric_services.sh
+  KORE_ENDPOINT="fabric.korenet.cloud:443" ./Scripts/fabric_ops/enumerate_fabric_services.sh
 - Or in-cluster (after exec into pod):
   grpcurl -vv -plaintext fabric-data:50051 list
   grpcurl -vv fabric.korenet.cloud:443 list
 
 5) Execute WF→Truist 1M USD via Fabric + LICK
-- Use scripts/fabric_ops/execute_truist_1m_via_fabric_grpc.py
+- Use Scripts/fabric_ops/execute_truist_1m_via_fabric_grpc.py
 - Ensure env:
   - KORENET_PROD_TOKEN
   - KORE_LICK_HMAC_KEY
 - The script writes artifacts to ~/artifacts/wf_truist_1m
 
 6) Poll, Release, KIP Resync, Reconcile
-- scripts/fabric_ops/poll_fabric_status.py
-- scripts/fabric_ops/run_release_and_kip_via_fabric.py
+- Scripts/fabric_ops/poll_fabric_status.py
+- Scripts/fabric_ops/run_release_and_kip_via_fabric.py
 
 7) Post-payment documentation (App Service)
 - Target the postpaymentreport endpoint using UETR and PID to generate consolidated PDF pack with:
@@ -99,13 +99,13 @@ Endpoints (try in order):
 
 Workflow:
 1) Execute the transfer:
-   - `python3 scripts/fabric_ops/execute_truist_1m_via_fabric_grpc.py`
+   - `python3 Scripts/fabric_ops/execute_truist_1m_via_fabric_grpc.py`
    - Artifacts: `~/artifacts/wf_truist_1m/transfer_response.json` or `transfer_error.json`.
 2) Poll status:
-   - `python3 scripts/fabric_ops/poll_fabric_status.py`
+   - `python3 Scripts/fabric_ops/poll_fabric_status.py`
    - Artifact: `status_poll.json`.
 3) Run release + KIP resync + reconcile:
-   - `python3 scripts/fabric_ops/run_release_and_kip_via_fabric.py`
+   - `python3 Scripts/fabric_ops/run_release_and_kip_via_fabric.py`
    - Artifacts: `release_workflow.json`, `resync_results.json`, `reconciliation.json`.
 
 Documentation:

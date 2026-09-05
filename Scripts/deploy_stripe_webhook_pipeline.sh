@@ -66,7 +66,7 @@ log_success "Pre-flight checks passed"
 log_info "Validating Stripe webhook configuration..."
 
 if [ -f "stripe_korevault_integration.json" ]; then
-    python3 scripts/stripe_webhook_validator.py stripe_korevault_integration.json
+    python3 Scripts/stripe_webhook_validator.py stripe_korevault_integration.json
     if [ $? -eq 0 ]; then
         log_success "Configuration validation passed"
     else
@@ -172,21 +172,21 @@ fi
 
 log_info "Running integration tests..."
 
-python3 scripts/stripe_webhook_validator.py stripe_korevault_integration.json > /dev/null 2>&1
+python3 Scripts/stripe_webhook_validator.py stripe_korevault_integration.json > /dev/null 2>&1
 if [ $? -eq 0 ]; then
     log_success "Validation script test passed"
 else
     log_warning "Validation script test failed"
 fi
 
-timeout 10 python3 scripts/stripe_webhook_monitor.py > /dev/null 2>&1
+timeout 10 python3 Scripts/stripe_webhook_monitor.py > /dev/null 2>&1
 if [ $? -eq 0 ] || [ $? -eq 124 ]; then
     log_success "Monitoring script test passed"
 else
     log_warning "Monitoring script test failed"
 fi
 
-timeout 10 python3 scripts/stripe_webhook_integration.py > /dev/null 2>&1
+timeout 10 python3 Scripts/stripe_webhook_integration.py > /dev/null 2>&1
 if [ $? -eq 0 ] || [ $? -eq 124 ]; then
     log_success "Integration script test passed"
 else

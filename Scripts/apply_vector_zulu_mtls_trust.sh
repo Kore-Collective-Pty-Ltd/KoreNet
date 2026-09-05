@@ -21,9 +21,9 @@
 #
 # Usage
 # -----
-#   ./scripts/apply_vector_zulu_mtls_trust.sh              # merge + apply
-#   ./scripts/apply_vector_zulu_mtls_trust.sh --dry-run    # print bundle only
-#   ./scripts/apply_vector_zulu_mtls_trust.sh --full-repair
+#   ./Scripts/apply_vector_zulu_mtls_trust.sh              # merge + apply
+#   ./Scripts/apply_vector_zulu_mtls_trust.sh --dry-run    # print bundle only
+#   ./Scripts/apply_vector_zulu_mtls_trust.sh --full-repair
 #       # delegate to repair_ca_secret_bundle.sh (rebuild from KV + CA G1)
 #
 # Requires: kubectl (prod AKS context), openssl
@@ -61,7 +61,7 @@ for arg in "$@"; do
 done
 
 if [ -n "${FULL_REPAIR}" ]; then
-    exec "${REPO_ROOT}/scripts/repair_ca_secret_bundle.sh" ${DRY_RUN:+--dry-run}
+    exec "${REPO_ROOT}/Scripts/repair_ca_secret_bundle.sh" ${DRY_RUN:+--dry-run}
 fi
 
 if [ ! -r "${VZ_CA}" ]; then
@@ -112,7 +112,7 @@ done
 # Prepend vz-clean.crt so Vector Zulu trust is always present.
 {
     echo "# KoreNet ingress mTLS trust bundle"
-    echo "# Vector Zulu CA registered by scripts/apply_vector_zulu_mtls_trust.sh on $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "# Vector Zulu CA registered by Scripts/apply_vector_zulu_mtls_trust.sh on $(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo "# Source: welcome-packs/vector-zulu/certificates/vz-clean.crt (KoreNet Issuing CA G1)"
     echo
     cat "${VZ_CA}"

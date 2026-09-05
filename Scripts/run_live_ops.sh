@@ -29,8 +29,8 @@ EQ_SWIFT="${EQ_SWIFT:-EQBLUGKA}"
 EQ_BANK_NAME="${EQ_BANK_NAME:-Equity Bank Uganda}"
 EQ_REFERENCE="${EQ_REFERENCE:-Force credit – Equity drawdown}"
 
-bash scripts/verify_api_tls.sh || true
-KORENET_API_BASE="${API_BASE}" KORENET_VERIFY_TLS="${VERIFY}" scripts/check_api_access.sh || true
+bash Scripts/verify_api_tls.sh || true
+KORENET_API_BASE="${API_BASE}" KORENET_VERIFY_TLS="${VERIFY}" Scripts/check_api_access.sh || true
 
 python3 Tools/pair_wells_fargo_stp.py \
   --vault-id "${WF_VAULT_ID}" \
