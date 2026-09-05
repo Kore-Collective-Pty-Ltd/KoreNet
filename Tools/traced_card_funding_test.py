@@ -7,7 +7,7 @@ the full workflow: production transition, reload, release, pairing,
 sync, initialization, funding source config, card load, broadcast.
 
 Usage:
-    python tools/traced_card_funding_test.py [--base-url URL]
+    python Tools/traced_card_funding_test.py [--base-url URL]
 
 Environment variables (fetched from Azure Key Vault in production):
     KORENET_API_URL   — base URL, default https://api.korenet.cloud/api/v1

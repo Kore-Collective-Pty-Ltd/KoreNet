@@ -14,29 +14,21 @@ Backup policy: original files are copied to the same path with extension
 
 Usage examples:
 
-  python tools/remove_merge_markers.py --root "C:\\path\\to\\repo"    # production run
+  python Tools/remove_merge_markers.py --root "C:\\path\\to\\repo"    # production run
 
-  python tools/remove_merge_markers.py --root . --dry-run                 # list files only
+  python Tools/remove_merge_markers.py --root . --dry-run                 # list files only
 
 """
 
 from __future__ import annotations
 
-
 import argparse
-
 import os
-
 import re
-
 import shutil
-
 import sys
-
 import time
-
 from typing import Tuple
-
 
 DEFAULT_SKIP_DIRS = {
     ".git",
@@ -283,7 +275,7 @@ if __name__ == "__main__":
 
 Usage:
 
-  python tools/remove_merge_markers.py [--dry-run] [--root ROOT] [--skip DIRS] [--backup-ext EXT]
+  python Tools/remove_merge_markers.py [--dry-run] [--root ROOT] [--skip DIRS] [--backup-ext EXT]
 
 
 
@@ -293,16 +285,11 @@ This script will create a backup of any file it modifies using the provided back
 
 """
 
-import os
-
-import sys
-
 import argparse
-
+import os
 import re
-
 import shutil
-
+import sys
 import time
 
 

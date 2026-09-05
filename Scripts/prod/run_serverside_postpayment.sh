@@ -38,9 +38,9 @@ exec_pod() {
 TMP_DIR_IN_POD="/tmp/ppw_${UETR}"
 exec_pod "rm -rf ${TMP_DIR_IN_POD} && mkdir -p ${TMP_DIR_IN_POD}"
 
-copy_into_pod "${REPO_ROOT}/tools/resolve_transfer_and_vault.py" "${TMP_DIR_IN_POD}/resolve_transfer_and_vault.py"
+copy_into_pod "${REPO_ROOT}/Tools/resolve_transfer_and_vault.py" "${TMP_DIR_IN_POD}/resolve_transfer_and_vault.py"
 copy_into_pod "${REPO_ROOT}/scripts/prod/postpaymentreport.py" "${TMP_DIR_IN_POD}/postpaymentreport.py"
-copy_into_pod "${REPO_ROOT}/tools/postpaymentreport_client.py" "${TMP_DIR_IN_POD}/postpaymentreport_client.py"
+copy_into_pod "${REPO_ROOT}/Tools/postpaymentreport_client.py" "${TMP_DIR_IN_POD}/postpaymentreport_client.py"
 copy_into_pod "${REPO_ROOT}/execute_release_workflow_for_transfer.py" "${TMP_DIR_IN_POD}/execute_release_workflow_for_transfer.py"
 copy_into_pod "${REPO_ROOT}/scripts/fabric_ops/run_release_and_kip_via_fabric.py" "${TMP_DIR_IN_POD}/run_release_and_kip_via_fabric.py"
 
