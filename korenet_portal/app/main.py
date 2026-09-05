@@ -358,7 +358,7 @@ def pack_download(request: Request, tenant_id: str):
         # working on a developer's box where the build step hasn't run
         # without dragging in the docker build pipeline.
         try:
-            from scripts.build_welcome_packs import build_one  # local import
+            from Scripts.build_welcome_packs import build_one  # local import
 
             built = build_one(tenant_id, PACKS_DIR)
             if not built or not built.exists():
