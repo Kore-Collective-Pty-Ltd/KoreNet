@@ -14,8 +14,10 @@ on:
       - 'Escrow.Module.Tests/**'
       - 'Sentinel/Core/**'
       - 'Sentinel.FailClosed.Tests/**'
-      - 'Common.Fabric/ULL/**'
-      - 'Common.Fabric.Tests/ULL/**'
+      # Whole-project, not ULL/** - the step compiles all of Common.Fabric.Tests, so a
+      # break anywhere in it takes this workflow down without triggering it.
+      - 'Common.Fabric/**'
+      - 'Common.Fabric.Tests/**'
       - 'Fabric.LedgerApi/**'
       - 'Fabric.LedgerApi.Tests/**'
       - 'KoreLedger.Module/**'
