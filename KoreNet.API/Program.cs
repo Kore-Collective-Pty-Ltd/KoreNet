@@ -38,6 +38,7 @@ using KoreOps.PNR.Module;
 using Genesys.Module;
 using KoreOrchestrator.Module;
 using KoreNet.GenesisFinalization.Application;
+using KoreNet.GenesisFinalization.Infrastructure;
 using Common.Fabric.Genesis;
 using KoreNet.PreGenesisReadiness.Host;
 using Sentinel.Escalation.Module;
@@ -1021,6 +1022,7 @@ builder.Services.AddGenesisServices(builder.Configuration);
 // S16 Topology Graph Update, S17 Readiness Validation, S18 Final Report.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddGenesisFinalizationApplication();
+builder.Services.AddGenesisFinalizationInfrastructure(builder.Configuration);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // PRE-GENESIS READINESS — Full readiness validation pipeline:
@@ -1611,6 +1613,13 @@ builder.Services.AddScoped<IAtomicVaultTransferService, AtomicVaultTransferServi
 builder.Services.AddScoped<INostroPartialFundingRecoveryService, NostroPartialFundingRecoveryService>();
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IVaultToCardFundingService, VaultToCardFundingService>();
+// Backs CoreBanking.Connectors.Module's ObApiGateway fallback (FLEXCUBE/HOGAN/
+// FINACLE/TEMENOS_T24/SAP_BANKING health + account/balance/transaction routes)
+// with real vault/CoreLedger data instead of the connector-loop BadGateway that
+// results when this optional DI dependency is left unregistered.
+builder.Services.AddScoped<
+    CoreBanking.Connectors.Module.Services.IConnectorInstitutionalCatalog,
+    KoreNet.API.Services.ConnectorInstitutionalCatalog>();
 
 // Bank of America services
 builder.Services.AddScoped<IPrologisBankOfAmericaService, PrologisBankOfAmericaService>();
@@ -3130,11 +3139,7 @@ app.Use(async (context, next) =>
             || context.Request.Path.StartsWithSegments("/api/v1/fx")
             || context.Request.Path.StartsWithSegments("/api/v1/payments/forumpay"))
         {
-            var svcKey = context.Request.Headers["X-KoreNet-Service-Key"].FirstOrDefault();
-            var bearer = context.Request.Headers.Authorization.FirstOrDefault();
-            if (!string.IsNullOrEmpty(svcKey)
-                || (!string.IsNullOrEmpty(bearer)
-                    && bearer.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)))
+            if (HasValidInternalServiceCredential(context))
             {
                 ApplyInternalTreasuryPrincipal(context);
                 context.Items["LICKAuthenticated"] = true;
@@ -3817,6 +3822,59 @@ static bool IsPrivateIP(IPAddress ip)
         return (bytes[0] == 10) ||
                (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) ||
                (bytes[0] == 192 && bytes[1] == 168);
+    }
+
+    return false;
+}
+
+// Validates X-KoreNet-Service-Key / Bearer against configured service secrets (constant-time),
+// matching the pattern in CoreLedgerAccountsController.ValidateInternalServiceAuth — the presence
+// of a header is not itself a credential; the value must actually match a configured secret.
+static bool HasValidInternalServiceCredential(HttpContext context)
+{
+    var configuration = context.RequestServices.GetRequiredService<IConfiguration>();
+    var secrets = new HashSet<string>(StringComparer.Ordinal);
+    foreach (var key in new[]
+             {
+                 "KORENET_SERVICE_SECRET",
+                 "KoreNet:ServiceSecret",
+                 "BANKING_INTERNAL_TOKEN",
+                 "Authentication:Banking:InternalToken"
+             })
+    {
+        var v = configuration[key] ?? Environment.GetEnvironmentVariable(key.Replace(':', '_'));
+        if (!string.IsNullOrWhiteSpace(v))
+            secrets.Add(v);
+    }
+
+    if (secrets.Count == 0)
+        return false;
+
+    bool MatchesAny(string candidate)
+    {
+        var candidateBytes = System.Text.Encoding.UTF8.GetBytes(candidate);
+        foreach (var secret in secrets)
+        {
+            var secretBytes = System.Text.Encoding.UTF8.GetBytes(secret);
+            if (candidateBytes.Length == secretBytes.Length
+                && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(candidateBytes, secretBytes))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    var serviceKey = context.Request.Headers["X-KoreNet-Service-Key"].FirstOrDefault();
+    if (!string.IsNullOrEmpty(serviceKey) && MatchesAny(serviceKey))
+        return true;
+
+    var bearer = context.Request.Headers.Authorization.FirstOrDefault();
+    if (!string.IsNullOrEmpty(bearer) && bearer.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+    {
+        var token = bearer["Bearer ".Length..].Trim();
+        if (MatchesAny(token))
+            return true;
     }
 
     return false;
