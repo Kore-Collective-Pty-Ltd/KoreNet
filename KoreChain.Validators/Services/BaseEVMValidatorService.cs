@@ -86,15 +86,24 @@ namespace KoreChain.Validators.Services
 
         public virtual async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
-            await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new { 
-                action = "ValidateTransaction", 
-                txHash 
+            var nodeUrl = _nodeUrl ?? Environment.GetEnvironmentVariable($"{_blockchainName.ToUpper()}_NODE_URL");
+            var receipt = await EvmTransactionVerifier.GetReceiptAsync(nodeUrl, txHash);
+
+            await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new {
+                action = "ValidateTransaction",
+                txHash,
+                validated = receipt.Confirmed,
+                blockNumber = receipt.BlockNumber,
+                error = receipt.Error
             });
 
             return new KoreChain.Validators.Types.ValidatorTransactionResult
             {
-                Success = true,
+                Success = receipt.Confirmed,
                 TransactionHash = txHash,
+                BlockNumber = receipt.BlockNumber,
+                GasUsed = receipt.GasUsed,
+                Error = receipt.Error,
                 NetworkName = _blockchainName
             };
         }
