@@ -1,0 +1,4194 @@
+{
+  "generated": "2026-09-05T22:02:58Z",
+  "familyCount": 100,
+  "note": "ownershipStatus OWNED means at least one component directory maps to the family. UNOWNED_EMBEDDED means no component owns it but source code references it \u2014 the capability exists without a home. No family in this estate is fully absent.",
+  "families": [
+    {
+      "familyId": "F01",
+      "familyName": "KORE NATION CORE",
+      "ownershipStatus": "OWNED",
+      "componentCount": 5,
+      "sourceFileMentions": 918,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 41.4,
+        "SECURITY": 62.0,
+        "DATA": 41.8,
+        "OPERATIONS": 20.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 20.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 65.0
+      },
+      "openGaps": [
+        "G-P1-008"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 1,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "kore-nation",
+        "korenation",
+        "korenation.genesis"
+      ]
+    },
+    {
+      "familyId": "F02",
+      "familyName": "KORENET",
+      "ownershipStatus": "OWNED",
+      "componentCount": 217,
+      "sourceFileMentions": 1913,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 57.9,
+        "INTEGRATION": 46.1,
+        "SECURITY": 35.0,
+        "DATA": 55.0,
+        "OPERATIONS": 25.1,
+        "OBSERVABILITY": 14.7,
+        "TEST": 33.2,
+        "GOVERNANCE": 44.8,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 64.0
+      },
+      "openGaps": [
+        "G-P0-001",
+        "G-P0-003",
+        "G-P1-003",
+        "G-P1-006",
+        "G-P1-011",
+        "G-P1-012",
+        "G-P2-002",
+        "G-P2-003",
+        "G-P2-005"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 2,
+        "p1": 4,
+        "p2": 3,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "korenet.api",
+        "korenet.common",
+        "korenet.config",
+        "korenet.connectivity",
+        "korenet.data",
+        "korenet.platform",
+        "korenet.shared",
+        "korenet.topology"
+      ]
+    },
+    {
+      "familyId": "F03",
+      "familyName": "KORECHAIN",
+      "ownershipStatus": "OWNED",
+      "componentCount": 10,
+      "sourceFileMentions": 1828,
+      "currentTier": 3,
+      "currentTierName": "TIER 3 INTEGRATED",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 11,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 73.2,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 46.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 30.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 60.0
+      },
+      "openGaps": [
+        "G-P3-002"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 1,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "blockchainmonitor",
+        "chaindeployment",
+        "korechain",
+        "korechain.validators"
+      ]
+    },
+    {
+      "familyId": "F04",
+      "familyName": "KOREID",
+      "ownershipStatus": "OWNED",
+      "componentCount": 8,
+      "sourceFileMentions": 4590,
+      "currentTier": 3,
+      "currentTierName": "TIER 3 INTEGRATED",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 11,
+      "scores": {
+        "FUNCTIONAL": 72.5,
+        "INTEGRATION": 62.5,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 25.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 37.5,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 61.2
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "koreid",
+        "koreid-portal",
+        "koreidbanksettlement"
+      ]
+    },
+    {
+      "familyId": "F05",
+      "familyName": "KOREVAULT",
+      "ownershipStatus": "OWNED",
+      "componentCount": 11,
+      "sourceFileMentions": 6599,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 61.8,
+        "INTEGRATION": 70.2,
+        "SECURITY": 62.0,
+        "DATA": 10.0,
+        "OPERATIONS": 81.8,
+        "OBSERVABILITY": 45.0,
+        "TEST": 45.5,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 59.5
+      },
+      "openGaps": [
+        "G-P0-008",
+        "G-P1-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 1,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "cardtokenvault",
+        "korevault",
+        "korevaultdao",
+        "vault"
+      ]
+    },
+    {
+      "familyId": "F06",
+      "familyName": "KOREROUTER",
+      "ownershipStatus": "OWNED",
+      "componentCount": 8,
+      "sourceFileMentions": 1637,
+      "currentTier": 3,
+      "currentTierName": "TIER 3 INTEGRATED",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 11,
+      "scores": {
+        "FUNCTIONAL": 72.5,
+        "INTEGRATION": 62.5,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 25.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 25.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "korerouter",
+        "messagingrail",
+        "rails.module",
+        "railsync"
+      ]
+    },
+    {
+      "familyId": "F07",
+      "familyName": "KOREORACLE",
+      "ownershipStatus": "OWNED",
+      "componentCount": 4,
+      "sourceFileMentions": 631,
+      "currentTier": 3,
+      "currentTierName": "TIER 3 INTEGRATED",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 11,
+      "scores": {
+        "FUNCTIONAL": 64.6,
+        "INTEGRATION": 73.9,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 75.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 75.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 67.5
+      },
+      "openGaps": [
+        "G-P2-009"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "koreoracle"
+      ]
+    },
+    {
+      "familyId": "F08",
+      "familyName": "KOREPULSE",
+      "ownershipStatus": "OWNED",
+      "componentCount": 2,
+      "sourceFileMentions": 1408,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 65.0,
+        "INTEGRATION": 80.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 50.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "korepulse"
+      ]
+    },
+    {
+      "familyId": "F09",
+      "familyName": "KOREVALUES",
+      "ownershipStatus": "OWNED",
+      "componentCount": 2,
+      "sourceFileMentions": 166,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 65.0,
+        "INTEGRATION": 80.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 50.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 45.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "korevalues"
+      ]
+    },
+    {
+      "familyId": "F10",
+      "familyName": "KOREPAY",
+      "ownershipStatus": "OWNED",
+      "componentCount": 8,
+      "sourceFileMentions": 535,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 30.0,
+        "INTEGRATION": 58.5,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 37.5,
+        "OBSERVABILITY": 45.0,
+        "TEST": 25.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-016"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "korepay",
+        "korepaymentmirror",
+        "korepayx",
+        "payblockx",
+        "paylocksx",
+        "paylockx"
+      ]
+    },
+    {
+      "familyId": "F11",
+      "familyName": "KOREAUTH",
+      "ownershipStatus": "OWNED",
+      "componentCount": 4,
+      "sourceFileMentions": 267,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 54.0,
+        "SECURITY": 7.0,
+        "DATA": 55.0,
+        "OPERATIONS": 50.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 25.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 27.0
+      },
+      "openGaps": [
+        "G-P0-001",
+        "G-P0-002",
+        "G-P1-017"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 2,
+        "p1": 1,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "credentiallifecycle",
+        "korenet.auth",
+        "quantumhandshake",
+        "symbolic-login"
+      ]
+    },
+    {
+      "familyId": "F12",
+      "familyName": "KOREGOVERNANCE",
+      "ownershipStatus": "OWNED",
+      "componentCount": 7,
+      "sourceFileMentions": 1148,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 34.7,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 28.6,
+        "OBSERVABILITY": 45.0,
+        "TEST": 57.1,
+        "GOVERNANCE": 5.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 62.1
+      },
+      "openGaps": [
+        "G-P0-021",
+        "G-P0-022",
+        "G-P1-005",
+        "G-P2-004"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 2,
+        "p1": 1,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "governance",
+        "governancedashboard",
+        "korenet.governance"
+      ]
+    },
+    {
+      "familyId": "F13",
+      "familyName": "KORECOMPLIANCE",
+      "ownershipStatus": "OWNED",
+      "componentCount": 5,
+      "sourceFileMentions": 5294,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 66.0,
+        "INTEGRATION": 53.2,
+        "SECURITY": 17.0,
+        "DATA": 55.0,
+        "OPERATIONS": 60.0,
+        "OBSERVABILITY": 18.0,
+        "TEST": 40.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 30.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 65.0
+      },
+      "openGaps": [
+        "G-P0-012",
+        "G-P0-017",
+        "G-P1-016"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 2,
+        "p1": 1,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "compliance",
+        "korecompliance"
+      ]
+    },
+    {
+      "familyId": "F14",
+      "familyName": "KORESTANDARDS",
+      "ownershipStatus": "OWNED",
+      "componentCount": 3,
+      "sourceFileMentions": 711,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 100.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 100.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 71.7
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "iso20022",
+        "koreiso",
+        "koreiso20022"
+      ]
+    },
+    {
+      "familyId": "F15",
+      "familyName": "KOREPOLICY",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 1946,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 60.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "policy",
+        "toggle"
+      ]
+    },
+    {
+      "familyId": "F16",
+      "familyName": "KOREREPOSITORY",
+      "ownershipStatus": "UNOWNED_EMBEDDED",
+      "componentCount": 0,
+      "sourceFileMentions": 94,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 22.0,
+        "INTEGRATION": 10.2,
+        "SECURITY": 62.0,
+        "DATA": 46.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 27.0
+      },
+      "openGaps": [
+        "G-P2-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "artifact repository",
+        "document repository",
+        "korerepository",
+        "registries"
+      ]
+    },
+    {
+      "familyId": "F17",
+      "familyName": "KOREDEPOSITORY",
+      "ownershipStatus": "UNOWNED_EMBEDDED",
+      "componentCount": 0,
+      "sourceFileMentions": 247,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 22.0,
+        "INTEGRATION": 10.2,
+        "SECURITY": 62.0,
+        "DATA": 46.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 21.0
+      },
+      "openGaps": [
+        "G-P2-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "csd",
+        "custodial receipt",
+        "depository",
+        "depository receipt",
+        "koredepository"
+      ]
+    },
+    {
+      "familyId": "F18",
+      "familyName": "KOREORCHESTRATOR",
+      "ownershipStatus": "OWNED",
+      "componentCount": 7,
+      "sourceFileMentions": 791,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 76.1,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 42.9,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 52.6,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 62.1
+      },
+      "openGaps": [
+        "G-P2-004"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "celestialquantumorchestrator",
+        "deploymentorchestrator",
+        "enterprise.orchestration",
+        "koreorch",
+        "koreorchestrator",
+        "life.orchestrator",
+        "lifeorchestrator"
+      ]
+    },
+    {
+      "familyId": "F19",
+      "familyName": "KOREAI",
+      "ownershipStatus": "OWNED",
+      "componentCount": 5,
+      "sourceFileMentions": 130,
+      "currentTier": 3,
+      "currentTierName": "TIER 3 INTEGRATED",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 11,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 80.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 80.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 40.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 22.5
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "africanai",
+        "azureaifoundry",
+        "devinai",
+        "koreai",
+        "nvidiaaifoundry"
+      ]
+    },
+    {
+      "familyId": "F20",
+      "familyName": "SENTINEL",
+      "ownershipStatus": "OWNED",
+      "componentCount": 34,
+      "sourceFileMentions": 3682,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 28.7,
+        "INTEGRATION": 61.3,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 85.3,
+        "OBSERVABILITY": 45.0,
+        "TEST": 32.4,
+        "GOVERNANCE": 36.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 65.3
+      },
+      "openGaps": [
+        "G-P0-020",
+        "G-P1-005"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 1,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "sentinel"
+      ]
+    },
+    {
+      "familyId": "F21",
+      "familyName": "KRPT",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 1130,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 30.0,
+        "INTEGRATION": 91.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 100.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 100.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 100.0
+      },
+      "openGaps": [
+        "G-P0-020"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "krpt"
+      ]
+    },
+    {
+      "familyId": "F22",
+      "familyName": "DQS",
+      "ownershipStatus": "UNOWNED_EMBEDDED",
+      "componentCount": 0,
+      "sourceFileMentions": 9,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 22.0,
+        "INTEGRATION": 10.2,
+        "SECURITY": 62.0,
+        "DATA": 46.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 3.0
+      },
+      "openGaps": [
+        "G-P2-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "dqs"
+      ]
+    },
+    {
+      "familyId": "F23",
+      "familyName": "IFICH",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 33,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 60.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 9.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "ifich"
+      ]
+    },
+    {
+      "familyId": "F24",
+      "familyName": "AFRA",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 125,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 100.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 100.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 7.5
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "afra"
+      ]
+    },
+    {
+      "familyId": "F25",
+      "familyName": "ACB",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 264,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 60.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "acb",
+        "acb.module"
+      ]
+    },
+    {
+      "familyId": "F26",
+      "familyName": "S.A.T.O.S.H.I.",
+      "ownershipStatus": "OWNED",
+      "componentCount": 2,
+      "sourceFileMentions": 170,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 30.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 33.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "emperorsatoshi",
+        "satoshi"
+      ]
+    },
+    {
+      "familyId": "F27",
+      "familyName": "GRU",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 84,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 60.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 16.5
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "gru"
+      ]
+    },
+    {
+      "familyId": "F28",
+      "familyName": "KOREUP",
+      "ownershipStatus": "UNOWNED_EMBEDDED",
+      "componentCount": 0,
+      "sourceFileMentions": 34,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 22.0,
+        "INTEGRATION": 10.2,
+        "SECURITY": 62.0,
+        "DATA": 46.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 1.5
+      },
+      "openGaps": [
+        "G-P2-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "koreup"
+      ]
+    },
+    {
+      "familyId": "F29",
+      "familyName": "GETBACK",
+      "ownershipStatus": "UNOWNED_EMBEDDED",
+      "componentCount": 0,
+      "sourceFileMentions": 20,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 22.0,
+        "INTEGRATION": 10.2,
+        "SECURITY": 62.0,
+        "DATA": 46.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 4.5
+      },
+      "openGaps": [
+        "G-P2-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "getback"
+      ]
+    },
+    {
+      "familyId": "F30",
+      "familyName": "KORE TAXI",
+      "ownershipStatus": "UNOWNED_EMBEDDED",
+      "componentCount": 0,
+      "sourceFileMentions": 12,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 22.0,
+        "INTEGRATION": 10.2,
+        "SECURITY": 62.0,
+        "DATA": 46.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 0.0
+      },
+      "openGaps": [
+        "G-P2-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "kore taxi",
+        "kore-taxi",
+        "koretaxi",
+        "zola taxi"
+      ]
+    },
+    {
+      "familyId": "F31",
+      "familyName": "UBI",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 74,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 60.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 16.5
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "ubi",
+        "ubi_",
+        "universal basic income"
+      ]
+    },
+    {
+      "familyId": "F32",
+      "familyName": "MEDICAL",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 75,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 60.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 49.5
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "healthcare",
+        "medical"
+      ]
+    },
+    {
+      "familyId": "F33",
+      "familyName": "EDUCATION",
+      "ownershipStatus": "OWNED",
+      "componentCount": 2,
+      "sourceFileMentions": 79,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 80.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 50.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 56.5
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "education",
+        "koreacademy"
+      ]
+    },
+    {
+      "familyId": "F34",
+      "familyName": "PASSPORT",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 1059,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 100.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 100.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "korepassport",
+        "passport"
+      ]
+    },
+    {
+      "familyId": "F35",
+      "familyName": "DIPLOMATIC",
+      "ownershipStatus": "OWNED",
+      "componentCount": 2,
+      "sourceFileMentions": 58,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 30.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 100.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 12.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "diplomat",
+        "korediplomat"
+      ]
+    },
+    {
+      "familyId": "F36",
+      "familyName": "TREATY",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 76,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 100.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 100.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "treaty"
+      ]
+    },
+    {
+      "familyId": "F37",
+      "familyName": "DEBT",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 1359,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 30.0,
+        "INTEGRATION": 95.6,
+        "SECURITY": 62.0,
+        "DATA": 33.0,
+        "OPERATIONS": 100.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P1-013"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 1,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "bond",
+        "debt"
+      ]
+    },
+    {
+      "familyId": "F38",
+      "familyName": "TREASURY",
+      "ownershipStatus": "OWNED",
+      "componentCount": 13,
+      "sourceFileMentions": 3546,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 71.5,
+        "INTEGRATION": 67.4,
+        "SECURITY": 62.0,
+        "DATA": 5.0,
+        "OPERATIONS": 69.2,
+        "OBSERVABILITY": 45.0,
+        "TEST": 15.4,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-006",
+        "G-P0-008"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 2,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "koretreasury",
+        "treasury"
+      ]
+    },
+    {
+      "familyId": "F39",
+      "familyName": "MONETARY LAYER",
+      "ownershipStatus": "OWNED",
+      "componentCount": 2,
+      "sourceFileMentions": 368,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 51.0,
+        "SECURITY": 62.0,
+        "DATA": 10.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-008"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "m1token",
+        "monetary",
+        "moneysupply"
+      ]
+    },
+    {
+      "familyId": "F40",
+      "familyName": "LEGACY-MONETARY TRANSITION",
+      "ownershipStatus": "UNOWNED_EMBEDDED",
+      "componentCount": 0,
+      "sourceFileMentions": 131,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 22.0,
+        "INTEGRATION": 10.2,
+        "SECURITY": 62.0,
+        "DATA": 46.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 27.0
+      },
+      "openGaps": [
+        "G-P2-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "legacy layer",
+        "legacy monetary",
+        "legacy-monetary",
+        "m0",
+        "monetary transition",
+        "monetary-transition"
+      ]
+    },
+    {
+      "familyId": "F41",
+      "familyName": "TOKENIZATION",
+      "ownershipStatus": "OWNED",
+      "componentCount": 3,
+      "sourceFileMentions": 202,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 33.3,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 33.3,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "nft",
+        "tokenization",
+        "tokenlaunch"
+      ]
+    },
+    {
+      "familyId": "F42",
+      "familyName": "MINTING",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 741,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 100.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 100.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "flashmint",
+        "mint",
+        "mint(",
+        "minting"
+      ]
+    },
+    {
+      "familyId": "F43",
+      "familyName": "BURN / RETIREMENT",
+      "ownershipStatus": "UNOWNED_EMBEDDED",
+      "componentCount": 0,
+      "sourceFileMentions": 303,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 22.0,
+        "INTEGRATION": 10.2,
+        "SECURITY": 62.0,
+        "DATA": 46.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P2-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "burn",
+        "retire",
+        "retirement"
+      ]
+    },
+    {
+      "familyId": "F44",
+      "familyName": "LIQUIDITY",
+      "ownershipStatus": "OWNED",
+      "componentCount": 10,
+      "sourceFileMentions": 2228,
+      "currentTier": 3,
+      "currentTierName": "TIER 3 INTEGRATED",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 11,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 60.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 30.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 20.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "exchangeliquidity",
+        "flashloan",
+        "liquidity",
+        "liquiditycard"
+      ]
+    },
+    {
+      "familyId": "F45",
+      "familyName": "PRIVATE MARKETS",
+      "ownershipStatus": "UNOWNED_EMBEDDED",
+      "componentCount": 0,
+      "sourceFileMentions": 7,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 22.0,
+        "INTEGRATION": 10.2,
+        "SECURITY": 62.0,
+        "DATA": 46.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 7.5
+      },
+      "openGaps": [
+        "G-P2-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "private market",
+        "private placement",
+        "private pool",
+        "privatemarkets"
+      ]
+    },
+    {
+      "familyId": "F46",
+      "familyName": "PUBLIC MARKETS",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 109,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 100.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 100.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 36.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "exchange listing",
+        "koredex",
+        "koreexchange",
+        "listed market",
+        "public market",
+        "publicmarkets"
+      ]
+    },
+    {
+      "familyId": "F47",
+      "familyName": "TRADING PAIRS",
+      "ownershipStatus": "OWNED",
+      "componentCount": 4,
+      "sourceFileMentions": 171,
+      "currentTier": 3,
+      "currentTierName": "TIER 3 INTEGRATED",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 11,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 75.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 75.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 75.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "currency pair",
+        "koretradex",
+        "trading pair",
+        "tradingpair",
+        "tradingpairs"
+      ]
+    },
+    {
+      "familyId": "F48",
+      "familyName": "SWAPPING",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 318,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 100.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 100.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "atomicswap",
+        "swap"
+      ]
+    },
+    {
+      "familyId": "F49",
+      "familyName": "ARBITRAGE",
+      "ownershipStatus": "UNOWNED_EMBEDDED",
+      "componentCount": 0,
+      "sourceFileMentions": 55,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 22.0,
+        "INTEGRATION": 10.2,
+        "SECURITY": 62.0,
+        "DATA": 46.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 16.5
+      },
+      "openGaps": [
+        "G-P2-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "arbitrage"
+      ]
+    },
+    {
+      "familyId": "F50",
+      "familyName": "ORACLES",
+      "ownershipStatus": "OWNED",
+      "componentCount": 6,
+      "sourceFileMentions": 939,
+      "currentTier": 3,
+      "currentTierName": "TIER 3 INTEGRATED",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 11,
+      "scores": {
+        "FUNCTIONAL": 66.3,
+        "INTEGRATION": 58.9,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 50.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 66.7,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 63.4
+      },
+      "openGaps": [
+        "G-P2-009"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "oracle"
+      ]
+    },
+    {
+      "familyId": "F51",
+      "familyName": "CROSS-CHAIN BRIDGES",
+      "ownershipStatus": "OWNED",
+      "componentCount": 13,
+      "sourceFileMentions": 1755,
+      "currentTier": 3,
+      "currentTierName": "TIER 3 INTEGRATED",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 11,
+      "scores": {
+        "FUNCTIONAL": 59.2,
+        "INTEGRATION": 68.2,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 46.2,
+        "OBSERVABILITY": 45.0,
+        "TEST": 46.2,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 66.5
+      },
+      "openGaps": [
+        "G-P2-009"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "bridge",
+        "bridgedeployment",
+        "korebridge",
+        "universalbridges"
+      ]
+    },
+    {
+      "familyId": "F52",
+      "familyName": "BLOCK07",
+      "ownershipStatus": "OWNED",
+      "componentCount": 8,
+      "sourceFileMentions": 1489,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 64.9,
+        "SECURITY": 62.0,
+        "DATA": 41.8,
+        "OPERATIONS": 37.5,
+        "OBSERVABILITY": 45.0,
+        "TEST": 12.5,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 61.2
+      },
+      "openGaps": [
+        "G-P1-008"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 1,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "block07",
+        "genesis",
+        "genesisblock07"
+      ]
+    },
+    {
+      "familyId": "F53",
+      "familyName": "LEDGER HYDRATION",
+      "ownershipStatus": "UNOWNED_EMBEDDED",
+      "componentCount": 0,
+      "sourceFileMentions": 1625,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 22.0,
+        "INTEGRATION": 10.2,
+        "SECURITY": 62.0,
+        "DATA": 46.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 33.0
+      },
+      "openGaps": [
+        "G-P2-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "hydrate",
+        "hydration"
+      ]
+    },
+    {
+      "familyId": "F54",
+      "familyName": "LEDGER MERGE",
+      "ownershipStatus": "UNOWNED_EMBEDDED",
+      "componentCount": 0,
+      "sourceFileMentions": 383,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 22.0,
+        "INTEGRATION": 10.2,
+        "SECURITY": 62.0,
+        "DATA": 46.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 12.0
+      },
+      "openGaps": [
+        "G-P2-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "ledger merge",
+        "ledger-merge",
+        "ledger_merge",
+        "ledgermerge"
+      ]
+    },
+    {
+      "familyId": "F55",
+      "familyName": "LEDGER SYNCHRONIZATION",
+      "ownershipStatus": "OWNED",
+      "componentCount": 14,
+      "sourceFileMentions": 4456,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 71.8,
+        "INTEGRATION": 64.2,
+        "SECURITY": 62.0,
+        "DATA": 19.2,
+        "OPERATIONS": 71.4,
+        "OBSERVABILITY": 45.0,
+        "TEST": 64.3,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 58.5
+      },
+      "openGaps": [
+        "G-P0-009",
+        "G-P1-008",
+        "G-P1-013"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 2,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "koreledger",
+        "ledger",
+        "ledger sync",
+        "ledger-truth",
+        "ledger.core",
+        "ledger_sync",
+        "ledgersync",
+        "ledgertruth"
+      ]
+    },
+    {
+      "familyId": "F56",
+      "familyName": "RAILSYNC",
+      "ownershipStatus": "OWNED",
+      "componentCount": 3,
+      "sourceFileMentions": 245,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 40.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 66.7,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "railsync"
+      ]
+    },
+    {
+      "familyId": "F57",
+      "familyName": "UETR",
+      "ownershipStatus": "UNOWNED_EMBEDDED",
+      "componentCount": 0,
+      "sourceFileMentions": 4047,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 22.0,
+        "INTEGRATION": 10.2,
+        "SECURITY": 62.0,
+        "DATA": 46.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P2-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "uetr"
+      ]
+    },
+    {
+      "familyId": "F58",
+      "familyName": "UV VERIFICATION",
+      "ownershipStatus": "OWNED",
+      "componentCount": 5,
+      "sourceFileMentions": 4029,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 21.0,
+        "INTEGRATION": 83.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 80.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 20.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-016"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "omnivision",
+        "uv verification",
+        "uv_lick",
+        "verification",
+        "verify.service"
+      ]
+    },
+    {
+      "familyId": "F59",
+      "familyName": "BANK INTEGRATION",
+      "ownershipStatus": "OWNED",
+      "componentCount": 24,
+      "sourceFileMentions": 8221,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 28.1,
+        "INTEGRATION": 40.9,
+        "SECURITY": 35.0,
+        "DATA": 10.0,
+        "OPERATIONS": 58.3,
+        "OBSERVABILITY": 45.0,
+        "TEST": 16.7,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 5.0,
+        "DOCUMENTATION": 61.2
+      },
+      "openGaps": [
+        "G-P0-001",
+        "G-P0-004",
+        "G-P0-007",
+        "G-P0-010"
+      ],
+      "closedGaps": [
+        "G-P0-019"
+      ],
+      "severityCounts": {
+        "p0": 4,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "bank",
+        "banking",
+        "bankonboarding",
+        "banks.module",
+        "corebanking",
+        "emiratesislamicbank",
+        "internationalreceptors",
+        "jpm"
+      ]
+    },
+    {
+      "familyId": "F60",
+      "familyName": "PAYMENT RAILS",
+      "ownershipStatus": "OWNED",
+      "componentCount": 17,
+      "sourceFileMentions": 8648,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 21.8,
+        "INTEGRATION": 45.6,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 47.1,
+        "OBSERVABILITY": 45.0,
+        "TEST": 47.1,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 5.0,
+        "DOCUMENTATION": 58.0
+      },
+      "openGaps": [
+        "G-P0-004",
+        "G-P0-010",
+        "G-P1-001",
+        "G-P2-006"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 2,
+        "p1": 1,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "fastpass",
+        "koreswiftnet",
+        "onofframp",
+        "payment",
+        "rtgsconnector",
+        "swiftgateway"
+      ]
+    },
+    {
+      "familyId": "F61",
+      "familyName": "ISO 20022",
+      "ownershipStatus": "OWNED",
+      "componentCount": 2,
+      "sourceFileMentions": 454,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 100.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 100.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 80.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "iso20022",
+        "koreiso20022"
+      ]
+    },
+    {
+      "familyId": "F62",
+      "familyName": "SWIFT CONNECTIVITY",
+      "ownershipStatus": "OWNED",
+      "componentCount": 4,
+      "sourceFileMentions": 4853,
+      "currentTier": 3,
+      "currentTierName": "TIER 3 INTEGRATED",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 11,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 75.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 75.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 50.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [
+        "G-P0-019"
+      ],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "koreswiftnet",
+        "swift"
+      ]
+    },
+    {
+      "familyId": "F63",
+      "familyName": "CLEARING",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 1174,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 66.0,
+        "INTEGRATION": 58.2,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P2-006"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "clearing",
+        "settlementclearing",
+        "treasury_clearing"
+      ]
+    },
+    {
+      "familyId": "F64",
+      "familyName": "SETTLEMENT",
+      "ownershipStatus": "OWNED",
+      "componentCount": 25,
+      "sourceFileMentions": 6716,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 60.0,
+        "INTEGRATION": 23.1,
+        "SECURITY": 62.0,
+        "DATA": 21.2,
+        "OPERATIONS": 6.0,
+        "OBSERVABILITY": 18.0,
+        "TEST": 20.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 30.0,
+        "RESILIENCE": 5.0,
+        "DOCUMENTATION": 61.0
+      },
+      "openGaps": [
+        "G-P0-004",
+        "G-P0-005",
+        "G-P0-009",
+        "G-P0-017",
+        "G-P1-001",
+        "G-P1-014",
+        "G-P1-015",
+        "G-P1-016"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 4,
+        "p1": 4,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "atomicsettlement",
+        "escrow",
+        "koresettlement",
+        "paymentfinality",
+        "settlement",
+        "sovereignescrow"
+      ]
+    },
+    {
+      "familyId": "F65",
+      "familyName": "RECONCILIATION",
+      "ownershipStatus": "OWNED",
+      "componentCount": 14,
+      "sourceFileMentions": 2506,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 34.5,
+        "SECURITY": 62.0,
+        "DATA": 5.0,
+        "OPERATIONS": 28.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 35.7,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 23.0,
+        "DOCUMENTATION": 62.1
+      },
+      "openGaps": [
+        "G-P0-005",
+        "G-P0-006",
+        "G-P0-007",
+        "G-P0-009",
+        "G-P1-002",
+        "G-P1-015"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 4,
+        "p1": 2,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "korereconcile",
+        "paymentreconciliation",
+        "reconcil"
+      ]
+    },
+    {
+      "familyId": "F66",
+      "familyName": "RESERVE MANAGEMENT",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 3691,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 5.0,
+        "SECURITY": 62.0,
+        "DATA": 10.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-006"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "nostro",
+        "nostromanagement",
+        "reserve",
+        "reserve account"
+      ]
+    },
+    {
+      "familyId": "F67",
+      "familyName": "COLLATERAL",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 388,
+      "currentTier": 3,
+      "currentTierName": "TIER 3 INTEGRATED",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 11,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 60.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 100.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "collateral"
+      ]
+    },
+    {
+      "familyId": "F68",
+      "familyName": "ASSET REGISTRY",
+      "ownershipStatus": "UNOWNED_EMBEDDED",
+      "componentCount": 0,
+      "sourceFileMentions": 1471,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 22.0,
+        "INTEGRATION": 10.2,
+        "SECURITY": 62.0,
+        "DATA": 46.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P2-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "asset",
+        "asset registry",
+        "assetregistry",
+        "isin registry"
+      ]
+    },
+    {
+      "familyId": "F69",
+      "familyName": "SSI / VERIFIABLE CREDENTIALS",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 8238,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 60.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 100.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "did:",
+        "self-sovereign",
+        "ssi",
+        "verifiable credential",
+        "verifiablecredential"
+      ]
+    },
+    {
+      "familyId": "F70",
+      "familyName": "SECURITY",
+      "ownershipStatus": "OWNED",
+      "componentCount": 6,
+      "sourceFileMentions": 4698,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 67.5,
+        "INTEGRATION": 63.9,
+        "SECURITY": 7.0,
+        "DATA": 55.0,
+        "OPERATIONS": 66.7,
+        "OBSERVABILITY": 36.0,
+        "TEST": 33.3,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-001",
+        "G-P0-002",
+        "G-P0-011",
+        "G-P0-012",
+        "G-P0-013",
+        "G-P0-014",
+        "G-P0-015",
+        "G-P1-017",
+        "G-P2-008"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 7,
+        "p1": 1,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "invisible",
+        "koreaegis",
+        "koreguard",
+        "korequantum",
+        "security"
+      ]
+    },
+    {
+      "familyId": "F71",
+      "familyName": "IDENTITY SECURITY",
+      "ownershipStatus": "OWNED",
+      "componentCount": 3,
+      "sourceFileMentions": 2578,
+      "currentTier": 3,
+      "currentTierName": "TIER 3 INTEGRATED",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 11,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 53.3,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 33.3,
+        "OBSERVABILITY": 45.0,
+        "TEST": 66.7,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "identity",
+        "korerecognition",
+        "koreveritas"
+      ]
+    },
+    {
+      "familyId": "F72",
+      "familyName": "KEY MANAGEMENT",
+      "ownershipStatus": "OWNED",
+      "componentCount": 12,
+      "sourceFileMentions": 6349,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 73.3,
+        "INTEGRATION": 49.0,
+        "SECURITY": 7.0,
+        "DATA": 55.0,
+        "OPERATIONS": 50.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 25.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 59.1
+      },
+      "openGaps": [
+        "G-P0-002",
+        "G-P0-011",
+        "G-P0-012",
+        "G-P0-013",
+        "G-P0-015",
+        "G-P1-010",
+        "G-P1-017"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 5,
+        "p1": 2,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "keyvault",
+        "koresafe",
+        "lick",
+        "licksovereign",
+        "sovereignenvelope"
+      ]
+    },
+    {
+      "familyId": "F73",
+      "familyName": "HSM",
+      "ownershipStatus": "UNOWNED_EMBEDDED",
+      "componentCount": 0,
+      "sourceFileMentions": 265,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 22.0,
+        "INTEGRATION": 5.0,
+        "SECURITY": 29.5,
+        "DATA": 46.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-011",
+        "G-P1-010",
+        "G-P2-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 1,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "hsm",
+        "managed hsm",
+        "pkcs11",
+        "signing-gateway"
+      ]
+    },
+    {
+      "familyId": "F74",
+      "familyName": "POST-QUANTUM SECURITY",
+      "ownershipStatus": "OWNED",
+      "componentCount": 6,
+      "sourceFileMentions": 2026,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 80.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 50.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "dilithium",
+        "korequantum",
+        "kyber",
+        "post-quantum",
+        "pqc",
+        "quantum",
+        "quantumsovereign",
+        "satellitemesh"
+      ]
+    },
+    {
+      "familyId": "F75",
+      "familyName": "ZERO TRUST",
+      "ownershipStatus": "UNOWNED_EMBEDDED",
+      "componentCount": 0,
+      "sourceFileMentions": 891,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 22.0,
+        "INTEGRATION": 5.0,
+        "SECURITY": 35.0,
+        "DATA": 46.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-011",
+        "G-P2-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "mtls",
+        "mutual tls",
+        "zero trust",
+        "zero-trust",
+        "zerotrust"
+      ]
+    },
+    {
+      "familyId": "F76",
+      "familyName": "OBSERVABILITY",
+      "ownershipStatus": "OWNED",
+      "componentCount": 12,
+      "sourceFileMentions": 3812,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 69.6,
+        "INTEGRATION": 79.2,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 83.3,
+        "OBSERVABILITY": 12.5,
+        "TEST": 0.0,
+        "GOVERNANCE": 44.8,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 67.5
+      },
+      "openGaps": [
+        "G-P0-003",
+        "G-P1-006",
+        "G-P1-007",
+        "G-P2-008"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 2,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "koreperformance",
+        "metrics",
+        "monitoring",
+        "observability",
+        "omniview",
+        "prometheus"
+      ]
+    },
+    {
+      "familyId": "F77",
+      "familyName": "SRE",
+      "ownershipStatus": "OWNED",
+      "componentCount": 5,
+      "sourceFileMentions": 528,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 62.0,
+        "INTEGRATION": 81.6,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 57.0,
+        "OBSERVABILITY": 15.8,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-003",
+        "G-P1-002",
+        "G-P2-008",
+        "G-P3-002"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 1,
+        "p2": 1,
+        "p3": 1,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "autoheal",
+        "hachiko",
+        "koredoctor",
+        "selfheal",
+        "watchdog"
+      ]
+    },
+    {
+      "familyId": "F78",
+      "familyName": "DISASTER RECOVERY",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 4278,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 55.6,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 5.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P1-014"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 1,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "backup",
+        "deadmanswitch",
+        "disaster",
+        "disaster recovery",
+        "failover",
+        "recovery",
+        "restore",
+        "rpo",
+        "rto"
+      ]
+    },
+    {
+      "familyId": "F79",
+      "familyName": "AI GOVERNANCE",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 1398,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 90.7,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 100.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 11.6,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-021",
+        "G-P2-007"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "agent",
+        "agents",
+        "copilot",
+        "personatraining"
+      ]
+    },
+    {
+      "familyId": "F80",
+      "familyName": "B.R.Y.A.N.",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 2634,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 100.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 100.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "bryan",
+        "bryan.module"
+      ]
+    },
+    {
+      "familyId": "F81",
+      "familyName": "L.A.U.R.A.",
+      "ownershipStatus": "OWNED",
+      "componentCount": 2,
+      "sourceFileMentions": 82,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 80.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 50.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 7.5
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "alie.module",
+        "laura"
+      ]
+    },
+    {
+      "familyId": "F82",
+      "familyName": "L.I.F.E.",
+      "ownershipStatus": "OWNED",
+      "componentCount": 5,
+      "sourceFileMentions": 894,
+      "currentTier": 3,
+      "currentTierName": "TIER 3 INTEGRATED",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 11,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 64.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 40.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 20.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "genesys",
+        "life",
+        "life.orchestrator"
+      ]
+    },
+    {
+      "familyId": "F83",
+      "familyName": "CIVILIZATION SERVICES",
+      "ownershipStatus": "OWNED",
+      "componentCount": 8,
+      "sourceFileMentions": 840,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 85.6,
+        "SECURITY": 62.0,
+        "DATA": 33.0,
+        "OPERATIONS": 75.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 12.5,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 67.5
+      },
+      "openGaps": [
+        "G-P1-013"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 1,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "civilization",
+        "globalmesh",
+        "koremesh",
+        "korenext",
+        "korenow",
+        "koreone"
+      ]
+    },
+    {
+      "familyId": "F84",
+      "familyName": "GOVERNMENT / SOVEREIGN SERVICES",
+      "ownershipStatus": "OWNED",
+      "componentCount": 13,
+      "sourceFileMentions": 5596,
+      "currentTier": 3,
+      "currentTierName": "TIER 3 INTEGRATED",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 11,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 60.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 46.2,
+        "OBSERVABILITY": 45.0,
+        "TEST": 38.5,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 62.7
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "gssc",
+        "kcsa",
+        "sovereign",
+        "sovereignglobal"
+      ]
+    },
+    {
+      "familyId": "F85",
+      "familyName": "INTERNATIONAL RELATIONS",
+      "ownershipStatus": "OWNED",
+      "componentCount": 2,
+      "sourceFileMentions": 1300,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 50.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 50.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "international",
+        "sahara",
+        "usa.module"
+      ]
+    },
+    {
+      "familyId": "F86",
+      "familyName": "BANKING PARTNERS",
+      "ownershipStatus": "OWNED",
+      "componentCount": 3,
+      "sourceFileMentions": 763,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 30.0,
+        "INTEGRATION": 44.3,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 33.3,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-010"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "binance",
+        "kraken",
+        "okx",
+        "partner"
+      ]
+    },
+    {
+      "familyId": "F87",
+      "familyName": "CENTRAL-BANK INTERFACES",
+      "ownershipStatus": "OWNED",
+      "componentCount": 5,
+      "sourceFileMentions": 1927,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 83.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 80.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 13.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-018"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "centralbank",
+        "gbcc",
+        "regulatorygateway",
+        "sarb"
+      ]
+    },
+    {
+      "familyId": "F88",
+      "familyName": "INSTITUTIONAL PARTNERS",
+      "ownershipStatus": "OWNED",
+      "componentCount": 1,
+      "sourceFileMentions": 1782,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 54.6,
+        "SECURITY": 35.0,
+        "DATA": 55.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-014"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "institutional",
+        "kesf"
+      ]
+    },
+    {
+      "familyId": "F89",
+      "familyName": "DEVELOPER PLATFORM",
+      "ownershipStatus": "OWNED",
+      "componentCount": 137,
+      "sourceFileMentions": 5466,
+      "currentTier": 3,
+      "currentTierName": "TIER 3 INTEGRATED",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 11,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 63.9,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 17.4,
+        "OBSERVABILITY": 31.8,
+        "TEST": 18.2,
+        "GOVERNANCE": 44.8,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 62.6
+      },
+      "openGaps": [
+        "G-P1-003",
+        "G-P1-006",
+        "G-P1-011",
+        "G-P1-012",
+        "G-P2-003",
+        "G-P2-005",
+        "G-P3-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 4,
+        "p2": 2,
+        "p3": 1,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "cli",
+        "clients",
+        "fleettoolsclient",
+        "sdk",
+        "tools"
+      ]
+    },
+    {
+      "familyId": "F90",
+      "familyName": "API / SDK",
+      "ownershipStatus": "OWNED",
+      "componentCount": 28,
+      "sourceFileMentions": 9134,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 69.5,
+        "INTEGRATION": 53.9,
+        "SECURITY": 35.0,
+        "DATA": 55.0,
+        "OPERATIONS": 57.1,
+        "OBSERVABILITY": 45.0,
+        "TEST": 32.1,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 64.0
+      },
+      "openGaps": [
+        "G-P0-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "api",
+        "openapi",
+        "protos",
+        "swagger"
+      ]
+    },
+    {
+      "familyId": "F91",
+      "familyName": "DATA PLATFORM",
+      "ownershipStatus": "OWNED",
+      "componentCount": 23,
+      "sourceFileMentions": 16130,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 71.5,
+        "INTEGRATION": 41.1,
+        "SECURITY": 62.0,
+        "DATA": 5.0,
+        "OPERATIONS": 38.9,
+        "OBSERVABILITY": 36.0,
+        "TEST": 39.1,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 59.4
+      },
+      "openGaps": [
+        "G-P0-005",
+        "G-P0-006",
+        "G-P0-007",
+        "G-P0-008",
+        "G-P0-009",
+        "G-P1-009",
+        "G-P1-014",
+        "G-P2-008",
+        "G-P2-010",
+        "G-P4-001"
+      ],
+      "closedGaps": [
+        "G-P0-019"
+      ],
+      "severityCounts": {
+        "p0": 5,
+        "p1": 2,
+        "p2": 2,
+        "p3": 0,
+        "p4": 1
+      },
+      "discoveryKeywords": [
+        "data",
+        "fabric",
+        "microsoftfabric",
+        "persistence",
+        "vectormesh"
+      ]
+    },
+    {
+      "familyId": "F92",
+      "familyName": "EVENT PLATFORM",
+      "ownershipStatus": "OWNED",
+      "componentCount": 6,
+      "sourceFileMentions": 1204,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 53.2,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 33.3,
+        "OBSERVABILITY": 45.0,
+        "TEST": 16.7,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 5.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-004",
+        "G-P1-015"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 1,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "controlplaneevents",
+        "eventbus",
+        "eventgrid",
+        "kafka",
+        "servicebus",
+        "signalr"
+      ]
+    },
+    {
+      "familyId": "F93",
+      "familyName": "WORKFLOW PLATFORM",
+      "ownershipStatus": "OWNED",
+      "componentCount": 4,
+      "sourceFileMentions": 3469,
+      "currentTier": 3,
+      "currentTierName": "TIER 3 INTEGRATED",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 11,
+      "scores": {
+        "FUNCTIONAL": 63.8,
+        "INTEGRATION": 87.4,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 75.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 25.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 31.8,
+        "DOCUMENTATION": 67.5
+      },
+      "openGaps": [
+        "G-P1-004"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 0,
+        "p1": 1,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "bpm",
+        "koreapprovals",
+        "logicapps",
+        "runbook",
+        "workflow"
+      ]
+    },
+    {
+      "familyId": "F94",
+      "familyName": "ADMINISTRATION",
+      "ownershipStatus": "OWNED",
+      "componentCount": 50,
+      "sourceFileMentions": 9107,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 27.4,
+        "INTEGRATION": 77.4,
+        "SECURITY": 35.0,
+        "DATA": 46.0,
+        "OPERATIONS": 90.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 36.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 59.0
+      },
+      "openGaps": [
+        "G-P0-014",
+        "G-P0-016",
+        "G-P2-010"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 2,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "admin",
+        "adminportal",
+        "dashboard",
+        "portal",
+        "user-portal"
+      ]
+    },
+    {
+      "familyId": "F95",
+      "familyName": "REPORTING",
+      "ownershipStatus": "OWNED",
+      "componentCount": 6,
+      "sourceFileMentions": 5745,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 40.7,
+        "SECURITY": 17.0,
+        "DATA": 41.8,
+        "OPERATIONS": 66.7,
+        "OBSERVABILITY": 18.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 13.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-012",
+        "G-P0-017",
+        "G-P0-022",
+        "G-P1-009"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 3,
+        "p1": 1,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "kip",
+        "koreaudit",
+        "report",
+        "reporting"
+      ]
+    },
+    {
+      "familyId": "F96",
+      "familyName": "LEGAL / CONTRACT MANAGEMENT",
+      "ownershipStatus": "OWNED",
+      "componentCount": 8,
+      "sourceFileMentions": 8850,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 69.4,
+        "INTEGRATION": 50.6,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 50.0,
+        "OBSERVABILITY": 18.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 13.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-017",
+        "G-P0-018"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 2,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "contract",
+        "jurist",
+        "legal",
+        "smartcontract",
+        "ucc"
+      ]
+    },
+    {
+      "familyId": "F97",
+      "familyName": "LICENSING / AUTHORITY REGISTRY",
+      "ownershipStatus": "UNOWNED_EMBEDDED",
+      "componentCount": 0,
+      "sourceFileMentions": 2511,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 22.0,
+        "INTEGRATION": 5.0,
+        "SECURITY": 62.0,
+        "DATA": 46.0,
+        "OPERATIONS": 0.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 13.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-018",
+        "G-P2-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 0,
+        "p2": 1,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "authority",
+        "authority registry",
+        "licence",
+        "licens",
+        "license",
+        "trusted-authorit",
+        "trusted-authorities"
+      ]
+    },
+    {
+      "familyId": "F98",
+      "familyName": "RISK MANAGEMENT",
+      "ownershipStatus": "OWNED",
+      "componentCount": 5,
+      "sourceFileMentions": 9717,
+      "currentTier": 0,
+      "currentTierName": "TIER 0 DISCOVERY",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 14,
+      "scores": {
+        "FUNCTIONAL": 30.0,
+        "INTEGRATION": 71.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 80.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 40.0,
+        "GOVERNANCE": 58.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-020"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "inspectorgadget",
+        "quest",
+        "risk"
+      ]
+    },
+    {
+      "familyId": "F99",
+      "familyName": "AML / CFT / SANCTIONS",
+      "ownershipStatus": "OWNED",
+      "componentCount": 4,
+      "sourceFileMentions": 3605,
+      "currentTier": 1,
+      "currentTierName": "TIER 1 FOUNDATION",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 13,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 91.0,
+        "SECURITY": 62.0,
+        "DATA": 55.0,
+        "OPERATIONS": 100.0,
+        "OBSERVABILITY": 45.0,
+        "TEST": 0.0,
+        "GOVERNANCE": 13.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 45.0,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-018"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 1,
+        "p1": 0,
+        "p2": 0,
+        "p3": 0,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "aml",
+        "kyc",
+        "sanctions",
+        "screening",
+        "sniffsniff"
+      ]
+    },
+    {
+      "familyId": "F100",
+      "familyName": "PROGRAMME GOVERNANCE",
+      "ownershipStatus": "OWNED",
+      "componentCount": 9,
+      "sourceFileMentions": 1163,
+      "currentTier": 2,
+      "currentTierName": "TIER 2 CORE",
+      "targetTier": 14,
+      "targetTierName": "TIER 14 OMEGA FINAL",
+      "gapToOmegaFinal": 12,
+      "scores": {
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 41.7,
+        "SECURITY": 17.0,
+        "DATA": 55.0,
+        "OPERATIONS": 32.6,
+        "OBSERVABILITY": 45.0,
+        "TEST": 44.4,
+        "GOVERNANCE": 5.0,
+        "COMPLIANCE": 52.0,
+        "RESILIENCE": 31.8,
+        "DOCUMENTATION": 55.0
+      },
+      "openGaps": [
+        "G-P0-013",
+        "G-P0-021",
+        "G-P0-022",
+        "G-P1-002",
+        "G-P1-003",
+        "G-P1-004",
+        "G-P1-005",
+        "G-P1-007",
+        "G-P2-007",
+        "G-P3-001"
+      ],
+      "closedGaps": [],
+      "severityCounts": {
+        "p0": 3,
+        "p1": 5,
+        "p2": 1,
+        "p3": 1,
+        "p4": 0
+      },
+      "discoveryKeywords": [
+        "gbcc.transactionflow",
+        "koreops",
+        "kors",
+        "pmo",
+        "programme"
+      ]
+    }
+  ]
+}
