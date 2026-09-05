@@ -27,7 +27,7 @@ Usage
 -----
     KORE_LICK_HMAC_KEY=... KORENET_PROD_TOKEN=... \\
     Azure_Service_Principal='{"tenantId":"...","clientId":"...","clientSecret":"..."}' \\
-    python3 scripts/notify_depositories_kore_corporate_ncds.py
+    python3 Scripts/notify_depositories_kore_corporate_ncds.py
 
 Environment
 -----------

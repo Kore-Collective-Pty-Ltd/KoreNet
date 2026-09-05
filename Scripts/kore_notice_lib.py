@@ -3,8 +3,8 @@
 Consumers
 ---------
 
-- ``scripts/notify_depositories_kore_corporate_ncds.py`` (Clearstream + Euroclear)
-- ``scripts/notify_bloomberg_kore_corporate_ncds.py`` (Bloomberg NSS + OpenFIGI)
+- ``Scripts/notify_depositories_kore_corporate_ncds.py`` (Clearstream + Euroclear)
+- ``Scripts/notify_bloomberg_kore_corporate_ncds.py`` (Bloomberg NSS + OpenFIGI)
 
 Centralises the identical LICK canonicalisation, HMAC signing, Graph token
 acquisition, Graph ``sendMail`` dispatch and Kore-corporate-NCD manifest

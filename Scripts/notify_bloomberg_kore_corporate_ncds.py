@@ -40,7 +40,7 @@ Usage
     KORE_LICK_HMAC_KEY=... KORENET_PROD_TOKEN=... \\
     Azure_Service_Principal='{"tenantId":"...","clientId":"...","clientSecret":"..."}' \\
     OPENFIGI_APIKEY=...   # optional, bumps rate limit \\
-    python3 scripts/notify_bloomberg_kore_corporate_ncds.py
+    python3 Scripts/notify_bloomberg_kore_corporate_ncds.py
 
 Environment
 -----------

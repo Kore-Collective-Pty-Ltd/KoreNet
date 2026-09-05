@@ -14,7 +14,7 @@ COPY requirements.api.txt /app/requirements.api.txt
 RUN pip install --no-cache-dir -r requirements.api.txt
 
 COPY korenet_infrastructure/ /app/korenet_infrastructure/
-COPY scripts/pay_pack_v7_7_7_locked_template.py /app/Scripts/pay_pack_v7_7_7_locked_template.py
+COPY Scripts/pay_pack_v7_7_7_locked_template.py /app/scripts/pay_pack_v7_7_7_locked_template.py
 COPY assets/ /app/assets/
 COPY pyproject.toml /app/pyproject.toml
 
