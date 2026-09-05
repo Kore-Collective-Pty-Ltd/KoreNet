@@ -312,6 +312,8 @@ namespace KoreChain.Validators.Services
 
         public async Task<ValidationResult> ValidateTransactionAsync(Transaction transaction)
         {
+            // Consensus is a block-scope concern, handled by ValidateBlockAsync. Returning false here
+            // would fail every transaction, since AdvancedValidator rejects on any failing layer.
             var result = new ValidationResult { Success = true };
             return await Task.FromResult(result);
         }
