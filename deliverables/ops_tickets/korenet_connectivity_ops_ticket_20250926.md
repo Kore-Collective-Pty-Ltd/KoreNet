@@ -21,7 +21,7 @@ Files / artifacts included in this bundle (local repo)
 
 Reproduction steps (what we ran)
 
-1. Generated KIP and Final Settlement Advice PDFs and attempted a live broadcast with `tools/broadcast_and_finalize_1b_dixon.py`.
+1. Generated KIP and Final Settlement Advice PDFs and attempted a live broadcast with `Tools/broadcast_and_finalize_1b_dixon.py`.
 2. Script behaviour:
    - No process env `KORENET_PROD_TOKEN` initially.
    - Script fetched `JWT-API-KEY` from Key Vault `koreconfigsa` using DefaultAzureCredential.

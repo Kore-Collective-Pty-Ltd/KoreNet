@@ -80,13 +80,13 @@ connector will return `AUTH_CREDENTIALS_MISSING`.
 > falls back to mapping `MORGAN_STANLEY_*` from `CITI-FEDWIRE-API-KEY/SECRET`.
 > That is a **cross-wiring of Citi credentials into the MS connector** and must
 > not be treated as real MS access — MS will reject Citi credentials. The loader
-> in `tools/load_bank_credentials.py` does **not** do this; it only maps genuine
+> in `Tools/load_bank_credentials.py` does **not** do this; it only maps genuine
 > `MORGAN-STANLEY-*` secrets.
 
 ## 5. Validate (operator)
 
 ```bash
-python tools/load_bank_credentials.py --bank morgan_stanley --self-test
+python Tools/load_bank_credentials.py --bank morgan_stanley --self-test
 ```
 
 `CONNECTED` is the only honest proof. Until then, MS remains **not integrated**.

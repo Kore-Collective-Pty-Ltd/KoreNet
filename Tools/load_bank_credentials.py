@@ -13,9 +13,10 @@ Fail-closed by design:
   fail-gate (AUTH_CREDENTIALS_MISSING / AUTH_FAILED) governs real connectivity.
 
 Usage:
-    python tools/load_bank_credentials.py --bank all --check
-    python tools/load_bank_credentials.py --bank citibank --self-test
+    python Tools/load_bank_credentials.py --bank all --check
+    python Tools/load_bank_credentials.py --bank citibank --self-test
 """
+
 from __future__ import annotations
 
 import argparse
