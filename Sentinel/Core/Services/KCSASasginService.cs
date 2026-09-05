@@ -70,6 +70,9 @@ public class KCSASasginService : IKCSASasginService
 
     public async Task<bool> ValidatePaymentLegitimacy(decimal amount)
     {
-        return await Task.FromResult(true);
+        // No legitimacy source is wired; deny rather than assert an unverified pass.
+        _logger.LogWarning(
+            "ValidatePaymentLegitimacy has no verification source; denying. Amount: {Amount}", amount);
+        return await Task.FromResult(false);
     }
 }
