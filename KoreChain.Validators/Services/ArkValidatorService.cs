@@ -68,17 +68,27 @@ namespace KoreChain.Validators.Services
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
-            if (string.IsNullOrWhiteSpace(txHash))
-            {
-                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
-            }
-            // A non-empty hash is not evidence of on-chain inclusion; fail closed until the Ark SDK is wired.
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = false,
-                TransactionHash = txHash,
-                Error = "Real Ark chain verification pending. Configure Ark API SDK.",
-                NetworkName = "Ark-PRODUCTION"
+                var apiUrl = _configuration["KoreChain:Validators:Ark:ApiUrl"]
+                    ?? Environment.GetEnvironmentVariable("ARK_API_URL")
+                    ?? "https://api.ark.io";
+
+                var lookup = await NonEvmTransactionVerifier.GetArkAsync(apiUrl, txHash);
+
+                await _auditTrail.LogAsync("ArkValidatorValidation", new
+                {
+                    txHash,
+                    validated = lookup.Confirmed,
+                    blockReference = lookup.BlockReference,
+                    error = lookup.Error,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = lookup.Confirmed,
+                    TransactionHash = txHash,
+                    BlockNumber = lookup.BlockReference,
+                    Error = lookup.Error,
             };
         }
 
