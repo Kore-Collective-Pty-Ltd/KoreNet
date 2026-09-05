@@ -14,7 +14,7 @@ import json
 import logging
 from typing import Any, Dict
 
-from .config import Settings
+from .config import Settings, is_banned_bic
 
 logger = logging.getLogger("pcr.transmit")
 
@@ -25,6 +25,52 @@ class TransmitUnavailable(RuntimeError):
 
 class TransmitNotConfirmed(RuntimeError):
     """Raised when the gateway did not confirm a real send."""
+
+
+class BannedBicRejected(RuntimeError):
+    """Raised when a retired/fabricated BIC would reach the SWIFT network."""
+
+
+def _sender_fields(settings: Settings) -> Dict[str, Any]:
+    """Sender identity for the gateway request.
+
+    PCR has no sender BIC of its own: settlement_transactions carries only
+    bank_swift, which is the beneficiary. koreswiftnet does NOT backfill an empty
+    SenderBic either - BuildMt199StatusRequest pads it to 'XXXXXXXXXXX' - so an
+    omitted sender would put a malformed header on the wire. Refuse instead.
+    """
+    if not settings.sender_bic:
+        raise TransmitUnavailable(
+            "No sender BIC available: PCR's source carries only the beneficiary "
+            "(bank_swift) and koreswiftnet pads an empty SenderBic rather than "
+            "resolving it. Refusing to transmit a malformed sender (fail-closed)."
+        )
+    return {"senderBic": settings.sender_bic}
+
+
+def _reject_banned(
+    *bics: Any, source: str, correlation_id: str, settings: Settings
+) -> None:
+    for bic in bics:
+        if is_banned_bic(bic):
+            logger.error(
+                json.dumps(
+                    {
+                        "severity": "HIGH",
+                        "topic": settings.error_topic,
+                        "source": source,
+                        "correlationId": correlation_id,
+                        "error": {
+                            "code": "BANNED_BIC_REJECTED",
+                            "message": f"refusing to transmit with retired/fabricated BIC {bic}",
+                            "category": "payment",
+                        },
+                    }
+                )
+            )
+            raise BannedBicRejected(
+                f"BIC {bic} is retired/fabricated and must never reach the SWIFT network"
+            )
 
 
 async def _post_and_confirm(
@@ -115,21 +161,27 @@ async def transmit_mt199_confirmation(
 
     ``purpose`` distinguishes an outbound PAYMENT_CONFIRMATION from a
     REQUEST_ACKNOWLEDGMENT nudge (both are MT199 free-format messages; the gateway
-    routes on the purpose). Raises TransmitUnavailable when SWIFT_GATEWAY_URL /
-    KORE_SENDER_BIC are unset, and TransmitNotConfirmed when the gateway is
-    unreachable or does not confirm the send. A synthetic reference is NEVER
-    returned as proof of transmission.
+    routes on the purpose). Raises TransmitUnavailable when SWIFT_GATEWAY_URL is
+    unset, BannedBicRejected for a retired/fabricated BIC, and TransmitNotConfirmed
+    when the gateway is unreachable or does not confirm the send. A synthetic
+    reference is NEVER returned as proof of transmission.
     """
     if not settings.transmit_configured:
         raise TransmitUnavailable(
-            "SWIFT gateway transmission is not configured "
-            "(SWIFT_GATEWAY_URL / KORE_SENDER_BIC); refusing to fabricate a "
-            "'TRANSMITTED' status (fail-closed)."
+            "SWIFT gateway transmission is not configured (SWIFT_GATEWAY_URL); "
+            "refusing to fabricate a 'TRANSMITTED' status (fail-closed)."
         )
+    _reject_banned(
+        settings.sender_bic,
+        receiver_bic,
+        source="pcr.transmit.transmit_mt199_confirmation",
+        correlation_id=correlation_id,
+        settings=settings,
+    )
     body_payload = dict(payload)
     body_payload.setdefault("purpose", purpose)
     request_body = {
-        "senderBic": settings.sender_bic,
+        **_sender_fields(settings),
         "receiverBic": receiver_bic,
         "messageType": "MT199",
         "purpose": purpose,
@@ -165,20 +217,26 @@ async def transmit_pacs028_status_request(
     not been able to confirm, on corridors that speak ISO 20022 rather than FIN
     (SEPA, TARGET2/T2, CBPR+). A pacs.028 is NON-VALUE-BEARING — it carries no
     settlement amount and never moves funds. Raises TransmitUnavailable when
-    SWIFT_GATEWAY_URL / KORE_SENDER_BIC are unset, and TransmitNotConfirmed when
-    the gateway is unreachable or does not confirm the send. A synthetic reference
-    is NEVER returned as proof of transmission.
+    SWIFT_GATEWAY_URL is unset, BannedBicRejected for a retired/fabricated BIC, and
+    TransmitNotConfirmed when the gateway is unreachable or does not confirm the
+    send. A synthetic reference is NEVER returned as proof of transmission.
     """
     if not settings.transmit_configured:
         raise TransmitUnavailable(
-            "SWIFT gateway transmission is not configured "
-            "(SWIFT_GATEWAY_URL / KORE_SENDER_BIC); refusing to fabricate a "
-            "'TRANSMITTED' status (fail-closed)."
+            "SWIFT gateway transmission is not configured (SWIFT_GATEWAY_URL); "
+            "refusing to fabricate a 'TRANSMITTED' status (fail-closed)."
         )
+    _reject_banned(
+        settings.sender_bic,
+        receiver_bic,
+        source="pcr.transmit.transmit_pacs028_status_request",
+        correlation_id=correlation_id,
+        settings=settings,
+    )
     body_payload = dict(payload)
     body_payload.setdefault("purpose", "PAYMENT_STATUS_REQUEST")
     request_body = {
-        "senderBic": settings.sender_bic,
+        **_sender_fields(settings),
         "receiverBic": receiver_bic,
         "messageType": settings.pacs028_message_type,
         "purpose": "PAYMENT_STATUS_REQUEST",
