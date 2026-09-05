@@ -22,8 +22,9 @@ from azure.identity import DefaultAzureCredential
 RUNBOOK_ID = "RB-DEPLOY-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 EXPECTED_ACTION = "DEPLOY_KORENET_APIM_PHASE1"
+# Rebind whenever generated/ is regenerated, in the same commit.
 EXPECTED_ARTIFACT_SHA256 = (
-    "d566d051c90e0c155f8313bd7c2eb6d3cb871a92cd4a396a3a1a41da3f3439af"
+    "454096929489f01a2619cf1884b4357110b4e00c9538b3cc3475ecba9e071527"
 )
 
 SUBSCRIPTION_ID = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
