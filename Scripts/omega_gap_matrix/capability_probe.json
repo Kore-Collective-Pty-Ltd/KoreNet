@@ -1,0 +1,770 @@
+{
+  "scannedSourceFiles": 21729,
+  "totalTrackedSourceFiles": 21733,
+  "scannedDocFiles": 2709,
+  "keywordsByFamily": {
+    "F01": [
+      "kore-nation",
+      "korenation",
+      "korenation.genesis"
+    ],
+    "F02": [
+      "korenet.api",
+      "korenet.common",
+      "korenet.config",
+      "korenet.connectivity",
+      "korenet.data",
+      "korenet.platform",
+      "korenet.shared",
+      "korenet.topology"
+    ],
+    "F03": [
+      "blockchainmonitor",
+      "chaindeployment",
+      "korechain",
+      "korechain.validators"
+    ],
+    "F04": [
+      "koreid",
+      "koreid-portal",
+      "koreidbanksettlement"
+    ],
+    "F05": [
+      "cardtokenvault",
+      "korevault",
+      "korevaultdao",
+      "vault"
+    ],
+    "F06": [
+      "korerouter",
+      "messagingrail",
+      "rails.module",
+      "railsync"
+    ],
+    "F07": [
+      "koreoracle"
+    ],
+    "F08": [
+      "korepulse"
+    ],
+    "F09": [
+      "korevalues"
+    ],
+    "F10": [
+      "korepay",
+      "korepaymentmirror",
+      "korepayx",
+      "payblockx",
+      "paylocksx",
+      "paylockx"
+    ],
+    "F11": [
+      "credentiallifecycle",
+      "korenet.auth",
+      "quantumhandshake",
+      "symbolic-login"
+    ],
+    "F12": [
+      "governance",
+      "governancedashboard",
+      "korenet.governance"
+    ],
+    "F13": [
+      "compliance",
+      "korecompliance"
+    ],
+    "F14": [
+      "iso20022",
+      "koreiso",
+      "koreiso20022"
+    ],
+    "F15": [
+      "policy",
+      "toggle"
+    ],
+    "F16": [
+      "artifact repository",
+      "document repository",
+      "korerepository",
+      "registries"
+    ],
+    "F17": [
+      "csd",
+      "custodial receipt",
+      "depository",
+      "depository receipt",
+      "koredepository"
+    ],
+    "F18": [
+      "celestialquantumorchestrator",
+      "deploymentorchestrator",
+      "enterprise.orchestration",
+      "koreorch",
+      "koreorchestrator",
+      "life.orchestrator",
+      "lifeorchestrator"
+    ],
+    "F19": [
+      "africanai",
+      "azureaifoundry",
+      "devinai",
+      "koreai",
+      "nvidiaaifoundry"
+    ],
+    "F20": [
+      "sentinel"
+    ],
+    "F21": [
+      "krpt"
+    ],
+    "F22": [
+      "dqs"
+    ],
+    "F23": [
+      "ifich"
+    ],
+    "F24": [
+      "afra"
+    ],
+    "F25": [
+      "acb",
+      "acb.module"
+    ],
+    "F26": [
+      "emperorsatoshi",
+      "satoshi"
+    ],
+    "F27": [
+      "gru"
+    ],
+    "F28": [
+      "koreup"
+    ],
+    "F29": [
+      "getback"
+    ],
+    "F30": [
+      "kore taxi",
+      "kore-taxi",
+      "koretaxi",
+      "zola taxi"
+    ],
+    "F31": [
+      "ubi",
+      "ubi_",
+      "universal basic income"
+    ],
+    "F32": [
+      "healthcare",
+      "medical"
+    ],
+    "F33": [
+      "education",
+      "koreacademy"
+    ],
+    "F34": [
+      "korepassport",
+      "passport"
+    ],
+    "F35": [
+      "diplomat",
+      "korediplomat"
+    ],
+    "F36": [
+      "treaty"
+    ],
+    "F37": [
+      "bond",
+      "debt"
+    ],
+    "F38": [
+      "koretreasury",
+      "treasury"
+    ],
+    "F39": [
+      "m1token",
+      "monetary",
+      "moneysupply"
+    ],
+    "F40": [
+      "legacy layer",
+      "legacy monetary",
+      "legacy-monetary",
+      "m0",
+      "monetary transition",
+      "monetary-transition"
+    ],
+    "F41": [
+      "nft",
+      "tokenization",
+      "tokenlaunch"
+    ],
+    "F42": [
+      "flashmint",
+      "mint",
+      "mint(",
+      "minting"
+    ],
+    "F43": [
+      "burn",
+      "retire",
+      "retirement"
+    ],
+    "F44": [
+      "exchangeliquidity",
+      "flashloan",
+      "liquidity",
+      "liquiditycard"
+    ],
+    "F45": [
+      "private market",
+      "private placement",
+      "private pool",
+      "privatemarkets"
+    ],
+    "F46": [
+      "exchange listing",
+      "koredex",
+      "koreexchange",
+      "listed market",
+      "public market",
+      "publicmarkets"
+    ],
+    "F47": [
+      "currency pair",
+      "koretradex",
+      "trading pair",
+      "tradingpair",
+      "tradingpairs"
+    ],
+    "F48": [
+      "atomicswap",
+      "swap"
+    ],
+    "F49": [
+      "arbitrage"
+    ],
+    "F50": [
+      "oracle"
+    ],
+    "F51": [
+      "bridge",
+      "bridgedeployment",
+      "korebridge",
+      "universalbridges"
+    ],
+    "F52": [
+      "block07",
+      "genesis",
+      "genesisblock07"
+    ],
+    "F53": [
+      "hydrate",
+      "hydration"
+    ],
+    "F54": [
+      "ledger merge",
+      "ledger-merge",
+      "ledger_merge",
+      "ledgermerge"
+    ],
+    "F55": [
+      "koreledger",
+      "ledger",
+      "ledger sync",
+      "ledger-truth",
+      "ledger.core",
+      "ledger_sync",
+      "ledgersync",
+      "ledgertruth"
+    ],
+    "F56": [
+      "railsync"
+    ],
+    "F57": [
+      "uetr"
+    ],
+    "F58": [
+      "omnivision",
+      "uv verification",
+      "uv_lick",
+      "verification",
+      "verify.service"
+    ],
+    "F59": [
+      "bank",
+      "banking",
+      "bankonboarding",
+      "banks.module",
+      "corebanking",
+      "emiratesislamicbank",
+      "internationalreceptors",
+      "jpm"
+    ],
+    "F60": [
+      "fastpass",
+      "koreswiftnet",
+      "onofframp",
+      "payment",
+      "rtgsconnector",
+      "swiftgateway"
+    ],
+    "F61": [
+      "iso20022",
+      "koreiso20022"
+    ],
+    "F62": [
+      "koreswiftnet",
+      "swift"
+    ],
+    "F63": [
+      "clearing",
+      "settlementclearing",
+      "treasury_clearing"
+    ],
+    "F64": [
+      "atomicsettlement",
+      "escrow",
+      "koresettlement",
+      "paymentfinality",
+      "settlement",
+      "sovereignescrow"
+    ],
+    "F65": [
+      "korereconcile",
+      "paymentreconciliation",
+      "reconcil"
+    ],
+    "F66": [
+      "nostro",
+      "nostromanagement",
+      "reserve",
+      "reserve account"
+    ],
+    "F67": [
+      "collateral"
+    ],
+    "F68": [
+      "asset",
+      "asset registry",
+      "assetregistry",
+      "isin registry"
+    ],
+    "F69": [
+      "did:",
+      "self-sovereign",
+      "ssi",
+      "verifiable credential",
+      "verifiablecredential"
+    ],
+    "F70": [
+      "invisible",
+      "koreaegis",
+      "koreguard",
+      "korequantum",
+      "security"
+    ],
+    "F71": [
+      "identity",
+      "korerecognition",
+      "koreveritas"
+    ],
+    "F72": [
+      "keyvault",
+      "koresafe",
+      "lick",
+      "licksovereign",
+      "sovereignenvelope"
+    ],
+    "F73": [
+      "hsm",
+      "managed hsm",
+      "pkcs11",
+      "signing-gateway"
+    ],
+    "F74": [
+      "dilithium",
+      "korequantum",
+      "kyber",
+      "post-quantum",
+      "pqc",
+      "quantum",
+      "quantumsovereign",
+      "satellitemesh"
+    ],
+    "F75": [
+      "mtls",
+      "mutual tls",
+      "zero trust",
+      "zero-trust",
+      "zerotrust"
+    ],
+    "F76": [
+      "koreperformance",
+      "metrics",
+      "monitoring",
+      "observability",
+      "omniview",
+      "prometheus"
+    ],
+    "F77": [
+      "autoheal",
+      "hachiko",
+      "koredoctor",
+      "selfheal",
+      "watchdog"
+    ],
+    "F78": [
+      "backup",
+      "deadmanswitch",
+      "disaster",
+      "disaster recovery",
+      "failover",
+      "recovery",
+      "restore",
+      "rpo",
+      "rto"
+    ],
+    "F79": [
+      "agent",
+      "agents",
+      "copilot",
+      "personatraining"
+    ],
+    "F80": [
+      "bryan",
+      "bryan.module"
+    ],
+    "F81": [
+      "alie.module",
+      "laura"
+    ],
+    "F82": [
+      "genesys",
+      "life",
+      "life.orchestrator"
+    ],
+    "F83": [
+      "civilization",
+      "globalmesh",
+      "koremesh",
+      "korenext",
+      "korenow",
+      "koreone"
+    ],
+    "F84": [
+      "gssc",
+      "kcsa",
+      "sovereign",
+      "sovereignglobal"
+    ],
+    "F85": [
+      "international",
+      "sahara",
+      "usa.module"
+    ],
+    "F86": [
+      "binance",
+      "kraken",
+      "okx",
+      "partner"
+    ],
+    "F87": [
+      "centralbank",
+      "gbcc",
+      "regulatorygateway",
+      "sarb"
+    ],
+    "F88": [
+      "institutional",
+      "kesf"
+    ],
+    "F89": [
+      "cli",
+      "clients",
+      "fleettoolsclient",
+      "sdk",
+      "tools"
+    ],
+    "F90": [
+      "api",
+      "openapi",
+      "protos",
+      "swagger"
+    ],
+    "F91": [
+      "data",
+      "fabric",
+      "microsoftfabric",
+      "persistence",
+      "vectormesh"
+    ],
+    "F92": [
+      "controlplaneevents",
+      "eventbus",
+      "eventgrid",
+      "kafka",
+      "servicebus",
+      "signalr"
+    ],
+    "F93": [
+      "bpm",
+      "koreapprovals",
+      "logicapps",
+      "runbook",
+      "workflow"
+    ],
+    "F94": [
+      "admin",
+      "adminportal",
+      "dashboard",
+      "portal",
+      "user-portal"
+    ],
+    "F95": [
+      "kip",
+      "koreaudit",
+      "report",
+      "reporting"
+    ],
+    "F96": [
+      "contract",
+      "jurist",
+      "legal",
+      "smartcontract",
+      "ucc"
+    ],
+    "F97": [
+      "authority",
+      "authority registry",
+      "licence",
+      "licens",
+      "license",
+      "trusted-authorit",
+      "trusted-authorities"
+    ],
+    "F98": [
+      "inspectorgadget",
+      "quest",
+      "risk"
+    ],
+    "F99": [
+      "aml",
+      "kyc",
+      "sanctions",
+      "screening",
+      "sniffsniff"
+    ],
+    "F100": [
+      "gbcc.transactionflow",
+      "koreops",
+      "kors",
+      "pmo",
+      "programme"
+    ]
+  },
+  "sourceFileMentions": {
+    "F01": 918,
+    "F02": 1913,
+    "F03": 1828,
+    "F04": 4590,
+    "F05": 6599,
+    "F06": 1637,
+    "F07": 631,
+    "F08": 1408,
+    "F09": 166,
+    "F10": 535,
+    "F11": 267,
+    "F12": 1148,
+    "F13": 5294,
+    "F14": 711,
+    "F15": 1946,
+    "F16": 94,
+    "F17": 247,
+    "F18": 791,
+    "F19": 130,
+    "F20": 3682,
+    "F21": 1130,
+    "F22": 9,
+    "F23": 33,
+    "F24": 125,
+    "F25": 264,
+    "F26": 170,
+    "F27": 84,
+    "F28": 34,
+    "F29": 20,
+    "F30": 12,
+    "F31": 74,
+    "F32": 75,
+    "F33": 79,
+    "F34": 1059,
+    "F35": 58,
+    "F36": 76,
+    "F37": 1359,
+    "F38": 3546,
+    "F39": 368,
+    "F40": 131,
+    "F41": 202,
+    "F42": 741,
+    "F43": 303,
+    "F44": 2228,
+    "F45": 7,
+    "F46": 109,
+    "F47": 171,
+    "F48": 318,
+    "F49": 55,
+    "F50": 939,
+    "F51": 1755,
+    "F52": 1489,
+    "F53": 1625,
+    "F54": 383,
+    "F55": 4456,
+    "F56": 245,
+    "F57": 4047,
+    "F58": 4029,
+    "F59": 8221,
+    "F60": 8648,
+    "F61": 454,
+    "F62": 4853,
+    "F63": 1174,
+    "F64": 6716,
+    "F65": 2506,
+    "F66": 3691,
+    "F67": 388,
+    "F68": 1471,
+    "F69": 8238,
+    "F70": 4698,
+    "F71": 2578,
+    "F72": 6349,
+    "F73": 265,
+    "F74": 2026,
+    "F75": 891,
+    "F76": 3812,
+    "F77": 528,
+    "F78": 4278,
+    "F79": 1398,
+    "F80": 2634,
+    "F81": 82,
+    "F82": 894,
+    "F83": 840,
+    "F84": 5596,
+    "F85": 1300,
+    "F86": 763,
+    "F87": 1927,
+    "F88": 1782,
+    "F89": 5466,
+    "F90": 9134,
+    "F91": 16130,
+    "F92": 1204,
+    "F93": 3469,
+    "F94": 9107,
+    "F95": 5745,
+    "F96": 8850,
+    "F97": 2511,
+    "F98": 9717,
+    "F99": 3605,
+    "F100": 1163
+  },
+  "docFileMentions": {
+    "F01": 326,
+    "F02": 317,
+    "F03": 683,
+    "F04": 610,
+    "F05": 1485,
+    "F06": 213,
+    "F07": 132,
+    "F08": 282,
+    "F09": 30,
+    "F10": 172,
+    "F11": 18,
+    "F12": 813,
+    "F13": 1302,
+    "F14": 59,
+    "F15": 800,
+    "F16": 18,
+    "F17": 14,
+    "F18": 171,
+    "F19": 15,
+    "F20": 897,
+    "F21": 71,
+    "F22": 2,
+    "F23": 6,
+    "F24": 5,
+    "F25": 39,
+    "F26": 22,
+    "F27": 11,
+    "F28": 1,
+    "F29": 3,
+    "F30": 0,
+    "F31": 11,
+    "F32": 33,
+    "F33": 21,
+    "F34": 199,
+    "F35": 8,
+    "F36": 58,
+    "F37": 389,
+    "F38": 652,
+    "F39": 68,
+    "F40": 18,
+    "F41": 51,
+    "F42": 218,
+    "F43": 141,
+    "F44": 507,
+    "F45": 5,
+    "F46": 24,
+    "F47": 67,
+    "F48": 118,
+    "F49": 11,
+    "F50": 250,
+    "F51": 497,
+    "F52": 163,
+    "F53": 22,
+    "F54": 8,
+    "F55": 954,
+    "F56": 121,
+    "F57": 434,
+    "F58": 925,
+    "F59": 1303,
+    "F60": 931,
+    "F61": 54,
+    "F62": 834,
+    "F63": 175,
+    "F64": 1427,
+    "F65": 761,
+    "F66": 996,
+    "F67": 49,
+    "F68": 376,
+    "F69": 2065,
+    "F70": 1243,
+    "F71": 988,
+    "F72": 1371,
+    "F73": 290,
+    "F74": 264,
+    "F75": 665,
+    "F76": 1269,
+    "F77": 186,
+    "F78": 1303,
+    "F79": 537,
+    "F80": 331,
+    "F81": 5,
+    "F82": 364,
+    "F83": 205,
+    "F84": 1405,
+    "F85": 219,
+    "F86": 160,
+    "F87": 395,
+    "F88": 801,
+    "F89": 1255,
+    "F90": 1793,
+    "F91": 1431,
+    "F92": 342,
+    "F93": 1240,
+    "F94": 1277,
+    "F95": 1346,
+    "F96": 1466,
+    "F97": 897,
+    "F98": 1476,
+    "F99": 1229,
+    "F100": 515
+  }
+}
