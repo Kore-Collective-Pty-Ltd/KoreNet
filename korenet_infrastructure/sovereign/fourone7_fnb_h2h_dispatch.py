@@ -7,6 +7,7 @@ No SOVEREIGN_AUTO ACK fabrication.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 from pathlib import Path
@@ -56,6 +57,10 @@ def transmit_fnb_h2h(
     payload = {
         "runbookId": runbook_id,
         "pain001Xml": loaded["pain001_xml"],
+        # Lets the API reject a payload that changed in transit.
+        "pain001Sha256": hashlib.sha256(
+            loaded["pain001_xml"].encode("utf-8")
+        ).hexdigest(),
         "uetr": loaded["uetr"],
         "transactionId": txn_id,
         "correlationId": corr,
