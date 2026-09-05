@@ -6,7 +6,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>KoreNet.Config</RootNamespace>
-    <AssemblyName>KoreNet.Config</AssemblyName>
+    <!-- Distinct from src/KoreNet.Config's AssemblyName (also KoreNet.Config) to avoid
+         a duplicate-assembly-identity collision when both are pulled transitively into
+         KoreNet.API (via KoreNet.Teams here vs GenesisFinalization -> src/KoreNet.Config). -->
+    <AssemblyName>KoreNet.Config.Teams</AssemblyName>
     <Version>7.7.7</Version>
     <Authors>KoreNet Team</Authors>
     <Description>KoreNet Config Library - Environment-specific settings and configuration providers for KoreNet ecosystem</Description>

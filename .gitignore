@@ -119,5 +119,9 @@ _rollback/
 .tmp-*/
 .artifacts/
 
+# Second clones of this repo checked out inside itself. Use `git worktree add ../<name>`
+# instead - it shares the object store. See tests/test_no_nested_git_repositories.py
+LogicAppsNew/
+
 # Generated unified-account evidence packs (regenerable from the database)
 deliverables/unified-account-view/

@@ -14,14 +14,18 @@ liquidityPool:
   poolName: "Bank of America, N.A. Sovereign Pool"
   currency: USD
   vaultId: BOFAUS3N_CORRIDOR
-  treasuryAccountId: SOV-BOFAUS3N-138135116634
-  treasuryAccountNumber: "138135116634"
+  treasuryAccountId: SOV-BOFAUS3N-325219189099
+  treasuryAccountNumber: "325219189099"
   status: ACTIVE
   edgeNodeId: edge-bank-of-america-eastus
 
+# The facility sits on the Triple Seven Capital LLC treasury account. It must
+# never be attached to 138135116634, the Media Law Group Inc IOLTA attorney
+# trust account, because client trust funds cannot be pledged as collateral or
+# overdrawn.
 creditLines:
-  - accountNumber: "138135116634"
-    accountId: SOV-BOFAUS3N-138135116634
+  - accountNumber: "325219189099"
+    accountId: SOV-BOFAUS3N-325219189099
     currency: USD
     creditLineType: OVERDRAFT
     creditLineAmount: 1000000000
@@ -31,22 +35,31 @@ creditLines:
     status: ACTIVE
 
 accounts:
-  - accountNumber: "138135116634"
-    accountId: SOV-BOFAUS3N-138135116634
+  # Triple Seven Capital LLC treasury-operational account backs the corridor.
+  - accountNumber: "325219189099"
+    accountId: SOV-BOFAUS3N-325219189099
     role: sovereign_treasury
     accountClass: TREASURY
     vaultId: BOFAUS3N_CORRIDOR
     edgeNodeId: edge-bank-of-america-eastus
+  # Media Law Group Inc IOLTA and its sub-accounts hold client trust funds, so
+  # they sit in their own vault and carry no settlement or operating role.
+  - accountNumber: "138135116634"
+    accountId: SOV-BOFAUS3N-138135116634
+    role: client_trust
+    accountClass: CUSTODY
+    vaultId: BOFAUS3N_MLG_IOLTA_TRUST
+    edgeNodeId: edge-bank-of-america-eastus
   - accountNumber: "13813511663401"
-    accountId: SOV-BOFAUS3N-SETTLEMENT-USD
-    role: settlement
-    accountClass: SETTLEMENT
-    vaultId: BOFAUS3N_CORRIDOR
+    accountId: SOV-BOFAUS3N-MLG-IOLTA-SUB-01
+    role: client_trust
+    accountClass: CUSTODY
+    vaultId: BOFAUS3N_MLG_IOLTA_TRUST
   - accountNumber: "13813511663402"
-    accountId: SOV-BOFAUS3N-POSTING-USD
-    role: posting
-    accountClass: OPERATING
-    vaultId: BOFAUS3N_CORRIDOR
+    accountId: SOV-BOFAUS3N-MLG-IOLTA-SUB-02
+    role: client_trust
+    accountClass: CUSTODY
+    vaultId: BOFAUS3N_MLG_IOLTA_TRUST
 
 opsAccounts:
   - KORE-OPS-1-BOFA

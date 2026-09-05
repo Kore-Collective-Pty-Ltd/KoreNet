@@ -1,3 +1,5 @@
+using System.Text;
+using System.Security.Cryptography;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -68,7 +70,7 @@ public class FnbIso20022Controller : ControllerBase
     }
     [HttpPost("inbound/pain002")]
     [AllowAnonymous]
-    public IActionResult InboundPain002([FromBody] FnbIso20022InboundAckRequest request)
+    public async Task<IActionResult> InboundPain002([FromBody] FnbIso20022InboundAckRequest request, CancellationToken ct)
     {
         if (!ValidateInboundWebhook())
         {
@@ -78,12 +80,13 @@ public class FnbIso20022Controller : ControllerBase
         request.MessageType = string.IsNullOrWhiteSpace(request.MessageType) ? "pain.002.001.10" : request.MessageType;
         request.Source = "FNB_WEBHOOK";
         _ackStore.UpsertAck(request);
+        await _orchestration.ResolveReservationAsync(request.Uetr, ct);
         _logger.LogInformation("FNB pain.002 received UETR={Uetr} status={Status}", request.Uetr, request.GroupStatus);
         return Ok(new { accepted = true, uetr = request.Uetr, messageType = request.MessageType });
     }
     [HttpPost("inbound/pacs002")]
     [AllowAnonymous]
-    public IActionResult InboundPacs002([FromBody] FnbIso20022InboundAckRequest request)
+    public async Task<IActionResult> InboundPacs002([FromBody] FnbIso20022InboundAckRequest request, CancellationToken ct)
     {
         if (!ValidateInboundWebhook())
         {
@@ -93,6 +96,7 @@ public class FnbIso20022Controller : ControllerBase
         request.MessageType = string.IsNullOrWhiteSpace(request.MessageType) ? "pacs.002.001.10" : request.MessageType;
         request.Source = "FNB_WEBHOOK";
         _ackStore.UpsertAck(request);
+        await _orchestration.ResolveReservationAsync(request.Uetr, ct);
         _logger.LogInformation("FNB pacs.002 received UETR={Uetr} status={Status}", request.Uetr, request.GroupStatus);
         return Ok(new { accepted = true, uetr = request.Uetr, messageType = request.MessageType });
     }
@@ -103,11 +107,23 @@ public class FnbIso20022Controller : ControllerBase
             ?? _configuration["FnbApi:WebhookSecret"];
         if (string.IsNullOrWhiteSpace(expected))
         {
-            return true;
+            // Fail closed: these endpoints are anonymous, so an unset secret would let any
+            // caller inject a bank acknowledgement for an arbitrary UETR.
+            _logger.LogError(
+                "HIGH FNB inbound webhook rejected: FNB_WEBHOOK_SECRET is not configured "
+                + "errorTopic={ErrorTopic}", "korenet-settlement-errors");
+            return false;
         }
 
         var provided = Request.Headers["X-FNB-Webhook-Secret"].FirstOrDefault();
-        return string.Equals(provided, expected, StringComparison.Ordinal);
+        if (string.IsNullOrEmpty(provided))
+        {
+            return false;
+        }
+
+        return CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(provided),
+            Encoding.UTF8.GetBytes(expected));
     }
 
     private static bool IsEnabled(string? raw) =>

@@ -117,6 +117,22 @@ import {
   FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC_RUNBOOK_ID,
 } from './fnbKoreCollectiveAccountPairSyncRunbook';
 import {
+  dispatchFnbBwMaidenChequePairSyncRunbook,
+  FNB_BW_MAIDEN_CHEQUE_PAIR_SYNC_RUNBOOK_ID,
+} from './fnbBwMaidenChequePairSyncRunbook';
+import {
+  dispatchFnbDuplicatePairingRetireRunbook,
+  FNB_DUPLICATE_PAIRING_RETIRE_RUNBOOK_ID,
+} from './fnbDuplicatePairingRetireRunbook';
+import {
+  dispatchFnbAccountOnboardRunbook,
+  FNB_ACCOUNT_ONBOARD_RUNBOOK_ID,
+} from './fnbAccountOnboardRunbook';
+import {
+  dispatchBankPairingNostroClassifyRunbook,
+  BANK_PAIRING_NOSTRO_CLASSIFY_RUNBOOK_ID,
+} from './bankPairingNostroClassifyRunbook';
+import {
   ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID,
   dispatchAllAccountUnificationOrchestratorRunbook,
 } from './allAccountUnificationOrchestratorRunbook';
@@ -146,6 +162,10 @@ import {
   DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID,
   dispatchDefaultKoreNetApiRolloutRunbook,
 } from './defaultKoreNetApiRolloutRunbook';
+import {
+  GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID,
+  dispatchGenesisFinalizationExecuteRunbook,
+} from './genesisFinalizationExecuteRunbook';
 import {
   API_GRAPH_SECRET_REFERENCE_REPAIR_RUNBOOK_ID,
   dispatchApiGraphSecretReferenceRepairRunbook,
@@ -454,6 +474,7 @@ const VZ_MTLS_CERT_REISSUE_RUNBOOK_ID = 'RB-VZ-MTLS-CERT-REISSUE-001';
 // explicitly keeps SWIFT_LIVE_OUTBOUND=false. It cannot move money and fabricates
 // no messageId. Fail-closed.
 const SWIFT_CONFIRMATION_ESCALATION_TX_RUNBOOK_ID = 'RB-SWIFT-CONFIRMATION-ESCALATION-TX-001';
+const RTGS_PRIVATE_EGRESS_RUNBOOK_ID = 'RB-RTGS-PRIVATE-EGRESS-001';
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
 const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
@@ -2399,6 +2420,90 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Fixed account and vault only. Atomically synchronizes BankAccountPairings and linked_bank_accounts with zero balances, no STP, no auto-approval, and no payment authority.',
   },
   {
+    runbookId: FNB_BW_MAIDEN_CHEQUE_PAIR_SYNC_RUNBOOK_ID,
+    title: 'FNB BW Maiden Cheque Account Pair Repair and Sync',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_BW_MAIDEN_CHEQUE_PAIR_SYNC', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'fixed-scope-atomic-postgres',
+    requiredParams: ['vaultId', 'accountNumber', 'accountHolder', 'bankName', 'swiftCode', 'currency', 'routingNumber', 'iban', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-FNB-BW-MAIDEN-CHEQUE-PAIR-SYNC-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Repairs a half-finished onboarding: repoints account 63143136273 from a locked XXX-currency placeholder vault to the real ZAR vault and creates the missing linked_bank_accounts row. Refuses to run if the account is paired to any vault other than that placeholder. Deactivates, never deletes. Asserts the vault balance is unchanged.',
+  },
+  {
+    runbookId: FNB_DUPLICATE_PAIRING_RETIRE_RUNBOOK_ID,
+    title: 'FNB Duplicate Bank Account Pairing Retirement',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_DUPLICATE_PAIRING_RETIRE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'fixed-scope-atomic-postgres',
+    requiredParams: ['accountNumber', 'vaultId', 'keepPairingId', 'retirePairingId', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-FNB-DUPLICATE-PAIRING-RETIRE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'FNB account 62890547123 carries two active pairing rows created 80 minutes apart on the same vault, differing only in BankName. Deactivates the later duplicate and keeps the earlier row. Refuses unless exactly two rows exist, both active, both on the pinned vault. Deletes nothing and touches no balance.',
+  },
+  {
+    runbookId: FNB_ACCOUNT_ONBOARD_RUNBOOK_ID,
+    title: 'FNB Account Onboarding with Vault Creation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_ACCOUNT_ONBOARD', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'create-only-atomic-postgres',
+    requiredParams: ['vaultId', 'vaultName', 'ownerId', 'accountNumber', 'accountHolder', 'koreId', 'bankName', 'swiftCode', 'currency', 'jurisdiction', 'role', 'pairingId', 'linkId', 'executionIntentObject'],
+    optionalParams: ['execute', 'accountNumberSha256', 'authorizedSigners', 'linkedBy', 'routingNumber', 'iban'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-FNB-ACCOUNT-ONBOARD-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Creates a new vault and onboards a new FNB account against it in one transaction. Create path only: refuses if the account already has a pairing or link, or if the vault id exists. The vault is created at zero balance with zero per-transaction, daily, and weekly limits and all movement features off, so onboarding cannot assert funds or open a payment path. Account details are parameters because the approval envelope is signed over them, which pins the exact account at approval time.',
+  },
+  {
+    runbookId: BANK_PAIRING_NOSTRO_CLASSIFY_RUNBOOK_ID,
+    title: 'Consolidated Ledger Nostro Pairing Classification Backfill',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BANK_PAIRING_NOSTRO_CLASSIFY', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'fixed-scope-atomic-postgres',
+    requiredParams: ['expectedRowCount', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    risk: 'MEDIUM',
+    specPath: 'config/runbooks/RB-BANK-PAIRING-NOSTRO-CLASSIFY-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'CollateralAccountType is null on 97 of 100 pairings, so the consolidated multi-bank ledger cannot roll up by position type. Types only the 36 rows already carrying IsNostroAccount=true, derived from a flag on the same row rather than a join. Deriving from linked_bank_accounts.role was rejected: 19 pairings carry AccountNumber PENDING-ASSIGNMENT, which normalises to zero digits and cross-joins every zero-digit link, manufacturing a false five-role match. The approver pins expectedRowCount so an approval cannot apply to a larger set than reviewed. Touches no balance, vault or linked account.',
+  },
+  {
     runbookId: ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID,
     title: 'All Onboarded Account Unification Orchestrator',
     registered: true,
@@ -3480,6 +3585,25 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Restricts mutation to default/korenet-korenet-api and container korenet-korenet-api, requires immutable target and Ready-pod-attested rollback digests, verifies direct service and public health, and restores the attested rollback image on any failure.',
+  },
+  {
+    runbookId: GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID,
+    title: 'Genesis Finalization Execute',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_GENESIS_FINALIZATION_EXECUTE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-http',
+    requiredParams: ['tenantId', 'executionIntentObject'],
+    optionalParams: ['execute', 'sections'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Tenant-scoped and idempotent (S01 skips creation when the institution already exists). Calls POST /api/genesis/finalization/execute (or /execute/partial for an approval-bound sections subset) against default/korenet-korenet-api and requires the response to report CompletedSuccess with zero failed sections; does not move money, only creates/updates institution, treasury, vault, corridor and ledger-reconciliation records.',
   },
   {
     runbookId: API_GRAPH_SECRET_REFERENCE_REPAIR_RUNBOOK_ID,
@@ -4777,6 +4901,32 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARDING_BACKFILL_PURGE_001', false),
     eligibleOnlyAfterArming: false,
     executionIntentRequired: true,
+  },
+  {
+    // Private RTGS dedicated egress and outbound-mTLS rollout — creates only a
+    // dedicated public IP, NAT Gateway, subnet, Workload Identity, vault role
+    // assignment, and node pool for the RTGS connector. Create-only allowlist;
+    // fails closed on delete, out-of-scope modification, or partial
+    // pre-existing infrastructure. No payment, settlement, ledger, vault-value,
+    // or bank-instruction operation is performed.
+    runbookId: RTGS_PRIVATE_EGRESS_RUNBOOK_ID,
+    title: 'Private RTGS Dedicated Egress and mTLS Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_RTGS_PRIVATE_EGRESS_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['image', 'infrastructureSha256', 'manifestSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN unless execute=true. Immutable ACR digest only; exact reviewed infrastructure and Kubernetes manifest hashes; Azure validate and what-if before mutation; dedicated Workload Identity with exact ServiceAccount federation; Key Vault Secrets User scoped only to koreconfigsa; no secret values logged or returned; health-gated rollout with bounded Kubernetes rollback restoring only resources this execution created.',
   },
   {
     // SWIFT confirmation-escalation transmit — non-value-bearing MT199/pacs.028
@@ -6613,6 +6763,24 @@ function createMcpServer(): McpServer {
               autoRollbackOnFailure: true,
               risk: 'HIGH',
               note: 'Viewer-only Fabric authorization and immutable Workload Identity deployment with real workspace, capacity, Lakehouse, and SQL endpoint evidence.',
+            },
+            {
+              runbookId: RTGS_PRIVATE_EGRESS_RUNBOOK_ID,
+              title: 'Private RTGS Dedicated Egress and mTLS Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_rtgs_private_egress_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-RTGS-PRIVATE-EGRESS-001',
+              requiredParams: ['image', 'infrastructureSha256', 'manifestSha256', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Create-only dedicated RTGS egress, exact Workload Identity federation, vault-scoped secret access, immutable mTLS image, server dry-run, health gate, and bounded rollback.',
             },
             {
               runbookId: LEDGERGRAPH_POSTGRES_RUNBOOK_ID,
@@ -8548,6 +8716,35 @@ function createMcpServer(): McpServer {
           + 'Review exact-target rollout, service health, public health, and rollback diagnostics.'
         );
       }
+    } else if (runbookId === GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID) {
+      const dispatched = await dispatchGenesisFinalizationExecuteRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-compliance-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). `
+          + 'Review the run/section status and tenant scoping before retrying.'
+        );
+      }
     } else if (runbookId === API_GRAPH_SECRET_REFERENCE_REPAIR_RUNBOOK_ID) {
       const dispatched = dispatchApiGraphSecretReferenceRepairRunbook(
         corrId,
@@ -9288,6 +9485,16 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review SWIFT non-value activation and rollback diagnostics.`);
       }
+    } else if (runbookId === RTGS_PRIVATE_EGRESS_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_rtgs_private_egress_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review RTGS private egress rollout and rollback diagnostics.`);
+      }
     } else if (isEmergencyPayrollRunbookId(runbookId)) {
       const dispatched = dispatchEmergencyPayrollRunbook(
         corrId,
@@ -9549,6 +9756,118 @@ function createMcpServer(): McpServer {
       });
     } else if (runbookId === FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC_RUNBOOK_ID) {
       const dispatched = dispatchFnbKoreCollectiveAccountPairSyncRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters,
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        const diagnostic = dispatched.stderrTail
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .at(-1)
+          ?.slice(0, 500) ?? 'no Python diagnostic captured';
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}): ${diagnostic}`);
+      }
+    } else if (runbookId === FNB_BW_MAIDEN_CHEQUE_PAIR_SYNC_RUNBOOK_ID) {
+      const dispatched = dispatchFnbBwMaidenChequePairSyncRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters,
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        const diagnostic = dispatched.stderrTail
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .at(-1)
+          ?.slice(0, 500) ?? 'no Python diagnostic captured';
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}): ${diagnostic}`);
+      }
+    } else if (runbookId === FNB_DUPLICATE_PAIRING_RETIRE_RUNBOOK_ID) {
+      const dispatched = dispatchFnbDuplicatePairingRetireRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters,
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        const diagnostic = dispatched.stderrTail
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .at(-1)
+          ?.slice(0, 500) ?? 'no Python diagnostic captured';
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}): ${diagnostic}`);
+      }
+    } else if (runbookId === FNB_ACCOUNT_ONBOARD_RUNBOOK_ID) {
+      const dispatched = dispatchFnbAccountOnboardRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters,
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        const diagnostic = dispatched.stderrTail
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .at(-1)
+          ?.slice(0, 500) ?? 'no Python diagnostic captured';
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}): ${diagnostic}`);
+      }
+    } else if (runbookId === BANK_PAIRING_NOSTRO_CLASSIFY_RUNBOOK_ID) {
+      const dispatched = dispatchBankPairingNostroClassifyRunbook(
         corrId,
         confirmationPhrase,
         runbookId,

@@ -15,7 +15,7 @@
     },
     "python-envs.defaultEnvManager": "ms-python.python:system",
     "chat.agent.maxRequests": 100000,
-    "chat.agentsControl.enabled": false,
+    "chat.agentsControl.enabled": true,
     "chat.tools.terminal.autoReplyToPrompts": true,
     "chat.mcp.discovery.enabled": {
         "claude-desktop": true,
