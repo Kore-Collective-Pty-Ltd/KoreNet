@@ -1,5 +1,7 @@
 using KoreNet.API.Models;
 using KoreNet.API.Models.ISO20022;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace KoreNet.API.Services;
 
@@ -156,6 +158,31 @@ public class FnbIso20022OrchestrationService : IFnbIso20022OrchestrationService
                 Transmitted = false,
                 Error = "pain001Xml and uetr are required"
             };
+        }
+
+        // The runbook executor verifies this digest before dispatch, so a mismatch here can
+        // only mean the payload changed between the two.
+        if (!string.IsNullOrWhiteSpace(request.Pain001Sha256))
+        {
+            var computed = Convert.ToHexString(
+                SHA256.HashData(Encoding.UTF8.GetBytes(request.Pain001Xml))).ToLowerInvariant();
+
+            if (!string.Equals(computed, request.Pain001Sha256.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogError(
+                    "4ONE7 dispatch rejected: pain001Sha256 mismatch for runbook {RunbookId} uetr {Uetr}",
+                    request.RunbookId,
+                    request.Uetr);
+
+                return new FourOne7FnbDispatchResult
+                {
+                    Success = false,
+                    Transmitted = false,
+                    RunbookId = request.RunbookId,
+                    Uetr = request.Uetr,
+                    Error = "pain001Sha256 does not match pain001Xml"
+                };
+            }
         }
 
         var initiation = await SubmitPain001Async(new FnbIso20022InitiationRequest
