@@ -1,0 +1,84 @@
+name: Sentinel Module Tests
+
+# Closes a specific gap found by Scripts/audit_sentinel_ci_coverage.py: five Sentinel
+# modules are compiled by production CI (Sentinel.Escalation.Module, Sentinel.Module and
+# Sentinel.LedgerFinality are pulled in transitively by KoreNet.API; Sentinel.Core by
+# Sentinel.Linux.sln; Sentinel.Krpt.Api by its own service CI) while the test suites that
+# assert their behaviour were referenced by no workflow at all.
+#
+# Follows the established per-csproj convention rather than solution membership — see the
+# header of fail-closed-tests.yml. These projects are intentionally not in a solution, so
+# this workflow is what exercises them on PRs.
+
+on:
+  pull_request:
+    paths:
+      - 'Sentinel.Escalation.Module/**'
+      - 'Sentinel.Escalation.Tests/**'
+      - 'KoreNet.Sentinel.Contracts/**'
+      - 'Sentinel.LedgerFinality/**'
+      - 'Sentinel.LedgerFinality.Tests/**'
+      - 'Sentinel.Module/**'
+      - 'Sentinel.Module.Tests/**'
+      - 'Sentinel.Core/**'
+      - 'Sentinel.DatabaseRotation.Tests/**'
+      - 'services/sentinel-krpt-api/**'
+      - '.github/workflows/sentinel-module-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sentinel-module-tests:
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Sentinel module
+        run: >-
+          dotnet test Sentinel.Module.Tests/Sentinel.Module.Tests.csproj
+          --configuration Release
+
+      - name: Sentinel database credential rotation
+        run: >-
+          dotnet test Sentinel.DatabaseRotation.Tests/Sentinel.DatabaseRotation.Tests.csproj
+          --configuration Release
+
+      - name: Sentinel KRPT API
+        run: >-
+          dotnet test services/sentinel-krpt-api/tests/Sentinel.Krpt.Api.Tests/Sentinel.Krpt.Api.Tests.csproj
+          --configuration Release
+
+  # These two suites fail on main today, for defects that predate this workflow and are
+  # unrelated to it. Measured locally on .NET 10.0.303, 2026-09-05:
+  #   Sentinel.Escalation.Tests      10 failed / 83
+  #   Sentinel.LedgerFinality.Tests  73 failed / 117
+  # LedgerFinality fails because LedgerFinalityDbContext marks StateVersion as a concurrency
+  # token, which the EF Core InMemory provider enforces, so every update-path test throws
+  # DbUpdateConcurrencyException. Reproduces with xUnit parallelism disabled, so it is
+  # deterministic rather than flaky.
+  #
+  # Reported but non-blocking, so a real defect stays visible without red-lining unrelated
+  # PRs. Remove continue-on-error to make them blocking once they are fixed.
+  sentinel-module-tests-known-failing:
+    runs-on: [self-hosted, linux]
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Sentinel escalation module (known failing)
+        run: >-
+          dotnet test Sentinel.Escalation.Tests/Sentinel.Escalation.Tests.csproj
+          --configuration Release
+
+      - name: Sentinel ledger finality (known failing)
+        run: >-
+          dotnet test Sentinel.LedgerFinality.Tests/Sentinel.LedgerFinality.Tests.csproj
+          --configuration Release
