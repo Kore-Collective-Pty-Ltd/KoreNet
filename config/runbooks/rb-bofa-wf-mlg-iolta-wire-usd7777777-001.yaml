@@ -1,0 +1,124 @@
+runbookId: RB-BOFA-WF-MLG-IOLTA-WIRE-USD7777777-001
+version: "1.0.0"
+status: ACTIVE
+title: Bank of America Wire to Media Law Group IOLTA Trust USD 7,777,777.77
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-BOFA-WF-MLG-IOLTA-WIRE-USD7777777-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  failClosed: true
+
+scope:
+  sourceVaultId: BOFAUS3N_CORRIDOR
+  sourceAccountId: SOV-BOFAUS3N-325219189099
+  sourceAccountSuffix: "9099"
+  destinationVaultId: WFBIUS6S_MLG_IOLTA_TRUST
+  beneficiaryName: Media Law Group Inc IOLTA Attorney Trust Account
+  beneficiaryBank: Wells Fargo Bank, N.A.
+  beneficiaryBic: WFBIUS6S
+  beneficiaryAccountSuffix: "8850"
+  beneficiaryWireRouting: "121000248"
+  amount: "7777777.77"
+  currency: USD
+  reference: KORE COLLECTIVE LEGAL FEES AND PROPERTY
+
+# The debited account is held by Triple Seven Capital LLC, but the client of
+# record at the firm is Kore Collective. The wire therefore arrives from a party
+# that is not the client and must say so on its face.
+originator:
+  accountHolder: Triple Seven Capital LLC
+  accountId: SOV-BOFAUS3N-325219189099
+  onBehalfOf: Kore Collective Pty Ltd
+  thirdPartyPayment: true
+  orderingCustomerMustName: Triple Seven Capital LLC
+  remittanceMustState: ON BEHALF OF KORE COLLECTIVE PTY LTD
+  # A trust account receiving funds from a non-client party will be questioned
+  # unless the relationship is stated and the firm is expecting it.
+  beneficiaryAdvisedInAdvance: false
+
+rail:
+  selected: WIRE
+  # Wire is same-day final, so it is not exposed to the ACH return window and
+  # is what a closing agent will expect for the property portion.
+  finality: SAME_DAY_FINAL
+  returnWindowDays: 0
+
+trustAccountControls:
+  accountClass: CLIENT_TRUST_SEGREGATED
+  client:
+    legalName: Kore Collective Pty Ltd
+    registration: "2020/118214/07"
+    relationship: CLIENT_OF_MEDIA_LAW_GROUP
+  purposeOfDeposit:
+    - Legal fees
+    - Property acquisition
+  disbursementAuthority: RESPONSIBLE_ATTORNEY_ON_CLIENT_INSTRUCTION
+  matterReferenceRequired: true
+  referenceMustContain: KORE COLLECTIVE
+  comminglingPermitted: false
+  overdraftPermitted: false
+  # KoreNet-side ledger treatment only.
+  usableAsKoreNetSettlementCorridor: false
+  usableAsKoreNetLiquiditySource: false
+  prohibited:
+    - Counting the balance as Kore Collective spendable treasury while in trust
+    - Treating the balance as corridor or settlement liquidity
+    - Pledging the balance as collateral
+
+implementation:
+  executionPath: bank-of-america-h2h-wire
+  endpoint: http://korenet-api.default.svc.cluster.local:8080/api/bank-of-america/submit-payment
+  pacs008Path: /api/bank-of-america/generate-pacs008
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  disableEnv: RUNBOOK_DISABLE_BOFA_WF_MLG_IOLTA_WIRE_USD7777777
+
+# The wire is released by an authorised human in Bank of America's channel and
+# the outcome is recorded here. KoreNet transmits nothing in this mode.
+manualSettlement:
+  permitted: true
+  transmitsBankInstruction: false
+  requiresDualApproval: true
+  requiredEvidence:
+    - Bank of America debit advice or statement line
+    - Fed reference or IMAD/OMAD for the wire
+    - IOLTA credit advice or statement line showing the reference
+  ledgerEffect:
+    reserveBeforeInstruction: true
+    commitOnCreditEvidence: true
+    releaseOnFailureEvidence: true
+
+acceptance:
+  - vault reservation for the full amount succeeds before any instruction
+  - ordering customer names Triple Seven Capital LLC
+  - remittance states the payment is on behalf of Kore Collective Pty Ltd
+  - beneficiary account and wire routing match the approval-bound request
+  - credit is confirmed against the IOLTA before any settlement document
+
+# The overdraft facility on the source account must not fund a trust deposit.
+sourceFundingControls:
+  clearedFundsRequired: true
+  overdraftFundingPermitted: false
+  creditLineFundingPermitted: false
+
+evidenceContract:
+  submittedStatusRequires: Bank of America wire receipt with Fed reference
+  debitStatusRequires: Bank of America statement line or debit advice
+  creditStatusRequires: IOLTA credit advice or statement line
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+
+idempotency:
+  retries: 0
+  referenceUniquenessRequired: true
+  reservationRequiredBeforeDispatch: true
+  note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.
