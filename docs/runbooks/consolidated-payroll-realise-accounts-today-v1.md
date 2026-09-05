@@ -92,7 +92,7 @@ Exit `0` = proceed; `2` = blocked (or set `LIFE_ALLOW_AMBER=1` audit-only per go
 
 | Variable | Source |
 |----------|--------|
-| `KORENET_API_BEARER_TOKEN` or operator JWT | Key Vault / `tools/gen_korenet_token.py` |
+| `KORENET_API_BEARER_TOKEN` or operator JWT | Key Vault / `Tools/gen_korenet_token.py` |
 | `LICK_HMAC_KEY` | Evidence sealing |
 | `CRM_API_KEY` | CRM payment status sync (optional) |
 
