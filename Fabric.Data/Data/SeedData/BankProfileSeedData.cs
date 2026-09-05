@@ -24,7 +24,7 @@ public static class BankProfileSeedData
             Id = Guid.Parse("11111111-1111-1111-1111-111111111111"),
             BankCode = "FNB",
             BankName = "First National Bank",
-            SwiftBic = "FIABORJX",
+            SwiftBic = "FIRNZAJJ",
             CountryCode = "ZA",
             FeedType = BankFeedTypes.MT940,
             FeedSource = BankFeedSources.SFTP,

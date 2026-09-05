@@ -838,8 +838,8 @@ namespace Common.Fabric.Services
                 new() { BankId = "BANK-CHASE-001", BankName = "JPMorgan Chase", SwiftCode = "CHASUS33", Status = "Connected", IsVisible = true },
                 new() { BankId = "BANK-CITI-001", BankName = "Citibank", SwiftCode = "CITIUS33", Status = "Connected", IsVisible = true },
                 new() { BankId = "BANK-HSBC-001", BankName = "HSBC Hong Kong", SwiftCode = "HSBCHKHH", Status = "Connected", IsVisible = true },
-                new() { BankId = "BANK-EMIRATES-001", BankName = "Emirates NBD", SwiftCode = "EABORUAE", Status = "Connected", IsVisible = true },
-                new() { BankId = "BANK-FNB-001", BankName = "First National Bank", SwiftCode = "FIABORZA", Status = "Connected", IsVisible = true }
+                new() { BankId = "BANK-EMIRATES-001", BankName = "Emirates NBD", SwiftCode = "EBILAEAD", Status = "Connected", IsVisible = true },
+                new() { BankId = "BANK-FNB-001", BankName = "First National Bank", SwiftCode = "FIRNZAJJ", Status = "Connected", IsVisible = true }
             };
         }
 
