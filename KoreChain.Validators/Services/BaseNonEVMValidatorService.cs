@@ -41,17 +41,22 @@ namespace KoreChain.Validators.Services
                 $"Configure proper blockchain node credentials and implement real transaction broadcasting.");
         }
 
+// Protocol-agnostic: this base cannot know how to query an arbitrary chain, so a subclass
+        // that does not override this gets a denial rather than an unverified pass.
         public virtual async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
-            await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new { 
-                action = "ValidateTransaction", 
-                txHash 
+            await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new {
+                action = "ValidateTransaction",
+                txHash,
+                validated = false,
+                error = "No chain verification implemented for this network"
             });
 
             return new KoreChain.Validators.Types.ValidatorTransactionResult
             {
-                Success = true,
+                Success = false,
                 TransactionHash = txHash,
+                Error = $"{_blockchainName} has no chain verification implemented; cannot confirm inclusion.",
                 NetworkName = _blockchainName
             };
         }

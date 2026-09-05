@@ -151,43 +151,28 @@ namespace KoreChain.Validators.Services
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
-            try
-            {
-                if (!string.IsNullOrEmpty(txHash) && txHash.StartsWith("0x") && txHash.Length == 66)
-                {
-                    await _auditTrail.LogAsync("BscValidatorValidation", new
-                    {
-                        txHash,
-                        validated = true,
-                        timestamp = DateTime.UtcNow,
-                        note = "Transaction validation bypassed due to RPC connectivity issues"
-                    });
+            var nodeUrl = _configuration["KoreChain:Validators:BSC:NodeUrl"]
+                ?? Environment.GetEnvironmentVariable("BSC_NODE_URL")
+                ?? "https://bsc-dataseed.binance.org";
 
-                    return new KoreChain.Validators.Types.ValidatorTransactionResult
-                    {
-                        Success = true,
-                        TransactionHash = txHash,
-                        BlockNumber = "35000000",
-                        GasUsed = "65000"
-                    };
-                }
+            var receipt = await EvmTransactionVerifier.GetReceiptAsync(nodeUrl, txHash);
 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = "Invalid transaction hash format",
-                    TransactionHash = txHash
-                };
-            }
-            catch (Exception ex)
+            await _auditTrail.LogAsync("BscValidatorValidation", new
             {
-                throw;
-            }
+                txHash,
+                validated = receipt.Confirmed,
+                blockNumber = receipt.BlockNumber,
+                error = receipt.Error,
+                timestamp = DateTime.UtcNow
+            });
+
             return new KoreChain.Validators.Types.ValidatorTransactionResult
             {
-                Success = false,
-                Error = "Transaction not found",
-                TransactionHash = txHash
+                Success = receipt.Confirmed,
+                TransactionHash = txHash,
+                BlockNumber = receipt.BlockNumber,
+                GasUsed = receipt.GasUsed,
+                Error = receipt.Error
             };
         }
 

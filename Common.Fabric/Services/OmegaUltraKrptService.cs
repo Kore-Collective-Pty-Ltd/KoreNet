@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -52,7 +53,8 @@ namespace Common.Fabric.Services
         private readonly ISentinelPersonaService _sentinelService;
         
         // In-memory store for KRPT records (production would use database)
-        private static readonly Dictionary<string, OmegaUltraKrptRecord> _krptStore = new();
+        // Process-local only: records do not survive restart and are not shared across replicas.
+        private static readonly ConcurrentDictionary<string, OmegaUltraKrptRecord> _krptStore = new();
 
         public OmegaUltraKrptService(
             ILogger<OmegaUltraKrptService> logger,
