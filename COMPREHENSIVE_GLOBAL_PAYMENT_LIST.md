@@ -297,7 +297,7 @@ The following auto-processing features are fully implemented in `execute_global_
 - **Status:** ✅ FIXED & COMMITTED (PR #792)
 
 ### Fabric gRPC Limitation
-- **Issue:** `--list-only` flag not supported by `scripts/resync_all_payments_with_kip.py`
+- **Issue:** `--list-only` flag not supported by `Scripts/resync_all_payments_with_kip.py`
 - **Impact:** Workflow processes sample payments instead of fetching all live payments from fabric
 - **Workaround:** Historical payment records compiled from JSON documentation files
 - **Future Fix:** Either add `--list-only` support or use direct gRPC calls
