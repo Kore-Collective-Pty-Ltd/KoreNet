@@ -17,7 +17,7 @@
 .PARAMETER AckReference
   Bank MT199 ACK reference.
 .PARAMETER ProcessAckBy
-  Guy Vandal Ops process acknowledgement authority.
+  The Operator Ops process acknowledgement authority.
 .PARAMETER ApiBaseUrl
   KoreNet API base (default https://api.korenet.cloud or localhost).
 .PARAMETER BearerToken
@@ -36,7 +36,7 @@ param(
     [string]$TicketId,
     [string]$ApprovedBy,
     [string]$AckReference,
-    [string]$ProcessAckBy = "Guy Vandal Ops",
+    [string]$ProcessAckBy = "The Operator Ops",
     [string]$ApiBaseUrl = $(if ($env:KORENET_API_URL) { $env:KORENET_API_URL } else { "http://localhost:5000" }),
     [string]$BearerToken = $(if ($env:SENTINEL_BEARER) { $env:SENTINEL_BEARER } else { "" }),
     [switch]$ConfirmTeamsPosted,
@@ -106,7 +106,7 @@ Batch: EMERGENCY PAYROLL | Value date: $(Get-Date -Format 'yyyy-MM-dd') T+0
 Source: Standard Bank Operational Account (SSI: KORE-STD-SETTLEMENT-ZAR-001)
 Rails: ZA=PASA_199 | INTL=SWIFT MX pacs.008
 Authorisers: Zaheer Sheikh CFO AND Bryan Maiden CEO
-Process ACK: Guy Vandal Ops
+Process ACK: The Operator Ops
 STATUS: Ticket pending - awaiting roster + CRM
 
 Cross-post to Liquidity channel if international payments present.
@@ -159,12 +159,12 @@ Cross-post to Liquidity channel if international payments present.
         $mt = Invoke-PnrApi -Method Get -Path "/api/v1/pnr/emergency-payroll/$TicketId/mt199/text"
         Write-Host "MT199 Ref: $($mt.mt199Reference)" -ForegroundColor Green
         Write-Host $mt.mt199Text
-        Write-Host "`nSend above MT199 to Standard Bank. Record ACK with: -Action mt199-ack -AckReference <bank-ref> -ProcessAckBy 'Guy Vandal Ops'"
+        Write-Host "`nSend above MT199 to Standard Bank. Record ACK with: -Action mt199-ack -AckReference <bank-ref> -ProcessAckBy 'The Operator Ops'"
         break
     }
     "mt199-ack" {
         if (-not $TicketId -or -not $AckReference) { throw "-TicketId and -AckReference required" }
-        if ($ProcessAckBy -ne "Guy Vandal Ops") { throw "FAIL-CLOSED: -ProcessAckBy must be 'Guy Vandal Ops'" }
+        if ($ProcessAckBy -ne "The Operator Ops") { throw "FAIL-CLOSED: -ProcessAckBy must be 'The Operator Ops'" }
         $body = @{ ackReference = $AckReference; acknowledgedBy = $ProcessAckBy }
         $r = Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$TicketId/mt199/ack" -Body $body
         Write-Host ($r | ConvertTo-Json -Depth 4)
@@ -209,7 +209,7 @@ Cross-post to Liquidity channel if international payments present.
         }
         if (-not $ApprovedBy) { throw "-ApprovedBy must include both 'Zaheer Sheikh CFO' and 'Bryan Maiden CEO' separated by comma" }
         if (-not $AckReference) { throw "-AckReference with a real bank ACK reference is required for proceed" }
-        if ($ProcessAckBy -ne "Guy Vandal Ops") { throw "FAIL-CLOSED: -ProcessAckBy must be 'Guy Vandal Ops'" }
+        if ($ProcessAckBy -ne "The Operator Ops") { throw "FAIL-CLOSED: -ProcessAckBy must be 'The Operator Ops'" }
         $approvalRefs = $ApprovedBy -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }
         if ($approvalRefs -notcontains "Zaheer Sheikh CFO" -or $approvalRefs -notcontains "Bryan Maiden CEO") {
             throw "-ApprovedBy must include both 'Zaheer Sheikh CFO' and 'Bryan Maiden CEO' separated by comma"
