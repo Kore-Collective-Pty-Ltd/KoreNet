@@ -9,8 +9,8 @@ Linux CI is case-sensitive, so both trees really exist there and both get
 built - which is how 69 duplicate Sentinel sources reached main, every one of
 them byte-identical to its twin once line endings were normalised.
 
-Roots are added here as they are reconciled. `Scripts`, `Tools`,
-`Infrastructure` and `Transfers` still carry twins and are deliberately absent.
+Roots are added here as they are reconciled. `Scripts` and `Tools` still carry
+twins and are deliberately absent.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Canonical casing for roots already de-duplicated. The other casing must have
 # zero tracked files.
-DEDUPLICATED_ROOTS = {"Sentinel"}
+DEDUPLICATED_ROOTS = {"Sentinel", "Infrastructure", "Transfers"}
 
 
 def _tracked_paths() -> list[str]:
