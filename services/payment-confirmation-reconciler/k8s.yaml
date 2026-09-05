@@ -95,11 +95,19 @@ spec:
                   name: payment-confirmation-reconciler-secret
                   key: PCR_WEBHOOK_SECRET
                   optional: true
+            # koreswiftnet verifies with the same key, so this must come from the
+            # CSI-synced KORE-LICK-HMAC-KEY in -kv, not the older -secret.
             - name: PCR_LICK_KEY
               valueFrom:
                 secretKeyRef:
-                  name: payment-confirmation-reconciler-secret
+                  name: payment-confirmation-reconciler-kv
                   key: PCR_LICK_KEY
+                  optional: true
+            - name: TEAMS_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: payment-confirmation-reconciler-kv
+                  key: TEAMS_WEBHOOK_URL
                   optional: true
             # Read-only connection to the authoritative settlement tables. Sourced
             # from the existing platform Key Vault-backed secret. Optional so the
