@@ -2,7 +2,7 @@ import tempfile, shutil, json, os, sys
 
 repo = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, repo)
-from scripts.generate_kip_reports import generate_reports
+from Scripts.generate_kip_reports import generate_reports
 
 
 def run():

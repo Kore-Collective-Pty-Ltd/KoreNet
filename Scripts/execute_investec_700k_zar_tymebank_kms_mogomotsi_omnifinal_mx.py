@@ -67,7 +67,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import urllib3
 
-from scripts.pay_pack_v7_7_7_locked_template import generate_final_pack_for_transaction
+from Scripts.pay_pack_v7_7_7_locked_template import generate_final_pack_for_transaction
 
 # Suppress SSL warnings for self-signed Kore Collective Root CA
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
