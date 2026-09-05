@@ -14,7 +14,12 @@ securityPolicy:
   secretName: banking-portal-access-policy
   teamsWebhookKey: TEAMS_WEBHOOK_URL
   keyVaultCsi:
-    enabled: true
+    # Disabled: secret-provider-policy.yaml also requires authorizedEmailsObjectName
+    # and whitelistedIpsObjectName, which are defined nowhere in the repo or cluster.
+    # The live `banking` release carries no securityPolicy values and no
+    # SecretProviderClass, so this has never deployed. Enabling it without those two
+    # real Key Vault object names makes the chart unrenderable.
+    enabled: false
     keyVaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
