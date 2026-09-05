@@ -1,9 +1,12 @@
 ﻿import logging
 import os
+import time
 import uuid
 from datetime import datetime, timezone
 
-from flask import Flask, jsonify, render_template_string
+import jwt as _pyjwt
+import requests as _api_requests
+from flask import Flask, jsonify, redirect, render_template_string, request, session, url_for
 from flask_cors import CORS
 
 logging.basicConfig(
@@ -51,6 +54,57 @@ except Exception:  # pragma: no cover
     pass
 
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
+
+# ─────────── KoreNet.API client (real vault creation, not a template) ───────
+# KORENET_API_URL / KORENET_JWT_SECRET are read lazily (not at import time) so a
+# misconfigured pod still serves /health; the create-vault route fails closed
+# with a clear 503 instead of crashing the whole dashboard at startup.
+_JWT_ISSUER = os.getenv("JWT_ISSUER", "korenet.cloud")
+_JWT_AUDIENCE = os.getenv("JWT_AUDIENCE", "api.korenet.cloud")
+
+
+def _mint_korenet_jwt(identity: dict) -> str:
+    """Sign a short-lived KoreNet HS256 JWT for the already-M365-verified user.
+
+    Validated by KoreNet.API's default JwtBearerDefaults scheme against the same
+    KORENET_JWT_SECRET (see Program.cs), NOT the internal-service-key bypass —
+    the created vault is attributed to the real signed-in identity.
+    """
+    secret = os.environ["KORENET_JWT_SECRET"]
+    now = int(time.time())
+    claims = {
+        "oid": identity.get("sub", ""),
+        "preferred_username": identity.get("email", ""),
+        "name": identity.get("name", ""),
+        "iss": _JWT_ISSUER,
+        "aud": _JWT_AUDIENCE,
+        "iat": now,
+        "nbf": now,
+        "exp": now + 120,  # short-lived; minted fresh per request
+    }
+    return _pyjwt.encode(claims, secret, algorithm="HS256")
+
+
+def _create_persistent_vault(identity: dict, vault_name: str) -> dict:
+    api_base = os.environ["KORENET_API_URL"].rstrip("/")
+    token = _mint_korenet_jwt(identity)
+    resp = _api_requests.post(
+        f"{api_base}/api/vault/create-persistent",
+        json={
+            "vaultName": vault_name,
+            "currency": "ZAR",
+            "vaultType": "OPERATIONAL",
+            "capacity": 0,
+        },
+        headers={
+            "Authorization": f"Bearer {token}",
+            "X-Correlation-ID": str(uuid.uuid4()),
+        },
+        timeout=15,
+    )
+    if not resp.ok:
+        raise RuntimeError(f"KoreNet.API returned HTTP {resp.status_code}: {resp.text[:300]}")
+    return resp.json()
 
 TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
@@ -367,6 +421,51 @@ def dashboard():
         "__BLOCKCHAIN_MODE__", BLOCKCHAIN_MODE
     )
     return html
+
+
+_CREATE_VAULT_FORM = """<!DOCTYPE html><html><head><meta charset="UTF-8">
+<title>Create Vault - KoreNet Vault Dashboard</title>
+<style>body{font-family:-apple-system,sans-serif;background:#050810;color:#c8d6e5;padding:40px}
+.card{max-width:480px;margin:0 auto;background:#0d1117;border:1px solid #21262d;border-radius:10px;padding:28px}
+input{width:100%;padding:10px;margin:10px 0 18px;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3}
+button{background:#238636;color:#fff;border:none;padding:10px 20px;border-radius:6px;cursor:pointer}
+.err{color:#f85149;margin-bottom:14px}.ok{color:#3fb950}</style></head><body>
+<div class="card"><h2>Create Vault</h2>
+<p style="color:#8b949e;font-size:13px">Currency ZAR, type OPERATIONAL, initial balance zero (fund later via an audited deposit).</p>
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+{% if result %}<div class="ok">Created: vaultId = {{ result.vaultId }} (alreadyExisted={{ result.alreadyExisted }})</div>{% endif %}
+<form method="post"><label>Vault name</label><input name="vault_name" required maxlength="120" value="{{ vault_name or '' }}">
+<button type="submit">Create</button></form></div></body></html>"""
+
+
+@app.route("/vault/create", methods=["GET", "POST"])
+def create_vault():
+    identity = session.get("user")
+    if not identity:
+        return redirect(url_for("korenet_auth.login_page", error="Please sign in to create a vault"))
+
+    if request.method == "GET":
+        return render_template_string(_CREATE_VAULT_FORM, error=None, result=None, vault_name=None)
+
+    vault_name = (request.form.get("vault_name") or "").strip()
+    if not vault_name:
+        return render_template_string(_CREATE_VAULT_FORM, error="Vault name is required", result=None, vault_name=None)
+
+    try:
+        result = _create_persistent_vault(identity, vault_name)
+    except KeyError as exc:
+        app.logger.error("create_vault misconfigured: missing %s", exc)
+        return render_template_string(
+            _CREATE_VAULT_FORM,
+            error="Vault creation is not configured on this deployment (missing KORENET_API_URL/KORENET_JWT_SECRET)",
+            result=None,
+            vault_name=vault_name,
+        ), 503
+    except Exception as exc:  # noqa: BLE001 — surfaced to the user, not swallowed
+        app.logger.error("create_vault failed for %s: %s", identity.get("email"), exc)
+        return render_template_string(_CREATE_VAULT_FORM, error=str(exc), result=None, vault_name=vault_name), 502
+
+    return render_template_string(_CREATE_VAULT_FORM, error=None, result=result, vault_name=vault_name)
 
 
 @app.route("/health")
