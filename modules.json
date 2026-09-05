@@ -1387,8 +1387,8 @@
     },
     {
         "name":  "korenet-sentinel-worker",
-        "path":  "sentinel/KoreNet.Sentinel.Worker",
-        "dockerfile":  "sentinel/KoreNet.Sentinel.Worker/Dockerfile",
+        "path":  "Sentinel/KoreNet.Sentinel.Worker",
+        "dockerfile":  "Sentinel/KoreNet.Sentinel.Worker/Dockerfile",
         "image":  "korenetsacr.azurecr.io/korenet-sentinel-worker",
         "version":  "7.7.7"
     },
