@@ -2353,7 +2353,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/rb-fnb-4one7-r10m-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'Official FNB letter verification passed (technical reference D3--L-L20260831183753). Fixed treasury vault, nostro account, amount and beneficiary evidence hash; execution still requires signed approval, exact confirmation, PNR, kill-switch, authoritative cleared balance and FNB acknowledgment.',
+    note: 'Official FNB letter verification passed (technical reference VODS6CQX44TQ). Fixed treasury vault, nostro account, amount and beneficiary evidence hash; execution still requires signed approval, exact confirmation, PNR, kill-switch, authoritative cleared balance and FNB acknowledgment.',
   },
   {
     runbookId: FNB_KORE_COLLECTIVE_R25M_RUNBOOK_ID,
