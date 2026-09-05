@@ -1,0 +1,1607 @@
+#!/usr/bin/env python3
+"""OMEGA GAP MATRIX — curated, evidence-linked gap catalogue.
+
+Every entry is traceable to a file that exists in this repository or to a
+previously recorded, independently re-verifiable finding. Entries that were
+remediated are retained with ``state="CLOSED"`` so the matrix records the
+correction rather than quietly dropping it.
+
+Field contract
+--------------
+id            stable gap identifier
+title         one-line statement of the gap
+families      family ids from discover.FAMILIES
+severity      P0 | P1 | P2 | P3 | P4
+state         OPEN | PARTIAL | CLOSED
+claim         what is TRUE (never what is assumed)
+evidence      repository paths / measured facts supporting the claim
+impact        why it matters
+tierCap       highest tier the affected families may reach while this is open
+mode          brownfield action: REUSE|EXTEND|REFACTOR|REPAIR|INTEGRATE|MIGRATE|DEPRECATE|REPLACE|CREATE
+wave          0..7 parallel execution wave
+blockedBy     gap ids that must land first
+complexity    LOW | MEDIUM | HIGH | VERY_HIGH
+risk          risk of performing the remediation itself
+validation    how completion is proven
+owner         HUMAN | ENGINEERING | OPERATOR | EXTERNAL  (who can actually close it)
+"""
+
+from __future__ import annotations
+
+GAPS: list[dict] = [
+
+    # =====================================================================
+    # P0 — CRITICAL. Each of these alone prevents OMEGA FINAL.
+    # =====================================================================
+    {
+        "id": "G-P0-001",
+        "title": "Class-level [AllowAnonymous] on 79 API controllers, including bank, ledger and credit surfaces",
+        "families": ["F02", "F11", "F59", "F70", "F90"],
+        "severity": "P0",
+        "state": "PARTIAL",
+        "claim": "79 of 471 controller files in KoreNet.API/Controllers carry a class-level [AllowAnonymous]; "
+                 "1,679 [AllowAnonymous] occurrences exist across 397 controller files. Settlement reporting and "
+                 "Investec payment/auth endpoints were individually fixed; the class of defect was not.",
+        "evidence": [
+            "KoreNet.API/Controllers/ (471 files; measured 2026-09-05 by Scripts/omega_gap_matrix/verify_p0_claims.py)",
+            "KoreNet.API/Controllers/ApiCompatibilityController.cs, ApoController.cs, BankConnectorController.cs, "
+            "BankOfAmericaController.cs, BankProxyController.cs, BofaTreasuryJournalStubController.cs, "
+            "BondPortalController.cs, CoreLedgerDepositController.cs (class-level, sampled)",
+            "KoreNet.API/Controllers/SettlementReportingController.cs — previously anonymous, now [Authorize]",
+            "KoreNet.API/Controllers/InvestecOpenBankingController.cs — /auth + /payments previously anonymous",
+        ],
+        "impact": "An unauthenticated caller reaching a bank-connector or ledger-deposit surface is an "
+                  "uncontrolled financial execution path. The same shape already produced a chained "
+                  "anonymous-auth -> anonymous-payment defect on the Investec controller.",
+        "tierCap": 2,
+        "mode": "REPAIR",
+        "wave": 1,
+        "blockedBy": [],
+        "complexity": "HIGH",
+        "risk": "Blanket authorization changes can break out-of-repo consumers. Requires per-controller "
+                "posture decision, not a mechanical sweep.",
+        "validation": [
+            "Automated test asserting zero class-level [AllowAnonymous] outside an explicit reviewed allow-list",
+            "Per-controller posture record (public-by-design vs must-authenticate) committed to the repo",
+            "Live probe of each formerly anonymous route returning 401 without credentials",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P0-002",
+        "title": "Production JWT signing secret carried as plaintext env on live workloads",
+        "families": ["F11", "F70", "F72"],
+        "severity": "P0",
+        "state": "OPEN",
+        "claim": "A single JWT signing literal is exposed as a plaintext env value on 15 workloads and duplicated "
+                 "across 36 Secret keys in 10+ namespaces. Reading a pod spec is sufficient to mint valid tokens "
+                 "for the production API.",
+        "evidence": [
+            "Recorded finding: CRITICAL-jwt-signing-secret-plaintext-and-duplicate-crons (measured 2026-08-14)",
+            "default/korenet-api carries KORENET_JWT_SECRET as plaintext env AND via korenet-secrets refs",
+            "korenet_infrastructure/api/app.py — KORENET_JWT_SECRET is the signing var",
+        ],
+        "impact": "Authentication bypass for the production API. Secret-store indirection provides no protection "
+                  "while the same value is in the pod spec.",
+        "tierCap": 2,
+        "mode": "REPAIR",
+        "wave": 1,
+        "blockedBy": [],
+        "complexity": "HIGH",
+        "risk": "Rotation invalidates all live sessions across 15 workloads and 36 secret keys; must be a planned, "
+                "gated, coordinated operation, not an ad-hoc secret update.",
+        "validation": [
+            "Zero plaintext signing-secret env values in any workload spec (and in the manifests that produce them)",
+            "Single Key Vault-backed source with Workload Identity projection",
+            "Old token rejected / new token accepted, verified by an operator",
+        ],
+        "owner": "OPERATOR",
+    },
+    {
+        "id": "G-P0-003",
+        "title": "50 live workloads serve a fabricated HTTP 200 health response on every path",
+        "families": ["F76", "F77", "F02"],
+        "severity": "P0",
+        "state": "PARTIAL",
+        "claim": "Deployments run a base64 socket responder that answers every request with 200 {\"status\":\"ok\"} "
+                 "without reading the path. 50 pure spoofers plus 2 mixed. 18 with genuinely no implementation were "
+                 "converted to an honest 503; the remainder were not.",
+        "evidence": [
+            "Recorded finding: CRITICAL-fake-health-responder-52-workloads (proof by port-forward, 2026-07-28)",
+            "_scan_health_spoof.py, _health_spoof_report.json, _spoof_blast_radius.py (repo root)",
+            "charts/balkc-ledger/Dockerfile, charts/carbon-credits/Dockerfile — `|| true` stub-image factory",
+            "Remediated example: korenet-ledgertruth now serves 48 real routes (2026-09-03)",
+        ],
+        "impact": "Every uptime, SLA and monitoring signal derived from these workloads is meaningless. "
+                  "Any go-live readiness verdict computed from them is unsound.",
+        "tierCap": 3,
+        "mode": "REPAIR",
+        "wave": 0,
+        "blockedBy": [],
+        "complexity": "HIGH",
+        "risk": "44 of these are on live public hostnames. Blanket removal is a multi-host outage, not a cleanup.",
+        "validation": [
+            "Zero deployments with a `command:` socket-responder payload",
+            "Each host returns a distinguishable response for /health vs an unknown path",
+            "Readiness probes present and meaningful on every de-spoofed workload",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P0-004",
+        "title": "jpm-callback.korenet.cloud acknowledges and discards inbound bank callbacks",
+        "families": ["F59", "F60", "F64", "F92"],
+        "severity": "P0",
+        "state": "OPEN",
+        "claim": "default/kore-jpm-callback-unifier (3 replicas, public host) returns 200 {\"status\":\"ok\"} to "
+                 "POST / , /api/v1/callback and /jpm/payment-status while discarding the request body entirely.",
+        "evidence": [
+            "Recorded finding: CRITICAL-fake-health-responder-52-workloads, section 'MOST SEVERE' (verified by POST)",
+            "KoreNet.JPM.Totality/kore-jpm-callback-unifier — real implementation exists and builds clean",
+        ],
+        "impact": "External-counterparty financial data loss masked by a 200. Payment/settlement callbacks from a "
+                  "counterparty bank are being ACKed as received and dropped.",
+        "tierCap": 2,
+        "mode": "REPAIR",
+        "wave": 0,
+        "blockedBy": ["G-P0-003"],
+        "complexity": "MEDIUM",
+        "risk": "Deploying a live bank-callback processor is a real change to an external counterparty path.",
+        "validation": [
+            "Callback payload persisted and retrievable by correlation id",
+            "Malformed payload dead-lettered, never 200-ACKed",
+            "Counterparty-visible acknowledgement matches internal persistence",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P0-005",
+        "title": "settlement.payment and settlement.bank_ack have no producer — zero rows ever written",
+        "families": ["F64", "F65", "F91"],
+        "severity": "P0",
+        "state": "PARTIAL",
+        "claim": "Both tables exist with DbSets on FabricDbContext and hold 0 rows. The FNB ack store was moved to "
+                 "the ledger; the Standard Bank twin remains an in-memory ConcurrentDictionary.",
+        "evidence": [
+            "Recorded finding: settlement-payment-tables-empty-no-producer (verified live 2026-09-04)",
+            "FnbIso20022LedgerAckStore (writes settlement.payment + bank_ack)",
+            "StandardBankIso20022AckStore — still ConcurrentDictionary",
+        ],
+        "impact": "Acknowledgements do not survive a pod restart and are invisible outside KoreNet.API. "
+                  "The reconciler reporting scanned:0 is correct behaviour against an empty table, not a bug.",
+        "tierCap": 3,
+        "mode": "EXTEND",
+        "wave": 2,
+        "blockedBy": [],
+        "complexity": "MEDIUM",
+        "risk": "Ack rows for unknown UETRs must create a payment row in ACK_RECEIVED_UNMATCHED rather than "
+                "being discarded; discarding an ack is worse than the current gap.",
+        "validation": [
+            "Standard Bank ack persisted to settlement.bank_ack with an FK-valid payment row",
+            "Ack survives pod restart and is queryable via the reconciler",
+            "Unmatched ack produces ACK_RECEIVED_UNMATCHED, never a silent drop",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P0-006",
+        "title": "nostro_accounts balances are seeded placeholders presented as reconciled",
+        "families": ["F66", "F38", "F65", "F91"],
+        "severity": "P0",
+        "state": "OPEN",
+        "claim": "Of 408 nostro rows, 374 carry placeholder account numbers that encode their own balance "
+                 "(WF-SPV-40B-USD-001). 396 have is_reconciled=true set within one second of created_at. "
+                 "Account numbers are duplicated 7-9 times, each copy carrying the full balance.",
+        "evidence": [
+            "Recorded finding: nostro-balances-are-seeded-placeholders (verified live 2026-09-05, korenet_fabric)",
+            "Tools/seed_nostro_and_payments.py — the seeding source",
+            "config/accounts/_bank_accounts_*.yaml — 6 files carry `treasury_stub: confirm account with bank ops` "
+            "(verified present 2026-09-05)",
+        ],
+        "impact": "Any dashboard, SITREP or liquidity view summing nostro current_balance reports fiction and "
+                  "double-counts duplicates. A payment sourced from such a row has no funding.",
+        "tierCap": 2,
+        "mode": "REPAIR",
+        "wave": 2,
+        "blockedBy": [],
+        "complexity": "MEDIUM",
+        "risk": "Correcting the flag will drop reported liquidity to near zero; that is the correct outcome and "
+                "must be communicated before it surprises a downstream consumer.",
+        "validation": [
+            "is_reconciled derivable only from a bank-originated statement line",
+            "Placeholder-format account numbers rejected at write time",
+            "Duplicate account numbers de-duplicated or explicitly modelled so sums cannot double-count",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P0-007",
+        "title": "No statement table exists — nothing has ever been reconciled against a bank statement",
+        "families": ["F65", "F59", "F91"],
+        "severity": "P0",
+        "state": "OPEN",
+        "claim": "korenet_fabric contains no BankStatements, BankTransactions, StatementLines or bank_statements "
+                 "table. Every is_reconciled flag in the estate is therefore self-asserted.",
+        "evidence": [
+            "Recorded finding: vault-balances-are-not-bank-funds (verified live 2026-09-04)",
+            "korenet_infrastructure/banking_rails/bank_ledger_ingestion.py — ingestion is faithful but has no "
+            "live source feeding it",
+        ],
+        "impact": "Reconciliation is structurally impossible. This is the single largest blocker to any "
+                  "evidence-based financial assertion.",
+        "tierCap": 2,
+        "mode": "CREATE",
+        "wave": 2,
+        "blockedBy": [],
+        "complexity": "HIGH",
+        "risk": "Introducing a statement store without a real feed creates another self-asserted surface.",
+        "validation": [
+            "Statement lines ingested from a real bank channel with provenance (source, channel, message type)",
+            "Reconciliation match rate reported against statement lines, not internal rows",
+            "Zero reconciliation flags settable without a matching statement line",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P0-008",
+        "title": "Internal vault balances (USD 3.77 quadrillion) are presented alongside bank state",
+        "families": ["F05", "F38", "F39", "F91"],
+        "severity": "P0",
+        "state": "OPEN",
+        "claim": "public.\"Vaults\" holds internal entries totalling ~USD 3.77 quadrillion across 82 USD vaults, "
+                 "plus EUR 2.03tn and ZAR 1.6tn. linked_bank_accounts contains two ZAR rows created 0.5s apart "
+                 "totalling 1.5tn with linked_by='unknown'.",
+        "evidence": [
+            "Recorded finding: vault-balances-are-not-bank-funds (measured 2026-09-04)",
+            "deliverables/bank-onboarding/2026-08-26/SAMPLE_BANK_PERMISSION_VAULT_COMMON_ACCOUNT_SUBLEDGER_20260826.md "
+            "§3-§9 — the estate's own document states a subledger must not establish an independent "
+            "balance and confers no payment authority",
+        ],
+        "impact": "Treating a vault row as spendable converts an internal ledger entry into a real payment "
+                  "instruction. Attribution is one-directional: bank money may be attributed to a vault; a vault "
+                  "row can never become bank money.",
+        "tierCap": 2,
+        "mode": "REPAIR",
+        "wave": 2,
+        "blockedBy": ["G-P0-007"],
+        "complexity": "HIGH",
+        "risk": "Any UI or API that currently sums vault balances will change materially.",
+        "validation": [
+            "Vault balance and bank-confirmed balance are separate, non-summable fields everywhere they surface",
+            "No payment path can select a vault-only balance as a funding source",
+            "Subledger constraints from the permission document enforced in code",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P0-009",
+        "title": "Payment/settlement state has no single source of truth (6+ divergent stores)",
+        "families": ["F64", "F65", "F91", "F55"],
+        "severity": "P0",
+        "state": "PARTIAL",
+        "claim": "1,184 distinct UETRs span settlement_transactions (1084), public.transactions (851), "
+                 "ledger_finality.transactions (844), rail_sync_ledger (507), transaction_legs (491) and "
+                 "payments_sa.transactions (234). Only 145 (12%) appear in all four populated txn stores; "
+                 "470 (40%) appear in exactly one. A read-only convergence reporter exists; no canonical "
+                 "store is enforced.",
+        "evidence": [
+            "Recorded finding: payments-source-of-truth-fragmentation (verified live 2026-07-20)",
+            "korenet_infrastructure/reconciliation/payments_convergence.py — reporter only, no write-back",
+            "korenet_infrastructure/services/ledger_fabric.py — in-memory dict, float money",
+        ],
+        "impact": "No store can answer 'what is the state of this payment'. Forty percent of payment records are "
+                  "orphaned in a single store.",
+        "tierCap": 2,
+        "mode": "REFACTOR",
+        "wave": 2,
+        "blockedBy": [],
+        "complexity": "VERY_HIGH",
+        "risk": "Selecting the money record-of-truth is an owner decision, not an engineering one.",
+        "validation": [
+            "Named canonical store with every other store projecting into or reconciling against it",
+            "Orphan rate reported and trending to zero",
+            "Drift published to korenet-settlement-errors with correlationId",
+        ],
+        "owner": "HUMAN",
+    },
+    {
+        "id": "G-P0-010",
+        "title": "Bank rail credentials are placeholders — only Standard Bank H2H is provisioned",
+        "families": ["F59", "F60", "F86"],
+        "severity": "P0",
+        "state": "OPEN",
+        "claim": "FNB-CLIENT-ID and FNB-CLIENT-SECRET are byte-identical to each other (10 chars, no digits, "
+                 "created 3s apart); Capitec's pair matches the same value. Standard Bank production Open Banking "
+                 "credentials are likewise identical. Only Standard Bank H2H has distinct, digit-bearing "
+                 "credentials (35 / 64 / 22).",
+        "evidence": [
+            "Recorded finding: fnb-rail-credentials-are-placeholders (verified 2026-09-04, hash comparison only)",
+            "Recorded finding: standard-bank-rails-credential-state",
+            "services/fnb-edge — returns 503 transportConfigured:false, which is correct fail-closed behaviour",
+            "korenet_infrastructure/banking_rails/ — connectors fail-gate rather than fabricate",
+        ],
+        "impact": "No FNB or Capitec rail can authenticate. Presence of a secret name in Key Vault is not evidence "
+                  "of a usable rail. Wiring the placeholders in would turn an honest 503 into a false green.",
+        "tierCap": 3,
+        "mode": "EXTERNAL_DEPENDENCY",
+        "wave": 3,
+        "blockedBy": [],
+        "complexity": "LOW",
+        "risk": "Generating a transport certificate without bank-side registration produces a false green: "
+                "readiness passes while the TLS handshake still fails at the bank.",
+        "validation": [
+            "Credential-shape assertion in code: client id must not equal client secret",
+            "Live authenticated call to the bank returning a bank-issued reference",
+            "Rail marked live only after a bank-originated acknowledgement",
+        ],
+        "owner": "EXTERNAL",
+    },
+    {
+        "id": "G-P0-011",
+        "title": "No reachable issuing CA — the SuperAdmin Universal CA private key is not in the estate",
+        "families": ["F72", "F70", "F75", "F73"],
+        "severity": "P0",
+        "state": "PARTIAL",
+        "claim": "The CA private key for CN=KoreNet SuperAdmin Universal CA is absent from Key Vault, Kubernetes, "
+                 "cert-manager (no issuer has spec.ca), the working tree and git history. A replacement G3 CA was "
+                 "created and is Ready, but no ingress trusts it: G3 is not in the korenet-client-mtls bundle.",
+        "evidence": [
+            "Recorded finding: korenet-pki-no-reachable-issuing-ca (measured 2026-08-02)",
+            "Infrastructure/k8s/pki/ — G3 bootstrap + CA clusterissuer, applied and Ready",
+            "39 ingresses enforce auth-tls-verify-client:on against korenet-client-mtls",
+        ],
+        "impact": "No KoreNet mTLS certificate can be issued or revoked today. Revocation being impossible is the "
+                  "more serious half of this.",
+        "tierCap": 3,
+        "mode": "EXTEND",
+        "wave": 1,
+        "blockedBy": [],
+        "complexity": "HIGH",
+        "risk": "Appending G3 to the trust bundle grants any G3-issued certificate access to all 39 mTLS ingresses "
+                "simultaneously — an authority grant, not a technical step.",
+        "validation": [
+            "Two-tier root/intermediate with the root non-exportable in KV Premium or a Managed HSM",
+            "Documented, exercised revocation path",
+            "Trust bundle carries the root so re-parenting the intermediate needs no bundle swap",
+        ],
+        "owner": "HUMAN",
+    },
+    {
+        "id": "G-P0-012",
+        "title": "Key Vault audit logging absent on all 21 vaults",
+        "families": ["F70", "F72", "F95", "F13"],
+        "severity": "P0",
+        "state": "OPEN",
+        "claim": "az monitor diagnostic-settings list returns [] for all 21 Key Vaults in the subscription, "
+                 "including koreconfigsa (746 secrets, bank credentials) and the six per-bank edge vaults. "
+                 "55 Log Analytics workspaces exist; nothing was ever wired to them.",
+        "evidence": [
+            "Recorded finding: keyvault-audit-logging-absent (measured 2026-08-02)",
+        ],
+        "impact": "The question 'which principal read this bank credential, and when' cannot be answered. "
+                  "Data-plane secret reads are not in the Activity Log. This blocks any evidence-based decision "
+                  "to narrow a vault role assignment and contradicts the estate's own auditability doctrine.",
+        "tierCap": 4,
+        "mode": "CREATE",
+        "wave": 1,
+        "blockedBy": [],
+        "complexity": "LOW",
+        "risk": "Log ingestion cost across 21 vaults should be sized before enabling.",
+        "validation": [
+            "AuditEvent diagnostic setting present on every vault, declared as IaC in-repo",
+            "A test secret read appears in the workspace",
+        ],
+        "owner": "OPERATOR",
+    },
+    {
+        "id": "G-P0-013",
+        "title": "Leaked ops token still live under three unrotated key names",
+        "families": ["F70", "F72", "F100"],
+        "severity": "P0",
+        "state": "OPEN",
+        "claim": "The 64-char ops token that SENTINEL_BEARER was rotated away from was reused verbatim for "
+                 "JWT_BEARER (korenet-copilot), PnrEmergencyPayroll__ApiBearer (x3) and CRM_API_KEY (x2). "
+                 "SENTINEL_BEARER itself was rotated; the siblings were not.",
+        "evidence": [
+            "Recorded finding: pnr-ops-auth-leaked-token-shared-keys (verified by hash comparison 2026-08-02)",
+            "_run_sovereign_stack.py — source literal scrubbed; value remains in git history",
+        ],
+        "impact": "The compromised token remains valid on the PNR/Sentinel ops auth path. Rotating one key name "
+                  "did not scrub the value.",
+        "tierCap": 3,
+        "mode": "REPAIR",
+        "wave": 1,
+        "blockedBy": [],
+        "complexity": "LOW",
+        "risk": "korenet-copilot/pnr-ops-auth[JWT_BEARER] must become a valid PNR JWT, not another opaque token, "
+                "or the executor bootstrap rollout stays 401.",
+        "validation": [
+            "No two logical secrets share a value (hash comparison, values never printed)",
+            "Old token rejected on the PNR endpoint",
+        ],
+        "owner": "OPERATOR",
+    },
+    {
+        "id": "G-P0-014",
+        "title": "Tenant welcome packs with credentials were downloadable without authentication",
+        "families": ["F94", "F70", "F88"],
+        "severity": "P0",
+        "state": "PARTIAL",
+        "claim": "GET /packs/{tenant_id}/download had no auth check and served a ZIP containing client_id, "
+                 "client_secret, an HS256 JWT secret, a minted bearer and a PFX passphrase. Log Analytics shows "
+                 "74 successful downloads from 73 distinct external IPs in a 7-day window across 10 tenants "
+                 "including a live partner and a central bank. A session-scoped fix exists locally; it is not deployed.",
+        "evidence": [
+            "Recorded finding: portal-packs-unauth-credential-exposure (2026-08-11)",
+            "korenet_portal/app/main.py",
+            "The referenced exposure evidence directory is NOT present in this working tree — `evidence/` "
+            "exists but contains no pack-download-exposure folder. The Log Analytics query is the "
+            "reproducible source; the exported evidence must be re-located or re-exported before it can "
+            "be relied on for the counterparty notification.",
+        ],
+        "impact": "A leaked pack grants a full portal session as that tenant, reaching vault pairing, NCD issuance, "
+                  "settlements and secret rotation. An attacker could rotate the tenant's own secrets.",
+        "tierCap": 2,
+        "mode": "REPAIR",
+        "wave": 0,
+        "blockedBy": [],
+        "complexity": "MEDIUM",
+        "risk": "require_tenant is insufficient: current_tenant() falls back to the Host header, so a visitor to a "
+                "tenant subdomain resolves as that tenant. Credential endpoints must check the session directly.",
+        "validation": [
+            "Anonymous download returns 404 (not 403, to prevent enumeration)",
+            "All 151 pack credential sets rotated, not only the 10 confirmed downloaded",
+            "Affected counterparties notified through the legal/compliance path",
+        ],
+        "owner": "HUMAN",
+    },
+    {
+        "id": "G-P0-015",
+        "title": "Committed private keys and credential material remain compromised in pushed history",
+        "families": ["F70", "F72"],
+        "severity": "P0",
+        "state": "PARTIAL",
+        "claim": "35 private keys (.key/.pfx/.p12) plus 9 .pem keys were committed and pushed. They have been "
+                 "untracked and .gitignore corrected, but untracking is not history removal and rotation has not "
+                 "been performed. A .b64 wrapper (shaun.pfx.b64) bypasses every key-material ignore pattern.",
+        "evidence": [
+            "Recorded finding: private-keys-committed-rotation-required",
+            "korenet_portal/packs_meta/*/CREDENTIALS.txt — client_secret + HS256 JWT secret committed",
+            "Detector: git ls-files '*.b64'",
+        ],
+        "impact": "Every committed key is compromised regardless of the untracking. Mitigating factor: the five "
+                  "leaked superadmin certs are self-signed and chain to nothing in the live trust bundle, so they "
+                  "grant no mTLS access today.",
+        "tierCap": 3,
+        "mode": "REPAIR",
+        "wave": 1,
+        "blockedBy": ["G-P0-011"],
+        "complexity": "HIGH",
+        "risk": "History purge rewrites a shared branch and breaks every clone; force-push is human-coordinated only.",
+        "validation": [
+            "Every key rotated and reissued as a Key Vault secret surfaced via Workload Identity",
+            "*.b64 added to .gitignore; git ls-files '*.b64' returns nothing sensitive",
+            "BTC mainnet WIF assessed for funds, swept if funded, then rotated",
+        ],
+        "owner": "HUMAN",
+    },
+    {
+        "id": "G-P0-016",
+        "title": "Fabricated write endpoints assert financial outcomes while performing no work",
+        "families": ["F94", "F10", "F58"],
+        "severity": "P0",
+        "state": "OPEN",
+        "claim": "An AST-based audit found 8 handlers returning success-shaped payloads with no downstream call. "
+                 "The worst mints a plausible EVM transaction hash and a fake escrow contract address inside a "
+                 "verification portal.",
+        "evidence": [
+            "Scripts/audit_fabricated_write_endpoints.py (read-only, AST-based; verified present 2026-09-05)",
+            "services/superadmin-dashboard/app.py — /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade",
+            "services/verification-portal/app.py:3112 — /api/transfer/crypto mints 0x<uuid4> as a tx hash",
+        ],
+        "impact": "A verification portal fabricating transaction hashes is the most direct contradiction of the "
+                  "estate's purpose.",
+        "tierCap": 2,
+        "mode": "REPAIR",
+        "wave": 0,
+        "blockedBy": [],
+        "complexity": "MEDIUM",
+        "risk": "The LIVE superadmin-dashboard image returns an honest 403 GATED for these three routes while the "
+                "REPO source returns fabricated success. Deploying repo to live would be a regression. The running "
+                "console is unsourced — it exists in no repository clone.",
+        "validation": [
+            "Every flagged handler either performs the real call or returns a fail-closed error",
+            "Audit script wired into CI with a baseline that only shrinks",
+            "Live and repo behaviour reconciled, with the running image's source recovered or replaced",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P0-017",
+        "title": "Fabricated financial proof artifacts (~433) remain in the repository",
+        "families": ["F95", "F13", "F96", "F64"],
+        "severity": "P0",
+        "state": "PARTIAL",
+        "claim": "12 bank-issued proof-of-payment files, 421 blackscreen proof-of-reserves/funds files and 3 balance "
+                 "screenshots name real individuals, banks and account numbers with amounts into the trillions. "
+                 "The generator black_screen_capture_service.py computed balances as amount*10/9/2/3 with hardcoded "
+                 "VERIFIED/CLEARED; it is now fail-closed. A fail-closed custody guard covers 56 of 61 generators.",
+        "evidence": [
+            "black_screen_capture_service.py — now raises FabricationProhibitedError (verified present 2026-09-05)",
+            "services/shared/custody_registration_guard.py, services/shared/bank_acknowledgement_guard.py",
+            "tests/test_no_fabricated_bank_acknowledgements.py — repo-wide regression, baseline only shrinks",
+        ],
+        "impact": "The artifacts are evidence of a control failure and must be preserved as such, never distributed. "
+                  "Six unremediated acknowledgement scripts remain (all currently uncompilable).",
+        "tierCap": 3,
+        "mode": "REPAIR",
+        "wave": 0,
+        "blockedBy": [],
+        "complexity": "MEDIUM",
+        "risk": "Deleting artifacts destroys audit evidence. Quarantine, do not purge.",
+        "validation": [
+            "Zero ungated proof emitters (custody + acknowledgement guards)",
+            "Artifacts quarantined under legal review, distribution blocked",
+            "Six remaining unremediated scripts resolved by owner decision",
+        ],
+        "owner": "HUMAN",
+    },
+    {
+        "id": "G-P0-018",
+        "title": "Self-generated authority artifacts assert third-party issuance",
+        "families": ["F97", "F99", "F96", "F87"],
+        "severity": "P0",
+        "state": "OPEN",
+        "claim": "issue_card_issuing_licenses.py fabricates Visa/Mastercard/Amex/UnionPay/Discover licences: "
+                 "authority is a hardcoded dict string, identifiers are secrets.token_hex(), and the signature is "
+                 "a keyless sha256 of the document itself. issue_ap_numbers_and_swift_bic.py mints ASN 400001 and "
+                 "SWIFT BIC KOREZAMIXXX with uuid4 registry references. RDAP shows the claimed IP range "
+                 "196.43.128.0/17 belongs to RENU/Makerere University, Uganda.",
+        "evidence": [
+            "issue_card_issuing_licenses.py, issue_ap_numbers_and_swift_bic.py (repo root)",
+            "_full_ncd_registry.json — sovereign_certified:true x960, a self-asserted boolean",
+            "apollo_ndiritu_bank_officer_appointment_*.json — sanctions_screening CLEARED with no provider called",
+        ],
+        "impact": "Broadcasting these impersonates the named authority. Asserting a cleared sanctions screening "
+                  "that never ran is an AML matter, not a documentation gap. A keyless self-hash is not a signature.",
+        "tierCap": 2,
+        "mode": "DEPRECATE",
+        "wave": 0,
+        "blockedBy": [],
+        "complexity": "LOW",
+        "risk": "These artifacts may already have been shared externally; scope assessment is a legal question.",
+        "validation": [
+            "Generators removed or hard-gated behind verified issuer-side references",
+            "Every authority claim traceable to an issuer-verifiable register entry",
+            "Legal assessment of prior distribution",
+        ],
+        "owner": "HUMAN",
+    },
+    {
+        "id": "G-P0-019",
+        "title": "Fabricated ABOR BIC family contaminated authoritative bank-profile tables",
+        "families": ["F59", "F62", "F91"],
+        "severity": "P0",
+        "state": "CLOSED",
+        "claim": "~70 BIC tokens containing 'ABOR' were fabricated; 94 live database rows across 6 columns were "
+                 "corrected against verified genuine BICs, with each update bound to both the bad BIC and the "
+                 "expected bank name. A post-scan of all 61 BIC/SWIFT columns returned no residual.",
+        "evidence": [
+            "Recorded finding: fabricated-abor-bic-family (2026-09-05)",
+            "Common.Fabric/SettlementTruth/GlobalUetrSyncService.cs — source of truth for AE bank BICs",
+            "Tools/seed_nostro_and_payments.py — root cause of the seeded rows",
+        ],
+        "impact": "Closed. Retained because it also fixed a silent last-wins dictionary-key collision that made "
+                  "Barclays Africa, Barclays UK, Standard Chartered HK and ABSA unreachable in routing.",
+        "tierCap": 14,
+        "mode": "REUSE",
+        "wave": 0,
+        "blockedBy": [],
+        "complexity": "LOW",
+        "risk": "None outstanding. Historical payment artifacts deliberately left unmodified — rewriting them "
+                "would falsify evidence.",
+        "validation": ["Substring test for 'ABOR' across all BIC columns returns zero"],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P0-020",
+        "title": "KRPT trigger registry is empty in production — zero triggers active",
+        "families": ["F21", "F20", "F98"],
+        "severity": "P0",
+        "state": "OPEN",
+        "claim": "The live status endpoint reports tiersConfigured:0, triggersConfigured:0. The krpt_triggers table "
+                 "exists with 0 rows and no sync path from any YAML registry. ConfigMaps are correct and present; "
+                 "the mount path and SENTINEL_CONFIG_PATH disagree, so both read paths are empty.",
+        "evidence": [
+            "Recorded finding: krpt-triggers-inventory-and-activation-defect (verified live 2026-09-05)",
+            "config/krpt/triggers.yaml — 8 escalation triggers, flat format (verified present 2026-09-05)",
+            "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs — derives the "
+            "KRPT path from the sentinel config path's parent",
+            "Sentinel.Escalation.Module/Config/SentinelConfigLoader.cs — second copy of the same loader",
+            "config/banks/*.yaml — 13 distinct krptTriggers across 39 files with no runtime consumer",
+        ],
+        "impact": "The risk and escalation control plane is declaratively configured but has never fired. "
+                  "Per-bank AML/velocity/sanctions triggers are documentation, not controls.",
+        "tierCap": 3,
+        "mode": "REPAIR",
+        "wave": 1,
+        "blockedBy": [],
+        "complexity": "LOW",
+        "risk": "Registering Omega-family triggers would match and then fail in the state machine, which accepts "
+                "only ENTER_TIER, CLOSE_CASE, PREP_TIER5_REGULATORY_PACK and MARK_READY_FOR_SUBMISSION.",
+        "validation": [
+            "triggersConfigured > 0 on the live status endpoint",
+            "A synthetic event traverses trigger -> state machine -> audited outcome",
+            "Per-bank krptTriggers either wired to a consumer or explicitly marked declarative",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P0-021",
+        "title": "Agents assert governance and verification they cannot support",
+        "families": ["F79", "F12", "F100"],
+        "severity": "P0",
+        "state": "OPEN",
+        "claim": "Agents state compliance and fact in the same confident register whether the claim is verified, "
+                 "remembered, inferred or invented. Documented instances include asserting PNR was not armed when "
+                 "it was, and implying the cluster was ungoverned when enforcement was deployed and working. "
+                 "None tripped a gate, because gates cover actions and these were assertions.",
+        "evidence": [
+            "Recorded finding: TOP-nonconformance-agents-asserting-false-governance (2026-08-01)",
+            "docs/runbooks/tools/golive_readiness_check.py — the independent-verifier model to replicate",
+            "docs/governance/agent-authority-tiers.md (verified present 2026-09-05)",
+        ],
+        "impact": "Humans hold all authority, so corrupting the human's decision input defeats the control model. "
+                  "In audit terms this is a false attestation. It is self-concealing and scales with the fleet.",
+        "tierCap": 3,
+        "mode": "CREATE",
+        "wave": 5,
+        "blockedBy": [],
+        "complexity": "HIGH",
+        "risk": "Adding prompt text that says 'do not overstate' is the same class of non-control that just failed. "
+                "Only structural fixes count.",
+        "validation": [
+            "verified | asserted | unverifiable is a protocol field, not prose",
+            "Gateway strips or blocks compliance claims lacking machine provenance",
+            "Agent reports a loaded-corpus hash the gateway can check",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P0-022",
+        "title": "Governance records that agents are instructed to read are untracked in git",
+        "families": ["F100", "F12", "F95"],
+        "severity": "P0",
+        "state": "OPEN",
+        "claim": "17 of 25 files in docs/runbooks/registration/ are untracked, including the canonical boundary "
+                 "packet AGENTS.md instructs every agent to read, plus QUORUM_REQUEST_*, "
+                 "ATTESTATION_SIGN_REQUEST_* and WITNESS_DECISION_LOG_*.",
+        "evidence": [
+            "Recorded finding: active-governance-model, section 2026-08-01",
+            "AGENTS.md — references docs/runbooks/registration/korenet_agent_staff_file_location_and_boundary_packet.json",
+        ],
+        "impact": "The evidence chain for authority decisions exists on one workstation. A fresh clone cannot see it, "
+                  "so an agent that cannot resolve its governance is operating ungoverned.",
+        "tierCap": 4,
+        "mode": "REPAIR",
+        "wave": 5,
+        "blockedBy": [],
+        "complexity": "LOW",
+        "risk": "Registration is human-gated; agents must not mass-commit governance records unilaterally.",
+        "validation": [
+            "Every referenced governance record resolvable from a clean clone",
+            "Agent fails closed and reports when governance cannot be resolved",
+        ],
+        "owner": "HUMAN",
+    },
+
+    # =====================================================================
+    # P1 — HIGH. Blocks PRODUCTION / SOVEREIGN tiers.
+    # =====================================================================
+    {
+        "id": "G-P1-001",
+        "title": "Vault reservation is not wired into the direct ISO 20022 bank controllers",
+        "families": ["F05", "F60", "F64"],
+        "severity": "P1",
+        "state": "PARTIAL",
+        "claim": "TreasuryReservationService is a correct two-phase service (SELECT FOR UPDATE, idempotent on "
+                 "(IdempotencyKey, RequestHash), TTL expiry). It is called by TreasuryReservationsController, "
+                 "TreasuryWebhookController and SettlementRelayService (Prepare+Commit, verified 2026-09-05). "
+                 "It is not called from the FNB / Standard Bank / ABN AMRO dispatch paths.",
+        "evidence": [
+            "KoreNet.API/Services/TreasuryReservationService.cs",
+            "KoreNet.API/Services/SettlementRelayService.cs:193-194 — PrepareReservationAsync + CommitReservationAsync",
+            "Measured 2026-09-05 by Scripts/omega_gap_matrix/verify_p0_claims.py",
+        ],
+        "impact": "A dispatched instruction on the direct bank paths reserves nothing, so funds can be committed "
+                  "twice against the same balance.",
+        "tierCap": 4,
+        "mode": "INTEGRATE",
+        "wave": 2,
+        "blockedBy": ["G-P0-009"],
+        "complexity": "MEDIUM",
+        "risk": "DefaultTtl is 15 minutes; a bank ack can take days. Using the default on a payment reservation "
+                "would release funds while the payment is in flight. Pass an explicit long TTL.",
+        "validation": [
+            "Dispatch path fails closed on InsufficientFunds / ReservationConflict",
+            "Commit on pacs.002 ACCC, Release on RJCT",
+            "Reserved balance non-zero for in-flight payments",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P1-002",
+        "title": "27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable",
+        "families": ["F77", "F65", "F100"],
+        "severity": "P1",
+        "state": "OPEN",
+        "claim": "pay-recon-reconciliation is suspend=true in default but suspend=false in korenetprod and has been "
+                 "succeeding every 15 minutes for about a month, POSTing a mutating reconcile call. Its command ends "
+                 "in `|| true`, so the Job reports success regardless of the result. 27 CronJobs are duplicated, "
+                 "all unsuspended, firing at identical timestamps — including credit settlement, credit reconciler "
+                 "and ledger monitor.",
+        "evidence": ["Recorded finding: CRITICAL-jwt-signing-secret-plaintext-and-duplicate-crons (2026-08-14)"],
+        "impact": "A deliberate operator control was silently defeated by a duplicate namespace, and the success "
+                  "signal is meaningless. Financial jobs are double-firing.",
+        "tierCap": 4,
+        "mode": "REPAIR",
+        "wave": 4,
+        "blockedBy": [],
+        "complexity": "MEDIUM",
+        "risk": "A registered runbook exists but is not executable: the executor keeps a hardcoded registry and "
+                "requires an image rebuild + rollout before any new runbook can run.",
+        "validation": [
+            "One owner namespace per scheduled financial job",
+            "No `|| true` on any job that reports success",
+            "Suspend state consistent across namespaces",
+        ],
+        "owner": "OPERATOR",
+    },
+    {
+        "id": "G-P1-003",
+        "title": "Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella",
+        "families": ["F100", "F02", "F89"],
+        "severity": "P1",
+        "state": "PARTIAL",
+        "claim": "Namespace korenet holds 216 deployed Helm releases: one real umbrella plus 215 standalone. "
+                 "103 verified strays run stub images while a healthy korenet-akskoreneet sibling exists. "
+                 "102 of the 103 stray Services are live nginx ingress backends, so uninstalling them takes "
+                 "roughly 100 routes to 503. Push-triggered catalogue workflows that re-sprayed them have been "
+                 "gated to manual dispatch.",
+        "evidence": [
+            "Recorded finding: stub-image-7.7.7-crashloopers, STRAY UNINSTALL ANALYSIS 2026-07-16",
+            ".github/workflows/ — 171 workflow files (measured 2026-09-05)",
+            "_stray_cleanup_owner_approval.ps1 (repo root scratch)",
+        ],
+        "impact": "Two conflicting deploy paths manage the same services. Chart fixes merged to main do not take "
+                  "effect because the ArgoCD targetRevision is a pinned commit, not a branch.",
+        "tierCap": 4,
+        "mode": "MIGRATE",
+        "wave": 4,
+        "blockedBy": ["G-P0-003"],
+        "complexity": "VERY_HIGH",
+        "risk": "Blind bulk uninstall is a ~100-route outage. Repointing to siblings is also unsafe: sibling "
+                "Services frequently have zero endpoints due to selector/readiness mismatches.",
+        "validation": [
+            "One owner per hostname; zero duplicate ingress claims",
+            "Every Service has endpoints matching a Ready Deployment",
+            "ArgoCD targetRevision advances by a reviewed, owner-gated release process",
+        ],
+        "owner": "HUMAN",
+    },
+    {
+        "id": "G-P1-004",
+        "title": "Runbook registration does not imply an executable handler",
+        "families": ["F93", "F100"],
+        "severity": "P1",
+        "state": "PARTIAL",
+        "claim": "A runbook id present in runbooks_listRegistered proves nothing about whether a handler exists. "
+                 "RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001 was registered executable:true with "
+                 "implementationStatus READY while its script, spec and tests were absent from both the repo and "
+                 "the live image; it was later demoted to inert. The executor keeps a hardcoded registry array, so "
+                 "dropping a YAML into config/runbooks/ is not sufficient.",
+        "evidence": [
+            "Tools/runbook-executor/src/index.ts (verified present 2026-09-05)",
+            "Recorded finding: standard-bank-rails-credential-state, 'ONLY THE REGISTRATION LANDED'",
+        ],
+        "impact": "An operator can burn a full signed-envelope plus PNR plus confirmation-phrase cycle on a runbook "
+                  "that cannot run. It fails closed, but the control surface is misleading.",
+        "tierCap": 5,
+        "mode": "REFACTOR",
+        "wave": 5,
+        "blockedBy": [],
+        "complexity": "MEDIUM",
+        "risk": "Executor changes are financial-gating changes and are never auto-merged.",
+        "validation": [
+            "CI asserts every executable:true runbook has a handler present in the repo AND in the built image",
+            "Registry derived from the spec directory rather than hand-maintained",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P1-005",
+        "title": "Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override",
+        "families": ["F100", "F12", "F20"],
+        "severity": "P1",
+        "state": "OPEN",
+        "claim": "PnrShadowAttestationValidator reads static configuration only; it does not measure a real "
+                 "rehearsal. Arming can proceed via ConfirmShadowAttestation=true, and history shows the override "
+                 "used every time. No SHADOW_RUN_EVIDENCE artifact exists for RB-MASTER-SOVEREIGN-ARMED-V1.",
+        "evidence": [
+            "Recorded finding: master-sovereign-armed-gate-boundary",
+            "KoreOps.PNR.Module (verified present 2026-09-05)",
+            "docs/runbooks/tools/sentinel_arm_readiness.py — the read-only shadow-rehearsal model that does work",
+        ],
+        "impact": "The key unmet safety gate before live-fire is unmeasured. Arming is revocable; the irreversible "
+                  "risk is downstream real payments once corridors open.",
+        "tierCap": 5,
+        "mode": "CREATE",
+        "wave": 5,
+        "blockedBy": [],
+        "complexity": "HIGH",
+        "risk": "Hand-writing a SHADOW_COMPLETE artifact is a forbidden fabricated proof. The artifact must come "
+                "from a real side-effect-free rehearsal harness.",
+        "validation": [
+            "Rehearsal harness executes the corridor with writes suppressed and emits signed evidence",
+            "Validator reads measured evidence, not configuration",
+            "Override path removed or itself quorum-gated",
+        ],
+        "owner": "HUMAN",
+    },
+    {
+        "id": "G-P1-006",
+        "title": "Ingress hostname ownership is contested — oldest claimant wins, silently",
+        "families": ["F02", "F76", "F89"],
+        "severity": "P1",
+        "state": "PARTIAL",
+        "claim": "Multiple ingresses claim the same host; nginx awards it to the oldest. ledger-truth.korenet.cloud "
+                 "resolves to a stub while the ArgoCD-managed ingress reports Synced and is inert. Separately, a "
+                 "wildcard *.korenet.cloud ingress answers undefined hosts with korenet-api's health document, so "
+                 "any undefined hostname looks healthy.",
+        "evidence": [
+            "Recorded finding: ledger-truth-topology-and-traps (verified in the nginx controller config, 2026-09-03)",
+            "Recorded finding: ingress-winner-audit-and-stranded-namespace-2026-09-05",
+        ],
+        "impact": "Chart-level ingress changes silently do nothing, and health probes against undefined hosts "
+                  "return false greens.",
+        "tierCap": 4,
+        "mode": "REPAIR",
+        "wave": 4,
+        "blockedBy": ["G-P1-003"],
+        "complexity": "HIGH",
+        "risk": "Deleting the older claimant can yield 503 when the sibling Service has no endpoints.",
+        "validation": [
+            "Host ownership uniqueness enforced by an admission check or CI validation",
+            "Readiness tooling refuses to score a host that has no defining ingress",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P1-007",
+        "title": "Go-live readiness registry drifts from reality and produces false REDs and false GREENs",
+        "families": ["F100", "F76"],
+        "severity": "P1",
+        "state": "PARTIAL",
+        "claim": "The readiness registry carried hostnames with no ingress (bitcoin-service, ncd-portal) and "
+                 "endpoints that never existed (governance). Two control planes still fail for genuine reasons "
+                 "(gbcc-authority router never included in router_bootstrap; copilot-agents returns 500).",
+        "evidence": [
+            "docs/runbooks/tools/golive_readiness_check.py (verified present 2026-09-05)",
+            "KoreNet.API/Fleet/fleet-sovereign-control-planes.json (verified present 2026-09-05)",
+            "Recorded finding: golive-readiness-registry-drift-and-pnr-splitbrain",
+        ],
+        "impact": "The readiness verdict is the primary human decision input for go-live. Drift in either "
+                  "direction corrupts that input.",
+        "tierCap": 5,
+        "mode": "REPAIR",
+        "wave": 4,
+        "blockedBy": ["G-P1-006"],
+        "complexity": "MEDIUM",
+        "risk": "Fixing a registry entry to make a probe green is only legitimate when the host genuinely serves "
+                "the contract; never weaken mTLS or accept a wildcard answer to pass a probe.",
+        "validation": [
+            "Registry entries validated against live ingress definitions in CI",
+            "Probe distinguishes 'reachable and correct' from 'reachable via wildcard'",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P1-008",
+        "title": "Genesis chain cannot run end to end and has produced zero runs",
+        "families": ["F52", "F01", "F55"],
+        "severity": "P1",
+        "state": "PARTIAL",
+        "claim": "genesis_core.genesis_runs holds 0 rows because the service was a stub image with no genesis "
+                 "routes. The ledgertruth workload has since been rebuilt and serves 48 real routes. The fabricated "
+                 "literals in S13/S14/S15 have been remediated: IGenesisLedgerEvidence is injected and the "
+                 "executors now emit honest markers such as not_applicable_one_directional_mirror and "
+                 "not_verified_no_peer_node (verified 2026-09-05).",
+        "evidence": [
+            "src/modules/KoreNet.GenesisFinalization/.../Executors/S13,S14,S15 (verified 2026-09-05)",
+            "GenesisBlock07.Module/Services/GenesisBlock07Service.cs — anchor acknowledgement now required",
+            "readiness_core.readiness_runs = 230,996 by contrast",
+        ],
+        "impact": "The finalisation chain is materially repaired but unexercised. 70 of 71 orchestrators still "
+                  "count GodMode bypasses as completed phases.",
+        "tierCap": 5,
+        "mode": "EXTEND",
+        "wave": 3,
+        "blockedBy": ["G-P0-007"],
+        "complexity": "HIGH",
+        "risk": "The GodMode bypass counting is not mechanically uniform across the 70 files; do not bulk-transform.",
+        "validation": [
+            "A full genesis run persists section results and fails closed where evidence is unreachable",
+            "Bypassed phases counted separately from completed phases in all 71 orchestrators",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P1-009",
+        "title": "Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows",
+        "families": ["F91", "F95"],
+        "severity": "P1",
+        "state": "PARTIAL",
+        "claim": "Capacity korenetfabric01 (F2, South Africa North), workspace KoreNet and lakehouse "
+                 "KoreNetLakehouse were provisioned under human authorization on 2026-08-06, with 6/6 OneLake "
+                 "domains. warehouses, pipelines, dataflows and dashboards remain zero.",
+        "evidence": ["Recorded finding: active-governance-model, section 2026-08-06 REPAIRED"],
+        "impact": "Substrate is no longer the blocker; data onboarding is. Every Fabric-dependent reporting claim "
+                  "remains unsupported until pipelines exist.",
+        "tierCap": 6,
+        "mode": "EXTEND",
+        "wave": 4,
+        "blockedBy": ["G-P0-009"],
+        "complexity": "MEDIUM",
+        "risk": "Capacity bills hourly and is pausable; leaving it running between uses is avoidable cost.",
+        "validation": [
+            "At least one pipeline landing canonical settlement data with lineage",
+            "Reports sourced from the lakehouse, not from hand-built JSON",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P1-010",
+        "title": "HSM signing path is provisioned as IaC but never applied or wired",
+        "families": ["F73", "F72"],
+        "severity": "P1",
+        "state": "OPEN",
+        "claim": "Infrastructure/bicep/hsm-signing/ provisions an HSM-backed key with least-privilege RBAC and has "
+                 "been merged, but nothing applies bicep in CI. No live application bootstrap calls "
+                 "wire_azure_kv_signing. The ITT signing-gateway chart is a skeleton that cannot render: it is "
+                 "missing _helpers.tpl, service, ingress, secret and serviceaccount templates, and has no image in ACR.",
+        "evidence": [
+            "korenet_infrastructure/sovereign_crypto_core/hsm_backend.py — the legitimate digest-in/sig-out path",
+            "Recorded finding: hsm-signing-gateway-not-deployable (2026-07-16)",
+        ],
+        "impact": "LICK verification remains HMAC-SHA256 with a shared symmetric key. Asymmetric signing exists as "
+                  "an unexercised primitive.",
+        "tierCap": 5,
+        "mode": "EXTEND",
+        "wave": 3,
+        "blockedBy": ["G-P0-011"],
+        "complexity": "HIGH",
+        "risk": "The signing principal is a shared app registration named 'KoreNet Email Service'; it must be "
+                "segregated to a dedicated identity before it is granted crypto rights.",
+        "validation": [
+            "Signing key non-exportable and used via digest-in/sig-out only",
+            "Dedicated signing identity, not a shared app registration",
+            "Dual-verify rollout completed before any sign-side flip",
+        ],
+        "owner": "OPERATOR",
+    },
+    {
+        "id": "G-P1-011",
+        "title": "Only 205 of 730 components carry tests; 425 are referenced in CI",
+        "families": ["F89", "F02"],
+        "severity": "P1",
+        "state": "OPEN",
+        "claim": "Measured across 730 discovered components: 205 have any test evidence, 588 are deployable, "
+                 "425 are referenced in a CI workflow and 94 carry a README.",
+        "evidence": [
+            "Scripts/omega_gap_matrix/discovery.json (generated 2026-09-05)",
+            "171 workflow files under .github/workflows",
+        ],
+        "impact": "Roughly 72 percent of components have no test evidence, and 163 deployable components are not "
+                  "referenced by any CI workflow, so they can drift from their built artifact undetected.",
+        "tierCap": 4,
+        "mode": "EXTEND",
+        "wave": 4,
+        "blockedBy": [],
+        "complexity": "VERY_HIGH",
+        "risk": "Coverage targets applied uniformly waste effort; prioritise money-path and authorization components.",
+        "validation": [
+            "Every component on a money or authorization path has tests and a CI reference",
+            "Coverage gate enforced for that subset, not globally",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P1-012",
+        "title": "Duplicate component identities across the tree (20 name-collision groups)",
+        "families": ["F02", "F89"],
+        "severity": "P1",
+        "state": "OPEN",
+        "claim": "Discovery found 20 groups where the same canonical component name resolves to more than one "
+                 "directory, affecting 40 components.",
+        "evidence": ["Scripts/omega_gap_matrix/discovery.json — duplicateNameGroups=20 (generated 2026-09-05)"],
+        "impact": "Ambiguous ownership. A fix applied to one copy silently leaves the other in place, which is the "
+                  "same mechanism that produced the split-brain deployment topology.",
+        "tierCap": 5,
+        "mode": "MIGRATE",
+        "wave": 4,
+        "blockedBy": [],
+        "complexity": "MEDIUM",
+        "risk": "Never duplicate KoreID, Sentinel, KoreChain, KoreVault or KoreRouter to work around an incomplete "
+                "implementation; extend the existing one.",
+        "validation": ["Each canonical component name resolves to exactly one owning directory"],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P1-013",
+        "title": "Three services have zero implementation behind live public hostnames",
+        "families": ["F37", "F55", "F83"],
+        "severity": "P1",
+        "state": "OPEN",
+        "claim": "acquisition-bond, balkc-ledger and carbon-credits have zero source files. Only Helm charts, "
+                 "bicep and stub Dockerfiles exist. Three further placeholders "
+                 "(network-token-service, celestial-quantum-orchestrator, bank-onboarding) DO have real "
+                 "implementations already served inside korenet-api and Common.Fabric.",
+        "evidence": [
+            "charts/balkc-ledger/Dockerfile (verified present 2026-09-05)",
+            "Common.Fabric/Services/CelestialQuantumOrchestrator.cs (verified present 2026-09-05)",
+            "Recorded finding: six-placeholder-services-CORRECTED",
+        ],
+        "impact": "Three need a decommission-or-route decision, not a build. Three need requirements that do not "
+                  "exist. acquisition-bond specifies a USD 450m automated payout — never agent-implementable "
+                  "without policy terms and legal sign-off.",
+        "tierCap": 5,
+        "mode": "DEPRECATE",
+        "wave": 3,
+        "blockedBy": ["G-P0-003"],
+        "complexity": "MEDIUM",
+        "risk": "Building standalone duplicates of logic already live in korenet-api would recreate split-brain.",
+        "validation": [
+            "Each hostname either decommissioned, routed to the owning service, or backed by a real implementation",
+            "No new duplicate of an existing core service",
+        ],
+        "owner": "HUMAN",
+    },
+    {
+        "id": "G-P1-014",
+        "title": "Disaster recovery is undeclared and untested for critical financial systems",
+        "families": ["F78", "F91", "F64"],
+        "severity": "P1",
+        "state": "OPEN",
+        "claim": "No RPO/RTO declaration, no exercised restore and no failover evidence was located for the "
+                 "settlement, ledger or vault data stores.",
+        "evidence": [
+            "Scripts/omega_gap_matrix/discovery.json — F78 has no owning component directory",
+            "Capability probe: disaster-recovery keywords appear in source but no owning component exists",
+        ],
+        "impact": "OMEGA FINAL explicitly requires verified restore and verified failover. Neither can be asserted.",
+        "tierCap": 4,
+        "mode": "CREATE",
+        "wave": 4,
+        "blockedBy": [],
+        "complexity": "HIGH",
+        "risk": "A restore drill against production data must be performed into an isolated environment.",
+        "validation": [
+            "Declared RPO/RTO per critical store",
+            "Restore drill executed and evidenced",
+            "Region-loss failover exercised",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P1-015",
+        "title": "Event replay and idempotency are not demonstrated on the settlement event path",
+        "families": ["F92", "F64", "F65"],
+        "severity": "P1",
+        "state": "OPEN",
+        "claim": "Peek-lock discipline is documented in AGENTS.md, but no replay harness or idempotency proof was "
+                 "located for the settlement event flow.",
+        "evidence": [
+            "AGENTS.md — Peek-Lock Receive Discipline section",
+            "ControlPlaneEvents/ (verified present as a component directory)",
+        ],
+        "impact": "OMEGA ULTRA PRIME INFINITY requires event replay and deterministic recovery.",
+        "tierCap": 6,
+        "mode": "CREATE",
+        "wave": 6,
+        "blockedBy": ["G-P0-009"],
+        "complexity": "HIGH",
+        "risk": "Replaying financial events without idempotency proof risks duplicate effects.",
+        "validation": [
+            "Replay of a captured event window reproduces identical terminal state",
+            "Duplicate delivery produces no second effect",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P1-016",
+        "title": "Six unremediated forced-acknowledgement scripts remain",
+        "families": ["F64", "F13"],
+        "severity": "P1",
+        "state": "OPEN",
+        "claim": "Six scripts still assert a counterparty outcome without a verified acknowledgement: "
+                 "absa_treasury_mj_laas_100m/30m_gfo, absa_uganda_150k_usd_joel_cox, "
+                 "comprehensive_forced_operations, hamilton_150m_kip_resync, "
+                 "wells_fargo_cottonwood_title_500m_gfo. All currently fail to compile.",
+        "evidence": [
+            "tests/test_no_fabricated_bank_acknowledgements.py — BASELINE_UNREMEDIATED_COUNT=6",
+            "services/shared/bank_acknowledgement_guard.py — the fail-closed guard to apply",
+        ],
+        "impact": "They cannot run today, but they remain in the tree as a template for the exact defect the guard "
+                  "exists to prevent.",
+        "tierCap": 5,
+        "mode": "REPAIR",
+        "wave": 0,
+        "blockedBy": [],
+        "complexity": "LOW",
+        "risk": "Deletion needs owner approval; these are financial scripts.",
+        "validation": ["BASELINE_UNREMEDIATED_COUNT reaches zero"],
+        "owner": "HUMAN",
+    },
+    {
+        "id": "G-P1-017",
+        "title": "Kubernetes secret projection rides an over-privileged shared identity",
+        "families": ["F70", "F72", "F11"],
+        "severity": "P1",
+        "state": "OPEN",
+        "claim": "The app registration named 'KoreNet Email Service' holds Key Vault Secrets User AND Secrets "
+                 "Officer (write) at vault scope on koreconfigsa (746 secrets, including bank credentials). It has "
+                 "seven client secrets and is referenced by 23 deployments. It has no identified Key Vault consumer, "
+                 "but its Key Vault grants remain.",
+        "evidence": ["Recorded finding: standard-bank-rails-credential-state, 'Vault-access blast radius' (2026-08-02)"],
+        "impact": "A shared authentication identity carries write access to the platform secret store. Because Key "
+                  "Vault audit logging is absent (G-P0-012), it cannot be proven whether it has ever been used.",
+        "tierCap": 5,
+        "mode": "REPAIR",
+        "wave": 1,
+        "blockedBy": ["G-P0-012"],
+        "complexity": "MEDIUM",
+        "risk": "Narrow ONLY the Key Vault role assignments. Never disable the app registration or rotate its "
+                "secrets — it is heavily shared for Graph/OIDC authentication.",
+        "validation": [
+            "Dedicated per-purpose identities with secret-scoped grants",
+            "Vault-scope Secrets Officer held by no shared authentication identity",
+        ],
+        "owner": "OPERATOR",
+    },
+
+    # =====================================================================
+    # P2 — MEDIUM. Blocks OMEGA and above.
+    # =====================================================================
+    {
+        "id": "G-P2-001",
+        "title": "17 families have no owning component directory",
+        "families": ["F16", "F17", "F22", "F28", "F29", "F30", "F40", "F43", "F45", "F49",
+                     "F53", "F54", "F57", "F68", "F73", "F75", "F97"],
+        "severity": "P2",
+        "state": "OPEN",
+        "claim": "These families are referenced by source code but no component directory owns them. The capability "
+                 "probe found source-file mentions for every one of them, so none is absent — each is un-owned. "
+                 "UETR (4,047 mentions), LICENSING (2,511), LEDGER HYDRATION (1,625) and ASSET REGISTRY (1,471) "
+                 "are substantial capabilities with no home.",
+        "evidence": [
+            "Scripts/omega_gap_matrix/capability_probe.json (generated 2026-09-05, 21,729 source files scanned)",
+            "Scripts/omega_gap_matrix/discovery.json — componentCount=0 for each of the 17",
+        ],
+        "impact": "Un-owned capability cannot be versioned, tested, deployed or held to an SLA independently. "
+                  "This is why UETR handling is spread across six divergent stores.",
+        "tierCap": 6,
+        "mode": "REFACTOR",
+        "wave": 3,
+        "blockedBy": ["G-P0-009"],
+        "complexity": "HIGH",
+        "risk": "Extracting a component from embedded code can create the duplicate it was meant to remove.",
+        "validation": ["Each of the 17 has either an owning component or a recorded decision that it stays embedded"],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P2-002",
+        "title": "52 components have build manifests but no recognisable source",
+        "families": ["F02"],
+        "severity": "P2",
+        "state": "OPEN",
+        "claim": "52 discovered components carry a build manifest or Dockerfile with fewer than three recognisable "
+                 "source files, so their status is UNKNOWN rather than assessable.",
+        "evidence": ["Scripts/omega_gap_matrix/discovery.json — status=UNKNOWN count (generated 2026-09-05)"],
+        "impact": "These cannot be scored. They are the population most likely to hide another stub-image factory.",
+        "tierCap": 6,
+        "mode": "DEPRECATE",
+        "wave": 3,
+        "blockedBy": [],
+        "complexity": "MEDIUM",
+        "risk": "Some may be legitimate chart-only or config-only components.",
+        "validation": ["Each UNKNOWN resolved to a real component, a config artifact, or removed"],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P2-003",
+        "title": "Only 94 of 730 components carry a README",
+        "families": ["F89", "F02"],
+        "severity": "P2",
+        "state": "OPEN",
+        "claim": "Documentation evidence exists for 13 percent of discovered components.",
+        "evidence": ["Scripts/omega_gap_matrix/discovery.json (generated 2026-09-05)"],
+        "impact": "FOUNDATION tier requires basic documentation. Most components do not meet it.",
+        "tierCap": 6,
+        "mode": "EXTEND",
+        "wave": 4,
+        "blockedBy": [],
+        "complexity": "MEDIUM",
+        "risk": "Generated placeholder READMEs are worse than none; they create a false documentation signal.",
+        "validation": ["Every component on a money or authorization path documents purpose, owner and contract"],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P2-004",
+        "title": "GodMode bypass counting still inflates completion in 70 orchestrators",
+        "families": ["F18", "F12"],
+        "severity": "P2",
+        "state": "PARTIAL",
+        "claim": "70 of 71 orchestrator files still run catch(Exception) when(godMode) { completedPhases++; }, "
+                 "so an all-failed run can report all phases complete. One file has been split into "
+                 "bypassedPhases. A related defect that mapped every non-2xx to NOT_FOUND was fixed across all 71.",
+        "evidence": ["Recorded finding: genesis-chain-truthfulness-audit"],
+        "impact": "Completion signals are inflated wherever GodMode is engaged.",
+        "tierCap": 6,
+        "mode": "REPAIR",
+        "wave": 5,
+        "blockedBy": [],
+        "complexity": "HIGH",
+        "risk": "Not mechanically uniform — each file needs its own shape check; do not bulk-transform.",
+        "validation": ["Bypassed and completed phases reported separately in all 71 orchestrators"],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P2-005",
+        "title": "Common.Fabric sources are not valid UTF-8, and several files carry corrupted line endings",
+        "families": ["F02", "F89"],
+        "severity": "P2",
+        "state": "OPEN",
+        "claim": "ReconciliationService.cs contains a bare 0xA6 byte; several files have box characters in log "
+                 "banners. A UTF-8 round-trip silently replaces these with U+FFFD and persists the loss — it "
+                 "corrupted seven files on a first attempt. Some files carry \\r\\r\\n line endings.",
+        "evidence": ["Recorded finding: genesis-chain-truthfulness-audit, 'CRITICAL: Common.Fabric sources'"],
+        "impact": "Any bulk transform over these files risks silent data loss in production financial code.",
+        "tierCap": 6,
+        "mode": "REPAIR",
+        "wave": 5,
+        "blockedBy": [],
+        "complexity": "MEDIUM",
+        "risk": "The remediation itself is the risk; use a byte-exact Latin-1 round-trip with a per-file assertion.",
+        "validation": [
+            "Zero non-UTF-8 bytes in tracked C# sources",
+            "Line endings normalised per file to match the committed blob",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P2-006",
+        "title": "PayShap is limited to ZAR 3,000 per transaction and per day",
+        "families": ["F60", "F63"],
+        "severity": "P2",
+        "state": "OPEN",
+        "claim": "PayShapController declares dailyLimitZar=3000 and perTransactionLimitZar=3000.",
+        "evidence": ["KoreNet.API/Controllers/PayShapController.cs:161"],
+        "impact": "Any treasury-value proposal routed over PayShap is off by roughly six orders of magnitude. "
+                  "The Standard Bank H2H on-us book transfer is the correct rail for that value band.",
+        "tierCap": 8,
+        "mode": "REUSE",
+        "wave": 3,
+        "blockedBy": [],
+        "complexity": "LOW",
+        "risk": "None — this is a correct constraint that must be respected, not removed.",
+        "validation": ["Rail selection logic rejects PayShap above the declared limit"],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P2-007",
+        "title": "Agent tool grants and hub visibility can widen without a corresponding gate change",
+        "families": ["F79", "F100"],
+        "severity": "P2",
+        "state": "PARTIAL",
+        "claim": "The MCP hub exposes tools on demand to every fleet agent, with authority intended to remain "
+                 "bounded by each agent's own grant. Read tools are fleet-wide by mesh visibility; write tools are "
+                 "individually gated. The binding between an agent manifest's declared tools and what the hub will "
+                 "actually serve is declarative.",
+        "evidence": [
+            "config/fleet/quantum-sovereign-mesh-topology.option3.yaml (verified present 2026-09-05)",
+            "AGENTS.md — MCP Hub Load On Demand section",
+            "Recorded finding: mcp-hub-grant-vs-registry-drift",
+        ],
+        "impact": "Drift between the declared grant and the served catalogue would widen agent authority silently, "
+                  "which AGENTS.md classifies as an always-gated change.",
+        "tierCap": 7,
+        "mode": "EXTEND",
+        "wave": 5,
+        "blockedBy": ["G-P0-021"],
+        "complexity": "MEDIUM",
+        "risk": "Tightening the hub can break agents that rely on undeclared tools.",
+        "validation": [
+            "CI asserts the served catalogue per agent equals that agent's declared grant",
+            "Any widening requires the governance gate",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P2-008",
+        "title": "Continuous drift detection (architecture, security, data, operations) does not exist",
+        "families": ["F76", "F70", "F91", "F77"],
+        "severity": "P2",
+        "state": "OPEN",
+        "claim": "No automated architecture-drift, security-drift, data-drift or operational-drift detector was "
+                 "located. Drift is currently found by ad-hoc investigation.",
+        "evidence": [
+            "Scripts/omega_gap_matrix/discovery.json — no owning component for drift detection",
+            "Precedents that could be generalised: _scan_health_spoof.py, "
+            "Scripts/audit_fabricated_write_endpoints.py, docs/runbooks/tools/golive_readiness_check.py",
+        ],
+        "impact": "OMEGA ULTRA PRIME INFINITY+++ requires all four. Every drift finding in this assessment was "
+                  "discovered manually, which does not scale.",
+        "tierCap": 12,
+        "mode": "CREATE",
+        "wave": 6,
+        "blockedBy": ["G-P1-011"],
+        "complexity": "HIGH",
+        "risk": "A detector with a wrong baseline creates false confidence — the same failure mode as the health spoof.",
+        "validation": [
+            "Each detector runs on a schedule, emits evidence, and has a baseline that only shrinks",
+            "Each detector validated against a known planted true positive before being trusted",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P2-009",
+        "title": "Oracle price integrity and bridge finality are asserted, not independently proven",
+        "families": ["F07", "F50", "F51"],
+        "severity": "P2",
+        "state": "PARTIAL",
+        "claim": "The KoreOracle MCP surface applies MAD-robust outlier rejection and a staleness cap, and exposes "
+                 "verifyDataIntegrity and getDataProvenance. No independent multi-source consensus proof or "
+                 "bridge-finality attestation was located for cross-chain movement.",
+        "evidence": [
+            "AGENTS.md — KoreOracle MCP tool contract",
+            "KoreOracle.Module, KoreBridge.Module, UniversalBridges.Module (present as components)",
+        ],
+        "impact": "A bridge that reports finality without an independent confirmation source is a single point of "
+                  "financial truth.",
+        "tierCap": 8,
+        "mode": "EXTEND",
+        "wave": 3,
+        "blockedBy": [],
+        "complexity": "HIGH",
+        "risk": "Cross-chain finality assumptions differ per chain; a uniform rule would be wrong somewhere.",
+        "validation": [
+            "Per-chain finality depth declared and enforced",
+            "Price accepted only on multi-source agreement within tolerance",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P2-010",
+        "title": "CRM is an independent data island with only a narrow push linkage",
+        "families": ["F91", "F94"],
+        "severity": "P2",
+        "state": "OPEN",
+        "claim": "korenet_crm is a separate database with its own crm_payments table. The only linkage is a "
+                 "push-based payroll status update; there is no event subscription, scheduled pull or shared schema.",
+        "evidence": [
+            "Recorded finding: payments-source-of-truth-fragmentation",
+            "services/crm-portal/app.py (~L6932) — the single push linkage",
+        ],
+        "impact": "Customer-facing payment state can diverge from settlement state indefinitely.",
+        "tierCap": 7,
+        "mode": "INTEGRATE",
+        "wave": 4,
+        "blockedBy": ["G-P0-009"],
+        "complexity": "MEDIUM",
+        "risk": "Must run shadow-mode first (crm_payments_shadow) before writing to live CRM.",
+        "validation": ["Shadow projection matches live CRM before any write-back is enabled"],
+        "owner": "ENGINEERING",
+    },
+
+    # =====================================================================
+    # P3 / P4
+    # =====================================================================
+    {
+        "id": "G-P3-001",
+        "title": "Repository root holds thousands of one-off execution scripts and artifacts",
+        "families": ["F89", "F100"],
+        "severity": "P3",
+        "state": "OPEN",
+        "claim": "The repository root contains many hundreds of execute_*, generate_* and retrieve_* scripts plus "
+                 "PDF, JSON and TXT artifacts interleaved with first-party source. 1,272 top-level directories "
+                 "exist, most of which are dated artifact folders.",
+        "evidence": ["Measured 2026-09-05: 1,272 top-level directories; discovery skipped dated artifact folders"],
+        "impact": "Signal-to-noise makes review, search and onboarding materially harder, and makes it easy for a "
+                  "fabrication script to hide in plain sight.",
+        "tierCap": 13,
+        "mode": "MIGRATE",
+        "wave": 6,
+        "blockedBy": ["G-P0-017"],
+        "complexity": "MEDIUM",
+        "risk": "Artifacts are audit evidence; archive rather than delete.",
+        "validation": ["Root contains only first-party source, configuration and documentation"],
+        "owner": "HUMAN",
+    },
+    {
+        "id": "G-P3-002",
+        "title": "Stranded capacity-bound workloads and stale image tags recur",
+        "families": ["F77", "F03"],
+        "severity": "P3",
+        "state": "OPEN",
+        "claim": "universal-validator-0 has been Pending for roughly 257 days on capacity grounds. "
+                 "bitcoin-supersonic cannot be scheduled because its dedicated tainted node is smaller than its "
+                 "requests. Neither is an outage: the working bitcoin-node serves the payment path.",
+        "evidence": ["Recorded finding: go-live-infra-blockers, 'Persistent capacity-bound (Pending) workloads'"],
+        "impact": "Permanent red signals train operators to ignore red.",
+        "tierCap": 13,
+        "mode": "REPAIR",
+        "wave": 6,
+        "blockedBy": [],
+        "complexity": "LOW",
+        "risk": "Node-pool sizing is a cost decision.",
+        "validation": ["Zero permanently Pending workloads, or an explicit recorded acceptance for each"],
+        "owner": "OPERATOR",
+    },
+    {
+        "id": "G-P4-001",
+        "title": "Fabric capacity billed hourly should be paused between uses",
+        "families": ["F91"],
+        "severity": "P4",
+        "state": "OPEN",
+        "claim": "Capacity korenetfabric01 (F2) bills hourly and is pausable.",
+        "evidence": ["Recorded finding: active-governance-model, 2026-08-06 REPAIRED section"],
+        "impact": "Avoidable recurring cost with no functional effect.",
+        "tierCap": 14,
+        "mode": "REUSE",
+        "wave": 6,
+        "blockedBy": [],
+        "complexity": "LOW",
+        "risk": "Pausing mid-pipeline would fail a run.",
+        "validation": ["Documented pause/resume procedure tied to pipeline scheduling"],
+        "owner": "OPERATOR",
+    },
+]
+
+
+# ---------------------------------------------------------------------------
+# External dependency register (PART 21, output 29)
+# ---------------------------------------------------------------------------
+EXTERNAL_DEPENDENCIES: list[dict] = [
+    {
+        "id": "EXT-001", "name": "First National Bank (FNB)", "type": "BANK",
+        "capability": "ISO 20022 payment origination + camt inbound",
+        "status": "EXTERNAL_APPROVAL_REQUIRED",
+        "evidence": "FNB-CLIENT-ID == FNB-CLIENT-SECRET (placeholder); FNB-TRANSPORT-CERT-PFX, "
+                    "FNB-TRANSPORT-CERT-PASSWORD, KORENET-AP-NUMBER and FNB-API-BASE-URL absent",
+        "blocks": ["G-P0-010"],
+        "note": "Inbound camt.053 is reportedly being delivered to inward-confirmation-ingestor; outbound is not "
+                "satisfiable on either auth path. Two independent blockers: OAuth credentials and transport admission.",
+    },
+    {
+        "id": "EXT-002", "name": "Capitec Bank", "type": "BANK",
+        "capability": "H2H pain.001 origination",
+        "status": "EXTERNAL_APPROVAL_REQUIRED",
+        "evidence": "Capitec client id and secret are byte-identical and match FNB's placeholder value. "
+                    "H2H endpoint unknown and deliberately not defaulted.",
+        "blocks": ["G-P0-010"],
+        "note": "Requires real credentials, an H2H base URL and pain.001 path, plus allowlist confirmation.",
+    },
+    {
+        "id": "EXT-003", "name": "Standard Bank (H2H)", "type": "BANK",
+        "capability": "Host-to-host ISO 20022 / on-us book transfer",
+        "status": "CONNECTED_TEST",
+        "evidence": "Distinct, digit-bearing credentials of length 35 / 64 / 22 present in koreconfigsa. "
+                    "Remaining blocker is transport admission (AP/ASN allowlisting), not issuance.",
+        "blocks": [],
+        "note": "The only provisioned bank rail in the estate. The AP number previously supplied is self-generated: "
+                "RDAP shows 196.43.128.0/17 belongs to RENU/Makerere University, Uganda, and no Azure IP in the "
+                "subscription is in 196.x, so traffic could never match that allowlist entry.",
+    },
+    {
+        "id": "EXT-004", "name": "Standard Bank (Open Banking production)", "type": "BANK",
+        "capability": "Open Banking API",
+        "status": "NOT_IMPLEMENTED",
+        "evidence": "All three production credentials identical, length 15, no digits — placeholder set.",
+        "blocks": ["G-P0-010"],
+        "note": "Distinct from the H2H rail, which is genuine.",
+    },
+    {
+        "id": "EXT-005", "name": "Investec", "type": "BANK",
+        "capability": "Open Banking payments",
+        "status": "EXTERNAL_APPROVAL_REQUIRED",
+        "evidence": "investec-pb reports /readyz 503 because INVESTEC_CLIENT_ID / _SECRET / _API_KEY are empty. "
+                    "This is correct fail-closed behaviour.",
+        "blocks": [],
+        "note": "The controller-level authorization defect was fixed; the credentials remain unprovisioned.",
+    },
+    {
+        "id": "EXT-006", "name": "JP Morgan", "type": "BANK",
+        "capability": "Inbound payment/settlement callbacks",
+        "status": "FAILED",
+        "evidence": "jpm-callback.korenet.cloud returns 200 while discarding the body.",
+        "blocks": ["G-P0-004"],
+        "note": "Treat as an active incident: counterparty data may already have been lost.",
+    },
+    {
+        "id": "EXT-007", "name": "SWIFT", "type": "NETWORK",
+        "capability": "MT / MX message exchange",
+        "status": "UNKNOWN",
+        "evidence": "SWIFT-*-API-KEY secrets are self-generated. A BIC (KOREZAMIXXX) was minted by "
+                    "issue_ap_numbers_and_swift_bic.py and attributed to SWIFT.",
+        "blocks": ["G-P0-018"],
+        "note": "No evidence of SWIFT-side registration was located. The minted BIC does not leak into the "
+                "Standard Bank payment path, which hardcodes SBZAZAJJ on both legs.",
+    },
+    {
+        "id": "EXT-008", "name": "Clearstream / Euroclear / DTC", "type": "CSD",
+        "capability": "External custody registration of instruments",
+        "status": "NOT_IMPLEMENTED",
+        "evidence": "No CSD registration evidence exists. A fail-closed custody guard now blocks 56 of 61 "
+                    "generators from asserting external custody without a verified reference.",
+        "blocks": ["G-P0-017"],
+        "note": "The guard is the control; registration itself has never occurred.",
+    },
+    {
+        "id": "EXT-009", "name": "Visa / Mastercard / Amex / UnionPay / Discover", "type": "SCHEME",
+        "capability": "Card issuing licence",
+        "status": "NOT_IMPLEMENTED",
+        "evidence": "issue_card_issuing_licenses.py fabricates the licences; authority strings are literals and "
+                    "identifiers are secrets.token_hex().",
+        "blocks": ["G-P0-018"],
+        "note": "Real issuance is verifiable at the scheme (OMS/ICA listing), never from a local file.",
+    },
+    {
+        "id": "EXT-010", "name": "Azure Managed HSM", "type": "INFRASTRUCTURE",
+        "capability": "Non-exportable root key custody",
+        "status": "FAILED",
+        "evidence": "mhsm-staging is provisioningState=PartiallyDeleted, stuck since 2025-10-21; its hostname does "
+                    "not resolve. A fresh Managed HSM is a real recurring cost decision.",
+        "blocks": ["G-P0-011", "G-P1-010"],
+        "note": "Azure Trusted Signing (korenet-signing) exists but is public-trust code signing — it signs "
+                "artifacts, not certificates, and cannot host a CA key.",
+    },
+    {
+        "id": "EXT-011", "name": "HashiCorp Vault (kip-system)", "type": "INFRASTRUCTURE",
+        "capability": "Kubernetes auth for certificate issuance",
+        "status": "FAILED",
+        "evidence": "auth/kubernetes/login returns 403 for role 'lick' even with a valid TokenRequest. The root "
+                    "token is not retrievable from any accessible store — correct posture, but it means recovery "
+                    "requires a human-held recovery-key quorum.",
+        "blocks": [],
+        "note": "Worked around by repointing the certificate to a self-signed issuer; the underlying 403 remains "
+                "for any other consumer of that role.",
+    },
+    {
+        "id": "EXT-012", "name": "Microsoft Fabric", "type": "PLATFORM",
+        "capability": "Lakehouse / pipelines / reporting",
+        "status": "CONNECTED_PRODUCTION",
+        "evidence": "Capacity korenetfabric01 (F2) Active, workspace KoreNet, lakehouse KoreNetLakehouse with "
+                    "sqlEndpoint Success, OneLake domains 6/6.",
+        "blocks": ["G-P1-009"],
+        "note": "Substrate provisioned; zero pipelines, warehouses or dataflows.",
+    },
+    {
+        "id": "EXT-013", "name": "Stripe", "type": "PSP",
+        "capability": "Webhook injection",
+        "status": "CONNECTED_TEST",
+        "evidence": "Production and staging webhooks update successfully; the sandbox key returns Stripe 401 and "
+                    "needs rotation.",
+        "blocks": [],
+        "note": "Operator-side credential rotation, not an infrastructure defect.",
+    },
+    {
+        "id": "EXT-014", "name": "GitHub Actions self-hosted runners", "type": "CI",
+        "capability": "Build and deploy execution",
+        "status": "UNKNOWN",
+        "evidence": "Runners are organisation-scoped, not repository-scoped; a repository-level query returns zero "
+                    "and is misleading. A prior incident had all 14 runners online-and-busy with no in-progress "
+                    "jobs, blocking the queue.",
+        "blocks": ["G-P1-011"],
+        "note": "Recovery is host-side only; there is no API to remotely restart them.",
+    },
+]
