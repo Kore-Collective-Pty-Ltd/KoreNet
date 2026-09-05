@@ -1,5 +1,5 @@
 # ExternalName bridge: default-namespace ingress -> Azure Container App (HTTPS :443).
-# FQDN is injected at deploy time by scripts/sync-fastapi-containerapp-bridge.sh.
+# FQDN is injected at deploy time by Scripts/sync-fastapi-containerapp-bridge.sh.
 # Do not apply this file directly; use the sync script after Container App deploy.
 apiVersion: v1
 kind: Service
