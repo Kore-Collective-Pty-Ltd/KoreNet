@@ -72,7 +72,14 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-                        return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+            // A non-empty hash is not evidence of on-chain inclusion; fail closed until the Ark SDK is wired.
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = false,
+                TransactionHash = txHash,
+                Error = "Real Ark chain verification pending. Configure Ark API SDK.",
+                NetworkName = "Ark-PRODUCTION"
+            };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
