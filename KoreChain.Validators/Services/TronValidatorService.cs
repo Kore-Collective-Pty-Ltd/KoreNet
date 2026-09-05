@@ -314,10 +314,23 @@ namespace KoreChain.Validators.Services
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
+            var lookup = await NonEvmTransactionVerifier.GetTronAsync(_nodeUrl, txHash);
+
+            await _auditTrail.LogAsync("TronValidatorValidation", new
+            {
+                txHash,
+                validated = lookup.Confirmed,
+                blockReference = lookup.BlockReference,
+                error = lookup.Error,
+                timestamp = DateTime.UtcNow
+            });
+
             return new KoreChain.Validators.Types.ValidatorTransactionResult
             {
-                Success = true,
-                TransactionHash = txHash
+                Success = lookup.Confirmed,
+                TransactionHash = txHash,
+                BlockNumber = lookup.BlockReference,
+                Error = lookup.Error
             };
         }
 

@@ -30,32 +30,31 @@ namespace KoreChain.Validators.Services
 
         public override async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
-            try
-            {
-                if (string.IsNullOrEmpty(txHash) || txHash.Length != 64)
-                {
-                    return new KoreChain.Validators.Types.ValidatorTransactionResult
-                    {
-                        Success = false,
-                        Error = "Invalid transaction hash format",
-                        TransactionHash = string.Empty
-                    };
-                }
+            var rpcUrl = _configuration[$"KoreChain:Validators:{_networkName}:NodeUrl"] ?? _nodeUrl;
+            var rpcUser = _configuration[$"KoreChain:Validators:{_networkName}:RpcUser"]
+                ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_USERNAME");
+            var rpcPassword = _configuration[$"KoreChain:Validators:{_networkName}:RpcPassword"]
+                ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_PASSWORD");
 
-                await _auditTrail.LogAsync("BitcoinCoreValidatorValidation", new { txHash, timestamp = DateTime.UtcNow });
+            var lookup = await NonEvmTransactionVerifier.GetBitcoinFamilyAsync(
+                rpcUrl, txHash, rpcUser, rpcPassword);
 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = txHash,
-                    BlockNumber = "1",
-                    GasUsed = "0"
-                };
-            }
-            catch (Exception ex)
+            await _auditTrail.LogAsync("BitcoinCoreValidatorValidation", new
             {
-                throw;
-            }
+                txHash,
+                validated = lookup.Confirmed,
+                blockReference = lookup.BlockReference,
+                error = lookup.Error,
+                timestamp = DateTime.UtcNow
+            });
+
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = lookup.Confirmed,
+                TransactionHash = txHash,
+                BlockNumber = lookup.BlockReference,
+                Error = lookup.Error
+            };
         }
 
         public override async Task<bool> IsValidatorRunningAsync()
