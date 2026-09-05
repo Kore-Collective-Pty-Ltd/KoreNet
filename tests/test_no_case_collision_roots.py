@@ -14,11 +14,11 @@ pair had genuinely diverged: the lowercase copy seeded the fabricated BICs
 The defect is a *collision* - one path tracked under two casings - not the
 mere existence of a lowercase directory. `tools/runbook-executor/deployments/`
 legitimately holds two evidence files with no uppercase counterpart, and those
-are duplicates of nothing.
+are duplicates of nothing. The same is true of
+`scripts/kore-collective-root-ca.pem`, which is why `scripts/` survives its
+reconciliation as a single-file directory.
 
-Roots are added here as they are reconciled. `Scripts` still carries 489 twins
-and is deliberately absent: its lowercase tree is consumed by CI on
-case-sensitive runners, so its references must be migrated first.
+Roots are added here as they are reconciled.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-RECONCILED_ROOTS = {"Sentinel", "Infrastructure", "Transfers", "Tools"}
+RECONCILED_ROOTS = {"Sentinel", "Infrastructure", "Transfers", "Tools", "Scripts"}
 
 
 def _tracked_paths() -> list[str]:
