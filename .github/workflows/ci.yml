@@ -1129,7 +1129,7 @@ jobs:
             image: nostro-stuck-retry
           - service: korenet-sentinel-worker
             context: .
-            dockerfile: sentinel/KoreNet.Sentinel.Worker/Dockerfile
+            dockerfile: Sentinel/KoreNet.Sentinel.Worker/Dockerfile
             image: korenet-sentinel-worker
           - service: external-integrations-diagnostics
             context: services/external_integrations/diagnostics
