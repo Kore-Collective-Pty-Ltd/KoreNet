@@ -185,14 +185,14 @@ curl -X POST \
 
 ## 🛠️ Rails Integration
 
-A complete Rails integration module is provided in the repository at `tools/rails_config_eddy.rb`.
+A complete Rails integration module is provided in the repository at `Tools/rails_config_eddy.rb`.
 
 ### Setup Instructions
 
 1. Copy the Rails configuration to your Rails application:
 
 ```bash
-cp tools/rails_config_eddy.rb config/initializers/korenet_auth.rb
+cp Tools/rails_config_eddy.rb config/initializers/korenet_auth.rb
 ```
 
 2. Set environment variables in your Rails application:

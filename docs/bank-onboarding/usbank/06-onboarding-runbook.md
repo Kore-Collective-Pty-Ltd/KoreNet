@@ -63,7 +63,7 @@ impersonation, permanent standing admin.
    scope Workload Identity least-privilege.
 5. **Verify rails.** Confirm + verify each rail identifier (doc 02); build/wire the
    `usbank` connector (fail-closed, no override fabrication).
-6. **Self-test (operator).** `python tools/load_bank_credentials.py --bank usbank --self-test`
+6. **Self-test (operator).** `python Tools/load_bank_credentials.py --bank usbank --self-test`
    → require `CONNECTED` from a real authenticated call.
 7. **Shadow-mode rehearsal.** Run end-to-end in shadow mode (no money moves); capture the
    signed attestation (required for go-live).
