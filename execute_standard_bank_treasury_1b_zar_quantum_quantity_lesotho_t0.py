@@ -95,7 +95,7 @@ except ImportError:
     print("Warning: reportlab not available. PDF generation will be limited.")
 
 # Add scripts directory to path for Pay Pack v7.7.7 template
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "Scripts"))
 
 try:
     from pay_pack_v7_7_7_locked_template import (

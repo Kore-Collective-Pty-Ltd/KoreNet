@@ -45,7 +45,7 @@ from reportlab.platypus import (
 )
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "Scripts"))
 from _sb_report_collector import collect_transactions  # noqa: E402
 
 TS = datetime.now(timezone.utc)

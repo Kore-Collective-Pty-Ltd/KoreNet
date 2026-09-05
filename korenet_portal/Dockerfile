@@ -48,7 +48,9 @@ COPY config/banks/emirates-banks.yaml /app/config/banks/emirates-banks.yaml
 COPY korenet_portal/app /app/app
 COPY korenet_portal/packs_meta /app/packs_meta
 COPY welcome-packs /app/welcome-packs
-COPY Scripts/build_welcome_packs.py /app/scripts/build_welcome_packs.py
+# Mirrors the repository layout so `from Scripts...` resolves the same way here
+# as it does on a developer's box.
+COPY Scripts/build_welcome_packs.py /app/Scripts/build_welcome_packs.py
 
 # Sovereign package closure the portal imports at runtime. The sovereign
 # package __init__ is lazy (PEP 562 __getattr__), so only the modules the
@@ -80,7 +82,7 @@ RUN cd / && mkdir -p /app/packs && \
     WELCOME_PACKS_DIR=/app/welcome-packs \
     OUTPUT_DIR=/app/packs \
     PYTHONPATH=/app \
-    python3 -c "import sys, os, pathlib; sys.path.insert(0, '/app/scripts'); sys.path.insert(0, '/app'); \
+    python3 -c "import sys, os, pathlib; sys.path.insert(0, '/app/Scripts'); sys.path.insert(0, '/app'); \
 import build_welcome_packs as b; \
 b.PACKS_META_DIR = pathlib.Path('/app/packs_meta'); \
 b.WELCOME_PACKS_DIR = pathlib.Path('/app/welcome-packs'); \
