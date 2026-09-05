@@ -175,7 +175,7 @@ korenet_portal/app/templates/proof_of_reserves.html
 korenet_portal/app/templates/settlements.html
 korenet_portal/tests/test_portal_operators.py
 korenet_portal/visibility_settlements.json
-scripts/generate_comprehensive_forensic_investigation_reports.py
+Scripts/generate_comprehensive_forensic_investigation_reports.py
 scripts/generate_gregory_vierheilig_client_document_pack.py
 services/crm-portal/app.py
 services/crm-portal/payroll_sovereign_policy.py

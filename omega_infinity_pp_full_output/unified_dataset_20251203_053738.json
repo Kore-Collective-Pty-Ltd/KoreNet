@@ -68422,7 +68422,7 @@
       "uv_enforcement": true
     },
     {
-      "source_file": "/home/ubuntu/repos/KoreNet/Scripts/credit_line_activation/bank_activation_complete_fixed.json",
+      "source_file": "/home/ubuntu/repos/KoreNet/scripts/credit_line_activation/bank_activation_complete_fixed.json",
       "source_type": "UNKNOWN",
       "transfer_id": "ade212a9-480a-42b6-8df6-11e5d7c351b5",
       "kore_id": "KORE-TXN-20251203-9DEF2EF3",

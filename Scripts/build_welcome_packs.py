@@ -2,7 +2,7 @@
 
 Run from the repo root::
 
-    python3 scripts/build_welcome_packs.py
+    python3 Scripts/build_welcome_packs.py
 
 For each ``korenet_portal/packs_meta/<slug>/`` directory this script bundles:
 
@@ -69,7 +69,7 @@ def _read_credentials(slug: str) -> dict:
     out["generated"] = kv("Generated", "")
     out["jurisdiction"] = kv("Jurisdiction", "")
     # generate_tenant_packs_meta.py writes these keys verbatim into
-    # CREDENTIALS.txt (see scripts/generate_tenant_packs_meta.py). The
+    # CREDENTIALS.txt (see Scripts/generate_tenant_packs_meta.py). The
     # historical "SWIFT/BIC"/"SWIFT"/"Weekly limit"/"Settlement currency"
     # spellings never matched, so older tenants rendered "—" in the letter.
     out["swift_code"] = kv("SWIFT Code", kv("SWIFT/BIC", kv("SWIFT", "")))

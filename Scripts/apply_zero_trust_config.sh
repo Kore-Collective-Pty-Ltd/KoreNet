@@ -7,9 +7,9 @@
 # this script patches runtime env vars that ASP.NET Core maps to ZeroTrust:* config.
 #
 # Usage:
-#   ./scripts/apply_zero_trust_config.sh
-#   ./scripts/apply_zero_trust_config.sh --dry-run
-#   VECTOR_ZULU_IP=203.0.113.10 ./scripts/apply_zero_trust_config.sh
+#   ./Scripts/apply_zero_trust_config.sh
+#   ./Scripts/apply_zero_trust_config.sh --dry-run
+#   VECTOR_ZULU_IP=203.0.113.10 ./Scripts/apply_zero_trust_config.sh
 #
 # Requires: kubectl (prod AKS context), jq
 

@@ -7,7 +7,7 @@
 # bundle. Local files are gitignored (*.pem / *.key / *.pfx).
 #
 # Usage:
-#   ./scripts/fetch_korenet_mtls_universal.sh
+#   ./Scripts/fetch_korenet_mtls_universal.sh
 #
 # Requires:
 #   - az CLI authenticated against a tenant with Get permissions on

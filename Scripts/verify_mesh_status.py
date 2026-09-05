@@ -7,7 +7,7 @@ def main():
     root = Path(__file__).resolve().parent.parent
     status_path = root / "output" / "global_mesh_init_status.json"
     if not status_path.exists():
-        print("Status file not found. Run scripts/initialize_global_mesh.py first.")
+        print("Status file not found. Run Scripts/initialize_global_mesh.py first.")
         return
     with open(status_path, "r") as f:
         status = json.load(f)

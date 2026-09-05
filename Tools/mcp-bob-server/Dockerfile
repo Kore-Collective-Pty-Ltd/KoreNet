@@ -2,7 +2,7 @@
 #
 # Like mcp-verification-server this image is deliberately fatter than the other MCP
 # servers: the server is a thin MCP wrapper around
-# scripts/Invoke-KoreNetVerificationSuite.ps1 (single source of truth), which shells
+# Scripts/Invoke-KoreNetVerificationSuite.ps1 (single source of truth), which shells
 # out to pwsh and calls kubectl / curl / az. Those binaries are therefore genuine
 # runtime dependencies, not conveniences.
 #
@@ -51,7 +51,7 @@ COPY --from=builder /app/dist ./dist
 # BOB_REPO_ROOT layout: the server resolves <root>/scripts/<suite>.ps1 and reads
 # receipts from <root>/receipts, so both must exist under the same root.
 RUN mkdir -p /repo/scripts /repo/receipts
-COPY Invoke-KoreNetVerificationSuite.ps1 /repo/scripts/Invoke-KoreNetVerificationSuite.ps1
+COPY Invoke-KoreNetVerificationSuite.ps1 /repo/Scripts/Invoke-KoreNetVerificationSuite.ps1
 
 # The node base image already ships a `node` user at UID 1000; reuse it rather than
 # creating a second identity at the same UID (useradd exits 4 on a duplicate UID).
