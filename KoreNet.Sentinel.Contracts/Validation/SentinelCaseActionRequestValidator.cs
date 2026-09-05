@@ -236,7 +236,7 @@ public sealed class SentinelCaseActionRequestValidator : AbstractValidator<Senti
         if (request.Action?.TargetTier == null || request.Case == null)
             return true;
 
-        var currentTier = request.Case.CurrentTier;
+        var currentTier = EffectiveCurrentTier(request.Case);
         var targetTier = request.Action.TargetTier.Value;
 
         // Allow same-tier idempotent re-entry only if reason contains "retry"
@@ -255,6 +255,12 @@ public sealed class SentinelCaseActionRequestValidator : AbstractValidator<Senti
         return false;
     }
 
+    // A case still in CASE_OPEN has not entered any tier, so its reported CurrentTier of 0
+    // means "none yet" rather than "in tier 0". Without this, entering tier 0 reads as a
+    // same-tier re-entry and tier 0 is unreachable for every new case.
+    private static int EffectiveCurrentTier(CaseDto @case) =>
+        @case.CurrentState == SentinelState.CASE_OPEN ? -1 : @case.CurrentTier;
+
     private static string GetMonotonicTierErrorMessage(SentinelCaseActionRequestDto request)
     {
         // Messages name the offending field so a caller can attribute the failure to
@@ -262,7 +268,7 @@ public sealed class SentinelCaseActionRequestValidator : AbstractValidator<Senti
         if (request.Action?.TargetTier == null || request.Case == null)
             return "Target Tier: invalid tier transition";
 
-        var currentTier = request.Case.CurrentTier;
+        var currentTier = EffectiveCurrentTier(request.Case);
         var targetTier = request.Action.TargetTier.Value;
 
         if (targetTier < currentTier)
