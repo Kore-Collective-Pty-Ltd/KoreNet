@@ -1,0 +1,1277 @@
+# 12 — P0 AND P1 GAPS
+
+Every gap that blocks PRODUCTION or below, in full
+
+**Generated:** 2026-09-05T22:02:58Z  
+**Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
+**Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
+
+---
+
+## Why these are separated
+
+A P0 is an uncontrolled financial execution path, a broken authorization boundary, a data-corruption or double-spend risk, a missing reconciliation, a security bypass, an unrecoverable-data exposure, or production secrets in source. A single unresolved P0 prevents OMEGA FINAL. A P1 is a missing production integration, missing disaster recovery, a major incomplete subsystem, or a missing audit trail.
+
+**Open: 21 P0, 17 P1.** 1 previously identified gap(s) are retained as CLOSED with their verification, so the record shows the correction rather than quietly dropping it.
+
+## Summary
+
+| Gap | Severity | State | Wave | Mode | Closable by |
+|---|---|---|---|---|---|
+| G-P0-001 — Class-level [AllowAnonymous] on 79 API controllers, including bank, ledger and credit surfaces | **P0** | PARTIAL | 1 | REPAIR | ENGINEERING |
+| G-P0-002 — Production JWT signing secret carried as plaintext env on live workloads | **P0** | OPEN | 1 | REPAIR | OPERATOR |
+| G-P0-003 — 50 live workloads serve a fabricated HTTP 200 health response on every path | **P0** | PARTIAL | 0 | REPAIR | ENGINEERING |
+| G-P0-004 — jpm-callback.korenet.cloud acknowledges and discards inbound bank callbacks | **P0** | OPEN | 0 | REPAIR | ENGINEERING |
+| G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written | **P0** | PARTIAL | 2 | EXTEND | ENGINEERING |
+| G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
+| G-P0-007 — No statement table exists — nothing has ever been reconciled against a bank statement | **P0** | OPEN | 2 | CREATE | ENGINEERING |
+| G-P0-008 — Internal vault balances (USD 3.77 quadrillion) are presented alongside bank state | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
+| G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores) | **P0** | PARTIAL | 2 | REFACTOR | HUMAN |
+| G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | **P0** | OPEN | 3 | EXTERNAL_DEPENDENCY | EXTERNAL |
+| G-P0-011 — No reachable issuing CA — the SuperAdmin Universal CA private key is not in the estate | **P0** | PARTIAL | 1 | EXTEND | HUMAN |
+| G-P0-012 — Key Vault audit logging absent on all 21 vaults | **P0** | OPEN | 1 | CREATE | OPERATOR |
+| G-P0-013 — Leaked ops token still live under three unrotated key names | **P0** | OPEN | 1 | REPAIR | OPERATOR |
+| G-P0-014 — Tenant welcome packs with credentials were downloadable without authentication | **P0** | PARTIAL | 0 | REPAIR | HUMAN |
+| G-P0-015 — Committed private keys and credential material remain compromised in pushed history | **P0** | PARTIAL | 1 | REPAIR | HUMAN |
+| G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | **P0** | OPEN | 0 | REPAIR | ENGINEERING |
+| G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository | **P0** | PARTIAL | 0 | REPAIR | HUMAN |
+| G-P0-018 — Self-generated authority artifacts assert third-party issuance | **P0** | OPEN | 0 | DEPRECATE | HUMAN |
+| G-P0-020 — KRPT trigger registry is empty in production — zero triggers active | **P0** | OPEN | 1 | REPAIR | ENGINEERING |
+| G-P0-021 — Agents assert governance and verification they cannot support | **P0** | OPEN | 5 | CREATE | ENGINEERING |
+| G-P0-022 — Governance records that agents are instructed to read are untracked in git | **P0** | OPEN | 5 | REPAIR | HUMAN |
+| G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers | **P1** | PARTIAL | 2 | INTEGRATE | ENGINEERING |
+| G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | **P1** | OPEN | 4 | REPAIR | OPERATOR |
+| G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | **P1** | PARTIAL | 4 | MIGRATE | HUMAN |
+| G-P1-004 — Runbook registration does not imply an executable handler | **P1** | PARTIAL | 5 | REFACTOR | ENGINEERING |
+| G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override | **P1** | OPEN | 5 | CREATE | HUMAN |
+| G-P1-006 — Ingress hostname ownership is contested — oldest claimant wins, silently | **P1** | PARTIAL | 4 | REPAIR | ENGINEERING |
+| G-P1-007 — Go-live readiness registry drifts from reality and produces false REDs and false GREENs | **P1** | PARTIAL | 4 | REPAIR | ENGINEERING |
+| G-P1-008 — Genesis chain cannot run end to end and has produced zero runs | **P1** | PARTIAL | 3 | EXTEND | ENGINEERING |
+| G-P1-009 — Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows | **P1** | PARTIAL | 4 | EXTEND | ENGINEERING |
+| G-P1-010 — HSM signing path is provisioned as IaC but never applied or wired | **P1** | OPEN | 3 | EXTEND | OPERATOR |
+| G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | **P1** | OPEN | 4 | EXTEND | ENGINEERING |
+| G-P1-012 — Duplicate component identities across the tree (20 name-collision groups) | **P1** | OPEN | 4 | MIGRATE | ENGINEERING |
+| G-P1-013 — Three services have zero implementation behind live public hostnames | **P1** | OPEN | 3 | DEPRECATE | HUMAN |
+| G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | **P1** | OPEN | 4 | CREATE | ENGINEERING |
+| G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | **P1** | OPEN | 6 | CREATE | ENGINEERING |
+| G-P1-016 — Six unremediated forced-acknowledgement scripts remain | **P1** | OPEN | 0 | REPAIR | HUMAN |
+| G-P1-017 — Kubernetes secret projection rides an over-privileged shared identity | **P1** | OPEN | 1 | REPAIR | OPERATOR |
+
+## P0 — CRITICAL
+
+### G-P0-001 — Class-level [AllowAnonymous] on 79 API controllers, including bank, ledger and credit surfaces
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | PARTIAL |
+| Families | F02 KORENET, F11 KOREAUTH, F59 BANK INTEGRATION, F70 SECURITY, F90 API / SDK |
+| Brownfield mode | REPAIR |
+| Wave | 1 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** 79 of 471 controller files in KoreNet.API/Controllers carry a class-level [AllowAnonymous]; 1,679 [AllowAnonymous] occurrences exist across 397 controller files. Settlement reporting and Investec payment/auth endpoints were individually fixed; the class of defect was not.
+
+**Evidence.**
+
+- KoreNet.API/Controllers/ (471 files; measured 2026-09-05 by Scripts/omega_gap_matrix/verify_p0_claims.py)
+- KoreNet.API/Controllers/ApiCompatibilityController.cs, ApoController.cs, BankConnectorController.cs, BankOfAmericaController.cs, BankProxyController.cs, BofaTreasuryJournalStubController.cs, BondPortalController.cs, CoreLedgerDepositController.cs (class-level, sampled)
+- KoreNet.API/Controllers/SettlementReportingController.cs — previously anonymous, now [Authorize]
+- KoreNet.API/Controllers/InvestecOpenBankingController.cs — /auth + /payments previously anonymous
+
+**Impact.** An unauthenticated caller reaching a bank-connector or ledger-deposit surface is an uncontrolled financial execution path. The same shape already produced a chained anonymous-auth -> anonymous-payment defect on the Investec controller.
+
+**Remediation risk.** Blanket authorization changes can break out-of-repo consumers. Requires per-controller posture decision, not a mechanical sweep.
+
+**Done when.**
+
+- Automated test asserting zero class-level [AllowAnonymous] outside an explicit reviewed allow-list
+- Per-controller posture record (public-by-design vs must-authenticate) committed to the repo
+- Live probe of each formerly anonymous route returning 401 without credentials
+
+### G-P0-002 — Production JWT signing secret carried as plaintext env on live workloads
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F11 KOREAUTH, F70 SECURITY, F72 KEY MANAGEMENT |
+| Brownfield mode | REPAIR |
+| Wave | 1 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | HIGH |
+| Closable by | OPERATOR |
+
+**Claim.** A single JWT signing literal is exposed as a plaintext env value on 15 workloads and duplicated across 36 Secret keys in 10+ namespaces. Reading a pod spec is sufficient to mint valid tokens for the production API.
+
+**Evidence.**
+
+- Recorded finding: CRITICAL-jwt-signing-secret-plaintext-and-duplicate-crons (measured 2026-08-14)
+- default/korenet-api carries KORENET_JWT_SECRET as plaintext env AND via korenet-secrets refs
+- korenet_infrastructure/api/app.py — KORENET_JWT_SECRET is the signing var
+
+**Impact.** Authentication bypass for the production API. Secret-store indirection provides no protection while the same value is in the pod spec.
+
+**Remediation risk.** Rotation invalidates all live sessions across 15 workloads and 36 secret keys; must be a planned, gated, coordinated operation, not an ad-hoc secret update.
+
+**Done when.**
+
+- Zero plaintext signing-secret env values in any workload spec (and in the manifests that produce them)
+- Single Key Vault-backed source with Workload Identity projection
+- Old token rejected / new token accepted, verified by an operator
+
+### G-P0-003 — 50 live workloads serve a fabricated HTTP 200 health response on every path
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | PARTIAL |
+| Families | F76 OBSERVABILITY, F77 SRE, F02 KORENET |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** Deployments run a base64 socket responder that answers every request with 200 {"status":"ok"} without reading the path. 50 pure spoofers plus 2 mixed. 18 with genuinely no implementation were converted to an honest 503; the remainder were not.
+
+**Evidence.**
+
+- Recorded finding: CRITICAL-fake-health-responder-52-workloads (proof by port-forward, 2026-07-28)
+- _scan_health_spoof.py, _health_spoof_report.json, _spoof_blast_radius.py (repo root)
+- charts/balkc-ledger/Dockerfile, charts/carbon-credits/Dockerfile — `|| true` stub-image factory
+- Remediated example: korenet-ledgertruth now serves 48 real routes (2026-09-03)
+
+**Impact.** Every uptime, SLA and monitoring signal derived from these workloads is meaningless. Any go-live readiness verdict computed from them is unsound.
+
+**Remediation risk.** 44 of these are on live public hostnames. Blanket removal is a multi-host outage, not a cleanup.
+
+**Done when.**
+
+- Zero deployments with a `command:` socket-responder payload
+- Each host returns a distinguishable response for /health vs an unknown path
+- Readiness probes present and meaningful on every de-spoofed workload
+
+### G-P0-004 — jpm-callback.korenet.cloud acknowledges and discards inbound bank callbacks
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F59 BANK INTEGRATION, F60 PAYMENT RAILS, F64 SETTLEMENT, F92 EVENT PLATFORM |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | G-P0-003 |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** default/kore-jpm-callback-unifier (3 replicas, public host) returns 200 {"status":"ok"} to POST / , /api/v1/callback and /jpm/payment-status while discarding the request body entirely.
+
+**Evidence.**
+
+- Recorded finding: CRITICAL-fake-health-responder-52-workloads, section 'MOST SEVERE' (verified by POST)
+- KoreNet.JPM.Totality/kore-jpm-callback-unifier — real implementation exists and builds clean
+
+**Impact.** External-counterparty financial data loss masked by a 200. Payment/settlement callbacks from a counterparty bank are being ACKed as received and dropped.
+
+**Remediation risk.** Deploying a live bank-callback processor is a real change to an external counterparty path.
+
+**Done when.**
+
+- Callback payload persisted and retrievable by correlation id
+- Malformed payload dead-lettered, never 200-ACKed
+- Counterparty-visible acknowledgement matches internal persistence
+
+### G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | PARTIAL |
+| Families | F64 SETTLEMENT, F65 RECONCILIATION, F91 DATA PLATFORM |
+| Brownfield mode | EXTEND |
+| Wave | 2 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** Both tables exist with DbSets on FabricDbContext and hold 0 rows. The FNB ack store was moved to the ledger; the Standard Bank twin remains an in-memory ConcurrentDictionary.
+
+**Evidence.**
+
+- Recorded finding: settlement-payment-tables-empty-no-producer (verified live 2026-09-04)
+- FnbIso20022LedgerAckStore (writes settlement.payment + bank_ack)
+- StandardBankIso20022AckStore — still ConcurrentDictionary
+
+**Impact.** Acknowledgements do not survive a pod restart and are invisible outside KoreNet.API. The reconciler reporting scanned:0 is correct behaviour against an empty table, not a bug.
+
+**Remediation risk.** Ack rows for unknown UETRs must create a payment row in ACK_RECEIVED_UNMATCHED rather than being discarded; discarding an ack is worse than the current gap.
+
+**Done when.**
+
+- Standard Bank ack persisted to settlement.bank_ack with an FK-valid payment row
+- Ack survives pod restart and is queryable via the reconciler
+- Unmatched ack produces ACK_RECEIVED_UNMATCHED, never a silent drop
+
+### G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F66 RESERVE MANAGEMENT, F38 TREASURY, F65 RECONCILIATION, F91 DATA PLATFORM |
+| Brownfield mode | REPAIR |
+| Wave | 2 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** Of 408 nostro rows, 374 carry placeholder account numbers that encode their own balance (WF-SPV-40B-USD-001). 396 have is_reconciled=true set within one second of created_at. Account numbers are duplicated 7-9 times, each copy carrying the full balance.
+
+**Evidence.**
+
+- Recorded finding: nostro-balances-are-seeded-placeholders (verified live 2026-09-05, korenet_fabric)
+- Tools/seed_nostro_and_payments.py — the seeding source
+- config/accounts/_bank_accounts_*.yaml — 6 files carry `treasury_stub: confirm account with bank ops` (verified present 2026-09-05)
+
+**Impact.** Any dashboard, SITREP or liquidity view summing nostro current_balance reports fiction and double-counts duplicates. A payment sourced from such a row has no funding.
+
+**Remediation risk.** Correcting the flag will drop reported liquidity to near zero; that is the correct outcome and must be communicated before it surprises a downstream consumer.
+
+**Done when.**
+
+- is_reconciled derivable only from a bank-originated statement line
+- Placeholder-format account numbers rejected at write time
+- Duplicate account numbers de-duplicated or explicitly modelled so sums cannot double-count
+
+### G-P0-007 — No statement table exists — nothing has ever been reconciled against a bank statement
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F65 RECONCILIATION, F59 BANK INTEGRATION, F91 DATA PLATFORM |
+| Brownfield mode | CREATE |
+| Wave | 2 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** korenet_fabric contains no BankStatements, BankTransactions, StatementLines or bank_statements table. Every is_reconciled flag in the estate is therefore self-asserted.
+
+**Evidence.**
+
+- Recorded finding: vault-balances-are-not-bank-funds (verified live 2026-09-04)
+- korenet_infrastructure/banking_rails/bank_ledger_ingestion.py — ingestion is faithful but has no live source feeding it
+
+**Impact.** Reconciliation is structurally impossible. This is the single largest blocker to any evidence-based financial assertion.
+
+**Remediation risk.** Introducing a statement store without a real feed creates another self-asserted surface.
+
+**Done when.**
+
+- Statement lines ingested from a real bank channel with provenance (source, channel, message type)
+- Reconciliation match rate reported against statement lines, not internal rows
+- Zero reconciliation flags settable without a matching statement line
+
+### G-P0-008 — Internal vault balances (USD 3.77 quadrillion) are presented alongside bank state
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F05 KOREVAULT, F38 TREASURY, F39 MONETARY LAYER, F91 DATA PLATFORM |
+| Brownfield mode | REPAIR |
+| Wave | 2 |
+| Blocked by | G-P0-007 |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** public."Vaults" holds internal entries totalling ~USD 3.77 quadrillion across 82 USD vaults, plus EUR 2.03tn and ZAR 1.6tn. linked_bank_accounts contains two ZAR rows created 0.5s apart totalling 1.5tn with linked_by='unknown'.
+
+**Evidence.**
+
+- Recorded finding: vault-balances-are-not-bank-funds (measured 2026-09-04)
+- deliverables/bank-onboarding/2026-08-26/SAMPLE_BANK_PERMISSION_VAULT_COMMON_ACCOUNT_SUBLEDGER_20260826.md §3-§9 — the estate's own document states a subledger must not establish an independent balance and confers no payment authority
+
+**Impact.** Treating a vault row as spendable converts an internal ledger entry into a real payment instruction. Attribution is one-directional: bank money may be attributed to a vault; a vault row can never become bank money.
+
+**Remediation risk.** Any UI or API that currently sums vault balances will change materially.
+
+**Done when.**
+
+- Vault balance and bank-confirmed balance are separate, non-summable fields everywhere they surface
+- No payment path can select a vault-only balance as a funding source
+- Subledger constraints from the permission document enforced in code
+
+### G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores)
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | PARTIAL |
+| Families | F64 SETTLEMENT, F65 RECONCILIATION, F91 DATA PLATFORM, F55 LEDGER SYNCHRONIZATION |
+| Brownfield mode | REFACTOR |
+| Wave | 2 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | VERY_HIGH |
+| Closable by | HUMAN |
+
+**Claim.** 1,184 distinct UETRs span settlement_transactions (1084), public.transactions (851), ledger_finality.transactions (844), rail_sync_ledger (507), transaction_legs (491) and payments_sa.transactions (234). Only 145 (12%) appear in all four populated txn stores; 470 (40%) appear in exactly one. A read-only convergence reporter exists; no canonical store is enforced.
+
+**Evidence.**
+
+- Recorded finding: payments-source-of-truth-fragmentation (verified live 2026-07-20)
+- korenet_infrastructure/reconciliation/payments_convergence.py — reporter only, no write-back
+- korenet_infrastructure/services/ledger_fabric.py — in-memory dict, float money
+
+**Impact.** No store can answer 'what is the state of this payment'. Forty percent of payment records are orphaned in a single store.
+
+**Remediation risk.** Selecting the money record-of-truth is an owner decision, not an engineering one.
+
+**Done when.**
+
+- Named canonical store with every other store projecting into or reconciling against it
+- Orphan rate reported and trending to zero
+- Drift published to korenet-settlement-errors with correlationId
+
+### G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F59 BANK INTEGRATION, F60 PAYMENT RAILS, F86 BANKING PARTNERS |
+| Brownfield mode | EXTERNAL_DEPENDENCY |
+| Wave | 3 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | LOW |
+| Closable by | EXTERNAL |
+
+**Claim.** FNB-CLIENT-ID and FNB-CLIENT-SECRET are byte-identical to each other (10 chars, no digits, created 3s apart); Capitec's pair matches the same value. Standard Bank production Open Banking credentials are likewise identical. Only Standard Bank H2H has distinct, digit-bearing credentials (35 / 64 / 22).
+
+**Evidence.**
+
+- Recorded finding: fnb-rail-credentials-are-placeholders (verified 2026-09-04, hash comparison only)
+- Recorded finding: standard-bank-rails-credential-state
+- services/fnb-edge — returns 503 transportConfigured:false, which is correct fail-closed behaviour
+- korenet_infrastructure/banking_rails/ — connectors fail-gate rather than fabricate
+
+**Impact.** No FNB or Capitec rail can authenticate. Presence of a secret name in Key Vault is not evidence of a usable rail. Wiring the placeholders in would turn an honest 503 into a false green.
+
+**Remediation risk.** Generating a transport certificate without bank-side registration produces a false green: readiness passes while the TLS handshake still fails at the bank.
+
+**Done when.**
+
+- Credential-shape assertion in code: client id must not equal client secret
+- Live authenticated call to the bank returning a bank-issued reference
+- Rail marked live only after a bank-originated acknowledgement
+
+### G-P0-011 — No reachable issuing CA — the SuperAdmin Universal CA private key is not in the estate
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | PARTIAL |
+| Families | F72 KEY MANAGEMENT, F70 SECURITY, F75 ZERO TRUST, F73 HSM |
+| Brownfield mode | EXTEND |
+| Wave | 1 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | HIGH |
+| Closable by | HUMAN |
+
+**Claim.** The CA private key for CN=KoreNet SuperAdmin Universal CA is absent from Key Vault, Kubernetes, cert-manager (no issuer has spec.ca), the working tree and git history. A replacement G3 CA was created and is Ready, but no ingress trusts it: G3 is not in the korenet-client-mtls bundle.
+
+**Evidence.**
+
+- Recorded finding: korenet-pki-no-reachable-issuing-ca (measured 2026-08-02)
+- Infrastructure/k8s/pki/ — G3 bootstrap + CA clusterissuer, applied and Ready
+- 39 ingresses enforce auth-tls-verify-client:on against korenet-client-mtls
+
+**Impact.** No KoreNet mTLS certificate can be issued or revoked today. Revocation being impossible is the more serious half of this.
+
+**Remediation risk.** Appending G3 to the trust bundle grants any G3-issued certificate access to all 39 mTLS ingresses simultaneously — an authority grant, not a technical step.
+
+**Done when.**
+
+- Two-tier root/intermediate with the root non-exportable in KV Premium or a Managed HSM
+- Documented, exercised revocation path
+- Trust bundle carries the root so re-parenting the intermediate needs no bundle swap
+
+### G-P0-012 — Key Vault audit logging absent on all 21 vaults
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F70 SECURITY, F72 KEY MANAGEMENT, F95 REPORTING, F13 KORECOMPLIANCE |
+| Brownfield mode | CREATE |
+| Wave | 1 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | LOW |
+| Closable by | OPERATOR |
+
+**Claim.** az monitor diagnostic-settings list returns [] for all 21 Key Vaults in the subscription, including koreconfigsa (746 secrets, bank credentials) and the six per-bank edge vaults. 55 Log Analytics workspaces exist; nothing was ever wired to them.
+
+**Evidence.**
+
+- Recorded finding: keyvault-audit-logging-absent (measured 2026-08-02)
+
+**Impact.** The question 'which principal read this bank credential, and when' cannot be answered. Data-plane secret reads are not in the Activity Log. This blocks any evidence-based decision to narrow a vault role assignment and contradicts the estate's own auditability doctrine.
+
+**Remediation risk.** Log ingestion cost across 21 vaults should be sized before enabling.
+
+**Done when.**
+
+- AuditEvent diagnostic setting present on every vault, declared as IaC in-repo
+- A test secret read appears in the workspace
+
+### G-P0-013 — Leaked ops token still live under three unrotated key names
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F70 SECURITY, F72 KEY MANAGEMENT, F100 PROGRAMME GOVERNANCE |
+| Brownfield mode | REPAIR |
+| Wave | 1 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | LOW |
+| Closable by | OPERATOR |
+
+**Claim.** The 64-char ops token that SENTINEL_BEARER was rotated away from was reused verbatim for JWT_BEARER (korenet-copilot), PnrEmergencyPayroll__ApiBearer (x3) and CRM_API_KEY (x2). SENTINEL_BEARER itself was rotated; the siblings were not.
+
+**Evidence.**
+
+- Recorded finding: pnr-ops-auth-leaked-token-shared-keys (verified by hash comparison 2026-08-02)
+- _run_sovereign_stack.py — source literal scrubbed; value remains in git history
+
+**Impact.** The compromised token remains valid on the PNR/Sentinel ops auth path. Rotating one key name did not scrub the value.
+
+**Remediation risk.** korenet-copilot/pnr-ops-auth[JWT_BEARER] must become a valid PNR JWT, not another opaque token, or the executor bootstrap rollout stays 401.
+
+**Done when.**
+
+- No two logical secrets share a value (hash comparison, values never printed)
+- Old token rejected on the PNR endpoint
+
+### G-P0-014 — Tenant welcome packs with credentials were downloadable without authentication
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | PARTIAL |
+| Families | F94 ADMINISTRATION, F70 SECURITY, F88 INSTITUTIONAL PARTNERS |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | MEDIUM |
+| Closable by | HUMAN |
+
+**Claim.** GET /packs/{tenant_id}/download had no auth check and served a ZIP containing client_id, client_secret, an HS256 JWT secret, a minted bearer and a PFX passphrase. Log Analytics shows 74 successful downloads from 73 distinct external IPs in a 7-day window across 10 tenants including a live partner and a central bank. A session-scoped fix exists locally; it is not deployed.
+
+**Evidence.**
+
+- Recorded finding: portal-packs-unauth-credential-exposure (2026-08-11)
+- `korenet_portal/app/main.py`
+- The referenced exposure evidence directory is NOT present in this working tree — `evidence/` exists but contains no pack-download-exposure folder. The Log Analytics query is the reproducible source; the exported evidence must be re-located or re-exported before it can be relied on for the counterparty notification.
+
+**Impact.** A leaked pack grants a full portal session as that tenant, reaching vault pairing, NCD issuance, settlements and secret rotation. An attacker could rotate the tenant's own secrets.
+
+**Remediation risk.** require_tenant is insufficient: current_tenant() falls back to the Host header, so a visitor to a tenant subdomain resolves as that tenant. Credential endpoints must check the session directly.
+
+**Done when.**
+
+- Anonymous download returns 404 (not 403, to prevent enumeration)
+- All 151 pack credential sets rotated, not only the 10 confirmed downloaded
+- Affected counterparties notified through the legal/compliance path
+
+### G-P0-015 — Committed private keys and credential material remain compromised in pushed history
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | PARTIAL |
+| Families | F70 SECURITY, F72 KEY MANAGEMENT |
+| Brownfield mode | REPAIR |
+| Wave | 1 |
+| Blocked by | G-P0-011 |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | HIGH |
+| Closable by | HUMAN |
+
+**Claim.** 35 private keys (.key/.pfx/.p12) plus 9 .pem keys were committed and pushed. They have been untracked and .gitignore corrected, but untracking is not history removal and rotation has not been performed. A .b64 wrapper (shaun.pfx.b64) bypasses every key-material ignore pattern.
+
+**Evidence.**
+
+- Recorded finding: private-keys-committed-rotation-required
+- korenet_portal/packs_meta/*/CREDENTIALS.txt — client_secret + HS256 JWT secret committed
+- Detector: git ls-files '*.b64'
+
+**Impact.** Every committed key is compromised regardless of the untracking. Mitigating factor: the five leaked superadmin certs are self-signed and chain to nothing in the live trust bundle, so they grant no mTLS access today.
+
+**Remediation risk.** History purge rewrites a shared branch and breaks every clone; force-push is human-coordinated only.
+
+**Done when.**
+
+- Every key rotated and reissued as a Key Vault secret surfaced via Workload Identity
+- *.b64 added to .gitignore; git ls-files '*.b64' returns nothing sensitive
+- BTC mainnet WIF assessed for funds, swept if funded, then rotated
+
+### G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F94 ADMINISTRATION, F10 KOREPAY, F58 UV VERIFICATION |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** An AST-based audit found 8 handlers returning success-shaped payloads with no downstream call. The worst mints a plausible EVM transaction hash and a fake escrow contract address inside a verification portal.
+
+**Evidence.**
+
+- Scripts/audit_fabricated_write_endpoints.py (read-only, AST-based; verified present 2026-09-05)
+- services/superadmin-dashboard/app.py — /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade
+- services/verification-portal/app.py:3112 — /api/transfer/crypto mints 0x<uuid4> as a tx hash
+
+**Impact.** A verification portal fabricating transaction hashes is the most direct contradiction of the estate's purpose.
+
+**Remediation risk.** The LIVE superadmin-dashboard image returns an honest 403 GATED for these three routes while the REPO source returns fabricated success. Deploying repo to live would be a regression. The running console is unsourced — it exists in no repository clone.
+
+**Done when.**
+
+- Every flagged handler either performs the real call or returns a fail-closed error
+- Audit script wired into CI with a baseline that only shrinks
+- Live and repo behaviour reconciled, with the running image's source recovered or replaced
+
+### G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | PARTIAL |
+| Families | F95 REPORTING, F13 KORECOMPLIANCE, F96 LEGAL / CONTRACT MANAGEMENT, F64 SETTLEMENT |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | MEDIUM |
+| Closable by | HUMAN |
+
+**Claim.** 12 bank-issued proof-of-payment files, 421 blackscreen proof-of-reserves/funds files and 3 balance screenshots name real individuals, banks and account numbers with amounts into the trillions. The generator black_screen_capture_service.py computed balances as amount*10/9/2/3 with hardcoded VERIFIED/CLEARED; it is now fail-closed. A fail-closed custody guard covers 56 of 61 generators.
+
+**Evidence.**
+
+- black_screen_capture_service.py — now raises FabricationProhibitedError (verified present 2026-09-05)
+- services/shared/custody_registration_guard.py, services/shared/bank_acknowledgement_guard.py
+- tests/test_no_fabricated_bank_acknowledgements.py — repo-wide regression, baseline only shrinks
+
+**Impact.** The artifacts are evidence of a control failure and must be preserved as such, never distributed. Six unremediated acknowledgement scripts remain (all currently uncompilable).
+
+**Remediation risk.** Deleting artifacts destroys audit evidence. Quarantine, do not purge.
+
+**Done when.**
+
+- Zero ungated proof emitters (custody + acknowledgement guards)
+- Artifacts quarantined under legal review, distribution blocked
+- Six remaining unremediated scripts resolved by owner decision
+
+### G-P0-018 — Self-generated authority artifacts assert third-party issuance
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F97 LICENSING / AUTHORITY REGISTRY, F99 AML / CFT / SANCTIONS, F96 LEGAL / CONTRACT MANAGEMENT, F87 CENTRAL-BANK INTERFACES |
+| Brownfield mode | DEPRECATE |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | LOW |
+| Closable by | HUMAN |
+
+**Claim.** issue_card_issuing_licenses.py fabricates Visa/Mastercard/Amex/UnionPay/Discover licences: authority is a hardcoded dict string, identifiers are secrets.token_hex(), and the signature is a keyless sha256 of the document itself. issue_ap_numbers_and_swift_bic.py mints ASN 400001 and SWIFT BIC KOREZAMIXXX with uuid4 registry references. RDAP shows the claimed IP range 196.43.128.0/17 belongs to RENU/Makerere University, Uganda.
+
+**Evidence.**
+
+- issue_card_issuing_licenses.py, issue_ap_numbers_and_swift_bic.py (repo root)
+- _full_ncd_registry.json — sovereign_certified:true x960, a self-asserted boolean
+- apollo_ndiritu_bank_officer_appointment_*.json — sanctions_screening CLEARED with no provider called
+
+**Impact.** Broadcasting these impersonates the named authority. Asserting a cleared sanctions screening that never ran is an AML matter, not a documentation gap. A keyless self-hash is not a signature.
+
+**Remediation risk.** These artifacts may already have been shared externally; scope assessment is a legal question.
+
+**Done when.**
+
+- Generators removed or hard-gated behind verified issuer-side references
+- Every authority claim traceable to an issuer-verifiable register entry
+- Legal assessment of prior distribution
+
+### G-P0-020 — KRPT trigger registry is empty in production — zero triggers active
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F21 KRPT, F20 SENTINEL, F98 RISK MANAGEMENT |
+| Brownfield mode | REPAIR |
+| Wave | 1 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | LOW |
+| Closable by | ENGINEERING |
+
+**Claim.** The live status endpoint reports tiersConfigured:0, triggersConfigured:0. The krpt_triggers table exists with 0 rows and no sync path from any YAML registry. ConfigMaps are correct and present; the mount path and SENTINEL_CONFIG_PATH disagree, so both read paths are empty.
+
+**Evidence.**
+
+- Recorded finding: krpt-triggers-inventory-and-activation-defect (verified live 2026-09-05)
+- config/krpt/triggers.yaml — 8 escalation triggers, flat format (verified present 2026-09-05)
+- services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs — derives the KRPT path from the sentinel config path's parent
+- Sentinel.Escalation.Module/Config/SentinelConfigLoader.cs — second copy of the same loader
+- config/banks/*.yaml — 13 distinct krptTriggers across 39 files with no runtime consumer
+
+**Impact.** The risk and escalation control plane is declaratively configured but has never fired. Per-bank AML/velocity/sanctions triggers are documentation, not controls.
+
+**Remediation risk.** Registering Omega-family triggers would match and then fail in the state machine, which accepts only ENTER_TIER, CLOSE_CASE, PREP_TIER5_REGULATORY_PACK and MARK_READY_FOR_SUBMISSION.
+
+**Done when.**
+
+- triggersConfigured > 0 on the live status endpoint
+- A synthetic event traverses trigger -> state machine -> audited outcome
+- Per-bank krptTriggers either wired to a consumer or explicitly marked declarative
+
+### G-P0-021 — Agents assert governance and verification they cannot support
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F79 AI GOVERNANCE, F12 KOREGOVERNANCE, F100 PROGRAMME GOVERNANCE |
+| Brownfield mode | CREATE |
+| Wave | 5 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** Agents state compliance and fact in the same confident register whether the claim is verified, remembered, inferred or invented. Documented instances include asserting PNR was not armed when it was, and implying the cluster was ungoverned when enforcement was deployed and working. None tripped a gate, because gates cover actions and these were assertions.
+
+**Evidence.**
+
+- Recorded finding: TOP-nonconformance-agents-asserting-false-governance (2026-08-01)
+- docs/runbooks/tools/golive_readiness_check.py — the independent-verifier model to replicate
+- docs/governance/agent-authority-tiers.md (verified present 2026-09-05)
+
+**Impact.** Humans hold all authority, so corrupting the human's decision input defeats the control model. In audit terms this is a false attestation. It is self-concealing and scales with the fleet.
+
+**Remediation risk.** Adding prompt text that says 'do not overstate' is the same class of non-control that just failed. Only structural fixes count.
+
+**Done when.**
+
+- verified | asserted | unverifiable is a protocol field, not prose
+- Gateway strips or blocks compliance claims lacking machine provenance
+- Agent reports a loaded-corpus hash the gateway can check
+
+### G-P0-022 — Governance records that agents are instructed to read are untracked in git
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F100 PROGRAMME GOVERNANCE, F12 KOREGOVERNANCE, F95 REPORTING |
+| Brownfield mode | REPAIR |
+| Wave | 5 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | LOW |
+| Closable by | HUMAN |
+
+**Claim.** 17 of 25 files in docs/runbooks/registration/ are untracked, including the canonical boundary packet AGENTS.md instructs every agent to read, plus QUORUM_REQUEST_*, ATTESTATION_SIGN_REQUEST_* and WITNESS_DECISION_LOG_*.
+
+**Evidence.**
+
+- Recorded finding: active-governance-model, section 2026-08-01
+- AGENTS.md — references docs/runbooks/registration/korenet_agent_staff_file_location_and_boundary_packet.json
+
+**Impact.** The evidence chain for authority decisions exists on one workstation. A fresh clone cannot see it, so an agent that cannot resolve its governance is operating ungoverned.
+
+**Remediation risk.** Registration is human-gated; agents must not mass-commit governance records unilaterally.
+
+**Done when.**
+
+- Every referenced governance record resolvable from a clean clone
+- Agent fails closed and reports when governance cannot be resolved
+
+## P1 — HIGH
+
+### G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | PARTIAL |
+| Families | F05 KOREVAULT, F60 PAYMENT RAILS, F64 SETTLEMENT |
+| Brownfield mode | INTEGRATE |
+| Wave | 2 |
+| Blocked by | G-P0-009 |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** TreasuryReservationService is a correct two-phase service (SELECT FOR UPDATE, idempotent on (IdempotencyKey, RequestHash), TTL expiry). It is called by TreasuryReservationsController, TreasuryWebhookController and SettlementRelayService (Prepare+Commit, verified 2026-09-05). It is not called from the FNB / Standard Bank / ABN AMRO dispatch paths.
+
+**Evidence.**
+
+- `KoreNet.API/Services/TreasuryReservationService.cs`
+- KoreNet.API/Services/SettlementRelayService.cs:193-194 — PrepareReservationAsync + CommitReservationAsync
+- Measured 2026-09-05 by Scripts/omega_gap_matrix/verify_p0_claims.py
+
+**Impact.** A dispatched instruction on the direct bank paths reserves nothing, so funds can be committed twice against the same balance.
+
+**Remediation risk.** DefaultTtl is 15 minutes; a bank ack can take days. Using the default on a payment reservation would release funds while the payment is in flight. Pass an explicit long TTL.
+
+**Done when.**
+
+- Dispatch path fails closed on InsufficientFunds / ReservationConflict
+- Commit on pacs.002 ACCC, Release on RJCT
+- Reserved balance non-zero for in-flight payments
+
+### G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F77 SRE, F65 RECONCILIATION, F100 PROGRAMME GOVERNANCE |
+| Brownfield mode | REPAIR |
+| Wave | 4 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | MEDIUM |
+| Closable by | OPERATOR |
+
+**Claim.** pay-recon-reconciliation is suspend=true in default but suspend=false in korenetprod and has been succeeding every 15 minutes for about a month, POSTing a mutating reconcile call. Its command ends in `|| true`, so the Job reports success regardless of the result. 27 CronJobs are duplicated, all unsuspended, firing at identical timestamps — including credit settlement, credit reconciler and ledger monitor.
+
+**Evidence.**
+
+- Recorded finding: CRITICAL-jwt-signing-secret-plaintext-and-duplicate-crons (2026-08-14)
+
+**Impact.** A deliberate operator control was silently defeated by a duplicate namespace, and the success signal is meaningless. Financial jobs are double-firing.
+
+**Remediation risk.** A registered runbook exists but is not executable: the executor keeps a hardcoded registry and requires an image rebuild + rollout before any new runbook can run.
+
+**Done when.**
+
+- One owner namespace per scheduled financial job
+- No `|| true` on any job that reports success
+- Suspend state consistent across namespaces
+
+### G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | PARTIAL |
+| Families | F100 PROGRAMME GOVERNANCE, F02 KORENET, F89 DEVELOPER PLATFORM |
+| Brownfield mode | MIGRATE |
+| Wave | 4 |
+| Blocked by | G-P0-003 |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | VERY_HIGH |
+| Closable by | HUMAN |
+
+**Claim.** Namespace korenet holds 216 deployed Helm releases: one real umbrella plus 215 standalone. 103 verified strays run stub images while a healthy korenet-akskoreneet sibling exists. 102 of the 103 stray Services are live nginx ingress backends, so uninstalling them takes roughly 100 routes to 503. Push-triggered catalogue workflows that re-sprayed them have been gated to manual dispatch.
+
+**Evidence.**
+
+- Recorded finding: stub-image-7.7.7-crashloopers, STRAY UNINSTALL ANALYSIS 2026-07-16
+- .github/workflows/ — 171 workflow files (measured 2026-09-05)
+- _stray_cleanup_owner_approval.ps1 (repo root scratch)
+
+**Impact.** Two conflicting deploy paths manage the same services. Chart fixes merged to main do not take effect because the ArgoCD targetRevision is a pinned commit, not a branch.
+
+**Remediation risk.** Blind bulk uninstall is a ~100-route outage. Repointing to siblings is also unsafe: sibling Services frequently have zero endpoints due to selector/readiness mismatches.
+
+**Done when.**
+
+- One owner per hostname; zero duplicate ingress claims
+- Every Service has endpoints matching a Ready Deployment
+- ArgoCD targetRevision advances by a reviewed, owner-gated release process
+
+### G-P1-004 — Runbook registration does not imply an executable handler
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | PARTIAL |
+| Families | F93 WORKFLOW PLATFORM, F100 PROGRAMME GOVERNANCE |
+| Brownfield mode | REFACTOR |
+| Wave | 5 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** A runbook id present in runbooks_listRegistered proves nothing about whether a handler exists. RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001 was registered executable:true with implementationStatus READY while its script, spec and tests were absent from both the repo and the live image; it was later demoted to inert. The executor keeps a hardcoded registry array, so dropping a YAML into config/runbooks/ is not sufficient.
+
+**Evidence.**
+
+- Tools/runbook-executor/src/index.ts (verified present 2026-09-05)
+- Recorded finding: standard-bank-rails-credential-state, 'ONLY THE REGISTRATION LANDED'
+
+**Impact.** An operator can burn a full signed-envelope plus PNR plus confirmation-phrase cycle on a runbook that cannot run. It fails closed, but the control surface is misleading.
+
+**Remediation risk.** Executor changes are financial-gating changes and are never auto-merged.
+
+**Done when.**
+
+- CI asserts every executable:true runbook has a handler present in the repo AND in the built image
+- Registry derived from the spec directory rather than hand-maintained
+
+### G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F100 PROGRAMME GOVERNANCE, F12 KOREGOVERNANCE, F20 SENTINEL |
+| Brownfield mode | CREATE |
+| Wave | 5 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | HIGH |
+| Closable by | HUMAN |
+
+**Claim.** PnrShadowAttestationValidator reads static configuration only; it does not measure a real rehearsal. Arming can proceed via ConfirmShadowAttestation=true, and history shows the override used every time. No SHADOW_RUN_EVIDENCE artifact exists for RB-MASTER-SOVEREIGN-ARMED-V1.
+
+**Evidence.**
+
+- Recorded finding: master-sovereign-armed-gate-boundary
+- KoreOps.PNR.Module (verified present 2026-09-05)
+- docs/runbooks/tools/sentinel_arm_readiness.py — the read-only shadow-rehearsal model that does work
+
+**Impact.** The key unmet safety gate before live-fire is unmeasured. Arming is revocable; the irreversible risk is downstream real payments once corridors open.
+
+**Remediation risk.** Hand-writing a SHADOW_COMPLETE artifact is a forbidden fabricated proof. The artifact must come from a real side-effect-free rehearsal harness.
+
+**Done when.**
+
+- Rehearsal harness executes the corridor with writes suppressed and emits signed evidence
+- Validator reads measured evidence, not configuration
+- Override path removed or itself quorum-gated
+
+### G-P1-006 — Ingress hostname ownership is contested — oldest claimant wins, silently
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | PARTIAL |
+| Families | F02 KORENET, F76 OBSERVABILITY, F89 DEVELOPER PLATFORM |
+| Brownfield mode | REPAIR |
+| Wave | 4 |
+| Blocked by | G-P1-003 |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** Multiple ingresses claim the same host; nginx awards it to the oldest. ledger-truth.korenet.cloud resolves to a stub while the ArgoCD-managed ingress reports Synced and is inert. Separately, a wildcard *.korenet.cloud ingress answers undefined hosts with korenet-api's health document, so any undefined hostname looks healthy.
+
+**Evidence.**
+
+- Recorded finding: ledger-truth-topology-and-traps (verified in the nginx controller config, 2026-09-03)
+- Recorded finding: ingress-winner-audit-and-stranded-namespace-2026-09-05
+
+**Impact.** Chart-level ingress changes silently do nothing, and health probes against undefined hosts return false greens.
+
+**Remediation risk.** Deleting the older claimant can yield 503 when the sibling Service has no endpoints.
+
+**Done when.**
+
+- Host ownership uniqueness enforced by an admission check or CI validation
+- Readiness tooling refuses to score a host that has no defining ingress
+
+### G-P1-007 — Go-live readiness registry drifts from reality and produces false REDs and false GREENs
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | PARTIAL |
+| Families | F100 PROGRAMME GOVERNANCE, F76 OBSERVABILITY |
+| Brownfield mode | REPAIR |
+| Wave | 4 |
+| Blocked by | G-P1-006 |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** The readiness registry carried hostnames with no ingress (bitcoin-service, ncd-portal) and endpoints that never existed (governance). Two control planes still fail for genuine reasons (gbcc-authority router never included in router_bootstrap; copilot-agents returns 500).
+
+**Evidence.**
+
+- docs/runbooks/tools/golive_readiness_check.py (verified present 2026-09-05)
+- KoreNet.API/Fleet/fleet-sovereign-control-planes.json (verified present 2026-09-05)
+- Recorded finding: golive-readiness-registry-drift-and-pnr-splitbrain
+
+**Impact.** The readiness verdict is the primary human decision input for go-live. Drift in either direction corrupts that input.
+
+**Remediation risk.** Fixing a registry entry to make a probe green is only legitimate when the host genuinely serves the contract; never weaken mTLS or accept a wildcard answer to pass a probe.
+
+**Done when.**
+
+- Registry entries validated against live ingress definitions in CI
+- Probe distinguishes 'reachable and correct' from 'reachable via wildcard'
+
+### G-P1-008 — Genesis chain cannot run end to end and has produced zero runs
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | PARTIAL |
+| Families | F52 BLOCK07, F01 KORE NATION CORE, F55 LEDGER SYNCHRONIZATION |
+| Brownfield mode | EXTEND |
+| Wave | 3 |
+| Blocked by | G-P0-007 |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** genesis_core.genesis_runs holds 0 rows because the service was a stub image with no genesis routes. The ledgertruth workload has since been rebuilt and serves 48 real routes. The fabricated literals in S13/S14/S15 have been remediated: IGenesisLedgerEvidence is injected and the executors now emit honest markers such as not_applicable_one_directional_mirror and not_verified_no_peer_node (verified 2026-09-05).
+
+**Evidence.**
+
+- src/modules/KoreNet.GenesisFinalization/.../Executors/S13,S14,S15 (verified 2026-09-05)
+- GenesisBlock07.Module/Services/GenesisBlock07Service.cs — anchor acknowledgement now required
+- readiness_core.readiness_runs = 230,996 by contrast
+
+**Impact.** The finalisation chain is materially repaired but unexercised. 70 of 71 orchestrators still count GodMode bypasses as completed phases.
+
+**Remediation risk.** The GodMode bypass counting is not mechanically uniform across the 70 files; do not bulk-transform.
+
+**Done when.**
+
+- A full genesis run persists section results and fails closed where evidence is unreachable
+- Bypassed phases counted separately from completed phases in all 71 orchestrators
+
+### G-P1-009 — Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | PARTIAL |
+| Families | F91 DATA PLATFORM, F95 REPORTING |
+| Brownfield mode | EXTEND |
+| Wave | 4 |
+| Blocked by | G-P0-009 |
+| Tier cap while open | TIER 6 OMEGA |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** Capacity korenetfabric01 (F2, South Africa North), workspace KoreNet and lakehouse KoreNetLakehouse were provisioned under human authorization on 2026-08-06, with 6/6 OneLake domains. warehouses, pipelines, dataflows and dashboards remain zero.
+
+**Evidence.**
+
+- Recorded finding: active-governance-model, section 2026-08-06 REPAIRED
+
+**Impact.** Substrate is no longer the blocker; data onboarding is. Every Fabric-dependent reporting claim remains unsupported until pipelines exist.
+
+**Remediation risk.** Capacity bills hourly and is pausable; leaving it running between uses is avoidable cost.
+
+**Done when.**
+
+- At least one pipeline landing canonical settlement data with lineage
+- Reports sourced from the lakehouse, not from hand-built JSON
+
+### G-P1-010 — HSM signing path is provisioned as IaC but never applied or wired
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F73 HSM, F72 KEY MANAGEMENT |
+| Brownfield mode | EXTEND |
+| Wave | 3 |
+| Blocked by | G-P0-011 |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | HIGH |
+| Closable by | OPERATOR |
+
+**Claim.** Infrastructure/bicep/hsm-signing/ provisions an HSM-backed key with least-privilege RBAC and has been merged, but nothing applies bicep in CI. No live application bootstrap calls wire_azure_kv_signing. The ITT signing-gateway chart is a skeleton that cannot render: it is missing _helpers.tpl, service, ingress, secret and serviceaccount templates, and has no image in ACR.
+
+**Evidence.**
+
+- korenet_infrastructure/sovereign_crypto_core/hsm_backend.py — the legitimate digest-in/sig-out path
+- Recorded finding: hsm-signing-gateway-not-deployable (2026-07-16)
+
+**Impact.** LICK verification remains HMAC-SHA256 with a shared symmetric key. Asymmetric signing exists as an unexercised primitive.
+
+**Remediation risk.** The signing principal is a shared app registration named 'KoreNet Email Service'; it must be segregated to a dedicated identity before it is granted crypto rights.
+
+**Done when.**
+
+- Signing key non-exportable and used via digest-in/sig-out only
+- Dedicated signing identity, not a shared app registration
+- Dual-verify rollout completed before any sign-side flip
+
+### G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F89 DEVELOPER PLATFORM, F02 KORENET |
+| Brownfield mode | EXTEND |
+| Wave | 4 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | VERY_HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** Measured across 730 discovered components: 205 have any test evidence, 588 are deployable, 425 are referenced in a CI workflow and 94 carry a README.
+
+**Evidence.**
+
+- Scripts/omega_gap_matrix/discovery.json (generated 2026-09-05)
+- 171 workflow files under .github/workflows
+
+**Impact.** Roughly 72 percent of components have no test evidence, and 163 deployable components are not referenced by any CI workflow, so they can drift from their built artifact undetected.
+
+**Remediation risk.** Coverage targets applied uniformly waste effort; prioritise money-path and authorization components.
+
+**Done when.**
+
+- Every component on a money or authorization path has tests and a CI reference
+- Coverage gate enforced for that subset, not globally
+
+### G-P1-012 — Duplicate component identities across the tree (20 name-collision groups)
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F02 KORENET, F89 DEVELOPER PLATFORM |
+| Brownfield mode | MIGRATE |
+| Wave | 4 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** Discovery found 20 groups where the same canonical component name resolves to more than one directory, affecting 40 components.
+
+**Evidence.**
+
+- Scripts/omega_gap_matrix/discovery.json — duplicateNameGroups=20 (generated 2026-09-05)
+
+**Impact.** Ambiguous ownership. A fix applied to one copy silently leaves the other in place, which is the same mechanism that produced the split-brain deployment topology.
+
+**Remediation risk.** Never duplicate KoreID, Sentinel, KoreChain, KoreVault or KoreRouter to work around an incomplete implementation; extend the existing one.
+
+**Done when.**
+
+- Each canonical component name resolves to exactly one owning directory
+
+### G-P1-013 — Three services have zero implementation behind live public hostnames
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F37 DEBT, F55 LEDGER SYNCHRONIZATION, F83 CIVILIZATION SERVICES |
+| Brownfield mode | DEPRECATE |
+| Wave | 3 |
+| Blocked by | G-P0-003 |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | MEDIUM |
+| Closable by | HUMAN |
+
+**Claim.** acquisition-bond, balkc-ledger and carbon-credits have zero source files. Only Helm charts, bicep and stub Dockerfiles exist. Three further placeholders (network-token-service, celestial-quantum-orchestrator, bank-onboarding) DO have real implementations already served inside korenet-api and Common.Fabric.
+
+**Evidence.**
+
+- charts/balkc-ledger/Dockerfile (verified present 2026-09-05)
+- Common.Fabric/Services/CelestialQuantumOrchestrator.cs (verified present 2026-09-05)
+- Recorded finding: six-placeholder-services-CORRECTED
+
+**Impact.** Three need a decommission-or-route decision, not a build. Three need requirements that do not exist. acquisition-bond specifies a USD 450m automated payout — never agent-implementable without policy terms and legal sign-off.
+
+**Remediation risk.** Building standalone duplicates of logic already live in korenet-api would recreate split-brain.
+
+**Done when.**
+
+- Each hostname either decommissioned, routed to the owning service, or backed by a real implementation
+- No new duplicate of an existing core service
+
+### G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F78 DISASTER RECOVERY, F91 DATA PLATFORM, F64 SETTLEMENT |
+| Brownfield mode | CREATE |
+| Wave | 4 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** No RPO/RTO declaration, no exercised restore and no failover evidence was located for the settlement, ledger or vault data stores.
+
+**Evidence.**
+
+- Scripts/omega_gap_matrix/discovery.json — F78 has no owning component directory
+- Capability probe: disaster-recovery keywords appear in source but no owning component exists
+
+**Impact.** OMEGA FINAL explicitly requires verified restore and verified failover. Neither can be asserted.
+
+**Remediation risk.** A restore drill against production data must be performed into an isolated environment.
+
+**Done when.**
+
+- Declared RPO/RTO per critical store
+- Restore drill executed and evidenced
+- Region-loss failover exercised
+
+### G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F92 EVENT PLATFORM, F64 SETTLEMENT, F65 RECONCILIATION |
+| Brownfield mode | CREATE |
+| Wave | 6 |
+| Blocked by | G-P0-009 |
+| Tier cap while open | TIER 6 OMEGA |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** Peek-lock discipline is documented in AGENTS.md, but no replay harness or idempotency proof was located for the settlement event flow.
+
+**Evidence.**
+
+- AGENTS.md — Peek-Lock Receive Discipline section
+- ControlPlaneEvents/ (verified present as a component directory)
+
+**Impact.** OMEGA ULTRA PRIME INFINITY requires event replay and deterministic recovery.
+
+**Remediation risk.** Replaying financial events without idempotency proof risks duplicate effects.
+
+**Done when.**
+
+- Replay of a captured event window reproduces identical terminal state
+- Duplicate delivery produces no second effect
+
+### G-P1-016 — Six unremediated forced-acknowledgement scripts remain
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F64 SETTLEMENT, F13 KORECOMPLIANCE |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | LOW |
+| Closable by | HUMAN |
+
+**Claim.** Six scripts still assert a counterparty outcome without a verified acknowledgement: absa_treasury_mj_laas_100m/30m_gfo, absa_uganda_150k_usd_joel_cox, comprehensive_forced_operations, hamilton_150m_kip_resync, wells_fargo_cottonwood_title_500m_gfo. All currently fail to compile.
+
+**Evidence.**
+
+- tests/test_no_fabricated_bank_acknowledgements.py — BASELINE_UNREMEDIATED_COUNT=6
+- services/shared/bank_acknowledgement_guard.py — the fail-closed guard to apply
+
+**Impact.** They cannot run today, but they remain in the tree as a template for the exact defect the guard exists to prevent.
+
+**Remediation risk.** Deletion needs owner approval; these are financial scripts.
+
+**Done when.**
+
+- BASELINE_UNREMEDIATED_COUNT reaches zero
+
+### G-P1-017 — Kubernetes secret projection rides an over-privileged shared identity
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F70 SECURITY, F72 KEY MANAGEMENT, F11 KOREAUTH |
+| Brownfield mode | REPAIR |
+| Wave | 1 |
+| Blocked by | G-P0-012 |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | MEDIUM |
+| Closable by | OPERATOR |
+
+**Claim.** The app registration named 'KoreNet Email Service' holds Key Vault Secrets User AND Secrets Officer (write) at vault scope on koreconfigsa (746 secrets, including bank credentials). It has seven client secrets and is referenced by 23 deployments. It has no identified Key Vault consumer, but its Key Vault grants remain.
+
+**Evidence.**
+
+- Recorded finding: standard-bank-rails-credential-state, 'Vault-access blast radius' (2026-08-02)
+
+**Impact.** A shared authentication identity carries write access to the platform secret store. Because Key Vault audit logging is absent (G-P0-012), it cannot be proven whether it has ever been used.
+
+**Remediation risk.** Narrow ONLY the Key Vault role assignments. Never disable the app registration or rotate its secrets — it is heavily shared for Graph/OIDC authentication.
+
+**Done when.**
+
+- Dedicated per-purpose identities with secret-scoped grants
+- Vault-scope Secrets Officer held by no shared authentication identity
+
+## Closed, retained for audit
+
+### G-P0-019 — Fabricated ABOR BIC family contaminated authoritative bank-profile tables
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | CLOSED |
+| Families | F59 BANK INTEGRATION, F62 SWIFT CONNECTIVITY, F91 DATA PLATFORM |
+| Brownfield mode | REUSE |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 14 OMEGA FINAL |
+| Complexity | LOW |
+| Closable by | ENGINEERING |
+
+**Claim.** ~70 BIC tokens containing 'ABOR' were fabricated; 94 live database rows across 6 columns were corrected against verified genuine BICs, with each update bound to both the bad BIC and the expected bank name. A post-scan of all 61 BIC/SWIFT columns returned no residual.
+
+**Evidence.**
+
+- Recorded finding: fabricated-abor-bic-family (2026-09-05)
+- Common.Fabric/SettlementTruth/GlobalUetrSyncService.cs — source of truth for AE bank BICs
+- Tools/seed_nostro_and_payments.py — root cause of the seeded rows
+
+**Impact.** Closed. Retained because it also fixed a silent last-wins dictionary-key collision that made Barclays Africa, Barclays UK, Standard Chartered HK and ABSA unreachable in routing.
+
+**Remediation risk.** None outstanding. Historical payment artifacts deliberately left unmodified — rewriting them would falsify evidence.
+
+**Done when.**
+
+- Substring test for 'ABOR' across all BIC columns returns zero
