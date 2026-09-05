@@ -32,6 +32,7 @@ builder.Services.AddSwaggerGen(c =>
 
 // Add module services
 builder.Services.AddScoped<IKoreIDService, KoreIDService>();
+builder.Services.AddSingleton<IKoreIdEntanglementService, KoreIdEntanglementService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
