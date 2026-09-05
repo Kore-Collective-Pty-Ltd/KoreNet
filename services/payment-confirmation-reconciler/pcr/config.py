@@ -34,17 +34,17 @@ def _get_float(key: str, default: float) -> float:
         return default
 
 
-# Retired/fabricated BIC prefixes that must never reach the SWIFT network.
-# "MABOR..." is the decommissioned French intermediary that appears across old
-# fabricated Euroclear evidence; the genuine Euroclear BIC is MGTCBEBEECL.
-# Matched as a PREFIX so legitimate BICs that merely contain the substring
-# (e.g. IMABORWK, I&M Bank Rwanda) are not rejected.
-BANNED_BIC_PREFIXES = ("MABOR",)
+# "ABOR" anywhere in a BIC is the signature of the fabricated-BIC family that litters
+# old evidence packs - MABORBEAXXX (fake Euroclear; genuine MGTCBEBEECL), FIABORJX
+# (fake FNB; genuine FIRNZAJJ), CABORJJ, BABORJX, IMABORWK and ~70 more. No genuine
+# counterparty BIC in this estate contains it, so substring is the correct test; a
+# prefix test would miss FIABORJX, which sat in the authoritative bank_profile table.
+BANNED_BIC_MARKERS = ("ABOR",)
 
 
 def is_banned_bic(bic: Optional[str]) -> bool:
     normalised = (bic or "").strip().upper()
-    return normalised.startswith(BANNED_BIC_PREFIXES)
+    return any(marker in normalised for marker in BANNED_BIC_MARKERS)
 
 
 # Reconcile modes. OBSERVE never transmits; ACTIVE may (re)transmit via the gateway.
