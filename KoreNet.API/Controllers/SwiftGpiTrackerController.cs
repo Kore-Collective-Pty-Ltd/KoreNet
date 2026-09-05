@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
     /// Mirrors FastAPI /api/v1/swift/trackers for YARP / bank-api callers.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize]
     [Route("api/v1/swift")]
     public class SwiftGpiTrackerController : ControllerBase
     {
