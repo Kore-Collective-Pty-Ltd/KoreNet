@@ -196,7 +196,7 @@ namespace Common.Fabric.Services
                 {
                     BankId = "BANK-FNB-ZA",
                     BankName = "First National Bank",
-                    SwiftCode = "FIABORJX",
+                    SwiftCode = "FIRNZAJJ",
                     Country = "ZA",
                     BankOfficerName = "FNB Corporate Banking",
                     BankOfficerEmail = "corporate@fnb.co.za",
@@ -210,7 +210,7 @@ namespace Common.Fabric.Services
                 {
                     BankId = "BANK-CAPITEC-ZA",
                     BankName = "Capitec Bank",
-                    SwiftCode = "CABORJX",
+                    SwiftCode = "CABLZAJJ",
                     Country = "ZA",
                     BankOfficerName = "Capitec Business Banking",
                     BankOfficerEmail = "business@capitec.co.za",
@@ -280,7 +280,7 @@ namespace Common.Fabric.Services
                 {
                     BankId = "BANK-EMIRATES-AE",
                     BankName = "Emirates NBD",
-                    SwiftCode = "EABORAED",
+                    SwiftCode = "EBILAEAD",
                     Country = "AE",
                     BankOfficerName = "Emirates NBD Private",
                     BankOfficerEmail = "private@emiratesnbd.com",
@@ -473,9 +473,9 @@ namespace Common.Fabric.Services
                 // Fiat positions
                 ("KV-MASTER-EUR-500B", "Master Vault EUR", "ACC-EUR-001", "EUR Master Account", "Citibank", "CITIUS33", "", "", "EUR", 500000000000m),
                 ("KV-INSTANT-75B", "Instant Liquidity", "ACC-USD-001", "USD Liquidity Pool", "JPMorgan Chase", "CHASUS33", "", "", "USD", 75000000000m),
-                ("KV-ZAR-TREASURY", "ZAR Treasury", "ACC-ZAR-001", "ZAR Treasury Account", "First National Bank", "FIABORJX", "", "", "ZAR", 150000000000m),
+                ("KV-ZAR-TREASURY", "ZAR Treasury", "ACC-ZAR-001", "ZAR Treasury Account", "First National Bank", "FIRNZAJJ", "", "", "ZAR", 150000000000m),
                 ("KV-HK-OPERATIONS", "HK Operations", "ACC-HKD-001", "HKD Operations Account", "HSBC Hong Kong", "HSBCHKHH", "", "", "HKD", 100000000m),
-                ("KV-AED-TREASURY", "AED Treasury", "ACC-AED-001", "AED Treasury Account", "Emirates NBD", "EABORAED", "", "", "AED", 500000000m),
+                ("KV-AED-TREASURY", "AED Treasury", "ACC-AED-001", "AED Treasury Account", "Emirates NBD", "EBILAEAD", "", "", "AED", 500000000m),
                 
                 // Crypto positions
                 ("KV-CRYPTO-90B", "Crypto Reserves", "", "", "", "", "CHAIN-ETH", "Ethereum Mainnet", "ETH", 500m),
