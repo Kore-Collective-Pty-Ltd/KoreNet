@@ -1,0 +1,178 @@
+{
+  "generated": "2026-09-05T22:02:58Z",
+  "statusVocabulary": [
+    "NOT_IMPLEMENTED",
+    "ADAPTER_ONLY",
+    "SANDBOX",
+    "CONNECTED_TEST",
+    "CONNECTED_PRODUCTION",
+    "VERIFIED",
+    "FAILED",
+    "UNKNOWN",
+    "EXTERNAL_APPROVAL_REQUIRED"
+  ],
+  "dependencyCount": 14,
+  "dependencies": [
+    {
+      "id": "EXT-001",
+      "name": "First National Bank (FNB)",
+      "type": "BANK",
+      "capability": "ISO 20022 payment origination + camt inbound",
+      "status": "EXTERNAL_APPROVAL_REQUIRED",
+      "evidence": "FNB-CLIENT-ID == FNB-CLIENT-SECRET (placeholder); FNB-TRANSPORT-CERT-PFX, FNB-TRANSPORT-CERT-PASSWORD, KORENET-AP-NUMBER and FNB-API-BASE-URL absent",
+      "blocks": [
+        "G-P0-010"
+      ],
+      "note": "Inbound camt.053 is reportedly being delivered to inward-confirmation-ingestor; outbound is not satisfiable on either auth path. Two independent blockers: OAuth credentials and transport admission."
+    },
+    {
+      "id": "EXT-002",
+      "name": "Capitec Bank",
+      "type": "BANK",
+      "capability": "H2H pain.001 origination",
+      "status": "EXTERNAL_APPROVAL_REQUIRED",
+      "evidence": "Capitec client id and secret are byte-identical and match FNB's placeholder value. H2H endpoint unknown and deliberately not defaulted.",
+      "blocks": [
+        "G-P0-010"
+      ],
+      "note": "Requires real credentials, an H2H base URL and pain.001 path, plus allowlist confirmation."
+    },
+    {
+      "id": "EXT-003",
+      "name": "Standard Bank (H2H)",
+      "type": "BANK",
+      "capability": "Host-to-host ISO 20022 / on-us book transfer",
+      "status": "CONNECTED_TEST",
+      "evidence": "Distinct, digit-bearing credentials of length 35 / 64 / 22 present in koreconfigsa. Remaining blocker is transport admission (AP/ASN allowlisting), not issuance.",
+      "blocks": [],
+      "note": "The only provisioned bank rail in the estate. The AP number previously supplied is self-generated: RDAP shows 196.43.128.0/17 belongs to RENU/Makerere University, Uganda, and no Azure IP in the subscription is in 196.x, so traffic could never match that allowlist entry."
+    },
+    {
+      "id": "EXT-004",
+      "name": "Standard Bank (Open Banking production)",
+      "type": "BANK",
+      "capability": "Open Banking API",
+      "status": "NOT_IMPLEMENTED",
+      "evidence": "All three production credentials identical, length 15, no digits \u2014 placeholder set.",
+      "blocks": [
+        "G-P0-010"
+      ],
+      "note": "Distinct from the H2H rail, which is genuine."
+    },
+    {
+      "id": "EXT-005",
+      "name": "Investec",
+      "type": "BANK",
+      "capability": "Open Banking payments",
+      "status": "EXTERNAL_APPROVAL_REQUIRED",
+      "evidence": "investec-pb reports /readyz 503 because INVESTEC_CLIENT_ID / _SECRET / _API_KEY are empty. This is correct fail-closed behaviour.",
+      "blocks": [],
+      "note": "The controller-level authorization defect was fixed; the credentials remain unprovisioned."
+    },
+    {
+      "id": "EXT-006",
+      "name": "JP Morgan",
+      "type": "BANK",
+      "capability": "Inbound payment/settlement callbacks",
+      "status": "FAILED",
+      "evidence": "jpm-callback.korenet.cloud returns 200 while discarding the body.",
+      "blocks": [
+        "G-P0-004"
+      ],
+      "note": "Treat as an active incident: counterparty data may already have been lost."
+    },
+    {
+      "id": "EXT-007",
+      "name": "SWIFT",
+      "type": "NETWORK",
+      "capability": "MT / MX message exchange",
+      "status": "UNKNOWN",
+      "evidence": "SWIFT-*-API-KEY secrets are self-generated. A BIC (KOREZAMIXXX) was minted by issue_ap_numbers_and_swift_bic.py and attributed to SWIFT.",
+      "blocks": [
+        "G-P0-018"
+      ],
+      "note": "No evidence of SWIFT-side registration was located. The minted BIC does not leak into the Standard Bank payment path, which hardcodes SBZAZAJJ on both legs."
+    },
+    {
+      "id": "EXT-008",
+      "name": "Clearstream / Euroclear / DTC",
+      "type": "CSD",
+      "capability": "External custody registration of instruments",
+      "status": "NOT_IMPLEMENTED",
+      "evidence": "No CSD registration evidence exists. A fail-closed custody guard now blocks 56 of 61 generators from asserting external custody without a verified reference.",
+      "blocks": [
+        "G-P0-017"
+      ],
+      "note": "The guard is the control; registration itself has never occurred."
+    },
+    {
+      "id": "EXT-009",
+      "name": "Visa / Mastercard / Amex / UnionPay / Discover",
+      "type": "SCHEME",
+      "capability": "Card issuing licence",
+      "status": "NOT_IMPLEMENTED",
+      "evidence": "issue_card_issuing_licenses.py fabricates the licences; authority strings are literals and identifiers are secrets.token_hex().",
+      "blocks": [
+        "G-P0-018"
+      ],
+      "note": "Real issuance is verifiable at the scheme (OMS/ICA listing), never from a local file."
+    },
+    {
+      "id": "EXT-010",
+      "name": "Azure Managed HSM",
+      "type": "INFRASTRUCTURE",
+      "capability": "Non-exportable root key custody",
+      "status": "FAILED",
+      "evidence": "mhsm-staging is provisioningState=PartiallyDeleted, stuck since 2025-10-21; its hostname does not resolve. A fresh Managed HSM is a real recurring cost decision.",
+      "blocks": [
+        "G-P0-011",
+        "G-P1-010"
+      ],
+      "note": "Azure Trusted Signing (korenet-signing) exists but is public-trust code signing \u2014 it signs artifacts, not certificates, and cannot host a CA key."
+    },
+    {
+      "id": "EXT-011",
+      "name": "HashiCorp Vault (kip-system)",
+      "type": "INFRASTRUCTURE",
+      "capability": "Kubernetes auth for certificate issuance",
+      "status": "FAILED",
+      "evidence": "auth/kubernetes/login returns 403 for role 'lick' even with a valid TokenRequest. The root token is not retrievable from any accessible store \u2014 correct posture, but it means recovery requires a human-held recovery-key quorum.",
+      "blocks": [],
+      "note": "Worked around by repointing the certificate to a self-signed issuer; the underlying 403 remains for any other consumer of that role."
+    },
+    {
+      "id": "EXT-012",
+      "name": "Microsoft Fabric",
+      "type": "PLATFORM",
+      "capability": "Lakehouse / pipelines / reporting",
+      "status": "CONNECTED_PRODUCTION",
+      "evidence": "Capacity korenetfabric01 (F2) Active, workspace KoreNet, lakehouse KoreNetLakehouse with sqlEndpoint Success, OneLake domains 6/6.",
+      "blocks": [
+        "G-P1-009"
+      ],
+      "note": "Substrate provisioned; zero pipelines, warehouses or dataflows."
+    },
+    {
+      "id": "EXT-013",
+      "name": "Stripe",
+      "type": "PSP",
+      "capability": "Webhook injection",
+      "status": "CONNECTED_TEST",
+      "evidence": "Production and staging webhooks update successfully; the sandbox key returns Stripe 401 and needs rotation.",
+      "blocks": [],
+      "note": "Operator-side credential rotation, not an infrastructure defect."
+    },
+    {
+      "id": "EXT-014",
+      "name": "GitHub Actions self-hosted runners",
+      "type": "CI",
+      "capability": "Build and deploy execution",
+      "status": "UNKNOWN",
+      "evidence": "Runners are organisation-scoped, not repository-scoped; a repository-level query returns zero and is misleading. A prior incident had all 14 runners online-and-busy with no in-progress jobs, blocking the queue.",
+      "blocks": [
+        "G-P1-011"
+      ],
+      "note": "Recovery is host-side only; there is no API to remotely restart them."
+    }
+  ]
+}

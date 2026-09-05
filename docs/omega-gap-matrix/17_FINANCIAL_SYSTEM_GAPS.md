@@ -1,0 +1,544 @@
+# 17 — FINANCIAL SYSTEM GAPS
+
+Ledger integrity, settlement state, reserves, treasury and liquidity
+
+**Generated:** 2026-09-05T22:02:58Z  
+**Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
+**Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
+
+---
+
+## The four state domains, kept strictly separate
+
+This is the discipline the assessment applies throughout, because conflating them is the root of
+most findings in this document.
+
+| Domain | What it is | Current evidential standing |
+|---|---|---|
+| **INTERNAL LEDGER STATE** | KoreNet's own rows | Present, large, and internally inconsistent across six stores (G-P0-009) |
+| **EXTERNAL BANK STATE** | What a bank's book says | **No statement store exists.** Nothing has ever been read from a bank statement (G-P0-007) |
+| **EXTERNAL SETTLEMENT STATE** | What a rail or scheme confirms | One rail has genuine credentials; acknowledgements are largely not persisted (G-P0-005, G-P0-010) |
+| **BLOCKCHAIN STATE** | What a chain confirms | Anchor acknowledgement is now required before success is reported; independent finality attestation is absent (G-P2-009) |
+
+**No external financial event in this estate may be treated as verified on the strength of an
+internal row.** That rule is not a style preference; it is the direct lesson of the fabricated
+proof artifacts, the self-asserted reconciliation flags and the self-issued acknowledgements.
+
+## Assessment by capability
+
+| Capability | State | Evidence |
+|---|---|---|
+| Ledger integrity | PARTIAL | Chain-link integrity is now measured by `ShadowLedgerEvidenceProvider`; live data shows 196 entries with 0 orphan chain links |
+| Double-entry accounting | NOT APPLICABLE AS ASSUMED | `ShadowLedgerEntries` mirrors the **bank's** book, so all-CREDIT is correct. A debit/credit sum-parity check on this table would fail a correct ledger permanently and must never be built |
+| Transaction state | FRAGMENTED | Six stores, 40% single-store orphans (G-P0-009) |
+| Settlement state | UNPOPULATED | `settlement.payment` and `settlement.bank_ack` hold zero rows (G-P0-005) |
+| Posting / availability state | NOT EVIDENCED | Depends on the absent statement store |
+| Reconciliation | STRUCTURALLY IMPOSSIBLE | No statement table exists (G-P0-007) |
+| Reserve accounting | NOT EVIDENCED | 374 of 408 nostro rows carry placeholder account numbers (G-P0-006) |
+| Collateral | UNOWNED | 379 source mentions, no owning component (G-P2-001) |
+| Treasury | PRESENT, UNVERIFIED | Reservation service is correct; not wired to direct dispatch (G-P1-001) |
+| Liquidity | PRESENT | Classify -> haircut -> pools -> pairs implemented with `Decimal` money and a 1% initial release |
+| Bank reconciliation | ABSENT | G-P0-007 |
+
+## The single most consequential correction
+
+The proposition that "merging the vault and the common account makes the funds interchangeable"
+is **false and must be contradicted whenever it resurfaces.** Attribution is one-directional:
+bank-confirmed money may be attributed to a vault; a vault row can never become money in the
+common account. Merging changes representation, not existence.
+
+The estate's own permission document already says exactly this — a subledger must not establish
+an independent cleared balance, is not a separate bank account, transfers no legal or beneficial
+title, is administratively segregated only, recognises an amount once only, fabricates no bank
+balance, and confers no payment or debit authority.
+
+Acting on the interchangeability reading converts internal ledger rows — currently totalling
+about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment instructions.
+
+## Gap summary
+
+| Gap | Severity | State | Wave | Mode | Closable by |
+|---|---|---|---|---|---|
+| G-P0-004 — jpm-callback.korenet.cloud acknowledges and discards inbound bank callbacks | **P0** | OPEN | 0 | REPAIR | ENGINEERING |
+| G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | **P0** | OPEN | 0 | REPAIR | ENGINEERING |
+| G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository | **P0** | PARTIAL | 0 | REPAIR | HUMAN |
+| G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written | **P0** | PARTIAL | 2 | EXTEND | ENGINEERING |
+| G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
+| G-P0-007 — No statement table exists — nothing has ever been reconciled against a bank statement | **P0** | OPEN | 2 | CREATE | ENGINEERING |
+| G-P0-008 — Internal vault balances (USD 3.77 quadrillion) are presented alongside bank state | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
+| G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores) | **P0** | PARTIAL | 2 | REFACTOR | HUMAN |
+| G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | **P0** | OPEN | 3 | EXTERNAL_DEPENDENCY | EXTERNAL |
+| G-P1-016 — Six unremediated forced-acknowledgement scripts remain | **P1** | OPEN | 0 | REPAIR | HUMAN |
+| G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers | **P1** | PARTIAL | 2 | INTEGRATE | ENGINEERING |
+| G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | **P1** | OPEN | 4 | REPAIR | OPERATOR |
+| G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | **P1** | OPEN | 4 | CREATE | ENGINEERING |
+| G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | **P1** | OPEN | 6 | CREATE | ENGINEERING |
+| G-P2-006 — PayShap is limited to ZAR 3,000 per transaction and per day | **P2** | OPEN | 3 | REUSE | ENGINEERING |
+
+## Detail
+
+### G-P0-004 — jpm-callback.korenet.cloud acknowledges and discards inbound bank callbacks
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F59 BANK INTEGRATION, F60 PAYMENT RAILS, F64 SETTLEMENT, F92 EVENT PLATFORM |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | G-P0-003 |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** default/kore-jpm-callback-unifier (3 replicas, public host) returns 200 {"status":"ok"} to POST / , /api/v1/callback and /jpm/payment-status while discarding the request body entirely.
+
+**Evidence.**
+
+- Recorded finding: CRITICAL-fake-health-responder-52-workloads, section 'MOST SEVERE' (verified by POST)
+- KoreNet.JPM.Totality/kore-jpm-callback-unifier — real implementation exists and builds clean
+
+**Impact.** External-counterparty financial data loss masked by a 200. Payment/settlement callbacks from a counterparty bank are being ACKed as received and dropped.
+
+**Remediation risk.** Deploying a live bank-callback processor is a real change to an external counterparty path.
+
+**Done when.**
+
+- Callback payload persisted and retrievable by correlation id
+- Malformed payload dead-lettered, never 200-ACKed
+- Counterparty-visible acknowledgement matches internal persistence
+
+### G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F94 ADMINISTRATION, F10 KOREPAY, F58 UV VERIFICATION |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** An AST-based audit found 8 handlers returning success-shaped payloads with no downstream call. The worst mints a plausible EVM transaction hash and a fake escrow contract address inside a verification portal.
+
+**Evidence.**
+
+- Scripts/audit_fabricated_write_endpoints.py (read-only, AST-based; verified present 2026-09-05)
+- services/superadmin-dashboard/app.py — /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade
+- services/verification-portal/app.py:3112 — /api/transfer/crypto mints 0x<uuid4> as a tx hash
+
+**Impact.** A verification portal fabricating transaction hashes is the most direct contradiction of the estate's purpose.
+
+**Remediation risk.** The LIVE superadmin-dashboard image returns an honest 403 GATED for these three routes while the REPO source returns fabricated success. Deploying repo to live would be a regression. The running console is unsourced — it exists in no repository clone.
+
+**Done when.**
+
+- Every flagged handler either performs the real call or returns a fail-closed error
+- Audit script wired into CI with a baseline that only shrinks
+- Live and repo behaviour reconciled, with the running image's source recovered or replaced
+
+### G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | PARTIAL |
+| Families | F95 REPORTING, F13 KORECOMPLIANCE, F96 LEGAL / CONTRACT MANAGEMENT, F64 SETTLEMENT |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | MEDIUM |
+| Closable by | HUMAN |
+
+**Claim.** 12 bank-issued proof-of-payment files, 421 blackscreen proof-of-reserves/funds files and 3 balance screenshots name real individuals, banks and account numbers with amounts into the trillions. The generator black_screen_capture_service.py computed balances as amount*10/9/2/3 with hardcoded VERIFIED/CLEARED; it is now fail-closed. A fail-closed custody guard covers 56 of 61 generators.
+
+**Evidence.**
+
+- black_screen_capture_service.py — now raises FabricationProhibitedError (verified present 2026-09-05)
+- services/shared/custody_registration_guard.py, services/shared/bank_acknowledgement_guard.py
+- tests/test_no_fabricated_bank_acknowledgements.py — repo-wide regression, baseline only shrinks
+
+**Impact.** The artifacts are evidence of a control failure and must be preserved as such, never distributed. Six unremediated acknowledgement scripts remain (all currently uncompilable).
+
+**Remediation risk.** Deleting artifacts destroys audit evidence. Quarantine, do not purge.
+
+**Done when.**
+
+- Zero ungated proof emitters (custody + acknowledgement guards)
+- Artifacts quarantined under legal review, distribution blocked
+- Six remaining unremediated scripts resolved by owner decision
+
+### G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | PARTIAL |
+| Families | F64 SETTLEMENT, F65 RECONCILIATION, F91 DATA PLATFORM |
+| Brownfield mode | EXTEND |
+| Wave | 2 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** Both tables exist with DbSets on FabricDbContext and hold 0 rows. The FNB ack store was moved to the ledger; the Standard Bank twin remains an in-memory ConcurrentDictionary.
+
+**Evidence.**
+
+- Recorded finding: settlement-payment-tables-empty-no-producer (verified live 2026-09-04)
+- FnbIso20022LedgerAckStore (writes settlement.payment + bank_ack)
+- StandardBankIso20022AckStore — still ConcurrentDictionary
+
+**Impact.** Acknowledgements do not survive a pod restart and are invisible outside KoreNet.API. The reconciler reporting scanned:0 is correct behaviour against an empty table, not a bug.
+
+**Remediation risk.** Ack rows for unknown UETRs must create a payment row in ACK_RECEIVED_UNMATCHED rather than being discarded; discarding an ack is worse than the current gap.
+
+**Done when.**
+
+- Standard Bank ack persisted to settlement.bank_ack with an FK-valid payment row
+- Ack survives pod restart and is queryable via the reconciler
+- Unmatched ack produces ACK_RECEIVED_UNMATCHED, never a silent drop
+
+### G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F66 RESERVE MANAGEMENT, F38 TREASURY, F65 RECONCILIATION, F91 DATA PLATFORM |
+| Brownfield mode | REPAIR |
+| Wave | 2 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** Of 408 nostro rows, 374 carry placeholder account numbers that encode their own balance (WF-SPV-40B-USD-001). 396 have is_reconciled=true set within one second of created_at. Account numbers are duplicated 7-9 times, each copy carrying the full balance.
+
+**Evidence.**
+
+- Recorded finding: nostro-balances-are-seeded-placeholders (verified live 2026-09-05, korenet_fabric)
+- Tools/seed_nostro_and_payments.py — the seeding source
+- config/accounts/_bank_accounts_*.yaml — 6 files carry `treasury_stub: confirm account with bank ops` (verified present 2026-09-05)
+
+**Impact.** Any dashboard, SITREP or liquidity view summing nostro current_balance reports fiction and double-counts duplicates. A payment sourced from such a row has no funding.
+
+**Remediation risk.** Correcting the flag will drop reported liquidity to near zero; that is the correct outcome and must be communicated before it surprises a downstream consumer.
+
+**Done when.**
+
+- is_reconciled derivable only from a bank-originated statement line
+- Placeholder-format account numbers rejected at write time
+- Duplicate account numbers de-duplicated or explicitly modelled so sums cannot double-count
+
+### G-P0-007 — No statement table exists — nothing has ever been reconciled against a bank statement
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F65 RECONCILIATION, F59 BANK INTEGRATION, F91 DATA PLATFORM |
+| Brownfield mode | CREATE |
+| Wave | 2 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** korenet_fabric contains no BankStatements, BankTransactions, StatementLines or bank_statements table. Every is_reconciled flag in the estate is therefore self-asserted.
+
+**Evidence.**
+
+- Recorded finding: vault-balances-are-not-bank-funds (verified live 2026-09-04)
+- korenet_infrastructure/banking_rails/bank_ledger_ingestion.py — ingestion is faithful but has no live source feeding it
+
+**Impact.** Reconciliation is structurally impossible. This is the single largest blocker to any evidence-based financial assertion.
+
+**Remediation risk.** Introducing a statement store without a real feed creates another self-asserted surface.
+
+**Done when.**
+
+- Statement lines ingested from a real bank channel with provenance (source, channel, message type)
+- Reconciliation match rate reported against statement lines, not internal rows
+- Zero reconciliation flags settable without a matching statement line
+
+### G-P0-008 — Internal vault balances (USD 3.77 quadrillion) are presented alongside bank state
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F05 KOREVAULT, F38 TREASURY, F39 MONETARY LAYER, F91 DATA PLATFORM |
+| Brownfield mode | REPAIR |
+| Wave | 2 |
+| Blocked by | G-P0-007 |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** public."Vaults" holds internal entries totalling ~USD 3.77 quadrillion across 82 USD vaults, plus EUR 2.03tn and ZAR 1.6tn. linked_bank_accounts contains two ZAR rows created 0.5s apart totalling 1.5tn with linked_by='unknown'.
+
+**Evidence.**
+
+- Recorded finding: vault-balances-are-not-bank-funds (measured 2026-09-04)
+- deliverables/bank-onboarding/2026-08-26/SAMPLE_BANK_PERMISSION_VAULT_COMMON_ACCOUNT_SUBLEDGER_20260826.md §3-§9 — the estate's own document states a subledger must not establish an independent balance and confers no payment authority
+
+**Impact.** Treating a vault row as spendable converts an internal ledger entry into a real payment instruction. Attribution is one-directional: bank money may be attributed to a vault; a vault row can never become bank money.
+
+**Remediation risk.** Any UI or API that currently sums vault balances will change materially.
+
+**Done when.**
+
+- Vault balance and bank-confirmed balance are separate, non-summable fields everywhere they surface
+- No payment path can select a vault-only balance as a funding source
+- Subledger constraints from the permission document enforced in code
+
+### G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores)
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | PARTIAL |
+| Families | F64 SETTLEMENT, F65 RECONCILIATION, F91 DATA PLATFORM, F55 LEDGER SYNCHRONIZATION |
+| Brownfield mode | REFACTOR |
+| Wave | 2 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | VERY_HIGH |
+| Closable by | HUMAN |
+
+**Claim.** 1,184 distinct UETRs span settlement_transactions (1084), public.transactions (851), ledger_finality.transactions (844), rail_sync_ledger (507), transaction_legs (491) and payments_sa.transactions (234). Only 145 (12%) appear in all four populated txn stores; 470 (40%) appear in exactly one. A read-only convergence reporter exists; no canonical store is enforced.
+
+**Evidence.**
+
+- Recorded finding: payments-source-of-truth-fragmentation (verified live 2026-07-20)
+- korenet_infrastructure/reconciliation/payments_convergence.py — reporter only, no write-back
+- korenet_infrastructure/services/ledger_fabric.py — in-memory dict, float money
+
+**Impact.** No store can answer 'what is the state of this payment'. Forty percent of payment records are orphaned in a single store.
+
+**Remediation risk.** Selecting the money record-of-truth is an owner decision, not an engineering one.
+
+**Done when.**
+
+- Named canonical store with every other store projecting into or reconciling against it
+- Orphan rate reported and trending to zero
+- Drift published to korenet-settlement-errors with correlationId
+
+### G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F59 BANK INTEGRATION, F60 PAYMENT RAILS, F86 BANKING PARTNERS |
+| Brownfield mode | EXTERNAL_DEPENDENCY |
+| Wave | 3 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | LOW |
+| Closable by | EXTERNAL |
+
+**Claim.** FNB-CLIENT-ID and FNB-CLIENT-SECRET are byte-identical to each other (10 chars, no digits, created 3s apart); Capitec's pair matches the same value. Standard Bank production Open Banking credentials are likewise identical. Only Standard Bank H2H has distinct, digit-bearing credentials (35 / 64 / 22).
+
+**Evidence.**
+
+- Recorded finding: fnb-rail-credentials-are-placeholders (verified 2026-09-04, hash comparison only)
+- Recorded finding: standard-bank-rails-credential-state
+- services/fnb-edge — returns 503 transportConfigured:false, which is correct fail-closed behaviour
+- korenet_infrastructure/banking_rails/ — connectors fail-gate rather than fabricate
+
+**Impact.** No FNB or Capitec rail can authenticate. Presence of a secret name in Key Vault is not evidence of a usable rail. Wiring the placeholders in would turn an honest 503 into a false green.
+
+**Remediation risk.** Generating a transport certificate without bank-side registration produces a false green: readiness passes while the TLS handshake still fails at the bank.
+
+**Done when.**
+
+- Credential-shape assertion in code: client id must not equal client secret
+- Live authenticated call to the bank returning a bank-issued reference
+- Rail marked live only after a bank-originated acknowledgement
+
+### G-P1-016 — Six unremediated forced-acknowledgement scripts remain
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F64 SETTLEMENT, F13 KORECOMPLIANCE |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | LOW |
+| Closable by | HUMAN |
+
+**Claim.** Six scripts still assert a counterparty outcome without a verified acknowledgement: absa_treasury_mj_laas_100m/30m_gfo, absa_uganda_150k_usd_joel_cox, comprehensive_forced_operations, hamilton_150m_kip_resync, wells_fargo_cottonwood_title_500m_gfo. All currently fail to compile.
+
+**Evidence.**
+
+- tests/test_no_fabricated_bank_acknowledgements.py — BASELINE_UNREMEDIATED_COUNT=6
+- services/shared/bank_acknowledgement_guard.py — the fail-closed guard to apply
+
+**Impact.** They cannot run today, but they remain in the tree as a template for the exact defect the guard exists to prevent.
+
+**Remediation risk.** Deletion needs owner approval; these are financial scripts.
+
+**Done when.**
+
+- BASELINE_UNREMEDIATED_COUNT reaches zero
+
+### G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | PARTIAL |
+| Families | F05 KOREVAULT, F60 PAYMENT RAILS, F64 SETTLEMENT |
+| Brownfield mode | INTEGRATE |
+| Wave | 2 |
+| Blocked by | G-P0-009 |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** TreasuryReservationService is a correct two-phase service (SELECT FOR UPDATE, idempotent on (IdempotencyKey, RequestHash), TTL expiry). It is called by TreasuryReservationsController, TreasuryWebhookController and SettlementRelayService (Prepare+Commit, verified 2026-09-05). It is not called from the FNB / Standard Bank / ABN AMRO dispatch paths.
+
+**Evidence.**
+
+- `KoreNet.API/Services/TreasuryReservationService.cs`
+- KoreNet.API/Services/SettlementRelayService.cs:193-194 — PrepareReservationAsync + CommitReservationAsync
+- Measured 2026-09-05 by Scripts/omega_gap_matrix/verify_p0_claims.py
+
+**Impact.** A dispatched instruction on the direct bank paths reserves nothing, so funds can be committed twice against the same balance.
+
+**Remediation risk.** DefaultTtl is 15 minutes; a bank ack can take days. Using the default on a payment reservation would release funds while the payment is in flight. Pass an explicit long TTL.
+
+**Done when.**
+
+- Dispatch path fails closed on InsufficientFunds / ReservationConflict
+- Commit on pacs.002 ACCC, Release on RJCT
+- Reserved balance non-zero for in-flight payments
+
+### G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F77 SRE, F65 RECONCILIATION, F100 PROGRAMME GOVERNANCE |
+| Brownfield mode | REPAIR |
+| Wave | 4 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | MEDIUM |
+| Closable by | OPERATOR |
+
+**Claim.** pay-recon-reconciliation is suspend=true in default but suspend=false in korenetprod and has been succeeding every 15 minutes for about a month, POSTing a mutating reconcile call. Its command ends in `|| true`, so the Job reports success regardless of the result. 27 CronJobs are duplicated, all unsuspended, firing at identical timestamps — including credit settlement, credit reconciler and ledger monitor.
+
+**Evidence.**
+
+- Recorded finding: CRITICAL-jwt-signing-secret-plaintext-and-duplicate-crons (2026-08-14)
+
+**Impact.** A deliberate operator control was silently defeated by a duplicate namespace, and the success signal is meaningless. Financial jobs are double-firing.
+
+**Remediation risk.** A registered runbook exists but is not executable: the executor keeps a hardcoded registry and requires an image rebuild + rollout before any new runbook can run.
+
+**Done when.**
+
+- One owner namespace per scheduled financial job
+- No `|| true` on any job that reports success
+- Suspend state consistent across namespaces
+
+### G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F78 DISASTER RECOVERY, F91 DATA PLATFORM, F64 SETTLEMENT |
+| Brownfield mode | CREATE |
+| Wave | 4 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** No RPO/RTO declaration, no exercised restore and no failover evidence was located for the settlement, ledger or vault data stores.
+
+**Evidence.**
+
+- Scripts/omega_gap_matrix/discovery.json — F78 has no owning component directory
+- Capability probe: disaster-recovery keywords appear in source but no owning component exists
+
+**Impact.** OMEGA FINAL explicitly requires verified restore and verified failover. Neither can be asserted.
+
+**Remediation risk.** A restore drill against production data must be performed into an isolated environment.
+
+**Done when.**
+
+- Declared RPO/RTO per critical store
+- Restore drill executed and evidenced
+- Region-loss failover exercised
+
+### G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F92 EVENT PLATFORM, F64 SETTLEMENT, F65 RECONCILIATION |
+| Brownfield mode | CREATE |
+| Wave | 6 |
+| Blocked by | G-P0-009 |
+| Tier cap while open | TIER 6 OMEGA |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** Peek-lock discipline is documented in AGENTS.md, but no replay harness or idempotency proof was located for the settlement event flow.
+
+**Evidence.**
+
+- AGENTS.md — Peek-Lock Receive Discipline section
+- ControlPlaneEvents/ (verified present as a component directory)
+
+**Impact.** OMEGA ULTRA PRIME INFINITY requires event replay and deterministic recovery.
+
+**Remediation risk.** Replaying financial events without idempotency proof risks duplicate effects.
+
+**Done when.**
+
+- Replay of a captured event window reproduces identical terminal state
+- Duplicate delivery produces no second effect
+
+### G-P2-006 — PayShap is limited to ZAR 3,000 per transaction and per day
+
+| | |
+|---|---|
+| Severity | **P2** |
+| State | OPEN |
+| Families | F60 PAYMENT RAILS, F63 CLEARING |
+| Brownfield mode | REUSE |
+| Wave | 3 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 8 OMEGA ULTRA |
+| Complexity | LOW |
+| Closable by | ENGINEERING |
+
+**Claim.** PayShapController declares dailyLimitZar=3000 and perTransactionLimitZar=3000.
+
+**Evidence.**
+
+- `KoreNet.API/Controllers/PayShapController.cs:161`
+
+**Impact.** Any treasury-value proposal routed over PayShap is off by roughly six orders of magnitude. The Standard Bank H2H on-us book transfer is the correct rail for that value band.
+
+**Remediation risk.** None — this is a correct constraint that must be respected, not removed.
+
+**Done when.**
+
+- Rail selection logic rejects PayShap above the declared limit
