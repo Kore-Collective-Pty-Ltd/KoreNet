@@ -161,6 +161,10 @@ public class LedgerStateMachineService : ILedgerStateMachineService
         transition.NextTransitionSlaDeadline = CalculateNextSlaDeadline(transaction, newState);
 
         transaction.StateTransitions.Add(transition);
+        // Entity keys are pre-populated by the constructor, so EF's "key is set" heuristic would
+        // classify a transition discovered via the tracked parent's navigation as Modified and
+        // emit an UPDATE for a row that was never inserted. Add explicitly to force Added.
+        _dbContext.StateTransitions.Add(transition);
         transaction.StateChainHash = transition.TransitionHash;
 
         await _dbContext.SaveChangesAsync();
