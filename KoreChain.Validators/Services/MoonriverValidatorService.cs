@@ -35,7 +35,14 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-                        return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+            // A non-empty hash is not evidence of on-chain inclusion; fail closed until chain verification is wired.
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = false,
+                TransactionHash = txHash,
+                Error = "Real Moonriver chain verification pending. Configure an RPC endpoint.",
+                NetworkName = "Moonriver-PRODUCTION"
+            };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
