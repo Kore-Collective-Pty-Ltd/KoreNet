@@ -14,7 +14,7 @@ Then open a PR via the GitHub UI or the GitHub CLI.
 Set the GITHUB_TOKEN environment variable (with repo scope) and run:
 
 powershell> $env:GITHUB_TOKEN = 'ghp_xxx'
-powershell> python scripts/create_github_issues_from_markdown.py --owner Kore-Collective-Pty-Ltd --repo KoreNet
+powershell> python Scripts/create_github_issues_from_markdown.py --owner Kore-Collective-Pty-Ltd --repo KoreNet
 
 3) CI: The repository contains .github/workflows/compliance-audit.yml which will run the audit on pull requests.
 

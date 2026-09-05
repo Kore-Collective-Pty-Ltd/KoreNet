@@ -3,7 +3,7 @@
 Create GitHub issues from markdown files in `github_issues/` using a GH token.
 
 Usage:
-  GITHUB_TOKEN=ghp_xxx python scripts/create_github_issues_from_markdown.py --owner Kore-Collective-Pty-Ltd --repo KoreNet
+  GITHUB_TOKEN=ghp_xxx python Scripts/create_github_issues_from_markdown.py --owner Kore-Collective-Pty-Ltd --repo KoreNet
 
 This script is intentionally simple and idempotent: it will skip files that appear to have been created already (by looking for an internal marker).
 """

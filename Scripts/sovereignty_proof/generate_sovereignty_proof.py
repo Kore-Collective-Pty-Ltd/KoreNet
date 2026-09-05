@@ -16,7 +16,7 @@ All documents are:
 
 Usage:
     source .venv/bin/activate
-    python scripts/sovereignty_proof/generate_sovereignty_proof.py
+    python Scripts/sovereignty_proof/generate_sovereignty_proof.py
 """
 
 from __future__ import annotations

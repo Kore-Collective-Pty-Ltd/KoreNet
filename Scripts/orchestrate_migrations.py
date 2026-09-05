@@ -31,10 +31,10 @@ Failure modes:
 
 Invocation:
 
-    python scripts/orchestrate_migrations.py             # apply all
-    python scripts/orchestrate_migrations.py --dry-run   # print plan only
-    python scripts/orchestrate_migrations.py --target entities
-    python scripts/orchestrate_migrations.py --rollback 20260523000002_AddCitibankNySovereignOverrideBackfill
+    python Scripts/orchestrate_migrations.py             # apply all
+    python Scripts/orchestrate_migrations.py --dry-run   # print plan only
+    python Scripts/orchestrate_migrations.py --target entities
+    python Scripts/orchestrate_migrations.py --rollback 20260523000002_AddCitibankNySovereignOverrideBackfill
 """
 
 from __future__ import annotations

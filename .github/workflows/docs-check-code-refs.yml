@@ -21,4 +21,4 @@ jobs:
           python-version: '3.12'
 
       - name: Run check_doc_code_refs.py
-        run: python scripts/check_doc_code_refs.py
+        run: python Scripts/check_doc_code_refs.py

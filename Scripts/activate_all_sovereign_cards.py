@@ -17,12 +17,12 @@ Examples
 --------
 Dry-run (no DB writes, just report what would change):
 
-    python scripts/activate_all_sovereign_cards.py \
+    python Scripts/activate_all_sovereign_cards.py \
         --crm-url https://crm.korenet.cloud --dry-run
 
 Live activation with an explicit operator name:
 
-    python scripts/activate_all_sovereign_cards.py \
+    python Scripts/activate_all_sovereign_cards.py \
         --crm-url https://crm.korenet.cloud \
         --actor "Bryan Maiden"
 
