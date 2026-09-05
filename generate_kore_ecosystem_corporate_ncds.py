@@ -129,7 +129,7 @@ HOLDER_CONFIG = {
     "kore_id": "KORE-KC-PTY-LTD-ZA-001",
     "address": "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa",
     "registration_ref": KORE_COLLECTIVE_REG,
-    "swift_code": "ABORZA01XXX",  # Holder's bank SWIFT/BIC (Absa Bank, South Africa)
+    "swift_code": "ABSAZAJJXXX",  # Holder's bank SWIFT/BIC (Absa Bank, South Africa)
 }
 
 # ---------------------------------------------------------------------------
