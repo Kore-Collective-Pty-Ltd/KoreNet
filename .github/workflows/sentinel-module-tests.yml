@@ -53,32 +53,22 @@ jobs:
           dotnet test services/sentinel-krpt-api/tests/Sentinel.Krpt.Api.Tests/Sentinel.Krpt.Api.Tests.csproj
           --configuration Release
 
-  # These two suites fail on main today, for defects that predate this workflow and are
-  # unrelated to it. Measured locally on .NET 10.0.303, 2026-09-05:
-  #   Sentinel.Escalation.Tests      10 failed / 83
-  #   Sentinel.LedgerFinality.Tests  73 failed / 117
-  # LedgerFinality fails because LedgerFinalityDbContext marks StateVersion as a concurrency
-  # token, which the EF Core InMemory provider enforces, so every update-path test throws
-  # DbUpdateConcurrencyException. Reproduces with xUnit parallelism disabled, so it is
-  # deterministic rather than flaky.
-  #
-  # Reported but non-blocking, so a real defect stays visible without red-lining unrelated
-  # PRs. Remove continue-on-error to make them blocking once they are fixed.
+  # Both suites were fixed in #7126 and now block. The job id is deliberately unchanged
+  # so any required-check configuration referencing it keeps resolving.
   sentinel-module-tests-known-failing:
     runs-on: [self-hosted, linux]
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
-      - name: Sentinel escalation module (known failing)
+      - name: Sentinel escalation module
         run: >-
           dotnet test Sentinel.Escalation.Tests/Sentinel.Escalation.Tests.csproj
           --configuration Release
 
-      - name: Sentinel ledger finality (known failing)
+      - name: Sentinel ledger finality
         run: >-
           dotnet test Sentinel.LedgerFinality.Tests/Sentinel.LedgerFinality.Tests.csproj
           --configuration Release
