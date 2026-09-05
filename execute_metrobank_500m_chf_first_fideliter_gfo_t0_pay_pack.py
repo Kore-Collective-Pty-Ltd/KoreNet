@@ -137,7 +137,7 @@ LICK_HMAC_SECRET = os.getenv(
 def _generate_fresh_jwt() -> str:
     """Generate a fresh superadmin JWT token using production secret."""
     raw_secret = JWT_SECRET or _JWT_SECRET_PRODUCTION
-    # Derive signing key (same logic as tools/gen_korenet_token.py)
+    # Derive signing key (same logic as Tools/gen_korenet_token.py)
     key_bytes = None
     try:
         decoded = base64.b64decode(raw_secret, validate=True)

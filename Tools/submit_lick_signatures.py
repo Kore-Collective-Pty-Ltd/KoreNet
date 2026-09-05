@@ -1,7 +1,7 @@
 """Submit LICK signatures to KoreHQ API.
 
 Usage:
-  python tools/submit_lick_signatures.py --input transactions/1b_dixon_transaction_kip.json
+  python Tools/submit_lick_signatures.py --input transactions/1b_dixon_transaction_kip.json
 """
 
 import argparse

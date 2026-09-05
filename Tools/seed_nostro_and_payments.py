@@ -8,7 +8,7 @@ This script populates:
 3. Nostro ledger entries (mirror ledger)
 4. Payment authorizations
 
-Run: python3 tools/seed_nostro_and_payments.py
+Run: python3 Tools/seed_nostro_and_payments.py
 """
 
 import hashlib
@@ -677,14 +677,12 @@ def print_summary(conn):
         print(f"  {label}: {count:,}")
 
     # Payment status breakdown
-    cur.execute(
-        """
+    cur.execute("""
         SELECT status, count(*), sum(amount)
         FROM settlement_transactions
         GROUP BY status
         ORDER BY count(*) DESC
-    """
-    )
+    """)
     rows = cur.fetchall()
     if rows:
         print("\n  Settlement Transaction Status Breakdown:")
@@ -692,14 +690,12 @@ def print_summary(conn):
             print(f"    {status}: {count:,} txns, {total:,.2f} total")
 
     # Nostro account balances
-    cur.execute(
-        """
+    cur.execute("""
         SELECT bank_name, currency, current_balance
         FROM nostro_accounts
         WHERE is_active = true
         ORDER BY current_balance DESC
-    """
-    )
+    """)
     rows = cur.fetchall()
     if rows:
         print("\n  Active Nostro Account Balances:")
