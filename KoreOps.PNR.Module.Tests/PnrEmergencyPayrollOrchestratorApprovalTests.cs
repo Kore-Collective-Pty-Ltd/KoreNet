@@ -88,7 +88,7 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
     }
 
     [Fact]
-    public async Task RecordMt199AckAsync_requires_guy_vandal_process_ack()
+    public async Task RecordMt199AckAsync_requires_operator_ops_process_ack()
     {
         var (orchestrator, _, _) = CreateOrchestrator();
         var release = await FullyApproveAndSendMt199Async(orchestrator);
@@ -100,17 +100,17 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         }, CancellationToken.None);
 
         Assert.True(rejected.Halted);
-        Assert.Contains("Guy Vandal Ops", rejected.Error);
+        Assert.Contains("The Operator Ops", rejected.Error);
 
         var accepted = await orchestrator.RecordMt199AckAsync(release.TicketId, new EmergencyPayrollMt199AckRequest
         {
             AckReference = "ACK-001",
-            AcknowledgedBy = "Guy Vandal Ops"
+            AcknowledgedBy = "The Operator Ops"
         }, CancellationToken.None);
 
         Assert.False(accepted.Halted);
         Assert.Equal(EmergencyPayrollPhase.AckReceived, accepted.Phase);
-        Assert.Equal("Guy Vandal Ops", accepted.Release!.ProcessAcknowledgedBy);
+        Assert.Equal("The Operator Ops", accepted.Release!.ProcessAcknowledgedBy);
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
 
         var processAck = await orchestrator.RecordMt199AckAsync(release.TicketId, new EmergencyPayrollMt199AckRequest
         {
-            AcknowledgedBy = "Guy Vandal Ops"
+            AcknowledgedBy = "The Operator Ops"
         }, CancellationToken.None);
 
         Assert.False(processAck.Halted);
