@@ -24,8 +24,8 @@ KoreNet Omega Ultra v7.7.7 is a comprehensive military-sovereign omniversal univ
 
 Key files
 ---------
-- `scripts/generate_kip_reports.py` — main script exposing both a CLI and a programmatic API `generate_reports(output_dir, formats)`.
-- `scripts/_run_test_generate.py` — helper that exercises the programmatic API and prints created file information.
+- `Scripts/generate_kip_reports.py` — main script exposing both a CLI and a programmatic API `generate_reports(output_dir, formats)`.
+- `Scripts/_run_test_generate.py` — helper that exercises the programmatic API and prints created file information.
 - `requirements.txt` — Python dependencies needed to run the script and tests.
 - `tests/test_generate_kip_reports.py` — pytest tests that validate outputs (JSON, PDF, XLSX, CSV).
 - `.github/workflows/ci.yml` — GitHub Actions workflow to run tests on push/PR.

@@ -9,7 +9,7 @@ This runbook automates:
 - Triggering SettlementCompletion (artifacts, events, KoreChain tamper-lock anchoring)
 
 Script:
-- scripts/prod/create_bofa_institutional_vault_and_pair_mlg.py
+- Scripts/prod/create_bofa_institutional_vault_and_pair_mlg.py
 
 Environment variables (required):
 - KORENET_PROD_TOKEN: Production Bearer token (jwt-api-key)
@@ -38,7 +38,7 @@ Usage:
 export KORENET_PROD_TOKEN="..."
 export MLG_ACCOUNT_NUMBER="..."
 export MLG_ROUTING_ABA="..."
-python3 scripts/prod/create_bofa_institutional_vault_and_pair_mlg.py
+python3 Scripts/prod/create_bofa_institutional_vault_and_pair_mlg.py
 
 Outputs (printed as JSON):
 - identifiers (UETR, PID)
