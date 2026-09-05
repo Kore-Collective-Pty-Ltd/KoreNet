@@ -52,15 +52,40 @@ def test_sender_bic_included_when_explicitly_configured():
 
 @pytest.mark.parametrize(
     "bic",
-    ["MABORBEAXXX", "MABORBEBBRU", "MABORPH", "MABORAED", "MABORBB", "maborbeaxxx"],
+    [
+        "MABORBEAXXX",  # fake Euroclear (genuine: MGTCBEBEECL)
+        "MABORBEBBRU",
+        "FIABORJX",  # fake FNB, was in ops.bank_profile (genuine: FIRNZAJJ)
+        "FIABORJ1",
+        "CABORJJ",  # fake Capitec (genuine: CABLZAJJ)
+        "BABORJX",  # fake Barclays (genuine: BARCGB22)
+        "IMABORWK",
+        "ECABOROTG",
+        "maborbeaxxx",
+    ],
 )
 def test_abor_bics_are_banned(bic):
     assert is_banned_bic(bic) is True
 
 
-@pytest.mark.parametrize("bic", ["MGTCBEBEECL", "IMABORWK", "DEUTDEFF", "", None])
-def test_legitimate_bics_are_not_banned(bic):
-    # IMABORWK (I&M Bank Rwanda) merely contains the substring; prefix match only.
+@pytest.mark.parametrize(
+    "bic",
+    [
+        "MGTCBEBEECL",
+        "FIRNZAJJ",
+        "IVESZAJJ",
+        "ABSAZAJJ",
+        "NEDSZAJJ",
+        "CABLZAJJ",
+        "BARCGB22",
+        "EBILAEAD",
+        "MEBLAEAD",
+        "DEUTDEFF",
+        "",
+        None,
+    ],
+)
+def test_genuine_bics_are_not_banned(bic):
     assert is_banned_bic(bic) is False
 
 
