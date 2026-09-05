@@ -35,7 +35,14 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            return await Task.FromResult(new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true, TransactionHash = txHash });
+            // A non-empty hash is not evidence of on-chain inclusion; fail closed until chain verification is wired.
+            return await Task.FromResult(new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = false,
+                TransactionHash = txHash,
+                Error = "Real Matic Plasma chain verification pending. Configure an RPC endpoint.",
+                NetworkName = "MaticPlasma-PRODUCTION"
+            });
         }
 
         public async Task<bool> IsValidatorRunningAsync()
