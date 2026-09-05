@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Sentinel\Core\Sentinel.Core.csproj" />
+    <ProjectReference Include="..\services\sentinel-krpt-api\src\Sentinel.Krpt.Api\Sentinel.Krpt.Api.csproj" />
   </ItemGroup>
 
 </Project>

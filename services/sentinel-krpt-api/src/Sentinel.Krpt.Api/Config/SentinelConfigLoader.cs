@@ -42,8 +42,8 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
 
         var candidates = new[]
         {
-            "/app/config/sentinel",
             "/config/sentinel",
+            "/app/config/sentinel",
             Path.Combine(AppContext.BaseDirectory, "config", "sentinel"),
             Path.Combine(Directory.GetCurrentDirectory(), "config", "sentinel"),
             Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "..", "..", "..", "config", "sentinel")
@@ -106,6 +106,10 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
             _logger.LogDebug("Loading KRPT triggers from: {Path}", krptPath);
             var krptYaml = File.ReadAllText(krptPath);
             merged.KrptTriggers = LoadKrptTriggers(krptYaml);
+        }
+        else
+        {
+            _logger.LogWarning("KRPT trigger file not found: {FilePath}", krptPath);
         }
 
         Validate(merged);
@@ -500,6 +504,16 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
         if (sla.Tier2Hours <= 0) errors.Add("Default SLA tier_2_hours must be positive");
         if (sla.Tier3Hours <= 0) errors.Add("Default SLA tier_3_hours must be positive");
         if (sla.Tier4Hours <= 0) errors.Add("Default SLA tier_4_hours must be positive");
+
+        // An empty registry means nothing is armed. In LIVE mode refuse to start rather than report healthy.
+        if (config.Core.Mode == "LIVE")
+        {
+            if (tiers.Count == 0)
+                errors.Add("LIVE mode requires at least one escalation tier; none were loaded");
+
+            if (config.KrptTriggers.Krpt.Triggers.Count == 0)
+                errors.Add("LIVE mode requires at least one KRPT trigger; none were loaded");
+        }
 
         if (errors.Count > 0)
         {
