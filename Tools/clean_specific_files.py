@@ -2,14 +2,16 @@
 """
 Safely remove git merge/conflict markers from specific files provided as arguments.
 Creates a `.mergebak` backup (timestamped if collision) next to each modified file.
-Usage: python tools/clean_specific_files.py path1 path2 ...
+Usage: python Tools/clean_specific_files.py path1 path2 ...
 """
+
 from __future__ import annotations
-import sys
+
 import os
-import shutil
-import time
 import re
+import shutil
+import sys
+import time
 
 MARKER_LINE_RE = re.compile(r"^\s*(<{3,}|>{3,}|={3,}).*$")
 INLINE_HEAD_RE = re.compile(r"(?:<{2,}HEAD|>{2,}HEAD)")
@@ -93,7 +95,7 @@ def process(path: str) -> (bool, str):
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
     if not argv:
-        print("Usage: python tools/clean_specific_files.py path1 path2 ...")
+        print("Usage: python Tools/clean_specific_files.py path1 path2 ...")
         return 2
     results = []
     for p in argv:

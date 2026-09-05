@@ -55,7 +55,7 @@ KoreNet's connector targets the API channel.
 ## 4. Where to store the issued credentials (Azure Key Vault `koreconfigsa`)
 
 Store **values** in Key Vault only (never in the repo or chat). The connector
-reads the env vars below; `tools/load_bank_credentials.py` maps the Key Vault
+reads the env vars below; `Tools/load_bank_credentials.py` maps the Key Vault
 secret names to those env vars.
 
 | Connector env var | Key Vault secret name(s) | Notes |
@@ -85,7 +85,7 @@ validation step (Section 5), not something the agent can or will assert.
 # the connector connect() self-test. connect() returns False with
 # AUTH_CREDENTIALS_MISSING if creds absent, AUTH_FAILED if Citi rejects them,
 # and CONNECTED on real success.
-python tools/load_bank_credentials.py --bank citibank --self-test
+python Tools/load_bank_credentials.py --bank citibank --self-test
 ```
 
 A `CONNECTED` status here is the **only** honest proof the credentials are real

@@ -48,7 +48,7 @@ Scanned at time of writing. Values are never printed.
 
 ## Loading real credentials once issued
 
-Use the fail-closed loader `tools/load_bank_credentials.py`. It reads
+Use the fail-closed loader `Tools/load_bank_credentials.py`. It reads
 bank-issued secrets from Azure Key Vault into the exact environment variables
 each connector consumes. If a secret is absent it does **not** set the variable
 and reports `MISSING`, so the connector's own fail-gate trips — no fabrication,
@@ -56,8 +56,8 @@ no placeholders.
 
 ```bash
 # Names-only readiness check (PRESENT/MISSING per env var; no values printed):
-python tools/load_bank_credentials.py --bank all --check
+python Tools/load_bank_credentials.py --bank all --check
 
 # Load real creds from Key Vault and run the connector connect() self-test:
-python tools/load_bank_credentials.py --bank citibank --self-test
+python Tools/load_bank_credentials.py --bank citibank --self-test
 ```

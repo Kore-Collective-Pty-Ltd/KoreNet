@@ -1,4 +1,7 @@
-import sys, json, re, os
+import json
+import os
+import re
+import sys
 
 
 def extract_ids(text: str):
@@ -28,7 +31,7 @@ def extract_ids(text: str):
 
 def main():
     if len(sys.argv) < 3:
-        print("usage: python tools/parse_swift_trace.py <trace.txt> <out.json>")
+        print("usage: python Tools/parse_swift_trace.py <trace.txt> <out.json>")
         sys.exit(2)
     inp = sys.argv[1]
     outp = sys.argv[2]

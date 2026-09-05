@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 import argparse
-import subprocess
 import json
 import os
+import subprocess
 from datetime import datetime, timezone
 
 
@@ -66,7 +66,7 @@ def main():
     release_json = f"/tmp/release_equity_10m_{ts}.json"
     release_pdf = f"/tmp/Release_Notes_Equity_10M_{ts}.pdf"
 
-    cmd_mt199 = f'python3 tools/mt199_nudge_equity_bank.py --kore-id "{args.kore_id}" --out-json "{mt199_json}"'
+    cmd_mt199 = f'python3 Tools/mt199_nudge_equity_bank.py --kore-id "{args.kore_id}" --out-json "{mt199_json}"'
     run(cmd_mt199)
 
     cmd_mt199_pdf = f'python3 generate_kore_collective_mt199_pdf.py --input-json "{mt199_json}" --out-pdf "{mt199_pdf}"'

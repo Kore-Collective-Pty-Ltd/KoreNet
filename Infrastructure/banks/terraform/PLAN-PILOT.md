@@ -85,7 +85,7 @@ From `Infrastructure/banks/terraform/inputs/summary.json`:
 All 25 Azure regions cover every BIC jurisdiction present in
 `BicDirectoryRegistry.CountryDirectory` (180 countries / 8 BIC regions).
 Country-to-region routing is enumerated in
-`tools/BicDirectoryDump/Program.cs::CountryToAzureRegion`.
+`Tools/BicDirectoryDump/Program.cs::CountryToAzureRegion`.
 
 ## Required Azure quota lifts before global rollout
 

@@ -57,7 +57,7 @@
 ```bash
 # Fail-closed: loads only what exists in Key Vault, runs connect() self-test.
 # CONNECTED only on a real authenticated call to US Bank.
-python tools/load_bank_credentials.py --bank usbank --self-test
+python Tools/load_bank_credentials.py --bank usbank --self-test
 ```
 
 A `CONNECTED` result from a live authenticated call is the **only** proof the credentials

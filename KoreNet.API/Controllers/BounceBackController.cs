@@ -174,7 +174,7 @@ namespace KoreNet.API.Controllers
         //     freshness window, and when KORE_LICK_HMAC_KEY is configured
         //     perform real HMAC-SHA256 verification over the canonical
         //     form `{timestamp}.{rawBody}` (same canonicalisation used by
-        //     tools/lick_headers.py). If the key is not configured, the
+        //     Tools/lick_headers.py). If the key is not configured, the
         //     controller fails closed on LICK paths.
         private (bool Ok, string? Error) ValidateAuth()
         {
