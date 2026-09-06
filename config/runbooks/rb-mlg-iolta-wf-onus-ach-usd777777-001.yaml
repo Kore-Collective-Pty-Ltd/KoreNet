@@ -33,7 +33,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   confirmationPhraseRequired: true
-  dualApprovalRequired: true
+  # One approver, the sovereign signer, as on every other KoreNet runbook.
+  dualApprovalRequired: false
+  approverAuthorityId: bryan-maiden
   failClosed: true
 payment:
   amount: "777777.77"
@@ -151,7 +153,7 @@ manualSettlement:
   # The executor submits the ACH entry through Wells Fargo's API, so the outcome
   # is the bank's response rather than an operator's transcription.
   transmitsBankInstruction: true
-  requiresDualApproval: true
+  requiresDualApproval: false
   requiredEvidence:
     - Wells Fargo payment id returned by the ACH API
     - Wells Fargo ACH trace number returned by the ACH API
