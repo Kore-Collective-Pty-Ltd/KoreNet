@@ -102,9 +102,10 @@ public class InboundFundReceptorService : IInboundFundReceptorService
             });
 
             result.DebitDelivery = deliveryResult;
+            // A delivery that did not execute is not a debit that happened.
             result.DeliveryStatus = deliveryResult.Executed
                 ? FundDeliveryStatus.DELIVERED
-                : FundDeliveryStatus.DEBITED;
+                : FundDeliveryStatus.FAILED;
             result.DeliveryAccount = deliveryResult.CreditAccount;
         }
 

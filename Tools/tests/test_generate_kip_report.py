@@ -1,6 +1,6 @@
 import os
 import pytest
-from tools.generate_kip_report import generate_kip_report
+from Tools.generate_kip_report import generate_kip_report
 
 
 def test_generate_pdf(tmp_path):
