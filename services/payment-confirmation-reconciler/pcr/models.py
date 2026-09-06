@@ -50,6 +50,7 @@ class PendingPayment:
     trn: Optional[str] = None
     kore_id: Optional[str] = None
     beneficiary_bic: Optional[str] = None
+    sender_bic: Optional[str] = None
     amount: Optional[str] = None  # string to preserve exact decimal representation
     currency: Optional[str] = None
     dispatched_at: Optional[str] = None
