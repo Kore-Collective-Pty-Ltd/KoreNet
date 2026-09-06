@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/VaultPairing")]
-    [AllowAnonymous]
+    [Authorize]
     public partial class VaultPairingInitializationController : ControllerBase
     {
         private readonly IBankRegistrationHandler _bankRegistrationHandler;
