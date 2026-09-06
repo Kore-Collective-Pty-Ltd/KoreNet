@@ -172,18 +172,47 @@ namespace KoreNet.API.Services
                 if (response.IsSuccessStatusCode)
                 {
                     var responseJson = JsonSerializer.Deserialize<JsonElement>(responseContent);
-                    paymentId = responseJson.TryGetProperty("paymentId", out var pid)
-                        ? pid.GetString() ?? $"WF-PAY-{DateTime.UtcNow:yyyyMMddHHmmss}"
-                        : $"WF-PAY-{DateTime.UtcNow:yyyyMMddHHmmss}";
-                    traceNumber = responseJson.TryGetProperty("traceNumber", out var tn)
-                        ? tn.GetString() ?? $"WF-TRC-{DateTime.UtcNow:yyyyMMddHHmmss}"
-                        : $"WF-TRC-{DateTime.UtcNow:yyyyMMddHHmmss}";
+
+                    // A 2xx without a payment id, trace number or status is an
+                    // ambiguous outcome, not an accepted payment. Synthesising
+                    // WF-PAY-/WF-TRC- here produced a reference no bank issued and
+                    // recorded it as ACCEPTED, so the caller could never tell a real
+                    // ACH entry from one Wells Fargo never confirmed.
+                    var bankPaymentId = responseJson.TryGetProperty("paymentId", out var pid) ? pid.GetString() : null;
+                    var bankTraceNumber = responseJson.TryGetProperty("traceNumber", out var tn) ? tn.GetString() : null;
+                    var bankStatus = responseJson.TryGetProperty("status", out var st) ? st.GetString() : null;
+
+                    if (string.IsNullOrWhiteSpace(bankPaymentId)
+                        || string.IsNullOrWhiteSpace(bankTraceNumber)
+                        || string.IsNullOrWhiteSpace(bankStatus))
+                    {
+                        _logger.LogError(
+                            "[WF-ACH] Direct debit response is incomplete: PaymentId={PaymentId}, TraceNumber={TraceNumber}, Status={Status}, Response={Response}",
+                            bankPaymentId, bankTraceNumber, bankStatus, responseContent);
+
+                        await _auditTrail.LogAsync("WellsFargoAchDirectDebitAmbiguous", new
+                        {
+                            operationKoreId,
+                            statusCode = (int)response.StatusCode,
+                            response = responseContent,
+                            amount = request.Amount,
+                            currency = request.Currency
+                        });
+
+                        return new WellsFargoAchDirectDebitResult
+                        {
+                            Success = false,
+                            OperationKoreId = operationKoreId,
+                            Error = "Wells Fargo ACH API returned success without a payment id, trace number and status; outcome is UNKNOWN and requires bank inquiry"
+                        };
+                    }
+
+                    paymentId = bankPaymentId;
+                    traceNumber = bankTraceNumber;
+                    status = bankStatus;
                     achBatchId = responseJson.TryGetProperty("batchId", out var bid)
                         ? bid.GetString() ?? ""
                         : "";
-                    status = responseJson.TryGetProperty("status", out var st)
-                        ? st.GetString() ?? "ACCEPTED"
-                        : "ACCEPTED";
 
                     _logger.LogInformation(
                         "[WF-ACH] Direct debit accepted: PaymentId={PaymentId}, TraceNumber={TraceNumber}",

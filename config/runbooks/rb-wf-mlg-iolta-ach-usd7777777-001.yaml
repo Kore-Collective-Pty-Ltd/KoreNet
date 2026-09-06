@@ -1,6 +1,9 @@
 runbookId: RB-WF-MLG-IOLTA-ACH-USD7777777-001
 version: "1.0.0"
-status: ACTIVE
+status: SUPERSEDED
+supersededBy: RB-MLG-IOLTA-WF-ONUS-ACH-USD777777-001
+# Never carried a source account, and its ACH path could not have originated
+# from one anyway. Replaced by a single-source Fedwire runbook. Do not execute.
 title: Wells Fargo ACH to Media Law Group IOLTA Trust USD 7,777,777.77
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-WF-MLG-IOLTA-ACH-USD7777777-001"
@@ -65,8 +68,9 @@ trustAccountControls:
 implementation:
   executionPath: wells-fargo-ach-vault-to-account
   endpoint: http://korenet-api.default.svc.cluster.local:8080/api/wells-fargo-ach/vault-to-account
-  registrationStatus: ACTIVE
-  implementationStatus: READY
+  # Was ACTIVE/READY, which no handler in the executor ever backed.
+  registrationStatus: NOT_REGISTERED
+  implementationStatus: NOT_IMPLEMENTED
   disableEnv: RUNBOOK_DISABLE_WF_MLG_IOLTA_ACH_USD7777777
   requestContract:
     settlementSpeed: STANDARD
