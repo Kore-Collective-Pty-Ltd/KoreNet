@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using KoreNet.Sentinel.Worker.Models;
 using KoreNet.Sentinel.Worker.Services;
+using KoreNet.Common.Krpt;
 
 namespace KoreNet.Sentinel.Worker;
 
@@ -12,6 +13,7 @@ public class TieredEscalationWorker : BackgroundService
 {
     private readonly ITieredEscalationService _escalationService;
     private readonly SentinelTieredConfig _config;
+    private readonly KrptEscalationRuleSource _rules;
     private readonly ILogger<TieredEscalationWorker> _logger;
 
     private readonly int _checkIntervalSeconds;
@@ -20,10 +22,12 @@ public class TieredEscalationWorker : BackgroundService
     public TieredEscalationWorker(
         ITieredEscalationService escalationService,
         IOptions<SentinelTieredConfig> config,
+        KrptEscalationRuleSource rules,
         ILogger<TieredEscalationWorker> logger)
     {
         _escalationService = escalationService;
         _config = config.Value;
+        _rules = rules;
         _logger = logger;
 
         _checkIntervalSeconds = 60;
@@ -91,6 +95,7 @@ public class TieredEscalationWorker : BackgroundService
             var processedCount = 0;
             var errorCount = 0;
             var humanGateCount = 0;
+            var skippedByRuleCount = 0;
 
             foreach (var escalationCase in casesDueForEscalation)
             {
@@ -99,6 +104,12 @@ public class TieredEscalationWorker : BackgroundService
 
                 try
                 {
+                    if (!IsRuleSanctioned(escalationCase, out var reason))
+                    {
+                        skippedByRuleCount++;
+                        continue;
+                    }
+
                     var result = await _escalationService.EscalateTierAsync(escalationCase, cancellationToken);
 
                     if (result.Success)
@@ -136,8 +147,8 @@ public class TieredEscalationWorker : BackgroundService
             }
 
             _logger.LogInformation(
-                "Tiered escalation cycle completed. Processed: {Processed}, Errors: {Errors}, Human Gates: {HumanGates}",
-                processedCount, errorCount, humanGateCount);
+                "Tiered escalation cycle completed. Processed: {Processed}, Errors: {Errors}, Human Gates: {HumanGates}, Rule-skipped: {RuleSkipped}",
+                processedCount, errorCount, humanGateCount, skippedByRuleCount);
 
             if (_config.GlobalPolicies.EscalationMonotonic && errorCount > 0)
             {
@@ -150,5 +161,48 @@ public class TieredEscalationWorker : BackgroundService
         {
             _logger.LogError(ex, "Error in tiered escalation cycle");
         }
+    }
+
+    /// <summary>
+    /// Whether config/krpt/triggers.yaml sanctions escalating this case now. The decision itself
+    /// lives in KrptEscalationGate so it can be tested without a host; this reports it.
+    /// </summary>
+    private bool IsRuleSanctioned(EscalationCase escalationCase, out string reason)
+    {
+        var decision = KrptEscalationGate.Decide(
+            _rules.Evaluator, escalationCase.CurrentTier, _rules.Enforce);
+
+        reason = decision.Reason ?? string.Empty;
+
+        if (decision.Sanctioned)
+        {
+            return true;
+        }
+
+        if (decision.NoRulesLoaded)
+        {
+            _logger.LogError(
+                "Escalating case {CaseId} from tier {Tier} with no KRPT rules loaded; " +
+                "the rule file is missing or unreadable",
+                escalationCase.CaseId, escalationCase.CurrentTier);
+
+            return true;
+        }
+
+        if (decision.ObservedOnly)
+        {
+            _logger.LogWarning(
+                "KRPT rules would block escalation of case {CaseId} from tier {Tier} ({Reason}); " +
+                "enforcement is off so it proceeds",
+                escalationCase.CaseId, escalationCase.CurrentTier, reason);
+
+            return true;
+        }
+
+        _logger.LogWarning(
+            "Escalation of case {CaseId} from tier {Tier} is not sanctioned by KRPT rules: {Reason}",
+            escalationCase.CaseId, escalationCase.CurrentTier, reason);
+
+        return false;
     }
 }

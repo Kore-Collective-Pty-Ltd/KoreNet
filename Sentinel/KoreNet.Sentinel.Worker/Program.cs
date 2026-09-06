@@ -26,6 +26,7 @@ builder.Services.AddSingleton<IEventProcessor, EventProcessor>();
 
 // Register Tiered Escalation service
 builder.Services.AddSingleton<ITieredEscalationService, TieredEscalationService>();
+builder.Services.AddSingleton<KrptEscalationRuleSource>();
 
 // Register ACK→POST Monitoring service (hard SLA boundary enforcement)
 builder.Services.AddSingleton<IAckPostMonitoringService, AckPostMonitoringService>();
