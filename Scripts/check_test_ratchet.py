@@ -23,6 +23,25 @@ import sys
 # pytest -rf emits "FAILED <nodeid> - <message>"; the message is volatile.
 RESULT = re.compile(r"^(?:FAILED|ERROR)\s+(\S+?)(?:\s+-\s.*)?$")
 
+# The runner appends the pytest exit status as the last line. Output cannot be
+# used for this: pyproject sets addopts "-q", so a "-q" on the command line
+# makes it doubly quiet and pytest prints no closing count line at all.
+EXIT = re.compile(r"^PYTEST_EXIT=(\d+)$")
+
+# 0 = all passed, 1 = tests failed. Anything else - 124 from timeout, 137 from
+# SIGKILL, 2 from a collection abort - means the run never finished, and a run
+# that stops early emits fewer FAILED lines, which would otherwise read as an
+# improvement.
+COMPLETED_EXITS = {0, 1}
+
+
+def completion_status(lines: list[str]) -> int | None:
+    for line in reversed(lines):
+        match = EXIT.match(line.strip())
+        if match:
+            return int(match.group(1))
+    return None
+
 
 def parse_results(lines: list[str]) -> set[str]:
     seen = set()
@@ -62,6 +81,25 @@ def main() -> int:
 
     failing = parse_results(source)
     known = parse_baseline(args.baseline)
+
+    status = completion_status(source)
+    if status is None:
+        print(
+            "No PYTEST_EXIT line in the report, so the run cannot be shown to "
+            "have finished. The step must append it: "
+            'pytest ...; echo "PYTEST_EXIT=$?" >> pytest-report.txt',
+            file=sys.stderr,
+        )
+        return 1
+    if status not in COMPLETED_EXITS:
+        print(
+            f"pytest exited {status}, so the run did not finish - 124 is the "
+            "timeout, 137 a kill. A truncated run reports fewer failures than "
+            "it would have, which must not be read as an improvement. "
+            "Refusing to report a pass.",
+            file=sys.stderr,
+        )
+        return 1
 
     new = sorted(failing - known)
     fixed = sorted(known - failing)
