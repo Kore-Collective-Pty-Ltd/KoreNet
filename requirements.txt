@@ -29,6 +29,8 @@ docxtpl>=0.16.0
 # Payment-pack and evidence generators import this as `pymupdf`, the module
 # alias PyMuPDF only exposes from 1.24 onward.
 PyMuPDF>=1.24.0
+# Password hashing in the ESSL api-gateway and vector_zulu auth routers.
+bcrypt>=4.0.0
 black==25.11.0
 isort==5.12.0
 pre-commit==3.4.0
