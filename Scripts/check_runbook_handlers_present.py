@@ -23,6 +23,12 @@ DOCKERFILE = ROOT / "Tools" / "runbook-executor" / "Dockerfile"
 # the handler in and the runbook becomes genuinely executable, which for the arming
 # and swap entries is a change to the gating posture. Until then the gate blocks
 # anything NEW rather than failing red on day one, which is how a gate gets disabled.
+#
+# This list is no longer the only thing between a missing handler and an execution
+# attempt. assertHandlerPresent() in Tools/runbook-executor/src/index.ts resolves
+# presence against the running image before any handler is spawned, so an entry here
+# is refused with a stated reason rather than failing as an opaque python exit code
+# after the confirmation phrase and PNR preflight have already been satisfied.
 KNOWN_NOT_IN_IMAGE = {
     "Scripts/execute_godmode_autonomous_orchestrator.py",
     "Scripts/execute_pnr_golive_arm_20260612.py",
