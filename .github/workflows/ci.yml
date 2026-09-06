@@ -31,6 +31,7 @@ jobs:
   register-audit:
     name: Register Audit
     runs-on: [self-hosted, linux]
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -53,6 +54,7 @@ jobs:
   fleet-option3-verify:
     name: Fleet Option3 Verify
     runs-on: [self-hosted, linux]
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -88,6 +90,9 @@ jobs:
     name: Test (Python ${{ matrix.python-version }})
     runs-on: [self-hosted, linux]
     continue-on-error: true
+    # Above the 45m pytest bound plus install overhead. Without it a hung step
+    # holds a self-hosted runner for GitHub's 6h default.
+    timeout-minutes: 75
     strategy:
       matrix:
         python-version: [ '3.10', '3.11', '3.12' ]
@@ -152,10 +157,11 @@ jobs:
 
       - name: Run tests
         run: |
-          pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy || true
+          timeout 10m pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy || true
           # A module that cannot be imported is always a defect, so collection is
-          # enforced outright.
-          pytest --collect-only -q
+          # enforced outright. Bounded because a module that opens a socket at
+          # import time hangs collection forever rather than failing.
+          timeout 10m pytest --collect-only -q
           # The ratchet quarantines the inherited failures and makes any new one
           # fatal. The baseline is seeded from a Linux run, so this gate is
           # enforced rather than advisory - hence no "|| true" on it.
@@ -181,6 +187,7 @@ jobs:
   security-scan:
     name: Security Scan (Trivy)
     runs-on: [self-hosted, linux]
+    timeout-minutes: 30
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     permissions:
       security-events: write
@@ -209,6 +216,7 @@ jobs:
   build-push-images:
     name: Build & Push Images (${{ matrix.service }})
     runs-on: [self-hosted, linux]
+    timeout-minutes: 120
     needs: [register-audit, test]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     permissions:
@@ -1299,6 +1307,7 @@ jobs:
   deploy:
     name: Deploy to AKS
     runs-on: [self-hosted, linux]
+    timeout-minutes: 60
     needs: [build-push-images]
     # `workflow_dispatch` accepted so manual runs from the Actions tab still execute this job
     # while the org-level Actions billing block keeps `push` triggers disabled (see `on:` above).
