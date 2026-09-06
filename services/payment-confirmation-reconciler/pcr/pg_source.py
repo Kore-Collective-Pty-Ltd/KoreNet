@@ -50,18 +50,27 @@ LIMIT 1
 # and annotated with age (minutes) so the engine can distinguish PENDING (still
 # within the ACK window) from UNCONFIRMED (likely dropped).
 _PENDING_SQL = """
-SELECT uetr, status, settlement_status, settlement_reference, bank_swift,
-       amount, currency, bank_swift AS beneficiary_bic, created_at,
-       floor(EXTRACT(EPOCH FROM (now() - created_at)) / 60)::bigint AS age_minutes
-FROM settlement_transactions
-WHERE uetr IS NOT NULL
+SELECT st.uetr, st.status, st.settlement_status, st.settlement_reference,
+       st.bank_swift, st.amount, st.currency,
+       st.bank_swift AS beneficiary_bic, snd.sender_bic, st.created_at,
+       floor(EXTRACT(EPOCH FROM (now() - st.created_at)) / 60)::bigint AS age_minutes
+FROM settlement_transactions st
+LEFT JOIN LATERAL (
+    SELECT max(upper(btrim(n.swift_code))) AS sender_bic
+    FROM public.nostro_accounts n
+    WHERE n.account_number = st.account_number
+      AND n.swift_code IS NOT NULL
+      AND btrim(n.swift_code) <> ''
+    HAVING count(DISTINCT upper(btrim(n.swift_code))) = 1
+) snd ON true
+WHERE st.uetr IS NOT NULL
   AND NOT (
-        settlement_reference IS NOT NULL
-    AND settlement_reference <> uetr
-    AND bank_swift IS NOT NULL
+        st.settlement_reference IS NOT NULL
+    AND st.settlement_reference <> st.uetr
+    AND st.bank_swift IS NOT NULL
   )
-  AND created_at > now() - (%(window_minutes)s * interval '1 minute')
-ORDER BY created_at DESC
+  AND st.created_at > now() - (%(window_minutes)s * interval '1 minute')
+ORDER BY st.created_at DESC
 LIMIT %(limit)s
 """
 
@@ -71,24 +80,40 @@ LIMIT %(limit)s
 # deduplicated before the bounded result is returned.
 _HISTORICAL_UNCONFIRMED_SQL = """
 WITH candidates AS (
-        SELECT uetr, payment_id AS source_id, amount, currency,
-                     upper(bank_swift) AS beneficiary_bic, created_at,
-                     settlement_reference, 'pg.settlement_transactions' AS source, 1 AS priority
-        FROM public.settlement_transactions
-        WHERE uetr IS NOT NULL
-            AND upper(bank_swift) = ANY(%(bank_bics)s)
+        SELECT st.uetr, st.payment_id AS source_id, st.amount, st.currency,
+                     upper(st.bank_swift) AS beneficiary_bic, snd.sender_bic, st.created_at,
+                     st.settlement_reference, 'pg.settlement_transactions' AS source, 1 AS priority
+        FROM public.settlement_transactions st
+        LEFT JOIN LATERAL (
+            SELECT max(upper(btrim(n.swift_code))) AS sender_bic
+            FROM public.nostro_accounts n
+            WHERE n.account_number = st.account_number
+              AND n.swift_code IS NOT NULL
+              AND btrim(n.swift_code) <> ''
+            HAVING count(DISTINCT upper(btrim(n.swift_code))) = 1
+        ) snd ON true
+        WHERE st.uetr IS NOT NULL
+            AND upper(st.bank_swift) = ANY(%(bank_bics)s)
         UNION ALL
-        SELECT uetr, kore_id AS source_id, amount, currency,
-                     upper(creditor_swift_bic) AS beneficiary_bic, created_at,
-                     settlement_reference, 'pg.payments_sa.transactions' AS source, 2 AS priority
-        FROM payments_sa.transactions
-        WHERE uetr IS NOT NULL
-            AND upper(creditor_swift_bic) = ANY(%(bank_bics)s)
+        SELECT t.uetr, t.kore_id AS source_id, t.amount, t.currency,
+                     upper(t.creditor_swift_bic) AS beneficiary_bic, snd.sender_bic, t.created_at,
+                     t.settlement_reference, 'pg.payments_sa.transactions' AS source, 2 AS priority
+        FROM payments_sa.transactions t
+        LEFT JOIN LATERAL (
+            SELECT max(upper(btrim(n.swift_code))) AS sender_bic
+            FROM public.nostro_accounts n
+            WHERE n.account_number = t.debtor_account_number
+              AND n.swift_code IS NOT NULL
+              AND btrim(n.swift_code) <> ''
+            HAVING count(DISTINCT upper(btrim(n.swift_code))) = 1
+        ) snd ON true
+        WHERE t.uetr IS NOT NULL
+            AND upper(t.creditor_swift_bic) = ANY(%(bank_bics)s)
 ), ranked AS (
         SELECT *, row_number() OVER (PARTITION BY uetr ORDER BY priority, created_at) AS rn
         FROM candidates
 )
-SELECT uetr, source_id, amount, currency, beneficiary_bic, created_at, source,
+SELECT uetr, source_id, amount, currency, beneficiary_bic, sender_bic, created_at, source,
              floor(EXTRACT(EPOCH FROM (now() - created_at)) / 60)::bigint AS age_minutes
 FROM ranked
 WHERE rn = 1
@@ -246,6 +271,7 @@ class PgSources:
                     trn=None,
                     kore_id=None,
                     beneficiary_bic=r.get("beneficiary_bic"),
+                    sender_bic=r.get("sender_bic"),
                     amount=(str(r["amount"]) if r.get("amount") is not None else None),
                     currency=r.get("currency"),
                     dispatched_at=(
@@ -302,6 +328,7 @@ class PgSources:
                 uetr=str(row["uetr"]),
                 trn=str(row["source_id"]) if row.get("source_id") else None,
                 beneficiary_bic=row.get("beneficiary_bic"),
+                sender_bic=row.get("sender_bic"),
                 amount=str(row["amount"]) if row.get("amount") is not None else None,
                 currency=row.get("currency"),
                 dispatched_at=(
