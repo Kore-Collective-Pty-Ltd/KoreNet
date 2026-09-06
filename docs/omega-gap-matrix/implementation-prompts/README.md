@@ -1,6 +1,6 @@
 # Implementation prompts
 
-_Generated 2026-09-06T12:13:54Z._
+_Generated 2026-09-06T15:52:15Z._
 
 One repository-specific implementation prompt per open P0, P1 and P2 gap (48 prompts). Each is scoped to this codebase — no generic instructions.
 
@@ -9,7 +9,7 @@ One repository-specific implementation prompt per open P0, P1 and P2 gap (48 pro
 | G-P0-001 — Class-level [AllowAnonymous] on 79 API controllers, including bank, ledger and credit surfaces | P0 | 1 | ENGINEERING | [G-P0-001.md](implementation-prompts/G-P0-001.md) |
 | G-P0-002 — Production JWT signing secret carried as plaintext env on live workloads | P0 | 1 | OPERATOR | [G-P0-002.md](implementation-prompts/G-P0-002.md) |
 | G-P0-003 — 50 live workloads serve a fabricated HTTP 200 health response on every path | P0 | 0 | ENGINEERING | [G-P0-003.md](implementation-prompts/G-P0-003.md) |
-| G-P0-004 — jpm-callback.korenet.cloud acknowledges and discards inbound bank callbacks | P0 | 0 | ENGINEERING | [G-P0-004.md](implementation-prompts/G-P0-004.md) |
+| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | P0 | 0 | ENGINEERING | [G-P0-004.md](implementation-prompts/G-P0-004.md) |
 | G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written | P0 | 2 | ENGINEERING | [G-P0-005.md](implementation-prompts/G-P0-005.md) |
 | G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled | P0 | 2 | ENGINEERING | [G-P0-006.md](implementation-prompts/G-P0-006.md) |
 | G-P0-007 — No statement table exists — nothing has ever been reconciled against a bank statement | P0 | 2 | ENGINEERING | [G-P0-007.md](implementation-prompts/G-P0-007.md) |
