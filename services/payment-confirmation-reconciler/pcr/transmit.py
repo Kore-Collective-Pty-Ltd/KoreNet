@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from .config import Settings, is_banned_bic
 
@@ -31,21 +31,28 @@ class BannedBicRejected(RuntimeError):
     """Raised when a retired/fabricated BIC would reach the SWIFT network."""
 
 
-def _sender_fields(settings: Settings) -> Dict[str, Any]:
+def _sender_fields(
+    settings: Settings, sender_bic: Optional[str] = None
+) -> Dict[str, Any]:
     """Sender identity for the gateway request.
 
-    PCR has no sender BIC of its own: settlement_transactions carries only
-    bank_swift, which is the beneficiary. koreswiftnet does NOT backfill an empty
-    SenderBic either - BuildMt199StatusRequest pads it to 'XXXXXXXXXXX' - so an
-    omitted sender would put a malformed header on the wire. Refuse instead.
+    A payment leaves exactly one account at exactly one bank, so the sender is the
+    bank holding the sending account (resolved per payment by PgSources). A vault
+    is not usable as the sender: a treasury vault is held across several
+    correspondents at once, so it identifies no single institution.
+
+    Falls back to a configured KORE_SENDER_BIC, then refuses. koreswiftnet does
+    NOT backfill an empty SenderBic - BuildMt199StatusRequest pads it to
+    'XXXXXXXXXXX' - so an omitted sender would put a malformed header on the wire.
     """
-    if not settings.sender_bic:
+    resolved = (sender_bic or "").strip() or settings.sender_bic
+    if not resolved:
         raise TransmitUnavailable(
-            "No sender BIC available: PCR's source carries only the beneficiary "
-            "(bank_swift) and koreswiftnet pads an empty SenderBic rather than "
-            "resolving it. Refusing to transmit a malformed sender (fail-closed)."
+            "No sender BIC available: the sending account did not resolve to exactly "
+            "one holding bank and no KORE_SENDER_BIC is configured. Refusing to "
+            "transmit a malformed or ambiguous sender (fail-closed)."
         )
-    return {"senderBic": settings.sender_bic}
+    return {"senderBic": resolved}
 
 
 def _reject_banned(
@@ -155,6 +162,7 @@ async def transmit_mt199_confirmation(
     lick_signature: str,
     lick_timestamp: int | None = None,
     settings: Settings,
+    sender_bic: Optional[str] = None,
     purpose: str = "PAYMENT_CONFIRMATION",
 ) -> Dict[str, Any]:
     """Transmit an MT199 via the configured gateway. Fail-closed.
@@ -172,7 +180,7 @@ async def transmit_mt199_confirmation(
             "refusing to fabricate a 'TRANSMITTED' status (fail-closed)."
         )
     _reject_banned(
-        settings.sender_bic,
+        sender_bic or settings.sender_bic,
         receiver_bic,
         source="pcr.transmit.transmit_mt199_confirmation",
         correlation_id=correlation_id,
@@ -181,7 +189,7 @@ async def transmit_mt199_confirmation(
     body_payload = dict(payload)
     body_payload.setdefault("purpose", purpose)
     request_body = {
-        **_sender_fields(settings),
+        **_sender_fields(settings, sender_bic),
         "receiverBic": receiver_bic,
         "messageType": "MT199",
         "purpose": purpose,
@@ -209,6 +217,7 @@ async def transmit_pacs028_status_request(
     lick_signature: str,
     lick_timestamp: int | None = None,
     settings: Settings,
+    sender_bic: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Transmit an ISO 20022 pacs.028 (FIToFIPaymentStatusRequest). Fail-closed.
 
@@ -227,7 +236,7 @@ async def transmit_pacs028_status_request(
             "refusing to fabricate a 'TRANSMITTED' status (fail-closed)."
         )
     _reject_banned(
-        settings.sender_bic,
+        sender_bic or settings.sender_bic,
         receiver_bic,
         source="pcr.transmit.transmit_pacs028_status_request",
         correlation_id=correlation_id,
@@ -236,7 +245,7 @@ async def transmit_pacs028_status_request(
     body_payload = dict(payload)
     body_payload.setdefault("purpose", "PAYMENT_STATUS_REQUEST")
     request_body = {
-        **_sender_fields(settings),
+        **_sender_fields(settings, sender_bic),
         "receiverBic": receiver_bic,
         "messageType": settings.pacs028_message_type,
         "purpose": "PAYMENT_STATUS_REQUEST",
