@@ -1,6 +1,9 @@
 runbookId: RB-BOFA-WF-MLG-IOLTA-WIRE-USD7777777-001
 version: "1.0.0"
-status: ACTIVE
+status: SUPERSEDED
+supersededBy: RB-MLG-IOLTA-WF-ONUS-ACH-USD777777-001
+# Source moved from Triple Seven Capital's BofA account to Morgan Stanley, and
+# the rail from WIRE to Fedwire. Do not execute.
 title: Bank of America Wire to Media Law Group IOLTA Trust USD 7,777,777.77
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-BOFA-WF-MLG-IOLTA-WIRE-USD7777777-001"
@@ -77,8 +80,9 @@ implementation:
   executionPath: bank-of-america-h2h-wire
   endpoint: http://korenet-api.default.svc.cluster.local:8080/api/bank-of-america/submit-payment
   pacs008Path: /api/bank-of-america/generate-pacs008
-  registrationStatus: ACTIVE
-  implementationStatus: READY
+  # Was ACTIVE/READY, which no handler in the executor ever backed.
+  registrationStatus: NOT_REGISTERED
+  implementationStatus: NOT_IMPLEMENTED
   disableEnv: RUNBOOK_DISABLE_BOFA_WF_MLG_IOLTA_WIRE_USD7777777
 
 # The wire is released by an authorised human in Bank of America's channel and
