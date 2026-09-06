@@ -1,9 +1,20 @@
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/ledger-dashboard
+  # This deployment runs the .NET Sentinel LedgerFinality service, not a
+  # standalone Python dashboard: the pod env uses ASP.NET Core configuration
+  # keys (AzureServiceBus__ConnectionString) and the probes hit the ASP.NET
+  # health endpoints (/health/live, /health/ready) on port 8080. That service
+  # ships in the korenet-api image.
+  #
+  # The previous digest pointed at the `ledger-dashboard` repository, whose
+  # image is built from Dockerfile.kip-reports and has
+  # ENTRYPOINT ["python", "Scripts/generate_kip_reports.py"] - a batch report
+  # generator. Deployed as a web workload it crash-looped on startup with
+  # "can't open file '/app/scripts/generate_kip_reports.py'".
+  repository: korenetsacr.azurecr.io/korenet-api
   tag: ""
-  digest: "sha256:cc6e49d5fd090fe7390b0b65903799216b4aa246fe393ce26a99ca1a78c40384"
+  digest: "sha256:5d4452d2b77dedbacb0bc51ec255bea064922d2b5751a99f7c837f2b9d6838da"
   pullPolicy: Always
 
 service:

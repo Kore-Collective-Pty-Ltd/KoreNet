@@ -21,7 +21,7 @@ def test_ledger_chart_supports_immutable_digest_and_minimal_secrets():
     assert "digest" in values["image"]
     assert values["image"]["tag"] == ""
     assert values["image"]["digest"] == (
-        "sha256:cc6e49d5fd090fe7390b0b65903799216b4aa246fe393ce26a99ca1a78c40384"
+        "sha256:5d4452d2b77dedbacb0bc51ec255bea064922d2b5751a99f7c837f2b9d6838da"
     )
     assert "@{{ .Values.image.digest }}" in deployment
     for forbidden in (
