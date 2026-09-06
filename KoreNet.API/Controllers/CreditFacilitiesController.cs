@@ -19,7 +19,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/credit-facilities")]
-    [AllowAnonymous]
+    [Authorize]
     public partial class CreditFacilitiesController : ControllerBase
     {
         private const string IdempotencyCacheScope = "credit-facility:idempotency";
