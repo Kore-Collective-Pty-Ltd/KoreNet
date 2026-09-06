@@ -7985,6 +7985,13 @@ function createMcpServer(): McpServer {
         script: dispatched,
       };
       if (dispatched.status !== 'COMPLETED') {
+        // stderrTail carries {stage,error,cleanup}; without it the thrown message names no
+        // stage, and the audit copy is only reachable by draining the topic.
+        log(corrId, 'CRITICAL', `Runbook dispatch failed: ${GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID}`, {
+          runbookId,
+          exitCode: dispatched.exitCode,
+          stderrTail: dispatched.stderrTail,
+        });
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
           status: dispatched.status, script: dispatched,
