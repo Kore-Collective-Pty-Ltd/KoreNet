@@ -1,5 +1,5 @@
 {
-  "generated": "2026-09-05T22:02:58Z",
+  "generated": "2026-09-06T12:13:54Z",
   "note": "Two graphs. remediation: gap -> gap ordering constraints. family: families that share at least one component and therefore cannot be changed independently.",
   "remediationEdges": [
     {
@@ -976,7 +976,6 @@
     }
   ],
   "orphanServices": [
-    "_publish_msteams_ctx",
     "_publish_msteams_tmp",
     "charts/afri-commodity-nexus",
     "charts/afri-token",
@@ -1008,10 +1007,16 @@
     "charts/shadow-balancing",
     "charts/skr-issuance",
     "charts/spot-commodity-exchange",
+    "charts/stablecoin-module",
     "services/stripe-webhook-injector",
     "charts/sustainable-gold",
     "umbrella-services",
     "charts/vale",
+    "charts/koreid-module",
+    "charts/korerouter-module",
+    "charts/koreoracle-module",
+    "charts/korepulse-module",
+    "charts/korevalues-module",
     "KoreSentinel.Module",
     "charts/green-bonds",
     "treasury-dashboard-build",
@@ -1024,9 +1029,12 @@
     "charts/payment-processor",
     "charts/escrow-contracts",
     "charts/security",
+    "charts/lick-module",
     "charts/autoheal-monitoring",
+    "charts/koredoctor-module",
     "charts/api-gateway",
-    "charts/workflow-job",
-    "charts/grafana-dashboard"
+    "charts/korenet-api",
+    "charts/database",
+    "charts/fabric-data"
   ]
 }

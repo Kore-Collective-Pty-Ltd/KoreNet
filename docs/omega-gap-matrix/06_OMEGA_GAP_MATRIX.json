@@ -1,5 +1,5 @@
 {
-  "generated": "2026-09-05T22:02:58Z",
+  "generated": "2026-09-06T12:13:54Z",
   "systemTier": 0,
   "systemTierName": "TIER 0 DISCOVERY",
   "omegaFinalAchievable": false,
@@ -1008,16 +1008,17 @@
     },
     {
       "id": "G-P1-012",
-      "title": "Duplicate component identities across the tree (20 name-collision groups)",
+      "title": "Duplicate component identities across the tree (8 name-collision groups)",
       "families": [
         "F02",
         "F89"
       ],
       "severity": "P1",
       "state": "OPEN",
-      "claim": "Discovery found 20 groups where the same canonical component name resolves to more than one directory, affecting 40 components.",
+      "claim": "Discovery found 8 groups where the same canonical component name resolves to more than one directory carrying source, affecting 16 components. The original count of 20 included 12 source-less directories holding only a Dockerfile, named after the module they package; those are packaging, not a rival implementation, and no longer register as a competing identity. In six of the eight the shadow copy is measurably dead: src/infrastructure, src/core, src/KoreNet.Data, src/KoreNet.Config, src/KoreNet.Persistence.Postgres and src/services each carry zero .csproj references and have not changed since 2026-07-17, while their live counterparts carry up to 109 references and are still being modified. src/KoreNet.Config and src/KoreNet.Persistence.Postgres are in KoreNet.Solution.sln yet referenced by nothing, so they build and can silently diverge from the copy actually in use.",
       "evidence": [
-        "Scripts/omega_gap_matrix/discovery.json \u2014 duplicateNameGroups=20 (generated 2026-09-05)"
+        "Scripts/omega_gap_matrix/discovery.json \u2014 duplicateNameGroups=8 (regenerated after the fix)",
+        "Scripts/omega_gap_matrix/discover.py \u2014 only source-bearing directories compete for an identity"
       ],
       "impact": "Ambiguous ownership. A fix applied to one copy silently leaves the other in place, which is the same mechanism that produced the split-brain deployment topology.",
       "tierCap": 5,
@@ -1025,7 +1026,7 @@
       "wave": 4,
       "blockedBy": [],
       "complexity": "MEDIUM",
-      "risk": "Never duplicate KoreID, Sentinel, KoreChain, KoreVault or KoreRouter to work around an incomplete implementation; extend the existing one.",
+      "risk": "Never duplicate KoreID, Sentinel, KoreChain, KoreVault or KoreRouter to work around an incomplete implementation; extend the existing one. Removing a shadow copy deletes tracked content, so confirm the reference counts per pair before acting rather than trusting the direction here.",
       "validation": [
         "Each canonical component name resolves to exactly one owning directory"
       ],
@@ -1582,16 +1583,16 @@
       "familyId": "F02",
       "familyName": "KORENET",
       "owned": true,
-      "componentCount": 217,
-      "sourceFileMentions": 1913,
+      "componentCount": 215,
+      "sourceFileMentions": 1919,
       "scores": {
-        "FUNCTIONAL": 57.9,
-        "INTEGRATION": 46.1,
+        "FUNCTIONAL": 58.0,
+        "INTEGRATION": 46.3,
         "SECURITY": 35.0,
         "DATA": 55.0,
-        "OPERATIONS": 25.1,
+        "OPERATIONS": 25.7,
         "OBSERVABILITY": 14.7,
-        "TEST": 33.2,
+        "TEST": 33.0,
         "GOVERNANCE": 44.8,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
@@ -1623,9 +1624,9 @@
       "statusCounts": {
         "UNKNOWN": 36,
         "PARTIAL": 120,
-        "COMPLETE": 34,
+        "COMPLETE": 35,
         "TEST_ONLY": 14,
-        "DUPLICATE": 13
+        "DUPLICATE": 10
       }
     },
     "F03": {
@@ -1672,20 +1673,20 @@
       "familyId": "F04",
       "familyName": "KOREID",
       "owned": true,
-      "componentCount": 8,
-      "sourceFileMentions": 4590,
+      "componentCount": 7,
+      "sourceFileMentions": 4591,
       "scores": {
-        "FUNCTIONAL": 72.5,
-        "INTEGRATION": 62.5,
+        "FUNCTIONAL": 68.6,
+        "INTEGRATION": 71.4,
         "SECURITY": 62.0,
         "DATA": 55.0,
-        "OPERATIONS": 25.0,
+        "OPERATIONS": 28.6,
         "OBSERVABILITY": 45.0,
-        "TEST": 37.5,
+        "TEST": 28.6,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 61.2
+        "DOCUMENTATION": 62.1
       },
       "rawTier": 3,
       "tierCap": 14,
@@ -1702,8 +1703,8 @@
       "p4": 0,
       "statusCounts": {
         "PARTIAL": 5,
-        "DUPLICATE": 2,
-        "TEST_ONLY": 1
+        "UNKNOWN": 1,
+        "COMPLETE": 1
       }
     },
     "F05": {
@@ -1711,7 +1712,7 @@
       "familyName": "KOREVAULT",
       "owned": true,
       "componentCount": 11,
-      "sourceFileMentions": 6599,
+      "sourceFileMentions": 6607,
       "scores": {
         "FUNCTIONAL": 61.8,
         "INTEGRATION": 70.2,
@@ -1754,7 +1755,7 @@
       "componentCount": 8,
       "sourceFileMentions": 1637,
       "scores": {
-        "FUNCTIONAL": 72.5,
+        "FUNCTIONAL": 69.4,
         "INTEGRATION": 62.5,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -1780,8 +1781,8 @@
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "DUPLICATE": 2,
-        "PARTIAL": 5,
+        "UNKNOWN": 1,
+        "PARTIAL": 6,
         "TEST_ONLY": 1
       }
     },
@@ -1792,7 +1793,7 @@
       "componentCount": 4,
       "sourceFileMentions": 631,
       "scores": {
-        "FUNCTIONAL": 64.6,
+        "FUNCTIONAL": 58.4,
         "INTEGRATION": 73.9,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -1820,9 +1821,9 @@
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "DUPLICATE": 2,
-        "TEST_ONLY": 1,
-        "COMPLETE": 1
+        "UNKNOWN": 1,
+        "COMPLETE": 2,
+        "TEST_ONLY": 1
       }
     },
     "F08": {
@@ -1832,7 +1833,7 @@
       "componentCount": 2,
       "sourceFileMentions": 1408,
       "scores": {
-        "FUNCTIONAL": 65.0,
+        "FUNCTIONAL": 52.5,
         "INTEGRATION": 80.0,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -1858,7 +1859,8 @@
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "DUPLICATE": 2
+        "UNKNOWN": 1,
+        "PARTIAL": 1
       }
     },
     "F09": {
@@ -1868,7 +1870,7 @@
       "componentCount": 2,
       "sourceFileMentions": 166,
       "scores": {
-        "FUNCTIONAL": 65.0,
+        "FUNCTIONAL": 52.5,
         "INTEGRATION": 80.0,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -1894,7 +1896,8 @@
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "DUPLICATE": 2
+        "UNKNOWN": 1,
+        "PARTIAL": 1
       }
     },
     "F10": {
@@ -1982,7 +1985,7 @@
       "familyName": "KOREGOVERNANCE",
       "owned": true,
       "componentCount": 7,
-      "sourceFileMentions": 1148,
+      "sourceFileMentions": 1149,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 34.7,
@@ -2067,7 +2070,7 @@
       "familyName": "KORESTANDARDS",
       "owned": true,
       "componentCount": 3,
-      "sourceFileMentions": 711,
+      "sourceFileMentions": 718,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 100.0,
@@ -2287,7 +2290,7 @@
       "familyName": "SENTINEL",
       "owned": true,
       "componentCount": 34,
-      "sourceFileMentions": 3682,
+      "sourceFileMentions": 3683,
       "scores": {
         "FUNCTIONAL": 28.7,
         "INTEGRATION": 61.3,
@@ -2329,7 +2332,7 @@
       "familyName": "KRPT",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 1130,
+      "sourceFileMentions": 1132,
       "scores": {
         "FUNCTIONAL": 30.0,
         "INTEGRATION": 91.0,
@@ -2908,7 +2911,7 @@
       "familyName": "DEBT",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 1359,
+      "sourceFileMentions": 1360,
       "scores": {
         "FUNCTIONAL": 30.0,
         "INTEGRATION": 95.6,
@@ -2946,7 +2949,7 @@
       "familyName": "TREASURY",
       "owned": true,
       "componentCount": 13,
-      "sourceFileMentions": 3546,
+      "sourceFileMentions": 3552,
       "scores": {
         "FUNCTIONAL": 71.5,
         "INTEGRATION": 67.4,
@@ -3097,7 +3100,7 @@
       "familyName": "MINTING",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 741,
+      "sourceFileMentions": 747,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 100.0,
@@ -3133,7 +3136,7 @@
       "familyName": "BURN / RETIREMENT",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 303,
+      "sourceFileMentions": 305,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 10.2,
@@ -3316,7 +3319,7 @@
       "familyName": "SWAPPING",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 318,
+      "sourceFileMentions": 317,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 100.0,
@@ -3390,7 +3393,7 @@
       "componentCount": 6,
       "sourceFileMentions": 939,
       "scores": {
-        "FUNCTIONAL": 66.3,
+        "FUNCTIONAL": 62.1,
         "INTEGRATION": 58.9,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -3418,9 +3421,9 @@
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "DUPLICATE": 2,
+        "UNKNOWN": 1,
+        "COMPLETE": 2,
         "TEST_ONLY": 2,
-        "COMPLETE": 1,
         "PARTIAL": 1
       }
     },
@@ -3581,7 +3584,7 @@
       "familyName": "LEDGER SYNCHRONIZATION",
       "owned": true,
       "componentCount": 14,
-      "sourceFileMentions": 4456,
+      "sourceFileMentions": 4459,
       "scores": {
         "FUNCTIONAL": 71.8,
         "INTEGRATION": 64.2,
@@ -3661,7 +3664,7 @@
       "familyName": "UETR",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 4047,
+      "sourceFileMentions": 4053,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 10.2,
@@ -3697,7 +3700,7 @@
       "familyName": "UV VERIFICATION",
       "owned": true,
       "componentCount": 5,
-      "sourceFileMentions": 4029,
+      "sourceFileMentions": 4025,
       "scores": {
         "FUNCTIONAL": 21.0,
         "INTEGRATION": 83.0,
@@ -3737,7 +3740,7 @@
       "familyName": "BANK INTEGRATION",
       "owned": true,
       "componentCount": 24,
-      "sourceFileMentions": 8221,
+      "sourceFileMentions": 8229,
       "scores": {
         "FUNCTIONAL": 28.1,
         "INTEGRATION": 40.9,
@@ -3782,7 +3785,7 @@
       "familyName": "PAYMENT RAILS",
       "owned": true,
       "componentCount": 17,
-      "sourceFileMentions": 8648,
+      "sourceFileMentions": 8652,
       "scores": {
         "FUNCTIONAL": 21.8,
         "INTEGRATION": 45.6,
@@ -3826,7 +3829,7 @@
       "familyName": "ISO 20022",
       "owned": true,
       "componentCount": 2,
-      "sourceFileMentions": 454,
+      "sourceFileMentions": 461,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 100.0,
@@ -3862,7 +3865,7 @@
       "familyName": "SWIFT CONNECTIVITY",
       "owned": true,
       "componentCount": 4,
-      "sourceFileMentions": 4853,
+      "sourceFileMentions": 4855,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 75.0,
@@ -3902,7 +3905,7 @@
       "familyName": "CLEARING",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 1174,
+      "sourceFileMentions": 1175,
       "scores": {
         "FUNCTIONAL": 66.0,
         "INTEGRATION": 58.2,
@@ -3940,7 +3943,7 @@
       "familyName": "SETTLEMENT",
       "owned": true,
       "componentCount": 25,
-      "sourceFileMentions": 6716,
+      "sourceFileMentions": 6723,
       "scores": {
         "FUNCTIONAL": 60.0,
         "INTEGRATION": 23.1,
@@ -3988,7 +3991,7 @@
       "familyName": "RECONCILIATION",
       "owned": true,
       "componentCount": 14,
-      "sourceFileMentions": 2506,
+      "sourceFileMentions": 2508,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 34.5,
@@ -4033,7 +4036,7 @@
       "familyName": "RESERVE MANAGEMENT",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 3691,
+      "sourceFileMentions": 3694,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 5.0,
@@ -4071,7 +4074,7 @@
       "familyName": "COLLATERAL",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 388,
+      "sourceFileMentions": 389,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 60.0,
@@ -4143,7 +4146,7 @@
       "familyName": "SSI / VERIFIABLE CREDENTIALS",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 8238,
+      "sourceFileMentions": 8247,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 60.0,
@@ -4179,7 +4182,7 @@
       "familyName": "SECURITY",
       "owned": true,
       "componentCount": 6,
-      "sourceFileMentions": 4698,
+      "sourceFileMentions": 4704,
       "scores": {
         "FUNCTIONAL": 67.5,
         "INTEGRATION": 63.9,
@@ -4266,7 +4269,7 @@
       "componentCount": 12,
       "sourceFileMentions": 6349,
       "scores": {
-        "FUNCTIONAL": 73.3,
+        "FUNCTIONAL": 71.3,
         "INTEGRATION": 49.0,
         "SECURITY": 7.0,
         "DATA": 55.0,
@@ -4300,8 +4303,8 @@
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "PARTIAL": 9,
-        "DUPLICATE": 2,
+        "PARTIAL": 10,
+        "UNKNOWN": 1,
         "TEST_ONLY": 1
       }
     },
@@ -4466,7 +4469,7 @@
       "componentCount": 5,
       "sourceFileMentions": 528,
       "scores": {
-        "FUNCTIONAL": 62.0,
+        "FUNCTIONAL": 57.0,
         "INTEGRATION": 81.6,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -4497,9 +4500,8 @@
       "p3": 1,
       "p4": 0,
       "statusCounts": {
-        "UNKNOWN": 1,
-        "PARTIAL": 2,
-        "DUPLICATE": 2
+        "UNKNOWN": 2,
+        "PARTIAL": 3
       }
     },
     "F78": {
@@ -4507,7 +4509,7 @@
       "familyName": "DISASTER RECOVERY",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 4278,
+      "sourceFileMentions": 4279,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 55.6,
@@ -4656,7 +4658,7 @@
       "familyName": "L.I.F.E.",
       "owned": true,
       "componentCount": 5,
-      "sourceFileMentions": 894,
+      "sourceFileMentions": 893,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 64.0,
@@ -4962,20 +4964,20 @@
       "familyId": "F90",
       "familyName": "API / SDK",
       "owned": true,
-      "componentCount": 28,
-      "sourceFileMentions": 9134,
+      "componentCount": 27,
+      "sourceFileMentions": 9140,
       "scores": {
-        "FUNCTIONAL": 69.5,
+        "FUNCTIONAL": 68.3,
         "INTEGRATION": 53.9,
         "SECURITY": 35.0,
         "DATA": 55.0,
-        "OPERATIONS": 57.1,
+        "OPERATIONS": 59.3,
         "OBSERVABILITY": 45.0,
-        "TEST": 32.1,
+        "TEST": 33.3,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 64.0
+        "DOCUMENTATION": 64.2
       },
       "rawTier": 2,
       "tierCap": 2,
@@ -4993,11 +4995,10 @@
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "DUPLICATE": 2,
-        "UNKNOWN": 3,
-        "PARTIAL": 16,
-        "TEST_ONLY": 4,
-        "COMPLETE": 3
+        "COMPLETE": 4,
+        "UNKNOWN": 4,
+        "PARTIAL": 15,
+        "TEST_ONLY": 4
       }
     },
     "F91": {
@@ -5005,9 +5006,9 @@
       "familyName": "DATA PLATFORM",
       "owned": true,
       "componentCount": 23,
-      "sourceFileMentions": 16130,
+      "sourceFileMentions": 16136,
       "scores": {
-        "FUNCTIONAL": 71.5,
+        "FUNCTIONAL": 69.3,
         "INTEGRATION": 41.1,
         "SECURITY": 62.0,
         "DATA": 5.0,
@@ -5046,10 +5047,11 @@
       "p3": 0,
       "p4": 1,
       "statusCounts": {
-        "DUPLICATE": 8,
-        "PARTIAL": 7,
+        "DUPLICATE": 4,
+        "PARTIAL": 8,
         "TEST_ONLY": 4,
-        "COMPLETE": 4
+        "COMPLETE": 5,
+        "UNKNOWN": 2
       }
     },
     "F92": {
@@ -5057,7 +5059,7 @@
       "familyName": "EVENT PLATFORM",
       "owned": true,
       "componentCount": 6,
-      "sourceFileMentions": 1204,
+      "sourceFileMentions": 1207,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 53.2,
@@ -5096,7 +5098,7 @@
       "familyName": "WORKFLOW PLATFORM",
       "owned": true,
       "componentCount": 4,
-      "sourceFileMentions": 3469,
+      "sourceFileMentions": 3473,
       "scores": {
         "FUNCTIONAL": 63.8,
         "INTEGRATION": 87.4,
@@ -5136,9 +5138,9 @@
       "familyName": "ADMINISTRATION",
       "owned": true,
       "componentCount": 50,
-      "sourceFileMentions": 9107,
+      "sourceFileMentions": 9106,
       "scores": {
-        "FUNCTIONAL": 27.4,
+        "FUNCTIONAL": 26.9,
         "INTEGRATION": 77.4,
         "SECURITY": 35.0,
         "DATA": 46.0,
@@ -5168,10 +5170,10 @@
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "PARTIAL": 28,
+        "PARTIAL": 29,
         "COMPLETE": 16,
-        "UNKNOWN": 2,
-        "DUPLICATE": 4
+        "UNKNOWN": 3,
+        "DUPLICATE": 2
       }
     },
     "F95": {
@@ -5179,7 +5181,7 @@
       "familyName": "REPORTING",
       "owned": true,
       "componentCount": 6,
-      "sourceFileMentions": 5745,
+      "sourceFileMentions": 5749,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 40.7,
@@ -5220,7 +5222,7 @@
       "familyName": "LEGAL / CONTRACT MANAGEMENT",
       "owned": true,
       "componentCount": 8,
-      "sourceFileMentions": 8850,
+      "sourceFileMentions": 8838,
       "scores": {
         "FUNCTIONAL": 69.4,
         "INTEGRATION": 50.6,
@@ -5297,7 +5299,7 @@
       "familyName": "RISK MANAGEMENT",
       "owned": true,
       "componentCount": 5,
-      "sourceFileMentions": 9717,
+      "sourceFileMentions": 9721,
       "scores": {
         "FUNCTIONAL": 30.0,
         "INTEGRATION": 71.0,
@@ -5337,7 +5339,7 @@
       "familyName": "AML / CFT / SANCTIONS",
       "owned": true,
       "componentCount": 4,
-      "sourceFileMentions": 3605,
+      "sourceFileMentions": 3606,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 91.0,
@@ -5421,30 +5423,30 @@
     }
   },
   "totals": {
-    "components": 730,
-    "withTests": 205,
-    "deployable": 588,
+    "components": 726,
+    "withTests": 203,
+    "deployable": 585,
     "inCi": 425,
     "withReadme": 94,
     "statusCounts": {
-      "PARTIAL": 487,
-      "TEST_ONLY": 55,
-      "UNKNOWN": 52,
-      "COMPLETE": 96,
-      "DUPLICATE": 40
+      "PARTIAL": 493,
+      "TEST_ONLY": 54,
+      "UNKNOWN": 63,
+      "COMPLETE": 100,
+      "DUPLICATE": 16
     },
     "languages": {
       "typescript": 138,
-      "csharp": 357,
-      "none": 64,
-      "python": 146,
-      "javascript": 15,
+      "csharp": 356,
+      "none": 63,
+      "python": 145,
+      "javascript": 14,
       "go": 4,
       "solidity": 1,
       "sql": 4,
       "protobuf": 1
     },
-    "duplicateGroups": 20,
+    "duplicateGroups": 8,
     "unownedFamilies": [
       "F16",
       "F17",
