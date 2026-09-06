@@ -23,6 +23,17 @@ import sys
 # pytest -rf emits "FAILED <nodeid> - <message>"; the message is volatile.
 RESULT = re.compile(r"^(?:FAILED|ERROR)\s+(\S+?)(?:\s+-\s.*)?$")
 
+# pytest's closing line, e.g.
+#   ===== 188 failed, 15944 passed, 55 skipped in 1002.31s (0:16:42) =====
+# Absent when the run was killed, which must not be mistaken for a clean run.
+SUMMARY = re.compile(
+    r"^=+.*\b(?:passed|failed|error|errors|no tests ran)\b.*=+$"
+)
+
+
+def ran_to_completion(lines: list[str]) -> bool:
+    return any(SUMMARY.match(line.strip()) for line in lines)
+
 
 def parse_results(lines: list[str]) -> set[str]:
     seen = set()
@@ -62,6 +73,15 @@ def main() -> int:
 
     failing = parse_results(source)
     known = parse_baseline(args.baseline)
+
+    if not ran_to_completion(source):
+        print(
+            "pytest did not run to completion - no summary line in the report. "
+            "A run killed by its timeout produces no FAILED lines, which would "
+            "otherwise be read as a clean result. Refusing to report a pass.",
+            file=sys.stderr,
+        )
+        return 1
 
     new = sorted(failing - known)
     fixed = sorted(known - failing)
