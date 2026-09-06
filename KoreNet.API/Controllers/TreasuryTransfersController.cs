@@ -18,7 +18,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/treasury/transfers")]
-    [AllowAnonymous]
+    [Authorize]
     public partial class TreasuryTransfersController : ControllerBase
     {
         private readonly ILogger<TreasuryTransfersController> _logger;
