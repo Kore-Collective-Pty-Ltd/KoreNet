@@ -91,7 +91,21 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         { "korenet-treasury", "http://korenet-treasury.korenet.svc.cluster.local" },
         { "korenet-wise", "http://korenet-wise.korenet.svc.cluster.local" },
         { "korenet-payblockx", "http://korenet-payblockx.korenet.svc.cluster.local" },
-        { "korenet-paylockx-settlement", "http://korenet-paylockx-settlement.korenet.svc.cluster.local" }
+        { "korenet-escrow", "http://korenet-akskoreneet-escrow.korenet.svc.cluster.local" }
+    };
+
+    // Escrow state returned by the fund call, needed to release. Keyed by koreId because
+    // prepare and release are separate phases with no shared state object.
+    private sealed record EscrowContext(string EscrowId, string DestinationAccount, decimal Amount, string Currency);
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, EscrowContext> EscrowContextsByKoreId = new();
+
+    // Post-settlement phases whose failure means the funds are not where a successful
+    // result would place them. Everything else post-settlement is reporting.
+    private static readonly HashSet<string> CriticalPostSettlementPhases = new(StringComparer.Ordinal)
+    {
+        "EscrowRelease",
+        "LedgerSync"
     };
 
     // 18 Global Settlement Rails
@@ -195,6 +209,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
 
     private readonly ILickSigner _lickSigner;
     private readonly HttpClient _httpClient;
+    private readonly Microsoft.AspNetCore.Http.IHttpContextAccessor? _httpContextAccessor;
     public SwiftUniversalSettlementOrchestrator(
         ILogger<SwiftUniversalSettlementOrchestrator> logger,
         IHttpClientFactory httpClientFactory,
@@ -207,9 +222,11 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         ISwiftMessageGenerationService swiftMessageService,
         IAdvancedSwiftOrchestrationService advancedSwiftService,
         ILickSigner lickSigner,
-        IRailsService railsService)
+        IRailsService railsService,
+        Microsoft.AspNetCore.Http.IHttpContextAccessor? httpContextAccessor = null)
     {
         _lickSigner = lickSigner;
+        _httpContextAccessor = httpContextAccessor;
         _httpClient = httpClientFactory.CreateClient("SwiftUniversalSettlementOrchestrator");
         _logger = logger;
         _railsService = railsService;
@@ -254,8 +271,8 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
 
         try
         {
-            // Phase 1: Pre-settlement orchestration with parallel 15 concurrency
-            var preSettlementTasks = new List<Task<(string Phase, bool Success, string Details)>>
+            // Phase 1a: gates only. These read and decide; none of them creates state.
+            var gateTasks = new List<Task<(string Phase, bool Success, string Details)>>
             {
                 ExecutePhaseAsync("ComplianceValidation", () => ValidateComplianceAsync(request, koreId, ct)),
                 ExecutePhaseAsync("SecurityValidation", () => ValidateSecurityAsync(request, koreId, ct)),
@@ -267,27 +284,63 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
                 ExecutePhaseAsync("SanctionsScreening", () => ScreenSanctionsAsync(request, koreId, ct)),
                 ExecutePhaseAsync("AMLValidation", () => ValidateAMLAsync(request, koreId, ct)),
                 ExecutePhaseAsync("KYCVerification", () => VerifyKYCAsync(request, koreId, ct)),
-                ExecutePhaseAsync("EscrowPreparation", () => PrepareEscrowAsync(request, koreId, ct)),
-                ExecutePhaseAsync("MT103Generation", () => GenerateMT103Async(request, koreId, ct)),
-                ExecutePhaseAsync("PACS008Generation", () => GeneratePACS008Async(request, koreId, ct)),
                 ExecutePhaseAsync("AuditTrailInit", () => InitializeAuditTrailAsync(request, koreId, ct)),
                 ExecutePhaseAsync("MonitoringActivation", () => ActivateMonitoringAsync(request, koreId, ct))
             };
 
-            var parallelOptions = new ParallelOptions
+            var gateResults = await Task.WhenAll(gateTasks);
+            result.PreSettlementPhases = gateResults.ToDictionary(r => r.Phase, r => r.Success);
+
+            if (!gateResults.All(r => r.Success))
             {
-                MaxDegreeOfParallelism = PARALLEL_CONCURRENCY,
-                CancellationToken = ct
+                var failedGates = gateResults.Where(r => !r.Success).Select(r => r.Phase);
+                result.Success = false;
+                result.ErrorMessage = $"Pre-settlement validation failed: {string.Join(", ", failedGates)}";
+                result.EndTime = DateTime.UtcNow;
+                return result;
+            }
+
+            // Phase 1b: effects. These create state, so they run only once every gate has
+            // passed. Escrow.Module exposes no rollback, so a funded escrow cannot be
+            // unwound — funding before sanctions/AML/KYC clear is not recoverable.
+            var effectTasks = new List<Task<(string Phase, bool Success, string Details)>>
+            {
+                ExecutePhaseAsync("EscrowPreparation", () => PrepareEscrowAsync(request, koreId, ct)),
+                ExecutePhaseAsync("MT103Generation", () => GenerateMT103Async(request, koreId, ct)),
+                ExecutePhaseAsync("PACS008Generation", () => GeneratePACS008Async(request, koreId, ct))
             };
 
-            var preSettlementResults = await Task.WhenAll(preSettlementTasks);
-            result.PreSettlementPhases = preSettlementResults.ToDictionary(r => r.Phase, r => r.Success);
-
-            if (!preSettlementResults.All(r => r.Success))
+            var effectResults = await Task.WhenAll(effectTasks);
+            foreach (var effect in effectResults)
             {
-                var failedPhases = preSettlementResults.Where(r => !r.Success).Select(r => r.Phase);
+                result.PreSettlementPhases[effect.Phase] = effect.Success;
+            }
+
+            if (!effectResults.All(r => r.Success))
+            {
+                var failedEffects = effectResults.Where(r => !r.Success).Select(r => r.Phase).ToArray();
+                EscrowContextsByKoreId.TryRemove(koreId, out var orphanedEscrow);
+
+                if (orphanedEscrow is not null)
+                {
+                    _logger.LogError(
+                        "[{KoreId}] Pre-settlement effects failed ({Failed}) after escrow {EscrowId} was funded; " +
+                        "Escrow.Module exposes no rollback, so this escrow requires manual reconciliation",
+                        koreId, string.Join(", ", failedEffects), orphanedEscrow.EscrowId);
+
+                    await _auditTrail.LogAsync("EscrowOrphaned", new
+                    {
+                        koreId,
+                        escrowId = orphanedEscrow.EscrowId,
+                        amount = orphanedEscrow.Amount,
+                        currency = orphanedEscrow.Currency,
+                        failedPhases = failedEffects,
+                        reason = "no-rollback-endpoint"
+                    });
+                }
+
                 result.Success = false;
-                result.ErrorMessage = $"Pre-settlement validation failed: {string.Join(", ", failedPhases)}";
+                result.ErrorMessage = $"Pre-settlement effects failed: {string.Join(", ", failedEffects)}";
                 result.EndTime = DateTime.UtcNow;
                 return result;
             }
@@ -313,6 +366,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
             }, ct);
 
             // Phase 3: Post-settlement orchestration with parallel 15 concurrency
+            string? criticalPostSettlementFailure = null;
             if (settlementResult.Success)
             {
                 var postSettlementTasks = new List<Task<(string Phase, bool Success, string Details)>>
@@ -329,9 +383,39 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
 
                 var postSettlementResults = await Task.WhenAll(postSettlementTasks);
                 result.PostSettlementPhases = postSettlementResults.ToDictionary(r => r.Phase, r => r.Success);
+
+                // EscrowRelease and LedgerSync decide where the money actually is. If either
+                // failed the funds are not in the state a successful result would claim, so the
+                // settlement cannot be reported as successful on the rail result alone.
+                var failedCriticalPhases = postSettlementResults
+                    .Where(r => !r.Success && CriticalPostSettlementPhases.Contains(r.Phase))
+                    .Select(r => r.Phase)
+                    .ToArray();
+
+                if (failedCriticalPhases.Length > 0)
+                {
+                    criticalPostSettlementFailure = string.Join(", ", failedCriticalPhases);
+                    _logger.LogError(
+                        "[{KoreId}] Settlement {SettlementId} reported success but critical post-settlement phases failed: {Phases}",
+                        koreId, settlementResult.SettlementId, criticalPostSettlementFailure);
+
+                    await _auditTrail.LogAsync("SwiftUniversalSettlement.CriticalPostSettlementFailure", new
+                    {
+                        koreId,
+                        settlementId = settlementResult.SettlementId,
+                        failedPhases = failedCriticalPhases
+                    });
+                }
             }
 
-            result.Success = settlementResult.Success;
+            result.Success = settlementResult.Success && criticalPostSettlementFailure is null;
+            if (criticalPostSettlementFailure is not null)
+            {
+                result.ErrorMessage =
+                    $"Rail settled but post-settlement failed: {criticalPostSettlementFailure}. " +
+                    "Funds state is UNCONFIRMED and requires reconciliation before this settlement is treated as complete.";
+            }
+
             result.SettlementId = settlementResult.SettlementId;
             result.TransactionHash = settlementResult.TransactionHash;
             result.UETR = request.UETR;
@@ -1116,23 +1200,117 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> PrepareEscrowAsync(SwiftSettlementRequest request, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Preparing escrow", koreId);
-        
+
         var client = _httpClientFactory.CreateClient();
-        var escrowEndpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-paylockx-settlement", "https://api.korenet.cloud");
-        
-        var payload = new { koreId, amount = request.Amount, currency = request.Currency, senderAccount = request.SenderAccount, beneficiaryAccount = request.BeneficiaryAccount };
-        var response = await client.PostAsJsonAsync($"{escrowEndpoint}/api/v1/escrow/prepare", payload, ct);
-        
-        if (response.IsSuccessStatusCode)
+        var escrowEndpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-escrow", "https://api.korenet.cloud");
+
+        // Escrow.Module FundEscrowRequest contract; escrow id is the settlement kore id.
+        var escrowId = $"ESC-{koreId}";
+        var payload = new
         {
-            var result = await response.Content.ReadAsStringAsync(ct);
-            await _auditTrail.LogAsync("EscrowPrepared", new { koreId, escrowId = result });
-            return true;
+            escrowId,
+            sourceVault = request.SenderAccount,
+            amount = request.Amount,
+            currency = request.Currency,
+            signatories = Array.Empty<string>()
+        };
+
+        var response = await PostToEscrowAsync(client, $"{escrowEndpoint}/api/v1/escrow/fund", payload, koreId, "fund", ct);
+        if (!response)
+        {
+            return false;
         }
-        
-        var error = await response.Content.ReadAsStringAsync(ct);
-        _logger.LogError("[{KoreId}] Escrow preparation failed: {Error}", koreId, error);
+
+        EscrowContextsByKoreId[koreId] = new EscrowContext(
+            escrowId,
+            request.BeneficiaryAccount,
+            request.Amount,
+            request.Currency);
+        await _auditTrail.LogAsync("EscrowPrepared", new { koreId, escrowId });
+        return true;
+    }
+
+    /// <summary>
+    /// Escrow.Module returns HTTP 200 on fund/release even when the operation fails, so the
+    /// status code alone is not a success signal; the body's success flag is authoritative.
+    /// </summary>
+    private async Task<bool> PostToEscrowAsync(
+        HttpClient client,
+        string url,
+        object payload,
+        string koreId,
+        string operation,
+        CancellationToken ct)
+    {
+        var token = ResolveCallerToken();
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            _logger.LogError("[{KoreId}] Escrow {Operation} refused: no caller bearer token to propagate", koreId, operation);
+            return false;
+        }
+
+        using var httpRequest = new HttpRequestMessage(HttpMethod.Post, url)
+        {
+            Content = System.Net.Http.Json.JsonContent.Create(payload)
+        };
+        httpRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+
+        var response = await client.SendAsync(httpRequest, ct);
+        var body = await response.Content.ReadAsStringAsync(ct);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            _logger.LogError("[{KoreId}] Escrow {Operation} failed: {Status} {Error}", koreId, operation, (int)response.StatusCode, body);
+            return false;
+        }
+
+        if (!IsEscrowBodySuccess(body))
+        {
+            _logger.LogError("[{KoreId}] Escrow {Operation} returned 200 but reported failure: {Body}", koreId, operation, body);
+            return false;
+        }
+
+        return true;
+    }
+
+    private static bool IsEscrowBodySuccess(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return false;
+        }
+
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(body);
+            foreach (var name in new[] { "success", "Success" })
+            {
+                if (doc.RootElement.TryGetProperty(name, out var flag))
+                {
+                    return flag.ValueKind == System.Text.Json.JsonValueKind.True;
+                }
+            }
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return false;
+        }
+
+        // No success flag to read means the outcome is unknown, which is not a success.
         return false;
+    }
+
+    private string? ResolveCallerToken()
+    {
+        var header = _httpContextAccessor?.HttpContext?.Request?.Headers["Authorization"].ToString();
+        if (string.IsNullOrWhiteSpace(header))
+        {
+            return null;
+        }
+
+        return header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+            ? header["Bearer ".Length..].Trim()
+            : header.Trim();
     }
 
     private async Task<bool> GenerateMT103Async(SwiftSettlementRequest request, string koreId, CancellationToken ct)
@@ -1224,22 +1402,33 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private async Task<bool> ReleaseEscrowAsync(string settlementId, string koreId, CancellationToken ct)
     {
         _logger.LogDebug("[{KoreId}] Releasing escrow", koreId);
-        
-        var client = _httpClientFactory.CreateClient();
-        var escrowEndpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-paylockx-settlement", "https://api.korenet.cloud");
-        
-        var payload = new { koreId, settlementId, releaseType = "FULL" };
-        var response = await client.PostAsJsonAsync($"{escrowEndpoint}/api/v1/escrow/release", payload, ct);
-        
-        if (response.IsSuccessStatusCode)
+
+        if (!EscrowContextsByKoreId.TryRemove(koreId, out var escrow))
         {
-            await _auditTrail.LogAsync("EscrowReleased", new { koreId, settlementId });
-            return true;
+            _logger.LogError("[{KoreId}] Escrow release refused: no escrow id was captured at fund time", koreId);
+            return false;
         }
-        
-        var error = await response.Content.ReadAsStringAsync(ct);
-        _logger.LogError("[{KoreId}] Escrow release failed: {Error}", koreId, error);
-        return false;
+
+        var client = _httpClientFactory.CreateClient();
+        var escrowEndpoint = SettlementServiceEndpoints.GetValueOrDefault("korenet-escrow", "https://api.korenet.cloud");
+
+        var payload = new
+        {
+            escrowId = escrow.EscrowId,
+            destinationAccount = escrow.DestinationAccount,
+            amount = escrow.Amount,
+            currency = escrow.Currency,
+            releaseConditions = new Dictionary<string, object> { ["settlementId"] = settlementId },
+            signatories = Array.Empty<string>()
+        };
+
+        if (!await PostToEscrowAsync(client, $"{escrowEndpoint}/api/v1/escrow/release", payload, koreId, "release", ct))
+        {
+            return false;
+        }
+
+        await _auditTrail.LogAsync("EscrowReleased", new { koreId, settlementId, escrowId = escrow.EscrowId });
+        return true;
     }
 
     private async Task<bool> UpdateVisibilityAsync(string settlementId, string koreId, CancellationToken ct)
