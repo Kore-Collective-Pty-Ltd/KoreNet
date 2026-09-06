@@ -22,6 +22,10 @@ markdown>=3.5
 # must be fetched once per env with `python3 -m playwright install chromium`.
 # docs/whitepapers/build/build_pdfs.py imports it directly.
 playwright>=1.40.0
+# Imported directly by validate-krpt-schema.py and korenet_portal vector_zulu
+# letter rendering; previously undeclared, so a clean install lacked both.
+jsonschema>=4.20.0
+docxtpl>=0.16.0
 black==25.11.0
 isort==5.12.0
 pre-commit==3.4.0
