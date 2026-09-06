@@ -113,6 +113,11 @@ import {
   type FnbKoreCollectiveR25mResult,
 } from './fnbKoreCollectiveR25mRunbook';
 import {
+  executeStdbankBwMaidenR7_7m,
+  STDBANK_BW_MAIDEN_R7_7M_RUNBOOK_ID,
+  type StdbankBwMaidenR7_7mResult,
+} from './stdbankBwMaidenZar7777777Runbook';
+import {
   dispatchFnbKoreCollectiveAccountPairSyncRunbook,
   FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC_RUNBOOK_ID,
 } from './fnbKoreCollectiveAccountPairSyncRunbook';
@@ -2014,6 +2019,7 @@ type RunbookExecutionResult =
   | BofAPrologisH2HResult
   | FnbFourOne7R10mResult
   | FnbKoreCollectiveR25mResult
+  | StdbankBwMaidenR7_7mResult
   | {
       status: string;
       message: string;
@@ -2117,6 +2123,12 @@ function isFnbKoreCollectiveR25mResult(
   result: RunbookExecutionResult
 ): result is FnbKoreCollectiveR25mResult {
   return result.runbookId === FNB_KORE_COLLECTIVE_R25M_RUNBOOK_ID && 'leg2TransferId' in result;
+}
+
+function isStdbankBwMaidenR7_7mResult(
+  result: RunbookExecutionResult
+): result is StdbankBwMaidenR7_7mResult {
+  return result.runbookId === STDBANK_BW_MAIDEN_R7_7M_RUNBOOK_ID && 'bankReferenceOrUetr' in result;
 }
 
 const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
@@ -2377,6 +2389,30 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Fixed two-leg FNB internal transfer. The bound API rejects treasury or corporate account drift before Leg 1; completion requires both FNB transfer IDs. Signed approval, exact confirmation, PNR Armed, and kill-switch-clear gates remain mandatory.',
+  },
+  {
+    runbookId: STDBANK_BW_MAIDEN_R7_7M_RUNBOOK_ID,
+    title: 'Standard Bank Treasury to BW Maiden ZAR 7,777,777.77',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_STDBANK_BW_MAIDEN_ZAR7777777', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'manual-settlement-evidence-recorder',
+    requiredParams: [
+      'sourceVaultId', 'sourceTreasuryAccountId', 'beneficiaryId', 'beneficiaryBic',
+      'amount', 'currency', 'reference', 'debitEvidenceReference',
+      'creditEvidenceReference', 'bankReferenceOrUetr', 'executionIntentObject',
+    ],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-stdbank-bw-maiden-zar7777777-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'transmitsBankInstruction is false: the transfer is placed by an authorised human directly in Standard Bank\'s own channel. This dispatcher only records the outcome, and requires real debit/credit evidence references and a Standard Bank reference or UETR as parameters \u2014 none are generated here. Signed approval, exact confirmation, PNR Armed, and kill-switch-clear gates remain mandatory.',
   },
   {
     runbookId: FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC_RUNBOOK_ID,
@@ -5241,6 +5277,29 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       reference: result.reference,
       leg1TransferId: result.leg1TransferId,
       leg2TransferId: result.leg2TransferId,
+    };
+  }
+
+  if (isStdbankBwMaidenR7_7mResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      movementExecuted: result.movementExecuted,
+      bankInstructionSent: result.bankInstructionSent,
+      paymentOrSettlementTriggered: result.paymentOrSettlementTriggered,
+      executionStatus: result.executionStatus,
+      sourceVaultId: result.sourceVaultId,
+      sourceTreasuryAccountId: result.sourceTreasuryAccountId,
+      beneficiaryId: result.beneficiaryId,
+      amount: result.amount,
+      currency: result.currency,
+      reference: result.reference,
+      debitEvidenceReference: result.debitEvidenceReference,
+      creditEvidenceReference: result.creditEvidenceReference,
+      bankReferenceOrUetr: result.bankReferenceOrUetr,
     };
   }
 
@@ -9544,6 +9603,11 @@ function createMcpServer(): McpServer {
       });
     } else if (runbookId === FNB_KORE_COLLECTIVE_R25M_RUNBOOK_ID) {
       result = await executeFnbKoreCollectiveR25m({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === STDBANK_BW_MAIDEN_R7_7M_RUNBOOK_ID) {
+      result = await executeStdbankBwMaidenR7_7m({
         parameters,
         correlationId: corrId,
       });
