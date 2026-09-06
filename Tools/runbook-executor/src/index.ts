@@ -236,6 +236,32 @@ type StatefulMcpSession = {
 
 const REPO_ROOT = process.env['REPO_ROOT'] ?? process.cwd();
 
+/**
+ * Every handler below exists in the repository, so repo-side checks pass. Several are
+ * not copied into the built image, where the runbook stays registered and executable
+ * and only fails once python is handed a path that is not there — after the
+ * confirmation phrase and PNR preflight have already been satisfied. Presence is
+ * therefore resolved against the running image rather than the source tree.
+ */
+function handlerPresent(scriptPath: string): boolean {
+  try {
+    return fs.existsSync(scriptPath);
+  } catch {
+    return false;
+  }
+}
+
+function assertHandlerPresent(scriptPath: string, runbookId: string): void {
+  if (handlerPresent(scriptPath)) return;
+  const rel = path.relative(REPO_ROOT, scriptPath).split(path.sep).join('/');
+  throw new Error(
+    `[RUNBOOK] ${runbookId} is INERT in this image: handler "${rel}" is not present. ` +
+      `The runbook is registered but cannot execute here. Copy the handler into the ` +
+      `runbook-executor image to make it executable — doing so changes the gating posture ` +
+      `and is a deliberate decision, not a build fix.`
+  );
+}
+
 // Phase-0 governed artifacts (approval nonce store, receipt signer, trusted
 // authority registry) are REQUIRED for any state-changing runbook execution.
 // Historically they loaded eagerly at module import, so the process refused to
@@ -568,6 +594,7 @@ function dispatchForceLiquidityLiftQuantumSovereign(
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'force_lift_liquidity_blanket_quantum_sovereign.py');
 
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -599,6 +626,7 @@ function dispatchGlobalVaultSyncPairingRunbook(
   const scriptPath = path.join(REPO_ROOT, 'execute_global_vault_sync_and_pairing_release.py');
   const runbookWorkingDirectory = process.env['RUNBOOK_WORKDIR'] ?? '/tmp';
 
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: runbookWorkingDirectory,
     encoding: 'utf8',
@@ -629,6 +657,7 @@ function dispatchVaultCanonicalImportRunbook(
   parameters: Record<string, unknown>
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_vault_canonical_import_001.py');
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -661,6 +690,7 @@ function dispatchFnbEnloproxLocalBookTransferRunbook(
     'execute_fnb_enloprox_local_book_transfer_29_9m.py'
   );
 
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -691,6 +721,7 @@ function dispatchGoliveRemediationValidateRunbook(
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_golive_remediation_validate_001.py');
 
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -721,6 +752,7 @@ function dispatchOneKoreBlueprintValidateRunbook(
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_one_kore_blueprint_validate_001.py');
 
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -751,6 +783,7 @@ function dispatchCorridorRescoreRunbook(
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_corridor_rescore_001.py');
 
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -785,6 +818,7 @@ function dispatchFnbOperationalTreasuryH2HIntracompanyLiquidityRunbook(
     'execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py'
   );
 
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -819,6 +853,7 @@ function dispatchStandardBankOperationalTreasuryH2HIntracompanyLiquidityRunbook(
     'execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py'
   );
 
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -851,6 +886,7 @@ function dispatchKorenetGoLiveProdRunbook(
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_korenet_go_live_prod_001.py');
 
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -889,6 +925,7 @@ function dispatchKoresafeKusd10kEthUsdcSwapT0Runbook(
     'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py'
   );
 
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath, confirmationPhrase], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -920,6 +957,7 @@ function dispatchStripeCardIssuingRunbook(
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'runbooks', 'RB-STRIPE-CARD-ISSUING-001.py');
 
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath, confirmationPhrase], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -952,6 +990,7 @@ function dispatchEmergencyPayrollRunbook(
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_emergency_payroll_dispatch.py');
 
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -1105,6 +1144,7 @@ function dispatchIngressWaveRunbook(
 
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_ingress_wave_runbook.py');
 
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -1139,6 +1179,7 @@ function dispatchSimplePythonRunbook(
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, scriptRelPath);
 
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -1857,6 +1898,7 @@ function dispatchPnrGoLiveRouteRepairRunbook(
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_pnr_golive_route_repair_20260612.py');
 
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -1887,6 +1929,7 @@ function dispatchPnrGoLiveArmRunbook(
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'execute_pnr_golive_arm_20260612.py');
 
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -1925,6 +1968,7 @@ function dispatchGodmodeOrchestrator(
   }
 
   const dryRunEnabled = runbook.forceDryRun || dryRunFromParameters;
+  assertHandlerPresent(runbook.scriptPath, runbookId);
   const proc = spawnSync('python', [runbook.scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -1969,6 +2013,7 @@ function dispatchEmp001PayrollVerify(
   correlationId: string
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'verify_emp001_january_payroll_runbook.py');
+  assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
