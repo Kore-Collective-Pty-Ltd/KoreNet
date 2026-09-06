@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -18,7 +18,7 @@ namespace KoreChain.Validators.Services
     {
         public BitcoinXValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
             : base(auditTrail, configuration, encryption, "BitcoinX",
-                   configuration["KoreChain:Validators:BitcoinX:NodeUrl"] ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinX:NodeUrl must be configured."),
+                   configuration["KoreChain:Validators:BitcoinX:NodeUrl"] ?? string.Empty,
                    configuration["KoreChain:Validators:BitcoinX:PrivateKey"])
         {
         }
