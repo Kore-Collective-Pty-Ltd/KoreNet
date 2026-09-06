@@ -116,6 +116,7 @@ jobs:
       - name: Get AKS credentials
         run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
       - name: Roll out new images
+        id: apply
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"
           kubectl set image deployment/omega10-compliance-mesh \
@@ -127,7 +128,7 @@ jobs:
           kubectl rollout status deployment/omega10-compliance-mesh -n default --timeout=180s
           kubectl rollout status deployment/mcp-compliance-mesh -n default --timeout=180s
       - name: Rollback on failure
-        if: failure()
+        if: failure() && steps.apply.outcome == 'success'
         run: |
           kubectl rollout undo deployment/omega10-compliance-mesh -n default || true
           kubectl rollout undo deployment/mcp-compliance-mesh -n default || true
