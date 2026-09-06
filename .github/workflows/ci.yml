@@ -157,11 +157,23 @@ jobs:
           # enforced outright.
           pytest --collect-only -q
           # The ratchet quarantines the inherited failures and makes any new one
-          # fatal. The baseline is seeded from a Linux run now, so this gate is
+          # fatal. The baseline is seeded from a Linux run, so this gate is
           # enforced rather than advisory - hence no "|| true" on it.
-          # 30m because 3.10 is the slowest of the three here and exceeded 20m,
-          # and the ratchet now refuses to pass a report that was cut short.
-          timeout 30m pytest -q -rf > pytest-report.txt 2>&1 || true
+          #
+          # No "-q" here: pyproject already sets addopts "-q", and a second one
+          # makes pytest doubly quiet, which suppresses the closing count line.
+          # The exit status is appended instead, because it distinguishes a run
+          # that finished with failures (1) from one killed by the timeout (124)
+          # - and a killed run emits fewer FAILED lines, which would otherwise
+          # look like an improvement.
+          #
+          # 45m: the suite takes 16-32m depending on how many of the three
+          # matrix jobs share a runner.
+          set +e
+          timeout 45m pytest -rf > pytest-report.txt 2>&1
+          pytest_status=$?
+          set -e
+          echo "PYTEST_EXIT=${pytest_status}" >> pytest-report.txt
           tail -n 40 pytest-report.txt
           python Scripts/check_test_ratchet.py tests/known-failures.txt --report pytest-report.txt
 
