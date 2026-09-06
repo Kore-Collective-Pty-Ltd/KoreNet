@@ -132,10 +132,18 @@ jobs:
           fi
 
       - name: Run tests
-        continue-on-error: true
         run: |
           pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy || true
-          timeout 20m pytest -q || true
+          # A module that cannot be imported is always a defect, so collection is
+          # enforced outright.
+          pytest --collect-only -q
+          # The ratchet quarantines the inherited failures and makes any new one
+          # fatal. It reports only until one run confirms the baseline on Linux -
+          # it was generated on Windows, so drop the "|| true" once the "newly
+          # failing" count it prints is genuinely zero.
+          timeout 20m pytest -q -rf > pytest-report.txt 2>&1 || true
+          tail -n 40 pytest-report.txt
+          python Scripts/check_test_ratchet.py tests/known-failures.txt --report pytest-report.txt || true
 
   # ─── Security scan (Trivy) ────────────────────────────────────────────────
   security-scan:
