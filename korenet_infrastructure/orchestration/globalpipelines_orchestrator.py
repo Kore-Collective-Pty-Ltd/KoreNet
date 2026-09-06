@@ -805,6 +805,18 @@ class GlobalPipelinesOrchestrator:
         result = CycleResult(
             "payment_evidence_ingestion", _correlation_id(), _now_iso()
         )
+        try:
+            from korenet_infrastructure.reconciliation.payments_population import (
+                build_repository_evidence_manifest,
+            )
+        except ImportError as exc:
+            # Report the missing builder in both states: enabling the flag cannot
+            # work without it, and readiness fails closed on an ERROR domain.
+            result.status = "ERROR" if self._payment_evidence_enabled else "SKIPPED"
+            result.errors.append(f"payment evidence ingestion is unavailable: {exc}")
+            logger.error("[payment_evidence_ingestion] %s", exc)
+            result.seal(self._lick_key)
+            return result
         if not self._payment_evidence_enabled:
             result.status = "SKIPPED"
             result.errors.append(
@@ -813,10 +825,6 @@ class GlobalPipelinesOrchestrator:
             result.seal(self._lick_key)
             return result
         try:
-            from korenet_infrastructure.reconciliation.payments_population import (
-                build_repository_evidence_manifest,
-            )
-
             manifest = build_repository_evidence_manifest(
                 self._repo_root,
                 "KORE-STB-C0DA407176EA",
@@ -828,7 +836,7 @@ class GlobalPipelinesOrchestrator:
             )
             result.errors.append(f"evidence files verified: {len(manifest.files)}")
             result.errors.extend(manifest.blockers)
-        except (ImportError, OSError, ValueError, TypeError) as exc:
+        except (OSError, ValueError, TypeError) as exc:
             result.status = "ERROR"
             result.errors.append(f"payment evidence ingestion failed: {exc}")
             logger.error("[payment_evidence_ingestion] %s", exc)
