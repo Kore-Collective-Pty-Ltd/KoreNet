@@ -1,0 +1,21 @@
+# Tests that already fail, quarantined so that new failures stand out.
+#
+# One pytest node id per line. Scripts/check_test_ratchet.py fails the build for
+# any failure NOT listed here, so this file can only shrink: fix a test, delete
+# its line. The ratchet reports entries that no longer fail, so pruning is
+# prompted rather than remembered.
+#
+# This file is deliberately EMPTY. The inherited failure set has to be recorded
+# from a CI run, not a developer machine - a Windows run disagrees with the
+# Linux runners about which tests fail, and seeding from the wrong platform
+# would quarantine the wrong tests and hide real ones.
+#
+# To seed it:
+#   1. Let CI run once. The "Run tests" step prints the ratchet summary and its
+#      "newly failing" list is the inherited set.
+#   2. Paste that list here, one node id per line.
+#   3. Drop the trailing "|| true" from the ratchet line in ci.yml so the gate
+#      starts blocking.
+#
+# Until then the ratchet reports without failing, which is why that "|| true" is
+# still there.
