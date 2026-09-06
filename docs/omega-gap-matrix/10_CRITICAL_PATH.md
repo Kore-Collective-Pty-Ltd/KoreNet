@@ -2,7 +2,7 @@
 
 Shortest defensible path from the current state to OMEGA FINAL
 
-**Generated:** 2026-09-05T22:02:58Z  
+**Generated:** 2026-09-06T12:13:54Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -122,7 +122,7 @@ The shortest ordering that respects the blocking dependencies in
 | 29 | G-P1-007 — Go-live readiness registry drifts from reality and produces false REDs and false GREENs | P1 | 4 | caps affected families at TIER 5 SOVEREIGN |
 | 30 | G-P1-009 — Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows | P1 | 4 | caps affected families at TIER 6 OMEGA |
 | 31 | G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
-| 32 | G-P1-012 — Duplicate component identities across the tree (20 name-collision groups) | P1 | 4 | caps affected families at TIER 5 SOVEREIGN |
+| 32 | G-P1-012 — Duplicate component identities across the tree (8 name-collision groups) | P1 | 4 | caps affected families at TIER 5 SOVEREIGN |
 | 33 | G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
 | 34 | G-P0-021 — Agents assert governance and verification they cannot support | P0 | 5 | caps affected families at TIER 3 INTEGRATED |
 | 35 | G-P0-022 — Governance records that agents are instructed to read are untracked in git | P0 | 5 | caps affected families at TIER 4 PRODUCTION |
