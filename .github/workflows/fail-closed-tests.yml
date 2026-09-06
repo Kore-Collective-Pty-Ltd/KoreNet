@@ -25,6 +25,9 @@ on:
       - 'EternalGateway.Module.Tests/**'
       - 'PaymentReconciliation.Module/**'
       - 'PaymentReconciliation.Module.Tests/**'
+      - 'KoreNet.Common/Krpt/**'
+      - 'KoreNet.Krpt.Tests/**'
+      - 'config/krpt/**'
       - '.github/workflows/fail-closed-tests.yml'
   workflow_dispatch:
 
@@ -71,4 +74,12 @@ jobs:
       - name: Payment reconciliation fails closed without a reachable backend
         run: >-
           dotnet test PaymentReconciliation.Module.Tests/PaymentReconciliation.Module.Tests.csproj
+          --configuration Release
+
+      # Every trigger in the canonical catalog must resolve to an explicit outcome. An
+      # unimplemented one has to refuse, not silently do nothing, or the catalog starts
+      # asserting capability the system does not have.
+      - name: KRPT triggers resolve or refuse - none silently succeed
+        run: >-
+          dotnet test KoreNet.Krpt.Tests/KoreNet.Krpt.Tests.csproj
           --configuration Release
