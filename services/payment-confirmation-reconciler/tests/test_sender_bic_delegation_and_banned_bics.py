@@ -118,3 +118,52 @@ def test_transmit_rejects_banned_sender_bic():
                 settings=s,
             )
         )
+
+
+# --- Sender awarded to the bank holding the SENDING ACCOUNT -----------------
+# A payment leaves exactly one account at exactly one bank. The vault is NOT a
+# usable sender: a treasury vault is held across several correspondents at once,
+# so it identifies no single institution.
+
+
+def test_per_payment_sender_overrides_static_config():
+    s = _settings(SWIFT_GATEWAY_URL="http://gw", KORE_SENDER_BIC="MGTCBEBEECL")
+    assert transmit_mod._sender_fields(s, "SBZAZAJJ") == {"senderBic": "SBZAZAJJ"}
+
+
+def test_per_payment_sender_used_when_no_static_config():
+    s = _settings(SWIFT_GATEWAY_URL="http://gw")
+    assert s.sender_bic == ""
+    assert transmit_mod._sender_fields(s, "IVESZAJJ") == {"senderBic": "IVESZAJJ"}
+
+
+def test_falls_back_to_static_when_account_did_not_resolve():
+    s = _settings(SWIFT_GATEWAY_URL="http://gw", KORE_SENDER_BIC="MGTCBEBEECL")
+    for unresolved in (None, "", "   "):
+        assert transmit_mod._sender_fields(s, unresolved) == {
+            "senderBic": "MGTCBEBEECL"
+        }
+
+
+def test_fails_closed_when_account_ambiguous_and_no_static_sender():
+    # An account held by more than one bank resolves to None (SQL HAVING
+    # count(DISTINCT ...) = 1), so there is no sender and we refuse.
+    s = _settings(SWIFT_GATEWAY_URL="http://gw")
+    with pytest.raises(transmit_mod.TransmitUnavailable):
+        transmit_mod._sender_fields(s, None)
+
+
+def test_banned_per_payment_sender_is_rejected():
+    s = _settings(SWIFT_GATEWAY_URL="http://gw")
+    with pytest.raises(transmit_mod.BannedBicRejected):
+        asyncio.run(
+            transmit_mod.transmit_pacs028_status_request(
+                receiver_bic="SBZAZAJJ",
+                uetr="11111111-2222-4333-8444-555555555555",
+                correlation_id="corr-sender-banned",
+                payload={},
+                lick_signature="sig",
+                settings=s,
+                sender_bic="FIABORJX",
+            )
+        )
