@@ -6,7 +6,10 @@ from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersist
 import base64
 import hashlib
 import io
+import json
 import os
+import urllib.parse
+import urllib.request
 import uuid
 import zipfile
 from dataclasses import dataclass, field
@@ -80,6 +83,10 @@ class BankDocumentContext:
     value_date: str = ""
     execution_date: str = ""
     charges_code: str = CHARGES_CODE
+    # Settlement is asserted only when something verified it. Default is unproven.
+    settlement_confirmed: bool = False
+    settlement_reference: str = ""
+    blockchain_anchor: str = ""
 
     def __post_init__(self) -> None:
         self.settlement_type = normalize_settlement_type(self.settlement_type)
@@ -110,6 +117,64 @@ def _now() -> datetime:
 
 def _lick_seal(payload: str) -> str:
     return lick_hash(payload)
+
+
+UNVERIFIED_STATUS = "PENDING - SETTLEMENT UNVERIFIED"
+SETTLED_STATUS = "SETTLED - FINAL"
+
+# Set to the settlement service that can attest a payment. Unset means nothing
+# can attest, which is why verify_settlement then reports unconfirmed.
+SETTLEMENT_STATUS_URL = os.getenv("KORE_SETTLEMENT_STATUS_URL", "")
+SETTLEMENT_STATUS_TIMEOUT_S = float(os.getenv("KORE_SETTLEMENT_STATUS_TIMEOUT_S", "5"))
+
+
+def verify_settlement(kore_id: str, uetr: str) -> Dict[str, Any]:
+    """Ask the settlement service whether this payment actually settled.
+
+    Returns confirmed=False on every failure path - unset URL, transport error,
+    non-200, unparseable body - because an unproven payment must not be able to
+    present itself as settled. The anchor is only ever whatever the service
+    returned; it is never derived locally.
+    """
+    unconfirmed: Dict[str, Any] = {"confirmed": False, "anchor": "", "reference": ""}
+    if not SETTLEMENT_STATUS_URL:
+        return unconfirmed
+
+    query = urllib.parse.urlencode({"koreId": kore_id, "uetr": uetr})
+    url = f"{SETTLEMENT_STATUS_URL.rstrip('/')}?{query}"
+    try:
+        with urllib.request.urlopen(url, timeout=SETTLEMENT_STATUS_TIMEOUT_S) as resp:
+            if resp.status != 200:
+                return unconfirmed
+            payload = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return unconfirmed
+
+    if not isinstance(payload, dict):
+        return unconfirmed
+    if payload.get("status") != "SETTLED" or not payload.get("settlementReference"):
+        return unconfirmed
+    return {
+        "confirmed": True,
+        "anchor": str(payload.get("blockchainAnchor") or ""),
+        "reference": str(payload["settlementReference"]),
+    }
+
+
+def _settlement_status_line(ctx: BankDocumentContext) -> str:
+    return SETTLED_STATUS if ctx.settlement_confirmed else UNVERIFIED_STATUS
+
+
+def _settlement_evidence_lines(ctx: BankDocumentContext) -> List[str]:
+    """Only a confirmed settlement gets a reference or an anchor printed."""
+    if not ctx.settlement_confirmed:
+        return []
+    lines = []
+    if ctx.settlement_reference:
+        lines.append(f"Settlement Reference: {ctx.settlement_reference}")
+    if ctx.blockchain_anchor:
+        lines.append(f"Blockchain Anchor:    {ctx.blockchain_anchor}")
+    return lines
 
 
 def _issuer_header(profile: BankIssuerProfile, title: str) -> List[str]:
@@ -172,7 +237,8 @@ def generate_proof_of_payment_txt(ctx: BankDocumentContext) -> str:
             "VERIFICATION",
             "-" * 40,
             f"LICK Seal:            {_lick_seal(f'{pid}:{uetr}:POP')}",
-            f"Document Status:      SETTLED - FINAL",
+            f"Document Status:      {_settlement_status_line(ctx)}",
+            *_settlement_evidence_lines(ctx),
             f"Settlement Mode:      {SETTLEMENT_MODE}",
             "",
             *policy_footer_lines(),
@@ -275,12 +341,13 @@ def generate_compliance_certificate_txt(ctx: BankDocumentContext) -> str:
 
 def generate_blackscreen_txt(ctx: BankDocumentContext) -> str:
     pid, uetr = ctx.payment_id(), ctx.ensure_uetr()
+    status = "SETTLED T+0" if ctx.settlement_confirmed else UNVERIFIED_STATUS
     return (
         f"SWIFT TERMINAL - BLACKSCREEN CONFIRMATION\n"
         f"PAYMENT ID: {pid}\n"
         f"UETR: {uetr}\n"
         f"AMOUNT: {ctx.currency} {ctx.amount:,.2f}\n"
-        f"STATUS: SETTLED T+0\n"
+        f"STATUS: {status}\n"
         f"GFO: {GFO_CODE} | MODE: {SOVEREIGN_MODE}\n"
         f"LICK: {_lick_seal(f'{pid}:{uetr}:BLACKSCREEN')}\n"
     )
