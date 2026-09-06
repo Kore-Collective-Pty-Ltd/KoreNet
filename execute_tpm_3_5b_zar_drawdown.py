@@ -32,7 +32,7 @@ from typing import Any, Dict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from tools.isin_registry import ISINRegistry
+from Tools.isin_registry import ISINRegistry
 
 # PDF Generation
 try:
