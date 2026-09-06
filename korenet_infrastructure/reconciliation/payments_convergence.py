@@ -168,6 +168,12 @@ class PaymentStoreReader(Protocol):
     def records(self, store: Store) -> Sequence[PaymentRecord]: ...
 
 
+class Publisher(Protocol):
+    """Publishes one event to a topic. ``EventBusConnector.publish`` satisfies this."""
+
+    def __call__(self, topic_name: str, payload: dict) -> object: ...
+
+
 @dataclass
 class DriftItem:
     """A single reconciliation discrepancy for a UETR."""
@@ -185,6 +191,39 @@ class ConvergenceReport:
     reconciled_all: int = 0
     orphaned_single_store: int = 0
     drift: list[DriftItem] = field(default_factory=list)
+
+    @property
+    def orphan_rate(self) -> Decimal:
+        """Orphans as a fraction of distinct UETRs, quantised to 4dp.
+
+        Reported so it can be trended; an empty estate is 0, not undefined.
+        """
+        if self.distinct_uetrs <= 0:
+            return Decimal("0.0000")
+        return (
+            Decimal(self.orphaned_single_store) / Decimal(self.distinct_uetrs)
+        ).quantize(Decimal("0.0001"))
+
+    def summary_event(self, correlation_id: str | None = None) -> dict:
+        """Convergence position for the settlement-errors topic.
+
+        Emitted on every run, including a clean one — silence is indistinguishable
+        from the reconciler never having run.
+        """
+        return {
+            "topic": ERROR_TOPIC,
+            "severity": "HIGH" if self.drift else "LOW",
+            "source": "payments-convergence",
+            "correlationId": correlation_id or str(uuid.uuid4()),
+            "event": "PAYMENT_STORE_CONVERGENCE",
+            "canonicalStore": CANONICAL_STORE.value,
+            "distinctUetrs": self.distinct_uetrs,
+            "reconciledAll": self.reconciled_all,
+            "orphanedSingleStore": self.orphaned_single_store,
+            "orphanRate": str(self.orphan_rate),
+            "driftCount": len(self.drift),
+            "perStoreCounts": dict(self.per_store_counts),
+        }
 
     def to_events(self, correlation_id: str | None = None) -> list[dict]:
         """Render drift as structured events for the settlement-errors topic."""
@@ -281,6 +320,44 @@ def reconcile(reader: PaymentStoreReader) -> ConvergenceReport:
                 )
 
     return report
+
+
+class DriftPublishError(RuntimeError):
+    """Publishing drift failed. Never swallowed — unreported drift is invisible drift."""
+
+    def __init__(self, *, published: int, total: int, cause: BaseException) -> None:
+        super().__init__(
+            f"published {published} of {total} convergence events before failing: {cause}"
+        )
+        self.published = published
+        self.total = total
+        self.cause = cause
+
+
+def publish_report(
+    report: ConvergenceReport,
+    publisher: Publisher,
+    correlation_id: str | None = None,
+) -> list[dict]:
+    """Publish the convergence summary and every drift item, returning what was sent.
+
+    ``publisher`` is injected rather than constructed here so this module keeps no
+    broker dependency and stays importable offline; production passes
+    ``EventBusConnector.publish``.
+
+    The summary is emitted even when there is no drift, because a silent reconciler
+    and a clean one are otherwise indistinguishable.
+    """
+    cid = correlation_id or str(uuid.uuid4())
+    events = [report.summary_event(cid), *report.to_events(cid)]
+
+    for sent, event in enumerate(events):
+        try:
+            publisher(event["topic"], event)
+        except Exception as exc:  # noqa: BLE001 - re-raised, never suppressed
+            raise DriftPublishError(published=sent, total=len(events), cause=exc) from exc
+
+    return events
 
 
 @dataclass(frozen=True)
