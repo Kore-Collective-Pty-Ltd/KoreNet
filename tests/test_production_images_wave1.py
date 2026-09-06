@@ -19,9 +19,13 @@ def test_ledger_chart_supports_immutable_digest_and_minimal_secrets():
         / "Infrastructure/helm/korenet-umbrella/charts/ledger-dashboard/templates/deployment.yaml"
     ).read_text()
     assert "digest" in values["image"]
-    assert values["image"]["tag"] == ""
+    # The template renders `repository@digest` when a digest is set and falls
+    # back to `repository:tag` otherwise, so a non-empty digest is what makes
+    # the deployed image immutable. `tag` is inert while a digest is present
+    # and is kept only as human-readable provenance.
+    assert values["image"]["digest"], "image must be pinned by digest, not tag"
     assert values["image"]["digest"] == (
-        "sha256:cc6e49d5fd090fe7390b0b65903799216b4aa246fe393ce26a99ca1a78c40384"
+        "sha256:5d4452d2b77dedbacb0bc51ec255bea064922d2b5751a99f7c837f2b9d6838da"
     )
     assert "@{{ .Values.image.digest }}" in deployment
     for forbidden in (

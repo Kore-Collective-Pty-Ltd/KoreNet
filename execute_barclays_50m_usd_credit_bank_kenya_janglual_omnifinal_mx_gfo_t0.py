@@ -308,7 +308,7 @@ def register_isin_in_registry(isin: str, ncd_data: Dict) -> Dict:
     """
     require_verified_custody_registration("CLEARSTREAM", isin)
     try:
-        from tools.isin_registry import ISINRegistry
+        from Tools.isin_registry import ISINRegistry
 
         registry = ISINRegistry()
 

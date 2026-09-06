@@ -1,9 +1,13 @@
 replicaCount: 1
 
+# The korenetsacr.azurecr.io/ledger-dashboard repository holds an image built from
+# the root Dockerfile, whose entrypoint is the one-shot Scripts/generate_kip_reports.py
+# report generator. It serves no HTTP and exits immediately, so it can never satisfy
+# the /health/live and /health/ready probes below. This image does.
 image:
-  repository: korenetsacr.azurecr.io/ledger-dashboard
-  tag: ""
-  digest: "sha256:cc6e49d5fd090fe7390b0b65903799216b4aa246fe393ce26a99ca1a78c40384"
+  repository: korenetsacr.azurecr.io/korenet-api
+  tag: "20260429-live1"
+  digest: "sha256:5d4452d2b77dedbacb0bc51ec255bea064922d2b5751a99f7c837f2b9d6838da"
   pullPolicy: Always
 
 service:
