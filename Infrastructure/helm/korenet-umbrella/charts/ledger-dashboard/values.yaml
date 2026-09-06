@@ -94,22 +94,26 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: azure-tenant-id
+        key: MicrosoftGraph__TenantId
   - name: MicrosoftGraph__ClientId
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: azure-client-id
+        key: MicrosoftGraph__ClientId
+  # MicrosoftGraphCredentialFactory rejects a blank value, and azure-client-secret
+  # is present but empty. This key carries the live secret.
   - name: MicrosoftGraph__ClientSecret
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: azure-client-secret
+        key: MicrosoftGraph__ClientSecret
+  # Read first by Program.cs via GetConnectionString("ServiceBus"), so this one
+  # alone decides startup. The same-named key is stripped of its SharedAccessKey.
   - name: ConnectionStrings__ServiceBus
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: ConnectionStrings__ServiceBus
+        key: SERVICEBUS_CONNECTION_STRING
   - name: DATABASE_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
