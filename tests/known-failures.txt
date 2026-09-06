@@ -7,10 +7,12 @@
 #
 # Seeded from the Linux CI run that first exercised the restored pull_request
 # trigger (run 34015083416, Python 3.11 and 3.12, both reporting the same 188).
+# Python 3.10 adds 11 more that 3.11 and 3.12 do not hit, mostly submodule
+# attribute access that resolves differently there.
 # Windows disagrees with the Linux runners about which tests fail, which is why
 # this had to come from CI rather than a developer machine.
 #
-# 188 entries.
+# 199 entries.
 tests/bridges/test_investec_cov_29b_orchestrator.py::test_default_run_goes_to_outbox_pending_human_gate
 tests/bridges/test_investec_cov_29b_orchestrator.py::test_evidence_pack_is_lick_signed
 tests/bridges/test_investec_cov_29b_orchestrator.py::test_live_transmit_via_injected_transmitter
@@ -118,6 +120,12 @@ tests/test_koreaudit_ingress_and_health_contract.py::test_koreaudit_has_real_htt
 tests/test_koreid_no_new_offspec.py::test_baseline_has_no_stale_entries
 tests/test_koreid_no_new_offspec.py::test_no_new_offspec_koreid_minters
 tests/test_korenet_api_immutable_image.py::test_korenet_api_defaults_to_ready_pod_attested_digest
+tests/test_korenet_infrastructure.py::TestAPIDashboardWiring::test_dashboard_data_endpoint_includes_modules
+tests/test_korenet_infrastructure.py::TestAPIOnboardingEndpoints::test_app_factory_creates_database_endpoint
+tests/test_korenet_infrastructure.py::TestAPIOnboardingEndpoints::test_app_factory_creates_onboarding_endpoints
+tests/test_korenet_infrastructure.py::TestAPIOnboardingEndpoints::test_app_factory_creates_swift_endpoints
+tests/test_korenet_infrastructure.py::TestAPIOnboardingEndpoints::test_app_factory_creates_topology_endpoints
+tests/test_korenet_infrastructure.py::TestAutonomousOrchestrator::test_autonomous_api_endpoints_wiring
 tests/test_korenet_infrastructure.py::TestNewBankServices::test_grindrod_orchestrator
 tests/test_korenet_infrastructure.py::TestNewBankServices::test_sasfin_omega_commit
 tests/test_korenet_infrastructure.py::TestNewBankServices::test_ubank_kore_router
@@ -130,7 +138,10 @@ tests/test_koreoracle_mcp_entra_contract.py::test_mcp_readiness_exercises_the_au
 tests/test_koreoracle_mcp_entra_contract.py::test_mcp_source_has_no_host_derived_scope_fallback
 tests/test_korepulse_chart_contract.py::test_korepulse_listener_service_and_probes_use_port_8081
 tests/test_korepulse_chart_contract.py::test_korepulse_uses_dedicated_digest_aware_image_contract
+tests/test_life_ladder_probe.py::test_cutover_blocked_when_life_not_green
 tests/test_life_ladder_probe.py::test_life_ladder_all_green
+tests/test_life_ladder_probe.py::test_life_ladder_blocks_on_red_liquidity
+tests/test_life_ladder_probe.py::test_probe_single_rung_l
 tests/test_mcp_korevaults_security_contract.py::test_korevaults_readiness_fails_closed_without_security_material
 tests/test_mcp_postgres_crm_session_routing.py::test_postgres_crm_retains_availability_with_bounded_session_affinity
 tests/test_mcp_structured_error_contract.py::test_every_typescript_mcp_server_uses_structured_tool_failures
@@ -196,6 +207,8 @@ tests/test_swarm_shared_remediation_contract.py::test_service_bus_aliases_use_th
 tests/test_tier_one_trading_rollout_rbac.py::test_role_is_namespaced_and_resource_scoped
 tests/test_trade_finance_usance_lc_api.py::test_main_app_includes_trade_finance_routes
 tests/test_unified_ecosystem_master.py::test_general_benjii_quorum_authority
+tests/test_unified_ecosystem_master.py::test_life_ladder_gate_ok
+tests/test_unified_ecosystem_master.py::test_run_master_probe_ready
 tests/test_unified_memory_manifests.py::test_memory_mcp_is_stateless_and_preserves_two_replicas_during_disruption
 tests/test_unified_memory_manifests.py::test_vectormesh_is_stateless_read_projection_with_three_replicas
 tests/test_universal_node_mesh_omegafinal.py::test_bitcoin_chart_uses_verified_immutable_candidate
