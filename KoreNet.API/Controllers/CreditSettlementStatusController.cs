@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/credit-settlement")]
-    [AllowAnonymous]
+    [Authorize]
     public class CreditSettlementStatusController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;

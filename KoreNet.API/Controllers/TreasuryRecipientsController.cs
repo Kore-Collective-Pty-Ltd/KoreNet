@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/treasury/recipients")]
-    [AllowAnonymous]
+    [Authorize]
     public class TreasuryRecipientsController : ControllerBase
         {
             private readonly ILogger<TreasuryRecipientsController> _logger;
