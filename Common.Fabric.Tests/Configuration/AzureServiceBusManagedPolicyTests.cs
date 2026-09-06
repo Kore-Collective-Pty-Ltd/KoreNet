@@ -101,5 +101,50 @@ namespace Common.Fabric.Tests.Configuration
         {
             Assert.Null(AzureServiceBusManagedPolicy.ValidateOrNull(conn));
         }
+
+        // ---------------------------------------------------------------
+        // REJECT — right host, but the credential has been stripped
+        // ---------------------------------------------------------------
+
+        // Regression for the truncated-secret outage: korenet-secrets carried a
+        // 102-char connection string that kept the endpoint and the key NAME but
+        // had lost "SharedAccessKey=". Host-only validation passed it straight to
+        // ServiceBusClient, which threw at construction and crashed every pod that
+        // restarted.
+        [Theory]
+        [InlineData("Endpoint=sb://korenet-servicebus.servicebus.windows.net/;" +
+                    "SharedAccessKeyName=RootManageSharedAccessKey")]
+        [InlineData("Endpoint=sb://korenet-servicebus.servicebus.windows.net/;" +
+                    "SharedAccessKeyName=RootManageSharedAccessKey;")]
+        [InlineData("Endpoint=sb://korenet.servicebus.windows.net/;" +
+                    "SharedAccessKeyName=K;SharedAccessKey=")]
+        [InlineData("Endpoint=sb://korenet.servicebus.windows.net/;" +
+                    "SharedAccessKeyName=K;SharedAccessKey=   ")]
+        [InlineData("Endpoint=sb://korenet.servicebus.windows.net/;SharedAccessSignature=")]
+        [InlineData("Endpoint=sb://korenet.servicebus.windows.net/")]
+        public void rejects_managed_host_with_incomplete_credential(string connectionString)
+        {
+            Assert.False(AzureServiceBusManagedPolicy.IsManagedServiceEndpoint(connectionString));
+            Assert.Null(AzureServiceBusManagedPolicy.ValidateOrNull(connectionString));
+        }
+
+        // "SharedAccessKeyName=" must never be mistaken for the key itself.
+        [Fact]
+        public void key_name_alone_is_not_a_credential()
+        {
+            const string keyNameOnly =
+                "Endpoint=sb://korenet.servicebus.windows.net/;SharedAccessKeyName=SharedAccessKey";
+            Assert.False(AzureServiceBusManagedPolicy.IsManagedServiceEndpoint(keyNameOnly));
+        }
+
+        [Theory]
+        [InlineData("Endpoint=sb://korenet.servicebus.windows.net/;" +
+                    "SharedAccessKeyName=K;SharedAccessKey=AAAA")]
+        [InlineData("Endpoint=sb://korenet.servicebus.windows.net/;SharedAccessSignature=SharedAccessSignature%20sr")]
+        [InlineData("korenet.servicebus.windows.net")]
+        public void still_accepts_complete_credentials_and_bare_workload_identity_host(string connectionString)
+        {
+            Assert.True(AzureServiceBusManagedPolicy.IsManagedServiceEndpoint(connectionString));
+        }
     }
 }
