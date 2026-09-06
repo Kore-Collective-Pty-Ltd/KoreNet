@@ -1714,7 +1714,7 @@ def main():
     # Register ISIN in KoreNet ISIN Registry for global searchability
     print("\n[2/10] Registering ISIN in KoreNet ISIN Registry...")
     try:
-        from tools.isin_registry import ISINRegistry
+        from Tools.isin_registry import ISINRegistry
 
         registry = ISINRegistry()
 
