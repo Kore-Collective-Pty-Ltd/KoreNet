@@ -151,7 +151,7 @@ def test_orchestrator_dry_run_subprocess():
     proc = subprocess.run(
         [
             sys.executable,
-            str(REPO_ROOT / "scripts" / "orchestrate_migrations.py"),
+            str(REPO_ROOT / "Scripts" / "orchestrate_migrations.py"),
             "--dry-run",
         ],
         capture_output=True,

@@ -163,7 +163,7 @@ def test_activator_runs_end_to_end(monkeypatch, tmp_path):
     monkeypatch.setenv("KORENET_CITIBANK_NY_SOVEREIGN_OVERRIDE", "1")
     activator = _load(
         "activate_citibank_ny_module",
-        REPO_ROOT / "scripts" / "activate_citibank_ny.py",
+        REPO_ROOT / "Scripts" / "activate_citibank_ny.py",
     )
     summary = activator.activate(output_dir=tmp_path, arm_env=True)
     assert summary["status"] == "ACTIVATED"
