@@ -15,6 +15,12 @@ namespace KoreNet.API.Workers.Rails;
 /// </summary>
 public sealed class PayShapRailProvider : IMovementRailProvider
 {
+    /// <summary>
+    /// PASA per-transaction ceiling for PayShap, in ZAR. This is a constraint of the
+    /// rail, not a KoreNet policy, so it is respected rather than configured away.
+    /// </summary>
+    public const decimal PerTransactionLimitZar = 3000m;
+
     private readonly IPayShapService _payShap;
     private readonly ILogger<PayShapRailProvider> _logger;
 
@@ -28,6 +34,9 @@ public sealed class PayShapRailProvider : IMovementRailProvider
 
     public bool CanHandle(TreasuryTransfer transfer)
     {
+        // An explicit instruction to use PayShap is claimed at any amount, so that an
+        // over-limit instruction is rejected visibly by DispatchAsync rather than being
+        // rerouted onto a rail the caller did not ask for.
         if (string.Equals(transfer.Provider, "PayShap", StringComparison.OrdinalIgnoreCase))
             return true;
 
@@ -36,10 +45,14 @@ public sealed class PayShapRailProvider : IMovementRailProvider
              transfer.Method.Contains("RTP", StringComparison.OrdinalIgnoreCase)))
             return true;
 
-        // ZAR instant rail
+        // ZAR instant rail, claimed only by inference from the currency. Rail selection is
+        // first-match-wins and this provider is registered ahead of the catch-all, so
+        // claiming a transfer above the PASA ceiling would strand it here: dispatch would
+        // reject it every time, exhaust the retry budget and dead-letter it, without it
+        // ever reaching a rail able to carry that value.
         if (string.Equals(transfer.Currency, "ZAR", StringComparison.OrdinalIgnoreCase) &&
             string.IsNullOrEmpty(transfer.Provider))
-            return true;
+            return transfer.Amount <= PerTransactionLimitZar;
 
         return false;
     }
@@ -49,15 +62,16 @@ public sealed class PayShapRailProvider : IMovementRailProvider
         TreasuryRecipient recipient,
         CancellationToken ct)
     {
-        // PayShap limit is R3 000 per transaction
-        if (transfer.Amount > 3000m)
+        // Reached only when PayShap was asked for explicitly; CanHandle no longer infers
+        // this rail for ZAR above the ceiling.
+        if (transfer.Amount > PerTransactionLimitZar)
         {
             return new RailDispatchResult
             {
                 Success  = false,
                 Rail     = "RTP",
                 Provider = ProviderKey,
-                Error    = $"PayShap limit is R3 000 per transaction. Amount={transfer.Amount:N2} ZAR exceeds limit."
+                Error    = $"PayShap limit is R{PerTransactionLimitZar:N0} per transaction. Amount={transfer.Amount:N2} ZAR exceeds limit."
             };
         }
 
