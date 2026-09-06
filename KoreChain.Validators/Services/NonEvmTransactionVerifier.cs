@@ -559,4 +559,318 @@ public static class NonEvmTransactionVerifier
             };
         }
     }
+
+    /// <summary>Aptos REST <c>/v1/transactions/by_hash</c>. The fullnode is authoritative.</summary>
+    public static async Task<ChainLookupResult> GetAptosAsync(
+        string? nodeUrl,
+        string txHash,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(txHash))
+        {
+            return new ChainLookupResult { Confirmed = false, Error = "Transaction hash cannot be null or empty" };
+        }
+
+        if (string.IsNullOrWhiteSpace(nodeUrl))
+        {
+            return new ChainLookupResult { Confirmed = false, Error = "Aptos node URL not configured" };
+        }
+
+        try
+        {
+            var url = $"{nodeUrl.TrimEnd('/')}/v1/transactions/by_hash/{Uri.EscapeDataString(txHash)}";
+            using var response = await Http.GetAsync(url, ct);
+
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                return new ChainLookupResult { Confirmed = false, Error = "Transaction not found on chain" };
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return new ChainLookupResult { Confirmed = false, Error = $"Node returned {(int)response.StatusCode}" };
+            }
+
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+            var root = doc.RootElement;
+
+            // A pending transaction has no version and is not yet committed.
+            var success = root.TryGetProperty("success", out var s) && s.ValueKind == JsonValueKind.True;
+            var version = root.TryGetProperty("version", out var v) ? v.ToString() : null;
+            var vmStatus = root.TryGetProperty("vm_status", out var vm) ? vm.GetString() : null;
+
+            if (string.IsNullOrEmpty(version))
+            {
+                return new ChainLookupResult { Confirmed = false, Error = "Transaction is still pending (no ledger version)" };
+            }
+
+            return new ChainLookupResult
+            {
+                Confirmed = success,
+                BlockReference = version,
+                Error = success ? null : $"Transaction failed on chain: {vmStatus ?? "unknown vm_status"}",
+            };
+        }
+        catch (Exception ex)
+        {
+            return new ChainLookupResult { Confirmed = false, Error = $"Aptos node unreachable: {ex.Message}" };
+        }
+    }
+
+    /// <summary>
+    /// NEAR via indexer. The node's <c>tx</c> method requires the sender account id, which a
+    /// hash-only lookup does not have, so an indexer is the only option at this call signature.
+    /// </summary>
+    public static async Task<ChainLookupResult> GetNearAsync(
+        string? indexerUrl,
+        string txHash,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(txHash))
+        {
+            return new ChainLookupResult { Confirmed = false, Error = "Transaction hash cannot be null or empty" };
+        }
+
+        if (string.IsNullOrWhiteSpace(indexerUrl))
+        {
+            return new ChainLookupResult
+            {
+                Confirmed = false,
+                Error = "NEAR indexer URL not configured (node RPC requires a sender account id to resolve a hash)",
+            };
+        }
+
+        try
+        {
+            var url = $"{indexerUrl.TrimEnd('/')}/v1/txns/{Uri.EscapeDataString(txHash)}";
+            using var response = await Http.GetAsync(url, ct);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return new ChainLookupResult
+                {
+                    Confirmed = false,
+                    Error = $"Indexer returned {(int)response.StatusCode}",
+                    IndexerSourced = true,
+                };
+            }
+
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+
+            if (!doc.RootElement.TryGetProperty("txns", out var txns)
+                || txns.ValueKind != JsonValueKind.Array
+                || txns.GetArrayLength() == 0)
+            {
+                return new ChainLookupResult
+                {
+                    Confirmed = false,
+                    Error = "Transaction not found on chain",
+                    IndexerSourced = true,
+                };
+            }
+
+            var tx = txns[0];
+            var block = tx.TryGetProperty("block", out var b) && b.TryGetProperty("block_height", out var bh)
+                ? bh.ToString()
+                : null;
+
+            // outcomes.status is the receipt-level success flag.
+            var ok = tx.TryGetProperty("outcomes", out var oc)
+                     && oc.TryGetProperty("status", out var st)
+                     && st.ValueKind == JsonValueKind.True;
+
+            return new ChainLookupResult
+            {
+                Confirmed = ok && block is not null,
+                BlockReference = block,
+                Error = ok ? null : "Transaction did not succeed on chain",
+                IndexerSourced = true,
+            };
+        }
+        catch (Exception ex)
+        {
+            return new ChainLookupResult
+            {
+                Confirmed = false,
+                Error = $"NEAR indexer unreachable: {ex.Message}",
+                IndexerSourced = true,
+            };
+        }
+    }
+
+    /// <summary>
+    /// Cardano via a Koios-compatible indexer. cardano-node exposes no by-hash query over HTTP,
+    /// so this is indexer evidence.
+    /// </summary>
+    public static async Task<ChainLookupResult> GetCardanoAsync(
+        string? indexerUrl,
+        string txHash,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(txHash))
+        {
+            return new ChainLookupResult { Confirmed = false, Error = "Transaction hash cannot be null or empty" };
+        }
+
+        if (string.IsNullOrWhiteSpace(indexerUrl))
+        {
+            return new ChainLookupResult
+            {
+                Confirmed = false,
+                Error = "Cardano indexer URL not configured (cardano-node has no by-hash HTTP query)",
+            };
+        }
+
+        try
+        {
+            var hash = txHash.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? txHash[2..] : txHash;
+            var payload = JsonSerializer.Serialize(new { _tx_hashes = new[] { hash } });
+            using var content = new StringContent(payload, Encoding.UTF8, "application/json");
+            using var response = await Http.PostAsync($"{indexerUrl.TrimEnd('/')}/tx_info", content, ct);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return new ChainLookupResult
+                {
+                    Confirmed = false,
+                    Error = $"Indexer returned {(int)response.StatusCode}",
+                    IndexerSourced = true,
+                };
+            }
+
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+            var root = doc.RootElement;
+
+            if (root.ValueKind != JsonValueKind.Array || root.GetArrayLength() == 0)
+            {
+                return new ChainLookupResult
+                {
+                    Confirmed = false,
+                    Error = "Transaction not found on chain",
+                    IndexerSourced = true,
+                };
+            }
+
+            var tx = root[0];
+            var block = tx.TryGetProperty("block_height", out var bh) && bh.ValueKind == JsonValueKind.Number
+                ? bh.ToString()
+                : null;
+
+            return new ChainLookupResult
+            {
+                Confirmed = block is not null,
+                BlockReference = block,
+                Error = block is not null ? null : "Transaction is not yet in a block",
+                IndexerSourced = true,
+            };
+        }
+        catch (Exception ex)
+        {
+            return new ChainLookupResult
+            {
+                Confirmed = false,
+                Error = $"Cardano indexer unreachable: {ex.Message}",
+                IndexerSourced = true,
+            };
+        }
+    }
+
+    /// <summary>
+    /// Polkadot via a Subscan-compatible indexer. Substrate does not index extrinsics by hash at
+    /// the node, so there is no node-authoritative equivalent of this lookup.
+    /// </summary>
+    public static async Task<ChainLookupResult> GetPolkadotAsync(
+        string? indexerUrl,
+        string txHash,
+        string? apiKey = null,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(txHash))
+        {
+            return new ChainLookupResult { Confirmed = false, Error = "Transaction hash cannot be null or empty" };
+        }
+
+        if (string.IsNullOrWhiteSpace(indexerUrl))
+        {
+            return new ChainLookupResult
+            {
+                Confirmed = false,
+                Error = "Polkadot indexer URL not configured (substrate does not index extrinsics by hash)",
+            };
+        }
+
+        try
+        {
+            var payload = JsonSerializer.Serialize(new { hash = txHash });
+            using var request = new HttpRequestMessage(HttpMethod.Post, $"{indexerUrl.TrimEnd('/')}/api/scan/extrinsic")
+            {
+                Content = new StringContent(payload, Encoding.UTF8, "application/json"),
+            };
+
+            if (!string.IsNullOrWhiteSpace(apiKey))
+            {
+                request.Headers.Add("X-API-Key", apiKey);
+            }
+
+            using var response = await Http.SendAsync(request, ct);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return new ChainLookupResult
+                {
+                    Confirmed = false,
+                    Error = $"Indexer returned {(int)response.StatusCode}",
+                    IndexerSourced = true,
+                };
+            }
+
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+            var root = doc.RootElement;
+
+            // Subscan wraps everything in {code, message, data}; code 0 is success.
+            var code = root.TryGetProperty("code", out var c) && c.TryGetInt32(out var ci) ? ci : -1;
+            if (code != 0)
+            {
+                var message = root.TryGetProperty("message", out var m) ? m.GetString() : null;
+                return new ChainLookupResult
+                {
+                    Confirmed = false,
+                    Error = $"Indexer error: {message ?? $"code {code}"}",
+                    IndexerSourced = true,
+                };
+            }
+
+            if (!root.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Object)
+            {
+                return new ChainLookupResult
+                {
+                    Confirmed = false,
+                    Error = "Transaction not found on chain",
+                    IndexerSourced = true,
+                };
+            }
+
+            var blockNum = data.TryGetProperty("block_num", out var bn) && bn.ValueKind == JsonValueKind.Number
+                ? bn.ToString()
+                : null;
+            var success = data.TryGetProperty("success", out var sc) && sc.ValueKind == JsonValueKind.True;
+
+            return new ChainLookupResult
+            {
+                Confirmed = success && blockNum is not null,
+                BlockReference = blockNum,
+                Error = success ? null : "Extrinsic did not succeed on chain",
+                IndexerSourced = true,
+            };
+        }
+        catch (Exception ex)
+        {
+            return new ChainLookupResult
+            {
+                Confirmed = false,
+                Error = $"Polkadot indexer unreachable: {ex.Message}",
+                IndexerSourced = true,
+            };
+        }
+    }
 }
