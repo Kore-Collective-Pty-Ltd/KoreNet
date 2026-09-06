@@ -2,7 +2,7 @@
 
 Independent maturity calculation for each of the 100 families
 
-**Generated:** 2026-09-05T22:02:58Z  
+**Generated:** 2026-09-06T12:13:54Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -53,14 +53,14 @@ This is what stops a critical failure being averaged away: a family with an open
 | Family | Owned | Comp | FUNC | INTE | SECU | DATA | OPER | OBSE | TEST | GOVE | COMP | RESI | DOCU | Raw | Cap | **Current** | Gap |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | F01 KORE NATION CORE | Y | 5 | 75.0 | 41.4 | 62.0 | 41.8 | 20.0 | 45.0 | 20.0 | 58.0 | 52.0 | 45.0 | 65.0 | 2 | 5 | **2** | 12 |
-| F02 KORENET | Y | 217 | 57.9 | 46.1 | 35.0 | 55.0 | 25.1 | 14.7 | 33.2 | 44.8 | 52.0 | 45.0 | 64.0 | 2 | 2 | **2** | 12 |
+| F02 KORENET | Y | 215 | 58.0 | 46.3 | 35.0 | 55.0 | 25.7 | 14.7 | 33.0 | 44.8 | 52.0 | 45.0 | 64.0 | 2 | 2 | **2** | 12 |
 | F03 KORECHAIN | Y | 10 | 75.0 | 73.2 | 62.0 | 55.0 | 46.0 | 45.0 | 30.0 | 58.0 | 52.0 | 45.0 | 60.0 | 3 | 13 | **3** | 11 |
-| F04 KOREID | Y | 8 | 72.5 | 62.5 | 62.0 | 55.0 | 25.0 | 45.0 | 37.5 | 58.0 | 52.0 | 45.0 | 61.2 | 3 | 14 | **3** | 11 |
+| F04 KOREID | Y | 7 | 68.6 | 71.4 | 62.0 | 55.0 | 28.6 | 45.0 | 28.6 | 58.0 | 52.0 | 45.0 | 62.1 | 3 | 14 | **3** | 11 |
 | F05 KOREVAULT | Y | 11 | 61.8 | 70.2 | 62.0 | 10.0 | 81.8 | 45.0 | 45.5 | 58.0 | 52.0 | 45.0 | 59.5 | 3 | 2 | **2** | 12 |
-| F06 KOREROUTER | Y | 8 | 72.5 | 62.5 | 62.0 | 55.0 | 25.0 | 45.0 | 25.0 | 58.0 | 52.0 | 45.0 | 55.0 | 3 | 14 | **3** | 11 |
-| F07 KOREORACLE | Y | 4 | 64.6 | 73.9 | 62.0 | 55.0 | 75.0 | 45.0 | 75.0 | 58.0 | 52.0 | 45.0 | 67.5 | 3 | 8 | **3** | 11 |
-| F08 KOREPULSE | Y | 2 | 65.0 | 80.0 | 62.0 | 55.0 | 50.0 | 45.0 | 0.0 | 58.0 | 52.0 | 45.0 | 55.0 | 1 | 14 | **1** | 13 |
-| F09 KOREVALUES | Y | 2 | 65.0 | 80.0 | 62.0 | 55.0 | 50.0 | 45.0 | 0.0 | 58.0 | 52.0 | 45.0 | 45.0 | 1 | 14 | **1** | 13 |
+| F06 KOREROUTER | Y | 8 | 69.4 | 62.5 | 62.0 | 55.0 | 25.0 | 45.0 | 25.0 | 58.0 | 52.0 | 45.0 | 55.0 | 3 | 14 | **3** | 11 |
+| F07 KOREORACLE | Y | 4 | 58.4 | 73.9 | 62.0 | 55.0 | 75.0 | 45.0 | 75.0 | 58.0 | 52.0 | 45.0 | 67.5 | 3 | 8 | **3** | 11 |
+| F08 KOREPULSE | Y | 2 | 52.5 | 80.0 | 62.0 | 55.0 | 50.0 | 45.0 | 0.0 | 58.0 | 52.0 | 45.0 | 55.0 | 1 | 14 | **1** | 13 |
+| F09 KOREVALUES | Y | 2 | 52.5 | 80.0 | 62.0 | 55.0 | 50.0 | 45.0 | 0.0 | 58.0 | 52.0 | 45.0 | 45.0 | 1 | 14 | **1** | 13 |
 | F10 KOREPAY | Y | 8 | 30.0 | 58.5 | 62.0 | 55.0 | 37.5 | 45.0 | 25.0 | 58.0 | 52.0 | 45.0 | 55.0 | 0 | 2 | **0** | 14 |
 | F11 KOREAUTH | Y | 4 | 75.0 | 54.0 | 7.0 | 55.0 | 50.0 | 45.0 | 25.0 | 58.0 | 52.0 | 45.0 | 27.0 | 2 | 2 | **2** | 12 |
 | F12 KOREGOVERNANCE | Y | 7 | 75.0 | 34.7 | 62.0 | 55.0 | 28.6 | 45.0 | 57.1 | 5.0 | 52.0 | 45.0 | 62.1 | 2 | 3 | **2** | 12 |
@@ -101,7 +101,7 @@ This is what stops a critical failure being averaged away: a family with an open
 | F47 TRADING PAIRS | Y | 4 | 75.0 | 75.0 | 62.0 | 55.0 | 75.0 | 45.0 | 75.0 | 58.0 | 52.0 | 45.0 | 55.0 | 3 | 14 | **3** | 11 |
 | F48 SWAPPING | Y | 1 | 75.0 | 100.0 | 62.0 | 55.0 | 100.0 | 45.0 | 0.0 | 58.0 | 52.0 | 45.0 | 55.0 | 1 | 14 | **1** | 13 |
 | F49 ARBITRAGE | N | 0 | 22.0 | 10.2 | 62.0 | 46.0 | 0.0 | 45.0 | 0.0 | 58.0 | 52.0 | 45.0 | 16.5 | 0 | 6 | **0** | 14 |
-| F50 ORACLES | Y | 6 | 66.3 | 58.9 | 62.0 | 55.0 | 50.0 | 45.0 | 66.7 | 58.0 | 52.0 | 45.0 | 63.4 | 3 | 8 | **3** | 11 |
+| F50 ORACLES | Y | 6 | 62.1 | 58.9 | 62.0 | 55.0 | 50.0 | 45.0 | 66.7 | 58.0 | 52.0 | 45.0 | 63.4 | 3 | 8 | **3** | 11 |
 | F51 CROSS-CHAIN BRIDGES | Y | 13 | 59.2 | 68.2 | 62.0 | 55.0 | 46.2 | 45.0 | 46.2 | 58.0 | 52.0 | 45.0 | 66.5 | 3 | 8 | **3** | 11 |
 | F52 BLOCK07 | Y | 8 | 75.0 | 64.9 | 62.0 | 41.8 | 37.5 | 45.0 | 12.5 | 58.0 | 52.0 | 45.0 | 61.2 | 1 | 5 | **1** | 13 |
 | F53 LEDGER HYDRATION | N | 0 | 22.0 | 10.2 | 62.0 | 46.0 | 0.0 | 45.0 | 0.0 | 58.0 | 52.0 | 45.0 | 33.0 | 0 | 6 | **0** | 14 |
@@ -123,12 +123,12 @@ This is what stops a critical failure being averaged away: a family with an open
 | F69 SSI / VERIFIABLE CREDENTIALS | Y | 1 | 75.0 | 60.0 | 62.0 | 55.0 | 0.0 | 45.0 | 0.0 | 58.0 | 52.0 | 45.0 | 100.0 | 1 | 14 | **1** | 13 |
 | F70 SECURITY | Y | 6 | 67.5 | 63.9 | 7.0 | 55.0 | 66.7 | 36.0 | 33.3 | 58.0 | 52.0 | 45.0 | 55.0 | 2 | 2 | **2** | 12 |
 | F71 IDENTITY SECURITY | Y | 3 | 75.0 | 53.3 | 62.0 | 55.0 | 33.3 | 45.0 | 66.7 | 58.0 | 52.0 | 45.0 | 55.0 | 3 | 14 | **3** | 11 |
-| F72 KEY MANAGEMENT | Y | 12 | 73.3 | 49.0 | 7.0 | 55.0 | 50.0 | 45.0 | 25.0 | 58.0 | 52.0 | 45.0 | 59.1 | 2 | 2 | **2** | 12 |
+| F72 KEY MANAGEMENT | Y | 12 | 71.3 | 49.0 | 7.0 | 55.0 | 50.0 | 45.0 | 25.0 | 58.0 | 52.0 | 45.0 | 59.1 | 2 | 2 | **2** | 12 |
 | F73 HSM | N | 0 | 22.0 | 5.0 | 29.5 | 46.0 | 0.0 | 45.0 | 0.0 | 58.0 | 52.0 | 45.0 | 55.0 | 0 | 3 | **0** | 14 |
 | F74 POST-QUANTUM SECURITY | Y | 6 | 75.0 | 80.0 | 62.0 | 55.0 | 50.0 | 45.0 | 0.0 | 58.0 | 52.0 | 45.0 | 55.0 | 1 | 14 | **1** | 13 |
 | F75 ZERO TRUST | N | 0 | 22.0 | 5.0 | 35.0 | 46.0 | 0.0 | 45.0 | 0.0 | 58.0 | 52.0 | 45.0 | 55.0 | 0 | 3 | **0** | 14 |
 | F76 OBSERVABILITY | Y | 12 | 69.6 | 79.2 | 62.0 | 55.0 | 83.3 | 12.5 | 0.0 | 44.8 | 52.0 | 45.0 | 67.5 | 1 | 3 | **1** | 13 |
-| F77 SRE | Y | 5 | 62.0 | 81.6 | 62.0 | 55.0 | 57.0 | 15.8 | 0.0 | 58.0 | 52.0 | 45.0 | 55.0 | 1 | 3 | **1** | 13 |
+| F77 SRE | Y | 5 | 57.0 | 81.6 | 62.0 | 55.0 | 57.0 | 15.8 | 0.0 | 58.0 | 52.0 | 45.0 | 55.0 | 1 | 3 | **1** | 13 |
 | F78 DISASTER RECOVERY | Y | 1 | 75.0 | 55.6 | 62.0 | 55.0 | 5.0 | 45.0 | 0.0 | 58.0 | 52.0 | 45.0 | 55.0 | 1 | 4 | **1** | 13 |
 | F79 AI GOVERNANCE | Y | 1 | 75.0 | 90.7 | 62.0 | 55.0 | 100.0 | 45.0 | 0.0 | 11.6 | 52.0 | 45.0 | 55.0 | 1 | 3 | **1** | 13 |
 | F80 B.R.Y.A.N. | Y | 1 | 75.0 | 100.0 | 62.0 | 55.0 | 100.0 | 45.0 | 0.0 | 58.0 | 52.0 | 45.0 | 55.0 | 1 | 14 | **1** | 13 |
@@ -141,11 +141,11 @@ This is what stops a critical failure being averaged away: a family with an open
 | F87 CENTRAL-BANK INTERFACES | Y | 5 | 75.0 | 83.0 | 62.0 | 55.0 | 80.0 | 45.0 | 0.0 | 13.0 | 52.0 | 45.0 | 55.0 | 1 | 2 | **1** | 13 |
 | F88 INSTITUTIONAL PARTNERS | Y | 1 | 75.0 | 54.6 | 35.0 | 55.0 | 0.0 | 45.0 | 0.0 | 58.0 | 52.0 | 45.0 | 55.0 | 1 | 2 | **1** | 13 |
 | F89 DEVELOPER PLATFORM | Y | 137 | 75.0 | 63.9 | 62.0 | 55.0 | 17.4 | 31.8 | 18.2 | 44.8 | 52.0 | 45.0 | 62.6 | 3 | 4 | **3** | 11 |
-| F90 API / SDK | Y | 28 | 69.5 | 53.9 | 35.0 | 55.0 | 57.1 | 45.0 | 32.1 | 58.0 | 52.0 | 45.0 | 64.0 | 2 | 2 | **2** | 12 |
-| F91 DATA PLATFORM | Y | 23 | 71.5 | 41.1 | 62.0 | 5.0 | 38.9 | 36.0 | 39.1 | 58.0 | 52.0 | 45.0 | 59.4 | 2 | 2 | **2** | 12 |
+| F90 API / SDK | Y | 27 | 68.3 | 53.9 | 35.0 | 55.0 | 59.3 | 45.0 | 33.3 | 58.0 | 52.0 | 45.0 | 64.2 | 2 | 2 | **2** | 12 |
+| F91 DATA PLATFORM | Y | 23 | 69.3 | 41.1 | 62.0 | 5.0 | 38.9 | 36.0 | 39.1 | 58.0 | 52.0 | 45.0 | 59.4 | 2 | 2 | **2** | 12 |
 | F92 EVENT PLATFORM | Y | 6 | 75.0 | 53.2 | 62.0 | 55.0 | 33.3 | 45.0 | 16.7 | 58.0 | 52.0 | 5.0 | 55.0 | 3 | 2 | **2** | 12 |
 | F93 WORKFLOW PLATFORM | Y | 4 | 63.8 | 87.4 | 62.0 | 55.0 | 75.0 | 45.0 | 25.0 | 58.0 | 52.0 | 31.8 | 67.5 | 3 | 5 | **3** | 11 |
-| F94 ADMINISTRATION | Y | 50 | 27.4 | 77.4 | 35.0 | 46.0 | 90.0 | 45.0 | 36.0 | 58.0 | 52.0 | 45.0 | 59.0 | 0 | 2 | **0** | 14 |
+| F94 ADMINISTRATION | Y | 50 | 26.9 | 77.4 | 35.0 | 46.0 | 90.0 | 45.0 | 36.0 | 58.0 | 52.0 | 45.0 | 59.0 | 0 | 2 | **0** | 14 |
 | F95 REPORTING | Y | 6 | 75.0 | 40.7 | 17.0 | 41.8 | 66.7 | 18.0 | 0.0 | 13.0 | 52.0 | 45.0 | 55.0 | 1 | 3 | **1** | 13 |
 | F96 LEGAL / CONTRACT MANAGEMENT | Y | 8 | 69.4 | 50.6 | 62.0 | 55.0 | 50.0 | 18.0 | 0.0 | 13.0 | 52.0 | 45.0 | 55.0 | 1 | 2 | **1** | 13 |
 | F97 LICENSING / AUTHORITY REGISTRY | N | 0 | 22.0 | 5.0 | 62.0 | 46.0 | 0.0 | 45.0 | 0.0 | 13.0 | 52.0 | 45.0 | 55.0 | 0 | 2 | **0** | 14 |
@@ -168,12 +168,12 @@ testable, deployable and answerable to an SLA.
 | F29 GETBACK | 20 | thin — verify whether the family is genuinely in scope |
 | F30 KORE TAXI | 12 | thin — verify whether the family is genuinely in scope |
 | F40 LEGACY-MONETARY TRANSITION | 131 | moderate embedded capability |
-| F43 BURN / RETIREMENT | 303 | moderate embedded capability |
+| F43 BURN / RETIREMENT | 305 | moderate embedded capability |
 | F45 PRIVATE MARKETS | 7 | thin — verify whether the family is genuinely in scope |
 | F49 ARBITRAGE | 55 | thin — verify whether the family is genuinely in scope |
 | F53 LEDGER HYDRATION | 1625 | substantial capability spread across other components |
 | F54 LEDGER MERGE | 383 | moderate embedded capability |
-| F57 UETR | 4047 | substantial capability spread across other components |
+| F57 UETR | 4053 | substantial capability spread across other components |
 | F68 ASSET REGISTRY | 1471 | substantial capability spread across other components |
 | F73 HSM | 265 | moderate embedded capability |
 | F75 ZERO TRUST | 891 | substantial capability spread across other components |
