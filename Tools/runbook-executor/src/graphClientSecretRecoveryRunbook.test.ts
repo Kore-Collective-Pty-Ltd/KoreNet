@@ -188,7 +188,7 @@ describe('Microsoft Graph client secret recovery runbook', () => {
     expect(testPorts.vaultWrites).toHaveLength(0);
   });
 
-  it('removes a newly created credential when validation fails before persistence', async () => {
+  it('retains a created credential in Key Vault when it has not yet propagated', async () => {
     const runner: KubectlRunner = async (args) => {
       if (args.includes('get')) return { status: 0, stdout: JSON.stringify(baseline()), stderr: '' };
       return { status: 0, stdout: 'ok', stderr: '' };
@@ -205,8 +205,38 @@ describe('Microsoft Graph client secret recovery runbook', () => {
       async () => undefined,
     );
     expect(result.status).toBe('FAILED');
+    // The secret text is only returned by addPassword once, so discarding it would
+    // strand the credential; the next run re-reads and re-validates it instead.
+    expect(testPorts.vaultWrites).toEqual(['valid-secret']);
+    expect(testPorts.graphCalls.remove).toEqual([]);
+    expect(JSON.parse(result.stderrTail)).toMatchObject({
+      stage: 'new-credential-validation',
+      cleanup: 'credential retained in Key Vault for idempotent retry',
+    });
+  });
+
+  it('removes a created credential when it cannot be persisted at all', async () => {
+    const runner: KubectlRunner = async (args) => {
+      if (args.includes('get')) return { status: 0, stdout: JSON.stringify(baseline()), stderr: '' };
+      return { status: 0, stdout: 'ok', stderr: '' };
+    };
+    const testPorts = ports('invalid-secret');
+    testPorts.keyVault.write = async () => { throw new Error('key vault unavailable'); };
+    const result = await dispatchGraphClientSecretRecoveryRunbook(
+      '99999999-9999-4999-8999-999999999999',
+      GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID,
+      { ...parameters, execute: true },
+      runner,
+      testPorts.graph,
+      testPorts.keyVault,
+      async () => undefined,
+    );
+    expect(result.status).toBe('FAILED');
     expect(testPorts.graphCalls.remove).toEqual(['new-key-id']);
-    expect(result.stderrTail).toContain('unpersisted Entra credential removed');
+    expect(JSON.parse(result.stderrTail)).toMatchObject({
+      stage: 'key-vault-write',
+      cleanup: 'unpersisted Entra credential removed',
+    });
   });
 
   it('reconciles prior recovery credentials before creating a replacement', async () => {
@@ -261,6 +291,89 @@ describe('Microsoft Graph client secret recovery runbook', () => {
     expect(result.status).toBe('COMPLETED');
     expect(attempts).toBe(3);
     expect(delays).toEqual([5_000, 5_000]);
+  });
+
+  it('retries Entra credential writes that lose the application concurrency check', async () => {
+    let current = baseline();
+    const runner: KubectlRunner = async (args, stdin) => {
+      if (args.includes('get')) return { status: 0, stdout: JSON.stringify(current), stderr: '' };
+      if (args.includes('replace') && !args.includes('--dry-run=server')) {
+        current = JSON.parse(stdin ?? '{}') as ReturnType<typeof baseline>;
+        current.metadata.resourceVersion = '2';
+      }
+      return { status: 0, stdout: 'ok', stderr: '' };
+    };
+    const testPorts = ports('invalid-secret');
+    testPorts.graphCalls.recoveryCredentials.push('orphan-key-id');
+
+    // Removing the orphan bumps the application version, so the first removal and
+    // the immediately following addPassword both lose the optimistic check once.
+    let removeAttempts = 0;
+    testPorts.graph.remove = async (keyId) => {
+      if (++removeAttempts === 1) {
+        throw new Error('Microsoft Graph removePassword failed with HTTP 409; code=Directory_ConcurrencyViolation');
+      }
+      testPorts.graphCalls.remove.push(keyId);
+    };
+    let createAttempts = 0;
+    testPorts.graph.create = async () => {
+      if (++createAttempts === 1) {
+        throw new Error('Microsoft Graph addPassword failed with HTTP 409; code=Directory_ConcurrencyViolation');
+      }
+      testPorts.graphCalls.create += 1;
+      return { keyId: 'new-key-id', secretText: 'valid-secret', expiresAt: '2027-09-01T00:00:00Z' };
+    };
+
+    const delays: number[] = [];
+    const result = await dispatchGraphClientSecretRecoveryRunbook(
+      '77777777-7777-4777-8777-777777777777',
+      GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID,
+      { ...parameters, execute: true },
+      runner,
+      testPorts.graph,
+      testPorts.keyVault,
+      async (milliseconds) => { delays.push(milliseconds); },
+    );
+
+    expect(result.status).toBe('COMPLETED');
+    expect(removeAttempts).toBe(2);
+    expect(createAttempts).toBe(2);
+    expect(testPorts.graphCalls.remove).toEqual(['orphan-key-id']);
+    expect(testPorts.graphCalls.create).toBe(1);
+    expect(testPorts.vaultWrites).toEqual(['valid-secret']);
+    // One backoff per retried write, ahead of the validation polling delays.
+    expect(delays.filter((ms) => ms === 2_000)).toHaveLength(2);
+  });
+
+  it('surfaces the failing stage when concurrency retries are exhausted', async () => {
+    const runner: KubectlRunner = async (args) => {
+      if (args.includes('get')) return { status: 0, stdout: JSON.stringify(baseline()), stderr: '' };
+      return { status: 0, stdout: 'ok', stderr: '' };
+    };
+    const testPorts = ports('invalid-secret');
+    let createAttempts = 0;
+    testPorts.graph.create = async () => {
+      createAttempts += 1;
+      throw new Error('Microsoft Graph addPassword failed with HTTP 409; code=Directory_ConcurrencyViolation');
+    };
+
+    const result = await dispatchGraphClientSecretRecoveryRunbook(
+      '88888888-8888-4888-8888-888888888888',
+      GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID,
+      { ...parameters, execute: true },
+      runner,
+      testPorts.graph,
+      testPorts.keyVault,
+      async () => { /* no real backoff under test */ },
+    );
+
+    expect(result.status).toBe('FAILED');
+    expect(createAttempts).toBe(5);
+    expect(JSON.parse(result.stderrTail)).toMatchObject({
+      stage: 'entra-add-password',
+      error: expect.stringContaining('Directory_ConcurrencyViolation'),
+    });
+    expect(testPorts.vaultWrites).toHaveLength(0);
   });
 
   it('is registered, packaged, enabled, and bound to exact RBAC', () => {
