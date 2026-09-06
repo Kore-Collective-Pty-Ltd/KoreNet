@@ -8,10 +8,20 @@ namespace Common.Fabric.Audit
     public class AuditTrail : IAuditTrail
     {
         private readonly ILogger<AuditTrail> _logger;
+        private readonly IAuditPersistence? _persistence;
 
-        public AuditTrail(ILogger<AuditTrail> logger)
+        // Optional so hosts without a configured FabricDb keep working; when absent the
+        // audit trail is log-only and is reported as such rather than assumed durable.
+        public AuditTrail(ILogger<AuditTrail> logger, IAuditPersistence? persistence = null)
         {
             _logger = logger;
+            _persistence = persistence;
+
+            if (_persistence is null)
+            {
+                _logger.LogWarning(
+                    "AuditTrail has no IAuditPersistence registered; audit entries are not durable");
+            }
         }
 
         public Task LogAsync(AuditEntry entry)
@@ -27,18 +37,24 @@ namespace Common.Fabric.Audit
 
         public async Task LogAsync(string action, object data)
         {
+            var traceId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+
             var auditEntry = new
             {
                 Timestamp = DateTime.UtcNow,
                 Action = action,
                 Data = data,
-                TraceId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                TraceId = traceId
             };
 
             var serialized = JsonSerializer.Serialize(auditEntry);
 
             _logger.LogInformation("AUDIT: {AuditData}", serialized);
-            await Task.CompletedTask;
+
+            if (_persistence is not null)
+            {
+                await _persistence.PersistAsync(action, serialized, traceId);
+            }
         }
 
         public async Task LogSecurityEventAsync(string eventType, string userId, object details)
