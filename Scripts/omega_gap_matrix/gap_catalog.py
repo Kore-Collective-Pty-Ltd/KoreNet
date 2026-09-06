@@ -1017,13 +1017,24 @@ GAPS: list[dict] = [
     },
     {
         "id": "G-P1-012",
-        "title": "Duplicate component identities across the tree (20 name-collision groups)",
+        "title": "Duplicate component identities across the tree (8 name-collision groups)",
         "families": ["F02", "F89"],
         "severity": "P1",
         "state": "OPEN",
-        "claim": "Discovery found 20 groups where the same canonical component name resolves to more than one "
-                 "directory, affecting 40 components.",
-        "evidence": ["Scripts/omega_gap_matrix/discovery.json — duplicateNameGroups=20 (generated 2026-09-05)"],
+        "claim": "Discovery found 8 groups where the same canonical component name resolves to more than one "
+                 "directory carrying source, affecting 16 components. The original count of 20 included 12 "
+                 "source-less directories holding only a Dockerfile, named after the module they package; those "
+                 "are packaging, not a rival implementation, and no longer register as a competing identity. "
+                 "In six of the eight the shadow copy is measurably dead: src/infrastructure, src/core, "
+                 "src/KoreNet.Data, src/KoreNet.Config, src/KoreNet.Persistence.Postgres and src/services each "
+                 "carry zero .csproj references and have not changed since 2026-07-17, while their live "
+                 "counterparts carry up to 109 references and are still being modified. src/KoreNet.Config and "
+                 "src/KoreNet.Persistence.Postgres are in KoreNet.Solution.sln yet referenced by nothing, so "
+                 "they build and can silently diverge from the copy actually in use.",
+        "evidence": [
+            "Scripts/omega_gap_matrix/discovery.json — duplicateNameGroups=8 (regenerated after the fix)",
+            "Scripts/omega_gap_matrix/discover.py — only source-bearing directories compete for an identity",
+        ],
         "impact": "Ambiguous ownership. A fix applied to one copy silently leaves the other in place, which is the "
                   "same mechanism that produced the split-brain deployment topology.",
         "tierCap": 5,
@@ -1032,7 +1043,8 @@ GAPS: list[dict] = [
         "blockedBy": [],
         "complexity": "MEDIUM",
         "risk": "Never duplicate KoreID, Sentinel, KoreChain, KoreVault or KoreRouter to work around an incomplete "
-                "implementation; extend the existing one.",
+                "implementation; extend the existing one. Removing a shadow copy deletes tracked content, so "
+                "confirm the reference counts per pair before acting rather than trusting the direction here.",
         "validation": ["Each canonical component name resolves to exactly one owning directory"],
         "owner": "ENGINEERING",
     },
