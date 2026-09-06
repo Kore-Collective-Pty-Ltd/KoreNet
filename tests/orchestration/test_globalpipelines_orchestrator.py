@@ -518,3 +518,50 @@ def test_cycle_snapshot_is_persisted_with_governance_metadata():
     assert snapshot["armed"] is False
     assert snapshot["moneyDomains"] == "PROPOSE_ONLY"
     assert len(snapshot["results"]) == len(results)
+
+
+def test_unified_run_loop_persists_every_cycle():
+    """run() published but never persisted, so durable state stopped at the last
+    shadow-mode cycle while readiness still reported healthy."""
+    store = _RecordingStateStore()
+    orch = GlobalPipelinesOrchestrator(state_store=store)
+    orch._cycle_s = 0
+
+    async def _idle() -> None:
+        await asyncio.sleep(3600)
+
+    orch._core.run = _idle
+    orch._core.stop = lambda: None
+
+    # Stop from the cycle itself, which both loops call, so this terminates and
+    # fails on a missing snapshot rather than hanging when run() does not persist.
+    cycle = orch.run_extended_cycle_once
+
+    async def _cycle_then_stop():
+        results = await cycle()
+        orch._running = False
+        return results
+
+    orch.run_extended_cycle_once = _cycle_then_stop
+
+    _run(orch.run())
+
+    assert len(store.snapshots) == 1
+    assert store.snapshots[0]["cycle"] == 1
+    status = orch.status()
+    assert status["persistence_healthy"] is True
+    assert status["last_persisted_cycle"] == 1
+
+
+def test_configured_state_store_is_not_healthy_until_it_has_written():
+    orch = GlobalPipelinesOrchestrator(state_store=_RecordingStateStore())
+    status = orch.status()
+    assert status["persistence_enabled"] is True
+    assert status["persistence_healthy"] is False
+    assert status["last_persisted_cycle"] is None
+
+
+def test_absent_state_store_is_not_reported_as_unhealthy():
+    status = GlobalPipelinesOrchestrator().status()
+    assert status["persistence_enabled"] is False
+    assert status["persistence_healthy"] is True
