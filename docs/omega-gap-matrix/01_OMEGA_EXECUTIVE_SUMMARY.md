@@ -2,7 +2,7 @@
 
 KORE NATION / KORENET / L.I.F.E. — complete brownfield application, family, tier and deployment gap assessment
 
-**Generated:** 2026-09-06T12:13:54Z  
+**Generated:** 2026-09-06T15:52:15Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -186,7 +186,7 @@ and more tractable problem.
 1. **G-P0-001** — Class-level [AllowAnonymous] on 79 API controllers, including bank, ledger and credit surfaces
 2. **G-P0-002** — Production JWT signing secret carried as plaintext env on live workloads
 3. **G-P0-003** — 50 live workloads serve a fabricated HTTP 200 health response on every path
-4. **G-P0-004** — jpm-callback.korenet.cloud acknowledges and discards inbound bank callbacks
+4. **G-P0-004** — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days
 5. **G-P0-005** — settlement.payment and settlement.bank_ack have no producer — zero rows ever written
 6. **G-P0-006** — nostro_accounts balances are seeded placeholders presented as reconciled
 7. **G-P0-007** — No statement table exists — nothing has ever been reconciled against a bank statement

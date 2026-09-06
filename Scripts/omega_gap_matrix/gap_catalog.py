@@ -129,28 +129,46 @@ GAPS: list[dict] = [
     },
     {
         "id": "G-P0-004",
-        "title": "jpm-callback.korenet.cloud acknowledges and discards inbound bank callbacks",
+        "title": "jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days",
         "families": ["F59", "F60", "F64", "F92"],
         "severity": "P0",
         "state": "OPEN",
-        "claim": "default/kore-jpm-callback-unifier (3 replicas, public host) returns 200 {\"status\":\"ok\"} to "
-                 "POST / , /api/v1/callback and /jpm/payment-status while discarding the request body entirely.",
+        "claim": "The originally recorded defect — a fake responder returning 200 {\"status\":\"ok\"} on every path "
+                 "while discarding the body — is no longer present. default/kore-jpm-callback-unifier runs the real "
+                 "ASP.NET Core service (image jwt-failclosed-20260731-1551, 3/3 ready) behind a zero-trust ingress "
+                 "auth-url, and every unauthenticated path now returns 401 from nginx. Two defects remain. First, the "
+                 "service defines no HTTP POST route at all: Program.cs calls MapControllers() but the project has no "
+                 "controllers and no MapPost, so the only HTTP surface is MapGet(\"/\"), /health and Swagger. An "
+                 "authenticated POST to /api/v1/callback reaches a 404, not a handler; inbound callbacks are accepted "
+                 "only over gRPC. Second, CallbackUnifierService.SaveCallbackAsync writes to Redis with "
+                 "TimeSpan.FromDays(30) and to no durable store, so a counterparty bank's record of a payment or "
+                 "settlement is deleted by design 30 days after receipt.",
         "evidence": [
-            "Recorded finding: CRITICAL-fake-health-responder-52-workloads, section 'MOST SEVERE' (verified by POST)",
-            "KoreNet.JPM.Totality/kore-jpm-callback-unifier — real implementation exists and builds clean",
+            "KoreNet.JPM.Totality/kore-jpm-callback-unifier — no Controllers directory; no MapPost or HttpPost anywhere in the project",
+            "kore-jpm-callback-unifier/Services/CallbackUnifierService.cs:258-261 — StringSetAsync with a 30-day TTL is the only persistence",
+            "Live ns=default: image jwt-failclosed-20260731-1551, ASP.NET Core request logs, ingress auth-url to korenet-api zero-trust validate; GET / and GET /health both return nginx 401",
+            "Duplicate ingress on the same public host in ns=korenet declares backend-protocol=HTTP but targets port 50051 (gRPC), which can serve neither protocol correctly",
+            "KoreNet.JPM.Totality/helm/kore-jpm-callback-unifier/values.yaml — the chart's own ingress sets backend-protocol GRPC on grpcPort 50051, matching neither live ingress",
         ],
-        "impact": "External-counterparty financial data loss masked by a 200. Payment/settlement callbacks from a "
-                  "counterparty bank are being ACKed as received and dropped.",
+        "impact": "A counterparty bank posting a payment or settlement callback over HTTPS reaches a service with no "
+                  "route to receive it. Callbacks that do arrive over gRPC are retained for 30 days and then removed, "
+                  "so the evidence of what the bank told us expires well inside any financial retention obligation.",
         "tierCap": 2,
-        "mode": "REPAIR",
+        "mode": "BUILD",
         "wave": 0,
         "blockedBy": ["G-P0-003"],
         "complexity": "MEDIUM",
-        "risk": "Deploying a live bank-callback processor is a real change to an external counterparty path.",
+        "risk": "Blocked on a fact that is not in the repository: the protocol, path and payload JPMorgan actually "
+                "posts. Building an HTTP endpoint without the counterparty integration specification would be "
+                "inventing the contract. Confirm whether the bank was ever intended to call gRPC, or whether an HTTP "
+                "endpoint was assumed and never written, before any code is added. Changing the ingress or deploying "
+                "a callback processor is a change to an external counterparty path.",
         "validation": [
-            "Callback payload persisted and retrievable by correlation id",
+            "Callback payload persisted to a durable store with a retention period set by policy, not a 30-day cache TTL",
+            "Callback retrievable by correlation id after the cache would have expired",
             "Malformed payload dead-lettered, never 200-ACKed",
             "Counterparty-visible acknowledgement matches internal persistence",
+            "Exactly one ingress claims jpm-callback.korenet.cloud, and its backend-protocol matches the port it targets",
         ],
         "owner": "ENGINEERING",
     },
