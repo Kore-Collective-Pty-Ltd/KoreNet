@@ -8,18 +8,7 @@ bank-documentation API fixture.
 
 import os
 
-import pytest
-
 os.environ.setdefault("KORE_LICK_HMAC_KEY", "test-lick-key-0123456789abcdef")
-
-# verify_settlement has never existed in bank_documentation_generator, so this
-# module has never once been importable and these guards have never run. Skipped
-# rather than deleted: the fail-closed contract above is still the intent, and
-# restoring it needs the function implemented, not the test rewritten.
-pytest.skip(
-    "bank_documentation_generator.verify_settlement is not implemented",
-    allow_module_level=True,
-)
 
 from korenet_infrastructure.services.bank_brand_profiles import resolve_bank_profile
 from korenet_infrastructure.services.bank_documentation_generator import (
@@ -33,7 +22,11 @@ from korenet_infrastructure.services.pay_pack_bridge import build_template_tx
 
 def _ctx(**kw):
     base = dict(
-        transaction_id="TX", amount=100.0, currency="ZAR", kore_id="KID", uetr="U"
+        transaction_id="TX",
+        amount=100.0,
+        currency="ZAR",
+        kore_id="KID",
+        uetr="d9c4f1a2-3b5e-4c8a-9f2d-6e7b1a4c8d30",
     )
     base.update(kw)
     return BankDocumentContext(**base)
