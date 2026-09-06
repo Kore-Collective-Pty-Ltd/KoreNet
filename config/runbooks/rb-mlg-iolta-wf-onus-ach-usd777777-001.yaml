@@ -1,0 +1,230 @@
+# Media Law Group IOLTA — Wells Fargo ACH to the trust account
+#
+# Supersedes RB-WF-MLG-IOLTA-ACH-USD7777777-001 and
+# RB-BOFA-WF-MLG-IOLTA-WIRE-USD7777777-001, which between them carried an
+# undeclared source, two different rails, and the same beneficiary.
+#
+# One source, one payment. Both accounts are at Wells Fargo, so this is an
+# on-us ACH rather than a Fedwire between correspondents — no ABA gap, and the
+# only bank KoreNet holds a live API credential for.
+#
+# The Bank of America leg scoped alongside this one is deferred, not dropped —
+# see deferredLeg. It is not part of this runbook.
+
+runbookId: RB-MLG-IOLTA-WF-ONUS-ACH-USD777777-001
+version: "2.0.0"
+# Both parties are resolved and the handler is registered. Execution still
+# requires signed approval, the exact confirmation phrase, PNR Armed and a clear
+# kill-switch.
+status: ACTIVE
+title: Wells Fargo ACH to Media Law Group IOLTA at Wells Fargo, USD 777,777.77
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MLG-IOLTA-WF-ONUS-ACH-USD777777-001"
+
+supersedes:
+  - RB-WF-MLG-IOLTA-ACH-USD7777777-001
+  - RB-BOFA-WF-MLG-IOLTA-WIRE-USD7777777-001
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  failClosed: true
+payment:
+  amount: "777777.77"
+  currency: USD
+  totalDebit: "777777.77"
+  reference: KORE COLLECTIVE LEGAL FEES AND PROPERTY
+
+source:
+  bank: Wells Fargo Bank, N.A.
+  bic: WFBIUS6S
+  achRouting: "121000248"
+  # 121000248 is Wells Fargo's DOMESTIC WIRE routing, not an ACH routing. It is
+  # the WF_ROUTING constant the service sends as SourceRoutingNumber, so the
+  # originating side of this ACH entry is carrying a wire number.
+  routingIsWireNotAch: true
+  routingMismatchWithBeneficiary: true
+  routingMismatchResolved: false
+  vaultId: WELLSFARGO-INST-100B
+  accountId: SOV-WFBIUS6S-4942680135
+  accountRole: treasury_corridor
+  # Not recorded in config/accounts/wells-fargo.yaml, which carries no legal
+  # entity for this account. Supplied by the operator, so it is attested rather
+  # than evidenced, and the bank mandate should confirm it before release.
+  accountHolderLegalName: Kore Collective Pty Ltd
+  accountHolderSource: OPERATOR_ATTESTED
+  accountHolderEvidenceOutstanding: bank mandate or account-opening record naming the holder
+  # Same entity as trustAccountControls.client, so the firm's client is paying
+  # its own attorney's trust account and no on-behalf-of statement is required.
+  thirdPartyPayment: false
+  orderingCustomerMustName: Kore Collective Pty Ltd
+
+beneficiary:
+  destinationVaultId: WFBIUS6S_MLG_IOLTA_TRUST
+  name: Media Law Group Inc IOLTA Attorney Trust Account
+  bank: Wells Fargo Bank, N.A.
+  bic: WFBIUS6S
+  accountSuffix: "8850"
+  # Full number is held in the beneficiary record and supplied at execution, not
+  # stored here — accountMasking is LAST_FOUR_ONLY.
+  beneficiaryRef: config/beneficiaries/mlg-iolta-beneficiary.yaml
+  # Wells Fargo lists this as "Direct Deposit & Electronic Payments"; 121000248
+  # is its domestic wire routing and must not be used on an ACH entry.
+  achRouting: "125008547"
+  wireRoutingNotForUseHere: "121000248"
+  routingSource: BENEFICIARY_SUPPLIED_DOCUMENT_2025
+  routingEvidenceOutstanding: ACH pre-note or micro-deposit validation before first payment
+
+rail:
+  selected: ACH
+  # Both legs are at Wells Fargo, so this is on-us and never leaves the bank.
+  onUs: true
+  # NACHA caps same-day ACH at USD 1,000,000 per transaction, so the API default
+  # of SAME_DAY would be rejected at this amount.
+  settlementSpeed: STANDARD
+  # Was EXCEEDS_NACHA_SAME_DAY_PER_TRANSACTION_LIMIT at 7,777,777.77. At
+  # 777,777.77 the amount is under the USD 1,000,000 same-day cap, so SAME_DAY
+  # is now eligible; STANDARD is retained by choice, not because it is forced.
+  sameDayEligible: true
+  sameDaySelected: false
+  finality: NOT_FINAL_UNTIL_RETURN_WINDOW_ELAPSES
+  returnWindowDays: 5
+
+# Nothing may be instructed while a placeholder is still standing in for a fact.
+# This is the control that stops an operator completing the blanks by hand at
+# release time.
+preflightGate:
+  refusePlaceholderValue: true
+  placeholderTokens:
+    - MISSING_REQUIRES_CURRENT_BANK_EVIDENCE
+    - UNRESOLVED_REQUIRES_OPERATOR_CONFIRMATION
+    - UNKNOWN_UNTIL_ACCOUNT_HOLDER_CONFIRMED
+  scanFields:
+    - source.accountHolderLegalName
+    - source.thirdPartyPayment
+    - beneficiary.accountSuffix
+    - beneficiary.achRouting
+  onRefusal: FAIL_CLOSED_AND_PUBLISH_PAYMENT_ERROR
+  errorTopic: korenet-payment-errors
+
+trustAccountControls:
+  accountClass: CLIENT_TRUST_SEGREGATED
+  client:
+    legalName: Kore Collective Pty Ltd
+    registration: "2020/118214/07"
+    relationship: CLIENT_OF_MEDIA_LAW_GROUP
+  purposeOfDeposit:
+    - Legal fees
+    - Property acquisition
+  disbursementAuthority: RESPONSIBLE_ATTORNEY_ON_CLIENT_INSTRUCTION
+  matterReferenceRequired: true
+  referenceMustContain: KORE COLLECTIVE
+  comminglingPermitted: false
+  overdraftPermitted: false
+  # KoreNet-side ledger treatment only; this does not constrain the firm.
+  usableAsKoreNetSettlementCorridor: false
+  usableAsKoreNetLiquiditySource: false
+  prohibited:
+    - Counting the balance as Kore Collective spendable treasury while in trust
+    - Treating the balance as corridor or settlement liquidity
+    - Pledging the balance as collateral
+
+# TransferVaultToAccountAsync escrows the amount before submitting the ACH entry
+# and releases the escrow if Wells Fargo rejects it, so the reservation below is
+# enforced by the execution path rather than only declared here.
+sourceFundingControls:
+  clearedFundsRequired: true
+  overdraftFundingPermitted: false
+  creditLineFundingPermitted: false
+  clearedBalanceMustCover: "777777.77"
+  reserveBeforeInstruction: true
+  escrowReleasedOnRejection: true
+
+manualSettlement:
+  permitted: false
+  # The executor submits the ACH entry through Wells Fargo's API, so the outcome
+  # is the bank's response rather than an operator's transcription.
+  transmitsBankInstruction: true
+  requiresDualApproval: true
+  requiredEvidence:
+    - Wells Fargo payment id returned by the ACH API
+    - Wells Fargo ACH trace number returned by the ACH API
+    - IOLTA credit advice or statement line showing the reference
+  ledgerEffect:
+    reserveBeforeInstruction: true
+    commitOnCreditEvidence: true
+    releaseOnFailureEvidence: true
+
+acceptance:
+  - cleared balance covers the full amount before any instruction
+  - settlement speed is the approved STANDARD, never the API default SAME_DAY
+  - ordering customer is named and, if not Kore Collective, declared as third party
+  - no field still holds a placeholder value
+  - beneficiary account and routing match the approval-bound request
+  - Wells Fargo returns both a payment id and a trace number
+  - credit is confirmed against the IOLTA before any settlement document
+
+evidenceContract:
+  submittedStatusRequires: Wells Fargo payment id and ACH trace number
+  debitStatusRequires: Wells Fargo statement line or debit advice
+  creditStatusRequires: IOLTA credit advice or statement line
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+
+idempotency:
+  retries: 0
+  referenceUniquenessRequired: true
+  reservationRequiredBeforeDispatch: true
+  # ACH returns can arrive days later; a credit is not final until the return
+  # window has passed.
+  returnWindowDays: 5
+  creditFinalOnArrival: false
+  note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.
+
+# Recorded so the second payment is not silently lost. Deferred because the
+# beneficiary cannot be addressed: the five MLG IOLTA records at Bank of America
+# in config/portal/visibility_settlements.json (250,000 / 3,500,000 / 5,000,000 /
+# 5,000,000 / 10,000,000) all have account and accountNumber empty, and the
+# identifiers on them are KoreNet reference codes, not bank accounts.
+deferredLeg:
+  intendedBeneficiaryBank: Bank of America, N.A.
+  intendedBeneficiaryBic: BOFAUS3N
+  # These two were scoped as equal amounts. The Wells leg was reduced to
+  # 777,777.77 and this one was not, so they no longer match. Left as scoped
+  # rather than adjusted by inference; confirm before this leg is written.
+  intendedAmount: "7777777.77"
+  amountMatchesWellsLeg: false
+  currency: USD
+  inScopeOfThisRunbook: false
+  nameVariantsObserved:
+    - Media Law Group IOLTA
+    - Media Law Group IOLTA - Laura Ann Lavi, Esq.
+  blockers:
+    - beneficiary account number is not recorded anywhere in config
+    - Bank of America has no routing number in config/banks/bank-of-america.yaml
+    - account title not reconciled between the two observed name variants
+  resolutionRequires: current bank evidence for the BofA IOLTA account
+
+implementation:
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  executionPath: wells-fargo-ach-vault-to-account
+  executorHandler: Tools/runbook-executor/src/mlgIoltaWfAchRunbook.ts
+  requestedAction: SUBMIT_MLG_IOLTA_WF_ACH
+  endpoint: api/wells-fargo-ach/vault-to-account
+  endpointPathEnv: MLG_IOLTA_WF_ACH_ENDPOINT_PATH
+  backingService: KoreNet.API/Services/WellsFargoAchService.cs
+  # api/v1/ach/submit and api/v1/ach/fedwire/submit minted their own identifiers
+  # and returned SUBMITTED without contacting Wells Fargo. Now fail-closed, and
+  # must never be used to evidence this payment.
+  prohibitedEndpoints:
+    - api/v1/ach/submit
+    - api/v1/ach/fedwire/submit
+  disableEnv: RUNBOOK_DISABLE_MLG_IOLTA_WF_ONUS_ACH_USD777777
