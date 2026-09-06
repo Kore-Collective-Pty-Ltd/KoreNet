@@ -16,6 +16,7 @@ from korenet_infrastructure.services.bank_documentation_generator import (
     generate_document,
     generate_eternal_package,
     generate_full_package_zip,
+    verify_settlement,
 )
 from korenet_infrastructure.services.omega777_sovereign_seal import (
     GFO_CODE,
@@ -47,7 +48,7 @@ class BankDocumentationService:
         self._output_dir = output_dir or Path(default)
 
     def _ctx_from_params(self, params: Dict[str, Any]) -> BankDocumentContext:
-        return BankDocumentContext(
+        ctx = BankDocumentContext(
             transaction_id=str(
                 params.get("transactionId")
                 or params.get("transaction_id")
@@ -85,6 +86,18 @@ class BankDocumentationService:
             execution_date=str(params.get("executionDate") or params.get("execution_date") or ""),
             charges_code=str(params.get("chargesCode") or params.get("charges_code") or ""),
         )
+
+        # A document may only claim settlement if the settlement service confirms it.
+        # verify_settlement fails closed, so an unreachable or unconfigured service
+        # leaves the document marked unverified rather than falsely settled.
+        # A missing UETR is left to the generator, which already raises on it; there
+        # is nothing to verify against, so the context simply stays unconfirmed.
+        if ctx.uetr:
+            status = verify_settlement(ctx.ensure_kore_id(), ctx.ensure_uetr())
+            ctx.settlement_confirmed = bool(status.get("confirmed"))
+            ctx.settlement_reference = str(status.get("reference") or "")
+            ctx.blockchain_anchor = str(status.get("anchor") or "")
+        return ctx
 
     def execute(self, operation: str, parameters: Dict[str, Any]) -> Dict[str, Any]:
         ctx = self._ctx_from_params(parameters)
