@@ -2,7 +2,7 @@
 
 KORE NATION / KORENET / L.I.F.E. — complete brownfield application, family, tier and deployment gap assessment
 
-**Generated:** 2026-09-05T22:02:58Z  
+**Generated:** 2026-09-06T12:13:54Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -42,8 +42,8 @@ assessment carries its evidence.
 
 This is a large, real system. It is not a shell.
 
-- **730 first-party components** discovered across 83 of 100 families, with
-  96 carrying source, tests, a deployment artifact and a CI
+- **726 first-party components** discovered across 83 of 100 families, with
+  100 carrying source, tests, a deployment artifact and a CI
   reference simultaneously.
 - **Fail-closed engineering is the house style where it has been applied.** The custody guard,
   the bank-acknowledgement guard, the sovereign-override gate, the FNB edge 503, the Investec
@@ -55,19 +55,19 @@ This is a large, real system. It is not a shell.
 - **Several severe defects have already been closed**, and this assessment verified the closures
   rather than assuming them — for example the Genesis S13/S14/S15 executors now inject
   `IGenesisLedgerEvidence` and emit honest markers such as `not_applicable_one_directional_mirror`
-  instead of hardcoded `true` (verified 2026-09-05).
+  instead of hardcoded `true` (verified 2026-09-06).
 
 ## Structural measurements
 
 | Measure | Value |
 |---|---|
-| Components discovered | 730 |
-| Deployable (deployment artifact exists) | 588 (81%) |
-| Referenced in a CI workflow | 425 (58%) |
-| Carrying any test evidence | 205 (28%) |
+| Components discovered | 726 |
+| Deployable (deployment artifact exists) | 585 (81%) |
+| Referenced in a CI workflow | 425 (59%) |
+| Carrying any test evidence | 203 (28%) |
 | Carrying a README | 94 (13%) |
-| Duplicate name groups | 20 |
-| Build manifest but no source (UNKNOWN) | 52 |
+| Duplicate name groups | 8 |
+| Build manifest but no source (UNKNOWN) | 63 |
 | Families with no owning component | 17 of 100 |
 | Open gaps | 51 (P0 21, P1 17, P2 10, P3 2, P4 1) |
 | Closed gaps retained for audit | 1 |
