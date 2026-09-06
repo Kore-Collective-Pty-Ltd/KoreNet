@@ -57,19 +57,29 @@ namespace BlockchainMonitor.Module.Services
             int confirmationsRequired,
             CancellationToken cancellationToken)
         {
+            var normalised = currency.ToUpper();
+
+            // USDT is a token on two chains, so its depth is resolved per sub-scan.
+            var depth = normalised == "USDT"
+                ? confirmationsRequired
+                : ChainFinality.RequiredConfirmations(normalised, confirmationsRequired);
+
             _logger.LogDebug("Scanning {Currency} blockchain for uncredited transactions with {Confirmations} confirmations",
-                currency, confirmationsRequired);
+                currency, depth);
             
             try
             {
-                return currency.ToUpper() switch
+                return normalised switch
                 {
-                    "ETH" => await ScanEthereumAsync(confirmationsRequired, cancellationToken),
-                    "USDT" => await ScanUsdtAsync(confirmationsRequired, cancellationToken),
-                    "BTC" => await ScanBitcoinAsync(confirmationsRequired, cancellationToken),
-                    "BNB" => await ScanBNBAsync(confirmationsRequired, cancellationToken),
-                    "TRON" => await ScanTronAsync(confirmationsRequired, cancellationToken),
-                    _ => new List<BlockchainTransaction>()
+                    "ETH" => await ScanEthereumAsync(depth, cancellationToken),
+                    "USDT" => await ScanUsdtAsync(depth, cancellationToken),
+                    "BTC" => await ScanBitcoinAsync(depth, cancellationToken),
+                    "BNB" => await ScanBNBAsync(depth, cancellationToken),
+                    "TRON" => await ScanTronAsync(depth, cancellationToken),
+                    _ => throw new ArgumentOutOfRangeException(
+                        nameof(currency), currency,
+                        "No scanner is implemented for this currency. Returning no transactions "
+                        + "would be indistinguishable from having found none."),
                 };
             }
             catch (Exception ex)
@@ -146,8 +156,11 @@ namespace BlockchainMonitor.Module.Services
             
             try
             {
-                var tronTransactions = await ScanTronUsdtAsync(confirmationsRequired, cancellationToken);
-                var ethereumTransactions = await ScanEthereumUsdtAsync(confirmationsRequired, cancellationToken);
+                // USDT settles on two chains that finalise at different depths.
+                var tronTransactions = await ScanTronUsdtAsync(
+                    ChainFinality.RequiredConfirmations("TRON", confirmationsRequired), cancellationToken);
+                var ethereumTransactions = await ScanEthereumUsdtAsync(
+                    ChainFinality.RequiredConfirmations("ETH", confirmationsRequired), cancellationToken);
                 
                 transactions.AddRange(tronTransactions);
                 transactions.AddRange(ethereumTransactions);
