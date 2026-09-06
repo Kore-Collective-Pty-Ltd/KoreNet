@@ -609,7 +609,7 @@ namespace Common.Fabric.Services
         }
         catch (Exception _orchEx)
         {
-            _logger.LogError(_orchEx, "[GenesisCelestialPortalIntegrationService] Comprehensive orchestration wiring failed — continuing with main flow");
+            _logger.LogError(_orchEx, "[GenesisCelestialPortalIntegrationService] Comprehensive orchestration wiring failed â€” continuing with main flow");
         }
 
 
@@ -1239,7 +1239,7 @@ namespace Common.Fabric.Services
             var orchId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
             var sw = System.Diagnostics.Stopwatch.StartNew();
             _logger.LogWarning("[GenesisCelestialPortalIntegrationService] +--------------------------------------------------+");
-            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ¦  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     ¦");
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] Â¦  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     Â¦");
             _logger.LogWarning("[GenesisCelestialPortalIntegrationService] +--------------------------------------------------+");
             _logger.LogWarning("[GenesisCelestialPortalIntegrationService] OrchId={OrchId} Entity={Entity} Actor={Actor} Sovereign={SO} GodMode={GM}",
                 orchId, entityId, actor, sovereignOverride, godMode);
@@ -1333,8 +1333,8 @@ namespace Common.Fabric.Services
             catch { /* EventHub publish best-effort */ }
 
             _logger.LogWarning("[GenesisCelestialPortalIntegrationService] +--------------------------------------------------+");
-            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ¦  COMPREHENSIVE ORCHESTRATION COMPLETE             ¦");
-            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ¦  Phases: {Completed}/4  Duration: {Duration}      ¦", completedPhases, sw.Elapsed);
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] Â¦  COMPREHENSIVE ORCHESTRATION COMPLETE             Â¦");
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] Â¦  Phases: {Completed}/4  Duration: {Duration}      Â¦", completedPhases, sw.Elapsed);
             _logger.LogWarning("[GenesisCelestialPortalIntegrationService] +--------------------------------------------------+");
 
             return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
