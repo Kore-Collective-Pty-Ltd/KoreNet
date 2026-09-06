@@ -24,7 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from tools.isin_registry import ISINRegistry, generate_valid_isin, validate_isin
+from Tools.isin_registry import ISINRegistry, generate_valid_isin, validate_isin
 
 # Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
 sys.path.insert(
