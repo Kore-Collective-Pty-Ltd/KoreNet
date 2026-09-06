@@ -1,3 +1,5 @@
+import * as fs from 'fs';
+import * as path from 'path';
 import {
   executeMlgIoltaWfAch,
   loadMlgIoltaWfAchConfig,
@@ -271,5 +273,53 @@ describe('RB-MLG-IOLTA-WF-ONUS-ACH-USD777777-001', () => {
     } finally {
       if (previous !== undefined) process.env['MLG_IOLTA_WF_ACH_ENDPOINT_PATH'] = previous;
     }
+  });
+});
+
+describe('runbooks_execute wiring', () => {
+  const index = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
+
+  // The SDK takes the argument before the callback AS the callback. A registration
+  // object parked in that position silently replaces the handler for every runbook,
+  // which is how this shipped broken once already.
+  it('parks nothing between the tool annotations and the execute handler', () => {
+    const start = index.indexOf("'runbooks_execute',");
+    expect(start).toBeGreaterThan(-1);
+    const callbackAt = index.indexOf('async ({ runbookId,', start);
+    expect(callbackAt).toBeGreaterThan(start);
+
+    const argumentList = index.slice(start, callbackAt);
+    expect(argumentList).not.toMatch(/\bspecPath:/);
+    expect(argumentList).not.toMatch(/\bregistered:\s*true/);
+    expect(argumentList).not.toMatch(/\brequiredParams:/);
+  });
+
+  it('registers the runbook where registeredRunbook() and listRegistered look', () => {
+    const registryStart = index.indexOf('const EMERGENCY_PAYROLL_RUNBOOKS');
+    const registryEnd = index.indexOf('const PENDING_SPEC_RUNBOOKS');
+    expect(registryStart).toBeGreaterThan(-1);
+    expect(registryEnd).toBeGreaterThan(registryStart);
+
+    const registry = index.slice(registryStart, registryEnd);
+    expect(registry).toContain('runbookId: MLG_IOLTA_WF_ACH_RUNBOOK_ID');
+    expect(registry).toContain(
+      "specPath: 'config/runbooks/rb-mlg-iolta-wf-onus-ach-usd777777-001.yaml'",
+    );
+  });
+
+  it('binds a dispatch branch to the handler', () => {
+    expect(index).toContain('runbookId === MLG_IOLTA_WF_ACH_RUNBOOK_ID');
+    expect(index).toContain('await executeMlgIoltaWfAch({');
+  });
+
+  it('keeps the runbook id the executor dispatches on equal to the spec id', () => {
+    const spec = fs.readFileSync(
+      path.join(__dirname, '../../..', 'config/runbooks/rb-mlg-iolta-wf-onus-ach-usd777777-001.yaml'),
+      'utf8',
+    );
+    expect(spec).toContain(`runbookId: ${MLG_IOLTA_WF_ACH_RUNBOOK_ID}`);
+    expect(spec).toContain(
+      `confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: ${MLG_IOLTA_WF_ACH_RUNBOOK_ID}"`,
+    );
   });
 });
