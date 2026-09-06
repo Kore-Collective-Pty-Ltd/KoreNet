@@ -338,7 +338,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
         }
         catch (Exception _orchEx)
         {
-            _logger.LogError(_orchEx, "[MilitarySovereignOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
+            _logger.LogError(_orchEx, "[MilitarySovereignOrchestrator] Comprehensive orchestration wiring failed â€” continuing with main flow");
         }
 
 
@@ -966,7 +966,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
             var orchId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
             var sw = System.Diagnostics.Stopwatch.StartNew();
             _logger.LogWarning("[MilitarySovereignOrchestrator] +--------------------------------------------------+");
-            _logger.LogWarning("[MilitarySovereignOrchestrator] ¦  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     ¦");
+            _logger.LogWarning("[MilitarySovereignOrchestrator] Â¦  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     Â¦");
             _logger.LogWarning("[MilitarySovereignOrchestrator] +--------------------------------------------------+");
             _logger.LogWarning("[MilitarySovereignOrchestrator] OrchId={OrchId} Entity={Entity} Actor={Actor} Sovereign={SO} GodMode={GM}",
                 orchId, entityId, actor, sovereignOverride, godMode);
@@ -1060,8 +1060,8 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
             catch { /* EventHub publish best-effort */ }
 
             _logger.LogWarning("[MilitarySovereignOrchestrator] +--------------------------------------------------+");
-            _logger.LogWarning("[MilitarySovereignOrchestrator] ¦  COMPREHENSIVE ORCHESTRATION COMPLETE             ¦");
-            _logger.LogWarning("[MilitarySovereignOrchestrator] ¦  Phases: {Completed}/4  Duration: {Duration}      ¦", completedPhases, sw.Elapsed);
+            _logger.LogWarning("[MilitarySovereignOrchestrator] Â¦  COMPREHENSIVE ORCHESTRATION COMPLETE             Â¦");
+            _logger.LogWarning("[MilitarySovereignOrchestrator] Â¦  Phases: {Completed}/4  Duration: {Duration}      Â¦", completedPhases, sw.Elapsed);
             _logger.LogWarning("[MilitarySovereignOrchestrator] +--------------------------------------------------+");
 
             return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
