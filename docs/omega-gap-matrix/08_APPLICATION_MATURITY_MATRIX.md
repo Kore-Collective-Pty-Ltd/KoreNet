@@ -2,7 +2,7 @@
 
 584 deployable applications, grouped by primary family
 
-**Generated:** 2026-09-06T12:13:54Z  
+**Generated:** 2026-09-06T15:52:15Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -187,7 +187,7 @@ stub-image incidents recorded in this repository.
 | orchestration-service | `orchestration-service` | python | 3 | - | Y | Y | - | Y | - | PARTIAL |
 | patch | `patch` | python | 3 | Y | Y | Y | Y | Y | - | COMPLETE |
 | physical-storage-network | `charts/physical-storage-network` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
-| Scripts | `Scripts` | python | 837 | Y | - | Y | Y | Y | Y | COMPLETE |
+| Scripts | `Scripts` | python | 838 | Y | - | Y | Y | Y | Y | COMPLETE |
 | search-events | `services/search-events` | python | 8 | Y | Y | - | Y | Y | Y | COMPLETE |
 | services | `services` | python | 1629 | Y | Y | Y | Y | Y | Y | DUPLICATE |
 | services | `src/services` | typescript | 7 | - | Y | Y | Y | Y | - | DUPLICATE |
