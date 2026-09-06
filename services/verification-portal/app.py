@@ -35,6 +35,7 @@ _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
+from fabricated_write_guard import unimplemented_write  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
 from ledger_trace_source import (  # noqa: E402
@@ -2272,31 +2273,15 @@ def verify_lick():
 
 @app.route("/api/verify/blockchain", methods=["POST"])
 def verify_blockchain():
-    data = request.json
-    tx_hash = data.get("hash", "")
-    network = data.get("network", "ethereum")
-    anchor = data.get("anchor", "")
-
-    try:
-        is_valid = len(tx_hash) > 10 and tx_hash.startswith("0x")
-
-        if is_valid:
-            stats["blockchain_verified"] += 1
-        stats["total_verifications"] += 1
-
-        return jsonify(
-            {
-                "valid": is_valid,
-                "network": network,
-                "hash": tx_hash,
-                "block_number": 18234567,
-                "confirmations": 142,
-                "anchor_match": anchor in tx_hash if anchor else True,
-                "status": "CONFIRMED",
-            }
-        )
-    except Exception as e:
-        return jsonify({"valid": False, "error": str(e)}), 400
+    payload, status = unimplemented_write(
+        "blockchain.verification",
+        "a chain RPC node or block explorer",
+        previously=(
+            "CONFIRMED with a hardcoded block_number and confirmations for any "
+            "string beginning 0x, without looking the hash up anywhere"
+        ),
+    )
+    return jsonify(payload), status
 
 
 @app.route("/api/verify/certificate", methods=["POST"])
@@ -2483,68 +2468,14 @@ def get_persona_insights(persona):
 
 @app.route("/api/trace/deep-root", methods=["POST"])
 def deep_root_trace():
-    """Execute deep root trace analysis"""
-    try:
-        data = request.json
-        reference = data.get("reference")
-        levels = data.get("levels", ["L1", "L2", "L3"])
-
-        trace_result = {
-            "success": True,
-            "trace_type": "deep_root",
-            "reference": reference,
-            "levels": levels,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "hops": [],
-        }
-
-        if "L1" in levels:
-            trace_result["hops"].append(
-                {
-                    "level": "L1",
-                    "node": "KoreNet API Gateway",
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "status": "VERIFIED",
-                    "details": "Initial transaction ingestion and validation",
-                }
-            )
-
-        if "L2" in levels:
-            trace_result["hops"].append(
-                {
-                    "level": "L2",
-                    "node": "Settlement Engine",
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "status": "PROCESSED",
-                    "details": "Multi-party settlement orchestration",
-                }
-            )
-
-        if "L3" in levels:
-            trace_result["hops"].append(
-                {
-                    "level": "L3",
-                    "node": "Blockchain Anchor",
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "status": "ANCHORED",
-                    "details": "Immutable ledger commitment",
-                }
-            )
-
-        if "L4" in levels:
-            trace_result["hops"].append(
-                {
-                    "level": "L4",
-                    "node": "Bank Network",
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "status": "TRANSMITTED",
-                    "details": "SWIFT/RTGS network propagation",
-                }
-            )
-
-        return jsonify(trace_result)
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+    payload, status = unimplemented_write(
+        "trace.deep_root",
+        "the EventBus and the ledger posting engine",
+        previously=(
+            "a fixed trace asserting completion without inspecting anything"
+        ),
+    )
+    return jsonify(payload), status
 
 
 @app.route("/api/trace/ledger", methods=["POST"])
@@ -2598,133 +2529,26 @@ def ledger_trace():
 
 @app.route("/api/trace/sniff", methods=["POST"])
 def sniff_trace():
-    """Execute sniff trace for network packet analysis"""
-    try:
-        data = request.json
-        reference = data.get("reference")
-        levels = data.get("levels", ["L1"])
-
-        trace_result = {
-            "success": True,
-            "trace_type": "sniff",
-            "reference": reference,
-            "levels": levels,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "packets": [],
-        }
-
-        if "L1" in levels:
-            trace_result["packets"].append(
-                {
-                    "level": "L1",
-                    "protocol": "HTTPS",
-                    "source": "verification-portal.korenet.cloud",
-                    "destination": "api.korenet.cloud",
-                    "payload_size": 1024,
-                    "latency_ms": 45,
-                    "status": "SUCCESS",
-                }
-            )
-
-        if "L2" in levels:
-            trace_result["packets"].append(
-                {
-                    "level": "L2",
-                    "protocol": "gRPC",
-                    "source": "api.korenet.cloud",
-                    "destination": "fabric.korenet.svc",
-                    "payload_size": 2048,
-                    "latency_ms": 12,
-                    "status": "SUCCESS",
-                }
-            )
-
-        if "L3" in levels:
-            trace_result["packets"].append(
-                {
-                    "level": "L3",
-                    "protocol": "SWIFT",
-                    "source": "korenet-swift-gateway",
-                    "destination": "CITIUS33XXX",
-                    "message_type": "MT103",
-                    "latency_ms": 2500,
-                    "status": "ACK_RECEIVED",
-                }
-            )
-
-        return jsonify(trace_result)
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+    payload, status = unimplemented_write(
+        "trace.sniff",
+        "the EventBus and the ledger posting engine",
+        previously=(
+            "SUCCESS without inspecting anything"
+        ),
+    )
+    return jsonify(payload), status
 
 
 @app.route("/api/trace/downstream", methods=["POST"])
 def downstream_trace():
-    """Execute downstream trace for dependency analysis"""
-    try:
-        data = request.json
-        reference = data.get("reference")
-        levels = data.get("levels", ["L1", "L2"])
-
-        trace_result = {
-            "success": True,
-            "trace_type": "downstream",
-            "reference": reference,
-            "levels": levels,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "dependencies": [],
-        }
-
-        if "L1" in levels:
-            trace_result["dependencies"].append(
-                {
-                    "level": "L1",
-                    "service": "KoreID Identity Service",
-                    "endpoint": "https://koreid.korenet.cloud/verify",
-                    "response_time_ms": 89,
-                    "status": "VERIFIED",
-                    "result": "Identity confirmed",
-                }
-            )
-
-        if "L2" in levels:
-            trace_result["dependencies"].append(
-                {
-                    "level": "L2",
-                    "service": "KorePulse Monitoring",
-                    "endpoint": "https://korepulse.korenet.cloud/metrics",
-                    "response_time_ms": 34,
-                    "status": "HEALTHY",
-                    "result": "All systems operational",
-                }
-            )
-
-        if "L3" in levels:
-            trace_result["dependencies"].append(
-                {
-                    "level": "L3",
-                    "service": "Escrow Smart Contract",
-                    "endpoint": "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb",
-                    "response_time_ms": 3500,
-                    "status": "RELEASED",
-                    "result": "Funds released to beneficiary",
-                }
-            )
-
-        if "L4" in levels:
-            trace_result["dependencies"].append(
-                {
-                    "level": "L4",
-                    "service": "Bank API Gateway",
-                    "endpoint": "https://api.citibank.com/payments",
-                    "response_time_ms": 5200,
-                    "status": "COMPLETED",
-                    "result": "Payment credited to beneficiary account",
-                }
-            )
-
-        return jsonify(trace_result)
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+    payload, status = unimplemented_write(
+        "trace.downstream",
+        "the EventBus and the settlement reconciliation store",
+        previously=(
+            "COMPLETED without querying any downstream system"
+        ),
+    )
+    return jsonify(payload), status
 
 
 @app.route("/api/trace/hummingbird", methods=["POST"])
@@ -3017,188 +2841,30 @@ def clone_transaction():
 
 @app.route("/api/transfer/payment", methods=["POST"])
 def payment_transfer():
-    """Execute payment transfer with full orchestration and escrow"""
-    try:
-        import uuid
-        from datetime import datetime
-
-        data = request.json
-        amount = data.get("amount")
-        currency = data.get("currency")
-        beneficiary = data.get("beneficiary")
-        bank = data.get("bank")
-        account_number = data.get("account_number")
-
-        txn_id = f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-
-        validation_result = {
-            "security_clearance": "LEVEL_4_APPROVED",
-            "multi_factor_auth": "PASSED",
-            "biometric_verification": "CONFIRMED",
-            "device_trust_score": 98.7,
-            "location_verification": "VERIFIED",
-            "behavioral_analysis": "NORMAL_PATTERN",
-        }
-
-        routing_decision = {
-            "primary_route": "SWIFT_NETWORK",
-            "backup_routes": ["SEPA", "RTGS"],
-            "estimated_time": "2-4 hours",
-            "routing_optimization": "COST_OPTIMIZED",
-            "intermediary_banks": ["FIRNZAJJ", "CHASUS33"],
-        }
-
-        escrow_contract = {
-            "contract_id": f"ESC-{txn_id}",
-            "blockchain_network": "ETHEREUM_MAINNET",
-            "contract_address": f"0x{uuid.uuid4().hex}",
-            "lock_amount": amount,
-            "lock_currency": currency,
-            "status": "LOCKED",
-            "release_trigger": "BANK_CONFIRMATION",
-            "timeout_block": "BLOCK_HEIGHT_+_1000",
-        }
-
-        korenow_status = {
-            "instant_validation": "COMPLETED",
-            "pre_settlement": "INITIATED",
-            "liquidity_check": "SUFFICIENT",
-            "processing_speed": "ULTRA_FAST",
-        }
-
-        passport_verification = {
-            "identity_confirmed": True,
-            "document_verified": True,
-            "sanctions_check": "CLEAR",
-            "pep_screening": "CLEAR",
-            "aml_status": "APPROVED",
-        }
-
-        ai_analysis = {
-            "fraud_probability": 0.002,
-            "anomaly_score": 0.15,
-            "risk_classification": "LOW",
-            "ml_model_version": "NVIDIA_FOUNDRY_V2.1",
-            "confidence_score": 99.8,
-        }
-
-        return jsonify(
-            {
-                "success": True,
-                "transaction_id": txn_id,
-                "status": "PROCESSING",
-                "amount": amount,
-                "currency": currency,
-                "beneficiary": beneficiary,
-                "validation": validation_result,
-                "routing": routing_decision,
-                "escrow_contract": escrow_contract,
-                "korenow_processing": korenow_status,
-                "passport_verification": passport_verification,
-                "ai_analysis": ai_analysis,
-                "korepulse_monitoring": {
-                    "monitoring_enabled": True,
-                    "alert_threshold": "HIGH",
-                    "real_time_tracking": True,
-                },
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-        )
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+    payload, status = unimplemented_write(
+        "payment.transfer",
+        "KoreRouter, the sanctions/PEP screening provider and the escrow pipeline",
+        previously=(
+            "a full success shape including sanctions_check CLEAR, pep_screening "
+            "CLEAR, aml_status APPROVED, a minted 0x escrow contract address and a "
+            "fabricated fraud probability - none of which came from a screening provider"
+        ),
+    )
+    return jsonify(payload), status
 
 
 @app.route("/api/transfer/crypto", methods=["POST"])
 def crypto_transfer():
-    """Execute cryptocurrency transfer with blockchain integration"""
-    try:
-        import uuid
-        from datetime import datetime
-
-        data = request.json
-        amount = data.get("amount")
-        crypto_currency = data.get("crypto_currency")
-        to_address = data.get("to_address")
-        network = data.get("network", "MAINNET")
-
-        txn_hash = f"0x{uuid.uuid4().hex}"
-
-        blockchain_config = {
-            "BTC": {"network": "BITCOIN_MAINNET", "confirmations_required": 6},
-            "ETH": {"network": "ETHEREUM_MAINNET", "confirmations_required": 12},
-            "USDT": {"network": "ETHEREUM_ERC20", "confirmations_required": 12},
-            "USDC": {"network": "ETHEREUM_ERC20", "confirmations_required": 12},
-            "SOL": {"network": "SOLANA_MAINNET", "confirmations_required": 32},
-            "BNB": {"network": "BSC_MAINNET", "confirmations_required": 15},
-        }
-
-        config = blockchain_config.get(crypto_currency, blockchain_config["ETH"])
-
-        ai_blockchain_analysis = {
-            "address_reputation": "TRUSTED",
-            "transaction_pattern": "NORMAL",
-            "risk_score": 0.05,
-            "ml_recommendation": "APPROVE",
-            "smart_contract_audit": "VERIFIED",
-            "gas_optimization": "OPTIMAL",
-        }
-
-        routing = {
-            "node_selection": "PRIMARY_NODE_CLUSTER",
-            "backup_nodes": ["NODE_2", "NODE_3"],
-            "mempool_priority": "HIGH",
-            "estimated_confirmation_time": "10-30 minutes",
-            "network_congestion": "LOW",
-        }
-
-        escrow_contract = {
-            "contract_address": f"0x{uuid.uuid4().hex}",
-            "contract_type": "ATOMIC_SWAP",
-            "lock_mechanism": "HTLC",
-            "timelock_expiry": "24_HOURS",
-            "release_condition": "HASH_PREIMAGE_REVEAL",
-        }
-
-        symbolic_compliance = {
-            "regulatory_framework": "FATF_COMPLIANT",
-            "travel_rule_check": "PASSED",
-            "jurisdiction_analysis": "APPROVED",
-            "tax_reporting": "AUTOMATED",
-        }
-
-        korepulse_monitoring = {
-            "blockchain_sync_status": "SYNCED",
-            "node_health": "HEALTHY",
-            "network_latency_ms": 45,
-            "mempool_size": "NORMAL",
-            "gas_price_gwei": 25,
-        }
-
-        return jsonify(
-            {
-                "success": True,
-                "transaction_hash": txn_hash,
-                "status": "BROADCASTING",
-                "amount": amount,
-                "crypto_currency": crypto_currency,
-                "to_address": to_address,
-                "blockchain_network": config["network"],
-                "confirmations_required": config["confirmations_required"],
-                "ai_analysis": ai_blockchain_analysis,
-                "routing": routing,
-                "escrow_contract": escrow_contract,
-                "symbolic_compliance": symbolic_compliance,
-                "korepulse_monitoring": korepulse_monitoring,
-                "koreid_validation": {
-                    "wallet_ownership_verified": True,
-                    "kyc_status": "APPROVED",
-                    "risk_level": "LOW",
-                },
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-        )
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+    payload, status = unimplemented_write(
+        "crypto.transfer",
+        "the chain RPC node, the custody signer and the travel-rule provider",
+        previously=(
+            "BROADCASTING with a minted 0x transaction hash and a minted 0x escrow "
+            "contract address, plus travel_rule_check PASSED and smart_contract_audit "
+            "VERIFIED, with no chain contacted"
+        ),
+    )
+    return jsonify(payload), status
 
 
 @app.route("/api/orchestrate/cross-level", methods=["POST"])
