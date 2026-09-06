@@ -15,9 +15,10 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
 from collections import Counter, defaultdict
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent / "discovery.json"
@@ -246,18 +247,47 @@ def scan_component(root: Path) -> dict | None:
     }
 
 
+def tracked_dirs() -> set[str]:
+    """Directories containing at least one tracked file, as posix-relative paths.
+
+    Discovery is otherwise sensitive to whatever happens to be sitting in the
+    working tree. This checkout is shared, so an in-flight component belonging to
+    someone else would be counted as part of the repository and land in the
+    published figures.
+    """
+    out = subprocess.run(
+        ["git", "-C", str(REPO), "ls-files", "-z"],
+        capture_output=True, check=True,
+    ).stdout.decode("utf-8", errors="replace")
+
+    dirs: set[str] = set()
+    for rel in out.split("\0"):
+        if not rel:
+            continue
+        parts = PurePosixPath(rel).parts
+        for i in range(1, len(parts)):
+            dirs.add("/".join(parts[:i]))
+    return dirs
+
+
 def candidate_dirs() -> list[Path]:
     """Component roots: repo-root dirs plus the known component containers."""
+    tracked = tracked_dirs()
+
+    def is_tracked(path: Path) -> bool:
+        return path.relative_to(REPO).as_posix() in tracked
+
     roots: list[Path] = []
     for entry in sorted(REPO.iterdir()):
         if entry.is_dir() and not should_skip(entry.name) and not entry.name.startswith("."):
-            roots.append(entry)
+            if is_tracked(entry):
+                roots.append(entry)
     for container in ("services", "Tools", "tools", "apps", "portals", "src", "modules", "charts", "clients", "cmd"):
         base = REPO / container
         if not base.is_dir():
             continue
         for entry in sorted(base.iterdir()):
-            if entry.is_dir() and not should_skip(entry.name):
+            if entry.is_dir() and not should_skip(entry.name) and is_tracked(entry):
                 roots.append(entry)
     # de-duplicate while preserving order
     seen: set[Path] = set()
@@ -365,7 +395,12 @@ def main() -> int:
         }
         components.append(comp)
         canonical = re.sub(r"[^a-z0-9]+", "", root.name.lower())
-        name_index[canonical].append(rel)
+        # Only a component that carries source can compete for an identity. A
+        # source-less directory holding just a Dockerfile or a chart is the
+        # packaging for a module, named after it deliberately, not a rival
+        # implementation of it.
+        if ev["sourceFiles"] > 0:
+            name_index[canonical].append(rel)
 
     components.sort(key=lambda c: (c["primaryFamily"], c["componentName"].lower()))
     for i, c in enumerate(components, start=1):
