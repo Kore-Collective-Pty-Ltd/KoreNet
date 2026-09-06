@@ -766,19 +766,24 @@ public sealed class SovereignSignoffOverrideService : ISovereignSignoffOverrideS
 
     private static string ResolveTreasuryProcessAckAttestedBy(string? attestedBy)
     {
+        // "The Operator Ops" is the process-ack authority everywhere else -
+        // appsettings, config/pnr and PnrEmergencyPayrollOrchestrator, which
+        // halts on anything else. Coercing it to another name silently rewrote
+        // who attested, into a value that gate then rejected.
         if (string.IsNullOrWhiteSpace(attestedBy))
         {
-            return "Guy Vandal Ops";
+            return "The Operator Ops";
         }
 
-        if (attestedBy.IndexOf("guy", StringComparison.OrdinalIgnoreCase) >= 0
+        if (attestedBy.IndexOf("operator", StringComparison.OrdinalIgnoreCase) >= 0
+            || attestedBy.IndexOf("guy", StringComparison.OrdinalIgnoreCase) >= 0
             || attestedBy.IndexOf("vandal", StringComparison.OrdinalIgnoreCase) >= 0
             || attestedBy.IndexOf("treasury", StringComparison.OrdinalIgnoreCase) >= 0)
         {
             return attestedBy.Trim();
         }
 
-        return "Guy Vandal Ops";
+        return "The Operator Ops";
     }
 
     private static SovereignSignoffOverrideResult Fail(string failGate, string error, object? context = null) =>
