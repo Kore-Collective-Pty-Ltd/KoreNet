@@ -31,21 +31,24 @@ spec:
             {{- if .Values.env }}
             {{- toYaml .Values.env | nindent 12 }}
             {{- end }}
+            # The umbrella template renders azure-servicebus-connection-string from
+            # values, and it is currently stripped of its SharedAccessKey, so
+            # ServiceBusClient rejects it at startup. This key holds the full string.
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AZURE_SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AzureServiceBus__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             # Shared Flask portal session secret. All N replicas MUST sign
             # the session cookie with the same key so the OAuth `auth_state`
             # round-trip (set by pod A, validated by pod B via round-robin
