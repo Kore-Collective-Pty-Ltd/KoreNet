@@ -125,3 +125,9 @@ LogicAppsNew/
 
 # Generated unified-account evidence packs (regenerable from the database)
 deliverables/unified-account-view/
+
+# Rendered Helm/kubectl output. These embed the fully-resolved Secret data, so a
+# committed copy is a plaintext credential dump. Render to an untracked path.
+# See tests/test_no_rendered_secrets_committed.py
+Infrastructure/helm/korenet-umbrella/helm-rendered.txt
+Infrastructure/helm/korenet-umbrella/apply-output.txt
