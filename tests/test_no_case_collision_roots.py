@@ -11,12 +11,20 @@ them byte-identical to its twin once line endings were normalised. One `Tools`
 pair had genuinely diverged: the lowercase copy seeded the fabricated BICs
 `FIABORJ1` and `ABORZA01` in place of the genuine `FIRNZAJJ` and `IVESZAJJ`.
 
-The defect is a *collision* - one path tracked under two casings - not the
-mere existence of a lowercase directory. `tools/runbook-executor/deployments/`
-legitimately holds two evidence files with no uppercase counterpart, and those
-are duplicates of nothing. The same is true of
-`scripts/kore-collective-root-ca.pem`, which is why `scripts/` survives its
-reconciliation as a single-file directory.
+The defect is not only a *collision* - one path tracked under two casings. A
+lowercase root with no uppercase counterpart is also harmful, because on Linux
+it is a real directory that shadows the canonical one. Both known cases proved
+it. `tools/` held two evidence files and nothing else, yet it made Python treat
+`tools` as an empty namespace package, so `from tools import generate_payment`
+resolved to it instead of `Tools/` and CI collection failed with "cannot import
+name 'generate_payment' from 'tools' (unknown location)".
+`scripts/kore-collective-root-ca.pem` was the only file under `scripts/`, but
+`Scripts/execute_5m_usd_bofa_ach_debit_mlg_iolta.py` loads its CA bundle from
+`_SCRIPT_DIR / "kore-collective-root-ca.pem"` - that is `Scripts/`, where on
+Linux the file did not exist at all.
+
+So both tests below matter: no path may be tracked under two casings, and no
+reconciled root may have a case variant at all.
 
 Roots are added here as they are reconciled.
 """
@@ -71,4 +79,24 @@ def test_reconciled_roots_have_no_case_collisions() -> None:
         assert canonical_files, (
             f"No files tracked under '{canonical}/' - the canonical tree is "
             "missing, which means the wrong side of a pair was removed."
+        )
+
+
+def test_reconciled_roots_have_no_case_variant_directory() -> None:
+    tracked = _tracked_paths()
+
+    for canonical in RECONCILED_ROOTS:
+        variants: dict[str, list[str]] = defaultdict(list)
+        for path in tracked:
+            head = path.split("/", 1)[0]
+            if head != canonical and head.lower() == canonical.lower():
+                variants[head].append(path)
+
+        assert not variants, (
+            f"'{canonical}/' has a case variant tracked: "
+            f"{ {k: v[:3] for k, v in variants.items()} }. On Linux that is a "
+            f"separate real directory, so it shadows '{canonical}' as a "
+            f"namespace package and hides files the canonical path is expected "
+            f"to hold. Re-case the entries onto '{canonical}/' rather than "
+            f"deleting them - the content is usually unique."
         )

@@ -182,7 +182,7 @@ bitcoin-node:
   image:
     repository: korenetsacr.azurecr.io/korebtc-node
     tag: ""
-    digest: "sha256:a05685718d8606fc62b107f434d22fe9c2de7c0dd285e1b65fb2a5d6d77133a9"
+    digest: "sha256:4e3c84b800bc97472eb013c2300dbf50dc1b808077f1e8fae6a78614f8da17a3"
   persistence:
     enabled: true
     size: "16Ti"
