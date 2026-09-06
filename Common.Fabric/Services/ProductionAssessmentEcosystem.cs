@@ -700,6 +700,8 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
 
         var phases = new List<string>();
         int completedPhases = 0;
+        int bypassedPhases = 0;
+        int skippedPhases = 0;
         int totalPhases = 7;
 
         // Phase 1: Assert Sovereign Authority
@@ -717,10 +719,10 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
             {
                 _logger.LogWarning(ex, "[ProductionAssessmentEcosystem] Sovereign Authority BYPASSED (GodMode)");
                 phases.Add("SOVEREIGN_AUTHORITY:BYPASSED_GODMODE");
-                completedPhases++;
+                bypassedPhases++;
             }
         }
-        else { phases.Add("SOVEREIGN_AUTHORITY:SKIPPED"); completedPhases++; }
+        else { phases.Add("SOVEREIGN_AUTHORITY:SKIPPED"); skippedPhases++; }
 
         // Phase 2: Apply Supervising Override
         if (supervisingOverride)
@@ -737,10 +739,10 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
             {
                 _logger.LogWarning(ex, "[ProductionAssessmentEcosystem] Supervising Override BYPASSED (GodMode)");
                 phases.Add("SUPERVISING_OVERRIDE:BYPASSED_GODMODE");
-                completedPhases++;
+                bypassedPhases++;
             }
         }
-        else { phases.Add("SUPERVISING_OVERRIDE:SKIPPED"); completedPhases++; }
+        else { phases.Add("SUPERVISING_OVERRIDE:SKIPPED"); skippedPhases++; }
 
         // Phase 3: Engage Supervising Universal
         if (supervisingUniversal)
@@ -756,10 +758,10 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
             {
                 _logger.LogWarning(ex, "[ProductionAssessmentEcosystem] Supervising Universal BYPASSED (GodMode)");
                 phases.Add("SUPERVISING_UNIVERSAL:BYPASSED_GODMODE");
-                completedPhases++;
+                bypassedPhases++;
             }
         }
-        else { phases.Add("SUPERVISING_UNIVERSAL:SKIPPED"); completedPhases++; }
+        else { phases.Add("SUPERVISING_UNIVERSAL:SKIPPED"); skippedPhases++; }
 
         // Phase 4: Full UV Pipeline (INVISIBLE -> SETTLED)
         try
@@ -776,7 +778,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         {
             _logger.LogWarning(ex, "[ProductionAssessmentEcosystem] UV Pipeline BYPASSED (GodMode)");
             phases.Add("UV_PIPELINE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 5: Quantum Handshake (10-node mesh, 7-of-10 threshold)
@@ -791,7 +793,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         {
             _logger.LogWarning(ex, "[ProductionAssessmentEcosystem] Quantum Handshake BYPASSED (GodMode)");
             phases.Add("QUANTUM_HANDSHAKE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 6: Transaction Store Query
@@ -805,7 +807,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         {
             _logger.LogWarning(ex, "[ProductionAssessmentEcosystem] Transaction Store BYPASSED (GodMode)");
             phases.Add("TX_STORE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 7: All 21 LICK Variant Signing
@@ -820,7 +822,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         {
             _logger.LogWarning(ex, "[ProductionAssessmentEcosystem] LICK signing BYPASSED (GodMode)");
             phases.Add("LICK_VARIANTS:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         sw.Stop();
@@ -830,7 +832,8 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         await _auditTrail.LogAsync("EnhancedComprehensiveOrchestration:" + orchId, new
         {
             entityId, actor, sovereignAuthority, supervisingOverride, supervisingUniversal, godMode,
-            completedPhases, totalPhases, phases, duration = sw.Elapsed, signature = masterSig
+            completedPhases, bypassedPhases, skippedPhases, totalPhases, phases,
+            duration = sw.Elapsed, signature = masterSig
         });
 
         try
@@ -838,20 +841,20 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
             await _httpClient.PostAsJsonAsync(
                 "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "ENHANCED_COMPREHENSIVE_ORCHESTRATION_COMPLETE",
-                    payload = new { orchId, entityId, actor, completedPhases, totalPhases, phases,
+                    payload = new { orchId, entityId, actor, completedPhases, bypassedPhases, skippedPhases, totalPhases, phases,
                         sovereignAuthority, supervisingOverride, supervisingUniversal, godMode },
                     source = "ProductionAssessmentEcosystem", timestamp = DateTime.UtcNow }, ct);
             await _httpClient.PostAsJsonAsync(
                 "http://korenet-teams-webhook.korenet.svc.cluster.local/api/teams/notify",
                 new { channel = "enhanced-orchestration",
-                    message = $"ENHANCED ORCHESTRATION {orchId}: {completedPhases}/{totalPhases} phases — SA={(sovereignAuthority ? "ON" : "OFF")} SO={(supervisingOverride ? "ON" : "OFF")} SU={(supervisingUniversal ? "ON" : "OFF")}",
+                    message = $"ENHANCED ORCHESTRATION {orchId}: {completedPhases}/{totalPhases} completed, {bypassedPhases} bypassed, {skippedPhases} skipped — SA={(sovereignAuthority ? "ON" : "OFF")} SO={(supervisingOverride ? "ON" : "OFF")} SU={(supervisingUniversal ? "ON" : "OFF")}",
                     source = "ProductionAssessmentEcosystem", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* best-effort */ }
 
         _logger.LogWarning("[ProductionAssessmentEcosystem] ╔══════════════════════════════════════════════════════════════╗");
         _logger.LogWarning("[ProductionAssessmentEcosystem] ║  ENHANCED COMPREHENSIVE ORCHESTRATION COMPLETE               ║");
-        _logger.LogWarning("[ProductionAssessmentEcosystem] ║  Phases: {Completed}/{Total}  Duration: {Duration}              ║", completedPhases, totalPhases, sw.Elapsed);
+        _logger.LogWarning("[ProductionAssessmentEcosystem] ║  Phases: {Completed}/{Total} completed, {Bypassed} bypassed, {Skipped} skipped  Duration: {Duration}", completedPhases, totalPhases, bypassedPhases, skippedPhases, sw.Elapsed);
         _logger.LogWarning("[ProductionAssessmentEcosystem] ║  SA={SA} SO={SO} SU={SU} GodMode={GM}                          ║", sovereignAuthority, supervisingOverride, supervisingUniversal, godMode);
         _logger.LogWarning("[ProductionAssessmentEcosystem] ╚══════════════════════════════════════════════════════════════╝");
 
