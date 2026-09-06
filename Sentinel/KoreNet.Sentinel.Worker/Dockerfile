@@ -6,6 +6,7 @@ WORKDIR /src
 
 # Copy project files
 COPY ["Sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj", "Sentinel/KoreNet.Sentinel.Worker/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["Fabric.Data/Protos/", "Fabric.Data/Protos/"]
 
@@ -14,6 +15,7 @@ RUN dotnet restore "Sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csp
 
 # Copy source code
 COPY ["Sentinel/KoreNet.Sentinel.Worker/", "Sentinel/KoreNet.Sentinel.Worker/"]
+COPY ["KoreNet.Common/", "KoreNet.Common/"]
 
 # Build
 WORKDIR "/src/Sentinel/KoreNet.Sentinel.Worker"
