@@ -225,6 +225,8 @@ import {
 } from './omegaFinalRolloutRunbook';
 import {
   MLG_IOLTA_WF_ACH_RUNBOOK_ID,
+  executeMlgIoltaWfAch,
+  type MlgIoltaWfAchResult,
 } from './mlgIoltaWfAchRunbook';
 
 type StatefulMcpSession = {
@@ -2038,6 +2040,7 @@ type RunbookExecutionResult =
   | BofAPrologisH2HResult
   | FnbFourOne7R10mResult
   | FnbKoreCollectiveR25mResult
+  | MlgIoltaWfAchResult
   | {
       status: string;
       message: string;
@@ -2129,6 +2132,12 @@ function isBofAPrologisH2HResult(
   result: RunbookExecutionResult
 ): result is BofAPrologisH2HResult {
   return result.runbookId === BOFA_PROLOGIS_H2H_RUNBOOK_ID && 'bankInstructionSent' in result;
+}
+
+function isMlgIoltaWfAchResult(
+  result: RunbookExecutionResult
+): result is MlgIoltaWfAchResult {
+  return result.runbookId === MLG_IOLTA_WF_ACH_RUNBOOK_ID && 'bankInstructionSent' in result;
 }
 
 function isFnbFourOne7R10mResult(
@@ -2348,6 +2357,32 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Tier-2 mTLS + OAuth H2H submission. Disabled by default and fails closed unless bank-issued endpoint allowlist, OAuth credentials, API key, and PKCS#12 transport certificate are projected from Key Vault.',
+  },
+  {
+    runbookId: MLG_IOLTA_WF_ACH_RUNBOOK_ID,
+    title: 'Wells Fargo ACH to Media Law Group IOLTA at Wells Fargo, USD 777,777.77',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MLG_IOLTA_WF_ONUS_ACH_USD777777', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'wells-fargo-ach-vault-to-account',
+    requiredParams: [
+      'sourceVaultId', 'sourceAccountId', 'orderingCustomer',
+      'beneficiaryVaultId', 'beneficiaryName', 'beneficiaryAccountNumber',
+      'beneficiaryRoutingNumber', 'amount', 'currency', 'reference',
+      'settlementSpeed', 'clearedFundsAttested', 'complianceCleared',
+      'executionIntentObject',
+    ],
+    movesMoney: true,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-mlg-iolta-wf-onus-ach-usd777777-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'On-us ACH: both accounts are at Wells Fargo. This DOES submit a bank instruction, via api/wells-fargo-ach/vault-to-account, which escrows the amount before calling Wells Fargo and releases the escrow if the bank rejects. settlementSpeed is pinned to STANDARD because that is what the runbook approves; at USD 777,777.77 the amount is under the NACHA same-day cap of USD 1,000,000, so SAME_DAY is eligible but not selected, and the API model default of SAME_DAY is refused. Beneficiary ACH routing is 125008547 (Wells Fargo Direct Deposit and Electronic Payments); 121000248 is its domestic wire routing and is refused on this rail. Every identifier returned is bank-issued; locally-generated WF-PAY-/WF-TRC-/ACH- patterns are rejected, and a success response missing paymentId, traceNumber, escrowId, status or operationKoreId fails closed. A non-2xx is UNKNOWN and is never auto-retried. Submission is not finality: ACH returns can arrive for five business days. Signed approval, exact confirmation, PNR Armed, and kill-switch-clear gates remain mandatory.',
   },
   {
     runbookId: FNB_FOURONE7_R10M_RUNBOOK_ID,
@@ -5355,6 +5390,25 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
     };
   }
 
+  if (isMlgIoltaWfAchResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      movementExecuted: result.movementExecuted,
+      bankInstructionSent: result.bankInstructionSent,
+      executionStatus: result.executionStatus,
+      paymentId: result.paymentId,
+      traceNumber: result.traceNumber,
+      bankStatus: result.bankStatus,
+      // Submission is not finality: ACH returns can arrive for five business days.
+      creditFinal: result.creditFinal,
+      returnWindowDays: result.returnWindowDays,
+    };
+  }
+
   if (isFnbFourOne7R10mResult(result)) {
     return {
       status: result.status,
@@ -7093,32 +7147,6 @@ function createMcpServer(): McpServer {
     destructiveHint: true,
     idempotentHint: false,
     openWorldHint: true,
-  },
-  {
-    runbookId: MLG_IOLTA_WF_ACH_RUNBOOK_ID,
-    title: 'Wells Fargo ACH to Media Law Group IOLTA at Wells Fargo, USD 777,777.77',
-    registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MLG_IOLTA_WF_ONUS_ACH_USD777777', false),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    verificationOnly: false,
-    executionPath: 'wells-fargo-ach-vault-to-account',
-    requiredParams: [
-      'sourceVaultId', 'sourceAccountId', 'orderingCustomer',
-      'beneficiaryVaultId', 'beneficiaryName', 'beneficiaryAccountNumber',
-      'beneficiaryRoutingNumber', 'amount', 'currency', 'reference',
-      'settlementSpeed', 'clearedFundsAttested', 'complianceCleared',
-      'executionIntentObject',
-    ],
-    movesMoney: true,
-    setsCustomerVisible: true,
-    directExecutionSupported: true,
-    risk: 'CRITICAL',
-    specPath: 'config/runbooks/rb-mlg-iolta-wf-onus-ach-usd777777-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'On-us ACH: both accounts are at Wells Fargo. This DOES submit a bank instruction, via api/wells-fargo-ach/vault-to-account, which escrows the amount before calling Wells Fargo and releases the escrow if the bank rejects. settlementSpeed is pinned to STANDARD because that is what the runbook approves; at USD 777,777.77 the amount is under the NACHA same-day cap of USD 1,000,000, so SAME_DAY is eligible but not selected, and the API model default of SAME_DAY is refused. Beneficiary ACH routing is 125008547 (Wells Fargo Direct Deposit and Electronic Payments); 121000248 is its domestic wire routing and is refused on this rail. Every identifier returned is bank-issued; locally-generated WF-PAY-/WF-TRC-/ACH- patterns are rejected, and a success response missing paymentId, traceNumber, escrowId, status or operationKoreId fails closed. A non-2xx is UNKNOWN and is never auto-retried. Submission is not finality: ACH returns can arrive for five business days. Signed approval, exact confirmation, PNR Armed, and kill-switch-clear gates remain mandatory.',
   },
   async ({ runbookId, parameters, confirmationPhrase, correlationId, severity, approvalEnvelope }: { runbookId: string; parameters: Record<string, unknown>; confirmationPhrase: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; approvalEnvelope: ApprovalEnvelope }) => {
     const corrId = correlationId ?? approvalEnvelope.correlationId;
@@ -9777,6 +9805,11 @@ function createMcpServer(): McpServer {
       // Tier-2 execution. All signed-approval, nonce, exact-confirmation, PNR,
       // and kill-switch gates above have passed before mTLS/OAuth submission.
       result = await executeBofAPrologisH2H({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === MLG_IOLTA_WF_ACH_RUNBOOK_ID) {
+      result = await executeMlgIoltaWfAch({
         parameters,
         correlationId: corrId,
       });
