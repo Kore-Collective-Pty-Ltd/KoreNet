@@ -27,8 +27,11 @@ securityPolicy:
 image:
   repository: korenetsacr.azurecr.io/banking-portal
   pullPolicy: Always
-  tag: 20260524-bff-full
-  digest: "sha256:3b40a5ef02e0e8c521c0e03384e0de7597e23692e34ac9cb9e1e96c385584769"
+  # Built from services/banking-portal/ current source. The previous digest
+  # predated the startup guard rework and crash-looped on a required env var
+  # that current source no longer asks for.
+  tag: required-env-sync-20260906
+  digest: "sha256:896a09a8358c82c9404be1d8045ef85c56d590c3e917f108bdec2656ab252703"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
