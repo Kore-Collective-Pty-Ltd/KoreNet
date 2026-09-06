@@ -127,6 +127,7 @@ jobs:
       - name: Get AKS credentials
         run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
       - name: Apply manifests (first-deploy safe)
+        id: apply
         env:
           KEYVAULT_NAME: ${{ vars.KEYVAULT_NAME }}
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
@@ -146,7 +147,7 @@ jobs:
           kubectl rollout status deployment/omega20-obs-coverage-intelligence -n default --timeout=180s
           kubectl rollout status deployment/mcp-obs-coverage-intelligence -n default --timeout=180s
       - name: Rollback on failure
-        if: failure()
+        if: failure() && steps.apply.outcome == 'success'
         run: |
           kubectl rollout undo deployment/omega20-obs-coverage-intelligence -n default || true
           kubectl rollout undo deployment/mcp-obs-coverage-intelligence -n default || true
