@@ -1,6 +1,6 @@
 # Implementation prompts
 
-_Generated 2026-09-05T22:02:58Z._
+_Generated 2026-09-06T12:13:54Z._
 
 One repository-specific implementation prompt per open P0, P1 and P2 gap (48 prompts). Each is scoped to this codebase — no generic instructions.
 
@@ -38,7 +38,7 @@ One repository-specific implementation prompt per open P0, P1 and P2 gap (48 pro
 | G-P1-009 — Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows | P1 | 4 | ENGINEERING | [G-P1-009.md](implementation-prompts/G-P1-009.md) |
 | G-P1-010 — HSM signing path is provisioned as IaC but never applied or wired | P1 | 3 | OPERATOR | [G-P1-010.md](implementation-prompts/G-P1-010.md) |
 | G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | P1 | 4 | ENGINEERING | [G-P1-011.md](implementation-prompts/G-P1-011.md) |
-| G-P1-012 — Duplicate component identities across the tree (20 name-collision groups) | P1 | 4 | ENGINEERING | [G-P1-012.md](implementation-prompts/G-P1-012.md) |
+| G-P1-012 — Duplicate component identities across the tree (8 name-collision groups) | P1 | 4 | ENGINEERING | [G-P1-012.md](implementation-prompts/G-P1-012.md) |
 | G-P1-013 — Three services have zero implementation behind live public hostnames | P1 | 3 | HUMAN | [G-P1-013.md](implementation-prompts/G-P1-013.md) |
 | G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | P1 | 4 | ENGINEERING | [G-P1-014.md](implementation-prompts/G-P1-014.md) |
 | G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | P1 | 6 | ENGINEERING | [G-P1-015.md](implementation-prompts/G-P1-015.md) |
