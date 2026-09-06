@@ -2061,7 +2061,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>()
         return handler;
     });
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankApiService, KoreNet.API.Services.StandardBankApiService>();
-builder.Services.AddSingleton<KoreNet.API.Services.IStandardBankIso20022AckStore, KoreNet.API.Services.StandardBankIso20022AckStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.IStandardBankIso20022AckStore, KoreNet.API.Services.StandardBankIso20022LedgerAckStore>();
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankIso20022OrchestrationService, KoreNet.API.Services.StandardBankIso20022OrchestrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.StandardBankApiService>()
     .ConfigurePrimaryHttpMessageHandler(sp =>
@@ -2257,7 +2257,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>()
         return handler;
     });
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankApiService, KoreNet.API.Services.StandardBankApiService>();
-builder.Services.AddSingleton<KoreNet.API.Services.IStandardBankIso20022AckStore, KoreNet.API.Services.StandardBankIso20022AckStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.IStandardBankIso20022AckStore, KoreNet.API.Services.StandardBankIso20022LedgerAckStore>();
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankIso20022OrchestrationService, KoreNet.API.Services.StandardBankIso20022OrchestrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.StandardBankApiService>()
     .ConfigurePrimaryHttpMessageHandler(sp =>
