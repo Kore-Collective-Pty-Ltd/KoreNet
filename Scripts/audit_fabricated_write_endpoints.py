@@ -18,7 +18,8 @@ SCAN_DIRS = ["services", "api", "apps", "portals"]
 
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 SUCCESS_TOKENS = re.compile(
-    r"\b(EXECUTED|ACCEPTED|ISSUED|COMPLETED|SUCCESS|SETTLED|CONFIRMED|APPROVED|SENT|CREATED|INITIATED)\b"
+    r"\b(EXECUTED|ACCEPTED|ISSUED|COMPLETED|SUCCESS|SETTLED|CONFIRMED|APPROVED|SENT|CREATED|INITIATED"
+    r"|RECONCILED|MATCHED|ANCHORED|POSTED|RELEASED|DELIVERED|CLEARED|VALIDATED|AUTHORIZED|FUNDED)\b"
 )
 FABRICATION = re.compile(r"\b(os\.urandom|uuid4\(\)|random\.|secrets\.token)")
 
@@ -32,6 +33,15 @@ INERT_CALLS = {
     # Request-body accessors: reading input is not doing work.
     "get_json", "get_data", "json", "dumps", "loads", "model_dump", "dict_",
     "replace", "split", "startswith", "endswith", "title", "capitalize",
+    # Local computation. Hashing a request and returning the digest as a
+    # "signature" is fabrication, not work, so these must not count as a call.
+    "sha256", "sha1", "sha512", "md5", "blake2b", "new", "digest", "hexdigest",
+    "encode", "decode", "b64encode", "b64decode", "hmac", "compare_digest",
+    "uuid1", "uuid5", "randint", "choice", "random", "uniform", "sample", "shuffle",
+    "time", "monotonic", "strftime", "strptime", "fromisoformat", "timedelta",
+    "items", "keys", "values", "update", "pop", "copy", "extend", "count", "index",
+    "set", "tuple", "type", "repr", "ord", "chr", "map", "filter", "reversed",
+    "Decimal", "ljust", "rjust", "zfill", "lstrip", "rstrip", "splitlines",
 }
 
 
