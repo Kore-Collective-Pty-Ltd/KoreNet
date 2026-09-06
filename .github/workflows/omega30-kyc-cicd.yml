@@ -139,6 +139,7 @@ jobs:
             < deploy/omega30/kyc-intelligence/k8s.yaml | kubectl apply -f -
           kubectl apply -f deploy/omega30/kyc-intelligence/ingress.yaml
       - name: Roll out new images
+        id: apply
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"
           kubectl set image deployment/omega30-kyc-intelligence \
@@ -150,7 +151,7 @@ jobs:
           kubectl rollout status deployment/omega30-kyc-intelligence -n default --timeout=180s
           kubectl rollout status deployment/mcp-kyc-intelligence -n default --timeout=180s
       - name: Rollback on failure
-        if: failure()
+        if: failure() && steps.apply.outcome == 'success'
         run: |
           kubectl rollout undo deployment/omega30-kyc-intelligence -n default || true
           kubectl rollout undo deployment/mcp-kyc-intelligence -n default || true
