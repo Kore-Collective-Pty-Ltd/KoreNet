@@ -2,7 +2,7 @@
 
 Which gaps can be worked simultaneously, and which must not be
 
-**Generated:** 2026-09-05T22:02:58Z  
+**Generated:** 2026-09-06T12:13:54Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -99,7 +99,7 @@ Make the platform operable and recoverable. Depends on Wave 0 because you cannot
 | G-P1-007 — Go-live readiness registry drifts from reality and produces false REDs and false GREENs | P1 | REPAIR | MEDIUM | G-P1-006 | - | ENGINEERING |
 | G-P1-009 — Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows | P1 | EXTEND | MEDIUM | G-P0-009 | - | ENGINEERING |
 | G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | P1 | EXTEND | VERY_HIGH | - | G-P2-008 | ENGINEERING |
-| G-P1-012 — Duplicate component identities across the tree (20 name-collision groups) | P1 | MIGRATE | MEDIUM | - | - | ENGINEERING |
+| G-P1-012 — Duplicate component identities across the tree (8 name-collision groups) | P1 | MIGRATE | MEDIUM | - | - | ENGINEERING |
 | G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | P1 | CREATE | HIGH | - | - | ENGINEERING |
 | G-P2-003 — Only 94 of 730 components carry a README | P2 | EXTEND | MEDIUM | - | - | ENGINEERING |
 | G-P2-010 — CRM is an independent data island with only a narrow push linkage | P2 | INTEGRATE | MEDIUM | G-P0-009 | - | ENGINEERING |
