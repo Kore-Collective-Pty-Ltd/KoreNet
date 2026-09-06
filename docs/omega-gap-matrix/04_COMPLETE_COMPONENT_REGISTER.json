@@ -1,5 +1,5 @@
 {
-  "generated": "2026-09-06T12:13:54Z",
+  "generated": "2026-09-06T15:52:15Z",
   "scanScope": "first-party component directories (repo root + services/Tools/apps/portals/src/modules/charts/clients/cmd)",
   "componentCount": 726,
   "statusVocabulary": {
@@ -3333,13 +3333,13 @@
       "primaryFamilyName": "KORENET",
       "language": "csharp",
       "languages": {
-        "csharp": 22
+        "csharp": 23
       },
       "buildManifests": {
         "csproj": 1
       },
-      "sourceFiles": 22,
-      "testFiles": 22,
+      "sourceFiles": 23,
+      "testFiles": 23,
       "hasTests": true,
       "hasDockerfile": false,
       "hasHelmChart": false,
@@ -5724,14 +5724,14 @@
       "primaryFamilyName": "KORENET",
       "language": "python",
       "languages": {
-        "python": 825,
+        "python": 826,
         "javascript": 2,
         "sql": 10
       },
       "buildManifests": {
         "requirements.txt": 1
       },
-      "sourceFiles": 837,
+      "sourceFiles": 838,
       "testFiles": 5,
       "hasTests": true,
       "hasDockerfile": false,
