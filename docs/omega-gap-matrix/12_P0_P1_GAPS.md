@@ -2,7 +2,7 @@
 
 Every gap that blocks PRODUCTION or below, in full
 
-**Generated:** 2026-09-05T22:02:58Z  
+**Generated:** 2026-09-06T12:13:54Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -50,7 +50,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | G-P1-009 — Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows | **P1** | PARTIAL | 4 | EXTEND | ENGINEERING |
 | G-P1-010 — HSM signing path is provisioned as IaC but never applied or wired | **P1** | OPEN | 3 | EXTEND | OPERATOR |
 | G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | **P1** | OPEN | 4 | EXTEND | ENGINEERING |
-| G-P1-012 — Duplicate component identities across the tree (20 name-collision groups) | **P1** | OPEN | 4 | MIGRATE | ENGINEERING |
+| G-P1-012 — Duplicate component identities across the tree (8 name-collision groups) | **P1** | OPEN | 4 | MIGRATE | ENGINEERING |
 | G-P1-013 — Three services have zero implementation behind live public hostnames | **P1** | OPEN | 3 | DEPRECATE | HUMAN |
 | G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | **P1** | OPEN | 4 | CREATE | ENGINEERING |
 | G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | **P1** | OPEN | 6 | CREATE | ENGINEERING |
@@ -1066,7 +1066,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - Every component on a money or authorization path has tests and a CI reference
 - Coverage gate enforced for that subset, not globally
 
-### G-P1-012 — Duplicate component identities across the tree (20 name-collision groups)
+### G-P1-012 — Duplicate component identities across the tree (8 name-collision groups)
 
 | | |
 |---|---|
@@ -1080,15 +1080,16 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | MEDIUM |
 | Closable by | ENGINEERING |
 
-**Claim.** Discovery found 20 groups where the same canonical component name resolves to more than one directory, affecting 40 components.
+**Claim.** Discovery found 8 groups where the same canonical component name resolves to more than one directory carrying source, affecting 16 components. The original count of 20 included 12 source-less directories holding only a Dockerfile, named after the module they package; those are packaging, not a rival implementation, and no longer register as a competing identity. In six of the eight the shadow copy is measurably dead: src/infrastructure, src/core, src/KoreNet.Data, src/KoreNet.Config, src/KoreNet.Persistence.Postgres and src/services each carry zero .csproj references and have not changed since 2026-07-17, while their live counterparts carry up to 109 references and are still being modified. src/KoreNet.Config and src/KoreNet.Persistence.Postgres are in KoreNet.Solution.sln yet referenced by nothing, so they build and can silently diverge from the copy actually in use.
 
 **Evidence.**
 
-- Scripts/omega_gap_matrix/discovery.json — duplicateNameGroups=20 (generated 2026-09-05)
+- Scripts/omega_gap_matrix/discovery.json — duplicateNameGroups=8 (regenerated after the fix)
+- Scripts/omega_gap_matrix/discover.py — only source-bearing directories compete for an identity
 
 **Impact.** Ambiguous ownership. A fix applied to one copy silently leaves the other in place, which is the same mechanism that produced the split-brain deployment topology.
 
-**Remediation risk.** Never duplicate KoreID, Sentinel, KoreChain, KoreVault or KoreRouter to work around an incomplete implementation; extend the existing one.
+**Remediation risk.** Never duplicate KoreID, Sentinel, KoreChain, KoreVault or KoreRouter to work around an incomplete implementation; extend the existing one. Removing a shadow copy deletes tracked content, so confirm the reference counts per pair before acting rather than trusting the direction here.
 
 **Done when.**
 
