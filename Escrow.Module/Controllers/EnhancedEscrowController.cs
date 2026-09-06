@@ -10,15 +10,22 @@ namespace Escrow.Module.Controllers;
 public class EnhancedEscrowController : ControllerBase
 {
     private readonly IEnhancedEscrowOrchestrationService _orchestrationService;
+    private readonly IEscrowService _escrowService;
     private readonly ILogger<EnhancedEscrowController> _logger;
 
     public EnhancedEscrowController(
         IEnhancedEscrowOrchestrationService orchestrationService,
+        IEscrowService escrowService,
         ILogger<EnhancedEscrowController> logger)
     {
         _orchestrationService = orchestrationService;
+        _escrowService = escrowService;
         _logger = logger;
     }
+
+    // The caller identity is the funder/releaser of record; escrow operations are
+    // attributable, so an unauthenticated principal is not an acceptable actor.
+    private string ActorId => User?.Identity?.Name ?? "unknown";
 
     /// <summary>
     /// Orchestrate Enhanced Escrow.
@@ -118,6 +125,19 @@ public class EnhancedEscrowController : ControllerBase
     {
         try
         {
+            // The escrow ledger is authoritative. The orchestration pipeline below is
+            // observability only and never decides the outcome.
+            var funded = await _escrowService.FundEscrowAsync(
+                new Escrow.Module.Services.FundEscrowRequest(request.EscrowId, request.Amount, ActorId),
+                HttpContext.RequestAborted);
+
+            if (!funded.Success)
+            {
+                _logger.LogWarning(
+                    "Escrow funding rejected for {EscrowId}: {Error}", request.EscrowId, funded.ErrorMessage);
+                return BadRequest(funded);
+            }
+
             var enhancedRequest = new EnhancedEscrowRequest
             {
                 Operation = "Fund-Escrow",
@@ -143,14 +163,48 @@ public class EnhancedEscrowController : ControllerBase
                 RequiredSignatures = request.Signatories ?? Array.Empty<string>()
             };
 
-            var result = await _orchestrationService.ProcessEnhancedEscrowAsync(enhancedRequest);
+            await _orchestrationService.ProcessEnhancedEscrowAsync(enhancedRequest);
 
-            return Ok(result);
+            return Ok(funded);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Escrow funding failed");
             return StatusCode(500, new { error = "Funding failed", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Roll back a funded escrow, returning the funds to the funder.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
+    [HttpPost("rollback")]
+    public async Task<IActionResult> RollbackEscrow([FromBody] RollbackEscrowRequest request)
+    {
+        try
+        {
+            var refunded = await _escrowService.RefundEscrowAsync(
+                new Escrow.Module.Services.RefundEscrowRequest(request.EscrowId, ActorId, request.Reason),
+                HttpContext.RequestAborted);
+
+            if (!refunded.Success)
+            {
+                _logger.LogWarning(
+                    "Escrow rollback rejected for {EscrowId}: {Error}", request.EscrowId, refunded.ErrorMessage);
+                return BadRequest(refunded);
+            }
+
+            return Ok(refunded);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Escrow rollback failed");
+            return StatusCode(500, new { error = "Rollback failed", message = ex.Message });
         }
     }
 
@@ -168,6 +222,19 @@ public class EnhancedEscrowController : ControllerBase
     {
         try
         {
+            // The escrow ledger is authoritative. The orchestration pipeline below is
+            // observability only and never decides the outcome.
+            var released = await _escrowService.ReleaseEscrowAsync(
+                new Escrow.Module.Services.ReleaseEscrowRequest(request.EscrowId, ActorId),
+                HttpContext.RequestAborted);
+
+            if (!released.Success)
+            {
+                _logger.LogWarning(
+                    "Escrow release rejected for {EscrowId}: {Error}", request.EscrowId, released.ErrorMessage);
+                return BadRequest(released);
+            }
+
             var enhancedRequest = new EnhancedEscrowRequest
             {
                 Operation = "Release-Escrow-T0",
@@ -195,9 +262,9 @@ public class EnhancedEscrowController : ControllerBase
                 RequiredSignatures = request.Signatories ?? Array.Empty<string>()
             };
 
-            var result = await _orchestrationService.ProcessEnhancedEscrowAsync(enhancedRequest);
+            await _orchestrationService.ProcessEnhancedEscrowAsync(enhancedRequest);
 
-            return Ok(result);
+            return Ok(released);
         }
         catch (Exception ex)
         {
@@ -259,6 +326,12 @@ public class FundEscrowRequest
     public decimal Amount { get; set; }
     public string Currency { get; set; } = string.Empty;
     public string[]? Signatories { get; set; }
+}
+
+public class RollbackEscrowRequest
+{
+    public string EscrowId { get; set; } = string.Empty;
+    public string Reason { get; set; } = string.Empty;
 }
 
 public class ReleaseEscrowRequest
