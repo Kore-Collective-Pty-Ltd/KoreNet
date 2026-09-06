@@ -135,6 +135,7 @@ jobs:
           kubectl apply --dry-run=server -f "$rendered_manifest"
           kubectl apply -f "$rendered_manifest"
       - name: Roll out new images
+        id: apply
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"
           kubectl set image deployment/omega20-carbon-intelligence \
@@ -146,7 +147,7 @@ jobs:
           kubectl rollout status deployment/omega20-carbon-intelligence -n default --timeout=180s
           kubectl rollout status deployment/mcp-carbon-intelligence -n default --timeout=180s
       - name: Rollback on failure
-        if: failure()
+        if: failure() && steps.apply.outcome == 'success'
         run: |
           kubectl rollout undo deployment/omega20-carbon-intelligence -n default || true
           kubectl rollout undo deployment/mcp-carbon-intelligence -n default || true
