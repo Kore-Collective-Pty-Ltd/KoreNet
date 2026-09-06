@@ -2,7 +2,7 @@
 
 Which gaps can be worked simultaneously, and which must not be
 
-**Generated:** 2026-09-06T12:13:54Z  
+**Generated:** 2026-09-06T15:52:15Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -37,7 +37,7 @@ Stop the system asserting things that are not true. Nothing here waits on anythi
 | Gap | Sev | Mode | Complexity | Blocked by | Blocks | Closable by |
 |---|---|---|---|---|---|---|
 | G-P0-003 — 50 live workloads serve a fabricated HTTP 200 health response on every path | P0 | REPAIR | HIGH | - | G-P0-004, G-P1-003, G-P1-013 | ENGINEERING |
-| G-P0-004 — jpm-callback.korenet.cloud acknowledges and discards inbound bank callbacks | P0 | REPAIR | MEDIUM | G-P0-003 | - | ENGINEERING |
+| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | P0 | BUILD | MEDIUM | G-P0-003 | - | ENGINEERING |
 | G-P0-014 — Tenant welcome packs with credentials were downloadable without authentication | P0 | REPAIR | MEDIUM | - | - | HUMAN |
 | G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | P0 | REPAIR | MEDIUM | - | - | ENGINEERING |
 | G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository | P0 | REPAIR | MEDIUM | - | G-P3-001 | HUMAN |
