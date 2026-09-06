@@ -90,6 +90,7 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-treasury-ops/service.yaml
           kubectl apply -f deploy/k8s/mcp-treasury-ops/deployment.yaml
       - name: Roll out new image
+        id: apply
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"
           kubectl set image deployment/mcp-treasury-ops \
@@ -97,5 +98,5 @@ jobs:
       - name: Wait for rollout (health gate)
         run: kubectl rollout status deployment/mcp-treasury-ops -n "$NAMESPACE" --timeout=180s
       - name: Rollback on failure
-        if: failure()
+        if: failure() && steps.apply.outcome == 'success'
         run: kubectl rollout undo deployment/mcp-treasury-ops -n "$NAMESPACE" || true
