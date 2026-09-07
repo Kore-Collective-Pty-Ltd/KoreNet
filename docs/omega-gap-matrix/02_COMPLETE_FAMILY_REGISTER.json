@@ -1,5 +1,5 @@
 {
-  "generated": "2026-09-07T01:11:40Z",
+  "generated": "2026-09-07T01:58:39Z",
   "familyCount": 100,
   "note": "ownershipStatus OWNED means at least one component directory maps to the family. UNOWNED_EMBEDDED means no component owns it but source code references it \u2014 the capability exists without a home. No family in this estate is fully absent.",
   "families": [
@@ -56,8 +56,8 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 12,
       "scores": {
-        "FUNCTIONAL": 58.0,
-        "INTEGRATION": 46.3,
+        "FUNCTIONAL": 68.3,
+        "INTEGRATION": 47.0,
         "SECURITY": 35.0,
         "DATA": 55.0,
         "OPERATIONS": 25.7,
@@ -152,7 +152,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 11,
       "scores": {
-        "FUNCTIONAL": 68.6,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 71.4,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -234,7 +234,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 11,
       "scores": {
-        "FUNCTIONAL": 69.4,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 62.5,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -274,7 +274,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 11,
       "scores": {
-        "FUNCTIONAL": 58.4,
+        "FUNCTIONAL": 69.6,
         "INTEGRATION": 73.9,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -313,7 +313,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 13,
       "scores": {
-        "FUNCTIONAL": 52.5,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 80.0,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -350,7 +350,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 13,
       "scores": {
-        "FUNCTIONAL": 52.5,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 80.0,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -809,7 +809,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 14,
       "scores": {
-        "FUNCTIONAL": 28.7,
+        "FUNCTIONAL": 30.0,
         "INTEGRATION": 61.3,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -1462,7 +1462,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 14,
       "scores": {
-        "FUNCTIONAL": 30.0,
+        "FUNCTIONAL": 22.0,
         "INTEGRATION": 95.6,
         "SECURITY": 62.0,
         "DATA": 33.0,
@@ -1502,7 +1502,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 12,
       "scores": {
-        "FUNCTIONAL": 71.5,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 67.4,
         "SECURITY": 62.0,
         "DATA": 5.0,
@@ -1990,7 +1990,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 11,
       "scores": {
-        "FUNCTIONAL": 62.1,
+        "FUNCTIONAL": 69.6,
         "INTEGRATION": 58.9,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -2029,7 +2029,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 11,
       "scores": {
-        "FUNCTIONAL": 59.2,
+        "FUNCTIONAL": 69.6,
         "INTEGRATION": 68.2,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -2194,7 +2194,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 12,
       "scores": {
-        "FUNCTIONAL": 71.8,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 64.2,
         "SECURITY": 62.0,
         "DATA": 19.2,
@@ -2318,7 +2318,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 14,
       "scores": {
-        "FUNCTIONAL": 21.0,
+        "FUNCTIONAL": 30.0,
         "INTEGRATION": 83.0,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -2361,7 +2361,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 14,
       "scores": {
-        "FUNCTIONAL": 28.1,
+        "FUNCTIONAL": 30.0,
         "INTEGRATION": 40.9,
         "SECURITY": 35.0,
         "DATA": 10.0,
@@ -2412,7 +2412,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 14,
       "scores": {
-        "FUNCTIONAL": 21.8,
+        "FUNCTIONAL": 24.5,
         "INTEGRATION": 45.6,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -2578,7 +2578,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 12,
       "scores": {
-        "FUNCTIONAL": 60.0,
+        "FUNCTIONAL": 61.8,
         "INTEGRATION": 23.1,
         "SECURITY": 62.0,
         "DATA": 21.2,
@@ -2837,7 +2837,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 12,
       "scores": {
-        "FUNCTIONAL": 67.5,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 63.9,
         "SECURITY": 7.0,
         "DATA": 55.0,
@@ -2927,7 +2927,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 12,
       "scores": {
-        "FUNCTIONAL": 71.3,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 49.0,
         "SECURITY": 7.0,
         "DATA": 55.0,
@@ -3108,7 +3108,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 13,
       "scores": {
-        "FUNCTIONAL": 69.6,
+        "FUNCTIONAL": 73.2,
         "INTEGRATION": 79.2,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -3155,7 +3155,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 13,
       "scores": {
-        "FUNCTIONAL": 57.0,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 81.6,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -3702,7 +3702,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 12,
       "scores": {
-        "FUNCTIONAL": 68.3,
+        "FUNCTIONAL": 71.4,
         "INTEGRATION": 53.9,
         "SECURITY": 35.0,
         "DATA": 55.0,
@@ -3744,7 +3744,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 12,
       "scores": {
-        "FUNCTIONAL": 69.3,
+        "FUNCTIONAL": 73.1,
         "INTEGRATION": 41.1,
         "SECURITY": 62.0,
         "DATA": 5.0,
@@ -3843,7 +3843,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 11,
       "scores": {
-        "FUNCTIONAL": 63.8,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 87.4,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -3886,7 +3886,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 14,
       "scores": {
-        "FUNCTIONAL": 26.9,
+        "FUNCTIONAL": 29.6,
         "INTEGRATION": 77.4,
         "SECURITY": 35.0,
         "DATA": 46.0,
@@ -3976,7 +3976,7 @@
       "targetTierName": "TIER 14 OMEGA FINAL",
       "gapToOmegaFinal": 13,
       "scores": {
-        "FUNCTIONAL": 69.4,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 50.6,
         "SECURITY": 62.0,
         "DATA": 55.0,
