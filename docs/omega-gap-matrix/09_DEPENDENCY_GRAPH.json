@@ -1,10 +1,16 @@
 {
-  "generated": "2026-09-06T15:52:15Z",
+  "generated": "2026-09-07T00:58:38Z",
   "note": "Two graphs. remediation: gap -> gap ordering constraints. family: families that share at least one component and therefore cannot be changed independently.",
   "remediationEdges": [
     {
       "from": "G-P0-003",
       "to": "G-P0-004",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P0-007",
+      "to": "G-P0-006",
       "type": "BLOCKS",
       "layer": "remediation"
     },

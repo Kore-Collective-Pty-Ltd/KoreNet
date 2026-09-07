@@ -2,7 +2,7 @@
 
 Shortest defensible path from the current state to OMEGA FINAL
 
-**Generated:** 2026-09-06T15:52:15Z  
+**Generated:** 2026-09-07T00:58:38Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -108,7 +108,7 @@ The shortest ordering that respects the blocking dependencies in
 | 15 | G-P1-017 — Kubernetes secret projection rides an over-privileged shared identity | P1 | 1 | caps affected families at TIER 5 SOVEREIGN |
 | 16 | G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written | P0 | 2 | caps affected families at TIER 3 INTEGRATED |
 | 17 | G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled | P0 | 2 | caps affected families at TIER 2 CORE |
-| 18 | G-P0-007 — No statement table exists — nothing has ever been reconciled against a bank statement | P0 | 2 | caps affected families at TIER 2 CORE |
+| 18 | G-P0-007 — The bank-statement store exists and is well modelled, but no bank channel has ever fed it | P0 | 2 | caps affected families at TIER 2 CORE |
 | 19 | G-P0-008 — Internal vault balances (USD 3.77 quadrillion) are presented alongside bank state | P0 | 2 | caps affected families at TIER 2 CORE |
 | 20 | G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores) | P0 | 2 | caps affected families at TIER 2 CORE |
 | 21 | G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers | P1 | 2 | caps affected families at TIER 4 PRODUCTION |
