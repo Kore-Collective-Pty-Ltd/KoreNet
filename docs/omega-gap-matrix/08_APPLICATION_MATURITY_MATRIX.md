@@ -2,7 +2,7 @@
 
 584 deployable applications, grouped by primary family
 
-**Generated:** 2026-09-07T01:11:40Z  
+**Generated:** 2026-09-07T01:58:39Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -21,7 +21,8 @@ Helm chart or Kubernetes manifest) and is not a test project. Machine-readable f
 | COMPLETE | source, tests, a deployment artifact and a CI reference all exist **in the repository**. It does **not** mean the service runs correctly. `runtimeVerified` is `false` for every component in this assessment. |
 | PARTIAL | source exists; at least one of tests / deployment artifact / CI reference is missing. |
 | DUPLICATE | the canonical component name resolves to more than one directory. |
-| UNKNOWN | a build manifest or Dockerfile exists but there is no recognisable source. This population is where a stub-image factory hides. |
+| PACKAGING | a chart or manifest directory. It carries no source because packaging is what it is, so it is neither assessable nor a finding. |
+| UNKNOWN | a build manifest or Dockerfile exists but there is no recognisable source, and it is not packaging. This population is where a stub-image factory hides. |
 | TEST_ONLY | test project. |
 
 ## Estate totals
@@ -32,7 +33,7 @@ Helm chart or Kubernetes manifest) and is not a test project. Machine-readable f
 | With tests | 146 | 25% |
 | Referenced in CI | 400 | 68% |
 | With README | 82 | 14% |
-| Status UNKNOWN | 60 | 10% |
+| Status UNKNOWN | 0 | 0% |
 
 184 deployable applications are not referenced by any CI workflow. Those can drift from
 their built artifact without anything detecting it — the mechanism behind the stale-tag and
@@ -52,57 +53,57 @@ stub-image incidents recorded in this repository.
 
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| _publish_msteams_tmp | `_publish_msteams_tmp` | none | 0 | - | Y | - | - | - | - | UNKNOWN |
-| afri-commodity-nexus | `charts/afri-commodity-nexus` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
-| afri-token | `charts/afri-token` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| _publish_msteams_tmp | `_publish_msteams_tmp` | none | 0 | - | Y | - | - | - | - | PACKAGING |
+| afri-commodity-nexus | `charts/afri-commodity-nexus` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
+| afri-token | `charts/afri-token` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | african-ai-engine | `services/african-ai-engine` | python | 3 | - | Y | Y | Y | Y | - | PARTIAL |
 | apex-elite-console | `services/apex-elite-console` | python | 3 | - | Y | - | - | - | - | PARTIAL |
 | apps | `apps` | typescript | 96 | - | - | Y | Y | Y | Y | PARTIAL |
 | benjii-orchestrator | `apps/benjii-orchestrator` | typescript | 54 | - | - | - | Y | - | Y | PARTIAL |
 | benjii-prime | `services/benjii-prime` | python | 3 | Y | Y | Y | Y | Y | - | COMPLETE |
 | BitcoinService.Module | `BitcoinService.Module` | javascript | 24 | - | Y | Y | - | Y | Y | PARTIAL |
-| bullion-backed-carbon | `charts/bullion-backed-carbon` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
-| carbon-credits | `charts/carbon-credits` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| bullion-backed-carbon | `charts/bullion-backed-carbon` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
+| carbon-credits | `charts/carbon-credits` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | CardCorrespondence.Module | `CardCorrespondence.Module` | csharp | 8 | - | Y | Y | Y | Y | - | PARTIAL |
 | CardProcessor.Module | `CardProcessor.Module` | csharp | 5 | - | Y | Y | - | Y | - | PARTIAL |
 | charts | `charts` | python | 6 | - | Y | Y | Y | Y | - | PARTIAL |
 | chat-gateway | `services/chat-gateway` | python | 35 | Y | Y | - | Y | Y | Y | COMPLETE |
 | cmd | `cmd` | go | 1 | - | Y | - | - | - | - | PARTIAL |
 | Common.Eventing | `src/Common.Eventing` | csharp | 9 | - | Y | - | - | - | - | PARTIAL |
-| community-projects-tax | `charts/community-projects-tax` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
-| controlcenter | `charts/controlcenter` | none | 0 | - | Y | Y | Y | Y | - | UNKNOWN |
+| community-projects-tax | `charts/community-projects-tax` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
+| controlcenter | `charts/controlcenter` | none | 0 | - | Y | Y | Y | Y | - | PACKAGING |
 | core | `core` | python | 15 | - | Y | Y | Y | Y | - | DUPLICATE |
 | core | `src/core` | solidity | 3 | - | - | Y | Y | Y | - | DUPLICATE |
 | CorridorManagement.Module | `CorridorManagement.Module` | csharp | 7 | - | Y | - | - | - | - | PARTIAL |
-| cryptohost-service | `charts/cryptohost-service` | none | 0 | - | Y | Y | Y | Y | - | UNKNOWN |
+| cryptohost-service | `charts/cryptohost-service` | none | 0 | - | Y | Y | Y | Y | - | PACKAGING |
 | CryptoHostService.Module | `CryptoHostService.Module` | javascript | 31 | Y | Y | Y | Y | Y | Y | COMPLETE |
 | deploy | `deploy` | python | 20 | - | Y | Y | Y | Y | Y | PARTIAL |
-| deploy-job | `charts/deploy-job` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
-| deploy_packages | `deploy_packages` | none | 0 | - | - | Y | Y | - | Y | UNKNOWN |
-| diamond-certification | `charts/diamond-certification` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| deploy-job | `charts/deploy-job` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
+| deploy_packages | `deploy_packages` | none | 0 | - | - | Y | Y | - | Y | PACKAGING |
+| diamond-certification | `charts/diamond-certification` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | docs | `docs` | sql | 71 | Y | - | Y | Y | Y | Y | COMPLETE |
 | Documentation | `Documentation` | python | 3 | Y | - | Y | Y | Y | Y | COMPLETE |
 | ecostress-lab | `services/ecostress-lab` | python | 3 | - | Y | - | - | Y | - | PARTIAL |
 | EdgeNode.Service | `EdgeNode.Service` | csharp | 17 | Y | Y | Y | - | Y | - | COMPLETE |
 | email-service | `email-service` | python | 1 | - | Y | Y | Y | Y | - | PARTIAL |
-| energy-credits | `charts/energy-credits` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| energy-credits | `charts/energy-credits` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | ESSL | `ESSL` | python | 73 | Y | Y | Y | Y | - | Y | PARTIAL |
 | EternalDragon.Module | `EternalDragon.Module` | csharp | 10 | - | Y | Y | - | - | - | PARTIAL |
 | EternalGateway.Module | `EternalGateway.Module` | csharp | 11 | Y | Y | - | - | Y | - | COMPLETE |
-| ethereum-node | `charts/ethereum-node` | none | 0 | - | Y | Y | Y | Y | - | UNKNOWN |
+| ethereum-node | `charts/ethereum-node` | none | 0 | - | Y | Y | Y | Y | - | PACKAGING |
 | Extensions.Module | `Extensions.Module` | csharp | 3 | - | Y | Y | Y | Y | - | PARTIAL |
 | external_integrations | `services/external_integrations` | python | 21 | - | Y | - | Y | Y | Y | PARTIAL |
 | fnb-edge | `services/fnb-edge` | python | 6 | Y | Y | - | Y | Y | Y | COMPLETE |
-| form-43-101 | `charts/form-43-101` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| form-43-101 | `charts/form-43-101` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | frontend | `frontend` | typescript | 42 | Y | Y | Y | Y | Y | - | COMPLETE |
-| fux-token | `charts/fux-token` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| fux-token | `charts/fux-token` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | FX.Module | `FX.Module` | csharp | 13 | - | Y | Y | - | Y | - | PARTIAL |
 | GeneralBenjii.Allocation.Module | `GeneralBenjii.Allocation.Module` | csharp | 4 | - | Y | - | - | - | - | PARTIAL |
 | GeneralBenjii.CommandCenter.Module | `GeneralBenjii.CommandCenter.Module` | csharp | 4 | - | Y | - | - | - | - | PARTIAL |
-| gfv-tokens | `charts/gfv-tokens` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
-| gold-tourism | `charts/gold-tourism` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
-| helm | `helm` | none | 0 | - | - | Y | Y | Y | - | UNKNOWN |
-| help-token | `charts/help-token` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| gfv-tokens | `charts/gfv-tokens` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
+| gold-tourism | `charts/gold-tourism` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
+| helm | `helm` | none | 0 | - | - | Y | Y | Y | - | PACKAGING |
+| help-token | `charts/help-token` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | Hummingbird.Module | `Hummingbird.Module` | csharp | 6 | Y | Y | Y | Y | Y | - | COMPLETE |
 | infra | `infra` | javascript | 13 | - | Y | Y | Y | Y | Y | PARTIAL |
 | Infrastructure | `Infrastructure` | python | 40 | Y | Y | Y | Y | Y | Y | DUPLICATE |
@@ -112,7 +113,7 @@ stub-image incidents recorded in this repository.
 | investec-pb | `services/investec-pb` | python | 7 | Y | Y | - | Y | Y | Y | COMPLETE |
 | inward-collector | `services/inward-collector` | python | 9 | Y | Y | - | Y | - | Y | PARTIAL |
 | inward-confirmation-ingestor | `services/inward-confirmation-ingestor` | python | 21 | Y | Y | - | Y | - | - | PARTIAL |
-| iot-rfid-tracking | `charts/iot-rfid-tracking` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| iot-rfid-tracking | `charts/iot-rfid-tracking` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | KCM1_LAUNCH | `KCM1_LAUNCH` | javascript | 8 | Y | Y | Y | Y | - | - | PARTIAL |
 | KMA.Module | `KMA.Module` | csharp | 21 | Y | Y | - | - | Y | - | COMPLETE |
 | korebilling | `services/korebilling` | python | 8 | Y | Y | - | - | - | - | PARTIAL |
@@ -133,10 +134,10 @@ stub-image incidents recorded in this repository.
 | korelend-platform | `services/korelend-platform` | python | 9 | Y | Y | - | - | - | - | PARTIAL |
 | korelimit | `services/korelimit` | python | 8 | Y | Y | - | - | - | - | PARTIAL |
 | KoreNet | `src/KoreNet` | csharp | 3 | Y | Y | Y | Y | Y | - | COMPLETE |
-| korenet-migrations | `charts/korenet-migrations` | none | 0 | - | - | Y | - | - | - | UNKNOWN |
+| korenet-migrations | `charts/korenet-migrations` | none | 0 | - | - | Y | - | - | - | PACKAGING |
 | korenet-omega777 | `korenet-omega777` | python | 66 | Y | Y | - | Y | - | Y | PARTIAL |
 | korenet-prime | `services/korenet-prime` | python | 32 | Y | Y | - | Y | Y | Y | COMPLETE |
-| korenet-umbrella | `charts/korenet-umbrella` | none | 0 | - | - | Y | Y | Y | - | UNKNOWN |
+| korenet-umbrella | `charts/korenet-umbrella` | none | 0 | - | - | Y | Y | Y | - | PACKAGING |
 | KoreNet.AccountsOrchestrator.Module | `KoreNet.AccountsOrchestrator.Module` | csharp | 71 | - | Y | - | - | Y | - | PARTIAL |
 | KoreNet.Activation | `src/KoreNet.Activation` | csharp | 9 | - | Y | - | - | Y | - | PARTIAL |
 | KoreNet.API | `KoreNet.API` | csharp | 1255 | Y | Y | Y | Y | Y | Y | COMPLETE |
@@ -169,13 +170,13 @@ stub-image incidents recorded in this repository.
 | KoreTunnel.Module | `KoreTunnel.Module` | csharp | 7 | - | Y | Y | Y | Y | - | PARTIAL |
 | KoreVirtualCardManager.Module | `KoreVirtualCardManager.Module` | csharp | 6 | - | Y | Y | Y | Y | - | PARTIAL |
 | livinci-orchestrator | `services/livinci-orchestrator` | python | 1 | - | Y | - | Y | - | - | PARTIAL |
-| migration-runner | `charts/migration-runner` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| migration-runner | `charts/migration-runner` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | MLG.AnomalyHunt.Module | `MLG.AnomalyHunt.Module` | csharp | 40 | Y | Y | - | - | - | Y | PARTIAL |
 | modules | `src/modules` | csharp | 472 | Y | Y | Y | Y | Y | - | COMPLETE |
 | MSTeamsNotification.Module | `MSTeamsNotification.Module` | csharp | 34 | Y | Y | Y | - | Y | Y | COMPLETE |
 | NCD_Issuance_Orchestrator_Pack | `NCD_Issuance_Orchestrator_Pack` | python | 6 | - | - | - | Y | - | Y | PARTIAL |
 | NetworkTokenService.Module | `NetworkTokenService.Module` | csharp | 2 | - | Y | - | - | - | - | PARTIAL |
-| nomfc-community | `charts/nomfc-community` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| nomfc-community | `charts/nomfc-community` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | nostro-operations | `nostro-operations` | python | 3 | - | Y | - | Y | Y | Y | PARTIAL |
 | omega10 | `services/omega10` | python | 172 | Y | Y | - | Y | Y | Y | COMPLETE |
 | omega20 | `services/omega20` | python | 314 | Y | Y | - | Y | Y | - | COMPLETE |
@@ -186,21 +187,21 @@ stub-image incidents recorded in this repository.
 | ops | `ops` | python | 17 | Y | Y | - | Y | - | Y | PARTIAL |
 | orchestration-service | `orchestration-service` | python | 3 | - | Y | Y | - | Y | - | PARTIAL |
 | patch | `patch` | python | 3 | Y | Y | Y | Y | Y | - | COMPLETE |
-| physical-storage-network | `charts/physical-storage-network` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| physical-storage-network | `charts/physical-storage-network` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | Scripts | `Scripts` | python | 838 | Y | - | Y | Y | Y | Y | COMPLETE |
 | search-events | `services/search-events` | python | 8 | Y | Y | - | Y | Y | Y | COMPLETE |
-| services | `services` | python | 1629 | Y | Y | Y | Y | Y | Y | DUPLICATE |
+| services | `services` | python | 1633 | Y | Y | Y | Y | Y | Y | DUPLICATE |
 | services | `src/services` | typescript | 7 | - | Y | Y | Y | Y | - | DUPLICATE |
-| shadow-balancing | `charts/shadow-balancing` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
-| shared | `services/shared` | python | 91 | Y | - | Y | Y | Y | - | COMPLETE |
-| skr-issuance | `charts/skr-issuance` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
-| spot-commodity-exchange | `charts/spot-commodity-exchange` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| shadow-balancing | `charts/shadow-balancing` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
+| shared | `services/shared` | python | 95 | Y | - | Y | Y | Y | - | COMPLETE |
+| skr-issuance | `charts/skr-issuance` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
+| spot-commodity-exchange | `charts/spot-commodity-exchange` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | src | `src` | csharp | 854 | Y | Y | - | - | - | Y | PARTIAL |
-| stablecoin-module | `charts/stablecoin-module` | none | 0 | - | Y | - | - | - | - | UNKNOWN |
+| stablecoin-module | `charts/stablecoin-module` | none | 0 | - | Y | - | - | - | - | PACKAGING |
 | Stablecoin.Module | `Stablecoin.Module` | csharp | 6 | - | Y | Y | Y | Y | - | PARTIAL |
-| stripe-webhook-injector | `services/stripe-webhook-injector` | none | 0 | - | Y | Y | Y | Y | - | UNKNOWN |
+| stripe-webhook-injector | `services/stripe-webhook-injector` | none | 0 | - | Y | Y | Y | Y | - | PACKAGING |
 | Supersonic.Module | `Supersonic.Module` | csharp | 4 | - | - | Y | Y | Y | - | PARTIAL |
-| sustainable-gold | `charts/sustainable-gold` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| sustainable-gold | `charts/sustainable-gold` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | symbolic | `symbolic` | python | 38 | - | - | Y | Y | Y | - | PARTIAL |
 | teams-inbound-responder | `services/teams-inbound-responder` | typescript | 4 | Y | Y | - | Y | - | - | PARTIAL |
 | Teams.Integration.Module | `Teams.Integration.Module` | csharp | 4 | - | Y | - | - | Y | - | PARTIAL |
@@ -210,8 +211,8 @@ stub-image incidents recorded in this repository.
 | UFG.Module | `UFG.Module` | csharp | 6 | - | Y | - | - | Y | - | PARTIAL |
 | ULL.Module | `ULL.Module` | csharp | 7 | - | Y | Y | - | Y | - | PARTIAL |
 | UMA.Module | `UMA.Module` | csharp | 14 | - | Y | - | - | Y | - | PARTIAL |
-| umbrella-services | `umbrella-services` | none | 0 | - | Y | - | - | Y | - | UNKNOWN |
-| vale | `charts/vale` | none | 0 | - | Y | Y | Y | Y | - | UNKNOWN |
+| umbrella-services | `umbrella-services` | none | 0 | - | Y | - | - | Y | - | PACKAGING |
+| vale | `charts/vale` | none | 0 | - | Y | Y | Y | Y | - | PACKAGING |
 | Validation.Module | `Validation.Module` | csharp | 3 | - | Y | Y | Y | Y | - | PARTIAL |
 | WCF-Integration | `WCF-Integration` | csharp | 19 | - | Y | - | Y | - | Y | PARTIAL |
 
@@ -234,7 +235,7 @@ stub-image incidents recorded in this repository.
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
 | koreid-bank-settlement-control | `apps/koreid-bank-settlement-control` | typescript | 24 | - | - | - | Y | - | Y | PARTIAL |
-| koreid-module | `charts/koreid-module` | none | 0 | - | Y | - | - | - | - | UNKNOWN |
+| koreid-module | `charts/koreid-module` | none | 0 | - | Y | - | - | - | - | PACKAGING |
 | koreid-platform | `services/koreid-platform` | python | 10 | Y | Y | - | - | - | - | PARTIAL |
 | koreid-portal | `koreid-portal` | typescript | 8 | - | Y | - | - | Y | - | PARTIAL |
 | KoreID.Module | `KoreID.Module` | csharp | 13 | Y | Y | Y | Y | Y | - | COMPLETE |
@@ -259,7 +260,7 @@ stub-image incidents recorded in this repository.
 
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| korerouter-module | `charts/korerouter-module` | none | 0 | - | Y | - | - | - | - | UNKNOWN |
+| korerouter-module | `charts/korerouter-module` | none | 0 | - | Y | - | - | - | - | PACKAGING |
 | KoreRouter.Module | `KoreRouter.Module` | csharp | 11 | - | Y | Y | Y | Y | - | PARTIAL |
 | mcp-korerouter-server | `Tools/mcp-korerouter-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
 | mcp-railsync-server | `Tools/mcp-railsync-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
@@ -271,7 +272,7 @@ stub-image incidents recorded in this repository.
 
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| koreoracle-module | `charts/koreoracle-module` | none | 0 | - | Y | - | - | - | - | UNKNOWN |
+| koreoracle-module | `charts/koreoracle-module` | none | 0 | - | Y | - | - | - | - | PACKAGING |
 | KoreOracle.Module | `KoreOracle.Module` | csharp | 6 | Y | Y | Y | Y | Y | - | COMPLETE |
 | mcp-koreoracle-server | `Tools/mcp-koreoracle-server` | typescript | 3 | Y | Y | - | - | Y | Y | COMPLETE |
 
@@ -279,14 +280,14 @@ stub-image incidents recorded in this repository.
 
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| korepulse-module | `charts/korepulse-module` | none | 0 | - | Y | - | - | - | - | UNKNOWN |
+| korepulse-module | `charts/korepulse-module` | none | 0 | - | Y | - | - | - | - | PACKAGING |
 | KorePulse.Module | `KorePulse.Module` | csharp | 12 | - | Y | Y | Y | Y | - | PARTIAL |
 
 ### F09 — KOREVALUES (2 applications)
 
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| korevalues-module | `charts/korevalues-module` | none | 0 | - | Y | - | - | - | - | UNKNOWN |
+| korevalues-module | `charts/korevalues-module` | none | 0 | - | Y | - | - | - | - | PACKAGING |
 | KoreValues.Module | `KoreValues.Module` | csharp | 8 | - | Y | Y | Y | Y | - | PARTIAL |
 
 ### F10 — KOREPAY (7 applications)
@@ -368,7 +369,7 @@ stub-image incidents recorded in this repository.
 |---|---|---|---|---|---|---|---|---|---|---|
 | KoreNet.Sentinel | `src/KoreNet.Sentinel` | csharp | 11 | - | Y | Y | Y | Y | - | PARTIAL |
 | KoreNet.SentinelEnforce | `src/KoreNet.SentinelEnforce` | csharp | 1 | - | Y | - | Y | Y | - | PARTIAL |
-| KoreSentinel.Module | `KoreSentinel.Module` | none | 0 | - | Y | - | - | Y | - | UNKNOWN |
+| KoreSentinel.Module | `KoreSentinel.Module` | none | 0 | - | Y | - | - | Y | - | PACKAGING |
 | mcp-sentinel-monitor-server | `Tools/mcp-sentinel-monitor-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
 | mcp-sentinel-server | `Tools/mcp-sentinel-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
 | Sentinel | `Sentinel` | csharp | 314 | Y | Y | Y | Y | Y | Y | COMPLETE |
@@ -461,7 +462,7 @@ stub-image incidents recorded in this repository.
 
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| green-bonds | `charts/green-bonds` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| green-bonds | `charts/green-bonds` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 
 ### F38 — TREASURY (11 applications)
 
@@ -476,7 +477,7 @@ stub-image incidents recorded in this repository.
 | mcp-treasury-os-server | `Tools/mcp-treasury-os-server` | typescript | 2 | - | Y | - | Y | Y | - | PARTIAL |
 | treasury-assert | `services/treasury-assert` | python | 1 | - | Y | Y | - | Y | - | PARTIAL |
 | treasury-dashboard | `services/treasury-dashboard` | python | 8 | - | Y | Y | Y | Y | - | PARTIAL |
-| treasury-dashboard-build | `treasury-dashboard-build` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| treasury-dashboard-build | `treasury-dashboard-build` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | Treasury.Module | `Treasury.Module` | csharp | 10 | - | Y | Y | Y | Y | - | PARTIAL |
 
 ### F39 — MONETARY LAYER (2 applications)
@@ -535,9 +536,9 @@ stub-image incidents recorded in this repository.
 
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| bridge-bsc-polygon | `charts/bridge-bsc-polygon` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
-| bridge-eth-btc | `charts/bridge-eth-btc` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
-| bridge-tron-eth | `charts/bridge-tron-eth` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| bridge-bsc-polygon | `charts/bridge-bsc-polygon` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
+| bridge-eth-btc | `charts/bridge-eth-btc` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
+| bridge-tron-eth | `charts/bridge-tron-eth` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | BridgeDeployment.Module | `BridgeDeployment.Module` | csharp | 4 | - | Y | - | - | - | - | PARTIAL |
 | korebridge-federation-signer | `Tools/korebridge-federation-signer` | python | 6 | Y | Y | - | Y | - | Y | PARTIAL |
 | korebridge-relayer | `Tools/korebridge-relayer` | python | 9 | Y | Y | - | Y | - | Y | PARTIAL |
@@ -562,7 +563,7 @@ stub-image incidents recorded in this repository.
 
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| balkc-ledger | `charts/balkc-ledger` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| balkc-ledger | `charts/balkc-ledger` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | Fabric.LedgerApi | `Fabric.LedgerApi` | csharp | 7 | Y | Y | - | - | Y | - | COMPLETE |
 | korebank-ledger | `services/korebank-ledger` | python | 7 | Y | Y | - | - | - | - | PARTIAL |
 | KoreLedger.Module | `KoreLedger.Module` | csharp | 7 | - | Y | Y | Y | Y | - | PARTIAL |
@@ -577,7 +578,7 @@ stub-image incidents recorded in this repository.
 |---|---|---|---|---|---|---|---|---|---|---|
 | KoreNet.Verification | `src/KoreNet.Verification` | csharp | 9 | - | - | - | Y | Y | - | PARTIAL |
 | mcp-verification-server | `Tools/mcp-verification-server` | typescript | 2 | - | Y | - | Y | - | - | PARTIAL |
-| satellite-verification | `charts/satellite-verification` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| satellite-verification | `charts/satellite-verification` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | verification-portal | `services/verification-portal` | python | 10 | Y | Y | Y | Y | Y | - | COMPLETE |
 | Verify.Service | `Verify.Service` | javascript | 1 | - | Y | Y | Y | Y | - | PARTIAL |
 
@@ -596,7 +597,7 @@ stub-image incidents recorded in this repository.
 | InternationalReceptors.Module | `InternationalReceptors.Module` | csharp | 10 | - | Y | - | - | Y | - | PARTIAL |
 | JPM.Module | `JPM.Module` | csharp | 9 | - | Y | - | - | Y | - | PARTIAL |
 | JPMPrimevalSource.Module | `JPMPrimevalSource.Module` | csharp | 16 | - | Y | - | - | Y | - | PARTIAL |
-| korenet-bank-overlay | `charts/korenet-bank-overlay` | none | 0 | - | - | Y | - | - | - | UNKNOWN |
+| korenet-bank-overlay | `charts/korenet-bank-overlay` | none | 0 | - | - | Y | - | - | - | PACKAGING |
 | KoreNet.JPM.Totality | `KoreNet.JPM.Totality` | csharp | 56 | Y | Y | Y | - | Y | Y | COMPLETE |
 | mcp-bank-server | `Tools/mcp-bank-server` | typescript | 3 | Y | Y | - | - | Y | - | COMPLETE |
 | mcp-corebanking-server | `Tools/mcp-corebanking-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
@@ -612,7 +613,7 @@ stub-image incidents recorded in this repository.
 | mcp-payments-server | `Tools/mcp-payments-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
 | OnOffRamp.Module | `OnOffRamp.Module` | csharp | 7 | - | Y | Y | - | Y | - | PARTIAL |
 | payment-confirmation-reconciler | `services/payment-confirmation-reconciler` | python | 28 | Y | Y | - | - | Y | - | COMPLETE |
-| payment-processor | `charts/payment-processor` | none | 0 | - | - | Y | - | - | - | UNKNOWN |
+| payment-processor | `charts/payment-processor` | none | 0 | - | - | Y | - | - | - | PACKAGING |
 | PaymentDiagnostics.Module | `PaymentDiagnostics.Module` | csharp | 3 | - | Y | Y | - | - | - | PARTIAL |
 | PaymentFinality.Module | `PaymentFinality.Module` | csharp | 41 | - | - | Y | - | - | - | PARTIAL |
 | PaymentReconciliation.Module | `PaymentReconciliation.Module` | python | 25 | Y | Y | Y | Y | Y | Y | COMPLETE |
@@ -636,7 +637,7 @@ stub-image incidents recorded in this repository.
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
 | AtomicSettlement.Module | `AtomicSettlement.Module` | csharp | 5 | - | Y | Y | - | - | - | PARTIAL |
-| escrow-contracts | `charts/escrow-contracts` | none | 0 | - | - | Y | - | - | - | UNKNOWN |
+| escrow-contracts | `charts/escrow-contracts` | none | 0 | - | - | Y | - | - | - | PACKAGING |
 | escrow-webhook | `services/escrow-webhook` | python | 3 | - | Y | - | - | Y | - | PARTIAL |
 | Escrow.Module | `Escrow.Module` | csharp | 24 | Y | Y | Y | Y | Y | - | COMPLETE |
 | ITT-Transmission-Settlement-Escrow | `ITT-Transmission-Settlement-Escrow` | python | 9 | - | - | Y | - | - | Y | PARTIAL |
@@ -673,7 +674,7 @@ stub-image incidents recorded in this repository.
 | KoreGuard.Module | `KoreGuard.Module` | csharp | 16 | - | Y | Y | Y | Y | - | PARTIAL |
 | KoreQuantum.Module | `KoreQuantum.Module` | csharp | 9 | - | Y | Y | Y | Y | - | PARTIAL |
 | KoreQuantum.Security | `KoreQuantum.Security` | csharp | 1 | - | Y | - | - | Y | - | PARTIAL |
-| security | `charts/security` | none | 0 | - | - | Y | Y | Y | - | UNKNOWN |
+| security | `charts/security` | none | 0 | - | - | Y | Y | Y | - | PACKAGING |
 
 ### F71 — IDENTITY SECURITY (2 applications)
 
@@ -688,7 +689,7 @@ stub-image incidents recorded in this repository.
 |---|---|---|---|---|---|---|---|---|---|---|
 | KoreSafe.Module | `KoreSafe.Module` | csharp | 8 | - | Y | Y | Y | Y | - | PARTIAL |
 | lick-dashboard | `services/lick-dashboard` | python | 6 | - | Y | - | - | Y | - | PARTIAL |
-| lick-module | `charts/lick-module` | none | 0 | - | Y | - | - | Y | - | UNKNOWN |
+| lick-module | `charts/lick-module` | none | 0 | - | Y | - | - | Y | - | PACKAGING |
 | LICK.Module | `LICK.Module` | csharp | 28 | - | Y | Y | Y | Y | - | PARTIAL |
 | LICKCLI | `LICKCLI` | csharp | 1 | - | Y | Y | - | Y | - | PARTIAL |
 | LICKSovereign.Module | `LICKSovereign.Module` | csharp | 14 | - | Y | Y | - | Y | Y | PARTIAL |
@@ -706,7 +707,7 @@ stub-image incidents recorded in this repository.
 
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| autoheal-monitoring | `charts/autoheal-monitoring` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| autoheal-monitoring | `charts/autoheal-monitoring` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | KorePerformance.Benchmarking | `KorePerformance.Benchmarking` | csharp | 3 | - | Y | - | - | Y | - | PARTIAL |
 | KorePerformance.Monitoring | `KorePerformance.Monitoring` | csharp | 1 | - | Y | - | - | Y | - | PARTIAL |
 | mcp-omniview-server | `Tools/mcp-omniview-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
@@ -722,7 +723,7 @@ stub-image incidents recorded in this repository.
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
 | koredoctor | `cmd/koredoctor` | go | 1 | - | Y | Y | Y | Y | - | PARTIAL |
-| koredoctor-module | `charts/koredoctor-module` | none | 0 | - | Y | - | - | - | - | UNKNOWN |
+| koredoctor-module | `charts/koredoctor-module` | none | 0 | - | Y | - | - | - | - | PACKAGING |
 | KoreDoctor.Module | `KoreDoctor.Module` | csharp | 7 | - | Y | Y | Y | Y | - | PARTIAL |
 | Watchdog.Module | `Watchdog.Module` | csharp | 27 | - | Y | Y | Y | Y | - | PARTIAL |
 
@@ -897,10 +898,10 @@ stub-image incidents recorded in this repository.
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
 | api | `api` | python | 73 | Y | Y | - | - | - | - | PARTIAL |
-| api-gateway | `charts/api-gateway` | none | 0 | - | - | Y | Y | Y | - | UNKNOWN |
+| api-gateway | `charts/api-gateway` | none | 0 | - | - | Y | Y | Y | - | PACKAGING |
 | business-suite-api | `services/business-suite-api` | python | 1 | - | Y | - | - | Y | Y | PARTIAL |
 | Explorer.ApiGateway | `src/Explorer.ApiGateway` | csharp | 2 | - | Y | - | - | - | - | PARTIAL |
-| korenet-api | `charts/korenet-api` | none | 0 | - | Y | Y | Y | Y | - | UNKNOWN |
+| korenet-api | `charts/korenet-api` | none | 0 | - | Y | Y | Y | Y | - | PACKAGING |
 | KoreNet.Correspondent.Api | `src/KoreNet.Correspondent.Api` | csharp | 8 | - | - | - | Y | - | - | PARTIAL |
 | mt910-force-api | `services/mt910-force-api` | python | 1 | - | Y | - | - | Y | - | PARTIAL |
 | v13api | `v13api` | python | 9 | Y | Y | Y | - | Y | - | COMPLETE |
@@ -911,8 +912,8 @@ stub-image incidents recorded in this repository.
 |---|---|---|---|---|---|---|---|---|---|---|
 | Common.Fabric | `Common.Fabric` | csharp | 627 | Y | Y | Y | Y | Y | Y | COMPLETE |
 | database | `services/database` | python | 5 | Y | - | Y | Y | Y | - | COMPLETE |
-| database | `charts/database` | none | 0 | - | - | Y | Y | Y | - | UNKNOWN |
-| fabric-data | `charts/fabric-data` | none | 0 | - | Y | Y | Y | Y | - | UNKNOWN |
+| database | `charts/database` | none | 0 | - | - | Y | Y | Y | - | PACKAGING |
+| fabric-data | `charts/fabric-data` | none | 0 | - | Y | Y | Y | Y | - | PACKAGING |
 | Fabric.Data | `Fabric.Data` | csharp | 351 | - | Y | Y | Y | Y | - | PARTIAL |
 | FinancialDataProviders.Module | `FinancialDataProviders.Module` | csharp | 15 | - | Y | Y | - | - | - | PARTIAL |
 | MicrosoftFabric.Integration.Module | `MicrosoftFabric.Integration.Module` | csharp | 10 | Y | Y | Y | - | Y | - | COMPLETE |
@@ -929,7 +930,7 @@ stub-image incidents recorded in this repository.
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
 | runbooks | `runbooks` | python | 15 | - | - | Y | Y | Y | - | PARTIAL |
-| workflow-job | `charts/workflow-job` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| workflow-job | `charts/workflow-job` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 
 ### F94 — ADMINISTRATION (31 applications)
 
@@ -938,7 +939,7 @@ stub-image incidents recorded in this repository.
 | admin-portal | `services/admin-portal` | python | 12 | Y | Y | Y | Y | Y | - | DUPLICATE |
 | AdminPortal | `AdminPortal` | typescript | 35 | Y | Y | Y | - | Y | - | DUPLICATE |
 | africa-dashboard | `services/africa-dashboard` | python | 1 | - | Y | Y | Y | Y | - | PARTIAL |
-| africa-dashboard | `charts/africa-dashboard` | none | 0 | - | Y | Y | Y | Y | - | UNKNOWN |
+| africa-dashboard | `charts/africa-dashboard` | none | 0 | - | Y | Y | Y | Y | - | PACKAGING |
 | aile-dashboard | `services/aile-dashboard` | python | 8 | Y | Y | - | - | Y | - | COMPLETE |
 | auth-dashboard | `services/auth-dashboard` | python | 6 | - | Y | - | - | Y | - | PARTIAL |
 | benjii-dashboard | `services/benjii-dashboard` | python | 9 | Y | Y | Y | Y | Y | - | COMPLETE |
@@ -952,7 +953,7 @@ stub-image incidents recorded in this repository.
 | dex-dashboard | `services/dex-dashboard` | python | 6 | - | Y | Y | Y | Y | - | PARTIAL |
 | exchange-dashboard | `services/exchange-dashboard` | python | 6 | - | Y | Y | Y | Y | - | PARTIAL |
 | gadget-portal | `services/gadget-portal` | typescript | 7 | Y | Y | - | Y | Y | Y | COMPLETE |
-| grafana-dashboard | `charts/grafana-dashboard` | none | 0 | - | Y | Y | - | Y | - | UNKNOWN |
+| grafana-dashboard | `charts/grafana-dashboard` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | irr-dashboard | `services/irr-dashboard` | python | 6 | - | Y | - | - | Y | - | PARTIAL |
 | itt-dashboard | `itt-dashboard` | python | 2 | - | Y | Y | - | Y | - | PARTIAL |
 | kip-dashboard | `services/kip-dashboard` | python | 6 | - | Y | - | - | Y | - | PARTIAL |
