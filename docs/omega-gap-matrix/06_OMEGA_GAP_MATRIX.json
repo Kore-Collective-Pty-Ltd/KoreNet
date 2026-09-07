@@ -1,5 +1,5 @@
 {
-  "generated": "2026-09-07T01:11:40Z",
+  "generated": "2026-09-07T01:58:39Z",
   "systemTier": 0,
   "systemTierName": "TIER 0 DISCOVERY",
   "omegaFinalAchievable": false,
@@ -1237,25 +1237,29 @@
     },
     {
       "id": "G-P2-002",
-      "title": "52 components have build manifests but no recognisable source",
+      "title": "Three components carry a build manifest with no source (was 52; the rest was packaging)",
       "families": [
         "F02"
       ],
       "severity": "P2",
-      "state": "OPEN",
-      "claim": "52 discovered components carry a build manifest or Dockerfile with fewer than three recognisable source files, so their status is UNKNOWN rather than assessable.",
+      "state": "PARTIAL",
+      "claim": "The recorded 52 re-measured at 63, and the population was almost entirely mis-classified. Discovery marked any directory with zero source files UNKNOWN, so 53 chart directories under charts/ - which between them hold 45 extensionless files, 20 .yaml and 2 .tpl and no code at all - were being reported as components that could not be assessed. A chart has no source because packaging is what it is. Classifying packaging as PACKAGING rather than UNKNOWN leaves 60 packaging directories and exactly 3 genuinely unassessable components, each a .csproj with no source beside it: KoreNet.API.BatchMigration.Tests, KoreNet.API.ComplianceDigest.Tests and src/Kore.Shared. The first two declare IsTestProject with xunit and Microsoft.NET.Test.Sdk and contain zero test files; neither is in KoreNet.Solution.sln and neither is referenced by any workflow, script or project, so nothing runs them. src/Kore.Shared is a lone project file under the src/ shadow tree covered by G-P1-012.",
       "evidence": [
-        "Scripts/omega_gap_matrix/discovery.json \u2014 status=UNKNOWN count (generated 2026-09-05)"
+        "Scripts/omega_gap_matrix/discovery.json \u2014 status counts after the fix: PACKAGING 60, UNKNOWN 3",
+        "Scripts/omega_gap_matrix/discover.py \u2014 packaging is classified on helm/k8s/dockerfile evidence or a charts/ path rather than being folded into UNKNOWN",
+        "Scripts/omega_gap_matrix/generate.py \u2014 PACKAGING is excluded from the family maturity denominator, so a family is neither rewarded nor penalised for how many charts it owns"
       ],
-      "impact": "These cannot be scored. They are the population most likely to hide another stub-image factory.",
+      "impact": "The stated impact - the population most likely to hide another stub-image factory - could not have been true: none of the 63 contained any code. The mis-classification also fed the family maturity score, where UNKNOWN carries a penalty, so every family owning charts was scored down for owning packaging.",
       "tierCap": 6,
       "mode": "DEPRECATE",
       "wave": 3,
       "blockedBy": [],
-      "complexity": "MEDIUM",
-      "risk": "Some may be legitimate chart-only or config-only components.",
+      "complexity": "LOW",
+      "risk": "None for the packaging reclassification. Deleting the two empty test projects is safe only because nothing references them; confirm that still holds at the time of removal rather than relying on this measurement.",
       "validation": [
-        "Each UNKNOWN resolved to a real component, a config artifact, or removed"
+        "Packaging reported as packaging rather than as an unassessable component",
+        "A test project that declares IsTestProject contains at least one test, or is removed",
+        "Each remaining UNKNOWN resolved to a real component, a config artifact, or removed"
       ],
       "owner": "ENGINEERING"
     },
@@ -1601,8 +1605,8 @@
       "componentCount": 215,
       "sourceFileMentions": 1919,
       "scores": {
-        "FUNCTIONAL": 58.0,
-        "INTEGRATION": 46.3,
+        "FUNCTIONAL": 68.3,
+        "INTEGRATION": 47.0,
         "SECURITY": 35.0,
         "DATA": 55.0,
         "OPERATIONS": 25.7,
@@ -1637,11 +1641,12 @@
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "UNKNOWN": 36,
+        "PACKAGING": 33,
         "PARTIAL": 120,
         "COMPLETE": 35,
         "TEST_ONLY": 14,
-        "DUPLICATE": 10
+        "DUPLICATE": 10,
+        "UNKNOWN": 3
       }
     },
     "F03": {
@@ -1691,7 +1696,7 @@
       "componentCount": 7,
       "sourceFileMentions": 4591,
       "scores": {
-        "FUNCTIONAL": 68.6,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 71.4,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -1718,7 +1723,7 @@
       "p4": 0,
       "statusCounts": {
         "PARTIAL": 5,
-        "UNKNOWN": 1,
+        "PACKAGING": 1,
         "COMPLETE": 1
       }
     },
@@ -1770,7 +1775,7 @@
       "componentCount": 8,
       "sourceFileMentions": 1637,
       "scores": {
-        "FUNCTIONAL": 69.4,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 62.5,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -1796,7 +1801,7 @@
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "UNKNOWN": 1,
+        "PACKAGING": 1,
         "PARTIAL": 6,
         "TEST_ONLY": 1
       }
@@ -1808,7 +1813,7 @@
       "componentCount": 4,
       "sourceFileMentions": 631,
       "scores": {
-        "FUNCTIONAL": 58.4,
+        "FUNCTIONAL": 69.6,
         "INTEGRATION": 73.9,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -1836,7 +1841,7 @@
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "UNKNOWN": 1,
+        "PACKAGING": 1,
         "COMPLETE": 2,
         "TEST_ONLY": 1
       }
@@ -1848,7 +1853,7 @@
       "componentCount": 2,
       "sourceFileMentions": 1408,
       "scores": {
-        "FUNCTIONAL": 52.5,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 80.0,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -1874,7 +1879,7 @@
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "UNKNOWN": 1,
+        "PACKAGING": 1,
         "PARTIAL": 1
       }
     },
@@ -1885,7 +1890,7 @@
       "componentCount": 2,
       "sourceFileMentions": 166,
       "scores": {
-        "FUNCTIONAL": 52.5,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 80.0,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -1911,7 +1916,7 @@
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "UNKNOWN": 1,
+        "PACKAGING": 1,
         "PARTIAL": 1
       }
     },
@@ -2307,7 +2312,7 @@
       "componentCount": 34,
       "sourceFileMentions": 3683,
       "scores": {
-        "FUNCTIONAL": 28.7,
+        "FUNCTIONAL": 30.0,
         "INTEGRATION": 61.3,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -2337,7 +2342,7 @@
       "p4": 0,
       "statusCounts": {
         "PARTIAL": 21,
-        "UNKNOWN": 1,
+        "PACKAGING": 1,
         "COMPLETE": 6,
         "TEST_ONLY": 6
       }
@@ -2928,7 +2933,7 @@
       "componentCount": 1,
       "sourceFileMentions": 1360,
       "scores": {
-        "FUNCTIONAL": 30.0,
+        "FUNCTIONAL": 22.0,
         "INTEGRATION": 95.6,
         "SECURITY": 62.0,
         "DATA": 33.0,
@@ -2956,7 +2961,7 @@
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "UNKNOWN": 1
+        "PACKAGING": 1
       }
     },
     "F38": {
@@ -2966,7 +2971,7 @@
       "componentCount": 13,
       "sourceFileMentions": 3552,
       "scores": {
-        "FUNCTIONAL": 71.5,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 67.4,
         "SECURITY": 62.0,
         "DATA": 5.0,
@@ -2997,7 +3002,7 @@
       "statusCounts": {
         "PARTIAL": 11,
         "COMPLETE": 1,
-        "UNKNOWN": 1
+        "PACKAGING": 1
       }
     },
     "F39": {
@@ -3408,7 +3413,7 @@
       "componentCount": 6,
       "sourceFileMentions": 939,
       "scores": {
-        "FUNCTIONAL": 62.1,
+        "FUNCTIONAL": 69.6,
         "INTEGRATION": 58.9,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -3436,7 +3441,7 @@
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "UNKNOWN": 1,
+        "PACKAGING": 1,
         "COMPLETE": 2,
         "TEST_ONLY": 2,
         "PARTIAL": 1
@@ -3449,7 +3454,7 @@
       "componentCount": 13,
       "sourceFileMentions": 1755,
       "scores": {
-        "FUNCTIONAL": 59.2,
+        "FUNCTIONAL": 69.6,
         "INTEGRATION": 68.2,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -3477,7 +3482,7 @@
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "UNKNOWN": 3,
+        "PACKAGING": 3,
         "PARTIAL": 6,
         "COMPLETE": 2,
         "TEST_ONLY": 2
@@ -3601,7 +3606,7 @@
       "componentCount": 14,
       "sourceFileMentions": 4459,
       "scores": {
-        "FUNCTIONAL": 71.8,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 64.2,
         "SECURITY": 62.0,
         "DATA": 19.2,
@@ -3634,7 +3639,7 @@
         "PARTIAL": 6,
         "COMPLETE": 4,
         "TEST_ONLY": 3,
-        "UNKNOWN": 1
+        "PACKAGING": 1
       }
     },
     "F56": {
@@ -3717,7 +3722,7 @@
       "componentCount": 5,
       "sourceFileMentions": 4025,
       "scores": {
-        "FUNCTIONAL": 21.0,
+        "FUNCTIONAL": 30.0,
         "INTEGRATION": 83.0,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -3746,7 +3751,7 @@
       "p4": 0,
       "statusCounts": {
         "PARTIAL": 3,
-        "UNKNOWN": 1,
+        "PACKAGING": 1,
         "COMPLETE": 1
       }
     },
@@ -3757,7 +3762,7 @@
       "componentCount": 24,
       "sourceFileMentions": 8229,
       "scores": {
-        "FUNCTIONAL": 28.1,
+        "FUNCTIONAL": 30.0,
         "INTEGRATION": 40.9,
         "SECURITY": 35.0,
         "DATA": 10.0,
@@ -3792,7 +3797,7 @@
       "statusCounts": {
         "PARTIAL": 20,
         "COMPLETE": 3,
-        "UNKNOWN": 1
+        "PACKAGING": 1
       }
     },
     "F60": {
@@ -3802,7 +3807,7 @@
       "componentCount": 17,
       "sourceFileMentions": 8652,
       "scores": {
-        "FUNCTIONAL": 21.8,
+        "FUNCTIONAL": 24.5,
         "INTEGRATION": 45.6,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -3836,7 +3841,7 @@
         "PARTIAL": 8,
         "TEST_ONLY": 4,
         "COMPLETE": 4,
-        "UNKNOWN": 1
+        "PACKAGING": 1
       }
     },
     "F61": {
@@ -3960,7 +3965,7 @@
       "componentCount": 25,
       "sourceFileMentions": 6723,
       "scores": {
-        "FUNCTIONAL": 60.0,
+        "FUNCTIONAL": 61.8,
         "INTEGRATION": 23.1,
         "SECURITY": 62.0,
         "DATA": 21.2,
@@ -3996,7 +4001,7 @@
       "p4": 0,
       "statusCounts": {
         "PARTIAL": 20,
-        "UNKNOWN": 1,
+        "PACKAGING": 1,
         "COMPLETE": 1,
         "TEST_ONLY": 3
       }
@@ -4199,7 +4204,7 @@
       "componentCount": 6,
       "sourceFileMentions": 4704,
       "scores": {
-        "FUNCTIONAL": 67.5,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 63.9,
         "SECURITY": 7.0,
         "DATA": 55.0,
@@ -4237,7 +4242,7 @@
       "statusCounts": {
         "PARTIAL": 4,
         "TEST_ONLY": 1,
-        "UNKNOWN": 1
+        "PACKAGING": 1
       }
     },
     "F71": {
@@ -4284,7 +4289,7 @@
       "componentCount": 12,
       "sourceFileMentions": 6349,
       "scores": {
-        "FUNCTIONAL": 71.3,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 49.0,
         "SECURITY": 7.0,
         "DATA": 55.0,
@@ -4319,7 +4324,7 @@
       "p4": 0,
       "statusCounts": {
         "PARTIAL": 10,
-        "UNKNOWN": 1,
+        "PACKAGING": 1,
         "TEST_ONLY": 1
       }
     },
@@ -4441,7 +4446,7 @@
       "componentCount": 12,
       "sourceFileMentions": 3812,
       "scores": {
-        "FUNCTIONAL": 69.6,
+        "FUNCTIONAL": 73.2,
         "INTEGRATION": 79.2,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -4473,7 +4478,7 @@
       "p4": 0,
       "statusCounts": {
         "PARTIAL": 9,
-        "UNKNOWN": 1,
+        "PACKAGING": 1,
         "DUPLICATE": 2
       }
     },
@@ -4484,7 +4489,7 @@
       "componentCount": 5,
       "sourceFileMentions": 528,
       "scores": {
-        "FUNCTIONAL": 57.0,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 81.6,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -4515,7 +4520,7 @@
       "p3": 1,
       "p4": 0,
       "statusCounts": {
-        "UNKNOWN": 2,
+        "PACKAGING": 2,
         "PARTIAL": 3
       }
     },
@@ -4982,7 +4987,7 @@
       "componentCount": 27,
       "sourceFileMentions": 9140,
       "scores": {
-        "FUNCTIONAL": 68.3,
+        "FUNCTIONAL": 71.4,
         "INTEGRATION": 53.9,
         "SECURITY": 35.0,
         "DATA": 55.0,
@@ -5011,9 +5016,10 @@
       "p4": 0,
       "statusCounts": {
         "COMPLETE": 4,
-        "UNKNOWN": 4,
+        "UNKNOWN": 2,
         "PARTIAL": 15,
-        "TEST_ONLY": 4
+        "TEST_ONLY": 4,
+        "PACKAGING": 2
       }
     },
     "F91": {
@@ -5023,7 +5029,7 @@
       "componentCount": 23,
       "sourceFileMentions": 16136,
       "scores": {
-        "FUNCTIONAL": 69.3,
+        "FUNCTIONAL": 73.1,
         "INTEGRATION": 41.1,
         "SECURITY": 62.0,
         "DATA": 5.0,
@@ -5066,7 +5072,7 @@
         "PARTIAL": 8,
         "TEST_ONLY": 4,
         "COMPLETE": 5,
-        "UNKNOWN": 2
+        "PACKAGING": 2
       }
     },
     "F92": {
@@ -5115,7 +5121,7 @@
       "componentCount": 4,
       "sourceFileMentions": 3473,
       "scores": {
-        "FUNCTIONAL": 63.8,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 87.4,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -5145,7 +5151,7 @@
       "statusCounts": {
         "PARTIAL": 2,
         "COMPLETE": 1,
-        "UNKNOWN": 1
+        "PACKAGING": 1
       }
     },
     "F94": {
@@ -5155,7 +5161,7 @@
       "componentCount": 50,
       "sourceFileMentions": 9106,
       "scores": {
-        "FUNCTIONAL": 26.9,
+        "FUNCTIONAL": 29.6,
         "INTEGRATION": 77.4,
         "SECURITY": 35.0,
         "DATA": 46.0,
@@ -5187,7 +5193,7 @@
       "statusCounts": {
         "PARTIAL": 29,
         "COMPLETE": 16,
-        "UNKNOWN": 3,
+        "PACKAGING": 3,
         "DUPLICATE": 2
       }
     },
@@ -5239,7 +5245,7 @@
       "componentCount": 8,
       "sourceFileMentions": 8838,
       "scores": {
-        "FUNCTIONAL": 69.4,
+        "FUNCTIONAL": 75.0,
         "INTEGRATION": 50.6,
         "SECURITY": 62.0,
         "DATA": 55.0,
@@ -5269,7 +5275,7 @@
       "p4": 0,
       "statusCounts": {
         "PARTIAL": 7,
-        "UNKNOWN": 1
+        "PACKAGING": 1
       }
     },
     "F97": {
@@ -5446,9 +5452,10 @@
     "statusCounts": {
       "PARTIAL": 493,
       "TEST_ONLY": 54,
-      "UNKNOWN": 63,
+      "PACKAGING": 60,
       "COMPLETE": 100,
-      "DUPLICATE": 16
+      "DUPLICATE": 16,
+      "UNKNOWN": 3
     },
     "languages": {
       "typescript": 138,
