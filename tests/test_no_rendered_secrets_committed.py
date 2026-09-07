@@ -54,7 +54,10 @@ def _is_placeholder(text: str) -> bool:
     lowered = text.lower()
     return any(marker in lowered for marker in PLACEHOLDER_MARKERS)
 
-BASE64_SCALAR = re.compile(r"(?<![A-Za-z0-9+/=])([A-Za-z0-9+/]{40,}={0,2})(?![A-Za-z0-9+/=])")
+
+BASE64_SCALAR = re.compile(
+    r"(?<![A-Za-z0-9+/=])([A-Za-z0-9+/]{40,}={0,2})(?![A-Za-z0-9+/=])"
+)
 
 
 def _tracked_files() -> list[str]:
@@ -102,7 +105,9 @@ def test_no_base64_credentials_in_tracked_manifests():
                 marker = _decoded_credential(match.group(1))
                 if marker:
                     # Report location and credential CLASS only, never the value.
-                    findings.append(f"{rel}:{line_number} decodes to a value containing {marker!r}")
+                    findings.append(
+                        f"{rel}:{line_number} decodes to a value containing {marker!r}"
+                    )
 
     assert not findings, (
         "Live credentials are committed in rendered manifests. Remove the file, "
@@ -131,7 +136,118 @@ def test_plaintext_credentials_are_not_committed_in_manifests():
                 continue
             findings.append(f"{rel}:{line_number}")
 
-    assert not findings, (
-        "Plaintext connection-string credentials are committed:\n  "
-        + "\n  ".join(sorted(set(findings))[:20])
+    assert (
+        not findings
+    ), "Plaintext connection-string credentials are committed:\n  " + "\n  ".join(
+        sorted(set(findings))[:20]
+    )
+
+
+# Source files, every root — the manifest scan above deliberately looks only at
+# rendered output under four directories, which is why a production admin
+# password sat in ops_commands/ unnoticed.
+SOURCE_SUFFIXES = {".py", ".ts", ".js", ".cs", ".sh", ".ps1"}
+
+# Environment variable names whose default value, if present, is a credential.
+SECRET_NAME = re.compile(
+    r"(PASSWORD|PASSWD|PWD|SECRET|TOKEN|API_?KEY|ACCESS_?KEY|PRIVATE_?KEY"
+    r"|CONNECTION_?STRING|CONNSTR|CREDENTIAL)",
+    re.IGNORECASE,
+)
+
+# Names that hold a REFERENCE to a secret — a Key Vault entry name, a prefix, a
+# namespace — rather than the secret itself. Flagging these is noise, and a noisy
+# gate gets switched off, which is how the credential this check exists for
+# survived in the first place.
+SECRET_REFERENCE_NAME = re.compile(
+    r"_(NAME|NAMES|PREFIX|SUFFIX|NAMESPACE|PATH|DIR|FILE|URI|URL|ID|KEYVAULT|VAULT|ENV|VAR|HEADER|FIELD)$",
+    re.IGNORECASE,
+)
+
+# os.getenv("NAME", "default") / os.environ.get('NAME', 'default')
+PY_FALLBACK = re.compile(
+    r"""(?:os\.getenv|os\.environ\.get)\(\s*['"]([A-Za-z0-9_]+)['"]\s*,\s*['"]([^'"]*)['"]"""
+)
+
+# process.env.NAME || 'default'  /  process.env['NAME'] ?? "default"
+JS_FALLBACK = re.compile(
+    r"""process\.env(?:\.([A-Za-z0-9_]+)|\[\s*['"]([A-Za-z0-9_]+)['"]\s*\])"""
+    r"""\s*(?:\|\||\?\?)\s*['"]([^'"]+)['"]"""
+)
+
+
+def _is_inert_default(value: str) -> bool:
+    """True when a default plainly is not a live credential."""
+    if not value or len(value) < 6:
+        return True
+    if _is_placeholder(value):
+        return True
+    # Config values that happen to live under a matching name.
+    return value.lower() in {"true", "false", "none", "null", "require", "disable"}
+
+
+def _is_credential_name(name: str) -> bool:
+    return bool(SECRET_NAME.search(name)) and not SECRET_REFERENCE_NAME.search(name)
+
+
+def _hardcoded_credential_fallbacks() -> list[str]:
+    """``path:line name`` for every credential baked in as a getenv default."""
+    findings: list[str] = []
+    for rel in _tracked_files():
+        if Path(rel).suffix.lower() not in SOURCE_SUFFIXES:
+            continue
+        try:
+            content = (REPO_ROOT / rel).read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        for line_number, line in enumerate(content.splitlines(), start=1):
+            for match in PY_FALLBACK.finditer(line):
+                name, default = match.group(1), match.group(2)
+                if _is_credential_name(name) and not _is_inert_default(default):
+                    # Location and variable NAME only, never the value.
+                    findings.append(f"{rel} {name}")
+            for match in JS_FALLBACK.finditer(line):
+                name = match.group(1) or match.group(2)
+                default = match.group(3)
+                if _is_credential_name(name) and not _is_inert_default(default):
+                    findings.append(f"{rel} {name}")
+    return sorted(set(findings))
+
+
+CREDENTIAL_BASELINE = Path(__file__).with_name("hardcoded_credential_baseline.txt")
+
+
+def _credential_baseline() -> set[str]:
+    if not CREDENTIAL_BASELINE.exists():
+        return set()
+    return {
+        line.strip()
+        for line in CREDENTIAL_BASELINE.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("#")
+    }
+
+
+def test_no_new_hardcoded_credential_fallbacks_in_source():
+    """A credential as a getenv default is worse than a missing one.
+
+    ``os.getenv("DB_PASSWORD", "<literal>")`` means the script runs correctly
+    with no configuration at all, so nothing ever surfaces that a secret is baked
+    in. That is how a production admin password sat in ops_commands/ unnoticed.
+
+    113 already exist, so this is a ratchet rather than a wall: new ones fail,
+    and removing one requires deleting its baseline line. Keyed on file and
+    variable name, not line number, so unrelated edits do not fake a violation.
+    """
+    new = sorted(set(_hardcoded_credential_fallbacks()) - _credential_baseline())
+    assert not new, (
+        f"{len(new)} new hardcoded credential default(s). Read from Key Vault or "
+        "the environment and fail when absent:\n  " + "\n  ".join(new)
+    )
+
+
+def test_credential_baseline_has_no_stale_entries():
+    stale = sorted(_credential_baseline() - set(_hardcoded_credential_fallbacks()))
+    assert not stale, (
+        f"{len(stale)} baseline entr(ies) are fixed or gone. Remove them — the "
+        "ratchet only holds if it shrinks:\n  " + "\n  ".join(stale)
     )
