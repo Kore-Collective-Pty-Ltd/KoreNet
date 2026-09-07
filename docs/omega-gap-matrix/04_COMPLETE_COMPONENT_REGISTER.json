@@ -1,5 +1,5 @@
 {
-  "generated": "2026-09-07T01:11:40Z",
+  "generated": "2026-09-07T01:58:39Z",
   "scanScope": "first-party component directories (repo root + services/Tools/apps/portals/src/modules/charts/clients/cmd)",
   "componentCount": 726,
   "statusVocabulary": {
@@ -7,6 +7,7 @@
     "PARTIAL": "source present, at least one of tests / deployment artifact / CI reference missing.",
     "TEST_ONLY": "test project.",
     "DUPLICATE": "canonical component name resolves to more than one directory.",
+    "PACKAGING": "chart or manifest directory; carries no source because it is packaging.",
     "UNKNOWN": "build manifest present but no recognisable source."
   },
   "totals": {
@@ -18,9 +19,10 @@
     "statusCounts": {
       "PARTIAL": 493,
       "TEST_ONLY": 54,
-      "UNKNOWN": 63,
+      "PACKAGING": 60,
       "COMPLETE": 100,
-      "DUPLICATE": 16
+      "DUPLICATE": 16,
+      "UNKNOWN": 3
     },
     "languages": {
       "typescript": 138,
@@ -232,7 +234,7 @@
       "referencedInCi": false,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -258,7 +260,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -284,7 +286,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -527,7 +529,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -581,7 +583,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -823,7 +825,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -849,7 +851,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -968,7 +970,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -1088,7 +1090,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -1116,7 +1118,7 @@
       "referencedInCi": false,
       "hasReadme": true,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -1142,7 +1144,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -1345,7 +1347,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -1495,7 +1497,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -1611,7 +1613,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -1667,7 +1669,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -1814,7 +1816,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -1840,7 +1842,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -1868,7 +1870,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -1894,7 +1896,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -2231,7 +2233,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -2951,7 +2953,7 @@
       "referencedInCi": false,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -3039,7 +3041,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -5091,7 +5093,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -5355,7 +5357,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -5708,7 +5710,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -5787,7 +5789,7 @@
       "language": "python",
       "languages": {
         "csharp": 108,
-        "python": 1496,
+        "python": 1500,
         "javascript": 8,
         "typescript": 16,
         "protobuf": 1
@@ -5798,8 +5800,8 @@
         "build.gradle": 3,
         "csproj": 8
       },
-      "sourceFiles": 1629,
-      "testFiles": 276,
+      "sourceFiles": 1633,
+      "testFiles": 278,
       "hasTests": true,
       "hasDockerfile": true,
       "hasHelmChart": true,
@@ -5870,7 +5872,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -5886,11 +5888,11 @@
       "primaryFamilyName": "KORENET",
       "language": "python",
       "languages": {
-        "python": 91
+        "python": 95
       },
       "buildManifests": {},
-      "sourceFiles": 91,
-      "testFiles": 2,
+      "sourceFiles": 95,
+      "testFiles": 4,
       "hasTests": true,
       "hasDockerfile": false,
       "hasHelmChart": true,
@@ -5924,7 +5926,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -5950,7 +5952,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -6014,7 +6016,7 @@
       "referencedInCi": false,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -6071,7 +6073,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -6127,7 +6129,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -6490,7 +6492,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -6546,7 +6548,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -6967,7 +6969,7 @@
       "referencedInCi": false,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -7491,7 +7493,7 @@
       "referencedInCi": false,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -7734,7 +7736,7 @@
       "referencedInCi": false,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -7855,7 +7857,7 @@
       "referencedInCi": false,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -7912,7 +7914,7 @@
       "referencedInCi": false,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -9432,7 +9434,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -10804,7 +10806,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -11133,7 +11135,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -11889,7 +11891,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -11915,7 +11917,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -11941,7 +11943,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -12456,7 +12458,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -12853,7 +12855,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -13334,7 +13336,7 @@
       "referencedInCi": false,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -13760,7 +13762,7 @@
       "referencedInCi": false,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -14096,7 +14098,7 @@
       "referencedInCi": false,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -15106,7 +15108,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -15313,7 +15315,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -15647,7 +15649,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -16013,7 +16015,7 @@
       "referencedInCi": false,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -19850,7 +19852,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -19966,7 +19968,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -20261,7 +20263,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -20287,7 +20289,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -20651,7 +20653,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -20771,7 +20773,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
@@ -21190,7 +21192,7 @@
       "referencedInCi": true,
       "hasReadme": false,
       "deployable": true,
-      "status": "UNKNOWN",
+      "status": "PACKAGING",
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "confidence": "MEDIUM"
