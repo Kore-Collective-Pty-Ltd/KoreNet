@@ -2,7 +2,7 @@
 
 584 deployable applications, grouped by primary family
 
-**Generated:** 2026-09-07T00:58:38Z  
+**Generated:** 2026-09-07T01:11:40Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
