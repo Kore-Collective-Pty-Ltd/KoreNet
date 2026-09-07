@@ -142,6 +142,7 @@ This is a large, real system. It is not a shell.
 | Carrying any test evidence | {tot['withTests']} ({round(100*tot['withTests']/tot['components'])}%) |
 | Carrying a README | {tot['withReadme']} ({round(100*tot['withReadme']/tot['components'])}%) |
 | Duplicate name groups | {tot['duplicateGroups']} |
+| Packaging (chart / manifest directories) | {tot['statusCounts'].get('PACKAGING', 0)} |
 | Build manifest but no source (UNKNOWN) | {tot['statusCounts'].get('UNKNOWN', 0)} |
 | Families with no owning component | {len(tot['unownedFamilies'])} of 100 |
 | Open gaps | {len(self.open_gaps)} (P0 {self.sev_counts.get('P0',0)}, P1 {self.sev_counts.get('P1',0)}, P2 {self.sev_counts.get('P2',0)}, P3 {self.sev_counts.get('P3',0)}, P4 {self.sev_counts.get('P4',0)}) |
@@ -173,7 +174,7 @@ Low-complexity items that measurably move the assessment.
 4. A wildcard `*.korenet.cloud` ingress answers undefined hosts with a healthy document — G-P1-006.
 5. Payment state is fragmented across six divergent stores with no canonical owner — G-P0-009.
 6. 17 substantial capabilities have no owning component — G-P2-001.
-7. 20 duplicate component-name groups create ambiguous ownership — G-P1-012.
+7. {tot['duplicateGroups']} duplicate component-name groups create ambiguous ownership — G-P1-012.
 8. `korenet-api` is a single point of failure hosting PNR, fleet governance and most financial controllers.
 9. The runbook executor's registry is hardcoded, so every new runbook costs an image rebuild — G-P1-004.
 10. Common.Fabric sources are not valid UTF-8, so any bulk transform risks silent corruption — G-P2-005.
@@ -364,7 +365,8 @@ Helm chart or Kubernetes manifest) and is not a test project. Machine-readable f
 | COMPLETE | source, tests, a deployment artifact and a CI reference all exist **in the repository**. It does **not** mean the service runs correctly. `runtimeVerified` is `false` for every component in this assessment. |
 | PARTIAL | source exists; at least one of tests / deployment artifact / CI reference is missing. |
 | DUPLICATE | the canonical component name resolves to more than one directory. |
-| UNKNOWN | a build manifest or Dockerfile exists but there is no recognisable source. This population is where a stub-image factory hides. |
+| PACKAGING | a chart or manifest directory. It carries no source because packaging is what it is, so it is neither assessable nor a finding. |
+| UNKNOWN | a build manifest or Dockerfile exists but there is no recognisable source, and it is not packaging. This population is where a stub-image factory hides. |
 | TEST_ONLY | test project. |
 
 ## Estate totals
