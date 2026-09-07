@@ -2,7 +2,7 @@
 
 KORE NATION / KORENET / L.I.F.E. — complete brownfield application, family, tier and deployment gap assessment
 
-**Generated:** 2026-09-07T01:11:40Z  
+**Generated:** 2026-09-07T01:58:39Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -67,7 +67,8 @@ This is a large, real system. It is not a shell.
 | Carrying any test evidence | 203 (28%) |
 | Carrying a README | 94 (13%) |
 | Duplicate name groups | 8 |
-| Build manifest but no source (UNKNOWN) | 63 |
+| Packaging (chart / manifest directories) | 60 |
+| Build manifest but no source (UNKNOWN) | 3 |
 | Families with no owning component | 17 of 100 |
 | Open gaps | 51 (P0 21, P1 17, P2 10, P3 2, P4 1) |
 | Closed gaps retained for audit | 1 |
@@ -205,9 +206,9 @@ Low-complexity items that measurably move the assessment.
 5. **G-P0-020** (P0, ENGINEERING) — KRPT trigger registry is empty in production — zero triggers active
 6. **G-P0-022** (P0, HUMAN) — Governance records that agents are instructed to read are untracked in git
 7. **G-P1-016** (P1, HUMAN) — Six unremediated forced-acknowledgement scripts remain
-8. **G-P2-006** (P2, ENGINEERING) — PayShap is limited to ZAR 3,000 per transaction and per day
-9. **G-P3-002** (P3, OPERATOR) — Stranded capacity-bound workloads and stale image tags recur
-10. **G-P4-001** (P4, OPERATOR) — Fabric capacity billed hourly should be paused between uses
+8. **G-P2-002** (P2, ENGINEERING) — Three components carry a build manifest with no source (was 52; the rest was packaging)
+9. **G-P2-006** (P2, ENGINEERING) — PayShap is limited to ZAR 3,000 per transaction and per day
+10. **G-P3-002** (P3, OPERATOR) — Stranded capacity-bound workloads and stale image tags recur
 
 ## TOP 10 ARCHITECTURAL RISKS
 
@@ -217,7 +218,7 @@ Low-complexity items that measurably move the assessment.
 4. A wildcard `*.korenet.cloud` ingress answers undefined hosts with a healthy document — G-P1-006.
 5. Payment state is fragmented across six divergent stores with no canonical owner — G-P0-009.
 6. 17 substantial capabilities have no owning component — G-P2-001.
-7. 20 duplicate component-name groups create ambiguous ownership — G-P1-012.
+7. 8 duplicate component-name groups create ambiguous ownership — G-P1-012.
 8. `korenet-api` is a single point of failure hosting PNR, fleet governance and most financial controllers.
 9. The runbook executor's registry is hardcoded, so every new runbook costs an image rebuild — G-P1-004.
 10. Common.Fabric sources are not valid UTF-8, so any bulk transform risks silent corruption — G-P2-005.
