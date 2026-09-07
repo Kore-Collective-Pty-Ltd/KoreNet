@@ -97,9 +97,20 @@ def score_families(disc: dict, probe: dict) -> dict[str, dict]:
         status = fam["statusCounts"]
         unknown = status.get("UNKNOWN", 0)
         dup = status.get("DUPLICATE", 0)
+        # Packaging is excluded from the denominator rather than counted as assessable: a family
+        # is not more mature for owning more charts, and not less mature for owning any.
+        packaging = status.get("PACKAGING", 0)
+        assessable = n - packaging
 
-        if owned:
-            functional = 30 + 45 * pct(n - unknown, n) / 100 - 10 * pct(dup, n) / 100
+        if owned and assessable > 0:
+            functional = (
+                30
+                + 45 * pct(assessable - unknown, assessable) / 100
+                - 10 * pct(dup, assessable) / 100
+            )
+        elif owned:
+            # every component the family owns is packaging; nothing to score
+            functional = 22.0 if mentions > 0 else 0.0
         else:
             # capability exists in code but no component owns it
             functional = 22.0 if mentions > 0 else 0.0
@@ -343,6 +354,7 @@ def main() -> int:
             "PARTIAL": "source present, at least one of tests / deployment artifact / CI reference missing.",
             "TEST_ONLY": "test project.",
             "DUPLICATE": "canonical component name resolves to more than one directory.",
+            "PACKAGING": "chart or manifest directory; carries no source because it is packaging.",
             "UNKNOWN": "build manifest present but no recognisable source.",
         },
         "totals": totals,
