@@ -2,7 +2,7 @@
 
 Per-institution connectivity assessed independently
 
-**Generated:** 2026-09-06T15:52:15Z  
+**Generated:** 2026-09-07T01:11:40Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -79,7 +79,7 @@ what stops a self-issued acknowledgement being re-ingested as a bank acknowledge
 | G-P0-018 — Self-generated authority artifacts assert third-party issuance | **P0** | OPEN | 0 | DEPRECATE | HUMAN |
 | G-P0-019 — Fabricated ABOR BIC family contaminated authoritative bank-profile tables | **P0** | CLOSED | 0 | REUSE | ENGINEERING |
 | G-P0-001 — Class-level [AllowAnonymous] on 79 API controllers, including bank, ledger and credit surfaces | **P0** | PARTIAL | 1 | REPAIR | ENGINEERING |
-| G-P0-007 — No statement table exists — nothing has ever been reconciled against a bank statement | **P0** | OPEN | 2 | CREATE | ENGINEERING |
+| G-P0-007 — The bank-statement store exists and is well modelled, but no bank channel has ever fed it | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
 | G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | **P0** | OPEN | 3 | EXTERNAL_DEPENDENCY | EXTERNAL |
 
 ## Detail
@@ -247,34 +247,36 @@ what stops a self-issued acknowledgement being re-ingested as a bank acknowledge
 - Per-controller posture record (public-by-design vs must-authenticate) committed to the repo
 - Live probe of each formerly anonymous route returning 401 without credentials
 
-### G-P0-007 — No statement table exists — nothing has ever been reconciled against a bank statement
+### G-P0-007 — The bank-statement store exists and is well modelled, but no bank channel has ever fed it
 
 | | |
 |---|---|
 | Severity | **P0** |
 | State | OPEN |
 | Families | F65 RECONCILIATION, F59 BANK INTEGRATION, F91 DATA PLATFORM |
-| Brownfield mode | CREATE |
+| Brownfield mode | REPAIR |
 | Wave | 2 |
 | Blocked by | nothing |
 | Tier cap while open | TIER 2 CORE |
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** korenet_fabric contains no BankStatements, BankTransactions, StatementLines or bank_statements table. Every is_reconciled flag in the estate is therefore self-asserted.
+**Claim.** The previously recorded claim - that no statement table exists - searched for BankStatements, BankTransactions, StatementLines and bank_statements and missed the tables that are there. settlement.inward_statements and settlement.inward_statement_entries exist across the 41-schema estate and are properly modelled: statement_reference, sequence_number, opening and closing balance with dates, raw_payload_hash and evidence_ref for provenance, and per-entry value_date vs entry_date, credit_debit, is_reversal, account_servicer_reference and uetr. Both hold ZERO rows. The conclusion therefore stands - every is_reconciled flag in the estate is self-asserted, including all 408 nostro rows - but the missing work is a bank feed, not a schema.
 
 **Evidence.**
 
 - Recorded finding: vault-balances-are-not-bank-funds (verified live 2026-09-04)
 - korenet_infrastructure/banking_rails/bank_ledger_ingestion.py — ingestion is faithful but has no live source feeding it
+- Live re-measure 2026-09-07: information_schema scan across all 41 non-system schemas returns exactly two statement tables, settlement.inward_statements and settlement.inward_statement_entries, both count(*) = 0
 
-**Impact.** Reconciliation is structurally impossible. This is the single largest blocker to any evidence-based financial assertion.
+**Impact.** Reconciliation is unattainable in practice while the statement store is empty, so no reconciliation flag anywhere in the estate is evidence-backed. The blocker is narrower than recorded: the modelling is done and the remaining work is connecting a real bank channel to it.
 
-**Remediation risk.** Introducing a statement store without a real feed creates another self-asserted surface.
+**Remediation risk.** Populating the store from anything other than a bank-originated message would recreate the problem it exists to solve. raw_payload_hash and evidence_ref are the columns that make that detectable and must be populated from the received payload, never derived after the fact.
 
 **Done when.**
 
 - Statement lines ingested from a real bank channel with provenance (source, channel, message type)
+- raw_payload_hash computed over the received payload, not over a reconstruction of it
 - Reconciliation match rate reported against statement lines, not internal rows
 - Zero reconciliation flags settable without a matching statement line
 
