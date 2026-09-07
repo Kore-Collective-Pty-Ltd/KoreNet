@@ -7,6 +7,7 @@ on:
       - 'KoreNet.API/**'
       - 'Common.Fabric/**'
       - 'Fabric.Data/**'
+      - 'PaymentFinality.Module/**'
       - 'korenet_infrastructure/**'
       - 'deploy/korenet-api/**'
       - '.github/workflows/korenet-api-deploy.yml'
