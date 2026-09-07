@@ -2,7 +2,7 @@
 
 Every gap that blocks PRODUCTION or below, in full
 
-**Generated:** 2026-09-06T15:52:15Z  
+**Generated:** 2026-09-07T00:58:38Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -24,7 +24,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | OPEN | 0 | BUILD | ENGINEERING |
 | G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written | **P0** | PARTIAL | 2 | EXTEND | ENGINEERING |
 | G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
-| G-P0-007 — No statement table exists — nothing has ever been reconciled against a bank statement | **P0** | OPEN | 2 | CREATE | ENGINEERING |
+| G-P0-007 — The bank-statement store exists and is well modelled, but no bank channel has ever fed it | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
 | G-P0-008 — Internal vault balances (USD 3.77 quadrillion) are presented alongside bank state | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
 | G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores) | **P0** | PARTIAL | 2 | REFACTOR | HUMAN |
 | G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | **P0** | OPEN | 3 | EXTERNAL_DEPENDENCY | EXTERNAL |
@@ -234,57 +234,62 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Families | F66 RESERVE MANAGEMENT, F38 TREASURY, F65 RECONCILIATION, F91 DATA PLATFORM |
 | Brownfield mode | REPAIR |
 | Wave | 2 |
-| Blocked by | nothing |
+| Blocked by | G-P0-007 |
 | Tier cap while open | TIER 2 CORE |
 | Complexity | MEDIUM |
 | Closable by | ENGINEERING |
 
-**Claim.** Of 408 nostro rows, 374 carry placeholder account numbers that encode their own balance (WF-SPV-40B-USD-001). 396 have is_reconciled=true set within one second of created_at. Account numbers are duplicated 7-9 times, each copy carrying the full balance.
+**Claim.** Of 408 nostro rows, 374 carry placeholder account numbers that encode their own balance (WF-SPV-40B-USD-001): 270 hyphenated labels and 104 that embed a magnitude. Only 34 rows carry a bank-shaped all-digit account number. is_reconciled=true on ALL 408 rows, including those 34 - not 396 as previously recorded - while settlement.inward_statement_entries, the table that would justify the flag, holds zero rows. The 408 rows share only 148 distinct account numbers, up to 9 copies each, every copy carrying the full balance: summing current_balance returns 5,415,425,507,000 against 1,683,825,507,000 once duplicate account_number+currency pairs are collapsed, an inflation of 3.22x before considering that the sum spans 12 currencies as though they were one unit. current_balance is double precision, so the figure is a float regardless.
 
 **Evidence.**
 
 - Recorded finding: nostro-balances-are-seeded-placeholders (verified live 2026-09-05, korenet_fabric)
 - Tools/seed_nostro_and_payments.py — the seeding source
 - config/accounts/_bank_accounts_*.yaml — 6 files carry `treasury_stub: confirm account with bank ops` (verified present 2026-09-05)
+- Live re-measure 2026-09-07: 408 rows, 408 is_reconciled=true, 148 distinct account_number, max 9 copies of one number, naive/deduped balance ratio 3.22, 12 distinct currencies, current_balance typed double precision
 
-**Impact.** Any dashboard, SITREP or liquidity view summing nostro current_balance reports fiction and double-counts duplicates. A payment sourced from such a row has no funding.
+**Impact.** Any dashboard, SITREP or liquidity view summing nostro current_balance reports fiction and overstates by 3.22x from duplicates alone, before the cross-currency addition and the float type. A payment sourced from such a row has no funding.
 
-**Remediation risk.** Correcting the flag will drop reported liquidity to near zero; that is the correct outcome and must be communicated before it surprises a downstream consumer.
+**Remediation risk.** Correcting the flag will drop reported liquidity to near zero; that is the correct outcome and must be communicated before it surprises a downstream consumer. is_reconciled cannot become derivable until a statement feed exists, so this depends on G-P0-007 rather than standing alone.
 
 **Done when.**
 
 - is_reconciled derivable only from a bank-originated statement line
 - Placeholder-format account numbers rejected at write time
 - Duplicate account numbers de-duplicated or explicitly modelled so sums cannot double-count
+- Balances held as exact decimal rather than double precision
+- No total presented across mixed currencies without conversion at a stated rate
 
-### G-P0-007 — No statement table exists — nothing has ever been reconciled against a bank statement
+### G-P0-007 — The bank-statement store exists and is well modelled, but no bank channel has ever fed it
 
 | | |
 |---|---|
 | Severity | **P0** |
 | State | OPEN |
 | Families | F65 RECONCILIATION, F59 BANK INTEGRATION, F91 DATA PLATFORM |
-| Brownfield mode | CREATE |
+| Brownfield mode | REPAIR |
 | Wave | 2 |
 | Blocked by | nothing |
 | Tier cap while open | TIER 2 CORE |
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** korenet_fabric contains no BankStatements, BankTransactions, StatementLines or bank_statements table. Every is_reconciled flag in the estate is therefore self-asserted.
+**Claim.** The previously recorded claim - that no statement table exists - searched for BankStatements, BankTransactions, StatementLines and bank_statements and missed the tables that are there. settlement.inward_statements and settlement.inward_statement_entries exist across the 41-schema estate and are properly modelled: statement_reference, sequence_number, opening and closing balance with dates, raw_payload_hash and evidence_ref for provenance, and per-entry value_date vs entry_date, credit_debit, is_reversal, account_servicer_reference and uetr. Both hold ZERO rows. The conclusion therefore stands - every is_reconciled flag in the estate is self-asserted, including all 408 nostro rows - but the missing work is a bank feed, not a schema.
 
 **Evidence.**
 
 - Recorded finding: vault-balances-are-not-bank-funds (verified live 2026-09-04)
 - korenet_infrastructure/banking_rails/bank_ledger_ingestion.py — ingestion is faithful but has no live source feeding it
+- Live re-measure 2026-09-07: information_schema scan across all 41 non-system schemas returns exactly two statement tables, settlement.inward_statements and settlement.inward_statement_entries, both count(*) = 0
 
-**Impact.** Reconciliation is structurally impossible. This is the single largest blocker to any evidence-based financial assertion.
+**Impact.** Reconciliation is unattainable in practice while the statement store is empty, so no reconciliation flag anywhere in the estate is evidence-backed. The blocker is narrower than recorded: the modelling is done and the remaining work is connecting a real bank channel to it.
 
-**Remediation risk.** Introducing a statement store without a real feed creates another self-asserted surface.
+**Remediation risk.** Populating the store from anything other than a bank-originated message would recreate the problem it exists to solve. raw_payload_hash and evidence_ref are the columns that make that detectable and must be populated from the received payload, never derived after the fact.
 
 **Done when.**
 
 - Statement lines ingested from a real bank channel with provenance (source, channel, message type)
+- raw_payload_hash computed over the received payload, not over a reconstruction of it
 - Reconciliation match rate reported against statement lines, not internal rows
 - Zero reconciliation flags settable without a matching statement line
 
