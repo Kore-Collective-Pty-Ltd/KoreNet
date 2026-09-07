@@ -2,7 +2,7 @@
 
 KORE NATION / KORENET / L.I.F.E. — complete brownfield application, family, tier and deployment gap assessment
 
-**Generated:** 2026-09-06T15:52:15Z  
+**Generated:** 2026-09-07T01:11:40Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -55,7 +55,7 @@ This is a large, real system. It is not a shell.
 - **Several severe defects have already been closed**, and this assessment verified the closures
   rather than assuming them — for example the Genesis S13/S14/S15 executors now inject
   `IGenesisLedgerEvidence` and emit honest markers such as `not_applicable_one_directional_mirror`
-  instead of hardcoded `true` (verified 2026-09-06).
+  instead of hardcoded `true` (verified 2026-09-07).
 
 ## Structural measurements
 
@@ -144,8 +144,8 @@ and more tractable problem.
 | F62 SWIFT CONNECTIVITY | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F63 CLEARING | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 0 | 1 | 0 | YES | - | G-P2-006 | STRUCTURAL WORK ONLY |
 | F64 SETTLEMENT | 2 CORE | 14 OMEGA FINAL | 12 | 4 | 4 | 0 | 0 | PARTIAL (waves 0-6) | G-P0-003, G-P0-009 | G-P0-004 | BLOCKED |
-| F65 RECONCILIATION | 2 CORE | 14 OMEGA FINAL | 12 | 4 | 2 | 0 | 0 | PARTIAL (waves 2-6) | G-P0-009 | G-P0-005 | BLOCKED |
-| F66 RESERVE MANAGEMENT | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 1 | 0 | 0 | 0 | YES | - | G-P0-006 | BLOCKED |
+| F65 RECONCILIATION | 2 CORE | 14 OMEGA FINAL | 12 | 4 | 2 | 0 | 0 | PARTIAL (waves 2-6) | G-P0-007, G-P0-009 | G-P0-005 | BLOCKED |
+| F66 RESERVE MANAGEMENT | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 1 | 0 | 0 | 0 | YES | G-P0-007 | G-P0-006 | BLOCKED |
 | F67 COLLATERAL | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F68 ASSET REGISTRY | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 0 | 0 | 1 | 0 | YES | G-P0-009 | G-P2-001 | UNOWNED — capability embedded elsewhere |
 | F69 SSI / VERIFIABLE CREDENTIALS | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
@@ -189,8 +189,8 @@ and more tractable problem.
 4. **G-P0-004** — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days
 5. **G-P0-005** — settlement.payment and settlement.bank_ack have no producer — zero rows ever written
 6. **G-P0-006** — nostro_accounts balances are seeded placeholders presented as reconciled
-7. **G-P0-007** — No statement table exists — nothing has ever been reconciled against a bank statement
-8. **G-P0-008** — Internal vault balances (USD 3.77 quadrillion) are presented alongside bank state
+7. **G-P0-007** — The bank-statement store exists and is well modelled, but no bank channel has ever fed it
+8. **G-P0-008** — Vault balances (USD 3.77 quadrillion) are internal, stored twice, and the two copies disagree
 9. **G-P0-009** — Payment/settlement state has no single source of truth (6+ divergent stores)
 10. **G-P0-010** — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned
 
