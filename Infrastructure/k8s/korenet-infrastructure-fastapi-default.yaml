@@ -113,6 +113,17 @@ spec:
             secretKeyRef:
               name: superadmin-credentials
               key: SUPERADMIN_PASSWORD
+        # Passwords for the built-in seed users (corne/shaun) in korenet_infrastructure/api/app.py.
+        - name: KORENET_SEED_PASSWORD_CORNE
+          valueFrom:
+            secretKeyRef:
+              name: korenet-superadmin-principals
+              key: KORENET_SEED_PASSWORD_CORNE
+        - name: KORENET_SEED_PASSWORD_SHAUN
+          valueFrom:
+            secretKeyRef:
+              name: korenet-superadmin-principals
+              key: KORENET_SEED_PASSWORD_SHAUN
         - name: KORENET_SIGNING_KEY
           valueFrom:
             secretKeyRef:
