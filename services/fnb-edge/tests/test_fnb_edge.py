@@ -14,7 +14,15 @@ import sys
 import pytest
 from fastapi.testclient import TestClient
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+SERVICE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+# services/ siblings each own a top-level config.py / app.py. In a combined pytest
+# session the first suite to import wins, so purge and re-prepend before ours.
+for _name in ("app", "config", "eventbus", "fnb_client", "fnb_qa_client", "fnb_transport", "qa_calendar"):
+    sys.modules.pop(_name, None)
+while SERVICE_DIR in sys.path:
+    sys.path.remove(SERVICE_DIR)
+sys.path.insert(0, SERVICE_DIR)
 
 import app as edge_app  # noqa: E402
 from config import FnbEdgeConfig, load_config  # noqa: E402
