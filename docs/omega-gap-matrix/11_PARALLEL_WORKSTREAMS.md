@@ -2,7 +2,7 @@
 
 Which gaps can be worked simultaneously, and which must not be
 
-**Generated:** 2026-09-06T15:52:15Z  
+**Generated:** 2026-09-07T00:58:38Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -66,8 +66,8 @@ Establish what is true about money. This is the largest single body of work and 
 | Gap | Sev | Mode | Complexity | Blocked by | Blocks | Closable by |
 |---|---|---|---|---|---|---|
 | G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written | P0 | EXTEND | MEDIUM | - | - | ENGINEERING |
-| G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled | P0 | REPAIR | MEDIUM | - | - | ENGINEERING |
-| G-P0-007 — No statement table exists — nothing has ever been reconciled against a bank statement | P0 | CREATE | HIGH | - | G-P0-008, G-P1-008 | ENGINEERING |
+| G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled | P0 | REPAIR | MEDIUM | G-P0-007 | - | ENGINEERING |
+| G-P0-007 — The bank-statement store exists and is well modelled, but no bank channel has ever fed it | P0 | REPAIR | HIGH | - | G-P0-006, G-P0-008, G-P1-008 | ENGINEERING |
 | G-P0-008 — Internal vault balances (USD 3.77 quadrillion) are presented alongside bank state | P0 | REPAIR | HIGH | G-P0-007 | - | ENGINEERING |
 | G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores) | P0 | REFACTOR | VERY_HIGH | - | G-P1-001, G-P1-009, G-P1-015, G-P2-001, G-P2-010 | HUMAN |
 | G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers | P1 | INTEGRATE | MEDIUM | G-P0-009 | - | ENGINEERING |
