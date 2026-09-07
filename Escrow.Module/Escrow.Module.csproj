@@ -6,6 +6,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Escrow.Module</RootNamespace>
+    <!-- Without a lock file NuGet resolves differently per environment: the ACR build
+         compiled against OpenApi 10.0.11/2.7.5 while this tree resolves 10.0.3/2.4.1,
+         producing an image that built clean and crashed on startup. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 
   <!-- Prevent appsettings.json from conflicting when referenced by other projects (NETSDK1152 fix) -->
