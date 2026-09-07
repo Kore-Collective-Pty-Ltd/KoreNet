@@ -2,7 +2,7 @@
 
 Every gap that blocks PRODUCTION or below, in full
 
-**Generated:** 2026-09-07T00:58:38Z  
+**Generated:** 2026-09-07T01:11:40Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -25,7 +25,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written | **P0** | PARTIAL | 2 | EXTEND | ENGINEERING |
 | G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
 | G-P0-007 — The bank-statement store exists and is well modelled, but no bank channel has ever fed it | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
-| G-P0-008 — Internal vault balances (USD 3.77 quadrillion) are presented alongside bank state | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
+| G-P0-008 — Vault balances (USD 3.77 quadrillion) are internal, stored twice, and the two copies disagree | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
 | G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores) | **P0** | PARTIAL | 2 | REFACTOR | HUMAN |
 | G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | **P0** | OPEN | 3 | EXTERNAL_DEPENDENCY | EXTERNAL |
 | G-P0-011 — No reachable issuing CA — the SuperAdmin Universal CA private key is not in the estate | **P0** | PARTIAL | 1 | EXTEND | HUMAN |
@@ -293,7 +293,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - Reconciliation match rate reported against statement lines, not internal rows
 - Zero reconciliation flags settable without a matching statement line
 
-### G-P0-008 — Internal vault balances (USD 3.77 quadrillion) are presented alongside bank state
+### G-P0-008 — Vault balances (USD 3.77 quadrillion) are internal, stored twice, and the two copies disagree
 
 | | |
 |---|---|
@@ -307,22 +307,25 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** public."Vaults" holds internal entries totalling ~USD 3.77 quadrillion across 82 USD vaults, plus EUR 2.03tn and ZAR 1.6tn. linked_bank_accounts contains two ZAR rows created 0.5s apart totalling 1.5tn with linked_by='unknown'.
+**Claim.** Confirmed and understated. public."Vaults" holds USD 3,770,646,076,682,050 across 85 USD vaults - the 3.77 quadrillion figure is exact - plus EUR 2.03tn, ZAR 1.6tn and a USDT line of 77.3tn that was not previously recorded. The balance is carried twice and the two copies disagree: "Vaults".Balance is double precision, "VaultBalances".AvailableBalance is numeric, and across the 85 USD vaults that pair on Id and Currency, 16 hold different values, totalling 60,655,376,282 USD with a largest single divergence of 6,037,437,628. That is not float representation error at this magnitude, and it is not the one vault absent from "VaultBalances" - that vault holds zero. A snake_case twin public.vaults (143 rows) exists alongside public."Vaults" (821 rows). In linked_bank_accounts, of ZAR 1,500,567,000,000 linked, ZAR 1,500,000,000,000 - 99.96 percent - sits in the two rows whose linked_by is recorded literally as 'unknown'; every other ZAR row together accounts for 567,000,000. 14 of the 20 rows carry is_reconciled=true while settlement.inward_statement_entries is empty.
 
 **Evidence.**
 
 - Recorded finding: vault-balances-are-not-bank-funds (measured 2026-09-04)
 - deliverables/bank-onboarding/2026-08-26/SAMPLE_BANK_PERMISSION_VAULT_COMMON_ACCOUNT_SUBLEDGER_20260826.md §3-§9 — the estate's own document states a subledger must not establish an independent balance and confers no payment authority
+- Live re-measure 2026-09-07: "Vaults" 821 rows / vaults 143 rows / "VaultBalances" 820 rows; USD sum 3,770,646,076,682,050 vs 3,770,585,421,305,768 across the two stores; 16 of 85 paired USD vaults disagree; linked_bank_accounts 20 rows, 14 is_reconciled, ZAR 1,500,000,000,000 of 1,500,567,000,000 attributed to linked_by='unknown'
 
-**Impact.** Treating a vault row as spendable converts an internal ledger entry into a real payment instruction. Attribution is one-directional: bank money may be attributed to a vault; a vault row can never become bank money.
+**Impact.** Treating a vault row as spendable converts an internal ledger entry into a real payment instruction. Attribution is one-directional: bank money may be attributed to a vault; a vault row can never become bank money. Because the balance is stored twice and the copies disagree, there is additionally no single answer to what a vault is even asserted to hold.
 
-**Remediation risk.** Any UI or API that currently sums vault balances will change materially.
+**Remediation risk.** Any UI or API that currently sums vault balances will change materially. Picking either store as authoritative silently rewrites 16 USD vault balances, so the divergence needs resolving per vault rather than by choosing a side.
 
 **Done when.**
 
 - Vault balance and bank-confirmed balance are separate, non-summable fields everywhere they surface
 - No payment path can select a vault-only balance as a funding source
 - Subledger constraints from the permission document enforced in code
+- One store of record for a vault balance, held as exact decimal rather than double precision
+- linked_by carries an accountable identity; 'unknown' rejected at write time
 
 ### G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores)
 
