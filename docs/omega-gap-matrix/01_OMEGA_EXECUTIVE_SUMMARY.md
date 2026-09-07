@@ -2,7 +2,7 @@
 
 KORE NATION / KORENET / L.I.F.E. — complete brownfield application, family, tier and deployment gap assessment
 
-**Generated:** 2026-09-07T00:58:38Z  
+**Generated:** 2026-09-07T01:11:40Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -190,7 +190,7 @@ and more tractable problem.
 5. **G-P0-005** — settlement.payment and settlement.bank_ack have no producer — zero rows ever written
 6. **G-P0-006** — nostro_accounts balances are seeded placeholders presented as reconciled
 7. **G-P0-007** — The bank-statement store exists and is well modelled, but no bank channel has ever fed it
-8. **G-P0-008** — Internal vault balances (USD 3.77 quadrillion) are presented alongside bank state
+8. **G-P0-008** — Vault balances (USD 3.77 quadrillion) are internal, stored twice, and the two copies disagree
 9. **G-P0-009** — Payment/settlement state has no single source of truth (6+ divergent stores)
 10. **G-P0-010** — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned
 
