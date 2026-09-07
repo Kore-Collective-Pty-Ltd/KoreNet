@@ -1,5 +1,5 @@
 {
-  "generated": "2026-09-06T15:52:15Z",
+  "generated": "2026-09-07T00:58:38Z",
   "definition": "An application is a discovered component that carries a deployment artifact (Dockerfile, Helm chart or Kubernetes manifest) and is not a test project.",
   "applicationCount": 584,
   "applications": [
@@ -2014,7 +2014,7 @@
       "hasK8sManifest": true,
       "referencedInCi": true,
       "hasReadme": true,
-      "sourceFiles": 5732,
+      "sourceFiles": 5734,
       "confidence": "HIGH"
     },
     {
@@ -9975,7 +9975,7 @@
       "hasK8sManifest": true,
       "referencedInCi": true,
       "hasReadme": true,
-      "sourceFiles": 198,
+      "sourceFiles": 199,
       "confidence": "HIGH"
     },
     {
@@ -9994,7 +9994,7 @@
       "hasK8sManifest": true,
       "referencedInCi": true,
       "hasReadme": true,
-      "sourceFiles": 657,
+      "sourceFiles": 658,
       "confidence": "HIGH"
     },
     {
@@ -10241,7 +10241,7 @@
       "hasK8sManifest": true,
       "referencedInCi": true,
       "hasReadme": false,
-      "sourceFiles": 349,
+      "sourceFiles": 351,
       "confidence": "HIGH"
     },
     {
