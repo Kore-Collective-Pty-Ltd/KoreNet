@@ -1274,21 +1274,45 @@ GAPS: list[dict] = [
     },
     {
         "id": "G-P2-002",
-        "title": "52 components have build manifests but no recognisable source",
+        "title": "Three components carry a build manifest with no source (was 52; the rest was packaging)",
         "families": ["F02"],
         "severity": "P2",
-        "state": "OPEN",
-        "claim": "52 discovered components carry a build manifest or Dockerfile with fewer than three recognisable "
-                 "source files, so their status is UNKNOWN rather than assessable.",
-        "evidence": ["Scripts/omega_gap_matrix/discovery.json — status=UNKNOWN count (generated 2026-09-05)"],
-        "impact": "These cannot be scored. They are the population most likely to hide another stub-image factory.",
+        "state": "PARTIAL",
+        "claim": "The recorded 52 re-measured at 63, and the population was almost entirely mis-classified. "
+                 "Discovery marked any directory with zero source files UNKNOWN, so 53 chart directories under "
+                 "charts/ - which between them hold 45 extensionless files, 20 .yaml and 2 .tpl and no code at "
+                 "all - were being reported as components that could not be assessed. A chart has no source "
+                 "because packaging is what it is. Classifying packaging as PACKAGING rather than UNKNOWN leaves "
+                 "60 packaging directories and exactly 3 genuinely unassessable components, each a .csproj with "
+                 "no source beside it: KoreNet.API.BatchMigration.Tests, KoreNet.API.ComplianceDigest.Tests and "
+                 "src/Kore.Shared. The first two declare IsTestProject with xunit and Microsoft.NET.Test.Sdk and "
+                 "contain zero test files; neither is in KoreNet.Solution.sln and neither is referenced by any "
+                 "workflow, script or project, so nothing runs them. src/Kore.Shared is a lone project file under "
+                 "the src/ shadow tree covered by G-P1-012.",
+        "evidence": [
+            "Scripts/omega_gap_matrix/discovery.json — status counts after the fix: PACKAGING 60, UNKNOWN 3",
+            "Scripts/omega_gap_matrix/discover.py — packaging is classified on helm/k8s/dockerfile evidence "
+            "or a charts/ path rather than being folded into UNKNOWN",
+            "Scripts/omega_gap_matrix/generate.py — PACKAGING is excluded from the family maturity denominator, "
+            "so a family is neither rewarded nor penalised for how many charts it owns",
+        ],
+        "impact": "The stated impact - the population most likely to hide another stub-image factory - could not "
+                  "have been true: none of the 63 contained any code. The mis-classification also fed the family "
+                  "maturity score, where UNKNOWN carries a penalty, so every family owning charts was scored down "
+                  "for owning packaging.",
         "tierCap": 6,
         "mode": "DEPRECATE",
         "wave": 3,
         "blockedBy": [],
-        "complexity": "MEDIUM",
-        "risk": "Some may be legitimate chart-only or config-only components.",
-        "validation": ["Each UNKNOWN resolved to a real component, a config artifact, or removed"],
+        "complexity": "LOW",
+        "risk": "None for the packaging reclassification. Deleting the two empty test projects is safe only "
+                "because nothing references them; confirm that still holds at the time of removal rather than "
+                "relying on this measurement.",
+        "validation": [
+            "Packaging reported as packaging rather than as an unassessable component",
+            "A test project that declares IsTestProject contains at least one test, or is removed",
+            "Each remaining UNKNOWN resolved to a real component, a config artifact, or removed",
+        ],
         "owner": "ENGINEERING",
     },
     {
