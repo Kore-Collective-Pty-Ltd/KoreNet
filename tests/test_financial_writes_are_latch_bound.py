@@ -222,19 +222,33 @@ def test_baseline_has_no_stale_entries():
     )
 
 
-def test_detector_finds_the_known_forced_credit_writer():
-    """Control: the path that wrote 74 forced credits must be detected.
-
-    Without this, a detector that silently matched nothing would pass both gates
+def test_detector_actually_detects(tmp_path):
+    """Control: a detector that silently matched nothing would pass both gates
     above and read as though the estate were clean.
+
+    Anchored on a synthetic file rather than a real unbound path, because every
+    real anchor stops being unbound the moment someone fixes it — which is the
+    goal, and would otherwise break this test as a reward for progress.
     """
-    found = find_unbound_writes()
-    assert any(
-        p.startswith(
-            "ops_commands/import_historical_payments.py::import_to_vault_forced_credits"
-        )
-        for p in found
-    ), "detector failed to find the known ungated vault_forced_credits writer"
+    (tmp_path / "probe.py").write_text(
+        "def writes_without_the_latch(cur):\n"
+        "    cur.execute('INSERT INTO vault_forced_credits (id) VALUES (1)')\n",
+        encoding="utf-8",
+    )
+    found = find_unbound_writes.__wrapped__(tmp_path)
+    assert any("writes_without_the_latch" in p for p in found), "detector found nothing"
+
+
+def test_detector_treats_a_latch_call_as_binding(tmp_path):
+    """The other half: it must not flag a write that IS bound."""
+    (tmp_path / "probe.py").write_text(
+        "def writes_with_the_latch(cur):\n"
+        "    require_autonomy(cur, 'x')\n"
+        "    cur.execute('INSERT INTO vault_forced_credits (id) VALUES (1)')\n",
+        encoding="utf-8",
+    )
+    found = find_unbound_writes.__wrapped__(tmp_path)
+    assert not found, f"flagged a latch-bound write: {found}"
 
 
 def test_repeated_function_names_get_distinct_keys():
