@@ -2,7 +2,7 @@
 
 Layer 3 connectivity, the API surface and the platform core
 
-**Generated:** 2026-09-07T01:11:40Z  
+**Generated:** 2026-09-07T01:58:39Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -47,7 +47,7 @@ source with nothing detecting it.
 | G-P1-006 — Ingress hostname ownership is contested — oldest claimant wins, silently | **P1** | PARTIAL | 4 | REPAIR | ENGINEERING |
 | G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | **P1** | OPEN | 4 | EXTEND | ENGINEERING |
 | G-P1-012 — Duplicate component identities across the tree (8 name-collision groups) | **P1** | OPEN | 4 | MIGRATE | ENGINEERING |
-| G-P2-002 — 52 components have build manifests but no recognisable source | **P2** | OPEN | 3 | DEPRECATE | ENGINEERING |
+| G-P2-002 — Three components carry a build manifest with no source (was 52; the rest was packaging) | **P2** | PARTIAL | 3 | DEPRECATE | ENGINEERING |
 | G-P2-003 — Only 94 of 730 components carry a README | **P2** | OPEN | 4 | EXTEND | ENGINEERING |
 | G-P2-005 — Common.Fabric sources are not valid UTF-8, and several files carry corrupted line endings | **P2** | OPEN | 5 | REPAIR | ENGINEERING |
 | G-P3-001 — Repository root holds thousands of one-off execution scripts and artifacts | **P3** | OPEN | 6 | MIGRATE | HUMAN |
@@ -272,33 +272,37 @@ source with nothing detecting it.
 
 - Each canonical component name resolves to exactly one owning directory
 
-### G-P2-002 — 52 components have build manifests but no recognisable source
+### G-P2-002 — Three components carry a build manifest with no source (was 52; the rest was packaging)
 
 | | |
 |---|---|
 | Severity | **P2** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F02 KORENET |
 | Brownfield mode | DEPRECATE |
 | Wave | 3 |
 | Blocked by | nothing |
 | Tier cap while open | TIER 6 OMEGA |
-| Complexity | MEDIUM |
+| Complexity | LOW |
 | Closable by | ENGINEERING |
 
-**Claim.** 52 discovered components carry a build manifest or Dockerfile with fewer than three recognisable source files, so their status is UNKNOWN rather than assessable.
+**Claim.** The recorded 52 re-measured at 63, and the population was almost entirely mis-classified. Discovery marked any directory with zero source files UNKNOWN, so 53 chart directories under charts/ - which between them hold 45 extensionless files, 20 .yaml and 2 .tpl and no code at all - were being reported as components that could not be assessed. A chart has no source because packaging is what it is. Classifying packaging as PACKAGING rather than UNKNOWN leaves 60 packaging directories and exactly 3 genuinely unassessable components, each a .csproj with no source beside it: KoreNet.API.BatchMigration.Tests, KoreNet.API.ComplianceDigest.Tests and src/Kore.Shared. The first two declare IsTestProject with xunit and Microsoft.NET.Test.Sdk and contain zero test files; neither is in KoreNet.Solution.sln and neither is referenced by any workflow, script or project, so nothing runs them. src/Kore.Shared is a lone project file under the src/ shadow tree covered by G-P1-012.
 
 **Evidence.**
 
-- Scripts/omega_gap_matrix/discovery.json — status=UNKNOWN count (generated 2026-09-05)
+- Scripts/omega_gap_matrix/discovery.json — status counts after the fix: PACKAGING 60, UNKNOWN 3
+- Scripts/omega_gap_matrix/discover.py — packaging is classified on helm/k8s/dockerfile evidence or a charts/ path rather than being folded into UNKNOWN
+- Scripts/omega_gap_matrix/generate.py — PACKAGING is excluded from the family maturity denominator, so a family is neither rewarded nor penalised for how many charts it owns
 
-**Impact.** These cannot be scored. They are the population most likely to hide another stub-image factory.
+**Impact.** The stated impact - the population most likely to hide another stub-image factory - could not have been true: none of the 63 contained any code. The mis-classification also fed the family maturity score, where UNKNOWN carries a penalty, so every family owning charts was scored down for owning packaging.
 
-**Remediation risk.** Some may be legitimate chart-only or config-only components.
+**Remediation risk.** None for the packaging reclassification. Deleting the two empty test projects is safe only because nothing references them; confirm that still holds at the time of removal rather than relying on this measurement.
 
 **Done when.**
 
-- Each UNKNOWN resolved to a real component, a config artifact, or removed
+- Packaging reported as packaging rather than as an unassessable component
+- A test project that declares IsTestProject contains at least one test, or is removed
+- Each remaining UNKNOWN resolved to a real component, a config artifact, or removed
 
 ### G-P2-003 — Only 94 of 730 components carry a README
 
