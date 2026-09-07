@@ -1,6 +1,6 @@
 # Implementation prompts
 
-_Generated 2026-09-07T00:58:38Z._
+_Generated 2026-09-07T01:11:40Z._
 
 One repository-specific implementation prompt per open P0, P1 and P2 gap (48 prompts). Each is scoped to this codebase — no generic instructions.
 
@@ -13,7 +13,7 @@ One repository-specific implementation prompt per open P0, P1 and P2 gap (48 pro
 | G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written | P0 | 2 | ENGINEERING | [G-P0-005.md](implementation-prompts/G-P0-005.md) |
 | G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled | P0 | 2 | ENGINEERING | [G-P0-006.md](implementation-prompts/G-P0-006.md) |
 | G-P0-007 — The bank-statement store exists and is well modelled, but no bank channel has ever fed it | P0 | 2 | ENGINEERING | [G-P0-007.md](implementation-prompts/G-P0-007.md) |
-| G-P0-008 — Internal vault balances (USD 3.77 quadrillion) are presented alongside bank state | P0 | 2 | ENGINEERING | [G-P0-008.md](implementation-prompts/G-P0-008.md) |
+| G-P0-008 — Vault balances (USD 3.77 quadrillion) are internal, stored twice, and the two copies disagree | P0 | 2 | ENGINEERING | [G-P0-008.md](implementation-prompts/G-P0-008.md) |
 | G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores) | P0 | 2 | HUMAN | [G-P0-009.md](implementation-prompts/G-P0-009.md) |
 | G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | P0 | 3 | EXTERNAL | [G-P0-010.md](implementation-prompts/G-P0-010.md) |
 | G-P0-011 — No reachable issuing CA — the SuperAdmin Universal CA private key is not in the estate | P0 | 1 | HUMAN | [G-P0-011.md](implementation-prompts/G-P0-011.md) |
