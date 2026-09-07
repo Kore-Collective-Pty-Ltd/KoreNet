@@ -51,8 +51,6 @@ korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.py::_c
 korenet_infrastructure/persistence/pg_database.py::save_credit_line#0
 korenet_infrastructure/persistence/pg_database.py::save_transaction#0
 korenet_infrastructure/persistence/uetr_uv_koreid_store.py::persist_payment_bundle#0
-ops_commands/import_historical_payments.py::import_to_treasury_transfers#0
-ops_commands/import_historical_payments.py::import_to_vault_forced_credits#0
 ops_commands/migrate_settlement_transactions.py::insert_settlement_records#0
 runbooks/RB-CRYPTO-TRANSFER-001.py::execute_transfer#0
 send_50btc_to_okx_production.py::update_vault_balance#0
