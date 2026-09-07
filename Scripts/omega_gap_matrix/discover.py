@@ -363,7 +363,16 @@ def main() -> int:
         if is_test_project:
             status = "TEST_ONLY"
         elif ev["sourceFiles"] == 0:
-            status = "UNKNOWN"
+            # A chart or manifest directory has no source because that is what it is. Scoring it
+            # as unassessable code both understates family maturity and buries the directories
+            # that genuinely cannot be assessed among packaging that never could be.
+            packaging = (
+                ev["helmChart"]
+                or ev["k8sManifests"] > 0
+                or ev["dockerfiles"] > 0
+                or rel.startswith("charts/")
+            )
+            status = "PACKAGING" if packaging else "UNKNOWN"
         elif has_tests and deployable and in_ci:
             status = "COMPLETE"
         else:
