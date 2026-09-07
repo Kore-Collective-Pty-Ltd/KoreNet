@@ -2,7 +2,7 @@
 
 584 deployable applications, grouped by primary family
 
-**Generated:** 2026-09-06T15:52:15Z  
+**Generated:** 2026-09-07T00:58:38Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -154,7 +154,7 @@ stub-image incidents recorded in this repository.
 | KoreNet.StripeWebhook | `KoreNet.StripeWebhook` | csharp | 1 | - | Y | - | - | Y | - | PARTIAL |
 | KoreNet.Teams | `KoreNet.Teams` | csharp | 15 | Y | - | - | Y | Y | - | COMPLETE |
 | KoreNet.Topology | `KoreNet.Topology` | csharp | 5 | - | - | Y | Y | - | - | PARTIAL |
-| korenet_infrastructure | `korenet_infrastructure` | python | 5732 | Y | Y | Y | Y | Y | Y | COMPLETE |
+| korenet_infrastructure | `korenet_infrastructure` | python | 5734 | Y | Y | Y | Y | Y | Y | COMPLETE |
 | korepipeline | `services/korepipeline` | python | 1 | - | Y | - | - | - | - | PARTIAL |
 | KorePraetor.Module | `KorePraetor.Module` | csharp | 7 | Y | Y | Y | Y | - | - | PARTIAL |
 | korepricing | `services/korepricing` | python | 8 | Y | Y | - | - | - | - | PARTIAL |
@@ -889,8 +889,8 @@ stub-image incidents recorded in this repository.
 | mcp-workiq-onedrive-server | `Tools/mcp-workiq-onedrive-server` | typescript | 3 | - | Y | - | - | Y | - | PARTIAL |
 | mcp-workiq-sharepoint-server | `Tools/mcp-workiq-sharepoint-server` | typescript | 3 | - | Y | - | - | Y | - | PARTIAL |
 | mcp-workiq-teams-server | `Tools/mcp-workiq-teams-server` | typescript | 3 | - | Y | - | - | Y | - | PARTIAL |
-| runbook-executor | `Tools/runbook-executor` | typescript | 198 | Y | Y | - | Y | Y | Y | COMPLETE |
-| Tools | `Tools` | typescript | 657 | Y | Y | Y | Y | Y | Y | COMPLETE |
+| runbook-executor | `Tools/runbook-executor` | typescript | 199 | Y | Y | - | Y | Y | Y | COMPLETE |
+| Tools | `Tools` | typescript | 658 | Y | Y | Y | Y | Y | Y | COMPLETE |
 
 ### F90 — API / SDK (8 applications)
 
@@ -913,7 +913,7 @@ stub-image incidents recorded in this repository.
 | database | `services/database` | python | 5 | Y | - | Y | Y | Y | - | COMPLETE |
 | database | `charts/database` | none | 0 | - | - | Y | Y | Y | - | UNKNOWN |
 | fabric-data | `charts/fabric-data` | none | 0 | - | Y | Y | Y | Y | - | UNKNOWN |
-| Fabric.Data | `Fabric.Data` | csharp | 349 | - | Y | Y | Y | Y | - | PARTIAL |
+| Fabric.Data | `Fabric.Data` | csharp | 351 | - | Y | Y | Y | Y | - | PARTIAL |
 | FinancialDataProviders.Module | `FinancialDataProviders.Module` | csharp | 15 | - | Y | Y | - | - | - | PARTIAL |
 | MicrosoftFabric.Integration.Module | `MicrosoftFabric.Integration.Module` | csharp | 10 | Y | Y | Y | - | Y | - | COMPLETE |
 

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-09-06T15:52:15Z",
+  "generated": "2026-09-07T00:58:38Z",
   "scanScope": "first-party component directories (repo root + services/Tools/apps/portals/src/modules/charts/clients/cmd)",
   "componentCount": 726,
   "statusVocabulary": {
@@ -4429,12 +4429,12 @@
       "primaryFamilyName": "KORENET",
       "language": "python",
       "languages": {
-        "python": 5732
+        "python": 5734
       },
       "buildManifests": {
         "requirements.txt": 3
       },
-      "sourceFiles": 5732,
+      "sourceFiles": 5734,
       "testFiles": 15,
       "hasTests": true,
       "hasDockerfile": true,
@@ -5107,10 +5107,10 @@
       "primaryFamilyName": "KORENET",
       "language": "sql",
       "languages": {
-        "sql": 17
+        "sql": 18
       },
       "buildManifests": {},
-      "sourceFiles": 17,
+      "sourceFiles": 18,
       "testFiles": 0,
       "hasTests": false,
       "hasDockerfile": false,
@@ -6295,14 +6295,14 @@
       "primaryFamilyName": "KORENET",
       "language": "python",
       "languages": {
-        "python": 594,
+        "python": 597,
         "csharp": 26
       },
       "buildManifests": {
         "csproj": 6
       },
-      "sourceFiles": 620,
-      "testFiles": 603,
+      "sourceFiles": 623,
+      "testFiles": 606,
       "hasTests": true,
       "hasDockerfile": false,
       "hasHelmChart": true,
@@ -19741,13 +19741,13 @@
       "languages": {
         "javascript": 1,
         "python": 12,
-        "typescript": 185
+        "typescript": 186
       },
       "buildManifests": {
         "package.json": 1
       },
-      "sourceFiles": 198,
-      "testFiles": 117,
+      "sourceFiles": 199,
+      "testFiles": 118,
       "hasTests": true,
       "hasDockerfile": true,
       "hasHelmChart": false,
@@ -19774,7 +19774,7 @@
         "python": 84,
         "sql": 10,
         "javascript": 10,
-        "typescript": 550,
+        "typescript": 551,
         "csharp": 3
       },
       "buildManifests": {
@@ -19783,8 +19783,8 @@
         "csproj": 3,
         "pyproject.toml": 1
       },
-      "sourceFiles": 657,
-      "testFiles": 176,
+      "sourceFiles": 658,
+      "testFiles": 177,
       "hasTests": true,
       "hasDockerfile": true,
       "hasHelmChart": true,
@@ -20190,12 +20190,12 @@
       "primaryFamilyName": "DATA PLATFORM",
       "language": "csharp",
       "languages": {
-        "csharp": 36
+        "csharp": 37
       },
       "buildManifests": {
         "csproj": 1
       },
-      "sourceFiles": 36,
+      "sourceFiles": 37,
       "testFiles": 3,
       "hasTests": true,
       "hasDockerfile": false,
@@ -20303,15 +20303,15 @@
       "primaryFamilyName": "DATA PLATFORM",
       "language": "csharp",
       "languages": {
-        "csharp": 284,
-        "sql": 45,
+        "csharp": 285,
+        "sql": 46,
         "python": 10,
         "protobuf": 10
       },
       "buildManifests": {
         "csproj": 1
       },
-      "sourceFiles": 349,
+      "sourceFiles": 351,
       "testFiles": 0,
       "hasTests": false,
       "hasDockerfile": true,
