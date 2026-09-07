@@ -8,7 +8,15 @@ import sys
 import httpx
 from fastapi.testclient import TestClient
 
-sys.path.insert(0, os.path.dirname(__file__))
+SERVICE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+# services/ siblings each own a top-level config.py / app.py. In a combined pytest
+# session the first suite to import wins, so purge and re-prepend before ours.
+for _name in ("app", "config", "eventbus", "investec_client"):
+    sys.modules.pop(_name, None)
+while SERVICE_DIR in sys.path:
+    sys.path.remove(SERVICE_DIR)
+sys.path.insert(0, SERVICE_DIR)
 
 import app as appmod  # noqa: E402
 from investec_client import InvestecClient  # noqa: E402
