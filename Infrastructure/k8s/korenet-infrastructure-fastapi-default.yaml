@@ -98,11 +98,6 @@ spec:
         # /app/api must NOT be on the path: api/fastapi/__init__.py would shadow the fastapi framework.
         - name: PYTHONPATH
           value: /app/api/fastapi:/app
-        # Proxy upstream is mandatory since #6460 (no built-in default; fail-closed).
-        - name: KORENET_API_UPSTREAM
-          value: http://korenet-korenet-api.default.svc.cluster.local:8080
-        - name: KORENET_API_UPSTREAM_ALLOWED_HOSTS
-          value: korenet-korenet-api.default.svc.cluster.local
         - name: UVICORN_WORKERS
           value: "2"
         - name: KORE_ENVIRONMENT
@@ -252,11 +247,9 @@ spec:
           limits:
             memory: "2Gi"
             cpu: "1000m"
-        # Probes use the gateway's local /health; /api/v1/health is proxied to the
-        # .NET upstream and must not decide this pod's liveness/readiness.
         livenessProbe:
           httpGet:
-            path: /health
+            path: /api/v1/health
             port: 8000
           initialDelaySeconds: 30
           periodSeconds: 15
@@ -264,7 +257,7 @@ spec:
           failureThreshold: 3
         readinessProbe:
           httpGet:
-            path: /health
+            path: /api/v1/health
             port: 8000
           initialDelaySeconds: 10
           periodSeconds: 5
@@ -272,7 +265,7 @@ spec:
           failureThreshold: 3
         startupProbe:
           httpGet:
-            path: /health
+            path: /api/v1/health
             port: 8000
           initialDelaySeconds: 30
           periodSeconds: 15
