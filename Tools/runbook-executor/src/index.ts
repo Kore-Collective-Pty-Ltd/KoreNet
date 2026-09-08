@@ -155,6 +155,7 @@ import {
   API_GRAPH_SECRET_REFERENCE_REPAIR_RUNBOOK_ID,
   dispatchApiGraphSecretReferenceRepairRunbook,
 } from './apiGraphSecretReferenceRepairRunbook';
+import { CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID, dispatchClusterWorkloadRepairRunbook } from './clusterWorkloadRepairRunbook';
 import {
   dispatchWildcardTlsRefreshRunbook,
   WILDCARD_TLS_REFRESH_RUNBOOK_ID,
@@ -3518,6 +3519,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Restricts mutation to default/korenet-korenet-api and container korenet-korenet-api, requires immutable target and Ready-pod-attested rollback digests, verifies direct service and public health, and restores the attested rollback image on any failure.',
   },
   {
+    runbookId: CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID,
+    title: 'South Africa Fixed-Target Workload Repair',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CLUSTER_WORKLOAD_REPAIR', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-repair',
+    requiredParams: ['target', 'container', 'executionIntentObject'],
+    optionalParams: ['execute', 'image', 'secretEnvironment', 'configMapVolumes', 'serviceAccount', 'imagePullSecrets'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-cluster-workload-repair-resync-v1.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Dry-run by default. Fixed South Africa deployments only; existing resource references and immutable images. Resource-version guarded apply and rollback; no payment, replay, scaling, Secret-value read or resource creation.',
+  },
+  {
     runbookId: API_GRAPH_SECRET_REFERENCE_REPAIR_RUNBOOK_ID,
     title: 'KoreNet API Microsoft Graph Secret Reference Repair',
     registered: true,
@@ -4860,7 +4881,6 @@ const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = [
   ['rb-autonomous-operator-activate-v1', 'Autonomous Operator Activation', 'HIGH', 'config/runbooks/rb-autonomous-operator-activate-v1.yaml'],
   ['RB-APPROVAL-SIGNOFF-001', 'Approval and Sign-off Governance Spine', 'HIGH', 'config/runbooks/RB-APPROVAL-SIGNOFF-001.yaml'],
   ['RB-CAPITEC-ABSA-1B-SAMOS-T0-001', 'Capitec to ABSA 1B SAMOS T0', 'CRITICAL', 'config/runbooks/rb-capitec-absa-1b-samos-t0-001.yaml'],
-  ['RB-CLUSTER-WORKLOAD-REPAIR-RESYNC-V1', 'Cluster Workload Repair and Resync', 'MEDIUM', 'config/runbooks/rb-cluster-workload-repair-resync-v1.yaml'],
   ['RB-CONSOLIDATED-CRYPTO-SWIFT-LIQUIDITY-TODAY-V1', 'Consolidated Crypto SWIFT Liquidity', 'CRITICAL', 'config/runbooks/rb-consolidated-crypto-swift-liquidity-today-v1.yaml'],
   ['RB-CONSOLIDATED-PAYROLL-REALISE-ACCOUNTS-TODAY-V1', 'Consolidated Payroll Account Realisation', 'CRITICAL', 'config/runbooks/rb-consolidated-payroll-realise-accounts-today-v1.yaml'],
   ['RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1', 'Customer-Visible Full-Stack Go-Live', 'CRITICAL', 'config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml'],
@@ -8606,6 +8626,22 @@ function createMcpServer(): McpServer {
           `[RUNBOOK] ${DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). `
           + 'Review exact-target rollout, service health, public health, and rollback diagnostics.'
         );
+      }
+    } else if (runbookId === CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID) {
+      const dispatched = dispatchClusterWorkloadRepairRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
       }
     } else if (runbookId === API_GRAPH_SECRET_REFERENCE_REPAIR_RUNBOOK_ID) {
       const dispatched = dispatchApiGraphSecretReferenceRepairRunbook(
