@@ -56,7 +56,7 @@ import { z } from 'zod';
 import { runWithDeadline } from './boundedOperation.js';
 import { createToolFailureResult } from './toolFailureResult.js';
 import { notificationMessageId, webhookDeliveryStatus } from './webhookDelivery.js';
-import { signGraphEnvelope } from './lickEnvelope.js';
+import { graphSigningReady, signGraphEnvelope } from './lickEnvelope.js';
 import { v4 as uuidv4 } from 'uuid';
 
 import {
@@ -781,6 +781,9 @@ app.get('/readyz', (_req, res) => {
   }
   if (!OPS_MAILBOX_UPN) {
     return res.status(503).json({ status: 'not ready', reason: 'OPS_MAILBOX_UPN env var not set' });
+  }
+  if (!graphSigningReady(process.env['LICK__HmacKey'] ?? process.env['KORE_LICK_HMAC_KEY'])) {
+    return res.status(503).json({ status: 'not ready', reason: 'Graph LICK signing configuration unavailable' });
   }
   return res.status(200).json({ status: 'ready', service: 'mcp-graph-server' });
 });
