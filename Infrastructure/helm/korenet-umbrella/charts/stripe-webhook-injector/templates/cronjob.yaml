@@ -6,10 +6,17 @@ metadata:
   labels: {{ include "stripe-webhook-injector.labels" . | nindent 4 }}
 spec:
   schedule: {{ .Values.cronJob.schedule | quote }}
+  # Without Forbid, an unschedulable run stays Active and the next tick adds another.
+  # northcentralus reached 358 concurrent Active jobs this way before it was caught.
+  concurrencyPolicy: {{ .Values.cronJob.concurrencyPolicy }}
+  startingDeadlineSeconds: {{ .Values.cronJob.startingDeadlineSeconds }}
   successfulJobsHistoryLimit: {{ .Values.cronJob.successfulJobsHistoryLimit }}
   failedJobsHistoryLimit: {{ .Values.cronJob.failedJobsHistoryLimit }}
   jobTemplate:
     spec:
+      # A job whose pod never schedules must eventually fail, so history limits can reap it.
+      activeDeadlineSeconds: {{ .Values.cronJob.activeDeadlineSeconds }}
+      backoffLimit: {{ .Values.cronJob.backoffLimit }}
       template:
         metadata:
           {{- with .Values.podAnnotations }}
