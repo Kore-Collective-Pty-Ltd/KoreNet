@@ -59,6 +59,42 @@ BASE64_SCALAR = re.compile(
     r"(?<![A-Za-z0-9+/=])([A-Za-z0-9+/]{40,}={0,2})(?![A-Za-z0-9+/=])"
 )
 
+# A raw secp256k1 private key is 32 bytes = 64 hex chars, with no PEM header to match
+# on. 64 hex is equally the shape of a SHA-256 digest or a git object id, so the value
+# alone proves nothing - the surrounding identifier is what distinguishes them.
+HEX64_SCALAR = re.compile(r"(?<![0-9a-fA-F])(?:0[xX])?([0-9a-fA-F]{64})(?![0-9a-fA-F])")
+
+PRIVATE_KEY_CONTEXT = (
+    "privatekey",
+    "privkey",
+    "signerkey",
+    "deployerkey",
+    "secretkey",
+    "keymaterial",
+    "mnemonic",
+    "seedphrase",
+)
+
+# Digests and object ids share the 64-hex shape and are not credentials.
+DIGEST_CONTEXT = (
+    "sha",
+    "digest",
+    "checksum",
+    "hash",
+    "commit",
+    "revision",
+    "integrity",
+    "fingerprint",
+    "merkle",
+    "root",
+    "thumbprint",
+)
+
+
+def _normalise_identifier(text: str) -> str:
+    """Collapse snake/kebab/camel separators so KORECHAIN_SIGNER_KEY matches signerkey."""
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
 
 def _tracked_files() -> list[str]:
     out = subprocess.run(
@@ -112,6 +148,50 @@ def test_no_base64_credentials_in_tracked_manifests():
     assert not findings, (
         "Live credentials are committed in rendered manifests. Remove the file, "
         "rotate the credential, and render to an untracked path:\n  "
+        + "\n  ".join(sorted(set(findings))[:20])
+    )
+
+
+def test_no_raw_private_keys_in_tracked_manifests():
+    """Catch bare 64-hex private keys, which carry no PEM header to match on.
+
+    A committed KORECHAIN_SIGNER_KEY_OVERRIDE slipped past the other checks for
+    exactly this reason.
+    """
+    findings: list[str] = []
+    for rel in _tracked_files():
+        if not _is_scanned(rel):
+            continue
+        path = REPO_ROOT / rel
+        try:
+            content = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        lines = content.splitlines()
+        for index, line in enumerate(lines):
+            match = HEX64_SCALAR.search(line)
+            if not match or _is_placeholder(line):
+                continue
+            # An all-zero or all-same value is a sentinel, not a key.
+            if len(set(match.group(1).lower())) <= 1:
+                continue
+            # YAML splits the identifier from the value ("- name: X" / "value: Y"),
+            # so the naming context can be on a preceding line.
+            context = _normalise_identifier(
+                " ".join(lines[max(0, index - 2) : index] + [line[: match.start()]])
+            )
+            if not any(marker in context for marker in PRIVATE_KEY_CONTEXT):
+                continue
+            if any(marker in context for marker in DIGEST_CONTEXT):
+                continue
+            # Report location and credential CLASS only, never the value.
+            findings.append(
+                f"{rel}:{index + 1} assigns a raw 32-byte key to a private-key field"
+            )
+
+    assert not findings, (
+        "Raw private keys are committed in tracked manifests. Remove the value, "
+        "rotate the key, and source it from Key Vault:\n  "
         + "\n  ".join(sorted(set(findings))[:20])
     )
 
