@@ -3,12 +3,12 @@ replicaCount: 1
 # ledger-dashboard.korenet.cloud fronts KoreNet.API, not the Flask dashboard.
 # The ledger-dashboard repository builds the kip-reports batch job, whose
 # entrypoint is `python scripts/generate_kip_reports.py` and exits immediately.
-# This digest is the first build carrying the WorkloadIdentityCredential path,
-# without which Graph auth demands a client secret this namespace cannot hold.
+# Newer korenet-api builds need config this chart does not carry, so this stays
+# on the digest the serving pod runs until that is resolved deliberately.
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   tag: ""
-  digest: "sha256:fa810e53b6cde4bc3faccd7efa0ab8fa9898889506d4fa6bd8e63f78e241159e"
+  digest: "sha256:5d4452d2b77dedbacb0bc51ec255bea064922d2b5751a99f7c837f2b9d6838da"
   pullPolicy: Always
 
 service:
