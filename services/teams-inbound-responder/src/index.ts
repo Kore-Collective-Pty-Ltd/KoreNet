@@ -35,6 +35,7 @@
 
 import { DefaultAzureCredential, type TokenCredential } from '@azure/identity';
 import { Client as GraphClient } from '@microsoft/microsoft-graph-client';
+import { postBotThreadReply } from './threadReply.js';
 import { TokenCredentialAuthenticationProvider } from '@microsoft/microsoft-graph-client/authProviders/azureTokenCredentials/index.js';
 import {
   ServiceBusClient,
@@ -240,10 +241,12 @@ async function createCrmIncident(
   }
 }
 
-async function postThreadReply(ref: { teamId: string; channelId: string; messageId: string }, html: string): Promise<void> {
-  await graphClient
-    .api(`/teams/${ref.teamId}/channels/${ref.channelId}/messages/${ref.messageId}/replies`)
-    .post({ body: { contentType: 'html', content: html } });
+async function postThreadReply(ref: { teamId: string; channelId: string; messageId: string }, text: string, correlationId: string): Promise<void> {
+  await postBotThreadReply(ref, text, correlationId, {
+    proxyUrl: process.env['BOT_PROXY_URL'] ?? 'http://korenet-korenet-msteams.default.svc.cluster.local:8080',
+    botAppId: process.env['REPLY_BOT_APP_ID'],
+    timeoutMs: REPLY_TIMEOUT_MS,
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -294,7 +297,7 @@ async function processMessage(msg: ServiceBusReceivedMessage, receiver: ServiceB
     if (route.mode === 'ai-reply') {
       // 3a) AI reply in-thread.
       const reply = await generateReply(correlationId, userText);
-      await postThreadReply(ref, escapeHtml(reply));
+      await postThreadReply(ref, reply, correlationId);
       log(correlationId, 'LOW', 'replied to Teams message', {
         channelId: ref.channelId, messageId: ref.messageId, replyChars: reply.length,
       });
@@ -316,7 +319,7 @@ async function processMessage(msg: ServiceBusReceivedMessage, receiver: ServiceB
       });
       if (CRM_ACK_IN_THREAD) {
         const ack = `Logged to the ${deskLabel} desk as incident ${refLabel}. A team member will follow up.`;
-        await postThreadReply(ref, escapeHtml(ack));
+        await postThreadReply(ref, ack, correlationId);
       }
     }
     await receiver.completeMessage(msg);
