@@ -142,6 +142,8 @@ COPY config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml ./config/runbooks/RB-FNB-EDGE-D
 
 FROM scratch AS runtime-payload-3
 WORKDIR /payload
+COPY Scripts/rb_pipeline_treasury_init_001.py Scripts/rb_vault_attribute_confirmed_credit_001.py ./Scripts/
+COPY config/treasury/treasury-accounts-global.yaml config/treasury/pipeline-project-treasury.proposal.yaml ./config/treasury/
 COPY Scripts/sovereign_cutover_v1_runbook.py ./Scripts/sovereign_cutover_v1_runbook.py
 COPY Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py ./Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py
 COPY Scripts/execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py ./Scripts/execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
