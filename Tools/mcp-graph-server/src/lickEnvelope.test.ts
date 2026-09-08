@@ -1,8 +1,17 @@
-import { canonicalizeEnvelope, signGraphEnvelope } from './lickEnvelope';
+import { canonicalizeEnvelope, graphSigningReady, signGraphEnvelope } from './lickEnvelope';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const key = Buffer.from('0123456789abcdef0123456789abcdef').toString('base64');
+test('readiness fails closed without usable signing configuration', () => {
+  expect(graphSigningReady(undefined)).toBe(false);
+  expect(graphSigningReady('short')).toBe(false);
+  expect(graphSigningReady(key)).toBe(true);
+  const source = readFileSync(join(__dirname, 'index.ts'), 'utf8');
+  const readiness = source.slice(source.indexOf("app.get('/readyz'"), source.indexOf('// Inbound webhook endpoint'));
+  expect(readiness).toContain('if (!graphSigningReady(');
+  expect(readiness).toContain("status(503).json({ status: 'not ready', reason: 'Graph LICK signing configuration unavailable'");
+});
 test('publisher preserves object body and adds consumer signature properties', () => {
   const source = readFileSync(join(__dirname, 'index.ts'), 'utf8');
   expect(source).toContain('body: envelope,');
