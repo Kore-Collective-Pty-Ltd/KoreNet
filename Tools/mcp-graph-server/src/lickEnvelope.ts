@@ -1,5 +1,14 @@
 import { createHmac } from 'node:crypto';
 
+export function graphSigningReady(secret: string | undefined): boolean {
+  try {
+    signGraphEnvelope({}, secret, 1);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function canonicalizeEnvelope(envelope: unknown): string {
   const serialized = JSON.stringify(envelope);
   if (!serialized) throw new Error('Graph envelope is not JSON');
