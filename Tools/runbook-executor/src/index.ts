@@ -305,6 +305,8 @@ const SOVEREIGN_CUTOVER_RUNBOOK_ID = 'sovereign-cutover-v1';
 const FORCE_LIQUIDITY_LIFT_RUNBOOK_ID = 'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001';
 const GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID = 'RB-GLOBAL-VAULT-SYNC-PAIRING-001';
 const VAULT_CANONICAL_IMPORT_RUNBOOK_ID = 'RB-VAULT-CANONICAL-IMPORT-001';
+const PIPELINE_TREASURY_INIT_RUNBOOK_ID = 'RB-PIPELINE-TREASURY-INIT-001';
+const VAULT_ATTRIBUTE_CREDIT_RUNBOOK_ID = 'RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001';
 const FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID =
   'RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601';
 const FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
@@ -679,6 +681,65 @@ function dispatchVaultCanonicalImportRunbook(
   };
 }
 
+function dispatchPipelineTreasuryInitRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_pipeline_treasury_init_001.py');
+  assertHandlerPresent(scriptPath, runbookId);
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-12000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchVaultAttributeCreditRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(
+    REPO_ROOT,
+    'Scripts',
+    'rb_vault_attribute_confirmed_credit_001.py'
+  );
+  assertHandlerPresent(scriptPath, runbookId);
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-12000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
 function dispatchFnbEnloproxLocalBookTransferRunbook(
   correlationId: string,
   confirmationPhrase: string,
@@ -5714,6 +5775,28 @@ function createMcpServer(): McpServer {
               risk: 'CRITICAL',
             },
             {
+              runbookId: PIPELINE_TREASURY_INIT_RUNBOOK_ID,
+              title: 'Pipeline Project Treasury Vault Registration (Zero Balance)',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_pipeline_treasury_init_001.py',
+              requiredParams: ['executionIntentObject'],
+              optionalParams: ['execute', 'currencies'],
+              movesMoney: false,
+              risk: 'CRITICAL',
+            },
+            {
+              runbookId: VAULT_ATTRIBUTE_CREDIT_RUNBOOK_ID,
+              title: 'Attribute a Bank-Confirmed Statement Credit to a Vault',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_vault_attribute_confirmed_credit_001.py',
+              requiredParams: ['executionIntentObject', 'vaultId', 'statementEntryId'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              risk: 'CRITICAL',
+            },
+            {
               runbookId: KORENET_GO_LIVE_PROD_RUNBOOK_ID,
               title: 'KoreNet Production Go-Live (KORS 16-Section Pipeline)',
               executable: true,
@@ -7594,6 +7677,60 @@ function createMcpServer(): McpServer {
         });
         throw new Error(
           `[RUNBOOK] ${VAULT_CANONICAL_IMPORT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}).`
+        );
+      }
+    } else if (runbookId === PIPELINE_TREASURY_INIT_RUNBOOK_ID) {
+      const dispatched = dispatchPipelineTreasuryInitRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(PIPELINE_TREASURY_INIT_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${PIPELINE_TREASURY_INIT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}).`
+        );
+      }
+    } else if (runbookId === VAULT_ATTRIBUTE_CREDIT_RUNBOOK_ID) {
+      const dispatched = dispatchVaultAttributeCreditRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(VAULT_ATTRIBUTE_CREDIT_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-vault-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${VAULT_ATTRIBUTE_CREDIT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}).`
         );
       }
     } else if (runbookId === KORENET_GO_LIVE_PROD_RUNBOOK_ID) {
