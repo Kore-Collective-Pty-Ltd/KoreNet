@@ -281,6 +281,10 @@ config:
 cronJob:
   enabled: true
   schedule: 0 */6 * * *
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  activeDeadlineSeconds: 3600
+  backoffLimit: 3
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 1
 monitoring:
