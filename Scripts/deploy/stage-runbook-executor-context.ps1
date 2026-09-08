@@ -53,6 +53,44 @@ Copy-RepoPath "Tools/runbook-executor/runtime" -Recurse
 Copy-RepoPath "Tools/runbook-executor/deployments" -Recurse
 Copy-RepoPath "deployments/sovereign_evidence" -Recurse
 
+Copy-RepoPath "Scripts/rb_pipeline_treasury_init_001.py"
+Copy-RepoPath "Scripts/rb_vault_attribute_confirmed_credit_001.py"
+Copy-RepoPath "config/treasury/treasury-accounts-global.yaml"
+Copy-RepoPath "config/treasury/pipeline-project-treasury.proposal.yaml"
+
+Copy-RepoPath "MSTeamsNotification.Module/Runbooks/rb_infrastructure_events_teams_dispatcher_rollout_001.py"
+Copy-RepoPath "RTGSConnector.Module/k8s.yaml"
+Copy-RepoPath "Scripts/rb_all_account_unification_orchestrator_001.py"
+Copy-RepoPath "Scripts/rb_bank_pairing_nostro_classify_001.py"
+Copy-RepoPath "Scripts/rb_bank_vault_create_001.py"
+Copy-RepoPath "Scripts/rb_fnb_account_onboard_001.py"
+Copy-RepoPath "Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py"
+Copy-RepoPath "Scripts/rb_fnb_duplicate_pairing_retire_001.py"
+Copy-RepoPath "Scripts/rb_fnb_kore_collective_account_pair_sync_001.py"
+Copy-RepoPath "Scripts/rb_health_restart_001.py"
+Copy-RepoPath "Scripts/rb_korepulse_rbac_apply_001.py"
+Copy-RepoPath "Scripts/rb_rtgs_private_egress_001.py"
+Copy-RepoPath "Scripts/rb_teams_bot_callback_ingress_repair_001.py"
+Copy-RepoPath "Scripts/rb_vault_canonical_import_001.py"
+Copy-RepoPath "Scripts/rb_verify_ingress_duplicate_cleanup_001.py"
+Copy-RepoPath "config/pipeline-project-one-install.json"
+Copy-RepoPath "config/pipeline-project-operational-evidence.json"
+Copy-RepoPath "config/pipeline-project-registration-receipt.json"
+Copy-RepoPath "config/pipeline-project-runtime-evidence.json"
+Copy-RepoPath "config/runbooks/RB-BANK-VAULT-CREATE-001.yaml"
+Copy-RepoPath "config/runbooks/RB-HEALTH-RESTART-001.yaml"
+Copy-RepoPath "config/runbooks/RB-INFRASTRUCTURE-EVENTS-TEAMS-DISPATCHER-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml"
+Copy-RepoPath "config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001.yaml"
+Copy-RepoPath "config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml"
+Copy-RepoPath "config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml"
+Copy-RepoPath "config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml"
+Copy-RepoPath "config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-VERIFY-INGRESS-DUPLICATE-CLEANUP-001.yaml"
+Copy-RepoPath "infra/generated/rtgs-private-egress.json"
+Copy-RepoPath "infra/generated/rtgs-private-egress.prod.parameters.json"
+
 $scriptFiles = @(
     "Scripts/sovereign_cutover_v1_runbook.py",
     "Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py",
