@@ -171,6 +171,7 @@ import {
   dispatchApiGraphSecretReferenceRepairRunbook,
 } from './apiGraphSecretReferenceRepairRunbook';
 import { CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID, dispatchClusterWorkloadRepairRunbook } from './clusterWorkloadRepairRunbook';
+import { QUEST_KOREBRIDGE_REPAIR_RUNBOOK_ID, dispatchQuestKorebridgeRepairRunbook } from './questKorebridgeRepairRunbook';
 import {
   dispatchWildcardTlsRefreshRunbook,
   WILDCARD_TLS_REFRESH_RUNBOOK_ID,
@@ -3749,6 +3750,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Tenant-scoped and idempotent (S01 skips creation when the institution already exists). Calls POST /api/genesis/finalization/execute (or /execute/partial for an approval-bound sections subset) against default/korenet-korenet-api and requires the response to report CompletedSuccess with zero failed sections; does not move money, only creates/updates institution, treasury, vault, corridor and ledger-reconciliation records.',
+  },
+  {
+    runbookId: QUEST_KOREBRIDGE_REPAIR_RUNBOOK_ID,
+    title: 'Quest KoreBridge Port-Only Immutable Repin',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_QUEST_KOREBRIDGE_REPAIR', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-revision-repair',
+    requiredParams: ['targetRevision', 'rollbackRevision', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Dry-run by default. Requires a trusted source checkout and a Synced/Healthy Argo baseline. Exact source delta is quest KoreBridge port 80 to 8008 only; single eastus destination, revision-only CAS and concurrency-safe verified rollback. Shared PNR and signed approval gates apply.',
   },
   {
     runbookId: CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID,
@@ -9010,6 +9031,22 @@ function createMcpServer(): McpServer {
           `[RUNBOOK] ${GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). `
           + 'Review the run/section status and tenant scoping before retrying.'
         );
+      }
+    } else if (runbookId === QUEST_KOREBRIDGE_REPAIR_RUNBOOK_ID) {
+      const dispatched = dispatchQuestKorebridgeRepairRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
       }
     } else if (runbookId === CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID) {
       const dispatched = dispatchClusterWorkloadRepairRunbook(corrId, confirmationPhrase, runbookId, parameters);
