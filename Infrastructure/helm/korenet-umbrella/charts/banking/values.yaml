@@ -303,12 +303,17 @@ env:
   # + the `crm` section of /api/360. korenet_auth.py reads KORENET_SERVICE_SECRET;
   # integration_registry reads KORENET_SERVICE_KEY — both must be set.
 livenessProbe: {}
+# /ready checks the banking-bff dependency inline and measures 5-11s, so it can
+# never pass Kubernetes' default 1s timeout. Period exceeds timeout so probes
+# cannot overlap.
 readinessProbe:
   httpGet:
     path: /ready
     port: 8080
   initialDelaySeconds: 10
-  periodSeconds: 5
+  periodSeconds: 20
+  timeoutSeconds: 15
+  failureThreshold: 3
 crossIntegration:
   enabled: true
   koreRouter:
