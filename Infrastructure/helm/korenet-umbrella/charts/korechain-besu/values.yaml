@@ -39,9 +39,13 @@ chain:
     cancunTime: 9999999999
   gasLimit: "0x1C9C380"   # 30,000,000
   difficulty: "0x1"
-  # Clique signer address(es) — derived from KORECHAIN-SIGNER-KEY in AKV koreconfigsa.
-  # Using the deployer key address as the canonical signer for chainId 7777.
-  # Run real_evm_genesis_orchestrator.py to rotate to a dedicated signer key.
+  # Clique signer address(es) baked into the GENESIS extraData. This must remain the
+  # original genesis signer: changing it changes the genesis hash and the node can no
+  # longer load the existing chain. It is NOT the current validator.
+  #
+  # The live validator set is held in chain state and rotated via clique_propose.
+  # As of 2026-09-06 the sole validator is 0xc031848fA5e72360b31eBbFD817a87C86409816A
+  # (KoreSafe-held, koreconfigsa/KORECHAIN-SIGNER-KEY). Query clique_getSigners for truth.
   signerAddresses:
     - "f39fd6e51aad88f6f4ce6ab8827279cfffb92266"
   # Genesis allocations (wei). Both signer and deployer funded for Clique operation.
@@ -213,11 +217,12 @@ env:
     value: mainnet
   - name: KORECHAIN_CHAIN_ID
     value: "7777"
-  # Fallback signer key used by verify-genesis initContainer when the AKV CSI
-  # mount is empty (e.g. workload-identity not yet bound). Raw hex, no 0x prefix.
-  # Matches the deployer key address encoded in chain.signerAddresses above.
-  - name: KORECHAIN_SIGNER_KEY_OVERRIDE
-    value: "ac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
+  # No signer-key fallback. The key must come from the AKV CSI mount
+  # (koreconfigsa/KORECHAIN-SIGNER-KEY); if that mount is empty the initContainer
+  # fails closed rather than starting with a key that is not in the validator set.
+  # A previous value here hardcoded the public Hardhat test key, which is both a
+  # committed secret and — since the 2026-09-06 rotation — no longer a validator,
+  # so falling back to it would halt block production.
 
 # Startup/liveness/readiness probes ---------------------------------------------------
 # tcpSocket probes are used because Besu only serves /liveness and /readiness
