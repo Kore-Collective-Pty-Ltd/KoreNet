@@ -1718,6 +1718,8 @@ builder.Services.AddScoped<KoreNet.API.Services.Integration.IKoreBridgeCrossChai
 builder.Services.AddScoped<KoreNet.API.Services.KoreChain.IKoreChainLockRelayerService, KoreNet.API.Services.KoreChain.KoreChainLockRelayerService>();
 builder.Services.AddScoped<KoreNet.API.Services.KoreChain.IKoreChainControllerRelocateService, KoreNet.API.Services.KoreChain.KoreChainControllerRelocateService>();
 builder.Services.AddScoped<KoreNet.API.Services.KoreChain.IKoreChainCrossChainOrchestrator, KoreNet.API.Services.KoreChain.KoreChainCrossChainOrchestrator>();
+// Real on-chain anchoring for EconomicFinalityService; absent this, anchoring fails closed.
+builder.Services.AddScoped<Common.Fabric.FinancialTruthEnforcement.Interfaces.IChainAnchorSubmitter, KoreNet.API.Services.KoreChain.KoreChainAnchorSubmitter>();
 builder.Services.AddScoped<KoreNet.API.Services.IBlockchainAtomicSwapService, KoreNet.API.Services.BlockchainAtomicSwapService>();
 builder.Services.AddScoped<ICallableBondCertificateService, CallableBondCertificateService>();
 builder.Services.AddScoped<IPromissoryBondCertificateService, PromissoryBondCertificateService>();
