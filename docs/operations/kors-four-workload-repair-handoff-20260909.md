@@ -16,7 +16,9 @@ executor source. It is NOT yet verified in the live executor registry.
 Publish the reviewed executor candidate through its existing deployment process,
 apply the approved RBAC to the verified executor ServiceAccount, and verify the
 registry entry before requesting a short-lived signature. Confirm the executor's
-`akskoreneet` kubeconfig context, fixed Key Vault read permission, and network access.
+in-cluster ServiceAccount authentication in `korenet-copilot`, fixed Key Vault read
+permission, and network access. Workstation calls use the explicit `akskoreneet`
+context; pod calls ignore ambient kubeconfig and use mounted cluster identity.
 The source SAS must support the read-only namespace-properties authentication check;
 this implementation never expands its permissions or consumes messages.
 

@@ -2,6 +2,7 @@ import { DefaultAzureCredential } from '@azure/identity';
 import { SecretClient } from '@azure/keyvault-secrets';
 import { ServiceBusAdministrationClient, parseServiceBusConnectionString } from '@azure/service-bus';
 import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 
@@ -53,8 +54,20 @@ function cloneDocument<Document>(document: Document): Document {
   return JSON.parse(JSON.stringify(document)) as Document;
 }
 
+export function repairKubectlConnectionArgs(
+  environment: NodeJS.ProcessEnv = process.env,
+  readNamespace: () => string = () => readFileSync('/var/run/secrets/kubernetes.io/serviceaccount/namespace', 'utf8'),
+): string[] {
+  if (!environment['KUBERNETES_SERVICE_HOST'] && !environment['KUBERNETES_SERVICE_PORT']) {
+    return ['--context', 'akskoreneet'];
+  }
+  if (!environment['KUBERNETES_SERVICE_HOST'] || !environment['KUBERNETES_SERVICE_PORT'] ||
+      readNamespace().trim() !== 'korenet-copilot') throw new Error('Invalid executor pod environment');
+  return ['--kubeconfig=/dev/null'];
+}
+
 const kubectl: RepairDependencies['kubectl'] = (args, input) => new Promise((resolve, reject) => {
-  const child = spawn('kubectl', ['--context', 'akskoreneet', ...args], { stdio: ['pipe', 'pipe', 'pipe'] });
+  const child = spawn('kubectl', [...repairKubectlConnectionArgs(), ...args], { stdio: ['pipe', 'pipe', 'pipe'] });
   let output = '';
   let settled = false;
   const finish = (failed: boolean) => {
@@ -124,13 +137,16 @@ export async function dispatchKorsPrerequisiteRepairRunbook(
   const plan = parsed.data;
   if (plan.execute && confirmationPhrase !== `CONFIRM RUNBOOK EXECUTION: ${runbookId}`) return fail('confirmation', 'not-needed');
   const run = dependencies.kubectl;
+  let stage = 'preflight';
   const get = async <Result>(kind: string, name: string): Promise<Result> =>
     JSON.parse(await run(['-n', namespace, 'get', kind, name, '-o', 'json'])) as Result;
   const checkArgo = async () => {
+    stage = 'argo-read';
     const app = JSON.parse(await run(['-n', 'argocd', 'get', 'application', 'korenet-akskoreneet', '-o', 'json'])) as {
       spec?: { source?: { targetRevision?: string } }; operation?: unknown;
       status?: { operationState?: { phase?: string } };
     };
+    stage = 'argo-state';
     if (app.spec?.source?.targetRevision !== plan.expectedArgoRevision || app.operation ||
         ['Running', 'Terminating'].includes(app.status?.operationState?.phase ?? '')) throw new Error('Argo drift');
   };
@@ -153,9 +169,9 @@ export async function dispatchKorsPrerequisiteRepairRunbook(
   let baselineSecret: Secret | undefined;
   let desiredSecret: Secret | undefined;
   let secretAttempted = false;
-  let stage = 'preflight';
   try {
     await checkArgo();
+    stage = 'secret-read';
     baselineSecret = await get<Secret>('secret', secretName);
     if (baselineSecret.kind !== 'Secret' || baselineSecret.metadata.name !== secretName ||
         baselineSecret.metadata.namespace !== namespace || !baselineSecret.metadata.uid ||
@@ -190,15 +206,15 @@ export async function dispatchKorsPrerequisiteRepairRunbook(
     await replaceSecret(desiredSecret, true);
     for (const item of prepared) await patchTemplate(item.baseline, item.desired, true);
     if (plan.execute) {
-      stage = 'secret-apply';
       await checkArgo();
+      stage = 'secret-apply';
       secretAttempted = true;
       await replaceSecret(desiredSecret, false);
       const verified = await get<Secret>('secret', secretName);
       if (verified.metadata.uid !== baselineSecret.metadata.uid || !isDeepStrictEqual(verified.data, desiredSecret.data)) throw new Error('Secret verification failed');
       for (const item of prepared) {
-        stage = `rollout:${item.baseline.metadata.name}`;
         await checkArgo();
+        stage = `rollout:${item.baseline.metadata.name}`;
         const current = await get<Deployment>('deployment', item.baseline.metadata.name);
         if (current.metadata.uid !== item.baseline.metadata.uid || current.spec.replicas !== item.baseline.spec.replicas ||
           !isDeepStrictEqual(current.spec.template, item.baseline.spec.template)) throw new Error('Concurrent deployment change');
@@ -206,8 +222,8 @@ export async function dispatchKorsPrerequisiteRepairRunbook(
         await patchTemplate(current, item.desired, false);
         await run(['-n', namespace, 'rollout', 'status', `deployment/${item.baseline.metadata.name}`, '--timeout=600s']);
       }
-      stage = 'verification';
       await checkArgo();
+      stage = 'verification';
       for (const item of prepared) {
         const current = await get<Deployment>('deployment', item.baseline.metadata.name);
         const status = current.status;
