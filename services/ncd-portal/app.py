@@ -79,6 +79,7 @@ from identifier_registry import (  # noqa: E402
 )
 from ncd_update_guard import (  # noqa: E402
     ProtectedAssetBoundaryViolation,
+    identifiers_are_valid,
     validate_instrument_registration,
     validate_single_instrument_transition,
 )
@@ -1275,7 +1276,15 @@ def generate_ncd_pack(params):
     ) and _coerce_bool(params.get("cusip_immutable"), True)
     _anna_meta: dict = {}
     _resolved: dict = {}
-    if _skip_resolve:
+    if _exclude_ncd and _id_flow == "regenerate":
+        isin = params.get("isin") or ""
+        cusip = params.get("cusip") or ""
+        cins = params.get("cins") or ""
+        _anna_meta = populate_anna_fields(
+            {"isin": isin, "cusip": cusip, "cins": cins},
+            portal_base_url=_PORTAL_BASE_URL,
+        )
+    elif _skip_resolve:
         isin = _resolve_locked_identifier(
             params,
             "isin",
@@ -5815,6 +5824,7 @@ def api_regenerate_instrument(ncd_id):
     # Build params from stored manifest — re-use all stored fields
     params = dict(instrument)
     params["existing_ncd_id"] = ncd_id
+    params["identifier_flow"] = "regenerate"
     params["pack_template_locked"] = True
     try:
         result = generate_ncd_pack(params)
@@ -6317,6 +6327,7 @@ def _regenerate_pack_for_download(safe_filename):
     try:
         params = dict(inst)
         params["existing_ncd_id"] = inst.get("ncd_id")
+        params["identifier_flow"] = "regenerate"
         params["pack_template_locked"] = True
         result = generate_ncd_pack(params)
     except Exception:
@@ -8284,6 +8295,35 @@ def api_sovereign_certify(ncd_id):
         finalized = _finalize_instrument_sovereign_stack(instrument)
     except Exception as ex:
         return jsonify({"success": False, "error": str(ex)}), 500
+
+    if not identifiers_are_valid(finalized):
+        _audit_log(
+            "NCD_CERTIFICATION_REQUIRES_REPAIR",
+            _authenticated_actor(),
+            {
+                "ncd_id": ncd_id,
+                "isin": finalized.get("isin"),
+                "cusip": finalized.get("cusip"),
+                "outcome": "BLOCKED",
+            },
+        )
+        return (
+            jsonify(
+                {
+                    "status": "REQUIRES_REPAIR",
+                    "reason": "Identifiers must be valid before an instrument can be sovereign-certified",
+                    "ncd_id": ncd_id,
+                    "isin": finalized.get("isin"),
+                    "cusip": finalized.get("cusip"),
+                    "remediation": (
+                        f"POST /api/instruments/{ncd_id}/repair-identifiers "
+                        "(or /repair-locked-identifiers when identifiers are locked), "
+                        "then retry certification."
+                    ),
+                }
+            ),
+            409,
+        )
 
     with _registry_lock:
         instruments = _load_registry()
