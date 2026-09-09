@@ -166,7 +166,7 @@ spec:
         
         # Sidecar for log aggregation
         - name: log-forwarder
-          image: fluent/fluent-bit:2.1.8
+          image: fluent/fluent-bit:5.1.2
           resources:
             requests:
               memory: "64Mi"
