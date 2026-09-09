@@ -136,6 +136,27 @@ def _identifier_validation(record: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _identifiers_pass(identifiers: dict[str, Any]) -> bool:
+    return (
+        identifiers["isinValid"]
+        and identifiers["cusipValid"]
+        and identifiers["cusipMatchesIsin"]
+        and identifiers["cinsValid"]
+        and identifiers["cinsMatchesIsinCountry"]
+    )
+
+
+def identifiers_are_valid(record: dict[str, Any]) -> bool:
+    """True when isin/cusip/cins are individually and cross-format valid.
+
+    Used by callers (e.g. sovereign certification) that must refuse to lock
+    an instrument whose identifiers still REQUIRE REPAIR, independent of the
+    grandfather clause `validate_single_instrument_transition` applies to
+    unrelated-field edits on an already-invalid legacy record.
+    """
+    return _identifiers_pass(_identifier_validation(record))
+
+
 def validate_instrument_registration(
     record: dict[str, Any],
     *,
@@ -267,6 +288,19 @@ def validate_single_instrument_transition(
     )
     funds_evidence = not euroclear_asserted or _funds_evidence(target_after)
 
+    # A record already carrying an invalid CUSIP/ISIN pairing before this
+    # transition (legacy data, prior import, drift) must stay editable and
+    # printable for everything that isn't the identifiers themselves —
+    # otherwise it is trapped forever with no path to the repair endpoints
+    # that would actually fix it. Only grandfather the identifier-validity
+    # gate when the identifier fields are byte-for-byte unchanged; a
+    # transition that touches isin/cusip/cins still has to land valid.
+    identifiers_valid = _identifiers_pass(identifiers)
+    identifier_fields_unchanged = all(
+        _clean(target_before.get(field)) == _clean(target_after.get(field))
+        for field in ("isin", "cusip", "cins")
+    )
+
     results = {
         "targetRecordSelected": len(before_matches) == 1,
         "singleRecordMatch": len(after_matches) == 1,
@@ -280,6 +314,8 @@ def validate_single_instrument_transition(
         "euroclearReferenceMatches": euroclear_reference_matches,
         "fundsEvidenceLinked": funds_evidence,
         **identifiers,
+        "identifiersRequireRepair": not identifiers_valid,
+        "identifierFieldsUnchanged": identifier_fields_unchanged,
     }
     allowed = (
         results["targetRecordSelected"]
@@ -291,11 +327,7 @@ def validate_single_instrument_transition(
         and results["euroclearVerification"]
         and results["euroclearReferenceMatches"]
         and results["fundsEvidenceLinked"]
-        and results["isinValid"]
-        and results["cusipValid"]
-        and results["cusipMatchesIsin"]
-        and results["cinsValid"]
-        and results["cinsMatchesIsinCountry"]
+        and (identifiers_valid or identifier_fields_unchanged)
     )
     results["outcome"] = "ALLOW" if allowed else "BLOCKED"
     results["failedChecks"] = _failed_checks(
@@ -309,11 +341,11 @@ def validate_single_instrument_transition(
             "euroclearVerification": bool(results["euroclearVerification"]),
             "euroclearReferenceMatches": bool(results["euroclearReferenceMatches"]),
             "fundsEvidenceLinked": bool(results["fundsEvidenceLinked"]),
-            "isinValid": bool(results["isinValid"]),
-            "cusipValid": bool(results["cusipValid"]),
-            "cusipMatchesIsin": bool(results["cusipMatchesIsin"]),
-            "cinsValid": bool(results["cinsValid"]),
-            "cinsMatchesIsinCountry": bool(results["cinsMatchesIsinCountry"]),
+            "isinValid": identifier_fields_unchanged or bool(results["isinValid"]),
+            "cusipValid": identifier_fields_unchanged or bool(results["cusipValid"]),
+            "cusipMatchesIsin": identifier_fields_unchanged or bool(results["cusipMatchesIsin"]),
+            "cinsValid": identifier_fields_unchanged or bool(results["cinsValid"]),
+            "cinsMatchesIsinCountry": identifier_fields_unchanged or bool(results["cinsMatchesIsinCountry"]),
         }
     )
     if not allowed:

@@ -312,8 +312,7 @@ def test_postgres_update_captures_revision_in_same_transaction(monkeypatch) -> N
 def test_failed_checks_lists_only_genuine_failures() -> None:
     """A passing inverted-sense check must never appear as a failure."""
     selected = _us_record()
-    selected["cusip"] = "594918104"  # valid CUSIP, but not the one for this ISIN
-    after = [{**selected, "notes": "updated"}]
+    after = [{**selected, "cusip": "594918104", "notes": "updated"}]
 
     with pytest.raises(ProtectedAssetBoundaryViolation) as excinfo:
         validate_single_instrument_transition(
@@ -321,6 +320,7 @@ def test_failed_checks_lists_only_genuine_failures() -> None:
             after,
             "NCD-1",
             euroclear_verifier=lambda system, isin: None,
+            allow_identifier_change=True,
         )
 
     failed = excinfo.value.validation_results["failedChecks"]
