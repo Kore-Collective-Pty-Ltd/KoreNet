@@ -3,7 +3,7 @@
 
 runbookId: RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001
 title: NCD Portal StatefulSet Rollout
-version: "1.0.0"
+version: "1.1.0"
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001"
 
@@ -43,7 +43,8 @@ parameters:
     rule: exact 40-character lowercase hex image tag
   rollbackImage:
     required: true
-    exact: "korenetsacr.azurecr.io/korenet/ncd-portal:581fcda5ae35ea9b6c07cb7b62959b04fa249828"
+    pattern: "^korenetsacr\\.azurecr\\.io/korenet/ncd-portal:[0-9a-f]{40}$"
+    rule: distinct from target; must match the current image before mutation
   rollbackOnFailure:
     required: true
     exact: true
@@ -64,7 +65,7 @@ parameters:
 execution:
   dryRunBehavior: read current StatefulSet image only; no mutation or public HTTP calls
   apply:
-    - set AUTH_ALLOW_ALL_M365_USERS=true and remove AUTH_REQUIRE_M365_DOMAIN on the ncd-portal container
+    - preserve all authentication and environment settings without mutation
     - set the exact ncd-portal container image
     - wait up to 600 seconds for StatefulSet rollout completion
     - re-read and verify the exact target image
@@ -74,7 +75,7 @@ execution:
   rollback:
     automatic: true
     trigger: any rollout, image, health, or readiness failure after target set-image succeeds
-    action: restore the exact rollbackImage and prior domain-restricted access settings, then wait for rollback rollout completion
+    action: re-read the current image; refuse recovery if unreadable or no longer the target; otherwise restore the verified pre-deployment rollbackImage, wait for rollout, and verify restoration
 
 audit:
   topic: korenet-infrastructure-errors
