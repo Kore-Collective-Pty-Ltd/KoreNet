@@ -23,8 +23,6 @@ const ALLOWED_STATEFUL_SET = 'ncd-portal';
 const ALLOWED_CONTAINER = 'ncd-portal';
 const IMAGE_PREFIX = 'korenetsacr.azurecr.io/korenet/ncd-portal:';
 const TARGET_IMAGE_PATTERN = /^korenetsacr\.azurecr\.io\/korenet\/ncd-portal:([0-9a-f]{40})$/;
-const ROLLBACK_IMAGE =
-  'korenetsacr.azurecr.io/korenet/ncd-portal:581fcda5ae35ea9b6c07cb7b62959b04fa249828';
 const VERIFICATION_URLS = [
   'https://ncd.korenet.cloud/health',
   'https://ncd.korenet.cloud/ready',
@@ -121,8 +119,9 @@ function validateParameters(parameters: Record<string, unknown>): string | null 
   if (parameters['sourceCommit'] !== imageMatch[1]) {
     return 'sourceCommit must exactly match the 40-character image commit tag';
   }
-  if (parameters['rollbackImage'] !== ROLLBACK_IMAGE) {
-    return `rollbackImage must be ${ROLLBACK_IMAGE}`;
+  const rollbackImage = parameters['rollbackImage'];
+  if (typeof rollbackImage !== 'string' || !TARGET_IMAGE_PATTERN.test(rollbackImage) || rollbackImage === image) {
+    return `rollbackImage must be a distinct commit-addressed NCD Portal image`;
   }
   if (parameters['rollbackOnFailure'] !== true) {
     return 'rollbackOnFailure must be true';
@@ -157,15 +156,6 @@ function setImage(runner: NcdPortalKubectlRunner, image: string): NcdPortalComma
     'image',
     `statefulset/${ALLOWED_STATEFUL_SET}`,
     `${ALLOWED_CONTAINER}=${image}`,
-  ]);
-}
-
-function setAccess(runner: NcdPortalKubectlRunner, allowAll: boolean): NcdPortalCommandResult {
-  return runner([
-    '-n', ALLOWED_NAMESPACE, 'set', 'env', `statefulset/${ALLOWED_STATEFUL_SET}`,
-    `--containers=${ALLOWED_CONTAINER}`,
-    `AUTH_ALLOW_ALL_M365_USERS=${allowAll ? 'true' : 'false'}`,
-    ...(allowAll ? ['AUTH_REQUIRE_M365_DOMAIN-'] : ['AUTH_REQUIRE_M365_DOMAIN=korenet.cloud']),
   ]);
 }
 
@@ -235,14 +225,17 @@ function verifyPublicSurface(http: NcdPortalHttpRunner): { ok: boolean; detail: 
   return { ok: true, detail: 'health and readiness verified' };
 }
 
-function rollback(runner: NcdPortalKubectlRunner): { ok: boolean; detail: string; output: string } {
-  const access = setAccess(runner, false);
-  const restored = setImage(runner, ROLLBACK_IMAGE);
-  if (access.status !== 0 || restored.status !== 0) {
+function rollback(runner: NcdPortalKubectlRunner, rollbackImage: string, targetImage: string): { ok: boolean; detail: string; output: string } {
+  const before = readCurrentImage(runner);
+  if (before.result.status !== 0 || before.image !== targetImage) {
+    return { ok: false, detail: 'rollback refused: current image is unreadable or changed concurrently', output: '' };
+  }
+  const restored = setImage(runner, rollbackImage);
+  if (restored.status !== 0) {
     return {
       ok: false,
-      detail: `rollback mutation failed: ${tail(access.stderr || restored.stderr || restored.stdout, 500)}`,
-      output: [access.stdout, restored.stdout].filter(Boolean).join('\n'),
+      detail: `rollback mutation failed: ${tail(restored.stderr || restored.stdout, 500)}`,
+      output: restored.stdout,
     };
   }
   const rollout = waitForRollout(runner);
@@ -254,7 +247,7 @@ function rollback(runner: NcdPortalKubectlRunner): { ok: boolean; detail: string
     };
   }
   const current = readCurrentImage(runner);
-  if (current.result.status !== 0 || current.image !== ROLLBACK_IMAGE) {
+  if (current.result.status !== 0 || current.image !== rollbackImage) {
     return {
       ok: false,
       detail: `rollback image verification failed: ${tail(current.result.stderr || current.image, 500)}`,
@@ -263,7 +256,7 @@ function rollback(runner: NcdPortalKubectlRunner): { ok: boolean; detail: string
   }
   return {
     ok: true,
-    detail: `rollback succeeded to ${ROLLBACK_IMAGE}`,
+    detail: `rollback succeeded to ${rollbackImage}`,
     output: [restored.stdout, rollout.stdout, current.result.stdout].filter(Boolean).join('\n'),
   };
 }
@@ -273,8 +266,10 @@ function failAfterMutation(
   detail: string,
   runner: NcdPortalKubectlRunner,
   output: string,
+  rollbackImage: string,
+  targetImage: string,
 ): NcdPortalRolloutResult {
-  const restored = rollback(runner);
+  const restored = rollback(runner, rollbackImage, targetImage);
   return failed(
     correlationId,
     `${detail}; ${restored.detail}`,
@@ -296,6 +291,7 @@ export function dispatchNcdPortalRolloutRunbook(
   if (invalid) return failed(correlationId, invalid);
 
   const targetImage = parameters['image'] as string;
+  const rollbackImage = parameters['rollbackImage'] as string;
   const current = readCurrentImage(kubectlRunner);
   if (current.result.status !== 0) {
     return failed(
@@ -303,7 +299,7 @@ export function dispatchNcdPortalRolloutRunbook(
       `failed to read current image: ${tail(current.result.stderr || current.result.stdout, 500)}`,
     );
   }
-  if (current.image !== ROLLBACK_IMAGE && current.image !== targetImage) {
+  if (current.image !== rollbackImage && current.image !== targetImage) {
     return failed(correlationId, `refusing unexpected current image ${current.image}`);
   }
 
@@ -311,16 +307,9 @@ export function dispatchNcdPortalRolloutRunbook(
     return completed(correlationId, 'DRY_RUN', current.image, `target=${targetImage}`);
   }
 
-  const access = setAccess(kubectlRunner, true);
-  if (access.status !== 0) {
-    setAccess(kubectlRunner, false);
-    return failed(correlationId, `set-env failed before image mutation: ${tail(access.stderr || access.stdout, 500)}`);
-  }
-
   if (current.image === targetImage) {
     const rollout = waitForRollout(kubectlRunner);
     if (rollout.status !== 0) {
-      setAccess(kubectlRunner, false);
       return failed(
         correlationId,
         `target image is already configured but rollout verification failed: ${tail(rollout.stderr || rollout.stdout, 500)}`,
@@ -329,19 +318,17 @@ export function dispatchNcdPortalRolloutRunbook(
     }
     const publicCheck = verifyPublicSurface(httpRunner);
     if (!publicCheck.ok) {
-      setAccess(kubectlRunner, false);
       return failed(
         correlationId,
         `target image is already configured but public verification failed: ${publicCheck.detail}`,
         rollout.stdout,
       );
     }
-    return completed(correlationId, 'IDEMPOTENT', targetImage, `tenant-wide M365 access applied; ${publicCheck.detail}`);
+    return completed(correlationId, 'IDEMPOTENT', targetImage, publicCheck.detail);
   }
 
   const applied = setImage(kubectlRunner, targetImage);
   if (applied.status !== 0) {
-    setAccess(kubectlRunner, false);
     return failed(
       correlationId,
       `set-image failed before mutation was established: ${tail(applied.stderr || applied.stdout, 500)}`,
@@ -357,6 +344,8 @@ export function dispatchNcdPortalRolloutRunbook(
       `target rollout failed: ${tail(rollout.stderr || rollout.stdout, 500)}`,
       kubectlRunner,
       applyOutput,
+      rollbackImage,
+      targetImage,
     );
   }
 
@@ -367,6 +356,8 @@ export function dispatchNcdPortalRolloutRunbook(
       `post-rollout image verification failed: expected ${targetImage}, got ${verifiedImage.image || '<unreadable>'}`,
       kubectlRunner,
       [applyOutput, verifiedImage.result.stdout].filter(Boolean).join('\n'),
+      rollbackImage,
+      targetImage,
     );
   }
 
@@ -377,8 +368,10 @@ export function dispatchNcdPortalRolloutRunbook(
       `public verification failed: ${publicCheck.detail}`,
       kubectlRunner,
       [applyOutput, verifiedImage.result.stdout].filter(Boolean).join('\n'),
+      rollbackImage,
+      targetImage,
     );
   }
 
-  return completed(correlationId, 'APPLIED', targetImage, `tenant-wide M365 access applied; ${publicCheck.detail}`);
+  return completed(correlationId, 'APPLIED', targetImage, publicCheck.detail);
 }
