@@ -1,3 +1,5 @@
+import os
+
 from web3 import Web3
 
 w3=Web3(Web3.HTTPProvider('https://rpc.korenet.cloud'))
@@ -29,7 +31,7 @@ for name,args in funcs:
         print(name,'= ERR',e.__class__.__name__)
 
 # try mint signatures via estimate from owner key
-owner_pk='0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80'
+owner_pk=os.environ["KORECHAIN_DEPLOYER_KEY"]
 owner=w3.eth.account.from_key(owner_pk).address
 recipient=Web3.to_checksum_address('0x5b73C48d5829F8454B4f7087535480B55EA1Fc25')
 amount=1
