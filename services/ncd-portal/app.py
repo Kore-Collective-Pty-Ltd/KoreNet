@@ -1275,7 +1275,15 @@ def generate_ncd_pack(params):
     ) and _coerce_bool(params.get("cusip_immutable"), True)
     _anna_meta: dict = {}
     _resolved: dict = {}
-    if _skip_resolve:
+    if _exclude_ncd and _id_flow == "regenerate":
+        isin = params.get("isin") or ""
+        cusip = params.get("cusip") or ""
+        cins = params.get("cins") or ""
+        _anna_meta = populate_anna_fields(
+            {"isin": isin, "cusip": cusip, "cins": cins},
+            portal_base_url=_PORTAL_BASE_URL,
+        )
+    elif _skip_resolve:
         isin = _resolve_locked_identifier(
             params,
             "isin",
@@ -5803,6 +5811,7 @@ def api_regenerate_instrument(ncd_id):
     # Build params from stored manifest — re-use all stored fields
     params = dict(instrument)
     params["existing_ncd_id"] = ncd_id
+    params["identifier_flow"] = "regenerate"
     params["pack_template_locked"] = True
     try:
         result = generate_ncd_pack(params)
@@ -6305,6 +6314,7 @@ def _regenerate_pack_for_download(safe_filename):
     try:
         params = dict(inst)
         params["existing_ncd_id"] = inst.get("ncd_id")
+        params["identifier_flow"] = "regenerate"
         params["pack_template_locked"] = True
         result = generate_ncd_pack(params)
     except Exception:
