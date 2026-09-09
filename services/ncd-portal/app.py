@@ -79,6 +79,7 @@ from identifier_registry import (  # noqa: E402
 )
 from ncd_update_guard import (  # noqa: E402
     ProtectedAssetBoundaryViolation,
+    identifiers_are_valid,
     validate_instrument_registration,
     validate_single_instrument_transition,
 )
@@ -8282,6 +8283,35 @@ def api_sovereign_certify(ncd_id):
         finalized = _finalize_instrument_sovereign_stack(instrument)
     except Exception as ex:
         return jsonify({"success": False, "error": str(ex)}), 500
+
+    if not identifiers_are_valid(finalized):
+        _audit_log(
+            "NCD_CERTIFICATION_REQUIRES_REPAIR",
+            _authenticated_actor(),
+            {
+                "ncd_id": ncd_id,
+                "isin": finalized.get("isin"),
+                "cusip": finalized.get("cusip"),
+                "outcome": "BLOCKED",
+            },
+        )
+        return (
+            jsonify(
+                {
+                    "status": "REQUIRES_REPAIR",
+                    "reason": "Identifiers must be valid before an instrument can be sovereign-certified",
+                    "ncd_id": ncd_id,
+                    "isin": finalized.get("isin"),
+                    "cusip": finalized.get("cusip"),
+                    "remediation": (
+                        f"POST /api/instruments/{ncd_id}/repair-identifiers "
+                        "(or /repair-locked-identifiers when identifiers are locked), "
+                        "then retry certification."
+                    ),
+                }
+            ),
+            409,
+        )
 
     with _registry_lock:
         instruments = _load_registry()
