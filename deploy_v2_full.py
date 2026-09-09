@@ -28,6 +28,7 @@ Usage:
 """
 
 import json
+import os
 import sys
 import time
 import urllib.request
@@ -45,7 +46,7 @@ KORESAFE_URL    = "http://127.0.0.1:18080"
 CHAIN_ID        = 7777
 
 # Hardhat default key — works on PoA with gasPrice=7 (Besu min-gas-price)
-DEPLOYER_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
+DEPLOYER_KEY = os.environ["KORECHAIN_DEPLOYER_KEY"]
 DEPLOYER     = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
 
 # Genesis M0 sovereign reserve — 1 000 000 KUSD in 6-decimal units
