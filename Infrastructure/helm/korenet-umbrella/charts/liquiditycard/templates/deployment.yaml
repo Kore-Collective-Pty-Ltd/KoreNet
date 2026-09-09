@@ -112,17 +112,17 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-tenant-id
+                key: MicrosoftGraph__TenantId
           - name: MicrosoftGraph__ClientId
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-client-id
+                key: MicrosoftGraph__ClientId
           - name: MicrosoftGraph__ClientSecret
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-client-secret
+                key: MicrosoftGraph__ClientSecret
         envFrom:
           - configMapRef:
               name: korenet-topology-hydration
