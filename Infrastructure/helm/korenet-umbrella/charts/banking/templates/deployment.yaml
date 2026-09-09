@@ -125,17 +125,17 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-tenant-id
+                  key: MicrosoftGraph__TenantId
             - name: MicrosoftGraph__ClientId
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-id
+                  key: MicrosoftGraph__ClientId
             - name: MicrosoftGraph__ClientSecret
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-secret
+                  key: MicrosoftGraph__ClientSecret
             # banking-portal fail-closed startup check (services/banking-portal/app.py)
             # — refuses to boot if any of these three are missing.
             - name: KORENET_API_URL
