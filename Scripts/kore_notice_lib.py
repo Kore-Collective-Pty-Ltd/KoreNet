@@ -42,12 +42,56 @@ import requests
 # Kore sender identity + default CC / recipients
 # ---------------------------------------------------------------------------
 
-KORE_SENDER_BIC = os.getenv("KORE_SENDER_BIC", "KORENETVXXX")
+KORE_SENDER_BIC = os.getenv("KORE_SENDER_BIC", "ECCLUS32XXX")
 KORE_SENDER_NAME = "Kore Collective Pty Ltd"
 KORE_SENDER_ADDRESS = (
     "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa"
 )
 KORE_SENDER_REGISTRATION = "2020/118214/07"
+
+# The BIC belongs to Equitas, not to us. Authorisation EQCNY/2026/786/US clause 4
+# requires every communication using it to name the holder and the originating
+# party separately, so the two identities are kept apart rather than merged.
+BIC_HOLDER_NAME = "Equitas Capital LLC"
+BIC_HOLDER_ADDRESS = "105 Maxess Road, Suite 124S, Melville, NY 11747, United States"
+BIC_HOLDER_LEI = "984500E43BD9E6899812"
+BIC_AUTHORISATION_REF = "EQCNY/2026/786/US"
+# SWIFT records ECCLUS32 as Non-Financial: ISO-registered for identification,
+# not connected for FIN. Clause 3 of the authorisation says the same.
+BIC_IS_FIN_CONNECTED = False
+# BICs verified in the SWIFT directory as registered but NOT FIN-connected.
+NON_FIN_CONNECTED_BICS = frozenset({"ECCLUS32", "ECCLUS32XXX"})
+
+
+def bic_attribution() -> str:
+    """One line naming the BIC's holder, as clause 4 requires."""
+    return (
+        f"{KORE_SENDER_BIC} (held by {BIC_HOLDER_NAME}, LEI {BIC_HOLDER_LEI}; "
+        f"used under authorisation {BIC_AUTHORISATION_REF})"
+    )
+
+
+def bic_may_originate_fin(bic: Optional[str] = None) -> bool:
+    """Whether ``bic`` can actually originate a FIN message.
+
+    ECCLUS32 is ISO-registered but classified Non-Financial: it identifies
+    Equitas for reference purposes and is not connected to the SWIFT network.
+    Posting FIN under it would place a party on the rail that is not on it, so
+    the transmit path refuses rather than emitting a message the network will
+    not accept. Naming the BIC in a narrative is unaffected -- identification
+    is what the authorisation grants; transmission is not.
+
+    An empty BIC is also refused: a sender BIC is never invented here.
+    """
+    effective = (bic or KORE_SENDER_BIC or "").strip().upper()
+    if not effective:
+        return False
+    return (
+        effective not in NON_FIN_CONNECTED_BICS
+        and effective[:8] not in NON_FIN_CONNECTED_BICS
+    )
+
+
 FROM_EMAIL = os.getenv("KORE_OPS_FROM_EMAIL", "acbops@korenet.cloud")
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
@@ -295,6 +339,14 @@ __all__ = [
     "FROM_EMAIL",
     "KORE_SENDER_ADDRESS",
     "KORE_SENDER_BIC",
+    "BIC_AUTHORISATION_REF",
+    "BIC_HOLDER_ADDRESS",
+    "BIC_HOLDER_LEI",
+    "BIC_HOLDER_NAME",
+    "BIC_IS_FIN_CONNECTED",
+    "NON_FIN_CONNECTED_BICS",
+    "bic_attribution",
+    "bic_may_originate_fin",
     "KORE_SENDER_NAME",
     "KORE_SENDER_REGISTRATION",
     "OPAQUE_VALUE_KEYS",
