@@ -97,7 +97,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-secret
+                  key: MicrosoftGraph__ClientSecret
           {{- end }}
             - name: ServiceBus__ConnectionString
               valueFrom:
