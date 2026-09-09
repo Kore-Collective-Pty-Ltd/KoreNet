@@ -67,6 +67,7 @@ COPY config/runbooks/RB-EIB-TENANT-DNS-001.yaml ./config/runbooks/RB-EIB-TENANT-
 COPY Scripts/rb_argo_appset_multicluster_release_001.py ./Scripts/rb_argo_appset_multicluster_release_001.py
 COPY config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml ./config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml
 COPY config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml ./config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml
+COPY config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml ./config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml
 COPY config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml ./config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml
 COPY Scripts/rb_health_restart_001.py ./Scripts/rb_health_restart_001.py
 COPY config/runbooks/RB-HEALTH-RESTART-001.yaml ./config/runbooks/RB-HEALTH-RESTART-001.yaml
