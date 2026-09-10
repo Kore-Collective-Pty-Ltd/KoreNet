@@ -1,6 +1,9 @@
 import ast
 import importlib.util
+import json
+import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -14,6 +17,12 @@ SPEC = importlib.util.spec_from_file_location(
 assert SPEC and SPEC.loader
 control_panel = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(control_panel)
+ADMIN_SPEC = importlib.util.spec_from_file_location(
+    "crm_admin_forms", CRM_ROOT / "admin_forms.py"
+)
+assert ADMIN_SPEC and ADMIN_SPEC.loader
+admin_forms = importlib.util.module_from_spec(ADMIN_SPEC)
+ADMIN_SPEC.loader.exec_module(admin_forms)
 MONETISATION_SPEC = importlib.util.spec_from_file_location(
     "crm_monetisation", CRM_ROOT / "monetisation.py"
 )
@@ -45,7 +54,74 @@ def make_app(role=None):
         return {}
 
     control_panel.register_control_panel(app)
+    admin_forms.register_admin_forms(app)
     return app
+
+
+@pytest.mark.parametrize(
+    "role,expected",
+    [(None, 401), ("m365_user", 403), ("service", 403),
+     ("admin", 200), ("superadmin", 200), ("crm_admin", 200)],
+)
+def test_admin_forms_authorization(role, expected):
+    response = make_app(role).test_client().get("/api/admin-forms/korebank")
+    assert response.status_code == expected
+    if expected == 200:
+        assert response.headers["Cache-Control"] == "no-store"
+        assert response.get_json()["mode"] == "draft"
+
+
+def test_admin_forms_preserve_complete_owner_handoff():
+    document = (
+        CRM_ROOT.parents[1] / "docs/specifications"
+        / "KOREBANK_2_0_MASTER_IMPLEMENTATION_SPECIFICATION.md"
+    ).read_text(encoding="utf-8")
+    expected = json.loads(re.search(r"```json\n(.*?)\n```", document, re.S)[1])
+    response = make_app("admin").test_client().get("/api/admin-forms/korebank")
+    assert response.get_json()["configuration"] == expected
+
+
+def test_admin_forms_do_not_apply_runtime_configuration():
+    client = make_app("admin").test_client()
+    before = client.get("/api/admin-forms/korebank").get_json()
+    assert client.post("/api/admin-forms/korebank", json={}).status_code == 405
+    assert client.get("/api/admin-forms/korebank").get_json() == before
+
+
+@pytest.mark.parametrize("role,visible", [(None, False), ("m365_user", False), ("admin", True)])
+def test_admin_forms_menu_matches_server_role_boundary(role, visible):
+    class MenuParser(HTMLParser):
+        found = False
+
+        def handle_starttag(self, tag, attrs):
+            if dict(attrs).get("data-page") == "admin-forms":
+                self.found = True
+
+    app = Flask(__name__, template_folder=str(CRM_ROOT / "templates"))
+    app.secret_key = "test-only"
+    with app.test_request_context():
+        if role:
+            g._auth_user = {"roles": [role]}
+        assert admin_forms.admin_forms_visible() is visible
+        rendered = app.jinja_env.get_template("index.html").render(
+            admin_forms_visible=admin_forms.admin_forms_visible()
+        )
+    parser = MenuParser()
+    parser.feed(rendered)
+    assert parser.found is visible
+    assert ("const adminForms" in rendered) is visible
+
+
+def test_admin_forms_editor_is_draft_only_and_registered():
+    source = (CRM_ROOT / "app.py").read_text(encoding="utf-8")
+    template = (CRM_ROOT / "templates/admin_forms.html").read_text(encoding="utf-8")
+    assert "register_admin_forms(app)" in source
+    assert "admin_forms_visible=admin_forms_visible()" in source
+    assert "api('/admin-forms/korebank')" in template
+    assert "financialExecution:false, submitted:false" in template
+    assert "localStorage" not in template
+    assert "method:" not in template
+    assert "role=\"tablist\"" in template
 
 
 def test_control_panel_requires_authentication():
