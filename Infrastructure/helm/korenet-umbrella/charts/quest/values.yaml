@@ -273,7 +273,7 @@ env:
   - name: KOREORCHESTRATOR_ENDPOINT
     value: http://koreorchestrator.korenet.svc:80
   - name: KOREBRIDGE_ENDPOINT
-    value: http://korebridge.korenet.svc:80
+    value: http://korebridge.korenet.svc:8008
   - name: KOREMESH_ENDPOINT
     value: http://koremesh.korenet.svc:80
   - name: KOREGUARD_ENDPOINT
