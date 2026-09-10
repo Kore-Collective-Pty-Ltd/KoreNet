@@ -1,8 +1,8 @@
 {
   "eventType": "sa_compliance_bible.local_build",
-  "correlationId": "238caf2a-7ca9-4baa-b8f6-a3fb6fdebfe1",
+  "correlationId": "12793625-4645-4efc-b0d2-b51f8eb1f508",
   "causationId": "owner-sa-banking-compliance-bible-20260910",
-  "timestampUtc": "2026-09-10T23:10:44.993139+00:00",
+  "timestampUtc": "2026-09-10T23:21:54.032562+00:00",
   "status": "COMPLETE DISCUSSION DRAFT / NOT LEGAL ADVICE / ALL ELEVEN SA BANKS",
   "banks": [
     {
@@ -84,8 +84,8 @@
   "outputs": {
     "SOUTH_AFRICA_BANKING_COMPLIANCE_BIBLE.pdf": {
       "path": "C:\\Code\\korenetnew\\deliverables\\sa-compliance-bible\\2026-09-10\\SOUTH_AFRICA_BANKING_COMPLIANCE_BIBLE.pdf",
-      "sha256": "7e83f7b3a4b73f76c6c070394ed09bb7358bdbd0552a98d51c817362f2fa3962",
-      "bytes": 1125152
+      "sha256": "26bbbb69f68cb330dce142c09c6baef30fd361f061bef79b1fb6b3f018cea827",
+      "bytes": 1145173
     },
     "SOUTH_AFRICA_BANKING_COMPLIANCE_BIBLE.md": {
       "path": "C:\\Code\\korenetnew\\deliverables\\sa-compliance-bible\\2026-09-10\\SOUTH_AFRICA_BANKING_COMPLIANCE_BIBLE.md",
