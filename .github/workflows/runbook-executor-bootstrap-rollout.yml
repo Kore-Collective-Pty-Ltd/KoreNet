@@ -285,6 +285,19 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-omegafinal-product-fabric-consumers.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-infrastructure-events-teams-dispatcher.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-koreoracle-repair.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-kors-routing-repair.yaml
+          for verb in get watch patch; do
+            test "$(kubectl auth can-i "${verb}" deployments.apps/kors-golive \
+              --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n korenet)" = "yes"
+          done
+          for resource in services endpoints; do
+            test "$(kubectl auth can-i get "${resource}/kors-golive" \
+              --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n korenet)" = "yes"
+            test "$(kubectl auth can-i get "${resource}/rtgs-connector" \
+              --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
+          done
+          test "$(kubectl auth can-i get applications.argoproj.io/korenet-akskoreneet \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n argocd)" = "yes"
           kubectl apply -f Infrastructure/rbac/korenet-api-rollout-executor-rbac.yaml
           test "$(kubectl auth can-i create deployments.apps \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
