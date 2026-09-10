@@ -1,8 +1,8 @@
 {
   "eventType": "sa_compliance_bible.local_build",
-  "correlationId": "ca2a633c-2044-490a-a47d-70e85d64dd4f",
+  "correlationId": "238caf2a-7ca9-4baa-b8f6-a3fb6fdebfe1",
   "causationId": "owner-sa-banking-compliance-bible-20260910",
-  "timestampUtc": "2026-09-10T21:37:51.694642+00:00",
+  "timestampUtc": "2026-09-10T23:10:44.993139+00:00",
   "status": "COMPLETE DISCUSSION DRAFT / NOT LEGAL ADVICE / ALL ELEVEN SA BANKS",
   "banks": [
     {
@@ -62,7 +62,7 @@
     }
   ],
   "chapters": 16,
-  "pages": 25,
+  "pages": 42,
   "statutes": [
     "Financial Intelligence Centre Act 38 of 2001",
     "Banks Act 94 of 1990; Financial Sector Regulation Act 9 of 2017",
@@ -84,13 +84,13 @@
   "outputs": {
     "SOUTH_AFRICA_BANKING_COMPLIANCE_BIBLE.pdf": {
       "path": "C:\\Code\\korenetnew\\deliverables\\sa-compliance-bible\\2026-09-10\\SOUTH_AFRICA_BANKING_COMPLIANCE_BIBLE.pdf",
-      "sha256": "07531b32447e6de210991289a1f4d203af71f7c3e7de5c7820fec2db03176539",
-      "bytes": 1087205
+      "sha256": "7e83f7b3a4b73f76c6c070394ed09bb7358bdbd0552a98d51c817362f2fa3962",
+      "bytes": 1125152
     },
     "SOUTH_AFRICA_BANKING_COMPLIANCE_BIBLE.md": {
       "path": "C:\\Code\\korenetnew\\deliverables\\sa-compliance-bible\\2026-09-10\\SOUTH_AFRICA_BANKING_COMPLIANCE_BIBLE.md",
-      "sha256": "808f233d3b13c98d04fc7d4c3684921c6b19a505e558d9b14c4026d98e64b5be",
-      "bytes": 25878
+      "sha256": "fcaa127a40bc588cab94709e6310bf4e9348535dd3bb63628414cca744944ebf",
+      "bytes": 39280
     }
   }
 }
