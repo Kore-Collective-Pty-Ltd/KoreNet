@@ -94,12 +94,17 @@ public sealed class SentinelCaseActionRequestValidator : AbstractValidator<Senti
                 .WithMessage("action.reason is required");
         });
 
-        // B) Evidence minimums - For any action other than CLOSE_CASE
-        When(x => x.Action != null && x.Action.Type != TierActionType.CLOSE_CASE, () =>
+        // B) Evidence minimums - absence_of_ack_proof is escalation evidence, so it is required
+        // for the escalation actions only. MARK_READY_FOR_SUBMISSION and ABORT_AND_ROLLBACK are
+        // authorised by the Bryan-only human gate and its ack below, not by absence-of-ack proof.
+        When(x => x.Action != null
+                  && x.Action.Type != TierActionType.CLOSE_CASE
+                  && x.Action.Type != TierActionType.MARK_READY_FOR_SUBMISSION
+                  && x.Action.Type != TierActionType.ABORT_AND_ROLLBACK, () =>
         {
             RuleFor(x => x.Action.Evidence)
                 .NotNull()
-                .WithMessage("action.evidence is required for non-CLOSE_CASE actions");
+                .WithMessage("action.evidence is required for escalation actions");
 
             When(x => x.Action.Evidence != null, () =>
             {
@@ -125,6 +130,21 @@ public sealed class SentinelCaseActionRequestValidator : AbstractValidator<Senti
                     .NotEmpty()
                     .WithMessage("action.evidence.absence_of_ack_proof is required for tier escalation");
             });
+        });
+
+        // B) Evidence integrity - an attachment whose hash is not a real SHA-256 cannot be
+        // proven intact, so accepting it would defeat the point of attaching evidence at all.
+        When(x => x.Action != null && x.Action.Evidence != null && x.Action.Evidence.Attachments != null, () =>
+        {
+            RuleForEach(x => x.Action.Evidence!.Attachments)
+                .ChildRules(attachment =>
+                {
+                    attachment.RuleFor(a => a.Sha256)
+                        .NotEmpty()
+                        .WithMessage("action.evidence.attachments[].sha256 is required")
+                        .Matches("^[a-fA-F0-9]{64}$")
+                        .WithMessage("action.evidence.attachments[].sha256 must be a valid SHA256 hex string");
+                });
         });
 
         // C) Monotonic tiers - When action.type == ENTER_TIER
@@ -237,27 +257,29 @@ public sealed class SentinelCaseActionRequestValidator : AbstractValidator<Senti
 
     private static string GetMonotonicTierErrorMessage(SentinelCaseActionRequestDto request)
     {
+        // Messages name the offending field so a caller can attribute the failure to
+        // action.targetTier rather than having to infer it from the prose.
         if (request.Action?.TargetTier == null || request.Case == null)
-            return "Invalid tier transition";
+            return "Target Tier: invalid tier transition";
 
         var currentTier = request.Case.CurrentTier;
         var targetTier = request.Action.TargetTier.Value;
 
         if (targetTier < currentTier)
         {
-            return $"Tier downgrade not allowed: cannot go from tier {currentTier} to tier {targetTier}. Escalation must be monotonic.";
+            return $"Target Tier: tier downgrade not allowed: cannot go from tier {currentTier} to tier {targetTier}. Escalation must be monotonic.";
         }
 
         if (targetTier == currentTier && request.Action.Reason?.Contains("retry", StringComparison.OrdinalIgnoreCase) != true)
         {
-            return $"Same-tier re-entry requires 'retry' in action.reason. Current tier: {currentTier}";
+            return $"Target Tier: same-tier re-entry requires 'retry' in action.reason. Current tier: {currentTier}";
         }
 
         if (targetTier > currentTier + 1)
         {
-            return $"Tier skip not allowed: cannot go from tier {currentTier} to tier {targetTier}. Must escalate one tier at a time.";
+            return $"Target Tier: tier skip not allowed: cannot go from tier {currentTier} to tier {targetTier}. Must escalate one tier at a time.";
         }
 
-        return "Invalid tier transition";
+        return "Target Tier: invalid tier transition";
     }
 }

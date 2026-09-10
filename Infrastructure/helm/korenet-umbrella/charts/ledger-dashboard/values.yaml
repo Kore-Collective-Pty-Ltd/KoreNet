@@ -1,9 +1,14 @@
 replicaCount: 1
 
+# ledger-dashboard.korenet.cloud fronts KoreNet.API, not the Flask dashboard.
+# The ledger-dashboard repository builds the kip-reports batch job, whose
+# entrypoint is `python scripts/generate_kip_reports.py` and exits immediately.
+# This digest is the first build carrying the WorkloadIdentityCredential path,
+# without which Graph auth demands a client secret this namespace cannot hold.
 image:
-  repository: korenetsacr.azurecr.io/ledger-dashboard
+  repository: korenetsacr.azurecr.io/korenet-api
   tag: ""
-  digest: "sha256:cc6e49d5fd090fe7390b0b65903799216b4aa246fe393ce26a99ca1a78c40384"
+  digest: "sha256:fa810e53b6cde4bc3faccd7efa0ab8fa9898889506d4fa6bd8e63f78e241159e"
   pullPolicy: Always
 
 service:
@@ -53,6 +58,9 @@ serviceAccount:
   create: false
   name: "korenet-deploy"
 
+# KoreNet.API fails closed at startup when Graph, database, Redis, Service Bus
+# or signing configuration is absent (Program.cs PRODUCTION-ENFORCEMENT gates),
+# so every key below is required for the container to reach a listening state.
 env:
   - name: FABRIC_LEDGER_API_URL
     value: "http://fabric-data:8081/api/v1/ledger"
@@ -60,8 +68,114 @@ env:
     value: "korenet.cloud"
   - name: KORENET_JWT_AUDIENCE
     value: "api.korenet.cloud"
+  - name: KORENET_API_URL
+    value: "https://api.korenet.cloud/api/v1"
   - name: BLOCKCHAIN_MODE
-    value: "SHADOW"
+    value: "PRODUCTION"
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
+  - name: AZURE_TENANT_ID
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-tenant-id
+  - name: AZURE_CLIENT_ID
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-id
+  - name: AZURE_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-secret
+  - name: MicrosoftGraph__TenantId
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: MicrosoftGraph__TenantId
+  - name: MicrosoftGraph__ClientId
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: MicrosoftGraph__ClientId
+  # MicrosoftGraphCredentialFactory rejects a blank value, and azure-client-secret
+  # is present but empty. This key carries the live secret.
+  - name: MicrosoftGraph__ClientSecret
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: MicrosoftGraph__ClientSecret
+  # Read first by Program.cs via GetConnectionString("ServiceBus"), so this one
+  # alone decides startup. The same-named key is stripped of its SharedAccessKey.
+  - name: ConnectionStrings__ServiceBus
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: SERVICEBUS_CONNECTION_STRING
+  - name: DATABASE_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__FabricDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-connection-string
+  - name: POSTGRES_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-connection-string
+  - name: REDIS_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: REDIS_CONNECTION_STRING
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: REDIS_CONNECTION_STRING
+  - name: Redis__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: REDIS_CONNECTION_STRING
+  - name: JWT__SecretKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret
+  - name: ENCRYPTION_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: encryption-key
+  - name: HMAC_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: UNIVERSAL_LICK_HMAC_KEY
+  - name: KORENET_ADMIN_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: KORENET_ADMIN_PASSWORD
+  - name: KORENET_SIGNING_KEY
+    valueFrom:
+      secretKeyRef:
+        name: kore-security-secrets
+        key: ENCRYPTION_KEY
 livenessProbe:
   httpGet:
     path: /health/live
