@@ -1,0 +1,91 @@
+{
+  "eventType": "sa_compliance_bible.local_build",
+  "correlationId": "ca597702-afab-466b-ae92-a5e7f3f897a9",
+  "causationId": "owner-sa-banking-compliance-bible-20260910",
+  "timestampUtc": "2026-09-10T20:50:07.664057+00:00",
+  "status": "COMPLETE DISCUSSION DRAFT / NOT LEGAL ADVICE / ALL ELEVEN SA BANKS",
+  "banks": [
+    {
+      "name": "Absa Bank Limited",
+      "bic": "ABSAZAJJ",
+      "proposalSlug": "absa"
+    },
+    {
+      "name": "Access Bank South Africa Limited",
+      "bic": "BATHZAJJ",
+      "proposalSlug": "access-bank-sa"
+    },
+    {
+      "name": "Bidvest Bank Limited",
+      "bic": "BIDBZAJJ",
+      "proposalSlug": "bidvest"
+    },
+    {
+      "name": "Capitec Bank Limited",
+      "bic": "CABLZAJJ",
+      "proposalSlug": "capitec"
+    },
+    {
+      "name": "Capitec Bank Limited (Business division)",
+      "bic": "CABLZAJJ",
+      "proposalSlug": "capitec-business"
+    },
+    {
+      "name": "First National Bank (FirstRand Bank Limited division)",
+      "bic": "FIRNZAJJ",
+      "proposalSlug": "fnb"
+    },
+    {
+      "name": "Investec Bank Limited",
+      "bic": "IVESZAJJ",
+      "proposalSlug": "investec-private-bank"
+    },
+    {
+      "name": "Nedbank Limited",
+      "bic": "NEDSZAJJ",
+      "proposalSlug": "nedbank"
+    },
+    {
+      "name": "Rand Merchant Bank (FirstRand Bank Limited division)",
+      "bic": "FIRNZAJJ",
+      "proposalSlug": "rmb"
+    },
+    {
+      "name": "The Standard Bank of South Africa Limited",
+      "bic": "SBZAZAJJ",
+      "proposalSlug": "standard-bank"
+    },
+    {
+      "name": "TymeBank Limited",
+      "bic": "CBZAZAJJ",
+      "proposalSlug": "tymebank"
+    }
+  ],
+  "chapters": 11,
+  "pages": 18,
+  "statutes": [
+    "Financial Intelligence Centre Act 38 of 2001",
+    "Banks Act 94 of 1990; Financial Sector Regulation Act 9 of 2017",
+    "Exchange Control Regulations, 1961, as amended; SARB Financial Surveillance Department",
+    "Financial Advisory and Intermediary Services Act 37 of 2002",
+    "National Payment System Act 78 of 1998",
+    "Companies Act 71 of 2008; King IV Report on Corporate Governance",
+    "Protection of Personal Information Act 4 of 2013",
+    "Income Tax Act 58 of 1962; Tax Administration Act 28 of 2011; Unemployment Insurance Contributions Act 4 of 2002",
+    "Prevention and Combating of Corrupt Activities Act 12 of 2004; Prevention of Organised Crime Act 121 of 1998",
+    "National Credit Act 34 of 2005; Competition Act 89 of 1998",
+    "afra.korenet.cloud/directory.html (Kore/AFRA's own published directory, not a regulator); SARB Prudential Authority, FSCA and PASA registers (the actual regulator sources)"
+  ],
+  "outputs": {
+    "SOUTH_AFRICA_BANKING_COMPLIANCE_BIBLE.pdf": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\sa-compliance-bible\\2026-09-10\\SOUTH_AFRICA_BANKING_COMPLIANCE_BIBLE.pdf",
+      "sha256": "2a486941345aaf9e9a0760c1845e59f679f61f4c9de40bdee942599b972f149f",
+      "bytes": 1067461
+    },
+    "SOUTH_AFRICA_BANKING_COMPLIANCE_BIBLE.md": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\sa-compliance-bible\\2026-09-10\\SOUTH_AFRICA_BANKING_COMPLIANCE_BIBLE.md",
+      "sha256": "5325d8e0f4cd54126d06935b2b40ffc6c16c034bfc3d07fd080ef34fbd5393be",
+      "bytes": 18674
+    }
+  }
+}
