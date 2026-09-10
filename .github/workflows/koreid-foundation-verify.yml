@@ -1,0 +1,75 @@
+name: KoreID Foundation Verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 25
+    env:
+      KOREID_TEST_CONTAINER: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Start isolated PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          container="koreid-verification-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          echo "KOREID_TEST_CONTAINER=${container}" >> "$GITHUB_ENV"
+          docker run --detach --rm --name "$container" \
+            --publish 127.0.0.1::5432 \
+            --env POSTGRES_HOST_AUTH_METHOD=trust \
+            --env POSTGRES_DB=koreid_isolated_test \
+            --health-cmd='pg_isready -U postgres -d koreid_isolated_test' \
+            --health-interval=2s --health-timeout=2s --health-retries=30 postgres:16-alpine
+          port="$(docker port "$container" 5432/tcp | cut -d: -f2)"
+          echo "KOREID_LOCAL_TEST_PG=Host=127.0.0.1;Port=${port};Database=koreid_isolated_test;Username=postgres;SSL Mode=Disable" >> "$GITHUB_ENV"
+      - name: Restore and verify foundation
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet restore KoreID.Module.Tests/KoreID.Module.Tests.csproj
+          test "$(docker inspect --format '{{.State.Health.Status}}' "$KOREID_TEST_CONTAINER")" = healthy
+          dotnet test KoreID.Module.Tests/KoreID.Module.Tests.csproj --no-restore \
+            --configuration Release --verbosity minimal -tl:off -m:1 \
+            --logger 'trx;LogFileName=koreid-foundation.trx' --results-directory TestResults/KoreID
+      - name: Require all tests including PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('TestResults/KoreID/koreid-foundation.trx').getroot()
+          ns = {'trx': 'http://microsoft.com/schemas/VisualStudio/TeamTest/2010'}
+          counters = root.find('trx:ResultSummary/trx:Counters', ns)
+          assert counters is not None
+          assert int(counters.attrib['total']) > 0
+          assert counters.attrib['total'] == counters.attrib['passed'] == counters.attrib['executed']
+          results = root.findall('trx:Results/trx:UnitTestResult', ns)
+          assert any('PostgresPersistsIsolatesRevokesAndRollsBackAtomically' in item.attrib['testName']
+                     and item.attrib['outcome'] == 'Passed' for item in results)
+          PY
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: koreid-foundation-verification-${{ github.sha }}
+          path: |
+            TestResults/KoreID/*.trx
+            Fabric.Data/Migrations/20260910000100_KoreIdDurableEntanglements.sql
+            Fabric.Data/Migrations/20260910000200_KoreIdEntanglementOutbox.sql
+          if-no-files-found: error
+      - name: Remove isolated database
+        if: always() && env.KOREID_TEST_CONTAINER != ''
+        shell: bash
+        run: docker rm --force "$KOREID_TEST_CONTAINER"
