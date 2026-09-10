@@ -53,6 +53,7 @@ Copy-RepoPath "Tools/runbook-executor/runtime" -Recurse
 Copy-RepoPath "Tools/runbook-executor/deployments" -Recurse
 Copy-RepoPath "deployments/sovereign_evidence" -Recurse
 
+Copy-RepoPath "Scripts/operations/export_executor_evidence.py"
 Copy-RepoPath "Scripts/rb_pipeline_treasury_init_001.py"
 Copy-RepoPath "Scripts/rb_vault_attribute_confirmed_credit_001.py"
 Copy-RepoPath "config/treasury/treasury-accounts-global.yaml"
@@ -84,6 +85,7 @@ Copy-RepoPath "config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml"
+Copy-RepoPath "config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml"
 Copy-RepoPath "config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml"
 Copy-RepoPath "config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml"

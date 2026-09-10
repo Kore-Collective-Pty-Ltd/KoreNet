@@ -232,7 +232,6 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
-            # Writable evidence root (rootfs is read-only); ephemeral per pod.
             - name: sovereign-evidence
               mountPath: /var/lib/runbook-executor/evidence
             # NOTE: the canonical CSI governance mount is intentionally OMITTED
@@ -244,7 +243,8 @@ spec:
         - name: tmp
           emptyDir: {}
         - name: sovereign-evidence
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: runbook-executor-evidence
 
       topologySpreadConstraints:
         - maxSkew: 1
