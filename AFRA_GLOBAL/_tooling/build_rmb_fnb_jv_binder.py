@@ -67,6 +67,9 @@ def carry(titles):
     for title in titles:
         chapter = copy.deepcopy(by_title[title])
         chapter["paragraphs"] = [(rebrand(h), rebrand(b)) for h, b in chapter["paragraphs"]]
+        if chapter["diagram"]:
+            kind, labels = chapter["diagram"]
+            chapter["diagram"] = (kind, [rebrand(label) for label in labels])
         out.append(chapter)
     return out
 
@@ -157,6 +160,78 @@ class Binder(inv.Binder):
         self.canvas.drawRightString(802, 27, f"{self.page:02d}")
         self.mark("seal", 813, 10, 30, 30)
 
+    def diagram(self, labels, top=175, kind="process"):
+        # Investec's diagram() hardcodes "Investec / 49%" and a 30%/100%-of-B
+        # waterfall inside these two branches rather than using the labels
+        # argument; both are overridden here for the RMB/FNB ownership split
+        # and the F/15%/15%/130% funding model. Every other kind (layers,
+        # integration, technology, accounts, plain process) already renders
+        # from the passed-in labels, which carry() has rebranded, so those
+        # are inherited unchanged via the fallback to super().
+        if kind == "ownership":
+            parts = [(Decimal("0.51"), "Kore / 51%", FOREST), (Decimal("0.49"), "RMB-FNB / 49%", NAVY)]
+            caption = "Proposed economics. Board composition and reserved matters are negotiated separately."
+            left = 48.0
+            for fraction, label, color in parts:
+                segment = float(fraction) * 754
+                self.canvas.setFillColor(HexColor(color))
+                self.canvas.rect(left, HEIGHT - top - 72, segment, 72, fill=1, stroke=0)
+                self.text(label, left + 12, top + 24, 12, WHITE, "Arial-Bold", segment - 24)
+                left += segment
+            self.text(caption, 48, top + 82, 9, FOREST)
+            return top + 123
+        if kind == "waterfall":
+            parts = [(Decimal("0.15"), "RMB/FNB / 15% of F", NAVY), (Decimal("0.15"), "Kore / 15% of F", FOREST),
+                     (Decimal("1.00") / Decimal("1.30"), "Operational F / 100% of F", GOLD)]
+            left = 48.0
+            for fraction, label, color in parts:
+                segment = float(fraction) * 754 / 1.30
+                self.canvas.setFillColor(HexColor(color))
+                self.canvas.rect(left, HEIGHT - top - 72, segment, 72, fill=1, stroke=0)
+                self.text(label, left + 10, top + 24, 11, WHITE if color != GOLD else INK, "Arial-Bold", max(segment - 20, 40))
+                left += segment
+            self.text("Total initial funding = 130% of F. Widths show the 15/15/100 parts of that 130%; F stays available at the relevant bank pending its own statement.", 48, top + 82, 9, FOREST)
+            return top + 123
+        return super().diagram(labels, top=top, kind=kind)
+
+    def plate(self, kind):
+        if kind == "structure":
+            self.start("One partnership. Distinct responsibilities.", "Visual brief 01 / proposed institutional design", dark=True)
+            self.text("51%", 48, 191, 77, GOLD, "Georgia", 330)
+            self.text("KORE SIDE", 52, 306, 13, WHITE, "Arial-Bold", 330)
+            self.text("49%", 460, 191, 77, GOLD, "Georgia", 330)
+            self.text("RMB / FNB", 464, 306, 13, WHITE, "Arial-Bold", 330)
+            panels = [
+                ("ASSET MANAGEMENT + ADVICE", "Kingdom and institutional mandates; individually established title, custody, discretion and advisory obligations."),
+                ("BANKING + TREASURY", "RMB institutional/treasury/FX and FNB corporate/enterprise accounts, liquidity, payments, payroll and KoreOne services within an agreed permission perimeter per division."),
+                ("DEVELOPMENT + GRANTS", "AFRA-AID country and kingdom proposals; local eligibility, funded commitments and accountable providers."),
+                ("TECHNOLOGY + ASSURANCE", "KoreNet and Genesis architecture; source evidence, secure per-division integration, reconciliation and independent testing.")]
+            for index, (heading, body) in enumerate(panels):
+                left, top = 48 + (index % 2) * 390, 369 + (index // 2) * 158
+                self.canvas.setStrokeColor(HexColor(GOLD))
+                self.canvas.line(left, HEIGHT - top, left + 364, HEIGHT - top)
+                self.text(heading, left, top + 18, 12, GOLD, "Arial-Bold", 354)
+                self.text(body, left, top + 51, 12.5, WHITE, width=354)
+            self.text("Proposed economics are not governance consent or a licence. Client assets remain distinct from JV capital and bank-owned resources. All operating authority and contributions require documented agreement, separately for RMB and FNB. Sources: U A P Q.", 48, 737, 10, WHITE)
+        elif kind == "economics":
+            self.start("130% of F. 15% Bank, 15% Kore.", "Visual brief 02 / the funding model already proposed to RMB and FNB")
+            self.text("The same formula both banks were sent on 27 August 2026 - applied per division, per currency.", 48, 168, 18, FOREST, "Georgia")
+            self.text("Operational amount to keep available, per bank: F", 48, 228, 12, NAVY, "Arial-Bold", 340)
+            self.text("100% of F", 48, 253, 40, NAVY, "Georgia", 360)
+            self.text("Total initial funding pool: 1.30 x F", 452, 228, 12, FOREST, "Arial-Bold", 345)
+            self.text("130% of F", 452, 253, 40, FOREST, "Georgia", 360)
+            self.diagram([], top=346, kind="waterfall")
+            self.text("15% + 15%", 48, 497, 34, NAVY, "Georgia", 350)
+            self.text("Combined Bank + Kore allocations of F", 48, 552, 12, NAVY, "Arial-Bold", 350)
+            self.text("100% of F", 452, 497, 34, FOREST, "Georgia", 350)
+            self.text("Operational amount, confirmed only by that bank's own statement", 452, 552, 12, FOREST, "Arial-Bold", 350)
+            self.canvas.setStrokeColor(HexColor(GOLD))
+            self.canvas.line(48, HEIGHT - 603, 802, HEIGHT - 603)
+            self.text("No allocation activates before a bank-issued statement", 48, 626, 21, NAVY, "Georgia")
+            self.text("F is set separately for RMB and for FNB, per currency and account scope; it is not one combined FirstRand-wide figure unless FirstRand, RMB and FNB expressly agree otherwise. FNB's internal export and RMB's absence of a matching record are both KoreNet-side positions, not bank-confirmed availability. An optional drawdown D, if agreed, is proposed to repay at 115% of D under the same formula already on file for both divisions. Source: P Q; independent Decimal arithmetic, not a bank balance confirmation.", 48, 677, 12)
+        else:
+            super().plate(kind)
+
 
 def build():
     brand.register_fonts()
@@ -205,8 +280,8 @@ def build():
 
     for chapter in CHAPTERS:
         binder.chapter(chapter)
-        graphic_map = {"Ownership and governance negotiation": "structure", "Full bank integration blueprint": "integration",
-                       "ACE portfolio: scope and admission": "assets"}
+        graphic_map = {"Ownership and governance negotiation": "structure", "The funding model already on the table": "economics",
+                       "Full bank integration blueprint": "integration", "ACE portfolio: scope and admission": "assets"}
         if chapter["title"] in graphic_map:
             binder.plate(graphic_map[chapter["title"]])
 
