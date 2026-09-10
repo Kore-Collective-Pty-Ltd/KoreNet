@@ -189,7 +189,7 @@ namespace KoreNet.API.Services
                 PaymentType = "bank_transfer_review",
                 Amount = request.Amount,
                 Currency = request.Currency.Trim().ToUpperInvariant(),
-                FromVaultId = request.Originator.Trim().ToLowerInvariant(),
+                FromVaultId = request.SourceAccountId ?? request.Originator.Trim().ToLowerInvariant(),
                 ToAddress = request.BeneficiaryAccount.Trim(),
                 InitiatedBy = request.Originator.Trim().ToLowerInvariant(),
                 ApprovalAmountZar = request.ApprovalAmountZar,
@@ -200,6 +200,7 @@ namespace KoreNet.API.Services
                 ExpiresAt = DateTime.UtcNow.AddHours(8),
                 Metadata = JsonSerializer.Serialize(new
                 {
+                    sourceAccountId = request.SourceAccountId,
                     beneficiary = request.BeneficiaryName.Trim(),
                     beneficiaryAccount = request.BeneficiaryAccount.Trim(),
                     rail = request.Rail.Trim(),
