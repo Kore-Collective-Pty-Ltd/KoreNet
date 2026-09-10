@@ -8,7 +8,7 @@ import {
 const commit = '1'.repeat(40);
 const targetImage = `korenetsacr.azurecr.io/korenet/ncd-portal:${commit}`;
 const rollbackImage =
-  'korenetsacr.azurecr.io/korenet/ncd-portal:581fcda5ae35ea9b6c07cb7b62959b04fa249828';
+  'korenetsacr.azurecr.io/korenet/ncd-portal:7473178e36a43a7fda640132d061dc1b762b8615';
 const parameters = {
   namespace: 'default',
   statefulSet: 'ncd-portal',
@@ -57,6 +57,7 @@ function successfulKubectl(initialImage = rollbackImage): {
   const calls: string[][] = [];
   const runner: NcdPortalKubectlRunner = (args) => {
     calls.push(args);
+    expect(args).not.toContain('env');
     if (args.includes('get')) return { status: 0, stdout: currentImage, stderr: '' };
     if (args.includes('set') && args.includes('image')) {
       currentImage = (args.at(-1) ?? '').split('=', 2)[1] ?? '';
@@ -96,6 +97,8 @@ test.each([
   ['image', { image: `korenetsacr.azurecr.io/korenet/ncd-portal:${'A'.repeat(40)}` }],
   ['sourceCommit', { sourceCommit: '2'.repeat(40) }],
   ['rollbackImage', { rollbackImage: targetImage }],
+  ['rollbackImage', { rollbackImage: 'korenetsacr.azurecr.io/korenet/ncd-portal:latest' }],
+  ['rollbackImage', { rollbackImage: null }],
   ['rollbackOnFailure', { rollbackOnFailure: false }],
   ['verificationUrls', { verificationUrls: [...parameters.verificationUrls].reverse() }],
   ['executionIntentObject', { executionIntentObject: null }],
@@ -160,10 +163,7 @@ test('idempotent target still verifies rollout and both public endpoints', () =>
   expect(result.status).toBe('COMPLETED');
   expect(result.stdoutTail).toContain('IDEMPOTENT');
   expect(kubectl.calls.some((call) => call.includes('set') && call.includes('image'))).toBe(false);
-  expect(kubectl.calls).toContainEqual([
-    '-n', 'default', 'set', 'env', 'statefulset/ncd-portal',
-    '--containers=ncd-portal', 'AUTH_ALLOW_ALL_M365_USERS=true', 'AUTH_REQUIRE_M365_DOMAIN-',
-  ]);
+  expect(kubectl.calls.some((call) => call.includes('set'))).toBe(false);
   expect(kubectl.calls.some((call) => call.includes('rollout'))).toBe(true);
   expect(httpCalls).toEqual(parameters.verificationUrls);
 });
@@ -173,14 +173,12 @@ test('rollout failure automatically restores the verified rollback image', () =>
   let rolloutCalls = 0;
   const setImages: string[] = [];
   const runner: NcdPortalKubectlRunner = (args) => {
+    expect(args).not.toContain('env');
     if (args.includes('get')) return { status: 0, stdout: currentImage, stderr: '' };
     if (args.includes('set') && args.includes('image')) {
       currentImage = (args.at(-1) ?? '').split('=', 2)[1] ?? '';
       setImages.push(currentImage);
       return { status: 0, stdout: 'set', stderr: '' };
-    }
-    if (args.includes('set') && args.includes('env')) {
-      return { status: 0, stdout: 'env set', stderr: '' };
     }
     rolloutCalls += 1;
     return rolloutCalls === 1
@@ -244,4 +242,44 @@ test('refuses an unexpected current image without mutation', () => {
   expect(result.stderrTail).toContain('refusing unexpected current image');
   expect(kubectl.calls).toHaveLength(1);
   expect(kubectl.calls[0]).toContain('get');
+});
+
+test.each(['rollout', 'health'])('failed idempotent %s check never mutates the workload', (failure) => {
+  const kubectl = successfulKubectl(targetImage);
+  const runner: NcdPortalKubectlRunner = (args) => {
+    const result = kubectl.runner(args);
+    return failure === 'rollout' && args.includes('rollout')
+      ? { status: 1, stdout: '', stderr: 'rollout failed' }
+      : result;
+  };
+  const result = dispatchNcdPortalRolloutRunbook(
+    'corr-idempotent-failure', NCD_PORTAL_ROLLOUT_RUNBOOK_ID, parameters, runner,
+    () => ({ status: 1, stdout: '', stderr: 'health failed' }),
+  );
+  expect(result.status).toBe('FAILED');
+  expect(kubectl.calls.some((call) => call.includes('set'))).toBe(false);
+});
+
+test('recovery refuses an observed concurrent image change', () => {
+  const concurrentImage = `korenetsacr.azurecr.io/korenet/ncd-portal:${'3'.repeat(40)}`;
+  let currentImage = rollbackImage;
+  const calls: string[][] = [];
+  const runner: NcdPortalKubectlRunner = (args) => {
+    calls.push(args);
+    expect(args).not.toContain('env');
+    if (args.includes('get')) return { status: 0, stdout: currentImage, stderr: '' };
+    if (args.includes('set')) currentImage = targetImage;
+    if (args.includes('rollout')) {
+      currentImage = concurrentImage;
+      return { status: 1, stdout: '', stderr: 'rollout interrupted' };
+    }
+    return { status: 0, stdout: '', stderr: '' };
+  };
+  const result = dispatchNcdPortalRolloutRunbook(
+    'corr-concurrent', NCD_PORTAL_ROLLOUT_RUNBOOK_ID, parameters, runner, successfulHttp(),
+  );
+  expect(result.status).toBe('FAILED');
+  expect(result.stderrTail).toContain('rollback refused');
+  expect(calls.filter((call) => call.includes('set'))).toHaveLength(1);
+  expect(currentImage).toBe(concurrentImage);
 });

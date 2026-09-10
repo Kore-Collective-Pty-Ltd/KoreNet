@@ -59,6 +59,42 @@ BASE64_SCALAR = re.compile(
     r"(?<![A-Za-z0-9+/=])([A-Za-z0-9+/]{40,}={0,2})(?![A-Za-z0-9+/=])"
 )
 
+# A raw secp256k1 private key is 32 bytes = 64 hex chars, with no PEM header to match
+# on. 64 hex is equally the shape of a SHA-256 digest or a git object id, so the value
+# alone proves nothing - the surrounding identifier is what distinguishes them.
+HEX64_SCALAR = re.compile(r"(?<![0-9a-fA-F])(?:0[xX])?([0-9a-fA-F]{64})(?![0-9a-fA-F])")
+
+PRIVATE_KEY_CONTEXT = (
+    "privatekey",
+    "privkey",
+    "signerkey",
+    "deployerkey",
+    "secretkey",
+    "keymaterial",
+    "mnemonic",
+    "seedphrase",
+)
+
+# Digests and object ids share the 64-hex shape and are not credentials.
+DIGEST_CONTEXT = (
+    "sha",
+    "digest",
+    "checksum",
+    "hash",
+    "commit",
+    "revision",
+    "integrity",
+    "fingerprint",
+    "merkle",
+    "root",
+    "thumbprint",
+)
+
+
+def _normalise_identifier(text: str) -> str:
+    """Collapse snake/kebab/camel separators so KORECHAIN_SIGNER_KEY matches signerkey."""
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
 
 def _tracked_files() -> list[str]:
     out = subprocess.run(
@@ -112,6 +148,50 @@ def test_no_base64_credentials_in_tracked_manifests():
     assert not findings, (
         "Live credentials are committed in rendered manifests. Remove the file, "
         "rotate the credential, and render to an untracked path:\n  "
+        + "\n  ".join(sorted(set(findings))[:20])
+    )
+
+
+def test_no_raw_private_keys_in_tracked_manifests():
+    """Catch bare 64-hex private keys, which carry no PEM header to match on.
+
+    A committed KORECHAIN_SIGNER_KEY_OVERRIDE slipped past the other two checks
+    for exactly this reason.
+    """
+    findings: list[str] = []
+    for rel in _tracked_files():
+        if not _is_scanned(rel):
+            continue
+        path = REPO_ROOT / rel
+        try:
+            content = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        lines = content.splitlines()
+        for index, line in enumerate(lines):
+            match = HEX64_SCALAR.search(line)
+            if not match or _is_placeholder(line):
+                continue
+            # An all-zero or all-same value is a sentinel, not a key.
+            if len(set(match.group(1).lower())) <= 1:
+                continue
+            # YAML splits the identifier from the value ("- name: X" / "value: Y"),
+            # so the naming context can be on a preceding line.
+            context = _normalise_identifier(
+                " ".join(lines[max(0, index - 2) : index] + [line[: match.start()]])
+            )
+            if not any(marker in context for marker in PRIVATE_KEY_CONTEXT):
+                continue
+            if any(marker in context for marker in DIGEST_CONTEXT):
+                continue
+            # Report location and credential CLASS only, never the value.
+            findings.append(
+                f"{rel}:{index + 1} assigns a raw 32-byte key to a private-key field"
+            )
+
+    assert not findings, (
+        "Raw private keys are committed in tracked manifests. Remove the value, "
+        "rotate the key, and source it from Key Vault:\n  "
         + "\n  ".join(sorted(set(findings))[:20])
     )
 
@@ -247,6 +327,95 @@ def test_no_new_hardcoded_credential_fallbacks_in_source():
 
 def test_credential_baseline_has_no_stale_entries():
     stale = sorted(_credential_baseline() - set(_hardcoded_credential_fallbacks()))
+    assert not stale, (
+        f"{len(stale)} baseline entr(ies) are fixed or gone. Remove them — the "
+        "ratchet only holds if it shrinks:\n  " + "\n  ".join(stale)
+    )
+
+
+# A bare `admin_pk = "0x<64 hex>"` is neither a rendered manifest nor a getenv
+# default, so both checks above missed the published Hardhat account[0] key that
+# turned out to own twelve tokens on chain 7777.
+KEY_ASSIGNMENT = re.compile(
+    r"""(?:^|[\s({\[,])(?:const |let |var |\$)?([A-Za-z_][A-Za-z0-9_]*)"""
+    r"""\s*[:=]\s*['"]?(?:0[xX])?[0-9a-fA-F]{64}['"]?"""
+)
+
+# setenv("KORE_RELAYER_SUBMITTER_KEY", "0x<64 hex>") — name and value are siblings.
+KEY_NAME_VALUE_PAIR = re.compile(
+    r"""['"]([A-Za-z0-9_.\-]+)['"]\s*[,:]\s*['"](?:0[xX])?[0-9a-fA-F]{64}['"]"""
+)
+
+# Public keys and digests share the 64-hex shape; neither is a credential.
+NON_SECRET_CONTEXT = DIGEST_CONTEXT + ("public", "pub")
+
+
+def _names_bound_to_hex64(line: str) -> list[str]:
+    return [m.group(1) for m in KEY_ASSIGNMENT.finditer(line)] + [
+        m.group(1) for m in KEY_NAME_VALUE_PAIR.finditer(line)
+    ]
+
+
+def _is_key_identifier(name: str) -> bool:
+    normalised = _normalise_identifier(name)
+    if any(marker in normalised for marker in NON_SECRET_CONTEXT):
+        return False
+    if any(marker in normalised for marker in PRIVATE_KEY_CONTEXT):
+        return True
+    return normalised.endswith("pk") or normalised.endswith("key")
+
+
+def _raw_private_keys_in_source() -> list[str]:
+    """``path:line`` for every 32-byte key literal bound to a key-shaped name."""
+    findings: list[str] = []
+    for rel in _tracked_files():
+        if Path(rel).suffix.lower() not in SOURCE_SUFFIXES:
+            continue
+        try:
+            content = (REPO_ROOT / rel).read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        for line_number, line in enumerate(content.splitlines(), start=1):
+            match = HEX64_SCALAR.search(line)
+            if not match or _is_placeholder(line):
+                continue
+            # An all-zero or all-same value is a sentinel, not a key.
+            if len(set(match.group(1).lower())) <= 1:
+                continue
+            if any(_is_key_identifier(n) for n in _names_bound_to_hex64(line)):
+                # Location only, never the value.
+                findings.append(f"{rel}:{line_number}")
+    return sorted(set(findings))
+
+
+RAW_KEY_BASELINE = Path(__file__).with_name("raw_private_key_baseline.txt")
+
+
+def _raw_key_baseline() -> set[str]:
+    if not RAW_KEY_BASELINE.exists():
+        return set()
+    return {
+        line.split("#", 1)[0].strip()
+        for line in RAW_KEY_BASELINE.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("#")
+    } - {""}
+
+
+def test_no_new_raw_private_keys_in_source():
+    """A 32-byte key literal in source is a live credential until rotated.
+
+    Keyed on file and line, because these are static one-off scripts; a moved
+    line is cheap to re-baseline and a wrong baseline is worse than a noisy one.
+    """
+    new = sorted(set(_raw_private_keys_in_source()) - _raw_key_baseline())
+    assert not new, (
+        f"{len(new)} new raw private key(s) in source. Read from Key Vault or the "
+        "environment and fail when absent:\n  " + "\n  ".join(new)
+    )
+
+
+def test_raw_key_baseline_has_no_stale_entries():
+    stale = sorted(_raw_key_baseline() - set(_raw_private_keys_in_source()))
     assert not stale, (
         f"{len(stale)} baseline entr(ies) are fixed or gone. Remove them — the "
         "ratchet only holds if it shrinks:\n  " + "\n  ".join(stale)
