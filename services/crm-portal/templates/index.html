@@ -346,6 +346,9 @@ textarea{resize:vertical;min-height:70px}
     <div class="nav-item" data-page="m365"><i class="fa-brands fa-microsoft"></i>M365 Suite</div>
 
     <div class="nav-section">Service Desk</div>
+    {% if admin_forms_visible %}
+    <button type="button" class="nav-item" data-page="admin-forms" style="width:calc(100% - 12px);text-align:left;font:inherit;border:0"><i class="fa-solid fa-list-check"></i>Admin Forms</button>
+    {% endif %}
     <div class="nav-item" data-page="cases"><i class="fa-solid fa-headset"></i>Cases &amp; Incidents</div>
     <div class="nav-item" data-page="registries"><i class="fa-solid fa-gears"></i>Registries / Advanced</div>
     <div class="nav-section">Sovereign Stack</div>
@@ -386,6 +389,7 @@ textarea{resize:vertical;min-height:70px}
 
 <div id="toast-container"></div>
 
+{% if admin_forms_visible %}{% include 'admin_forms.html' %}{% include 'operational_forms.html' %}{% endif %}
 <script>
 // ═══════════════════════ GLOBALS ═══════════════════════
 let currentPage = 'dashboard';
@@ -529,6 +533,7 @@ async function api(path, opts={}, timeoutMs=30000) {
     if (!res.ok) {
       const err = await res.json().catch(() => ({error: res.statusText}));
       const msg = new Error(err.message || err.error || res.statusText);
+      msg.status = res.status;
       if (err.hint) msg.hint = err.hint;
       throw msg;
     }
@@ -597,12 +602,16 @@ document.getElementById('modal-overlay').addEventListener('click', e => {
 // ═══════════════════════ RENDER PAGE ═══════════════════════
 async function renderPage(page) {
   _cancelPendingRequests(); // abort all stale in-flight requests from previous page
+  document.body.classList.toggle('crm-admin-forms', page === 'admin-forms');
+  document.body.classList.remove('af-menu-open');
+  document.getElementById('btn-new').style.display = page === 'admin-forms' ? 'none' : '';
   const c = document.getElementById('content');
   c.innerHTML = '<div class="loading"><span class="spinner"></span> Loading...</div>';
   try {
     switch(page) {
       case 'dashboard': await renderDashboard(); break;
       case 'control-center': await renderControlCenter(); break;
+      case 'admin-forms': await renderAdminForms(); break;
       case 'contacts': await renderContacts(); break;
       case 'beneficiaries': await renderBeneficiaries(); break;
       case 'accounts': await renderAccounts(); break;
@@ -810,6 +819,9 @@ function dashSearch(q) {
   if(!box) return;
   if(!q || q.length < 2) { box.style.display='none'; box.innerHTML=''; return; }
   const pages = [
+    {% if admin_forms_visible %}
+    {page:'admin-forms',label:'Admin Forms',icon:'fa-list-check'},
+    {% endif %}
     {page:'contacts',label:'Contacts',icon:'fa-address-book'},
     {page:'beneficiaries',label:'Beneficiaries',icon:'fa-users'},
     {page:'accounts',label:'Accounts',icon:'fa-wallet'},
@@ -6198,7 +6210,13 @@ async function syncNcdInstruments() {
 }
 
 // ═══════════════════════ INIT ═══════════════════════
-document.addEventListener('DOMContentLoaded', () => renderPage('dashboard'));
+document.addEventListener('DOMContentLoaded', () => {
+  if (location.hash === '#admin-forms' && document.querySelector('[data-page="admin-forms"]')) {
+    navTo('admin-forms');
+  } else {
+    renderPage('dashboard');
+  }
+});
 </script>
 </body>
 </html>
