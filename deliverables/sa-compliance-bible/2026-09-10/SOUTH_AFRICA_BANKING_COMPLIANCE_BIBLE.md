@@ -36,6 +36,10 @@ FICA due diligence is bank-specific, not programme-wide: each bank's Risk Manage
 
 Supplying documentation is not the same as satisfying FICA. Only each bank's own compliance function can determine whether its customer due diligence threshold is met, whether enhanced due diligence applies given the scale of amounts discussed elsewhere in this bible, and whether a suspicious-transaction report obligation arises from any aspect of the relationship. No chapter in this bible represents that FICA clearance has been given, applied for, or is assumed to be a formality at any of the eleven banks.
 
+### Record-keeping and reporting obligations
+
+FICA requires accountable institutions to keep identity, verification and transaction records for at least five years after a business relationship ends, and to report suspicious or unusual transactions and cash threshold transactions to the FIC through its goAML channel. Non-compliance can draw administrative sanctions - financial penalties and directives - from the FIC or the Prudential Authority, and in serious cases criminal liability. These are ongoing duties of whichever bank holds the account, applied to its own transaction data; this bible does not represent any of them as triggered or discharged.
+
 Statute / regulator: Financial Intelligence Centre Act 38 of 2001
 ## The Banks Act and Twin Peaks
 
@@ -51,6 +55,10 @@ The Financial Sector Regulation Act 9 of 2017 splits South African financial reg
 
 Bank Act registration is not uniform in scope: some of the eleven hold a full banking licence covering retail, corporate and treasury activity; others (for example a digital or mutual bank) may hold a more limited authorisation. This bible does not assume every one of the eleven can offer every product discussed in Kore's proposals to them - RMB's institutional/treasury/FX focus, for example, is a different licensed activity set from TymeBank's digital retail focus - and that scope is each bank's own to confirm.
 
+### Cross-border and group supervision
+
+Where a bank's holding company or group extends beyond South Africa, as with several of the eleven, the Prudential Authority's supervision extends to consolidated group risk under the Banks Act's group-supervision provisions. A proposed JV or credit facility touching more than one jurisdiction may accordingly draw scrutiny at both the South African entity and its group level - a question this bible does not resolve for any specific bank.
+
 Statute / regulator: Banks Act 94 of 1990; Financial Sector Regulation Act 9 of 2017
 ## SARB and Exchange Control
 
@@ -61,6 +69,14 @@ SARB is both South Africa's central bank and, through the Prudential Authority d
 ### Authorised Dealer status varies by bank
 
 Exchange Control applications are typically made through an Authorised Dealer - in practice, a bank acting in that capacity - not directly by Kore to SARB. Authorised Dealer status, and the specific cross-border product set each bank offers under it, is not identical across the eleven banks in scope; this bible does not assume any specific bank will act as Authorised Dealer for any specific proposed flow. That is a request Kore makes to each bank individually, for that bank's own compliance function to accept, decline or condition.
+
+### Corporate allowances, not individual ones
+
+SARB's framework separates individual foreign capital allowances from corporate cross-border investment and loan approvals. A flow at the scale discussed in Kore's wider proposals falls to be assessed under the corporate/institutional framework, not an individual allowance, and typically needs a formal Authorised Dealer application supported by evidence of the transaction's nature and source of funds.
+
+### Reporting through the bank's own regulatory channel
+
+Cross-border transactions an Authorised Dealer processes are reported to SARB through the required balance-of-payments and exchange control reporting system. This is an operational duty of the bank acting as Authorised Dealer; it is not a clearance Kore can supply, complete or pre-arrange on any bank's behalf.
 
 Statute / regulator: Exchange Control Regulations, 1961, as amended; SARB Financial Surveillance Department
 ## The FSCA and the FAIS Act
@@ -73,6 +89,14 @@ The Financial Sector Conduct Authority licenses and supervises financial advisor
 
 Two pathways are commonly available where a proposed advisory function is not itself licensed: operate only through an already-licensed FSCA entity (potentially an affiliate of whichever bank is the counterparty, under that bank's own supervision and controls), or pursue Kore's or the JV's own FSCA licence application before offering advice independently. Which pathway applies, and on what conditions, is for each bank's own compliance and legal team and Kore's own legal counsel to determine; this bible does not select one for them, and does not assume the same pathway suits every bank relationship.
 
+### The direction of travel toward COFI
+
+South Africa's conduct regime is moving toward a single Conduct of Financial Institutions framework intended eventually to consolidate FAIS and related sector laws under one licensing model. COFI has not yet fully replaced FAIS; any advisory arrangement in Kore's proposals should anticipate its licensing basis may need revisiting if COFI commences during the life of an agreement - a timing question this bible does not resolve.
+
+### Fit-and-proper requirements apply personally
+
+Anyone providing financial advice or intermediary services under a bank's or affiliate's FSCA licence must meet fit-and-proper requirements and can be debarred from the industry for specified conduct. This applies personally to any adviser Kore or a proposed JV puts forward under a bank-supervised mandate, independent of Kore's own corporate standing.
+
 Statute / regulator: Financial Advisory and Intermediary Services Act 37 of 2002
 ## PASA and the National Payment System
 
@@ -83,6 +107,14 @@ The Payments Association of South Africa (PASA) manages payment clearing house a
 ### An internal label is not a real-world status
 
 KoreNet's own technical configuration names an internal messaging-rail routing component `PASA` (and a corresponding `RTGS` label) - see config/runbooks/RB-KORS-PASA-RTGS-ROUTES-001.yaml - for how payment messages are routed to banking connectors inside KoreNet's own systems, regardless of which bank the message is ultimately destined for. This is an internal routing name chosen for clarity; it is not PASA membership, clearing-house access or settlement-system participation at any of the eleven banks, and this bible does not let the coincidence of naming be read as if it were.
+
+### Payment streams are separately arranged
+
+Access to specific streams - RTGS, EFT credit, EFT debit, card - runs through separate PASA-recognised Payment Clearing House Agreements, each with its own participation criteria. A bank's own PASA participation does not mean every stream Kore's proposals assume, such as real-time low-value clearing, is automatically available through that bank to a non-bank corporate customer.
+
+### Settlement finality sits in SAMOS, not with Kore
+
+Interbank settlement finality for RTGS payments occurs in SAMOS, the SARB-operated real-time settlement system. Kore has no direct SAMOS access and relies entirely on its account-holding bank's settlement position, so any large or time-sensitive payment discussed in Kore's proposals depends on that bank's own liquidity and settlement arrangements, not on Kore's instruction alone.
 
 Statute / regulator: National Payment System Act 78 of 1998
 ## The Companies Act and King IV
@@ -95,6 +127,14 @@ Kore Collective (Pty) Ltd's board resolution, memorandum of incorporation and si
 
 The three-plus-three-plus-independent-chair board and reserved-matters design proposed in Kore's bank-specific JV discussions is offered for review against the King IV Report on Corporate Governance - a code of practice, not binding statute, but one every one of the eleven banks would reasonably expect a counterparty of this kind to follow. Conflicts, recusal and remuneration governance for any bank-side board nominees remain that specific bank's own internal King IV question, not one this bible can answer on any bank's behalf.
 
+### Beneficial ownership register
+
+The Companies Act's beneficial ownership amendments require a company to identify and record beneficial owners above the prescribed threshold and file this with CIPC. Kore Collective's own beneficial ownership disclosure, referenced under the FICA chapter, is the same underlying record required here, not a separate exercise; any proposed JV entity would carry its own filing obligation once incorporated.
+
+### The solvency and liquidity test for distributions
+
+Any dividend or distribution from a proposed JV entity would need to satisfy the Companies Act's solvency and liquidity test under section 4 before the board may approve it. This is a standing constraint on the commercial schedules discussed elsewhere in Kore's wider proposals, and this bible does not determine that any specific proposed distribution would pass it.
+
 Statute / regulator: Companies Act 71 of 2008; King IV Report on Corporate Governance
 ## POPIA and payroll data
 
@@ -105,6 +145,14 @@ Payroll data for Kore's 315 employees, referenced in the urgent payroll letters 
 ### Cross-border data considerations
 
 Where payroll or kingdom-mandate data is processed or stored outside South Africa - relevant to the wider KoreNet architecture described elsewhere - POPIA's conditions for cross-border transfer of personal information apply and are not assumed to be satisfied by this bible; that assessment belongs to Kore's own data-protection function and, for any data a specific bank itself handles, to that bank's own POPIA compliance programme.
+
+### Information Officer and prior authorisation
+
+POPIA requires every responsible party - including a payroll processor - to register an Information Officer with the Information Regulator, and in some cases to obtain prior authorisation before processing special personal information. Kore's own POPIA compliance posture for payroll processing is a matter for its own Information Officer, not a status this bible certifies.
+
+### Data subject rights and breach notification
+
+POPIA gives the 315 employees referenced elsewhere the right to access, correct and object to processing of their personal information, and requires notifying the Information Regulator and affected data subjects where personal information may have reached an unauthorised person. No such breach is represented as having occurred; the duty would fall on whichever party, Kore or a processing bank, experiences one.
 
 Statute / regulator: Protection of Personal Information Act 4 of 2013
 ## Tax, PAYE and UIF
@@ -117,6 +165,14 @@ Salaries described in Kore's urgent payroll letters attract employees' tax (PAYE
 
 UIF contributions for the same 315 employees are payable under the Unemployment Insurance Contributions Act 4 of 2002, alongside the separate Unemployment Insurance Act 63 of 2001 governing benefit entitlement. As with PAYE, Kore asks whichever bank is engaged to confirm the correct UIF payment channel and filing deadlines rather than building the payroll schedule to an assumption on Kore's side; SARS and the UIF Commissioner, not Kore or any bank, are the ultimate recipients of these amounts.
 
+### Skills Development Levy
+
+Employers with annual payroll above the prescribed threshold are also liable for the Skills Development Levy under the Skills Development Levies Act 9 of 1999, collected by SARS alongside PAYE. Kore's payroll obligations referenced elsewhere in this bible would ordinarily include this levy if the threshold is met; this bible does not perform that calculation.
+
+### Employer registration and monthly filings
+
+An employer must be registered with SARS for PAYE, UIF and SDL and must submit monthly EMP201 payment declarations plus a biannual EMP501 reconciliation. A payroll run processed through any of the eleven banks does not substitute for Kore's own SARS employer registration and filing obligations, which remain Kore's regardless of which bank moves the funds.
+
 Statute / regulator: Income Tax Act 58 of 1962; Tax Administration Act 28 of 2011; Unemployment Insurance Contributions Act 4 of 2002
 ## Anti-corruption law: PRECCA and POCA
 
@@ -127,6 +183,14 @@ Kore's wider JV proposals include a proposed government/SARB commercial allocati
 ### Proceeds of Organised Crime Act
 
 The Prevention of Organised Crime Act 121 of 1998 (POCA) criminalises money laundering and dealing in the proceeds of unlawful activity, and underpins the suspicious-transaction reporting obligations every one of the eleven banks carries as an accountable institution under FICA. Every source-of-funds question raised elsewhere in this bible - the FNB internal export figures, the ACE-related asset claims, strategic-partner capital - is relevant to each bank's own POCA-driven due diligence, not a question this bible resolves on any bank's behalf.
+
+### PRECCA also reaches private-sector corruption
+
+PRECCA is not limited to public-official corruption: its general corruption offence and specific private-sector provisions also criminalise corrupt conduct between private parties. Any inducement or improper benefit offered to secure a bank's cooperation on the schedules or facilities discussed in Kore's wider proposals would fall within scope, independent of the government/SARB line addressed above.
+
+### POCA's civil forfeiture exposure
+
+Beyond the money-laundering offences already noted, POCA's civil forfeiture provisions allow the state to restrain and ultimately forfeit property that is the proceeds of, or an instrumentality used in, a crime, without requiring a criminal conviction first. Any asset referenced in Kore's wider proposals whose provenance cannot be evidenced carries this exposure independently of whether a criminal charge is ever brought.
 
 Statute / regulator: Prevention and Combating of Corrupt Activities Act 12 of 2004; Prevention of Organised Crime Act 121 of 1998
 ## The National Credit Act and the Competition Act
@@ -139,6 +203,14 @@ Any drawdown facility a bank agrees under the 115%-of-D formula used across Kore
 
 A joint venture between Kore Collective/KoreNation and any of the eleven banks may constitute a notifiable merger under the Competition Act, depending on the parties' combined turnover/asset thresholds and the nature of control the JV structure creates. This bible does not represent that a Competition Commission filing has been made, has been assessed as unnecessary, or is a formality for any bank; that determination sits with each bank's and Kore's own competition-law advisers before any specific JV structure is finalised.
 
+### The NCA's affordability assessment
+
+Where the NCA applies, the credit provider must conduct an affordability assessment before extending credit, considering the borrower's repayment history and financial means. This bible does not represent that such an assessment has been performed for any facility discussed in Kore's wider proposals; it remains the lending bank's own statutory obligation, not a step Kore can waive by agreement.
+
+### Merger notification timelines
+
+Where a proposed JV structure meets the Competition Act's notifiable-merger thresholds, the parties must notify the Competition Commission before implementation and may not implement the transaction until approval, or the applicable waiting period, has passed. Implementing a notifiable merger without clearance is itself an offence, independent of whether the underlying transaction is otherwise lawful.
+
 Statute / regulator: National Credit Act 34 of 2005; Competition Act 89 of 1998
 ## The Currency and Exchanges Act
 
@@ -149,6 +221,14 @@ The Exchange Control Regulations cited in the SARB chapter above are made under 
 ### Criminal, not only administrative, consequences
 
 Contravention of the Currency and Exchanges Act or the Regulations made under it can carry criminal penalties, not merely a declined transaction or a compliance query. This bible does not represent that any flow discussed in Kore's wider proposals - kingdom assets, the ACE-related portfolio, strategic-partner capital - has been assessed against this Act; that assessment must occur before, not after, any of the eleven banks is asked to process such a flow.
+
+### The loop-structure restriction
+
+SARB's Exchange Control framework has historically restricted South African residents from holding an interest in an offshore structure that in turn holds South African assets - a 'loop structure' - without specific approval. Any cross-border JV or holding structure in Kore's wider proposals involving a South African resident party and an offshore vehicle would need to be assessed against this restriction, a review this bible does not perform.
+
+### Blocked and non-resident accounts
+
+Certain restricted funds may be required to sit in a blocked Rand account or a designated non-resident account pending SARB approval for release or repatriation. Whether any asset referenced elsewhere in Kore's wider proposals is subject to such a restriction is a question for the holding bank's own Exchange Control desk, not one this bible answers.
 
 Statute / regulator: Currency and Exchanges Act 9 of 1933
 ## AML/CFT posture: the FIC Amendment Act and FATF
@@ -161,6 +241,14 @@ The Financial Intelligence Centre Amendment Act 1 of 2017 moved South Africa's A
 
 South Africa was placed on the Financial Action Task Force's increased-monitoring ('grey') list in February 2023 following a mutual evaluation that identified strategic AML/CFT deficiencies, prompting the FIC Amendment Act 2022 and related legislative reforms as part of an action plan. Whether South Africa remains grey-listed, has exited the list, or sits at some other stage of that action plan as at the date a reader relies on this bible is a fact that changes over time and must be checked against FATF's own current public statements (fatf-gafi.org) and the FIC's own guidance, not assumed from this paragraph. Grey-list status, current or historical, is directly relevant to how conservatively any of the eleven banks will treat large or cross-border amounts in Kore's proposals.
 
+### Targeted financial sanctions screening
+
+The FIC Amendment Act also requires accountable institutions to screen customers and transactions against targeted financial sanctions lists, including United Nations Security Council designations, and to freeze and report any linked property without delay. This screening applies to Kore's own counterparties and any proposed JV partners at whichever bank conducts it, independent of Kore's own representations about them.
+
+### Administrative sanctions and directives
+
+The FIC and the Prudential Authority may issue administrative sanctions - financial penalties, directives and, in serious cases, restriction of accountable-institution status - for FICA/FIC Amendment Act non-compliance. This bible does not represent that any of the eleven banks or Kore has been the subject of such a sanction or directive.
+
 Statute / regulator: Financial Intelligence Centre Amendment Act 1 of 2017; FATF mutual evaluation and action-plan status (verify current status independently)
 ## Labour law and the overdue payroll
 
@@ -171,6 +259,14 @@ The urgent payroll letters addressed to specific banks describe salary payments 
 ### Labour Relations Act 66 of 1995 and employee remedies
 
 Employees owed overdue wages may have remedies under the Labour Relations Act, including referral to the CCMA (Commission for Conciliation, Mediation and Arbitration) or, in some circumstances, constructive dismissal claims founded on non-payment of remuneration. This bible does not represent that any such referral has occurred, is threatened, or is resolved by the payroll run described in Kore's urgent letters; it notes the exposure so that whichever bank ultimately processes the payroll understands the letters describe remedying an existing legal shortfall, not a routine, on-time payroll cycle.
+
+### Interest on late payment and the minimum wage floor
+
+Unpaid or late wages can attract mora interest under the common law, and any eventual payment must still meet National Minimum Wage Act 9 of 2018 thresholds for the periods concerned. Resolving the payroll relationship with a bank corrects the payment channel going forward; it does not itself quantify or discharge any interest or shortfall already accrued.
+
+### Employment equity reporting is a separate obligation
+
+Independent of the overdue payroll, an employer of Kore's stated size is a designated employer under the Employment Equity Act 55 of 1998 and carries its own annual reporting obligation to the Department of Employment and Labour. This is unrelated to which bank processes payroll and is noted only because it is part of the same employer's statutory footprint.
 
 Statute / regulator: Basic Conditions of Employment Act 75 of 1997; Labour Relations Act 66 of 1995
 ## The Financial Markets Act and instruments
@@ -183,6 +279,14 @@ The Financial Markets Act 19 of 2012 regulates securities exchanges, central sec
 
 The Financial Markets Act's market-abuse provisions - insider trading and market manipulation - apply to conduct in relation to any listed or regulated instrument regardless of which of the eleven banks is involved or how a proposal describes an instrument's status. This bible does not represent that any instrument discussed elsewhere in Kore's materials is listed, regulated, or has been assessed against these provisions.
 
+### Central Securities Depository Participant status
+
+Holding or transferring a dematerialised security in South Africa ordinarily requires acting through a Central Securities Depository Participant, typically a bank or licensed custodian. Any NCD or similar instrument in Kore's wider proposals intended to be held in dematerialised form would need a CSDP relationship, which this bible does not represent as arranged with any of the eleven banks.
+
+### OTC derivative reporting
+
+Where any proposed instrument or hedging arrangement constitutes an over-the-counter derivative, South Africa's OTC derivatives reporting framework under the Financial Markets Act requires trade reporting to a licensed trade repository. This bible does not represent that any such instrument has been structured, reported, or assessed against this requirement.
+
 Statute / regulator: Financial Markets Act 19 of 2012
 ## Directors' duties under the Companies Act
 
@@ -194,6 +298,14 @@ The Companies Act's directors'-duties provisions (principally sections 76 and 77
 
 Kore does not represent that any proposed director nominee, from Kore's side or any bank's side, has been assessed for fitness, conflicts, or capacity to discharge these statutory duties; that assessment belongs to the proposed JV's own incorporation process and to each nominating party's own governance function, once a specific JV entity and board are actually being formed with a specific bank.
 
+### The business judgement rule is not a shield
+
+Section 76(4) gives a director some protection where a decision was informed, made in good faith, for a proper purpose and reasonably believed to serve the company's best interests. It does not immunise a director who approves a facility or JV structure without adequate information, and this bible does not represent any board decision in Kore's wider proposals as meeting this standard.
+
+### Reckless trading and delinquency
+
+Section 22 prohibits reckless, grossly negligent or fraudulent trading, and section 162 lets a court declare a director delinquent for serious breaches. A proposed JV board approving a facility or distribution described elsewhere in Kore's materials while insolvent, or without a reasonable basis for solvency, would engage these provisions independently of any other question addressed in this bible.
+
 Statute / regulator: Companies Act 71 of 2008, ss 76-77
 ## Published licence directories and their limits
 
@@ -204,5 +316,13 @@ AFRA Global operates a public service surface at afra.korenet.cloud, including a
 ### Reading any published directory, including this one's sources
 
 Publication on a website - AFRA's or a regulator's - is a starting point for verification, not the end of it: a reader should still confirm the licence number or reference against the issuing regulator's own register (for South Africa, principally SARB's Prudential Authority register, the FSCA's register of licensed financial services providers, and PASA's list of settlement participants), check the effective and expiry dates, and treat a directory entry that cannot be independently confirmed as unresolved rather than as evidence of licensed status. The same discipline applies to every claim in this bible: a named statute is a real, in-force law; whether Kore or any bank has satisfied it is a separate question this bible leaves open.
+
+### What a directory entry can and cannot prove
+
+A published directory entry can establish that an institution has made a public claim to hold a particular licence or registration reference. It cannot, by itself, establish that the licence is current, was validly issued, has not been suspended, or covers the specific activity in question - each of those requires checking the issuing regulator's own register, not the directory alone.
+
+### Why AFRA's directory does not answer this bible's questions
+
+Nothing published at afra.korenet.cloud/directory.html licenses Kore, KoreNation or any proposed JV to conduct banking, payments, financial advisory or credit business in South Africa. Those permissions, where required, would need to come from SARB, the FSCA, PASA or the relevant regulator directly, following the statutory process described in the earlier chapters of this bible, not from publication on Kore's own site.
 
 Statute / regulator: afra.korenet.cloud/directory.html (Kore/AFRA's own published directory, not a regulator); SARB Prudential Authority, FSCA and PASA registers (the actual regulator sources)
