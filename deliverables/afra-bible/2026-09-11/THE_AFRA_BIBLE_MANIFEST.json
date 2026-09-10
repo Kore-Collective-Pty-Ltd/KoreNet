@@ -1,8 +1,8 @@
 {
   "eventType": "afra_bible.local_build",
-  "correlationId": "579a9e40-f1da-499f-a465-a0d3b868c299",
+  "correlationId": "544c2c1c-9cdd-4fba-9c04-13359840f376",
   "causationId": "owner-afra-bible-binder-20260911",
-  "timestampUtc": "2026-09-10T22:33:48.917286+00:00",
+  "timestampUtc": "2026-09-10T23:21:56.361516+00:00",
   "status": "DISCUSSION DRAFT / PENDING OWNER APPROVAL / NOT LEGAL, INVESTMENT OR MEDICAL ADVICE",
   "books": 12,
   "chapters": 36,
@@ -15,8 +15,8 @@
   "outputs": {
     "THE_AFRA_BIBLE.pdf": {
       "path": "C:\\Code\\korenetnew\\deliverables\\afra-bible\\2026-09-11\\THE_AFRA_BIBLE.pdf",
-      "sha256": "5ca3f2b8c8d4f9ad1daa845e5ac77f1bd59b0d2501ca51170404b17755ff4009",
-      "bytes": 1217495
+      "sha256": "dc127e9e1c3e79fd1009e1cf99197374d447e16d8f3dbb4d9c03e719f871ee08",
+      "bytes": 1237536
     },
     "THE_AFRA_BIBLE.md": {
       "path": "C:\\Code\\korenetnew\\deliverables\\afra-bible\\2026-09-11\\THE_AFRA_BIBLE.md",
