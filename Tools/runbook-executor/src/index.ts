@@ -171,6 +171,7 @@ import {
   dispatchApiGraphSecretReferenceRepairRunbook,
 } from './apiGraphSecretReferenceRepairRunbook';
 import { KORS_PREREQUISITE_REPAIR_RUNBOOK_ID, dispatchKorsPrerequisiteRepairRunbook } from './korsPrerequisiteRepairRunbook';
+import { KORS_ROUTING_REPAIR_RUNBOOK_ID, dispatchKorsRoutingRepairRunbook } from './korsRoutingRepairRunbook';
 import { CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID, dispatchClusterWorkloadRepairRunbook } from './clusterWorkloadRepairRunbook';
 import { QUEST_KOREBRIDGE_REPAIR_RUNBOOK_ID, dispatchQuestKorebridgeRepairRunbook } from './questKorebridgeRepairRunbook';
 import { CARDPORTAL_ORPHAN_HPA_RUNBOOK_ID, dispatchCardportalOrphanHpaRunbook } from './cardportalOrphanHpaRunbook';
@@ -4079,6 +4080,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     setsCustomerVisible: false,
     risk: 'HIGH',
     note: 'DRY-RUN by default. Dispatches only globalpipelines-image-build.yml for the exact current main SHA, waits for success, and verifies the immutable digest receipt. It cannot deploy either image.',
+  },
+  {
+    runbookId: KORS_ROUTING_REPAIR_RUNBOOK_ID,
+    title: 'KORS PASA and RTGS Seven-URL Routing Repair',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORS_ROUTING_REPAIR', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-repair',
+    requiredParams: ['expectedArgoRevision', 'sourceRevision', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KORS-PASA-RTGS-ROUTES-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Dry-run default. Only seven fixed PASA/RTGS URL entries on korenet/kors-golive. Ready connector endpoints, idle pinned Argo, durable route-only evidence, CAS patch and verified rollback. No umbrella repin, Secret access, image/scale changes or payments. Live patch verification does not establish durable GitOps reconciliation or bank connectivity.',
   },
   {
     runbookId: KORS_PREREQUISITE_REPAIR_RUNBOOK_ID,
@@ -9108,6 +9129,22 @@ function createMcpServer(): McpServer {
       }
     } else if (runbookId === CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID) {
       const dispatched = dispatchClusterWorkloadRepairRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
+      }
+    } else if (runbookId === KORS_ROUTING_REPAIR_RUNBOOK_ID) {
+      const dispatched = dispatchKorsRoutingRepairRunbook(corrId, confirmationPhrase, runbookId, parameters);
       result = {
         status: dispatched.status,
         message: buildRunbookExecutionMessage(runbookId, dispatched),
