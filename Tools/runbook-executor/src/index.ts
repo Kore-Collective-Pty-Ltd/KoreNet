@@ -9144,7 +9144,7 @@ function createMcpServer(): McpServer {
         throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
       }
     } else if (runbookId === KORS_ROUTING_REPAIR_RUNBOOK_ID) {
-      const dispatched = dispatchKorsRoutingRepairRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      const dispatched = await dispatchKorsRoutingRepairRunbook(corrId, confirmationPhrase, runbookId, parameters);
       result = {
         status: dispatched.status,
         message: buildRunbookExecutionMessage(runbookId, dispatched),

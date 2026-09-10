@@ -1,5 +1,5 @@
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, openSync, writeFileSync, fsyncSync, closeSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { mkdir, open } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
@@ -45,33 +45,50 @@ const deploymentSchema = z.object({
 });
 type Deployment = z.infer<typeof deploymentSchema>;
 export type RoutingRepairDependencies = {
-  run: (args: string[], input?: string) => string;
-  persist: (correlationId: string, evidence: Record<string, unknown>) => void;
+  run: (args: string[], input?: string) => string | Promise<string>;
+  persist: (correlationId: string, evidence: Record<string, unknown>) => void | Promise<void>;
 };
 export type RoutingRepairResult = { status: 'COMPLETED' | 'FAILED'; exitCode: number; stdoutTail: string; stderrTail: string };
+export const runRoutingKubectl = (args: string[], input?: string): Promise<string> => new Promise((resolve, reject) => {
+  const child = spawn('kubectl', [...repairKubectlConnectionArgs(), '--request-timeout=30s', ...args], {
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+  const chunks: Buffer[] = [];
+  let bytes = 0;
+  let failed = false;
+  const timer = setTimeout(() => { failed = true; child.kill('SIGKILL'); }, 660_000);
+  child.stdout.on('data', (chunk: Buffer) => {
+    bytes += chunk.length;
+    if (bytes > 4 * 1024 * 1024) { failed = true; child.kill('SIGKILL'); }
+    else chunks.push(chunk);
+  });
+  child.stderr.resume();
+  child.on('error', () => { failed = true; });
+  child.stdin.on('error', () => { failed = true; child.kill('SIGKILL'); });
+  child.on('close', code => {
+    clearTimeout(timer);
+    if (failed || code !== 0) reject(new Error('Kubernetes operation failed'));
+    else resolve(Buffer.concat(chunks).toString('utf8'));
+  });
+  child.stdin.end(input);
+});
 const defaults: RoutingRepairDependencies = {
-  run: (args, input) => {
-    const result = spawnSync('kubectl', [...repairKubectlConnectionArgs(), '--request-timeout=30s', ...args], {
-      input, encoding: 'utf8', timeout: 660_000, maxBuffer: 4 * 1024 * 1024,
-    });
-    if (result.error || result.status !== 0) throw new Error('Kubernetes operation failed');
-    return result.stdout;
-  },
-  persist: (correlationId, evidence) => {
+  run: runRoutingKubectl,
+  persist: async (correlationId, evidence) => {
     const root = process.env['KORENET_SOVEREIGN_EVIDENCE_DIR'];
     if (!root || !isAbsolute(root)) throw new Error('Durable evidence directory required');
     const directory = join(root, KORS_ROUTING_REPAIR_RUNBOOK_ID);
-    mkdirSync(directory, { recursive: true, mode: 0o700 });
-    const descriptor = openSync(join(directory, `${correlationId}.json`), 'wx', 0o600);
-    try { writeFileSync(descriptor, JSON.stringify(evidence)); fsyncSync(descriptor); }
-    finally { closeSync(descriptor); }
+    await mkdir(directory, { recursive: true, mode: 0o700 });
+    const descriptor = await open(join(directory, `${correlationId}.json`), 'wx', 0o600);
+    try { await descriptor.writeFile(JSON.stringify(evidence)); await descriptor.sync(); }
+    finally { await descriptor.close(); }
   },
 };
 
-export function dispatchKorsRoutingRepairRunbook(
+export async function dispatchKorsRoutingRepairRunbook(
   correlationId: string, confirmationPhrase: string, runbookId: string,
   parameters: Record<string, unknown>, dependencies: RoutingRepairDependencies = defaults,
-): RoutingRepairResult {
+): Promise<RoutingRepairResult> {
   const parsed = paramsSchema.safeParse(parameters);
   let stage = 'validation';
   const evidence = { correlationId, causationId: correlationId, runbookId, timestampUtc: new Date().toISOString(),
@@ -81,9 +98,9 @@ export function dispatchKorsRoutingRepairRunbook(
   if (!parsed.success || runbookId !== KORS_ROUTING_REPAIR_RUNBOOK_ID || !z.string().uuid().safeParse(correlationId).success) return failed('not-needed');
   const plan = parsed.data;
   if (plan.execute && confirmationPhrase !== `CONFIRM RUNBOOK EXECUTION: ${runbookId}`) return failed('confirmation-required');
-  const read = (kind: string, name: string, ns = namespace): unknown => JSON.parse(dependencies.run(['-n', ns, 'get', kind, name, '-o', 'json']));
-  const readDeployment = (): Deployment => {
-    const document = deploymentSchema.parse(read('deployment', target));
+  const read = async (kind: string, name: string, ns = namespace): Promise<unknown> => JSON.parse(await dependencies.run(['-n', ns, 'get', kind, name, '-o', 'json']));
+  const readDeployment = async (): Promise<Deployment> => {
+    const document = deploymentSchema.parse(await read('deployment', target));
     if (document.metadata.name !== target || document.metadata.namespace !== namespace || !document.metadata.generation) throw new Error('Unexpected deployment');
     return document;
   };
@@ -91,37 +108,37 @@ export function dispatchKorsRoutingRepairRunbook(
     (document.status.observedGeneration ?? 0) >= document.metadata.generation! &&
     [document.status.replicas, document.status.updatedReplicas, document.status.readyReplicas, document.status.availableReplicas]
       .every(count => count === document.spec.replicas);
-  const readArgo = () => z.object({
+  const readArgo = async () => z.object({
     metadata: metadataSchema,
     spec: z.object({ source: z.object({ repoURL: z.literal('https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git'),
       path: z.literal('Infrastructure/helm/korenet-umbrella'), targetRevision: z.literal(plan.expectedArgoRevision) }).passthrough(),
     destination: z.object({ server: z.literal('https://kubernetes.default.svc'), namespace: z.literal(namespace) }).passthrough() }).passthrough(),
     operation: z.unknown().optional(), status: z.object({ operationState: z.object({ phase: z.string() }).optional() }).passthrough().optional(),
-  }).parse(read('application', application, 'argocd'));
-  let argoBaseline: ReturnType<typeof readArgo> | undefined;
-  const checkArgo = () => {
-    const current = readArgo();
+  }).parse(await read('application', application, 'argocd'));
+  let argoBaseline: Awaited<ReturnType<typeof readArgo>> | undefined;
+  const checkArgo = async () => {
+    const current = await readArgo();
     if (current.metadata.name !== application || current.metadata.namespace !== 'argocd' || current.operation ||
         ['Running', 'Terminating'].includes(current.status?.operationState?.phase ?? '')) throw new Error('Argo sync is active');
     if (argoBaseline && (current.metadata.uid !== argoBaseline.metadata.uid || !isDeepStrictEqual(current.spec, argoBaseline.spec))) throw new Error('Argo configuration changed');
     return current;
   };
-  const checkServices = (deployment: Deployment) => {
+  const checkServices = async (deployment: Deployment) => {
     for (const [ns, name] of [[namespace, target], ['default', 'rtgs-connector']]) {
       const service = z.object({ metadata: metadataSchema, spec: z.object({ type: z.literal('ClusterIP'), selector: z.record(z.string()),
-        ports: z.array(z.object({ port: z.number(), protocol: z.string().optional() }).passthrough()) }).passthrough() }).parse(read('service', name!, ns!));
+        ports: z.array(z.object({ port: z.number(), protocol: z.string().optional() }).passthrough()) }).passthrough() }).parse(await read('service', name!, ns!));
       if (service.metadata.name !== name || service.metadata.namespace !== ns || !Object.keys(service.spec.selector).length ||
           !service.spec.ports.some(port => port.port === 8080 && (port.protocol ?? 'TCP') === 'TCP')) throw new Error('Service mismatch');
       if (name === target && Object.entries(service.spec.selector).some(([key, value]) => deployment.spec.template.metadata.labels[key] !== value)) throw new Error('KORS selector mismatch');
       const endpoints = z.object({ metadata: metadataSchema, subsets: z.array(z.object({
         addresses: z.array(z.object({ ip: z.string() }).passthrough()).optional(), ports: z.array(z.object({ port: z.number() }).passthrough()),
-      }).passthrough()).optional() }).parse(read('endpoints', name!, ns!));
+      }).passthrough()).optional() }).parse(await read('endpoints', name!, ns!));
       if (endpoints.metadata.name !== name || endpoints.metadata.namespace !== ns ||
           !endpoints.subsets?.some(subset => subset.addresses?.length && subset.ports.some(port => port.port === 8080))) throw new Error('No ready service endpoint');
     }
   };
-  const patch = (current: Deployment, template: Deployment['spec']['template'], dryRun: boolean) => {
-    dependencies.run(['-n', namespace, 'patch', 'deployment', target, '--type=json', '--patch-file=/dev/stdin', '-o', 'name',
+  const patch = async (current: Deployment, template: Deployment['spec']['template'], dryRun: boolean) => {
+    await dependencies.run(['-n', namespace, 'patch', 'deployment', target, '--type=json', '--patch-file=/dev/stdin', '-o', 'name',
       ...(dryRun ? ['--dry-run=server'] : [])], JSON.stringify([
       { op: 'test', path: '/metadata/uid', value: current.metadata.uid },
       { op: 'test', path: '/metadata/resourceVersion', value: current.metadata.resourceVersion },
@@ -134,11 +151,11 @@ export function dispatchKorsRoutingRepairRunbook(
   let attempted = false;
   try {
     stage = 'argo-preflight';
-    argoBaseline = checkArgo();
+    argoBaseline = await checkArgo();
     stage = 'deployment-preflight';
-    baseline = readDeployment();
+    baseline = await readDeployment();
     if (!ready(baseline)) throw new Error('KORS baseline unavailable');
-    checkServices(baseline);
+    await checkServices(baseline);
     desired = JSON.parse(JSON.stringify(baseline.spec.template)) as Deployment['spec']['template'];
     const containers = desired.spec.containers.filter(container => container.name === target);
     if (containers.length !== 1) throw new Error('Container mismatch');
@@ -153,41 +170,41 @@ export function dispatchKorsRoutingRepairRunbook(
     if (isDeepStrictEqual(desired, baseline.spec.template)) return { status: 'COMPLETED', exitCode: 0,
       stdoutTail: JSON.stringify({ ...evidence, mode: 'NO_CHANGE', transactionTestPerformed: false }), stderrTail: '' };
     stage = 'server-dry-run';
-    patch(baseline, desired, true);
+    await patch(baseline, desired, true);
     if (!plan.execute) return { status: 'COMPLETED', exitCode: 0,
       stdoutTail: JSON.stringify({ ...evidence, mode: 'DRY_RUN', routeNames: originals.map(entry => entry.name) }), stderrTail: '' };
     stage = 'persist-baseline';
-    dependencies.persist(correlationId, { ...evidence, expectedArgoRevision: plan.expectedArgoRevision,
+    await dependencies.persist(correlationId, { ...evidence, expectedArgoRevision: plan.expectedArgoRevision,
       deploymentUid: baseline.metadata.uid, originalRoutes: originals, desiredRoutes: korsRouteChanges.map(([name, , value]) => ({ name, value })) });
     stage = 'apply';
-    checkArgo();
-    const current = readDeployment();
+    await checkArgo();
+    const current = await readDeployment();
     if (current.metadata.uid !== baseline.metadata.uid || !isDeepStrictEqual(current.spec, baseline.spec)) throw new Error('Concurrent deployment change');
-    checkServices(current);
+    await checkServices(current);
     attempted = true;
-    patch(current, desired, false);
+    await patch(current, desired, false);
     stage = 'rollout';
-    dependencies.run(['-n', namespace, 'rollout', 'status', `deployment/${target}`, '--timeout=300s']);
+    await dependencies.run(['-n', namespace, 'rollout', 'status', `deployment/${target}`, '--timeout=300s']);
     stage = 'verify';
-    checkArgo();
-    const deployed = readDeployment();
+    await checkArgo();
+    const deployed = await readDeployment();
     const expectedSpec = { ...baseline.spec, template: desired };
     if (deployed.metadata.uid !== baseline.metadata.uid || !isDeepStrictEqual(deployed.spec, expectedSpec) || !ready(deployed)) throw new Error('Route or replica verification failed');
-    checkServices(deployed);
+    await checkServices(deployed);
     return { status: 'COMPLETED', exitCode: 0, stdoutTail: JSON.stringify({ ...evidence, mode: 'EXECUTE',
       routesVerified: true, replicasVerified: true, transactionTestPerformed: false,
       gitOpsPersistenceVerified: false, requiresGitOpsReconciliation: true }), stderrTail: '' };
   } catch {
     if (!attempted || !baseline || !desired) return failed('not-needed');
     try {
-      const current = readDeployment();
+      const current = await readDeployment();
       if (current.metadata.uid !== baseline.metadata.uid) throw new Error('Deployment replaced');
       if (!isDeepStrictEqual(current.spec, baseline.spec)) {
         if (!isDeepStrictEqual(current.spec, { ...baseline.spec, template: desired })) throw new Error('Concurrent change');
-        patch(current, baseline.spec.template, false);
+        await patch(current, baseline.spec.template, false);
       }
-      dependencies.run(['-n', namespace, 'rollout', 'status', `deployment/${target}`, '--timeout=300s']);
-      const restored = readDeployment();
+      await dependencies.run(['-n', namespace, 'rollout', 'status', `deployment/${target}`, '--timeout=300s']);
+      const restored = await readDeployment();
       if (restored.metadata.uid !== baseline.metadata.uid || !isDeepStrictEqual(restored.spec, baseline.spec) || !ready(restored)) throw new Error('Rollback unverified');
       return failed('baseline-restored');
     } catch { return failed('unverified-or-concurrent-change'); }
