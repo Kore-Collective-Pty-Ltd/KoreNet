@@ -10,6 +10,37 @@ metadata:
   annotations:
     azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
 ---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: rtgs-private-peer-credentials
+  namespace: default
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    clientID: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+    keyvaultName: "${KEY_VAULT_NAME}"
+    tenantId: "${AZURE_TENANT_ID}"
+    objects: |
+      array:
+        - |
+          objectName: RTGS-CLIENT-CERT-PFX
+          objectType: secret
+          filePermission: "0440"
+        - |
+          objectName: RTGS-CLIENT-CERT-PASSWORD
+          objectType: secret
+          filePermission: "0440"
+        - |
+          objectName: RTGS-PRIVATE-ENDPOINT
+          objectType: secret
+          filePermission: "0440"
+        - |
+          objectName: RTGS-PRIVATE-CLIENT-ID
+          objectType: secret
+          filePermission: "0440"
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -113,9 +144,18 @@ spec:
             failureThreshold: 18
             timeoutSeconds: 5
           volumeMounts:
+            - name: private-peer-credentials
+              mountPath: /mnt/secrets-store
+              readOnly: true
             - name: tmp-dir
               mountPath: /tmp
       volumes:
+        - name: private-peer-credentials
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: rtgs-private-peer-credentials
         - name: tmp-dir
           emptyDir: {}
 ---
