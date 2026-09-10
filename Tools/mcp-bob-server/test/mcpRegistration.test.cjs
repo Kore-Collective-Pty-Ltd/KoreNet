@@ -12,6 +12,18 @@ test('Linux runtime packages the case-sensitive suite path and Git dependency',(
   assert.ok(dockerfile.includes('RUN mkdir -p /repo/Scripts /repo/receipts'));
   assert.ok(dockerfile.includes('COPY Invoke-KoreNetVerificationSuite.ps1 /repo/Scripts/Invoke-KoreNetVerificationSuite.ps1'));
   assert.match(dockerfile,/apt-get install[^\n]*\bgit\b/);
+  assert.ok(dockerfile.includes('RUN npm ci --ignore-scripts'));
+  assert.ok(dockerfile.includes('RUN npm ci --omit=dev --ignore-scripts'));
+  assert.doesNotMatch(dockerfile,/\bnpm install\b/);
+});
+
+test('image workflow stages the canonical suite and runs the regression gate',()=>{
+  const workflow=readFileSync(path.resolve(__dirname,'../../../.github/workflows/mcp-bob-build.yml'),'utf8');
+  assert.ok(workflow.includes('cp Scripts/Invoke-KoreNetVerificationSuite.ps1 "$context/"'));
+  assert.doesNotMatch(workflow,/scripts\/Invoke-KoreNetVerificationSuite\.ps1/);
+  assert.ok(workflow.includes('- run: npm test'));
+  assert.ok(workflow.includes('REQUESTED_IMAGE_TAG: ${{ github.event.inputs.image_tag }}'));
+  assert.ok(workflow.includes('set -euo pipefail\n          context='));
 });
 
 test('actual MCP server exposes all operations and enforces tenant schema',async()=>{
