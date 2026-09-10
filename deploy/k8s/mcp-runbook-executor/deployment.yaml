@@ -265,11 +265,6 @@ spec:
                   name: korenet-life-ladder
                   key: STD_BANK_LEDGER_BALANCE_ZAR
                   optional: true
-            # Sovereign evidence root. The container rootfs is read-only, so the
-            # default relative path (/app/deployments/sovereign_evidence) is not
-            # writable and runbooks that persist an evidence pack fail with
-            # PermissionError (observed: RB-GOLIVE-REMEDIATION-VALIDATE-001). Point
-            # it at the dedicated writable emptyDir mounted below.
             - name: KORENET_SOVEREIGN_EVIDENCE_DIR
               value: "/var/lib/runbook-executor/evidence"
 
@@ -307,9 +302,6 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
-            # Writable evidence root (rootfs is read-only). Ephemeral per pod;
-            # the authoritative audit trail is the EventBus event stream, this
-            # only holds the local working evidence pack a runbook assembles.
             - name: sovereign-evidence
               mountPath: /var/lib/runbook-executor/evidence
             - name: runbook-executor-kv
@@ -323,7 +315,8 @@ spec:
         - name: tmp
           emptyDir: {}
         - name: sovereign-evidence
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: runbook-executor-evidence
         - name: runbook-executor-kv
           csi:
             driver: secrets-store.csi.k8s.io
