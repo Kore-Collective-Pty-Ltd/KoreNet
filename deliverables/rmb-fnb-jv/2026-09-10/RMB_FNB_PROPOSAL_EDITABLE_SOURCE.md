@@ -362,6 +362,28 @@ The 315 employees' payroll data referenced in the accompanying urgent letter wil
 The government/SARB distribution line flagged elsewhere in this proposal remains subject to the Prevention and Combating of Corrupt Activities Act 12 of 2004 and the Prevention of Organised Crime Act 121 of 1998: it is not paid, and this proposal is not read, as securing influence, approval or access, and it should be excluded from any schedule unless RMB/FNB's own compliance and legal review confirms a lawful basis and a proper public-sector recipient.
 
 Source basis: U P Q
+## Compliance with South African law: Companies Act and King IV
+
+### Companies Act 71 of 2008
+
+Kore Collective (Pty) Ltd, registration 2020/118214/07, is a South African private company; its board resolution, memorandum of incorporation and authorised-signatory records supplied to RMB/FNB under the FICA chapter above are Companies Act instruments, not bank-specific paperwork invented for this proposal. The proposed JV holding company - working title RMB/FNB-Kore Sovereign Financial Holdings Ltd. elsewhere in this document, subject to name availability, bank consent and jurisdictional review - would itself need incorporation, a memorandum of incorporation defining its objects and share structure, and its own board resolutions before it can hold shares, open accounts or contract; none of that exists yet, and this proposal does not represent that the JV entity has been formed.
+
+### King IV and the proposed board
+
+The three-plus-three-plus-independent-chair board and reserved-matters design described earlier in this proposal is offered for review against the King IV Report on Corporate Governance, which RMB/FNB would reasonably expect a counterparty of this kind to follow even though King IV is a code of practice rather than binding statute. Matters we propose as reserved - capital, risk appetite, related-party transfers, client-asset use, material debt portfolios and winding-up - track King IV's expectations for board oversight of those decisions; conflicts, recusal and remuneration governance for FirstRand-side nominees remain FirstRand's own internal King IV compliance question, not something this proposal can satisfy on FirstRand's behalf.
+
+Source basis: U P Q
+## Compliance with South African law: National Credit Act and Competition Act
+
+### National Credit Act 34 of 2005
+
+Any drawdown facility RMB or FNB agrees under the 115%-of-D formula described earlier is a credit agreement, and its coverage under the National Credit Act depends on the borrowing entity and facility size - large-agreement and juristic-person thresholds under the Act can exclude a facility of this kind from certain NCA requirements, but that exclusion is RMB/FNB's own determination to make, not one this proposal assumes. Nothing here represents that the proposed facility has been assessed against the NCA's affordability, disclosure or registration requirements.
+
+### Competition Act 89 of 1998
+
+A joint venture between Kore Collective/KoreNation and FirstRand's RMB and FNB divisions may constitute a notifiable merger under the Competition Act depending on the parties' combined turnover/asset thresholds and the nature of the JV's control; this proposal does not represent that a Competition Commission filing has been made, is unnecessary, or has been assessed. That determination sits with RMB/FNB's and Kore's own competition-law advisers before the JV structure is finalised, not with this discussion draft.
+
+Source basis: U P Q
 ## A practical engagement programme
 
 ### At the outset: evidence, per bank
