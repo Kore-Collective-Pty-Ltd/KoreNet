@@ -1,6 +1,7 @@
-using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
+using System.Globalization;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Microsoft.Extensions.Configuration;
@@ -11,10 +12,8 @@ namespace KoreID.Module.Services;
 /// <summary>
 /// Cryptographically binds two KoreIDs together ("entanglement" is a naming convention
 /// for this pairing mechanism, not literal quantum entanglement). Uses HMAC-SHA256 keyed
-/// with a Key Vault-sourced secret; fails closed if the key is not configured. Pairing
-/// state is held in-memory for this instance; callers requiring durability across
-/// restarts must back this with a real data store via a future migration of the same
-/// interface.
+/// with a Key Vault-sourced secret. Pairings and revocations use a durable store;
+/// missing configuration or storage failures never fall back to in-memory state.
 /// </summary>
 public sealed class KoreIdEntanglementService : IKoreIdEntanglementService
 {
@@ -25,17 +24,19 @@ public sealed class KoreIdEntanglementService : IKoreIdEntanglementService
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
     private readonly byte[] _hmacKey;
-    private readonly ConcurrentDictionary<string, KoreIdEntanglementRecord> _pairings = new();
+    private readonly IKoreIdEntanglementStore _store;
 
     public KoreIdEntanglementService(
         ILogger<KoreIdEntanglementService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IKoreIdEntanglementStore store)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _auditTrail = auditTrail ?? throw new ArgumentNullException(nameof(auditTrail));
         _structuredLogger = structuredLogger ?? throw new ArgumentNullException(nameof(structuredLogger));
+        _store = store ?? throw new ArgumentNullException(nameof(store));
 
         var keyMaterial = configuration[HmacKeyConfigKey]
             ?? Environment.GetEnvironmentVariable(HmacKeyEnvVar);
@@ -53,6 +54,7 @@ public sealed class KoreIdEntanglementService : IKoreIdEntanglementService
     public async Task<KoreIdEntanglementRecord> EntangleAsync(
         string koreIdA, string koreIdB, string purpose, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         if (string.IsNullOrWhiteSpace(koreIdA)) throw new ArgumentException("koreIdA is required", nameof(koreIdA));
         if (string.IsNullOrWhiteSpace(koreIdB)) throw new ArgumentException("koreIdB is required", nameof(koreIdB));
         if (string.IsNullOrWhiteSpace(purpose)) throw new ArgumentException("purpose is required", nameof(purpose));
@@ -64,15 +66,15 @@ public sealed class KoreIdEntanglementService : IKoreIdEntanglementService
         var pairingId = Guid.NewGuid().ToString("N");
         var nonce = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
         var createdAtUtc = DateTimeOffset.UtcNow;
-        var token = ComputeToken(pairingId, koreIdA, koreIdB, purpose, nonce, createdAtUtc);
+        var token = ComputeToken(pairingId, koreIdA, koreIdB, purpose, nonce, createdAtUtc, 2);
 
         var record = new KoreIdEntanglementRecord(
-            pairingId, koreIdA, koreIdB, purpose, nonce, token, createdAtUtc, Revoked: false, null, null);
-
-        if (!_pairings.TryAdd(pairingId, record))
+            pairingId, koreIdA, koreIdB, purpose, nonce, token, createdAtUtc, Revoked: false, null, null)
         {
-            throw new InvalidOperationException($"Pairing id collision for '{pairingId}'.");
-        }
+            TokenVersion = 2,
+        };
+
+        await _store.CreateAsync(record, ct);
 
         await _structuredLogger.LogInformationAsync("KoreIdEntanglement.Entangle",
             new { pairingId, koreIdA, koreIdB, purpose });
@@ -82,53 +84,48 @@ public sealed class KoreIdEntanglementService : IKoreIdEntanglementService
         return record;
     }
 
-    public Task<bool> VerifyEntanglementAsync(
+    public async Task<bool> VerifyEntanglementAsync(
         string pairingId, string koreIdA, string koreIdB, string token, CancellationToken ct = default)
     {
-        if (!_pairings.TryGetValue(pairingId, out var record))
+        ct.ThrowIfCancellationRequested();
+        var record = await _store.GetAsync(pairingId, ct);
+        if (record is null)
         {
-            return Task.FromResult(false);
+            return false;
         }
 
         if (record.Revoked)
         {
-            return Task.FromResult(false);
+            return false;
         }
+        if (record.TokenVersion is not (1 or 2)) return false;
 
         var idsMatch =
             (record.KoreIdA == koreIdA && record.KoreIdB == koreIdB) ||
             (record.KoreIdA == koreIdB && record.KoreIdB == koreIdA);
         if (!idsMatch)
         {
-            return Task.FromResult(false);
+            return false;
         }
 
         var expectedToken = ComputeToken(
-            record.PairingId, record.KoreIdA, record.KoreIdB, record.Purpose, record.Nonce, record.CreatedAtUtc);
+            record.PairingId, record.KoreIdA, record.KoreIdB, record.Purpose, record.Nonce, record.CreatedAtUtc, record.TokenVersion);
 
         var expectedBytes = Encoding.UTF8.GetBytes(expectedToken);
         var actualBytes = Encoding.UTF8.GetBytes(token ?? string.Empty);
         var isValid = expectedBytes.Length == actualBytes.Length
             && CryptographicOperations.FixedTimeEquals(expectedBytes, actualBytes);
 
-        return Task.FromResult(isValid);
+        return isValid;
     }
 
     public async Task<bool> RevokeEntanglementAsync(string pairingId, string reason, CancellationToken ct = default)
     {
-        if (!_pairings.TryGetValue(pairingId, out var existing))
-        {
-            return false;
-        }
-
-        var revoked = existing with
-        {
-            Revoked = true,
-            RevokedAtUtc = DateTimeOffset.UtcNow,
-            RevokedReason = reason,
-        };
-
-        _pairings[pairingId] = revoked;
+        ct.ThrowIfCancellationRequested();
+        if (string.IsNullOrWhiteSpace(reason)) throw new ArgumentException("reason is required", nameof(reason));
+        var (revoked, changed) = await _store.RevokeAsync(pairingId, reason, ct);
+        if (revoked is null) return false;
+        if (!changed) return true;
 
         await _structuredLogger.LogInformationAsync("KoreIdEntanglement.Revoke", new { pairingId, reason });
         await _auditTrail.LogAsync("KoreIdEntanglement.Revoked", new { pairingId, reason, revokedAtUtc = revoked.RevokedAtUtc });
@@ -138,15 +135,19 @@ public sealed class KoreIdEntanglementService : IKoreIdEntanglementService
 
     public Task<KoreIdEntanglementRecord?> GetEntanglementAsync(string pairingId, CancellationToken ct = default)
     {
-        _pairings.TryGetValue(pairingId, out var record);
-        return Task.FromResult(record);
+        return _store.GetAsync(pairingId, ct);
     }
 
     private string ComputeToken(
-        string pairingId, string koreIdA, string koreIdB, string purpose, string nonce, DateTimeOffset createdAtUtc)
+        string pairingId, string koreIdA, string koreIdB, string purpose, string nonce, DateTimeOffset createdAtUtc, int tokenVersion)
     {
-        var payload = $"{pairingId}|{koreIdA}|{koreIdB}|{purpose}|{nonce}|{createdAtUtc:O}";
-        var payloadBytes = Encoding.UTF8.GetBytes(payload);
+        var payloadBytes = tokenVersion == 1
+            ? Encoding.UTF8.GetBytes($"{pairingId}|{koreIdA}|{koreIdB}|{purpose}|{nonce}|{createdAtUtc:O}")
+            : JsonSerializer.SerializeToUtf8Bytes(new[]
+            {
+                "koreid-pairing-v2", pairingId, koreIdA, koreIdB, purpose, nonce,
+                createdAtUtc.ToString("O", CultureInfo.InvariantCulture),
+            });
         var hash = HMACSHA256.HashData(_hmacKey, payloadBytes);
         return Convert.ToHexString(hash);
     }
