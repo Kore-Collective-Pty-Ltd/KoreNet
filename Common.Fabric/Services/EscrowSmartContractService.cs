@@ -547,6 +547,7 @@ namespace Common.Fabric.Services
     public class CreateEscrowRequest
     {
         public string EscrowId { get; set; } = string.Empty;
+        public string Currency { get; set; } = string.Empty;
         public string Chain { get; set; } = "ethereum";
         public string Beneficiary { get; set; } = string.Empty;
         public string Agent { get; set; } = string.Empty;
