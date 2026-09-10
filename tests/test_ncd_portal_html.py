@@ -143,6 +143,75 @@ def test_portal_html_script_passes_node_syntax_check(ncd_app):
     )
 
 
+@pytest.mark.parametrize("locked", [True, False])
+def test_locked_repair_button_uses_existing_guarded_endpoint(ncd_app, locked):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node binary unavailable")
+    script = _script_body(_rendered_html(ncd_app))
+    match = re.search(r"async function repairIdentifiers\(encodedId\) \{.*?\n\}", script, re.S)
+    assert match
+    scenario = """
+const assert = require('node:assert/strict');
+const _registryData = [{ncd_id:'TEST-REPAIR',identifiers_locked:LOCKED,include_euroclear:true}];
+const answers = ['Correct inconsistent identifiers', 'REPAIR IDENTIFIERS TEST-REPAIR'];
+const prompt = () => answers.shift();
+const confirm = () => true;
+const alert = () => {};
+let submitted;
+const fetch = async (url, options) => { submitted={url, body:JSON.parse(options.body)}; return {json:async()=>({success:true,isin:'TEST'})}; };
+const loadRegistry = () => {};
+""" + match.group(0) + """
+repairIdentifiers('TEST-REPAIR').then(()=>{
+    assert.equal(submitted.url,'/api/instruments/TEST-REPAIR/' + (LOCKED ? 'repair-locked-identifiers' : 'repair-identifiers'));
+    if (LOCKED) {
+        assert.equal(submitted.body.confirm,'REPAIR IDENTIFIERS TEST-REPAIR');
+        assert.equal(submitted.body.withdraw_unevidenced_euroclear,true);
+    } else {
+        assert.deepEqual(submitted.body, {});
+    }
+}).catch(error=>{process.stderr.write(String(error));process.exitCode=1;});
+"""
+    scenario = scenario.replace("LOCKED", str(locked).lower())
+    result = subprocess.run([node, "-e", scenario], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+    assert "disabled title=\"Identifiers locked\"" not in script
+
+
+@pytest.mark.parametrize("locked", [True, False])
+def test_repair_visible_in_register_and_edit_dialog(ncd_app, locked):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node binary unavailable")
+    script = _script_body(_rendered_html(ncd_app))
+    functions = []
+    for name in ("escHtml", "_regOnclick", "renderRegistry", "_editIdRow"):
+        match = re.search(r"function " + name + r"\([^\n]*\) \{.*?\n\}", script, re.S)
+        assert match, name
+        functions.append(match.group(0))
+    scenario = """
+const assert = require('node:assert/strict');
+const wrap = {innerHTML:''};
+const document = {getElementById:()=>wrap};
+const _registryData = [];
+const _instrTypeLabels = {}, _instrBadge = {};
+const packAgeSeconds = () => 0;
+const enhanceAllGrids = () => {};
+const syncRegistryGlobalFilter = () => {};
+const _editSafeVal = value => value || '';
+""" + "\n".join(functions) + r"""
+const record = {ncd_id:'TEST-REPAIR', identifiers_locked:LOCKED, sovereign_certified:LOCKED};
+renderRegistry([record]);
+assert.match(wrap.innerHTML, /onclick="repairIdentifiers\('TEST-REPAIR'\)"/);
+const row = _editIdRow('isin','ISIN',record,LOCKED);
+const button = row.match(/<button[^>]*onclick="editRepairIdentifiers\(\)"[^>]*>/);
+assert.ok(button);
+assert.ok(!button[0].includes('disabled'));
+"""
+    result = subprocess.run([node, "-e", scenario.replace("LOCKED", str(locked).lower())], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+
+
 def test_portal_html_exposes_tab_handlers(ncd_app):
     """Smoke check that the tab handlers and registry loader are defined in source.
 
