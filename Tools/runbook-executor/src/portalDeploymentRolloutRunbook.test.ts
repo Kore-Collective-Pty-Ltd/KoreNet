@@ -599,10 +599,7 @@ describe('CRM Portal rollout', () => {
     expect(result.stdoutTail).toContain('APPLIED');
     expect(kubectl.setImages).toEqual([targetImage]);
     expect(kubectl.calls.filter((call) => call.includes('get'))).toHaveLength(3);
-    expect(kubectl.calls).toContainEqual([
-      '-n', 'default', 'set', 'env', 'deployment/crm-portal',
-      '--containers=crm-portal', 'AUTH_ALLOW_ALL_M365_USERS=true', 'AUTH_REQUIRE_M365_DOMAIN-',
-    ]);
+    expect(kubectl.calls.some((call) => call.includes('env'))).toBe(false);
   });
 
   test('accepts the attested current CRM tag and applies the reviewed digest', () => {
@@ -625,7 +622,7 @@ describe('CRM Portal rollout', () => {
     expect(kubectl.calls.filter((call) => call.includes('pods'))).toHaveLength(1);
   });
 
-  test('restores domain-restricted access when image mutation fails', () => {
+  test('preserves existing access when image mutation fails', () => {
     const calls: string[][] = [];
     const runner: PortalDeploymentKubectlRunner = (args) => {
       calls.push(args);
@@ -645,11 +642,7 @@ describe('CRM Portal rollout', () => {
     );
 
     expect(result.status).toBe('FAILED');
-    expect(calls).toContainEqual([
-      '-n', 'default', 'set', 'env', 'deployment/crm-portal',
-      '--containers=crm-portal', 'AUTH_ALLOW_ALL_M365_USERS=false',
-      'AUTH_REQUIRE_M365_DOMAIN=korenet.cloud',
-    ]);
+    expect(calls.some((call) => call.includes('env'))).toBe(false);
   });
 
   test.each([
@@ -686,6 +679,7 @@ describe('CRM Portal rollout', () => {
     expect(result.status).toBe('FAILED');
     expect(result.stderrTail).toContain('rollback succeeded');
     expect(kubectl.setImages).toEqual([targetImage, rollbackImage]);
+    expect(kubectl.calls.some((call) => call.includes('env'))).toBe(false);
   });
 
   test('accepts the current live digest as rollback and restores exactly that digest', () => {
