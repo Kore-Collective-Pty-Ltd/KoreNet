@@ -47,3 +47,57 @@ def test_portforward_rbac_uses_kubectl_subresource_syntax() -> None:
 
     assert "auth can-i create pods --subresource=portforward" in workflow
     assert "auth can-i create pods/portforward" not in workflow
+
+
+def test_evidence_storage_is_shared_retained_and_restricted() -> None:
+    root = REPO / "deploy/k8s/mcp-runbook-executor"
+    storage, claim = yaml.safe_load_all(
+        (root / "evidence-storage.yaml").read_text(encoding="utf-8")
+    )
+    assert storage["kind"] == "StorageClass"
+    assert storage["provisioner"] == "file.csi.azure.com"
+    assert storage["reclaimPolicy"] == "Retain"
+    assert storage["allowVolumeExpansion"] is True
+    assert {"uid=1000", "gid=1000", "dir_mode=0700", "file_mode=0600"}.issubset(
+        storage["mountOptions"]
+    )
+    assert claim["kind"] == "PersistentVolumeClaim"
+    assert claim["metadata"]["namespace"] == "korenet-copilot"
+    assert claim["spec"]["storageClassName"] == storage["metadata"]["name"]
+    assert claim["spec"]["accessModes"] == ["ReadWriteMany"]
+    assert claim["spec"]["resources"]["requests"]["storage"] == "5Gi"
+
+
+def test_both_executor_modes_preserve_evidence_across_pod_replacement() -> None:
+    root = REPO / "deploy/k8s/mcp-runbook-executor"
+    _, claim = yaml.safe_load_all(
+        (root / "evidence-storage.yaml").read_text(encoding="utf-8")
+    )
+    for filename in ("deployment.yaml", "deployment.deferred.yaml"):
+        deployment = yaml.safe_load((root / filename).read_text(encoding="utf-8"))
+        spec = deployment["spec"]["template"]["spec"]
+        volumes = {volume["name"]: volume for volume in spec["volumes"]}
+        assert volumes["sovereign-evidence"] == {
+            "name": "sovereign-evidence",
+            "persistentVolumeClaim": {"claimName": claim["metadata"]["name"]},
+        }, filename
+        assert volumes["tmp"] == {"name": "tmp", "emptyDir": {}}, filename
+        assert deployment["metadata"]["namespace"] == claim["metadata"]["namespace"]
+        assert spec["securityContext"]["runAsUser"] == 1000
+        container = next(
+            item for item in spec["containers"] if item["name"] == "mcp-runbook-executor"
+        )
+        mount = next(
+            item
+            for item in container["volumeMounts"]
+            if item["name"] == "sovereign-evidence"
+        )
+        assert mount["mountPath"] == "/var/lib/runbook-executor/evidence"
+        evidence_env = next(
+            item
+            for item in container["env"]
+            if item["name"] == "KORENET_SOVEREIGN_EVIDENCE_DIR"
+        )
+        assert evidence_env["value"] == mount["mountPath"]
+        assert mount.get("readOnly", False) is False
+        assert container["securityContext"]["readOnlyRootFilesystem"] is True
