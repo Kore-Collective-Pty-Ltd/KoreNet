@@ -1,8 +1,8 @@
 {
   "eventType": "sa_compliance_bible.local_build",
-  "correlationId": "ca597702-afab-466b-ae92-a5e7f3f897a9",
+  "correlationId": "ca2a633c-2044-490a-a47d-70e85d64dd4f",
   "causationId": "owner-sa-banking-compliance-bible-20260910",
-  "timestampUtc": "2026-09-10T20:50:07.664057+00:00",
+  "timestampUtc": "2026-09-10T21:37:51.694642+00:00",
   "status": "COMPLETE DISCUSSION DRAFT / NOT LEGAL ADVICE / ALL ELEVEN SA BANKS",
   "banks": [
     {
@@ -61,8 +61,8 @@
       "proposalSlug": "tymebank"
     }
   ],
-  "chapters": 11,
-  "pages": 18,
+  "chapters": 16,
+  "pages": 25,
   "statutes": [
     "Financial Intelligence Centre Act 38 of 2001",
     "Banks Act 94 of 1990; Financial Sector Regulation Act 9 of 2017",
@@ -74,18 +74,23 @@
     "Income Tax Act 58 of 1962; Tax Administration Act 28 of 2011; Unemployment Insurance Contributions Act 4 of 2002",
     "Prevention and Combating of Corrupt Activities Act 12 of 2004; Prevention of Organised Crime Act 121 of 1998",
     "National Credit Act 34 of 2005; Competition Act 89 of 1998",
+    "Currency and Exchanges Act 9 of 1933",
+    "Financial Intelligence Centre Amendment Act 1 of 2017; FATF mutual evaluation and action-plan status (verify current status independently)",
+    "Basic Conditions of Employment Act 75 of 1997; Labour Relations Act 66 of 1995",
+    "Financial Markets Act 19 of 2012",
+    "Companies Act 71 of 2008, ss 76-77",
     "afra.korenet.cloud/directory.html (Kore/AFRA's own published directory, not a regulator); SARB Prudential Authority, FSCA and PASA registers (the actual regulator sources)"
   ],
   "outputs": {
     "SOUTH_AFRICA_BANKING_COMPLIANCE_BIBLE.pdf": {
       "path": "C:\\Code\\korenetnew\\deliverables\\sa-compliance-bible\\2026-09-10\\SOUTH_AFRICA_BANKING_COMPLIANCE_BIBLE.pdf",
-      "sha256": "2a486941345aaf9e9a0760c1845e59f679f61f4c9de40bdee942599b972f149f",
-      "bytes": 1067461
+      "sha256": "07531b32447e6de210991289a1f4d203af71f7c3e7de5c7820fec2db03176539",
+      "bytes": 1087205
     },
     "SOUTH_AFRICA_BANKING_COMPLIANCE_BIBLE.md": {
       "path": "C:\\Code\\korenetnew\\deliverables\\sa-compliance-bible\\2026-09-10\\SOUTH_AFRICA_BANKING_COMPLIANCE_BIBLE.md",
-      "sha256": "5325d8e0f4cd54126d06935b2b40ffc6c16c034bfc3d07fd080ef34fbd5393be",
-      "bytes": 18674
+      "sha256": "808f233d3b13c98d04fc7d4c3684921c6b19a505e558d9b14c4026d98e64b5be",
+      "bytes": 25878
     }
   }
 }

@@ -140,6 +140,61 @@ Any drawdown facility a bank agrees under the 115%-of-D formula used across Kore
 A joint venture between Kore Collective/KoreNation and any of the eleven banks may constitute a notifiable merger under the Competition Act, depending on the parties' combined turnover/asset thresholds and the nature of control the JV structure creates. This bible does not represent that a Competition Commission filing has been made, has been assessed as unnecessary, or is a formality for any bank; that determination sits with each bank's and Kore's own competition-law advisers before any specific JV structure is finalised.
 
 Statute / regulator: National Credit Act 34 of 2005; Competition Act 89 of 1998
+## The Currency and Exchanges Act
+
+### The enabling Act behind Exchange Control
+
+The Exchange Control Regulations cited in the SARB chapter above are made under the Currency and Exchanges Act 9 of 1933, the enabling statute that gives SARB's Financial Surveillance Department its authority over cross-border capital movement. Citing the Regulations without their parent Act understates how long-standing and structurally embedded this control regime is; it is not a recent or discretionary administrative practice, and it applies to every one of the eleven banks and to Kore equally, regardless of which bank is asked to process a specific cross-border flow.
+
+### Criminal, not only administrative, consequences
+
+Contravention of the Currency and Exchanges Act or the Regulations made under it can carry criminal penalties, not merely a declined transaction or a compliance query. This bible does not represent that any flow discussed in Kore's wider proposals - kingdom assets, the ACE-related portfolio, strategic-partner capital - has been assessed against this Act; that assessment must occur before, not after, any of the eleven banks is asked to process such a flow.
+
+Statute / regulator: Currency and Exchanges Act 9 of 1933
+## AML/CFT posture: the FIC Amendment Act and FATF
+
+### The FIC Amendment Act 2017 and risk-based supervision
+
+The Financial Intelligence Centre Amendment Act 1 of 2017 moved South Africa's AML/CFT regime toward risk-based supervision, requiring accountable institutions - every one of the eleven banks - to apply due diligence proportionate to assessed risk rather than a fixed checklist, and empowering the FIC and sector supervisors (including the Prudential Authority and FSCA) to issue directives and impose administrative sanctions. This is the same legal foundation as the FICA chapter above; it is repeated here because South Africa's broader AML/CFT posture, not just one bank's onboarding form, is what any of the eleven banks will weigh against the scale of amounts discussed in Kore's proposals.
+
+### FATF status is a fact to verify, not one this bible asserts
+
+South Africa was placed on the Financial Action Task Force's increased-monitoring ('grey') list in February 2023 following a mutual evaluation that identified strategic AML/CFT deficiencies, prompting the FIC Amendment Act 2022 and related legislative reforms as part of an action plan. Whether South Africa remains grey-listed, has exited the list, or sits at some other stage of that action plan as at the date a reader relies on this bible is a fact that changes over time and must be checked against FATF's own current public statements (fatf-gafi.org) and the FIC's own guidance, not assumed from this paragraph. Grey-list status, current or historical, is directly relevant to how conservatively any of the eleven banks will treat large or cross-border amounts in Kore's proposals.
+
+Statute / regulator: Financial Intelligence Centre Amendment Act 1 of 2017; FATF mutual evaluation and action-plan status (verify current status independently)
+## Labour law and the overdue payroll
+
+### Basic Conditions of Employment Act 75 of 1997
+
+The urgent payroll letters addressed to specific banks describe salary payments that are several months overdue for Kore's 315 employees. The Basic Conditions of Employment Act sets minimum standards for the timing and particulars of remuneration; late payment of wages is a matter the Act, and the Department of Employment and Labour's enforcement mechanisms, treat as a compliance failure by the employer, not a banking question. Resolving the payroll relationship with any of the eleven banks addresses the payment channel; it does not itself cure Kore's own BCEA exposure for the period the payroll was already overdue before that bank was approached.
+
+### Labour Relations Act 66 of 1995 and employee remedies
+
+Employees owed overdue wages may have remedies under the Labour Relations Act, including referral to the CCMA (Commission for Conciliation, Mediation and Arbitration) or, in some circumstances, constructive dismissal claims founded on non-payment of remuneration. This bible does not represent that any such referral has occurred, is threatened, or is resolved by the payroll run described in Kore's urgent letters; it notes the exposure so that whichever bank ultimately processes the payroll understands the letters describe remedying an existing legal shortfall, not a routine, on-time payroll cycle.
+
+Statute / regulator: Basic Conditions of Employment Act 75 of 1997; Labour Relations Act 66 of 1995
+## The Financial Markets Act and instruments
+
+### Securities services and market infrastructure
+
+The Financial Markets Act 19 of 2012 regulates securities exchanges, central securities depositories, clearing houses and trade repositories, and governs who may provide securities services in South Africa. The corporate NCDs and other instruments discussed in Kore's wider JV proposals - and the question of whether any of the eleven banks might issue, hold or recognise such an instrument on its own balance sheet - fall to be assessed against this Act's perimeter, in addition to the Companies Act and FAIS considerations covered in earlier chapters; a document naming a bank does not itself create a regulated security or a balance-sheet liability for that bank.
+
+### Market abuse provisions apply regardless of counterparty
+
+The Financial Markets Act's market-abuse provisions - insider trading and market manipulation - apply to conduct in relation to any listed or regulated instrument regardless of which of the eleven banks is involved or how a proposal describes an instrument's status. This bible does not represent that any instrument discussed elsewhere in Kore's materials is listed, regulated, or has been assessed against these provisions.
+
+Statute / regulator: Financial Markets Act 19 of 2012
+## Directors' duties under the Companies Act
+
+### Sections 76 and 77: standards of conduct and personal liability
+
+The Companies Act's directors'-duties provisions (principally sections 76 and 77) require a director to act in good faith, for a proper purpose, and with the degree of care, skill and diligence reasonably expected of someone in that position, and expose a director to personal liability for breach. This is directly relevant to the board structure proposed in Kore's wider JV materials - the three-plus-three-plus-independent-chair design discussed with FirstRand and referenced elsewhere - because any nominee, whether from Kore or from a specific bank, takes on these statutory duties personally once appointed, not merely a seat at a negotiating table.
+
+### This bible does not pre-clear any nominee
+
+Kore does not represent that any proposed director nominee, from Kore's side or any bank's side, has been assessed for fitness, conflicts, or capacity to discharge these statutory duties; that assessment belongs to the proposed JV's own incorporation process and to each nominating party's own governance function, once a specific JV entity and board are actually being formed with a specific bank.
+
+Statute / regulator: Companies Act 71 of 2008, ss 76-77
 ## Published licence directories and their limits
 
 ### AFRA's public directory as a worked example
