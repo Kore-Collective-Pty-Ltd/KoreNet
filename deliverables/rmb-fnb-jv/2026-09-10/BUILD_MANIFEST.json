@@ -1,10 +1,10 @@
 {
   "eventType": "rmb_fnb.proposal.local_build",
-  "correlationId": "20212575-9bc0-4bbe-adc5-3d85865361e5",
+  "correlationId": "8d8f1047-f2c9-4070-bdea-94044ef4d074",
   "causationId": "owner-rmb-fnb-jv-proposal-20260910",
-  "timestampUtc": "2026-09-10T08:48:06.408301+00:00",
+  "timestampUtc": "2026-09-10T10:39:01.627037+00:00",
   "status": "COMPLETE DISCUSSION DRAFT / TAILORED FROM INVESTEC BINDER, RMB+FNB TRIGGER POINTS SUBSTITUTED",
-  "proposal_pages": 51,
+  "proposal_pages": 52,
   "country_entries": 197,
   "candidate_ncd_entries": 47,
   "derived_from": "AFRA_GLOBAL/_tooling/build_investec_jv_binder.py (2026-09-09 Investec binder)",
@@ -117,8 +117,8 @@
   "outputs": {
     "RMB_FNB_KORE_EXECUTIVE_PROPOSAL.pdf": {
       "path": "C:\\Code\\korenetnew\\deliverables\\rmb-fnb-jv\\2026-09-10\\RMB_FNB_KORE_EXECUTIVE_PROPOSAL.pdf",
-      "sha256": "1feed02d53fc3b5e2506ddc5577d2d9a364462c4ed832e88da90af2437c09487",
-      "bytes": 1152673
+      "sha256": "c1aa823e80f41d7326e3c1bfddd0ea693263e88bb2431ef64c0b23cab26e3110",
+      "bytes": 1155121
     },
     "RMB_FNB_PROPOSAL_EDITABLE_SOURCE.md": {
       "path": "C:\\Code\\korenetnew\\deliverables\\rmb-fnb-jv\\2026-09-10\\RMB_FNB_PROPOSAL_EDITABLE_SOURCE.md",
