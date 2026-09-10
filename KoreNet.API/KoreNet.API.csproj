@@ -140,6 +140,7 @@
     <ProjectReference Include="../OmniView/OmniView.Ingestion/OmniView.Ingestion.csproj" />
     <ProjectReference Include="../OmniView/OmniView.Reporting/OmniView.Reporting.csproj" />
     <ProjectReference Include="../src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Application/KoreNet.GenesisFinalization.Application.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Infrastructure/KoreNet.GenesisFinalization.Infrastructure.csproj" />
     <ProjectReference Include="../KoreNet.Teams/KoreNet.Teams.csproj" />
     <ProjectReference Include="../src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Application/KoreNet.Treasury.SA.Application.csproj" />
     <ProjectReference Include="../src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Core/KoreNet.Treasury.SA.Core.csproj" />
@@ -171,4 +172,8 @@
         Condition="'%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'appsettings.json' AND !$([System.String]::Copy('%(ResolvedFileToPublish.FullPath)').StartsWith('$(MSBuildProjectDirectory)'))" />
     </ItemGroup>
   </Target>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KoreNet.API.Tests" />
+  </ItemGroup>
+
 </Project>
