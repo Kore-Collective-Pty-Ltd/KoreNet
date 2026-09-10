@@ -1,10 +1,10 @@
 {
   "eventType": "rmb_fnb.proposal.local_build",
-  "correlationId": "8d8f1047-f2c9-4070-bdea-94044ef4d074",
+  "correlationId": "93470ac4-9a83-4906-889b-67e5fe01f5b9",
   "causationId": "owner-rmb-fnb-jv-proposal-20260910",
-  "timestampUtc": "2026-09-10T10:39:01.627037+00:00",
+  "timestampUtc": "2026-09-10T11:11:22.644898+00:00",
   "status": "COMPLETE DISCUSSION DRAFT / TAILORED FROM INVESTEC BINDER, RMB+FNB TRIGGER POINTS SUBSTITUTED",
-  "proposal_pages": 52,
+  "proposal_pages": 55,
   "country_entries": 197,
   "candidate_ncd_entries": 47,
   "derived_from": "AFRA_GLOBAL/_tooling/build_investec_jv_binder.py (2026-09-09 Investec binder)",
@@ -117,13 +117,13 @@
   "outputs": {
     "RMB_FNB_KORE_EXECUTIVE_PROPOSAL.pdf": {
       "path": "C:\\Code\\korenetnew\\deliverables\\rmb-fnb-jv\\2026-09-10\\RMB_FNB_KORE_EXECUTIVE_PROPOSAL.pdf",
-      "sha256": "c1aa823e80f41d7326e3c1bfddd0ea693263e88bb2431ef64c0b23cab26e3110",
-      "bytes": 1155121
+      "sha256": "fa78b8bab7d594a995332405a1f24b3955b347b7ee406c224880cb476b199d07",
+      "bytes": 1162356
     },
     "RMB_FNB_PROPOSAL_EDITABLE_SOURCE.md": {
       "path": "C:\\Code\\korenetnew\\deliverables\\rmb-fnb-jv\\2026-09-10\\RMB_FNB_PROPOSAL_EDITABLE_SOURCE.md",
-      "sha256": "e6d56acee9e321729ea9d7a2d86f31bd0eb1b264671bc0b5dbb2cd2bab05781e",
-      "bytes": 39592
+      "sha256": "4a1b18fc88732bf7fd031080a9014126ca857bf347312b8183bed311ea8548ac",
+      "bytes": 44922
     },
     "CORPORATE_NCD_CANDIDATE_INVENTORY.csv": {
       "path": "C:\\Code\\korenetnew\\deliverables\\rmb-fnb-jv\\2026-09-10\\CORPORATE_NCD_CANDIDATE_INVENTORY.csv",

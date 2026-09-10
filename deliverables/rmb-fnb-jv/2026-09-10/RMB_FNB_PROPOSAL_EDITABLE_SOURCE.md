@@ -325,6 +325,43 @@ Related-party distributions, the government/SARB line, intermediary fees, debt p
 Assess professional, crime/cyber and custody coverage as appropriate rather than asserting existing insurance. Establish privacy, complaints, incident reporting, recovery and independent assurance. Stop affected new commitments when evidence or controls fail, while preserving lawful continuity for existing obligations. Security or compliance claims must be backed by current, scope-specific evidence; this binder does not certify any institution or system.
 
 Source basis: U A F
+## Compliance with South African law: FICA and SARB
+
+### What RMB has asked for, and what we propose to supply
+
+RMB has asked that this proposal address compliance with South African law. Kore Collective (Pty) Ltd, registration 2020/118214/07, will supply FICA client due-diligence documentation - CIPC registration, memorandum of incorporation, board resolution, authorised signatories, beneficial-ownership declarations and source-of-funds information - through RMB/FNB's own accountable-institution onboarding process under the Financial Intelligence Centre Act 38 of 2001. This is Kore's undertaking to cooperate with that process; it is not a FICA clearance, and only RMB/FNB's own compliance function can determine whether Kore satisfies its customer due-diligence requirements as an accountable institution.
+
+### SARB and the Prudential Authority
+
+The South African Reserve Bank is both the central bank and, through the Prudential Authority established under the Financial Sector Regulation Act 9 of 2017 (Twin Peaks), the prudential regulator of RMB and FNB as FirstRand Bank Limited divisions; it also administers Exchange Control Regulations through its Financial Surveillance Department. Nothing in this proposal's Commonwealth Reserve Bank or treasury-holding language claims SARB status, a banking registration under the Banks Act 94 of 1990, or SARB clearance for any cross-border movement of kingdom assets, ACE-related instruments or strategic-partner capital. Where a flow crosses South Africa's borders, SARB Financial Surveillance approval is a precondition Kore has not obtained and does not represent as obtained; RMB/FNB's own SARB-facing compliance function must assess and, where required, apply for it.
+
+Source basis: U P Q
+## Compliance with South African law: FSCA and PASA
+
+### FSCA
+
+The Financial Sector Conduct Authority licenses and supervises market conduct, including financial advisory and intermediary services under the Financial Advisory and Intermediary Services Act 37 of 2002. The asset-management and advisory divisions described earlier in this proposal - kingdom mandates, investment objectives, treasury advice - fall within FSCA's licensing perimeter once they constitute financial advice or intermediary services to a client. Kore does not represent that it, KoreNation or the proposed JV holds an FSCA licence today; that determination, and any licensing pathway (including operating advisory functions only through an already-licensed FSCA entity such as an RMB/FNB affiliate) is for RMB/FNB's compliance and legal teams to confirm before any mandate is accepted.
+
+### PASA and the National Payment System Act
+
+The Payments Association of South Africa manages payment clearing house arrangements and settlement-system participation under the National Payment System Act 78 of 1998; RTGS and EFT access is ordinarily obtained through a PASA-participating bank such as RMB or FNB, not directly by a non-bank customer. Kore's own technical documentation names an internal messaging-rail routing component labelled `PASA` (and a corresponding `RTGS` label) for how KoreNet routes payment messages to its banking connectors; this is an internal routing label only, and it does not constitute PASA membership, settlement-system participation or clearing-house access in its own right. Any RTGS or EFT routing in this proposal operates through RMB/FNB's own PASA participation and settlement infrastructure, on terms RMB/FNB defines, not through an independent Kore payment-system status.
+
+Source basis: U P Q
+## Compliance with South African law: POPIA and payroll
+
+### Cross-border flows and Exchange Control
+
+Where kingdom assets, the ACE-related portfolio or strategic-partner capital involve funds or instruments outside South Africa, Exchange Control Regulations administered by the SARB Financial Surveillance Department apply and require their own approvals; this proposal does not represent that any cross-border movement has been cleared, and RMB/FNB's own SARB-facing compliance function should confirm the applicable approval route before any such flow is scheduled.
+
+### POPIA and the payroll data already requested
+
+The 315 employees' payroll data referenced in the accompanying urgent letter will be handled under the Protection of Personal Information Act 4 of 2013, with access limited to those who need it for the payroll run; no such data is included in this proposal or in the accompanying letter. The requested PAYE and UIF remittances are proposed to be paid under the Income Tax Act, the Unemployment Insurance Contributions Act 4 of 2002 and current SARS/UIF filing requirements, through the reference formats and channels RMB/FNB itself specifies, not a format Kore has assumed.
+
+### Anti-corruption law and the government/SARB distribution line
+
+The government/SARB distribution line flagged elsewhere in this proposal remains subject to the Prevention and Combating of Corrupt Activities Act 12 of 2004 and the Prevention of Organised Crime Act 121 of 1998: it is not paid, and this proposal is not read, as securing influence, approval or access, and it should be excluded from any schedule unless RMB/FNB's own compliance and legal review confirms a lawful basis and a proper public-sector recipient.
+
+Source basis: U P Q
 ## A practical engagement programme
 
 ### At the outset: evidence, per bank
