@@ -4495,9 +4495,7 @@ function renderRegistry(instruments) {
         + (!m.sovereign_certified && m.status !== 'CERTIFIED'
           ? '<button class="act-btn" style="border-color:#3fb950;color:#3fb950" title="Sovereign certify + lock identifiers"' + _regOnclick('certifyInstrument', eid) + '>&#9989; Certify</button>'
           : '')
-        + (!m.identifiers_locked
-          ? '<button class="act-btn" style="border-color:#d29922;color:#d29922" title="Repair identifiers"' + _regOnclick('repairIdentifiers', eid) + '>&#128295; Repair</button>'
-          : '')
+                + '<button class="act-btn" style="border-color:#d29922;color:#d29922" title="Review identifier repair"' + _regOnclick('repairIdentifiers', eid) + '>&#128295; Repair</button>'
         + '<button class="act-btn" style="border-color:#ff6b6b;color:#ff6b6b" title="Inspector Gadget Forensic Report \u2014 full audit trail, views, actions, anomalies"' + _regOnclick('forensicReport', eid) + '>&#128270; Forensic</button>'
         + (!m._is_archived
           ? '<button class="act-btn" style="border-color:#8b949e;color:#8b949e" title="Archive \u2014 hide from default register view"' + _regOnclick('archiveInstrument', eid) + '>&#128451; Archive</button>'
@@ -4666,7 +4664,7 @@ function _editIdRow(field, label, m, idsLocked) {
   var immOn = m[immKey] !== false;
   var val = escHtml(_editSafeVal(m[field]));
   var repairBtn = idsLocked
-    ? '<button type="button" class="act-btn" style="margin-top:6px;border-color:#484f58;color:#484f58" disabled title="Identifiers locked">&#128295; Repair</button>'
+        ? '<button type="button" class="act-btn" style="margin-top:6px;border-color:#d29922;color:#d29922" title="Review locked identifier repair" onclick="editRepairIdentifiers()">&#128295; Repair</button>'
     : '<button type="button" class="act-btn" style="margin-top:6px;border-color:#d29922;color:#d29922" onclick="editRepairIdentifiers()">&#128295; Repair</button>';
   return '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">' + label + '</label>'
     + '<input type="text" id="edit-' + field + '" value="' + val + '" maxlength="' + (field === 'isin' ? '12' : '9') + '"'
@@ -4917,6 +4915,15 @@ function applyEditIdentifierLocks() {
   });
 }
 async function editRepairIdentifiers() {
+    if (!_editingNcdId) return;
+    var current = _editingInstrument || _registryData.find(function(item){ return item.ncd_id === _editingNcdId; });
+    if (current && (current.identifiers_locked || current.sovereign_certified)) {
+        await repairIdentifiers(encodeURIComponent(_editingNcdId));
+        return;
+    }
+    await editRepairUnlockedIdentifiers();
+}
+async function editRepairUnlockedIdentifiers() {
   if (!_editingNcdId) return;
   if (_editingInstrument && (_editingInstrument.identifiers_locked || _editingInstrument.sovereign_certified)) {
     alert('Identifiers are locked — cannot repair.');
@@ -5112,17 +5119,34 @@ async function certifyInstrument(encodedId) {
 }
 async function repairIdentifiers(encodedId) {
   var ncdId = decodeURIComponent(encodedId);
+    var instrument = _registryData.find(function(item){ return item.ncd_id === ncdId; });
+    if (!instrument) { alert('Instrument not found. Refresh the registry before repairing.'); return; }
+    var locked = !!(instrument.identifiers_locked || instrument.sovereign_certified);
+    var payload = {};
+    if (locked) {
+        var reason = prompt('Reason for repairing inconsistent identifiers on ' + ncdId + ':');
+        if (!reason || !reason.trim()) return;
+        if (reason.trim().length < 12) { alert('Enter a repair reason of at least 12 characters.'); return; }
+        var phrase = 'REPAIR IDENTIFIERS ' + ncdId;
+        var typed = prompt('To review and repair this locked record, type: ' + phrase);
+        if (typed !== phrase) { alert('Confirmation did not match. No repair submitted.'); return; }
+        payload = {reason: reason.trim(), confirm: typed};
+        if (instrument.include_euroclear) {
+            payload.withdraw_unevidenced_euroclear = confirm('Withdraw the Euroclear claim only if it has no supporting depository evidence? Existing evidence remains protected by the server.');
+            if (!payload.withdraw_unevidenced_euroclear) return;
+        }
+    }
   if (!confirm('Repair identifiers for ' + ncdId + '?\\n\\nRuns search, ANNA check, and resolution pipeline.')) return;
   try {
-    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/repair-identifiers', {
-      method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'
+        var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + (locked ? '/repair-locked-identifiers' : '/repair-identifiers'), {
+            method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
     });
     var result = await resp.json();
     if (result.success) {
       alert('Repaired. ISIN: ' + (result.isin || '') + '  CUSIP: ' + (result.cusip || ''));
       loadRegistry();
     } else {
-      alert('Repair failed: ' + (result.error || 'Unknown error'));
+    alert('Repair failed: ' + (result.error || result.reason || 'Unknown error'));
     }
   } catch(err) { alert('Repair failed: ' + err.message); }
 }
