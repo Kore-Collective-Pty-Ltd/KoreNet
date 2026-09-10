@@ -226,15 +226,15 @@ env:
   - name: MessagingRails__FpML__GatewayUrl
     value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/FPML"
   - name: MessagingRails__PASA__GatewayUrl
-    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/PASA"
+    value: "http://kors-golive.default.svc.cluster.local:8080/api/v1/gateway/messaging-rail/PASA"
   - name: MessagingRails__PASA__UpstreamGatewayUrl
-    value: "http://rtgs-connector:8080"
+    value: "http://rtgs-connector.default.svc.cluster.local:8080"
   - name: MessagingRails__RTGS__GatewayUrl
-    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/RTGS"
+    value: "http://kors-golive.default.svc.cluster.local:8080/api/v1/gateway/messaging-rail/RTGS"
   - name: MessagingRails__RTGS__UpstreamGatewayUrl
-    value: "http://rtgs-connector:8080"
+    value: "http://rtgs-connector.default.svc.cluster.local:8080"
   - name: MessagingRails__InstitutionalRouting__RtgsConnectorBaseUrl
-    value: "http://rtgs-connector:8080"
+    value: "http://rtgs-connector.default.svc.cluster.local:8080"
   - name: ACH_GATEWAY_URL
     value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/ACH"
   - name: FIX_GATEWAY_URL
@@ -244,9 +244,9 @@ env:
   - name: CARD_SETTLEMENT_GATEWAY_URL
     value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/CARD_SETTLEMENT"
   - name: PASA_GATEWAY_URL
-    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/PASA"
+    value: "http://kors-golive.default.svc.cluster.local:8080/api/v1/gateway/messaging-rail/PASA"
   - name: RTGS_GATEWAY_URL
-    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/RTGS"
+    value: "http://kors-golive.default.svc.cluster.local:8080/api/v1/gateway/messaging-rail/RTGS"
   - name: FLEXCUBE_GATEWAY_URL
     value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/FLEXCUBE"
   - name: HOGAN_GATEWAY_URL
