@@ -1,0 +1,132 @@
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import { access, readFile } from 'node:fs/promises';
+import { Agent, fetch as secureFetch } from 'undici';
+import { z } from 'zod';
+import { argoRequestSchema, argoRunbookId, prepareArgoChange } from './argoOperations';
+import { promotionParametersSchema, promotionRunbookId } from './operationsRuntime';
+
+export const approvalSchema = z.object({
+  version: z.literal(1), algorithm: z.literal('RS256'), authorityId: z.string().min(1), authorityRole: z.string().min(1),
+  sourceChannel: z.string().min(1), runbookId: z.string().min(1), correlationId: z.string().uuid(),
+  parametersSha256: z.string().regex(/^[a-f0-9]{64}$/), nonce: z.string().regex(/^[A-Za-z0-9_-]{16,128}$/),
+  issuedAt: z.string().datetime(), expiresAt: z.string().datetime(), signature: z.string().min(1),
+}).strict();
+export const executionSchema = z.object({
+  runbookId: z.enum([argoRunbookId, promotionRunbookId]), parameters: z.record(z.unknown()),
+  confirmationPhrase: z.string(), correlationId: z.string().uuid(), approvalEnvelope: approvalSchema,
+}).strict();
+type Execution = z.infer<typeof executionSchema>;
+const maxReleaseWaitMilliseconds = (2 * 1800 + 120) * 1000;
+export function executorRequestTimeout(name: string, args: Record<string, unknown>): number {
+  if (name !== 'runbooks_execute') return 30000;
+  if (args.runbookId !== promotionRunbookId) return 840000;
+  const parameters = promotionParametersSchema.parse(args.parameters);
+  return (2 * parameters.timeoutSeconds + 120) * 1000;
+}
+const credentialSettings = ['BOB_EXECUTOR_CLIENT_CERT_FILE', 'BOB_EXECUTOR_CLIENT_KEY_FILE', 'BOB_EXECUTOR_CA_FILE', 'BOB_EXECUTOR_TOKEN_FILE'] as const;
+export type ExecutorConnection = {
+  call: (name: string, args: Record<string, unknown>) => Promise<unknown>;
+  close: () => Promise<void>;
+};
+
+async function connectExecutor(): Promise<ExecutorConnection> {
+  const readRequired = async (key: string) => {
+    const filename = process.env[key];
+    if (!filename) throw new Error(`Required executor credential file setting missing: ${key}`);
+    return readFile(filename);
+  };
+  const [cert, key, ca, token] = await Promise.all([
+    readRequired('BOB_EXECUTOR_CLIENT_CERT_FILE'), readRequired('BOB_EXECUTOR_CLIENT_KEY_FILE'),
+    readRequired('BOB_EXECUTOR_CA_FILE'), readRequired('BOB_EXECUTOR_TOKEN_FILE'),
+  ]);
+  if (!token.toString('utf8').trim()) throw new Error('Executor token file is empty');
+  const agent = new Agent({ connect: { cert, key, ca, minVersion: 'TLSv1.3', rejectUnauthorized: true }, headersTimeout: maxReleaseWaitMilliseconds, bodyTimeout: maxReleaseWaitMilliseconds });
+  const fetcher: typeof fetch = (input, init) => secureFetch(input as Parameters<typeof secureFetch>[0], {
+    ...init as Parameters<typeof secureFetch>[1], dispatcher: agent, redirect: 'error',
+  }) as unknown as Promise<Response>;
+  const client = new Client({ name: 'mcp-bob-executor-client', version: '1.0.0' });
+  const transport = new StreamableHTTPClientTransport(new URL('https://mcp-runbook-executor.korenet.cloud/mcp'), {
+    fetch: fetcher, requestInit: { headers: { Authorization: `Bearer ${token.toString('utf8').trim()}` } },
+  });
+  try { await client.connect(transport, { timeout: 30000 }); }
+  catch { await agent.destroy(); throw new Error('Authenticated executor connection failed'); }
+  return {
+    call: (name, args) => client.callTool({ name, arguments: args }, undefined, { timeout: executorRequestTimeout(name, args) }),
+    close: async () => { try { await client.close(); } finally { await agent.destroy(); } },
+  };
+}
+
+export function validateExecution(input: unknown): Execution {
+  const request = executionSchema.parse(input);
+  const envelope = request.approvalEnvelope;
+  if (envelope.runbookId !== request.runbookId || envelope.correlationId !== request.correlationId ||
+      request.confirmationPhrase !== `CONFIRM RUNBOOK EXECUTION: ${request.runbookId}`) throw new Error('Approval context or confirmation mismatch');
+  if (Date.parse(envelope.expiresAt) <= Date.now() || Date.parse(envelope.issuedAt) > Date.now() + 30000) throw new Error('Approval is expired or not yet valid');
+  if (request.runbookId === argoRunbookId) {
+    const { execute, executionIntentObject, ...change } = request.parameters;
+    z.boolean().parse(execute);
+    argoRequestSchema.parse(change);
+    const expected = prepareArgoChange(change, request.correlationId).parameters.executionIntentObject;
+    z.object({ runbookId: z.literal(expected.runbookId), requestedAction: z.literal(expected.requestedAction),
+      movesMoney: z.literal(false), financialExecution: z.literal(false), verificationOnly: z.literal(false) }).strict().parse(executionIntentObject);
+  } else {
+    promotionParametersSchema.parse(request.parameters);
+  }
+  return request;
+}
+
+export async function executeOperations(input: unknown, connect: () => Promise<ExecutorConnection> = connectExecutor) {
+  const request = validateExecution(input);
+  const connection = await connect();
+  let submitted = false;
+  let outcome: unknown;
+  try {
+    const registry = z.object({ content: z.array(z.object({ type: z.string(), text: z.string().optional() })), isError: z.boolean().optional() })
+      .parse(await connection.call('runbooks_listRegistered', {}));
+    if (registry.isError) throw new Error('Executor registry unavailable');
+    const entries = registry.content.filter(item => item.type === 'text' && item.text).flatMap(item => {
+      const data = z.object({ runbooks: z.array(z.object({ runbookId: z.string().optional(), executable: z.boolean().optional(), disabledForExecution: z.boolean().optional() }).passthrough()) }).parse(JSON.parse(item.text!));
+      return data.runbooks;
+    });
+    const matches = entries.filter(item => item.runbookId === request.runbookId);
+    if (!matches.length || matches.some(item => item.executable !== true || item.disabledForExecution === true)) throw new Error('Requested runbook is not enabled and executable in the live registry');
+    submitted = true;
+    outcome = await connection.call('runbooks_execute', { ...request, severity: 'HIGH' });
+  } catch {
+    outcome = { status: submitted ? 'UNKNOWN' : 'BLOCKED', correlationId: request.correlationId, runbookId: request.runbookId,
+      automaticRetry: false, message: submitted ? 'Executor response unavailable. Inspect authority provenance and live state before any further execution.' : 'Execution was not sent. Check authenticated executor connectivity and registration.' };
+  } finally {
+    try { await connection.close(); }
+    catch { outcome = { result: outcome, transportCleanupFailed: true, correlationId: request.correlationId, automaticRetry: false }; }
+  }
+  return outcome;
+}
+
+export async function operationsReadiness(connect: () => Promise<ExecutorConnection> = connectExecutor) {
+  const missing: string[] = [];
+  for (const setting of credentialSettings) {
+    const filename = process.env[setting];
+    if (!filename) { missing.push(setting); continue; }
+    try { await access(filename); } catch { missing.push(setting); }
+  }
+  if (missing.length) return { ready: false, missingCredentialFileSettings: missing, executionAttempted: false };
+  let connection: ExecutorConnection | undefined;
+  try {
+    connection = await connect();
+    const response = z.object({ isError: z.boolean().optional(), content: z.array(z.object({ type: z.string(), text: z.string().optional() })) }).parse(await connection.call('runbooks_listRegistered', {}));
+    if (response.isError) throw new Error('Registry query failed');
+    const text = response.content.find(item => item.type === 'text')?.text;
+    if (!text) throw new Error('Registry missing');
+    const registry = z.object({ runbooks: z.array(z.object({ runbookId: z.string().optional(), executable: z.boolean().optional(), disabledForExecution: z.boolean().optional() }).passthrough()) }).parse(JSON.parse(text));
+    const runbooks = [argoRunbookId, promotionRunbookId].map(runbookId => {
+      const matches = registry.runbooks.filter(item => item.runbookId === runbookId);
+      return { runbookId, executable: matches.length > 0 && matches.every(item => item.executable === true && item.disabledForExecution !== true) };
+    });
+    return { ready: runbooks.every(item => item.executable), runbooks, executionAttempted: false, pnrPreflightVerified: false, signedApprovalStillRequired: true };
+  } catch {
+    return { ready: false, reason: 'Authenticated executor registry query failed', executionAttempted: false };
+  } finally {
+    if (connection) await connection.close();
+  }
+}
