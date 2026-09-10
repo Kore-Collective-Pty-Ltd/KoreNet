@@ -1,0 +1,308 @@
+<style>
+  #admin-forms {min-width:0;letter-spacing:0}
+  #admin-forms .af-toolbar {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  #admin-forms h2 {font-size:20px;margin:0 0 6px;overflow-wrap:anywhere}
+  #admin-forms h3 {font-size:15px;margin:0 0 14px}
+  #admin-forms .af-actions {display:flex;gap:8px;flex-wrap:wrap}
+  #admin-forms .af-icon {width:38px;height:38px;justify-content:center;padding:0}
+  #admin-forms .af-layout {display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px}
+  #admin-forms .af-tabs {display:flex;flex-direction:column;gap:4px}
+  #admin-forms .af-tab {text-align:left;white-space:normal;min-height:36px;overflow-wrap:anywhere}
+  #admin-forms .af-tab[aria-selected="true"] {border-color:var(--accent);color:var(--accent)}
+  #admin-forms .af-group {margin:0 0 22px;padding:0 0 18px;border:0;border-bottom:1px solid var(--border);min-width:0}
+  #admin-forms .af-group legend {font-size:14px;font-weight:600;margin-bottom:14px;overflow-wrap:anywhere}
+  #admin-forms .af-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  #admin-forms .af-field {display:flex;flex-direction:column;gap:7px;min-width:0;font-size:12px;overflow-wrap:anywhere}
+  #admin-forms input:not([type=checkbox]), #admin-forms select, #admin-forms textarea {box-sizing:border-box;width:100%;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:10px;font:inherit}
+  #admin-forms textarea {min-height:160px;resize:vertical;line-height:1.6}
+  #admin-forms .af-toggle {display:flex;flex-direction:row;align-items:center;align-self:start;gap:10px;min-height:38px}
+  #admin-forms input[type=checkbox] {width:18px;height:18px;accent-color:var(--accent);flex-shrink:0}
+  #admin-forms .af-wide {grid-column:1/-1}
+  #admin-forms .af-status {font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+  #admin-forms .af-error {color:var(--danger,#ef4444)}
+  #admin-forms .af-mobile-section {display:none}
+  #admin-forms .af-mobile-menu, #af-drawer-backdrop {display:none}
+  #admin-forms label {letter-spacing:0;text-transform:none}
+  body.crm-admin-forms #main {min-width:0}
+  .nav-item[data-page="admin-forms"]:not(.active) {background:transparent}
+  #admin-forms :focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+  @media(max-width:760px) {
+    body.crm-admin-forms #sidebar {position:fixed;inset:0 auto 0 0;z-index:60;transform:translateX(-100%);visibility:hidden}
+    body.crm-admin-forms.af-menu-open #sidebar {transform:none;visibility:visible}
+    body.crm-admin-forms #topbar {padding:0 12px;gap:8px}
+    body.crm-admin-forms #status-dot, body.crm-admin-forms #status-text {display:none}
+    body.crm-admin-forms #content {padding:16px}
+    body.crm-admin-forms.af-menu-open #af-drawer-backdrop {display:block;position:fixed;inset:0;z-index:59;background:rgba(0,0,0,.5);border:0}
+    #admin-forms .af-mobile-menu {display:flex}
+    #admin-forms .af-layout {grid-template-columns:minmax(0,1fr);gap:16px}
+    #admin-forms .af-tabs {display:none}
+    #admin-forms .af-mobile-section {display:block;margin-bottom:16px}
+    #admin-forms .af-fields {grid-template-columns:minmax(0,1fr)}
+  }
+</style>
+<script>
+const adminForms = (() => {
+  let baseline = null;
+  let draft = null;
+  let active = 'project';
+  let dirty = false;
+  let transfer = {};
+  const labels = {
+    project:'Project & Identity', branding:'Branding', navigation:'Navigation',
+    roles:'Role Visibility', modules:'Banking Modules', universalTransferForms:'Universal Transfers',
+    settlementEngine:'Settlement Engine', escrowSystem:'Escrow', insuranceVault:'Insurance Vault',
+    nostro:'Nostro', vostro:'Vostro', forceSettlementIntegration:'Force Settlement',
+    deliveryMonitoring:'Delivery Monitoring', trackingTimeline:'Tracking Timeline',
+    operationsRecovery:'Recovery Actions', security:'Q.U.E.S.T Security', audit:'Audit Trail',
+    eventBus:'EventBus', deployment:'Deployment', transferReview:'Transfer Review Draft'
+  };
+  const title = value => value.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, first => first.toUpperCase());
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const fieldId = path => 'af-' + path.join('-');
+
+  function validate(value, expected, path = 'configuration') {
+    if (Array.isArray(expected)) {
+      if (!Array.isArray(value) || value.length > 128 || !value.length ||
+          value.some(item => typeof item !== 'string' || !item.trim() || item.length > 2048) ||
+          new Set(value).size !== value.length) {
+        throw new Error(path + ': requires a non-empty list of unique text values');
+      }
+    } else if (expected !== null && typeof expected === 'object') {
+      if (!value || Array.isArray(value) || typeof value !== 'object' ||
+          Object.keys(value).length !== Object.keys(expected).length ||
+          Object.keys(expected).some(key => !Object.hasOwn(value, key))) {
+        throw new Error(path + ': fields do not match the KoreBank contract');
+      }
+      Object.keys(expected).forEach(key => validate(value[key], expected[key], path + '.' + key));
+    } else if (typeof value !== typeof expected ||
+               (typeof value === 'string' && (!value.trim() || value.length > 2048))) {
+      throw new Error(path + ': invalid value');
+    }
+  }
+
+  function status(message, error = false) {
+    const output = document.getElementById('af-status');
+    if (output) { output.textContent = message; output.classList.toggle('af-error', error); }
+  }
+
+  function update(path, value) {
+    let target = draft;
+    path.slice(0, -1).forEach(key => { target = target[key]; });
+    target[path[path.length - 1]] = value;
+    dirty = true;
+    status('Draft modified - not applied');
+  }
+
+  function fields(value, path, target) {
+    Object.entries(value).forEach(([key, item]) => {
+      const next = [...path, key];
+      if (item && typeof item === 'object' && !Array.isArray(item)) {
+        const group = document.createElement('fieldset');
+        group.className = 'af-group af-wide';
+        const legend = document.createElement('legend');
+        legend.textContent = title(key);
+        group.append(legend);
+        const grid = document.createElement('div');
+        grid.className = 'af-fields';
+        fields(item, next, grid);
+        group.append(grid);
+        target.append(group);
+        return;
+      }
+      const label = document.createElement('label');
+      label.className = 'af-field';
+      label.htmlFor = fieldId(next);
+      const text = document.createElement('span');
+      text.textContent = title(key) + (Array.isArray(item) ? ' (ordered)' : '');
+      let input;
+      if (typeof item === 'boolean') {
+        input = document.createElement('input');
+        input.type = 'checkbox';
+        input.checked = item;
+        label.classList.add('af-toggle');
+        input.addEventListener('change', () => update(next, input.checked));
+      } else if (Array.isArray(item)) {
+        input = document.createElement('textarea');
+        input.value = item.join('\n');
+        input.spellcheck = false;
+        input.addEventListener('input', () => update(next, input.value.split('\n')));
+      } else {
+        input = document.createElement('input');
+        input.type = 'text';
+        input.value = item;
+        input.maxLength = 2048;
+        input.required = true;
+        input.addEventListener('input', () => update(next, input.value));
+      }
+      input.id = fieldId(next);
+      label.append(text, input);
+      target.append(label);
+    });
+  }
+
+  function download(value, filename) {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2) + '\n'], {type:'application/json'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function transferForm(panel) {
+    panel.innerHTML = '<h3>Transfer Review Draft</h3><form id="af-transfer"><div class="af-fields" id="af-transfer-fields"></div><button class="topbar-btn primary" type="submit"><i class="fa-solid fa-download"></i>Export review draft</button></form>';
+    const grid = document.getElementById('af-transfer-fields');
+    ['SourceAccount','Destination','TransferType','Amount','Currency','Reference','ApprovalRouting'].forEach(key => {
+      const label = document.createElement('label');
+      label.className = 'af-field';
+      label.textContent = title(key);
+      label.htmlFor = 'af-transfer-' + key;
+      const input = document.createElement(key === 'TransferType' ? 'select' : 'input');
+      input.id = 'af-transfer-' + key;
+      input.name = key;
+      input.required = true;
+      if (key === 'TransferType') {
+        const empty = document.createElement('option');
+        empty.value = ''; empty.textContent = 'Select transfer type'; input.append(empty);
+        baseline.universalTransferForms.supportedTransferTypes.forEach(kind => {
+          const option = document.createElement('option');
+          option.value = kind; option.textContent = title(kind); input.append(option);
+        });
+      } else {
+        input.type = 'text'; input.maxLength = 2048;
+        if (key === 'Amount') { input.inputMode = 'decimal'; input.pattern = '[0-9]+([.][0-9]+)?'; }
+        if (key === 'Currency') { input.pattern = '[A-Z]{3}'; input.maxLength = 3; }
+      }
+      input.value = transfer[key] || '';
+      input.addEventListener('input', () => { transfer[key] = input.value; dirty = true; status('Transfer draft modified - not submitted'); });
+      label.append(input); grid.append(label);
+    });
+    document.getElementById('af-transfer').addEventListener('submit', event => {
+      event.preventDefault();
+      const request = Object.fromEntries(new FormData(event.currentTarget));
+      if (Object.values(request).some(value => !value.trim()) || !/[1-9]/.test(request.Amount)) {
+        status('All fields and a positive amount are required', true); return;
+      }
+      download({kind:'transfer-review-draft', financialExecution:false, submitted:false,
+        correlationId:crypto.randomUUID(), request}, 'korebank-transfer-review-draft.json');
+      status('Review draft exported - not submitted');
+    });
+  }
+
+  function select(section) {
+    active = section;
+    document.querySelectorAll('#admin-forms [data-section]').forEach(button => {
+      const selected = button.dataset.section === section;
+      button.setAttribute('aria-selected', String(selected));
+      button.tabIndex = selected ? 0 : -1;
+    });
+    document.getElementById('af-section-select').value = section;
+    const panel = document.getElementById('af-panel');
+    panel.setAttribute('aria-label', labels[section]);
+    panel.replaceChildren();
+    if (section === 'transferReview') { transferForm(panel); return; }
+    const heading = document.createElement('h3');
+    heading.textContent = labels[section]; panel.append(heading);
+    const grid = document.createElement('div'); grid.className = 'af-fields';
+    fields(draft[section], [section], grid); panel.append(grid);
+  }
+
+  async function render() {
+    const response = await api('/admin-forms/korebank');
+    if (currentPage !== 'admin-forms') return;
+    if (!baseline) { baseline = clone(response.configuration); draft = clone(baseline); }
+    const root = document.getElementById('content');
+    root.innerHTML = `<section id="admin-forms">
+      <button type="button" id="af-drawer-backdrop" aria-label="Close navigation"></button>
+      <div class="af-toolbar"><div><h2>KoreBank 2.0</h2><span class="badge badge-yellow">Configuration draft</span></div>
+        <div class="af-actions">
+          <button type="button" class="topbar-btn af-icon af-mobile-menu" id="af-menu" title="Navigation" aria-label="Navigation" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+          <button type="button" class="topbar-btn af-icon" id="af-reset" title="Reset draft" aria-label="Reset draft"><i class="fa-solid fa-rotate-left"></i></button>
+          <button type="button" class="topbar-btn af-icon" id="af-import" title="Import draft" aria-label="Import draft"><i class="fa-solid fa-upload"></i></button>
+          <button type="button" class="topbar-btn" id="af-validate"><i class="fa-solid fa-check"></i>Validate</button>
+          <button type="button" class="topbar-btn" id="af-operations-open"><i class="fa-solid fa-paper-plane"></i>Operational forms</button>
+          <button type="button" class="topbar-btn primary" id="af-export"><i class="fa-solid fa-download"></i>Export draft</button>
+          <input type="file" id="af-file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+      <p class="af-status" id="af-status" role="status" aria-live="polite">Draft only - not applied</p>
+      <div class="af-actions" id="af-links" style="margin-bottom:18px"></div>
+      <label class="af-mobile-section" for="af-section-select">Section<select id="af-section-select"></select></label>
+      <div class="af-layout"><div class="af-tabs" role="tablist" aria-label="Admin form sections" aria-orientation="vertical"></div><div id="af-panel" role="tabpanel"></div></div>
+    </section>`;
+    const tabs = root.querySelector('.af-tabs');
+    document.getElementById('af-operations-open').addEventListener('click', () => operationalForms.render().catch(error => status(error.message, true)));
+    const toggleMenu = open => {
+      document.body.classList.toggle('af-menu-open', open);
+      document.getElementById('af-menu').setAttribute('aria-expanded', String(open));
+      if (open) document.querySelector('[data-page="admin-forms"]').focus();
+      else document.getElementById('af-menu').focus();
+    };
+    document.getElementById('af-menu').addEventListener('click', () => toggleMenu(!document.body.classList.contains('af-menu-open')));
+    document.getElementById('af-drawer-backdrop').addEventListener('click', () => toggleMenu(false));
+    const menu = document.getElementById('af-section-select');
+    Object.entries(labels).forEach(([key, label]) => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'topbar-btn af-tab';
+      button.textContent = label; button.dataset.section = key;
+      button.setAttribute('role','tab'); button.setAttribute('aria-controls','af-panel');
+      button.addEventListener('click', () => select(key));
+      button.addEventListener('keydown', event => {
+        const keys = Object.keys(labels); const index = keys.indexOf(key);
+        const next = {ArrowDown:(index+1)%keys.length, ArrowUp:(index+keys.length-1)%keys.length, Home:0, End:keys.length-1}[event.key];
+        if (next !== undefined) { event.preventDefault(); select(keys[next]); tabs.children[next].focus(); }
+      });
+      tabs.append(button);
+      const option = document.createElement('option'); option.value = key; option.textContent = label; menu.append(option);
+    });
+    menu.addEventListener('change', () => select(menu.value));
+    [['accounts','Accounts'],['payments','Payments'],['vaults','Vaults'],['nostros','Nostros'],['vostros','Vostros'],['payroll','Payroll'],['audit','Audit']].forEach(([page, label]) => {
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'topbar-btn';
+      const icon = document.createElement('i'); icon.className = 'fa-solid fa-arrow-up-right-from-square';
+      button.append(icon, document.createTextNode(label)); button.addEventListener('click', () => navTo(page));
+      document.getElementById('af-links').append(button);
+    });
+    document.getElementById('af-validate').addEventListener('click', () => {
+      try { validate(draft, baseline); status('Draft schema valid - business approval and lifecycle mapping pending'); }
+      catch (error) { status(error.message, true); }
+    });
+    document.getElementById('af-export').addEventListener('click', () => {
+      try { validate(draft, baseline); download(draft, 'korebank-2.0-configuration-draft.json'); dirty = Object.keys(transfer).length > 0; status('Configuration draft exported - not applied'); }
+      catch (error) { status(error.message, true); }
+    });
+    document.getElementById('af-reset').addEventListener('click', () => {
+      if (!confirm('Discard configuration and transfer draft changes?')) return;
+      draft = clone(baseline); transfer = {}; dirty = false; select(active); status('Draft reset - not applied');
+    });
+    const fileInput = document.getElementById('af-file');
+    document.getElementById('af-import').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files[0]; if (!file) return;
+      try {
+        if (file.size > 131072) throw new Error('Draft exceeds 128 KiB');
+        const imported = JSON.parse(await file.text()); validate(imported, baseline);
+        if (dirty && !confirm('Replace the current configuration draft?')) return;
+        draft = clone(imported); dirty = true;
+        if (currentPage === 'admin-forms') { select(active); status('Draft imported - not applied'); }
+      } catch (error) { status(error.message, true); }
+      finally { fileInput.value = ''; }
+    });
+    select(active);
+  }
+
+  window.addEventListener('beforeunload', event => {
+    if (dirty) { event.preventDefault(); event.returnValue = ''; }
+  });
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.body.classList.contains('af-menu-open')) {
+      document.body.classList.remove('af-menu-open');
+      const button = document.getElementById('af-menu');
+      if (button) { button.setAttribute('aria-expanded','false'); button.focus(); }
+    }
+  });
+  return {render};
+})();
+async function renderAdminForms() { return operationalForms.render(); }
+</script>

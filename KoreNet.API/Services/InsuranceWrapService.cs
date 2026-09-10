@@ -30,11 +30,8 @@ namespace KoreNet.API.Services
 
         public async Task<InsuranceWrapResult> TriggerSubrogationProcessAsync(SubrogationRequest request)
         {
-            var subrogationId = $"SUB-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            
-            await _auditTrail.LogAsync("InsuranceSubrogationTriggered", new 
+            await _auditTrail.LogAsync("InsuranceSubrogationEvidenceRequired", new
             { 
-                subrogationId,
                 claimId = request.ClaimId, 
                 amount = request.Amount,
                 policyNumber = request.PolicyNumber,
@@ -43,14 +40,13 @@ namespace KoreNet.API.Services
                 lenderId = request.LenderId
             });
 
-            _logger.LogInformation("Insurance subrogation process triggered for claim {ClaimId} with subrogation ID {SubrogationId}", 
-                request.ClaimId, subrogationId);
+            _logger.LogWarning("Insurance subrogation requires an authoritative case and recovery receipt");
 
             return new InsuranceWrapResult 
             { 
-                Success = true, 
-                SubrogationId = subrogationId,
-                Status = "SUBROGATION_INITIATED"
+                Success = false,
+                Status = "SUBROGATION_EVIDENCE_REQUIRED",
+                ErrorMessage = "Audit recording does not initiate subrogation; an authoritative recovery workflow is required."
             };
         }
 
@@ -60,13 +56,11 @@ namespace KoreNet.API.Services
 
             _logger.LogInformation("Validating insurance coverage for claim {ClaimId} with amount {Amount}", claimId, amount);
 
-            var coverageValid = amount <= 50_000_000m;
-            
             return new InsuranceWrapResult 
             { 
-                Success = coverageValid, 
-                Status = coverageValid ? "COVERAGE_VALIDATED" : "COVERAGE_INSUFFICIENT",
-                ErrorMessage = coverageValid ? string.Empty : "Amount exceeds maximum coverage limit"
+                Success = false,
+                Status = "COVERAGE_EVIDENCE_REQUIRED",
+                ErrorMessage = "Claim-linked policy, effective dates, currency, limits and exclusions must be verified."
             };
         }
 
@@ -85,8 +79,9 @@ namespace KoreNet.API.Services
 
             return new InsuranceWrapResult 
             { 
-                Success = true, 
-                Status = "RISK_MITIGATED" 
+                Success = false,
+                Status = "MITIGATION_EVIDENCE_REQUIRED",
+                ErrorMessage = "Audit recording does not establish risk mitigation."
             };
         }
 
@@ -105,8 +100,9 @@ namespace KoreNet.API.Services
 
             return new InsuranceWrapResult 
             { 
-                Success = true, 
-                Status = "CLAIM_PROCESSED" 
+                Success = false,
+                Status = "CLAIM_PROCESSING_EVIDENCE_REQUIRED",
+                ErrorMessage = "Claim approval and authoritative reimbursement evidence are required. No claim was processed."
             };
         }
     }
