@@ -67,6 +67,7 @@ COPY config/runbooks/RB-EIB-TENANT-DNS-001.yaml ./config/runbooks/RB-EIB-TENANT-
 COPY Scripts/rb_argo_appset_multicluster_release_001.py ./Scripts/rb_argo_appset_multicluster_release_001.py
 COPY config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml ./config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml
 COPY config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml ./config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml
+COPY config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml ./config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml
 COPY config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml ./config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml
 COPY config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml ./config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml
 COPY Scripts/rb_health_restart_001.py ./Scripts/rb_health_restart_001.py
@@ -143,6 +144,7 @@ COPY config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml ./config/runbooks/RB-FNB-EDGE-D
 
 FROM scratch AS runtime-payload-3
 WORKDIR /payload
+COPY Scripts/operations/export_executor_evidence.py ./Scripts/operations/export_executor_evidence.py
 COPY Scripts/rb_pipeline_treasury_init_001.py Scripts/rb_vault_attribute_confirmed_credit_001.py ./Scripts/
 COPY config/treasury/treasury-accounts-global.yaml config/treasury/pipeline-project-treasury.proposal.yaml ./config/treasury/
 COPY Scripts/sovereign_cutover_v1_runbook.py ./Scripts/sovereign_cutover_v1_runbook.py
