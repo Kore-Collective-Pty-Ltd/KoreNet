@@ -1,0 +1,17 @@
+{
+  "eventType": "presidential_one_pagers.local_build",
+  "correlationId": "ec7d69ea-61e2-4fcf-8043-cf8bb7d1a775",
+  "causationId": "owner-presidential-one-pagers-20260911",
+  "timestampUtc": "2026-09-11T13:49:17.247896+00:00",
+  "status": "COMPLETE DISCUSSION DRAFT / NOT LEGAL ADVICE / NO NAMED US OR EU BANK RELATIONSHIP",
+  "outputs": {
+    "us": {
+      "pages": 1,
+      "path": "C:\\Code\\korenetnew\\deliverables\\us-compliance-bible\\2026-09-11\\US_COMPLIANCE_PRESIDENTIAL_BRIEFING.pdf"
+    },
+    "eu": {
+      "pages": 1,
+      "path": "C:\\Code\\korenetnew\\deliverables\\eu-compliance-bible\\2026-09-11\\EU_COMPLIANCE_PRESIDENTIAL_BRIEFING.pdf"
+    }
+  }
+}
