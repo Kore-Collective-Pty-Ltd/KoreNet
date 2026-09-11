@@ -20,6 +20,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Install Docker Compose
+        uses: docker/setup-compose-action@v1
+      - name: Verify Docker Compose prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose version
+          docker compose -f KoreID.Module.Tests/compose.verify.yaml config --quiet
       - name: Start isolated PostgreSQL
         shell: bash
         run: |
