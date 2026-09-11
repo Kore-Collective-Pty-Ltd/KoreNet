@@ -38,7 +38,7 @@ except Exception:
 
 # === CONFIGURATION (defaults can be overridden by environment variables or CLI args) ===
 PFX_PATH = os.environ.get("PFX_PATH", "korenet_superadmin.pfx")
-PFX_PASSWORD = os.environ.get("PFX_PASSWORD", "SuperAdminStrongPassword2025!")
+PFX_PASSWORD = os.environ['PFX_PASSWORD']
 TX_FOLDER = os.environ.get("TX_FOLDER", "./transactions")
 SIGNED_FOLDER = os.environ.get("SIGNED_FOLDER", "./signed_transactions")
 MT199_OUTPUT = os.environ.get("MT199_OUTPUT", "./mt199_ready")

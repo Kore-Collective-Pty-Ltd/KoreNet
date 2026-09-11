@@ -66,7 +66,7 @@ class HSBCUKFundWithdrawal:
             print("[SUCCESS] Retrieved production JWT token from Key Vault")
         except Exception as e:
             print(f"[ERROR] Failed to retrieve JWT token: {e}")
-            self.jwt_token = os.getenv("KORENET_PROD_TOKEN", "fallback-jwt-token")
+            self.jwt_token = os.environ['KORENET_PROD_TOKEN']
             print("[WARNING] Using fallback JWT token")
         
         try:
