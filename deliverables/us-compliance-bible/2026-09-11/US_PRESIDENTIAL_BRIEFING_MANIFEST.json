@@ -1,9 +1,9 @@
 {
   "eventType": "presidential_one_pagers.local_build",
-  "correlationId": "ec7d69ea-61e2-4fcf-8043-cf8bb7d1a775",
+  "correlationId": "30ebc521-bf64-4f49-8bb1-2524f0bc465e",
   "causationId": "owner-presidential-one-pagers-20260911",
-  "timestampUtc": "2026-09-11T13:49:17.247896+00:00",
-  "status": "COMPLETE DISCUSSION DRAFT / NOT LEGAL ADVICE / NO NAMED US OR EU BANK RELATIONSHIP",
+  "timestampUtc": "2026-09-11T16:10:12.235631+00:00",
+  "status": "COMPLETE DISCUSSION DRAFT / NOT LEGAL ADVICE / NO NAMED BANK RELATIONSHIP IN ANY REGION",
   "outputs": {
     "us": {
       "pages": 1,
@@ -12,6 +12,26 @@
     "eu": {
       "pages": 1,
       "path": "C:\\Code\\korenetnew\\deliverables\\eu-compliance-bible\\2026-09-11\\EU_COMPLIANCE_PRESIDENTIAL_BRIEFING.pdf"
+    },
+    "sa": {
+      "pages": 1,
+      "path": "C:\\Code\\korenetnew\\deliverables\\sa-compliance-bible\\2026-09-10\\SA_COMPLIANCE_PRESIDENTIAL_BRIEFING.pdf"
+    },
+    "uganda": {
+      "pages": 1,
+      "path": "C:\\Code\\korenetnew\\deliverables\\uganda-compliance-bible\\2026-09-11\\UGANDA_COMPLIANCE_PRESIDENTIAL_BRIEFING.pdf"
+    },
+    "zambia": {
+      "pages": 1,
+      "path": "C:\\Code\\korenetnew\\deliverables\\zambia-compliance-bible\\2026-09-11\\ZAMBIA_COMPLIANCE_PRESIDENTIAL_BRIEFING.pdf"
+    },
+    "netherlands": {
+      "pages": 1,
+      "path": "C:\\Code\\korenetnew\\deliverables\\netherlands-compliance-bible\\2026-09-11\\NETHERLANDS_COMPLIANCE_PRESIDENTIAL_BRIEFING.pdf"
+    },
+    "uk": {
+      "pages": 1,
+      "path": "C:\\Code\\korenetnew\\deliverables\\uk-compliance-bible\\2026-09-11\\UK_COMPLIANCE_PRESIDENTIAL_BRIEFING.pdf"
     }
   }
 }
