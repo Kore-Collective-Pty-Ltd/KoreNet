@@ -26,20 +26,14 @@ jobs:
           set -euo pipefail
           container="koreid-verification-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           echo "KOREID_TEST_CONTAINER=${container}" >> "$GITHUB_ENV"
-          docker run --detach --rm --name "$container" \
-            --publish 127.0.0.1::5432 \
-            --env POSTGRES_HOST_AUTH_METHOD=trust \
-            --env POSTGRES_DB=koreid_isolated_test \
-            --health-cmd='pg_isready -U postgres -d koreid_isolated_test' \
-            --health-interval=2s --health-timeout=2s --health-retries=30 postgres:16-alpine
-          port="$(docker port "$container" 5432/tcp | cut -d: -f2)"
+          docker compose -f KoreID.Module.Tests/compose.verify.yaml -p "$container" up --wait --wait-timeout 90
+          port="$(docker compose -f KoreID.Module.Tests/compose.verify.yaml -p "$container" port postgres 5432 | cut -d: -f2)"
           echo "KOREID_LOCAL_TEST_PG=Host=127.0.0.1;Port=${port};Database=koreid_isolated_test;Username=postgres;SSL Mode=Disable" >> "$GITHUB_ENV"
       - name: Restore and verify foundation
         shell: bash
         run: |
           set -euo pipefail
           dotnet restore KoreID.Module.Tests/KoreID.Module.Tests.csproj
-          test "$(docker inspect --format '{{.State.Health.Status}}' "$KOREID_TEST_CONTAINER")" = healthy
           dotnet test KoreID.Module.Tests/KoreID.Module.Tests.csproj --no-restore \
             --configuration Release --verbosity minimal -tl:off -m:1 \
             --logger 'trx;LogFileName=koreid-foundation.trx' --results-directory TestResults/KoreID
@@ -72,4 +66,4 @@ jobs:
       - name: Remove isolated database
         if: always() && env.KOREID_TEST_CONTAINER != ''
         shell: bash
-        run: docker rm --force "$KOREID_TEST_CONTAINER"
+        run: docker compose -f KoreID.Module.Tests/compose.verify.yaml -p "$KOREID_TEST_CONTAINER" down --volumes
