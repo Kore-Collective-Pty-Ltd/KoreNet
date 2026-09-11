@@ -1,0 +1,35 @@
+{
+  "eventType": "us_compliance_bible.local_build",
+  "correlationId": "57b40b3a-d583-4dbf-a3d5-32c2caa58055",
+  "causationId": "owner-us-banking-compliance-bible-20260911",
+  "timestampUtc": "2026-09-11T13:45:02.464132+00:00",
+  "status": "COMPLETE DISCUSSION DRAFT / NOT LEGAL ADVICE / NO NAMED US BANK RELATIONSHIP",
+  "chapters": 12,
+  "pages": 27,
+  "statutes": [
+    "Bank Secrecy Act of 1970 (31 U.S.C. \u00a75311 et seq.); Anti-Money Laundering Act of 2020",
+    "USA PATRIOT Act of 2001, Title III (amending the Bank Secrecy Act)",
+    "International Emergency Economic Powers Act, 50 U.S.C. \u00a71701 et seq.; OFAC sanctions programmes (31 C.F.R. Chapter V)",
+    "National Bank Act of 1864 (12 U.S.C. \u00a721 et seq.); Dodd-Frank Act preemption amendments",
+    "Federal Reserve Act, 12 U.S.C. \u00a7221 et seq.; Dodd-Frank Wall Street Reform and Consumer Protection Act of 2010",
+    "Federal Deposit Insurance Act, 12 U.S.C. \u00a71811 et seq.; Dodd-Frank Title II (Orderly Liquidation Authority)",
+    "Dodd-Frank Title X (12 U.S.C. \u00a75481 et seq.); Truth in Lending Act, Equal Credit Opportunity Act, Electronic Fund Transfer Act",
+    "State money transmitter licensing statutes (varies by state); 18 U.S.C. \u00a71960; N.Y. Comp. Codes R. & Regs. tit. 23, Part 200 (BitLicense, as an example)",
+    "Securities Act of 1933; Securities Exchange Act of 1934; Investment Advisers Act of 1940",
+    "Uniform Commercial Code Article 4A (as adopted by state law)",
+    "Internal Revenue Code; Foreign Account Tax Compliance Act, 26 U.S.C. \u00a71471 et seq.",
+    "Summary chapter - see the statute-specific chapters above for sources"
+  ],
+  "outputs": {
+    "US_BANKING_COMPLIANCE_BIBLE.pdf": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\us-compliance-bible\\2026-09-11\\US_BANKING_COMPLIANCE_BIBLE.pdf",
+      "sha256": "429eeb9fbba1935d8af64f96a58399085d3b37f88b7d2de71e303ec99b736302",
+      "bytes": 1111307
+    },
+    "US_BANKING_COMPLIANCE_BIBLE.md": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\us-compliance-bible\\2026-09-11\\US_BANKING_COMPLIANCE_BIBLE.md",
+      "sha256": "c3de3ae1726a9b9b69a66e19ed9eedd184c1c67ff1dca1969aafc918ec1df4f0",
+      "bytes": 21505
+    }
+  }
+}
