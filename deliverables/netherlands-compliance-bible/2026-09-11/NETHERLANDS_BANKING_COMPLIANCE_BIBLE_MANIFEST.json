@@ -1,0 +1,31 @@
+{
+  "eventType": "netherlands_compliance_bible.local_build",
+  "correlationId": "ebe593de-e43f-47ee-b4fb-6c88ffdb4e65",
+  "causationId": "owner-netherlands-banking-compliance-bible-20260911",
+  "timestampUtc": "2026-09-11T16:06:47.641737+00:00",
+  "status": "COMPLETE DISCUSSION DRAFT / NOT LEGAL ADVICE / NO NAMED DUTCH BANK RELATIONSHIP",
+  "chapters": 8,
+  "pages": 16,
+  "statutes": [
+    "Wet op het financieel toezicht (Wft, Financial Supervision Act); Regulation (EU) No 1024/2013 (SSM Regulation)",
+    "Wet op het financieel toezicht (Wft)",
+    "Wet ter voorkoming van witwassen en financieren van terrorisme (Wwft)",
+    "Wft (PSD2 implementation); Regulation (EU) 2023/1114 (MiCA), as implemented in the Netherlands",
+    "Regulation (EU) 2016/679 (GDPR); Uitvoeringswet Algemene Verordening Gegevensbescherming (UAVG)",
+    "Burgerlijk Wetboek, Boek 2 (Dutch Civil Code, Book 2)",
+    "Wet op de vennootschapsbelasting 1969; Wet op de dividendbelasting 1965",
+    "Summary chapter - see the statute-specific chapters above, and the EU Banking & Financial Compliance Bible, for sources"
+  ],
+  "outputs": {
+    "NETHERLANDS_BANKING_COMPLIANCE_BIBLE.pdf": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\netherlands-compliance-bible\\2026-09-11\\NETHERLANDS_BANKING_COMPLIANCE_BIBLE.pdf",
+      "sha256": "03a096c0897fe4d717ce719c498cbbdd60a36292cd549f5b6a84d98039b27b41",
+      "bytes": 1083169
+    },
+    "NETHERLANDS_BANKING_COMPLIANCE_BIBLE.md": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\netherlands-compliance-bible\\2026-09-11\\NETHERLANDS_BANKING_COMPLIANCE_BIBLE.md",
+      "sha256": "be4aef92a0d19a7137ec67362b4361ba774f2ef148eeaac31eafe655ca563c01",
+      "bytes": 9853
+    }
+  }
+}
