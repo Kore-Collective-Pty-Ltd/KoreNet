@@ -1037,7 +1037,10 @@ async function saveInstrument() {
       closeEditModal();
       loadRegistry();
     } else {
-      alert('Save failed: ' + (result.error || 'Unknown error'));
+      var missing = result.missing || Object.keys(result.validationResults || {}).filter(function(key) { return result.validationResults[key] === false; });
+      alert([result.message || result.error || 'Save could not be completed. Please retry or contact support.',
+        missing.length ? 'Requirements: ' + missing.join(', ') : '',
+        result.correlationId ? 'Correlation ID: ' + result.correlationId : ''].filter(Boolean).join('; '));
     }
   } catch(err) {
     alert('Save failed: ' + err.message);
