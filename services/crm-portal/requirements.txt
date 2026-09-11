@@ -11,3 +11,4 @@ PyJWT[crypto]>=2.8.0
 cryptography>=41.0
 fpdf2>=2.7.6
 azure-servicebus>=7.11.0
+azure-identity>=1.15.0
