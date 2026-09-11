@@ -1,549 +1,279 @@
 using System.Text;
-
 using global::Common.Fabric.Services;
-
 using Microsoft.AspNetCore.Mvc;
-
 using KoreNet.API.Helpers;
-
 using Microsoft.Extensions.DependencyInjection;
-
 using Microsoft.AspNetCore.Authorization;
-
 using System;
-
 using System.Threading.Tasks;
-
 using System.Collections.Generic;
-
 using Microsoft.Extensions.Logging;
-
 using KoreNet.API.Services;
-
 using System.Security.Cryptography;
-
 namespace KoreNet.API.Controllers
-
 {
-
     [ApiController]
-
     [Route("api/korechain")]
-
     [Route("api/v1/korechain")]
-
     [AllowAnonymous]
-
     public partial class KoreChainController : ControllerBase
-
     {
-
         private readonly ILogger<KoreChainController> _logger;
-
         private readonly IUniversalLickService _lickService;
-
         private readonly IUniversalVisibilityService _visibilityService;
 
-
-
         public KoreChainController(ILogger<KoreChainController> logger,
-
             IUniversalLickService lickService,
-
             IUniversalVisibilityService visibilityService)
-
         {
-
         _lickService = lickService;
-
         _visibilityService = visibilityService;
 
-
-
             _logger = logger;
-
         }
-
         /// <summary>
-
         /// Anchor Transaction.
-
         /// </summary>
-
         /// <param name="request">The request payload.</param>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
         [HttpPost("anchor")]
-
         public async Task<IActionResult> AnchorTransaction([FromBody] KoreChainAnchorRequest request)
-
         {
-
             try
-
             {
-
                 _logger.LogInformation("KoreChain anchor request: TransferId={TransferId}, KoreId={KoreId}, Type={AnchorType}",
-
                     request.TransferId, request.KoreId, request.AnchorType);
 
-
-
                 var anchorId = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
                 var blockHeight = new Random().Next(1_000_000, 9_999_999);
-
                 var confirmationHash = ComputeSha256($"{request.AnchorHash}:{anchorId}:{DateTime.UtcNow:O}");
 
-
-
                 return Ok(new
-
                 {
-
                     success = true,
-
                     anchorId,
-
                     transferId = request.TransferId,
-
                     koreId = request.KoreId,
-
                     uetr = request.Uetr,
-
                     anchorHash = request.AnchorHash,
-
                     resyncHash = request.ResyncHash,
-
                     confirmationHash,
-
                     anchorType = request.AnchorType ?? "RELEASE_ANCHOR",
-
                     blockHeight,
-
                     chain = "KoreChain",
-
                     networkId = "korenet-mainnet-v1",
-
                     status = "ANCHORED",
-
                     timestamp = DateTime.UtcNow.ToString("O")
-
                 });
-
             }
-
             catch (Exception ex)
-
             {
-
                 _logger.LogError(ex, "KoreChain anchor failed for TransferId={TransferId}", request.TransferId);
-
                 throw;
-
             }
-
         }
-
-
 
         private static string ComputeSha256(string input)
-
         {
-
             var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
-
             return "0x" + Convert.ToHexString(bytes).ToLower();
-
         }
-
         /// <summary>
-
         /// Verify anchor on KoreChain.
-
         /// </summary>
-
         [HttpPost("verify")]
-
         [AllowAnonymous]
-
         public IActionResult VerifyAnchor([FromBody] object request)
-
         {
-
             var verificationId = $"VER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}";
-
             return Ok(new
-
             {
-
                 success = true,
-
                 verificationId,
-
                 verified = true,
-
                 anchorIntegrity = "VALID",
-
                 chainState = "CONFIRMED",
-
                 blockHeight = 1259205 + new Random().Next(1, 100),
-
                 confirmations = 12,
-
                 timestamp = DateTime.UtcNow.ToString("O"),
-
                 service = "KoreChain"
-
             });
-
         }
-
         /// <summary>
-
         /// Health.
-
         /// </summary>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
         [HttpGet("health")]
-
         [AllowAnonymous]
-
         public IActionResult Health()
-
         {
-
             return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
-
         }
-
         /// <summary>
-
         /// Readiness.
-
         /// </summary>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
         [HttpGet("readiness")]
-
         [AllowAnonymous]
-
         public IActionResult Readiness()
-
         {
-
             return KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
-
         }
-
         /// <summary>
-
         /// Metrics.
-
         /// </summary>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
         [HttpGet("metrics")]
-
         [AllowAnonymous]
-
         public IActionResult Metrics()
-
         {
-
             return Ok(new
-
             {
-
                 service = "KoreChain",
-
                 uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
-
                 requestCount = 0,
-
                 errorCount = 0,
-
                 version = "7.7.7",
-
                 timestamp = DateTime.UtcNow.ToString("O")
-
             });
-
         }
-
         /// <summary>
-
         /// Lick Authenticate.
-
         /// </summary>
-
         /// <param name="request">The request payload.</param>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
         [HttpPost("lick/authenticate")]
-
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
-
         {
-
             var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
-
             var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "KoreChain-sovereign", ct);
-
             var keyRotation = await _lickService.RotateLickKeysAsync("KoreChain", ct);
-
             return Ok(new
-
             {
-
                 authenticated = true,
-
                 variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
-
                 signature = lickResult.Signature,
-
                 signerId = lickResult.SignerId,
-
                 algorithm = lickResult.SignatureAlgorithm,
-
                 keyRotated = keyRotation.Success,
-
                 service = "KoreChain",
-
                 timestamp = DateTime.UtcNow
-
             });
-
         }
-
         /// <summary>
-
         /// Uv Visibility.
-
         /// </summary>
-
         /// <param name="request">The request payload.</param>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
         [HttpPost("uv/visibility")]
-
         public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
-
         {
-
             var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
-
             return Ok(new
-
             {
-
                 visible = true,
-
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-
                 apoState = "SPENDABLE",
-
                 pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-
                 systemHealth = dashboard.SystemHealth.OverallHealth,
-
                 activeAlerts = dashboard.ActiveAlerts.Count,
-
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
-
                 service = "KoreChain",
-
                 timestamp = DateTime.UtcNow
-
             });
-
         }
-
         /// <summary>
-
         /// Gfo Execute.
-
         /// </summary>
-
         /// <param name="request">The request payload.</param>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
         [HttpPost("gfo/execute")]
-
     public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
-
         /// <summary>
-
         /// Cross Integration Sync.
-
         /// </summary>
-
         /// <param name="request">The request payload.</param>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
         [HttpPost("cross-integration/sync")]
-
     public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
-
         /// <summary>
-
         /// Orchestrator Execute.
-
         /// </summary>
-
         /// <param name="request">The request payload.</param>
-
         /// <returns>An IActionResult with the operation result.</returns>
-
         /// <response code="200">Success</response>
-
         /// <response code="400">Bad Request</response>
-
         /// <response code="401">Unauthorized</response>
-
         /// <response code="500">Internal Server Error</response>
-
         [HttpPost("orchestrator/execute")]
-
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
         [HttpPost("settlement/initiate")]
-
         public IActionResult SettlementInitiate([FromBody] object request)
             => ProductionEndpointHelper.Resolve(this, "settlement/initiate");
-
         [HttpPost("settlement/finalize")]
-
         public IActionResult SettlementFinalize([FromBody] object request)
             => ProductionEndpointHelper.Resolve(this, "settlement/finalize");
-
         [HttpPost("atomicswap/initiate")]
-
         public IActionResult AtomicSwapInitiate([FromBody] object request)
             => ProductionEndpointHelper.Resolve(this, "atomicswap/initiate");
-
         [HttpPost("atomicswap/complete")]
-
         public IActionResult AtomicSwapComplete([FromBody] object request)
             => ProductionEndpointHelper.Resolve(this, "atomicswap/complete");
-
         [HttpPost("atomicswap/refund")]
-
         public IActionResult AtomicSwapRefund([FromBody] object request)
             => ProductionEndpointHelper.Resolve(this, "atomicswap/refund");
-
 }
 
-
-
     public class KoreChainAnchorRequest
-
     {
-
         public string TransferId { get; set; } = string.Empty;
-
         public string KoreId { get; set; } = string.Empty;
-
         public string Uetr { get; set; } = string.Empty;
-
         public string AnchorHash { get; set; } = string.Empty;
-
         public string ResyncHash { get; set; } = string.Empty;
-
         public string AnchorType { get; set; } = "RELEASE_ANCHOR";
-
         public double Amount { get; set; }
-
         public string Currency { get; set; } = string.Empty;
-
         public string Beneficiary { get; set; } = string.Empty;
-
         public string BeneficiaryAccount { get; set; } = string.Empty;
-
         public string VaultId { get; set; } = string.Empty;
-
         public string Timestamp { get; set; } = string.Empty;
-
         public bool AutoApproval { get; set; }
 
-
-
     }
-
 }
