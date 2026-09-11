@@ -70,5 +70,35 @@ recovery plan. Software rollback does not reverse external financial effects.
 - Consumer integrations, LICK/chain-anchor receipts, typed ownership mapping,
   ledger-query isolation and the attached mirror-token acceptance requirements
   remain incomplete. This release proposal does not describe them as complete.
-- Draft PR verification was performed in the shared working tree; clean-main CI
-  verification must pass before promotion.
+- Dedicated foundation verification run `34656605317` passed on source
+  `361da481a0aef31b05521a45c43fc4fbbcc5c94c`: 33 passed, 0 failed, 0 skipped.
+  PR #7258 merged this verified repair as `8c6ce13913659285ef6b73bb16a55d7a38fa7252`.
+  This verifies the foundation test suite, not a built or deployed production image.
+
+## Migration Core Preparation (2026-09-12)
+
+[Migration core](../../Scripts/migrations/koreid_foundation_migration.py) implements
+fixed-file SHA-256 validation, strict target/tenant/intent parameters, side-effect-free
+dry-run, an advisory transaction lock, snapshot-receipt identity checks, a second
+authorization check immediately before DDL, schema/trigger postconditions, and a
+transactional `koreid.foundation_migration_receipts` record. It does not expose a
+standalone command or production connection implementation.
+
+The future reviewed executor adapter must provide real `authorize`, `connect` and
+`snapshot` functions. `authorize` must validate the signed approval, exact phrase,
+scope and immediate PNR result and return literal `True`; `connect` must bind the
+approved host/database with configured credentials; `snapshot` must generate and
+verify the recoverable artifact it attests. This dependency boundary is deliberately
+not wired to permissive defaults. No runtime registration has been added.
+
+[Focused tests](../../tests/scripts/test_koreid_foundation_migration.py): 23 passed
+with a disposable loopback PostgreSQL 16 database, including actual DDL rollback
+and receipt persistence. Authorization/snapshot callbacks were test doubles, not
+live approval or backup evidence. Tests otherwise skip the database case unless
+`KOREID_MIGRATION_LOCAL_TEST_DSN` selects the isolated `koreid_migration_test`
+database on `127.0.0.1`. The fixture was removed after testing.
+
+Live preparation remains blocked: `bob_prepareFleetPromotion` returned HTTP 404
+on version discovery, and the live catalog still lacks foundation-specific build,
+migration and rollout registrations. The infrastructure error was published with
+correlation ID `4ae8e79d-cf28-443a-a7c6-180fb259d49d`. No production mutation occurred.
