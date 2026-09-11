@@ -186,6 +186,7 @@ describe('Sentinel worker credential bindings', () => {
     expect(index).toContain('await dispatchSentinelRecoveryRunbook(corrId, runbookId, parameters)');
     expect(index).toContain("detail.stage === 'CREDENTIAL_AUTHENTICATION' ? 'korenet-vault-errors' : 'korenet-infrastructure-errors'");
     expect(fs.readFileSync(path.join(__dirname, '../Dockerfile'), 'utf8')).toContain('COPY config/runbooks/RB-SENTINEL-RECOVERY-001.yaml ./config/runbooks/RB-SENTINEL-RECOVERY-001.yaml');
+    expect(fs.readFileSync(path.resolve(__dirname, '../../../Scripts/deploy/stage-runbook-executor-context.ps1'), 'utf8')).toContain('Copy-RepoPath "config/runbooks/RB-SENTINEL-RECOVERY-001.yaml"');
     const contract = fs.readFileSync(path.resolve(__dirname, '../../../config/runbooks/RB-SENTINEL-RECOVERY-001.yaml'), 'utf8');
     expect(contract).toContain('approvalEnvelopeRequired: true');
     expect(contract).toContain('pnrPreflightRequired: true');
