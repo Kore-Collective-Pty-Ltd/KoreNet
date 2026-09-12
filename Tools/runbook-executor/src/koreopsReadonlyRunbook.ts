@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import type { NcdPortalCommandResult, NcdPortalRolloutResult } from './ncdPortalRolloutRunbook';
@@ -57,8 +58,18 @@ type Template = z.infer<typeof templateSchema>;
 type Operation = { op: 'test' | 'add' | 'remove'; path: string; value?: unknown };
 const mcpProbe = { httpGet: { path: '/readyz', port: 'health', scheme: 'HTTP' }, initialDelaySeconds: 10,
   periodSeconds: 15, timeoutSeconds: 12, failureThreshold: 3, successThreshold: 1 };
+export function koreopsConnectionArgs(
+  environment: NodeJS.ProcessEnv = process.env,
+  readNamespace: () => string = () => readFileSync('/var/run/secrets/kubernetes.io/serviceaccount/namespace', 'utf8'),
+): string[] {
+  if (!environment['KUBERNETES_SERVICE_HOST'] && !environment['KUBERNETES_SERVICE_PORT'])
+    return ['--context', 'akskoreneet'];
+  if (!environment['KUBERNETES_SERVICE_HOST'] || !environment['KUBERNETES_SERVICE_PORT'] || readNamespace().trim() !== namespace)
+    throw new Error('Invalid KoreOps executor pod environment');
+  return ['--kubeconfig=/dev/null'];
+}
 const defaultRunner: KoreopsReadonlyKubectlRunner = (args, input) => {
-  const result = spawnSync('kubectl', args, {
+  const result = spawnSync('kubectl', [...koreopsConnectionArgs(), ...args.slice(2)], {
     input, encoding: 'utf8', timeout: args.includes('rollout') ? 330_000 : 60_000, maxBuffer: 4 * 1024 * 1024,
   });
   return { status: result.error ? null : result.status, stdout: String(result.stdout ?? ''), stderr: '' };
