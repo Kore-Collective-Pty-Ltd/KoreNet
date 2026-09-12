@@ -73,7 +73,7 @@ const operationalForms = (() => {
     const heading = element('h2', 'Find ' + field.label.toLowerCase());
     heading.id = 'op-lookup-title'; dialog.setAttribute('aria-labelledby', heading.id);
     const header = element('div', undefined, 'op-lookup-header');
-    const close = commandButton('Close', 'fa-xmark', () => dialog.close());
+    const close = commandButton('Close', 'fa-xmark', closeLookup);
     header.append(heading, close);
     const sourceLabel = element('label', 'Search source'); sourceLabel.htmlFor = 'op-lookup-source';
     const source = element('select'); source.id = 'op-lookup-source';
@@ -91,6 +91,16 @@ const operationalForms = (() => {
     dialog.append(header, sourceLabel, source, queryLabel, query, status, results);
     let revision = 0;
     let debounce;
+    let cleanedUp = false;
+    function cleanupLookup() {
+      if (cleanedUp) return;
+      cleanedUp = true; ++revision; clearTimeout(debounce); dialog.remove();
+      if (trigger?.isConnected) trigger.focus(); else if (input.isConnected) input.focus();
+    }
+    function closeLookup() {
+      if (dialog.open) dialog.close();
+      cleanupLookup();
+    }
     const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     async function search() {
       const current = ++revision; const term = query.value.trim(); const selectedSource = source.value;
@@ -122,7 +132,7 @@ const operationalForms = (() => {
           button.append(element('strong', record.label), element('small', record.id), element('small', record.source));
           button.addEventListener('click', () => {
             if (input.disabled || !input.isConnected || draft.receipt || busy) return;
-            input.value = record.id; input.dispatchEvent(new Event('input', {bubbles:true})); dialog.close();
+            input.value = record.id; input.dispatchEvent(new Event('input', {bubbles:true})); closeLookup();
           });
           results.append(button);
         });
@@ -133,8 +143,9 @@ const operationalForms = (() => {
     query.addEventListener('input', () => { ++revision; clearTimeout(debounce); results.replaceChildren(); status.textContent = 'Searching...'; debounce = setTimeout(search, 250); });
     source.addEventListener('change', () => { clearTimeout(debounce); search(); });
     query.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); clearTimeout(debounce); search(); } });
-    dialog.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); dialog.close(); } });
-    dialog.addEventListener('close', () => { ++revision; clearTimeout(debounce); dialog.remove(); if (trigger?.isConnected) trigger.focus(); else if (input.isConnected) input.focus(); });
+    dialog.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeLookup(); } });
+    dialog.addEventListener('cancel', event => { event.preventDefault(); closeLookup(); });
+    dialog.addEventListener('close', cleanupLookup);
     document.body.append(dialog); dialog.showModal(); query.focus(); search();
   }
   function form() {
