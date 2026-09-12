@@ -96,8 +96,9 @@ test('binds all portal runbooks to the common dispatcher and infrastructure erro
       '      || runbookId === KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID',
   );
   expect(source).toContain(
-    'dispatchPortalDeploymentRolloutRunbook(corrId, runbookId, parameters)',
+    'await dispatchPortalDeploymentRolloutRunbookAsync(corrId, runbookId, parameters)',
   );
+  expect(source).not.toContain('dispatchPortalDeploymentRolloutRunbook(corrId, runbookId, parameters)');
   expect(source).toContain("event: 'RUNBOOK_EXECUTION_FAILED'");
   expect(source).toContain("'korenet-infrastructure-errors'");
 });
