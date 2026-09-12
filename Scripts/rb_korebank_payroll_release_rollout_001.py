@@ -441,10 +441,27 @@ def rollout(
                 )
             if probe(target.host) >= 500:
                 raise RunbookError(f"public route failed after rollout: {target.host}")
-    except Exception:
+    except Exception as rollout_error:
+        recovery_errors: list[str] = []
         for target in reversed(changed):
-            set_image(runner, target, rollback[target.key], dry_run=False)
-            wait_rollout(runner, target)
+            try:
+                set_image(runner, target, rollback[target.key], dry_run=False)
+                wait_rollout(runner, target)
+                restored = deployment(runner, target)
+                require_fully_ready(restored, target)
+                if deployment_image(restored, target) != rollback[target.key]:
+                    raise RunbookError("restored deployment image mismatch")
+                if not ready_pod_attests(runner, target, rollback[target.key]):
+                    raise RunbookError("restored image is not attested by the complete owned Ready pod set")
+                if probe(target.host) >= 500:
+                    raise RunbookError("public route failed after rollback")
+            except Exception as recovery_error:
+                recovery_errors.append(f"{target.key}: {recovery_error}")
+        if recovery_errors:
+            raise RunbookError(
+                f"rollout failed: {rollout_error}; rollback incomplete: "
+                + "; ".join(recovery_errors)
+            ) from rollout_error
         raise
     return {"mode": "EXECUTE", "evidence": evidence}
 

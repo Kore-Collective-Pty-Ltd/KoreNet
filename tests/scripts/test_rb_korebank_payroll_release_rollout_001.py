@@ -343,15 +343,25 @@ def test_no_op_rejects_deployment_image_mismatch() -> None:
         )
 
 
-def test_execute_rolls_back_changed_targets_in_reverse_order() -> None:
+@pytest.mark.parametrize("recovery_failure", [None, "set", "wait", "digest", "http"])
+def test_execute_rolls_back_changed_targets_in_reverse_order(recovery_failure) -> None:
     value = parameters()
     images, rollback = module.validate_parameters(value)
     current = dict(rollback)
     set_calls: list[tuple[str, str]] = []
+    recovering = False
 
     def stateful_runner(args: list[str]) -> subprocess.CompletedProcess[str]:
+        nonlocal recovering
         if "get" in args:
-            return fake_runner_factory(current)(args)
+            result = fake_runner_factory(current)(args)
+            if recovering and recovery_failure == "digest" and "pods" in args and "app=banking-portal" in args:
+                document = json.loads(result.stdout)
+                document["items"][0]["status"]["containerStatuses"][0]["imageID"] = images["korebank"]
+                return completed(args, json.dumps(document))
+            return result
+        if recovering and recovery_failure == "wait" and "rollout" in args and "deployment/banking-portal" in args:
+            return subprocess.CompletedProcess(args, 1, stdout="", stderr="rollback wait failed")
         if "set" in args and "image" in args:
             deployment_name = next(
                 part.split("/", 1)[1] for part in args if part.startswith("deployment/")
@@ -364,19 +374,25 @@ def test_execute_rolls_back_changed_targets_in_reverse_order() -> None:
                 item for item in module.TARGETS if item.deployment == deployment_name
             )
             if "--dry-run=server" not in args:
-                current[target.key] = image
                 set_calls.append((target.key, image))
+                if image == rollback[target.key]:
+                    recovering = True
+                    if recovery_failure == "set" and target.key == "korebank":
+                        return subprocess.CompletedProcess(args, 1, stdout="", stderr="rollback set failed")
+                current[target.key] = image
             return completed(args, "deployment.apps/validated")
         return completed(args, "deployment.apps/validated")
 
     probes = 0
 
-    def fail_second_rollout_probe(_: str) -> int:
+    def fail_second_rollout_probe(host: str) -> int:
         nonlocal probes
         probes += 1
+        if recovering and recovery_failure == "http" and host == "korebank.korenet.cloud":
+            return 500
         return 500 if probes == len(module.TARGETS) + 2 else 200
 
-    with pytest.raises(module.RunbookError, match="public route failed"):
+    with pytest.raises(module.RunbookError, match="public route failed") as raised:
         module.rollout(
             images,
             rollback,
@@ -384,6 +400,12 @@ def test_execute_rolls_back_changed_targets_in_reverse_order() -> None:
             runner=stateful_runner,
             probe=fail_second_rollout_probe,
         )
+
+    if recovery_failure:
+        assert "rollback incomplete: korebank:" in str(raised.value)
+        assert raised.value.__cause__ is not None
+    else:
+        assert "rollback incomplete" not in str(raised.value)
 
     assert set_calls == [
         ("kcm1", images["kcm1"]),
