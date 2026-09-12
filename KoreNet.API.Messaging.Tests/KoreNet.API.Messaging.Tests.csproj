@@ -28,6 +28,13 @@
   <ItemGroup>
     <Compile Include="..\Common.Fabric\Messaging\ServiceBusClientFactory.cs" Link="ServiceBusClientFactory.cs" />
     <Compile Include="..\Common.Fabric\Configuration\AzureServiceBusManagedPolicy.cs" Link="AzureServiceBusManagedPolicy.cs" />
+    <Compile Include="..\src\KoreNet.Messaging\ServiceBus\ServiceBusAuthenticationConfiguration.cs" Link="ServiceBusAuthenticationConfiguration.cs" />
+    <Compile Include="..\src\KoreNet.Messaging\ServiceBus\ServiceBusEventBus.cs" Link="ServiceBusEventBus.cs" />
+    <Compile Include="..\src\KoreNet.Messaging\Abstractions\IEventPublisher.cs" Link="IEventPublisher.cs" />
+    <Compile Include="..\src\KoreNet.Messaging\Abstractions\IMessageSerializer.cs" Link="IMessageSerializer.cs" />
+    <Compile Include="..\src\KoreNet.Messaging\Abstractions\IMessageEncryptor.cs" Link="IMessageEncryptor.cs" />
+    <Compile Include="..\src\KoreNet.Messaging\Models\KoreNetEvent.cs" Link="KoreNetEvent.cs" />
+    <Compile Include="..\src\KoreNet.Messaging\JsonMessageSerializer.cs" Link="JsonMessageSerializer.cs" />
   </ItemGroup>
 
 </Project>
