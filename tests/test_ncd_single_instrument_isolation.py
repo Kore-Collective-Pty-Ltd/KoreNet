@@ -1,9 +1,15 @@
 from __future__ import annotations
 
+import ast
+import hashlib
+import logging
 import sys
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
+from flask import Flask, g, jsonify, redirect, request
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -11,6 +17,7 @@ sys.path.insert(0, str(ROOT / "services" / "ncd-portal"))
 
 from ncd_update_guard import (  # noqa: E402
     ProtectedAssetBoundaryViolation,
+    save_failure_contract,
     validate_instrument_registration,
     validate_single_instrument_transition,
 )
@@ -27,6 +34,82 @@ def _us_record(ncd_id: str = "NCD-1", kore_id: str = "KORE-1") -> dict:
         "include_euroclear": False,
         "status": "ACTIVE",
     }
+
+
+def test_save_failure_exposes_only_failed_requirements() -> None:
+    result = save_failure_contract(
+        {"validationResults": {"fundsEvidenceLinked": False, "euroclearVerification": False,
+                               "crossRecordImpactDetected": False, "cinsRequired": False}},
+        "NCD-TEST", 409,
+    )
+    assert result["missing"] == ["Euroclear Verification", "Funding Evidence"]
+    assert result["message"] == "Validation failed"
+    assert result["correlationId"] == "NCD-TEST"
+    assert result["code"] == "NCD-VAL-001"
+
+
+def test_save_failure_sanitizes_database_exceptions() -> None:
+    result = save_failure_contract({"error": "database password=secret", "validationResults": {"reason": "private"}}, "NCD-TEST", 500)
+    assert "secret" not in str(result)
+    assert "private" not in str(result)
+    assert result["code"] == "NCD-SAVE-001"
+
+
+def test_save_failure_uses_blocking_checks_not_waived_identifier_checks() -> None:
+    result = save_failure_contract(
+        {"validationResults": {"cusipMatchesIsin": False, "fundsEvidenceLinked": False,
+                               "failedChecks": ["fundsEvidenceLinked"]}},
+        "NCD-TEST", 409,
+    )
+    assert result["missing"] == ["Funding Evidence"]
+
+
+@pytest.mark.parametrize("validation", [None, [], "invalid"])
+def test_save_failure_handles_malformed_validation(validation) -> None:
+    result = save_failure_contract({"validationResults": validation}, "NCD-TEST", 409)
+    assert result["validationResults"] == {}
+    assert result["missing"] == []
+
+
+@pytest.mark.parametrize("status_code", [200, 409, 500, 302])
+def test_save_response_hook_preserves_redirects_and_emits_sanitized_events(status_code):
+    import json
+
+    tree = ast.parse((ROOT / "services/ncd-portal/app.py").read_text(encoding="utf-8-sig"))
+    function = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
+                    and node.name == "normalize_ncd_save_response")
+    function.decorator_list = []
+    events = []
+    audits = []
+    namespace = {
+        "request": request, "g": g, "uuid": uuid, "json": json,
+        "datetime": datetime, "timezone": timezone, "logging": logging,
+        "_hashlib": hashlib, "save_failure_contract": save_failure_contract,
+        "_authenticated_actor": lambda: "test-actor",
+        "_audit_log": lambda *args: audits.append(args),
+        "_publish_event": lambda *args: events.append(args),
+    }
+    exec(compile(ast.Module(body=[function], type_ignores=[]), "ncd-save-response", "exec"), namespace)
+    application = Flask(__name__)
+    application.add_url_rule("/test/<ncd_id>", endpoint="api_update_instrument",
+                             view_func=lambda ncd_id: "", methods=["PUT"])
+    with application.test_request_context("/test/TEST-NCD", method="PUT", json={"notes": "private value"}):
+        g.request_id = "NCD-TEST"
+        response = redirect("/auth/login") if status_code == 302 else jsonify(
+            success=status_code == 200, error="database password=private" if status_code == 500 else "Rejected"
+        )
+        response.status_code = status_code
+        normalized = namespace["normalize_ncd_save_response"](response)
+        assert normalized.status_code == status_code
+        assert normalized.headers["X-Correlation-ID"] == "NCD-TEST"
+        if status_code == 302:
+            assert normalized.headers["Location"] == "/auth/login"
+            assert not events and not audits
+        else:
+            assert normalized.get_json()["status"] == ("SUCCESS" if status_code == 200 else "BLOCKED")
+            assert len(events) == len(audits) == 1
+            assert "private" not in str(events)
+            assert events[0][1]["payload"] == {"notes": "[REDACTED]"}
 
 
 def _euroclear_record() -> dict:
