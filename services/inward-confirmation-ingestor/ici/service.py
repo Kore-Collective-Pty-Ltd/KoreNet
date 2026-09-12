@@ -17,6 +17,7 @@ from .parsers import (
     ParseError,
     parse_bank_api_statement,
     parse_camt029,
+    parse_camt052,
     parse_camt053,
     parse_camt054,
     parse_camt056,
@@ -51,6 +52,7 @@ _STATEMENT_PARSERS = {
     AckSource.MT940: parse_mt940,
     AckSource.MT942: parse_mt942,
     AckSource.MT950: parse_mt950,
+    AckSource.CAMT_052: parse_camt052,
     AckSource.CAMT_053: parse_camt053,
     AckSource.BANK_API: parse_bank_api_statement,
 }
