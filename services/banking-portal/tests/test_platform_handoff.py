@@ -113,7 +113,9 @@ def test_configured_contract_path_is_used(tmp_path: Path) -> None:
 def test_portal_exposes_authenticated_handoff_panel_and_api() -> None:
     source = (Path(__file__).resolve().parents[1] / "app.py").read_text(encoding="utf-8")
 
-    assert 'href="/platform-readiness"' in source
+    navigation = (Path(__file__).resolve().parents[1] / "banking_navigation.py").read_text(encoding="utf-8")
+    assert 'Destination("System", "System", "/platform-readiness", "platform_readiness")' in navigation
+    assert '"api_platform_handoff": "System"' in navigation
     assert '@app.route("/platform-readiness")\n@require_auth' in source
     assert '@app.route("/api/v1/platform-handoff")\n@require_auth' in source
     assert '"platform-handoff.read"' in source
