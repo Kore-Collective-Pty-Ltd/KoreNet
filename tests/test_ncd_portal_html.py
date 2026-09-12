@@ -26,6 +26,32 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 NCD_PORTAL_DIR = os.path.join(REPO_ROOT, "services", "ncd-portal")
 
 
+def test_korenation_branding_uses_packaged_crest_and_preserves_evidence_boundary():
+    from flask import Flask, send_file
+
+    with open(os.path.join(NCD_PORTAL_DIR, "app.py"), encoding="utf-8-sig") as handle:
+        tree = ast.parse(handle.read())
+    assignment = next(item for item in tree.body if isinstance(item, ast.Assign)
+                      and any(isinstance(target, ast.Name) and target.id == "PORTAL_HTML" for target in item.targets))
+    html = ast.literal_eval(assignment.value)
+    assert "<title>KoreNation | NCD Issuance Portal</title>" in html
+    assert "<h1>KoreNation</h1>" in html
+    assert "KoreNation -- NCD Issuance Portal -- Powered by KoreNet" in html
+    assert "Production Grade -- No Simulations or Placeholders" not in html
+    assert 'alt="KoreNation crest"' in html
+    assert ">100%</div>" not in html
+    assert "Not verified" in html
+    app = Flask(__name__)
+    function = next(item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name == "korenation_brand_crest")
+    namespace = {"app": app, "send_file": send_file,
+                 "CREST_PATH": os.path.join(NCD_PORTAL_DIR, "assets", "korenation_crest.png")}
+    exec(compile(ast.Module(body=[function], type_ignores=[]), "ncd-branding", "exec"), namespace)
+    response = app.test_client().get("/branding/korenation-crest.png")
+    assert response.status_code == 200
+    assert response.mimetype == "image/png"
+    assert response.data.startswith(b"\x89PNG\r\n\x1a\n")
+
+
 def test_ncd_workflow_builds_only_confirmed_immutable_source():
     import yaml
 
