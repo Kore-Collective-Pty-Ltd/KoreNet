@@ -307,16 +307,7 @@ namespace KoreNet.API.Controllers
                                     ELSE NULL END AS expiry,
                                'CardRecords' AS source
                         FROM "CardRecords" cr
-                        WHERE @email <> ''
-                          AND (
-                              lower(COALESCE(cr."CardholderEmail", '')) = @email
-                              OR lower(COALESCE(cr."CardholderEmail", '')) = replace(@email, '@korenet.cloud', '@korecollective.co.za')
-                              OR lower(COALESCE(cr."CardholderEmail", '')) = replace(@email, '@korecollective.co.za', '@korenet.cloud')
-                              OR (
-                                  lower(COALESCE(cr."CardholderName", '')) <> ''
-                                  AND lower(COALESCE(cr."CardholderName", '')) LIKE '%' || split_part(@email, '@', 1) || '%'
-                              )
-                          )
+                        WHERE @email <> '' AND lower(COALESCE(cr."CardholderEmail", '')) = @email
                     ) cards
                     ORDER BY
                         CASE WHEN lower(network) LIKE '%koreone%' THEN 0
