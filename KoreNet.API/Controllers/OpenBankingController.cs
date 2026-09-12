@@ -439,7 +439,6 @@ namespace KoreNet.API.Controllers
         /// Get all nostro accounts configured in the system
         /// </summary>
         [HttpGet("nostro/accounts")]
-        [AllowAnonymous]
         public IActionResult GetAllNostroAccounts()
         {
             try
