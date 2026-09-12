@@ -175,6 +175,7 @@ import { KORS_ROUTING_REPAIR_RUNBOOK_ID, dispatchKorsRoutingRepairRunbook } from
 import { CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID, dispatchClusterWorkloadRepairRunbook } from './clusterWorkloadRepairRunbook';
 import { QUEST_KOREBRIDGE_REPAIR_RUNBOOK_ID, dispatchQuestKorebridgeRepairRunbook } from './questKorebridgeRepairRunbook';
 import { EVIDENCE_STORAGE_MIGRATION_RUNBOOK_ID, dispatchEvidenceStorageMigrationRunbook } from './evidenceStorageMigrationRunbook';
+import { KOREID_FOUNDATION_MIGRATE_RUNBOOK_ID, dispatchKoreIdFoundationMigration } from './koreIdFoundationMigrationRunbook';
 import { CARDPORTAL_ORPHAN_HPA_RUNBOOK_ID, dispatchCardportalOrphanHpaRunbook } from './cardportalOrphanHpaRunbook';
 import {
   dispatchWildcardTlsRefreshRunbook,
@@ -2815,6 +2816,14 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     title: 'KoreID Registry Migration',
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREID_REGISTRY_MIGRATE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
+    runbookId: KOREID_FOUNDATION_MIGRATE_RUNBOOK_ID,
+    title: 'KoreID Foundation Durable Relationship Migration',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREID_FOUNDATION_MIGRATE', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
   },
@@ -6028,6 +6037,19 @@ function createMcpServer(): McpServer {
               note: 'REFERENCE-DATA only. Targets the MANAGED Azure PostgreSQL via KORENET_PG_CONNECTION_STRING (no in-cluster pod). DRY-RUN unless params carry {"execute": true}; delegates to the reviewed Scripts/migrations/apply-koreid-registry.sh (idempotent, pre-snapshot, verify). Fails closed if the connection string is absent. Confirmation phrase + PNR preflight still apply.',
             },
             {
+              runbookId: KOREID_FOUNDATION_MIGRATE_RUNBOOK_ID,
+              title: 'KoreID Foundation Migration - hash-bound durable relationships and outbox',
+              executable: true,
+              executionPath: 'executor-python-handshake',
+              scriptPath: 'Scripts/migrations/koreid_foundation_runtime.py',
+              requiredParams: ['tenantId', 'expectedHost', 'expectedDatabase', 'migrationHashes', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'HIGH',
+              note: 'Dry-run by default. Two hash-bound migrations, TLS-verified target, retained snapshot, transaction and postconditions. Both authorization steps recheck accepted approval expiry and PNR; all existing executor gates remain mandatory.',
+            },
+            {
               runbookId: KOREID_WORKFORCE_ISSUE_RUNBOOK_ID,
               title: 'KoreID Workforce Issuance — idempotently issue KoreID + chained biometric identity to the canonical roster',
               executable: true,
@@ -8007,6 +8029,14 @@ function createMcpServer(): McpServer {
             `Review script stderr/stdout and one_kore_blueprint evidence.`
         );
       }
+    } else if (runbookId === KOREID_FOUNDATION_MIGRATE_RUNBOOK_ID) {
+      const receipt = await dispatchKoreIdFoundationMigration({
+        correlationId: corrId, confirmationPhrase, parameters, envelope: approvalEnvelope, approval: approvalDecision,
+      });
+      result = { status: 'COMPLETED', runbookId, correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: { status: 'COMPLETED', exitCode: 0, stdoutTail: JSON.stringify(receipt), stderrTail: '' },
+        message: parameters['execute'] === true ? 'KoreID migration committed and verified' : 'KoreID migration plan validated; no mutation' };
     } else if (runbookId === KOREID_REGISTRY_MIGRATE_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_koreid_registry_migrate_001.py'),

@@ -158,6 +158,10 @@ COPY Scripts/rb_corridor_rescore_001.py ./Scripts/rb_corridor_rescore_001.py
 COPY Scripts/rb_golive_remediation_validate_001.py ./Scripts/rb_golive_remediation_validate_001.py
 COPY Scripts/rb_one_kore_blueprint_validate_001.py ./Scripts/rb_one_kore_blueprint_validate_001.py
 COPY Scripts/rb_koreid_registry_migrate_001.py ./Scripts/rb_koreid_registry_migrate_001.py
+COPY Scripts/migrations/koreid_foundation_migration.py ./Scripts/migrations/koreid_foundation_migration.py
+COPY Scripts/migrations/koreid_foundation_runtime.py ./Scripts/migrations/koreid_foundation_runtime.py
+COPY Fabric.Data/Migrations/20260910000100_KoreIdDurableEntanglements.sql ./Fabric.Data/Migrations/20260910000100_KoreIdDurableEntanglements.sql
+COPY Fabric.Data/Migrations/20260910000200_KoreIdEntanglementOutbox.sql ./Fabric.Data/Migrations/20260910000200_KoreIdEntanglementOutbox.sql
 COPY Scripts/rb_koreid_workforce_issue_001.py ./Scripts/rb_koreid_workforce_issue_001.py
 COPY Scripts/rb_onboarding_backfill_purge_001.py ./Scripts/rb_onboarding_backfill_purge_001.py
 COPY Scripts/rb_mcp_fleet_digest_rollout_001.py ./Scripts/rb_mcp_fleet_digest_rollout_001.py
@@ -230,6 +234,14 @@ RUN apt-get -o Acquire::Retries=5 update \
 # Binary wheels exist for cryptography/azure-identity so no build toolchain is
 # required. --break-system-packages is needed on PEP 668 Debian Python.
 RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity cryptography pyyaml psycopg2-binary
+
+RUN mkdir -p /usr/share/postgresql-common/pgdg \
+  && curl --fail --silent --show-error --location https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+  && echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main' > /etc/apt/sources.list.d/pgdg.list \
+  && apt-get -o Acquire::Retries=5 update \
+  && apt-get -o Acquire::Retries=5 install -y --no-install-recommends postgresql-client-16 \
+  && pg_dump --version && pg_restore --version \
+  && rm -rf /var/lib/apt/lists/*
 
 RUN addgroup --system mcpgroup && adduser --system --ingroup mcpgroup mcpuser
 
