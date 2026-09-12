@@ -22,6 +22,7 @@ const parametersSchema = z.object({
   expectedSpecSha256: z.string().regex(/^[a-f0-9]{64}$/),
   timeoutSeconds: z.number().int().min(60).max(600).default(300),
   rollbackOnFailure: z.literal(true),
+  bootstrapReadiness: z.boolean().default(false),
   execute: z.boolean().default(false),
   executionIntentObject: z.object({
     runbookId: z.literal(SENTINEL_RECOVERY_RUNBOOK_ID),
@@ -179,8 +180,18 @@ export async function dispatchSentinelRecoveryRunbook(
     selector(baseline);
     candidate = structuredClone(baseline.spec);
     const containers = candidate.template.spec.containers.filter(item => item.name === definition.container);
-    if (containers.length !== 1 || !containers[0].readinessProbe || Object.keys(containers[0].readinessProbe).length === 0) throw new Error('target container readiness absent');
+    if (containers.length !== 1) throw new Error('target container ambiguous');
     const container = containers[0];
+    if (input.bootstrapReadiness) {
+      if (input.target !== 'korenet-akskoreneet-sentinel-ledger-finality') throw new Error('readiness bootstrap not verified for target');
+      if (container.readinessProbe && Object.keys(container.readinessProbe).length > 0) throw new Error('existing readiness must not be overwritten');
+      container.readinessProbe = {
+        httpGet: { path: '/health', port: 8080, scheme: 'HTTP' },
+        initialDelaySeconds: 10, periodSeconds: 5, timeoutSeconds: 3,
+        successThreshold: 1, failureThreshold: 3,
+      };
+    }
+    if (!container.readinessProbe || Object.keys(container.readinessProbe).length === 0) throw new Error('target container readiness absent');
     const env = container.env ?? [];
     if (new Set(env.map(item => item.name)).size !== env.length) throw new Error('duplicate environment settings');
     const refs = [...GRAPH_KEYS.map(key => ({ name: key, key })), ...BUS_SETTINGS.map(name => ({ name, key: 'SERVICEBUS_CONNECTION_STRING' }))];
