@@ -52,6 +52,59 @@ def test_korenation_branding_uses_packaged_crest_and_preserves_evidence_boundary
     assert response.data.startswith(b"\x89PNG\r\n\x1a\n")
 
 
+@pytest.mark.parametrize("filename", ["app.py", "_portal.js", "_portal_runtime.js"])
+def test_registry_failures_are_unavailable_not_verified_zero(filename):
+        node = shutil.which("node")
+        if not node:
+                pytest.skip("node binary unavailable")
+        with open(os.path.join(NCD_PORTAL_DIR, filename), encoding="utf-8-sig") as handle:
+                source = handle.read()
+        functions = []
+        for name in ("readRegistryResponse", "setRegistryKpiAvailability", "loadRegistry", "updateKPIsOnly"):
+                match = re.search(r"(?:async )?function " + name + r"\([^\n]*\) \{.*?\n\}", source, re.S)
+                if match:
+                        functions.append(match.group())
+        scenario = """
+const assert = require('node:assert/strict');
+const nodes = {};
+for (const id of ['kpi-total','kpi-notional','reg-badge','registry-content','registry-search','kpi-nostro','kpi-vostro']) {
+    nodes[id] = {textContent:'previous value',innerHTML:'',value:'',classList:{add(){},remove(){}}};
+}
+const document = {getElementById:id=>nodes[id]};
+const window = {_showArchive:false};
+let _registryData = [], _registryFiltered = [];
+const escHtml = value => String(value);
+const renderRegistry = () => {};
+const applyRegistryView = () => {};
+const _getCurrencySymbol = () => '$';
+const matchesSearch = () => true;
+let registryResponse;
+const fetch = async url => url === '/api/instruments' ? registryResponse : {ok:false,json:async()=>({reachable:false})};
+(async()=>{
+    for (const refresh of [loadRegistry,updateKPIsOnly]) {
+        for (const response of [
+            {ok:false,status:503,statusText:'Unavailable',json:async()=>({})},
+            {ok:true,json:async()=>({})},
+            {ok:true,json:async()=>({success:false,instruments:[]})},
+            {ok:true,json:async()=>({status:'BLOCKED',instruments:[]})},
+            {ok:true,json:async()=>({instruments:{}})},
+            {ok:true,json:async()=>{throw new SyntaxError('invalid JSON');}}
+        ]) {
+            registryResponse=response;
+            await refresh();
+            for (const id of ['kpi-total','kpi-notional','reg-badge']) assert.equal(nodes[id].textContent,'Unavailable');
+        }
+        registryResponse={ok:true,json:async()=>({instruments:[]})};
+        await refresh();
+        assert.equal(String(nodes['kpi-total'].textContent),'0');
+        assert.equal(String(nodes['reg-badge'].textContent),'0');
+    }
+})().catch(error=>{console.error(error);process.exitCode=1;});
+"""
+        result = subprocess.run([node, "-e", "\n".join(functions) + "\n" + scenario], capture_output=True, text=True)
+        assert result.returncode == 0, result.stderr
+
+
 def test_ncd_workflow_builds_only_confirmed_immutable_source():
     import yaml
 
