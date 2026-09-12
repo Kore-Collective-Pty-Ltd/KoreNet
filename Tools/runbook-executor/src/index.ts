@@ -218,6 +218,10 @@ import {
   KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID,
 } from './portalDeploymentRolloutRunbook';
 import {
+  dispatchInwardIngestorRolloutRunbook,
+  INWARD_INGESTOR_ROLLOUT_RUNBOOK_ID,
+} from './inwardIngestorRolloutRunbook';
+import {
   dispatchMicrosoftFabricPostgresRolloutRunbook,
   MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID,
 } from './microsoftFabricPostgresRolloutRunbook';
@@ -3520,6 +3524,30 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Bound to src/ncdPortalRolloutRunbook.ts. Restricts mutation to default/ncd-portal and one exact container, accepts only commit-addressed NCD Portal images, verifies rollout plus public health/readiness, and automatically restores the verified live image after any post-mutation failure. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
+  },
+  {
+    runbookId: INWARD_INGESTOR_ROLLOUT_RUNBOOK_ID,
+    title: 'Inward Confirmation Ingestor Image-Only Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INWARD_INGESTOR_ROLLOUT_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: [
+      'image', 'rollbackImage', 'expectedCurrentImage', 'expectedDeploymentUid',
+      'expectedSpecSha256', 'sourceCommit', 'buildEvidenceSha256',
+      'rollbackOnFailure', 'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-INWARD-CONFIRMATION-INGESTOR-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Dry-run default. Exact akskoreneet/default/inward-confirmation-ingestor container ingestor. Digest-only target and Ready-pod-attested rollback, UID/spec/resourceVersion CAS, image-only patch, unsigned non-ingesting webhook checks and drift-aware rollback. Build/source evidence is operator-attested, not independently verified by this handler. Existing PNR, signed approval, exact confirmation, change-freeze, EventBus and Teams gates remain required. No secrets, ingress or financial-state mutation.',
   },
   {
     runbookId: CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
@@ -9067,6 +9095,23 @@ function createMcpServer(): McpServer {
           `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
             `Review Deployment rollout, public verification, anti-reversion, and rollback diagnostics.`
         );
+      }
+    } else if (runbookId === INWARD_INGESTOR_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = await dispatchInwardIngestorRolloutRunbook(corrId, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed. Review correlated image-only rollout and rollback diagnostics.`);
       }
     } else if (runbookId === MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchMicrosoftFabricPostgresRolloutRunbook(
