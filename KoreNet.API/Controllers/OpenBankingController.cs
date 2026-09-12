@@ -175,7 +175,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("webhooks/settlement")]
-        [AllowAnonymous]
         public async Task<IActionResult> ReceiveSettlementWebhook([FromBody] SettlementWebhookRequest request)
         {
             try
@@ -379,7 +378,6 @@ namespace KoreNet.API.Controllers
         /// Validates LICK signature from x-lick-sig and x-lick-ts headers.
         /// </summary>
         [HttpPost("sync/accounts")]
-        [AllowAnonymous]
         public async Task<IActionResult> SyncAccountsWithLick([FromBody] OpenBankingSyncRequest request)
         {
             try
@@ -542,7 +540,6 @@ namespace KoreNet.API.Controllers
         /// and updates the escrow smart contract accordingly.
         /// </summary>
         [HttpPost("webhooks/absa")]
-        [AllowAnonymous]
         public async Task<IActionResult> ReceiveAbsaWebhook([FromBody] AbsaOpenBankingWebhook webhook)
         {
             try
