@@ -155,8 +155,8 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
 }
 
 const app = express();
-app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, apiBase: API_BASE, timestamp: new Date().toISOString() }));
-app.get('/readyz', async (req, res) => {
+app.get(['/health', '/healthz', '/health/live'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, apiBase: API_BASE, timestamp: new Date().toISOString() }));
+app.get(['/readyz', '/health/ready'], async (req, res) => {
   const correlationId = req.header('x-correlation-id') || uuidv4();
   try {
     const ready = await checkBackendReadiness(() => httpGet('/health/ready', correlationId));
