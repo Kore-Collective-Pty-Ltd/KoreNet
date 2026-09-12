@@ -33,13 +33,16 @@ def test_korebank_has_standalone_identity_and_navigation():
     auth_source = (SERVICE_ROOT / "korenet_auth.py").read_text(encoding="utf-8")
 
     assert 'service_name="KoreBank"' in source
-    assert 'brand_name="KoreBank"' in source
+    assert 'brand_name="KoreNation"' in source
     assert 'tagline="Your money, clearly connected"' in source
     assert 'login_template=KOREBANK_AUTH_TEMPLATE' in source
     assert 'data-korebank-surface="independent-v2"' in source
-    assert "Money in motion." in source
-    assert '<span class="brand-mark">K</span>' in source
-    assert '<h1>KoreBank</h1><small>Private banking workspace</small>' in source
+    assert '<title>KoreNation Sovereign — KoreBank Sign in</title>' in source
+    assert 'src="/static/branding/korelation_logo.png" alt="KoreNation logo"' in source
+    assert '<strong>Live</strong>' not in source
+    assert 'src="/static/branding/korenation_crest.png" alt="KoreNation crest"' in source
+    assert 'src="/static/branding/korenation_seal.png" alt="KoreNation seal"' in source
+    assert '<h1>KoreNation</h1><small>Sovereign · KoreBank</small>' in source
     assert "CRM Banking" not in source
     assert ">CRM<" not in source
     assert '"service": "banking-portal"' not in source

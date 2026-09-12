@@ -37,6 +37,61 @@ ecosystem_wiring = importlib.util.module_from_spec(ECOSYSTEM_SPEC)
 ECOSYSTEM_SPEC.loader.exec_module(ecosystem_wiring)
 
 
+def test_korenation_branding_preserves_service_identity():
+    from flask import render_template, render_template_string
+    import korenet_auth
+
+    app = Flask(__name__, template_folder=str(CRM_ROOT / "templates"),
+                static_folder=str(CRM_ROOT / "static"))
+    with app.test_request_context():
+        shell = render_template("index.html", admin_forms_visible=True)
+        login = render_template_string(korenet_auth._LOGIN_HTML,
+                                       service_name="KoreNation Sovereign CRM", year=2026)
+    assert "<title>KoreNation Sovereign CRM</title>" in shell
+    assert 'alt="KoreNation crest"' in shell
+    assert "Sovereign CRM" in login and "KORENATION" in login
+    assert 'href="/auth/login/m365"' in login
+    for filename in ("korenation_crest.png", "korenation_seal.png", "korelation_logo.png"):
+        asset_path = f"/static/branding/{filename}"
+        assert asset_path in shell and asset_path in login
+        image = app.test_client().get(asset_path)
+        assert image.status_code == 200
+        assert image.mimetype == "image/png"
+        assert image.data.startswith(b"\x89PNG\r\n\x1a\n")
+        assert image.data == (CRM_ROOT.parents[1] / "assets/branding" / filename).read_bytes()
+        image.close()
+    assert 'alt="KoreNation seal"' in shell and 'alt="KoreNation seal"' in login
+    assert 'alt="KoreNation"' in shell and 'alt="KoreNation"' in login
+    source = (CRM_ROOT / "app.py").read_text(encoding="utf-8-sig")
+    assert 'brand="KoreNation Sovereign CRM", service="crm-portal"' in source
+    assert 'logging.getLogger("crm-portal")' in source
+
+
+@pytest.mark.parametrize("records,expected", [
+    ([{"beneficiary_name": "Same Name"}], []),
+    ([{"crm_beneficiary_id": "CRM-42"}], [0]),
+    ([{"metadata": {"crm_beneficiary_id": "record-uuid"}}], [0]),
+    ([{"crm_beneficiary_id": "OTHER", "beneficiary_name": "Same Name"}], []),
+    ([{"crm_beneficiary_id": "CRM-42", "metadata": {"crm_beneficiary_id": "OTHER"}}], []),
+    ([{"crm_beneficiary_id": "CRM-42", "metadata": "invalid"}], []),
+    ([{"crm_beneficiary_id": 42}, None, {"crm_beneficiary_id": " "}], []),
+    (None, []),
+])
+def test_passport_ncd_links_require_recorded_identity(records, expected):
+    source = ast.parse((CRM_ROOT / "app.py").read_text(encoding="utf-8-sig"))
+    helper = next(node for node in source.body if isinstance(node, ast.FunctionDef)
+                  and node.name == "_passport_linked_ncd_records")
+    namespace = {}
+    exec(compile(ast.Module(body=[helper], type_ignores=[]), "passport-helper", "exec"), namespace)
+    result = namespace[helper.name](records, "record-uuid", "CRM-42")
+    assert result == [records[index] for index in expected]
+    assert namespace[helper.name](records, "", None) == []
+    route = next(node for node in source.body if isinstance(node, ast.FunctionDef)
+                 and node.name == "api_enterprise_passport_beneficiary")
+    assert any(isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+               and node.func.id == helper.name for node in ast.walk(route))
+
+
 def make_app(role=None):
     app = Flask(__name__)
     app.secret_key = "test-only"

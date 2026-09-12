@@ -367,20 +367,20 @@ KOREBANK_AUTH_TEMPLATE = """<!DOCTYPE html>
 <html lang="en" data-korebank-surface="independent-v2">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreBank — Sign in</title>
+<title>KoreNation Sovereign — KoreBank Sign in</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f2f5ef;color:#17332a;font-family:"Aptos","Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
 body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,rgba(18,55,42,.08),transparent 45%),repeating-linear-gradient(90deg,transparent 0 79px,rgba(18,55,42,.035) 80px);pointer-events:none}
 .shell{position:relative;width:min(1040px,100%);min-height:610px;background:#fff;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);border:1px solid #dce4dc;box-shadow:0 24px 70px rgba(24,54,43,.14)}
 .story{background:#12372a;color:#f7f3e8;padding:64px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}
 .story:after{content:"K";position:absolute;right:-28px;bottom:-110px;font:700 340px Georgia,serif;color:rgba(232,193,112,.09)}
-.wordmark{display:flex;align-items:center;gap:12px;font:700 24px Georgia,serif}.mark{width:42px;height:42px;display:grid;place-items:center;background:#e8c170;color:#12372a;font-size:24px}
+.wordmark{display:flex;align-items:center;gap:12px;font:700 24px Georgia,serif}.wordmark img{width:180px;height:180px;object-fit:contain;background:white}.identity-art{display:flex;align-items:center;gap:20px;margin:20px 0}.identity-art img{width:96px;height:108px;object-fit:contain;background:white}
 .story h1{font:500 clamp(42px,6vw,74px)/.98 Georgia,serif;max-width:620px;margin:0;letter-spacing:0}.story p{max-width:480px;color:#bfd0c6;font-size:16px;line-height:1.6;margin:24px 0 0}
 .signals{display:flex;gap:28px;position:relative;z-index:1}.signal strong{display:block;color:#e8c170;font-size:15px}.signal span{font-size:11px;color:#9fb5a8;text-transform:uppercase;letter-spacing:1.2px}
 .access{padding:64px 54px;display:flex;flex-direction:column;justify-content:center}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:#d4563c;font-weight:700}.access h2{font:500 34px Georgia,serif;margin:12px 0 8px;color:#17332a}.access>p{color:#687a71;line-height:1.55;margin:0 0 30px}.btn{display:flex;width:100%;min-height:48px;align-items:center;justify-content:center;gap:11px;border:0;text-decoration:none;font-weight:700;font-size:14px;cursor:pointer}.btn-m365{background:#17332a;color:white}.btn-jwt{background:#fff;color:#17332a;border:1px solid #cbd7cf;margin-top:10px}.divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:#89978f;font-size:11px}.divider:before,.divider:after{content:"";height:1px;background:#dde5df;flex:1}.jwt-form{display:none;margin-top:12px}.jwt-form.show{display:block}.jwt-form input{width:100%;padding:13px;border:1px solid #bdcbc2;margin-bottom:10px;font-family:monospace}.error-msg{padding:12px;background:#fff0ed;border-left:3px solid #d4563c;color:#8e2f20;margin-bottom:20px;font-size:13px}.trust{display:flex;justify-content:space-between;gap:12px;margin-top:24px;color:#73837a;font-size:11px}.trust span:first-child{color:#2d7454;font-weight:700}
 @media(max-width:760px){body{padding:0}.shell{display:block;min-height:100vh;border:0}.story{padding:30px 24px 34px;min-height:270px}.story h1{font-size:42px;margin-top:52px}.story p{font-size:14px}.signals{display:none}.access{padding:40px 24px}.access h2{font-size:30px}}
 </style></head><body>
-<main class="shell"><section class="story"><div class="wordmark"><span class="mark">K</span>KoreBank</div><div><h1>Money in motion.<br>Clarity at rest.</h1><p>Your accounts, KoreOne card, vaults and payment requests in one focused banking workspace.</p></div><div class="signals"><div class="signal"><strong>Live</strong><span>Account data</span></div><div class="signal"><strong>Protected</strong><span>Human review</span></div><div class="signal"><strong>Connected</strong><span>KoreNet rails</span></div></div></section>
+<main class="shell"><section class="story"><div class="wordmark"><img src="/static/branding/korelation_logo.png" alt="KoreNation logo" width="180" height="180"></div><div><h1>KoreBank</h1><p>Sovereign banking</p><div class="identity-art" aria-label="KoreNation brand insignia"><img src="/static/branding/korenation_crest.png" alt="KoreNation crest" width="96" height="108"><img src="/static/branding/korenation_seal.png" alt="KoreNation seal" width="96" height="108"></div></div><div class="signals"><div class="signal"><strong>Accounts</strong><span>KoreBank</span></div><div class="signal"><strong>Cards</strong><span>KoreOne</span></div><div class="signal"><strong>Payroll</strong><span>KoreNation</span></div></div></section>
 <section class="access"><div class="eyebrow">Private access</div><h2>Welcome back</h2><p>Continue with your authorised Microsoft 365 identity or a valid KoreNet token.</p>{% if error %}<div class="error-msg">{{ error }}</div>{% endif %}
 <a href="/auth/login/m365" class="btn btn-m365">Sign in with Microsoft 365</a><div class="divider">or</div><button class="btn btn-jwt" onclick="toggleJWT()">Use KoreNet token</button><div class="jwt-form" id="jwtForm"><input type="text" id="jwtToken" placeholder="Bearer token" autocomplete="off"><button class="btn btn-m365" onclick="submitJWT()">Authenticate</button></div><div class="trust"><span>mTLS accepted</span><span>korebank.korenet.cloud</span></div></section></main>
 <script>function toggleJWT(){document.getElementById('jwtForm').classList.toggle('show')}function submitJWT(){const t=document.getElementById('jwtToken').value.trim();if(!t)return;const n=new URLSearchParams(location.search).get('next')||'/';fetch('/auth/jwt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:t,next:n})}).then(r=>r.json()).then(d=>{if(d.ok)location=d.redirect||n;else alert(d.error||'Authentication failed')}).catch(()=>alert('Network error'))}</script>
@@ -390,7 +390,7 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,
 register_auth(
   app,
   service_name="KoreBank",
-  brand_name="KoreBank",
+  brand_name="KoreNation",
   tagline="Your money, clearly connected",
   login_template=KOREBANK_AUTH_TEMPLATE,
 )
@@ -875,8 +875,9 @@ _BASE_CSS = f"""
 body{{font-family:"Aptos","Segoe UI",sans-serif;background:{_BRAND_DARK};color:#17332a;min-height:100vh;background-image:repeating-linear-gradient(90deg,transparent 0 79px,rgba(18,55,42,.025) 80px)}}
 .topbar{{background:#12372a;color:#fff;padding:16px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}}
 .topbar .brand{{display:flex;align-items:center;gap:12px}}
-.topbar .brand-mark{{width:38px;height:38px;display:grid;place-items:center;background:#e8c170;color:#12372a;font:800 21px Georgia,serif}}
-.topbar .brand-copy{{display:flex;flex-direction:column;gap:1px}}
+.topbar .brand-mark{{width:48px;height:54px;object-fit:contain;background:#fff;flex-shrink:0}}
+.topbar .brand-seal{{width:40px;height:46px;object-fit:contain;background:#fff;flex-shrink:0}}
+.topbar .brand-copy{{display:flex;flex-direction:column;gap:1px;min-width:0;overflow-wrap:anywhere}}
 .topbar .brand h1{{font:700 20px Georgia,serif;color:#fff;letter-spacing:0}}
 .topbar .brand small{{font-size:10px;color:#a9c0b3;text-transform:uppercase;letter-spacing:1.4px}}
 .topbar .user-area{{display:flex;align-items:center;gap:16px;font-size:13px}}
@@ -955,7 +956,7 @@ tr:last-child td{{border-bottom:none}}
 """
 
 _TOPBAR = f"""<div class="topbar">
-  <div class="brand"><span class="brand-mark">K</span><span class="brand-copy"><h1>KoreBank</h1><small>Private banking workspace</small></span></div>
+  <div class="brand" aria-label="KoreNation Sovereign - KoreBank"><img class="brand-mark" src="/static/branding/korenation_crest.png" alt="KoreNation crest" width="48" height="54"><span class="brand-copy"><h1>KoreNation</h1><small>Sovereign · KoreBank</small></span><img class="brand-seal" src="/static/branding/korenation_seal.png" alt="KoreNation seal" width="40" height="46"></div>
   <div class="user-area">
     <span style="color:#8b949e">{{{{ user_email }}}}</span>
     <span class="auth-tag {{{{ auth_method }}}}">{{{{ auth_method|upper }}}}</span>
