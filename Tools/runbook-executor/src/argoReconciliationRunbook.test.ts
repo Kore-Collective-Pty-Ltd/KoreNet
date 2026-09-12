@@ -1,5 +1,32 @@
 import { expect, jest, test } from '@jest/globals';
-import { ARGO_RECONCILIATION_RUNBOOK_ID as runbookId, ArgoDependencies, dispatchArgoReconciliationRunbook, readArgoSnapshot } from './argoReconciliationRunbook';
+import { ARGO_RECONCILIATION_RUNBOOK_ID as runbookId, ArgoDependencies, argoConnectionArgs, dispatchArgoReconciliationRunbook, readArgoSnapshot } from './argoReconciliationRunbook';
+import { sentinelConnectionArgs } from './sentinelRecoveryRunbook';
+
+test('Sentinel retains fixed command scope with local or service-account authentication', () => {
+  const command = ['--context', 'akskoreneet', '-n', 'korenet', 'get', 'deployment', 'sentinelcli'];
+  expect(sentinelConnectionArgs(command, {})).toEqual(command);
+  expect(sentinelConnectionArgs(command, { KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443' }, () => 'korenet-copilot')).toEqual(['--kubeconfig=/dev/null', ...command.slice(2)]);
+  expect(() => sentinelConnectionArgs(['--context', 'foreign', 'get', 'pods'], {})).toThrow('context mismatch');
+  expect(() => sentinelConnectionArgs(['get', 'pods'], {})).toThrow('context mismatch');
+});
+
+test('local connections stay pinned to akskoreneet without reading pod identity', () => {
+  const readNamespace = jest.fn(() => { throw new Error('not a pod'); });
+  expect(argoConnectionArgs({}, readNamespace)).toEqual(['--context', 'akskoreneet']);
+  expect(readNamespace).not.toHaveBeenCalled();
+});
+
+test('executor pods use service-account connection instead of a workstation kubeconfig', () => {
+  expect(argoConnectionArgs({ KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443', KUBECONFIG: '/unrelated' }, () => 'korenet-copilot\n')).toEqual(['--kubeconfig=/dev/null']);
+});
+
+test('partial pod environment, foreign namespace and unreadable identity fail closed', () => {
+  expect(() => argoConnectionArgs({ KUBERNETES_SERVICE_HOST: '10.0.0.1' }, () => 'korenet-copilot')).toThrow();
+  expect(() => argoConnectionArgs({ KUBERNETES_SERVICE_PORT: '443' }, () => 'korenet-copilot')).toThrow();
+  const environment = { KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443' };
+  expect(() => argoConnectionArgs(environment, () => 'default')).toThrow();
+  expect(() => argoConnectionArgs(environment, () => { throw new Error('unavailable'); })).toThrow();
+});
 
 const correlationId = '23841fca-d342-43d6-ad64-efbc0816bfce';
 function fixture() {
