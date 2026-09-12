@@ -120,7 +120,6 @@ public class StandardBankIso20022Controller : ControllerBase
     }
 
     [HttpPost("inbound/pain002")]
-    [AllowAnonymous]
     public async Task<IActionResult> InboundPain002(
         [FromBody] StandardBankIso20022InboundAckRequest request,
         CancellationToken ct)
@@ -141,7 +140,6 @@ public class StandardBankIso20022Controller : ControllerBase
     }
 
     [HttpPost("inbound/pacs002")]
-    [AllowAnonymous]
     public async Task<IActionResult> InboundPacs002(
         [FromBody] StandardBankIso20022InboundAckRequest request,
         CancellationToken ct)

@@ -20,7 +20,6 @@ namespace KoreNet.API.Controllers
             _logger = logger;
         }
         [HttpPost("activate")]
-        [AllowAnonymous]
         public async Task<IActionResult> Activate([FromBody] BypassActivateRequest req, CancellationToken ct)
         {
             _logger.LogInformation("[TreasuryBypass] Activating standby bypass for KoreId={KoreId}", req.KoreId);
@@ -28,7 +27,6 @@ namespace KoreNet.API.Controllers
             return Ok(new { success = true, result });
         }
         [HttpPost("execute")]
-        [AllowAnonymous]
         public async Task<IActionResult> Execute([FromBody] TreasuryBypassRequest req, CancellationToken ct)
         {
             _logger.LogInformation("[TreasuryBypass] Executing bypass RequestId={RequestId}", req.RequestId);
@@ -36,7 +34,6 @@ namespace KoreNet.API.Controllers
             return Ok(new { success = true, result });
         }
         [HttpPost("deactivate")]
-        [AllowAnonymous]
         public async Task<IActionResult> Deactivate([FromBody] BypassDeactivateRequest req, CancellationToken ct)
         {
             _logger.LogInformation("[TreasuryBypass] Deactivating bypass RequestId={RequestId} Reason={Reason}", req.RequestId, req.Reason);
@@ -59,14 +56,12 @@ namespace KoreNet.API.Controllers
             return Ok(new { success = true, status });
         }
         [HttpGet("eligible/{koreId}")]
-        [AllowAnonymous]
         public async Task<IActionResult> CheckEligibility(string koreId, [FromQuery] string bankCode, CancellationToken ct)
         {
             var eligible = await _bypass.CheckBypassEligibilityAsync(koreId, bankCode, ct);
             return Ok(new { success = true, eligible });
         }
         [HttpPost("reconcile")]
-        [AllowAnonymous]
         public async Task<IActionResult> Reconcile([FromBody] BypassReconcileRequest req, CancellationToken ct)
         {
             _logger.LogInformation("[TreasuryBypass] Reconciling RequestId={RequestId} FormalRef={FormalRef}", req.RequestId, req.FormalPostingReference);
