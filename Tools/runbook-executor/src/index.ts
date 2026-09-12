@@ -238,6 +238,7 @@ import {
   MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
 } from './omegaFinalRolloutRunbook';
+import { ARGO_RECONCILIATION_RUNBOOK_ID, dispatchArgoReconciliationRunbook } from './argoReconciliationRunbook';
 import {
   dispatchSentinelRecoveryRunbook,
   SENTINEL_RECOVERY_RUNBOOK_ID,
@@ -3804,6 +3805,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Image-only upgrade of existing korenet-copilot/mcp-bob. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, Bob suite readiness, and automatic rollback. Never changes credentials, RBAC, replicas, or configuration. Suite readiness does not attest executor credentials.',
+  },
+  {
+    runbookId: ARGO_RECONCILIATION_RUNBOOK_ID,
+    title: 'Argo Reconciliation Suspension and Restoration',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ARGO_RECONCILIATION_CONTROL', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-durable-controller-suspension',
+    requiredParams: ['action', 'expectedSnapshotSha256', 'supervisedRestorationAcknowledged', 'executionIntentObject'],
+    optionalParams: ['execute', 'suspensionId', 'maintenanceMinutes'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ARGO-RECONCILIATION-CONTROL-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Dry-run default. Scales only the two named argocd reconciliation controllers. Durable exclusive suspension record, observed-state hash, no active sync, no autoscaler, CAS writes, pod-stop verification and exact restore. Partial failures retain evidence and never automatically restart stale reconciliation. PNR, signed approval, replay and audit gates remain unchanged.',
   },
   {
     runbookId: SENTINEL_RECOVERY_RUNBOOK_ID,
@@ -9262,6 +9283,22 @@ function createMcpServer(): McpServer {
           `[RUNBOOK] ${QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Verify kubeconfig path, PNR Armed, helm/kubectl reachability. Review stdout/stderr tails.`
         );
+      }
+    } else if (runbookId === ARGO_RECONCILIATION_RUNBOOK_ID) {
+      const dispatched = await dispatchArgoReconciliationRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
       }
     } else if (runbookId === SENTINEL_RECOVERY_RUNBOOK_ID) {
       const dispatched = await dispatchSentinelRecoveryRunbook(corrId, runbookId, parameters);
