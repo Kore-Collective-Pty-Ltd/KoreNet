@@ -11,8 +11,8 @@ FROM node:20-alpine AS runtime
 LABEL org.opencontainers.image.description="KoreNet MCP koreops server (read-only)"
 RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
 WORKDIR /app
-COPY package*.json ./
-RUN npm install --omit=dev --ignore-scripts && npm cache clean --force
+COPY --from=builder /app/package.json /app/package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY --from=builder /app/dist ./dist
 USER mcpuser
 EXPOSE 8080
