@@ -715,6 +715,58 @@ describe('CRM Portal rollout', () => {
     expect(calls).toBe(0);
   });
 
+  test('retries a retiring ingress backend before accepting CRM health', () => {
+    const kubectl = successfulKubectl(item);
+    const delays: number[] = [];
+    let attempts = 0;
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-crm-ingress-convergence',
+      CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
+      request(),
+      kubectl.runner,
+      (url) => {
+        attempts += 1;
+        return attempts === 1
+          ? { status: 1, stdout: '', stderr: 'read timed out' }
+          : healthy(url);
+      },
+      (milliseconds) => { delays.push(milliseconds); },
+    );
+
+    expect(result.status).toBe('COMPLETED');
+    expect(result.stdoutTail).toContain('verified on attempt 2');
+    expect(attempts).toBe(2);
+    expect(delays).toEqual([5_000]);
+    expect(kubectl.setImages).toEqual([targetImage]);
+    expect(kubectl.calls.filter((call) => call.includes('get'))).toHaveLength(3);
+    expect(kubectl.calls.some((call) => call.includes('env'))).toBe(false);
+  });
+
+  test('rolls back after bounded CRM transport retries are exhausted', () => {
+    const kubectl = successfulKubectl(item);
+    const delays: number[] = [];
+    let attempts = 0;
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-crm-ingress-timeout',
+      CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
+      request(),
+      kubectl.runner,
+      () => {
+        attempts += 1;
+        return { status: 1, stdout: '', stderr: 'read timed out' };
+      },
+      (milliseconds) => { delays.push(milliseconds); },
+    );
+
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toContain('after 5 attempts');
+    expect(result.stderrTail).toContain('rollback succeeded');
+    expect(attempts).toBe(5);
+    expect(delays).toEqual([5_000, 5_000, 5_000, 5_000]);
+    expect(kubectl.setImages).toEqual([targetImage, rollbackImage]);
+    expect(kubectl.calls.some((call) => call.includes('env'))).toBe(false);
+  });
+
   test('restores the exact live digest when health verification fails', () => {
     const kubectl = successfulKubectl(item);
     const result = dispatchPortalDeploymentRolloutRunbook(
@@ -723,6 +775,7 @@ describe('CRM Portal rollout', () => {
       request(),
       kubectl.runner,
       () => ({ status: 0, stdout: JSON.stringify({ status: 'degraded' }), stderr: '' }),
+      () => undefined,
     );
 
     expect(result.status).toBe('FAILED');
