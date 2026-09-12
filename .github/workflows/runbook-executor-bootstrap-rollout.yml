@@ -286,6 +286,15 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-infrastructure-events-teams-dispatcher.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-koreoracle-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-kors-routing-repair.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-inward-ingestor-rollout.yaml
+          for verb in get watch patch; do
+            test "$(kubectl auth can-i "${verb}" deployments.apps/inward-confirmation-ingestor \
+              --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
+          done
+          for resource in pods replicasets.apps; do
+            test "$(kubectl auth can-i list "${resource}" \
+              --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
+          done
           for verb in get watch patch; do
             test "$(kubectl auth can-i "${verb}" deployments.apps/kors-golive \
               --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n korenet)" = "yes"
