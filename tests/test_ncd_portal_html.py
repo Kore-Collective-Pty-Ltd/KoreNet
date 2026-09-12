@@ -105,6 +105,34 @@ def test_ncd_build_receipt_emitter_binds_digest_and_source(tmp_path, monkeypatch
     assert receipt["movesMoney"] is False
 
 
+def test_korenation_logo_and_seal_are_served_and_packaged():
+    from flask import Flask, jsonify, send_file
+    from pathlib import Path
+
+    source = Path(NCD_PORTAL_DIR, "app.py").read_text(encoding="utf-8-sig")
+    tree = ast.parse(source)
+    function = next(item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name == "portal_branding_asset")
+    function.decorator_list = []
+    namespace = {"os": os, "_PORTAL_DIR": NCD_PORTAL_DIR, "_REPO_ROOT": REPO_ROOT,
+                 "send_file": send_file, "jsonify": jsonify}
+    exec(compile(ast.Module(body=[function], type_ignores=[]), "branding-route", "exec"), namespace)
+    application = Flask("branding-test")
+    application.add_url_rule("/static/branding/<filename>", view_func=namespace["portal_branding_asset"])
+    client = application.test_client()
+    dockerfile = Path(NCD_PORTAL_DIR, "Dockerfile").read_text()
+    for filename in ("korenation_seal.png", "korelation_logo.png"):
+        response = client.get("/static/branding/" + filename)
+        assert response.status_code == 200
+        assert response.mimetype == "image/png"
+        assert response.data == Path(REPO_ROOT, "assets", "branding", filename).read_bytes()
+        assert "assets/branding/" + filename in dockerfile
+        assert '/static/branding/' + filename in source
+    assert client.get("/static/branding/app.py").status_code == 404
+    assert client.get("/static/branding/..%2Fapp.py").status_code == 404
+    namespace["_PORTAL_DIR"] = namespace["_REPO_ROOT"] = "missing-branding-test-root"
+    assert client.get("/static/branding/korelation_logo.png").status_code == 404
+
+
 def test_ncd_sidecar_binds_its_own_readiness_port():
     import yaml
 
