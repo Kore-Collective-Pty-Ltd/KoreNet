@@ -55,13 +55,26 @@ export const promotionParametersSchema = z.object({
 }).strict();
 
 export async function resolveLatestMain(fetcher: typeof fetch = fetch): Promise<string> {
-  const tokenFile = process.env['BOB_GITHUB_TOKEN_FILE'];
+  const tokenFile = process.env['BOB_GITHUB_TOKEN_FILE']?.trim();
+  if (!tokenFile) throw new Error('BOB_GITHUB_TOKEN_FILE is required for private repository discovery');
+  let token: string;
+  try {
+    token = (await readFile(tokenFile, 'utf8')).trim();
+  } catch {
+    throw new Error('GitHub discovery credential file is unreadable; verify the mounted credential');
+  }
+  if (!token || /[\r\n]/.test(token)) throw new Error('GitHub discovery credential file is empty or malformed');
   const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
-  if (tokenFile) headers.Authorization = `Bearer ${(await readFile(tokenFile, 'utf8')).trim()}`;
+  headers.Authorization = `Bearer ${token}`;
   const response = await fetcher('https://api.github.com/repos/Kore-Collective-Pty-Ltd/KoreNet/commits/main', {
     headers, signal: AbortSignal.timeout(20000), redirect: 'error',
   });
-  if (!response.ok) throw new Error(`Latest version discovery returned HTTP ${response.status}`);
+  if (!response.ok) {
+    const detail = [401, 403, 404].includes(response.status)
+      ? '; verify repository access for the configured service credential; a 404 does not establish that main is absent'
+      : '';
+    throw new Error(`Latest version discovery returned HTTP ${response.status}${detail}`);
+  }
   return z.object({ sha: z.string().regex(/^[a-f0-9]{40}$/) }).parse(await response.json()).sha;
 }
 
