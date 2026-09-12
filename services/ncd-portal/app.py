@@ -3541,12 +3541,24 @@ def korenation_brand_crest():
     return send_file(CREST_PATH, mimetype="image/png", max_age=86400)
 
 
+@app.route("/static/branding/<filename>")
+def portal_branding_asset(filename):
+    if filename not in {"korenation_seal.png", "korelation_logo.png"}:
+        return jsonify({"error": "Brand asset not found"}), 404
+    for base in (_PORTAL_DIR, _REPO_ROOT):
+        asset = os.path.join(base, "assets", "branding", filename)
+        if os.path.isfile(asset):
+            return send_file(asset, mimetype="image/png", max_age=86400, conditional=True)
+    return jsonify({"error": "Brand asset unavailable"}), 404
+
+
 PORTAL_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KoreNation | NCD Issuance Portal</title>
+<link rel="icon" type="image/png" href="/branding/korenation-crest.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#050810;color:#c8d6e5;min-height:100vh}
@@ -3554,6 +3566,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .topbar .brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0;max-width:100%}
 .topbar .brand .brand-crest{width:48px;height:48px;object-fit:contain;flex:none}
 .topbar .brand .brand-identity{min-width:0}
+.korenation-wordmark{display:block;width:140px;height:74px;overflow:hidden;background:#fff;border-radius:4px;flex:none}
+.korenation-wordmark img{display:block;width:140px;height:140px;max-width:none}
+.korenation-seal{display:block;width:88px;height:88px;object-fit:contain;margin:0 auto 12px}
 .topbar .brand h1{font-size:22px;color:#ffd700;letter-spacing:0;font-weight:700;overflow-wrap:anywhere}
 .topbar .brand .brand-product{display:block;font-size:12px;color:#c8d6e5;margin-top:3px;letter-spacing:0}
 .topbar .brand .tier{background:linear-gradient(135deg,#ffd700,#f0c000);color:#000;font-size:10px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:1px}
@@ -3690,6 +3705,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
 <div class="topbar">
   <div class="brand">
     <img class="brand-crest" src="/branding/korenation-crest.png" alt="KoreNation crest" width="48" height="48">
+    <span class="korenation-wordmark"><img src="/static/branding/korelation_logo.png" alt="KoreNation logo" width="140" height="140"></span>
     <div class="brand-identity"><h1>KoreNation</h1><span class="brand-product">NCD Issuance Portal</span></div>
     {{ sovereign_tier_badges }}
   </div>
@@ -5761,6 +5777,7 @@ async function unarchiveInstrument(encodedId) {
   <div id="analytics-content"><div class="empty-registry">Switch to this tab to load analytics.</div></div>
 </div>
 <footer>
+    <img class="korenation-seal" src="/static/branding/korenation_seal.png" alt="KoreNation seal" width="88" height="88" loading="lazy">
     KoreNation -- NCD Issuance Portal -- Powered by KoreNet<br>
     Kore Collective Pty Ltd (Reg: 2020/118214/07)
 </footer>
