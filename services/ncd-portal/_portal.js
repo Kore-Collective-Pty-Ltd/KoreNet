@@ -581,6 +581,7 @@ function buildEditFormHtml(m) {
   html += '</div><div class="form-row">';
   html += _editInp('pof_issuer_lei', 'Issuer LEI', 'text', m);
   html += '<div></div></div></div>';
+  html += '<div id="edit-evidence-mapping">' + renderEvidenceMapping(m) + '</div>';
   html += '<div class="form-section"><h3>Instrument Terms</h3><div class="form-row">';
   html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Instrument Type</label>'
     + '<select id="edit-instrument_type" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
@@ -746,6 +747,75 @@ function _editChecked(id) {
   var el = document.getElementById(id);
   return el ? !!el.checked : false;
 }
+function renderEvidenceMapping(instrument) {
+  var mapping = instrument.evidence_mapping || {};
+  var html = '<div class="form-section"><h3>Funding &amp; Settlement Mapping</h3><p>'
+    + escHtml(mapping.status || 'NOT MAPPED') + ' | ' + escHtml(mapping.verification_status || 'UNVERIFIED')
+    + ' | Version ' + escHtml(String(mapping.version || 0)) + '</p><div class="form-row">';
+  html += _editInp('connector_id', 'Provider Connector ID', 'text', mapping);
+  html += _editInp('provider_transaction_id', 'Provider Transaction ID', 'text', mapping);
+  html += _editInp('settlement_id', 'Settlement Record ID', 'text', mapping);
+  html += '</div><button type="button" class="btn" onclick="submitEvidenceMapping(&quot;propose&quot;)">Submit Mapping</button>';
+  if (mapping.status === 'PENDING_REVIEW') {
+    html += '<button type="button" class="btn" onclick="submitEvidenceMapping(&quot;approve&quot;)">Approve Mapping</button>';
+    html += '<button type="button" class="btn" onclick="submitEvidenceMapping(&quot;reject&quot;)">Reject Mapping</button>';
+  }
+  return html + '</div>';
+}
+async function submitEvidenceMapping(action) {
+  if (!_editingNcdId || !_editingInstrument) return;
+  var mapping = _editingInstrument.evidence_mapping || {};
+  if (action !== 'propose' && ['connector_id','provider_transaction_id','settlement_id'].some(function(field) {
+    return document.getElementById('edit-' + field).value.trim() !== mapping[field];
+  })) { alert('Source IDs have changed. Submit a new mapping proposal before review.'); return; }
+  var body = {action: action, expected_version: mapping.version || 0};
+  if (action === 'propose') {
+    ['connector_id','provider_transaction_id','settlement_id'].forEach(function(field) {
+      body[field] = document.getElementById('edit-' + field).value.trim();
+    });
+  } else if (!confirm(action.toUpperCase() + ' mapping version ' + body.expected_version + '? Provider verification remains outstanding.')) return;
+  var panel = document.getElementById('edit-evidence-mapping');
+  panel.querySelectorAll('button').forEach(function(button) { button.disabled = true; });
+  try {
+    var response = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId) + '/evidence-mapping', {
+      method: 'POST', headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}, body: JSON.stringify(body)
+    });
+    var result = await ncdSaveResponse(response);
+    if (!result.success) { alert(ncdSaveError(result)); return; }
+    _editingInstrument.evidence_mapping = result.mapping;
+    panel.innerHTML = renderEvidenceMapping(_editingInstrument);
+    loadRegistry();
+  } catch (error) {
+    alert('Mapping outcome could not be confirmed. Reload the record before retrying.');
+  } finally {
+    panel.querySelectorAll('button').forEach(function(button) { button.disabled = false; });
+  }
+}
+async function ncdSaveResponse(response) {
+  var correlationId = response.headers.get('X-Correlation-ID') || response.headers.get('X-Request-ID');
+  try {
+    var result = await response.json();
+    if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('Invalid response');
+    result.success = response.ok === true && result.success === true && result.status !== 'BLOCKED';
+    result.correlationId = result.correlationId || correlationId;
+    return result;
+  } catch (error) {
+    return {success: false, message: 'Save request returned HTTP ' + response.status + '. Reload the record or contact support.', correlationId: correlationId};
+  }
+}
+function ncdSaveError(result) {
+  var labels = {fundsEvidenceLinked: 'Funding Evidence', euroclearVerification: 'Euroclear Verification',
+    euroclearReferenceMatches: 'Euroclear Reference Match', cinsMatchesIsinCountry: 'CINS matching the ISIN country'};
+  var validation = result.validationResults || {};
+  var failedChecks = validation.failedChecks;
+  var missing = Array.isArray(result.missing) ? result.missing : Object.keys(labels).filter(function(key) {
+    return Array.isArray(failedChecks) ? failedChecks.includes(key) : validation[key] === false;
+  }).map(function(key) { return labels[key]; });
+  var message = typeof result.message === 'string' ? result.message : result.error;
+  return [typeof message === 'string' ? message : 'Save could not be completed. Please retry or contact support.',
+    missing.length ? 'Requirements: ' + missing.join(', ') : '',
+    result.correlationId ? 'Correlation ID: ' + result.correlationId : ''].filter(Boolean).join('; ');
+}
 async function saveInstrument() {
   if (!_editingNcdId || !_editingInstrument) return;
   var orig = _editingInstrument;
@@ -787,7 +857,11 @@ async function saveInstrument() {
         if (!idVal) continue;
         var sResp = await fetch('/api/identifiers/search?q=' + encodeURIComponent(idVal)
           + '&type=' + idType + '&exclude_ncd_id=' + encodeURIComponent(_editingNcdId));
-        var sResult = await sResp.json();
+        var sResult = await ncdSaveResponse(sResp);
+        if (!sResult.success) {
+          alert(ncdSaveError(sResult));
+          return;
+        }
         if (sResult.success && sResult.found) {
           alert('Identifier conflict: ' + idType.toUpperCase() + ' ' + idVal + ' is already registered.');
           return;
@@ -796,9 +870,9 @@ async function saveInstrument() {
       var oResp = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId) + '/override-identifiers', {
         method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(idPayload)
       });
-      var oResult = await oResp.json();
+      var oResult = await ncdSaveResponse(oResp);
       if (!oResult.success) {
-        alert('Identifier override failed: ' + (oResult.error || 'Unknown error'));
+        alert(ncdSaveError(oResult));
         return;
       }
     }
@@ -807,15 +881,12 @@ async function saveInstrument() {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(data)
     });
-    var result = await resp.json();
+    var result = await ncdSaveResponse(resp);
     if (result.success) {
       closeEditModal();
       loadRegistry();
     } else {
-      var missing = result.missing || Object.keys(result.validationResults || {}).filter(function(key) { return result.validationResults[key] === false; });
-      alert([result.message || result.error || 'Save could not be completed. Please retry or contact support.',
-        missing.length ? 'Requirements: ' + missing.join(', ') : '',
-        result.correlationId ? 'Correlation ID: ' + result.correlationId : ''].filter(Boolean).join('; '));
+      alert(ncdSaveError(result));
     }
   } catch(err) {
     alert('Save failed: ' + err.message);
@@ -1126,12 +1197,12 @@ async function saveDeposit() {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(data)
     });
-    var result = await resp.json();
+    var result = await ncdSaveResponse(resp);
     if (result.success) {
       closeDepositModal();
       loadRegistry();
     } else {
-      alert('Update failed: ' + (result.error || 'Unknown error'));
+      alert(ncdSaveError(result));
     }
   } catch(err) {
     alert('Update failed: ' + err.message);

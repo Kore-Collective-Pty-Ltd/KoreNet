@@ -11,6 +11,7 @@ every JS handler on the dashboard (tabs, registry load, KPIs, etc.).
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 import os
 import re
@@ -23,6 +24,59 @@ import pytest
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 NCD_PORTAL_DIR = os.path.join(REPO_ROOT, "services", "ncd-portal")
+
+
+def test_ncd_workflow_builds_only_confirmed_immutable_source():
+    import yaml
+
+    with open(os.path.join(REPO_ROOT, ".github", "workflows", "deploy-ncd-portal.yml"), encoding="utf-8") as handle:
+        workflow = yaml.load(handle, Loader=yaml.BaseLoader)
+    assert set(workflow["on"]) == {"workflow_dispatch"}
+    inputs = workflow["on"]["workflow_dispatch"]["inputs"]
+    assert inputs["sourceSha"]["required"] == "true"
+    assert inputs["confirmationPhrase"]["required"] == "true"
+    assert set(workflow["jobs"]) == {"build-only"}
+    steps = workflow["jobs"]["build-only"]["steps"]
+    scripts = "\n".join(step.get("run", "") for step in steps)
+    for prohibited in ("kubectl", "az aks", "helm", ":latest", "workflow run", "runbooks_execute"):
+        assert prohibited not in scripts
+    assert workflow["env"]["EXPECTED_CONFIRMATION"] == "CONFIRM BUILD ONLY: NCD-PORTAL"
+    assert workflow["permissions"] == {"contents": "read", "id-token": "write"}
+    assert steps[0]["with"]["ref"] == "${{ inputs.sourceSha }}"
+    guard = steps[1]["run"]
+    assert 'test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"' in guard
+    assert 'test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"' in guard
+    assert 'test "${SOURCE_SHA}" = "$(git rev-parse HEAD)"' in guard
+    assert '--image "${IMAGE}:${SOURCE_SHA}"' in scripts
+    assert '--file services/ncd-portal/Dockerfile' in scripts
+    upload = next(step for step in steps if step.get("uses") == "actions/upload-artifact@v4")
+    assert upload["with"]["if-no-files-found"] == "error"
+
+
+def test_ncd_build_receipt_emitter_binds_digest_and_source(tmp_path, monkeypatch):
+    import json
+    import yaml
+
+    with open(os.path.join(REPO_ROOT, ".github", "workflows", "deploy-ncd-portal.yml"), encoding="utf-8") as handle:
+        workflow = yaml.load(handle, Loader=yaml.BaseLoader)
+    script = next(step["run"] for step in workflow["jobs"]["build-only"]["steps"]
+                  if step["name"] == "Resolve immutable digest and emit receipt")
+    emitter = script.split("python - <<'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
+    receipt_path = tmp_path / "receipt.json"
+    values = {"IMAGE_DIGEST": "sha256:" + "a" * 64, "SOURCE_SHA": "b" * 40,
+              "ACR_LOGIN_SERVER": "registry.example.invalid", "IMAGE": "korenet/ncd-portal",
+              "GITHUB_RUN_ID": "test-run", "RECEIPT_PATH": str(receipt_path)}
+    for name, value in values.items():
+        monkeypatch.setenv(name, value)
+    exec(compile(emitter, "ncd-build-receipt", "exec"), {})
+    receipt = json.loads(receipt_path.read_text())
+    assert receipt["image"] == "registry.example.invalid/korenet/ncd-portal@" + values["IMAGE_DIGEST"]
+    assert receipt["sourceSha"] == values["SOURCE_SHA"]
+    assert receipt["workflowRunId"] == "test-run"
+    assert receipt["correlationId"] == "github-actions:test-run"
+    assert receipt["causationId"] == values["SOURCE_SHA"]
+    assert receipt["deploymentPerformed"] is False
+    assert receipt["movesMoney"] is False
 
 
 def test_ncd_sidecar_binds_its_own_readiness_port():
@@ -43,15 +97,187 @@ def test_ncd_sidecar_binds_its_own_readiness_port():
     assert all(entry["containerPort"] != port for entry in containers["ncd-portal"]["ports"])
 
 
+@pytest.mark.parametrize("filename", ["app.py", "_portal.js", "_portal_runtime.js"])
+def test_save_error_formatter_exposes_requirements_and_correlation(filename):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node binary unavailable")
+    with open(os.path.join(NCD_PORTAL_DIR, filename), encoding="utf-8-sig") as handle:
+        source = handle.read()
+    match = re.search(r"function ncdSaveError\(result\) \{.*?\n\}", source, re.S)
+    assert match
+    parser = re.search(r"async function ncdSaveResponse\(response\) \{.*?\n\}", source, re.S)
+    assert parser
+    scenario = """
+const assert = require('node:assert/strict');
+const blocked = ncdSaveError({message:'Validation failed', missing:['Funding Evidence','Euroclear Verification'], correlationId:'NCD-TEST'});
+assert.match(blocked, /Funding Evidence/);
+assert.match(blocked, /Euroclear Verification/);
+assert.match(blocked, /NCD-TEST/);
+assert.doesNotMatch(ncdSaveError({message:{expectedRecordCount:1}}), /object Object/);
+assert.doesNotMatch(ncdSaveError({}), /Unknown error/);
+assert.match(ncdSaveError({validationResults:{cinsMatchesIsinCountry:false}}), /CINS matching the ISIN country/);
+assert.doesNotMatch(ncdSaveError({validationResults:{crossRecordImpactDetected:false,cinsRequired:false}}), /Requirements/);
+const authoritative = ncdSaveError({validationResults:{cinsMatchesIsinCountry:false,fundsEvidenceLinked:false,failedChecks:['fundsEvidenceLinked']}});
+assert.match(authoritative, /Funding Evidence/);
+assert.doesNotMatch(authoritative, /CINS/);
+assert.doesNotMatch(ncdSaveError({validationResults:{cinsMatchesIsinCountry:false,failedChecks:[]}}), /Requirements/);
+assert.match(ncdSaveError({validationResults:{fundsEvidenceLinked:false,failedChecks:null}}), /Funding Evidence/);
+assert.doesNotMatch(ncdSaveError({missing:[],validationResults:{fundsEvidenceLinked:false,failedChecks:['fundsEvidenceLinked']}}), /Requirements/);
+(async () => {
+    const response = {status:502,ok:false,headers:{get:()=> 'NCD-PROXY'},json:async()=>{throw new Error('HTML response');}};
+    const parsed = await ncdSaveResponse(response);
+    assert.equal(parsed.success, false);
+    assert.match(ncdSaveError(parsed), /HTTP 502/);
+    assert.match(ncdSaveError(parsed), /NCD-PROXY/);
+    for (const body of [{success:'false'}, {success:'true'}, {success:1}, {status:'SUCCESS'}, {success:true,status:'BLOCKED'}]) {
+        const outcome = await ncdSaveResponse({ok:true,status:200,headers:{get:()=> 'NCD-TEST'},json:async()=>body});
+        assert.equal(outcome.success,false);
+    }
+    const valid = await ncdSaveResponse({ok:true,status:200,headers:{get:()=>null},json:async()=>({success:true})});
+    assert.equal(valid.success,true);
+    const failure = await ncdSaveResponse({ok:false,status:409,headers:{get:()=> 'NCD-TEST'},json:async()=>({success:true})});
+    assert.equal(failure.success,false);
+})().catch(error => {process.stderr.write(String(error));process.exitCode=1;});
+"""
+    result = subprocess.run([node, "-e", parser.group(0) + match.group(0) + scenario], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+    for function in ("saveInstrument", "saveDeposit"):
+        body = re.search(r"async function " + function + r"\(\) \{.*?\n\}", source, re.S)
+        assert body and "ncdSaveError(result)" in body.group(0)
+        assert "Unknown error" not in body.group(0)
+
+
+@pytest.mark.parametrize("filename", ["app.py", "_portal.js", "_portal_runtime.js"])
+def test_failed_identifier_search_never_submits_save(filename):
+        node = shutil.which("node")
+        if not node:
+                pytest.skip("node binary unavailable")
+        with open(os.path.join(NCD_PORTAL_DIR, filename), encoding="utf-8-sig") as handle:
+                source = handle.read()
+        if filename == "app.py":
+                source = next(item.value for item in ast.walk(ast.parse(source))
+                                            if isinstance(item, ast.Constant) and isinstance(item.value, str)
+                                            and "async function saveInstrument()" in item.value)
+        helpers = []
+        for name in ("ncdSaveResponse", "ncdSaveError", "saveInstrument"):
+                match = re.search(r"(?:async )?function " + name + r"\([^)]*\) \{.*?\n\}", source, re.S)
+                assert match
+                helpers.append(match.group(0))
+        scenario = """
+const assert = require('node:assert/strict');
+const _editingNcdId = 'TEST-NCD';
+const _editingInstrument = {isin:'US0378331005',cusip:'037833100',cins:'',instrument_type:'NCD'};
+const button = {disabled:false,textContent:'SAVE CHANGES'};
+const document = {querySelector:()=>button,getElementById:id=>id==='edit-isin'?{value:'US5949181045'}:null};
+const _editChecked = ()=>true;
+const collectEditIdentifierPayload = ()=>({});
+const alerts = [];
+const alert = message=>alerts.push(message);
+const closeEditModal = ()=>{throw new Error('Unexpected modal close');};
+const loadRegistry = ()=>{throw new Error('Unexpected registry refresh');};
+let calls = [];
+let searchResponse;
+const fetch = async (url,options)=>{calls.push({url,options});assert(!options,'No mutation allowed');return searchResponse;};
+(async()=>{
+    for (const kind of ['http','malformed','blocked']) {
+        calls = []; alerts.length = 0;
+        searchResponse = {ok:kind!=='http',status:kind==='http'?503:200,headers:{get:()=> 'SEARCH-CORRELATION'},json:async()=>{
+            if(kind==='malformed') throw new Error('HTML response');
+            return {success:false,status:'BLOCKED',message:'Identifier search unavailable'};
+        }};
+        await saveInstrument();
+        assert.equal(calls.length,1);
+        assert.match(calls[0].url,/^\\/api\\/identifiers\\/search/);
+        assert.equal(alerts.length,1);
+        assert.match(alerts[0],/SEARCH-CORRELATION/);
+        assert.equal(button.disabled,false);
+    }
+})().catch(error=>{process.stderr.write(String(error));process.exitCode=1;});
+"""
+        result = subprocess.run([node, "-e", "\n".join(helpers) + scenario], capture_output=True, text=True, timeout=30)
+        assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("filename", ["app.py", "_portal.js", "_portal_runtime.js"])
+def test_mapping_ui_actions_are_version_bound(filename):
+    with open(os.path.join(NCD_PORTAL_DIR, filename), encoding="utf-8-sig") as handle:
+        source = handle.read()
+    if filename == "app.py":
+        literals = [item.value for item in ast.walk(ast.parse(source)) if isinstance(item, ast.Constant) and isinstance(item.value, str)]
+        source = next(value for value in literals if "function renderEvidenceMapping" in value)
+    helpers = []
+    for name in ("renderEvidenceMapping", "submitEvidenceMapping"):
+        match = re.search(r"(?:async )?function " + name + r"\([^)]*\) \{.*?\n\}", source, re.S)
+        assert match
+        helpers.append(match.group(0))
+    scenario = """
+const assert = require('node:assert/strict');
+const _editingNcdId = 'NCD-1';
+const _editingInstrument = {evidence_mapping:{version:3,status:'PENDING_REVIEW',connector_id:'BANK',provider_transaction_id:'TX-1',settlement_id:'SET-1'}};
+const inputs = {'edit-connector_id':{value:'BANK'},'edit-provider_transaction_id':{value:'TX-1'},'edit-settlement_id':{value:'SET-1'}};
+const panel = {querySelectorAll:()=>[],innerHTML:''};
+const document = {getElementById:id=>id==='edit-evidence-mapping'?panel:inputs[id]};
+const escHtml = value=>String(value).replaceAll('<','&lt;');
+const _editInp = (field,label,type,record)=>label;
+const confirm = ()=>true;
+const alert = ()=>{};
+const loadRegistry = ()=>{};
+const ncdSaveResponse = async response=>response;
+const ncdSaveError = value=>value.message;
+const calls = [];
+const fetch = async (url,options)=>{calls.push(JSON.parse(options.body));return {success:true,mapping:{..._editingInstrument.evidence_mapping,status:'APPROVED',version:4}};};
+(async()=>{
+assert.match(renderEvidenceMapping(_editingInstrument), /UNVERIFIED/);
+assert.match(renderEvidenceMapping(_editingInstrument), /Approve Mapping/);
+await submitEvidenceMapping('approve');
+assert.deepEqual(calls[0],{action:'approve',expected_version:3});
+inputs['edit-connector_id'].value='OTHER';
+await submitEvidenceMapping('approve');
+assert.equal(calls.length,1);
+await submitEvidenceMapping('propose');
+assert.equal(calls[1].connector_id,'OTHER');
+assert.equal(calls[1].expected_version,4);
+assert(!('verification_status' in calls[1]));
+})().catch(error=>{process.stderr.write(String(error));process.exitCode=1;});
+"""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node unavailable")
+    result = subprocess.run([node, "-e", "\n".join(helpers) + scenario], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+
+
+def test_complete_embedded_portal_script_parses_without_startup(tmp_path):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node binary unavailable")
+    with open(os.path.join(NCD_PORTAL_DIR, "app.py"), encoding="utf-8-sig") as handle:
+        tree = ast.parse(handle.read())
+    templates = [item.value for item in ast.walk(tree)
+                 if isinstance(item, ast.Constant) and isinstance(item.value, str)
+                 and "function renderEvidenceMapping" in item.value and "<script>" in item.value]
+    assert len(templates) == 1
+    scripts = re.findall(r"<script>(.*?)</script>", templates[0], re.S)
+    assert scripts
+    for index, body in enumerate(scripts):
+        script = tmp_path / f"portal-{index}.js"
+        script.write_text(body, encoding="utf-8")
+        result = subprocess.run([node, "--check", str(script)], capture_output=True, text=True, timeout=30)
+        assert result.returncode == 0, result.stderr
+
+
 @pytest.fixture(scope="module")
-def ncd_app():
+def ncd_app(tmp_path_factory):
     """Import services/ncd-portal/app.py as a Flask app fixture.
 
     The hyphen in the directory name prevents normal package import, so we
     load it explicitly from the file path. ``/data`` is created on import,
     so make sure it exists and is writable.
     """
-    os.makedirs("/data/packs/cis_uploads", exist_ok=True)
+    data_dir = tmp_path_factory.mktemp("ncd-html-data")
+    os.environ["DATA_DIR"] = str(data_dir)
+    os.makedirs(data_dir / "packs" / "cis_uploads", exist_ok=True)
     # Bypass auth so the test client can hit `/` without an M365 session.
     os.environ.setdefault("AUTH_BYPASS_PATHS", "/,/auth,/static,/api,/health,/ready")
 
