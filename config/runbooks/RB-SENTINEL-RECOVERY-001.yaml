@@ -1,6 +1,6 @@
 runbookId: RB-SENTINEL-RECOVERY-001
 title: Sentinel Exact-Target Recovery
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SENTINEL-RECOVERY-001"
@@ -17,7 +17,7 @@ contract:
   modifiesRbac: false
   modifiesReplicas: false
   modifiesArgo: false
-  modifiesOnly: [targetContainerImage, canonicalCredentialReferences]
+  modifiesOnly: [targetContainerImage, canonicalCredentialReferences, explicitlyRequestedLedgerFinalityReadinessBootstrap]
 
 scope:
   context: akskoreneet
@@ -40,7 +40,19 @@ requiredParameters:
   - expectedSpecSha256
   - rollbackOnFailure
   - executionIntentObject
-optionalParameters: [execute, timeoutSeconds]
+optionalParameters: [execute, timeoutSeconds, bootstrapReadiness]
+readinessBootstrap:
+  default: false
+  target: korenet-akskoreneet-sentinel-ledger-finality
+  requiresAbsentProbe: true
+  httpGet: {path: /health, port: 8080, scheme: HTTP}
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  successThreshold: 1
+  failureThreshold: 3
+  source: Sentinel.LedgerFinality/Program.cs
+  dependencyCheck: LedgerFinalityDbContext
 executionIntent:
   requestedAction: RECOVER_SENTINEL_DEPLOYMENT
   verificationOnly: false
@@ -49,7 +61,7 @@ executionIntent:
 
 preflight:
   - Exact deployment UID and canonical full-spec SHA256 match signed parameters.
-  - Target container has an existing readiness probe and no duplicate environment names.
+  - Target container has an existing readiness probe and no duplicate environment names, or bootstrapReadiness explicitly requests the fixed ledger-finality database health probe where none exists.
   - Argo ApplicationSet and application controllers are attested scaled to zero by a separate approved maintenance operation.
   - No Argo controller pods remain, including terminating pods.
   - Canonical Graph credentials match the fixed tenant and application and authenticate without redirect.
@@ -69,6 +81,7 @@ rollback:
   report: BASELINE_RESTORED_HEALTH_UNVERIFIED or BASELINE_UNCHANGED or BLOCKED_CONCURRENT_CHANGE or FAILED
 
 limitations:
+  - Readiness bootstrap is verified only for ledger-finality; worker, persona, chat and CLI cannot use it.
   - Source commit and image provenance require independent review before signing approval.
   - Pod readiness is not an attestation of application functionality or downstream financial effects.
   - Service Bus namespace-properties authentication requires management-read permission; insufficient permission blocks recovery.
