@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
+import { koreopsBindingManifests, koreopsBindingReferencesSchema } from './koreopsCredentialRunbook';
 import type { NcdPortalCommandResult, NcdPortalRolloutResult } from './ncdPortalRolloutRunbook';
 
 export const KOREOPS_READONLY_RUNBOOK_ID = 'RB-KOREOPS-READONLY-ROLLOUT-001';
@@ -17,9 +18,10 @@ const referenceSchema = z.object({
   key: z.string().min(1).max(253).regex(/^[A-Za-z0-9._-]+$/),
 }).strict();
 export const koreopsReadonlyParametersSchema = z.object({
-  phase: z.enum(['backend', 'mcp']),
+  phase: z.enum(['bindings', 'backend', 'mcp']),
   execute: z.boolean().default(false),
   mountCredentialBindings: z.boolean().default(false),
+  bindingReferences: koreopsBindingReferencesSchema.optional(),
   sourceCommit: z.string().regex(/^[a-f0-9]{40}$/),
   expectedMcpImage: z.string().regex(new RegExp(`^${mcpRepository}(?:@sha256:[a-f0-9]{64}|:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})$`)),
   backendImage: z.string().regex(/^korenetsacr\.azurecr\.io\/koreops-module@sha256:[a-f0-9]{64}$/),
@@ -34,7 +36,8 @@ export const koreopsReadonlyParametersSchema = z.object({
     requestedAction: z.literal('DEPLOY_INTERNAL_KOREOPS'),
     movesMoney: z.literal(false),
   }).strict(),
-}).strict();
+}).strict().refine(value => (value.mountCredentialBindings || value.phase === 'bindings')
+  ? !!value.bindingReferences : value.bindingReferences === undefined);
 type Parameters = z.infer<typeof koreopsReadonlyParametersSchema>;
 type JsonObject = Record<string, unknown>;
 export type KoreopsReadonlyKubectlRunner = (args: string[], input?: string) => NcdPortalCommandResult;
@@ -109,6 +112,7 @@ function resources(parameters: Parameters, correlationId: string): Manifest[] {
               secretEnv('Encryption__Key', parameters.credentials.encryption),
             ],
             livenessProbe: { httpGet: { path: '/health/live', port: 'http' }, initialDelaySeconds: 15, periodSeconds: 20, timeoutSeconds: 2 },
+            startupProbe: { httpGet: { path: '/health/live', port: 'http' }, periodSeconds: 5, timeoutSeconds: 2, failureThreshold: 30 },
             readinessProbe: { httpGet: { path: '/health/ready', port: 'http' }, initialDelaySeconds: 5, periodSeconds: 15, timeoutSeconds: 12 },
             resources: { requests: { cpu: '100m', memory: '256Mi' }, limits: { cpu: '500m', memory: '1Gi' } },
             volumeMounts: [{ name: 'tmp', mountPath: '/tmp' }, ...(parameters.mountCredentialBindings ? [credentialMount()] : [])],
@@ -174,8 +178,9 @@ function normalizedSpec(resource: Manifest | Resource): JsonObject {
       container.ports = z.array(z.record(z.unknown())).parse(container.ports).map(port => {
         dropDefault(port, 'protocol', 'TCP'); return port;
       });
-      for (const key of ['livenessProbe', 'readinessProbe']) {
+      for (const key of ['livenessProbe', 'readinessProbe', 'startupProbe']) {
         const probe = object(container[key]);
+        dropDefault(probe, 'initialDelaySeconds', 0);
         dropDefault(probe, 'successThreshold', 1);
         dropDefault(probe, 'failureThreshold', 3);
         const httpGet = object(probe.httpGet);
@@ -247,24 +252,37 @@ export function dispatchKoreopsReadonlyRunbook(
       deletionTimestamp: z.null().optional(), annotations: z.object({ 'azure.workload.identity/client-id': z.string().uuid() }).passthrough(),
     }).passthrough() }).parse(JSON.parse(run(['get', 'serviceaccount', request.serviceAccountName, '-o', 'json'])));
     if (!identity.metadata.annotations['azure.workload.identity/client-id']) throw new Error('Identity unavailable');
-    if (request.mountCredentialBindings) {
-      if (request.credentials.jwt.name !== request.credentials.encryption.name) throw new Error('Backend binding secret mismatch');
-      for (const [name, requiredKeys] of [
-        [request.credentials.jwt.name, [request.credentials.jwt.key, request.credentials.encryption.key]],
-        [request.credentials.bearer.name, [request.credentials.bearer.key]],
-      ] as Array<[string, string[]]>) {
-        if (!/^koreops-[a-f0-9]{32}-(backend|mcp)$/.test(name)) throw new Error('Unexpected credential binding');
-        const binding = object(JSON.parse(run(['get', 'secretproviderclass', name, '-o', 'json'])));
+    if (request.bindingReferences) {
+      const bindings = koreopsBindingManifests(request.bindingReferences, correlationId);
+      if (identity.metadata.annotations['azure.workload.identity/client-id'] !== bindings[0].spec.parameters.clientID ||
+          !isDeepStrictEqual(request.credentials.jwt, { name: bindings[0].metadata.name, key: 'jwt-signing-key' }) ||
+          !isDeepStrictEqual(request.credentials.encryption, { name: bindings[0].metadata.name, key: 'aes256-key' }) ||
+          !isDeepStrictEqual(request.credentials.bearer, { name: bindings[1].metadata.name, key: 'mcp-bearer' })) throw new Error('Binding reference mismatch');
+      const missing = [];
+      const verifyBinding = (text: string, desiredBinding: typeof bindings[number]): void => {
+        const binding = object(JSON.parse(text));
         const metadata = object(binding.metadata);
-        const spec = object(binding.spec);
-        const settings = object(spec.parameters);
-        const secrets = z.array(z.object({ secretName: z.string(), data: z.array(z.object({ key: z.string(), objectName: z.string() })) })).parse(spec.secretObjects);
-        if (metadata.name !== name || metadata.namespace !== namespace || metadata.deletionTimestamp ||
-            spec.provider !== 'azure' || settings.keyvaultName !== 'koreconfigsa' ||
-            settings.clientID !== identity.metadata.annotations['azure.workload.identity/client-id'] ||
-            settings.tenantId !== 'c44685be-fd01-4433-a3b6-c46d3e11b82c' ||
-            secrets.length !== 1 || secrets[0].secretName !== name ||
-            !isDeepStrictEqual(secrets[0].data.map(entry => entry.key).sort(), [...requiredKeys].sort())) throw new Error('Credential binding mismatch');
+        if (binding.apiVersion !== desiredBinding.apiVersion || binding.kind !== desiredBinding.kind ||
+            metadata.name !== desiredBinding.metadata.name || metadata.namespace !== namespace || metadata.deletionTimestamp ||
+            !isDeepStrictEqual(binding.spec, desiredBinding.spec)) throw new Error('Credential binding mismatch');
+      };
+      for (const binding of bindings) {
+        const text = run(['get', 'secretproviderclass', binding.metadata.name, '--ignore-not-found', '-o', 'json']);
+        if (text.trim()) verifyBinding(text, binding);
+        else if (request.phase === 'bindings') missing.push(binding);
+        else throw new Error('Credential binding missing');
+      }
+      if (request.phase === 'bindings') {
+        stage = 'binding server dry-run';
+        for (const binding of missing) run(['create', '-f', '-', '--dry-run=server', '-o', 'name'], binding);
+        if (!request.execute) return outcome(true, 'DRY_RUN: version-pinned bindings validated; no credentials read or workloads changed');
+        for (const binding of missing) {
+          stage = 'binding creation';
+          attemptedCreates.push(`SecretProviderClass/${binding.metadata.name}`);
+          run(['create', '-f', '-', '-o', 'name'], binding);
+        }
+        for (const binding of bindings) verifyBinding(run(['get', 'secretproviderclass', binding.metadata.name, '-o', 'json']), binding);
+        return outcome(true, 'APPLIED: exact version-pinned bindings verified; no workloads changed; CSI access and token validity not tested');
       }
     }
     for (const reference of Object.values(request.credentials)) {
@@ -323,13 +341,25 @@ export function dispatchKoreopsReadonlyRunbook(
       if (position < 0) env.push(entry); else env[position] = entry;
     }
     container.env = env; container.image = request.mcpImage; container.readinessProbe = clone(mcpProbe);
+    container.startupProbe = { httpGet: { path: '/health/live', port: 'health', scheme: 'HTTP' },
+      periodSeconds: 5, timeoutSeconds: 2, failureThreshold: 30, successThreshold: 1, initialDelaySeconds: 0 };
     if (request.mountCredentialBindings) {
       const volumes = z.array(z.record(z.unknown())).parse(candidate.spec.volumes ?? []);
       const mounts = z.array(z.record(z.unknown())).parse(container.volumeMounts ?? []);
-      if (volumes.some(volume => volume.name === 'koreops-credentials') || mounts.some(mount => mount.name === 'koreops-credentials' || mount.mountPath === '/mnt/secrets-store/koreops'))
-        throw new Error('Credential mount already exists; explicit migration required');
-      candidate.spec.volumes = [...volumes, credentialVolume(request.credentials.bearer.name)];
-      container.volumeMounts = [...mounts, credentialMount()];
+      const dedicated = volumes.filter(volume => volume.name === 'koreops-credentials');
+      const dedicatedMounts = mounts.filter(mount => mount.name === 'koreops-credentials' || mount.mountPath === '/mnt/secrets-store/koreops');
+      if (dedicated.length || dedicatedMounts.length) {
+        const priorToken = previous.spec.containers[index].env?.find(entry => entry.name === 'API_TOKEN');
+        const priorReference = referenceSchema.parse(object(priorToken?.valueFrom).secretKeyRef);
+        if (!/^koreops-[a-f0-9]{32}-mcp$/.test(priorReference.name) || priorReference.key !== 'mcp-bearer' ||
+            !isDeepStrictEqual(dedicated, [credentialVolume(priorReference.name)]) ||
+            !isDeepStrictEqual(dedicatedMounts, [credentialMount()])) throw new Error('Existing credential mount mismatch');
+        const otherContainers = [...candidate.spec.containers.filter((_, position) => position !== index), ...(candidate.spec.initContainers ?? [])];
+        if (otherContainers.some(other => z.array(z.record(z.unknown())).parse(other.volumeMounts ?? [])
+          .some(mount => mount.name === 'koreops-credentials'))) throw new Error('Credential volume shared with another container');
+      }
+      candidate.spec.volumes = [...volumes.filter(volume => volume.name !== 'koreops-credentials'), credentialVolume(request.credentials.bearer.name)];
+      container.volumeMounts = [...mounts.filter(mount => mount.name !== 'koreops-credentials'), credentialMount()];
     }
     const prefix = `/spec/template/spec/containers/${index}`;
     const templateOperations: Operation[] = [
@@ -337,6 +367,7 @@ export function dispatchKoreopsReadonlyRunbook(
       { op: 'add', path: `${prefix}/image`, value: container.image },
       { op: 'add', path: `${prefix}/env`, value: container.env },
       { op: 'add', path: `${prefix}/readinessProbe`, value: container.readinessProbe },
+      { op: 'add', path: `${prefix}/startupProbe`, value: container.startupProbe },
     ];
     if (request.mountCredentialBindings) templateOperations.push(
       { op: 'add', path: '/spec/template/spec/volumes', value: candidate.spec.volumes },
@@ -367,7 +398,7 @@ export function dispatchKoreopsReadonlyRunbook(
     verifyBackend();
     return outcome(true, 'APPLIED: MCP spec, affinity and updated ready replicas verified; operational credential validation still required');
   } catch {
-    if (attemptedCreates.length) return outcome(false, `Backend failed during ${stage}; creation may have succeeded; no automatic deletion; operator recovery required`, attemptedCreates);
+    if (attemptedCreates.length) return outcome(false, `KoreOps failed during ${stage}; creation may have succeeded; no automatic deletion; operator recovery required`, attemptedCreates);
     const recovery: string[] = [];
     for (const change of [...changes].reverse().filter(entry => entry.attempted)) {
       try {
