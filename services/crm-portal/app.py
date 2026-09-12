@@ -91,13 +91,13 @@ app = Flask(__name__)
 CORS(app)
 
 # ─────────────────────────── Authentication ─────────────────────────────────
-register_auth(app, service_name="CRM Portal · crm.korenet.cloud")
-register_ai_chat_popout(app, brand="CRM", service="crm-portal")
+register_auth(app, service_name="KoreNation Sovereign CRM · crm.korenet.cloud")
+register_ai_chat_popout(app, brand="KoreNation Sovereign CRM", service="crm-portal")
 
 # UX enhancement layer (fail-safe: degrade, but never silently)
 try:
     from ux_enhancements import register_ux  # noqa: E402
-    register_ux(app, service_name="CRM Portal")
+    register_ux(app, service_name="KoreNation Sovereign CRM")
 except Exception:
     log.exception(
         "ux_enhancements_registration_failed",
@@ -19801,6 +19801,30 @@ def _omega777_compliance_score(entity: dict, entity_type: str) -> dict:
 # ══════════════════════════════════════════════════════════════════════════════
 
 
+def _passport_linked_ncd_records(records, beneficiary_id, beneficiary_reference):
+    identifiers = {
+        value.strip() for value in (beneficiary_id, beneficiary_reference)
+        if isinstance(value, str) and value.strip()
+    }
+    if not identifiers or not isinstance(records, list):
+        return []
+    linked = []
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        metadata = record.get("metadata")
+        if metadata is not None and not isinstance(metadata, dict):
+            continue
+        values = [record.get("crm_beneficiary_id")]
+        if isinstance(metadata, dict):
+            values.append(metadata.get("crm_beneficiary_id"))
+        recorded = [value for value in values if value is not None and value != ""]
+        if recorded and all(isinstance(value, str) and value.strip() in identifiers
+                            for value in recorded):
+            linked.append(record)
+    return linked
+
+
 @app.route("/api/enterprise-passport/beneficiary/<ben_id>")
 def api_enterprise_passport_beneficiary(ben_id):
     """Full Enterprise Passport for a beneficiary -- aggregates CRM + KoreNet + NCD data."""
@@ -19828,11 +19852,9 @@ def api_enterprise_passport_beneficiary(ben_id):
 
     # NCD instruments for this beneficiary
     ncd_data = _crm_ncd_get(f"/api/instruments")
-    ncd_instruments = [
-        i
-        for i in (ncd_data.get("instruments") or [])
-        if name.lower() in (i.get("beneficiary_name") or "").lower()
-    ]
+    ncd_instruments = _passport_linked_ncd_records(
+        ncd_data.get("instruments"), ben_id, ben_ref
+    )
 
     # KoreNet vaults
     vaults = _crm_korenet_get(f"/api/v1/vaults?beneficiary_id={ben_ref}&limit=10")
