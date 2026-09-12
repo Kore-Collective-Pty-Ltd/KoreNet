@@ -1,4 +1,6 @@
 import { dispatchNcdSidecarRepairRunbook, NCD_SIDECAR_REPAIR_RUNBOOK_ID } from './ncdSidecarRepairRunbook';
+import { dispatchKoreopsReadonlyRunbook, KOREOPS_READONLY_RUNBOOK_ID } from './koreopsReadonlyRunbook';
+import { dispatchKoreopsCredentialRunbook, KOREOPS_CREDENTIAL_RUNBOOK_ID } from './koreopsCredentialRunbook';
 /**
  * KoreNet Runbook Executor MCP Server
  *
@@ -3471,6 +3473,46 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Refreshes only ingress-referenced wildcardcloudcert and wildcardcloudcert-fullchain secrets from the renewed korenet-kv certificate, verifies exact SHA-256/expiry/SAN/key pairing, snapshots all targets, verifies critical public SNI, and rolls back every secret on failure. No financial execution.',
+  },
+  {
+    runbookId: KOREOPS_CREDENTIAL_RUNBOOK_ID,
+    title: 'KoreOps Dedicated Key Vault Credential Provisioning',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREOPS_CREDENTIAL_PROVISION_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-keyvault-koreops-credentials',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute', 'tokenLifetimeMinutes'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KOREOPS-CREDENTIAL-PROVISION-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Fixed to koreconfigsa; creates fresh dedicated JWT/AES keys and expiring MCP token. Returns only versioned references and prepared CSI bindings. No shared-key rotation, credential values in output, database mutation or live binding changes. Dry-run performs no secret access or generation. Signed approval and PNR required.',
+  },
+  {
+    runbookId: KOREOPS_READONLY_RUNBOOK_ID,
+    title: 'KoreOps Internal PostgreSQL Backend and MCP Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREOPS_READONLY_ROLLOUT_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-kubernetes-koreops-readonly-rollout',
+    requiredParams: ['phase', 'sourceCommit', 'expectedMcpImage', 'backendImage', 'mcpImage', 'serviceAccountName', 'credentials', 'executionIntentObject'],
+    optionalParams: ['execute', 'mountCredentialBindings'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KOREOPS-READONLY-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Fixed akskoreneet/korenet-copilot scope. Backend phase creates only koreops-readonly Deployment, ClusterIP Service and NetworkPolicy. MCP phase patches only mcp-koreops image, selected environment references, readiness and affinity. Existing secret references only; no credential issuance. Server dry-run by default, UID/resourceVersion guards and fail-closed recovery. All approval, PNR, audit and Teams gates remain mandatory. Readiness does not establish bank or credential validity.',
   },
   {
     runbookId: NCD_SIDECAR_REPAIR_RUNBOOK_ID,
@@ -9030,6 +9072,32 @@ function createMcpServer(): McpServer {
           status: dispatched.status, script: dispatched,
         });
         throw new Error(`[RUNBOOK] ${WILDCARD_TLS_REFRESH_RUNBOOK_ID} failed. Review certificate identity, target verification, public SNI, and rollback diagnostics.`);
+      }
+    } else if (runbookId === KOREOPS_CREDENTIAL_RUNBOOK_ID) {
+      const dispatched = await dispatchKoreopsCredentialRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${KOREOPS_CREDENTIAL_RUNBOOK_ID} failed. Reconcile metadata-only issuance references before retrying.`);
+      }
+    } else if (runbookId === KOREOPS_READONLY_RUNBOOK_ID) {
+      const dispatched = dispatchKoreopsReadonlyRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${KOREOPS_READONLY_RUNBOOK_ID} failed. Review scoped recovery diagnostics.`);
       }
     } else if (runbookId === NCD_SIDECAR_REPAIR_RUNBOOK_ID) {
       const dispatched = dispatchNcdSidecarRepairRunbook(corrId, confirmationPhrase, runbookId, parameters);
