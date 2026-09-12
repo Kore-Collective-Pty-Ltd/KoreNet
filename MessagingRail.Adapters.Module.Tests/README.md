@@ -22,8 +22,16 @@ Covered behavior:
   from the returned record. Direction is unknown; value date is null when not
   supplied. `receivedAt` uses ledger `createdAt`, disclosed by metadata.
 
+Queries support UETR, reference, message type, date range and result limits. UETR
+queries use exact lookups, including records outside the latest list window.
+Date filters compare recorded ledger creation timestamps; date-only bounds use
+UTC and an inclusive final day. Timestamp bounds require an explicit offset.
+Unknown or repeated filters and invalid limits return HTTP 400.
+
 Limits: institutional list fallback is bounded to 500 rows, matching the existing
-connector list API. This change does not implement pagination, change submission
+connector list API. A full window plus filters or a request exceeding 500 rows
+returns `ledger_query_coverage_incomplete`, never an unsupported absence claim.
+This change does not implement pagination, change submission
 endpoints, grant execution rights, alter bank authentication, or resolve every
 repository audit finding. The legacy PayShap submission actions that manufacture
 submission responses remain a separate open defect. No rollout is implied by
