@@ -7,7 +7,10 @@ using Npgsql;
 namespace KoreNet.API.Services;
 
 public sealed record InsuranceEvidenceRequest(
-    Guid TenantId, Guid ClaimId, Guid CoverageId, Guid EvidenceId, string Amount, string Currency);
+    Guid TenantId, Guid ClaimId, Guid CoverageId, Guid EvidenceId, string Amount, string Currency)
+{
+    public PaymentBackingRecords? BackingRecords { get; init; }
+}
 
 public sealed class InsuranceEvidenceSnapshot
 {
@@ -47,6 +50,7 @@ public sealed record InsuranceEvidenceAssessment(
 {
     public bool FinancialExecution => false;
     public bool CoverageVerified => false;
+    public PaymentBackingAssessment? BackingAssessment { get; init; }
     public string[] UnverifiedRequirements => [
         "Claimant eligibility and exclusions", "Mandatory policy conditions",
         "Aggregate utilization and concurrent reservations", "Document authenticity and signatures",
@@ -111,6 +115,8 @@ public sealed class InsuranceEvidenceService(IConfiguration configuration)
 
     public static InsuranceEvidenceAssessment Assess(InsuranceEvidenceRequest request, InsuranceEvidenceSnapshot snapshot, DateTime now)
     {
+        if (now.Kind != DateTimeKind.Utc)
+            throw new ArgumentException("Assessment time must be UTC.", nameof(now));
         var amount = Validate(request);
         var checks = new InsuranceEvidenceCheck[] {
             new("claim_coverage_match", snapshot.ClaimId == request.ClaimId && snapshot.CoverageId == request.CoverageId),
@@ -130,6 +136,10 @@ public sealed class InsuranceEvidenceService(IConfiguration configuration)
         return new(checks.All(check => check.Passed) ? "RECORD_CHECKS_PASSED" : "RECORD_DISCREPANCIES",
             snapshot.ClaimId, snapshot.CoverageId, snapshot.FundId, snapshot.ClaimStatus, request.Amount,
             request.Currency, now, checks, snapshot.ClaimHash, snapshot.CoverageHash, snapshot.DocumentHash,
-            snapshot.ClaimModifiedAtUtc, snapshot.CoverageModifiedAtUtc, snapshot.FundModifiedAtUtc);
+            snapshot.ClaimModifiedAtUtc, snapshot.CoverageModifiedAtUtc, snapshot.FundModifiedAtUtc)
+        {
+            BackingAssessment = PaymentBackingEvidence.Assess(request, snapshot,
+                new DateTimeOffset(now), TimeSpan.FromMinutes(5))
+        };
     }
 }
