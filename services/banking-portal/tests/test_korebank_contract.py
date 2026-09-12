@@ -152,6 +152,25 @@ def test_portal_read_routes_exist_in_the_backend_controller():
     )
 
 
+def test_customer_reads_never_treat_missing_email_as_global_scope():
+    controller = (
+        REPO_ROOT
+        / "KoreNet.API"
+        / "Controllers"
+        / "CoreLedgerAccountsController.BankingBff.cs"
+    ).read_text(encoding="utf-8")
+
+    assert "@email = '' OR" not in controller
+    customer_reads = controller.split(
+        "var normalizedEmail = NormalizeBankingEmail(email);"
+    )[1:]
+    assert len(customer_reads) == 6
+    for body in customer_reads:
+        before_connection = body.split("OpenFabricConnection()", 1)[0]
+        assert "string.IsNullOrWhiteSpace(normalizedEmail)" in before_connection
+        assert 'return BadRequest(new { error = "email_required", correlationId });' in before_connection
+
+
 def test_manifest_targets_live_gateway_and_dependency_readiness():
     deployment, _ = _deployment_and_ingress()
     container = deployment["spec"]["template"]["spec"]["containers"][0]
