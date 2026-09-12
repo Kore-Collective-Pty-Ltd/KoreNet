@@ -1,88 +1,118 @@
-name: Deploy NCD Portal
+name: Build NCD Portal (Build Only)
+run-name: NCD Portal build-only ${{ inputs.sourceSha }}
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "services/ncd-portal/**"
-      - "services/shared/**"
-      - "korenet_infrastructure/uetr.py"
-      - "korenet_infrastructure/__init__.py"
-      - ".github/workflows/deploy-ncd-portal.yml"
   workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact current origin/main source SHA to build
+        required: true
+        type: string
+      confirmationPhrase:
+        description: 'Enter CONFIRM BUILD ONLY: NCD-PORTAL'
+        required: true
+        type: string
 
 permissions:
   contents: read
   id-token: write
 
 concurrency:
-  group: deploy-ncd-portal
+  group: ncd-portal-build-${{ inputs.sourceSha }}
   cancel-in-progress: false
 
 env:
+  AZURE_CONFIG_DIR: /tmp/azcli-${{ github.run_id }}
   IMAGE: korenet/ncd-portal
+  EXPECTED_CONFIRMATION: 'CONFIRM BUILD ONLY: NCD-PORTAL'
 
 jobs:
-  build-push-deploy:
-    name: Build, push, and deploy NCD Portal
+  build-only:
+    name: Build immutable NCD Portal image
     runs-on: self-hosted
     environment: production
     steps:
-      - name: Checkout repository
+      - name: Checkout requested source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.sourceSha }}
+
+      - name: Validate confirmation and source binding
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          set -euo pipefail
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          git fetch --no-tags origin main
+          test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"
+          test "${SOURCE_SHA}" = "$(git rev-parse HEAD)"
+          echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
 
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ vars.AZURE_CLIENT_ID || secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID || secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID || secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Build and push ncd-portal to ACR
+      - name: Build and push immutable NCD Portal image
+        shell: bash
+        env:
+          ACR_NAME: ${{ vars.ACR_NAME }}
         run: |
+          set -euo pipefail
           az acr build \
-            --registry "${{ vars.ACR_NAME }}" \
-            --image "${{ env.IMAGE }}:${{ github.sha }}" \
-            --image "${{ env.IMAGE }}:latest" \
+            --registry "${ACR_NAME}" \
+            --image "${IMAGE}:${SOURCE_SHA}" \
             --file services/ncd-portal/Dockerfile \
             .
 
-      # Re-login before the deploy: the OIDC session obtained above can go
-      # stale during the multi-minute `az acr build`, causing `az aks
-      # get-credentials` to fail with "Please run 'az login'". A fresh login
-      # here mirrors the multi-job pattern used by korenet-api-deploy.
-      - name: Azure login (OIDC) — refresh before deploy
-        uses: azure/login@v2
+      - name: Resolve immutable digest and emit receipt
+        shell: bash
+        env:
+          ACR_NAME: ${{ vars.ACR_NAME }}
+          ACR_LOGIN_SERVER: ${{ vars.ACR_LOGIN_SERVER }}
+          RECEIPT_PATH: ${{ runner.temp }}/ncd-portal-build-receipt.json
+        run: |
+          set -euo pipefail
+          IMAGE_DIGEST="$(az acr repository show --name "${ACR_NAME}" \
+            --image "${IMAGE}:${SOURCE_SHA}" --query digest --output tsv)"
+          [[ "${IMAGE_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          export IMAGE_DIGEST
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          digest = os.environ["IMAGE_DIGEST"]
+          receipt = {
+              "eventType": "ncd.portal.image.build.completed",
+              "correlationId": f'github-actions:{os.environ["GITHUB_RUN_ID"]}',
+              "causationId": os.environ["SOURCE_SHA"],
+              "timestampUtc": datetime.now(timezone.utc).isoformat(),
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "image": f'{os.environ["ACR_LOGIN_SERVER"]}/{os.environ["IMAGE"]}@{digest}',
+              "digest": digest,
+              "workflowRunId": os.environ["GITHUB_RUN_ID"],
+              "movesMoney": False,
+              "deploymentPerformed": False,
+          }
+          Path(os.environ["RECEIPT_PATH"]).write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(receipt, separators=(",", ":")))
+          PY
+
+      - name: Upload immutable build receipt
+        uses: actions/upload-artifact@v4
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Deploy to AKS
-        run: |
-          az aks get-credentials \
-            --resource-group "${{ vars.AKS_RESOURCE_GROUP }}" \
-            --name "${{ vars.AKS_CLUSTER_NAME }}" \
-            --overwrite-existing
-          # AAD-integrated AKS: convert the kubeconfig so kubelogin mints tokens
-          # from the OIDC-obtained Azure CLI session instead of prompting for
-          # interactive/device login (otherwise kubectl fails with
-          # "ERROR: Please run 'az login'").
-          kubelogin convert-kubeconfig -l azurecli
-          kubectl set image statefulset/ncd-portal \
-            ncd-portal="${{ vars.ACR_LOGIN_SERVER }}/${{ env.IMAGE }}:${{ github.sha }}" \
-            -n default
-          # ncd-portal has a slow cold start (imports korenet_infrastructure,
-          # bakes reference data, opens bank/Postgres connections), so a 300s
-          # wait times out even though the pod becomes Ready shortly after.
-          # Allow up to 10 minutes for the StatefulSet roll to complete.
-          kubectl rollout status statefulset/ncd-portal -n default --timeout=600s
-
-      - name: Verify UETR module import
-        run: |
-          POD="$(kubectl get pods -n default -l app=ncd-portal -o jsonpath='{.items[0].metadata.name}')"
-          kubectl exec -n default "$POD" -c ncd-portal -- python3 -c \
-            "from korenet_infrastructure.uetr import new_uetr; print('UETR_OK', new_uetr())"
+          name: ncd-portal-build-receipt-${{ inputs.sourceSha }}
+          path: ${{ runner.temp }}/ncd-portal-build-receipt.json
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Logout
         if: always()
