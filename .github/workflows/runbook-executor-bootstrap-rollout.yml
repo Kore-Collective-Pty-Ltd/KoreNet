@@ -389,6 +389,13 @@ jobs:
           test "$(kubectl auth can-i get services/compliance-dashboard \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
+          for payroll_namespace in default korenet; do
+            for payroll_resource in pods replicasets.apps; do
+              test "$(kubectl auth can-i list "${payroll_resource}" \
+                --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+                -n "${payroll_namespace}")" = "yes"
+            done
+          done
           test "$(kubectl auth can-i delete ingresses.networking.k8s.io/kma \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "yes"
