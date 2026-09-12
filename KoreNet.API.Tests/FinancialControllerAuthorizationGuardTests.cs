@@ -126,7 +126,7 @@ public sealed class FinancialControllerAuthorizationGuardTests
     [Fact]
     public void AnonymousFinancialEndpointsDoNotIncrease()
     {
-        const int Baseline = 526;
+        const int Baseline = 500;
 
         var counts = FinancialControllers()
             .Select(f => (Name: f.Name, Count: CountMethodLevelAllowAnonymous(f)))
