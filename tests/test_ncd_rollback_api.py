@@ -1,9 +1,20 @@
 from __future__ import annotations
 
+import ast
+import copy
+import hashlib
 import importlib.util
+import json
+import logging
 import os
+import re
 import sys
+import threading
+import uuid
+from datetime import datetime, timezone
+from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -11,6 +22,282 @@ ROOT = Path(__file__).resolve().parent.parent
 PORTAL_DIR = ROOT / "services" / "ncd-portal"
 SERVICE_KEY = "test-ncd-service-key"
 SERVICE_HEADERS = {"X-KoreNet-Service-Key": SERVICE_KEY}
+
+
+@pytest.fixture
+def isolated_save_app():
+    from flask import Flask, g, jsonify, request
+
+    sys.path.insert(0, str(PORTAL_DIR))
+    from ncd_update_guard import ProtectedAssetBoundaryViolation, save_failure_contract, save_input_errors
+
+    tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
+    names = {"api_update_instrument", "normalize_ncd_save_response", "_handle_uncaught_error", "_save_registry", "_post_edit_instrument_sync"}
+    nodes = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names]
+    for node in nodes:
+        node.decorator_list = []
+    events = []
+    audits = []
+    saved = []
+    app = Flask("ncd-save-isolated")
+    namespace = {
+        "request": request, "g": g, "jsonify": jsonify, "Decimal": Decimal,
+        "re": re, "json": json, "uuid": uuid, "datetime": datetime, "timezone": timezone,
+        "logging": logging, "_hashlib": hashlib, "_registry_lock": threading.RLock(),
+        "ProtectedAssetBoundaryViolation": ProtectedAssetBoundaryViolation,
+        "save_failure_contract": save_failure_contract,
+        "save_input_errors": save_input_errors,
+        "_validate_swift_bic": lambda value: bool(re.fullmatch(r"[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?", value)),
+        "_load_registry": lambda: [copy.deepcopy(_record("NCD-1", "KORE-1", "current"))],
+        "_apply_locked_pack_policy": lambda record: record,
+        "_sync_holder_contact_fields": lambda record: record,
+        "_resolve_beneficiary_fields": lambda record: record,
+        "_identifier_registry": lambda: SimpleNamespace(publish_public=lambda *args: None),
+        "_authenticated_actor": lambda: "test-user",
+        "_audit_log": lambda *args: audits.append(args),
+        "_publish_event": lambda *args: events.append(args),
+        "_save_single_instrument_update": lambda *args, **kwargs: saved.append(args) or {"outcome": "ALLOW"},
+    }
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), "ncd-save-slice", "exec"), namespace)
+    app.add_url_rule("/api/instruments/<ncd_id>", "api_update_instrument", namespace["api_update_instrument"], methods=["PUT"])
+    app.after_request(namespace["normalize_ncd_save_response"])
+    app.register_error_handler(Exception, namespace["_handle_uncaught_error"])
+    return app.test_client(), namespace, events, audits, saved
+
+
+@pytest.mark.parametrize("payload", [{"amount": 0}, {"currency": "US"}, {"isin": "changed"}, {"swift_code": "bad"}, {}])
+def test_save_failures_have_contract_and_correlation(isolated_save_app, payload):
+    client, _, events, audits, saved = isolated_save_app
+    response = client.put("/api/instruments/NCD-1", json=payload)
+    body = response.get_json()
+    assert response.status_code == 400
+    assert body["status"] == "BLOCKED"
+    assert body["correlationId"] == response.headers["X-Correlation-ID"]
+    assert body["code"] == "NCD-VAL-001"
+    assert events[-1][0] == "NCD.ValidationFailed"
+    assert audits[-1][2]["correlationId"] == body["correlationId"]
+    assert saved == []
+
+
+@pytest.mark.parametrize("payload", [
+    {"amount": "Infinity"}, {"amount": "NaN"}, {"amount": "sNaN"},
+    {"deposit_amount": "Infinity"}, {"deposit_amount": "NaN"},
+    {"period_years": 1.5}, {"period_years": True}, {"period_years": "Infinity"},
+    {"bank_jurisdiction": " "}, {"issuer_name": ""}, {"issuer_name": []},
+    {"swift_code": {}}, {"beneficiary_swift_code": []}, {"currency": []},
+])
+def test_invalid_input_is_rejected_before_registry_access(isolated_save_app, payload):
+    client, namespace, _, _, saved = isolated_save_app
+
+    def unexpected_read():
+        pytest.fail("Invalid input must not access the registry")
+
+    namespace["_load_registry"] = unexpected_read
+    response = client.put("/api/instruments/NCD-1", json=payload)
+    assert response.status_code == 400
+    assert response.get_json()["missing"]
+    assert response.get_json()["correlationId"]
+    assert saved == []
+
+
+def test_pre_save_validation_reports_all_invalid_fields(isolated_save_app):
+    client, _, _, _, saved = isolated_save_app
+    response = client.put("/api/instruments/NCD-1", json={"issuer_name": "", "bank_jurisdiction": " ", "amount": "NaN"})
+    body = response.get_json()
+    assert response.status_code == 400
+    assert set(body["validationResults"]) == {"issuer_name", "bank_jurisdiction", "amount"}
+    assert len(body["missing"]) == 3
+    assert saved == []
+
+
+def test_pre_save_validation_preserves_exact_amount(isolated_save_app):
+    client, _, _, _, saved = isolated_save_app
+    amount = "12345678901234567890.123456789"
+    response = client.put("/api/instruments/NCD-1", json={"amount": amount, "period_years": "5", "currency": " usd "})
+    assert response.status_code == 200
+    assert saved[0][3]["amount"] == amount
+    assert saved[0][3]["period_years"] == 5
+    assert saved[0][3]["currency"] == "USD"
+
+
+def test_malformed_save_is_json_with_correlation(isolated_save_app):
+    client, *_ = isolated_save_app
+    response = client.put("/api/instruments/NCD-1", data="{", content_type="application/json")
+    assert response.status_code == 400
+    assert response.get_json()["correlationId"]
+
+
+def test_guard_failure_returns_actionable_requirements(isolated_save_app):
+    client, namespace, events, _, _ = isolated_save_app
+
+    def reject(*args, **kwargs):
+        raise namespace["ProtectedAssetBoundaryViolation"]({"fundsEvidenceLinked": False, "euroclearVerification": False})
+
+    namespace["_save_single_instrument_update"] = reject
+    response = client.put("/api/instruments/NCD-1", json={"notes": "private note"})
+    assert response.status_code == 409
+    assert response.get_json()["missing"] == ["Euroclear Verification", "Funding Evidence"]
+    assert "private note" not in str(events)
+
+
+def test_database_failure_is_redacted_and_audited(isolated_save_app):
+    client, namespace, events, _, _ = isolated_save_app
+
+    def reject(*args, **kwargs):
+        raise RuntimeError("database password=secret")
+
+    namespace["_save_single_instrument_update"] = reject
+    response = client.put("/api/instruments/NCD-1", json={"notes": "changed"})
+    assert response.status_code == 500
+    assert "secret" not in response.get_data(as_text=True)
+    assert events[-1][0] == "NCD.SaveFailed"
+    assert events[-1][1]["exceptionType"] == "RuntimeError"
+
+
+def test_save_success_preserves_existing_response(isolated_save_app):
+    client, _, events, _, saved = isolated_save_app
+    response = client.put("/api/instruments/NCD-1", json={"notes": "changed"})
+    assert response.status_code == 200
+    assert response.get_json()["success"] is True
+    assert response.get_json()["status"] == "SUCCESS"
+    assert events[-1][0] == "NCD.Saved"
+    assert len(saved) == 1
+
+
+def test_registry_save_preserves_validation_exception(isolated_save_app):
+    _, namespace, _, _, _ = isolated_save_app
+    duplicate = _record("NCD-1", "KORE-1", "duplicate")
+    with pytest.raises(namespace["ProtectedAssetBoundaryViolation"]) as caught:
+        namespace["_save_registry"]([duplicate, duplicate])
+    assert caught.value.validation_results["singleRecordMatch"] is False
+
+
+def test_rejected_save_never_publishes_identifier_index(isolated_save_app):
+    client, namespace, _, _, _ = isolated_save_app
+    published = []
+    namespace["_identifier_registry"] = lambda: SimpleNamespace(publish_public=lambda *args: published.append(args))
+
+    def reject(*args, **kwargs):
+        raise namespace["ProtectedAssetBoundaryViolation"]({"fundsEvidenceLinked": False})
+
+    namespace["_save_single_instrument_update"] = reject
+    response = client.put("/api/instruments/NCD-1", json={"notes": "changed"})
+    assert response.status_code == 409
+    assert published == []
+
+
+def test_identifier_index_publication_follows_commit(isolated_save_app):
+    client, namespace, _, _, saved = isolated_save_app
+    published = []
+
+    def publish(*args):
+        assert len(saved) == 1
+        published.append(args)
+
+    namespace["_identifier_registry"] = lambda: SimpleNamespace(publish_public=publish)
+    response = client.put("/api/instruments/NCD-1", json={"notes": "changed"})
+    assert response.status_code == 200
+    assert len(published) == 1
+
+
+def test_index_failure_reports_committed_save_without_retry(isolated_save_app):
+    client, namespace, events, audits, saved = isolated_save_app
+
+    def reject(*args):
+        raise RuntimeError("private provider failure")
+
+    namespace["_identifier_registry"] = lambda: SimpleNamespace(publish_public=reject)
+    response = client.put("/api/instruments/NCD-1", json={"notes": "changed"})
+    body = response.get_json()
+    assert response.status_code == 200
+    assert body["success"] is True
+    assert body["warnings"][0]["code"] == "NCD-SYNC-001"
+    assert len(saved) == 1
+    assert "private provider failure" not in response.get_data(as_text=True)
+    assert events[-1][0] == "NCD.SyncFailed"
+    assert audits[-1][2]["correlationId"] == body["correlationId"]
+
+
+@pytest.fixture
+def mapping_client():
+    from flask import Flask, g, jsonify, request
+    sys.path.insert(0, str(ROOT / "services" / "shared"))
+    sys.path.insert(0, str(PORTAL_DIR))
+    from korenet_auth import require_role
+    from ncd_update_guard import transition_evidence_mapping, ProtectedAssetBoundaryViolation, save_failure_contract
+
+    tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
+    functions = [item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name in {"api_evidence_mapping", "normalize_ncd_save_response"}]
+    for function in functions:
+        function.decorator_list = []
+    records = [{**_record("NCD-1", "KORE-1", "current"), "amount": "100", "currency": "USD"}]
+    identity = {"sub": "maker", "tenant": "c44685be-fd01-4433-a3b6-c46d3e11b82c", "roles": ["ncd_admin"], "method": "m365"}
+    events = []
+
+    def save(before, after, *args, **kwargs):
+        assert before == records
+        records[:] = copy.deepcopy(after)
+
+    namespace = {
+        "request": request, "g": g, "jsonify": jsonify, "uuid": uuid, "json": json,
+        "_hashlib": hashlib, "datetime": datetime, "timezone": timezone, "logging": logging,
+        "_registry_lock": threading.RLock(), "_load_registry": lambda: copy.deepcopy(records),
+        "_save_single_instrument_update": save, "transition_evidence_mapping": transition_evidence_mapping,
+        "ProtectedAssetBoundaryViolation": ProtectedAssetBoundaryViolation, "save_failure_contract": save_failure_contract,
+        "_authenticated_actor": lambda: identity["sub"], "_audit_log": lambda *args: None,
+        "_publish_event": lambda *args: events.append(args),
+    }
+    exec(compile(ast.Module(body=functions, type_ignores=[]), "mapping-api", "exec"), namespace)
+    app = Flask("mapping-tests")
+
+    @app.before_request
+    def authenticate():
+        g._auth_user = identity
+        g._auth_method = identity["method"]
+
+    app.add_url_rule("/api/instruments/<ncd_id>/evidence-mapping", "api_evidence_mapping",
+        require_role("admin", "superadmin", "ncd_admin")(namespace["api_evidence_mapping"]), methods=["GET", "POST"])
+    app.after_request(namespace["normalize_ncd_save_response"])
+    return app.test_client(), identity, records, events
+
+
+def test_mapping_http_proposal_review_and_replay(mapping_client):
+    client, identity, records, events = mapping_client
+    path = "/api/instruments/NCD-1/evidence-mapping"
+    headers = {"X-Requested-With": "XMLHttpRequest"}
+    proposal = {"action": "propose", "expected_version": 0, "connector_id": "BANK", "provider_transaction_id": "TX-1", "settlement_id": "SET-1"}
+    response = client.post(path, json=proposal, headers=headers)
+    assert response.status_code == 200
+    assert response.json["mapping"]["status"] == "PENDING_REVIEW"
+    assert response.json["correlationId"]
+    review = {"action": "approve", "expected_version": 1}
+    assert client.post(path, json=review, headers=headers).status_code == 403
+    identity["sub"] = "checker"
+    response = client.post(path, json=review, headers=headers)
+    assert response.status_code == 200
+    assert records[0]["evidence_mapping"]["status"] == "APPROVED"
+    assert records[0]["evidence_mapping"]["verification_status"] == "UNVERIFIED"
+    assert client.post(path, json=review, headers=headers).status_code == 409
+    assert client.get(path).json["mapping"]["version"] == 2
+    assert any(event[0] == "NCD.EvidenceMappingRecorded" for event in events)
+
+
+@pytest.mark.parametrize("changes", [{"method": "service_key"}, {"tenant": "foreign"}, {"sub": ""}, {"roles": ["service"]}])
+def test_mapping_denies_nonhuman_foreign_or_unprivileged_identity(mapping_client, changes):
+    client, identity, records, _ = mapping_client
+    identity.update(changes)
+    response = client.post("/api/instruments/NCD-1/evidence-mapping", json={}, headers={"X-Requested-With": "XMLHttpRequest"})
+    assert response.status_code == 403
+    assert response.json["correlationId"]
+    assert "evidence_mapping" not in records[0]
+
+
+def test_mapping_denies_cross_origin_or_missing_request_header(mapping_client):
+    client, _, records, _ = mapping_client
+    path = "/api/instruments/NCD-1/evidence-mapping"
+    assert client.post(path, json={}).status_code == 403
+    assert client.post(path, json={}, headers={"X-Requested-With": "XMLHttpRequest", "Origin": "https://foreign.invalid"}).status_code == 403
+    assert "evidence_mapping" not in records[0]
 
 
 @pytest.fixture(scope="module")
