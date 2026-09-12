@@ -1,3 +1,4 @@
+import { dispatchNcdSidecarRepairRunbook, NCD_SIDECAR_REPAIR_RUNBOOK_ID } from './ncdSidecarRepairRunbook';
 /**
  * KoreNet Runbook Executor MCP Server
  *
@@ -3464,6 +3465,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Refreshes only ingress-referenced wildcardcloudcert and wildcardcloudcert-fullchain secrets from the renewed korenet-kv certificate, verifies exact SHA-256/expiry/SAN/key pairing, snapshots all targets, verifies critical public SNI, and rolls back every secret on failure. No financial execution.',
+  },
+  {
+    runbookId: NCD_SIDECAR_REPAIR_RUNBOOK_ID,
+    title: 'NCD Sidecar Port Repair',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_NCD_SIDECAR_PORT_REPAIR_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-kubernetes-sidecar-repair',
+    requiredParams: ['expectedApplicationImage', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-ncd-sidecar-port-repair-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Fixed to akskoreneet/default/ncd-portal sidecar african-ai-sidecar. Server dry-run by default; changes only command, args and readinessProbe to bind 8090. UID/resourceVersion guarded apply and recovery, exact application image baseline, two ready updated replicas. No environment, image, replica, financial or authentication changes. All executor approval, PNR, audit and Teams gates remain mandatory.',
   },
   {
     runbookId: NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
@@ -8941,6 +8962,19 @@ function createMcpServer(): McpServer {
           status: dispatched.status, script: dispatched,
         });
         throw new Error(`[RUNBOOK] ${WILDCARD_TLS_REFRESH_RUNBOOK_ID} failed. Review certificate identity, target verification, public SNI, and rollback diagnostics.`);
+      }
+    } else if (runbookId === NCD_SIDECAR_REPAIR_RUNBOOK_ID) {
+      const dispatched = dispatchNcdSidecarRepairRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${NCD_SIDECAR_REPAIR_RUNBOOK_ID} failed. Review sidecar repair and recovery diagnostics.`);
       }
     } else if (runbookId === NCD_PORTAL_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchNcdPortalRolloutRunbook(corrId, runbookId, parameters);
