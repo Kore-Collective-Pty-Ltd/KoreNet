@@ -1,0 +1,164 @@
+"""KoreBank module visibility and implemented route contracts."""
+
+from dataclasses import dataclass
+
+
+INTERNAL_VERSION = "2.0.0+omegafinal"
+HEADER_MODULES = (
+    "Dashboard", "Accounts", "Payments", "ETransfer", "Cards", "Payroll",
+    "Vault", "Support", "Profile",
+)
+ROLE_MODULES = {
+    "Employee": frozenset(HEADER_MODULES),
+    "Manager": frozenset((*HEADER_MODULES, "Team", "Approvals", "Budgets")),
+    "BusinessUser": frozenset({"Business", "Merchant", "Invoices", "Corporate"}),
+    "Treasury": frozenset({
+        "Treasury", "Liquidity", "Settlement", "FX", "Funding", "Escrow",
+        "Nostro", "Vostro", "InsuranceVault",
+    }),
+    "Compliance": frozenset({"AML", "KYC", "Monitoring", "Audit"}),
+    "Administrator": frozenset({"Users", "Roles", "Security", "Integrations", "System"}),
+}
+
+
+@dataclass(frozen=True)
+class Destination:
+    module: str
+    label: str
+    path: str
+    endpoint: str
+
+
+DESTINATIONS = (
+    Destination("Dashboard", "Dashboard", "/dashboard", "dashboard"),
+    Destination("Accounts", "Accounts", "/accounts", "accounts_page"),
+    Destination("Payments", "Payments", "/payments", "transfer_page"),
+    Destination("Cards", "Cards", "/cards", "cards"),
+    Destination("Payroll", "Payroll", "/payroll", "payroll_readiness"),
+    Destination("Vault", "Vault", "/vault", "vaults_page"),
+    Destination("Profile", "Profile", "/profile", "profile_page"),
+    Destination("FX", "FX", "/fx", "fx_desk"),
+    Destination("Integrations", "Integrations", "/pipeline-project", "pipeline_project"),
+    Destination("System", "System", "/platform-readiness", "platform_readiness"),
+)
+CONTEXT_DESTINATIONS = (
+    Destination("Cards", "Card management", "/cards/management", "card_management"),
+    Destination("Accounts", "Transactions", "/transactions", "transactions"),
+    Destination("Accounts", "Linked wallets", "/wallets", "wallets_page"),
+)
+ENDPOINT_MODULES = {
+    destination.endpoint: destination.module
+    for destination in (*DESTINATIONS, *CONTEXT_DESTINATIONS)
+}
+ENDPOINT_MODULES.update({
+    "transfer_submit": "Payments",
+    "api_cards_reveal": "Cards",
+    "api_cards_wallet_provision": "Cards",
+    "api_fx_convert": "FX",
+    "api_platform_handoff": "System",
+    "api_v2_accounts": "Accounts",
+    "api_v2_transactions": "Accounts",
+    "api_v2_payment_options": "Payments",
+    "api_v2_profile": "Profile",
+})
+
+
+CARD_SITES = (
+    ("Cards portal", "https://cards.korenet.cloud/", "Portal",
+     "config/fleet/service-inventory.option3.yaml"),
+    ("KCM2 Card Management", "https://kcm2.korenet.cloud/", "Dashboard",
+     "config/pipeline-project-domain-map.yaml"),
+    ("Card Issuance", "https://card-issuance.korenet.cloud/", "Service",
+     "config/fleet/service-inventory.option3.yaml"),
+        *((label, f"https://{host}.korenet.cloud/", category, "docs/koreid/KoreBank-Card-Destinations.md")
+            for label, host, category in (
+                    ("Card portal", "cardportal", "Portal"),
+                    ("Cards portal (alternate)", "cards-portal", "Portal"),
+                    ("Virtual Card Manager", "korevirtualcardmanager", "Management"),
+                    ("Virtual Cards", "virtualcards", "Management"),
+                    ("Card Pairing", "card-pairing", "Management"),
+                    ("KoreCard", "korecard", "Service"),
+                    ("Card Correspondence", "cardcorrespondence", "Service"),
+                    ("Correspondence", "correspondence", "Service"),
+                    ("Card Processor", "cardprocessor", "Service"),
+                    ("Card Token Vault", "cardtokenvault", "Service"),
+                    ("KoreCard Gateway", "korecardgateway", "Gateway"),
+                    ("Card Gateway", "cardgateway", "Gateway"),
+                    ("Card Orchestrator", "cardorchestrator", "Service"),
+                    ("Liquidity Card", "liquiditycard", "Service"),
+                    ("KoreCard gRPC", "korecard-grpc", "gRPC endpoint"),
+                    ("Card Issuance gRPC", "card-issuance-grpc", "gRPC endpoint"),
+            )),
+        ("Cards Dashboard", "https://api.korenet.cloud/cards-dashboard.html", "Dashboard",
+            "docs/koreid/KoreBank-Card-Destinations.md"),
+            ("OneKore", "https://one.korenet.cloud/", "Hub",
+            "config/fleet/service-inventory.option3.yaml"),
+)
+
+
+def card_management_links(modules: frozenset[str]) -> list[dict]:
+    if "Cards" not in modules:
+        return []
+    links = [
+        {"label": label, "url": url, "category": category, "external": True,
+         "source": source, "availability": "not-verified"}
+        for label, url, category, source in CARD_SITES
+    ]
+    links.extend(
+        {"label": item.label, "url": item.path, "category": "KoreBank",
+         "external": False, "source": "banking_navigation.py", "availability": "registered"}
+        for item in (*DESTINATIONS, *CONTEXT_DESTINATIONS)
+        if item.module in modules and item.endpoint in {
+            "cards", "wallets_page", "transfer_page", "vaults_page", "profile_page"
+        }
+    )
+    return links
+
+
+def modules_for_roles(roles: object) -> frozenset[str]:
+    if not isinstance(roles, (list, tuple)):
+        return frozenset()
+    return frozenset(
+        module
+        for role in roles
+        if isinstance(role, str)
+        for module in ROLE_MODULES.get(role, ())
+    )
+
+
+def navigation_for(modules: frozenset[str], endpoint: str | None) -> dict:
+    active_module = ENDPOINT_MODULES.get(endpoint or "", "")
+    primary = [item for item in DESTINATIONS if item.module in modules]
+    contextual = [
+        item for item in (*DESTINATIONS, *CONTEXT_DESTINATIONS)
+        if item.module == active_module and item.module in modules
+    ]
+    return {
+        "primary_navigation": primary,
+        "context_navigation": contextual,
+        "active_module": active_module,
+        "active_endpoint": endpoint,
+    }
+
+
+def integration_contract(modules: frozenset[str]) -> dict:
+    destinations = [item for item in DESTINATIONS if item.module in modules]
+    implemented_modules = {item.module for item in destinations}
+    return {
+        "version": "2.0.0",
+        "internalVersion": INTERNAL_VERSION,
+        "implementationStatus": "PARTIAL",
+        "financialExecution": False,
+        "primaryNavigation": [
+            {"module": item.module, "label": item.label, "route": item.path}
+            for item in destinations
+        ],
+        "unimplementedModules": sorted(modules - implemented_modules),
+        "apiRoutes": {
+            module: paths for module, paths in {
+                "Accounts": ["/api/v2/accounts", "/api/v2/accounts/transactions"],
+                "Payments": ["/api/v2/payments/options"],
+                "Profile": ["/api/v2/profile"],
+            }.items() if module in modules
+        },
+    }

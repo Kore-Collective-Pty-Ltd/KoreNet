@@ -50,19 +50,11 @@ def test_korebank_has_standalone_identity_and_navigation():
     assert "login_template: str | None = None" in auth_source
     assert "login_template or _LOGIN_HTML" in auth_source
 
-    sidebar = source.split('_SIDEBAR = """', 1)[1].split('</nav>"""', 1)[0]
-    for path in (
-        "/",
-        "/transactions",
-        "/transfer",
-        "/cards",
-        "/vaults",
-        "/wallets",
-        "/payroll-readiness",
-        "/pipeline-project",
-    ):
-        assert f'href="{path}"' in sidebar
-    assert 'href="/fx"' not in sidebar
+    sidebar = source.split('_SIDEBAR = """', 1)[1].split('</details>"""', 1)[0]
+    assert 'aria-label="Primary navigation"' in sidebar
+    assert '{% for item in primary_navigation %}' in sidebar
+    assert '{% for item in context_navigation %}' in sidebar
+    assert 'aria-current="page"' in sidebar
     assert "vault.korenet.cloud" not in sidebar
     assert "koresafe.korenet.cloud" not in sidebar
     assert "korevault.korenet.cloud" not in sidebar
@@ -249,7 +241,8 @@ def test_mobile_layout_removes_fixed_sidebar_and_horizontal_overflow():
     source = (SERVICE_ROOT / "app.py").read_text(encoding="utf-8")
 
     assert "@media (max-width:720px)" in source
-    assert ".sidebar{{padding:0 12px;overflow-x:auto}}" in source
+    assert ".primary-nav{{display:flex;flex-wrap:wrap;" in source
+    assert ".module-menu{{float:none;width:100%;min-height:0;" in source
     assert "position:fixed;left:0" not in source
     assert "margin-left:220px" not in source
     assert ".col2{{grid-template-columns:minmax(0,1fr)}}" in source
