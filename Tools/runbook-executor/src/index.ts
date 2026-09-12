@@ -25,6 +25,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { spawnSync } from 'node:child_process';
+import { APPROVAL_GRAPH_FEDERATION_RUNBOOK_ID, dispatchApprovalGraphFederationRunbook } from './approvalGraphFederationRunbook';
 import path from 'node:path';
 import { GENESIS_RECONCILE_BANK_RUNBOOK_ID, dispatchGenesisReconcileBankRunbook } from './genesisReconcileBankRunbook';
 import fs from 'node:fs';
@@ -4054,6 +4055,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Dry-run by default. Fixed South Africa deployments only; existing resource references and immutable images. Resource-version guarded apply and rollback; no payment, replay, scaling, Secret-value read or resource creation.',
+  },
+  {
+    runbookId: APPROVAL_GRAPH_FEDERATION_RUNBOOK_ID,
+    title: 'KoreNation Sovereign Grade - Approval Graph Federation Repair',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_APPROVAL_GRAPH_FEDERATION_REPAIR', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-repair',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute', 'observedFederationSha256'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-APPROVAL-GRAPH-FEDERATION-REPAIR-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Dry-run default. Adds only the fixed Graph federation trust after signed shared-service-account review and snapshot checks. No role grants, credentials or deployments. Ambiguous writes require reconciliation; no automatic delete or retry. Token exchange remains unverified.',
   },
   {
     runbookId: API_GRAPH_SECRET_REFERENCE_REPAIR_RUNBOOK_ID,
@@ -9635,6 +9656,16 @@ function createMcpServer(): McpServer {
         const topic = /credential-validation|secret-apply/.test(dispatched.stderrTail)
           ? 'korenet-vault-errors' : 'korenet-infrastructure-errors';
         await publishAuditEvent(corrId, severity, topic, {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
+      }
+    } else if (runbookId === APPROVAL_GRAPH_FEDERATION_RUNBOOK_ID) {
+      const dispatched = await dispatchApprovalGraphFederationRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-vault-errors', {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
         });
         throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
