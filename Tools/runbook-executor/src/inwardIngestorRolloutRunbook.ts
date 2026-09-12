@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { promisify } from 'node:util';
 import { z } from 'zod';
 
@@ -39,13 +40,47 @@ export interface InwardRolloutResult {
 }
 
 const runFile = promisify(execFile);
+export function inwardIngestorConnectionArgs(
+  environment: NodeJS.ProcessEnv = process.env,
+  readNamespace: () => string = () => readFileSync('/var/run/secrets/kubernetes.io/serviceaccount/namespace', 'utf8'),
+): string[] {
+  if (!environment['KUBERNETES_SERVICE_HOST'] && !environment['KUBERNETES_SERVICE_PORT']) {
+    return ['--context', 'akskoreneet'];
+  }
+  if (!environment['KUBERNETES_SERVICE_HOST'] || !environment['KUBERNETES_SERVICE_PORT']
+    || readNamespace().trim() !== 'korenet-copilot') {
+    throw new Error('Invalid executor pod environment');
+  }
+  return ['--kubeconfig=/dev/null'];
+}
+
+class InwardCommandError extends Error {
+  constructor(readonly code: string) { super(code); }
+}
+
 const defaultDependencies: InwardRolloutDependencies = {
   kubectl: async args => {
-    const result = await runFile('kubectl', ['--context', 'akskoreneet', '-n', 'default', ...args], {
-      encoding: 'utf8', timeout: args.includes('rollout') ? 660_000 : 60_000,
-      maxBuffer: 4 * 1024 * 1024, windowsHide: true,
-    });
-    return result.stdout;
+    let connection: string[];
+    try {
+      connection = inwardIngestorConnectionArgs();
+    } catch {
+      throw new InwardCommandError('KUBE_EXECUTOR_ENVIRONMENT_INVALID');
+    }
+    try {
+      const result = await runFile('kubectl', [...connection, '-n', 'default', ...args], {
+        encoding: 'utf8', timeout: args.includes('rollout') ? 660_000 : 60_000,
+        maxBuffer: 4 * 1024 * 1024, windowsHide: true,
+      });
+      return result.stdout;
+    } catch (error: unknown) {
+      const stderr = error && typeof error === 'object' && 'stderr' in error ? String(error.stderr) : '';
+      const code = /context.*(?:does not exist|not found)|no context exists/i.test(stderr) ? 'KUBE_CONTEXT_MISSING'
+        : /forbidden/i.test(stderr) ? 'KUBE_ACCESS_DENIED'
+        : /unauthorized|must be logged in/i.test(stderr) ? 'KUBE_AUTHENTICATION_FAILED'
+        : /unable to connect|connection refused|i\/o timeout|deadline exceeded/i.test(stderr) ? 'KUBE_CONNECTION_FAILED'
+        : 'KUBE_COMMAND_FAILED';
+      throw new InwardCommandError(code);
+    }
   },
   http: async (url, method, correlationId) => {
     const response = await fetch(url, {
@@ -127,6 +162,7 @@ export async function dispatchInwardIngestorRolloutRunbook(
   let patchAttempted = false;
   let rollbackStatus = 'NOT_REQUIRED';
   let stage = 'VALIDATION';
+  let failureCode: string | undefined;
   let baseline: JsonObject | undefined;
   let targetSpec: JsonObject | undefined;
   let parameters: z.infer<typeof parametersSchema> | undefined;
@@ -136,12 +172,12 @@ export async function dispatchInwardIngestorRolloutRunbook(
     status: success ? 'COMPLETED' : 'FAILED', exitCode: success ? 0 : 2,
     stdoutTail: JSON.stringify({
       eventType: 'inward.ingestor.rollout.result', correlationId, causationId: correlationId,
-      timestampUtc: new Date().toISOString(), mode, stage, patchAttempted, rollbackStatus,
+      timestampUtc: new Date().toISOString(), mode, stage, failureCode, patchAttempted, rollbackStatus,
       deployment: `default/${deploymentName}`, image: parameters?.image,
       sourceCommit: parameters?.sourceCommit, buildEvidenceSha256: parameters?.buildEvidenceSha256,
       buildEvidenceVerifiedByHandler: false, movesMoney: false, bankMessagesSubmitted: false,
     }),
-    stderrTail: success ? '' : `Inward rollout failed at ${stage}; rollback=${rollbackStatus}; inspect correlated executor audit.`,
+    stderrTail: success ? '' : `Inward rollout failed at ${stage}; code=${failureCode}; rollback=${rollbackStatus}; inspect correlated executor audit.`,
   });
   const attest = async (document: JsonObject, image: string) => {
     if (!ready(document)) throw new Error('Deployment not fully ready');
@@ -226,7 +262,8 @@ export async function dispatchInwardIngestorRolloutRunbook(
       || inwardDeploymentSpecSha256(state(final).spec) !== inwardDeploymentSpecSha256(targetSpec)) throw new Error('Final drift');
     await attest(final, parameters.image);
     return emit(true, 'APPLIED');
-  } catch {
+  } catch (error: unknown) {
+    failureCode = error instanceof InwardCommandError ? error.code : 'ROLLOUT_VALIDATION_OR_VERIFICATION_FAILED';
     if (patchAttempted && baseline && targetSpec && parameters) {
       rollbackStatus = 'UNVERIFIED';
       try {
