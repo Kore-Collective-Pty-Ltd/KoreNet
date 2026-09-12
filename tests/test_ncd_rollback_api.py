@@ -403,6 +403,116 @@ def test_audit_writer_reports_persistence_and_sanitizes_failure(tmp_path, caplog
         assert events == alerts == []
 
 
+@pytest.mark.parametrize("database_fails", [False, True])
+def test_audit_uses_authoritative_postgres_without_file_fallback(tmp_path, monkeypatch, caplog, database_fails):
+    from korenet_infrastructure.persistence import ncd_dashboard_store
+
+    tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
+    function = next(item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name == "_audit_log")
+    records = []
+    events = []
+    path = tmp_path / "audit.jsonl"
+
+    def append(record):
+        if database_fails:
+            raise OSError("private-database-connection")
+        records.append(record)
+
+    monkeypatch.setattr(ncd_dashboard_store, "pg_enabled", lambda: True)
+    monkeypatch.setattr(ncd_dashboard_store, "append_audit", append)
+    namespace = {
+        "datetime": datetime, "timezone": timezone, "_hashlib": hashlib, "json": json,
+        "os": os, "uuid": uuid, "logging": logging, "_AUDIT_LOG_PATH": str(path),
+        "build_instrument_sovereign_envelope": lambda: {},
+        "_publish_event": lambda *args: events.append(args),
+    }
+    exec(compile(ast.Module(body=[function], type_ignores=[]), "ncd-pg-audit", "exec"), namespace)
+    result = namespace["_audit_log"]("NCD.Saved", "hashed-actor", {"correlationId": "pg-audit-test"})
+    assert result["persisted"] is not database_fails
+    assert not path.exists()
+    if database_fails:
+        assert records == []
+        assert events[0][0] == "NCD.AuditPersistenceFailed"
+        assert "private-database-connection" not in caplog.text + repr(events)
+    else:
+        assert records[0]["event"] == "NCD.Saved"
+        assert records[0]["data"]["correlationId"] == "pg-audit-test"
+        assert events == []
+
+
+@pytest.mark.parametrize("source", ["postgres", "file", "database_error", "malformed"])
+def test_audit_readers_share_authoritative_store_and_report_failures(tmp_path, monkeypatch, caplog, source):
+    from flask import Flask, jsonify, request
+    from korenet_infrastructure.persistence import ncd_dashboard_store
+
+    records = [{"event": "NCD.Saved", "data": {"ncd_id": "NCD-1"}},
+               {"event": "NCD.Saved", "data": {"ncd_id": "NCD-2"}}]
+    path = tmp_path / "audit.jsonl"
+    path.write_text("\n".join(json.dumps(record) for record in records) if source == "file" else "not-json", encoding="utf-8")
+
+    def read(*, limit):
+        assert limit is None
+        if source == "database_error":
+            raise OSError("private-database-connection")
+        return records
+
+    monkeypatch.setattr(ncd_dashboard_store, "pg_enabled", lambda: source in {"postgres", "database_error"})
+    monkeypatch.setattr(ncd_dashboard_store, "iter_audit", read)
+    tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
+    names = {"_read_audit_entries", "_audit_read_failure", "api_audit_trail", "api_audit_full", "_gather_audit_for"}
+    functions = [item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name in names]
+    app = Flask(__name__)
+    events = []
+    namespace = {"app": app, "jsonify": jsonify, "request": request, "os": os, "json": json,
+                 "datetime": datetime, "timezone": timezone, "uuid": uuid, "logging": logging,
+                 "_AUDIT_LOG_PATH": str(path), "_publish_event": lambda *args: events.append(args)}
+    exec(compile(ast.Module(body=functions, type_ignores=[]), "ncd-audit-read", "exec"), namespace)
+    client = app.test_client()
+    failed = source in {"database_error", "malformed"}
+    for route in ("/api/audit/NCD-1", "/api/audit/full?page=2&limit=1"):
+        response = client.get(route)
+        assert response.status_code == (503 if failed else 200)
+        if failed:
+            assert response.json["code"] == "NCD-AUDIT-READ-001"
+            assert response.headers["X-Correlation-ID"] == response.json["correlationId"]
+            assert "total" not in response.json and "audit_count" not in response.json
+        elif route.startswith("/api/audit/full"):
+            assert response.json["total"] == 2
+            assert response.json["entries"] == [records[1]]
+        else:
+            assert response.json["audit_trail"] == [records[0]]
+    if failed:
+        with pytest.raises(RuntimeError, match="Audit trail unavailable"):
+            namespace["_gather_audit_for"](["NCD-1"])
+        assert events[0][0] == "NCD.AuditReadFailed"
+        assert "private-database-connection" not in caplog.text + repr(events)
+    else:
+        assert namespace["_gather_audit_for"](["NCD-1"]) == [records[0]]
+    for query in ("page=0", "limit=-1", "page=invalid"):
+        assert client.get("/api/audit/full?" + query).status_code == 400
+
+
+@pytest.mark.parametrize("limit", [None, 2])
+def test_postgres_audit_reader_preserves_default_bound_and_all_entry_mode(monkeypatch, limit):
+    from unittest.mock import MagicMock
+    from korenet_infrastructure.persistence import ncd_dashboard_store
+
+    connection = MagicMock()
+    cursor = connection.cursor.return_value.__enter__.return_value
+    cursor.fetchall.return_value = [({"event": "NCD.Saved"},)]
+    monkeypatch.setattr(ncd_dashboard_store, "_connect", lambda: connection)
+    monkeypatch.setattr(ncd_dashboard_store, "ensure_schema", lambda cursor: None)
+    assert ncd_dashboard_store.iter_audit(limit=limit) == [{"event": "NCD.Saved"}]
+    query = cursor.execute.call_args.args
+    if limit is None:
+        assert "ORDER BY recorded_at ASC, id ASC" in query[0]
+        assert len(query) == 1
+    else:
+        assert "LIMIT %s" in query[0]
+        assert query[1] == (2,)
+    connection.close.assert_called_once()
+
+
 def test_mapping_read_exposes_correlated_assessment_without_mutation(mapping_client):
     client, _, records, events = mapping_client
     before = copy.deepcopy(records)

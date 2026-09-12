@@ -3536,18 +3536,41 @@ _APP_READY = bool(_migration_report.get("ok", True))
 # ---------------------------------------------------------------------------
 # HTML Template
 # ---------------------------------------------------------------------------
+@app.route("/branding/korenation-crest.png")
+def korenation_brand_crest():
+    return send_file(CREST_PATH, mimetype="image/png", max_age=86400)
+
+
+@app.route("/static/branding/<filename>")
+def portal_branding_asset(filename):
+    if filename not in {"korenation_seal.png", "korelation_logo.png"}:
+        return jsonify({"error": "Brand asset not found"}), 404
+    for base in (_PORTAL_DIR, _REPO_ROOT):
+        asset = os.path.join(base, "assets", "branding", filename)
+        if os.path.isfile(asset):
+            return send_file(asset, mimetype="image/png", max_age=86400, conditional=True)
+    return jsonify({"error": "Brand asset unavailable"}), 404
+
+
 PORTAL_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KoreNet NCD Issuance Portal — ncd.korenet.cloud</title>
+<title>KoreNation | NCD Issuance Portal</title>
+<link rel="icon" type="image/png" href="/branding/korenation-crest.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#050810;color:#c8d6e5;min-height:100vh}
 .topbar{background:linear-gradient(135deg,#0d1117,#161b22);border-bottom:1px solid #30363d;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-.topbar .brand{display:flex;align-items:center;gap:14px}
-.topbar .brand h1{font-size:20px;color:#ffd700;letter-spacing:2px;font-weight:700}
+.topbar .brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0;max-width:100%}
+.topbar .brand .brand-crest{width:48px;height:48px;object-fit:contain;flex:none}
+.topbar .brand .brand-identity{min-width:0}
+.korenation-wordmark{display:block;width:140px;height:74px;overflow:hidden;background:#fff;border-radius:4px;flex:none}
+.korenation-wordmark img{display:block;width:140px;height:140px;max-width:none}
+.korenation-seal{display:block;width:88px;height:88px;object-fit:contain;margin:0 auto 12px}
+.topbar .brand h1{font-size:22px;color:#ffd700;letter-spacing:0;font-weight:700;overflow-wrap:anywhere}
+.topbar .brand .brand-product{display:block;font-size:12px;color:#c8d6e5;margin-top:3px;letter-spacing:0}
 .topbar .brand .tier{background:linear-gradient(135deg,#ffd700,#f0c000);color:#000;font-size:10px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:1px}
 .topbar .meta{font-size:12px;color:#8b949e;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .topbar .meta .env{color:#3fb950;font-weight:600}
@@ -3681,9 +3704,9 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
 <div id="toast-container"></div>
 <div class="topbar">
   <div class="brand">
-    <h1>KORENET</h1>
-    <span class="tier">NCD ISSUANCE</span>
-    <span class="tier" style="background:linear-gradient(135deg,#a78bfa,#667eea);margin-left:6px">FINAL NCD TEMPLATE</span>
+    <img class="brand-crest" src="/branding/korenation-crest.png" alt="KoreNation crest" width="48" height="48">
+    <span class="korenation-wordmark"><img src="/static/branding/korelation_logo.png" alt="KoreNation logo" width="140" height="140"></span>
+    <div class="brand-identity"><h1>KoreNation</h1><span class="brand-product">NCD Issuance Portal</span></div>
     {{ sovereign_tier_badges }}
   </div>
   <div class="meta">
@@ -3700,7 +3723,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Vostro Accounts</div><div style="font-size:22px;font-weight:700;color:#a78bfa" id="kpi-vostro">—</div><div style="font-size:10px;color:#8b949e">CRM live</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Instrument Types</div><div style="font-size:22px;font-weight:700;color:#a78bfa">5</div><div style="font-size:10px;color:#8b949e">NCD/Surety/Bond/TBill</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">SWIFT Currencies</div><div style="font-size:22px;font-weight:700;color:#00d4ff">8</div><div style="font-size:10px;color:#8b949e">USD/EUR/GBP/ZAR+</div></div>
-  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Compliance</div><div style="font-size:22px;font-weight:700;color:#3fb950">100%</div><div style="font-size:10px;color:#8b949e">SARB/FSCA/FCA</div></div>
+    <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Compliance</div><div style="font-size:16px;font-weight:700;color:#d29922">Not verified</div><div style="font-size:10px;color:#8b949e">Evidence required</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Platform Status</div><div style="font-size:22px;font-weight:700;color:#ffd700" id="kpi-apex-grade">{{ apex_grade_short }}</div><div style="font-size:10px;color:#8b949e">{{ apex_grade_sub }}</div></div>
 </div>
 {{ sovereign_banner_html }}
@@ -4240,6 +4263,20 @@ function packAgeSeconds(m) {
   var parsed = Date.parse(ts);
   return isNaN(parsed) ? 999999 : (Date.now() - parsed) / 1000;
 }
+async function readRegistryResponse(response) {
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    var data = await response.json();
+    if (!data || data.error || data.success === false || data.status === 'BLOCKED' || !Array.isArray(data.instruments)) {
+        throw new Error('Registry response unavailable or invalid');
+    }
+    return data.instruments;
+}
+function setRegistryKpiAvailability() {
+    ['kpi-total','kpi-notional','reg-badge'].forEach(function(id) {
+        var element = document.getElementById(id);
+        if (element) element.textContent = 'Unavailable';
+    });
+}
 async function loadRegistry() {
   var wrap = document.getElementById('registry-content');
   wrap.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner"></div><p style="color:#ffd700;font-weight:600">Loading...</p></div>';
@@ -4249,11 +4286,7 @@ async function loadRegistry() {
     if (!resp.ok) {
       throw new Error('HTTP ' + resp.status + ' ' + (resp.statusText || ''));
     }
-    var data = await resp.json();
-    if (data.error) {
-      throw new Error(data.error + (data.detail ? ': ' + data.detail : ''));
-    }
-    _registryData = data.instruments || [];
+        _registryData = await readRegistryResponse(resp);
     // Update header KPIs
     var kpiTotal = document.getElementById('kpi-total');
     var kpiNotional = document.getElementById('kpi-notional');
@@ -4268,6 +4301,7 @@ async function loadRegistry() {
     applyRegistryView();
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + escHtml(err.message) + '. Try Refresh or sign in again.</div>';
+        setRegistryKpiAvailability();
   }
 }
 async function loadAnalytics() {
@@ -5596,8 +5630,7 @@ async function saveTransmit() {
 async function updateKPIsOnly() {
   try {
     var resp = await fetch('/api/instruments');
-    var data = await resp.json();
-    var instruments = data.instruments || [];
+        var instruments = await readRegistryResponse(resp);
     _registryData = instruments;
     var kpiTotal = document.getElementById('kpi-total');
     var kpiNotional = document.getElementById('kpi-notional');
@@ -5611,7 +5644,7 @@ async function updateKPIsOnly() {
         : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M'
         : '$' + total.toLocaleString();
     }
-  } catch(e) { /* silently ignore — KPIs stay at 0 */ }
+    } catch(e) { setRegistryKpiAvailability(); }
   // Load CRM nostro/vostro summary (best-effort)
   try {
     var crmResp = await fetch('/api/crm/summary');
@@ -5744,8 +5777,9 @@ async function unarchiveInstrument(encodedId) {
   <div id="analytics-content"><div class="empty-registry">Switch to this tab to load analytics.</div></div>
 </div>
 <footer>
-  NCD.korenet.cloud -- KoreNet Treasury Operations -- Kore Collective Pty Ltd (Reg: 2020/118214/07)<br>
-  Final NCD Template -- Production Grade -- No Simulations or Placeholders
+    <img class="korenation-seal" src="/static/branding/korenation_seal.png" alt="KoreNation seal" width="88" height="88" loading="lazy">
+    KoreNation -- NCD Issuance Portal -- Powered by KoreNet<br>
+    Kore Collective Pty Ltd (Reg: 2020/118214/07)
 </footer>
 <div id="edit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;overflow-y:auto">
   <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;max-width:960px;margin:40px auto;padding:28px">
@@ -6117,26 +6151,18 @@ def api_reissue_instrument(ncd_id):
 
 
 def _gather_audit_for(ref_values: list) -> list:
-    """Read the immutable JSONL audit log and return entries that reference any of
+    """Read the authoritative audit store and return entries that reference any of
     the supplied identifiers (ncd_id, isin, instrument_kore_id, etc.)."""
     refs = {str(r).strip().lower() for r in ref_values if r}
     entries: list = []
     try:
-        if os.path.exists(_AUDIT_LOG_PATH):
-            with open(_AUDIT_LOG_PATH, "r", encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip()
-                    if not line:
-                        continue
-                    try:
-                        rec = json.loads(line)
-                    except Exception:
-                        continue
-                    blob = json.dumps(rec, default=str).lower()
-                    if any(ref in blob for ref in refs):
-                        entries.append(rec)
+        for record in _read_audit_entries():
+            blob = json.dumps(record, default=str).lower()
+            if any(ref in blob for ref in refs):
+                entries.append(record)
     except Exception as exc:
-        logging.warning("audit gather failed: %s", exc)
+        failure = _audit_read_failure(exc)
+        raise RuntimeError("Audit trail unavailable. Correlation ID: " + failure["correlationId"]) from None
     return entries
 
 
@@ -8424,7 +8450,7 @@ _AUDIT_LOG_PATH = os.path.join(
 
 
 def _audit_log(event: str, actor: str, data: dict):
-    """Append an audit entry and report whether the local write completed."""
+    """Append an audit entry and report whether the authoritative write completed."""
     entry = {
         "event": event,
         "actor": actor,
@@ -8437,9 +8463,14 @@ def _audit_log(event: str, actor: str, data: dict):
         "sovereign_tier": build_instrument_sovereign_envelope().get("sovereign_tier_label"),
     }
     try:
-        os.makedirs(os.path.dirname(_AUDIT_LOG_PATH), exist_ok=True)
-        with open(_AUDIT_LOG_PATH, "a") as f:
-            f.write(json.dumps(entry) + "\n")
+        from korenet_infrastructure.persistence import ncd_dashboard_store
+
+        if ncd_dashboard_store.pg_enabled():
+            ncd_dashboard_store.append_audit(entry)
+        else:
+            os.makedirs(os.path.dirname(_AUDIT_LOG_PATH), exist_ok=True)
+            with open(_AUDIT_LOG_PATH, "a", encoding="utf-8") as handle:
+                handle.write(json.dumps(entry) + "\n")
     except Exception as exc:
         correlation_id = data.get("correlationId") or "NCD-" + uuid.uuid4().hex
         failure = {
@@ -8889,22 +8920,55 @@ def api_enterprise_passport(ncd_id):
     return jsonify(passport)
 
 
+def _read_audit_entries() -> list:
+    from korenet_infrastructure.persistence import ncd_dashboard_store
+
+    if ncd_dashboard_store.pg_enabled():
+        entries = ncd_dashboard_store.iter_audit(limit=None)
+    elif os.path.exists(_AUDIT_LOG_PATH):
+        with open(_AUDIT_LOG_PATH, encoding="utf-8") as handle:
+            entries = [json.loads(line) for line in handle if line.strip()]
+    else:
+        entries = []
+    if not isinstance(entries, list) or any(not isinstance(entry, dict) for entry in entries):
+        raise ValueError("Malformed audit records")
+    return entries
+
+
+def _audit_read_failure(exc: Exception) -> dict:
+    correlation_id = "NCD-" + uuid.uuid4().hex
+    metadata = {
+        "eventType": "NCD.AuditReadFailed", "correlationId": correlation_id,
+        "causationId": correlation_id, "timestampUtc": datetime.now(timezone.utc).isoformat(),
+        "source": "ncd-portal", "severity": "HIGH", "code": "NCD-AUDIT-READ-001",
+        "exceptionType": type(exc).__name__,
+    }
+    logging.error(json.dumps(metadata))
+    _publish_event("NCD.AuditReadFailed", metadata)
+    observer = globals().get("_obs")
+    if observer is not None:
+        try:
+            observer.logger.error("NCD audit retrieval failed", operation="NCD.AuditReadFailed",
+                                  category="infrastructure", correlationId=correlation_id)
+        except Exception as routing_error:
+            logging.error(json.dumps({**metadata, "eventType": "NCD.ErrorRoutingFailed",
+                                      "exceptionType": type(routing_error).__name__}))
+    else:
+        logging.error(json.dumps({**metadata, "eventType": "NCD.ErrorRoutingUnavailable"}))
+    return {"success": False, "status": "UNAVAILABLE", "code": metadata["code"],
+            "message": "Audit trail unavailable. Contact support with the correlation ID.",
+            "correlationId": correlation_id}
+
+
 @app.route("/api/audit/<path:ncd_id>")
 def api_audit_trail(ncd_id):
     """Return the sovereign audit trail for an NCD instrument."""
-    entries = []
     try:
-        if os.path.exists(_AUDIT_LOG_PATH):
-            with open(_AUDIT_LOG_PATH) as f:
-                for line in f:
-                    try:
-                        entry = json.loads(line)
-                        if ncd_id in json.dumps(entry.get("data", {})):
-                            entries.append(entry)
-                    except Exception:
-                        pass
-    except Exception:
-        pass
+        entries = [entry for entry in _read_audit_entries()
+                   if ncd_id in json.dumps(entry.get("data", {}))]
+    except Exception as exc:
+        failure = _audit_read_failure(exc)
+        return jsonify(failure), 503, {"X-Correlation-ID": failure["correlationId"], "Cache-Control": "no-store"}
     return jsonify(
         {
             "ncd_id": ncd_id,
@@ -8918,20 +8982,21 @@ def api_audit_trail(ncd_id):
 @app.route("/api/audit/full")
 def api_audit_full():
     """Return the full sovereign audit log (paginated)."""
-    page = int(request.args.get("page", 1))
-    limit = min(int(request.args.get("limit", 100)), 500)
-    entries = []
     try:
-        if os.path.exists(_AUDIT_LOG_PATH):
-            with open(_AUDIT_LOG_PATH) as f:
-                all_entries = [json.loads(l) for l in f if l.strip()]
-            total = len(all_entries)
-            start = (page - 1) * limit
-            entries = all_entries[start : start + limit]
-        else:
-            total = 0
-    except Exception:
-        total = 0
+        page = int(request.args.get("page", 1))
+        limit = min(int(request.args.get("limit", 100)), 500)
+        if page < 1 or limit < 1:
+            raise ValueError("Pagination must be positive")
+    except ValueError:
+        return jsonify({"success": False, "message": "page and limit must be positive integers"}), 400
+    try:
+        all_entries = _read_audit_entries()
+        total = len(all_entries)
+        start = (page - 1) * limit
+        entries = all_entries[start : start + limit]
+    except Exception as exc:
+        failure = _audit_read_failure(exc)
+        return jsonify(failure), 503, {"X-Correlation-ID": failure["correlationId"], "Cache-Control": "no-store"}
     return jsonify(
         {
             "total": total,

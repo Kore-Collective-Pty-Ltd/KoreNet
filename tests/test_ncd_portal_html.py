@@ -26,6 +26,85 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 NCD_PORTAL_DIR = os.path.join(REPO_ROOT, "services", "ncd-portal")
 
 
+def test_korenation_branding_uses_packaged_crest_and_preserves_evidence_boundary():
+    from flask import Flask, send_file
+
+    with open(os.path.join(NCD_PORTAL_DIR, "app.py"), encoding="utf-8-sig") as handle:
+        tree = ast.parse(handle.read())
+    assignment = next(item for item in tree.body if isinstance(item, ast.Assign)
+                      and any(isinstance(target, ast.Name) and target.id == "PORTAL_HTML" for target in item.targets))
+    html = ast.literal_eval(assignment.value)
+    assert "<title>KoreNation | NCD Issuance Portal</title>" in html
+    assert "<h1>KoreNation</h1>" in html
+    assert "KoreNation -- NCD Issuance Portal -- Powered by KoreNet" in html
+    assert "Production Grade -- No Simulations or Placeholders" not in html
+    assert 'alt="KoreNation crest"' in html
+    assert ">100%</div>" not in html
+    assert "Not verified" in html
+    app = Flask(__name__)
+    function = next(item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name == "korenation_brand_crest")
+    namespace = {"app": app, "send_file": send_file,
+                 "CREST_PATH": os.path.join(NCD_PORTAL_DIR, "assets", "korenation_crest.png")}
+    exec(compile(ast.Module(body=[function], type_ignores=[]), "ncd-branding", "exec"), namespace)
+    response = app.test_client().get("/branding/korenation-crest.png")
+    assert response.status_code == 200
+    assert response.mimetype == "image/png"
+    assert response.data.startswith(b"\x89PNG\r\n\x1a\n")
+
+
+@pytest.mark.parametrize("filename", ["app.py", "_portal.js", "_portal_runtime.js"])
+def test_registry_failures_are_unavailable_not_verified_zero(filename):
+        node = shutil.which("node")
+        if not node:
+                pytest.skip("node binary unavailable")
+        with open(os.path.join(NCD_PORTAL_DIR, filename), encoding="utf-8-sig") as handle:
+                source = handle.read()
+        functions = []
+        for name in ("readRegistryResponse", "setRegistryKpiAvailability", "loadRegistry", "updateKPIsOnly"):
+                match = re.search(r"(?:async )?function " + name + r"\([^\n]*\) \{.*?\n\}", source, re.S)
+                if match:
+                        functions.append(match.group())
+        scenario = """
+const assert = require('node:assert/strict');
+const nodes = {};
+for (const id of ['kpi-total','kpi-notional','reg-badge','registry-content','registry-search','kpi-nostro','kpi-vostro']) {
+    nodes[id] = {textContent:'previous value',innerHTML:'',value:'',classList:{add(){},remove(){}}};
+}
+const document = {getElementById:id=>nodes[id]};
+const window = {_showArchive:false};
+let _registryData = [], _registryFiltered = [];
+const escHtml = value => String(value);
+const renderRegistry = () => {};
+const applyRegistryView = () => {};
+const _getCurrencySymbol = () => '$';
+const matchesSearch = () => true;
+let registryResponse;
+const fetch = async url => url === '/api/instruments' ? registryResponse : {ok:false,json:async()=>({reachable:false})};
+(async()=>{
+    for (const refresh of [loadRegistry,updateKPIsOnly]) {
+        for (const response of [
+            {ok:false,status:503,statusText:'Unavailable',json:async()=>({})},
+            {ok:true,json:async()=>({})},
+            {ok:true,json:async()=>({success:false,instruments:[]})},
+            {ok:true,json:async()=>({status:'BLOCKED',instruments:[]})},
+            {ok:true,json:async()=>({instruments:{}})},
+            {ok:true,json:async()=>{throw new SyntaxError('invalid JSON');}}
+        ]) {
+            registryResponse=response;
+            await refresh();
+            for (const id of ['kpi-total','kpi-notional','reg-badge']) assert.equal(nodes[id].textContent,'Unavailable');
+        }
+        registryResponse={ok:true,json:async()=>({instruments:[]})};
+        await refresh();
+        assert.equal(String(nodes['kpi-total'].textContent),'0');
+        assert.equal(String(nodes['reg-badge'].textContent),'0');
+    }
+})().catch(error=>{console.error(error);process.exitCode=1;});
+"""
+        result = subprocess.run([node, "-e", "\n".join(functions) + "\n" + scenario], capture_output=True, text=True)
+        assert result.returncode == 0, result.stderr
+
+
 def test_ncd_workflow_builds_only_confirmed_immutable_source():
     import yaml
 
@@ -77,6 +156,34 @@ def test_ncd_build_receipt_emitter_binds_digest_and_source(tmp_path, monkeypatch
     assert receipt["causationId"] == values["SOURCE_SHA"]
     assert receipt["deploymentPerformed"] is False
     assert receipt["movesMoney"] is False
+
+
+def test_korenation_logo_and_seal_are_served_and_packaged():
+    from flask import Flask, jsonify, send_file
+    from pathlib import Path
+
+    source = Path(NCD_PORTAL_DIR, "app.py").read_text(encoding="utf-8-sig")
+    tree = ast.parse(source)
+    function = next(item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name == "portal_branding_asset")
+    function.decorator_list = []
+    namespace = {"os": os, "_PORTAL_DIR": NCD_PORTAL_DIR, "_REPO_ROOT": REPO_ROOT,
+                 "send_file": send_file, "jsonify": jsonify}
+    exec(compile(ast.Module(body=[function], type_ignores=[]), "branding-route", "exec"), namespace)
+    application = Flask("branding-test")
+    application.add_url_rule("/static/branding/<filename>", view_func=namespace["portal_branding_asset"])
+    client = application.test_client()
+    dockerfile = Path(NCD_PORTAL_DIR, "Dockerfile").read_text()
+    for filename in ("korenation_seal.png", "korelation_logo.png"):
+        response = client.get("/static/branding/" + filename)
+        assert response.status_code == 200
+        assert response.mimetype == "image/png"
+        assert response.data == Path(REPO_ROOT, "assets", "branding", filename).read_bytes()
+        assert "assets/branding/" + filename in dockerfile
+        assert '/static/branding/' + filename in source
+    assert client.get("/static/branding/app.py").status_code == 404
+    assert client.get("/static/branding/..%2Fapp.py").status_code == 404
+    namespace["_PORTAL_DIR"] = namespace["_REPO_ROOT"] = "missing-branding-test-root"
+    assert client.get("/static/branding/korelation_logo.png").status_code == 404
 
 
 def test_ncd_sidecar_binds_its_own_readiness_port():
