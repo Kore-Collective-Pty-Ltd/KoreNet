@@ -109,6 +109,8 @@ COPY Scripts/rb_payment_reconciliation_image_build_001.py ./Scripts/rb_payment_r
 COPY config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml ./config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml
 COPY Scripts/rb_teams_approvals_image_build_001.py ./Scripts/rb_teams_approvals_image_build_001.py
 COPY config/runbooks/RB-TEAMS-APPROVALS-IMAGE-BUILD-001.yaml ./config/runbooks/RB-TEAMS-APPROVALS-IMAGE-BUILD-001.yaml
+COPY Scripts/rb_approval_restore_image_build_001.py ./Scripts/rb_approval_restore_image_build_001.py
+COPY config/runbooks/RB-APPROVAL-RESTORE-IMAGE-BUILD-001.yaml ./config/runbooks/RB-APPROVAL-RESTORE-IMAGE-BUILD-001.yaml
 COPY Scripts/rb_teams_approvals_messaging_repair_001.py ./Scripts/rb_teams_approvals_messaging_repair_001.py
 COPY config/runbooks/RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001.yaml ./config/runbooks/RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001.yaml
 COPY Scripts/rb_audit_topic_capacity_repair_001.py ./Scripts/rb_audit_topic_capacity_repair_001.py
