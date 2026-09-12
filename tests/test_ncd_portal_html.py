@@ -25,6 +25,24 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 NCD_PORTAL_DIR = os.path.join(REPO_ROOT, "services", "ncd-portal")
 
 
+def test_ncd_sidecar_binds_its_own_readiness_port():
+    import yaml
+
+    with open(os.path.join(NCD_PORTAL_DIR, "k8s.yaml"), encoding="utf-8-sig") as handle:
+        resources = list(yaml.safe_load_all(handle))
+    workload = next(resource for resource in resources if resource and resource.get("kind") == "StatefulSet")
+    containers = {container["name"]: container for container in workload["spec"]["template"]["spec"]["containers"]}
+    sidecar = containers["african-ai-sidecar"]
+    assert sidecar["command"] == ["gunicorn"]
+    arguments = sidecar["args"]
+    port = next(entry["containerPort"] for entry in sidecar["ports"] if entry["name"] == "african-ai")
+    assert arguments[arguments.index("--bind") + 1] == f"0.0.0.0:{port}"
+    assert arguments[-1] == "app:app"
+    assert sidecar["readinessProbe"]["tcpSocket"]["port"] == "african-ai"
+    assert next(entry["value"] for entry in sidecar["env"] if entry["name"] == "PORT") == str(port)
+    assert all(entry["containerPort"] != port for entry in containers["ncd-portal"]["ports"])
+
+
 @pytest.fixture(scope="module")
 def ncd_app():
     """Import services/ncd-portal/app.py as a Flask app fixture.
