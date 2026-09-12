@@ -696,13 +696,17 @@ namespace KoreNet.API.Controllers
                     .LogAsync("InsuranceRecordsAssessed", new {
                         correlationId, causationId = correlationId, tenantId = request.TenantId,
                         claimId = result.ClaimId, status = result.Status, timestampUtc = result.AsOfUtc,
-                        financialExecution = false, coverageVerified = false
+                        financialExecution = false, coverageVerified = false,
+                        backingStatus = result.BackingAssessment?.Status, backingVerified = false,
+                        backingFailedChecks = result.BackingAssessment?.Checks.Where(check => !check.Passed).Select(check => check.Code).ToArray()
                     });
                 await HttpContext.RequestServices.GetRequiredService<global::Common.Fabric.Messaging.IMessageBus>()
                     .PublishAsync("insurance.records.assessed", new {
                         eventType = "insurance.records.assessed", correlationId, causationId = correlationId,
                         tenantId = request.TenantId, claimId = result.ClaimId, status = result.Status,
-                        timestampUtc = result.AsOfUtc, financialExecution = false, coverageVerified = false
+                        timestampUtc = result.AsOfUtc, financialExecution = false, coverageVerified = false,
+                        backingStatus = result.BackingAssessment?.Status, backingVerified = false,
+                        backingFailedChecks = result.BackingAssessment?.Checks.Where(check => !check.Passed).Select(check => check.Code).ToArray()
                     });
                 return Ok(result);
             }

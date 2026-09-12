@@ -150,3 +150,46 @@ UNVERIFIED and the financial release as NOT_READY, never universally guaranteed.
 This document authorizes no payment, policy purchase, vault mutation or automated
 transfer. Human financial approvals remain separate from AI/runbook deployment
 controls. Existing controls must not be bypassed to satisfy these requirements.
+
+## Read-Only Backing Record Assessment
+
+[PaymentBackingEvidence](../../KoreNet.API/Services/PaymentBackingEvidence.cs) is
+integrated into the existing `POST /api/banking/insurance/record-assessment`
+response through [InsuranceEvidenceService](../../KoreNet.API/Services/InsuranceEvidenceService.cs).
+The optional `backingRecords` request property carries a tenant/payment identity,
+three distinct vault-role IDs, operation/version, required reservation horizon,
+escrow reservation, insurance record and exactly four mirror receipts:
+master to escrow, escrow to master, master to insurance, insurance to master.
+
+The assessor compares exact decimal amounts without rounding, record identity and
+currency, escrow status and expiry, loaded insurance claim/coverage/fund IDs,
+coverage dates and recorded limits, hash-reference consistency, mirror direction,
+unique event IDs, operation/version and freshness. Mirror observations must not be
+future-dated or precede reservation creation. The current record-consistency
+threshold is five minutes, returned as `maximumMirrorAgeSeconds: 300`; it is not
+evidence of an externally agreed SLA. Assessment time must be UTC.
+
+Results are `EVIDENCE_MISSING`, `RECORD_DISCREPANCIES`, or
+`SUPPLIED_RECORDS_CONSISTENT`. Every result explicitly reports
+`evidenceSource: SUPPLIED_RECORDS_NOT_AUTHENTICATED`, `backingVerified: false`
+and `financialExecution: false`. The insurance response continues to report
+`coverageVerified: false`. Hash syntax and matching references are not signature
+verification. Supplied tenant/vault/operation fields are not authenticated ownership.
+Insurance record checks remain separately visible and must not be replaced with
+the supplied-record consistency result.
+
+The existing controller audit and event publication include backing status and
+failed check codes, not the supplied evidence bundle. Existing authentication and
+no-store response handling are retained. No new payment execution endpoint,
+reservation mutation, insurer approval, mirror publisher or bank call is added.
+Payment and transfer dispatch paths do not yet enforce these checks. Authoritative
+read adapters, ownership bindings, signature checks, durable mirror delivery and
+finality-aware reservation lifecycle remain requirements before operational use.
+
+Verification: 54 tests in `InsuranceWrapServiceTests` passed with zero skips,
+including missing backing, expiry/horizon, tenant/payment/currency conflicts,
+amount discrepancies and malformed/duplicate/stale mirror evidence. The API
+compiled successfully. A temporary local compile filter excluded the unrelated
+`TreasuryReservationServiceTests` file because it references an unavailable
+`ComputeRequestHash` member; no full-project test pass is claimed, and that filter
+is not part of the release. No live backing or deployment was verified by these tests.
