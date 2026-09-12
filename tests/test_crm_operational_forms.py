@@ -118,7 +118,9 @@ def test_lookup_modal_keyboard_and_draft_wiring():
     draft = (ROOT / "templates/admin_forms.html").read_text(encoding="utf-8")
     assert "dialog.showModal(); query.focus(); search();" in template
     assert "event.key === 'Escape'" in template
-    assert "event.stopPropagation(); dialog.close();" in template
+    assert "event.stopPropagation(); closeLookup();" in template
+    assert "if (cleanedUp) return;" in template
+    assert "if (dialog.open) dialog.close();\n      cleanupLookup();" in template
     assert "trigger?.isConnected" in template
     assert "field.kind === 'uuid' || field.key.endsWith('Id')" in template
     assert "input.dispatchEvent(new Event('input', {bubbles:true}))" in template
