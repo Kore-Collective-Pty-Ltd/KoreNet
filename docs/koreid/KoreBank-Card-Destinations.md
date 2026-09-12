@@ -251,6 +251,13 @@ or workflow title alone is not an immutable deployment receipt.
   pods with different digests under one tag; recheck and obtain an evidence-backed
   recovery decision rather than arbitrarily selecting one. Repository aliases for
   image IDs must be verified in the registry, not replaced by string manipulation.
+  The payroll rollout now requires every selected pod to match the expected replica
+  count and digest, with unique UIDs and a controller ownership chain back to the
+  Deployment. Deployment generation and replica counts must have converged.
+  **Permission prerequisite:** its ReplicaSet ownership lookup requires
+  `list replicasets.apps` in `default` and `korenet`. The payroll-specific RBAC
+  manifest does not grant this; verify effective access or obtain approval for a
+  reviewed read-only grant before deployment. No RBAC expansion is included here.
 - [ ] **Executor evidence:** follow the
   [storage preservation procedure](../../deploy/k8s/mcp-runbook-executor/README.md)
   before any executor replacement if pod-local evidence remains. Verify each

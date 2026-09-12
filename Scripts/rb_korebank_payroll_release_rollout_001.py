@@ -241,13 +241,29 @@ def deployment_image(document: dict[str, Any], target: Target) -> str:
 
 
 def require_fully_ready(document: dict[str, Any], target: Target) -> int:
-    desired = int(document.get("spec", {}).get("replicas", 1))
-    ready = int(document.get("status", {}).get("readyReplicas", 0))
-    if desired < 1 or ready != desired:
+    desired = document.get("spec", {}).get("replicas")
+    status = document.get("status", {})
+    metadata = document.get("metadata", {})
+    generation = metadata.get("generation")
+    observed = status.get("observedGeneration")
+    if (
+        type(desired) is not int
+        or desired < 1
+        or metadata.get("deletionTimestamp")
+        or type(generation) is not int
+        or generation < 1
+        or type(observed) is not int
+        or observed < generation
+        or any(
+            type(status.get(field)) is not int or status[field] != desired
+            for field in ("replicas", "updatedReplicas", "readyReplicas", "availableReplicas")
+        )
+        or status.get("unavailableReplicas", 0) != 0
+    ):
         raise RunbookError(
             f"deployment is not fully ready: {target.namespace}/{target.deployment}"
         )
-    return ready
+    return desired
 
 
 def selector(document: dict[str, Any]) -> str:
@@ -258,6 +274,25 @@ def selector(document: dict[str, Any]) -> str:
 
 
 def ready_pod_attests(runner: Runner, target: Target, rollback_image: str) -> bool:
+    document = deployment(runner, target)
+    expected_count = require_fully_ready(document, target)
+    deployment_uid = document.get("metadata", {}).get("uid")
+    if not deployment_uid:
+        return False
+    replica_sets = kubectl_json(
+        runner, ["-n", target.namespace, "get", "replicasets", "-o", "json"]
+    )
+    owned_replica_sets = {
+        item.get("metadata", {}).get("uid")
+        for item in replica_sets.get("items", [])
+        if item.get("metadata", {}).get("uid")
+        and any(
+            owner.get("controller") is True
+            and owner.get("kind") == "Deployment"
+            and owner.get("uid") == deployment_uid
+            for owner in item.get("metadata", {}).get("ownerReferences", [])
+        )
+    }
     pods = kubectl_json(
         runner,
         [
@@ -266,29 +301,45 @@ def ready_pod_attests(runner: Runner, target: Target, rollback_image: str) -> bo
             "get",
             "pods",
             "-l",
-            selector(deployment(runner, target)),
+            selector(document),
             "-o",
             "json",
         ],
     )
-    for pod in pods.get("items", []):
+    items = pods.get("items", [])
+    if not isinstance(items, list) or len(items) != expected_count:
+        return False
+    seen_uids = set()
+    for pod in items:
+        metadata = pod.get("metadata", {})
+        uid = metadata.get("uid")
+        if not uid or uid in seen_uids or metadata.get("deletionTimestamp"):
+            return False
+        seen_uids.add(uid)
+        if not any(
+            owner.get("controller") is True
+            and owner.get("kind") == "ReplicaSet"
+            and owner.get("uid") in owned_replica_sets
+            for owner in metadata.get("ownerReferences", [])
+        ):
+            return False
         ready = any(
             condition.get("type") == "Ready" and condition.get("status") == "True"
             for condition in pod.get("status", {}).get("conditions", [])
         )
-        if not ready:
-            continue
-        for status in pod.get("status", {}).get("containerStatuses", []):
-            image_id = str(status.get("imageID") or "").replace(
-                "docker-pullable://", ""
-            )
-            if (
-                status.get("name") == target.container
-                and status.get("ready") is True
-                and image_id == rollback_image
-            ):
-                return True
-    return False
+        if not ready or pod.get("status", {}).get("phase") != "Running":
+            return False
+        statuses = [
+            status for status in pod.get("status", {}).get("containerStatuses", [])
+            if status.get("name") == target.container
+        ]
+        if len(statuses) != 1:
+            return False
+        status = statuses[0]
+        image_id = str(status.get("imageID") or "").removeprefix("docker-pullable://")
+        if status.get("ready") is not True or image_id != rollback_image:
+            return False
+    return True
 
 
 def set_image(runner: Runner, target: Target, image: str, *, dry_run: bool) -> None:
@@ -353,7 +404,7 @@ def rollout(
             )
         if not ready_pod_attests(runner, target, rollback[target.key]):
             raise RunbookError(
-                f"rollback image is not attested by a Ready pod: {target.key}"
+                f"rollback image is not attested by the complete owned Ready pod set: {target.key}"
             )
         set_image(runner, target, images[target.key], dry_run=True)
         status = probe(target.host)
@@ -386,7 +437,7 @@ def rollout(
                 raise RunbookError(f"target deployment image mismatch: {target.key}")
             if not ready_pod_attests(runner, target, images[target.key]):
                 raise RunbookError(
-                    f"target image is not attested by a Ready pod: {target.key}"
+                    f"target image is not attested by the complete owned Ready pod set: {target.key}"
                 )
             if probe(target.host) >= 500:
                 raise RunbookError(f"public route failed after rollout: {target.host}")
