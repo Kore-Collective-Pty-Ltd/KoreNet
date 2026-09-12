@@ -212,7 +212,7 @@ import {
 } from './ncdPortalRolloutRunbook';
 import {
   CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
-  dispatchPortalDeploymentRolloutRunbook,
+  dispatchPortalDeploymentRolloutRunbookAsync,
   KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
   KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID,
 } from './portalDeploymentRolloutRunbook';
@@ -8971,7 +8971,7 @@ function createMcpServer(): McpServer {
       || runbookId === KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID
       || runbookId === KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID
     ) {
-      const dispatched = dispatchPortalDeploymentRolloutRunbook(corrId, runbookId, parameters);
+      const dispatched = await dispatchPortalDeploymentRolloutRunbookAsync(corrId, runbookId, parameters);
       result = {
         status: dispatched.status,
         message: buildRunbookExecutionMessage(runbookId, dispatched),
