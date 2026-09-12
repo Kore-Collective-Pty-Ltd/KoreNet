@@ -1,8 +1,9 @@
 # KoreID Foundation Release Registration Proposal
 
-Status: DRAFT, NOT REGISTERED, NOT EXECUTABLE. Prepared with owner approval on
-2026-09-10 for a scoped release PR. This document is a review contract, not a
-runbook implementation or permission to execute scripts outside the executor.
+Status: DRAFT, NOT REGISTERED IN PRODUCTION. Prepared with owner approval on
+2026-09-10 for a scoped release PR. A tested migration runtime and executor adapter
+are now included for review. This document is not permission to execute scripts
+outside the executor, and build/rollout adapters remain outstanding.
 
 Tenant: `c44685be-fd01-4433-a3b6-c46d3e11b82c`.
 Candidate: `7.7.7+omegafinal`.
@@ -62,7 +63,8 @@ recovery plan. Software rollback does not reverse external financial effects.
 
 ## Unmet Release Gates
 
-- Release adapters, live registration and signed approval have not been completed.
+- Migration runtime and source registration are implemented for review. Build/rollout
+  adapters, live executor registration and signed approval remain incomplete.
 - No foundation image digest, registry SBOM/provenance receipt or production
   database migration receipt has been verified.
 - Production service identity, key reference, table-role restrictions, topic and
@@ -70,5 +72,82 @@ recovery plan. Software rollback does not reverse external financial effects.
 - Consumer integrations, LICK/chain-anchor receipts, typed ownership mapping,
   ledger-query isolation and the attached mirror-token acceptance requirements
   remain incomplete. This release proposal does not describe them as complete.
-- Draft PR verification was performed in the shared working tree; clean-main CI
-  verification must pass before promotion.
+- Dedicated foundation verification run `34656605317` passed on source
+  `361da481a0aef31b05521a45c43fc4fbbcc5c94c`: 33 passed, 0 failed, 0 skipped.
+  PR #7258 merged this verified repair as `8c6ce13913659285ef6b73bb16a55d7a38fa7252`.
+  This verifies the foundation test suite, not a built or deployed production image.
+
+## Migration Core Preparation (2026-09-12)
+
+[Migration core](../../Scripts/migrations/koreid_foundation_migration.py) implements
+fixed-file SHA-256 validation, strict target/tenant/intent parameters, side-effect-free
+dry-run, an advisory transaction lock, snapshot-receipt identity checks, a second
+authorization check immediately before DDL, schema/trigger postconditions, and a
+transactional `koreid.foundation_migration_receipts` record. It does not expose a
+standalone command or production connection implementation.
+
+The migration runtime provides real `authorize`, `connect` and `snapshot`
+implementations. Authorization uses a subprocess handshake with the executor's
+accepted signed approval, exact confirmation, expiry and immediate PNR checks at
+both boundaries. Connections require the approved host/database and `verify-full`
+TLS; options that cannot be preserved by the backup connection are rejected.
+Snapshots use the locked connection's exported PostgreSQL snapshot, `pg_dump`,
+archive listing/full decoding and two SHA-256 reads. Existing evidence is never
+overwritten. No production runtime registration or database mutation has occurred.
+
+[Focused tests](../../tests/scripts/test_koreid_foundation_migration.py): 23 passed
+with a disposable loopback PostgreSQL 16 database, including actual DDL rollback
+and receipt persistence. Authorization/snapshot callbacks were test doubles, not
+live approval or backup evidence. Tests otherwise skip the database case unless
+`KOREID_MIGRATION_LOCAL_TEST_DSN` selects the isolated `koreid_migration_test`
+database on `127.0.0.1`. The fixture was removed after testing.
+
+Live preparation remains blocked: `bob_prepareFleetPromotion` returned HTTP 404
+on version discovery, and the live catalog still lacks foundation-specific build,
+migration and rollout registrations. The infrastructure error was published with
+correlation ID `4ae8e79d-cf28-443a-a7c6-180fb259d49d`. No production mutation occurred.
+
+## Runtime Verification (2026-09-12)
+
+- 55 executor tests passed across migration protocol, accepted approval and PNR.
+  Receipts require matching event type, timestamp, causation, database, migration
+  hashes and verified snapshot identity. Missing/altered evidence and early completion
+  are rejected. Dry-run does not request mutation authorization.
+- Executor typecheck passed, including the integrated registry dispatch result.
+- 23 Python runtime tests passed in a disposable PostgreSQL 16 container using real
+  `pg_dump` and `pg_restore`. The decoded archive retained pre-export data and excluded
+  a concurrent later insert. Local TLS/production credentials were not tested there.
+- The combined non-database Python run passed 44 tests; its two real-database tests
+  are explicitly opt-in. This is not a substitute for the recorded database runs.
+- Packaging tests cover both the executor Dockerfile and PowerShell context stager,
+  including Python runtime/core, both SQL migrations and PostgreSQL 16 clients.
+  The complete executor container image has not yet been built or deployed.
+
+Registration changes remain subject to PR review and the existing approval envelope,
+nonce, confirmation and PNR controls. No approvals were minted and no live runbook
+was invoked during this verification. Consumer integration and release gates above
+remain open; these tests do not establish full-platform completion.
+
+## Packaging Follow-Up
+
+The compiled adapter now resolves the Python runtime from `REPO_ROOT` or its
+working directory (`/app` in the executor image), rather than assuming the source
+tree's directory depth. Missing runtime files fail before spawning a subprocess.
+The regression suite passes 56 executor tests and typecheck. Both Python database
+suites ran together with actual PostgreSQL backup clients: 46 passed, zero skipped.
+
+The foundation verification workflow now runs the executor protocol checks and both
+real PostgreSQL Python suites, requires the expected integration tests without skips,
+and uploads their JUnit results alongside the .NET evidence. This is test-only CI,
+not image publication or production deployment.
+
+A local full-image staging attempt could not complete: the review snapshot omitted
+tracked packaging inputs, and a full committed-source export exhausted temporary
+disk space. The temporary archive/extraction and test container were removed, and
+disk headroom was recovered. No successful full-image build is claimed.
+
+Read-only cluster checks found the existing executor rollout stable but no PVC named
+`runbook-executor-evidence` in `korenet-copilot`. This does not prove which volume the
+running pods use. Verify and preserve their evidence through the approved storage
+procedure before any executor rollout. No live evidence, migrations or workloads
+were modified by this work.
