@@ -136,6 +136,8 @@ namespace KoreNet.API.Controllers
 
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
+            if (string.IsNullOrWhiteSpace(normalizedEmail))
+                return BadRequest(new { error = "email_required", correlationId });
 
             try
             {
@@ -146,7 +148,7 @@ namespace KoreNet.API.Controllers
                            available_balance AS balance, pending_balance,
                            is_reconciled, linked_at AS last_activity_at, linked_by
                     FROM linked_bank_accounts
-                    WHERE (@email = '' OR lower(linked_by) = @email OR lower(kore_id) = @email)
+                    WHERE (lower(linked_by) = @email OR lower(kore_id) = @email)
                     ORDER BY bank_name, currency
                     """;
 
@@ -202,6 +204,8 @@ namespace KoreNet.API.Controllers
 
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
+            if (string.IsNullOrWhiteSpace(normalizedEmail))
+                return BadRequest(new { error = "email_required", correlationId });
             var take = Math.Clamp(limit, 1, 500);
 
             try
@@ -255,6 +259,8 @@ namespace KoreNet.API.Controllers
 
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
+            if (string.IsNullOrWhiteSpace(normalizedEmail))
+                return BadRequest(new { error = "email_required", correlationId });
 
             try
             {
@@ -276,7 +282,7 @@ namespace KoreNet.API.Controllers
                                NULL::text AS expiry,
                                'linked_bank_accounts' AS source
                         FROM linked_bank_accounts
-                        WHERE (@email = '' OR lower(linked_by) = @email OR lower(kore_id) = @email)
+                                                WHERE (lower(linked_by) = @email OR lower(kore_id) = @email)
                           AND role IN ('virtual_card', 'card', 'treasury', 'nostro', 'correspondent')
 
                         UNION ALL
@@ -301,16 +307,7 @@ namespace KoreNet.API.Controllers
                                     ELSE NULL END AS expiry,
                                'CardRecords' AS source
                         FROM "CardRecords" cr
-                        WHERE @email <> ''
-                          AND (
-                              lower(COALESCE(cr."CardholderEmail", '')) = @email
-                              OR lower(COALESCE(cr."CardholderEmail", '')) = replace(@email, '@korenet.cloud', '@korecollective.co.za')
-                              OR lower(COALESCE(cr."CardholderEmail", '')) = replace(@email, '@korecollective.co.za', '@korenet.cloud')
-                              OR (
-                                  lower(COALESCE(cr."CardholderName", '')) <> ''
-                                  AND lower(COALESCE(cr."CardholderName", '')) LIKE '%' || split_part(@email, '@', 1) || '%'
-                              )
-                          )
+                        WHERE @email <> '' AND lower(COALESCE(cr."CardholderEmail", '')) = @email
                     ) cards
                     ORDER BY
                         CASE WHEN lower(network) LIKE '%koreone%' THEN 0
@@ -352,6 +349,8 @@ namespace KoreNet.API.Controllers
 
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
+            if (string.IsNullOrWhiteSpace(normalizedEmail))
+                return BadRequest(new { error = "email_required", correlationId });
 
             try
             {
@@ -360,7 +359,7 @@ namespace KoreNet.API.Controllers
                     SELECT DISTINCT bank_name, swift_code AS swift_bic, jurisdiction AS corridor, currency,
                            COUNT(*) AS account_count
                     FROM linked_bank_accounts
-                    WHERE (@email = '' OR lower(linked_by) = @email OR lower(kore_id) = @email)
+                    WHERE (lower(linked_by) = @email OR lower(kore_id) = @email)
                     GROUP BY bank_name, swift_code, jurisdiction, currency
                     ORDER BY bank_name
                     """;
@@ -395,6 +394,8 @@ namespace KoreNet.API.Controllers
 
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
+            if (string.IsNullOrWhiteSpace(normalizedEmail))
+                return BadRequest(new { error = "email_required", correlationId });
 
             try
             {
@@ -403,7 +404,7 @@ namespace KoreNet.API.Controllers
                     SELECT id, bank_name, account_name, account_number AS account_number_masked, currency,
                            available_balance AS balance, jurisdiction AS corridor, linked_at AS last_activity_at
                     FROM linked_bank_accounts
-                    WHERE (@email = '' OR lower(linked_by) = @email OR lower(kore_id) = @email)
+                    WHERE (lower(linked_by) = @email OR lower(kore_id) = @email)
                     ORDER BY currency, bank_name
                     """;
 
@@ -445,6 +446,8 @@ namespace KoreNet.API.Controllers
 
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
+            if (string.IsNullOrWhiteSpace(normalizedEmail))
+                return BadRequest(new { error = "email_required", correlationId });
             var take = Math.Clamp(limit, 1, 500);
 
             try
