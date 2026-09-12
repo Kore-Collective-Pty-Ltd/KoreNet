@@ -3773,7 +3773,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executable: true,
     executionPath: 'in-process-exact-target-recovery',
     requiredParams: ['target', 'image', 'sourceCommit', 'expectedUid', 'expectedSpecSha256', 'rollbackOnFailure', 'executionIntentObject'],
-    optionalParams: ['execute', 'timeoutSeconds'],
+    optionalParams: ['execute', 'timeoutSeconds', 'bootstrapReadiness'],
     movesMoney: false,
     setsCustomerVisible: false,
     directExecutionSupported: true,
