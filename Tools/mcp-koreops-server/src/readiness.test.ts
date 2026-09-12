@@ -1,7 +1,9 @@
 import { checkBackendReadiness } from './readiness';
 import { spawn, ChildProcess } from 'node:child_process';
 import { createServer } from 'node:net';
+import { createServer as createHttpServer, Server } from 'node:http';
 import { resolve } from 'node:path';
+import config from './tools.json';
 
 describe('backend readiness', () => {
   it('requires a successful backend readiness response', async () => {
@@ -20,6 +22,9 @@ describe('backend readiness', () => {
 describe('MCP process failure responses', () => {
   let child: ChildProcess;
   let base: string;
+  let backend: Server;
+  let backendHealthy = false;
+  const requests: Array<{ method?: string; url?: string; authorization?: string; correlationId?: string | string[] }> = [];
 
   beforeAll(async () => {
     const port = await new Promise<number>((resolvePort) => {
@@ -31,6 +36,15 @@ describe('MCP process failure responses', () => {
       });
     });
     base = `http://127.0.0.1:${port}`;
+    backend = createHttpServer((request, response) => {
+      requests.push({ method: request.method, url: request.url, authorization: request.headers.authorization,
+        correlationId: request.headers['x-correlation-id'] });
+      response.writeHead(backendHealthy ? 200 : 503, { 'content-type': 'application/json' });
+      response.end(JSON.stringify({ fixture: 'synthetic-readonly-backend', records: [] }));
+    });
+    await new Promise<void>(resolveListening => backend.listen(0, '127.0.0.1', resolveListening));
+    const backendAddress = backend.address();
+    if (!backendAddress || typeof backendAddress === 'string') throw new Error('No backend test port');
     child = spawn(process.execPath, [resolve(__dirname, '../dist/index.js')], {
       env: {
         ...process.env,
@@ -38,10 +52,10 @@ describe('MCP process failure responses', () => {
         VSCODE_INSPECTOR_OPTIONS: '',
         MCP_HTTP_ENABLED: 'true',
         HEALTH_PORT: String(port),
-        KOREOPS_API_URL: 'http://127.0.0.1:1',
+        KOREOPS_API_URL: `http://127.0.0.1:${backendAddress.port}`,
         HTTP_TIMEOUT_MS: '500',
         SERVICE_BUS_NAMESPACE_FQDN: '',
-        API_TOKEN: '', JWT_BEARER: '', KORENET_PROD_TOKEN: '',
+        API_TOKEN: 'synthetic-offline-test-token', JWT_BEARER: '', KORENET_PROD_TOKEN: '',
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -64,11 +78,16 @@ describe('MCP process failure responses', () => {
     if (child && child.exitCode === null) {
       await new Promise<void>((resolveExit) => { child.once('exit', () => resolveExit()); child.kill(); });
     }
+    if (backend) await new Promise<void>((resolveClosed, reject) => backend.close(error => error ? reject(error) : resolveClosed()));
   });
 
   it('keeps liveness up but returns correlated 503 readiness', async () => {
     const correlationId = '81f728ea-19f9-4d27-bde8-439ebf771db1';
     expect((await fetch(`${base}/healthz`)).status).toBe(200);
+    expect((await fetch(`${base}/health/live`)).status).toBe(200);
+    const sharedResponse = await fetch(`${base}/health/ready`, { headers: { 'x-correlation-id': correlationId } });
+    expect(sharedResponse.status).toBe(503);
+    expect(await sharedResponse.json()).toMatchObject({ status: 'not-ready', correlationId });
     const response = await fetch(`${base}/readyz`, { headers: { 'x-correlation-id': correlationId } });
     expect(response.status).toBe(503);
     expect(await response.json()).toMatchObject({ status: 'not-ready', correlationId });
@@ -88,6 +107,34 @@ describe('MCP process failure responses', () => {
       expect(JSON.stringify(result)).toContain('81f728ea-19f9-4d27-bde8-439ebf771db1');
       expect(JSON.stringify(result)).not.toContain('Invalid path param');
     } finally {
+      await client.close();
+    }
+  });
+
+  it('routes the entire read-only catalog with credentials and correlation without returning the bearer', async () => {
+    const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
+    const { StreamableHTTPClientTransport } = await import('@modelcontextprotocol/sdk/client/streamableHttp.js');
+    const client = new Client({ name: 'koreops-integration', version: '1.0.0' });
+    const correlationId = '81f728ea-19f9-4d27-bde8-439ebf771db1';
+    backendHealthy = true;
+    try {
+      await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`)));
+      expect((await client.listTools()).tools.map(tool => tool.name).sort()).toEqual(config.tools.map(tool => tool.name).sort());
+      requests.length = 0;
+      for (const tool of config.tools) {
+        const args: Record<string, string> = { correlationId };
+        for (const parameter of tool.params) args[parameter.name] = parameter.name === 'koreId' ? 'SYNTHETIC/REFERENCE' : correlationId;
+        const result = await client.callTool({ name: tool.name, arguments: args });
+        expect(result.isError).not.toBe(true);
+        expect(JSON.stringify(result)).toContain('synthetic-readonly-backend');
+        expect(JSON.stringify(result)).not.toContain('synthetic-offline-test-token');
+      }
+      expect(requests).toHaveLength(config.tools.length);
+      for (const request of requests) expect(request).toMatchObject({ method: 'GET', correlationId, authorization: 'Bearer synthetic-offline-test-token' });
+      expect(requests.map(request => request.url)).toContain('/api/v1/koreops/uetr/search-by-kore-id?koreId=SYNTHETIC%2FREFERENCE');
+      expect((await fetch(`${base}/health/ready`)).status).toBe(200);
+    } finally {
+      backendHealthy = false;
       await client.close();
     }
   });
