@@ -395,6 +395,7 @@ const KOREVAULTS_IMAGE_BUILD_RUNBOOK_ID = 'RB-KOREVAULTS-IMAGE-BUILD-001';
 const KOREVAULTS_ROLLOUT_RUNBOOK_ID = 'RB-KOREVAULTS-ROLLOUT-001';
 const MTLS_TRUST_BUNDLE_ROTATE_RUNBOOK_ID = 'RB-MTLS-TRUST-BUNDLE-ROTATE-001';
 const TEAMS_APPROVALS_IMAGE_BUILD_RUNBOOK_ID = 'RB-TEAMS-APPROVALS-IMAGE-BUILD-001';
+const APPROVAL_RESTORE_IMAGE_BUILD_RUNBOOK_ID = 'RB-APPROVAL-RESTORE-IMAGE-BUILD-001';
 const TEAMS_APPROVALS_MESSAGING_REPAIR_RUNBOOK_ID =
   'RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001';
 const AUDIT_TOPIC_CAPACITY_REPAIR_RUNBOOK_ID = 'RB-AUDIT-TOPIC-CAPACITY-REPAIR-001';
@@ -1281,12 +1282,13 @@ async function dispatchSimplePythonRunbookAsync(
   correlationId: string,
   confirmationPhrase: string,
   runbookId: string,
-  parameters: Record<string, unknown>
+  parameters: Record<string, unknown>,
+  timeoutMs = 1_800_000
 ): Promise<{ status: string; exitCode: number | null; stdoutTail: string; stderrTail: string }> {
   const scriptPath = path.join(REPO_ROOT, scriptRelPath);
   return runAsyncProcess('python', [scriptPath], {
     cwd: REPO_ROOT,
-    timeoutMs: 1_800_000,
+    timeoutMs,
     env: {
       ...process.env,
       REPO_ROOT,
@@ -4803,6 +4805,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Appends the recoverable G3 public CA to two fixed ingress trust bundles, preserves every existing certificate fingerprint, and restores changed Secrets on partial failure.',
   },
   {
+    runbookId: APPROVAL_RESTORE_IMAGE_BUILD_RUNBOOK_ID,
+    title: 'Approval Restore API Candidate Image Build Only',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_APPROVAL_RESTORE_IMAGE_BUILD', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['sourceSha', 'executionIntentObject'],
+    optionalParams: ['execute', 'timeoutSeconds'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-APPROVAL-RESTORE-IMAGE-BUILD-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Builds only the exact-current-main API recovery candidate in an isolated image repository and validates a source/host/correlation-bound digest receipt. No deployment API; NO_GO remains unchanged.',
+  },
+  {
     runbookId: TEAMS_APPROVALS_IMAGE_BUILD_RUNBOOK_ID,
     title: 'Dedicated KoreNet Approvals Host Image Build Only',
     registered: true,
@@ -6688,6 +6710,24 @@ function createMcpServer(): McpServer {
               deploymentPerformed: false,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Dispatches one exact-current-main build-only workflow and verifies immutable KoreOracle backend and MCP digests. No deployment API is available.',
+            },
+            {
+              runbookId: APPROVAL_RESTORE_IMAGE_BUILD_RUNBOOK_ID,
+              title: 'Approval Restore API Candidate Image Build Only',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_approval_restore_image_build_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-APPROVAL-RESTORE-IMAGE-BUILD-001',
+              requiredParams: ['sourceSha', 'executionIntentObject'],
+              optionalParams: ['execute', 'timeoutSeconds'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              deploymentPerformed: false,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Fixed API candidate build with an immutable receipt; no deployment, financial mutation or incident release.',
             },
             {
               runbookId: TEAMS_APPROVALS_IMAGE_BUILD_RUNBOOK_ID,
@@ -9879,6 +9919,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review mTLS trust-bundle rotation and rollback diagnostics.`);
+      }
+    } else if (runbookId === APPROVAL_RESTORE_IMAGE_BUILD_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_approval_restore_image_build_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters, 7_380_000
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review approval recovery candidate build diagnostics.`);
       }
     } else if (runbookId === TEAMS_APPROVALS_IMAGE_BUILD_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
