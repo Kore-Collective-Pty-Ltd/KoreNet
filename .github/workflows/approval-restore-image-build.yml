@@ -1,0 +1,146 @@
+name: Approval Restore API Image - Build Only
+run-name: Approval restore build ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact current main commit SHA to build
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact governed build-only confirmation phrase
+        required: true
+        type: string
+      correlationId:
+        description: UUID binding the executor request and receipt
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: approval-restore-build-${{ inputs.correlationId }}
+  cancel-in-progress: false
+
+env:
+  ACR_NAME: korenetsacr
+  REGISTRY: korenetsacr.azurecr.io
+  IMAGE_REPOSITORY: korenet/approval-restore-api
+  DOCKERFILE: KoreNet.API/Dockerfile
+  HOST_PROJECT: KoreNet.API/KoreNet.API.csproj
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-APPROVAL-RESTORE-IMAGE-BUILD-001'
+  CORRELATION_ID: ${{ inputs.correlationId }}
+  RECEIPT_PATH: ''
+
+jobs:
+  build-only:
+    runs-on: self-hosted
+    timeout-minutes: 115
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate exact source and build-only request
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          set -euo pipefail
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          git fetch origin main
+          test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"
+          git checkout --detach "${SOURCE_SHA}"
+          test -f "${DOCKERFILE}"
+          test -f "${HOST_PROJECT}"
+          test -f Scripts/rb_approval_restore_image_build_001.py
+          test -f config/runbooks/RB-APPROVAL-RESTORE-IMAGE-BUILD-001.yaml
+          echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+          echo "IMAGE_TAG=${SOURCE_SHA}-${CORRELATION_ID}" >> "${GITHUB_ENV}"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Run offline build contract tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install pytest PyYAML
+          python -m pytest tests/scripts/test_rb_approval_restore_image_build_001.py --noconftest -o addopts='' -p no:cacheprovider -q
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/approval-restore-az-${{ github.run_id }}-${{ github.run_attempt }}
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build isolated API recovery candidate
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/approval-restore-az-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          az acr build \
+            --registry "${ACR_NAME}" \
+            --image "${IMAGE_REPOSITORY}:${IMAGE_TAG}" \
+            --file "${DOCKERFILE}" \
+            .
+
+      - name: Resolve digest and write source-bound receipt
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/approval-restore-az-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          IMAGE_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "${IMAGE_REPOSITORY}:${IMAGE_TAG}" --query digest -o tsv)"
+          [[ "${IMAGE_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          RECEIPT_PATH="${RUNNER_TEMP}/approval-restore-image-build-receipt.json"
+          export IMAGE_DIGEST RECEIPT_PATH
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          receipt = {
+              "eventType": "approval.restore.image.built",
+              "runbookId": "RB-APPROVAL-RESTORE-IMAGE-BUILD-001",
+              "correlationId": os.environ["CORRELATION_ID"],
+              "causationId": os.environ["CORRELATION_ID"],
+              "timestampUtc": datetime.now(timezone.utc).isoformat(),
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "dockerfile": os.environ["DOCKERFILE"],
+              "hostProject": os.environ["HOST_PROJECT"],
+              "movesMoney": False,
+              "deploymentPerformed": False,
+              "images": {
+                  "approvalRestoreApi": (
+                      f"{os.environ['REGISTRY']}/{os.environ['IMAGE_REPOSITORY']}"
+                      f"@{os.environ['IMAGE_DIGEST']}"
+                  )
+              },
+          }
+          Path(os.environ["RECEIPT_PATH"]).write_text(
+              json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+          echo "RECEIPT_PATH=${RECEIPT_PATH}" >> "${GITHUB_ENV}"
+          cat "${RECEIPT_PATH}"
+
+      - name: Upload candidate build receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: approval-restore-image-build-receipt-${{ inputs.correlationId }}
+          path: ${{ env.RECEIPT_PATH }}
+          if-no-files-found: error
+          retention-days: 90
