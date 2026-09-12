@@ -232,6 +232,10 @@ import {
   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
 } from './omegaFinalRolloutRunbook';
 import {
+  dispatchSentinelRecoveryRunbook,
+  SENTINEL_RECOVERY_RUNBOOK_ID,
+} from './sentinelRecoveryRunbook';
+import {
   MLG_IOLTA_WF_ACH_RUNBOOK_ID,
   executeMlgIoltaWfAch,
   type MlgIoltaWfAchResult,
@@ -3707,6 +3711,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Image-only upgrade of existing korenet-copilot/mcp-bob. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, Bob suite readiness, and automatic rollback. Never changes credentials, RBAC, replicas, or configuration. Suite readiness does not attest executor credentials.',
+  },
+  {
+    runbookId: SENTINEL_RECOVERY_RUNBOOK_ID,
+    title: 'Sentinel Exact-Target Recovery',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SENTINEL_RECOVERY', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-recovery',
+    requiredParams: ['target', 'image', 'sourceCommit', 'expectedUid', 'expectedSpecSha256', 'rollbackOnFailure', 'executionIntentObject'],
+    optionalParams: ['execute', 'timeoutSeconds'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-SENTINEL-RECOVERY-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'One of five fixed korenet Sentinel targets per execution. Requires Argo maintenance, signed baseline, approved immutable service image, canonical credential authentication, server dry-run, owned-pod digest evidence and compare-and-swap restoration. Never rotates credentials, scales deployments, arms controls or resumes Argo. Baseline restoration is not proof of healthy recovery.',
   },
   {
     runbookId: MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
@@ -9051,6 +9075,27 @@ function createMcpServer(): McpServer {
           `[RUNBOOK] ${QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Verify kubeconfig path, PNR Armed, helm/kubectl reachability. Review stdout/stderr tails.`
         );
+      }
+    } else if (runbookId === SENTINEL_RECOVERY_RUNBOOK_ID) {
+      const dispatched = await dispatchSentinelRecoveryRunbook(corrId, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        const detail = JSON.parse(dispatched.stdoutTail) as { stage?: string };
+        await publishAuditEvent(corrId, 'HIGH', detail.stage === 'CREDENTIAL_AUTHENTICATION' ? 'korenet-vault-errors' : 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity: 'HIGH',
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
       }
     } else if (
       runbookId === FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID
