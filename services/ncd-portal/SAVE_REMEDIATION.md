@@ -4,6 +4,44 @@ Package: `NCD_SAVE_FAILURE_REMEDIATION` 1.0.0
 
 ## Latest Verified State
 
+### Estate Assurance And Registry Availability: 2026-09-12
+
+The registry availability follow-up passed 171 isolated NCD/control-center tests.
+Registry and header refresh now reject failed HTTP responses, malformed bodies,
+explicit failure/BLOCKED results and missing instrument arrays. Failed reads show
+Unavailable instead of stale or zero counters; a valid empty array still shows zero.
+This does not validate the financial contents of returned instruments.
+
+The read-only Deployment Verification Report finished at
+2026-09-12T22:02:48.0207669Z with receipt `RCPT-KRN-2026-VS20260913000248`.
+Recalculating its seven result statuses produced 4 PASS, 2 FAIL and 1 UNKNOWN.
+The request correlation was `095cb9a1-eef9-48bc-b2fd-658bf6dc3c76`; the returned
+receipt correlation was `c3e4f664-b541-4fcd-97aa-3c1840f030b4`. They are distinct
+and must not be represented as a single continuous correlation chain.
+
+- Deployment verification: FAIL; the report lists workloads below desired availability.
+- Rollback/progress status: FAIL; `korenet/fnb-edge` is listed as progress blocked.
+- Version verification: UNKNOWN; mutable image references need independent digest verification.
+- Fleet-promotion preparation: ERROR; `bob_prepareFleetPromotion` returned
+  `Latest version discovery returned HTTP 404` for the request correlation above.
+
+These are point-in-time infrastructure observations, not an assurance assessment
+of every adapter, connector, interface, module or business integration. No blanket
+sovereign certification is established. Human review and workload-specific evidence
+are required before acting on the failures.
+
+The existing banking `OMEGA_FULL` implementation is an operating-mode/decorator
+contract in `services/banking-portal/sovereign_stack.py`; its presence checks defer
+validation of incoming values to downstream services. It is not cryptographic,
+regulatory or end-to-end certification. NCD's similarly named certify-all route
+mutates instrument records and was not invoked for service assurance. No new
+permission grants, mode enforcement rules or governance changes were made.
+
+Release remains separate from assurance: commit and merge do not deploy an image.
+Image-build confirmation, an immutable release/rollback pair, and the governed
+rollout approval are still required. No approval signature or confirmation phrase
+was supplied or synthesized during this verification.
+
 The shared-audit and KoreNation branding follow-up passed 168 isolated NCD and
 control-center tests. The portal title, masthead and footer use KoreNation identity
 and its packaged crest. The fixed 100% compliance label and blanket production-grade
