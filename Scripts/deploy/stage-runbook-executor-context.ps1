@@ -50,6 +50,8 @@ Copy-RepoPath "Tools/runbook-executor/tsconfig.json"
 Copy-RepoPath "Tools/runbook-executor/Dockerfile"
 Copy-RepoPath "Tools/runbook-executor/src" -Recurse
 Copy-RepoPath "config/runbooks/rb-ncd-sidecar-port-repair-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREOPS-READONLY-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREOPS-CREDENTIAL-PROVISION-001.yaml"
 Copy-RepoPath "config/runbooks/rb-ncd-portal-statefulset-rollout-001.yaml"
 Copy-RepoPath "Tools/runbook-executor/runtime" -Recurse
 Copy-RepoPath "Tools/runbook-executor/deployments" -Recurse
