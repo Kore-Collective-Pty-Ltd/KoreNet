@@ -126,7 +126,7 @@ public sealed class FinancialControllerAuthorizationGuardTests
     [Fact]
     public void AnonymousFinancialEndpointsDoNotIncrease()
     {
-        const int Baseline = 414;
+        const int Baseline = 413;
 
         var counts = FinancialControllers()
             .Select(f => (Name: f.Name, Count: CountMethodLevelAllowAnonymous(f)))
@@ -146,5 +146,19 @@ public sealed class FinancialControllerAuthorizationGuardTests
                 counts.OrderByDescending(x => x.Count)
                       .Take(5)
                       .Select(x => $"  - {x.Name}: {x.Count}")));
+    }
+
+    [Fact]
+    public void OpenBankingNostroAccountsRequiresAuthentication()
+    {
+        var controller = typeof(KoreNet.API.Controllers.OpenBankingController);
+        var action = controller.GetMethod("GetAllNostroAccounts");
+        Assert.NotNull(action);
+        var metadata = controller.GetCustomAttributes(inherit: true)
+            .Concat(action!.GetCustomAttributes(inherit: true));
+        Assert.Contains(metadata, attribute =>
+            attribute is Microsoft.AspNetCore.Authorization.IAuthorizeData);
+        Assert.DoesNotContain(metadata, attribute =>
+            attribute is Microsoft.AspNetCore.Authorization.IAllowAnonymous);
     }
 }
