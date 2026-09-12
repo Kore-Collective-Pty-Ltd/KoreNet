@@ -137,6 +137,19 @@ def test_card_management_directory_is_scoped_and_backend_independent(portal) -> 
     assert denied.status_code == 403
 
 
+@pytest.mark.parametrize("path", ["/cards/management", "/payroll", "/accounts"])
+def test_korenation_shell_preserves_authorized_navigation(portal, path):
+    module, fake_api = portal
+    response = module.app.test_client().get(path, headers=_auth_headers(module))
+    assert response.status_code == 200
+    assert b'<h1>KoreNation</h1>' in response.data
+    assert b'aria-label="KoreNation Sovereign - KoreBank"' in response.data
+    assert b'aria-label="Primary navigation"' in response.data
+    for destination in ("/cards", "/payroll", "/accounts", "/profile"):
+        assert f'href="{destination}"'.encode() in response.data
+    assert fake_api.posts == []
+
+
 def test_card_directory_catalog_is_unique_sourced_and_not_a_health_claim(portal):
     module, _ = portal
     links = module.card_management_links(frozenset({"Cards"}))
@@ -150,6 +163,32 @@ def test_card_directory_catalog_is_unique_sourced_and_not_a_health_claim(portal)
             assert link["availability"] == "not-verified"
     assert any(link["category"] == "Hub" for link in links)
     assert any(link["category"] == "gRPC endpoint" for link in links)
+
+
+@pytest.mark.parametrize("asset", ["korenation_crest.png", "korenation_seal.png", "korelation_logo.png"])
+def test_brand_assets_are_public_and_match_original_artwork(portal, asset):
+    module, backend = portal
+    response = module.app.test_client().get(f"/static/branding/{asset}", headers={"Host": "localhost"})
+    assert response.status_code == 200
+    assert response.mimetype == "image/png"
+    assert response.data == (SERVICE_ROOT.parents[1] / "assets/branding" / asset).read_bytes()
+    assert backend.gets == []
+    assert backend.posts == []
+
+
+def test_brand_artwork_is_rendered_without_changing_authentication(portal):
+    module, backend = portal
+    client = module.app.test_client()
+    login = client.get("/auth/login", headers={"Host": "localhost"})
+    for asset in ("korenation_crest.png", "korenation_seal.png", "korelation_logo.png"):
+        assert f'src="/static/branding/{asset}"'.encode() in login.data
+    assert b'href="/auth/login/m365"' in login.data
+    for route in ("/cards/management", "/payroll", "/accounts"):
+        response = client.get(route, headers=_auth_headers(module))
+        assert response.status_code == 200
+        assert b'alt="KoreNation crest"' in response.data
+        assert b'alt="KoreNation seal"' in response.data
+    assert backend.posts == []
 
 
 def test_korenet_domain_is_authorized_without_ip_policy(portal) -> None:
@@ -196,7 +235,7 @@ def test_authenticated_dashboard_uses_new_workspace_shell(portal) -> None:
     response = module.app.test_client().get("/", headers=_auth_headers(module))
 
     assert response.status_code == 200
-    assert b"Private banking workspace" in response.data
+    assert b"KoreNation Sovereign - KoreBank" in response.data
     assert b"Everyday account" in response.data
     assert b"Salary" in response.data
     assert b"position:fixed;left:0" not in response.data
@@ -306,6 +345,30 @@ def test_employee_header_and_contextual_navigation(portal) -> None:
     assert b'href="/admin"' not in response.data
 
 
+@pytest.mark.parametrize("modifier", [
+    "OMEGA_FULL", "OMEGA_ULTRA", "OMEGAFINAL", "QUANTUM",
+    "PASSPORT", "SYMBOLIC", "SOVEREIGN", "OMEGA_INFINITY",
+])
+@pytest.mark.parametrize("path", [
+    "/accounts", "/cards/management", "/payroll", "/profile",
+    "/api/v2/accounts", "/api/v2/payments/options",
+])
+@pytest.mark.parametrize("employee", [False, True])
+def test_modifier_labels_do_not_grant_module_authority(portal, modifier, path, employee):
+    module, backend = portal
+    roles = ["Employee", modifier] if employee else [modifier]
+    headers = {
+        **_role_headers(roles),
+        "X-Mode": modifier,
+        "X-Sovereign-Stack": modifier,
+    }
+    response = module.app.test_client().get(path, headers=headers)
+    assert response.status_code == (200 if employee else 403)
+    assert backend.posts == []
+    if not employee:
+        assert backend.gets == []
+
+
 @pytest.mark.parametrize("roles", [["Treasury"], ["Administrator"], [], ["Unknown"]])
 def test_account_routes_require_employee_module(portal, roles) -> None:
     module, _ = portal
@@ -360,7 +423,7 @@ def test_korebank_uses_dedicated_login_surface(portal) -> None:
 
     assert response.status_code == 200
     assert b'data-korebank-surface="independent-v2"' in response.data
-    assert b"Money in motion." in response.data
+    assert b"KoreNation Sovereign" in response.data
     assert b"KoreNet Sovereign Platform" not in response.data
 
 
