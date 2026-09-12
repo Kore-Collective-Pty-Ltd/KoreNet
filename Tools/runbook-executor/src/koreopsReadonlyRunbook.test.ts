@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse } from 'yaml';
-import { dispatchKoreopsReadonlyRunbook, koreopsReadonlyParametersSchema, KOREOPS_READONLY_RUNBOOK_ID as runbookId } from './koreopsReadonlyRunbook';
+import { dispatchKoreopsReadonlyRunbook, koreopsConnectionArgs, koreopsReadonlyParametersSchema, KOREOPS_READONLY_RUNBOOK_ID as runbookId } from './koreopsReadonlyRunbook';
 import type { KoreopsReadonlyKubectlRunner } from './koreopsReadonlyRunbook';
 
 const correlationId = 'ea7c1109-3a8d-4c21-b895-084db8ceff17';
@@ -118,6 +118,15 @@ function fixture() {
 }
 function containers(document: Document): Array<Record<string, unknown>> { return record(record(document.spec.template).spec).containers as Array<Record<string, unknown>>; }
 const live = (call: Call) => ['create', 'patch'].includes(call.args[0]) && !call.args.includes('--dry-run=server');
+
+test('connection routing uses the fixed local context or in-cluster identity without ambient kubeconfig', () => {
+  expect(koreopsConnectionArgs({})).toEqual(['--context', 'akskoreneet']);
+  const environment = { KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443', KUBECONFIG: '/untrusted/config' };
+  expect(koreopsConnectionArgs(environment, () => 'korenet-copilot\n')).toEqual(['--kubeconfig=/dev/null']);
+  expect(() => koreopsConnectionArgs(environment, () => 'default')).toThrow('Invalid KoreOps executor pod environment');
+  expect(() => koreopsConnectionArgs({ KUBERNETES_SERVICE_HOST: '10.0.0.1' }, () => 'korenet-copilot')).toThrow();
+  expect(() => koreopsConnectionArgs(environment, () => { throw new Error('namespace unavailable'); })).toThrow();
+});
 
 test('registry and dispatcher retain the outer executor gates and audit path', () => {
   const source = readFileSync(resolve(__dirname, 'index.ts'), 'utf8');
