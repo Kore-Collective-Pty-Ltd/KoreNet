@@ -53,7 +53,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("comprehensive")]
-        [AllowAnonymous]
         public async Task<IActionResult> PullComprehensiveBankStatement(
             [FromBody] ComprehensiveBankStatementRequest request)
         {
@@ -214,7 +213,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("comprehensive/pdf")]
-        [AllowAnonymous]
         [Produces("application/pdf")]
         [ProducesResponseType(typeof(FileContentResult), 200)]
         [ProducesResponseType(401)]
@@ -372,7 +370,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("account-balance")]
-        [AllowAnonymous]
         public async Task<IActionResult> GetAccountBalance([FromBody] MT950BalanceRequest request)
         {
             try
@@ -454,7 +451,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("account-transactions")]
-        [AllowAnonymous]
         public async Task<IActionResult> GetAccountTransactions([FromBody] MT950TransactionsRequest request)
         {
             try
@@ -609,7 +605,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("standard-bank/operational/comprehensive")]
-        [AllowAnonymous]
         public async Task<IActionResult> PullStandardBankOperationalStatements()
         {
             try
@@ -752,7 +747,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("standard-bank/operational/comprehensive/pdf")]
-        [AllowAnonymous]
         [Produces("application/pdf")]
         [ProducesResponseType(typeof(FileContentResult), 200)]
         [ProducesResponseType(401)]

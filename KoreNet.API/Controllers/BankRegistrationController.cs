@@ -154,7 +154,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("register-bank-account")]
 
-        [AllowAnonymous]
         public async Task<IActionResult> RegisterBankAccount([FromBody] RegisterBankAccountRequest request)
 
         {
@@ -440,7 +439,6 @@ namespace KoreNet.API.Controllers
         /// Route: POST /api/BankRegistration/link-treasury-account
         /// </summary>
         [HttpPost("link-treasury-account")]
-        [AllowAnonymous]
         public async Task<IActionResult> LinkTreasuryAccount([FromBody] LinkTreasuryAccountRequest request)
         {
             try
@@ -486,7 +484,6 @@ namespace KoreNet.API.Controllers
         /// Route: POST /api/BankRegistration/pair-bank-account
         /// </summary>
         [HttpPost("pair-bank-account")]
-        [AllowAnonymous]
         public async Task<IActionResult> PairBankAccount([FromBody] PairBankAccountRequest request)
         {
             if (request == null)
