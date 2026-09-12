@@ -206,39 +206,7 @@ namespace KoreNet.API.Controllers
             var normalizedEmail = NormalizeBankingEmail(email);
             if (string.IsNullOrWhiteSpace(normalizedEmail))
                 return BadRequest(new { error = "email_required", correlationId });
-            var take = Math.Clamp(limit, 1, 500);
-
-            try
-            {
-                await using var conn = OpenFabricConnection();
-                var sql = """
-                    SELECT "Id" AS id, "Corridor" AS corridor,
-                           ("AmountMinorUnits"::numeric / 100.0) AS amount,
-                           "Currency" AS currency, "Uetr" AS reference,
-                           "CreatedAt" AS created_at, "CurrentState" AS status
-                    FROM ledger_finality.transactions
-                    ORDER BY "CreatedAt" DESC
-                    LIMIT @take
-                    """;
-
-                var rows = (await conn.QueryAsync(sql, new { take }, commandTimeout: 30)).AsList();
-
-                return Ok(new
-                {
-                    status = "success",
-                    correlationId,
-                    email = normalizedEmail,
-                    transactions = rows,
-                    items = rows,
-                    count = rows.Count,
-                    timestamp = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "{CorrelationId} banking transactions unavailable", correlationId);
-                return StatusCode(503, new { success = false, error = "transactions_unavailable", correlationId });
-            }
+            return await CustomerLedgerScopeUnavailableAsync("transactions", correlationId);
         }
 
         // ??? Cards ????????????????????????????????????????????????????????????
@@ -448,40 +416,27 @@ namespace KoreNet.API.Controllers
             var normalizedEmail = NormalizeBankingEmail(email);
             if (string.IsNullOrWhiteSpace(normalizedEmail))
                 return BadRequest(new { error = "email_required", correlationId });
-            var take = Math.Clamp(limit, 1, 500);
+            return await CustomerLedgerScopeUnavailableAsync("statements", correlationId);
+        }
 
-            try
+        private async Task<IActionResult> CustomerLedgerScopeUnavailableAsync(string resource, string correlationId)
+        {
+            Response.Headers.CacheControl = "no-store";
+            var failure = new
             {
-                await using var conn = OpenFabricConnection();
-                var sql = """
-                    SELECT "Id" AS id, "Corridor" AS corridor,
-                           ("AmountMinorUnits"::numeric / 100.0) AS amount,
-                           "Currency" AS currency, "Uetr" AS reference,
-                           "CreatedAt" AS created_at, "CurrentState" AS status,
-                           'ledger_finality' AS statement_type
-                    FROM ledger_finality.transactions
-                    ORDER BY "CreatedAt" DESC
-                    LIMIT @take
-                    """;
-
-                var rows = (await conn.QueryAsync(sql, new { take }, commandTimeout: 30)).AsList();
-
-                return Ok(new
-                {
-                    status = "success",
-                    correlationId,
-                    email = normalizedEmail,
-                    statements = rows,
-                    items = rows,
-                    count = rows.Count,
-                    timestamp = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "{CorrelationId} banking/statements unavailable", correlationId);
-                return StatusCode(503, new { success = false, error = "statements_unavailable", correlationId });
-            }
+                eventType = "banking.customer_ledger_scope.unavailable",
+                correlationId,
+                causationId = correlationId,
+                timestampUtc = DateTime.UtcNow,
+                severity = "HIGH",
+                source = "banking-bff",
+                resource,
+                error = "customer_ledger_scope_unavailable"
+            };
+            _logger.LogError("{BankingReadFailure}", System.Text.Json.JsonSerializer.Serialize(failure));
+            await HttpContext.RequestServices.GetRequiredService<global::Common.Fabric.Messaging.IMessageBus>()
+                .PublishAsync("korenet-infrastructure-errors", failure);
+            return StatusCode(503, new { success = false, error = failure.error, correlationId });
         }
 
         // ??? Payment rails & currencies ???????????????????????????????????????
