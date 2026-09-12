@@ -26,11 +26,70 @@ function fixture() {
     find: jest.fn(async () => []),
     write: jest.fn(async (name, value, tags, expiresOn) => {
       writes.push({ name, value, tags, expiresOn });
-      return { name, version: 'test-version', tags };
+      return { name, version: 'e'.repeat(32), tags };
     }),
   };
   return { port, writes };
 }
+
+test('renewal signs with pinned existing key and writes only a new bearer', async () => {
+  const { port, writes } = fixture();
+  const issuanceId = 'a'.repeat(32), jwtVersion = 'b'.repeat(32), aesVersion = 'c'.repeat(32);
+  const key = Buffer.alloc(64, 7).toString('base64');
+  port.read = jest.fn(async (name, version) => ({ name, version, value: key, enabled: true,
+    tags: { owner: 'koreops-readonly', issuanceId, purpose: 'jwt-signing-key' } }));
+  const request = { execute: true, renewal: { issuanceId, jwtVersion, aesVersion },
+    executionIntentObject: { ...parameters.executionIntentObject, requestedAction: 'RENEW_KOREOPS_BEARER_ONLY' } };
+  const result = await dispatch(correlationId, phrase, runbookId, request, port);
+  expect(result.status).toBe('COMPLETED'); expect(writes).toHaveLength(1);
+  expect(port.read).toHaveBeenCalledWith(`koreops-${issuanceId}-jwt-signing-key`, jwtVersion);
+  expect(writes[0].tags.purpose).toBe('mcp-bearer');
+  const [header, payload, signature] = writes[0].value.split('.');
+  expect(signature).toBe(createHmac('sha256', key).update(`${header}.${payload}`).digest('base64url'));
+  const receipt = JSON.parse(result.stdoutTail);
+  expect(receipt.references.slice(0, 2).map((entry: { version: string }) => entry.version)).toEqual([jwtVersion, aesVersion]);
+  expect(receipt.rolloutReferences.jwt.name).toBe(`koreops-${issuanceId}-backend`);
+  expect(result.stdoutTail).not.toContain(key); expect(result.stdoutTail).not.toContain(writes[0].value);
+  writes.length = 0;
+  port.read = jest.fn(async (name, version) => ({ name, version, value: key, enabled: false }));
+  expect((await dispatch(correlationId, phrase, runbookId, request, port)).status).toBe('FAILED');
+  expect(writes).toHaveLength(0);
+});
+
+test('renewal requires explicit matching intent and pinned references even in dry-run', async () => {
+  const { port } = fixture();
+  expect((await dispatch(correlationId, phrase, runbookId, { ...parameters,
+    renewal: { issuanceId: 'a'.repeat(32), jwtVersion: 'b'.repeat(32), aesVersion: 'c'.repeat(32) } }, port)).status).toBe('FAILED');
+  expect((await dispatch(correlationId, phrase, runbookId, { executionIntentObject: {
+    ...parameters.executionIntentObject, requestedAction: 'RENEW_KOREOPS_BEARER_ONLY' } }, port)).status).toBe('FAILED');
+  expect(port.write).not.toHaveBeenCalled();
+});
+
+test.each([
+  { enabled: false }, { version: 'f'.repeat(32) }, { tags: { owner: 'other' } },
+  { value: 'malformed' }, { expiresOn: new Date(0) }, { notBefore: new Date('2100-01-01') },
+])('renewal refuses invalid pinned key metadata without writing a bearer: %j', async overrides => {
+  const { port } = fixture();
+  const renewal = { issuanceId: 'a'.repeat(32), jwtVersion: 'b'.repeat(32), aesVersion: 'c'.repeat(32) };
+  port.read = jest.fn(async (name, version) => ({ name, version, value: Buffer.alloc(64, 5).toString('base64'), enabled: true,
+    tags: { owner: 'koreops-readonly', issuanceId: renewal.issuanceId, purpose: 'jwt-signing-key' }, ...overrides }));
+  const result = await dispatch(correlationId, phrase, runbookId, { execute: true, renewal,
+    executionIntentObject: { ...parameters.executionIntentObject, requestedAction: 'RENEW_KOREOPS_BEARER_ONLY' } }, port);
+  expect(result.status).toBe('FAILED'); expect(port.write).not.toHaveBeenCalled();
+});
+
+test('renewal dry-run is offline and missing/read-failing adapters cannot issue tokens', async () => {
+  const { port } = fixture();
+  const request = { renewal: { issuanceId: 'a'.repeat(32), jwtVersion: 'b'.repeat(32), aesVersion: 'c'.repeat(32) },
+    executionIntentObject: { ...parameters.executionIntentObject, requestedAction: 'RENEW_KOREOPS_BEARER_ONLY' } };
+  expect((await dispatch(correlationId, phrase, runbookId, request, port)).status).toBe('COMPLETED');
+  expect(port.find).not.toHaveBeenCalled();
+  expect((await dispatch(correlationId, phrase, runbookId, { ...request, execute: true }, port)).status).toBe('FAILED');
+  port.read = async () => { throw new Error('sensitive-key-material'); };
+  const result = await dispatch(correlationId, phrase, runbookId, { ...request, execute: true }, port);
+  expect(result.status).toBe('FAILED'); expect(JSON.stringify(result)).not.toContain('sensitive-key-material');
+  expect(port.write).not.toHaveBeenCalled();
+});
 
 test('default dry-run neither contacts Key Vault nor produces credentials', async () => {
   const { port } = fixture();

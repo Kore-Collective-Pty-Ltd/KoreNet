@@ -1,7 +1,69 @@
 # KoreOps PostgreSQL Lookup Repair
 
-Status: local candidate, not deployed. No payments, account mappings, database rows,
-or escrow contracts were changed. The NV Group posting outcome remains unverified.
+Status as of 12 September 2026: the executor connection repair is deployed;
+KoreOps application rollout remains pending. No payments, account mappings,
+database rows or escrow contracts were changed. The NV Group posting outcome
+remains unverified. Earlier verification sections below are historical snapshots.
+
+## Credential Lifecycle Follow-Up
+
+### Cross-Integration Evidence
+
+This release enhances the KoreOps read-only integration, not every database or
+control plane in the estate. Source declarations and synthetic tests do not prove
+live connectivity. Missing or unknown evidence must not render as a healthy chart.
+
+| Surface | Evidence and current boundary | Required live verification |
+| --- | --- | --- |
+| MCP/API routes | All five tools tested through the actual MCP SDK against a synthetic backend; GET-only, bearer forwarding, correlation and slash-containing KoreID preserved | Authenticated lookup against intended backend, with token omitted from outputs |
+| Shared health | Legacy MCP routes retained; `/health/live` and `/health/ready` aliases tested; backend and MCP startup probes use liveness | CSI startup, backend readiness, ready/updated replicas and rollback |
+| Azure PostgreSQL | Npgsql-only backend, TLS verification, read-only sessions; schema compatibility previously checked | Actual deployed database identity, role permissions and tenant isolation |
+| Key Vault/CSI storage | Pinned renewal and create-only binding contracts tested; JWT/AES retained | Fresh bearer expiry, identity access, mounted versions and retained-data decryption |
+| Hub/AI tool discovery | `.vscode/mcp.json` declares `koreops-mcp`; local SDK catalog equals the five configured tools | Authorized hub/client discovery and invocation; no new agent grants in this release |
+| Fleet/master control planes | `config/fleet/quantum-sovereign-mesh-topology.option3.yaml` declares KoreOps; shared product fabric links CRM and KoreTradeX to KoreOps | Correlated live reads from actual consumers; declarations are not execution evidence |
+| EventBus/Teams signals | Existing bounded error publication and outer runbook audit/Teams routing retained | Confirm receipt and fan-out delivery using one correlation; no financial event replay |
+| Watchdog/monitoring | Local watchdog deliberately excludes cluster-hosted servers; Kubernetes probes own these workloads | Confirm cluster monitoring receives readiness failures; do not add local docker restart rules |
+| Search indexes/panels/charts | No index refresh, panel deployment, or tenant-wide search validation performed | Source-linked results, unavailable-vs-zero rendering, tenant boundaries and timestamp freshness |
+| Build/security | UUID 11.1.1 minimum, patched qs override, runtime uses builder-generated dependency lock via npm ci | Rebuild and audit exact release image; installed-package audit is not an SBOM or full image scan |
+
+Rollout completion must include Deployment and Publication Verification Reports,
+Search Catalog/Index/Result reports, and Platform Replacement Verification where
+applicable under the shared fleet contract. Until supplied and validated, these
+reports are MISSING or UNKNOWN, not PASS. No background monitor is claimed to be
+running merely because source wiring or a probe exists.
+
+The executor rollout for correlation `6b96019e-afa2-4cd3-975b-d793566ad21d`
+completed with image digest
+`a55580df05727377006a07880a5301d059fabf2024c24c0a4eb9a49a79a89de1`:
+two desired/updated/ready/available replicas and observed generation 664.
+Both KoreOps runbooks were subsequently confirmed executable in the live catalog.
+The previously issued bearer expired at `2026-09-12T20:16:41Z`; do not reprovision
+JWT/AES keys merely to renew that token.
+
+The following lifecycle extensions are local source changes, not deployed:
+
+- Credential runbook intent `RENEW_KOREOPS_BEARER_ONLY` requires `renewal` with
+  the original `issuanceId`, `jwtVersion` and `aesVersion`. All are version-pinned
+  metadata, never values. It reads only the exact JWT secret version, verifies
+  enabled/owner/purpose/issuance/validity/key format, and writes only a new bearer
+  under a unique name. AES is not read or written; the supplied version is retained.
+- The receipt supplies `bindingReferences` containing original backend pins and
+  the new `bearerId`/`bearerVersion`. The rollout runbook's `bindings` phase creates
+  the two canonical SecretProviderClasses, accepts only exact preexisting specs,
+  and never patches/deletes bindings or changes workloads. Dry-run all missing
+  objects first; reconcile attempted names after any ambiguous create failure.
+- Backend/MCP requests using `mountCredentialBindings: true` must now include
+  `bindingReferences`. Full specs, including object versions and aliases, are
+  checked before mount. MCP can replace its dedicated mount only when it matches
+  the prior bearer reference exactly and is not shared by other containers.
+  UID/resourceVersion/template guards and independent rollback remain intact.
+
+Release order: review/build/deploy the updated executor; publish verified application
+images; renew bearer shortly before use; install pinned bindings; deploy backend;
+deploy MCP; verify authenticated read-only lookup and audit delivery. Each live
+operation needs its own exact signed parameters and confirmation. No RBAC grants
+are added. Binding creation alone does not verify Key Vault access, token validity,
+CSI mirroring, database identity or bank posting.
 
 ## Changes
 
