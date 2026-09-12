@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import type { NcdPortalKubectlRunner, NcdPortalRolloutResult } from './ncdPortalRolloutRunbook';
@@ -40,8 +41,23 @@ const desiredFields = {
   readinessProbe: { tcpSocket: { port: 'african-ai' }, initialDelaySeconds: 10, periodSeconds: 10, timeoutSeconds: 2, successThreshold: 1, failureThreshold: 3 },
 };
 
+export function ncdSidecarConnectionArgs(
+  environment: NodeJS.ProcessEnv = process.env,
+  readNamespace: () => string = () => readFileSync('/var/run/secrets/kubernetes.io/serviceaccount/namespace', 'utf8'),
+): string[] {
+  if (!environment['KUBERNETES_SERVICE_HOST'] && !environment['KUBERNETES_SERVICE_PORT'])
+    return ['--context', 'akskoreneet'];
+  if (!environment['KUBERNETES_SERVICE_HOST'] || !environment['KUBERNETES_SERVICE_PORT'] ||
+      readNamespace().trim() !== 'korenet-copilot') throw new Error('Invalid executor pod environment');
+  return ['--kubeconfig=/dev/null'];
+}
+
+class NcdRepairCommandError extends Error {
+  constructor(readonly code: string) { super(code); }
+}
+
 const defaultRunner: NcdPortalKubectlRunner = (args) => {
-  const result = spawnSync('kubectl', args, {
+  const result = spawnSync('kubectl', [...ncdSidecarConnectionArgs(), ...args.slice(2)], {
     encoding: 'utf8', timeout: args.includes('rollout') ? 660_000 : 60_000,
     maxBuffer: 4 * 1024 * 1024,
   });
@@ -63,7 +79,15 @@ export function dispatchNcdSidecarRepairRunbook(
   if (confirmationPhrase !== `CONFIRM RUNBOOK EXECUTION: ${runbookId}`) return outcome(false, 'Confirmation mismatch');
   const run = (args: string[]): string => {
     const result = runner(['--context', 'akskoreneet', '-n', 'default', ...args]);
-    if (result.status !== 0) throw new Error(`kubectl ${args[0]} failed`);
+    if (result.status !== 0) {
+      const detail = result.stderr;
+      const code = /context.*(?:does not exist|not found)|no context exists/i.test(detail) ? 'KUBE_CONTEXT_MISSING'
+        : /forbidden/i.test(detail) ? 'KUBE_ACCESS_DENIED'
+        : /unauthorized|must be logged in/i.test(detail) ? 'KUBE_AUTHENTICATION_FAILED'
+        : /unable to connect|connection refused|i\/o timeout|deadline exceeded/i.test(detail) ? 'KUBE_CONNECTION_FAILED'
+        : 'KUBE_COMMAND_FAILED';
+      throw new NcdRepairCommandError(code);
+    }
     return result.stdout;
   };
   const read = (): Workload => workloadSchema.parse(JSON.parse(run(['get', 'statefulset', 'ncd-portal', '-o', 'json'])));
@@ -127,8 +151,12 @@ export function dispatchNcdSidecarRepairRunbook(
       throw new Error('Post-repair verification failed');
     }
     return outcome(true, 'APPLIED: unchanged application and images; two updated ready replicas');
-  } catch {
-    if (!attempted || !previous || !proposed) return outcome(false, `Repair failed during ${stage}; no mutation attempted`);
+  } catch (error: unknown) {
+    const code = error instanceof NcdRepairCommandError ? error.code
+      : error instanceof z.ZodError ? 'WORKLOAD_SCHEMA_INVALID'
+      : error instanceof SyntaxError ? 'WORKLOAD_JSON_INVALID'
+      : 'REPAIR_STEP_FAILED';
+    if (!attempted || !previous || !proposed) return outcome(false, `Repair failed during ${stage}; ${code}; no mutation attempted`);
     try {
       const current = read();
       if (current.metadata.uid !== previous.metadata.uid) return outcome(false, 'Repair failed; rollback refused: workload replaced');
