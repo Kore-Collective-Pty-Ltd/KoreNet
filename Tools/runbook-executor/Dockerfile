@@ -22,6 +22,8 @@ COPY deploy/k8s/mcp-koreoracle/service.yaml ./deploy/k8s/mcp-koreoracle/service.
 COPY Scripts/rb_tygenpay_tenant_onboard_001.py ./Scripts/rb_tygenpay_tenant_onboard_001.py
 COPY deploy/k8s/tygenpay-tenant.yaml ./deploy/k8s/tygenpay-tenant.yaml
 COPY config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml ./config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml
+COPY config/runbooks/RB-KOREOPS-READONLY-ROLLOUT-001.yaml ./config/runbooks/RB-KOREOPS-READONLY-ROLLOUT-001.yaml
+COPY config/runbooks/RB-KOREOPS-CREDENTIAL-PROVISION-001.yaml ./config/runbooks/RB-KOREOPS-CREDENTIAL-PROVISION-001.yaml
 COPY config/releases/omega-control-plane-production.v1.yaml ./config/releases/omega-control-plane-production.v1.yaml
 COPY korenet_infrastructure/__init__.py ./korenet_infrastructure/__init__.py
 COPY korenet_infrastructure/sovereign/__init__.py ./korenet_infrastructure/sovereign/__init__.py

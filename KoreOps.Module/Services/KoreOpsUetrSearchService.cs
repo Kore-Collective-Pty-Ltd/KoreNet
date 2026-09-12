@@ -21,6 +21,8 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
     private readonly IStructuredLogger _structuredLogger;
     private readonly IEventPublisher _eventPublisher;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly NpgsqlDataSource _dataSource;
+    private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IKorePulseUetrSearchService? _korePulseUetrSearch;
     private readonly IKoreValuesUetrSearchService? _koreValuesUetrSearch;
     private readonly IKoreIDUetrSearchService? _koreIDUetrSearch;
@@ -35,6 +37,8 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
         IStructuredLogger structuredLogger,
         IEventPublisher eventPublisher,
         IHttpClientFactory httpClientFactory,
+        NpgsqlDataSource dataSource,
+        IHttpContextAccessor httpContextAccessor,
         IKorePulseUetrSearchService? korePulseUetrSearch = null,
         IKoreValuesUetrSearchService? koreValuesUetrSearch = null,
         IKoreIDUetrSearchService? koreIDUetrSearch = null,
@@ -48,6 +52,8 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
         _structuredLogger = structuredLogger;
         _eventPublisher = eventPublisher;
         _httpClientFactory = httpClientFactory;
+        _dataSource = dataSource;
+        _httpContextAccessor = httpContextAccessor;
         _korePulseUetrSearch = korePulseUetrSearch;
         _koreValuesUetrSearch = koreValuesUetrSearch;
         _koreIDUetrSearch = koreIDUetrSearch;
@@ -69,15 +75,9 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
             SearchStatus = "Initiated",
             TransactionStoreQueried = true,
             GraphApiQueried = true,
-            CorrelationId = Guid.NewGuid().ToString(),
+            CorrelationId = _httpContextAccessor.HttpContext?.TraceIdentifier ?? Guid.NewGuid().ToString(),
             Source = "KoreOps"
         };
-        // Resolve data-plane connection string BEFORE emitting the Initiated event
-        // so a misconfigured deployment fails closed without leaving orphaned events.
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
-
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
         // Query transaction store via Fabric (Azure PostgreSQL)
@@ -90,15 +90,13 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
 
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
-            await conn.OpenAsync(cancellationToken);
+            await using var conn = await _dataSource.OpenConnectionAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = @"SELECT kore_id, core_status, kore_status, amount, currency,
-                                       beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
-                                FROM transactions
+                                        beneficiary_name, beneficiary_account, NULL::text AS sender_bic, beneficiary_bic
+                                    FROM public.transactions
                                 WHERE uetr = @uetr
-                                  AND core_status IN ('POSTED','SETTLED')
-                                  AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')
+                                    ORDER BY updated_at DESC NULLS LAST, id
                                 LIMIT 1";
             cmd.Parameters.AddWithValue("uetr", uetr);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
@@ -118,7 +116,7 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
         catch (Exception ex)
         {
             _logger.LogError(ex, "KoreOps SearchByUetr: transaction store query failed for UETR {Uetr}", uetr);
-            additionalData["transactionStoreError"] = ex.Message;
+            throw;
         }
 
         // Query Graph API (KORS.GoLive correlation graph)
@@ -300,16 +298,11 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
     {
         _logger.LogInformation("KoreOps SearchByKoreId: searching for KoreId {KoreId}", koreId);
 
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
-
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
-            await conn.OpenAsync(cancellationToken);
+            await using var conn = await _dataSource.OpenConnectionAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT uetr FROM transactions WHERE kore_id = @koreId LIMIT 1";
+            cmd.CommandText = @"SELECT uetr FROM public.transactions WHERE kore_id = @koreId ORDER BY updated_at DESC NULLS LAST, id LIMIT 1";
             cmd.Parameters.AddWithValue("koreId", koreId);
             var uetr = await cmd.ExecuteScalarAsync(cancellationToken) as string;
             if (!string.IsNullOrEmpty(uetr))
@@ -318,6 +311,7 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
         catch (Exception ex)
         {
             _logger.LogError(ex, "KoreOps SearchByKoreId: query failed for KoreId {KoreId}", koreId);
+            throw;
         }
 
         return new UetrSearchResult(false, "", koreId, null, null, null, null, null, null, null, null, "KoreOps", DateTime.UtcNow, new Dictionary<string, object>());
@@ -403,35 +397,32 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
 
     private async Task<UetrSyncStatus> QuerySyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
-
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
-            await conn.OpenAsync(cancellationToken);
+            await using var conn = await _dataSource.OpenConnectionAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = @"SELECT
                 COUNT(*) FILTER (WHERE sync_status = 'SYNCED') as synced_count,
                 COUNT(*) FILTER (WHERE sync_status = 'PENDING') as pending_count,
                 COUNT(*) FILTER (WHERE sync_status = 'FAILED') as failed_count,
                 MAX(updated_at) as last_sync
-                FROM uetr_sync_ledger WHERE service_name = @svc";
+                FROM public.uetr_sync_ledger WHERE service_name = @svc";
             cmd.Parameters.AddWithValue("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
-                var synced = reader.GetInt32(0);
-                var pending = reader.GetInt32(1);
-                var failed = reader.GetInt32(2);
+                var synced = checked((int)reader.GetInt64(0));
+                var pending = checked((int)reader.GetInt64(1));
+                var failed = checked((int)reader.GetInt64(2));
+                var isSynced = synced > 0 && pending == 0 && failed == 0;
                 var lastSync = reader.IsDBNull(3) ? DateTime.UtcNow : reader.GetDateTime(3);
-                return new UetrSyncStatus(serviceName, pending == 0 && failed == 0, lastSync, pending, synced, failed, pending == 0 && failed == 0 ? "SYNCED" : "PENDING");
+                return new UetrSyncStatus(serviceName, isSynced, lastSync, pending, synced, failed, isSynced ? "SYNCED" : "PENDING");
             }
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "KoreOps GetUetrSyncStatus: query failed");
+            throw;
         }
 
         return new UetrSyncStatus(serviceName, false, DateTime.UtcNow, 0, 0, 0, "UNKNOWN");
@@ -439,29 +430,27 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
 
     private async Task<UvSyncStatus> QueryUvSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
-
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
-            await conn.OpenAsync(cancellationToken);
+            await using var conn = await _dataSource.OpenConnectionAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT current_state, COUNT(*) FILTER (WHERE current_state != 'SETTLED') as pending
-                FROM uv_sync_ledger WHERE service_name = @svc GROUP BY current_state ORDER BY pending LIMIT 1";
+            cmd.CommandText = @"SELECT COUNT(*), COUNT(*) FILTER (WHERE current_state IS DISTINCT FROM 'SETTLED')
+                FROM public.uv_sync_ledger WHERE service_name = @svc";
             cmd.Parameters.AddWithValue("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
-                var state = reader.IsDBNull(0) ? "UNKNOWN" : reader.GetString(0);
-                var pending = reader.GetInt32(1);
-                return new UvSyncStatus(serviceName, pending == 0, DateTime.UtcNow, state, pending, pending == 0 ? "SYNCED" : "PENDING");
+                var total = reader.GetInt64(0);
+                var pending = checked((int)reader.GetInt64(1));
+                var isSynced = total > 0 && pending == 0;
+                var state = total == 0 ? "UNKNOWN" : isSynced ? "SETTLED" : "PENDING";
+                return new UvSyncStatus(serviceName, isSynced, DateTime.UtcNow, state, pending, isSynced ? "SYNCED" : total == 0 ? "UNKNOWN" : "PENDING");
             }
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "KoreOps GetUvSyncStatus: query failed");
+            throw;
         }
 
         return new UvSyncStatus(serviceName, false, DateTime.UtcNow, "UNKNOWN", 0, "UNKNOWN");
@@ -469,17 +458,12 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
 
     private async Task<RailSyncStatus> QueryRailSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
-
         var railStatuses = new Dictionary<string, bool>();
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
-            await conn.OpenAsync(cancellationToken);
+            await using var conn = await _dataSource.OpenConnectionAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT rail_name, is_synced FROM rail_sync_ledger WHERE service_name = @svc";
+            cmd.CommandText = @"SELECT rail_name, is_synced FROM public.rail_sync_ledger WHERE service_name = @svc";
             cmd.Parameters.AddWithValue("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
@@ -492,6 +476,7 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
         catch (Exception ex)
         {
             _logger.LogError(ex, "KoreOps GetRailSyncStatus: query failed");
+            throw;
         }
 
         var allSynced = railStatuses.Count > 0 && railStatuses.Values.All(v => v);
@@ -500,16 +485,11 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
 
     private async Task<LedgerSyncStatus> QueryLedgerSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
-
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
-            await conn.OpenAsync(cancellationToken);
+            await using var conn = await _dataSource.OpenConnectionAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT drift_score, unreconciled_count FROM ledger_sync_status WHERE service_name = @svc ORDER BY updated_at DESC LIMIT 1";
+            cmd.CommandText = @"SELECT drift_score, unreconciled_count FROM public.ledger_sync_status WHERE service_name = @svc ORDER BY updated_at DESC LIMIT 1";
             cmd.Parameters.AddWithValue("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
@@ -522,6 +502,7 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
         catch (Exception ex)
         {
             _logger.LogError(ex, "KoreOps GetLedgerSyncStatus: query failed");
+            throw;
         }
 
         return new LedgerSyncStatus(serviceName, false, DateTime.UtcNow, 0, 0, "UNKNOWN");
