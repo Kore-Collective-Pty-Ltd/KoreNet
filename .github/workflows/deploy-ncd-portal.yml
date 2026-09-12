@@ -29,7 +29,7 @@ env:
 jobs:
   build-only:
     name: Build immutable NCD Portal image
-    runs-on: self-hosted
+    runs-on: ubuntu-24.04
     environment: production
     steps:
       - name: Checkout requested source
