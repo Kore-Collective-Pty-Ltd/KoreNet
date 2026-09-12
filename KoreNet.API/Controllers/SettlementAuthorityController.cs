@@ -70,7 +70,6 @@ namespace KoreNet.API.Controllers
         /// Rule: ACK = settlement. No MT910/CAMT by SLA = breach.
         /// </summary>
         [HttpPost("dpe/process-bank-ack")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(DeterministicPostingResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -115,7 +114,6 @@ namespace KoreNet.API.Controllers
         /// Process MT103 message and trigger deterministic posting
         /// </summary>
         [HttpPost("dpe/process-mt103")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(DeterministicPostingResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -170,7 +168,6 @@ namespace KoreNet.API.Controllers
         /// Process Fedwire message (IMAD/OMAD)
         /// </summary>
         [HttpPost("dpe/process-fedwire")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(DeterministicPostingResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -225,7 +222,6 @@ namespace KoreNet.API.Controllers
         /// Process SEPA message
         /// </summary>
         [HttpPost("dpe/process-sepa")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(DeterministicPostingResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -280,7 +276,6 @@ namespace KoreNet.API.Controllers
         /// Process TARGET2 message
         /// </summary>
         [HttpPost("dpe/process-target2")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(DeterministicPostingResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -335,7 +330,6 @@ namespace KoreNet.API.Controllers
         /// Generate posting demand for an event
         /// </summary>
         [HttpPost("dpe/generate-posting-demand/{eventId}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(PostingDemandResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -378,7 +372,6 @@ namespace KoreNet.API.Controllers
         /// Generate synthetic MT910 for an event
         /// </summary>
         [HttpPost("dpe/generate-synthetic-mt910/{eventId}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(SyntheticMessageResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -452,7 +445,6 @@ namespace KoreNet.API.Controllers
         /// Infer trap states: suspense, AML, forensics, compliance, technical-received
         /// </summary>
         [HttpPost("blem/map-exposure")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(LedgerExposureResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -509,7 +501,6 @@ namespace KoreNet.API.Controllers
         /// Infer trap state for an event
         /// </summary>
         [HttpPost("blem/infer-trap-state/{eventId}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(LedgerExposureResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -581,7 +572,6 @@ namespace KoreNet.API.Controllers
         /// Analyze narrative contradiction for an event
         /// </summary>
         [HttpPost("blem/analyze-contradiction/{eventId}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(NarrativeContradictionResult), 200)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> AnalyzeNarrativeContradiction(
@@ -645,7 +635,6 @@ namespace KoreNet.API.Controllers
         /// Auto-build PDF+JSON+ZIP packs for: SARB/FSCA (ZA), ECB/BaFin (EU), FCA (UK), Federal Reserve (US)
         /// </summary>
         [HttpPost("repg/generate-pack")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(EvidencePackResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -699,7 +688,6 @@ namespace KoreNet.API.Controllers
         /// Generate evidence pack for specific regulator
         /// </summary>
         [HttpPost("repg/generate-for-regulator/{eventId}/{regulator}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(EvidencePackResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -745,7 +733,6 @@ namespace KoreNet.API.Controllers
         /// Generate bulk evidence packs
         /// </summary>
         [HttpPost("repg/generate-bulk")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(EvidencePackResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -821,7 +808,6 @@ namespace KoreNet.API.Controllers
         /// Triggers: T+0 ACK/no post, T+1 silence, ledger regression, "never arrived" narrative
         /// </summary>
         [HttpPost("escalation/trigger")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(EscalationResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -866,7 +852,6 @@ namespace KoreNet.API.Controllers
         /// Process event for escalation
         /// </summary>
         [HttpPost("escalation/process/{eventId}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(EscalationResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -909,7 +894,6 @@ namespace KoreNet.API.Controllers
         /// Advance escalation tier
         /// </summary>
         [HttpPost("escalation/advance/{escalationId}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(EscalationResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -952,7 +936,6 @@ namespace KoreNet.API.Controllers
         /// Acknowledge human gate
         /// </summary>
         [HttpPost("escalation/acknowledge-human-gate")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(EscalationResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -1052,7 +1035,6 @@ namespace KoreNet.API.Controllers
         /// Process pending escalations
         /// </summary>
         [HttpPost("escalation/process-pending")]
-        [AllowAnonymous]
         [ProducesResponseType(200)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> ProcessPendingEscalations(CancellationToken ct = default)
@@ -1126,7 +1108,6 @@ namespace KoreNet.API.Controllers
         /// Generate withdrawal-ready confirmation
         /// </summary>
         [HttpPost("usa/withdrawal-ready/{eventId}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(WithdrawalReadyResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -1169,7 +1150,6 @@ namespace KoreNet.API.Controllers
         /// Generate treasury booking instruction
         /// </summary>
         [HttpPost("usa/treasury-booking/{eventId}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(TreasuryBookingResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -1401,7 +1381,6 @@ namespace KoreNet.API.Controllers
         /// Generate bulk force release notices
         /// </summary>
         [HttpPost("frn/generate-bulk")]
-        [AllowAnonymous]
         [ProducesResponseType(200)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> GenerateBulkNotices(
@@ -1491,7 +1470,6 @@ namespace KoreNet.API.Controllers
         /// Policy modes: OFF, MANUAL_APPROVAL, AUTO_ON_T+1, AUTO_ON_NARRATIVE_LIE
         /// </summary>
         [HttpPost("ras/submit")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(SubmissionResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -1541,7 +1519,6 @@ namespace KoreNet.API.Controllers
         /// Process auto-submission for an event
         /// </summary>
         [HttpPost("ras/process-auto/{eventId}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(SubmissionResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -1710,7 +1687,6 @@ namespace KoreNet.API.Controllers
         /// Process auto-submission queue
         /// </summary>
         [HttpPost("ras/process-queue")]
-        [AllowAnonymous]
         [ProducesResponseType(200)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> ProcessAutoSubmissionQueue(CancellationToken ct = default)
@@ -1964,7 +1940,6 @@ namespace KoreNet.API.Controllers
         /// Strategies: simultaneous, staggered, low-noise, decoy-then-main
         /// </summary>
         [HttpPost("wce/create-plan")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(WithdrawalPlanResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -2093,7 +2068,6 @@ namespace KoreNet.API.Controllers
         /// Adapt to block
         /// </summary>
         [HttpPost("wce/adapt/{planId}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(WithdrawalPlanResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
