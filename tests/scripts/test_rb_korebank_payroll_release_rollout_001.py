@@ -64,6 +64,7 @@ def fake_runner_factory(rollback: dict[str, str]):
                 args,
                 json.dumps(
                     {
+                        "metadata": {"uid": f"deployment-{target.key}", "generation": 1},
                         "spec": {
                             "replicas": 1,
                             "selector": {"matchLabels": {"app": target.deployment}},
@@ -78,7 +79,9 @@ def fake_runner_factory(rollback: dict[str, str]):
                                 }
                             },
                         },
-                        "status": {"readyReplicas": 1},
+                        "status": {"replicas": 1, "updatedReplicas": 1,
+                                   "readyReplicas": 1, "availableReplicas": 1,
+                                   "observedGeneration": 1},
                     }
                 ),
             )
@@ -93,7 +96,13 @@ def fake_runner_factory(rollback: dict[str, str]):
                     {
                         "items": [
                             {
+                                "metadata": {
+                                    "uid": f"pod-{target.key}",
+                                    "ownerReferences": [{"kind": "ReplicaSet", "controller": True,
+                                                         "uid": f"replicaset-{target.key}"}],
+                                },
                                 "status": {
+                                    "phase": "Running",
                                     "conditions": [{"type": "Ready", "status": "True"}],
                                     "containerStatuses": [
                                         {
@@ -108,6 +117,12 @@ def fake_runner_factory(rollback: dict[str, str]):
                     }
                 ),
             )
+        if "replicasets" in args:
+            return completed(args, json.dumps({"items": [
+                {"metadata": {"uid": f"replicaset-{target.key}", "ownerReferences": [
+                    {"kind": "Deployment", "controller": True, "uid": f"deployment-{target.key}"}
+                ]}} for target in module.TARGETS
+            ]}))
         return completed(args, "deployment.apps/validated")
 
     return fake_runner
@@ -137,6 +152,108 @@ def test_dry_run_requires_attested_rollback_images() -> None:
 
     assert result["mode"] == "DRY_RUN"
     assert len(result["evidence"]) == 7
+
+
+@pytest.mark.parametrize("case", ["mixed", "consistent", "duplicate", "extra"])
+def test_complete_uma_replica_set_attestation(case: str) -> None:
+    value = parameters()
+    images, rollback = module.validate_parameters(value)
+    baseline = fake_runner_factory(rollback)
+    mutations = []
+
+    def runner(args):
+        if "set" in args and "--dry-run=server" not in args:
+            mutations.append(args)
+        result = baseline(args)
+        if "deployment" in args and "uma" in args and case != "extra":
+            document = json.loads(result.stdout)
+            document["spec"]["replicas"] = 2
+            for field in ("replicas", "updatedReplicas", "readyReplicas", "availableReplicas"):
+                document["status"][field] = 2
+            return completed(args, json.dumps(document))
+        if "pods" in args and "app=uma" in args:
+            document = json.loads(result.stdout)
+            other = json.loads(json.dumps(document["items"][0]))
+            if case != "duplicate":
+                other["metadata"]["uid"] = "pod-uma-other"
+            if case == "mixed":
+                other["status"]["containerStatuses"][0]["imageID"] = digest(
+                    "korenetsacr.azurecr.io/uma", "f"
+                )
+            document["items"].append(other)
+            return completed(args, json.dumps(document))
+        return result
+
+    if case != "consistent":
+        with pytest.raises(module.RunbookError, match="attested"):
+            module.rollout(images, rollback, execute=True, runner=runner, probe=lambda _: 200)
+    else:
+        assert module.rollout(
+            images, rollback, execute=False, runner=runner, probe=lambda _: 200
+        )["mode"] == "DRY_RUN"
+    assert mutations == []
+
+
+def test_replicaset_read_failure_prevents_mutation() -> None:
+    images, rollback = module.validate_parameters(parameters())
+    baseline = fake_runner_factory(rollback)
+    mutations = []
+
+    def runner(args):
+        if "set" in args and "--dry-run=server" not in args:
+            mutations.append(args)
+        if "replicasets" in args:
+            return subprocess.CompletedProcess(args, 1, stdout="", stderr="Forbidden")
+        return baseline(args)
+
+    with pytest.raises(module.RunbookError):
+        module.rollout(images, rollback, execute=True, runner=runner, probe=lambda _: 200)
+    assert mutations == []
+
+
+@pytest.mark.parametrize(
+    "resource,path,value",
+    [
+        ("deployment", ("status", "observedGeneration"), 0),
+        ("deployment", ("status", "updatedReplicas"), 0),
+        ("deployment", ("status", "availableReplicas"), 0),
+        ("deployment", ("status", "replicas"), 2),
+        ("deployment", ("spec", "replicas"), None),
+        ("deployment", ("metadata", "uid"), ""),
+        ("pods", ("items", 0, "metadata", "uid"), ""),
+        ("pods", ("items", 0, "metadata", "deletionTimestamp"), "2026-01-01T00:00:00Z"),
+        ("pods", ("items", 0, "metadata", "ownerReferences", 0, "uid"), "foreign-rs"),
+        ("pods", ("items", 0, "metadata", "ownerReferences", 0, "controller"), False),
+        ("pods", ("items", 0, "status", "phase"), "Pending"),
+        ("pods", ("items", 0, "status", "conditions", 0, "status"), "False"),
+        ("pods", ("items", 0, "status", "containerStatuses"), []),
+        ("pods", ("items", 0, "status", "containerStatuses", 0, "ready"), False),
+        ("pods", ("items",), []),
+        ("replicasets", ("items", 0, "metadata", "ownerReferences", 0, "uid"), "foreign-deployment"),
+        ("replicasets", ("items", 0, "metadata", "ownerReferences", 0, "controller"), False),
+    ],
+)
+def test_incomplete_or_unowned_evidence_prevents_mutation(resource, path, value) -> None:
+    images, rollback = module.validate_parameters(parameters())
+    baseline = fake_runner_factory(rollback)
+    mutations = []
+
+    def runner(args):
+        if "set" in args and "--dry-run=server" not in args:
+            mutations.append(args)
+        result = baseline(args)
+        if resource in args:
+            document = json.loads(result.stdout)
+            parent = document
+            for key in path[:-1]:
+                parent = parent[key]
+            parent[path[-1]] = value
+            return completed(args, json.dumps(document))
+        return result
+
+    with pytest.raises(module.RunbookError, match="attested|fully ready"):
+        module.rollout(images, rollback, execute=True, runner=runner, probe=lambda _: 200)
+    assert mutations == []
 
 
 def test_mutable_image_is_rejected() -> None:
@@ -233,6 +350,8 @@ def test_execute_rolls_back_changed_targets_in_reverse_order() -> None:
     set_calls: list[tuple[str, str]] = []
 
     def stateful_runner(args: list[str]) -> subprocess.CompletedProcess[str]:
+        if "get" in args:
+            return fake_runner_factory(current)(args)
         if "set" in args and "image" in args:
             deployment_name = next(
                 part.split("/", 1)[1] for part in args if part.startswith("deployment/")
@@ -248,55 +367,6 @@ def test_execute_rolls_back_changed_targets_in_reverse_order() -> None:
                 current[target.key] = image
                 set_calls.append((target.key, image))
             return completed(args, "deployment.apps/validated")
-        if "deployment" in args and args[-2:] == ["-o", "json"]:
-            name = args[args.index("deployment") + 1]
-            target = next(item for item in module.TARGETS if item.deployment == name)
-            return completed(
-                args,
-                json.dumps(
-                    {
-                        "spec": {
-                            "replicas": 1,
-                            "selector": {"matchLabels": {"app": target.deployment}},
-                            "template": {
-                                "spec": {
-                                    "containers": [
-                                        {
-                                            "name": target.container,
-                                            "image": current[target.key],
-                                        }
-                                    ]
-                                }
-                            },
-                        },
-                        "status": {"readyReplicas": 1},
-                    }
-                ),
-            )
-        if "pods" in args and args[-2:] == ["-o", "json"]:
-            name = args[args.index("-l") + 1].split("=", 1)[1]
-            target = next(item for item in module.TARGETS if item.deployment == name)
-            return completed(
-                args,
-                json.dumps(
-                    {
-                        "items": [
-                            {
-                                "status": {
-                                    "conditions": [{"type": "Ready", "status": "True"}],
-                                    "containerStatuses": [
-                                        {
-                                            "name": target.container,
-                                            "ready": True,
-                                            "imageID": f"docker-pullable://{current[target.key]}",
-                                        }
-                                    ],
-                                }
-                            }
-                        ]
-                    }
-                ),
-            )
         return completed(args, "deployment.apps/validated")
 
     probes = 0
