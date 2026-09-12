@@ -91,4 +91,60 @@ public sealed class FinancialControllerAuthorizationGuardTests
             + Environment.NewLine
             + string.Join(Environment.NewLine, offenders.Select(o => "  - " + o)));
     }
+
+    private static int CountMethodLevelAllowAnonymous(FileInfo file) =>
+        File.ReadAllLines(file.FullName).Count(line => AllowAnonymousAttribute.IsMatch(line));
+
+    private static IEnumerable<FileInfo> FinancialControllers() =>
+        ControllersDirectory()
+            .GetFiles("*.cs")
+            .Where(f => FinancialMarkers.Any(marker =>
+                Path.GetFileNameWithoutExtension(f.Name)
+                    .ToLowerInvariant()
+                    .Contains(marker, StringComparison.Ordinal)))
+            .OrderBy(f => f.Name);
+
+    [Fact]
+    public void TransferControllerExposesNoAnonymousEndpoints()
+    {
+        // Every endpoint here initiates a transfer, dissolves a vault or emits a
+        // payment artifact. 31 were reachable unauthenticated, including bonds with
+        // hardcoded beneficiaries totalling USD 76.25bn. None may be public.
+        var file = ControllersDirectory()
+            .GetFiles("TransferController.cs")
+            .SingleOrDefault();
+
+        Assert.NotNull(file);
+        Assert.Equal(0, CountMethodLevelAllowAnonymous(file!));
+    }
+
+    /// <summary>
+    /// A ratchet, not a clean bill of health. The remaining anonymous endpoints are
+    /// being triaged; some (webhook callbacks) are legitimately public and verify a
+    /// signature instead. This fails if the total grows, so the backlog cannot.
+    /// </summary>
+    [Fact]
+    public void AnonymousFinancialEndpointsDoNotIncrease()
+    {
+        const int Baseline = 534;
+
+        var counts = FinancialControllers()
+            .Select(f => (Name: f.Name, Count: CountMethodLevelAllowAnonymous(f)))
+            .Where(x => x.Count > 0)
+            .ToList();
+
+        var total = counts.Sum(x => x.Count);
+
+        Assert.True(
+            total <= Baseline,
+            $"Anonymous endpoints on financial controllers rose from {Baseline} to {total}. "
+            + "An unauthenticated financial endpoint must verify a signature or require [Authorize]. "
+            + "Worst offenders:"
+            + Environment.NewLine
+            + string.Join(
+                Environment.NewLine,
+                counts.OrderByDescending(x => x.Count)
+                      .Take(5)
+                      .Select(x => $"  - {x.Name}: {x.Count}")));
+    }
 }
