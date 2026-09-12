@@ -113,11 +113,72 @@ def test_submission_authorized_before_persistence(role, status):
     assert bool(recorded) == (status == 201)
 
 
+def test_lookup_modal_keyboard_and_draft_wiring():
+    template = (ROOT / "templates/operational_forms.html").read_text(encoding="utf-8")
+    draft = (ROOT / "templates/admin_forms.html").read_text(encoding="utf-8")
+    assert "dialog.showModal(); query.focus(); search();" in template
+    assert "event.key === 'Escape'" in template
+    assert "event.stopPropagation(); dialog.close();" in template
+    assert "trigger?.isConnected" in template
+    assert "field.kind === 'uuid' || field.key.endsWith('Id')" in template
+    assert "input.dispatchEvent(new Event('input', {bubbles:true}))" in template
+    assert "key === 'SourceAccount' || key === 'Destination'" in draft
+    assert "operationalForms.openLookup" in draft
+
+
 def test_unknown_fields_and_actions_rejected():
     body = payload("recovery")
     body["values"]["action"] = "ExecuteWithoutApproval"
     with pytest.raises(ValueError):
         module.validate_submission(body, "actor")
+
+
+@pytest.mark.parametrize("role,tenant,status", [
+    (None, module.TENANT_ID, 401), ("m365_user", module.TENANT_ID, 403),
+    ("admin", "other-tenant", 403), ("admin", module.TENANT_ID, 200),
+])
+def test_reference_lookup_authorization(role, tenant, status):
+    app = Flask(__name__)
+    app.secret_key = "test-only"
+    calls = []
+
+    @app.before_request
+    def identity():
+        if role:
+            g._auth_user = {"roles": [role], "tid": tenant}
+
+    def lookup(*args):
+        calls.append(args)
+        return {"results": []}
+
+    module.register_operational_forms(app, lambda command: {}, lambda: {}, lambda key: {}, lookup=lookup)
+    response = app.test_client().get("/api/admin-forms/lookups?workflow=transfer&field=sourceAccountId&q=REF")
+    assert response.status_code == status
+    assert response.headers["Cache-Control"] == "no-store"
+    assert calls == ([("transfer", "sourceAccountId", "REF")] if status == 200 else [])
+
+
+@pytest.mark.parametrize("workflow_key,field_key,query", [
+    ("unknown", "vaultId", ""), ("transfer", "amount", ""),
+    ("transfer", "sourceAccountId", "x" * 201),
+    ("insurance", "sourceAccountId", ""), ("transfer", "id'; DROP TABLE crm_cases;--", ""),
+])
+def test_reference_lookup_rejects_invalid_query(workflow_key, field_key, query):
+    app = Flask(__name__)
+    app.secret_key = "test-only"
+
+    @app.before_request
+    def identity():
+        g._auth_user = {"roles": ["admin"]}
+
+    def unexpected(*args):
+        raise AssertionError("Invalid search reached persistence")
+
+    module.register_operational_forms(app, unexpected, unexpected, unexpected, lookup=unexpected)
+    response = app.test_client().get("/api/admin-forms/lookups", query_string={
+        "workflow": workflow_key, "field": field_key, "q": query,
+    })
+    assert response.status_code == 400
 
 
 class FakeTransaction:
@@ -181,6 +242,25 @@ class FakeConnection:
         row.update(status="OPEN", created_at=datetime.now(timezone.utc))
         self.rows[row["correlation_id"]] = row
         return row
+
+
+def test_reference_lookup_uses_original_tenant_scoped_records():
+    identifier = str(uuid4())
+
+    class LookupConnection(FakeConnection):
+        async def fetch(self, sql, *args):
+            assert args == ("sourceAccountId", module.TENANT_ID, "transfer", "%' OR true--")
+            assert "event.event_type='CREATED'" in sql
+            assert "event.meta->'request'->>'tenantId'=$2" in sql
+            assert "event.meta->'request'->>'workflow'=$3" in sql
+            assert "LIMIT 30" in sql and "strpos(" in sql
+            assert args[-1] not in sql
+            return [{"id": identifier, "label": "CASE-TEST"}]
+
+    store = module.OperationalRequestStore(lambda: LookupConnection())
+    result = asyncio.run(store.lookup("transfer", "sourceAccountId", "%' OR true--"))
+    assert result == {"results": [{"id": identifier, "label": "CASE-TEST"}],
+                      "limit": 30, "source": "prior_request_references", "verified": False}
 
 
 def test_store_replay_is_durable_and_rejects_changed_payload():

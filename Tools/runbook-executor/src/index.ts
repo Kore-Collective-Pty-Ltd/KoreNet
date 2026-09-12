@@ -26,6 +26,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
+import { GENESIS_RECONCILE_BANK_RUNBOOK_ID, dispatchGenesisReconcileBankRunbook } from './genesisReconcileBankRunbook';
 import fs from 'node:fs';
 import { v4 as uuidv4 } from 'uuid';
 import { checkPnrPreflight, loadPreflightConfigFromEnv } from './pnrPreflight';
@@ -558,13 +559,11 @@ const GODMODE_EXECUTABLE_RUNBOOKS: GodmodeExecutableRunbook[] = [
   },
 ];
 
-type SovereignCutoverParams = {
-  phase0Only?: boolean;
-  executePhase2?: boolean;
-  ceoApproval?: boolean;
-  cfoApproval?: boolean;
-  genesisBlockHash?: string;
-};
+const SOVEREIGN_CUTOVER_ALLOWED_PARAMS = new Set(['phase0Only', 'executionIntentObject']);
+const SOVEREIGN_CUTOVER_QUORUM_BYPASS_ENV = [
+  'SOVEREIGN_CUTOVER_SKIP_QUORUM',
+  'SOVEREIGN_CUTOVER_SKIP_PHASE2_CHECK',
+];
 
 function lookupGodmodeRunbook(runbookId: string): GodmodeExecutableRunbook | undefined {
   return GODMODE_EXECUTABLE_RUNBOOKS.find((runbook) => runbook.runbookId === runbookId);
@@ -576,26 +575,39 @@ function dispatchSovereignCutoverV1(
   parameters: Record<string, unknown>
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'sovereign_cutover_v1_runbook.py');
-  const p = parameters as SovereignCutoverParams;
+  if (confirmationPhrase !== `CONFIRM RUNBOOK EXECUTION: ${SOVEREIGN_CUTOVER_RUNBOOK_ID}`) {
+    throw new Error('Sovereign cutover confirmation phrase mismatch');
+  }
+  if (Object.keys(parameters).some(key => !SOVEREIGN_CUTOVER_ALLOWED_PARAMS.has(key))) {
+    throw new Error('Unsupported sovereign cutover parameters');
+  }
+  if (parameters['phase0Only'] !== true) {
+    throw new Error('Phases 1-3 are disabled pending a bound CEO/CFO quorum');
+  }
+  const intent = z.object({
+    runbookId: z.literal(SOVEREIGN_CUTOVER_RUNBOOK_ID),
+    requestedAction: z.literal('VERIFY_SOVEREIGN_CUTOVER_PHASE0'),
+    verificationOnly: z.literal(true),
+    movesMoney: z.literal(false),
+  }).strict();
+  intent.parse(parameters['executionIntentObject']);
   const args = [
     scriptPath,
     '--correlation-id',
     correlationId,
     '--confirmation-phrase',
     confirmationPhrase,
+    '--phase0-only',
   ];
-  if (p.phase0Only) args.push('--phase0-only');
-  if (p.executePhase2) args.push('--execute-phase2');
-  if (p.ceoApproval) args.push('--ceo-approval');
-  if (p.cfoApproval) args.push('--cfo-approval');
-  if (p.genesisBlockHash) args.push('--genesis-block-hash', String(p.genesisBlockHash));
+  const childEnv = { ...process.env };
+  for (const key of SOVEREIGN_CUTOVER_QUORUM_BYPASS_ENV) delete childEnv[key];
 
   const proc = spawnSync('python', args, {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     timeout: 600_000,
     env: {
-      ...process.env,
+      ...childEnv,
       KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(REPO_ROOT, 'deployments', 'sovereign_evidence'),
       REPO_ROOT,
     },
@@ -2864,6 +2876,39 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FORCE_SETTLEMENT_M365_DEPLOY', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
+  },
+  {
+    runbookId: SOVEREIGN_CUTOVER_RUNBOOK_ID,
+    title: 'Sovereign Cutover Phase 0 Verification',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SOVEREIGN_CUTOVER', false),
+    executable: true,
+    verificationOnly: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: false,
+    setsCustomerVisible: false,
+    risk: 'CRITICAL',
+    requiredParams: ['phase0Only', 'executionIntentObject'],
+    specPath: 'config/runbooks/sovereign-cutover-v1.yaml',
+    note: 'Phase 0 verification only. Phases 1-3 and caller quorum flags are rejected.',
+  },
+  {
+    runbookId: GENESIS_RECONCILE_BANK_RUNBOOK_ID,
+    title: 'Genesis Reconcile Bank-Scoped Dry-Run Plan',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_GENESIS_RECONCILE_BANK', false),
+    executable: true,
+    verificationOnly: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: false,
+    setsCustomerVisible: false,
+    risk: 'HIGH',
+    requiredParams: ['bankCode', 'executionIntentObject'],
+    optionalParams: ['environment', 'minAmount', 'currencyFilter', 'maxBatchSize', 'execute'],
+    specPath: 'config/runbooks/RB-GENESIS-RECONCILE-BANK-001.yaml',
+    note: 'Bank-scoped DRY_RUN only; execute=true requests a plan, never financial execution.',
   },
   {
     runbookId: PORTAL_AAD_CALLBACKS_RUNBOOK_ID,
@@ -5454,7 +5499,6 @@ const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = [
   ['RB-STANDARD-FNB-BW-MAIDEN-ZAR1-PROVING-001', 'Standard Bank Treasury to FNB BW Maiden ZAR 1.00 Proving Transaction', 'CRITICAL', 'config/runbooks/rb-standard-fnb-bw-maiden-zar1-proving-001.yaml'],
   ['RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001', 'SWIFT RMA Wells Fargo and US Bank', 'HIGH', 'config/runbooks/rb-swift-rma-wells-fargo-us-bank-001.yaml'],
   ['RB-UNIFIED-ORCH-LIVE-ENABLE-001', 'Unified Orchestrator Live Enablement', 'CRITICAL', 'docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml'],
-  ['sovereign-cutover-v1', 'Sovereign Cutover V1', 'CRITICAL', 'config/runbooks/sovereign-cutover-v1.yaml'],
   ['sovereign-liquidity-production-deploy-v1', 'Sovereign Liquidity Production Deploy V1', 'CRITICAL', 'config/runbooks/sovereign-liquidity-production-deploy-v1.yaml'],
 ].map(([runbookId, title, risk, specPath]) => ({
   runbookId,
@@ -7896,7 +7940,20 @@ function createMcpServer(): McpServer {
     });
 
     let result: RunbookExecutionResult;
-    if (runbookId === SOVEREIGN_CUTOVER_RUNBOOK_ID) {
+    if (runbookId === GENESIS_RECONCILE_BANK_RUNBOOK_ID) {
+      const dispatched = await dispatchGenesisReconcileBankRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      if (dispatched.status !== 'COMPLETED') {
+        throw new Error(`[RUNBOOK] ${GENESIS_RECONCILE_BANK_RUNBOOK_ID} failed (exit ${dispatched.exitCode})`);
+      }
+      result = {
+        status: dispatched.status,
+        message: 'Genesis bank-scoped dry-run plan completed; no financial execution.',
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+    } else if (runbookId === SOVEREIGN_CUTOVER_RUNBOOK_ID) {
       const dispatched = dispatchSovereignCutoverV1(corrId, confirmationPhrase, parameters);
       result = {
         status: dispatched.status,
