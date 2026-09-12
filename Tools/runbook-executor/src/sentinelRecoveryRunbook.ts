@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { parseServiceBusConnectionString, ServiceBusAdministrationClient } from '@azure/service-bus';
 import { z } from 'zod';
+import { argoConnectionArgs } from './argoReconciliationRunbook';
 
 export const SENTINEL_RECOVERY_RUNBOOK_ID = 'RB-SENTINEL-RECOVERY-001';
 export const SENTINEL_RECOVERY_TARGETS = {
@@ -64,8 +65,15 @@ export function sentinelSpecSha256(value: unknown): string {
   return createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
 }
 
+export function sentinelConnectionArgs(
+  args: string[], environment: NodeJS.ProcessEnv = process.env, readNamespace?: () => string,
+): string[] {
+  if (args[0] !== '--context' || args[1] !== 'akskoreneet') throw new Error('Sentinel context mismatch');
+  return [...argoConnectionArgs(environment, readNamespace), ...args.slice(2)];
+}
+
 const runKubectl: SentinelCommand = (args, stdin) => {
-  const result = spawnSync('kubectl', args, { input: stdin, encoding: 'utf8', timeout: args.includes('rollout') ? 630_000 : 30_000, maxBuffer: 4 * 1024 * 1024 });
+  const result = spawnSync('kubectl', sentinelConnectionArgs(args), { input: stdin, encoding: 'utf8', timeout: args.includes('rollout') ? 630_000 : 30_000, maxBuffer: 4 * 1024 * 1024 });
   return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
 };
 
