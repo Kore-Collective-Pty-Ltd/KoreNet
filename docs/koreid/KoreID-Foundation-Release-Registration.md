@@ -1,8 +1,9 @@
 # KoreID Foundation Release Registration Proposal
 
-Status: DRAFT, NOT REGISTERED, NOT EXECUTABLE. Prepared with owner approval on
-2026-09-10 for a scoped release PR. This document is a review contract, not a
-runbook implementation or permission to execute scripts outside the executor.
+Status: DRAFT, NOT REGISTERED IN PRODUCTION. Prepared with owner approval on
+2026-09-10 for a scoped release PR. A tested migration runtime and executor adapter
+are now included for review. This document is not permission to execute scripts
+outside the executor, and build/rollout adapters remain outstanding.
 
 Tenant: `c44685be-fd01-4433-a3b6-c46d3e11b82c`.
 Candidate: `7.7.7+omegafinal`.
@@ -62,7 +63,8 @@ recovery plan. Software rollback does not reverse external financial effects.
 
 ## Unmet Release Gates
 
-- Release adapters, live registration and signed approval have not been completed.
+- Migration runtime and source registration are implemented for review. Build/rollout
+  adapters, live executor registration and signed approval remain incomplete.
 - No foundation image digest, registry SBOM/provenance receipt or production
   database migration receipt has been verified.
 - Production service identity, key reference, table-role restrictions, topic and
@@ -84,12 +86,14 @@ authorization check immediately before DDL, schema/trigger postconditions, and a
 transactional `koreid.foundation_migration_receipts` record. It does not expose a
 standalone command or production connection implementation.
 
-The future reviewed executor adapter must provide real `authorize`, `connect` and
-`snapshot` functions. `authorize` must validate the signed approval, exact phrase,
-scope and immediate PNR result and return literal `True`; `connect` must bind the
-approved host/database with configured credentials; `snapshot` must generate and
-verify the recoverable artifact it attests. This dependency boundary is deliberately
-not wired to permissive defaults. No runtime registration has been added.
+The migration runtime provides real `authorize`, `connect` and `snapshot`
+implementations. Authorization uses a subprocess handshake with the executor's
+accepted signed approval, exact confirmation, expiry and immediate PNR checks at
+both boundaries. Connections require the approved host/database and `verify-full`
+TLS; options that cannot be preserved by the backup connection are rejected.
+Snapshots use the locked connection's exported PostgreSQL snapshot, `pg_dump`,
+archive listing/full decoding and two SHA-256 reads. Existing evidence is never
+overwritten. No production runtime registration or database mutation has occurred.
 
 [Focused tests](../../tests/scripts/test_koreid_foundation_migration.py): 23 passed
 with a disposable loopback PostgreSQL 16 database, including actual DDL rollback
@@ -102,3 +106,24 @@ Live preparation remains blocked: `bob_prepareFleetPromotion` returned HTTP 404
 on version discovery, and the live catalog still lacks foundation-specific build,
 migration and rollout registrations. The infrastructure error was published with
 correlation ID `4ae8e79d-cf28-443a-a7c6-180fb259d49d`. No production mutation occurred.
+
+## Runtime Verification (2026-09-12)
+
+- 55 executor tests passed across migration protocol, accepted approval and PNR.
+  Receipts require matching event type, timestamp, causation, database, migration
+  hashes and verified snapshot identity. Missing/altered evidence and early completion
+  are rejected. Dry-run does not request mutation authorization.
+- Executor typecheck passed, including the integrated registry dispatch result.
+- 23 Python runtime tests passed in a disposable PostgreSQL 16 container using real
+  `pg_dump` and `pg_restore`. The decoded archive retained pre-export data and excluded
+  a concurrent later insert. Local TLS/production credentials were not tested there.
+- The combined non-database Python run passed 44 tests; its two real-database tests
+  are explicitly opt-in. This is not a substitute for the recorded database runs.
+- Packaging tests cover both the executor Dockerfile and PowerShell context stager,
+  including Python runtime/core, both SQL migrations and PostgreSQL 16 clients.
+  The complete executor container image has not yet been built or deployed.
+
+Registration changes remain subject to PR review and the existing approval envelope,
+nonce, confirmation and PNR controls. No approvals were minted and no live runbook
+was invoked during this verification. Consumer integration and release gates above
+remain open; these tests do not establish full-platform completion.
