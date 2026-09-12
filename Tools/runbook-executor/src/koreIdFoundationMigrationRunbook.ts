@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { z } from 'zod';
@@ -64,10 +65,18 @@ export async function authorizeMigrationStep(
   return decision.allowed === true;
 }
 
+export function resolveKoreIdMigrationRuntime(
+  root = process.env['REPO_ROOT'] ?? process.cwd(), exists: (path: string) => boolean = existsSync,
+): string {
+  const script = resolve(root, 'Scripts/migrations/koreid_foundation_runtime.py');
+  if (!exists(script)) throw new Error('Packaged KoreID migration runtime is missing');
+  return script;
+}
+
 export async function dispatchKoreIdFoundationMigration(context: Context): Promise<Record<string, unknown>> {
   assertMigrationApproval(context);
   const plan = koreIdMigrationParameters.parse(context.parameters);
-  const script = resolve(__dirname, '../../../Scripts/migrations/koreid_foundation_runtime.py');
+  const script = resolveKoreIdMigrationRuntime();
   return new Promise((resolveResult, reject) => {
     const child = spawn('python3', [script], {
       stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true,
