@@ -16,6 +16,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
 import cfg from './tools.json';
+import branding from './branding.json';
 
 type ToolParam = { name: string; in: 'path' | 'query'; required?: boolean };
 type ToolDef = { name: string; description: string; path: string; params?: ToolParam[] };
@@ -66,11 +67,14 @@ async function httpGet(path: string, correlationId: string): Promise<{ status: n
   try {
     const headers: Record<string, string> = { Accept: 'application/json', 'x-correlation-id': correlationId };
     if (API_TOKEN) headers['Authorization'] = `Bearer ${API_TOKEN}`;
-    const res = await fetch(url, { method: 'GET', headers, signal: controller.signal });
+    const res = await fetch(url, { method: 'GET', headers, signal: controller.signal, redirect: 'manual' });
+    if (res.status !== 200) {
+      controller.abort();
+      throw new Error(`Backend returned HTTP ${res.status}`);
+    }
     const text = await res.text();
     let body: unknown = text;
     try { body = text ? JSON.parse(text) : null; } catch { /* keep raw */ }
-    if (res.status >= 400) throw new Error(`GET ${path} -> HTTP ${res.status}${typeof body === 'string' ? `: ${body.slice(0, 300)}` : ''}`);
     return { status: res.status, body };
   } finally {
     clearTimeout(timer);
@@ -78,14 +82,15 @@ async function httpGet(path: string, correlationId: string): Promise<{ status: n
 }
 
 function createMcpServer(): McpServer {
-  const mcpServer = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
+  const mcpServer = new McpServer({ name: SERVICE_NAME, title: 'KoreNation KoreBridge', version: '1.0.0',
+    icons: branding.icons.map(({ src, mimeType, sizes }) => ({ src, mimeType, sizes })) });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tool = (mcpServer.tool as any).bind(mcpServer);
   for (const t of CFG.tools) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const shape: Record<string, any> = { correlationId: z.string().uuid().optional() };
     for (const p of t.params ?? []) shape[p.name] = p.required === false ? z.string().optional() : z.string().min(1);
-    tool(t.name, `${t.description} READ-ONLY.`, shape, async (args: Record<string, string | undefined>) => {
+    tool(t.name, `KoreNation KoreBridge: ${t.description} READ-ONLY.`, shape, async (args: Record<string, string | undefined>) => {
       const corr = args.correlationId ?? uuidv4();
       try {
         let path = t.path;
