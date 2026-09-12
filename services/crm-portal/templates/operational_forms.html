@@ -1,4 +1,17 @@
 <style>
+  .op-id-control {display:flex;align-items:center;gap:8px;min-width:0}
+  .op-id-control input {flex:1;width:0;min-width:0}
+  .op-id-control button {flex:0 0 38px;width:38px;height:38px;padding:0;justify-content:center}
+  .op-lookup-dialog {box-sizing:border-box;width:640px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);padding:20px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);letter-spacing:0;overflow:auto}
+  .op-lookup-dialog::backdrop {background:rgba(0,0,0,.65)}
+  .op-lookup-header {display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .op-lookup-dialog h2 {font-size:18px;margin:0;overflow-wrap:anywhere}
+  .op-lookup-dialog label {display:block;margin:14px 0 6px;text-transform:none;letter-spacing:0}
+  .op-lookup-dialog input,.op-lookup-dialog select {box-sizing:border-box;width:100%;padding:10px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;font:inherit}
+  .op-lookup-results {min-height:120px;max-height:320px;overflow:auto;margin-top:12px}
+  .op-lookup-result {display:block;width:100%;padding:12px;text-align:left;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;overflow-wrap:anywhere}
+  .op-lookup-result small {display:block;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+  .op-lookup-dialog :focus-visible {outline:2px solid var(--accent);outline-offset:2px}
   #af-operations {min-width:0;letter-spacing:0}
   #af-operations .op-header {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
   #af-operations .op-layout {display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,2fr);gap:24px}
@@ -53,6 +66,77 @@ const operationalForms = (() => {
     if (!drafts.has(selected)) drafts.set(selected, {values:{}, key:crypto.randomUUID(), receipt:null, attempted:false});
     return drafts.get(selected);
   }
+  function openLookup(field, input, draft, workflowKey) {
+    if (document.querySelector('.op-lookup-dialog')) return;
+    const trigger = document.activeElement;
+    const dialog = element('dialog', undefined, 'op-lookup-dialog');
+    const heading = element('h2', 'Find ' + field.label.toLowerCase());
+    heading.id = 'op-lookup-title'; dialog.setAttribute('aria-labelledby', heading.id);
+    const header = element('div', undefined, 'op-lookup-header');
+    const close = commandButton('Close', 'fa-xmark', () => dialog.close());
+    header.append(heading, close);
+    const sourceLabel = element('label', 'Search source'); sourceLabel.htmlFor = 'op-lookup-source';
+    const source = element('select'); source.id = 'op-lookup-source';
+    const historyOption = element('option', 'Prior request references'); historyOption.value = 'history'; source.append(historyOption);
+    if (field.key === 'vaultId') {
+      const option = element('option', 'CRM vault records'); option.value = '/lookup/vaults'; source.prepend(option); source.value = option.value;
+    }
+    if (field.key === 'destinationId' && ['transfer', 'etransfer'].includes(workflowKey)) {
+      const option = element('option', 'CRM beneficiary records'); option.value = '/lookup/beneficiaries'; source.prepend(option); source.value = option.value;
+    }
+    const queryLabel = element('label', 'Name or identifier'); queryLabel.htmlFor = 'op-lookup-query';
+    const query = element('input'); query.id = 'op-lookup-query'; query.type = 'search'; query.maxLength = 200; query.autocomplete = 'off';
+    const status = element('p'); status.setAttribute('role', 'status');
+    const results = element('div', undefined, 'op-lookup-results'); results.setAttribute('aria-label', 'Matching records');
+    dialog.append(header, sourceLabel, source, queryLabel, query, status, results);
+    let revision = 0;
+    let debounce;
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    async function search() {
+      const current = ++revision; const term = query.value.trim(); const selectedSource = source.value;
+      results.replaceChildren(); status.textContent = 'Searching...';
+      try {
+        let records;
+        if (selectedSource === 'history') {
+          const response = await api('/admin-forms/lookups?workflow=' + encodeURIComponent(workflowKey) + '&field=' + encodeURIComponent(field.key) + '&q=' + encodeURIComponent(term));
+          if (!Array.isArray(response.results)) throw new Error('Invalid reference search response');
+          records = response.results.map(record => ({id:record.id, label:record.label || record.id,
+            source:'Prior request reference (not independently verified)'}));
+        } else {
+          const response = await api(selectedSource + '?q=' + encodeURIComponent(term) + '&limit=30');
+          if (!Array.isArray(response.results)) throw new Error('Invalid lookup response');
+          records = response.results.map(record => ({id:record.id, label:record.name || record.id,
+            source:selectedSource === '/lookup/vaults' ? 'CRM vault record' : 'CRM beneficiary record'}));
+        }
+        if (!dialog.open || current !== revision) return;
+        const seen = new Set();
+        const matches = records.filter(record => {
+          if (typeof record.id !== 'string' || (field.kind === 'uuid' && !uuid.test(record.id)) || seen.has(record.id)) return false;
+          if (selectedSource === 'history' && !(record.label + ' ' + record.id).toLowerCase().includes(term.toLowerCase())) return false;
+          seen.add(record.id); return true;
+        });
+        status.textContent = matches.length ? 'Select a reference' : 'No matching references';
+        if (selectedSource === 'history') status.textContent += ' in prior requests';
+        matches.forEach(record => {
+          const button = element('button', undefined, 'op-lookup-result'); button.type = 'button';
+          button.append(element('strong', record.label), element('small', record.id), element('small', record.source));
+          button.addEventListener('click', () => {
+            if (input.disabled || !input.isConnected || draft.receipt || busy) return;
+            input.value = record.id; input.dispatchEvent(new Event('input', {bubbles:true})); dialog.close();
+          });
+          results.append(button);
+        });
+      } catch (error) {
+        if (dialog.open && current === revision) { results.replaceChildren(); status.textContent = 'Search unavailable: ' + error.message; }
+      }
+    }
+    query.addEventListener('input', () => { ++revision; clearTimeout(debounce); results.replaceChildren(); status.textContent = 'Searching...'; debounce = setTimeout(search, 250); });
+    source.addEventListener('change', () => { clearTimeout(debounce); search(); });
+    query.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); clearTimeout(debounce); search(); } });
+    dialog.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); dialog.close(); } });
+    dialog.addEventListener('close', () => { ++revision; clearTimeout(debounce); dialog.remove(); if (trigger?.isConnected) trigger.focus(); else if (input.isConnected) input.focus(); });
+    document.body.append(dialog); dialog.showModal(); query.focus(); search();
+  }
   function form() {
     const host = document.getElementById('op-form-host'); host.replaceChildren();
     const schema = catalogue.find(item => item.key === selected); const draft = state();
@@ -89,7 +173,13 @@ const operationalForms = (() => {
       }
       input.value = draft.values[field.key] || '';
       input.addEventListener('input', () => {draft.values[field.key]=input.value;});
-      label.append(input); fields.append(label);
+      if (field.kind === 'uuid' || field.key.endsWith('Id')) {
+        const control = element('div', undefined, 'op-id-control');
+        const lookup = commandButton('', 'fa-magnifying-glass', () => openLookup(field, input, draft, schema.key));
+        lookup.title = 'Find ' + field.label.toLowerCase(); lookup.setAttribute('aria-label', lookup.title);
+        lookup.disabled = input.disabled; control.append(input, lookup); label.append(control);
+      } else label.append(input);
+      fields.append(label);
     });
     formNode.append(fields);
     const actions=element('div',undefined,'op-actions');
@@ -232,6 +322,6 @@ const operationalForms = (() => {
   window.addEventListener('beforeunload',event=>{
     if([...drafts.values()].some(draft=>Object.keys(draft.values).length&&!draft.receipt)) {event.preventDefault();event.returnValue='';}
   });
-  return {render};
+  return {render, openLookup};
 })();
 </script>
