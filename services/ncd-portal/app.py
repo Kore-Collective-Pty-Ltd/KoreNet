@@ -4263,6 +4263,20 @@ function packAgeSeconds(m) {
   var parsed = Date.parse(ts);
   return isNaN(parsed) ? 999999 : (Date.now() - parsed) / 1000;
 }
+async function readRegistryResponse(response) {
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    var data = await response.json();
+    if (!data || data.error || data.success === false || data.status === 'BLOCKED' || !Array.isArray(data.instruments)) {
+        throw new Error('Registry response unavailable or invalid');
+    }
+    return data.instruments;
+}
+function setRegistryKpiAvailability() {
+    ['kpi-total','kpi-notional','reg-badge'].forEach(function(id) {
+        var element = document.getElementById(id);
+        if (element) element.textContent = 'Unavailable';
+    });
+}
 async function loadRegistry() {
   var wrap = document.getElementById('registry-content');
   wrap.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner"></div><p style="color:#ffd700;font-weight:600">Loading...</p></div>';
@@ -4272,11 +4286,7 @@ async function loadRegistry() {
     if (!resp.ok) {
       throw new Error('HTTP ' + resp.status + ' ' + (resp.statusText || ''));
     }
-    var data = await resp.json();
-    if (data.error) {
-      throw new Error(data.error + (data.detail ? ': ' + data.detail : ''));
-    }
-    _registryData = data.instruments || [];
+        _registryData = await readRegistryResponse(resp);
     // Update header KPIs
     var kpiTotal = document.getElementById('kpi-total');
     var kpiNotional = document.getElementById('kpi-notional');
@@ -4291,6 +4301,7 @@ async function loadRegistry() {
     applyRegistryView();
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + escHtml(err.message) + '. Try Refresh or sign in again.</div>';
+        setRegistryKpiAvailability();
   }
 }
 async function loadAnalytics() {
@@ -5619,8 +5630,7 @@ async function saveTransmit() {
 async function updateKPIsOnly() {
   try {
     var resp = await fetch('/api/instruments');
-    var data = await resp.json();
-    var instruments = data.instruments || [];
+        var instruments = await readRegistryResponse(resp);
     _registryData = instruments;
     var kpiTotal = document.getElementById('kpi-total');
     var kpiNotional = document.getElementById('kpi-notional');
@@ -5634,7 +5644,7 @@ async function updateKPIsOnly() {
         : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M'
         : '$' + total.toLocaleString();
     }
-  } catch(e) { /* silently ignore — KPIs stay at 0 */ }
+    } catch(e) { setRegistryKpiAvailability(); }
   // Load CRM nostro/vostro summary (best-effort)
   try {
     var crmResp = await fetch('/api/crm/summary');
