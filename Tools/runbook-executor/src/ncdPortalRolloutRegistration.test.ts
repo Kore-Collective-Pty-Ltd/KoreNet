@@ -72,7 +72,7 @@ describe('NCD Portal StatefulSet rollout runbook registration', () => {
       'const TARGET_IMAGE_PATTERN = /^korenetsacr\\.azurecr\\.io\\/korenet\\/ncd-portal:([0-9a-f]{40})$/'
     );
     expect(handler).toContain(
-      '!TARGET_IMAGE_PATTERN.test(rollbackImage) || rollbackImage === image'
+      "typeof rollbackImage !== 'string' || !TARGET_IMAGE_PATTERN.test(rollbackImage) || rollbackImage === image"
     );
     expect(handler).toContain('current.image !== rollbackImage && current.image !== targetImage');
     expect(handler).toContain('const restored = setImage(runner, rollbackImage)');
