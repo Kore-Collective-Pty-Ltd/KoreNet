@@ -96,6 +96,9 @@ COPY config/runbooks/RB-VERIFY-INGRESS-DUPLICATE-CLEANUP-001.yaml ./config/runbo
 COPY Scripts/rb_korebank_payroll_ingress_consolidate_001.py ./Scripts/rb_korebank_payroll_ingress_consolidate_001.py
 COPY config/runbooks/RB-KOREBANK-PAYROLL-INGRESS-CONSOLIDATE-001.yaml ./config/runbooks/RB-KOREBANK-PAYROLL-INGRESS-CONSOLIDATE-001.yaml
 COPY Scripts/rb_korebank_payroll_release_rollout_001.py ./Scripts/rb_korebank_payroll_release_rollout_001.py
+COPY Scripts/rb_split_brain_converge_001.py ./Scripts/rb_split_brain_converge_001.py
+COPY config/runbooks/rb-krn-split-brain-converge-001.yaml ./config/runbooks/rb-krn-split-brain-converge-001.yaml
+COPY config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml ./config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml
 COPY config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml ./config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml
 COPY config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml ./config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml
 COPY config/pipeline-project-domain-map.yaml ./config/pipeline-project-domain-map.yaml
