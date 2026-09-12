@@ -1,0 +1,99 @@
+{{- if eq .Values.phase "backend" }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koreops-readonly
+  namespace: korenet-copilot
+  labels: {app: koreops-readonly}
+spec:
+  replicas: 1
+  progressDeadlineSeconds: 300
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels: {app: koreops-readonly}
+  template:
+    metadata:
+      labels: {app: koreops-readonly, azure.workload.identity/use: "true"}
+    spec:
+      serviceAccountName: {{ required "backend.serviceAccountName must identify an existing approved identity" .Values.backend.serviceAccountName | quote }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1654
+        runAsGroup: 1654
+        fsGroup: 1654
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: koreops-readonly
+          image: {{ .Values.backend.image | quote }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          ports: [{name: http, containerPort: 8080}]
+          env:
+            - {name: ASPNETCORE_ENVIRONMENT, value: Production}
+            - {name: ASPNETCORE_URLS, value: 'http://+:8080'}
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "backend.secrets.postgres.name is required" .Values.backend.secrets.postgres.name | quote }}
+                  key: {{ required "backend.secrets.postgres.key is required" .Values.backend.secrets.postgres.key | quote }}
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "backend.secrets.jwt.name is required" .Values.backend.secrets.jwt.name | quote }}
+                  key: {{ required "backend.secrets.jwt.key is required" .Values.backend.secrets.jwt.key | quote }}
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "backend.secrets.serviceBus.name is required" .Values.backend.secrets.serviceBus.name | quote }}
+                  key: {{ required "backend.secrets.serviceBus.key is required" .Values.backend.secrets.serviceBus.key | quote }}
+            - name: Encryption__Key
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "backend.secrets.encryption.name is required" .Values.backend.secrets.encryption.name | quote }}
+                  key: {{ required "backend.secrets.encryption.key is required" .Values.backend.secrets.encryption.key | quote }}
+          livenessProbe:
+            httpGet: {path: /health/live, port: http}
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 2
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            initialDelaySeconds: 5
+            periodSeconds: 15
+            timeoutSeconds: 12
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 1Gi}
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes: [{name: tmp, emptyDir: {medium: Memory, sizeLimit: 64Mi}}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koreops-readonly
+  namespace: korenet-copilot
+spec:
+  type: ClusterIP
+  selector: {app: koreops-readonly}
+  ports: [{name: http, port: 8080, targetPort: http}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: koreops-readonly
+  namespace: korenet-copilot
+spec:
+  podSelector:
+    matchLabels: {app: koreops-readonly}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app: mcp-koreops}
+      ports: [{protocol: TCP, port: 8080}]
+{{- end }}
