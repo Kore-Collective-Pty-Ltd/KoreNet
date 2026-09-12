@@ -205,6 +205,24 @@ def test_card_records_require_recorded_email_not_inferred_identity():
         assert database.execute(query, {"email": ""}).fetchall() == []
 
 
+def test_customer_ledger_routes_do_not_query_global_transactions():
+    controller = (
+        REPO_ROOT
+        / "KoreNet.API"
+        / "Controllers"
+        / "CoreLedgerAccountsController.BankingBff.cs"
+    ).read_text(encoding="utf-8")
+    for method, resource in (
+        ("BankingTransactionsByEmail", "transactions"),
+        ("BankingStatements", "statements"),
+    ):
+        body = controller.split(f"public async Task<IActionResult> {method}(", 1)[1]
+        body = body.split(f'CustomerLedgerScopeUnavailableAsync("{resource}", correlationId);', 1)
+        assert len(body) == 2
+        assert "OpenFabricConnection" not in body[0]
+        assert "ledger_finality.transactions" not in body[0]
+
+
 def test_manifest_targets_live_gateway_and_dependency_readiness():
     deployment, _ = _deployment_and_ingress()
     container = deployment["spec"]["template"]["spec"]["containers"][0]
