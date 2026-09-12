@@ -37,6 +37,7 @@ import jwt as pyjwt
 import requests
 from flask import Flask, g, jsonify, make_response, redirect, render_template_string, request, session
 from flask_cors import CORS
+from banking_navigation import ENDPOINT_MODULES, INTERNAL_VERSION, card_management_links, integration_contract, modules_for_roles, navigation_for
 from operational_fanout import IncidentRoutingError, route_incident, validate_fanout_config
 from platform_handoff import evaluate_platform_handoff
 from requests.adapters import HTTPAdapter
@@ -350,11 +351,6 @@ from api_routes import (
     transactions_path,
 )
 
-import sys as _sys
-import os as _os
-_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
-if _shared not in _sys.path:
-    _sys.path.insert(0, _shared)
 from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 
@@ -557,6 +553,44 @@ NOT_AUTHORIZED_TEMPLATE = """<!doctype html>
 </body></html>"""
 
 
+def _authorize_module(claims: dict):
+  roles = claims.get("roles")
+  g.banking_profile = {
+    "email": request.user_email,
+    "name": claims.get("name") if isinstance(claims.get("name"), str) else None,
+    "roles": sorted({role for role in roles if isinstance(role, str)}) if isinstance(roles, (list, tuple)) else [],
+    "authenticationMethod": request.auth_method,
+  }
+  g.banking_modules = modules_for_roles(claims.get("roles"))
+  required_module = ENDPOINT_MODULES.get(request.endpoint or "")
+  if request.endpoint == "api_v2_navigation" or required_module in g.banking_modules:
+    return None
+  correlation_id = g.get("correlation_id", str(uuid.uuid4()))
+  slog("warning", "banking_module_denied", module=required_module,
+     correlation_id=correlation_id, severity="MEDIUM")
+  try:
+    route_incident(
+      event_type="banking.authorization.denied",
+      message="The authenticated identity lacks the requested banking module.",
+      correlation_id=correlation_id,
+      causation_id=correlation_id,
+      severity="MEDIUM",
+      category="auth",
+      context={"module": required_module, "endpoint": request.endpoint},
+    )
+  except IncidentRoutingError:
+    slog("error", "banking_authorization_audit_failed",
+       correlation_id=correlation_id, severity="HIGH")
+    return jsonify({"error": "Authorization audit unavailable",
+            "correlationId": correlation_id}), 503
+  return jsonify({"error": "Forbidden", "correlationId": correlation_id}), 403
+
+
+@app.context_processor
+def _banking_navigation_context():
+  return navigation_for(g.get("banking_modules", frozenset()), request.endpoint)
+
+
 def require_auth(f):  # type: ignore[no-untyped-def]
     @wraps(f)
     def decorated(*args, **kwargs):  # type: ignore[no-untyped-def]
@@ -567,6 +601,9 @@ def require_auth(f):  # type: ignore[no-untyped-def]
             email, method = session_identity
             request.user_email = email  # type: ignore[attr-defined]
             request.auth_method = method  # type: ignore[attr-defined]
+            denied = _authorize_module(g._auth_user)
+            if denied is not None:
+                return denied
             slog("info", "auth_ok", method=method, email=email,
                  path=request.path, correlation_id=correlation_id)
             return f(*args, **kwargs)
@@ -576,6 +613,9 @@ def require_auth(f):  # type: ignore[no-untyped-def]
         if mtls_email:
             request.user_email  = mtls_email  # type: ignore[attr-defined]
             request.auth_method = "mtls"       # type: ignore[attr-defined]
+            denied = _authorize_module({})
+            if denied is not None:
+                return denied
             slog("info", "auth_ok", method="mtls", email=mtls_email,
                  path=request.path, correlation_id=correlation_id)
             return f(*args, **kwargs)
@@ -594,6 +634,9 @@ def require_auth(f):  # type: ignore[no-untyped-def]
                 if email_authorized(email):
                     request.user_email  = email  # type: ignore[attr-defined]
                     request.auth_method = "jwt"   # type: ignore[attr-defined]
+                    denied = _authorize_module(payload)
+                    if denied is not None:
+                        return denied
                     return f(*args, **kwargs)
                 slog("warn", "auth_denied", reason="unauthorized_email",
                      email=email, correlation_id=correlation_id)
@@ -746,15 +789,6 @@ def _normalize_card_for_display(card: dict | None) -> dict | None:
     }
 
 
-def _banking_collection(data: dict, key: str) -> list[dict]:
-  if not isinstance(data, dict) or data.get("success") is False:
-    raise KoreNetAPIError("Invalid banking response", status_code=502)
-  items = data.get(key, data.get("items"))
-  if not isinstance(items, list) or any(not isinstance(item, dict) for item in items):
-    raise KoreNetAPIError("Missing or malformed banking collection", status_code=502)
-  return items
-
-
 def _api_error(exc: KoreNetAPIError):  # type: ignore[no-untyped-def]
     correlation_id = g.get("correlation_id", "")
     slog("error", "backend_error_response", message=str(exc),
@@ -850,12 +884,15 @@ body{{font-family:"Aptos","Segoe UI",sans-serif;background:{_BRAND_DARK};color:#
 .topbar .user-area .auth-tag.mtls{{background:#1b3a20;color:{_GREEN}}}
 .topbar .user-area a{{color:#dbe8df;text-decoration:none;font-size:12px}}
 .topbar .user-area a:hover{{color:#e8c170}}
-.sidebar{{background:#fff;border-bottom:1px solid {_BORDER};padding:0 28px;display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap}}
-.sidebar a{{display:flex;align-items:center;padding:14px 12px;color:#607068;text-decoration:none;font-size:13px;border-bottom:3px solid transparent}}
-.sidebar a:hover{{color:#17332a;background:#f7f8f5}}
-.sidebar a.active{{color:#17332a;border-bottom-color:#d4563c;font-weight:700}}
-.sidebar .section-label{{display:none}}
-.main{{width:min(1280px,100%);margin:0 auto;padding:38px 32px 60px;min-height:calc(100vh - 110px)}}
+.primary-nav{{display:flex;flex-wrap:wrap;gap:4px;padding:8px 28px;background:#fff;border-bottom:1px solid {_BORDER}}}
+.primary-nav a,.sidebar a{{display:block;padding:12px;color:#28463b;text-decoration:none;font-size:13px;overflow-wrap:anywhere}}
+.primary-nav a[aria-current],.sidebar a[aria-current]{{background:#edf3ee;box-shadow:inset 0 -3px #d4563c;font-weight:700}}
+.primary-nav a:focus-visible,.sidebar a:focus-visible,.module-menu summary:focus-visible{{outline:2px solid #276678;outline-offset:2px}}
+.module-menu{{float:left;width:208px;padding:24px 16px;min-height:calc(100vh - 140px)}}
+.module-menu summary{{padding:12px;font-weight:700;cursor:pointer;overflow-wrap:anywhere}}
+.sidebar{{display:grid;gap:4px}}
+.main{{width:calc(100% - 208px);max-width:1280px;margin:0 0 0 208px;padding:38px 32px 60px;min-height:calc(100vh - 110px);min-width:0}}
+.topbar .user-area span{{overflow-wrap:anywhere;min-width:0}}
 .page-title{{font:500 34px Georgia,serif;color:#17332a;margin-bottom:5px}}
 .page-subtitle{{font-size:13px;color:{_TEXT_MUTED};margin-bottom:24px}}
 .card{{background:{_CARD_BG};border:1px solid {_BORDER};border-radius:6px;padding:22px;margin-bottom:20px;box-shadow:0 8px 24px rgba(18,55,42,.045)}}
@@ -866,7 +903,8 @@ body{{font-family:"Aptos","Segoe UI",sans-serif;background:{_BRAND_DARK};color:#
 .badge-blue{{background:#0d2244;color:{_BLUE}}}
 .stat-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}}
 .stat-card{{background:{_CARD_BG};border:1px solid {_BORDER};border-radius:6px;padding:22px;border-top:3px solid #e8c170}}
-.stat-card .num{{font-size:28px;font-weight:700;margin-bottom:6px}}
+.stat-card .num{{font-size:28px;font-weight:700;margin-bottom:6px;overflow-wrap:anywhere}}
+.stat-card{{min-width:0;overflow-wrap:anywhere}}
 .stat-card .lbl{{font-size:11px;color:{_TEXT_MUTED};text-transform:uppercase;letter-spacing:1px}}
 .stat-card .sub{{font-size:11px;color:{_TEXT_MUTED};margin-top:4px}}
 .col2{{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:20px}}
@@ -904,9 +942,11 @@ tr:last-child td{{border-bottom:none}}
 @media (max-width:720px){{
   .topbar{{padding:12px 16px;align-items:flex-start;gap:12px;flex-wrap:wrap}}
   .topbar .user-area{{width:100%;justify-content:space-between;gap:8px;flex-wrap:wrap}}
-  .sidebar{{padding:0 12px;overflow-x:auto}}
-  .sidebar a{{padding:12px 10px;font-size:12px}}
-  .main{{padding:24px 16px;min-width:0}}
+  .primary-nav{{padding:8px 12px;gap:2px}}
+  .primary-nav a{{padding:10px;font-size:12px}}
+  .module-menu{{float:none;width:100%;min-height:0;padding:8px 16px;border-bottom:1px solid {_BORDER}}}
+  .sidebar{{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+  .main{{width:100%;margin:0;padding:24px 16px;min-width:0}}
   .col2{{grid-template-columns:minmax(0,1fr)}}
   .stat-grid{{grid-template-columns:minmax(0,1fr)}}
   .card{{padding:16px;overflow:auto}}
@@ -923,17 +963,53 @@ _TOPBAR = f"""<div class="topbar">
   </div>
 </div>"""
 
-_SIDEBAR = """<nav class="sidebar">
-  <a href="/" {% if active=='dashboard' %}class="active"{% endif %}>Overview</a>
-  <a href="/transactions" {% if active=='transactions' %}class="active"{% endif %}>Activity</a>
-  <a href="/transfer" {% if active=='transfer' %}class="active"{% endif %}>Pay</a>
-  <a href="/cards" {% if active=='cards' %}class="active"{% endif %}>KoreOne</a>
-  <a href="/vaults" {% if active=='vaults' %}class="active"{% endif %}>Vault</a>
-  <a href="/wallets" {% if active=='wallets' %}class="active"{% endif %}>Wallets</a>
-  <a href="/payroll-readiness" {% if active=='payroll' %}class="active"{% endif %}>Payroll</a>
-  <a href="/pipeline-project" {% if active=='pipeline' %}class="active"{% endif %}>Pipeline</a>
-  <a href="/platform-readiness" {% if active=='platform' %}class="active"{% endif %}>Platform</a>
-</nav>"""
+_SIDEBAR = """<nav class="primary-nav" aria-label="Primary navigation">
+  {% for item in primary_navigation %}
+  <a href="{{ item.path }}" {% if item.module == active_module %}aria-current="true"{% endif %}>{{ item.label }}</a>
+  {% endfor %}
+</nav>
+<details class="module-menu" open>
+  <summary>{{ active_module }}</summary>
+  <nav class="sidebar" aria-label="{{ active_module }} navigation">
+    {% for item in context_navigation %}
+    <a href="{{ item.path }}" {% if item.endpoint == active_endpoint %}aria-current="page"{% endif %}>{{ item.label }}</a>
+    {% endfor %}
+  </nav>
+</details>"""
+
+ACCOUNTS_TEMPLATE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreBank - Accounts</title><style>""" + _BASE_CSS + """</style></head><body>
+""" + _TOPBAR + _SIDEBAR + """
+<main class="main">
+  <h2 class="page-title">Accounts</h2>
+  <div class="stat-grid">
+  {% for account in accounts %}
+    <article class="stat-card">
+      <h3 class="card-title">{{ account.account_name or account.account_type or account.type or 'Account' }}</h3>
+      <div class="num">{{ account.balance if account.balance is defined and account.balance is not none else 'Unavailable' }}</div>
+      <div class="lbl">{{ account.currency|default('Unavailable', true) }}</div>
+    </article>
+  {% else %}<p class="empty-state">No accounts returned.</p>{% endfor %}
+  </div>
+</main></body></html>"""
+
+PROFILE_TEMPLATE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreBank - Profile</title><style>""" + _BASE_CSS + """
+.profile-fields{display:grid;grid-template-columns:minmax(120px,180px) minmax(0,1fr);gap:16px;margin:28px 0}
+.profile-fields dt{font-weight:700}.profile-fields dd{overflow-wrap:anywhere}
+@media(max-width:480px){.profile-fields{grid-template-columns:minmax(0,1fr);gap:8px}.profile-fields dd{margin-bottom:16px}}
+</style></head><body>""" + _TOPBAR + _SIDEBAR + """
+<main class="main"><h2 class="page-title">Profile</h2>
+<dl class="profile-fields">
+<dt>Name</dt><dd>{{ profile.name or 'Not supplied' }}</dd>
+<dt>Email</dt><dd>{{ profile.email }}</dd>
+<dt>Authentication</dt><dd>{{ profile.authenticationMethod }}</dd>
+<dt>Assigned roles</dt><dd>{{ profile.roles|join(', ') if profile.roles else 'None' }}</dd>
+</dl>
+<a href="/auth/logout" class="btn btn-outline">Sign out</a>
+</main></body></html>"""
 
 PLATFORM_READINESS_TEMPLATE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -1723,7 +1799,7 @@ def _after_request(response):  # type: ignore[no-untyped-def]
     )
     response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload"
     response.headers["X-Correlation-ID"]          = g.get("correlation_id", "")
-    if response.content_type and "text/html" in response.content_type:
+    if request.path.startswith("/api/v2/") or (response.content_type and "text/html" in response.content_type):
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     elapsed_ms = int((time.monotonic() - g.get("request_start", time.monotonic())) * 1000)
     if not request.path.startswith(("/health", "/ready")):
@@ -1823,6 +1899,7 @@ def logout():
 # ─────────────────────────────────────────────────────────────────────────────
 
 @app.route("/")
+@app.route("/dashboard")
 @require_auth
 def dashboard():
     correlation_id = g.get("correlation_id", "")
@@ -1863,6 +1940,23 @@ def dashboard():
     )
 
 
+@app.route("/accounts")
+@require_auth
+def accounts_page():
+  email = request.user_email
+  try:
+    data = _api.get(accounts_path(email), params=accounts_params(email),
+            correlation_id=g.get("correlation_id", ""))
+    accounts = _banking_collection(data, "accounts")
+  except KoreNetAPIError as exc:
+    return _api_error(exc)
+  return render_template_string(
+    ACCOUNTS_TEMPLATE, accounts=accounts,
+    user_email=email, auth_method=request.auth_method,
+  )
+
+
+@app.route("/vault")
 @app.route("/vaults")
 @require_auth
 def vaults_page():
@@ -1937,6 +2031,7 @@ def transactions():
     )
 
 
+@app.route("/payments", methods=["GET"])
 @app.route("/transfer", methods=["GET"])
 @require_auth
 def transfer_page():
@@ -1960,6 +2055,7 @@ def transfer_page():
     )
 
 
+@app.route("/payments", methods=["POST"])
 @app.route("/transfer", methods=["POST"])
 @require_auth
 def transfer_submit():
@@ -2043,6 +2139,7 @@ def pipeline_project():
 
 
 @app.route("/payroll-readiness")
+@app.route("/payroll")
 @require_auth
 def payroll_readiness():
     correlation_id = g.get("correlation_id", "")
@@ -2104,6 +2201,28 @@ def fx_desk():
         fx_rates=fx_data.get("rates", fx_data.get("items", [])),
         currencies=curr_data.get("currencies", curr_data.get("items", [])),
     )
+
+
+@app.route("/cards/management")
+@require_auth
+def card_management():
+  return render_template_string(
+    """<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreBank - Card management</title><style>""" + _BASE_CSS + """
+.card-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 24px}
+.card-directory a{display:block;padding:18px 0;border-bottom:1px solid #ccd8d0;color:#28463b;overflow-wrap:anywhere}
+.card-directory small{display:block;margin-top:6px;color:#607068}
+</style></head><body>""" + _TOPBAR + _SIDEBAR + """
+<main class="main"><h1 class="page-title">Card management</h1>
+<nav class="card-directory" aria-label="Card management destinations">
+{% for link in links %}<a href="{{ link.url }}" {% if link.external %}rel="noreferrer noopener"{% endif %}>
+{{ link.label }}<small>{{ link.category }}</small></a>{% endfor %}
+</nav></main></body></html>""",
+    links=card_management_links(g.get("banking_modules", frozenset())),
+    user_email=request.user_email,
+    auth_method=request.auth_method,
+  )
 
 
 @app.route("/cards")
@@ -2249,6 +2368,85 @@ def api_cards_wallet_provision():
 # API Routes (JSON)
 # ─────────────────────────────────────────────────────────────────────────────
 
+def _banking_collection(data: dict, key: str) -> list[dict]:
+  if not isinstance(data, dict) or data.get("success") is False:
+    raise KoreNetAPIError("Invalid banking response", status_code=502)
+  items = data.get(key, data.get("items"))
+  if not isinstance(items, list) or any(not isinstance(item, dict) for item in items):
+    raise KoreNetAPIError("Missing or malformed banking collection", status_code=502)
+  return items
+
+
+def _versioned_banking_read(path: str, params: dict, collection: str):
+  correlation_id = g.get("correlation_id", "")
+  try:
+    data = _api.get(path, params=params, correlation_id=correlation_id)
+    items = _banking_collection(data, collection)
+  except KoreNetAPIError as exc:
+    return _api_error(exc)
+  return jsonify({
+    collection: items,
+    "source": data.get("source"),
+    "sourceTimestamp": data.get("timestamp"),
+    "correlationId": correlation_id,
+  })
+
+
+@app.route("/api/v2/accounts")
+@require_auth
+def api_v2_accounts():
+  email = request.user_email
+  return _versioned_banking_read(accounts_path(email), accounts_params(email), "accounts")
+
+
+@app.route("/api/v2/accounts/transactions")
+@require_auth
+def api_v2_transactions():
+  limit_text = request.args.get("limit", "50")
+  if len(limit_text) > 3 or not limit_text.isascii() or not limit_text.isdecimal() or not 1 <= int(limit_text) <= 100:
+    return jsonify({"error": "limit must be an integer between 1 and 100",
+            "correlationId": g.get("correlation_id", "")}), 400
+  email = request.user_email
+  return _versioned_banking_read(
+    transactions_path(email), transactions_params(email, limit=int(limit_text)), "transactions"
+  )
+
+
+@app.route("/api/v2/payments/options")
+@require_auth
+def api_v2_payment_options():
+  correlation_id = g.get("correlation_id", "")
+  try:
+    rails = _banking_collection(_api.get(PAYMENT_RAILS, correlation_id=correlation_id), "rails")
+    currencies = _banking_collection(_api.get(CURRENCIES, correlation_id=correlation_id), "currencies")
+  except KoreNetAPIError as exc:
+    return _api_error(exc)
+  return jsonify({"rails": rails, "currencies": currencies,
+          "financialExecution": False, "correlationId": correlation_id})
+
+
+@app.route("/profile")
+@require_auth
+def profile_page():
+  return render_template_string(
+    PROFILE_TEMPLATE, profile=g.banking_profile,
+    user_email=request.user_email, auth_method=request.auth_method,
+  )
+
+
+@app.route("/api/v2/profile")
+@require_auth
+def api_v2_profile():
+  return jsonify({**g.banking_profile, "correlationId": g.get("correlation_id", "")})
+
+
+@app.route("/api/v2/navigation")
+@require_auth
+def api_v2_navigation():
+  return jsonify({**integration_contract(g.banking_modules),
+          "correlationId": g.get("correlation_id", "")})
+
+
 @app.route("/api/fx/convert")
 @require_auth
 def api_fx_convert():
@@ -2291,6 +2489,8 @@ def health():
     {
       "status": "ok",
       "service": "korebank-portal",
+      "version": "2.0.0",
+      "internalVersion": INTERNAL_VERSION,
       "canonicalHost": CANONICAL_HOST,
       "financialExecution": False,
     }
@@ -2304,6 +2504,13 @@ def site_capabilities():
         jsonify(
             {
                 "service": "korebank-portal",
+                "internalVersion": INTERNAL_VERSION,
+                "navigationContract": "/api/v2/navigation",
+                "versionedReadApis": [
+                  "/api/v2/accounts",
+                  "/api/v2/accounts/transactions",
+                  "/api/v2/payments/options",
+                ],
                 "status": "ok",
                 "canonicalHost": CANONICAL_HOST,
                 "pipelineProject": {
