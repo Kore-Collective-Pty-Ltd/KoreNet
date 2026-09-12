@@ -121,4 +121,102 @@ public sealed class GatewayLedgerTests
         var result = await Service(client).ProxyGetAsync("RTGS", "api/v1/messages");
         Assert.Equal(HttpStatusCode.BadGateway, result.StatusCode);
     }
+
+    [Fact]
+    public async Task QueryUetrUsesExactLookupAndReturnsAnArray()
+    {
+        using var handler = new Handler(HttpStatusCode.OK, Record);
+        using var client = new HttpClient(handler);
+        var result = await Service(client).ProxyGetAsync("RTGS", "api/v1/messages?uetr=" + Uetr + "&maxResults=1");
+        Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+        Assert.EndsWith("/api/sarb/rtgs/" + Uetr, handler.Url);
+        using var document = JsonDocument.Parse(result.Body);
+        Assert.Equal(JsonValueKind.Array, document.RootElement.ValueKind);
+        Assert.Single(document.RootElement.EnumerateArray());
+    }
+
+    [Theory]
+    [InlineData("fromDate=2026-09-10&toDate=2026-09-10", 1)]
+    [InlineData("fromDate=2026-09-11", 0)]
+    [InlineData("toDate=2026-09-09", 0)]
+    [InlineData("fromDate=2026-09-10T12:00:00%2B02:00&toDate=2026-09-10T12:00:00%2B02:00", 1)]
+    [InlineData("reference=BANK-REF", 1)]
+    [InlineData("reference=OTHER", 0)]
+    [InlineData("messageType=settlement", 1)]
+    [InlineData("messageType=PAYMENT", 0)]
+    public async Task QueryFiltersRespectRecordedValues(string query, int count)
+    {
+        var record = Record.Replace("\"state\":", "\"railReference\":\"BANK-REF\",\"state\":");
+        using var handler = new Handler(HttpStatusCode.OK, "[" + record + "]");
+        using var client = new HttpClient(handler);
+        var result = await Service(client).ProxyGetAsync("RTGS", "api/v1/messages?" + query);
+        Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+        using var document = JsonDocument.Parse(result.Body);
+        Assert.Equal(count, document.RootElement.GetArrayLength());
+    }
+
+    [Theory]
+    [InlineData("maxResults=0")]
+    [InlineData("maxResults=")]
+    [InlineData("uetr=")]
+    [InlineData("reference=%20")]
+    [InlineData("fromDate=")]
+    [InlineData("maxResults=-1")]
+    [InlineData("maxResults=1001")]
+    [InlineData("maxResults=5&maxResults=6")]
+    [InlineData("uetr=invalid")]
+    [InlineData("fromDate=not-a-date")]
+    [InlineData("fromDate=2026-09-11&toDate=2026-09-09")]
+    [InlineData("fromDate=2026-09-10T10:00:00")]
+    [InlineData("unknownFilter=value")]
+    public async Task InvalidQueryIsRejectedBeforeCallingConnector(string query)
+    {
+        using var handler = new Handler(HttpStatusCode.OK, "[]");
+        using var client = new HttpClient(handler);
+        var result = await Service(client).ProxyGetAsync("RTGS", "api/v1/messages?" + query);
+        Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
+        Assert.Null(handler.Url);
+    }
+
+    [Fact]
+    public async Task QueryLimitIsApplied()
+    {
+        using var handler = new Handler(HttpStatusCode.OK, "[" + Record + "," + Record.Replace(Uetr, "23841fca-d342-43d6-ad64-efbc0816bfc0") + "]");
+        using var client = new HttpClient(handler);
+        var result = await Service(client).ProxyGetAsync("RTGS", "api/v1/messages?maxResults=1");
+        using var document = JsonDocument.Parse(result.Body);
+        Assert.Equal(1, document.RootElement.GetArrayLength());
+    }
+
+    [Fact]
+    public async Task DateFilterRejectsTimestampWithoutTimezone()
+    {
+        using var handler = new Handler(HttpStatusCode.OK, "[" + Record.Replace("10:00:00Z", "10:00:00") + "]");
+        using var client = new HttpClient(handler);
+        var result = await Service(client).ProxyGetAsync("RTGS", "api/v1/messages?fromDate=2026-09-10");
+        Assert.Equal(HttpStatusCode.BadGateway, result.StatusCode);
+        Assert.Contains("ledger_query_failed", result.Body);
+    }
+
+    [Fact]
+    public async Task MissingExactUetrReturnsEmptyQueryArray()
+    {
+        using var handler = new Handler(HttpStatusCode.NotFound, "{}");
+        using var client = new HttpClient(handler);
+        var result = await Service(client).ProxyGetAsync("RTGS", "api/v1/messages?uetr=" + Uetr);
+        Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+        Assert.Equal("[]", result.Body);
+    }
+
+    [Theory]
+    [InlineData("reference=outside-window")]
+    [InlineData("maxResults=1000")]
+    public async Task CappedLedgerCannotProveFilteredAbsenceOrLargerCoverage(string query)
+    {
+        using var handler = new Handler(HttpStatusCode.OK, "[" + string.Join(',', Enumerable.Repeat(Record, 500)) + "]");
+        using var client = new HttpClient(handler);
+        var result = await Service(client).ProxyGetAsync("RTGS", "api/v1/messages?" + query);
+        Assert.Equal(HttpStatusCode.BadGateway, result.StatusCode);
+        Assert.Contains("ledger_query_coverage_incomplete", result.Body);
+    }
 }
