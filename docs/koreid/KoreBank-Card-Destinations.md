@@ -193,3 +193,99 @@ compiled successfully. A temporary local compile filter excluded the unrelated
 `TreasuryReservationServiceTests` file because it references an unavailable
 `ComputeRequestHash` member; no full-project test pass is claimed, and that filter
 is not part of the release. No live backing or deployment was verified by these tests.
+
+## Consolidated Deployment Checklist
+
+Status: NOT_READY. This checklist includes the requested release dependencies;
+inclusion does not mean they are implemented, provisioned or deployed. Record
+PASS only against fresh, source-linked evidence for the exact target revision.
+
+### Release Artifacts
+
+| Component | Source/build evidence | Required next evidence |
+| --- | --- | --- |
+| Seven payroll surfaces | [Build 34703999461](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/34703999461) succeeded for `558d676b7342efa757de7478c0c67d7796fca186`; its correlation-bound receipt validates seven immutable image references and `deploymentPerformed=false` | Verify registry digests, platform manifests, source provenance, vulnerability/SBOM policy and exact target/rollback pairing before proposing rollout |
+| API backing assessor | [PR #7272](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/7272) merged as `766456eae66ee9f94fcdaf60162291475a29d5f8` | Separate API image built from reviewed source, configuration and actual API upstream identification; it is not one of the seven payroll images |
+| Verification-only executor | [PR #7278](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/7278) merged as `bec8cad3ae9661ee1bb991287e889788dcec8704`, reviewed head `3e40cfc88f6145a2ec9fd2a0df6f6d07dd91cca3` | Revalidate final merge: earlier isolated tests covered `6e0da552518d660a4cffeb1962e7e9f848f2f39f`, not the changed review head. Build, scan, preserve executor evidence, then use separately approved rollout |
+| Additional card modules | Expanded scope and ingress records above | Canonical workload/container/source mapping, per-module immutable builds, verified adapters and separate approvals; never append arbitrary targets to the seven-image runbook |
+
+Downloaded payroll receipt SHA-256:
+`e9c64127ec133b262733788576444d79bc6bdeced17f5beffdc95d705a56c623`.
+Retrieve the retained workflow artifact
+`korebank-payroll-images-build-receipt-a336d4de-5fe2-4d38-b1e0-310b75ab203e`
+and validate its content and hash before reuse. A tag, screenshot, local image ID
+or workflow title alone is not an immutable deployment receipt.
+
+### Required Gates
+
+- [ ] **Scope and version:** enumerate every included module and its owning source,
+  build context, application container, sidecars and desired GitOps revision.
+  Preserve main's KCM1-to-KCM2 BFF upstream correction; do not include stale local
+  nginx configuration or unverified dependency lock changes.
+- [ ] **Ingress and SPA:** one canonical exact-host owner in the effective controller
+  configuration; explicitly reviewed aliases, wildcard precedence, paths, ports,
+  TLS/SNI and DNS. Verify the intended SPA title/assets and API JSON semantics,
+  including authenticated deep pages. HTTP 200 or a login page alone is insufficient.
+- [ ] **Upstream chain:** map each ingress to Service, selector, EndpointSlice,
+  ready pod UID, ReplicaSet/Deployment or StatefulSet owner and serving container.
+  Resolve HTTP/gRPC named ports and all SPA API dependencies; check NetworkPolicy,
+  DNS and egress. Do not conflate same-name services in different namespaces.
+- [ ] **Identity:** verify service-account subject, tenant/client binding, federation
+  issuer/audience, injected token configuration, RBAC and required resource access.
+  Check each application and sidecar separately. Do not assume a workload-identity
+  label proves a successful exchange; do not expose secrets or use identity changes
+  to bypass an application's authentication or maker-checker policy.
+- [ ] **Equipment and capacity:** verify assigned node/VMSS identity, schedulability,
+  conditions, resource headroom, placement constraints, volumes/CSI, readiness and
+  disruption/autoscaling policies. Kubernetes node metadata does not prove physical
+  hardware, HSM or external network equipment readiness; require owner evidence
+  for dependencies outside the observable cluster.
+- [ ] **Configuration and persistence:** verify reviewed non-secret configuration
+  and secret references, required schemas/migrations, connection permissions,
+  tenant mappings and durable storage. For the assessor, verify
+  `InsuranceEvidence:TenantFunds:<tenantId>` and the `InsuranceEvidence` data-source
+  reference without publishing connection values. Local fixtures are not production
+  evidence. Apply migrations only through their approved, backed-up paths.
+- [ ] **Rollback:** attest the intended rollback digest to the correct ready workload
+  and validate schema compatibility. The earlier UMA observation showed two ready
+  pods with different digests under one tag; recheck and obtain an evidence-backed
+  recovery decision rather than arbitrarily selecting one. Repository aliases for
+  image IDs must be verified in the registry, not replaced by string manipulation.
+- [ ] **Executor evidence:** follow the
+  [storage preservation procedure](../../deploy/k8s/mcp-runbook-executor/README.md)
+  before any executor replacement if pod-local evidence remains. Verify each
+  source pod's export and independent durable recovery copy; retain evidence on
+  failed migration. Do not assume the previous emptyDir observation is current.
+- [ ] **Event fan-out:** verify each intended producer/topic/subscription/consumer,
+  tenant isolation, correlation/causation, schema, idempotency, retry, dead-letter
+  and replay handling with authorized non-financial probes. Require consumer
+  acknowledgements, not just successful publication. Verify Teams delivery and
+  SignalR connections/subscriptions where configured; otherwise report not configured.
+- [ ] **Health indicators:** show source timestamps, freshness and stage-specific
+  status. Probe transport, application, persistence and downstream dependencies
+  separately. Missing, stale, conflicting or unauthenticated evidence cannot light
+  a green indicator. Do not replace real probes with synthetic healthy responders.
+- [ ] **Financial backing:** complete the escrow/insurance/master-vault requirements
+  and per-payment-path test matrix above. Supplied record consistency remains
+  unverified backing; no automatic reserve, mirror mutation or financial execution
+  is authorized by an infrastructure rollout.
+- [ ] **Final validation and approvals:** run tests on the exact merged candidate,
+  verify images contain its required assets, perform authenticated desktop/mobile
+  and protocol checks, and review all failed/skipped gates. Capture a fresh
+  parameter-bound approval and exact confirmation for each runbook; executor must
+  recheck PNR/kill-switch and nonce. Build approval is not rollout approval.
+- [ ] **After rollout:** verify deployed digests, replica generation, actual mounts,
+  external routes, dependency signals and consumer acknowledgements; retain the
+  correlated completion or rollback receipt. An accepted job or initial readiness
+  count is not release completion.
+
+### Test Evidence Update
+
+The stale local treasury test-visibility issue was repaired; main already had
+`InternalsVisibleTo`. The three stale FNB exception assertions were corrected in
+[PR #7275](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/7275).
+The subsequent unfiltered local API run passed 463 tests, zero failures/skips.
+The full shared-worktree executor run passed 1,039 tests across 134 suites,
+zero failed/pending tests, and typechecking passed. These supersede the earlier
+local test-exclusion workaround, but are not evidence of a clean build of later
+merged revisions, live dependencies or verified financial backing.
