@@ -249,6 +249,26 @@ class OperationalRequestStore:
                               "createdAt": row["created_at"].isoformat()} for row in rows],
                 "limit": 100}
 
+    async def lookup(self, workflow_key, field_key, query):
+        async with self.pool().acquire() as conn:
+            rows = await conn.fetch(
+                """SELECT DISTINCT event.meta->'request'->'values'->>$1 AS id,
+                          cases.reference AS label
+                   FROM crm_case_events AS event
+                   JOIN crm_cases AS cases ON cases.id=event.case_id
+                   WHERE cases.source='KOREBANK_ADMIN_FORMS'
+                     AND event.event_type='CREATED'
+                     AND event.meta->'request'->>'tenantId'=$2
+                     AND event.meta->'request'->>'workflow'=$3
+                     AND COALESCE(event.meta->'request'->'values'->>$1, '')<>''
+                     AND (strpos(lower(event.meta->'request'->'values'->>$1),lower($4))>0
+                          OR strpos(lower(cases.reference),lower($4))>0)
+                   ORDER BY label,id LIMIT 30""",
+                field_key, TENANT_ID, workflow_key, query,
+            )
+        return {"results": [dict(row) for row in rows], "limit": 30,
+                "source": "prior_request_references", "verified": False}
+
     async def detail(self, request_id):
         async with self.pool().acquire() as conn:
             row = await conn.fetchrow("SELECT * FROM crm_cases WHERE id=$1 AND source=$2",
@@ -406,10 +426,10 @@ def validate_submission(body, actor, originator_email=None):
             "financialExecution": False}
 
 
-def register_operational_forms(app, submit, listing, detail, notify=None, review=None, insurance=None):
+def register_operational_forms(app, submit, listing, detail, notify=None, review=None, insurance=None, lookup=None):
     @app.before_request
     def operational_scope():
-        if not request.path.startswith(("/api/admin-forms/requests", "/api/admin-forms/operations")):
+        if not request.path.startswith(("/api/admin-forms/requests", "/api/admin-forms/operations", "/api/admin-forms/lookups")):
             return None
         user = getattr(g, "_auth_user", None) or session.get("user") or {}
         if user.get("tid", TENANT_ID) != TENANT_ID or user.get("tenantId", TENANT_ID) != TENANT_ID:
@@ -425,7 +445,7 @@ def register_operational_forms(app, submit, listing, detail, notify=None, review
 
     @app.after_request
     def operational_cache_policy(response):
-        if request.path.startswith(("/api/admin-forms/requests", "/api/admin-forms/operations")):
+        if request.path.startswith(("/api/admin-forms/requests", "/api/admin-forms/operations", "/api/admin-forms/lookups")):
             response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -449,6 +469,21 @@ def register_operational_forms(app, submit, listing, detail, notify=None, review
                             "integrations": integrations})
         response.headers["Cache-Control"] = "no-store"
         return response
+
+    @app.get("/api/admin-forms/lookups")
+    @require_role(*ADMIN_ROLES)
+    def operation_lookup():
+        workflow_key = request.args.get("workflow", "")
+        field_key = request.args.get("field", "")
+        query = request.args.get("q", "").strip()
+        schema = WORKFLOW_MAP.get(workflow_key)
+        if not schema or not any(item["key"] == field_key and
+                                 (item["kind"] == "uuid" or field_key.endswith("Id"))
+                                 for item in schema["fields"]) or len(query) > 200:
+            return jsonify({"error": "Invalid lookup field or query"}), 400
+        if lookup is None:
+            return jsonify({"error": "Reference search unavailable"}), 503
+        return lookup(workflow_key, field_key, query)
 
     @app.post("/api/admin-forms/requests")
     @require_role(*ADMIN_ROLES)
