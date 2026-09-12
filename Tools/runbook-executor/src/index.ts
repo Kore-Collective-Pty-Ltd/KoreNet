@@ -426,6 +426,10 @@ const KOREBANK_PAYROLL_INGRESS_CONSOLIDATE_RUNBOOK_ID =
   'RB-KOREBANK-PAYROLL-INGRESS-CONSOLIDATE-001';
 const KOREBANK_PAYROLL_RELEASE_ROLLOUT_RUNBOOK_ID =
   'RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001';
+const SPLIT_BRAIN_CONVERGE_RUNBOOK_IDS = [
+  'RB-KRN-SPLIT-BRAIN-CONVERGE-001',
+  'RB-UMA-SPLIT-BRAIN-CONVERGE-001',
+];
 const BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID = 'RB-BENJII-DASHBOARD-ROLLOUT-001';
 const ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID = 'RB-ADO-MCP-FLEET-PIPELINE-SETUP-001';
 const COPILOT_PRIME_CATALOG_DEPLOY_RUNBOOK_ID = 'RB-COPILOT-PRIME-CATALOG-DEPLOY-001';
@@ -5227,6 +5231,46 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Rolls seven fixed public release workloads to approved immutable digests after Ready-pod rollback attestation and server-side dry-run; health-gates each target and restores attested images in reverse order on failure.',
+  },
+  {
+    runbookId: SPLIT_BRAIN_CONVERGE_RUNBOOK_IDS[0],
+    title: 'Selected Deployment Split-Brain Convergence',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SPLIT_BRAIN_CONVERGE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['targets', 'sourceCommit', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-krn-split-brain-converge-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Dry-run by default. Selected allowlisted Deployments only; signed snapshots, explicit reviewed immutable convergence/recovery images, atomic image-only patches, complete owned-pod verification. No registry writes or automatic digest selection.',
+  },
+  {
+    runbookId: SPLIT_BRAIN_CONVERGE_RUNBOOK_IDS[1],
+    title: 'UMA Restricted Split-Brain Convergence',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_UMA_SPLIT_BRAIN_CONVERGE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['targets', 'sourceCommit', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared convergence handler restricted to korenet/uma. Dry-run by default; exact signed snapshot and reviewed immutable convergence/recovery images required. No live execution implied by registration.',
   },
   {
     runbookId: BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID,
@@ -10264,6 +10308,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review immutable images, rollback attestations, rollout health, and public probes.`);
+      }
+    } else if (SPLIT_BRAIN_CONVERGE_RUNBOOK_IDS.includes(runbookId)) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_split_brain_converge_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters, 18_000_000
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review approved snapshots, image evidence, ownership, concurrency and recovery results.`);
       }
     } else if (runbookId === BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
