@@ -679,7 +679,6 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("api/banking/insurance/record-assessment")]
-        [AllowAnonymous]
         public async Task<IActionResult> BankingInsuranceRecordAssessment(
             [FromBody] InsuranceEvidenceRequest request, CancellationToken ct = default)
         {
@@ -738,7 +737,6 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("api/banking/transfers")]
         [HttpPost("banking/transfers")]
-        [AllowAnonymous]
         public async Task<IActionResult> BankingTransfer(
             [FromBody] Dictionary<string, object?>? payload,
             CancellationToken ct = default)
