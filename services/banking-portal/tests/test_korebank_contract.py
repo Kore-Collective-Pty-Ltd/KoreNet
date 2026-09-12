@@ -1,3 +1,4 @@
+import sqlite3
 from pathlib import Path
 
 import yaml
@@ -169,6 +170,39 @@ def test_customer_reads_never_treat_missing_email_as_global_scope():
         before_connection = body.split("OpenFabricConnection()", 1)[0]
         assert "string.IsNullOrWhiteSpace(normalizedEmail)" in before_connection
         assert 'return BadRequest(new { error = "email_required", correlationId });' in before_connection
+
+
+def test_card_records_require_recorded_email_not_inferred_identity():
+    controller = (
+        REPO_ROOT
+        / "KoreNet.API"
+        / "Controllers"
+        / "CoreLedgerAccountsController.BankingBff.cs"
+    ).read_text(encoding="utf-8")
+    predicate = controller.split('FROM "CardRecords" cr', 1)[1].split(
+        ") cards", 1
+    )[0].strip()
+    with sqlite3.connect(":memory:") as database:
+        database.create_function(
+            "split_part", 3, lambda value, separator, index: value.split(separator)[index - 1]
+        )
+        database.execute(
+            'CREATE TABLE "CardRecords" ("Id" INTEGER, "CardholderEmail" TEXT, "CardholderName" TEXT)'
+        )
+        database.executemany(
+            'INSERT INTO "CardRecords" VALUES (?, ?, ?)',
+            [
+                (1, "alex@korenet.cloud", "Recorded holder"),
+                (2, "ALEX@KORENET.CLOUD", "Recorded holder"),
+                (3, "alex@korecollective.co.za", "Different identity"),
+                (4, "other@example.test", "Alex Example"),
+                (5, None, "Alex Example"),
+            ],
+        )
+        query = 'SELECT cr."Id" FROM "CardRecords" cr ' + predicate + ' ORDER BY cr."Id"'
+        assert database.execute(query, {"email": "alex@korenet.cloud"}).fetchall() == [(1,), (2,)]
+        assert database.execute(query, {"email": "alex@korecollective.co.za"}).fetchall() == [(3,)]
+        assert database.execute(query, {"email": ""}).fetchall() == []
 
 
 def test_manifest_targets_live_gateway_and_dependency_readiness():
