@@ -1,5 +1,8 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const os=require('node:os');
+const path=require('node:path');
 const {prepareFleetPromotion,resolveLatestMain,promotionParametersSchema}=require('../dist/operationsRuntime');
 const correlationId='23841fca-d342-43d6-ad64-efbc0816bfce';
 function fixture(active=false, owner=true) {
@@ -35,9 +38,42 @@ test('active sync or absent owner prevents executable promotion handoff',async()
   const unowned=await prepareFleetPromotion(correlationId,fixture(false,false),async()=>'b'.repeat(40));
   assert.equal(unowned.handoff,null);
 });
-test('version discovery rejects HTTP errors and nonimmutable revisions',async()=>{
-  await assert.rejects(resolveLatestMain(async()=>({ok:false,status:403})),/403/);
-  await assert.rejects(resolveLatestMain(async()=>({ok:true,json:async()=>({sha:'latest'})})));
+test('version discovery requires a mounted credential and sanitizes access failures',async()=>{
+  const previous=process.env.BOB_GITHUB_TOKEN_FILE;
+  const directory=await fs.mkdtemp(path.join(os.tmpdir(),'bob-discovery-test-'));
+  const tokenPath=path.join(directory,'credential');
+  let calls=0;
+  const unused=async()=>{calls++;throw new Error('Unexpected outbound request');};
+  try {
+    delete process.env.BOB_GITHUB_TOKEN_FILE;
+    await assert.rejects(resolveLatestMain(unused),/BOB_GITHUB_TOKEN_FILE is required/);
+    process.env.BOB_GITHUB_TOKEN_FILE=path.join(directory,'private-missing-path');
+    await assert.rejects(resolveLatestMain(unused),error=>/unreadable/.test(error.message)&&!error.message.includes(directory));
+    process.env.BOB_GITHUB_TOKEN_FILE=tokenPath;
+    for(const content of ['', ' \n ', 'test-only\ninjected']) {
+      await fs.writeFile(tokenPath,content);
+      await assert.rejects(resolveLatestMain(unused),/empty or malformed/);
+    }
+    assert.equal(calls,0);
+    await fs.writeFile(tokenPath,'test-only-not-a-real-credential\n');
+    const authenticated=reply=>async(url,options)=>{
+      assert.equal(url,'https://api.github.com/repos/Kore-Collective-Pty-Ltd/KoreNet/commits/main');
+      assert.equal(options.headers.Authorization,'Bearer test-only-not-a-real-credential');
+      assert.equal(options.redirect,'error');
+      return reply;
+    };
+    for(const status of [401,403,404]) {
+      await assert.rejects(resolveLatestMain(authenticated({ok:false,status})),error=>
+        error.message.includes(`HTTP ${status}`)&&error.message.includes('verify repository access')
+        &&!error.message.includes('test-only-not-a-real-credential'));
+    }
+    await assert.rejects(resolveLatestMain(authenticated({ok:true,json:async()=>({sha:'latest'})})));
+    assert.equal(await resolveLatestMain(authenticated({ok:true,json:async()=>({sha:'b'.repeat(40)})})), 'b'.repeat(40));
+  } finally {
+    if(previous===undefined)delete process.env.BOB_GITHUB_TOKEN_FILE;
+    else process.env.BOB_GITHUB_TOKEN_FILE=previous;
+    await fs.rm(directory,{recursive:true,force:true});
+  }
 });
 test('promotion timeout bounds match the executor release contract',async()=>{
   const plan=await prepareFleetPromotion(correlationId,fixture(),async()=>'b'.repeat(40));
