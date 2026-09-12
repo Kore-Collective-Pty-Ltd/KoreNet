@@ -406,7 +406,6 @@ namespace KoreNet.API.Controllers
         /// genesis, celestial-sovereign-quantum, totality-imax-global-audit
         /// </summary>
         [HttpPost("lick/validate")]
-        [AllowAnonymous]
         public async Task<IActionResult> ValidateLickSignature([FromBody] LickValidationRequest request)
         {
             try
@@ -466,7 +465,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/broadcast")]
-        [AllowAnonymous]
         public async Task<IActionResult> BroadcastToUV([FromBody] UVBroadcastRequest request)
         {
             try
@@ -566,7 +564,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("celestial/audit")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteCelestialAudit([FromBody] InvestecCelestialAuditRequest request)
         {
             try
@@ -596,7 +593,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("quantum/audit/{accountId}")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteQuantumAudit(string accountId)
         {
             try
@@ -626,7 +622,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("sovereign/audit/{accountId}")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteSovereignAudit(string accountId)
         {
             try

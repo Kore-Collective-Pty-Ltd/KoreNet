@@ -33,7 +33,6 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpPost("settlement/initiate")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(EscrowSettlementResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -166,7 +165,6 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpPost("settlement/sign-off")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(SignOffResult), 200)]
         [ProducesResponseType(400)]
         public async Task<IActionResult> ExecuteSignOff(

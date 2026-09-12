@@ -44,7 +44,6 @@ namespace KoreNet.API.Controllers
         /// bank confirmation monitoring, and multisig release with portal visibility
         /// </summary>
         [HttpPost("execute")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(OmegaEscrowResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -262,7 +261,6 @@ namespace KoreNet.API.Controllers
         /// Begin two-phase commit for Quest orchestration
         /// </summary>
         [HttpPost("quest/begin-2pc")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(QuestTwoPhaseCommitResult), 200)]
         [ProducesResponseType(400)]
         public async Task<IActionResult> BeginQuestTwoPhaseCommit(

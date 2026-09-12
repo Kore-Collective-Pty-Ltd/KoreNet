@@ -462,7 +462,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("execute-auto")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(ClearingResolutionResult), 200)]
         [ProducesResponseType(typeof(ClearingResolutionErrorResponse), 400)]
         [ProducesResponseType(typeof(ClearingResolutionErrorResponse), 500)]
