@@ -251,13 +251,32 @@ or workflow title alone is not an immutable deployment receipt.
   pods with different digests under one tag; recheck and obtain an evidence-backed
   recovery decision rather than arbitrarily selecting one. Repository aliases for
   image IDs must be verified in the registry, not replaced by string manipulation.
+  Rechecked on 2026-09-12: pods `uma-9bf86b6f5-9q4wt` and
+  `uma-9bf86b6f5-qk7s2` both specify `uma:7.7.7`, but report digests
+  `effcdec50ce0eee341a0621d7737790ea479d4089fea11597f39018e9ea393a7`
+  and `3f9bf7819d93155b0a4173873fe07569fb49f9bf7a66f475e980982b44d51009`,
+  respectively. Their nodes `aks-bytescache-38197709-vmss000025` and
+  `aks-newnodepool1-33887011-vmss00000t` both report `linux/amd64`.
+  OS/architecture differences do not explain this mismatch; registry provenance
+  and an approved recovery baseline remain required. No digest was selected.
   The payroll rollout now requires every selected pod to match the expected replica
   count and digest, with unique UIDs and a controller ownership chain back to the
   Deployment. Deployment generation and replica counts must have converged.
   **Permission prerequisite:** its ReplicaSet ownership lookup requires
   `list replicasets.apps` in `default` and `korenet`. The payroll-specific RBAC
-  manifest does not grant this; verify effective access or obtain approval for a
-  reviewed read-only grant before deployment. No RBAC expansion is included here.
+  manifest does not grant this directly. Read-only live inspection on 2026-09-12
+  confirmed existing grants through `default/crm-benjii-search-rollout-executor`
+  (Role UID `4ebe2732-ffd3-4aff-886e-59f156e28649`, binding UID
+  `70b8e8d4-821b-4a41-9167-a62b9690b260`) and
+  `korenet/korepulse-rollout-executor` (Role UID
+  `948a6d4a-d6a5-42ba-b76e-cda3ddada557`, binding UID
+  `b1fdfe1e-45cc-4c88-8975-df3e6f773aa3`). Both bindings target
+  `korenet-copilot/mcp-runbook-executor-sa` and grant pod and ReplicaSet listing.
+  No additional grant is indicated by these records; the bootstrap authorization
+  checks must still pass using the actual executor identity. The live
+  `default/mcp-runbook-executor-mesh-deploy` binding targets `mcp-eventbus-sa`,
+  unlike the repository declaration, and is not evidence of executor access.
+  No RBAC expansion or live change was performed.
 - [ ] **Executor evidence:** follow the
   [storage preservation procedure](../../deploy/k8s/mcp-runbook-executor/README.md)
   before any executor replacement if pod-local evidence remains. Verify each
