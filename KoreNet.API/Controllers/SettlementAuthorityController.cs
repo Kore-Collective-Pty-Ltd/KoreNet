@@ -1082,7 +1082,6 @@ namespace KoreNet.API.Controllers
         /// Overrides bank denial narratives
         /// </summary>
         [HttpPost("usa/generate-assertion")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(SettlementAssertionResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -1213,7 +1212,6 @@ namespace KoreNet.API.Controllers
         /// Assert settlement finality
         /// </summary>
         [HttpPost("usa/assert-finality/{eventId}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(SettlementAssertionResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -1314,7 +1312,6 @@ namespace KoreNet.API.Controllers
         /// Auto-generate bank-specific notices (PDF/DOCX/JSON) for 13+ banks
         /// </summary>
         [HttpPost("frn/generate-notice")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(ForceReleaseNoticeResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -1359,7 +1356,6 @@ namespace KoreNet.API.Controllers
         /// Generate force release notice for specific bank
         /// </summary>
         [HttpPost("frn/generate-for-bank/{eventId}/{bankName}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(ForceReleaseNoticeResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -1588,7 +1584,6 @@ namespace KoreNet.API.Controllers
         /// Approve manual submission
         /// </summary>
         [HttpPost("ras/approve")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(SubmissionResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -1921,7 +1916,6 @@ namespace KoreNet.API.Controllers
         /// Controls: Generate notice, Generate pack, Arm auto-submit
         /// </summary>
         [HttpPost("dashboard/control")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(ControlActionResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -2015,7 +2009,6 @@ namespace KoreNet.API.Controllers
         /// Execute withdrawal plan
         /// </summary>
         [HttpPost("wce/execute/{planId}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(WithdrawalExecutionResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -2058,7 +2051,6 @@ namespace KoreNet.API.Controllers
         /// Execute withdrawal step
         /// </summary>
         [HttpPost("wce/execute-step/{stepId}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(WithdrawalStepResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]

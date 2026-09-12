@@ -2146,8 +2146,17 @@ namespace KoreNet.API.Handlers
 
         public async Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold)
         {
-            await _auditTrail.LogAsync("ValidateMultiSignature", new { vaultId, signerCount = signers.Length, threshold });
-            return signers.Length >= threshold;
+            // Callers pass signer NAMES, not signatures, so nothing here can be
+            // verified. Counting the array meant this returned true for every
+            // caller. Until a real LICK signature set is supplied, deny.
+            await _auditTrail.LogAsync("ValidateMultiSignatureDenied", new
+            {
+                vaultId,
+                signerCount = signers.Length,
+                threshold,
+                reason = "no-verifiable-signatures-supplied"
+            });
+            return false;
         }
 
         private async Task<string> GenerateActualTronTransactionAsync(string toAddress, double amount, string currency)
