@@ -332,31 +332,7 @@ if (string.Equals(builder.Environment.EnvironmentName, "Production", StringCompa
     // Use GetFirstReal() to skip #{...}# and ${...} placeholder values from appsettings files
     // and fall through to real env vars injected by Kubernetes secrets.
 
-    var serviceBusConnectionString = GetFirstReal(
-        builder.Configuration.GetConnectionString("ServiceBus"),
-        builder.Configuration["ConnectionStrings:ServiceBus"],
-        builder.Configuration["Messaging:ServiceBus:ConnectionString"],
-        builder.Configuration["AzureServiceBus:ConnectionString"],
-        builder.Configuration["MessageBus:ConnectionString"],
-        Environment.GetEnvironmentVariable("ConnectionStrings__ServiceBus"),
-        Environment.GetEnvironmentVariable("ServiceBus__ConnectionString"),
-        Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING"),
-        Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING"));
-
-    if (IsMissingOrPlaceholder(serviceBusConnectionString))
-    {
-        throw new InvalidOperationException(
-            "[PRODUCTION-ENFORCEMENT] Azure Service Bus connection string is required for event bus functionality. " +
-            "Set one of: ConnectionStrings:ServiceBus, Messaging:ServiceBus:ConnectionString, AzureServiceBus:ConnectionString, " +
-            "MessageBus:ConnectionString, SERVICEBUS_CONNECTION_STRING, or AZURE_SERVICEBUS_CONNECTION_STRING.");
-    }
-
-    if (Common.Fabric.Configuration.AzureServiceBusManagedPolicy.ValidateOrNull(serviceBusConnectionString) is null)
-    {
-        throw new InvalidOperationException(
-            "[PRODUCTION-ENFORCEMENT] Messaging must use Azure Service Bus (servicebus.windows.net). " +
-            "In-cluster RabbitMQ (amqp://, :5672, rabbitmq.*) is forbidden.");
-    }
+    _ = KoreNet.Messaging.ServiceBus.ServiceBusAuthenticationConfiguration.Resolve(builder.Configuration);
 
     var rabbitCsProbe = GetFirstReal(
         builder.Configuration.GetConnectionString("RabbitMQ"),
@@ -868,27 +844,8 @@ builder.Services.AddBankingLayers();
 
 // 3 mandatory omega layers (Reflexive, Teleological, SovereignFoundational)
 // + OmegaMonitoringService background service + SentinelEscalationHandler
-var serviceBusCsRaw = builder.Configuration.GetConnectionString("ServiceBus")
-    ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING");
-var serviceBusCs = Common.Fabric.Configuration.AzureServiceBusManagedPolicy.ValidateOrNull(serviceBusCsRaw);
-var serviceBusNamespace = Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_NAMESPACE");
-var serviceBusNamespaceFqdnRaw = builder.Configuration["ServiceBus:NamespaceFqdn"]
-    ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_FQDN")
-    ?? (System.Text.RegularExpressions.Regex.IsMatch(serviceBusNamespace ?? string.Empty, "^[a-z0-9-]{6,50}$")
-        ? $"{serviceBusNamespace}.servicebus.windows.net"
-        : null);
-var serviceBusNamespaceFqdn = System.Text.RegularExpressions.Regex.IsMatch(
-    serviceBusNamespaceFqdnRaw ?? string.Empty,
-    "^[a-z0-9-]{6,50}\\.servicebus\\.windows\\.net$")
-        ? serviceBusNamespaceFqdnRaw
-        : null;
-if (serviceBusCs is null && serviceBusNamespaceFqdn is null)
-{
-    throw new InvalidOperationException(
-        "Azure Service Bus authentication is required. Configure a servicebus.windows.net FQDN " +
-        "for Workload Identity or a complete managed Service Bus connection string.");
-}
-builder.Services.AddOmegaEngine(serviceBusCs, serviceBusNamespaceFqdn);
+var serviceBusAuthentication = KoreNet.Messaging.ServiceBus.ServiceBusAuthenticationConfiguration.Resolve(builder.Configuration);
+builder.Services.AddOmegaEngine(serviceBusAuthentication.ConnectionString, serviceBusAuthentication.NamespaceFqdn);
 
 // Transaction gate (SettlementReleaseGate + TransactionContextBuilder)
 builder.Services.AddTransactionGate();
