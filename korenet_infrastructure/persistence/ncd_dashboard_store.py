@@ -490,15 +490,20 @@ def append_audit(record: dict) -> None:
         conn.close()
 
 
-def iter_audit(limit: int = 1000) -> list[dict]:
+def iter_audit(limit: int | None = 1000) -> list[dict]:
     conn = _connect()
     try:
         with conn, conn.cursor() as cur:
             ensure_schema(cur)
-            cur.execute(
-                "SELECT event FROM ncd_audit_log ORDER BY recorded_at DESC LIMIT %s",
-                (int(limit),),
-            )
+            if limit is None:
+                cur.execute(
+                    "SELECT event FROM ncd_audit_log ORDER BY recorded_at ASC, id ASC"
+                )
+            else:
+                cur.execute(
+                    "SELECT event FROM ncd_audit_log ORDER BY recorded_at DESC LIMIT %s",
+                    (int(limit),),
+                )
             return [row[0] for row in cur.fetchall()]
     finally:
         conn.close()

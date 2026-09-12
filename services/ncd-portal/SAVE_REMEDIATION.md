@@ -4,6 +4,27 @@ Package: `NCD_SAVE_FAILURE_REMEDIATION` 1.0.0
 
 ## Latest Verified State
 
+The shared-audit and KoreNation branding follow-up passed 168 isolated NCD and
+control-center tests. The portal title, masthead and footer use KoreNation identity
+and its packaged crest. The fixed 100% compliance label and blanket production-grade
+footer claim are removed; branding does not establish certification or evidence.
+When PostgreSQL is configured, the portal now appends audit records through the
+existing shared dashboard store. A database error reports audit persistence
+failure; it never silently falls back to a per-pod file. File-backed audit remains
+available only when PostgreSQL is unconfigured.
+
+Instrument audit views, full-history pagination and forensic audit gathering read
+the same authoritative store. Malformed or unavailable history fails explicitly
+with sanitized, correlated error reporting rather than returning an empty history.
+The new all-entry store read preserves full-history pagination without the existing
+default 1,000-record limit; bounded consumers retain their previous behavior.
+
+This is shared audit persistence, not an immutable ledger or transactional outbox.
+Registry updates, audit appends and broker sends are still separate transactions.
+Production migration/configuration, replay and downstream delivery are not verified
+by these tests. The earlier local-file-only limitation below is historical and is
+superseded for PostgreSQL-configured deployments by this follow-up.
+
 Draft [PR #7295](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/7295)
 contains the save-remediation candidate and the follow-up evidence assessment,
 control-center discovery, audit outcomes and acknowledged lifecycle publication.
