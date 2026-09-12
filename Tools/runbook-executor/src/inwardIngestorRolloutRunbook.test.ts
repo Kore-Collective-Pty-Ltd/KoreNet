@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { dispatchInwardIngestorRolloutRunbook, inwardDeploymentSpecSha256,
+import { dispatchInwardIngestorRolloutRunbook, inwardDeploymentSpecSha256, inwardIngestorConnectionArgs,
   INWARD_INGESTOR_ROLLOUT_RUNBOOK_ID as runbookId, InwardRolloutDependencies } from './inwardIngestorRolloutRunbook';
 
 const correlationId = 'a95163c5-4fdb-4e93-bab8-78c6612e15e3';
@@ -73,6 +73,29 @@ test('registry binds the awaited handler to existing gated execution and infrast
   expect(spec).toContain('topic: korenet-infrastructure-errors');
   const dockerfile = readFileSync(resolve(__dirname, '../Dockerfile'), 'utf8');
   expect(dockerfile).toContain('COPY config/runbooks/RB-INWARD-CONFIRMATION-INGESTOR-ROLLOUT-001.yaml /payload/config/runbooks/RB-INWARD-CONFIRMATION-INGESTOR-ROLLOUT-001.yaml');
+});
+
+test('local commands remain pinned to the approved context', () => {
+  expect(inwardIngestorConnectionArgs({})).toEqual(['--context', 'akskoreneet']);
+});
+
+test('executor pod uses in-cluster identity without ambient kubeconfig', () => {
+  expect(inwardIngestorConnectionArgs({
+    KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443', KUBECONFIG: '/untrusted',
+  }, () => 'korenet-copilot\n')).toEqual(['--kubeconfig=/dev/null']);
+});
+
+test.each([
+  { KUBERNETES_SERVICE_HOST: '10.0.0.1' },
+  { KUBERNETES_SERVICE_PORT: '443' },
+])('partial pod configuration fails closed %j', environment => {
+  expect(() => inwardIngestorConnectionArgs(environment, () => 'korenet-copilot')).toThrow();
+});
+
+test('foreign or unreadable namespace fails closed', () => {
+  const environment = { KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443' };
+  expect(() => inwardIngestorConnectionArgs(environment, () => 'default')).toThrow();
+  expect(() => inwardIngestorConnectionArgs(environment, () => { throw new Error('unreadable'); })).toThrow();
 });
 
 test('spec hash does not depend on object key insertion order', () => {
