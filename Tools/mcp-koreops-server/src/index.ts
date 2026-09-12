@@ -18,11 +18,12 @@ import { createToolFailureResult } from './toolFailureResult.js';
 import { withDeadline } from './withDeadline.js';
 import { checkBackendReadiness } from './readiness.js';
 import cfg from './tools.json';
+import branding from './branding.json';
 
 type ToolParam = { name: string; in: 'path' | 'query'; required?: boolean };
 type ToolDef = { name: string; description: string; path: string; params?: ToolParam[] };
 type ServiceConfig = {
-  service: string; baseEnv: string; baseDefault: string; errorTopic: string; category: string; tools: ToolDef[];
+  service: string; displayName: string; baseEnv: string; baseDefault: string; errorTopic: string; category: string; tools: ToolDef[];
 };
 type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -70,11 +71,14 @@ async function httpGet(path: string, correlationId: string): Promise<{ status: n
   try {
     const headers: Record<string, string> = { Accept: 'application/json', 'x-correlation-id': correlationId };
     if (API_TOKEN) headers['Authorization'] = `Bearer ${API_TOKEN}`;
-    const res = await fetch(url, { method: 'GET', headers, signal: controller.signal });
+    const res = await fetch(url, { method: 'GET', headers, signal: controller.signal, redirect: 'manual' });
+    if (res.status !== 200) {
+      controller.abort();
+      throw new Error(`KoreOps backend returned HTTP ${res.status}`);
+    }
     const text = await res.text();
     let body: unknown = text;
     try { body = text ? JSON.parse(text) : null; } catch { /* keep raw */ }
-    if (res.status >= 400) throw new Error(`GET ${path} -> HTTP ${res.status}${typeof body === 'string' ? `: ${body.slice(0, 300)}` : ''}`);
     return { status: res.status, body };
   } finally {
     clearTimeout(timer);
@@ -82,7 +86,8 @@ async function httpGet(path: string, correlationId: string): Promise<{ status: n
 }
 
 function createMcpServer(): McpServer {
-  const mcpServer = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
+  const mcpServer = new McpServer({ name: SERVICE_NAME, title: CFG.displayName, version: '1.0.0',
+    icons: branding.icons.map(({ src, mimeType, sizes }) => ({ src, mimeType, sizes })) });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tool = (mcpServer.tool as any).bind(mcpServer);
   for (const t of CFG.tools) {
