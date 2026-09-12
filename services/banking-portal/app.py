@@ -746,6 +746,15 @@ def _normalize_card_for_display(card: dict | None) -> dict | None:
     }
 
 
+def _banking_collection(data: dict, key: str) -> list[dict]:
+  if not isinstance(data, dict) or data.get("success") is False:
+    raise KoreNetAPIError("Invalid banking response", status_code=502)
+  items = data.get(key, data.get("items"))
+  if not isinstance(items, list) or any(not isinstance(item, dict) for item in items):
+    raise KoreNetAPIError("Missing or malformed banking collection", status_code=502)
+  return items
+
+
 def _api_error(exc: KoreNetAPIError):  # type: ignore[no-untyped-def]
     correlation_id = g.get("correlation_id", "")
     slog("error", "backend_error_response", message=str(exc),
@@ -1824,17 +1833,21 @@ def dashboard():
             params=accounts_params(email),
             correlation_id=correlation_id,
         )
+        accounts = _banking_collection(acct_data, "accounts")
         rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
+        rails = _banking_collection(rails_data, "rails")
         txn_data = _api.get(
             transactions_path(email),
             params=transactions_params(email, limit=5),
             correlation_id=correlation_id,
         )
+        recent_txns = _banking_collection(txn_data, "transactions")
         fx_data = _api.get(
           FX_RATES,
           correlation_id=correlation_id,
           params={"limit": 6},
         )
+        fx_snapshot = _banking_collection(fx_data, "rates")
     except KoreNetAPIError as exc:
         return _api_error(exc)
     return render_template_string(
@@ -1842,10 +1855,10 @@ def dashboard():
         active="dashboard",
         user_email=email,
         auth_method=request.auth_method,  # type: ignore[attr-defined]
-        accounts=_enrich_accounts(acct_data.get("accounts", acct_data.get("items", []))),
-        rails=rails_data.get("rails", rails_data.get("items", [])),
-        recent_txns=txn_data.get("transactions", txn_data.get("items", [])),
-        fx_snapshot=fx_data.get("rates", fx_data.get("items", [])),
+        accounts=_enrich_accounts(accounts),
+        rails=rails,
+        recent_txns=recent_txns,
+        fx_snapshot=fx_snapshot,
         portal_links=_EXTERNAL_PORTAL_LINKS,
     )
 
@@ -1912,6 +1925,7 @@ def transactions():
         data = _api.get(transactions_path(email),
                         params=transactions_params(email),
                         correlation_id=correlation_id)
+        items = _banking_collection(data, "transactions")
     except KoreNetAPIError as exc:
         return _api_error(exc)
     return render_template_string(
@@ -1919,7 +1933,7 @@ def transactions():
         active="transactions",
         user_email=email,
         auth_method=request.auth_method,  # type: ignore[attr-defined]
-        transactions=data.get("transactions", data.get("items", [])),
+        transactions=items,
     )
 
 
