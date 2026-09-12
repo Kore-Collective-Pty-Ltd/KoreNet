@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse } from 'yaml';
+import { koreopsBindingManifests } from './koreopsCredentialRunbook';
 import { dispatchKoreopsReadonlyRunbook, koreopsConnectionArgs, koreopsReadonlyParametersSchema, KOREOPS_READONLY_RUNBOOK_ID as runbookId } from './koreopsReadonlyRunbook';
 import type { KoreopsReadonlyKubectlRunner } from './koreopsReadonlyRunbook';
 
@@ -45,7 +46,7 @@ function fixture() {
     let stdout = '';
     if (args[0] === 'get' && args[1] === 'serviceaccount') {
       expect(args[2]).toBe('mcp-readonly-sa');
-      stdout = JSON.stringify({ metadata: { name: 'mcp-readonly-sa', namespace: 'korenet-copilot', annotations: { 'azure.workload.identity/client-id': correlationId } } });
+      stdout = JSON.stringify({ metadata: { name: 'mcp-readonly-sa', namespace: 'korenet-copilot', annotations: { 'azure.workload.identity/client-id': 'ec1afaf7-4fd5-4fb3-95e4-4d1fada2ab72' } } });
     } else if (args[0] === 'get' && args[1] === 'secret') {
       expect(args).toContain('go-template'); expect(args).not.toContain('json');
       expect(Object.values(parameters.credentials).some(reference => reference.name === args[2])).toBe(true);
@@ -197,6 +198,7 @@ test('backend dry-run checks references only, sends fixed objects over stdin, ne
   expect(container.env).toEqual(expect.arrayContaining([{ name: 'KORENET_PG_CONNECTION_STRING', valueFrom: { secretKeyRef: parameters.credentials.postgres } }]));
   expect(record(container.readinessProbe).httpGet).toEqual({ path: '/health/ready', port: 'http' });
   expect(record(container.livenessProbe).httpGet).toEqual({ path: '/health/live', port: 'http' });
+  expect(container.startupProbe).toEqual({ httpGet: { path: '/health/live', port: 'http' }, periodSeconds: 5, timeoutSeconds: 2, failureThreshold: 30 });
   expect(record(record(deployment.spec.template).spec).securityContext).toMatchObject({ runAsUser: 1654 });
   expect(container.securityContext).toMatchObject({ readOnlyRootFilesystem: true });
   expect(record(record(deployment.spec.template).spec).volumes).toEqual([{ name: 'tmp', emptyDir: { medium: 'Memory', sizeLimit: '64Mi' } }]);
@@ -237,20 +239,18 @@ test('CSI-backed backend validates binding metadata before mounting its own secr
   const credentials = { ...parameters.credentials,
     jwt: { name: backendSecret, key: 'jwt-signing-key' }, encryption: { name: backendSecret, key: 'aes256-key' },
     bearer: { name: mcpSecret, key: 'mcp-bearer' } };
+  const bindingReferences = { issuanceId: 'd'.repeat(32), bearerId: 'd'.repeat(32),
+    jwtVersion: 'a'.repeat(32), aesVersion: 'b'.repeat(32), bearerVersion: 'c'.repeat(32) };
+  const bindings = koreopsBindingManifests(bindingReferences, correlationId);
   const runner: KoreopsReadonlyKubectlRunner = (args, input) => {
     const offset = args.indexOf('secretproviderclass');
     if (offset >= 0) {
       const name = args[offset + 1];
-      const keys = name === backendSecret ? ['jwt-signing-key', 'aes256-key'] : ['mcp-bearer'];
-      return { status: 0, stderr: '', stdout: JSON.stringify({
-        metadata: { name, namespace: 'korenet-copilot' },
-        spec: { provider: 'azure', parameters: { keyvaultName: 'koreconfigsa', clientID: correlationId, tenantId: 'c44685be-fd01-4433-a3b6-c46d3e11b82c' },
-          secretObjects: [{ secretName: name, data: keys.map(key => ({ key, objectName: key })) }] },
-      }) };
+      return { status: 0, stderr: '', stdout: JSON.stringify(bindings.find(binding => binding.metadata.name === name)) };
     }
     return state.runner(args, input);
   };
-  const result = dispatchKoreopsReadonlyRunbook(correlationId, confirmation, runbookId, { ...parameters, credentials, mountCredentialBindings: true }, runner);
+  const result = dispatchKoreopsReadonlyRunbook(correlationId, confirmation, runbookId, { ...parameters, credentials, bindingReferences, mountCredentialBindings: true }, runner);
   expect(result.status).toBe('COMPLETED');
   const deployment = JSON.parse(state.calls.find(call => call.input && JSON.parse(call.input).kind === 'Deployment')!.input!) as Document;
   expect(record(record(deployment.spec.template).spec).volumes).toContainEqual({ name: 'koreops-credentials', csi: {
@@ -285,6 +285,7 @@ test('MCP dry-run preserves all fields and live changes only approved fields', (
     { name: 'API_TOKEN', valueFrom: { secretKeyRef: parameters.credentials.bearer } }, { name: 'HTTP_TIMEOUT_MS', value: '10000' },
   ]);
   expect(containers(current)[1].image).toBe(parameters.mcpImage);
+  expect(record(containers(current)[1].startupProbe).httpGet).toEqual({ path: '/health/live', port: 'health', scheme: 'HTTP' });
   expect(state.documents.get('Service/mcp-koreops')!.spec).toEqual({ ...original.get('Service/mcp-koreops')!.spec,
     sessionAffinity: 'ClientIP', sessionAffinityConfig: { clientIP: { timeoutSeconds: 10800 } } });
 });
@@ -314,4 +315,105 @@ test('concurrent deployment spec change refuses that rollback but restores servi
   expect(JSON.parse(result.stdoutTail).recoveryRequired).toEqual(['Deployment/mcp-koreops']);
   expect(state.documents.get('Service/mcp-koreops')!.spec).toEqual(originalService);
   expect(state.documents.get('Deployment/mcp-koreops')!.spec.replicas).toBe(2);
+});
+
+function bindingFixture() {
+  const state = fixture();
+  const bindingReferences = { issuanceId: 'd'.repeat(32), bearerId: 'e'.repeat(32),
+    jwtVersion: 'a'.repeat(32), aesVersion: 'b'.repeat(32), bearerVersion: 'c'.repeat(32) };
+  const bindings = koreopsBindingManifests(bindingReferences, correlationId);
+  const documents = new Map<string, typeof bindings[number]>();
+  const calls: Call[] = [];
+  let ambiguous = false;
+  const runner: KoreopsReadonlyKubectlRunner = (args, input) => {
+    const command = args.slice(5);
+    calls.push({ args: command, input });
+    if (command[0] === 'get' && command[1] === 'secretproviderclass')
+      return { status: 0, stderr: '', stdout: documents.has(command[2]) ? JSON.stringify(documents.get(command[2])) : '' };
+    if (command[0] === 'create') {
+      const manifest = JSON.parse(input!) as typeof bindings[number];
+      expect(manifest.kind).toBe('SecretProviderClass');
+      expect(bindings.map(binding => binding.metadata.name)).toContain(manifest.metadata.name);
+      if (!command.includes('--dry-run=server')) {
+        if (documents.has(manifest.metadata.name)) return { status: 1, stdout: '', stderr: 'Conflict' };
+        documents.set(manifest.metadata.name, manifest);
+        if (ambiguous) return { status: null, stdout: '', stderr: 'sensitive error' };
+      }
+      return { status: 0, stdout: '', stderr: '' };
+    }
+    return state.runner(args, input);
+  };
+  const invoke = (execute = false) => dispatchKoreopsReadonlyRunbook(correlationId, confirmation, runbookId, {
+    ...parameters, phase: 'bindings', execute, bindingReferences,
+    credentials: { ...parameters.credentials,
+      jwt: { name: bindings[0].metadata.name, key: 'jwt-signing-key' },
+      encryption: { name: bindings[0].metadata.name, key: 'aes256-key' },
+      bearer: { name: bindings[1].metadata.name, key: 'mcp-bearer' } },
+  }, runner);
+  return { invoke, bindings, documents, calls, failAfterCreate: () => { ambiguous = true; } };
+}
+
+test('bindings dry-run never mutates and live creation permits exact idempotent retries', () => {
+  const state = bindingFixture();
+  expect(state.invoke().status).toBe('COMPLETED');
+  expect(state.documents.size).toBe(0); expect(state.calls.filter(live)).toHaveLength(0);
+  expect(state.invoke(true).status).toBe('COMPLETED'); expect(state.documents.size).toBe(2);
+  state.calls.length = 0;
+  expect(state.invoke(true).status).toBe('COMPLETED'); expect(state.calls.filter(live)).toHaveLength(0);
+  expect(state.calls.some(call => ['patch', 'delete', 'rollout'].includes(call.args[0]) || call.args[1] === 'secret')).toBe(false);
+});
+
+test.each(['objects', 'clientID', 'keyvaultName'] as const)('bindings refuse mismatched %s before any creation', field => {
+  const state = bindingFixture();
+  const binding = structuredClone(state.bindings[1]);
+  binding.spec.parameters[field] = 'unexpected';
+  state.documents.set(binding.metadata.name, binding);
+  expect(state.invoke(true).status).toBe('FAILED');
+  expect(state.calls.filter(live)).toHaveLength(0);
+});
+
+test('ambiguous binding creation retains attempted name and never deletes or leaks errors', () => {
+  const state = bindingFixture(); state.failAfterCreate();
+  const result = state.invoke(true);
+  expect(result.status).toBe('FAILED');
+  expect(result.stdoutTail).toContain(`SecretProviderClass/${state.bindings[0].metadata.name}`);
+  expect(JSON.stringify(result)).not.toContain('sensitive error');
+  expect(state.calls.some(call => call.args[0] === 'delete')).toBe(false);
+});
+
+test.each([false, true])('MCP bearer renewal preserves backend keys and rejects conflicting mounts=%s', conflict => {
+  const state = fixture(); state.seed();
+  const bindingReferences = { issuanceId: 'd'.repeat(32), bearerId: 'e'.repeat(32),
+    jwtVersion: 'a'.repeat(32), aesVersion: 'b'.repeat(32), bearerVersion: 'c'.repeat(32) };
+  const bindings = koreopsBindingManifests(bindingReferences, correlationId);
+  const credentials = { ...parameters.credentials,
+    jwt: { name: bindings[0].metadata.name, key: 'jwt-signing-key' }, encryption: { name: bindings[0].metadata.name, key: 'aes256-key' },
+    bearer: { name: bindings[1].metadata.name, key: 'mcp-bearer' } };
+  const volume = (name: string) => ({ name: 'koreops-credentials', csi: {
+    driver: 'secrets-store.csi.k8s.io', readOnly: true, volumeAttributes: { secretProviderClass: name } } });
+  const mount = { name: 'koreops-credentials', mountPath: '/mnt/secrets-store/koreops', readOnly: true };
+  const backend = state.documents.get('Deployment/koreops-readonly')!;
+  const backendContainer = containers(backend)[0];
+  const environment = backendContainer.env as Array<{ name: string; valueFrom?: unknown }>;
+  environment.find(entry => entry.name === 'KORENET_JWT_SECRET')!.valueFrom = { secretKeyRef: credentials.jwt };
+  environment.find(entry => entry.name === 'Encryption__Key')!.valueFrom = { secretKeyRef: credentials.encryption };
+  record(record(backend.spec.template).spec).volumes = [{ name: 'tmp', emptyDir: { medium: 'Memory', sizeLimit: '64Mi' } }, volume(bindings[0].metadata.name)];
+  backendContainer.volumeMounts = [{ name: 'tmp', mountPath: '/tmp' }, mount];
+  const backendBefore = JSON.stringify(backend);
+  const deployment = state.documents.get('Deployment/mcp-koreops')!;
+  const oldName = `koreops-${'f'.repeat(32)}-mcp`;
+  const mcpContainer = containers(deployment)[1];
+  mcpContainer.env = [{ name: 'API_TOKEN', valueFrom: { secretKeyRef: { name: oldName, key: 'mcp-bearer' } } }];
+  mcpContainer.volumeMounts = [mount];
+  record(record(deployment.spec.template).spec).volumes = [volume(conflict ? 'unrelated' : oldName)];
+  const runner: KoreopsReadonlyKubectlRunner = (args, input) => args.includes('secretproviderclass')
+    ? { status: 0, stderr: '', stdout: JSON.stringify(bindings.find(binding => binding.metadata.name === args[args.indexOf('secretproviderclass') + 1])) }
+    : state.runner(args, input);
+  const result = dispatchKoreopsReadonlyRunbook(correlationId, confirmation, runbookId, {
+    ...parameters, phase: 'mcp', execute: true, mountCredentialBindings: true, bindingReferences, credentials,
+  }, runner);
+  expect(result.status).toBe(conflict ? 'FAILED' : 'COMPLETED');
+  expect(JSON.stringify(state.documents.get('Deployment/koreops-readonly'))).toBe(backendBefore);
+  if (conflict) expect(state.calls.filter(live)).toHaveLength(0);
+  else expect(record(record(state.documents.get('Deployment/mcp-koreops')!.spec.template).spec).volumes).toEqual([volume(bindings[1].metadata.name)]);
 });
