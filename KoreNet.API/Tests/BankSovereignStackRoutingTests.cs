@@ -87,7 +87,7 @@ public class BankSovereignStackRoutingTests
             ("FnbApi:UseSovereignStack", "false"),
             ("FOURONE7_REQUIRE_SOVEREIGN_STACK", "1"));
 
-        var ex = Assert.Throws<InvalidOperationException>(
+        var ex = Assert.Throws<FnbTransportNotProvisionedException>(
             () => FnbApiCredentialResolver.EnsureTransportSecurityConfigured(config));
 
         Assert.Contains("FNB-TRANSPORT-CERT-PFX", ex.Message);
@@ -101,7 +101,7 @@ public class BankSovereignStackRoutingTests
             ("FnbApi:TrustedTopology", "true"));
 
         Assert.False(FnbApiCredentialResolver.IsTrustedTopologyConfigured(config));
-        Assert.Throws<InvalidOperationException>(
+        Assert.Throws<FnbTransportNotProvisionedException>(
             () => FnbApiCredentialResolver.EnsureTransportSecurityConfigured(config));
     }
 
@@ -125,7 +125,7 @@ public class BankSovereignStackRoutingTests
             ("FnbApi:TrustedTopology", "true"),
             ("KORENET_AP_NUMBER", "TEST-ASN-FNB"));
 
-        Assert.Throws<InvalidOperationException>(
+        Assert.Throws<FnbTransportNotProvisionedException>(
             () => FnbApiCredentialResolver.EnsureOAuthConfigured(config));
     }
 
