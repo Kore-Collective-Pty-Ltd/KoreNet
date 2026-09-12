@@ -187,6 +187,11 @@ def build_overview(
         "productFabric": ("/api/ecosystem-control/product-fabric",),
         "autohealProposal": ("/api/ecosystem-control/autoheal/proposals",),
     }
+    if portal_key == "ncd":
+        required_routes["readiness"] = (*required_routes["readiness"], "/ready")
+        required_routes["evidenceMappingAssessment"] = (
+            "/api/instruments/<ncd_id>/evidence-mapping",
+        )
     local_capabilities = []
     for name, candidates in required_routes.items():
         matches = sorted(route for route in candidates if route in route_set)

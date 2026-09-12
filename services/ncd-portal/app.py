@@ -79,6 +79,7 @@ from identifier_registry import (  # noqa: E402
 )
 from ncd_update_guard import (  # noqa: E402
     ProtectedAssetBoundaryViolation,
+    assess_evidence_mapping,
     identifiers_are_valid,
     invalidate_stale_evidence_mapping,
     save_failure_contract,
@@ -3040,39 +3041,56 @@ def _authenticated_actor() -> str:
     return str(identity.get("email") or identity.get("name") or identity.get("sub") or "authenticated-user")
 
 
-def _publish_event(event_type: str, instrument: dict) -> None:
-    """Fire-and-forget publish to Service Bus for instrument lifecycle events."""
-    if not _SERVICEBUS_CONN:
-        return
+def _publish_event(event_type: str, instrument: dict) -> dict:
+    """Publish with broker acknowledgment; return an explicit delivery outcome."""
+    correlation_id = instrument.get("correlationId") or "NCD-" + uuid.uuid4().hex
+    metadata = {
+        "eventType": event_type, "correlationId": correlation_id,
+        "causationId": instrument.get("causationId") or correlation_id,
+        "timestampUtc": datetime.now(timezone.utc).isoformat(),
+        "source": "ncd-portal", "severity": instrument.get("severity", "INFO"),
+    }
+    try:
+        if not _SERVICEBUS_CONN or not _SERVICEBUS_TOPIC:
+            raise ValueError("EventBus configuration unavailable")
+        from azure.servicebus import ServiceBusClient, ServiceBusMessage
 
-    def _send():
-        try:
-            from azure.servicebus import ServiceBusClient, ServiceBusMessage
-
-            payload = json.dumps(
-                {
-                    "event_type": event_type,
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "instrument": {
-                        k: v for k, v in instrument.items() if k != "documents"
-                    },
-                },
-                default=str,
-            )
-            with ServiceBusClient.from_connection_string(_SERVICEBUS_CONN) as client:
-                with client.get_topic_sender(topic_name=_SERVICEBUS_TOPIC) as sender:
-                    msg = ServiceBusMessage(payload, content_type="application/json")
-                    msg.application_properties = {
-                        "event_type": event_type,
-                        "ncd_id": str(instrument.get("ncd_id", "")),
-                        "isin": str(instrument.get("isin", "")),
-                        "uetr": str(instrument.get("uetr", "")),
-                    }
-                    sender.send_messages(msg)
-        except Exception as ex:
-            print(f"[EventBus] Failed to publish {event_type}: {ex}")
-
-    threading.Thread(target=_send, daemon=True).start()
+        payload = json.dumps({
+            **metadata,
+            "event_type": event_type,
+            "timestamp": metadata["timestampUtc"],
+            "instrument": {key: value for key, value in instrument.items() if key != "documents"},
+        }, default=str)
+        message_id = uuid.uuid4().hex
+        with ServiceBusClient.from_connection_string(_SERVICEBUS_CONN, retry_total=2) as client:
+            with client.get_topic_sender(topic_name=_SERVICEBUS_TOPIC, socket_timeout=5) as sender:
+                message = ServiceBusMessage(payload, content_type="application/json",
+                    message_id=message_id, correlation_id=correlation_id, subject=event_type)
+                message.application_properties = {
+                    "event_type": event_type, "correlationId": correlation_id,
+                    "ncd_id": str(instrument.get("ncd_id", "")),
+                    "isin": str(instrument.get("isin", "")),
+                    "uetr": str(instrument.get("uetr", "")),
+                }
+                sender.send_messages(message, timeout=10)
+        return {"published": True, "correlationId": correlation_id, "messageId": message_id}
+    except Exception as exc:
+        failure = {**metadata, "eventType": "NCD.EventPublicationFailed", "severity": "HIGH",
+                   "code": "NCD-EVENT-001", "failedEventType": event_type,
+                   "exceptionType": type(exc).__name__}
+        logging.error(json.dumps(failure))
+        observer = globals().get("_obs")
+        if observer is not None:
+            try:
+                observer.logger.error("NCD event publication failed",
+                    operation="NCD.EventPublicationFailed", category="infrastructure",
+                    correlationId=correlation_id, causationId=metadata["causationId"])
+            except Exception as routing_error:
+                logging.error(json.dumps({**failure, "eventType": "NCD.ErrorRoutingFailed",
+                                          "exceptionType": type(routing_error).__name__}))
+        else:
+            logging.error(json.dumps({**failure, "eventType": "NCD.ErrorRoutingUnavailable"}))
+        return {"published": False, "correlationId": correlation_id, "code": "NCD-EVENT-001"}
 
 
 def _append_instrument(manifest: dict) -> None:
@@ -4896,6 +4914,7 @@ function openEditModal(encodedId) {
   document.getElementById('edit-form-fields').innerHTML = buildEditFormHtml(m);
   populateEditForm(m);
   document.getElementById('edit-modal').style.display = 'block';
+    loadEvidenceMapping();
 }
 function closeEditModal() {
   document.getElementById('edit-modal').style.display = 'none';
@@ -4979,7 +4998,7 @@ function collectEditIdentifierPayload() {
 function renderEvidenceMapping(instrument) {
     var mapping = instrument.evidence_mapping || {};
     var html = '<div class="form-section"><h3>Funding &amp; Settlement Mapping</h3><p>'
-        + escHtml(mapping.status || 'NOT MAPPED') + ' | ' + escHtml(mapping.verification_status || 'UNVERIFIED')
+        + escHtml(mapping.status || 'NOT MAPPED') + ' | Provider: UNVERIFIED'
         + ' | Version ' + escHtml(String(mapping.version || 0)) + '</p><div class="form-row">';
     html += _editInp('connector_id', 'Provider Connector ID', 'text', mapping);
     html += _editInp('provider_transaction_id', 'Provider Transaction ID', 'text', mapping);
@@ -4989,10 +5008,41 @@ function renderEvidenceMapping(instrument) {
         html += '<button type="button" class="btn" onclick="submitEvidenceMapping(&quot;approve&quot;)">Approve Mapping</button>';
         html += '<button type="button" class="btn" onclick="submitEvidenceMapping(&quot;reject&quot;)">Reject Mapping</button>';
     }
+    var assessment = instrument.evidence_assessment;
+    if (assessment && assessment.mappingVersion === mapping.version) {
+        html += '<p>Review checks: ' + (assessment.reviewReadyForVerification === true ? 'COMPLETE' : 'INCOMPLETE')
+            + ' | Registry readiness: NOT DETERMINED</p>';
+        if (Array.isArray(assessment.blockingChecks) && assessment.blockingChecks.length) {
+            html += '<p>' + assessment.blockingChecks.map(escHtml).join(', ') + '</p>';
+        }
+    }
     return html + '</div>';
+}
+async function loadEvidenceMapping() {
+    var instrument = _editingInstrument;
+    var ncdId = _editingNcdId;
+    var panel = document.getElementById('edit-evidence-mapping');
+    if (!instrument || !ncdId || !panel) return;
+    delete instrument.evidence_assessment;
+    panel.textContent = 'Loading evidence assessment...';
+    try {
+        var response = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/evidence-mapping', {cache: 'no-store'});
+        var result = await ncdSaveResponse(response);
+        if (_editingInstrument !== instrument || _editingNcdId !== ncdId || document.getElementById('edit-evidence-mapping') !== panel) return;
+        if (!result.success) { panel.textContent = ncdSaveError(result); return; }
+        instrument.evidence_mapping = result.mapping;
+        instrument.evidence_assessment = result.assessment;
+        panel.innerHTML = renderEvidenceMapping(instrument);
+    } catch (error) {
+        if (_editingInstrument === instrument && _editingNcdId === ncdId && document.getElementById('edit-evidence-mapping') === panel) {
+            panel.textContent = 'Evidence assessment unavailable. Reopen the instrument to retry.';
+        }
+    }
 }
 async function submitEvidenceMapping(action) {
     if (!_editingNcdId || !_editingInstrument) return;
+    var instrument = _editingInstrument;
+    var ncdId = _editingNcdId;
     var mapping = _editingInstrument.evidence_mapping || {};
     if (action !== 'propose' && ['connector_id','provider_transaction_id','settlement_id'].some(function(field) {
         return document.getElementById('edit-' + field).value.trim() !== mapping[field];
@@ -5010,8 +5060,10 @@ async function submitEvidenceMapping(action) {
             method: 'POST', headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}, body: JSON.stringify(body)
         });
         var result = await ncdSaveResponse(response);
+        if (_editingInstrument !== instrument || _editingNcdId !== ncdId || document.getElementById('edit-evidence-mapping') !== panel) return;
         if (!result.success) { alert(ncdSaveError(result)); return; }
         _editingInstrument.evidence_mapping = result.mapping;
+        _editingInstrument.evidence_assessment = result.assessment;
         panel.innerHTML = renderEvidenceMapping(_editingInstrument);
         loadRegistry();
     } catch (error) {
@@ -5027,6 +5079,10 @@ async function ncdSaveResponse(response) {
         if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('Invalid response');
         result.success = response.ok === true && result.success === true && result.status !== 'BLOCKED';
         result.correlationId = result.correlationId || correlationId;
+        if (result.success && Array.isArray(result.warnings)) {
+            var warnings = result.warnings.filter(function(item) { return item && typeof item.message === 'string'; });
+            if (warnings.length) alert(warnings.map(function(item) { return item.message; }).join(' ') + ' Correlation ID: ' + (result.correlationId || 'unavailable'));
+        }
         return result;
     } catch (error) {
         return {success: false, message: 'Save request returned HTTP ' + response.status + '. Reload the record or contact support.', correlationId: correlationId};
@@ -7039,7 +7095,7 @@ def api_evidence_mapping(ncd_id):
             return jsonify({"success": False, "message": "Exactly one instrument must match"}), 409
         original = matches[0]
         if request.method == "GET":
-            return jsonify({"success": True, "mapping": original.get("evidence_mapping"), "instrument_kore_id": original.get("instrument_kore_id"), "message": "Evidence mapping retrieved"})
+            return jsonify({"success": True, "mapping": original.get("evidence_mapping"), "assessment": assess_evidence_mapping(original), "instrument_kore_id": original.get("instrument_kore_id"), "message": "Evidence mapping retrieved"})
         try:
             mapping = transition_evidence_mapping(original, body, actor, datetime.now(timezone.utc).isoformat())
         except PermissionError as exc:
@@ -7054,7 +7110,7 @@ def api_evidence_mapping(ncd_id):
                 operation="EVIDENCE_MAPPING_" + body["action"].upper(), actor=actor)
         except ProtectedAssetBoundaryViolation as exc:
             return jsonify({"success": False, "validationResults": exc.validation_results}), 409
-    return jsonify({"success": True, "mapping": mapping, "message": "Evidence mapping recorded; provider verification remains outstanding"})
+    return jsonify({"success": True, "mapping": mapping, "assessment": assess_evidence_mapping(candidate), "message": "Evidence mapping recorded; provider verification remains outstanding"})
 
 
 @app.route("/api/instruments/<ncd_id>/revisions")
@@ -7893,9 +7949,31 @@ def normalize_ncd_save_response(response):
         "httpStatus": response.status_code,
         "exceptionType": getattr(g, "ncd_exception_type", None),
     }
+    if request.endpoint == "api_evidence_mapping":
+        response.headers["Cache-Control"] = "no-store"
+        assessment = payload.get("assessment")
+        if not failed and isinstance(assessment, dict):
+            event["evidenceAssessment"] = {
+                key: assessment[key] for key in (
+                    "schemaVersion", "assessmentType", "mappingVersion", "reviewReadyForVerification",
+                    "blockingChecks", "providerVerification", "registryReadiness",
+                )
+            }
     logging.log(logging.ERROR if failed else logging.INFO, json.dumps(event, default=str))
-    _audit_log(event_type, event["actorHash"], event)
-    _publish_event(event_type, event)
+    audit_result = _audit_log(event_type, event["actorHash"], event)
+    if isinstance(audit_result, dict) and audit_result.get("persisted") is False:
+        payload.setdefault("warnings", []).append({
+            "code": "NCD-AUDIT-001",
+            "message": "Audit recording failed. Contact support with the correlation ID; do not resubmit a successful update.",
+            "correlationId": correlation_id,
+        })
+    publication_result = _publish_event(event_type, event)
+    if isinstance(publication_result, dict) and publication_result.get("published") is False:
+        payload.setdefault("warnings", []).append({
+            "code": "NCD-EVENT-001",
+            "message": "Event delivery was not confirmed. Contact support with the correlation ID; do not resubmit a successful update.",
+            "correlationId": correlation_id,
+        })
     sync_failed = any(item.get("code") == "NCD-SYNC-001" for item in payload.get("warnings", []) if isinstance(item, dict))
     if sync_failed:
         sync_event = {**event, "eventType": "NCD.SyncFailed", "severity": "HIGH"}
@@ -8346,7 +8424,7 @@ _AUDIT_LOG_PATH = os.path.join(
 
 
 def _audit_log(event: str, actor: str, data: dict):
-    """Append an immutable audit log entry."""
+    """Append an audit entry and report whether the local write completed."""
     entry = {
         "event": event,
         "actor": actor,
@@ -8362,9 +8440,33 @@ def _audit_log(event: str, actor: str, data: dict):
         os.makedirs(os.path.dirname(_AUDIT_LOG_PATH), exist_ok=True)
         with open(_AUDIT_LOG_PATH, "a") as f:
             f.write(json.dumps(entry) + "\n")
-    except Exception:
-        pass
-    return entry
+    except Exception as exc:
+        correlation_id = data.get("correlationId") or "NCD-" + uuid.uuid4().hex
+        failure = {
+            "eventType": "NCD.AuditPersistenceFailed",
+            "correlationId": correlation_id,
+            "causationId": data.get("causationId") or correlation_id,
+            "timestampUtc": datetime.now(timezone.utc).isoformat(),
+            "source": "ncd-portal", "severity": "HIGH",
+            "code": "NCD-AUDIT-001", "exceptionType": type(exc).__name__,
+        }
+        logging.error(json.dumps(failure))
+        _publish_event("NCD.AuditPersistenceFailed", failure)
+        observer = globals().get("_obs")
+        if observer is not None:
+            try:
+                observer.logger.error(
+                    "NCD audit recording failed", operation="NCD.AuditPersistenceFailed",
+                    category="infrastructure", correlationId=correlation_id,
+                    causationId=failure["causationId"],
+                )
+            except Exception as routing_error:
+                logging.error(json.dumps({**failure, "eventType": "NCD.ErrorRoutingFailed",
+                                          "exceptionType": type(routing_error).__name__}))
+        else:
+            logging.error(json.dumps({**failure, "eventType": "NCD.ErrorRoutingUnavailable"}))
+        return {**entry, "persisted": False, "correlationId": correlation_id}
+    return {**entry, "persisted": True}
 
 
 # ── Enterprise Passport Builder ────────────────────────────────────────────

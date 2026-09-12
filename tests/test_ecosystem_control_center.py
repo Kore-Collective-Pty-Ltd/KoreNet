@@ -78,6 +78,18 @@ def test_overview_reports_missing_routes_and_unprobed_peers():
     }
 
 
+def test_ncd_discovers_readiness_and_mapping_without_claiming_provider_verification():
+    overview = build_overview("ncd", local_routes=("/ready", "/api/instruments/<ncd_id>/evidence-mapping"))
+    capabilities = {item["name"]: item for item in overview["localCapabilities"]}
+    assert capabilities["readiness"]["status"] == "AVAILABLE"
+    assert capabilities["evidenceMappingAssessment"]["evidence"] == ["/api/instruments/<ncd_id>/evidence-mapping"]
+    missing = build_overview("ncd", local_routes=())
+    assert next(item for item in missing["localCapabilities"] if item["name"] == "evidenceMappingAssessment")["status"] == "MISSING"
+    other = build_overview("trading", local_routes=("/ready",))
+    assert "evidenceMappingAssessment" not in {item["name"] for item in other["localCapabilities"]}
+    assert next(item for item in other["localCapabilities"] if item["name"] == "readiness")["status"] == "MISSING"
+
+
 def test_autoheal_proposal_is_deterministic_and_never_executes():
     signals = [{"component": "ncd", "status": "degraded", "detail": "HTTP 503"}]
     first = build_autoheal_proposal("kcm1", signals, correlation_id="cid-2")
@@ -135,7 +147,17 @@ def test_probe_rejects_unbounded_timeout():
         probe_portals("ncd", timeout_seconds=6)
 
 
-def test_flask_adapter_registers_one_authorized_contract():
+def test_flask_adapter_registers_one_authorized_contract(monkeypatch):
+    catalogue = {
+        "schema": "korenet.omegafinal-product-fabric/v1",
+        "products": [{"id": "ncd-test"}],
+        "integrationCatalog": {
+            "regulators": [{"id": "regulator-test"}],
+            "paymentInfrastructure": [],
+            "providersAndDomains": [{"id": "provider-test"}],
+        },
+    }
+    monkeypatch.setattr("ecosystem_control_center.load_product_fabric", lambda: catalogue)
     app = Flask(__name__)
     decorated = []
 
@@ -165,11 +187,8 @@ def test_flask_adapter_registers_one_authorized_contract():
     )
     product_fabric = client.get("/api/ecosystem-control/product-fabric").get_json()
     assert product_fabric["schema"] == "korenet.omegafinal-product-fabric/v1"
-    assert len(product_fabric["products"]) == 14
-    assert sum(
-        len(product_fabric["integrationCatalog"][section])
-        for section in ("regulators", "paymentInfrastructure", "providersAndDomains")
-    ) == 23
+    assert product_fabric["products"] == catalogue["products"]
+    assert product_fabric["integrationCatalog"] == catalogue["integrationCatalog"]
     assert (
         client.post("/api/ecosystem-control/autoheal/proposals", json={}).status_code
         == 400
