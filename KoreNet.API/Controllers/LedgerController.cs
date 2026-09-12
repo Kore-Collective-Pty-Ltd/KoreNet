@@ -433,7 +433,6 @@ namespace KoreNet.API.Controllers
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
         [HttpPost("post")]
-        [AllowAnonymous]
         public async Task<IActionResult> PostToLedger([FromBody] System.Text.Json.JsonElement request, CancellationToken ct = default)
         {
             try
@@ -490,7 +489,6 @@ namespace KoreNet.API.Controllers
             }
         }
         [HttpPost("sync-all")]
-        [AllowAnonymous]
         public async Task<IActionResult> SyncAllLedgers([FromBody] System.Text.Json.JsonElement request, CancellationToken ct = default)
         {
             _logger.LogInformation("[LEDGER] Sync-all request received");
