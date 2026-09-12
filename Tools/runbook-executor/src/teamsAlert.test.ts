@@ -1,6 +1,34 @@
 import { postTeamsAlert, requiresTeamsAlert } from './teamsAlert';
 
 describe('Teams alert routing', () => {
+  test.each([
+    ['RB-UMA-SPLIT-BRAIN-CONVERGE-001', 'HIGH'],
+    ['RB-KRN-SPLIT-BRAIN-CONVERGE-001', 'CRITICAL'],
+  ] as const)('routes convergence outcomes for %s', async (runbookId, severity) => {
+    const fetchImpl = jest.fn().mockResolvedValue({ ok: true, status: 200 });
+    for (const status of ['COMPLETED', 'FAILED']) {
+      const event = `RUNBOOK_EXECUTION_${status}`;
+      expect(requiresTeamsAlert(severity, event)).toBe(true);
+      await postTeamsAlert('https://example.invalid/teams', {
+        correlationId: 'convergence-correlation',
+        severity,
+        topic: 'korenet-infrastructure-errors',
+        event,
+        runbookId,
+        status,
+      }, fetchImpl);
+    }
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    for (const [index, status] of ['COMPLETED', 'FAILED'].entries()) {
+      const body = JSON.parse(fetchImpl.mock.calls[index][1].body as string);
+      expect(body.text).toContain(`Runbook: ${runbookId}`);
+      expect(body.text).toContain(`Status: ${status}`);
+      expect(body.text).toContain('CorrelationId: convergence-correlation');
+      expect(body.text).toContain('Topic: korenet-infrastructure-errors');
+      expect(body.text).not.toMatch(/expectedSnapshot|recoveryImage|signature/);
+    }
+  });
+
   test('routes HIGH/CRITICAL events and every error outcome', () => {
     expect(requiresTeamsAlert('LOW', 'RUNBOOK_AUDIT')).toBe(false);
     expect(requiresTeamsAlert('MEDIUM', 'RUNBOOK_AUDIT')).toBe(false);
