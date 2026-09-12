@@ -80,6 +80,10 @@ from identifier_registry import (  # noqa: E402
 from ncd_update_guard import (  # noqa: E402
     ProtectedAssetBoundaryViolation,
     identifiers_are_valid,
+    invalidate_stale_evidence_mapping,
+    save_failure_contract,
+    save_input_errors,
+    transition_evidence_mapping,
     validate_instrument_registration,
     validate_single_instrument_transition,
 )
@@ -167,6 +171,7 @@ def _handle_uncaught_error(exc):
 
     if isinstance(exc, HTTPException):
         return exc
+    g.ncd_exception_type = type(exc).__name__
     logging.error(
         json.dumps(
             {
@@ -174,7 +179,7 @@ def _handle_uncaught_error(exc):
                 "severity": "HIGH",
                 "path": getattr(request, "path", ""),
                 "method": getattr(request, "method", ""),
-                "error": str(exc),
+                "error": "NCD save failed" if request.endpoint in {"api_update_instrument", "api_override_identifiers", "api_repair_identifiers", "api_generate"} else str(exc),
                 "type": type(exc).__name__,
             }
         )
@@ -299,16 +304,10 @@ def _sync_holder_contact_fields(record: dict) -> dict:
 
 
 def _post_edit_instrument_sync(instrument: dict) -> dict:
-    """Lightweight post-edit sync: beneficiary normalize, CRM enrich, global publish."""
-    inst = _sync_holder_contact_fields(
+    """Prepare the candidate record without publishing an unvalidated update."""
+    return _sync_holder_contact_fields(
         _resolve_beneficiary_fields(_apply_locked_pack_policy(instrument))
     )
-    if inst.get("isin"):
-        try:
-            _identifier_registry().publish_public("isin", inst["isin"], inst)
-        except Exception as ex:
-            print(f"[Registry] Global ISIN sync after edit failed: {ex}")
-    return inst
 
 
 def _finalize_instrument_sovereign_stack(
@@ -2821,6 +2820,11 @@ def _save_registry(instruments: list, *, allow_bulk: bool = False) -> None:
                 }
             )
 
+        for changed_id in changed_ids:
+            candidate = after_by_id.get(changed_id)
+            if candidate is not None:
+                invalidate_stale_evidence_mapping(candidate)
+
         if _pg_registry_enabled():
             from korenet_infrastructure.persistence import ncd_dashboard_store
 
@@ -2902,6 +2906,8 @@ def _save_registry(instruments: list, *, allow_bulk: bool = False) -> None:
             finally:
                 if os.path.exists(temp_path):
                     os.remove(temp_path)
+    except ProtectedAssetBoundaryViolation:
+        raise
     except Exception as _e:
         logging.error(
             json.dumps(
@@ -2929,6 +2935,7 @@ def _save_single_instrument_update(
     """Validate and atomically persist exactly one selected instrument."""
     ncd_id = str(target_before.get("ncd_id") or "")
     try:
+        mapping_invalidated = invalidate_stale_evidence_mapping(target_after)
         validation = validate_single_instrument_transition(
             before_registry,
             after_registry,
@@ -2936,6 +2943,7 @@ def _save_single_instrument_update(
             euroclear_verifier=require_verified_custody_registration,
             allow_identifier_change=allow_identifier_change,
         )
+        validation["evidenceMappingInvalidated"] = mapping_invalidated
         revision = _new_revision(target_before, operation, actor)
         if _pg_registry_enabled():
             from korenet_infrastructure.persistence import ncd_dashboard_store
@@ -4768,7 +4776,8 @@ function buildEditFormHtml(m) {
   html += '</div><div class="form-row">';
   html += _editInp('pof_issuer_lei', 'Issuer LEI', 'text', m);
   html += '<div></div></div></div>';
-  html += '<div class="form-section"><h3>Instrument Terms</h3><div class="form-row">';
+    html += '<div id="edit-evidence-mapping">' + renderEvidenceMapping(m) + '</div>';
+    html += '<div class="form-section"><h3>Instrument Terms</h3><div class="form-row">';
   html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Instrument Type</label>'
     + '<select id="edit-instrument_type" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
     + ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'].map(function(t) {
@@ -4955,6 +4964,75 @@ function collectEditIdentifierPayload() {
     cins_immutable: !!(document.getElementById('edit-cins_immutable') || {}).checked,
   };
 }
+function renderEvidenceMapping(instrument) {
+    var mapping = instrument.evidence_mapping || {};
+    var html = '<div class="form-section"><h3>Funding &amp; Settlement Mapping</h3><p>'
+        + escHtml(mapping.status || 'NOT MAPPED') + ' | ' + escHtml(mapping.verification_status || 'UNVERIFIED')
+        + ' | Version ' + escHtml(String(mapping.version || 0)) + '</p><div class="form-row">';
+    html += _editInp('connector_id', 'Provider Connector ID', 'text', mapping);
+    html += _editInp('provider_transaction_id', 'Provider Transaction ID', 'text', mapping);
+    html += _editInp('settlement_id', 'Settlement Record ID', 'text', mapping);
+    html += '</div><button type="button" class="btn" onclick="submitEvidenceMapping(&quot;propose&quot;)">Submit Mapping</button>';
+    if (mapping.status === 'PENDING_REVIEW') {
+        html += '<button type="button" class="btn" onclick="submitEvidenceMapping(&quot;approve&quot;)">Approve Mapping</button>';
+        html += '<button type="button" class="btn" onclick="submitEvidenceMapping(&quot;reject&quot;)">Reject Mapping</button>';
+    }
+    return html + '</div>';
+}
+async function submitEvidenceMapping(action) {
+    if (!_editingNcdId || !_editingInstrument) return;
+    var mapping = _editingInstrument.evidence_mapping || {};
+    if (action !== 'propose' && ['connector_id','provider_transaction_id','settlement_id'].some(function(field) {
+        return document.getElementById('edit-' + field).value.trim() !== mapping[field];
+    })) { alert('Source IDs have changed. Submit a new mapping proposal before review.'); return; }
+    var body = {action: action, expected_version: mapping.version || 0};
+    if (action === 'propose') {
+        ['connector_id','provider_transaction_id','settlement_id'].forEach(function(field) {
+            body[field] = document.getElementById('edit-' + field).value.trim();
+        });
+    } else if (!confirm(action.toUpperCase() + ' mapping version ' + body.expected_version + '? Provider verification remains outstanding.')) return;
+    var panel = document.getElementById('edit-evidence-mapping');
+    panel.querySelectorAll('button').forEach(function(button) { button.disabled = true; });
+    try {
+        var response = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId) + '/evidence-mapping', {
+            method: 'POST', headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}, body: JSON.stringify(body)
+        });
+        var result = await ncdSaveResponse(response);
+        if (!result.success) { alert(ncdSaveError(result)); return; }
+        _editingInstrument.evidence_mapping = result.mapping;
+        panel.innerHTML = renderEvidenceMapping(_editingInstrument);
+        loadRegistry();
+    } catch (error) {
+        alert('Mapping outcome could not be confirmed. Reload the record before retrying.');
+    } finally {
+        panel.querySelectorAll('button').forEach(function(button) { button.disabled = false; });
+    }
+}
+async function ncdSaveResponse(response) {
+    var correlationId = response.headers.get('X-Correlation-ID') || response.headers.get('X-Request-ID');
+    try {
+        var result = await response.json();
+        if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('Invalid response');
+        result.success = response.ok === true && result.success === true && result.status !== 'BLOCKED';
+        result.correlationId = result.correlationId || correlationId;
+        return result;
+    } catch (error) {
+        return {success: false, message: 'Save request returned HTTP ' + response.status + '. Reload the record or contact support.', correlationId: correlationId};
+    }
+}
+function ncdSaveError(result) {
+    var labels = {fundsEvidenceLinked: 'Funding Evidence', euroclearVerification: 'Euroclear Verification',
+        euroclearReferenceMatches: 'Euroclear Reference Match', cinsMatchesIsinCountry: 'CINS matching the ISIN country'};
+    var validation = result.validationResults || {};
+    var failedChecks = validation.failedChecks;
+    var missing = Array.isArray(result.missing) ? result.missing : Object.keys(labels).filter(function(key) {
+        return Array.isArray(failedChecks) ? failedChecks.includes(key) : validation[key] === false;
+    }).map(function(key) { return labels[key]; });
+    var message = typeof result.message === 'string' ? result.message : result.error;
+    return [typeof message === 'string' ? message : 'Save could not be completed. Please retry or contact support.',
+        missing.length ? 'Requirements: ' + missing.join(', ') : '',
+        result.correlationId ? 'Correlation ID: ' + result.correlationId : ''].filter(Boolean).join('; ');
+}
 function _editChecked(id) {
   var el = document.getElementById(id);
   return el ? !!el.checked : false;
@@ -5008,7 +5086,11 @@ async function saveInstrument() {
         if (!idVal) continue;
         var sResp = await fetch('/api/identifiers/search?q=' + encodeURIComponent(idVal)
           + '&type=' + idType + '&exclude_ncd_id=' + encodeURIComponent(_editingNcdId));
-        var sResult = await sResp.json();
+                var sResult = await ncdSaveResponse(sResp);
+                if (!sResult.success) {
+                    alert(ncdSaveError(sResult));
+                    return;
+                }
         if (sResult.success && sResult.found) {
           alert('Identifier conflict: ' + idType.toUpperCase() + ' ' + idVal + ' is already registered.');
           return;
@@ -5017,9 +5099,9 @@ async function saveInstrument() {
       var oResp = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId) + '/override-identifiers', {
         method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(idPayload)
       });
-      var oResult = await oResp.json();
+    var oResult = await ncdSaveResponse(oResp);
       if (!oResult.success) {
-        alert('Identifier override failed: ' + (oResult.error || 'Unknown error'));
+        alert(ncdSaveError(oResult));
         return;
       }
     }
@@ -5028,12 +5110,12 @@ async function saveInstrument() {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(data)
     });
-    var result = await resp.json();
+        var result = await ncdSaveResponse(resp);
     if (result.success) {
       closeEditModal();
       loadRegistry();
     } else {
-      alert('Save failed: ' + (result.error || 'Unknown error'));
+            alert(ncdSaveError(result));
     }
   } catch(err) {
     alert('Save failed: ' + err.message);
@@ -5387,12 +5469,12 @@ async function saveDeposit() {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(data)
     });
-    var result = await resp.json();
+        var result = await ncdSaveResponse(resp);
     if (result.success) {
       closeDepositModal();
       loadRegistry();
     } else {
-      alert('Update failed: ' + (result.error || 'Unknown error'));
+    alert(ncdSaveError(result));
     }
   } catch(err) {
     alert('Update failed: ' + err.message);
@@ -6686,6 +6768,13 @@ def api_update_instrument(ncd_id):
     data = request.get_json()
     if not isinstance(data, dict) or not data:
         return jsonify({"success": False, "error": "No data provided"}), 400
+    input_errors = save_input_errors(data)
+    if input_errors:
+        return jsonify({
+            "success": False, "message": "Validation failed",
+            "missing": list(input_errors.values()),
+            "validationResults": {field: False for field in input_errors},
+        }), 400
     try:
         if "amount" in data and Decimal(str(data["amount"])) <= 0:
             raise ValueError("amount must be greater than zero")
@@ -6870,7 +6959,7 @@ def api_update_instrument(ncd_id):
                             instrument = finalized
                             break
                 except Exception as ex:
-                    print(f"[Registry] Post-edit sync failed: {ex}")
+                    raise RuntimeError("Post-edit synchronization failed") from ex
                 try:
                     validation = _save_single_instrument_update(
                         before_registry,
@@ -6893,15 +6982,67 @@ def api_update_instrument(ncd_id):
                         ),
                         409,
                     )
+                warnings = []
+                if instrument.get("isin"):
+                    try:
+                        _identifier_registry().publish_public("isin", instrument["isin"], instrument)
+                    except Exception as exc:
+                        g.ncd_exception_type = type(exc).__name__
+                        warnings.append({
+                            "code": "NCD-SYNC-001",
+                            "message": "NCD saved, but identifier index synchronization failed. Do not repeat the save; contact support with the correlation ID.",
+                        })
                 _publish_event("INSTRUMENT_UPDATED", instrument)
                 return jsonify(
                     {
                         "success": True,
                         "instrument": instrument,
                         "validationResults": validation,
+                        "warnings": warnings,
                     }
                 )
     return jsonify({"success": False, "error": "Instrument not found"}), 404
+
+
+@app.route("/api/instruments/<ncd_id>/evidence-mapping", methods=["GET", "POST"])
+@require_role("admin", "superadmin", "ncd_admin")
+def api_evidence_mapping(ncd_id):
+    identity = getattr(g, "_auth_user", {}) or {}
+    subject = identity.get("sub")
+    tenant = identity.get("tenant")
+    if getattr(g, "_auth_method", "") != "m365" or not subject or tenant != "c44685be-fd01-4433-a3b6-c46d3e11b82c":
+        return jsonify({"success": False, "message": "A tenant-authenticated M365 human session is required for evidence mapping"}), 403
+    actor = _hashlib.sha256(f"{tenant}:{subject}".encode()).hexdigest()
+    if request.method == "POST" and request.headers.get("X-Requested-With") != "XMLHttpRequest":
+        return jsonify({"success": False, "message": "A same-site JSON mapping request is required"}), 403
+    if request.method == "POST" and request.headers.get("Origin") and request.headers["Origin"].rstrip("/") != request.host_url.rstrip("/"):
+        return jsonify({"success": False, "message": "Cross-origin mapping requests are not permitted"}), 403
+    body = request.get_json(silent=True) if request.method == "POST" else None
+    if request.method == "POST" and not isinstance(body, dict):
+        return jsonify({"success": False, "message": "A mapping object is required"}), 400
+    with _registry_lock:
+        before = _load_registry()
+        matches = [item for item in before if item.get("ncd_id") == ncd_id]
+        if len(matches) != 1:
+            return jsonify({"success": False, "message": "Exactly one instrument must match"}), 409
+        original = matches[0]
+        if request.method == "GET":
+            return jsonify({"success": True, "mapping": original.get("evidence_mapping"), "instrument_kore_id": original.get("instrument_kore_id"), "message": "Evidence mapping retrieved"})
+        try:
+            mapping = transition_evidence_mapping(original, body, actor, datetime.now(timezone.utc).isoformat())
+        except PermissionError as exc:
+            return jsonify({"success": False, "message": str(exc)}), 403
+        except ValueError as exc:
+            return jsonify({"success": False, "message": str(exc)}), 409
+        after = json.loads(json.dumps(before, default=str))
+        candidate = next(item for item in after if item.get("ncd_id") == ncd_id)
+        candidate["evidence_mapping"] = mapping
+        try:
+            _save_single_instrument_update(before, after, original, candidate,
+                operation="EVIDENCE_MAPPING_" + body["action"].upper(), actor=actor)
+        except ProtectedAssetBoundaryViolation as exc:
+            return jsonify({"success": False, "validationResults": exc.validation_results}), 409
+    return jsonify({"success": True, "mapping": mapping, "message": "Evidence mapping recorded; provider verification remains outstanding"})
 
 
 @app.route("/api/instruments/<ncd_id>/revisions")
@@ -7697,6 +7838,72 @@ def add_security_headers(response):
     response.headers["X-Request-ID"] = getattr(g, "request_id", "")
     if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+@app.after_request
+def normalize_ncd_save_response(response):
+    if request.endpoint not in {
+        "api_update_instrument", "api_override_identifiers", "api_repair_identifiers", "api_generate", "api_evidence_mapping"
+    } or request.method not in {"PUT", "POST", "GET"}:
+        return response
+    correlation_id = getattr(g, "request_id", None) or "NCD-" + uuid.uuid4().hex
+    response.headers["X-Correlation-ID"] = correlation_id
+    payload = response.get_json(silent=True)
+    if not isinstance(payload, dict) and response.status_code < 400:
+        return response
+    payload = payload if isinstance(payload, dict) else {}
+    failed = response.status_code >= 400 or payload.get("success") is False or payload.get("status") == "BLOCKED"
+    if failed:
+        payload = save_failure_contract(payload, correlation_id, response.status_code)
+        event_type = "NCD.SaveFailed" if response.status_code >= 500 else "NCD.ValidationFailed"
+    else:
+        payload.update(status="SUCCESS", correlationId=correlation_id)
+        payload.setdefault("message", "NCD saved successfully")
+        event_type = "NCD.Saved"
+        if request.endpoint == "api_evidence_mapping":
+            event_type = "NCD.EvidenceMappingRead" if request.method == "GET" else "NCD.EvidenceMappingRecorded"
+    submitted = request.get_json(silent=True)
+    submitted = submitted if isinstance(submitted, dict) else {}
+    event = {
+        "eventType": event_type,
+        "correlationId": correlation_id,
+        "causationId": correlation_id,
+        "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+        "timestampUtc": datetime.now(timezone.utc).isoformat(),
+        "source": "ncd-portal",
+        "severity": "HIGH" if failed else "INFO",
+        "ncd_id": (request.view_args or {}).get("ncd_id"),
+        "actorHash": _hashlib.sha256(_authenticated_actor().encode()).hexdigest(),
+        "payload": {key: "[REDACTED]" for key in submitted},
+        "validationResults": payload.get("validationResults", {}),
+        "status": payload["status"],
+        "httpStatus": response.status_code,
+        "exceptionType": getattr(g, "ncd_exception_type", None),
+    }
+    logging.log(logging.ERROR if failed else logging.INFO, json.dumps(event, default=str))
+    _audit_log(event_type, event["actorHash"], event)
+    _publish_event(event_type, event)
+    sync_failed = any(item.get("code") == "NCD-SYNC-001" for item in payload.get("warnings", []) if isinstance(item, dict))
+    if sync_failed:
+        sync_event = {**event, "eventType": "NCD.SyncFailed", "severity": "HIGH"}
+        logging.error(json.dumps(sync_event, default=str))
+        _audit_log("NCD.SyncFailed", event["actorHash"], sync_event)
+        _publish_event("NCD.SyncFailed", sync_event)
+    if failed or sync_failed:
+        observer = globals().get("_obs")
+        if observer is not None:
+            observer.logger.error(
+                "Identifier index synchronization failed after save" if sync_failed else payload["message"],
+                operation="NCD.SyncFailed" if sync_failed else event_type,
+                category="infrastructure" if sync_failed or response.status_code >= 500 else "compliance",
+                correlationId=correlation_id, causationId=correlation_id,
+                tenantId=event["tenantId"], ncd_id=event["ncd_id"],
+            )
+        else:
+            logging.error(json.dumps({**event, "eventType": "NCD.ErrorRoutingUnavailable"}))
+    response.set_data(json.dumps(payload, default=str))
+    response.content_type = "application/json"
     return response
 
 
