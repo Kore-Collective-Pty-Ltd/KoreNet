@@ -1,6 +1,9 @@
+import { EventEmitter } from 'node:events';
+import { describe, expect, jest, test } from '@jest/globals';
 import {
   CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
   dispatchPortalDeploymentRolloutRunbook,
+  dispatchPortalDeploymentRolloutRunbookAsync,
   KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
   KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID,
   type PortalDeploymentHttpRunner,
@@ -16,6 +19,52 @@ type Case = {
   rollbackImage: string;
   verificationUrls: string[];
 };
+
+test('worker dispatch leaves the event loop responsive and preserves validation failures', async () => {
+  let timerRan = false;
+  const timer = setTimeout(() => { timerRan = true; }, 0);
+  try {
+    const result = await dispatchPortalDeploymentRolloutRunbookAsync('worker-test', 'UNKNOWN', {});
+    expect(timerRan).toBe(true);
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toBe('runbookId is not permitted');
+  } finally {
+    clearTimeout(timer);
+  }
+});
+
+test('worker dispatch rejects invalid CRM parameters before any command', async () => {
+  const result = await dispatchPortalDeploymentRolloutRunbookAsync('worker-test', CRM_PORTAL_ROLLOUT_RUNBOOK_ID, {});
+  expect(result.status).toBe('FAILED');
+  expect(result.stderrTail).toBe('executionIntentObject must be a separate object');
+});
+
+test('worker creation failure returns a failed result without retry', async () => {
+  const result = await dispatchPortalDeploymentRolloutRunbookAsync('worker-test', CRM_PORTAL_ROLLOUT_RUNBOOK_ID, {
+    unsupported: () => undefined,
+  });
+  expect(result.status).toBe('FAILED');
+  expect(result.stderrTail).toContain('rollout worker could not start');
+});
+
+test('worker process failure reports an unknown mutation outcome without retry', async () => {
+  const workerThreads = jest.requireActual<typeof import('node:worker_threads')>('node:worker_threads');
+  const worker = new EventEmitter();
+  const constructor = jest.spyOn(workerThreads, 'Worker').mockImplementation(
+    () => worker as import('node:worker_threads').Worker,
+  );
+  try {
+    const pending = dispatchPortalDeploymentRolloutRunbookAsync('worker-test', 'UNKNOWN', {});
+    worker.emit('error', new Error('worker failure'));
+    worker.emit('exit', 1);
+    const result = await pending;
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toContain('mutation outcome requires inspection; no automatic retry');
+    expect(constructor).toHaveBeenCalledTimes(1);
+  } finally {
+    constructor.mockRestore();
+  }
+});
 
 const KCM2_REVIEWED_SOURCE = 'ba486e7fcb551e65f6822b15a54b791f8a081724';
 const KCM2_REVIEWED_IMAGE = 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:5228c6ec7c0c1b896424023c6cfcae86a4a07f80c5331a6d0a43ff5c1cf5fb76';

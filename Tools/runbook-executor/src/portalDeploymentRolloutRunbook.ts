@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 
 export const KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID = 'RB-KCM2-CARDPORTAL-ROLLOUT-001';
 export const KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID = 'RB-KORETRADEX-PLATFORM-ROLLOUT-001';
@@ -535,4 +536,48 @@ export function dispatchPortalDeploymentRolloutRunbook(
   }
 
   return completed(correlationId, 'APPLIED', targetImage, publicCheck.detail);
+}
+
+export function dispatchPortalDeploymentRolloutRunbookAsync(
+  correlationId: string,
+  runbookId: string,
+  parameters: Record<string, unknown>,
+): Promise<PortalDeploymentRolloutResult> {
+  return new Promise((resolve) => {
+    let result: PortalDeploymentRolloutResult | undefined;
+    let workerError: string | undefined;
+    let worker: Worker;
+    try {
+      worker = new Worker(__filename, {
+        workerData: { task: 'portal-deployment-rollout', correlationId, runbookId, parameters },
+        ...(__filename.endsWith('.ts')
+          ? { execArgv: ['-r', require.resolve('ts-node/register/transpile-only')] }
+          : {}),
+      });
+    } catch (error: unknown) {
+      resolve(failed(correlationId, `rollout worker could not start: ${error instanceof Error ? error.message : String(error)}`));
+      return;
+    }
+    worker.once('message', (message: PortalDeploymentRolloutResult) => { result = message; });
+    worker.once('error', (error) => { workerError = error.message; });
+    worker.once('exit', (code) => {
+      if (code === 0 && result && !workerError) {
+        resolve(result);
+        return;
+      }
+      resolve(failed(
+        correlationId,
+        `rollout worker failed; mutation outcome requires inspection; no automatic retry: ${workerError ?? `exit=${code}, result=${result ? 'received' : 'missing'}`}`,
+      ));
+    });
+  });
+}
+
+if (!isMainThread && workerData?.task === 'portal-deployment-rollout') {
+  const result = dispatchPortalDeploymentRolloutRunbook(
+    workerData.correlationId,
+    workerData.runbookId,
+    workerData.parameters,
+  );
+  parentPort?.postMessage(result);
 }
