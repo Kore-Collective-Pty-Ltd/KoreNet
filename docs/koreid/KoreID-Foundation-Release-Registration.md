@@ -151,3 +151,39 @@ Read-only cluster checks found the existing executor rollout stable but no PVC n
 running pods use. Verify and preserve their evidence through the approved storage
 procedure before any executor rollout. No live evidence, migrations or workloads
 were modified by this work.
+
+## Merged Verification and Local Image (2026-09-12)
+
+PR #7261 merged as `44a319237f69c71b8dc7e101a10285bd76a0ae1e`.
+[Verification run 34661477896](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/34661477896)
+completed successfully on that exact commit: 33 .NET tests (zero skipped),
+56 executor tests plus typecheck, and 46 Python tests with real PostgreSQL
+migration and snapshot coverage (zero skipped). CI uploaded TRX/JUnit evidence
+and removed its isolated database. This supersedes the earlier pending CI status.
+
+The full executor image also built locally from that commit. Only committed
+Dockerfile COPY sources were exported, then the canonical Python stager and
+context validator ran successfully with `missing_copy_sources=0`. Local image ID:
+`sha256:674d9c505dc6302c8da393d1e9ef4dbd0a402bc039e8297689c3572f7ebd6a5f`.
+This is a local image identity, not an ACR manifest digest or release receipt.
+
+The image ran as `mcpuser` with networking disabled, a read-only root filesystem,
+all capabilities dropped and no-new-privileges. The compiled adapter resolved
+`/app/Scripts/migrations/koreid_foundation_runtime.py`; the runtime returned a
+matching `PLANNED`, `executed:false` receipt and verified both migration hashes.
+Both packaged backup clients reported PostgreSQL 16.15. No registry publication,
+production TLS/database verification, SBOM policy verdict or deployment is claimed.
+This successful bounded build supersedes the earlier full-export packaging failure.
+
+Read-only inspection confirmed `sovereign-evidence` is an `emptyDir` mounted at
+`/var/lib/runbook-executor/evidence` on `akskoreneet`, namespace `korenet-copilot`,
+deployment `mcp-runbook-executor`. It reported two ready replicas and image
+`korenetsacr.azurecr.io/mcp/runbook-executor@sha256:5d37d13082e0792eae38d6e06ec36dd489fe07e0023e6f91a533cd2d49a9fac1`.
+No inference is made about evidence contents. Before replacing any pod, an
+authorized human must preserve and independently verify durable exports from
+every current pod following the [storage procedure](../../deploy/k8s/mcp-runbook-executor/README.md).
+The missing verified export is a rollout blocker; no production change was made.
+
+EventBus and Teams acknowledged the blocker alert with correlation/causation ID
+`3e50806e-5208-4a81-8cda-831bcf2a9a05` on 2026-09-12. Approval, durable storage,
+registry publication, migration, rollout and the broader product gates remain open.
