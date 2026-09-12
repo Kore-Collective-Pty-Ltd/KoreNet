@@ -51,10 +51,18 @@ spec:
         - name: african-ai-sidecar
           image: korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.4
           imagePullPolicy: IfNotPresent
+          command: ["gunicorn"]
+          args: ["--bind", "0.0.0.0:8090", "--workers", "2", "--timeout", "60", "--access-logfile", "-", "app:app"]
           ports:
             - name: african-ai
               containerPort: 8090
               protocol: TCP
+          readinessProbe:
+            tcpSocket:
+              port: african-ai
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
           env:
             - name: AFRICAN_AI_TIER
               value: sovereign_apex
