@@ -5,13 +5,15 @@ import { hashApprovalEnvelope } from './approvalProvenance';
 import { EventEmitter } from 'node:events';
 import { PassThrough, Writable } from 'node:stream';
 import { spawn } from 'node:child_process';
-import { dispatchKoreIdFoundationMigration } from './koreIdFoundationMigrationRunbook';
+import { dispatchKoreIdFoundationMigration, resolveKoreIdMigrationRuntime } from './koreIdFoundationMigrationRunbook';
 import { checkPnrPreflight } from './pnrPreflight';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 jest.mock('node:child_process', () => ({ spawn: jest.fn() }));
 jest.mock('./pnrPreflight', () => ({ checkPnrPreflight: jest.fn(), loadPreflightConfigFromEnv: jest.fn(() => ({})) }));
+
+afterEach(() => jest.restoreAllMocks());
 
 function fixture() {
   const correlationId = '4ae8e79d-cf28-443a-a7c6-180fb259d49d';
@@ -68,6 +70,7 @@ test('strict plan rejects numeric booleans and extra parameters', () => {
 });
 
 function subprocess(context: ReturnType<typeof fixture>, mutate: (receipt: Record<string, unknown>) => void = () => {}, handshakeCount = 2) {
+  jest.spyOn(process, 'cwd').mockReturnValue(resolve(__dirname, '../../..'));
   const child = Object.assign(new EventEmitter(), {
     stdout: new PassThrough(), stderr: new PassThrough(),
     stdin: new Writable(), kill: jest.fn(),
@@ -187,4 +190,11 @@ test('both executor packaging paths include the runtime and fixed migration file
   const registry = readFileSync(resolve(root, 'Tools/runbook-executor/src/index.ts'), 'utf8');
   expect(registry).toContain('envelope: approvalEnvelope, approval: approvalDecision');
   expect(registry).toContain("executionPath: 'executor-python-handshake'");
+});
+
+test('runtime resolves from the packaged working directory rather than the source layout', () => {
+  const root = resolve('/app');
+  const expected = resolve(root, 'Scripts/migrations/koreid_foundation_runtime.py');
+  expect(resolveKoreIdMigrationRuntime(root, path => path === expected)).toBe(expected);
+  expect(() => resolveKoreIdMigrationRuntime(root, () => false)).toThrow(/runtime/);
 });
