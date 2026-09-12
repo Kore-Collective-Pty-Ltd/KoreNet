@@ -80,6 +80,7 @@ from identifier_registry import (  # noqa: E402
 from ncd_update_guard import (  # noqa: E402
     ProtectedAssetBoundaryViolation,
     identifiers_are_valid,
+    save_failure_contract,
     validate_instrument_registration,
     validate_single_instrument_transition,
 )
@@ -167,6 +168,7 @@ def _handle_uncaught_error(exc):
 
     if isinstance(exc, HTTPException):
         return exc
+    g.ncd_exception_type = type(exc).__name__
     logging.error(
         json.dumps(
             {
@@ -5045,7 +5047,10 @@ async function saveInstrument() {
       closeEditModal();
       loadRegistry();
     } else {
-      alert('Save failed: ' + (result.error || 'Unknown error'));
+            var missing = result.missing || Object.keys(result.validationResults || {}).filter(function(key) { return result.validationResults[key] === false; });
+            alert([result.message || result.error || 'Save could not be completed. Please retry or contact support.',
+                missing.length ? 'Requirements: ' + missing.join(', ') : '',
+                result.correlationId ? 'Correlation ID: ' + result.correlationId : ''].filter(Boolean).join('; '));
     }
   } catch(err) {
     alert('Save failed: ' + err.message);
@@ -6882,7 +6887,7 @@ def api_update_instrument(ncd_id):
                             instrument = finalized
                             break
                 except Exception as ex:
-                    print(f"[Registry] Post-edit sync failed: {ex}")
+                    raise RuntimeError("Post-edit synchronization failed") from ex
                 try:
                     validation = _save_single_instrument_update(
                         before_registry,
@@ -7709,6 +7714,51 @@ def add_security_headers(response):
     response.headers["X-Request-ID"] = getattr(g, "request_id", "")
     if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+@app.after_request
+def normalize_ncd_save_response(response):
+    if request.endpoint not in {
+        "api_update_instrument", "api_override_identifiers", "api_repair_identifiers"
+    } or request.method not in {"PUT", "POST"}:
+        return response
+    correlation_id = getattr(g, "request_id", None) or "NCD-" + uuid.uuid4().hex
+    response.headers["X-Correlation-ID"] = correlation_id
+    payload = response.get_json(silent=True)
+    if not isinstance(payload, dict) and response.status_code < 400:
+        return response
+    payload = payload if isinstance(payload, dict) else {}
+    failed = response.status_code >= 400 or payload.get("success") is False or payload.get("status") == "BLOCKED"
+    if failed:
+        payload = save_failure_contract(payload, correlation_id, response.status_code)
+        event_type = "NCD.SaveFailed" if response.status_code >= 500 else "NCD.ValidationFailed"
+    else:
+        payload.update(status="SUCCESS", message="NCD saved successfully", correlationId=correlation_id)
+        event_type = "NCD.Saved"
+    submitted = request.get_json(silent=True)
+    submitted = submitted if isinstance(submitted, dict) else {}
+    event = {
+        "eventType": event_type,
+        "correlationId": correlation_id,
+        "causationId": correlation_id,
+        "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+        "timestampUtc": datetime.now(timezone.utc).isoformat(),
+        "source": "ncd-portal",
+        "severity": "HIGH" if failed else "INFO",
+        "ncd_id": (request.view_args or {}).get("ncd_id"),
+        "actorHash": _hashlib.sha256(_authenticated_actor().encode()).hexdigest(),
+        "payload": {key: "[REDACTED]" for key in submitted},
+        "validationResults": payload.get("validationResults", {}),
+        "status": payload["status"],
+        "httpStatus": response.status_code,
+        "exceptionType": getattr(g, "ncd_exception_type", None),
+    }
+    logging.log(logging.ERROR if failed else logging.INFO, json.dumps(event, default=str))
+    _audit_log(event_type, event["actorHash"], event)
+    _publish_event(event_type, event)
+    response.set_data(json.dumps(payload, default=str))
+    response.content_type = "application/json"
     return response
 
 
