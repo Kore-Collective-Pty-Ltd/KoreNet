@@ -2987,6 +2987,13 @@ def _admin_request_list():
         return _admin_request_failure("request_listing_unavailable", str(uuid.uuid4()))
 
 
+def _admin_reference_lookup(workflow_key, field_key, query):
+    try:
+        return jsonify(run_async(_admin_request_store.lookup(workflow_key, field_key, query)))
+    except Exception:
+        return _admin_request_failure("reference_lookup_unavailable", str(uuid.uuid4()))
+
+
 def _admin_request_detail(request_id):
     try:
         result = run_async(_admin_request_store.detail(request_id))
@@ -3040,7 +3047,7 @@ def _admin_insurance_assessment(request_id, actor):
 
 register_operational_forms(app, _admin_request_submit, _admin_request_list,
                            _admin_request_detail, _admin_request_notify, _admin_banking_review,
-                           _admin_insurance_assessment)
+                           _admin_insurance_assessment, _admin_reference_lookup)
 
 
 def _case_get(cid):
