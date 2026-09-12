@@ -17,6 +17,17 @@ metadata:
   updated: "2026-07-13"
 
 exemptions:
+  - file: .github/workflows/deploy-ncd-portal.yml
+    job: build-only
+    reason: >-
+      Operator-approved 2026-09-13: use a GitHub-hosted ubuntu-24.04 runner
+      for the NCD build-only job while self-hosted capacity is unavailable.
+      Source checkout and OIDC authentication run on the hosted runner;
+      the image build runs in ACR Tasks. Existing source-SHA and build-only
+      confirmation checks, production environment and permissions remain
+      unchanged. No AKS deployment, signing or financial execution is added.
+      This exception is limited to this job, not the fleet runner policy.
+
   - file: .github/workflows/codeql.yml
     job: analyze
     reason: >-
