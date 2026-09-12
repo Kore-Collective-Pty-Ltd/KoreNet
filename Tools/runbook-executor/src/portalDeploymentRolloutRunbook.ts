@@ -147,6 +147,8 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
     },
     podSelector: 'app=crm-portal',
     verificationUrls: ['https://crm.korenet.cloud/health'],
+    verificationAttempts: 5,
+    verificationDelayMs: 5_000,
     verify: (responses) => {
       const health = parseJsonObject(
         'health',
