@@ -177,7 +177,15 @@ const adminForms = (() => {
       }
       input.value = transfer[key] || '';
       input.addEventListener('input', () => { transfer[key] = input.value; dirty = true; status('Transfer draft modified - not submitted'); });
-      label.append(input); grid.append(label);
+      if (key === 'SourceAccount' || key === 'Destination') {
+        const control = document.createElement('div'); control.className = 'op-id-control';
+        const lookup = document.createElement('button'); lookup.type = 'button'; lookup.className = 'topbar-btn';
+        lookup.title = 'Find ' + title(key).toLowerCase(); lookup.setAttribute('aria-label', lookup.title);
+        const icon = document.createElement('i'); icon.className = 'fa-solid fa-magnifying-glass'; icon.setAttribute('aria-hidden', 'true'); lookup.append(icon);
+        lookup.addEventListener('click', () => operationalForms.openLookup({key:key === 'SourceAccount' ? 'sourceAccountId' : 'destinationId', label:title(key), kind:'uuid'}, input, {}, 'transfer'));
+        control.append(input, lookup); label.append(control);
+      } else label.append(input);
+      grid.append(label);
     });
     document.getElementById('af-transfer').addEventListener('submit', event => {
       event.preventDefault();
