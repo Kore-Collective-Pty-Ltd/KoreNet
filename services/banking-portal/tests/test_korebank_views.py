@@ -164,6 +164,82 @@ def test_authenticated_dashboard_uses_new_workspace_shell(portal) -> None:
     assert b"position:fixed;left:0" not in response.data
 
 
+@pytest.mark.parametrize(
+    "page,endpoint,key",
+    [
+        ("/", "/api/banking/accounts", "accounts"),
+        ("/", "/api/payment-rails", "rails"),
+        ("/", "/api/banking/transactions", "transactions"),
+        ("/", "/api/banking/fx/rates", "rates"),
+        ("/transactions", "/api/banking/transactions", "transactions"),
+    ],
+)
+@pytest.mark.parametrize("invalid", ["missing", "null", "object", "row", "failed"])
+def test_pages_reject_missing_banking_collections(portal, monkeypatch, page, endpoint, key, invalid):
+    module, fake_api = portal
+    original_get = fake_api.get
+    responses = {
+        "missing": {},
+        "null": {key: None, "items": []},
+        "object": {key: {}},
+        "row": {key: [None]},
+        "failed": {"success": False, key: []},
+    }
+    incidents = []
+    monkeypatch.setattr(module, "route_incident", lambda **kwargs: incidents.append(kwargs))
+
+    def get(path, **kwargs):
+        return responses[invalid] if path == endpoint else original_get(path, **kwargs)
+
+    monkeypatch.setattr(fake_api, "get", get)
+    response = module.app.test_client().get(page, headers=_auth_headers(module))
+
+    assert response.status_code == 502
+    assert b"No recent transactions." not in response.data
+    assert b"No transactions returned from the backend." not in response.data
+    assert len(incidents) == 1
+    assert incidents[0]["event_type"] == "banking.backend.error"
+    assert incidents[0]["correlation_id"]
+
+
+@pytest.mark.parametrize("page", ["/", "/transactions"])
+@pytest.mark.parametrize("key", ["transactions", "items"])
+def test_pages_preserve_explicit_empty_transactions(portal, monkeypatch, page, key):
+    module, fake_api = portal
+    original_get = fake_api.get
+
+    def get(path, **kwargs):
+        if path == "/api/banking/transactions":
+            return {key: []}
+        return original_get(path, **kwargs)
+
+    monkeypatch.setattr(fake_api, "get", get)
+    response = module.app.test_client().get(page, headers=_auth_headers(module))
+    assert response.status_code == 200
+    expected = b"No recent transactions." if page == "/" else b"No transactions returned from the backend."
+    assert expected in response.data
+
+
+@pytest.mark.parametrize("page", ["/", "/transactions"])
+def test_pages_preserve_transaction_backend_failure(portal, monkeypatch, page):
+    module, fake_api = portal
+    original_get = fake_api.get
+    incidents = []
+    monkeypatch.setattr(module, "route_incident", lambda **kwargs: incidents.append(kwargs))
+
+    def get(path, **kwargs):
+        if path == "/api/banking/transactions":
+            raise module.KoreNetAPIError("Customer ledger unavailable", status_code=503)
+        return original_get(path, **kwargs)
+
+    monkeypatch.setattr(fake_api, "get", get)
+    response = module.app.test_client().get(page, headers=_auth_headers(module))
+    assert response.status_code == 503
+    assert b"No recent transactions." not in response.data
+    assert b"No transactions returned from the backend." not in response.data
+    assert len(incidents) == 1
+
+
 def test_authenticated_platform_handoff_routes_are_registered(portal) -> None:
     module, _ = portal
     client = module.app.test_client()
