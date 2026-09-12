@@ -148,6 +148,8 @@ COPY config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml ./config/runbooks/RB-FNB-EDGE-D
 FROM scratch AS runtime-payload-3
 COPY config/runbooks/RB-INWARD-CONFIRMATION-INGESTOR-ROLLOUT-001.yaml /payload/config/runbooks/RB-INWARD-CONFIRMATION-INGESTOR-ROLLOUT-001.yaml
 WORKDIR /payload
+COPY config/runbooks/rb-ncd-sidecar-port-repair-001.yaml ./config/runbooks/rb-ncd-sidecar-port-repair-001.yaml
+COPY config/runbooks/rb-ncd-portal-statefulset-rollout-001.yaml ./config/runbooks/rb-ncd-portal-statefulset-rollout-001.yaml
 COPY Scripts/operations/export_executor_evidence.py ./Scripts/operations/export_executor_evidence.py
 COPY Scripts/rb_pipeline_treasury_init_001.py Scripts/rb_vault_attribute_confirmed_credit_001.py ./Scripts/
 COPY config/treasury/treasury-accounts-global.yaml config/treasury/pipeline-project-treasury.proposal.yaml ./config/treasury/
@@ -330,6 +332,13 @@ COPY deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_r
 COPY --from=runtime-payload /payload/ ./
 COPY --from=runtime-payload-2 /payload/ ./
 COPY --from=runtime-payload-3 /payload/ ./
+
+RUN test -s dist/index.js \
+  && test -s dist/ncdSidecarRepairRunbook.js \
+  && test -s dist/ncdPortalRolloutRunbook.js \
+  && test -s config/runbooks/rb-ncd-sidecar-port-repair-001.yaml \
+  && test -s config/runbooks/rb-ncd-portal-statefulset-rollout-001.yaml \
+  && node -e "const assert = require('node:assert/strict'); const repair = require('./dist/ncdSidecarRepairRunbook'); const rollout = require('./dist/ncdPortalRolloutRunbook'); assert.equal(repair.NCD_SIDECAR_REPAIR_RUNBOOK_ID, 'RB-NCD-SIDECAR-PORT-REPAIR-001'); assert.equal(typeof repair.dispatchNcdSidecarRepairRunbook, 'function'); assert.equal(rollout.NCD_PORTAL_ROLLOUT_RUNBOOK_ID, 'RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001'); assert.equal(typeof rollout.dispatchNcdPortalRolloutRunbook, 'function');"
 
 USER mcpuser
 

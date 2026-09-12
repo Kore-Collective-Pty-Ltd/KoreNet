@@ -1,4 +1,4 @@
-import { dispatchNcdSidecarRepairRunbook, NCD_SIDECAR_REPAIR_RUNBOOK_ID as runbookId } from './ncdSidecarRepairRunbook';
+import { dispatchNcdSidecarRepairRunbook, ncdSidecarConnectionArgs, NCD_SIDECAR_REPAIR_RUNBOOK_ID as runbookId } from './ncdSidecarRepairRunbook';
 import type { NcdPortalKubectlRunner } from './ncdPortalRolloutRunbook';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -51,6 +51,28 @@ function fixture(failure: 'none' | 'rollout' | 'concurrent' | 'apply' = 'none') 
   };
   return { document, original, runner, calls };
 }
+test('uses the named context locally and isolated service-account configuration in the executor', () => {
+  expect(ncdSidecarConnectionArgs({}, () => { throw new Error('must not read'); })).toEqual(['--context', 'akskoreneet']);
+  expect(ncdSidecarConnectionArgs({ KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443', KUBECONFIG: '/untrusted/config' }, () => 'korenet-copilot\n')).toEqual(['--kubeconfig=/dev/null']);
+  expect(() => ncdSidecarConnectionArgs({ KUBERNETES_SERVICE_HOST: '10.0.0.1' }, () => 'korenet-copilot')).toThrow();
+  expect(() => ncdSidecarConnectionArgs({ KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443' }, () => 'other')).toThrow();
+});
+
+test.each([
+  ['error: context "akskoreneet" does not exist; private token', 'KUBE_CONTEXT_MISSING'],
+  ['Error from server (Forbidden): private identity', 'KUBE_ACCESS_DENIED'],
+  ['Unauthorized private token', 'KUBE_AUTHENTICATION_FAILED'],
+  ['Unable to connect to the server: private endpoint', 'KUBE_CONNECTION_FAILED'],
+  ['private diagnostic', 'KUBE_COMMAND_FAILED'],
+])('returns a safe command failure classification', (stderr, code) => {
+  const result = dispatchNcdSidecarRepairRunbook(correlationId, confirmation, runbookId, parameters,
+    () => ({ status: 1, stdout: '', stderr }));
+  expect(result.status).toBe('FAILED');
+  expect(result.stderrTail).toContain(code);
+  expect(result.stderrTail).toContain('no mutation attempted');
+  expect(JSON.stringify(result)).not.toContain('private');
+});
+
 test('defaults to server dry-run without mutation', () => {
   const state = fixture();
   const result = dispatchNcdSidecarRepairRunbook(correlationId, confirmation, runbookId, parameters, state.runner);
@@ -164,7 +186,21 @@ test('registers through existing gated dispatch, build packaging and scoped RBAC
   expect(dispatch).toContain('dispatchNcdSidecarRepairRunbook(corrId, confirmationPhrase, runbookId, parameters)');
   expect(dispatch).toContain("'korenet-infrastructure-errors'");
   expect(dispatch).toContain("event: 'RUNBOOK_EXECUTION_FAILED'");
+  expect(dispatch).toContain('${dispatched.stderrTail}');
   expect(readFileSync(resolve(root, 'Tools/runbook-executor/Dockerfile'), 'utf8')).toContain('COPY Tools/runbook-executor/src/ ./src/');
+  const dockerfile = readFileSync(resolve(root, 'Tools/runbook-executor/Dockerfile'), 'utf8');
+  const stager = readFileSync(resolve(root, 'Scripts/deploy/stage-runbook-executor-context.ps1'), 'utf8');
+  for (const contract of ['rb-ncd-sidecar-port-repair-001.yaml', 'rb-ncd-portal-statefulset-rollout-001.yaml']) {
+    expect(dockerfile).toContain(`COPY config/runbooks/${contract} ./config/runbooks/${contract}`);
+    expect(stager).toContain(`Copy-RepoPath "config/runbooks/${contract}"`);
+    expect(dockerfile).toContain(`test -s config/runbooks/${contract}`);
+  }
+  expect(stager).toContain('Copy-RepoPath "Tools/runbook-executor/src" -Recurse');
+  expect(dockerfile).toContain('COPY --from=builder /app/dist ./dist');
+  expect(dockerfile).toContain('test -s dist/ncdSidecarRepairRunbook.js');
+  expect(dockerfile).toContain('test -s dist/ncdPortalRolloutRunbook.js');
+  expect(dockerfile).toContain("require('./dist/ncdSidecarRepairRunbook')");
+  expect(dockerfile).toContain("require('./dist/ncdPortalRolloutRunbook')");
   const rbac = readFileSync(resolve(root, 'deploy/k8s/mcp-runbook-executor/rbac-omegafinal-product-fabric-consumers.yaml'), 'utf8');
   expect(rbac).toContain('resourceNames: ["ncd-portal"]');
   expect(rbac).toContain('verbs: ["get", "patch", "watch"]');
