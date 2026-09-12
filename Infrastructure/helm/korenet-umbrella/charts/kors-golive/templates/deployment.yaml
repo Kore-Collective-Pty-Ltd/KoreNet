@@ -23,7 +23,14 @@ spec:
       containers:
         - name: {{ .Chart.Name }}
           {{- $reservedEnv := dict "SERVICEBUS_CONNECTION_STRING" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__ServiceBus" true "JWT__SecretKey" true "DATABASE_CONNECTION_STRING" true "ConnectionStrings__FabricDb" true "ENCRYPTION_KEY" true "HMAC_KEY" true "AZURE_TENANT_ID" true "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "MicrosoftGraph__TenantId" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true }}
+          {{- if .Values.image.digest }}
+          {{- if not (regexMatch "^sha256:[a-f0-9]{64}$" .Values.image.digest) }}
+          {{- fail "kors-golive.image.digest must be a lowercase SHA-256 digest" }}
+          {{- end }}
+          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
+          {{- else }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          {{- end }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
