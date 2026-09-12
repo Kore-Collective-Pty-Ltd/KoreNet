@@ -127,3 +127,27 @@ Registration changes remain subject to PR review and the existing approval envel
 nonce, confirmation and PNR controls. No approvals were minted and no live runbook
 was invoked during this verification. Consumer integration and release gates above
 remain open; these tests do not establish full-platform completion.
+
+## Packaging Follow-Up
+
+The compiled adapter now resolves the Python runtime from `REPO_ROOT` or its
+working directory (`/app` in the executor image), rather than assuming the source
+tree's directory depth. Missing runtime files fail before spawning a subprocess.
+The regression suite passes 56 executor tests and typecheck. Both Python database
+suites ran together with actual PostgreSQL backup clients: 46 passed, zero skipped.
+
+The foundation verification workflow now runs the executor protocol checks and both
+real PostgreSQL Python suites, requires the expected integration tests without skips,
+and uploads their JUnit results alongside the .NET evidence. This is test-only CI,
+not image publication or production deployment.
+
+A local full-image staging attempt could not complete: the review snapshot omitted
+tracked packaging inputs, and a full committed-source export exhausted temporary
+disk space. The temporary archive/extraction and test container were removed, and
+disk headroom was recovered. No successful full-image build is claimed.
+
+Read-only cluster checks found the existing executor rollout stable but no PVC named
+`runbook-executor-evidence` in `korenet-copilot`. This does not prove which volume the
+running pods use. Verify and preserve their evidence through the approved storage
+procedure before any executor rollout. No live evidence, migrations or workloads
+were modified by this work.
