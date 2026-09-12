@@ -64,6 +64,54 @@ class ProtectedAssetBoundaryViolation(ValueError):
         return "Protected Asset Boundary Violation"
 
 
+def save_failure_contract(payload: dict[str, Any], correlation_id: str, status_code: int) -> dict[str, Any]:
+    labels = {
+        "isinValid": "Valid ISIN",
+        "cusipValid": "Valid CUSIP",
+        "cusipMatchesIsin": "CUSIP matching the ISIN",
+        "cinsValid": "Valid CINS",
+        "cinsMatchesIsinCountry": "CINS matching the ISIN country",
+        "euroclearStateConsistent": "Consistent Euroclear registration and reference",
+        "euroclearVerification": "Euroclear Verification",
+        "euroclearReferenceMatches": "Euroclear Reference Match",
+        "fundsEvidenceLinked": "Funding Evidence",
+        "targetRecordSelected": "Exactly one selected instrument",
+        "singleRecordMatch": "Exactly one matching instrument",
+        "identityPreserved": "Preserved instrument identity",
+    }
+    validation = payload.get("validationResults")
+    validation = validation if isinstance(validation, dict) else {}
+    failed_checks = validation.get("failedChecks")
+    missing = [
+        label for key, label in labels.items()
+        if (key in failed_checks if isinstance(failed_checks, list) else validation.get(key) is False)
+    ]
+    if validation.get("crossRecordImpactDetected") is True:
+        missing.append("Update limited to the selected instrument")
+    if "affectedRecordCount" in validation and validation["affectedRecordCount"] != 1:
+        missing.append("Exactly one changed instrument")
+    supplied_missing = payload.get("missing")
+    if isinstance(supplied_missing, list):
+        missing.extend(item for item in supplied_missing if isinstance(item, str) and item not in missing)
+    message = payload.get("message") or payload.get("error")
+    if status_code >= 500:
+        message = "NCD save could not be completed. Contact support with the correlation ID."
+        validation = {}
+        missing = []
+    elif not isinstance(message, str) or not message or message == "Protected Asset Boundary Violation":
+        message = "Validation failed" if missing else "Instrument update rejected. Reload the record and review its requirements."
+    return {
+        "success": False,
+        "status": "BLOCKED",
+        "code": "NCD-SAVE-001" if status_code >= 500 else "NCD-VAL-001",
+        "message": message,
+        "error": message,
+        "missing": missing,
+        "validationResults": {key: value for key, value in validation.items() if key != "reason"},
+        "correlationId": correlation_id,
+    }
+
+
 def _clean(value: Any) -> str:
     return str(value or "").strip().upper()
 
