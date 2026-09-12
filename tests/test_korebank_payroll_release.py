@@ -23,6 +23,31 @@ def _load_module():
 verifier = _load_module()
 
 
+@pytest.mark.parametrize("timestamp", [None, "invalid", "2026-09-13T10:00:00", "2026-09-13T12:00:01Z"])
+def test_inventory_time_cannot_be_missing_naive_or_future(timestamp):
+    with pytest.raises(ValueError):
+        verifier._inventory_age_hours(timestamp, datetime(2026, 9, 13, 12, tzinfo=timezone.utc))
+
+
+def test_inventory_time_preserves_explicit_timezone_and_exact_age():
+    now = datetime(2026, 9, 13, 12, tzinfo=timezone.utc)
+    assert verifier._inventory_age_hours("2026-09-13T12:00:00+02:00", now) == 2
+    assert verifier._inventory_age_hours("2026-09-13T12:00:00Z", now) == 0
+    with pytest.raises(ValueError, match="evaluation timestamp"):
+        verifier._inventory_age_hours("2026-09-13T12:00:00Z", now.replace(tzinfo=None))
+
+
+def test_future_inventory_blocks_release_even_with_valid_payload_hash():
+    release = verifier._read_mapping(REPO_ROOT / "config/releases/korebank-uma-kma-korechain-payroll.v1.yaml")
+    inventory = verifier._read_mapping(REPO_ROOT / release["ingressOwnership"]["observedInventory"])
+    inventory["capturedAtUtc"] = "2026-09-14T00:00:00Z"
+    inventory.pop("payloadSha256", None)
+    inventory["payloadSha256"] = verifier._canonical_sha256(inventory)
+    result = verifier.assess(REPO_ROOT, release=release, inventory=inventory, now=datetime(2026, 9, 13, tzinfo=timezone.utc))
+    assert result["status"] == "BLOCKED"
+    assert any(blocker["code"] == "INGRESS_EVIDENCE_TIME_INVALID" for blocker in result["blockers"])
+
+
 def test_release_contract_is_complete_and_current_snapshot_blocks_rollout() -> None:
     result = verifier.assess(
         REPO_ROOT,

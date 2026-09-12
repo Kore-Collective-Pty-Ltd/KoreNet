@@ -157,10 +157,13 @@ def _canonical_sha256(value: object) -> str:
 
 
 def _inventory_age_hours(captured_at: str, now: datetime) -> float:
+    _require(isinstance(captured_at, str), "inventory timestamp must be a string")
     captured = datetime.fromisoformat(captured_at.replace("Z", "+00:00"))
-    if captured.tzinfo is None:
-        captured = captured.replace(tzinfo=timezone.utc)
-    return max(0.0, (now.astimezone(timezone.utc) - captured).total_seconds() / 3600)
+    _require(captured.utcoffset() is not None, "inventory timestamp must include a timezone")
+    _require(now.utcoffset() is not None, "evaluation timestamp must include a timezone")
+    age = (now.astimezone(timezone.utc) - captured).total_seconds() / 3600
+    _require(age >= 0, "inventory timestamp is in the future")
+    return age
 
 
 def _validate_source_binding(path: Path, reference: str) -> None:
@@ -357,9 +360,19 @@ def assess(
             )
 
     evaluated_at = now or datetime.now(timezone.utc)
-    age_hours = _inventory_age_hours(str(observed.get("capturedAtUtc")), evaluated_at)
     maximum_age = float(ingress_config.get("maximumEvidenceAgeHours") or 0)
-    if age_hours > maximum_age:
+    try:
+        age_hours = _inventory_age_hours(observed.get("capturedAtUtc"), evaluated_at)
+    except ValueError as error:
+        age_hours = None
+        blockers.append(
+            {
+                "code": "INGRESS_EVIDENCE_TIME_INVALID",
+                "capturedAtUtc": observed.get("capturedAtUtc"),
+                "reason": str(error),
+            }
+        )
+    if age_hours is not None and age_hours > maximum_age:
         blockers.append(
             {
                 "code": "INGRESS_EVIDENCE_STALE",
