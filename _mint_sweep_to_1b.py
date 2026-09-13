@@ -1,3 +1,4 @@
+import os
 from decimal import Decimal
 from web3 import Web3
 from web3.exceptions import ContractLogicError
@@ -6,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 rpc='https://rpc.korenet.cloud'
-admin_pk='0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80'
+admin_pk=os.environ["KORECHAIN_DEPLOYER_KEY"]
 recipient='0x5b73C48d5829F8454B4f7087535480B55EA1Fc25'
 TARGET=1_000_000_000
 

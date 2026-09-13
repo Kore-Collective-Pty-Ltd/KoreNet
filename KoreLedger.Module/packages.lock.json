@@ -232,8 +232,8 @@
       },
       "Grpc.Core.Api": {
         "type": "Transitive",
-        "resolved": "2.80.0",
-        "contentHash": "i/8s+MOrYa6n7BmZ5bilcbHk+EMJDQHm2MKLhwGAT+urQqlZ6cpjvSivYvuULjebuX+UKieLYZbLRCmVQxFRkw=="
+        "resolved": "2.83.0",
+        "contentHash": "xU8BT2bCw4Ct+/qIFJhhjkDEilKUbBOfp4US7l3Xa3hnlkN9l2LgISCbOw4PFYpW5jJFcK7FUAyWOFIQ94Hiqg=="
       },
       "Grpc.Net.Client": {
         "type": "Transitive",
@@ -1010,13 +1010,13 @@
         "type": "Project",
         "dependencies": {
           "Common.Fabric": "[1.0.0, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Nethereum.Contracts": "[4.*, )",
           "Nethereum.RPC": "[4.*, )",
           "Nethereum.Util": "[4.*, )",
           "Nethereum.Web3": "[4.*, )",
           "Newtonsoft.Json": "[13.0.3, )",
-          "Swashbuckle.AspNetCore": "[10.1.4, )"
+          "Swashbuckle.AspNetCore": "[10.2.3, )"
         }
       },
       "korenet.common": {
@@ -1025,6 +1025,7 @@
       "korenet.messaging": {
         "type": "Project",
         "dependencies": {
+          "Azure.Identity": "[1.14.1, )",
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.Net.Client": "[2.71.0, )",

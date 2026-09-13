@@ -57,15 +57,25 @@ namespace KoreNet.API.Controllers
                 return Unauthorized(new { error = "Missing signature" });
 
             var webhookSecret = _configuration["Treasury:WebhookSecret"] ?? Environment.GetEnvironmentVariable("TREASURY_WEBHOOK_SECRET") ?? "";
+            if (string.IsNullOrWhiteSpace(webhookSecret))
+            {
+                await _auditTrail.LogAsync("TreasuryWebhookSignatureInvalid", new
+                {
+                    correlationId = HttpContext.TraceIdentifier,
+                    reason = "signing-key-not-configured"
+                });
+                return Unauthorized(new { error = "Webhook authentication unavailable" });
+            }
             var payloadJson = JsonSerializer.Serialize(payload);
             var expectedSignature = ComputeHmacSha256(payloadJson, webhookSecret);
-
-            if (signature != expectedSignature)
+            if (!CryptographicOperations.FixedTimeEquals(
+                Encoding.UTF8.GetBytes(signature), Encoding.UTF8.GetBytes(expectedSignature)))
             {
                 await _auditTrail.LogAsync("TreasuryWebhookSignatureInvalid", new
                 {
                     transferId = payload.TransferId,
-                    received = signature.Substring(0, Math.Min(10, signature.Length))
+                    correlationId = HttpContext.TraceIdentifier,
+                    reason = "signature-mismatch"
                 });
                 return Unauthorized(new { error = "Invalid signature" });
             }
@@ -252,6 +262,4 @@ namespace KoreNet.API.Controllers
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string? ProviderReference { get; set; }
-        public object? Metadata { get; set; }
-    }
-}
+        public object? Metadat

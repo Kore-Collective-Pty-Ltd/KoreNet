@@ -41,6 +41,7 @@ class AckSource(str, Enum):
     MT940 = "MT940"  # Customer Statement Message
     MT942 = "MT942"  # Interim Transaction Report
     MT950 = "MT950"  # Statement Message (bank-to-bank)
+    CAMT_052 = "camt.052"
     CAMT_053 = "camt.053"  # Bank-to-Customer Statement
 
     # --- pulled from a bank's own API, NOT a delivered bank message ---

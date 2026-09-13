@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>White Paper — DEPENDENCY GRAPH</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: Source status not recorded</p><a href="../../../03_WhitePaper/DEPENDENCY_GRAPH.md">Source manuscript: 03_WhitePaper/DEPENDENCY_GRAPH.md</a></header><main><h1 id="white-paper--dependency-graph">White Paper — DEPENDENCY GRAPH</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td><strong>Title</strong></td>
+<td>White Paper — DEPENDENCY GRAPH</td>
+</tr>
+<tr><td><strong>Document ID</strong></td>
+<td>AFRA-03-DEPENDENCY_GRAPH</td>
+</tr>
+<tr><td><strong>Version</strong></td>
+<td>1.0.0</td>
+</tr>
+<tr><td><strong>Purpose</strong></td>
+<td>Show this directory&#x27;s position in the programme dependency graph.</td>
+</tr>
+<tr><td><strong>Scope</strong></td>
+<td>Directory <code>03_WhitePaper</code></td>
+</tr>
+<tr><td><strong>Inherits</strong></td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a> — Articles 3, 4, 6, 8, 9.3</td>
+</tr>
+<tr><td><strong>Owner</strong></td>
+<td>Programme Director</td>
+</tr>
+<tr><td><strong>Assurance</strong></td>
+<td>Research Lead</td>
+</tr>
+<tr><td><strong>Generated</strong></td>
+<td>2026-09-08</td>
+</tr>
+</tbody>
+</table>
+</div><hr><h2 id="graph">Graph</h2>
+<pre><code>flowchart LR
+    C[&quot;Charter of Assumptions&quot;]:::charter --&gt; N03
+    N00[&quot;00 Programme Governance&quot;] --&gt; N03[&quot;03 White Paper&quot;]
+    N01[&quot;01 Founding Documents&quot;] --&gt; N03[&quot;03 White Paper&quot;]
+    N02[&quot;02 Strategy&quot;] --&gt; N03[&quot;03 White Paper&quot;]
+    N03[&quot;03 White Paper&quot;] --&gt; N04[&quot;04 AFRA Bible&quot;]
+    N03[&quot;03 White Paper&quot;] --&gt; N07[&quot;07 Prospectus&quot;]
+    N03[&quot;03 White Paper&quot;] --&gt; N24[&quot;24 Presentations&quot;]
+    N03[&quot;03 White Paper&quot;] --&gt; N25[&quot;25 Investor Relations&quot;]
+    N03[&quot;03 White Paper&quot;] --&gt; N33[&quot;33 Research&quot;]
+    classDef charter fill:#163f34,color:#fffdf8,stroke:#cda349
+</code></pre><h2 id="upstream-must-exist-first">Upstream (must exist first)</h2>
+<ul><li><p><a href="../00_Programme_Governance/README.html"><code>00_Programme_Governance</code></a> — Programme Governance</p>
+</li>
+<li><p><a href="../01_Founding_Documents/README.html"><code>01_Founding_Documents</code></a> — Founding Documents</p>
+</li>
+<li><p><a href="../02_Strategy/README.html"><code>02_Strategy</code></a> — Strategy</p>
+</li>
+</ul>
+<h2 id="downstream-affected-by-changes-here">Downstream (affected by changes here)</h2>
+<ul><li><p><a href="../04_Bible/README.html"><code>04_Bible</code></a> — AFRA Bible</p>
+</li>
+<li><p><a href="../07_Prospectus/README.html"><code>07_Prospectus</code></a> — Prospectus</p>
+</li>
+<li><p><a href="../24_Presentations/README.html"><code>24_Presentations</code></a> — Presentations</p>
+</li>
+<li><p><a href="../25_Investor_Relations/README.html"><code>25_Investor_Relations</code></a> — Investor Relations</p>
+</li>
+<li><p><a href="../33_Research/README.html"><code>33_Research</code></a> — Research</p>
+</li>
+</ul>
+<h2 id="change-propagation">Change propagation</h2>
+<p>A material change here requires:</p>
+<ol start="1"><li><p>Reviewing every downstream directory listed above.</p>
+</li>
+<li><p>Notifying each downstream owner.</p>
+</li>
+<li><p>Logging the change and its propagation in <code>GENERATION_LOG.md</code>.</p>
+</li>
+<li><p>Re-review of downstream documents that relied on the changed content.</p>
+</li>
+</ol>
+<h2 id="cycle-check">Cycle check</h2>
+<p>The programme dependency graph is <strong>acyclic</strong> by construction. The Charter has no<br>
+upstream dependency; every other directory reaches it. If a change would create a<br>
+cycle, the dependency is wrong — resolve it by extracting the shared definition<br>
+upstream rather than creating a mutual dependency.</p>
+<h2 id="fail-closed-rule">Fail-closed rule</h2>
+<p>Where an upstream dependency&#x27;s state is unknown, it is treated as <strong>unsatisfied</strong><br>
+(Charter RISK-07). Downstream work does not proceed on an assumed dependency.</p>
+</main><footer>Source SHA-256: b56cb37d6eb2926aeb2e53d4bf3889ba6e2cce1d439f4607d3187f26a4b9a0ad<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

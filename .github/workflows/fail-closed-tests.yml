@@ -14,8 +14,10 @@ on:
       - 'Escrow.Module.Tests/**'
       - 'Sentinel/Core/**'
       - 'Sentinel.FailClosed.Tests/**'
-      - 'Common.Fabric/ULL/**'
-      - 'Common.Fabric.Tests/ULL/**'
+      # Whole-project, not ULL/** - the step compiles all of Common.Fabric.Tests, so a
+      # break anywhere in it takes this workflow down without triggering it.
+      - 'Common.Fabric/**'
+      - 'Common.Fabric.Tests/**'
       - 'Fabric.LedgerApi/**'
       - 'Fabric.LedgerApi.Tests/**'
       - 'KoreLedger.Module/**'
@@ -23,6 +25,9 @@ on:
       - 'EternalGateway.Module.Tests/**'
       - 'PaymentReconciliation.Module/**'
       - 'PaymentReconciliation.Module.Tests/**'
+      - 'KoreNet.Common/Krpt/**'
+      - 'KoreNet.Krpt.Tests/**'
+      - 'config/krpt/**'
       - '.github/workflows/fail-closed-tests.yml'
   workflow_dispatch:
 
@@ -69,4 +74,12 @@ jobs:
       - name: Payment reconciliation fails closed without a reachable backend
         run: >-
           dotnet test PaymentReconciliation.Module.Tests/PaymentReconciliation.Module.Tests.csproj
+          --configuration Release
+
+      # Every trigger in the canonical catalog must resolve to an explicit outcome. An
+      # unimplemented one has to refuse, not silently do nothing, or the catalog starts
+      # asserting capability the system does not have.
+      - name: KRPT triggers resolve or refuse - none silently succeed
+        run: >-
+          dotnet test KoreNet.Krpt.Tests/KoreNet.Krpt.Tests.csproj
           --configuration Release

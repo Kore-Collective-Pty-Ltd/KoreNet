@@ -79,7 +79,11 @@ namespace KoreCard.Module.Services
 
         public async Task<bool> ValidateTransactionPatternAsync(string transactionId)
         {
-            return true;
+            // No pattern model is wired; deny rather than assert an unverified pass.
+            _logger.LogWarning(
+                "ValidateTransactionPatternAsync has no pattern source; denying. Transaction: {TransactionId}",
+                transactionId);
+            return await Task.FromResult(false);
         }
 
         public async Task<RiskScore> CalculateRiskScoreAsync(string accountId)

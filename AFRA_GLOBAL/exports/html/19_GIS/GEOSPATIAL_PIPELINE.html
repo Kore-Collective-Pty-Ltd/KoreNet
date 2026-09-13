@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Geospatial Pipeline</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT - executable work instructions for human adoption, not implementation evidence</p><a href="../../../19_GIS/GEOSPATIAL_PIPELINE.md">Source manuscript: 19_GIS/GEOSPATIAL_PIPELINE.md</a></header><main><h1 id="geospatial-pipeline">Geospatial Pipeline</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>AFRA Global Spatial Preparation and Release Workflow</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-19-GEOSPATIAL-PIPELINE</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - executable work instructions for human adoption, not implementation evidence</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Specify deterministic preparation, validation and release of spatial products.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Approved-source intake through GIS publication; no live operations authorised.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, Articles 3 and 9.1</td>
+</tr>
+<tr><td>Owner</td>
+<td>Data Director</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Research Lead</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="purpose">PURPOSE</h2>
+<p>Define inputs, outputs and stop conditions for an implementer without claiming a<br>
+pipeline is deployed. Each run consumes pinned evidence, not whatever a publisher&#x27;s<br>
+latest endpoint happens to return.</p>
+<h2 id="scope">SCOPE</h2>
+<h3 id="stage-contracts">Stage contracts</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Stage</th>
+<th scope="col">Input</th>
+<th scope="col">Output</th>
+<th scope="col">Stop condition</th>
+</tr>
+</thead>
+<tbody><tr><td>Authorise intake</td>
+<td>Purpose, source record and intended use</td>
+<td>Acquisition decision and run ID</td>
+<td>Terms, ownership or privacy basis unresolved</td>
+</tr>
+<tr><td>Archive</td>
+<td>Approved supplied payload and metadata</td>
+<td>Immutable bytes and checksums</td>
+<td>Payload differs from manifest or is an error document</td>
+</tr>
+<tr><td>Inspect</td>
+<td>Geometry and coordinate definition</td>
+<td>Schema, CRS, geometry and extent report</td>
+<td>Unknown CRS, invalid type or incomplete metadata</td>
+</tr>
+<tr><td>Transform</td>
+<td>Approved operation and source version</td>
+<td>Canonical layer and transformation record</td>
+<td>Grid missing, axis mismatch or accuracy test fails</td>
+</tr>
+<tr><td>Reconcile identifiers</td>
+<td>Source keys and dated reference crosswalk</td>
+<td>Reviewed feature-key table</td>
+<td>Ambiguous, duplicate or temporally incompatible mapping</td>
+</tr>
+<tr><td>Join indicators</td>
+<td>Approved extract, keys and periods</td>
+<td>Joined table plus unmatched/excluded tables</td>
+<td>Join multiplies rows or mixes units/periods</td>
+</tr>
+<tr><td>Compose</td>
+<td>Reviewed geometry, values and styles</td>
+<td>Candidate map, table and manifest</td>
+<td>Missing values or disputes lose their meaning</td>
+</tr>
+<tr><td>Independently verify</td>
+<td>Candidate and retained evidence</td>
+<td>Replay/evidence/rights review records</td>
+<td>Reviewer cannot reconstruct a material output</td>
+</tr>
+<tr><td>Publish</td>
+<td>Human approval tied to candidate hash</td>
+<td>Versioned release and distribution record</td>
+<td>Approval is stale or does not cover audience/use</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="join-discipline">Join discipline</h3>
+<p>Declare the observation key, geographic level, measure and period before joining.<br>
+Verify uniqueness on both sides. Keep unmatched geometries and unmatched<br>
+observations in separate reports; one does not explain the other. Filter aggregate<br>
+entities using supplied reference metadata, not a memorised country list. A<br>
+national series cannot populate provincial polygons as measured provincial data.</p>
+<p>Preserve raw labels; any whitespace cleaning or alias mapping produces a documented<br>
+normalised field. The catalogue&#x27;s padded-region and changed-region examples are<br>
+<code>INTERNAL</code> historical warnings. Build current group membership from the pinned<br>
+reference, not those examples. A query returning only non-empty observations does<br>
+not establish completeness across all expected geography-period combinations.</p>
+<h3 id="reproducibility-and-idempotency">Reproducibility and idempotency</h3>
+<p>The run key combines input hashes, transformation/configuration versions and<br>
+product definition. Re-running the same inputs must reproduce analytical content;<br>
+record nondeterministic packaging metadata separately. Never append duplicate<br>
+observations on retry. A changed source version creates a new run and a comparison<br>
+report showing changed features, values, missingness and source terms.</p>
+<p>Do not automatically promote successful builds. Review rights and approvals against<br>
+the exact candidate, then publish atomically so geometry, table and legend cannot<br>
+come from different versions. Retain the previous approved package subject to its<br>
+retention and rights restrictions, with a superseded notice rather than deletion.</p>
+<h3 id="error-handling">Error handling</h3>
+<p>Classify failures as access, transport, payload, schema, spatial, join, rights,<br>
+privacy or publication. Capture sanitised diagnostics and the stage that failed.<br>
+Retry only transient acquisition failures under an approved bounded retry policy;<br>
+never retry a rights denial as a technical fault. A parser error is not proof the<br>
+publisher is unavailable. Keep the raw authorised response for diagnosis in the<br>
+restricted archive. Escalate unresolved errors to the steward and Research Lead;<br>
+do not fill failed joins with zeros or nearby values.</p>
+<h2 id="dependencies">DEPENDENCIES</h2>
+<ul><li><p><a href="GIS_ARCHITECTURE.html">GIS_ARCHITECTURE.md</a>: zones and product contract.</p>
+</li>
+<li><p><a href="CRS_STANDARD.html">CRS_STANDARD.md</a>: coordinate tests.</p>
+</li>
+<li><p><a href="BOUNDARY_SOURCE_POLICY.html">BOUNDARY_SOURCE_POLICY.md</a>: version and dispute selection.</p>
+</li>
+</ul>
+<h2 id="references">REFERENCES</h2>
+<ul><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, ATL-01 through ATL-09: <code>INTERNAL</code> requirements.</p>
+</li>
+<li><p><a href="../34_Data/DATA_CATALOGUE.html">../34_Data/DATA_CATALOGUE.md</a>, section 4.2: recorded query and reference-data limitations.</p>
+</li>
+<li><p><a href="../34_Data/EXTENDED_SOURCE_REGISTER.html">../34_Data/EXTENDED_SOURCE_REGISTER.md</a>: parser-failure distinction; historical record only.</p>
+</li>
+</ul>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Decision</th>
+<th scope="col">Evidence/date</th>
+</tr>
+</thead>
+<tbody><tr><td>Data Director</td>
+<td>PENDING workflow acceptance</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>Research Lead</td>
+<td>PENDING independent validation</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>The Jurist / Lex</td>
+<td>PENDING external-use review</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>Programme Owner</td>
+<td>PENDING publication approval</td>
+<td>Not recorded in this draft</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Stage contracts, deterministic joins and failure recovery.</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<ul><li><p><a href="CARTOGRAPHIC_STANDARD.html">CARTOGRAPHIC_STANDARD.md</a>: proof acceptance.</p>
+</li>
+<li><p><a href="../34_Data/SOURCE_LICENSING.html">../34_Data/SOURCE_LICENSING.md</a>: licence conditions and pending decisions.</p>
+</li>
+</ul>
+<h2 id="appendices">APPENDICES</h2>
+<h3 id="appendix-a---run-record">Appendix A - Run record</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Required record</th>
+</tr>
+</thead>
+<tbody><tr><td>Identity</td>
+<td>Run ID, correlation ID, initiating request and custodian</td>
+</tr>
+<tr><td>Inputs</td>
+<td>Source versions/hashes, terms snapshot, CRS and crosswalk versions</td>
+</tr>
+<tr><td>Processing</td>
+<td>Stage results, tool versions, configuration and transformation references</td>
+</tr>
+<tr><td>Reconciliation</td>
+<td>Input, matched, excluded and unmatched counts with query definitions</td>
+</tr>
+<tr><td>Validation</td>
+<td>Independent replay, negative tests, visual review and unresolved issues</td>
+</tr>
+<tr><td>Release</td>
+<td>Candidate hash, approver, audience, expiry, output IDs and correction route</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="appendix-b---acceptance-cases">Appendix B - Acceptance cases</h3>
+<p>Use authorised test fixtures with explicit expected outcomes: duplicate keys must<br>
+reject the join; missing observations must remain missing; changed boundaries must<br>
+invalidate affected approvals; disputed geometry must retain its legend; missing<br>
+rights evidence must block publication. Fixture values are test data and must<br>
+never enter an Atlas evidence store.# Geospatial Pipeline</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>Reproducible Spatial Preparation and Release Workflow</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-19-GEOSPATIAL-PIPELINE</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - workflow specification, not an execution record</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Define controlled processing from authorized source package to reviewed map.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Ingestion handoff, spatial validation, joins, rendering and rollback; no live operations in this document.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, Articles 3 and 9.1</td>
+</tr>
+<tr><td>Owner</td>
+<td>Data Director</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Research Lead</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="purpose-1">PURPOSE</h2>
+<p>Specify a replayable workflow whose failures remain visible. No stage may promote<br>
+an input merely because a previous run succeeded or a supplier returned a file.<br>
+These are proposed requirements for implementation, not a claim of a working<br>
+pipeline or map inventory.</p>
+<h2 id="scope-1">SCOPE</h2>
+<h3 id="stage-contract">Stage contract</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Stage</th>
+<th scope="col">Input and operation</th>
+<th scope="col">Persisted output</th>
+<th scope="col">Gate</th>
+</tr>
+</thead>
+<tbody><tr><td>Request</td>
+<td>Intended map, audience, extent, level and period</td>
+<td>Request ID, steward and acceptance conditions</td>
+<td>Purpose authorized</td>
+</tr>
+<tr><td>Acquire handoff</td>
+<td>Approved archive and terms evidence</td>
+<td>Source manifest and checksum</td>
+<td>Acquisition and intended reuse separately reviewed</td>
+</tr>
+<tr><td>Inspect</td>
+<td>File-format, schema, geometry and metadata checks</td>
+<td>Inspection report and original record locators</td>
+<td>Known CRS, identity and provenance</td>
+</tr>
+<tr><td>Normalize</td>
+<td>Explicit identifier and coordinate transformations</td>
+<td>New canonical version plus source-feature crosswalk</td>
+<td>No silent name repair or geography inference</td>
+</tr>
+<tr><td>Validate</td>
+<td>Topology, control coordinates, disputes and coverage</td>
+<td>Machine results and reviewer exceptions</td>
+<td>No unresolved material defect</td>
+</tr>
+<tr><td>Join</td>
+<td>Indicator and geometry keys with temporal compatibility</td>
+<td>Joined version and anti-join report</td>
+<td>No duplicate multiplication or unevidenced disaggregation</td>
+</tr>
+<tr><td>Render</td>
+<td>Versioned style, projection and legend</td>
+<td>Candidate map, accessible table and manifest</td>
+<td>Attribution, missingness and disputes visible</td>
+</tr>
+<tr><td>Review</td>
+<td>Independent reconstruction and publication review</td>
+<td>Signed decision tied to candidate checksum</td>
+<td>Evidence, rights and human approval complete</td>
+</tr>
+<tr><td>Release</td>
+<td>Publish the approved immutable version</td>
+<td>Release manifest and consumer inventory</td>
+<td>Exact reviewed bytes and scope</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="join-discipline-1">Join discipline</h3>
+<p>Declare expected cardinality before the join. Compare input keys with matched,<br>
+unmatched, duplicate and excluded keys; preserve records excluded by administrative<br>
+level or publisher aggregate type. Reject a join if a key creates extra observation<br>
+rows without an explicitly intended relationship. Keep publisher aggregates out of<br>
+country totals unless the method explicitly handles them without double counting.</p>
+<p>Keep boundary vintage and statistical reference period separate. A newer boundary<br>
+cannot silently inherit older observations for a differently defined unit. Source<br>
+names are labels, not reliable join keys. Use reviewed versioned crosswalks and<br>
+reject fuzzy guesses. An absent response from a latest-non-empty query is labelled<br>
+&quot;not returned by this query&quot;, not &quot;no published data&quot;.</p>
+<h3 id="replay-and-idempotency">Replay and idempotency</h3>
+<p>Identify a preparation run by source checksums, method version, parameters, CRS<br>
+operation, crosswalk and style version. A retry with the same inputs may reuse<br>
+validated immutable intermediates; it must not append duplicate observations or<br>
+reuse an approval for different output. Track nondeterministic metadata such as<br>
+preparation timestamps separately from the data/geometry comparison. If byte<br>
+identity is required, pin all relevant renderer and font inputs as well.</p>
+<h3 id="failure-routing">Failure routing</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Failure</th>
+<th scope="col">Immediate response</th>
+<th scope="col">Resumption condition</th>
+</tr>
+</thead>
+<tbody><tr><td>Truncated or unparseable input</td>
+<td>Quarantine; retain safe diagnostic and checksum</td>
+<td>Complete authorized input independently parsed</td>
+</tr>
+<tr><td>Rights expired or unclear</td>
+<td>Stop derived publication; assess exposed products</td>
+<td>Updated asset-specific decision</td>
+</tr>
+<tr><td>CRS/topology defect</td>
+<td>Block affected candidate</td>
+<td>Corrected version passes original discriminating tests</td>
+</tr>
+<tr><td>Duplicate/unmatched join</td>
+<td>Produce exception inventory, not a filled map</td>
+<td>Reviewed correction or visibly bounded scope</td>
+</tr>
+<tr><td>Lost dispute/attribution in render</td>
+<td>Block release</td>
+<td>New print/screen proof approved</td>
+</tr>
+<tr><td>Partial publication</td>
+<td>Mark release incomplete and stop promotion</td>
+<td>Reconcile consumer versions; retry idempotently or withdraw</td>
+</tr>
+</tbody>
+</table>
+</div><p>Each record includes run ID, correlation ID, stage, dataset/product version,<br>
+timestamp with zone, severity, owner and disposition. Do not log participant<br>
+coordinates or raw confidential attributes. Retries are bounded by the approved<br>
+job policy; exhausting them alerts the steward rather than reporting success.</p>
+<p>Rollback restores a previous approved version only after confirming its rights<br>
+and safety still hold. Otherwise withdraw the affected product and disclose the<br>
+limitation. Follow lineage to every plate, layer, deck and cached download needing<br>
+correction; retain the incident and replacement decision.</p>
+<h2 id="dependencies-1">DEPENDENCIES</h2>
+<ul><li><p><a href="GIS_ARCHITECTURE.html">GIS_ARCHITECTURE.md</a>: storage and release separation.</p>
+</li>
+<li><p><a href="CRS_STANDARD.html">CRS_STANDARD.md</a>: transformation tests.</p>
+</li>
+<li><p><a href="BOUNDARY_SOURCE_POLICY.html">BOUNDARY_SOURCE_POLICY.md</a>: boundary/dispute evidence.</p>
+</li>
+<li><p><a href="CARTOGRAPHIC_STANDARD.html">CARTOGRAPHIC_STANDARD.md</a>: publication proof.</p>
+</li>
+</ul>
+<h2 id="references-1">REFERENCES</h2>
+<ul><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, REP-03, RISK-07 and ATL rules: <code>INTERNAL</code> requirements.</p>
+</li>
+<li><p><a href="../34_Data/DATA_CATALOGUE.html">DATA_CATALOGUE.md</a>, sections 4.2A and 4.2: recorded normalization and query-coverage caveats, not newly tested results.</p>
+</li>
+</ul>
+<h2 id="approvals-1">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Decision</th>
+<th scope="col">Status</th>
+</tr>
+</thead>
+<tbody><tr><td>Data Director</td>
+<td>Processing contract</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Research Lead</td>
+<td>Independent replay review</td>
+<td>PENDING</td>
+</tr>
+<tr><td>The Jurist / Lex</td>
+<td>External-use review</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Programme Owner</td>
+<td>Workflow publication</td>
+<td>PENDING</td>
+</tr>
+</tbody>
+</table>
+</div><p>Execution and approval evidence must be attached to each actual release.</p>
+<h2 id="revision-history-1">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Draft staged pipeline, joins, idempotency and recovery.</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references-1">CROSS REFERENCES</h2>
+<ul><li><p><a href="../34_Data/SOURCE_LICENSING.html">../34_Data/SOURCE_LICENSING.md</a>: use approval dependencies.</p>
+</li>
+<li><p><a href="../35_Dashboards/README.html">../35_Dashboards/README.md</a>: released layer consumer.</p>
+</li>
+</ul>
+<h2 id="appendices-1">APPENDICES</h2>
+<h3 id="appendix-a---run-and-release-form">Appendix A - Run and release form</h3>
+<p>Complete run ID, correlation ID, request, input checksums, software/method versions,<br>
+CRS operation, boundary decision, join cardinality, exclusions, test results,<br>
+candidate checksums, reviewer identities, rights decision, release decision,<br>
+publication destinations and rollback target. Blank mandatory evidence means the<br>
+run is not releasable.</p>
+<h3 id="appendix-b---required-negative-tests">Appendix B - Required negative tests</h3>
+<p>Use clearly labelled synthetic test fixtures, never publication data: unknown CRS;<br>
+reversed coordinate order; duplicate join key; missing observation; changed unit<br>
+boundary; dispute attribute dropped; missing rights decision; clipped attribution.<br>
+Each must produce the intended block or visible missing state. Record expected and<br>
+actual behavior, then ensure no fixture enters a release archive.</p>
+</main><footer>Source SHA-256: f9cf5cca686e250227b86b158508139bd1f5a76138b7a473f293aa86bc2a7d99<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

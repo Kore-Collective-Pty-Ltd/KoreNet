@@ -1,0 +1,390 @@
+# 16 — KORENET GAPS
+
+Layer 3 connectivity, the API surface and the platform core
+
+**Generated:** 2026-09-07T01:58:39Z  
+**Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
+**Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
+
+---
+
+`KoreNet.API` is the centre of gravity of the whole estate: 471 controller files, the PNR module,
+the fleet governance endpoints, the settlement relay and most financial controllers. That
+concentration is itself the largest architectural risk in the system — it is a single point of
+failure with no declared failover.
+
+Three structural problems compound it.
+
+**Authorization posture is inconsistent at scale.** 397 of 471 controller files contain
+`[AllowAnonymous]` somewhere, 1,679 times in total, and 79 carry it at class level. Individual
+fixes have landed on the settlement reporting and Investec surfaces, but the class of defect
+persists (G-P0-001).
+
+**Routing ownership is contested.** Hostnames are awarded to the oldest ingress claimant, so an
+ArgoCD-managed ingress can report `Synced` while being completely inert. A wildcard
+`*.korenet.cloud` ingress answers undefined hosts with `korenet-api`'s health document, which
+means any undefined hostname returns a healthy-looking response (G-P1-006). Any readiness tool
+that does not first confirm a host has a defining ingress will produce false greens.
+
+**Deployment has two conflicting control planes.** The ArgoCD umbrella owns the healthy
+`korenet-akskoreneet-*` services; roughly 103 stray standalone Helm releases shadow them on stub
+image tags, and 102 of those stray Services are live ingress backends (G-P1-003). The workflows
+that re-sprayed them on every merge have been gated to manual dispatch, which stopped the
+recurrence but did not remove the existing releases.
+
+A fourth item is worth calling out because it is cheap and currently invisible: 163 deployable
+components are not referenced by any CI workflow, so the running artifact can diverge from the
+source with nothing detecting it.
+
+## Gap summary
+
+| Gap | Severity | State | Wave | Mode | Closable by |
+|---|---|---|---|---|---|
+| G-P0-003 — 50 live workloads serve a fabricated HTTP 200 health response on every path | **P0** | PARTIAL | 0 | REPAIR | ENGINEERING |
+| G-P0-001 — Class-level [AllowAnonymous] on 79 API controllers, including bank, ledger and credit surfaces | **P0** | PARTIAL | 1 | REPAIR | ENGINEERING |
+| G-P1-013 — Three services have zero implementation behind live public hostnames | **P1** | OPEN | 3 | DEPRECATE | HUMAN |
+| G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | **P1** | PARTIAL | 4 | MIGRATE | HUMAN |
+| G-P1-006 — Ingress hostname ownership is contested — oldest claimant wins, silently | **P1** | PARTIAL | 4 | REPAIR | ENGINEERING |
+| G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | **P1** | OPEN | 4 | EXTEND | ENGINEERING |
+| G-P1-012 — Duplicate component identities across the tree (8 name-collision groups) | **P1** | OPEN | 4 | MIGRATE | ENGINEERING |
+| G-P2-002 — Three components carry a build manifest with no source (was 52; the rest was packaging) | **P2** | PARTIAL | 3 | DEPRECATE | ENGINEERING |
+| G-P2-003 — Only 94 of 730 components carry a README | **P2** | OPEN | 4 | EXTEND | ENGINEERING |
+| G-P2-005 — Common.Fabric sources are not valid UTF-8, and several files carry corrupted line endings | **P2** | OPEN | 5 | REPAIR | ENGINEERING |
+| G-P3-001 — Repository root holds thousands of one-off execution scripts and artifacts | **P3** | OPEN | 6 | MIGRATE | HUMAN |
+
+## Detail
+
+### G-P0-003 — 50 live workloads serve a fabricated HTTP 200 health response on every path
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | PARTIAL |
+| Families | F76 OBSERVABILITY, F77 SRE, F02 KORENET |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** Deployments run a base64 socket responder that answers every request with 200 {"status":"ok"} without reading the path. 50 pure spoofers plus 2 mixed. 18 with genuinely no implementation were converted to an honest 503; the remainder were not.
+
+**Evidence.**
+
+- Recorded finding: CRITICAL-fake-health-responder-52-workloads (proof by port-forward, 2026-07-28)
+- _scan_health_spoof.py, _health_spoof_report.json, _spoof_blast_radius.py (repo root)
+- charts/balkc-ledger/Dockerfile, charts/carbon-credits/Dockerfile — `|| true` stub-image factory
+- Remediated example: korenet-ledgertruth now serves 48 real routes (2026-09-03)
+
+**Impact.** Every uptime, SLA and monitoring signal derived from these workloads is meaningless. Any go-live readiness verdict computed from them is unsound.
+
+**Remediation risk.** 44 of these are on live public hostnames. Blanket removal is a multi-host outage, not a cleanup.
+
+**Done when.**
+
+- Zero deployments with a `command:` socket-responder payload
+- Each host returns a distinguishable response for /health vs an unknown path
+- Readiness probes present and meaningful on every de-spoofed workload
+
+### G-P0-001 — Class-level [AllowAnonymous] on 79 API controllers, including bank, ledger and credit surfaces
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | PARTIAL |
+| Families | F02 KORENET, F11 KOREAUTH, F59 BANK INTEGRATION, F70 SECURITY, F90 API / SDK |
+| Brownfield mode | REPAIR |
+| Wave | 1 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** 79 of 471 controller files in KoreNet.API/Controllers carry a class-level [AllowAnonymous]; 1,679 [AllowAnonymous] occurrences exist across 397 controller files. Settlement reporting and Investec payment/auth endpoints were individually fixed; the class of defect was not.
+
+**Evidence.**
+
+- KoreNet.API/Controllers/ (471 files; measured 2026-09-05 by Scripts/omega_gap_matrix/verify_p0_claims.py)
+- KoreNet.API/Controllers/ApiCompatibilityController.cs, ApoController.cs, BankConnectorController.cs, BankOfAmericaController.cs, BankProxyController.cs, BofaTreasuryJournalStubController.cs, BondPortalController.cs, CoreLedgerDepositController.cs (class-level, sampled)
+- KoreNet.API/Controllers/SettlementReportingController.cs — previously anonymous, now [Authorize]
+- KoreNet.API/Controllers/InvestecOpenBankingController.cs — /auth + /payments previously anonymous
+
+**Impact.** An unauthenticated caller reaching a bank-connector or ledger-deposit surface is an uncontrolled financial execution path. The same shape already produced a chained anonymous-auth -> anonymous-payment defect on the Investec controller.
+
+**Remediation risk.** Blanket authorization changes can break out-of-repo consumers. Requires per-controller posture decision, not a mechanical sweep.
+
+**Done when.**
+
+- Automated test asserting zero class-level [AllowAnonymous] outside an explicit reviewed allow-list
+- Per-controller posture record (public-by-design vs must-authenticate) committed to the repo
+- Live probe of each formerly anonymous route returning 401 without credentials
+
+### G-P1-013 — Three services have zero implementation behind live public hostnames
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F37 DEBT, F55 LEDGER SYNCHRONIZATION, F83 CIVILIZATION SERVICES |
+| Brownfield mode | DEPRECATE |
+| Wave | 3 |
+| Blocked by | G-P0-003 |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | MEDIUM |
+| Closable by | HUMAN |
+
+**Claim.** acquisition-bond, balkc-ledger and carbon-credits have zero source files. Only Helm charts, bicep and stub Dockerfiles exist. Three further placeholders (network-token-service, celestial-quantum-orchestrator, bank-onboarding) DO have real implementations already served inside korenet-api and Common.Fabric.
+
+**Evidence.**
+
+- charts/balkc-ledger/Dockerfile (verified present 2026-09-05)
+- Common.Fabric/Services/CelestialQuantumOrchestrator.cs (verified present 2026-09-05)
+- Recorded finding: six-placeholder-services-CORRECTED
+
+**Impact.** Three need a decommission-or-route decision, not a build. Three need requirements that do not exist. acquisition-bond specifies a USD 450m automated payout — never agent-implementable without policy terms and legal sign-off.
+
+**Remediation risk.** Building standalone duplicates of logic already live in korenet-api would recreate split-brain.
+
+**Done when.**
+
+- Each hostname either decommissioned, routed to the owning service, or backed by a real implementation
+- No new duplicate of an existing core service
+
+### G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | PARTIAL |
+| Families | F100 PROGRAMME GOVERNANCE, F02 KORENET, F89 DEVELOPER PLATFORM |
+| Brownfield mode | MIGRATE |
+| Wave | 4 |
+| Blocked by | G-P0-003 |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | VERY_HIGH |
+| Closable by | HUMAN |
+
+**Claim.** Namespace korenet holds 216 deployed Helm releases: one real umbrella plus 215 standalone. 103 verified strays run stub images while a healthy korenet-akskoreneet sibling exists. 102 of the 103 stray Services are live nginx ingress backends, so uninstalling them takes roughly 100 routes to 503. Push-triggered catalogue workflows that re-sprayed them have been gated to manual dispatch.
+
+**Evidence.**
+
+- Recorded finding: stub-image-7.7.7-crashloopers, STRAY UNINSTALL ANALYSIS 2026-07-16
+- .github/workflows/ — 171 workflow files (measured 2026-09-05)
+- _stray_cleanup_owner_approval.ps1 (repo root scratch)
+
+**Impact.** Two conflicting deploy paths manage the same services. Chart fixes merged to main do not take effect because the ArgoCD targetRevision is a pinned commit, not a branch.
+
+**Remediation risk.** Blind bulk uninstall is a ~100-route outage. Repointing to siblings is also unsafe: sibling Services frequently have zero endpoints due to selector/readiness mismatches.
+
+**Done when.**
+
+- One owner per hostname; zero duplicate ingress claims
+- Every Service has endpoints matching a Ready Deployment
+- ArgoCD targetRevision advances by a reviewed, owner-gated release process
+
+### G-P1-006 — Ingress hostname ownership is contested — oldest claimant wins, silently
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | PARTIAL |
+| Families | F02 KORENET, F76 OBSERVABILITY, F89 DEVELOPER PLATFORM |
+| Brownfield mode | REPAIR |
+| Wave | 4 |
+| Blocked by | G-P1-003 |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** Multiple ingresses claim the same host; nginx awards it to the oldest. ledger-truth.korenet.cloud resolves to a stub while the ArgoCD-managed ingress reports Synced and is inert. Separately, a wildcard *.korenet.cloud ingress answers undefined hosts with korenet-api's health document, so any undefined hostname looks healthy.
+
+**Evidence.**
+
+- Recorded finding: ledger-truth-topology-and-traps (verified in the nginx controller config, 2026-09-03)
+- Recorded finding: ingress-winner-audit-and-stranded-namespace-2026-09-05
+
+**Impact.** Chart-level ingress changes silently do nothing, and health probes against undefined hosts return false greens.
+
+**Remediation risk.** Deleting the older claimant can yield 503 when the sibling Service has no endpoints.
+
+**Done when.**
+
+- Host ownership uniqueness enforced by an admission check or CI validation
+- Readiness tooling refuses to score a host that has no defining ingress
+
+### G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F89 DEVELOPER PLATFORM, F02 KORENET |
+| Brownfield mode | EXTEND |
+| Wave | 4 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | VERY_HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** Measured across 730 discovered components: 205 have any test evidence, 588 are deployable, 425 are referenced in a CI workflow and 94 carry a README.
+
+**Evidence.**
+
+- Scripts/omega_gap_matrix/discovery.json (generated 2026-09-05)
+- 171 workflow files under .github/workflows
+
+**Impact.** Roughly 72 percent of components have no test evidence, and 163 deployable components are not referenced by any CI workflow, so they can drift from their built artifact undetected.
+
+**Remediation risk.** Coverage targets applied uniformly waste effort; prioritise money-path and authorization components.
+
+**Done when.**
+
+- Every component on a money or authorization path has tests and a CI reference
+- Coverage gate enforced for that subset, not globally
+
+### G-P1-012 — Duplicate component identities across the tree (8 name-collision groups)
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F02 KORENET, F89 DEVELOPER PLATFORM |
+| Brownfield mode | MIGRATE |
+| Wave | 4 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** Discovery found 8 groups where the same canonical component name resolves to more than one directory carrying source, affecting 16 components. The original count of 20 included 12 source-less directories holding only a Dockerfile, named after the module they package; those are packaging, not a rival implementation, and no longer register as a competing identity. In six of the eight the shadow copy is measurably dead: src/infrastructure, src/core, src/KoreNet.Data, src/KoreNet.Config, src/KoreNet.Persistence.Postgres and src/services each carry zero .csproj references and have not changed since 2026-07-17, while their live counterparts carry up to 109 references and are still being modified. src/KoreNet.Config and src/KoreNet.Persistence.Postgres are in KoreNet.Solution.sln yet referenced by nothing, so they build and can silently diverge from the copy actually in use.
+
+**Evidence.**
+
+- Scripts/omega_gap_matrix/discovery.json — duplicateNameGroups=8 (regenerated after the fix)
+- Scripts/omega_gap_matrix/discover.py — only source-bearing directories compete for an identity
+
+**Impact.** Ambiguous ownership. A fix applied to one copy silently leaves the other in place, which is the same mechanism that produced the split-brain deployment topology.
+
+**Remediation risk.** Never duplicate KoreID, Sentinel, KoreChain, KoreVault or KoreRouter to work around an incomplete implementation; extend the existing one. Removing a shadow copy deletes tracked content, so confirm the reference counts per pair before acting rather than trusting the direction here.
+
+**Done when.**
+
+- Each canonical component name resolves to exactly one owning directory
+
+### G-P2-002 — Three components carry a build manifest with no source (was 52; the rest was packaging)
+
+| | |
+|---|---|
+| Severity | **P2** |
+| State | PARTIAL |
+| Families | F02 KORENET |
+| Brownfield mode | DEPRECATE |
+| Wave | 3 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 6 OMEGA |
+| Complexity | LOW |
+| Closable by | ENGINEERING |
+
+**Claim.** The recorded 52 re-measured at 63, and the population was almost entirely mis-classified. Discovery marked any directory with zero source files UNKNOWN, so 53 chart directories under charts/ - which between them hold 45 extensionless files, 20 .yaml and 2 .tpl and no code at all - were being reported as components that could not be assessed. A chart has no source because packaging is what it is. Classifying packaging as PACKAGING rather than UNKNOWN leaves 60 packaging directories and exactly 3 genuinely unassessable components, each a .csproj with no source beside it: KoreNet.API.BatchMigration.Tests, KoreNet.API.ComplianceDigest.Tests and src/Kore.Shared. The first two declare IsTestProject with xunit and Microsoft.NET.Test.Sdk and contain zero test files; neither is in KoreNet.Solution.sln and neither is referenced by any workflow, script or project, so nothing runs them. src/Kore.Shared is a lone project file under the src/ shadow tree covered by G-P1-012.
+
+**Evidence.**
+
+- Scripts/omega_gap_matrix/discovery.json — status counts after the fix: PACKAGING 60, UNKNOWN 3
+- Scripts/omega_gap_matrix/discover.py — packaging is classified on helm/k8s/dockerfile evidence or a charts/ path rather than being folded into UNKNOWN
+- Scripts/omega_gap_matrix/generate.py — PACKAGING is excluded from the family maturity denominator, so a family is neither rewarded nor penalised for how many charts it owns
+
+**Impact.** The stated impact - the population most likely to hide another stub-image factory - could not have been true: none of the 63 contained any code. The mis-classification also fed the family maturity score, where UNKNOWN carries a penalty, so every family owning charts was scored down for owning packaging.
+
+**Remediation risk.** None for the packaging reclassification. Deleting the two empty test projects is safe only because nothing references them; confirm that still holds at the time of removal rather than relying on this measurement.
+
+**Done when.**
+
+- Packaging reported as packaging rather than as an unassessable component
+- A test project that declares IsTestProject contains at least one test, or is removed
+- Each remaining UNKNOWN resolved to a real component, a config artifact, or removed
+
+### G-P2-003 — Only 94 of 730 components carry a README
+
+| | |
+|---|---|
+| Severity | **P2** |
+| State | OPEN |
+| Families | F89 DEVELOPER PLATFORM, F02 KORENET |
+| Brownfield mode | EXTEND |
+| Wave | 4 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 6 OMEGA |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** Documentation evidence exists for 13 percent of discovered components.
+
+**Evidence.**
+
+- Scripts/omega_gap_matrix/discovery.json (generated 2026-09-05)
+
+**Impact.** FOUNDATION tier requires basic documentation. Most components do not meet it.
+
+**Remediation risk.** Generated placeholder READMEs are worse than none; they create a false documentation signal.
+
+**Done when.**
+
+- Every component on a money or authorization path documents purpose, owner and contract
+
+### G-P2-005 — Common.Fabric sources are not valid UTF-8, and several files carry corrupted line endings
+
+| | |
+|---|---|
+| Severity | **P2** |
+| State | OPEN |
+| Families | F02 KORENET, F89 DEVELOPER PLATFORM |
+| Brownfield mode | REPAIR |
+| Wave | 5 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 6 OMEGA |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** ReconciliationService.cs contains a bare 0xA6 byte; several files have box characters in log banners. A UTF-8 round-trip silently replaces these with U+FFFD and persists the loss — it corrupted seven files on a first attempt. Some files carry \r\r\n line endings.
+
+**Evidence.**
+
+- Recorded finding: genesis-chain-truthfulness-audit, 'CRITICAL: Common.Fabric sources'
+
+**Impact.** Any bulk transform over these files risks silent data loss in production financial code.
+
+**Remediation risk.** The remediation itself is the risk; use a byte-exact Latin-1 round-trip with a per-file assertion.
+
+**Done when.**
+
+- Zero non-UTF-8 bytes in tracked C# sources
+- Line endings normalised per file to match the committed blob
+
+### G-P3-001 — Repository root holds thousands of one-off execution scripts and artifacts
+
+| | |
+|---|---|
+| Severity | **P3** |
+| State | OPEN |
+| Families | F89 DEVELOPER PLATFORM, F100 PROGRAMME GOVERNANCE |
+| Brownfield mode | MIGRATE |
+| Wave | 6 |
+| Blocked by | G-P0-017 |
+| Tier cap while open | TIER 13 OMEGA ULTRA PRIME INFINITY+++ |
+| Complexity | MEDIUM |
+| Closable by | HUMAN |
+
+**Claim.** The repository root contains many hundreds of execute_*, generate_* and retrieve_* scripts plus PDF, JSON and TXT artifacts interleaved with first-party source. 1,272 top-level directories exist, most of which are dated artifact folders.
+
+**Evidence.**
+
+- Measured 2026-09-05: 1,272 top-level directories; discovery skipped dated artifact folders
+
+**Impact.** Signal-to-noise makes review, search and onboarding materially harder, and makes it easy for a fabrication script to hide in plain sight.
+
+**Remediation risk.** Artifacts are audit evidence; archive rather than delete.
+
+**Done when.**
+
+- Root contains only first-party source, configuration and documentation

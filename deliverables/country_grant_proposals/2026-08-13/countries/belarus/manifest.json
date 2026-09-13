@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Belarus",
+  "iso2": "BY",
+  "iso3": "BLR",
+  "region": "Europe",
+  "capital": "Minsk",
+  "centralBank": "National Bank of the Republic of Belarus",
+  "currency": "BYN",
+  "configuredFxRate": "3.27",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "163500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "7255df235cb3bca928be16feef118751affc58a13a159418f540c8915043e0ba",
+      "sizeBytes": 3776
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "8be460fcf9f70208a79df67c32cd37f44574a6e3382adb219128c26fa86e212c",
+      "sizeBytes": 4134
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "2381088c8d409d3548125b1f7ec57a946cbc0e9acd89c609f1d15d12a5f5b389",
+      "sizeBytes": 3843
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "e75b28d3e5e70789cfcf95f7a355058dcd3f8debbde2564dc74ace39fdf3ea7e",
+      "sizeBytes": 3938
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "6dead159184e26bc9c514872e4e936fc47dd1258ed463565525a38cfce6f08cb",
+      "sizeBytes": 3824
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "ff2ac8c0ec4b5d412e7ce15b63103df8b523e9c062bccaa93d1b1817fc401d4b",
+      "sizeBytes": 4973
+    }
+  ]
+}

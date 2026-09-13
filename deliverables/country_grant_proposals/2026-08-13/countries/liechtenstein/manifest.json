@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Liechtenstein",
+  "iso2": "LI",
+  "iso3": "LIE",
+  "region": "Europe",
+  "capital": "Vaduz",
+  "centralBank": "Liechtenstein Financial Market Authority",
+  "currency": "CHF",
+  "configuredFxRate": "0.88",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "44000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "31bc4e9cd204c2991d6f0b4245485ae91a28dfba089e9717dce386dc977865c3",
+      "sizeBytes": 3791
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "fb1b0c8c35f49056137eb7d337ef5559017b3ca02f089b279278104ae9fe3a37",
+      "sizeBytes": 4142
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "41377f23c22c354c4ac1ddbbc20852f8af7c092f3adad0b09d930b6040b90691",
+      "sizeBytes": 3848
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "4f8ccbb8119c4e3f7c20a46a47052ef538522701466d676a17fcd41134be084f",
+      "sizeBytes": 3943
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "84b2b6d80b26b5334f122c5b175f2d454aeffb3a31f330ac73066df577863aca",
+      "sizeBytes": 3840
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "86f22bfba0bd9d91fcbb1fb8d77b48caa94e323e0d69315ffe34057f30d771bf",
+      "sizeBytes": 4987
+    }
+  ]
+}

@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_structure import (  # noqa: E402
-    DOMAINS, BY_NUM, PALETTE, ROOT, VERSION, GENERATED, Domain,
+    DOMAINS, BY_NUM, PALETTE, ROOT, VERSION, GENERATED, Domain, draft_presence,
 )
 
 GOV = ROOT / "00_Programme_Governance"
@@ -32,7 +32,7 @@ GEN_FILES = {
 
 def authored(d: Domain) -> list[str]:
     """Deliverables that actually exist on disk."""
-    return [x for x in d.deliverables if (ROOT / d.dirname / x).exists()]
+    return [x for x in d.deliverables if (ROOT / d.dirname / x).is_file()]
 
 
 def words(p: Path) -> int:
@@ -91,7 +91,7 @@ def m_index() -> str:
     rows = []
     for d in DOMAINS:
         a, t = len(authored(d)), len(d.deliverables)
-        state = "Not started" if a == 0 else ("Complete" if a == t else f"{a}/{t}")
+        state = draft_presence(a, t)
         rows.append(
             f"| [`{d.dirname}`](../{d.dirname}/README.md) | {d.title} | {d.owner} | {state} |"
         )
@@ -113,15 +113,16 @@ def m_index() -> str:
 |---|---|
 | Directories | {len(DOMAINS)} |
 | Declared deliverables | {total_d} |
-| Authored | {total_a} |
-| Outstanding | {total_d - total_a} |
+| Declared files present | {total_a} |
+| Missing declared files | {total_d - total_a} |
 | Generated governance files | {len(DOMAINS) * len(GEN_FILES)} |
 
 ## How to read this
 
-`Deliverables` counts documents that **exist on disk**, not documents that are
-approved. A document may exist and still be a draft pending review. Approval
-state is held per-document, not here.
+`Deliverables` counts declared files that **exist on disk**, including declared
+generated masters. `All drafts present` is a file-presence label, not a content,
+approval or operational-completion verdict. Content checks are reported separately
+by `_tooling/validate.py`; review and approval evidence are held per-document.
 
 Per Charter Article 3.5 the programme is currently **designed**, not recognised,
 funded, insured, audited or operational.
@@ -133,14 +134,15 @@ def m_document_register() -> str:
     for d in DOMAINS:
         for x in d.deliverables:
             p = ROOT / d.dirname / x
-            if p.exists():
+            if p.is_file():
+                status = "Generated file present" if x in BUILDERS else "Draft file present"
                 rows.append(
-                    f"| `{d.num}` | [{x}](../{d.dirname}/{x}) | Drafted | "
+                    f"| `{d.num}` | [{x}](../{d.dirname}/{x}) | {status} | "
                     f"{words(p):,} | {d.owner} | {d.assurance} |"
                 )
             else:
                 rows.append(
-                    f"| `{d.num}` | `{x}` | Not started | — | {d.owner} | {d.assurance} |"
+                    f"| `{d.num}` | `{x}` | File absent | — | {d.owner} | {d.assurance} |"
                 )
     return f"""{hdr("Master Document Register", "AFRA-00-MASTER-DOCUMENT-REGISTER",
                     "Authoritative register of every declared programme document.",
@@ -157,7 +159,8 @@ def m_document_register() -> str:
 
 1. Every declared deliverable appears here whether or not it exists yet.
 2. `Status` is derived from disk, not asserted. It cannot claim a document that
-   is absent.
+    is absent. Presence is not content validation, review, approval or completion;
+    declared generated masters are included in the file count.
 3. Superseded documents remain registered and are marked SUPERSEDED, never
    removed (Charter DOC-05).
 4. This register aggregates each directory's `INDEX.md`.
@@ -376,7 +379,7 @@ def m_atlas_map() -> str:
 | Atlas | Status |
 |---|---|
 {chr(10).join(
-    f"| `{x}` | {'Drafted' if (ROOT / '18_Atlas' / x).exists() else 'Not started'} |"
+    f"| `{x}` | {'Draft file present' if (ROOT / '18_Atlas' / x).is_file() else 'File absent'} |"
     for x in BY_NUM['18'].deliverables
 )}
 
@@ -431,7 +434,7 @@ invented. This is the programme's system per Owner instruction.
 | Guide | Status |
 |---|---|
 {chr(10).join(
-    f"| `{x}` | {'Drafted' if (ROOT / '20_Brand' / x).exists() else 'Not started'} |"
+    f"| `{x}` | {'Draft file present' if (ROOT / '20_Brand' / x).is_file() else 'File absent'} |"
     for x in BY_NUM['20'].deliverables
 )}
 

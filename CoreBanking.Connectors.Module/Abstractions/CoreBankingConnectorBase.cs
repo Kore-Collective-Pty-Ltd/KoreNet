@@ -34,10 +34,12 @@ public abstract class CoreBankingConnectorBase : ICoreBankingConnector
 
     public async Task<ConnectorHealthResult> CheckHealthAsync(CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         try
         {
             _logger.LogInformation("[{Connector}] Checking health", ConnectorId);
             var result = await CheckHealthCoreAsync(ct);
+            ct.ThrowIfCancellationRequested();
             await _auditTrail.LogAsync("ConnectorHealthCheck", new
             {
                 ConnectorId,
@@ -45,12 +47,18 @@ public abstract class CoreBankingConnectorBase : ICoreBankingConnector
                 result.IsHealthy,
                 Timestamp = DateTime.UtcNow
             });
+            ct.ThrowIfCancellationRequested();
             return result;
         }
-        catch (Exception ex)
+        catch (Exception) when (ct.IsCancellationRequested)
         {
-            _logger.LogError(ex, "[{Connector}] Health check failed", ConnectorId);
-            return new ConnectorHealthResult(false, ConnectorId, SystemName, Version, DateTime.UtcNow, ex.Message);
+            throw new OperationCanceledException("Health check canceled by caller.", ct);
+        }
+        catch (Exception)
+        {
+            _logger.LogError("[{Connector}] Health check failed", ConnectorId);
+            return new ConnectorHealthResult(false, ConnectorId, SystemName, Version, DateTime.UtcNow,
+                "Health check failed.");
         }
     }
 

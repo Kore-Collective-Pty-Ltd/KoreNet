@@ -68,11 +68,30 @@ namespace KoreChain.Validators.Services
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
-            if (string.IsNullOrWhiteSpace(txHash))
-            {
-                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
-            }
-                        return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+                // Tezos node RPC has no lookup-by-operation-hash, so this resolves via a TzKT-compatible indexer.
+                var indexerUrl = _configuration["KoreChain:Validators:Tezos:IndexerUrl"]
+                    ?? Environment.GetEnvironmentVariable("TEZOS_INDEXER_URL")
+                    ?? "https://api.tzkt.io";
+
+                var lookup = await NonEvmTransactionVerifier.GetTezosAsync(indexerUrl, txHash);
+
+                await _auditTrail.LogAsync("TezosValidatorValidation", new
+                {
+                    txHash,
+                    validated = lookup.Confirmed,
+                    blockReference = lookup.BlockReference,
+                    indexerSourced = lookup.IndexerSourced,
+                    error = lookup.Error,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = lookup.Confirmed,
+                    TransactionHash = txHash,
+                    BlockNumber = lookup.BlockReference,
+                    Error = lookup.Error,
+            };
         }
 
         public async Task<bool> IsValidatorRunningAsync()

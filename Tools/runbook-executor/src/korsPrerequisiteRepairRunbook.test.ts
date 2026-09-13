@@ -1,4 +1,4 @@
-import { dispatchKorsPrerequisiteRepairRunbook, KORS_PREREQUISITE_REPAIR_RUNBOOK_ID as runbookId, repairTargets, RepairDependencies, validateRepairCredentials } from './korsPrerequisiteRepairRunbook';
+import { dispatchKorsPrerequisiteRepairRunbook, KORS_PREREQUISITE_REPAIR_RUNBOOK_ID as runbookId, repairTargets, RepairDependencies, validateRepairCredentials, repairKubectlConnectionArgs } from './korsPrerequisiteRepairRunbook';
 import { ServiceBusAdministrationClient } from '@azure/service-bus';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,6 +10,31 @@ jest.mock('@azure/service-bus', () => ({
 
 const correlationId = '9665592d-4dca-49c4-9af1-5554658926dd';
 const phrase = `CONFIRM RUNBOOK EXECUTION: ${runbookId}`;
+describe('kubectl runtime authentication', () => {
+  test('workstation calls remain pinned to akskoreneet', () => {
+    const readNamespace = jest.fn();
+    expect(repairKubectlConnectionArgs({}, readNamespace)).toEqual(['--context', 'akskoreneet']);
+    expect(readNamespace).not.toHaveBeenCalled();
+  });
+  test('executor pod uses in-cluster auth without an unprovisioned context or ambient kubeconfig', () => {
+    expect(repairKubectlConnectionArgs({ KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443',
+      KUBECONFIG: '/tmp/other-cluster' }, () => 'korenet-copilot\n')).toEqual(['--kubeconfig=/dev/null']);
+  });
+  test.each([
+    { KUBERNETES_SERVICE_HOST: '10.0.0.1' },
+    { KUBERNETES_SERVICE_PORT: '443' },
+  ])('partial pod environment fails closed', environment => {
+    expect(() => repairKubectlConnectionArgs(environment, () => 'korenet-copilot')).toThrow();
+  });
+  test('unexpected namespace fails closed', () => {
+    expect(() => repairKubectlConnectionArgs({ KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443' },
+      () => 'default')).toThrow();
+  });
+  test('missing namespace mount fails closed', () => {
+    expect(() => repairKubectlConnectionArgs({ KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443' },
+      () => { throw new Error('Missing mount'); })).toThrow();
+  });
+});
 const parameters = {
   expectedArgoRevision: 'c'.repeat(40), expectedServiceBusNamespace: 'korenet-servicebus.servicebus.windows.net',
   acknowledgeSharedSecretConsumers: true,

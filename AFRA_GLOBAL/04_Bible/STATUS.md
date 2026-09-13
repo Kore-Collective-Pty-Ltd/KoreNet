@@ -20,7 +20,7 @@
 |---|---|
 | Phase | Authoring in progress |
 | Governance files | Generated and current |
-| Substantive deliverables | 1 of 3 drafted |
+| Substantive deliverables | 3 of 3 drafted |
 | Charter compliance | Compliant — no contradictions |
 | Blockers | Programme-wide gaps E1–E6 open |
 
@@ -29,12 +29,12 @@
 | Deliverable | Status | Evidence classification |
 |---|---|---|
 | [`AFRA_BIBLE.md`](AFRA_BIBLE.md) | Drafted — pending approval | Mixed — see document |
-| `BIBLE_EDITORIAL_STANDARD.md` | Not started | — |
-| `BIBLE_PRODUCTION_SPEC.md` | Not started | — |
+| [`BIBLE_EDITORIAL_STANDARD.md`](BIBLE_EDITORIAL_STANDARD.md) | Drafted — pending approval | Mixed — see document |
+| [`BIBLE_PRODUCTION_SPEC.md`](BIBLE_PRODUCTION_SPEC.md) | Drafted — pending approval | Mixed — see document |
 
 ## What is true right now
 
-1 of 3 deliverables are drafted. Every one is an **unapproved draft**, and
+3 of 3 deliverables are drafted. Every one is an **unapproved draft**, and
 none has been legally reviewed. They may be read and reviewed internally. None
 should be published externally or relied upon as a settled programme position
 until approved.

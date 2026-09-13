@@ -1,0 +1,75 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260811120819",
+  "kind": "verification-suite",
+  "correlationId": "6a596ee5-7379-423d-b2b8-603d5a2bedc6",
+  "startedUtc": "2026-08-11T10:08:16.1908048Z",
+  "finishedUtc": "2026-08-11T10:08:19.4368229Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "Validate banking.korenet.cloud for Pipeline Project CRM Banking handoff; read-only, no financial actions.",
+  "counts": {
+    "PASS": 3
+  },
+  "results": [
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "global-search-verify",
+      "tool": "Global Search Verification",
+      "status": "PASS",
+      "evidence": {
+        "timeMs": 35.0,
+        "ingress": "default/search-events",
+        "host": "search.korenet.cloud",
+        "note": "global search API reachability",
+        "httpCode": 200,
+        "path": "/status"
+      },
+      "correlationId": "6a596ee5-7379-423d-b2b8-603d5a2bedc6",
+      "atUtc": "2026-08-11T10:08:19.2971812Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "correlation-id-tracker",
+      "tool": "Correlation ID Tracker",
+      "status": "PASS",
+      "evidence": {
+        "correlationId": "6a596ee5-7379-423d-b2b8-603d5a2bedc6",
+        "minted": true,
+        "propagatedToResults": true
+      },
+      "correlationId": "6a596ee5-7379-423d-b2b8-603d5a2bedc6",
+      "atUtc": "2026-08-11T10:08:19.3305096Z"
+    },
+    {
+      "priority": 3,
+      "domain": "Banking",
+      "key": "banking-site-validator",
+      "tool": "Banking Site Validator",
+      "status": "PASS",
+      "evidence": {
+        "timeMs": 35.0,
+        "ingress": "korenet/bank-dashboard",
+        "host": "bank.korenet.cloud",
+        "note": "banking site availability",
+        "httpCode": 200,
+        "path": "/health"
+      },
+      "correlationId": "6a596ee5-7379-423d-b2b8-603d5a2bedc6",
+      "atUtc": "2026-08-11T10:08:19.3994522Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

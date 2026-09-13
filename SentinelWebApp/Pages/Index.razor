@@ -3,11 +3,11 @@
 @inject HttpClient HttpClient
 @using System.Text.Json
 
-<PageTitle>Sentinel Control Center</PageTitle>
+<PageTitle>KoreNation Sovereign | Sentinel</PageTitle>
 
 <div class="hero-section">
-    <h1 class="display-4">🛡️ Sentinel Control Center</h1>
-    <p class="lead">Advanced AI-Powered Infrastructure Orchestration</p>
+    <h1 class="display-4">KoreNation Sovereign</h1>
+    <p class="lead">Sentinel Control Center</p>
     
     <div class="persona-grid">
         <div class="persona-card bryan-fury">
@@ -406,7 +406,7 @@ else if (!string.IsNullOrEmpty(currentJobId) && !isGeneratingVideo)
 
     .persona-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
         gap: 1rem;
         margin-top: 2rem;
         padding: 0 2rem;
@@ -436,7 +436,7 @@ else if (!string.IsNullOrEmpty(currentJobId) && !isGeneratingVideo)
 
     .action-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
         gap: 1rem;
     }
 
@@ -466,7 +466,7 @@ else if (!string.IsNullOrEmpty(currentJobId) && !isGeneratingVideo)
 
     .status-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
         gap: 1rem;
     }
 

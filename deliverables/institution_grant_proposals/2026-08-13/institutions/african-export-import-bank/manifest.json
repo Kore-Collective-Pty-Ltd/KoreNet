@@ -1,0 +1,57 @@
+{
+  "schema": "korenet.institution-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "institution": "African Export-Import Bank",
+  "abbreviation": "Afreximbank",
+  "registryType": "Trade Finance",
+  "registryHeadquarters": "Cairo",
+  "currency": "USD",
+  "configuredFxRate": "1.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedCurrencyEquivalent": "50000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Institutional Development Proposal Cover Letter",
+      "sha256": "1069b30495889895ffc23d2f4b78b77f356b0f3412d230859a0a9b0c1b1b223d",
+      "sizeBytes": 3721
+    },
+    {
+      "filename": "01_Executive_Institution_Proposal.pdf",
+      "title": "Executive Institution Grant Proposal",
+      "sha256": "f871bf207005f91db796da57754698f6422f7d69abd66b61b70dcff18598c6b3",
+      "sizeBytes": 4101
+    },
+    {
+      "filename": "02_Institution_and_Funding_Profile.pdf",
+      "title": "Institution and Funding Profile",
+      "sha256": "05143eaea37edf00753fe729b506697a79fe00a5f5e4851701b975ed71776d75",
+      "sizeBytes": 3698
+    },
+    {
+      "filename": "03_Technical_Integration_Overview.pdf",
+      "title": "Technical Integration Overview",
+      "sha256": "aa5e16b19cdeb314c6c6bd39738f3108595f06255ee005c58e5da2d125e475e5",
+      "sizeBytes": 3900
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "6b7e3dbe484c9966ea2f2384b54a316fa6b16f4c5dd394f4300fe17a65747072",
+      "sizeBytes": 3754
+    },
+    {
+      "filename": "05_Implementation_and_Engagement_Plan.pdf",
+      "title": "Implementation and Engagement Plan",
+      "sha256": "4b3f9b3de54ab3874b9e568208648818fc5810cc45ade17f3409be60930c6813",
+      "sizeBytes": 4946
+    }
+  ]
+}

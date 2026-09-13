@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Kiribati",
+  "iso2": "KI",
+  "iso3": "KIR",
+  "region": "Oceania",
+  "capital": "Tarawa",
+  "centralBank": "Government of Kiribati",
+  "currency": "AUD",
+  "configuredFxRate": "1.53",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "76500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "f32cdf1d95fe9cd47f5070c9439890c3df1a37ddc4ba1a4c2531078a895ddc66",
+      "sizeBytes": 3749
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "ccefe042de885cf4b0fb29f6b846a19a455d5d177da4ac2ea3f829cf582b4cc5",
+      "sizeBytes": 4111
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "b4899196dde777d2e52c93734ea297e20ad28c6772460b2d3800a887b6e3a039",
+      "sizeBytes": 3818
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "d90a388e9afe43153bfee471f5914f3a5a4cfa1a672e0c39698b98b0bc4e9bb7",
+      "sizeBytes": 3920
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "188577a56da6f1c5a37f83e7add5c9dc2955925f16b41a20bce9ae6bc26413b2",
+      "sizeBytes": 3805
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "784af83c8226fdb762c7830cc474319b6e2894b5d1b2a88c3f2046f23baa2efd",
+      "sizeBytes": 4955
+    }
+  ]
+}

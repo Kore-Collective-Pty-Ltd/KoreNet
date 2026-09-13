@@ -125,7 +125,9 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task<bool> ValidateBuildKeyAsync(string buildKey)
     {
-        return true;
+        // No build-key verification source is wired; deny rather than assert an unverified pass.
+        _logger.LogWarning("ValidateBuildKeyAsync has no verification source; denying.");
+        return await Task.FromResult(false);
     }
 
     public async Task<string> GetBuildVariantAsync()

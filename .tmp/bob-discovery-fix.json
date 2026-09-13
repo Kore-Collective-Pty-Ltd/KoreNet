@@ -1,0 +1,20 @@
+{
+  "base": "0e8c5a34c13dac270007cd66923725f4c6661c45",
+  "branch": "fix/bob-private-repository-discovery",
+  "newBranch": true,
+  "snapshot": "C:\\Users\\BRYANM~1\\AppData\\Local\\Temp\\bob-discovery-fix-JsHLZE",
+  "entries": [
+    {
+      "path": "Tools/mcp-bob-server/src/operationsRuntime.ts",
+      "sourceSha256": "30863bff437c6143df5a54ffbd78ccd08fe2d8d0a09cf057691fbfcbf140a855",
+      "candidateSha256": "30863bff437c6143df5a54ffbd78ccd08fe2d8d0a09cf057691fbfcbf140a855"
+    },
+    {
+      "path": "Tools/mcp-bob-server/test/promotion.test.cjs",
+      "sourceSha256": "cca144d7a36e3af4b3961d8673bc6bfaaf95ca454332546dca2c914ff97127c1",
+      "candidateSha256": "cca144d7a36e3af4b3961d8673bc6bfaaf95ca454332546dca2c914ff97127c1"
+    }
+  ],
+  "testsPassed": 24,
+  "commitMessage": "fix(bob): require authenticated private repository discovery\n\nReject missing, unreadable, empty or malformed credential files before sending requests. Explain access-related 404s without asserting that main is absent or exposing credential material.\n\n24 tests, TypeScript build and lint passed on the isolated main-based candidate. Live Bob lacks BOB_GITHUB_TOKEN_FILE and a credential mount; approved credential provisioning and governed deployment remain required.\n"
+}

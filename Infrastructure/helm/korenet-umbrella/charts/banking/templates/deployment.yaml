@@ -125,17 +125,17 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-tenant-id
+                  key: MicrosoftGraph__TenantId
             - name: MicrosoftGraph__ClientId
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-id
+                  key: MicrosoftGraph__ClientId
             - name: MicrosoftGraph__ClientSecret
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-secret
+                  key: MicrosoftGraph__ClientSecret
             # banking-portal fail-closed startup check (services/banking-portal/app.py)
             # — refuses to boot if any of these three are missing.
             - name: KORENET_API_URL
@@ -150,6 +150,25 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KORENET_SERVICE_SECRET
+            # Shared portal session secret. korenet_auth.register_auth() refuses to
+            # start without it, because a per-pod random key breaks OAuth state
+            # validation across these 10 replicas ('State mismatch' on /auth/callback).
+            # Same source as admin-portal / customer-portal / bank-dashboard.
+            - name: AUTH_SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: AUTH_SESSION_SECRET
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: KORENET_JWT_SECRET
+            # Read as os.environ["BANKING_MODULE_URL"] by _banking_module_health()
+            # (services/banking-portal/app.py). A missing value raises KeyError,
+            # which /ready does not catch -> HTTP 500 -> pods never become Ready.
+            - name: BANKING_MODULE_URL
+              value: {{ (.Values.bankingPortal).bankingModuleUrl | default "http://banking-module.default.svc.cluster.local" | quote }}
           volumeMounts:
             {{- if .Values.securityPolicy.keyVaultCsi.enabled }}
             - name: banking-policy-secrets

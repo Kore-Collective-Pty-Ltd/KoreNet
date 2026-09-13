@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Papua New Guinea",
+  "iso2": "PG",
+  "iso3": "PNG",
+  "region": "Oceania",
+  "capital": "Port Moresby",
+  "centralBank": "Bank of Papua New Guinea",
+  "currency": "PGK",
+  "configuredFxRate": "3.72",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "186000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "eb6187bffbda4225314e6b9b4d0173d3a49a35e4f21dc45000dec2ae4369a44d",
+      "sizeBytes": 3777
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "1a709ca05bd7a0a903a8e982e50e177eec4217dcb4af63cebab5272f751d1179",
+      "sizeBytes": 4129
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "28eee549b44f8674ec07fe040244843926e79aeb925a630beb833e84049d0936",
+      "sizeBytes": 3839
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "c28c051127a47dcdacfa0b16d763fd22809e3f2691ce09ff56d4190ba6b84282",
+      "sizeBytes": 3936
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "83287ca1bf9f2c7207ee9e55bbdd95fa2902bfb1a530dc97ed4ba7845fd00fee",
+      "sizeBytes": 3815
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "df2f13bc43a897a046fb57fe768b00b4be78db45183166fd514de9e3d98b82e8",
+      "sizeBytes": 4978
+    }
+  ]
+}

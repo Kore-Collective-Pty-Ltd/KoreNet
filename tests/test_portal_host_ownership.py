@@ -58,9 +58,11 @@ def test_verify_host_has_one_canonical_root_owner() -> None:
 def test_admin_and_approvals_hosts_have_distinct_canonical_owners() -> None:
     fleet = yaml.safe_load(FLEET_INGRESS.read_text(encoding="utf-8"))
     fleet_rules = {rule["host"]: rule for rule in fleet["spec"]["rules"]}
-    assert fleet_rules["admin.korenet.cloud"]["http"]["paths"][0]["backend"][
-        "service"
-    ] == {"name": "admin-portal", "port": {"number": 8080}}
+    for host, api_service in [("admin.korenet.cloud", "admin-portal"), ("superadmin.korenet.cloud", "superadmin-dashboard"), ("unify.korenet.cloud", "command-dashboard")]:
+        paths = {entry["path"]: entry["backend"]["service"] for entry in fleet_rules[host]["http"]["paths"]}
+        assert paths["/"] == {"name": "korenet-admin-portal", "port": {"number": 80}}
+        assert paths["/auth"] == {"name": "admin-portal", "port": {"number": 8080}}
+        assert paths["/api"] == {"name": api_service, "port": {"number": 8080}}
     assert "approvals.korenet.cloud" not in fleet_rules
 
     values = yaml.safe_load(ADMIN_VALUES.read_text(encoding="utf-8"))

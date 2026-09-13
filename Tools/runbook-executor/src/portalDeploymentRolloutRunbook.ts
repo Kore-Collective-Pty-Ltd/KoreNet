@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 
 export const KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID = 'RB-KCM2-CARDPORTAL-ROLLOUT-001';
 export const KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID = 'RB-KORETRADEX-PLATFORM-ROLLOUT-001';
@@ -146,6 +147,8 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
     },
     podSelector: 'app=crm-portal',
     verificationUrls: ['https://crm.korenet.cloud/health'],
+    verificationAttempts: 5,
+    verificationDelayMs: 5_000,
     verify: (responses) => {
       const health = parseJsonObject(
         'health',
@@ -346,22 +349,6 @@ function setImage(
   ]);
 }
 
-function setCrmAccess(
-  definition: PortalDefinition,
-  runner: PortalDeploymentKubectlRunner,
-  allowAll: boolean,
-): PortalDeploymentCommandResult {
-  if (definition.runbookId !== CRM_PORTAL_ROLLOUT_RUNBOOK_ID) {
-    return { status: 0, stdout: '', stderr: '' };
-  }
-  return runner([
-    '-n', NAMESPACE, 'set', 'env', `deployment/${definition.deployment}`,
-    `--containers=${definition.container}`,
-    `AUTH_ALLOW_ALL_M365_USERS=${allowAll ? 'true' : 'false'}`,
-    ...(allowAll ? ['AUTH_REQUIRE_M365_DOMAIN-'] : ['AUTH_REQUIRE_M365_DOMAIN=korenet.cloud']),
-  ]);
-}
-
 function waitForRollout(
   definition: PortalDefinition,
   runner: PortalDeploymentKubectlRunner,
@@ -420,13 +407,12 @@ function rollback(
   runner: PortalDeploymentKubectlRunner,
   rollbackImage: string,
 ): { ok: boolean; detail: string; output: string } {
-  const access = setCrmAccess(definition, runner, false);
   const restored = setImage(definition, runner, rollbackImage);
-  if (access.status !== 0 || restored.status !== 0) {
+  if (restored.status !== 0) {
     return {
       ok: false,
-      detail: `rollback mutation failed: ${tail(access.stderr || restored.stderr || restored.stdout, 500)}`,
-      output: [access.stdout, restored.stdout].filter(Boolean).join('\n'),
+      detail: `rollback mutation failed: ${tail(restored.stderr || restored.stdout, 500)}`,
+      output: restored.stdout,
     };
   }
   const rollout = waitForRollout(definition, runner);
@@ -512,34 +498,24 @@ export function dispatchPortalDeploymentRolloutRunbook(
     return completed(correlationId, 'DRY_RUN', current.image, `target=${targetImage}`);
   }
 
-  const access = setCrmAccess(definition, kubectlRunner, true);
-  if (access.status !== 0) {
-    setCrmAccess(definition, kubectlRunner, false);
-    return failed(correlationId, `set-env failed before image mutation: ${tail(access.stderr || access.stdout, 500)}`);
-  }
-
   if (current.image === targetImage) {
     const rollout = waitForRollout(definition, kubectlRunner);
     if (rollout.status !== 0) {
-      setCrmAccess(definition, kubectlRunner, false);
       return failed(correlationId, `idempotent rollout verification failed: ${tail(rollout.stderr || rollout.stdout, 500)}`);
     }
     const publicCheck = verifyPublicSurface(definition, httpRunner, sleepRunner);
     if (!publicCheck.ok) {
-      setCrmAccess(definition, kubectlRunner, false);
       return failed(correlationId, `idempotent public verification failed: ${publicCheck.detail}`);
     }
     const finalImage = readCurrentImage(definition, kubectlRunner);
     if (finalImage.result.status !== 0 || finalImage.image !== targetImage) {
-      setCrmAccess(definition, kubectlRunner, false);
       return failed(correlationId, `idempotent anti-reversion check failed: got ${finalImage.image || '<unreadable>'}`);
     }
-    return completed(correlationId, 'IDEMPOTENT', targetImage, `tenant-wide M365 access applied; ${publicCheck.detail}`);
+    return completed(correlationId, 'IDEMPOTENT', targetImage, publicCheck.detail);
   }
 
   const applied = setImage(definition, kubectlRunner, targetImage);
   if (applied.status !== 0) {
-    setCrmAccess(definition, kubectlRunner, false);
     return failed(correlationId, `set-image failed before mutation was established: ${tail(applied.stderr || applied.stdout, 500)}`, applied.stdout);
   }
   const rollout = waitForRollout(definition, kubectlRunner);
@@ -561,5 +537,49 @@ export function dispatchPortalDeploymentRolloutRunbook(
     return failAfterMutation(correlationId, `anti-reversion image verification failed: expected ${targetImage}, got ${finalImage.image || '<unreadable>'}`, definition, kubectlRunner, output, rollbackImage);
   }
 
-  return completed(correlationId, 'APPLIED', targetImage, `tenant-wide M365 access applied; ${publicCheck.detail}`);
+  return completed(correlationId, 'APPLIED', targetImage, publicCheck.detail);
+}
+
+export function dispatchPortalDeploymentRolloutRunbookAsync(
+  correlationId: string,
+  runbookId: string,
+  parameters: Record<string, unknown>,
+): Promise<PortalDeploymentRolloutResult> {
+  return new Promise((resolve) => {
+    let result: PortalDeploymentRolloutResult | undefined;
+    let workerError: string | undefined;
+    let worker: Worker;
+    try {
+      worker = new Worker(__filename, {
+        workerData: { task: 'portal-deployment-rollout', correlationId, runbookId, parameters },
+        ...(__filename.endsWith('.ts')
+          ? { execArgv: ['-r', require.resolve('ts-node/register/transpile-only')] }
+          : {}),
+      });
+    } catch (error: unknown) {
+      resolve(failed(correlationId, `rollout worker could not start: ${error instanceof Error ? error.message : String(error)}`));
+      return;
+    }
+    worker.once('message', (message: PortalDeploymentRolloutResult) => { result = message; });
+    worker.once('error', (error) => { workerError = error.message; });
+    worker.once('exit', (code) => {
+      if (code === 0 && result && !workerError) {
+        resolve(result);
+        return;
+      }
+      resolve(failed(
+        correlationId,
+        `rollout worker failed; mutation outcome requires inspection; no automatic retry: ${workerError ?? `exit=${code}, result=${result ? 'received' : 'missing'}`}`,
+      ));
+    });
+  });
+}
+
+if (!isMainThread && workerData?.task === 'portal-deployment-rollout') {
+  const result = dispatchPortalDeploymentRolloutRunbook(
+    workerData.correlationId,
+    workerData.runbookId,
+    workerData.parameters,
+  );
+  parentPort?.postMessage(result);
 }

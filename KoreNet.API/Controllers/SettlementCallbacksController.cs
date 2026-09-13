@@ -49,7 +49,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("logicapps")]
-        [AllowAnonymous]
+        [Authorize(AuthenticationSchemes = "Bearer")]
         public async Task<IActionResult> LogicAppsCallback([FromBody] LogicAppsCallbackRequest request)
         {
             try
@@ -242,6 +242,4 @@ namespace KoreNet.API.Controllers
         public string ProviderReference { get; set; }
         public string ErrorMessage { get; set; }
         public object SwiftResponse { get; set; }
-        public string Timestamp { get; set; }
-    }
-}
+        public string Timestam

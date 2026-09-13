@@ -47,7 +47,8 @@ executionIntent:
 prerequisites:
   - Publish the handler in the executor and verify its live registry entry.
   - Bind the prepared named-resource RBAC to the actual executor ServiceAccount.
-  - Executor kubeconfig must resolve akskoreneet to the approved cluster.
+  - Executor pod uses in-cluster ServiceAccount authentication in korenet-copilot; ambient kubeconfig is ignored.
+  - Workstation invocation requires the explicit akskoreneet kubeconfig context.
   - Executor Workload Identity requires read access to the fixed Key Vault secret only.
   - The source SAS needs namespace metadata read permission; do not widen permissions automatically.
   - Approve the namespace FQDN and shared Secret consumer impact explicitly.

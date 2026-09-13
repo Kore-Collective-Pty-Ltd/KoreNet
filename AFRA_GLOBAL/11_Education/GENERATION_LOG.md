@@ -43,7 +43,7 @@
 
 ## Content status
 
-1 of 6 deliverables are drafted. Every one is an **unapproved draft**, and
+6 of 6 deliverables are drafted. Every one is an **unapproved draft**, and
 none has been legally reviewed. They may be read and reviewed internally. None
 should be published externally or relied upon as a settled programme position
 until approved.

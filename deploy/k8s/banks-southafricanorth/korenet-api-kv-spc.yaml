@@ -66,9 +66,11 @@ spec:
           objectName: SERVICEBUS-CONNECTION-STRING
           objectType: secret
           objectAlias: SERVICEBUS_CONNECTION_STRING
-        # Validated by live AUTH+PING. Prod's korenet-secrets copy returns WRONGPASS.
+        # Region-local cache. `Redis-ConnectionString` is korenet-redis in CANADA
+        # CENTRAL; reaching it from South Africa North made /health exceed the 1s
+        # probe timeout, killing the pod ~2400 times over six days.
         - |
-          objectName: Redis-ConnectionString
+          objectName: Redis-ConnectionString-SAN
           objectType: secret
           objectAlias: REDIS_CONNECTION_STRING
         - |

@@ -209,7 +209,8 @@ _LOGIN_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KoreNet — Sign In</title>
+<title>KoreNation Sovereign CRM — Sign In</title>
+<link rel="icon" type="image/png" href="/static/branding/korenation_crest.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
@@ -220,7 +221,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
       border:1px solid #30363d;border-radius:16px;padding:48px 40px;
       width:100%;max-width:420px;text-align:center;
       box-shadow:0 24px 64px rgba(0,0,0,.6)}
-.logo{font-size:32px;font-weight:800;letter-spacing:4px;
+.brand-crest{width:88px;height:96px;object-fit:contain;background:#fff;border-radius:4px;margin-bottom:16px}
+.brand-wordmark{display:block;width:210px;max-width:100%;aspect-ratio:7/4;overflow:hidden;background:#fff;border-radius:4px;margin:0 auto 12px}
+.brand-wordmark img{display:block;width:100%;height:auto}
+.brand-seal{display:block;width:64px;height:64px;overflow:hidden;background:#fff;border-radius:50%;margin:16px auto 8px}
+.brand-seal img{display:block;width:100%;height:auto}
+.logo{font-size:28px;font-weight:800;letter-spacing:0;
       background:linear-gradient(135deg,#ff6b35,#ffd700);
       -webkit-background-clip:text;-webkit-text-fill-color:transparent;
       margin-bottom:8px}
@@ -260,8 +266,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
 </head>
 <body>
 <div class="card">
-  <div class="logo">KORENET</div>
-  <div class="tagline">Sovereign Settlement Platform</div>
+    <img class="brand-crest" src="/static/branding/korenation_crest.png" alt="KoreNation crest" width="88" height="96">
+    <div class="logo" aria-label="KORENATION"><span class="brand-wordmark"><img src="/static/branding/korelation_logo.png" alt="KoreNation" width="420" height="420"></span></div>
+    <div class="tagline">Sovereign CRM</div>
   <div class="service-name">{{ service_name }}</div>
   {% if error %}
   <div class="error-msg">{{ error }}</div>
@@ -287,7 +294,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
     <button class="btn btn-m365" onclick="submitJWT()" style="margin:0">Authenticate</button>
   </div>
   <div class="mtls-badge">🔒 mTLS client certificates accepted</div>
-  <div class="footer">KoreNet Sovereign Platform · {{ year }}</div>
+    <div class="footer"><span class="brand-seal"><img src="/static/branding/korenation_seal.png" alt="KoreNation seal" width="469" height="504"></span>KoreNation Sovereign CRM · {{ year }}</div>
 </div>
 <script>
 function toggleJWT(){document.getElementById('jwtForm').classList.toggle('show')}

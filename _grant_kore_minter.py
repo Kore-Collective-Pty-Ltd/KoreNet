@@ -1,9 +1,11 @@
+import os
+
 from web3 import Web3
 
 rpc='https://rpc.korenet.cloud'
 kore='0x82e01223d51Eb87e16A03E24687EDF0F294da6f1'
 executor='0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524'
-admin_pk='0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80'
+admin_pk=os.environ["KORECHAIN_DEPLOYER_KEY"]
 
 w3=Web3(Web3.HTTPProvider(rpc))
 admin=w3.eth.account.from_key(admin_pk)
