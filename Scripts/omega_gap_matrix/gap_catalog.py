@@ -154,7 +154,9 @@ GAPS: list[dict] = [
                   "route to receive it. Callbacks that do arrive over gRPC are retained for 30 days and then removed, "
                   "so the evidence of what the bank told us expires well inside any financial retention obligation.",
         "tierCap": 2,
-        "mode": "BUILD",
+        # The callback-receiving capability exists over gRPC; the HTTP binding and durable
+        # persistence are the incomplete parts, which makes this EXTEND rather than CREATE.
+        "mode": "EXTEND",
         "wave": 0,
         "blockedBy": ["G-P0-003"],
         "complexity": "MEDIUM",
@@ -385,7 +387,9 @@ GAPS: list[dict] = [
         "impact": "No FNB or Capitec rail can authenticate. Presence of a secret name in Key Vault is not evidence "
                   "of a usable rail. Wiring the placeholders in would turn an honest 503 into a false green.",
         "tierCap": 3,
-        "mode": "EXTERNAL_DEPENDENCY",
+        # REUSE, not REPAIR: the connectors are correct and already fail closed. The blocker is a
+        # third-party credential issuance, carried by owner=EXTERNAL and EXT-001/EXT-002.
+        "mode": "REUSE",
         "wave": 3,
         "blockedBy": [],
         "complexity": "LOW",
@@ -667,31 +671,48 @@ GAPS: list[dict] = [
     },
     {
         "id": "G-P0-020",
-        "title": "KRPT trigger registry is empty in production — zero triggers active",
+        "title": "KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted",
         "families": ["F21", "F20", "F98"],
         "severity": "P0",
         "state": "OPEN",
-        "claim": "The live status endpoint reports tiersConfigured:0, triggersConfigured:0. The krpt_triggers table "
-                 "exists with 0 rows and no sync path from any YAML registry. ConfigMaps are correct and present; "
-                 "the mount path and SENTINEL_CONFIG_PATH disagree, so both read paths are empty.",
+        "claim": "The live status endpoint reports tiersConfigured:0, triggersConfigured:0, and krpt_triggers holds "
+                 "0 rows with no sync path from any YAML registry. The recorded cause — that the mount path and "
+                 "SENTINEL_CONFIG_PATH disagree — is NOT true of this repository and was re-verified as false on "
+                 "2026-09-13. Every repo-side path is consistent: the Helm chart mounts korenet-krpt-yaml at "
+                 "/config/krpt and korenet-sentinel-yaml at /config/sentinel, sets SENTINEL_CONFIG_PATH=/config/"
+                 "sentinel, and the loader derives Path.Combine(GetDirectoryName('/config/sentinel'), 'krpt', "
+                 "'triggers.yaml') = /config/krpt/triggers.yaml, which is exactly where the volume is mounted. The "
+                 "raw manifest in services/sentinel-krpt-api/k8s.yaml agrees. Deploying this repository as-is would "
+                 "load the triggers. The defect is therefore live-cluster drift from the repository, not a "
+                 "repository defect — so the remediation is a governed redeploy, not a code change.",
         "evidence": [
-            "Recorded finding: krpt-triggers-inventory-and-activation-defect (verified live 2026-09-05)",
-            "config/krpt/triggers.yaml — 8 escalation triggers, flat format (verified present 2026-09-05)",
-            "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs — derives the "
-            "KRPT path from the sentinel config path's parent",
-            "Sentinel.Escalation.Module/Config/SentinelConfigLoader.cs — second copy of the same loader",
+            "Recorded finding: krpt-triggers-inventory-and-activation-defect (live symptom, 2026-09-05)",
+            "config/krpt/triggers.yaml — 8 escalation triggers, flat format",
+            "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml — volumeMounts "
+            "/config/krpt + /config/sentinel; volumes bind korenet-krpt-yaml and korenet-sentinel-yaml",
+            "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml — SENTINEL_CONFIG_PATH=/config/sentinel",
+            "services/sentinel-krpt-api/k8s.yaml — same env value and the same two mounts",
+            "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs — the KRPT path is "
+            "derived from the sentinel config path's parent, so /config/sentinel resolves to /config/krpt",
             "config/banks/*.yaml — 13 distinct krptTriggers across 39 files with no runtime consumer",
         ],
         "impact": "The risk and escalation control plane is declaratively configured but has never fired. "
-                  "Per-bank AML/velocity/sanctions triggers are documentation, not controls.",
+                  "Per-bank AML/velocity/sanctions triggers are documentation, not controls. The corrected "
+                  "diagnosis changes the remediation entirely: there is no one-line fix to make, and an engineer "
+                  "sent to 'fix the config path' would find nothing wrong and could conclude the symptom was "
+                  "imaginary. The live workload must be reconciled with the repository instead.",
         "tierCap": 3,
         "mode": "REPAIR",
         "wave": 1,
         "blockedBy": [],
         "complexity": "LOW",
-        "risk": "Registering Omega-family triggers would match and then fail in the state machine, which accepts "
-                "only ENTER_TIER, CLOSE_CASE, PREP_TIER5_REGULATORY_PACK and MARK_READY_FOR_SUBMISSION.",
+        "risk": "Two traps. The live deployment must be diffed against the repository manifest before anything is "
+                "changed — the drift may be a hand-patched spec, a stale image, or a stray Helm release of the "
+                "kind catalogued in G-P1-003, and each has a different fix. Separately, registering Omega-family "
+                "triggers would match and then fail in the state machine, which accepts only ENTER_TIER, "
+                "CLOSE_CASE, PREP_TIER5_REGULATORY_PACK and MARK_READY_FOR_SUBMISSION.",
         "validation": [
+            "Live pod spec diffed against the repository manifest, with the drift identified and recorded",
             "triggersConfigured > 0 on the live status endpoint",
             "A synthetic event traverses trigger -> state machine -> audited outcome",
             "Per-bank krptTriggers either wired to a consumer or explicitly marked declarative",
@@ -1312,6 +1333,44 @@ GAPS: list[dict] = [
             "Packaging reported as packaging rather than as an unassessable component",
             "A test project that declares IsTestProject contains at least one test, or is removed",
             "Each remaining UNKNOWN resolved to a real component, a config artifact, or removed",
+        ],
+        "owner": "ENGINEERING",
+    },
+    {
+        "id": "G-P3-003",
+        "title": "Dead Helm values that contradict the template caused a P0 to be misdiagnosed",
+        "families": ["F21", "F100", "F89"],
+        "severity": "P3",
+        "state": "CLOSED",
+        "claim": "charts/sentinel-krpt-api/values.yaml declared a configMaps block mounting sentinel-config at "
+                 "/app/config/sentinel. No template in the entire Helm tree reads .Values.configMaps, so the block "
+                 "was inert — while the deployment template actually mounts at /config/sentinel and the chart sets "
+                 "SENTINEL_CONFIG_PATH=/config/sentinel. A reader checking values.yaml would conclude the mount "
+                 "path and the env var disagreed, which is exactly the incorrect diagnosis recorded against "
+                 "G-P0-020. The live korenet-namespace deployment was separately recorded as carrying "
+                 "SENTINEL_CONFIG_PATH=/app/config/sentinel — byte-identical to the dead block — so this block is "
+                 "the probable origin of the live drift, not merely of the misreading. Removed 2026-09-13 after "
+                 "confirming zero consumers repo-wide and that helm template output is byte-identical.",
+        "evidence": [
+            "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml — block removed",
+            "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml — mounts are "
+            "hardcoded to /config/krpt and /config/sentinel and never consult .Values.configMaps",
+            "Repo-wide search for .Values.configMaps across Infrastructure/helm returned zero matches",
+        ],
+        "impact": "Inert configuration that contradicts real behaviour is worse than no configuration: it reads as "
+                  "authoritative. This single block is the most likely origin of a P0 whose stated root cause was "
+                  "false, and acting on that diagnosis would have consumed engineering time finding nothing wrong. "
+                  "Isolated to this one chart of the fourteen sentinel charts checked.",
+        "tierCap": 14,
+        "mode": "REPAIR",
+        "wave": 0,
+        "blockedBy": [],
+        "complexity": "LOW",
+        "risk": "None. The block had no consumer, so removal cannot change rendered output. Verified by searching "
+                "every template and helper in the Helm tree before deleting.",
+        "validation": [
+            "No values key declares a mount path that the template does not honour",
+            "helm template output for the chart is byte-identical before and after the removal",
         ],
         "owner": "ENGINEERING",
     },

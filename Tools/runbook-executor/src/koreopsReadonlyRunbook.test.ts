@@ -322,6 +322,10 @@ function bindingFixture() {
   const bindingReferences = { issuanceId: 'd'.repeat(32), bearerId: 'e'.repeat(32),
     jwtVersion: 'a'.repeat(32), aesVersion: 'b'.repeat(32), bearerVersion: 'c'.repeat(32) };
   const bindings = koreopsBindingManifests(bindingReferences, correlationId);
+  const credentials = { ...parameters.credentials,
+    jwt: { name: bindings[0].metadata.name, key: 'jwt-signing-key' },
+    encryption: { name: bindings[0].metadata.name, key: 'aes256-key' },
+    bearer: { name: bindings[1].metadata.name, key: 'mcp-bearer' } };
   const documents = new Map<string, typeof bindings[number]>();
   const calls: Call[] = [];
   let ambiguous = false;
@@ -345,12 +349,11 @@ function bindingFixture() {
   };
   const invoke = (execute = false) => dispatchKoreopsReadonlyRunbook(correlationId, confirmation, runbookId, {
     ...parameters, phase: 'bindings', execute, bindingReferences,
-    credentials: { ...parameters.credentials,
-      jwt: { name: bindings[0].metadata.name, key: 'jwt-signing-key' },
-      encryption: { name: bindings[0].metadata.name, key: 'aes256-key' },
-      bearer: { name: bindings[1].metadata.name, key: 'mcp-bearer' } },
+    backendImage: undefined, mcpImage: undefined, expectedMcpImage: undefined,
+    credentials,
   }, runner);
-  return { invoke, bindings, documents, calls, failAfterCreate: () => { ambiguous = true; } };
+  return { invoke, bindings, documents, calls, runner, credentials, references: bindingReferences,
+    failAfterCreate: () => { ambiguous = true; } };
 }
 
 test('bindings dry-run never mutates and live creation permits exact idempotent retries', () => {
@@ -379,6 +382,28 @@ test('ambiguous binding creation retains attempted name and never deletes or lea
   expect(result.stdoutTail).toContain(`SecretProviderClass/${state.bindings[0].metadata.name}`);
   expect(JSON.stringify(result)).not.toContain('sensitive error');
   expect(state.calls.some(call => call.args[0] === 'delete')).toBe(false);
+});
+
+test('bindings phase refuses unpublished application image digests', () => {
+  const state = bindingFixture();
+  for (const override of [{ backendImage: parameters.backendImage }, { mcpImage: parameters.mcpImage },
+    { expectedMcpImage: parameters.expectedMcpImage }]) {
+    const result = dispatchKoreopsReadonlyRunbook(correlationId, confirmation, runbookId, {
+      ...parameters, phase: 'bindings', execute: true, bindingReferences: state.references,
+      backendImage: undefined, mcpImage: undefined, expectedMcpImage: undefined, ...override,
+      credentials: state.credentials,
+    }, state.runner);
+    expect(result.status).toBe('FAILED');
+  }
+  expect(state.documents.size).toBe(0);
+});
+
+test.each(['backend', 'mcp'] as const)('%s phase still requires every image before any call', phase => {
+  const state = fixture();
+  for (const omitted of ['backendImage', 'mcpImage', 'expectedMcpImage'] as const) {
+    expect(state.invoke({ phase, execute: true, [omitted]: undefined }).status).toBe('FAILED');
+  }
+  expect(state.calls).toHaveLength(0);
 });
 
 test.each([false, true])('MCP bearer renewal preserves backend keys and rejects conflicting mounts=%s', conflict => {

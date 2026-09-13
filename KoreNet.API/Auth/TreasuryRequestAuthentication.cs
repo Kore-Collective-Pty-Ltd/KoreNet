@@ -6,6 +6,16 @@ namespace KoreNet.API.Auth;
 
 public static class TreasuryRequestAuthentication
 {
+    public static ClaimsIdentity CreateVerifiedLickIdentity(string signerId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(signerId);
+        return new ClaimsIdentity(new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, signerId),
+            new Claim(ClaimTypes.Name, signerId)
+        }, "LICK");
+    }
+
     public static async Task<bool> RequireBearerAsync(HttpContext context)
     {
         context.Items.Remove("InternalTreasuryAutoApproval");

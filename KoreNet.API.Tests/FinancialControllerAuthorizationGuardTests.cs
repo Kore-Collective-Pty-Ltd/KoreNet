@@ -95,6 +95,21 @@ public sealed class FinancialControllerAuthorizationGuardTests
     private static int CountMethodLevelAllowAnonymous(FileInfo file) =>
         File.ReadAllLines(file.FullName).Count(line => AllowAnonymousAttribute.IsMatch(line));
 
+    [Fact]
+    public void FailedLickValidationHasNoPathOrOverrideFallback()
+    {
+        var source = File.ReadAllText(Path.Combine(ControllersDirectory().Parent!.FullName, "Program.cs"));
+        Assert.DoesNotContain("\"SovereignOverride\"", source);
+        Assert.Matches(
+            @"var identity = KoreNet\.API\.Auth\.TreasuryRequestAuthentication\.CreateVerifiedLickIdentity\(signerId\);\s*"
+            + @"context\.User = new System\.Security\.Claims\.ClaimsPrincipal\(identity\);\s*"
+            + @"await next\(\);\s*return;\s*\}\s*"
+            + @"logger2\.LogWarning\(\$""LICK auth failed: signature validation failed for signer \{signerId\}""\);\s*"
+            + @"context\.Response\.StatusCode = 401;\s*"
+            + @"await context\.Response\.WriteAsync\(""LICK authentication failed: invalid signature""\);\s*return;",
+            source);
+    }
+
     private static IEnumerable<FileInfo> FinancialControllers() =>
         ControllersDirectory()
             .GetFiles("*.cs")

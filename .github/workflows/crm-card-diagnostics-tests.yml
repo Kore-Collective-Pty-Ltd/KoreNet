@@ -1,0 +1,36 @@
+name: CRM Card Diagnostics Tests
+
+on:
+  pull_request:
+    paths:
+      - 'services/crm-portal/ecosystem_wiring.py'
+      - 'services/crm-portal/korenet_auth.py'
+      - 'tests/test_crm_ecosystem_wiring.py'
+      - '.github/workflows/crm-card-diagnostics-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'services/crm-portal/ecosystem_wiring.py'
+      - 'services/crm-portal/korenet_auth.py'
+      - 'tests/test_crm_ecosystem_wiring.py'
+      - '.github/workflows/crm-card-diagnostics-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest flask==3.0.0 msal==1.29.0 requests==2.31.0
+      - run: python -m pytest tests/test_crm_ecosystem_wiring.py --noconftest -q --junitxml=TestResults/crm-card-diagnostics.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crm-card-diagnostics-results
+          path: TestResults/crm-card-diagnostics.xml

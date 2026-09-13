@@ -94,6 +94,10 @@ public static class PaymentBackingEvidence
             snapshot.EffectiveDateUtc != default && new DateTimeOffset(snapshot.EffectiveDateUtc) <= now &&
             (!snapshot.ExpiryDateUtc.HasValue || (snapshot.ExpiryDateUtc.Value.Kind == DateTimeKind.Utc &&
                 new DateTimeOffset(snapshot.ExpiryDateUtc.Value) >= records.RequiredUntil)));
+        Check("insurance_event_within_coverage", snapshot.EventDateUtc.Kind == DateTimeKind.Utc &&
+            snapshot.EventDateUtc != default && snapshot.EventDateUtc >= snapshot.EffectiveDateUtc &&
+            new DateTimeOffset(snapshot.EventDateUtc) <= now &&
+            (!snapshot.ExpiryDateUtc.HasValue || snapshot.EventDateUtc < snapshot.ExpiryDateUtc.Value));
         Check("insurance_active_through_horizon", insurance is not null && insurance.EffectiveAt != default &&
             insurance.EffectiveAt <= now && insurance.ExpiresAt > now && insurance.ExpiresAt >= records.RequiredUntil);
         Check("insurance_policy_reference", insurance is not null && Hash(insurance.PolicyEvidenceHash) &&
