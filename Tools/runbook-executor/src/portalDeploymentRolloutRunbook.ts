@@ -147,7 +147,10 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
     },
     podSelector: 'app=crm-portal',
     verificationUrls: ['https://crm.korenet.cloud/health'],
-    verificationAttempts: 5,
+    // Connection-refused returns instantly, so the real budget is attempts x delay.
+    // The ingress uses affinity-mode=persistent and keeps routing to a terminated
+    // pod for ~100s after rollout, which a 5x5s (~21s) budget cannot outlast.
+    verificationAttempts: 25,
     verificationDelayMs: 5_000,
     verify: (responses) => {
       const health = parseJsonObject(

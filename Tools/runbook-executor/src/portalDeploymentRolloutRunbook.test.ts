@@ -759,12 +759,30 @@ describe('CRM Portal rollout', () => {
     );
 
     expect(result.status).toBe('FAILED');
-    expect(result.stderrTail).toContain('after 5 attempts');
+    expect(result.stderrTail).toContain('after 25 attempts');
     expect(result.stderrTail).toContain('rollback succeeded');
-    expect(attempts).toBe(5);
-    expect(delays).toEqual([5_000, 5_000, 5_000, 5_000]);
+    expect(attempts).toBe(25);
+    expect(delays).toEqual(Array<number>(24).fill(5_000));
     expect(kubectl.setImages).toEqual([targetImage, rollbackImage]);
     expect(kubectl.calls.some((call) => call.includes('env'))).toBe(false);
+  });
+
+  // Connection-refused fails instantly, so attempts x delay is the only real budget.
+  test('CRM retry budget outlasts the persistent-affinity stale-endpoint window', () => {
+    const kubectl = successfulKubectl(item);
+    const delays: number[] = [];
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-crm-budget',
+      CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
+      request(),
+      kubectl.runner,
+      () => ({ status: 1, stdout: '', stderr: 'connect() failed (111: Connection refused)' }),
+      (milliseconds) => { delays.push(milliseconds); },
+    );
+
+    expect(result.status).toBe('FAILED');
+    const budgetMs = delays.reduce((total, value) => total + value, 0);
+    expect(budgetMs).toBeGreaterThanOrEqual(120_000);
   });
 
   test('restores the exact live digest when health verification fails', () => {
