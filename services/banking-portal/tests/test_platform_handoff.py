@@ -5,6 +5,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 SERVICE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SERVICE_ROOT))
 
@@ -67,6 +69,67 @@ def test_missing_equipment_fails_closed() -> None:
     assert result["handoff"]["equipmentReady"] is False
     assert result["handoff"]["productionReady"] is False
     assert all(item["status"] == "MISSING" for item in result["equipment"].values())
+
+
+@pytest.mark.parametrize("defect", [
+    "empty-checks", "missing-check", "missing-checks", "invalid-checks",
+    "empty-agreements", "missing-agreement", "missing-agreements",
+    "duplicate-agreement", "invalid-agreement", "extra-failed-check",
+])
+def test_incomplete_evidence_cannot_promote_production_ready(tmp_path, defect):
+    document = json.loads(CONTRACT_PATH.read_text("utf-8"))
+    document["implementationStatus"] = "PRODUCTION_READY"
+    checks = document["handoff"]["requiredChecks"]
+    for name in checks:
+        checks[name] = "PASS"
+    agreements = document["agreementSupportMatrix"]
+    for agreement in agreements:
+        agreement["status"] = "PASS"
+    if defect == "empty-checks":
+        document["handoff"]["requiredChecks"] = {}
+    elif defect == "missing-check":
+        checks.pop("networkCertification")
+    elif defect == "missing-checks":
+        document["handoff"].pop("requiredChecks")
+    elif defect == "invalid-checks":
+        document["handoff"]["requiredChecks"] = []
+    elif defect == "empty-agreements":
+        document["agreementSupportMatrix"] = []
+    elif defect == "missing-agreement":
+        agreements.pop()
+    elif defect == "missing-agreements":
+        document.pop("agreementSupportMatrix")
+    elif defect == "duplicate-agreement":
+        agreements.append(dict(agreements[0]))
+    elif defect == "invalid-agreement":
+        agreements.append(None)
+    else:
+        checks["additionalReview"] = "MISSING"
+    path = tmp_path / "handoff.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    result = evaluate_platform_handoff({
+        **{variable: "configured" for variable in EQUIPMENT_ENV.values()},
+        "KOREBANK_PLATFORM_HANDOFF_PATH": str(path),
+    })
+    assert result["handoff"]["productionReady"] is False
+    assert result["implementationStatus"] != "PRODUCTION_READY"
+
+
+def test_complete_passing_contract_retains_existing_readiness_semantics(tmp_path):
+    document = json.loads(CONTRACT_PATH.read_text("utf-8"))
+    document["handoff"]["requiredChecks"] = {
+        name: "PASS" for name in document["handoff"]["requiredChecks"]
+    }
+    for agreement in document["agreementSupportMatrix"]:
+        agreement["status"] = "PASS"
+    path = tmp_path / "handoff.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    result = evaluate_platform_handoff({
+        **{variable: "configured" for variable in EQUIPMENT_ENV.values()},
+        "KOREBANK_PLATFORM_HANDOFF_PATH": str(path),
+    })
+    assert result["evidenceCoverageBlockers"] == []
+    assert result["handoff"]["productionReady"] is True
 
 
 def test_agreement_support_matrix_is_actionable_and_fail_closed() -> None:

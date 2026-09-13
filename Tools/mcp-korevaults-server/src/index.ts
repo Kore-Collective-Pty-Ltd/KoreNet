@@ -24,6 +24,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { createBearerTokenProvider } from './security.js';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { decodeVaultResponse } from './response.js';
 
 type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -198,14 +199,12 @@ async function httpGet(path: string, correlationId: string): Promise<{ status: n
       response.setEncoding('utf8');
       response.on('data', (chunk) => { text += chunk; });
       response.on('end', () => {
-        let body: unknown = text;
-        try { body = text ? JSON.parse(text) : null; } catch { /* non-JSON: keep raw text */ }
         const status = response.statusCode ?? 0;
-        if (status < 200 || status >= 300) {
-          reject(new Error(`KoreNet API GET ${path} -> HTTP ${status}${typeof body === 'string' ? `: ${body.slice(0, 300)}` : ''}`));
-          return;
+        try {
+          resolve({ status, body: decodeVaultResponse(path, status, text) });
+        } catch (err: unknown) {
+          reject(err);
         }
-        resolve({ status, body });
       });
     });
     request.setTimeout(HTTP_TIMEOUT_MS, () => request.destroy(new Error(`KoreNet API GET ${path} timed out`)));

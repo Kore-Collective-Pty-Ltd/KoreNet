@@ -19,6 +19,9 @@ public interface IStandardBankIso20022OrchestrationService
 
     Task<StandardBankIso20022AckState?> PollAckStateAsync(string uetr, CancellationToken ct = default);
 
+    /// <summary>Commit the vault reservation on a settled acknowledgement, release it on RJCT.</summary>
+    Task ResolveReservationAsync(string uetr, CancellationToken ct = default);
+
     /// <summary>Audit poll: resolve a KoreID to its UETR(s) and pull the authoritative bank status for each.</summary>
     Task<IReadOnlyDictionary<string, StandardBankIso20022AckState?>> PollAckStatesByKoreIdAsync(
         string koreId,

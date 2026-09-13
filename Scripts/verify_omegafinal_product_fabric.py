@@ -203,7 +203,13 @@ def _validate_release_ingress_exclusivity(
     return {host: sorted(host_owners) for host, host_owners in sorted(owners.items())}
 
 
-def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[str, Any]:
+def validate(
+    repo_root: Path,
+    contract: dict[str, Any] | None = None,
+    *,
+    include_readiness: bool = False,
+) -> dict[str, Any]:
+    """Validate structure; opt into readiness details without changing legacy results."""
     contract_path = repo_root / "services/shared/omegafinal_product_fabric.v1.json"
     document = contract if contract is not None else _read_json(contract_path)
     inventory = _read_yaml(repo_root / "config/fleet/service-inventory.option3.yaml")
@@ -724,7 +730,7 @@ def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[st
                     mode == "BPM_APPROVAL", f"{key}.{toggle_key} must use BPM approval"
                 )
 
-    return {
+    result = {
         "valid": True,
         "schema": document["schema"],
         "products": len(products),
@@ -739,6 +745,16 @@ def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[st
         "observedSoftware": expected_counts,
         "physicalEquipmentStatus": physical["status"],
     }
+    if include_readiness:
+        result.update(
+            {
+                "validationScope": "STRUCTURAL_ONLY",
+                "structuralValid": True,
+                "equipmentReady": False,
+                "equipmentBlockingReasons": [physical["status"]],
+            }
+        )
+    return result
 
 
 def main() -> int:
@@ -747,7 +763,11 @@ def main() -> int:
         "--repo-root", type=Path, default=Path(__file__).resolve().parents[1]
     )
     args = parser.parse_args()
-    print(json.dumps(validate(args.repo_root.resolve()), sort_keys=True))
+    print(
+        json.dumps(
+            validate(args.repo_root.resolve(), include_readiness=True), sort_keys=True
+        )
+    )
     return 0
 
 

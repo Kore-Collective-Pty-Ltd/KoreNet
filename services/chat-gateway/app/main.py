@@ -638,7 +638,7 @@ async def tools_reconnect(payload: dict = Body(default=None)) -> dict:
     return {
         "requested": key or "all",
         "hubVersion": catalog["hubVersion"],
-        "status": catalog["status"],
+        "status": "degraded" if unreachable_required else catalog["status"],
         "reconnectedCount": len(reconnected),
         "reconnected": reconnected,
         "unreachableRequired": unreachable_required,

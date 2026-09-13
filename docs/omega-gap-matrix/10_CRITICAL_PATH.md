@@ -2,7 +2,7 @@
 
 Shortest defensible path from the current state to OMEGA FINAL
 
-**Generated:** 2026-09-07T01:58:39Z  
+**Generated:** 2026-09-13T00:54:27Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -104,7 +104,7 @@ The shortest ordering that respects the blocking dependencies in
 | 11 | G-P0-012 — Key Vault audit logging absent on all 21 vaults | P0 | 1 | caps affected families at TIER 4 PRODUCTION |
 | 12 | G-P0-013 — Leaked ops token still live under three unrotated key names | P0 | 1 | caps affected families at TIER 3 INTEGRATED |
 | 13 | G-P0-015 — Committed private keys and credential material remain compromised in pushed history | P0 | 1 | caps affected families at TIER 3 INTEGRATED |
-| 14 | G-P0-020 — KRPT trigger registry is empty in production — zero triggers active | P0 | 1 | caps affected families at TIER 3 INTEGRATED |
+| 14 | G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted | P0 | 1 | caps affected families at TIER 3 INTEGRATED |
 | 15 | G-P1-017 — Kubernetes secret projection rides an over-privileged shared identity | P1 | 1 | caps affected families at TIER 5 SOVEREIGN |
 | 16 | G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written | P0 | 2 | caps affected families at TIER 3 INTEGRATED |
 | 17 | G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled | P0 | 2 | caps affected families at TIER 2 CORE |

@@ -218,6 +218,40 @@ def test_index_failure_reports_committed_save_without_retry(isolated_save_app):
     assert audits[-1][2]["correlationId"] == body["correlationId"]
 
 
+@pytest.mark.parametrize("ok", [False, True])
+def test_index_returned_outcome_preserves_committed_save(isolated_save_app, caplog, ok):
+    client, namespace, events, audits, saved = isolated_save_app
+    published = []
+
+    def publish(*args):
+        assert len(saved) == 1
+        published.append(args)
+        return {"ok": ok, "global": False, "error": "private-provider-token"}
+
+    namespace["_identifier_registry"] = lambda: SimpleNamespace(publish_public=publish)
+    response = client.put("/api/instruments/NCD-1", json={"notes": "changed"})
+    body = response.get_json()
+    assert response.status_code == 200
+    assert body["success"] is True
+    assert body["status"] == "SUCCESS"
+    assert len(saved) == len(published) == 1
+    assert saved[0][3]["notes"] == "changed"
+    assert body["correlationId"] == response.headers["X-Correlation-ID"]
+    sync_events = [event for event in events if event[0] == "NCD.SyncFailed"]
+    if ok:
+        assert body["warnings"] == []
+        assert sync_events == []
+    else:
+        assert body["warnings"][0]["code"] == "NCD-SYNC-001"
+        assert "Do not repeat the save" in body["warnings"][0]["message"]
+        assert len(sync_events) == 1
+        assert sync_events[0][1]["correlationId"] == body["correlationId"]
+        assert sync_events[0][1]["severity"] == "HIGH"
+        assert audits[-1][0] == "NCD.SyncFailed"
+        assert audits[-1][2]["correlationId"] == body["correlationId"]
+    assert "private-provider-token" not in response.get_data(as_text=True) + repr(events) + repr(audits) + caplog.text
+
+
 @pytest.fixture
 def mapping_client():
     from flask import Flask, g, jsonify, request

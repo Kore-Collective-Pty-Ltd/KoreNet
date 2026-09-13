@@ -1,0 +1,86 @@
+{
+  "description": "Declarative record of the provisioned Microsoft Fabric substrate and the operational constraints any pipeline deployed into it must respect. This file describes state; it does not create it. Nothing here is executed by CI.",
+  "recordedAtUtc": "2026-09-13T00:00:00Z",
+  "provenance": {
+    "source": "docs/runbooks/registration/KORE-FABRIC-VERIFICATION-STATUS-20260801-PREPARED.json",
+    "substrateProvisionedAtUtc": "2026-08-06T00:00:00Z",
+    "authorization": "Explicit human approval by the subscription Owner after cost options were presented.",
+    "verificationMethod": "Independent read-only re-enumeration, not trusting provisioning output."
+  },
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "capacity": {
+    "name": "korenetfabric01",
+    "sku": "F2",
+    "region": "southafricanorth",
+    "resourceGroup": "korenetprod-southafricanorth",
+    "subscriptionId": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
+    "capacityObjectId": "b580ed50-b31f-4401-8ab6-a14510f65b4c",
+    "state": "Active",
+    "billing": "hourly",
+    "pausable": true
+  },
+  "workspace": {
+    "displayName": "KoreNet",
+    "id": "f57e12c3-9665-42da-8de8-e3b19bf3dd35",
+    "boundToCapacity": true
+  },
+  "lakehouse": {
+    "displayName": "KoreNetLakehouse",
+    "id": "751692aa-538d-4d4d-83da-84c00e47f016",
+    "sqlEndpointProvisioningStatus": "Success"
+  },
+  "oneLakeDomains": [
+    "treasury",
+    "ncd",
+    "receipts",
+    "audit",
+    "payroll",
+    "benefits"
+  ],
+  "observedItemCounts": {
+    "lakehouses": 1,
+    "warehouses": 0,
+    "dataPipelines": 0,
+    "dataflows": 0,
+    "dashboards": 0,
+    "note": "semanticModels=1 and reports=1 in the enumeration are the pre-existing Power BI starter sample in a personal workspace, not KoreNet business content."
+  },
+  "tokenResources": {
+    "comment": "These are three DIFFERENT audiences. A token minted for one is rejected by the others. There is no `az fabric` CLI extension; every live call below is `az rest` or an equivalent HTTPS client.",
+    "capacityControlPlane": {
+      "resource": "https://management.azure.com/",
+      "usedFor": "ARM control plane: capacity suspend/resume, capacity read.",
+      "example": "az rest --method post --resource https://management.azure.com/ --url \"https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.Fabric/capacities/{capacityName}/suspend?api-version=2023-11-01\""
+    },
+    "fabricItems": {
+      "resource": "https://api.fabric.microsoft.com",
+      "usedFor": "Fabric REST: workspace and item CRUD (DataPipeline, Lakehouse, Warehouse), item definition upload.",
+      "example": "az rest --method post --resource https://api.fabric.microsoft.com --url \"https://api.fabric.microsoft.com/v1/workspaces/{workspaceId}/items\" --body @item.json"
+    },
+    "oneLakeStorage": {
+      "resource": "https://storage.azure.com",
+      "usedFor": "OneLake folder and file operations over the ADLS Gen2 DFS endpoint. This is NOT the Fabric API audience — a Fabric item token will 401 here.",
+      "endpoint": "https://onelake.dfs.fabric.microsoft.com/{workspaceId}/{lakehouseId}/Files/{domain}",
+      "example": "az rest --method get --resource https://storage.azure.com --url \"https://onelake.dfs.fabric.microsoft.com/{workspaceId}?resource=filesystem&recursive=false\""
+    }
+  },
+  "capacityPausePolicy": {
+    "mode": "pause-between-uses",
+    "rationale": "G-P4-001: an F2 capacity bills hourly whether or not a pipeline is running. Leaving it resumed between scheduled loads is avoidable cost.",
+    "assumeAlwaysOn": false,
+    "resumeBeforeRun": true,
+    "suspendAfterRun": true,
+    "suspendGraceMinutes": 15,
+    "resumeArmOperation": "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.Fabric/capacities/{capacityName}/resume?api-version=2023-11-01",
+    "suspendArmOperation": "POST /subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.Fabric/capacities/{capacityName}/suspend?api-version=2023-11-01",
+    "constraint": "A pipeline schedule fires against a suspended capacity and fails. Resume must therefore be an explicit, externally orchestrated step that precedes the pipeline trigger, and suspend must be idempotent and safe to run while a load is still draining.",
+    "orchestrationOwner": "OPERATOR",
+    "notImplementedHere": "This repository carries no automation that suspends or resumes the capacity. Declaring the policy is not implementing it."
+  },
+  "deployment": {
+    "state": "NOT_DEPLOYED",
+    "gate": "OWNER",
+    "reason": "Deploying a pipeline item into the workspace, and every hour of capacity the resulting loads consume, is a spend decision. Provisioning the substrate was authorised once on 2026-08-06; that authorisation does not extend forward to data onboarding.",
+    "confirmationRequired": "A governed runbook execution with the exact operator confirmation phrase plus a passing PNR preflight. No agent may self-authorise it."
+  }
+}

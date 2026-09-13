@@ -93,18 +93,32 @@ async function routeError(correlationId: string, errorCode: string, message: str
   }
 }
 
-async function korenetGet(path: string, correlationId: string): Promise<unknown> {
+async function korenetGet(path: string, correlationId: string, options: { signal?: AbortSignal; requireJson?: boolean } = {}): Promise<unknown> {
   if (!KORENET_API_BASE_URL) throw new Error('KORENET_API_BASE_URL env var is required');
-  const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
+  let baseUrl: URL;
+  try {
+    baseUrl = new URL(KORENET_API_BASE_URL);
+    if (baseUrl.protocol !== 'https:' || !baseUrl.hostname || baseUrl.username || baseUrl.password ||
+        /[\s\\?#]/u.test(KORENET_API_BASE_URL) ||
+        KORENET_API_BASE_URL.split('/')[2]?.includes('@')) {
+      throw new Error('Invalid backend URL');
+    }
+  } catch {
+    throw new Error('KORENET_API_BASE_URL must be HTTPS without credentials, query, fragment or whitespace');
+  }
+  const tokenResponse = await credential.getToken(KORENET_API_SCOPE, { abortSignal: options.signal });
+  options.signal?.throwIfAborted();
   if (!tokenResponse?.token) throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
-  const response = await fetch(`${KORENET_API_BASE_URL}${path}`, {
+  const response = await fetch(`${baseUrl.href.replace(/\/+$/, '')}${path}`, {
     method: 'GET',
     headers: { Authorization: `Bearer ${tokenResponse.token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
-    signal: AbortSignal.timeout(KORENET_GET_TIMEOUT_MS),
+    signal: options.signal ?? AbortSignal.timeout(KORENET_GET_TIMEOUT_MS),
+    redirect: 'error',
   });
   if (!response.ok) throw new Error(`KoreNet API error ${response.status} for ${path}: ${await response.text()}`);
   // Tolerant parse: upstream may return plain-text (e.g. "Healthy"); avoid a JSON parse throw.
   const text = await response.text();
+  if (options.requireJson) return JSON.parse(text) as unknown;
   if (text.length === 0) return {} as unknown;
   try {
     return JSON.parse(text) as unknown;
@@ -143,7 +157,7 @@ async function readTool(tool: string, path: string, correlationId: string, conte
 }
 
 
-function createMcpServer(): McpServer {
+export function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -366,9 +380,32 @@ async function handleMcpHttpRequest(
 
 const app = express();
 app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, timestamp: new Date().toISOString() }));
-app.get('/readyz', (_req, res) => {
-  if (!KORENET_API_BASE_URL) return res.status(503).json({ status: 'not ready', reason: 'KORENET_API_BASE_URL not set' });
-  return res.status(200).json({ status: 'ready', service: SERVICE_NAME });
+app.get('/readyz', async (_req, res) => {
+  const correlationId = uuidv4();
+  const controller = new AbortController();
+  let deadline: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const data = await Promise.race([
+      korenetGet('/api/Watchdog/status', correlationId, { signal: controller.signal, requireJson: true }),
+      new Promise<never>((_, reject) => {
+        deadline = setTimeout(() => {
+          controller.abort();
+          reject(new Error('Readiness deadline exceeded'));
+        }, KORENET_GET_TIMEOUT_MS);
+        deadline.unref?.();
+      }),
+    ]);
+    if (!data || typeof data !== 'object' || Array.isArray(data) || Object.keys(data).length === 0) {
+      throw new Error('Invalid readiness response');
+    }
+    return res.status(200).json({ status: 'ready', service: SERVICE_NAME, correlationId });
+  } catch {
+    const reason = KORENET_API_BASE_URL ? 'Monitoring backend unavailable' : 'KORENET_API_BASE_URL not set';
+    void routeError(correlationId, 'CONTROL_PLANE_READINESS_FAILED', reason).catch(() => undefined);
+    return res.status(503).json({ status: 'not ready', service: SERVICE_NAME, reason, correlationId });
+  } finally {
+    if (deadline !== undefined) clearTimeout(deadline);
+  }
 });
 
 async function main(): Promise<void> {
@@ -391,7 +428,9 @@ async function main(): Promise<void> {
   log('startup', 'LOW', `${SERVICE_NAME} started`);
 }
 
-main().catch((err: unknown) => {
-  log('startup', 'CRITICAL', `Fatal startup error: ${err instanceof Error ? err.message : String(err)}`);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err: unknown) => {
+    log('startup', 'CRITICAL', `Fatal startup error: ${err instanceof Error ? err.message : String(err)}`);
+    process.exit(1);
+  });
+}

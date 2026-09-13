@@ -1,7 +1,11 @@
 import importlib.util
+import io
 import sys
+import urllib.error
+from email.message import Message
 from pathlib import Path
 
+import pytest
 from flask import Flask, g
 
 CRM_ROOT = Path(__file__).parents[1] / "services" / "crm-portal"
@@ -96,6 +100,112 @@ def test_fanout_is_notify_only_and_never_state_changing():
 def test_fanout_requires_event_type():
     resp = make_app("superadmin").test_client().post("/api/ecosystem/fanout", json={})
     assert resp.status_code == 400
+
+
+@pytest.mark.parametrize(
+    "content_type,body,healthy,reason",
+    [
+        ("application/json", b'{"status":"healthy"}', True, "health_confirmed"),
+        ("application/json", b'{"status":"ready","ok":false}', False, "backend_unhealthy"),
+        ("text/plain", b"Healthy", True, "health_confirmed"),
+        ("text/html", b"<html>Sign in</html>", None, "unrecognized_health_response"),
+        ("application/json", b"{}", None, "unrecognized_health_response"),
+        ("application/json", b"null", None, "unrecognized_health_response"),
+        ("application/json", b"broken", None, "invalid_health_response"),
+        ("text/plain", b"x" * 65537, None, "response_too_large"),
+    ],
+    ids=["healthy-json", "explicit-failure", "healthy-text", "login-html", "empty-object", "null", "malformed", "oversized"],
+)
+def test_probe_distinguishes_health_from_reachability(monkeypatch, content_type, body, healthy, reason):
+    response = io.BytesIO(body)
+    response.status = 200
+    response.headers = Message()
+    response.headers["Content-Type"] = content_type
+
+    class Opener:
+        def open(self, request, timeout):
+            assert request.get_method() == "GET"
+            assert timeout == 1.5
+            return response
+
+    monkeypatch.setattr(ecosystem.urllib.request, "build_opener", lambda handler: Opener())
+    result = ecosystem._probe_one("https://cards.example.test", "/health", 1.5)
+    assert result["reachable"] is True
+    assert result["healthy"] is healthy
+    assert result["reason"] == reason
+
+
+@pytest.mark.parametrize("status,reason,healthy", [(302, "redirect_not_followed", None), (401, "authentication_required", None), (403, "authentication_required", None), (503, "http_error", False)])
+def test_probe_preserves_http_failure_meaning(monkeypatch, status, reason, healthy):
+    class Opener:
+        def open(self, request, timeout):
+            raise urllib.error.HTTPError(request.full_url, status, "private detail", {}, None)
+
+    monkeypatch.setattr(ecosystem.urllib.request, "build_opener", lambda handler: Opener())
+    result = ecosystem._probe_one("https://cards.example.test", "/health", 1.5)
+    assert result["status"] == status
+    assert result["healthy"] is healthy
+    assert result["reason"] == reason
+    assert "private detail" not in str(result)
+
+
+def test_probe_sanitizes_transport_errors(monkeypatch):
+    class Opener:
+        def open(self, request, timeout):
+            raise TimeoutError("sensitive upstream detail")
+
+    monkeypatch.setattr(ecosystem.urllib.request, "build_opener", lambda handler: Opener())
+    result = ecosystem._probe_one("https://cards.example.test", "/health", 1.5)
+    assert result["reachable"] is False
+    assert result["healthy"] is None
+    assert result["error"] == "TimeoutError"
+    assert "sensitive" not in str(result)
+
+
+def test_probe_redirect_handler_refuses_followup():
+    assert ecosystem._NoProbeRedirect().redirect_request(None, None, 302, "", {}, "https://login.example.test") is None
+
+
+def test_health_can_select_cards_and_crm_without_probing_other_targets(monkeypatch):
+    calls = []
+
+    def probe(base, path, timeout):
+        calls.append((base, path, timeout))
+        return {"reachable": True, "healthy": None, "status": 401}
+
+    monkeypatch.setattr(ecosystem, "_probe_one", probe)
+    response = make_app("admin").test_client().get(
+        "/api/ecosystem/health?probe=true&targets=cards-portal,crm-portal&limit=2"
+    )
+    assert response.status_code == 200
+    report = response.get_json()["probe"]
+    assert {target["key"] for target in report["targets"]} == {"cards-portal", "crm-portal"}
+    assert len(calls) == 2
+    assert report["healthy"] == 0
+    assert report["unhealthy"] == 0
+    assert report["unverified"] == 2
+    assert report["notChecked"] == 0
+
+
+@pytest.mark.parametrize("query", ["limit=0", "limit=17", "timeout=nan", "timeout=inf", "timeout=4", "targets=", "targets=unknown", "targets=crm-portal,crm-portal", "limit=1&limit=2", "url=https://example.test"])
+def test_health_rejects_invalid_selection_before_network(monkeypatch, query):
+    def unexpected(*args):
+        pytest.fail("invalid queries must not probe")
+
+    monkeypatch.setattr(ecosystem, "_probe_one", unexpected)
+    response = make_app("admin").test_client().get("/api/ecosystem/health?probe=true&" + query)
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "invalid_health_query"
+
+
+def test_health_without_probe_never_contacts_dependencies(monkeypatch):
+    def unexpected(*args):
+        pytest.fail("discovery must be read-only metadata")
+
+    monkeypatch.setattr(ecosystem, "_probe_one", unexpected)
+    response = make_app("admin").test_client().get("/api/ecosystem/health")
+    assert response.status_code == 200
+    assert "probe" not in response.get_json()
 
 
 def test_fanout_category_filter_narrows_targets():
