@@ -338,7 +338,7 @@ def converge(parameters: dict, runbook_id: str, runner) -> dict:
                     "spec"
                 ] not in (original["spec"], desired):
                     raise RunbookError("recovery refused concurrent deployment change")
-                if current["spec"] == original["spec"] and desired != original["spec"]:
+                if current["spec"] == original["spec"]:
                     continue
                 restored = patch_image(
                     runner, item, current, item["recoveryImage"], False
