@@ -34,13 +34,13 @@
 
 | Document | Status | Classification | Approved |
 |---|---|---|---|
-| `GLOBAL_LAUNCH_PLAN.md` | Not started | — | — |
-| `LAUNCH_READINESS_GATES.md` | Not started | — | — |
-| `MEDIA_BRIEFING.md` | Not started | — | — |
-| `PRESS_RELEASE.md` | Not started | — | — |
-| `FAQ.md` | Not started | — | — |
-| `VIDEO_SCRIPT.md` | Not started | — | — |
-| `DOCUMENTARY_SCRIPT.md` | Not started | — | — |
+| [`GLOBAL_LAUNCH_PLAN.md`](GLOBAL_LAUNCH_PLAN.md) | Drafted — pending approval | Mixed — see document | — |
+| [`LAUNCH_READINESS_GATES.md`](LAUNCH_READINESS_GATES.md) | Drafted — pending approval | Mixed — see document | — |
+| [`MEDIA_BRIEFING.md`](MEDIA_BRIEFING.md) | Drafted — pending approval | Mixed — see document | — |
+| [`PRESS_RELEASE.md`](PRESS_RELEASE.md) | Drafted — pending approval | Mixed — see document | — |
+| [`FAQ.md`](FAQ.md) | Drafted — pending approval | Mixed — see document | — |
+| [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md) | Drafted — pending approval | Mixed — see document | — |
+| [`DOCUMENTARY_SCRIPT.md`](DOCUMENTARY_SCRIPT.md) | Drafted — pending approval | Mixed — see document | — |
 
 ## Index rules
 

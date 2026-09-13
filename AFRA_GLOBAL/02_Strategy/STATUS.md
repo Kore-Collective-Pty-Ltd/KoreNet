@@ -18,9 +18,9 @@
 
 | Field | Value |
 |---|---|
-| Phase | Structure established |
+| Phase | Authoring in progress |
 | Governance files | Generated and current |
-| Substantive deliverables | 0 of 6 drafted |
+| Substantive deliverables | 6 of 6 drafted |
 | Charter compliance | Compliant — no contradictions |
 | Blockers | Programme-wide gaps E1–E6 open |
 
@@ -28,18 +28,19 @@
 
 | Deliverable | Status | Evidence classification |
 |---|---|---|
-| `STRATEGIC_PLAN.md` | Not started | — |
-| `OPERATING_MODEL.md` | Not started | — |
-| `PRIORITISATION_FRAMEWORK.md` | Not started | — |
-| `PARTNERSHIP_STRATEGY.md` | Not started | — |
-| `STRATEGIC_OPTIONS.md` | Not started | — |
-| `THEORY_OF_CHANGE.md` | Not started | — |
+| [`STRATEGIC_PLAN.md`](STRATEGIC_PLAN.md) | Drafted — pending approval | Mixed — see document |
+| [`OPERATING_MODEL.md`](OPERATING_MODEL.md) | Drafted — pending approval | Mixed — see document |
+| [`PRIORITISATION_FRAMEWORK.md`](PRIORITISATION_FRAMEWORK.md) | Drafted — pending approval | Mixed — see document |
+| [`PARTNERSHIP_STRATEGY.md`](PARTNERSHIP_STRATEGY.md) | Drafted — pending approval | Mixed — see document |
+| [`STRATEGIC_OPTIONS.md`](STRATEGIC_OPTIONS.md) | Drafted — pending approval | Mixed — see document |
+| [`THEORY_OF_CHANGE.md`](THEORY_OF_CHANGE.md) | Drafted — pending approval | Mixed — see document |
 
 ## What is true right now
 
-This directory has its governance scaffold and inherits the Charter. It contains
-**no substantive programme content yet**. Nothing here should be cited, presented
-externally, or relied upon as a programme position.
+6 of 6 deliverables are drafted. Every one is an **unapproved draft**, and
+none has been legally reviewed. They may be read and reviewed internally. None
+should be published externally or relied upon as a settled programme position
+until approved.
 
 Per Charter Article 3.5, the programme is currently **designed**, not recognised,
 funded, insured, audited or operational.

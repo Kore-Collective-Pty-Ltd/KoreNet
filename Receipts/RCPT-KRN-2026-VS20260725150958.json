@@ -1,0 +1,58 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260725150958",
+  "kind": "verification-suite",
+  "correlationId": "40b0dcf5-31b7-47bc-8f6c-d98286271a76",
+  "startedUtc": "2026-07-25T13:09:26.8531043Z",
+  "finishedUtc": "2026-07-25T13:09:58.0712728Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "Read-only pre-deployment readiness for force-settlement approval rollout; report PNR/kill-switch if available and relevant service health only.",
+  "counts": {
+    "PASS": 2
+  },
+  "results": [
+    {
+      "priority": 1,
+      "domain": "KCM1",
+      "key": "kcm1-health",
+      "tool": "KCM1 Health",
+      "status": "PASS",
+      "evidence": {
+        "host": "kcm1.korenet.cloud",
+        "httpCode": 200,
+        "path": "/health",
+        "ingress": "default/korenet-kcm1",
+        "note": "KCM1 launch/financial platform",
+        "timeMs": 38.0
+      },
+      "correlationId": "40b0dcf5-31b7-47bc-8f6c-d98286271a76",
+      "atUtc": "2026-07-25T13:09:30.1285080Z"
+    },
+    {
+      "priority": 8,
+      "domain": "Agents",
+      "key": "agent-status-monitor",
+      "tool": "Agent Status Monitor",
+      "status": "PASS",
+      "evidence": {
+        "mcpPods": 163,
+        "fullyReady": 163,
+        "running": 163
+      },
+      "correlationId": "40b0dcf5-31b7-47bc-8f6c-d98286271a76",
+      "atUtc": "2026-07-25T13:09:57.9918774Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

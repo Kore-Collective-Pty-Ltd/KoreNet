@@ -34,11 +34,11 @@
 
 | Document | Status | Classification | Approved |
 |---|---|---|---|
-| `EDUCATION_STRATEGY.md` | Not started | — | — |
-| `CURRICULUM_ALIGNMENT.md` | Not started | — | — |
-| `ACCREDITATION_POLICY.md` | Not started | — | — |
-| `SAFEGUARDING_POLICY.md` | Not started | — | — |
-| `LEARNER_DATA_POLICY.md` | Not started | — | — |
+| [`EDUCATION_STRATEGY.md`](EDUCATION_STRATEGY.md) | Drafted — pending approval | Mixed — see document | — |
+| [`CURRICULUM_ALIGNMENT.md`](CURRICULUM_ALIGNMENT.md) | Drafted — pending approval | Mixed — see document | — |
+| [`ACCREDITATION_POLICY.md`](ACCREDITATION_POLICY.md) | Drafted — pending approval | Mixed — see document | — |
+| [`SAFEGUARDING_POLICY.md`](SAFEGUARDING_POLICY.md) | Drafted — pending approval | Mixed — see document | — |
+| [`LEARNER_DATA_POLICY.md`](LEARNER_DATA_POLICY.md) | Drafted — pending approval | Mixed — see document | — |
 | [`OUTCOME_FRAMEWORK.md`](OUTCOME_FRAMEWORK.md) | Drafted — pending approval | Mixed — see document | — |
 
 ## Index rules

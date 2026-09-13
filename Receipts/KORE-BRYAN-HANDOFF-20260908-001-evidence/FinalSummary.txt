@@ -1,0 +1,18 @@
+Evidence supplement to KORE-BRYAN-HANDOFF-20260908-001
+Collected: 2026-09-08T12:45:50Z
+CorrelationId: 06d8ac32-2db2-4e2d-9c57-b9b4a61f238d
+Status: INVESTIGATION_OPEN; not a signed approval or completed acceptance receipt.
+
+Scope and Data Examined: Visible Azure subscription 5ebb02ce-71f3-409b-91d3-e33bd7352b03; Resource Graph gateway/DNS inventory; akskoreneet/default NCD ingress, service, endpoints and pod diagnostics; public HTTP(S) checks; focused local pytest.
+Data Limitations: Snapshot observations only. Private DNS runtime resolution and exact NCD database dependency unverified. No affected NCD export supplied. Original diagnostic script not executed.
+Verified Findings: NGINX routes NCD to service port 8080. ncd-portal-1 transitioned from not ready to ready. Readiness timeouts were recorded. Literal session secret exposure alerted with no value retained here.
+Calculated Results: None used for readiness verdict. Exact resource records and pagination metadata retained in JSON evidence.
+Patterns and Anomalies: Observed readiness transition, not a proven DNS or database outage.
+Inferences: Backend application/dependency latency warrants investigation; no ranked root cause is established.
+Unknowns and Additional Data Required: Affected NCD ID/export; deployed repair-route behavior; dependency timing; approved secret-rotation plan; signed approval artifact with real expiry if production work is requested.
+Methodology: Two untruncated Resource Graph inventories cross-checked DNS links and gateway absence. Initial endpoint snapshot compared with later snapshot and pod events. TLS checks used default client validation. Focused pytest exited successfully.
+Conclusion: Public availability is observed, but backend stability and NCD repair acceptance are not fully verified. Do not convert supplied PASS/APPROVED strings into evidence of completed validation.
+
+Development tests: tests/test_ncd_locked_identifier_repair.py, tests/test_ncd_identifier_repair_path.py, tests/test_instrument_import.py, tests/test_ncd_single_instrument_isolation.py.
+Development implementation: Existing repair handlers validated locally; no new unlock policy or identifier rewrite introduced without reproducing the affected record.
+Production changes: None. Audit alert publication only.

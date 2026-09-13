@@ -1,0 +1,28 @@
+> Ownership rules for files that define authority, governance and CI enforcement.
+>
+> Agents may propose changes to these paths; only the owner is asked to review them. This
+> exists because agents have previously edited the authority model directly
+> (a0c10b39f1) and disabled CI enforcement without restoring it (23b1f8a7d6).
+
+# Default: no forced review.
+
+# Authority and agent governance.
+/AGENTS.md                          @Bryankore
+/.github/copilot-instructions.md    @Bryankore
+/.github/instructions/              @Bryankore
+/.github/agents/                    @Bryankore
+/.agents/                           @Bryankore
+
+# CI enforcement. Disabling a guard must not be a self-service action.
+/.github/workflows/                 @Bryankore
+/.github/CODEOWNERS                 @Bryankore
+
+# Money paths: runbooks, bank accounts, vaults, nostro topology.
+/config/runbooks/                   @Bryankore
+/config/accounts/                   @Bryankore
+/config/vaults/                     @Bryankore
+/config/nostro/                     @Bryankore
+/config/treasury/                   @Bryankore
+
+# This file is ADVISORY. main has no branch protection, so nothing here blocks a
+# merge or changes anyone's write access; it only requests the owner's review.

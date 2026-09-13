@@ -91,13 +91,13 @@ app = Flask(__name__)
 CORS(app)
 
 # ─────────────────────────── Authentication ─────────────────────────────────
-register_auth(app, service_name="CRM Portal · crm.korenet.cloud")
-register_ai_chat_popout(app, brand="CRM", service="crm-portal")
+register_auth(app, service_name="KoreNation Sovereign CRM · crm.korenet.cloud")
+register_ai_chat_popout(app, brand="KoreNation Sovereign CRM", service="crm-portal")
 
 # UX enhancement layer (fail-safe: degrade, but never silently)
 try:
     from ux_enhancements import register_ux  # noqa: E402
-    register_ux(app, service_name="CRM Portal")
+    register_ux(app, service_name="KoreNation Sovereign CRM")
 except Exception:
     log.exception(
         "ux_enhancements_registration_failed",
@@ -135,6 +135,10 @@ register_crm_intelligence(app)
 from control_panel import register_control_panel  # noqa: E402
 
 register_control_panel(app)
+
+from admin_forms import admin_forms_visible, register_admin_forms  # noqa: E402
+
+register_admin_forms(app)
 
 # ─────────────── Ecosystem wiring + notify-only fan-out ─────────────────────
 # Read-only discovery/topology/health of every wired KoreNet surface, plus a
@@ -2159,7 +2163,7 @@ def _safe_int_query(
 @app.route("/")
 @app.route("/<path:_>")
 def index(_=None):
-    return render_template("index.html")
+    return render_template("index.html", admin_forms_visible=admin_forms_visible())
 
 
 # ─────────────────────────── Health ─────────────────────────────────────────
@@ -2717,21 +2721,33 @@ def _notify_case_teams(case, event, actor, note=None):
         log.warning("CRM case Teams notify skipped: %s", exc)
 
 
-def _publish_case_eventbus(payload, subject):
+def _publish_case_eventbus(payload, subject, *, topic=None, identity_only=False):
     conn = (
         os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
         or os.getenv("AZURE_SERVICE_BUS_CONNECTION_STRING")
         or os.getenv("KORENET_SERVICEBUS_CONNECTION_STRING")
         or os.getenv("SERVICEBUS_CONNECTION_STRING")
     )
-    if not conn or "${" in conn:
-        return
-    topic = os.getenv("CRM_CASE_EVENTBUS_TOPIC", "crm-case-events")
+    namespace = (os.getenv("SERVICEBUS_FULLY_QUALIFIED_NAMESPACE") or "").strip()
+    if identity_only and not namespace:
+        return "not_configured"
+    if not namespace and (not conn or "${" in conn):
+        return "not_configured"
+    topic = topic or os.getenv("CRM_CASE_EVENTBUS_TOPIC", "crm-case-events")
     try:
+        from contextlib import ExitStack
         from azure.servicebus import ServiceBusClient, ServiceBusMessage
 
-        client = ServiceBusClient.from_connection_string(conn)
-        with client:
+        with ExitStack() as resources:
+            if namespace:
+                from azure.identity import DefaultAzureCredential
+
+                credential = resources.enter_context(DefaultAzureCredential())
+                client = ServiceBusClient(fully_qualified_namespace=namespace, credential=credential,
+                                          retry_total=2, socket_timeout=5)
+            else:
+                client = ServiceBusClient.from_connection_string(conn)
+            resources.enter_context(client)
             sender = client.get_topic_sender(topic_name=topic)
             with sender:
                 sender.send_messages(
@@ -2739,10 +2755,16 @@ def _publish_case_eventbus(payload, subject):
                         body=json.dumps(payload, sort_keys=True, default=str),
                         content_type="application/json",
                         subject=subject,
+                        correlation_id=payload.get("correlationId"),
+                        message_id=payload.get("eventId") or str(uuid.uuid4()),
                     )
                 )
+        return "delivered"
     except Exception as exc:
-        log.warning("CRM case eventbus publish skipped (%s): %s", subject, exc)
+        log.warning(json.dumps({"eventType": "crm.eventbus.publish.failed", "subject": subject,
+                    "correlationId": payload.get("correlationId"), "severity": "HIGH",
+                    "source": "crm-portal", "errorType": type(exc).__name__}))
+        return "failed"
 
 
 def _run_case_workflow(case, event, actor, note=None):
@@ -2874,6 +2896,158 @@ def _cases_create(default_kind):
     data = run_async(_q())
     _run_case_workflow(data, "CREATED", actor, note=subject)
     return jsonify(_serialize_row(data)), 201
+
+
+from operational_forms import OperationalRequestStore, RequestConflict, register_operational_forms
+from banking_review import BankingReviewClient
+
+_admin_request_store = OperationalRequestStore(lambda: _pool)
+_banking_review_client = BankingReviewClient()
+
+
+def _admin_request_failure(code, correlation_id):
+    payload = {"eventType": "crm.admin.request.error", "error": code,
+               "correlationId": correlation_id, "causationId": correlation_id,
+               "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+               "severity": "HIGH", "source": "crm-admin-forms",
+               "timestampUtc": datetime.now(timezone.utc).isoformat()}
+    log.error(json.dumps(payload))
+    _publish_case_eventbus(payload, "crm.admin.request.error",
+                           topic="korenet-infrastructure-errors", identity_only=True)
+    webhook = (os.environ.get("CRM_CASE_TEAMS_WEBHOOK") or "").strip()
+    if webhook:
+        try:
+            response = requests.post(webhook, json={"text": (
+                f"CRM operational request error: {code}. CorrelationId: {correlation_id}. Human review required."
+            )}, timeout=8)
+            response.raise_for_status()
+        except requests.RequestException:
+            log.error(json.dumps({**payload, "eventType": "crm.admin.error_alert.failed"}))
+    return jsonify({"error": code, "correlationId": correlation_id,
+                    "outcome": "unknown", "retryWithSameIdempotencyKey": True}), 503
+
+
+def _admin_request_notify(request_id):
+    try:
+        detail = run_async(_admin_request_store.detail(request_id))
+        if detail is None:
+            return _err("Operational request not found", 404)
+        event = {"eventId": request_id, "eventType": "crm.admin.request.submitted",
+                 "correlationId": request_id, "causationId": request_id,
+                 "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+                 "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                 "requestId": request_id, "reference": detail["reference"],
+                 "desk": detail["desk"], "workflow": detail["request"]["workflow"],
+                 "financialExecution": False}
+        delivered = {"eventBus": False, "teams": False}
+        for record in detail["events"]:
+            if record["eventType"] == "NOTIFICATION_RESULT":
+                for target in delivered:
+                    delivered[target] = delivered[target] or record["meta"].get(target) == "delivered"
+        report = {"correlationId": request_id, "eventId": request_id}
+        report["eventBus"] = "delivered" if delivered["eventBus"] else _publish_case_eventbus(event, event["eventType"], identity_only=True)
+        webhook = (os.environ.get("CRM_CASE_TEAMS_WEBHOOK") or "").strip()
+        report["teams"] = "delivered" if delivered["teams"] else "not_configured"
+        if webhook and not delivered["teams"]:
+            try:
+                response = requests.post(webhook, json={"text": (
+                    f"KoreBank request {detail['reference']} awaiting human review. "
+                    f"Desk: {detail['desk']}. CorrelationId: {request_id}. No financial execution. "
+                    f"EventBus publication: {report['eventBus']}."
+                )}, timeout=8)
+                response.raise_for_status()
+                report["teams"] = "delivered"
+            except requests.RequestException:
+                report["teams"] = "failed"
+                log.error(json.dumps({**event, "eventType": "crm.admin.notification.failed",
+                                      "severity": "HIGH", "source": "crm-admin-forms"}))
+                _publish_case_eventbus({**event, "eventType": "crm.admin.notification.failed"},
+                                       "crm.admin.notification.failed", topic="korenet-infrastructure-errors",
+                                       identity_only=True)
+        run_async(_admin_request_store.record_notifications(request_id, report))
+        return jsonify(report)
+    except Exception:
+        return _admin_request_failure("notification_outcome_unknown", request_id)
+
+
+def _admin_request_submit(command):
+    try:
+        receipt = run_async(_admin_request_store.submit(command))
+    except RequestConflict as exc:
+        return jsonify({"error": str(exc), "correlationId": command["correlationId"]}), 409
+    except Exception:
+        return _admin_request_failure("request_persistence_outcome_unknown", command["correlationId"])
+    return jsonify(receipt), 200 if receipt["replayed"] else 201
+
+
+def _admin_request_list():
+    try:
+        return jsonify(run_async(_admin_request_store.listing()))
+    except Exception:
+        return _admin_request_failure("request_listing_unavailable", str(uuid.uuid4()))
+
+
+def _admin_reference_lookup(workflow_key, field_key, query):
+    try:
+        return jsonify(run_async(_admin_request_store.lookup(workflow_key, field_key, query)))
+    except Exception:
+        return _admin_request_failure("reference_lookup_unavailable", str(uuid.uuid4()))
+
+
+def _admin_request_detail(request_id):
+    try:
+        result = run_async(_admin_request_store.detail(request_id))
+        return jsonify(result) if result else _err("Operational request not found", 404)
+    except Exception:
+        return _admin_request_failure("request_detail_unavailable", request_id)
+
+
+def _admin_banking_review(request_id, actor, email):
+    try:
+        payload = run_async(_admin_request_store.prepare_banking_review(request_id, actor, email))
+        _banking_review_client.check_contract(request_id)
+        existing = run_async(_admin_request_store.claim_banking_review(request_id, actor))
+        if existing is not None:
+            return jsonify({**existing, "replayed": True})
+        result = _banking_review_client.create(payload, request_id)
+        run_async(_admin_request_store.record_banking_review(request_id, actor, result))
+        _publish_case_eventbus({"eventId": "banking-review-" + request_id,
+                               "eventType": "crm.banking.review.created", "correlationId": request_id,
+                               "causationId": request_id, "requestId": result["requestId"],
+                               "financialExecution": False}, "crm.banking.review.created", identity_only=True)
+        return jsonify(result), 201
+    except PermissionError as exc:
+        return jsonify({"error": str(exc), "correlationId": request_id}), 403
+    except RequestConflict as exc:
+        return jsonify({"error": str(exc), "correlationId": request_id}), 409
+    except ValueError as exc:
+        return jsonify({"error": str(exc), "correlationId": request_id}), 400
+    except Exception:
+        return _admin_request_failure("banking_review_outcome_unverified", request_id)
+
+
+def _admin_insurance_assessment(request_id, actor):
+    try:
+        payload = run_async(_admin_request_store.prepare_insurance_assessment(request_id, actor))
+        result = _banking_review_client.assess_insurance(payload, request_id)
+        run_async(_admin_request_store.record_insurance_assessment(request_id, actor, result))
+        _publish_case_eventbus({"eventId": str(uuid.uuid4()),
+                               "eventType": "crm.insurance.records.assessed", "correlationId": request_id,
+                               "causationId": request_id, "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                               "status": result["status"], "financialExecution": False,
+                               "coverageVerified": False}, "crm.insurance.records.assessed", identity_only=True)
+        return jsonify(result)
+    except PermissionError as exc:
+        return jsonify({"error": str(exc), "correlationId": request_id}), 403
+    except ValueError as exc:
+        return jsonify({"error": str(exc), "correlationId": request_id}), 400
+    except Exception:
+        return _admin_request_failure("insurance_assessment_unavailable", request_id)
+
+
+register_operational_forms(app, _admin_request_submit, _admin_request_list,
+                           _admin_request_detail, _admin_request_notify, _admin_banking_review,
+                           _admin_insurance_assessment, _admin_reference_lookup)
 
 
 def _case_get(cid):
@@ -19627,6 +19801,30 @@ def _omega777_compliance_score(entity: dict, entity_type: str) -> dict:
 # ══════════════════════════════════════════════════════════════════════════════
 
 
+def _passport_linked_ncd_records(records, beneficiary_id, beneficiary_reference):
+    identifiers = {
+        value.strip() for value in (beneficiary_id, beneficiary_reference)
+        if isinstance(value, str) and value.strip()
+    }
+    if not identifiers or not isinstance(records, list):
+        return []
+    linked = []
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        metadata = record.get("metadata")
+        if metadata is not None and not isinstance(metadata, dict):
+            continue
+        values = [record.get("crm_beneficiary_id")]
+        if isinstance(metadata, dict):
+            values.append(metadata.get("crm_beneficiary_id"))
+        recorded = [value for value in values if value is not None and value != ""]
+        if recorded and all(isinstance(value, str) and value.strip() in identifiers
+                            for value in recorded):
+            linked.append(record)
+    return linked
+
+
 @app.route("/api/enterprise-passport/beneficiary/<ben_id>")
 def api_enterprise_passport_beneficiary(ben_id):
     """Full Enterprise Passport for a beneficiary -- aggregates CRM + KoreNet + NCD data."""
@@ -19654,11 +19852,9 @@ def api_enterprise_passport_beneficiary(ben_id):
 
     # NCD instruments for this beneficiary
     ncd_data = _crm_ncd_get(f"/api/instruments")
-    ncd_instruments = [
-        i
-        for i in (ncd_data.get("instruments") or [])
-        if name.lower() in (i.get("beneficiary_name") or "").lower()
-    ]
+    ncd_instruments = _passport_linked_ncd_records(
+        ncd_data.get("instruments"), ben_id, ben_ref
+    )
 
     # KoreNet vaults
     vaults = _crm_korenet_get(f"/api/v1/vaults?beneficiary_id={ben_ref}&limit=10")

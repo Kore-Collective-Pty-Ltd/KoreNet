@@ -303,11 +303,13 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: FNB__TreasuryAccountId
+                  optional: true
             - name: FNB__CorporateAccountId
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: FNB__CorporateAccountId
+                  optional: true
             {{- if and .Values.fnbBankCredentials.useKeyVaultCsi .Values.fnbBankCredentials.baseUrlKey }}
             - name: FnbApi__BaseUrl
               valueFrom:

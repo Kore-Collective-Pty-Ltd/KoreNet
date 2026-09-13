@@ -633,6 +633,8 @@ class GlobalPipelinesOrchestrator:
         self._last_publish_error: str | None = None
         self._state_store = state_store
         self._last_persistence_error: str | None = None
+        self._persisted_once = False
+        self._last_persisted_cycle: int | None = None
         self._card_attestation_path = card_attestation_path or Path(
             os.environ.get(
                 "GLOBALPIPELINES_CARD_ATTESTATION_PATH",
@@ -803,6 +805,18 @@ class GlobalPipelinesOrchestrator:
         result = CycleResult(
             "payment_evidence_ingestion", _correlation_id(), _now_iso()
         )
+        try:
+            from korenet_infrastructure.reconciliation.payments_population import (
+                build_repository_evidence_manifest,
+            )
+        except ImportError as exc:
+            # Report the missing builder in both states: enabling the flag cannot
+            # work without it, and readiness fails closed on an ERROR domain.
+            result.status = "ERROR" if self._payment_evidence_enabled else "SKIPPED"
+            result.errors.append(f"payment evidence ingestion is unavailable: {exc}")
+            logger.error("[payment_evidence_ingestion] %s", exc)
+            result.seal(self._lick_key)
+            return result
         if not self._payment_evidence_enabled:
             result.status = "SKIPPED"
             result.errors.append(
@@ -811,10 +825,6 @@ class GlobalPipelinesOrchestrator:
             result.seal(self._lick_key)
             return result
         try:
-            from korenet_infrastructure.reconciliation.payments_population import (
-                build_repository_evidence_manifest,
-            )
-
             manifest = build_repository_evidence_manifest(
                 self._repo_root,
                 "KORE-STB-C0DA407176EA",
@@ -826,7 +836,7 @@ class GlobalPipelinesOrchestrator:
             )
             result.errors.append(f"evidence files verified: {len(manifest.files)}")
             result.errors.extend(manifest.blockers)
-        except (ImportError, OSError, ValueError, TypeError) as exc:
+        except (OSError, ValueError, TypeError) as exc:
             result.status = "ERROR"
             result.errors.append(f"payment evidence ingestion failed: {exc}")
             logger.error("[payment_evidence_ingestion] %s", exc)
@@ -1035,6 +1045,8 @@ class GlobalPipelinesOrchestrator:
         try:
             await self._state_store.persist(self._snapshot(results))
             self._last_persistence_error = None
+            self._persisted_once = True
+            self._last_persisted_cycle = self._cycle_count
         except Exception as exc:
             self._last_persistence_error = str(exc)
             logger.error("[globalpipelines.persistence] %s", exc)
@@ -1070,6 +1082,7 @@ class GlobalPipelinesOrchestrator:
                         )
                     else:
                         logger.info("[%s] %s", r.domain, status_str)
+                await self._persist_results(results)
                 await self._publish_results(results)
                 elapsed = time.monotonic() - t0
                 await asyncio.sleep(max(0, self._cycle_s - elapsed))
@@ -1209,7 +1222,10 @@ class GlobalPipelinesOrchestrator:
             "money_domains": "PROPOSE_ONLY",
             "publication_healthy": self._last_publish_error is None,
             "persistence_enabled": self._state_store is not None,
-            "persistence_healthy": self._last_persistence_error is None,
+            # A configured store that has never written is not healthy, it is unproven.
+            "persistence_healthy": self._state_store is None
+            or (self._persisted_once and self._last_persistence_error is None),
+            "last_persisted_cycle": self._last_persisted_cycle,
             "extended_domains": {
                 d: {"status": r.status, "items_processed": r.items_processed}
                 for d, r in self._last_results.items()

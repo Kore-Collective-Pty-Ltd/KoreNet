@@ -169,7 +169,7 @@ SQL_SOURCES_DEFERRED: Dict[str, str] = {
     # CREATE OR ALTER / sys.*. These cannot execute against the PostgreSQL estate at all -
     # they are SQL Server legacy and need porting or retiring, not scheduling.
     "Scripts/migrations": "T-SQL dialect (NVARCHAR, UNIQUEIDENTIFIER, DATETIME2, RAISERROR, GO, CREATE OR ALTER, sys.*) - cannot run on PostgreSQL",
-    "src/KoreNet.Data/Migrations/Scripts": "T-SQL dialect (SET NOCOUNT, RAISERROR, GO, sys.*, NVARCHAR) - cannot run on PostgreSQL; 002 is also a validation script, not a migration",
+    "src/KoreNet.Data/Migrations/Scripts": "PostgreSQL append-only enforcement owned by the dedicated Kustomize migration job after KoreNet.Data EF migrations; 002 is a rollback-only validation probe, not a schema migration. Keep out of unordered bulk execution.",
     "migrations-sql": "17 'dotnet ef migrations script --idempotent' outputs, one per DbContext, whose only DML is __EFMigrationsHistory bookkeeping; the same migrations are applied through EF_PROJECTS via 'dotnet ef database update', so scanning these would apply them a second time outside EF's own ordering",
 }
 

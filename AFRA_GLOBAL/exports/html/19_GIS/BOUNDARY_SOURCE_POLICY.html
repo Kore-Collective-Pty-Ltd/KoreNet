@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Boundary Source Policy</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT - selection procedure, not territorial recognition</p><a href="../../../19_GIS/BOUNDARY_SOURCE_POLICY.md">Source manuscript: 19_GIS/BOUNDARY_SOURCE_POLICY.md</a></header><main><h1 id="boundary-source-policy">Boundary Source Policy</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>AFRA Global Boundary Selection and Dispute Policy</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-19-BOUNDARY-SOURCE-POLICY</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - selection procedure, not territorial recognition</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Make boundary provenance and competing representations visible.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Administrative source selection, versioning, disputes and replacement.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, Articles 3, 5.2 and 9.1</td>
+</tr>
+<tr><td>Owner</td>
+<td>Data Director</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Research Lead</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="purpose">PURPOSE</h2>
+<p>Implement ATL-03 and ATL-04 together: a map has one declared authoritative source<br>
+for its administrative boundaries, and disputed boundaries remain visibly disputed.<br>
+Here authoritative means selected for the product&#x27;s reproducible geometry, not an<br>
+AFRA endorsement of a territorial position or a finding of legal authority.</p>
+<h2 id="scope">SCOPE</h2>
+<h3 id="existing-evidence-and-selection">Existing evidence and selection</h3>
+<p><code>INTERNAL</code> source-record statement: <a href="../34_Data/SOURCE_LICENSING.html">SOURCE_LICENSING.md</a><br>
+section 2 records geoBoundaries as preferred and Natural Earth as a cartographic<br>
+source, with publisher terms and caveats. That record does not select an exact<br>
+release for a new map, approve every constituent layer or establish current ingest.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Candidate role</th>
+<th scope="col">Evidence needed before selection</th>
+<th scope="col">Not established by selection</th>
+</tr>
+</thead>
+<tbody><tr><td>geoBoundaries administrative geometry</td>
+<td>Exact product/release, administrative level, metadata and dispute representation</td>
+<td>Legal title, recognition or fitness for every scale</td>
+</tr>
+<tr><td>Natural Earth contextual cartography</td>
+<td>Exact layer/scale/version and its metadata</td>
+<td>Survey precision or sovereign boundary authority</td>
+</tr>
+<tr><td>National source required for a particular use</td>
+<td>Supplied competent-source record, CRS, vintage, terms and reviewed purpose</td>
+<td>Permission to erase conflicting representations</td>
+</tr>
+</tbody>
+</table>
+</div><p>No new external source is approved by this policy. A requested alternative enters<br>
+the Data source-review process before use. Do not combine convenient fragments<br>
+from different administrative sources into an apparently single-source boundary.</p>
+<h3 id="selection-workflow">Selection workflow</h3>
+<ol start="1"><li><p>Define map purpose, extent, administrative level, scale and reference period.</p>
+</li>
+<li><p>Inventory supplied releases and distinguish self-representation from composites.</p>
+</li>
+<li><p>Verify metadata provenance, CRS, source lineage, licence scope and known limits.</p>
+</li>
+<li><p>Compare candidate boundaries and dispute flags; retain a discrepancy register.</p>
+</li>
+<li><p>Research Lead reviews the proposed source and treatment; counsel reviews any<br>
+territorial wording for external release. Record a human selection decision.</p>
+</li>
+<li><p>Pin the chosen archive and metadata by version and checksum. Render its name<br>
+and vintage on the map, not solely in a remote bibliography.</p>
+</li>
+</ol>
+<h3 id="disputed-and-changing-areas">Disputed and changing areas</h3>
+<p>Use visibly distinct lines or hatching with a plain-language legend. Preserve<br>
+supplier dispute categories and source labels; keep any neutral display alias in<br>
+a separate field. Do not infer that an unflagged area is undisputed. Where supplied<br>
+records conflict or dispute metadata is insufficient, label the representation<br>
+unresolved and withhold conclusions that depend on choosing a side.</p>
+<p>Show competing representations separately when overlaying would obscure their<br>
+meaning. The caption must say the programme takes no position on territorial<br>
+disputes. Never infer programme jurisdiction from shading. Administrative changes<br>
+require effective-date crosswalks; splits and mergers are not one-to-one renames.<br>
+Historical indicators remain joined to compatible historical geography, or are<br>
+withheld with the mismatch explained.</p>
+<h3 id="challenge-and-correction">Challenge and correction</h3>
+<p>Receive boundary challenges through the publication&#x27;s controlled contact route.<br>
+Log product ID, disputed feature, submitted evidence and requested correction;<br>
+restrict personal contact data. A challenge is not automatically accepted or<br>
+dismissed. Suspend affected analytical conclusions, ask the reviewer to compare<br>
+source versions, and issue an attributed correction or documented explanation.<br>
+Replacing a source requires rerunning joins, map review and rights checks.</p>
+<h2 id="dependencies">DEPENDENCIES</h2>
+<ul><li><p><a href="CRS_STANDARD.html">CRS_STANDARD.md</a>: coordinate provenance.</p>
+</li>
+<li><p><a href="../34_Data/SOURCE_LICENSING.html">../34_Data/SOURCE_LICENSING.md</a>: recorded terms and unresolved decisions.</p>
+</li>
+</ul>
+<h2 id="references">REFERENCES</h2>
+<ul><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, ATL-03/04/09 and S2: <code>INTERNAL</code> control basis.</p>
+</li>
+<li><p><a href="../34_Data/DATA_CATALOGUE.html">../34_Data/DATA_CATALOGUE.md</a>, section 4.5: historical boundary inventory only.</p>
+</li>
+</ul>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Decision</th>
+<th scope="col">Evidence/date</th>
+</tr>
+</thead>
+<tbody><tr><td>Data Director</td>
+<td>PENDING source-selection procedure review</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>Research Lead</td>
+<td>PENDING assurance</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>The Jurist / Lex</td>
+<td>PENDING territorial wording and rights review</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>Programme Owner</td>
+<td>PENDING publication approval</td>
+<td>Not recorded in this draft</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Boundary selection, discrepancy handling and replacement controls.</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<ul><li><p><a href="GIS_ARCHITECTURE.html">GIS_ARCHITECTURE.md</a>: pinned release manifest.</p>
+</li>
+<li><p><a href="../18_Atlas/README.html">../18_Atlas/README.md</a>: maps consuming the selected representation.</p>
+</li>
+</ul>
+<h2 id="appendices">APPENDICES</h2>
+<h3 id="appendix-a---selection-and-discrepancy-record">Appendix A - Selection and discrepancy record</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Required content</th>
+</tr>
+</thead>
+<tbody><tr><td>Map and use</td>
+<td>Product/version, audience, scale and observation period</td>
+</tr>
+<tr><td>Boundary</td>
+<td>Publisher, release, archive hash, feature IDs and CRS evidence</td>
+</tr>
+<tr><td>Disagreement</td>
+<td>Each supplied representation and its provenance; no inferred settlement</td>
+</tr>
+<tr><td>Treatment</td>
+<td>Separate view, dispute styling, withheld join or unresolved label</td>
+</tr>
+<tr><td>Rights</td>
+<td>Terms snapshot and use-specific approval reference</td>
+</tr>
+<tr><td>Decision</td>
+<td>Reviewer, rationale, date, conditions and re-review trigger</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="appendix-b---caption-rule">Appendix B - Caption rule</h3>
+<p>Compose the caption from actual manifest fields: boundary publisher, product,<br>
+release, CRS, dispute treatment, attribution and limitations. Never paste a source<br>
+name for a layer that was not actually used.# Boundary Source Policy</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>Boundary Selection, Provenance and Dispute Treatment</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-19-BOUNDARY-SOURCE-POLICY</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - no boundary release selected by this document</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Specify how a map&#x27;s administrative geometry is selected and defended.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Source assessment, versioning, boundary disputes and corrections; excludes sovereignty or land-title decisions.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, Articles 3, 5.2 and 9.1</td>
+</tr>
+<tr><td>Owner</td>
+<td>Data Director</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Research Lead</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="purpose-1">PURPOSE</h2>
+<p>A map must identify the source whose representation it uses. In this policy,<br>
+&quot;authoritative&quot; means the declared reference for that map edition, not programme<br>
+endorsement of a publisher&#x27;s territorial position. ATL-04 requires disputes to<br>
+remain visible and ATL-09 forbids implying programme jurisdiction.</p>
+<h2 id="scope-1">SCOPE</h2>
+<h3 id="candidate-evidence-not-clearance">Candidate evidence, not clearance</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Existing record</th>
+<th scope="col">What it supports here</th>
+<th scope="col">What remains release-specific</th>
+</tr>
+</thead>
+<tbody><tr><td>SOURCE_LICENSING section 2.3</td>
+<td>Records geoBoundaries terms and a preference for its dispute-aware products</td>
+<td>Exact product, administrative level, release, actual dispute fields and use approval</td>
+</tr>
+<tr><td>SOURCE_LICENSING section 2.2</td>
+<td>Records Natural Earth terms and a cartographic-use caveat</td>
+<td>Scale suitability, selected layer/version and boundary interpretation</td>
+</tr>
+<tr><td>DATA_CATALOGUE section 4.5</td>
+<td>Historical record saying boundaries were not yet ingested</td>
+<td>Current archive and ingestion evidence; this draft makes no estate-wide absence claim</td>
+</tr>
+</tbody>
+</table>
+</div><p>These are <code>INTERNAL</code> references to existing programme records, not a fresh<br>
+publisher verification. Their licence metadata does not approve a particular map.</p>
+<h3 id="selection-workflow-1">Selection workflow</h3>
+<ol start="1"><li><p>Define map extent, purpose, date of representation, administrative level and<br>
+intended publication scale. Do not infer the source choice from a continent label.</p>
+</li>
+<li><p>Obtain the approved candidate&#x27;s release metadata, feature definitions, CRS,<br>
+provenance, terms and documented treatment of disputed areas. Record which<br>
+claimed/de facto representation the publisher describes without relabelling it.</p>
+</li>
+<li><p>Compare coverage, temporal match, topology, identifiers and dispute handling<br>
+against the use case. Record reasons for rejecting alternatives, not just the<br>
+winning supplier&#x27;s name.</p>
+</li>
+<li><p>The Data Director proposes a single administrative boundary reference; the<br>
+Research Lead independently reviews evidence. Counsel reviews sensitive<br>
+publication language and rights; the Owner approves the edition&#x27;s release.</p>
+</li>
+<li><p>Pin source version and checksum. Preserve original names and identifiers beside<br>
+any display translation. Never overwrite evidence with preferred terminology.</p>
+</li>
+</ol>
+<h3 id="disputed-and-changing-areas-1">Disputed and changing areas</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Condition</th>
+<th scope="col">Required treatment</th>
+</tr>
+</thead>
+<tbody><tr><td>Publisher identifies a dispute</td>
+<td>Retain dispute attributes, distinct line or hatch, explicit legend and source note</td>
+</tr>
+<tr><td>Approved sources conflict</td>
+<td>Record both assertions and locators; classify <code>DISPUTED</code>; do not vote between them</td>
+</tr>
+<tr><td>Dispute information is insufficient</td>
+<td>Block the affected map or publish a deliberately limited non-boundary product with its limitation visible</td>
+</tr>
+<tr><td>Administrative units split or merge</td>
+<td>Version the crosswalk; preserve historical unit membership and valid dates</td>
+</tr>
+<tr><td>Statistical and geometry vintages differ</td>
+<td>Show mismatch; decline the join unless an evidenced comparability method is reviewed</td>
+</tr>
+</tbody>
+</table>
+</div><p>Do not repair gaps or overlaps automatically across disputed edges. A geometry<br>
+repair must preserve provenance and territorial meaning. Insets or separate views<br>
+can show alternative source representations, each attributed; never combine them<br>
+into a fictitious agreed border. Public notes must state that boundaries do not<br>
+establish programme participation, legal jurisdiction or land rights.</p>
+<h3 id="complaint-and-correction">Complaint and correction</h3>
+<p>Accept a challenge with map ID, feature/source locator, description and supporting<br>
+record. Preserve the published edition and log the complaint with a correlation<br>
+ID. The Research Lead distinguishes rendering defects from publisher disagreement;<br>
+counsel reviews wording without deciding territorial title. Withdraw a materially<br>
+misleading map while unresolved. Republish only after tests and human approval,<br>
+with a visible correction and links between versions. Do not silently replace<br>
+geometry under an unchanged map identifier.</p>
+<h2 id="dependencies-1">DEPENDENCIES</h2>
+<ul><li><p><a href="../34_Data/SOURCE_LICENSING.html">SOURCE_LICENSING.md</a>: existing terms and obligations.</p>
+</li>
+<li><p><a href="CRS_STANDARD.html">CRS_STANDARD.md</a>: coordinate provenance and transformation.</p>
+</li>
+</ul>
+<h2 id="references-1">REFERENCES</h2>
+<ul><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, ATL-03, ATL-04, ATL-05, ATL-09 and S2: <code>INTERNAL</code> drafting constraints.</p>
+</li>
+<li><p><a href="../34_Data/DATA_CATALOGUE.html">DATA_CATALOGUE.md</a>, section 4.5: dated boundary inventory statement, not current verification.</p>
+</li>
+</ul>
+<h2 id="approvals-1">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Decision for this policy</th>
+<th scope="col">Status</th>
+</tr>
+</thead>
+<tbody><tr><td>Data Director</td>
+<td>Source-selection procedure</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Research Lead</td>
+<td>Independent dispute/provenance review</td>
+<td>PENDING</td>
+</tr>
+<tr><td>The Jurist / Lex</td>
+<td>Rights and territorial-language review</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Programme Owner</td>
+<td>Publication approval</td>
+<td>PENDING</td>
+</tr>
+</tbody>
+</table>
+</div><p>Approval evidence and dates must be recorded separately before release.</p>
+<h2 id="revision-history-1">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Draft source selection and dispute-preserving procedure.</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references-1">CROSS REFERENCES</h2>
+<ul><li><p><a href="CARTOGRAPHIC_STANDARD.html">CARTOGRAPHIC_STANDARD.md</a>: legend and attribution rendering.</p>
+</li>
+<li><p><a href="GIS_ARCHITECTURE.html">GIS_ARCHITECTURE.md</a>: source archive and release contracts.</p>
+</li>
+</ul>
+<h2 id="appendices-1">APPENDICES</h2>
+<h3 id="appendix-a---boundary-decision-form">Appendix A - Boundary decision form</h3>
+<p>Record: map ID; purpose; area; level; publisher; product; release/vintage;<br>
+retrieval record; checksum; source CRS; dispute metadata locator; names/codes<br>
+crosswalk; statistical compatibility; rejected alternatives and rationale; licence<br>
+snapshot; intended-use permission; reviewer; decision and date. An unanswered<br>
+required field means BLOCKED, not implied consent.</p>
+<h3 id="appendix-b---map-note-pattern">Appendix B - Map note pattern</h3>
+<p>Compose the note from the completed decision record: &quot;Administrative boundaries:<br>
+[publisher, product and release]. [Describe the actual dispute symbology]. Boundary<br>
+representation does not express an AFRA Global position on territorial disputes<br>
+or establish programme jurisdiction.&quot; Do not say disputes are shown until the<br>
+rendered map has been checked against the source&#x27;s dispute features.</p>
+</main><footer>Source SHA-256: 8785579b5d97c0aec88e0663f430e9b6c3ed9526fba26cce72a12f8f831c5333<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

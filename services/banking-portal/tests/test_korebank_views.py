@@ -7,6 +7,7 @@ from pathlib import Path
 
 import jwt
 import pytest
+import yaml
 
 SERVICE_ROOT = Path(__file__).resolve().parents[1]
 
@@ -14,8 +15,10 @@ SERVICE_ROOT = Path(__file__).resolve().parents[1]
 class FakeApi:
     def __init__(self) -> None:
         self.posts: list[tuple[str, dict]] = []
+        self.gets: list[tuple[str, dict]] = []
 
     def get(self, path: str, **_kwargs) -> dict:
+        self.gets.append((path, _kwargs))
         responses = {
             "/api/banking/accounts": {
                 "accounts": [
@@ -92,6 +95,7 @@ def portal(monkeypatch):
     module = importlib.import_module("app")
     fake_api = FakeApi()
     monkeypatch.setattr(module, "_api", fake_api)
+    monkeypatch.setattr(module, "route_incident", lambda **_kwargs: {"delivered": True})
     module.app.config.update(TESTING=True)
     return module, fake_api
 
@@ -102,7 +106,7 @@ def _auth_headers(module) -> dict[str, str]:
         {
             "sub": email,
             "email": email,
-            "roles": ["banking_user"],
+            "roles": ["Employee"],
             "exp": int(time.time()) + 300,
         },
         "test-jwt-secret-key-with-sufficient-length",
@@ -112,6 +116,79 @@ def _auth_headers(module) -> dict[str, str]:
         "Host": "localhost",
         "Authorization": f"Bearer {token}",
     }
+
+
+def test_card_management_directory_is_scoped_and_backend_independent(portal) -> None:
+    module, fake_api = portal
+    response = module.app.test_client().get("/cards/management", headers=_auth_headers(module))
+    assert response.status_code == 200
+    for url in (
+        "https://cards.korenet.cloud/", "https://kcm2.korenet.cloud/",
+        "https://card-issuance.korenet.cloud/", "/cards", "/wallets", "/payments", "/vault", "/profile",
+        "https://cardportal.korenet.cloud/", "https://virtualcards.korenet.cloud/",
+        "https://korevirtualcardmanager.korenet.cloud/", "https://card-pairing.korenet.cloud/",
+        "https://api.korenet.cloud/cards-dashboard.html",
+        "https://cardgateway.korenet.cloud/", "https://cardprocessor.korenet.cloud/",
+    ):
+        assert f'href="{url}"'.encode() in response.data
+    assert b'aria-label="Cards navigation"' in response.data
+    assert fake_api.gets == []
+    denied = module.app.test_client().get("/cards/management", headers=_role_headers(["Treasury"]))
+    assert denied.status_code == 403
+
+
+@pytest.mark.parametrize("path", ["/cards/management", "/payroll", "/accounts"])
+def test_korenation_shell_preserves_authorized_navigation(portal, path):
+    module, fake_api = portal
+    response = module.app.test_client().get(path, headers=_auth_headers(module))
+    assert response.status_code == 200
+    assert b'<h1>KoreNation</h1>' in response.data
+    assert b'aria-label="KoreNation Sovereign - KoreBank"' in response.data
+    assert b'aria-label="Primary navigation"' in response.data
+    for destination in ("/cards", "/payroll", "/accounts", "/profile"):
+        assert f'href="{destination}"'.encode() in response.data
+    assert fake_api.posts == []
+
+
+def test_card_directory_catalog_is_unique_sourced_and_not_a_health_claim(portal):
+    module, _ = portal
+    links = module.card_management_links(frozenset({"Cards"}))
+    assert len({link["url"] for link in links}) == len(links)
+    assert module.card_management_links(frozenset()) == []
+    assert not any(link["url"] == "/wallets" for link in links)
+    for link in links:
+        assert link["source"]
+        if link["external"]:
+            assert link["url"].startswith("https://")
+            assert link["availability"] == "not-verified"
+    assert any(link["category"] == "Hub" for link in links)
+    assert any(link["category"] == "gRPC endpoint" for link in links)
+
+
+@pytest.mark.parametrize("asset", ["korenation_crest.png", "korenation_seal.png", "korelation_logo.png"])
+def test_brand_assets_are_public_and_match_original_artwork(portal, asset):
+    module, backend = portal
+    response = module.app.test_client().get(f"/static/branding/{asset}", headers={"Host": "localhost"})
+    assert response.status_code == 200
+    assert response.mimetype == "image/png"
+    assert response.data == (SERVICE_ROOT.parents[1] / "assets/branding" / asset).read_bytes()
+    assert backend.gets == []
+    assert backend.posts == []
+
+
+def test_brand_artwork_is_rendered_without_changing_authentication(portal):
+    module, backend = portal
+    client = module.app.test_client()
+    login = client.get("/auth/login", headers={"Host": "localhost"})
+    for asset in ("korenation_crest.png", "korenation_seal.png", "korelation_logo.png"):
+        assert f'src="/static/branding/{asset}"'.encode() in login.data
+    assert b'href="/auth/login/m365"' in login.data
+    for route in ("/cards/management", "/payroll", "/accounts"):
+        response = client.get(route, headers=_auth_headers(module))
+        assert response.status_code == 200
+        assert b'alt="KoreNation crest"' in response.data
+        assert b'alt="KoreNation seal"' in response.data
+    assert backend.posts == []
 
 
 def test_korenet_domain_is_authorized_without_ip_policy(portal) -> None:
@@ -141,7 +218,7 @@ def test_pipeline_and_payroll_views_render_live_contracts(portal) -> None:
     module, _ = portal
     client = module.app.test_client()
 
-    pipeline = client.get("/pipeline-project", headers=_auth_headers(module))
+    pipeline = client.get("/pipeline-project", headers=_role_headers(["Administrator"]))
     payroll = client.get("/payroll-readiness", headers=_auth_headers(module))
 
     assert pipeline.status_code == 200
@@ -158,16 +235,164 @@ def test_authenticated_dashboard_uses_new_workspace_shell(portal) -> None:
     response = module.app.test_client().get("/", headers=_auth_headers(module))
 
     assert response.status_code == 200
-    assert b"Private banking workspace" in response.data
+    assert b"KoreNation Sovereign - KoreBank" in response.data
     assert b"Everyday account" in response.data
     assert b"Salary" in response.data
     assert b"position:fixed;left:0" not in response.data
 
 
+@pytest.mark.parametrize(
+    "page,endpoint,key",
+    [
+        ("/dashboard", "/api/banking/accounts", "accounts"),
+        ("/dashboard", "/api/payment-rails", "rails"),
+        ("/dashboard", "/api/banking/transactions", "transactions"),
+        ("/dashboard", "/api/banking/fx/rates", "rates"),
+        ("/transactions", "/api/banking/transactions", "transactions"),
+    ],
+)
+@pytest.mark.parametrize("invalid", ["missing", "null", "object", "row", "failed"])
+def test_pages_reject_missing_banking_collections(portal, monkeypatch, page, endpoint, key, invalid):
+    module, fake_api = portal
+    original_get = fake_api.get
+    responses = {
+        "missing": {},
+        "null": {key: None, "items": []},
+        "object": {key: {}},
+        "row": {key: [None]},
+        "failed": {"success": False, key: []},
+    }
+    incidents = []
+    monkeypatch.setattr(module, "route_incident", lambda **kwargs: incidents.append(kwargs))
+
+    def get(path, **kwargs):
+        return responses[invalid] if path == endpoint else original_get(path, **kwargs)
+
+    monkeypatch.setattr(fake_api, "get", get)
+    response = module.app.test_client().get(page, headers=_auth_headers(module))
+
+    assert response.status_code == 502
+    assert b"No recent transactions." not in response.data
+    assert b"No transactions returned from the backend." not in response.data
+    assert len(incidents) == 1
+    assert incidents[0]["event_type"] == "banking.backend.error"
+    assert incidents[0]["correlation_id"]
+
+
+@pytest.mark.parametrize("page", ["/dashboard", "/transactions"])
+@pytest.mark.parametrize("key", ["transactions", "items"])
+def test_pages_preserve_explicit_empty_transactions(portal, monkeypatch, page, key):
+    module, fake_api = portal
+    original_get = fake_api.get
+
+    def get(path, **kwargs):
+        if path == "/api/banking/transactions":
+            return {key: []}
+        return original_get(path, **kwargs)
+
+    monkeypatch.setattr(fake_api, "get", get)
+    response = module.app.test_client().get(page, headers=_auth_headers(module))
+    assert response.status_code == 200
+    expected = b"No recent transactions." if page == "/dashboard" else b"No transactions returned from the backend."
+    assert expected in response.data
+
+
+@pytest.mark.parametrize("page", ["/dashboard", "/transactions"])
+def test_pages_preserve_transaction_backend_failure(portal, monkeypatch, page):
+    module, fake_api = portal
+    original_get = fake_api.get
+    incidents = []
+    monkeypatch.setattr(module, "route_incident", lambda **kwargs: incidents.append(kwargs))
+
+    def get(path, **kwargs):
+        if path == "/api/banking/transactions":
+            raise module.KoreNetAPIError("Customer ledger unavailable", status_code=503)
+        return original_get(path, **kwargs)
+
+    monkeypatch.setattr(fake_api, "get", get)
+    response = module.app.test_client().get(page, headers=_auth_headers(module))
+    assert response.status_code == 503
+    assert b"No recent transactions." not in response.data
+    assert b"No transactions returned from the backend." not in response.data
+    assert len(incidents) == 1
+
+
+def _role_headers(roles: list[str]) -> dict[str, str]:
+    token = jwt.encode(
+        {
+            "sub": "bryan@korenet.cloud",
+            "email": "bryan@korenet.cloud",
+            "roles": roles,
+            "exp": int(time.time()) + 300,
+        },
+        "test-jwt-secret-key-with-sufficient-length",
+        algorithm="HS256",
+    )
+    return {"Host": "localhost", "Authorization": f"Bearer {token}"}
+
+
+def test_employee_header_and_contextual_navigation(portal) -> None:
+    module, _ = portal
+    response = module.app.test_client().get(
+        "/accounts", headers=_role_headers(["Employee"])
+    )
+
+    assert response.status_code == 200
+    assert b'aria-label="Primary navigation"' in response.data
+    assert b'aria-label="Accounts navigation"' in response.data
+    assert b'href="/payments"' in response.data
+    assert b'href="/treasury"' not in response.data
+    assert b'href="/admin"' not in response.data
+
+
+@pytest.mark.parametrize("modifier", [
+    "OMEGA_FULL", "OMEGA_ULTRA", "OMEGAFINAL", "QUANTUM",
+    "PASSPORT", "SYMBOLIC", "SOVEREIGN", "OMEGA_INFINITY",
+])
+@pytest.mark.parametrize("path", [
+    "/accounts", "/cards/management", "/payroll", "/profile",
+    "/api/v2/accounts", "/api/v2/payments/options",
+])
+@pytest.mark.parametrize("employee", [False, True])
+def test_modifier_labels_do_not_grant_module_authority(portal, modifier, path, employee):
+    module, backend = portal
+    roles = ["Employee", modifier] if employee else [modifier]
+    headers = {
+        **_role_headers(roles),
+        "X-Mode": modifier,
+        "X-Sovereign-Stack": modifier,
+    }
+    response = module.app.test_client().get(path, headers=headers)
+    assert response.status_code == (200 if employee else 403)
+    assert backend.posts == []
+    if not employee:
+        assert backend.gets == []
+
+
+@pytest.mark.parametrize("roles", [["Treasury"], ["Administrator"], [], ["Unknown"]])
+def test_account_routes_require_employee_module(portal, roles) -> None:
+    module, _ = portal
+    response = module.app.test_client().get(
+        "/accounts", headers=_role_headers(roles)
+    )
+
+    assert response.status_code == 403
+
+
+def test_manager_inherits_employee_navigation(portal) -> None:
+    module, _ = portal
+    response = module.app.test_client().get(
+        "/accounts", headers=_role_headers(["Manager"])
+    )
+
+    assert response.status_code == 200
+    assert b'href="/payments"' in response.data
+
+
 def test_authenticated_platform_handoff_routes_are_registered(portal) -> None:
     module, _ = portal
     client = module.app.test_client()
-    headers = _auth_headers(module)
+    headers = _role_headers(["Administrator"])
 
     panel = client.get("/platform-readiness", headers=headers)
     api = client.get("/api/v1/platform-handoff", headers=headers)
@@ -198,7 +423,7 @@ def test_korebank_uses_dedicated_login_surface(portal) -> None:
 
     assert response.status_code == 200
     assert b'data-korebank-surface="independent-v2"' in response.data
-    assert b"Money in motion." in response.data
+    assert b"KoreNation Sovereign" in response.data
     assert b"KoreNet Sovereign Platform" not in response.data
 
 
@@ -225,3 +450,182 @@ def test_transfer_posts_exact_decimal_string_for_checker_review(portal) -> None:
     assert path == "/api/banking/transfers"
     assert payload["amount"] == "123456789.123456789"
     assert b"review-1" in response.data
+
+
+@pytest.mark.parametrize("path", ["/", "/dashboard", "/accounts", "/transactions", "/wallets", "/transfer", "/payments", "/api/v2/accounts", "/api/v2/accounts/transactions", "/api/v2/payments/options"])
+def test_aliases_and_api_denials_do_not_call_backend(portal, path) -> None:
+    module, fake_api = portal
+    response = module.app.test_client().get(path, headers=_role_headers(["Treasury"]))
+    assert response.status_code == 403
+    assert fake_api.gets == []
+    assert fake_api.posts == []
+
+
+def test_v2_account_read_binds_identity_and_correlation(portal) -> None:
+    module, fake_api = portal
+    headers = {**_role_headers(["Employee"]), "X-Correlation-ID": "navigation-test"}
+    response = module.app.test_client().get(
+        "/api/v2/accounts?email=other@example.com", headers=headers
+    )
+    assert response.status_code == 200
+    assert response.get_json()["accounts"][0]["balance"] == "1250.00"
+    assert fake_api.gets[-1][1]["params"] == {"email": "bryan@korenet.cloud"}
+    assert fake_api.gets[-1][1]["correlation_id"] == "navigation-test"
+    assert "no-store" in response.headers["Cache-Control"]
+
+
+@pytest.mark.parametrize("limit", ["0", "101", "1.5", "-1", "invalid"])
+def test_v2_transactions_reject_invalid_limits(portal, limit) -> None:
+    module, fake_api = portal
+    response = module.app.test_client().get(
+        f"/api/v2/accounts/transactions?limit={limit}", headers=_role_headers(["Employee"])
+    )
+    assert response.status_code == 400
+    assert fake_api.gets == []
+
+
+def test_v2_navigation_reports_only_role_scoped_implementation(portal) -> None:
+    module, _ = portal
+    response = module.app.test_client().get("/api/v2/navigation", headers=_role_headers(["Employee"]))
+    data = response.get_json()
+    assert data["internalVersion"] == "2.0.0+omegafinal"
+    assert data["implementationStatus"] == "PARTIAL"
+    assert data["unimplementedModules"] == ["ETransfer", "Support"]
+    assert [item["module"] for item in data["primaryNavigation"]] == [
+        "Dashboard", "Accounts", "Payments", "Cards", "Payroll", "Vault", "Profile"
+    ]
+    assert data["financialExecution"] is False
+
+
+def test_authorization_audit_failure_stays_closed(portal, monkeypatch) -> None:
+    module, fake_api = portal
+    def unavailable(**_kwargs):
+        raise module.IncidentRoutingError("Unavailable")
+    monkeypatch.setattr(module, "route_incident", unavailable)
+    response = module.app.test_client().get("/accounts", headers=_role_headers([]))
+    assert response.status_code == 503
+    assert fake_api.gets == []
+
+
+def test_missing_account_collection_is_not_reported_as_empty(portal, monkeypatch) -> None:
+    module, _ = portal
+    monkeypatch.setattr(module._api, "get", lambda *_args, **_kwargs: {})
+    response = module.app.test_client().get("/api/v2/accounts", headers=_role_headers(["Employee"]))
+    assert response.status_code == 502
+
+
+@pytest.mark.parametrize("balance", [0, "0.00", None])
+def test_account_balance_preserves_zero_and_unavailable(portal, monkeypatch, balance) -> None:
+    module, _ = portal
+    monkeypatch.setattr(module._api, "get", lambda *_args, **_kwargs: {
+        "accounts": [{"account_name": "Test account", "balance": balance, "currency": "ZAR"}]
+    })
+    response = module.app.test_client().get("/accounts", headers=_role_headers(["Employee"]))
+    expected = "Unavailable" if balance is None else str(balance)
+    assert f'<div class="num">{expected}</div>'.encode() in response.data
+
+
+def test_account_page_rejects_missing_collection(portal, monkeypatch) -> None:
+    module, _ = portal
+    monkeypatch.setattr(module._api, "get", lambda *_args, **_kwargs: {})
+    response = module.app.test_client().get("/accounts", headers=_role_headers(["Employee"]))
+    assert response.status_code == 502
+
+
+def test_v2_positive_reads_and_registered_navigation(portal) -> None:
+    module, fake_api = portal
+    client = module.app.test_client()
+    headers = _role_headers(["Employee", "Treasury", "Administrator"])
+    transactions = client.get("/api/v2/accounts/transactions?limit=3", headers=headers)
+    assert transactions.status_code == 200
+    assert fake_api.gets[-1][1]["params"] == {"email": "bryan@korenet.cloud", "limit": 3}
+    assert transactions.get_json()["transactions"][0]["description"] == "Salary"
+    options = client.get("/api/v2/payments/options", headers=headers)
+    assert options.status_code == 200
+    assert options.get_json()["rails"] == [{"id": "internal"}]
+    assert options.get_json()["currencies"] == [{"code": "ZAR"}]
+    navigation = client.get("/api/v2/navigation", headers=headers).get_json()
+    routes = {rule.rule for rule in module.app.url_map.iter_rules()}
+    for item in navigation["primaryNavigation"]:
+        assert item["route"] in routes
+    assert fake_api.posts == []
+
+
+@pytest.mark.parametrize("roles", [[], ["Unknown"], ["banking_user"], ["EmployeeUnknown"], ["employee"]])
+def test_unknown_roles_do_not_inherit_navigation(portal, roles) -> None:
+    module, _ = portal
+    response = module.app.test_client().get("/api/v2/navigation", headers=_role_headers(roles))
+    assert response.status_code == 200
+    assert response.get_json()["primaryNavigation"] == []
+    assert response.get_json()["apiRoutes"] == {}
+
+
+def test_v2_requires_authentication(portal) -> None:
+    module, fake_api = portal
+    response = module.app.test_client().get("/api/v2/accounts", headers={"Host": "localhost"})
+    assert response.status_code == 401
+    assert fake_api.gets == []
+
+
+def test_employee_cannot_open_administration_routes(portal) -> None:
+    module, fake_api = portal
+    for path in ("/platform-readiness", "/api/v1/platform-handoff", "/pipeline-project", "/fx"):
+        response = module.app.test_client().get(path, headers=_role_headers(["Employee"]))
+        assert response.status_code == 403
+    assert fake_api.gets == []
+
+
+def test_openapi_matches_versioned_read_routes(portal) -> None:
+    module, _ = portal
+    contract = yaml.safe_load((SERVICE_ROOT / "openapi.v2.yaml").read_text(encoding="utf-8"))
+    routes = {rule.rule for rule in module.app.url_map.iter_rules() if rule.rule.startswith("/api/v2/")}
+    assert set(contract["paths"]) == routes
+    operation_ids = []
+    for path, methods in contract["paths"].items():
+        assert set(methods) == {"get"}
+        operation = methods["get"]
+        operation_ids.append(operation["operationId"])
+        assert operation["x-ms-visibility"] in {"important", "advanced"}
+        assert "401" in operation["responses"]
+        assert "200" in operation["responses"]
+    assert len(operation_ids) == len(set(operation_ids))
+
+
+def test_public_health_identifies_candidate_without_claiming_completion(portal) -> None:
+    module, _ = portal
+    client = module.app.test_client()
+    health = client.get("/health").get_json()
+    capabilities = client.get("/health/site-capabilities").get_json()
+    assert health["internalVersion"] == "2.0.0+omegafinal"
+    assert health["financialExecution"] is False
+    assert capabilities["navigationContract"] == "/api/v2/navigation"
+    assert capabilities["versionedReadApis"] == [
+        "/api/v2/accounts", "/api/v2/accounts/transactions", "/api/v2/payments/options"
+    ]
+
+
+def test_profile_uses_only_authenticated_identity(portal) -> None:
+    module, backend = portal
+    client = module.app.test_client()
+    headers = _role_headers(["Employee"])
+    response = client.get("/api/v2/profile?email=other@example.com&roles=Administrator", headers=headers)
+    assert response.status_code == 200
+    profile = response.get_json()
+    assert profile["email"] == "bryan@korenet.cloud"
+    assert profile["roles"] == ["Employee"]
+    assert profile["name"] == "bryan@korenet.cloud"
+    assert set(profile) == {"email", "name", "roles", "authenticationMethod", "correlationId"}
+    assert "no-store" in response.headers["Cache-Control"]
+    page = client.get("/profile", headers=headers)
+    assert page.status_code == 200
+    assert b"bryan@korenet.cloud" in page.data
+    assert b'aria-label="Profile navigation"' in page.data
+    assert backend.gets == []
+
+
+@pytest.mark.parametrize("path", ["/profile", "/api/v2/profile"])
+def test_profile_denies_roles_without_employee_access(portal, path) -> None:
+    module, backend = portal
+    response = module.app.test_client().get(path, headers=_role_headers(["Administrator"]))
+    assert response.status_code == 403
+    assert backend.gets == []

@@ -1,0 +1,16 @@
+{
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-runbook-executor",
+  "container": "mcp-runbook-executor",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:3e84cc90c8f3f49cabd099a7f871fda11835ba032ab571ccca1974df12648898",
+  "dryRun": true,
+  "executionIntentObject": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "requestedAction": "VALIDATE_RUNBOOK_EXECUTOR_ROLLOUT",
+    "verificationOnly": true,
+    "movesMoney": false,
+    "financialExecution": false,
+    "deploymentPerformed": false,
+    "reason": "Validate only the executor image proposal from successful build 34704343816 for APPROVAL-RESTORE-001. Do not create a rollout job, deploy either built image, or change NO_GO. A live rollout requires a separate exact parameter set and fresh approval."
+  }
+}

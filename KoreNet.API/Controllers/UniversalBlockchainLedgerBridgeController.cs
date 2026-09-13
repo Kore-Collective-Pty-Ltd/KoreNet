@@ -19,7 +19,7 @@ namespace KoreNet.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/universal-ledger/blockchain-bridge")]
-[AllowAnonymous]
+[Authorize]
 public class UniversalBlockchainLedgerBridgeController : ControllerBase
 {
     private readonly IUniversalBlockchainLedgerBridgeService _bridge;
@@ -36,6 +36,7 @@ public class UniversalBlockchainLedgerBridgeController : ControllerBase
         _logger = logger;
     }
 
+    [AllowAnonymous]
     [HttpGet("health")]
     public async Task<IActionResult> Health(CancellationToken ct)
     {
@@ -50,6 +51,7 @@ public class UniversalBlockchainLedgerBridgeController : ControllerBase
         return SovereignFailGate.ServiceUnavailable("BRIDGE_HEALTH_FAILED", "Universal ledger blockchain bridge unhealthy", result.Checks);
     }
 
+    [AllowAnonymous]
     [HttpGet("readiness")]
     public async Task<IActionResult> Readiness(CancellationToken ct)
     {

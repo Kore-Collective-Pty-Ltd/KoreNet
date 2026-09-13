@@ -14,36 +14,47 @@
 | **Generated** | 2026-09-08 |
 | **Generator** | `_tooling/make_atlas.py` |
 
-> Generated from `34_Data/licensed/`. Hand-edits are overwritten. No figure below
-> was typed by a person; each is read from the ingested payload at build time.
+> Generated from `34_Data/licensed/`. Hand-edits are overwritten. Indicator values
+> are read from stored JSON; provenance is recorded metadata, not independent
+> certification of accuracy or permission to publish.
 
 ---
 
 ## 1. SOURCE AND LICENCE
 
-| Field | Value |
-|---|---|
-| Publisher | The World Bank (Open Data) |
-| Licence | CC BY 4.0, with World Bank mediation and arbitration terms |
-| Licence verified | 2026-09-07 — [SOURCE_LICENSING.md](../34_Data/SOURCE_LICENSING.md) §2.1 |
-| Vintage | 2026-09-07 |
-| Classification | `VERIFIED` |
+| Stored series | Stored name | Publisher | Recorded licence | Retrieval vintage |
+|---|---|---|---|---|
+| [`SP.POP.TOTL`](../34_Data/licensed/SP.POP.TOTL.json) | Population, total | The World Bank | CC BY 4.0 (with World Bank mediation/arbitration terms) | 2026-09-07 |
+| [`NY.GDP.PCAP.CD`](../34_Data/licensed/NY.GDP.PCAP.CD.json) | GDP per capita (current US$) | The World Bank | CC BY 4.0 (with World Bank mediation/arbitration terms) | 2026-09-07 |
+| [`SP.DYN.LE00.IN`](../34_Data/licensed/SP.DYN.LE00.IN.json) | Life expectancy at birth, total (years) | The World Bank | CC BY 4.0 (with World Bank mediation/arbitration terms) | 2026-09-07 |
+| [`SP.POP.0014.TO.ZS`](../34_Data/licensed/SP.POP.0014.TO.ZS.json) | Population ages 0-14 (% of total) | The World Bank | CC BY 4.0 (with World Bank mediation/arbitration terms) | 2026-09-07 |
+| [`FP.CPI.TOTL.ZG`](../34_Data/licensed/FP.CPI.TOTL.ZG.json) | Inflation, consumer prices (annual %) | The World Bank | CC BY 4.0 (with World Bank mediation/arbitration terms) | 2026-09-07 |
+| [`SI.POV.DDAY`](../34_Data/licensed/SI.POV.DDAY.json) | Poverty headcount ratio at $2.15 a day (% of population) | The World Bank | CC BY 4.0 (with World Bank mediation/arbitration terms) | 2026-09-07 |
 
-**Attribution.** Source: World Bank Open Data. Licensed under CC BY 4.0. Series
-identifiers are the publisher's own and shown against every column.
+The linked JSON records supply the series names, publishers, recorded licences and
+retrieval vintages above. Observation years are attached to individual values;
+they are not retrieval dates. Recorded licence metadata is not a new licence
+verification or programme approval. Review
+[SOURCE_LICENSING.md](../34_Data/SOURCE_LICENSING.md) for terms and outstanding
+approvals before publication.
+
+**Attribution.** Source: World Bank Open Data. Series identifiers in the coverage
+table map to the country columns in the same order. The poverty threshold is the
+stored series label, not an independently verified current definition; the
+retained payload does not specify a PPP base year.
 
 ---
 
 ## 2. COVERAGE
 
-| Indicator | Series | Countries with data | Gap |
+| Indicator | Series | Countries/territories with data (count of convention total) | Gap (count) |
 |---|---|---|---|
-| Population | `SP.POP.TOTL` | 35 of 36 | 1 without data |
-| GDP per capita (US$) | `NY.GDP.PCAP.CD` | 34 of 36 | 2 without data |
-| Life expectancy (yrs) | `SP.DYN.LE00.IN` | 35 of 36 | 1 without data |
-| Under 15 (%) | `SP.POP.0014.TO.ZS` | 35 of 36 | 1 without data |
-| Inflation (%) | `FP.CPI.TOTL.ZG` | 33 of 36 | 3 without data |
-| Poverty $2.15/day (%) | `SI.POV.DDAY` | 28 of 36 | 8 without data |
+| Population (persons) | `SP.POP.TOTL` | 35 of 36 | 1 without data |
+| GDP per capita (current US$) | `NY.GDP.PCAP.CD` | 34 of 36 | 2 without data |
+| Life expectancy at birth (years) | `SP.DYN.LE00.IN` | 35 of 36 | 1 without data |
+| Ages 0-14 (% of total population) | `SP.POP.0014.TO.ZS` | 35 of 36 | 1 without data |
+| Consumer price inflation (annual %) | `FP.CPI.TOTL.ZG` | 33 of 36 | 3 without data |
+| Poverty $2.15/day (% of population; stored label) | `SI.POV.DDAY` | 28 of 36 | 8 without data |
 
 Coverage is measured by **country count**, not by null count. The ingest uses the
 World Bank `mrnev` parameter, which returns only non-null observations, so a null
@@ -61,7 +72,10 @@ Ordered by population, descending. Year of observation in parentheses — the la
 available year differs by country and by indicator, and is shown rather than
 harmonised.
 
-| Country | ISO | GDP per capita (US$) | Life expectancy (yrs) | Under 15 (%) | Inflation (%) | Poverty $2.15/day (%) |
+Population and GDP per capita are displayed to the nearest whole unit; other
+indicators to one decimal place. Display rounding does not modify stored JSON.
+
+| Country | ISO | Population (persons) | GDP per capita (current US$) | Life expectancy at birth (years) | Ages 0-14 (% of total population) | Consumer price inflation (annual %) | Poverty $2.15/day (% of population; stored label) |
 |---|---|---|---|---|---|---|---|
 | **India** | `IND` | 1,463,865,525 (2025) | $2,702 (2025) | 72.2 (2024) | 24.2% (2025) | 2.4% (2025) | 5.3% (2022) |
 | **China** | `CHN` | 1,406,585,000 (2025) | $13,862 (2025) | 78.0 (2024) | 15.4% (2025) | 0.1% (2025) | 0.0% (2022) |
@@ -99,11 +113,13 @@ harmonised.
 | **Maldives** | `MDV` | 529,676 (2025) | $14,615 (2025) | 81.3 (2024) | 19.0% (2025) | 4.0% (2025) | 0.0% (2019) |
 | **Brunei Darussalam** | `BRN` | 466,330 (2025) | $32,235 (2025) | 75.5 (2024) | 20.6% (2025) | -0.3% (2025) | — |
 
-**Aggregate population across the 35 countries with data: 4,413,835,844.**
+**Aggregate population across the 35 countries with data: 4,413,835,844 persons.**
 
 That total is a sum of the figures above and nothing more. It is **not** a
 population estimate for Asia: it omits countries without data and mixes
 observation years.
+
+**Population observation years represented:** 2025.
 
 ---
 

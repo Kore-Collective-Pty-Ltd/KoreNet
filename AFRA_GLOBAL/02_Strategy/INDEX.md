@@ -34,12 +34,12 @@
 
 | Document | Status | Classification | Approved |
 |---|---|---|---|
-| `STRATEGIC_PLAN.md` | Not started | — | — |
-| `OPERATING_MODEL.md` | Not started | — | — |
-| `PRIORITISATION_FRAMEWORK.md` | Not started | — | — |
-| `PARTNERSHIP_STRATEGY.md` | Not started | — | — |
-| `STRATEGIC_OPTIONS.md` | Not started | — | — |
-| `THEORY_OF_CHANGE.md` | Not started | — | — |
+| [`STRATEGIC_PLAN.md`](STRATEGIC_PLAN.md) | Drafted — pending approval | Mixed — see document | — |
+| [`OPERATING_MODEL.md`](OPERATING_MODEL.md) | Drafted — pending approval | Mixed — see document | — |
+| [`PRIORITISATION_FRAMEWORK.md`](PRIORITISATION_FRAMEWORK.md) | Drafted — pending approval | Mixed — see document | — |
+| [`PARTNERSHIP_STRATEGY.md`](PARTNERSHIP_STRATEGY.md) | Drafted — pending approval | Mixed — see document | — |
+| [`STRATEGIC_OPTIONS.md`](STRATEGIC_OPTIONS.md) | Drafted — pending approval | Mixed — see document | — |
+| [`THEORY_OF_CHANGE.md`](THEORY_OF_CHANGE.md) | Drafted — pending approval | Mixed — see document | — |
 
 ## Index rules
 

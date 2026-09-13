@@ -35,8 +35,8 @@
 | Document | Status | Classification | Approved |
 |---|---|---|---|
 | [`AFRA_BIBLE.md`](AFRA_BIBLE.md) | Drafted — pending approval | Mixed — see document | — |
-| `BIBLE_EDITORIAL_STANDARD.md` | Not started | — | — |
-| `BIBLE_PRODUCTION_SPEC.md` | Not started | — | — |
+| [`BIBLE_EDITORIAL_STANDARD.md`](BIBLE_EDITORIAL_STANDARD.md) | Drafted — pending approval | Mixed — see document | — |
+| [`BIBLE_PRODUCTION_SPEC.md`](BIBLE_PRODUCTION_SPEC.md) | Drafted — pending approval | Mixed — see document | — |
 
 ## Index rules
 

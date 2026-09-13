@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Dashboard Architecture</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT - proposed architecture, not a deployed dashboard or readiness claim</p><a href="../../../35_Dashboards/DASHBOARD_ARCHITECTURE.md">Source manuscript: 35_Dashboards/DASHBOARD_ARCHITECTURE.md</a></header><main><h1 id="dashboard-architecture">Dashboard Architecture</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>AFRA Global - Dashboard Architecture</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-35-DASHBOARD-ARCHITECTURE</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - proposed architecture, not a deployed dashboard or readiness claim</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Define source-fed, evidence-qualified operational and public reporting with reproducible metrics.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Dashboard data flow, contracts, views, access, corrections and acceptance; excludes live implementation, fake data and financial execution.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>, Articles 3, 4.8, 5, 9.1-9.3</td>
+</tr>
+<tr><td>Accountable role</td>
+<td>Data Director; source and metric owners require named assignment</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Audit Branch independent of data preparation and delivery</td>
+</tr>
+<tr><td>Classification</td>
+<td>INTERNAL documentary requirements; ASSUMPTION proposed architecture</td>
+</tr>
+<tr><td>Review</td>
+<td>Before adoption/release; source, metric, privacy, geographic or audience change</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="dependencies">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Input</th>
+<th scope="col">Required evidence</th>
+<th scope="col">Unknown response</th>
+</tr>
+</thead>
+<tbody><tr><td>Source-system contracts</td>
+<td>Named authoritative source, lawful access, schema, owner, scope and history</td>
+<td>No automatic assumption of data availability</td>
+</tr>
+<tr><td>Metric dictionary</td>
+<td>Versioned definitions and approved applicability</td>
+<td>No independently defined view KPI</td>
+</tr>
+<tr><td>Freshness and completeness</td>
+<td>Source calendar, watermark, expected frame and agreed freshness budget</td>
+<td>Visible UNKNOWN, not current/complete</td>
+</tr>
+<tr><td>Review and disclosure</td>
+<td>Independent calculation review, privacy and audience authority</td>
+<td>Hold affected publication</td>
+</tr>
+<tr><td>Operational response</td>
+<td>Verified metric/source owners and incident routes</td>
+<td>Do not imply staffed monitoring from a display</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">REFERENCES</h2>
+<ul><li><p><a href="SCOPE.html">SCOPE.md</a> and <a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a>: source-system feeds, adverse visibility and missing-data controls.</p>
+</li>
+<li><p><a href="../29_Operations/OPERATIONS_MANUAL.html">Operations manual</a>: reporting cadence and independent recalculation.</p>
+</li>
+<li><p><a href="../34_Data/DATA_CATALOGUE.html">Data catalogue</a>: dated source inventory and non-null-query limitations.</p>
+</li>
+<li><p><a href="../18_Atlas/ATLAS_DATA_STANDARD.html">Atlas data standard</a>: country coverage, observation years and boundary provenance.</p>
+</li>
+<li><p><a href="../02_Strategy/OPERATING_MODEL.html">Operating model</a>: source ownership and independent assurance.</p>
+</li>
+</ul>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Review/decision</th>
+<th scope="col">Proposed role</th>
+<th scope="col">Status</th>
+<th scope="col">Required evidence</th>
+</tr>
+</thead>
+<tbody><tr><td>Architecture and source contracts</td>
+<td>Data Director and source owners</td>
+<td>PENDING</td>
+<td>Reviewed mappings and lawful access</td>
+</tr>
+<tr><td>Calculation and privacy assurance</td>
+<td>Audit Branch and competent privacy reviewer</td>
+<td>PENDING</td>
+<td>Rebuild and disclosure findings</td>
+</tr>
+<tr><td>Adoption</td>
+<td>Programme Owner</td>
+<td>PENDING</td>
+<td>Version-specific decision</td>
+</tr>
+<tr><td>Actual dashboard release</td>
+<td>Applicable human authority</td>
+<td>Not granted here</td>
+<td>Accepted source-backed release manifest</td>
+</tr>
+</tbody>
+</table>
+</div><p>No source connection, identity, credentials, operational results or deployed service is established by this draft.</p>
+<h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Proposed dashboard data architecture, contracts and acceptance checks</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<ul><li><p><a href="METRIC_DICTIONARY.html">METRIC_DICTIONARY.md</a>: single definition registry.</p>
+</li>
+<li><p><a href="DATA_FRESHNESS_STANDARD.html">DATA_FRESHNESS_STANDARD.md</a>: source-time and completeness semantics.</p>
+</li>
+<li><p><a href="EXECUTIVE_DASHBOARD.html">EXECUTIVE_DASHBOARD.md</a>: decision-focused restricted views.</p>
+</li>
+<li><p><a href="PUBLIC_TRANSPARENCY_DASHBOARD.html">PUBLIC_TRANSPARENCY_DASHBOARD.md</a>: disclosure-reviewed public releases.</p>
+</li>
+<li><p><a href="../27_Provincial_Models/PROVINCIAL_MONITORING.html">Provincial monitoring</a>: local source contracts and independent verification.</p>
+</li>
+</ul>
+<h2 id="appendices">APPENDICES</h2>
+<h3 id="a-proposed-data-flow">A. Proposed Data Flow</h3>
+<p>All architecture choices are ASSUMPTION, proposed for adoption with the review triggers above. Charter obligations are INTERNAL requirements. The design reads approved source systems, not manually re-keyed spreadsheets. A completed document or a responding API is not evidence of programme operation.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Stage</th>
+<th scope="col">Input</th>
+<th scope="col">Output</th>
+<th scope="col">Accountable function</th>
+</tr>
+</thead>
+<tbody><tr><td>Source registration</td>
+<td>Purpose, authoritative system/owner, schema, licence, lawful basis and expected reporting frame</td>
+<td>Accepted source contract or evidence gap</td>
+<td>Data steward and source owner</td>
+</tr>
+<tr><td>Read-only extraction</td>
+<td>Authorised scoped source records and retrieval parameters</td>
+<td>Versioned extract, watermark, source errors and provenance</td>
+<td>Data engineering function</td>
+</tr>
+<tr><td>Validation/quarantine</td>
+<td>Schema, keys, period, geography, units and expected frame</td>
+<td>Accepted rows and explicit rejected/missing/disputed records</td>
+<td>Data steward</td>
+</tr>
+<tr><td>Metric computation</td>
+<td>Frozen extract and dictionary/query version</td>
+<td>Values, numerator/denominator, coverage, state and lineage</td>
+<td>Metric owner and analyst</td>
+</tr>
+<tr><td>Independent validation</td>
+<td>Same source plus independently reproduced calculation/checks</td>
+<td>Signed review record or hold</td>
+<td>Audit/reviewer independent of preparation</td>
+</tr>
+<tr><td>Audience projection</td>
+<td>Validated result, role/purpose filters and disclosure rules</td>
+<td>Restricted operational view or approved public snapshot</td>
+<td>Service/data and privacy owners</td>
+</tr>
+<tr><td>Release and correction</td>
+<td>Exact manifest, human decision and history</td>
+<td>Versioned release, notice or restatement</td>
+<td>Authorised publisher</td>
+</tr>
+</tbody>
+</table>
+</div><p>Event-fed sources preserve event time, receipt time, duplicate identities, corrections and sequence rules. Batch sources carry a reporting calendar and expected unit set. Do not promote raw events into a completed service, cleared gate or settled transaction. A quarantine error can reduce completeness; it cannot disappear from quality reporting.</p>
+<h3 id="b-source-and-result-contracts">B. Source and Result Contracts</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Record</th>
+<th scope="col">Required fields and constraints</th>
+</tr>
+</thead>
+<tbody><tr><td>SourceContract</td>
+<td>source_id/version, owner, system/record locator, schema, primary keys, scope/tenant, geography version, period/calendar, licence/use basis, lawful data flow, retention and freshness contract</td>
+</tr>
+<tr><td>ExtractManifest</td>
+<td>extract_id, source version, query/parameters, observation period, source publication time, watermark, retrieved_at, received coverage, expected frame reference, errors and hash</td>
+</tr>
+<tr><td>MetricResult</td>
+<td>metric_id/version, release_id, source extract IDs, exact filter/cohort, unit, value or null, numerator/denominator where relevant, value_state, completeness, freshness, comparability, disclosure state and limitations</td>
+</tr>
+<tr><td>ReviewRecord</td>
+<td>result hash, independent method/rebuild reference, reviewer identity/authority, conflicts, findings, disposition and reviewed_at</td>
+</tr>
+<tr><td>ReleaseManifest</td>
+<td>audience, report/metric versions, source cutoffs, extraction/calculation hashes, validation/privacy approvals, release time, superseded version and correction reason</td>
+</tr>
+<tr><td>AuditEvent</td>
+<td>correlationId, causationId, timestampUtc, eventType, human/service actor, scoped decision, source/release references and delivery status</td>
+</tr>
+</tbody>
+</table>
+</div><p>Keep data quality dimensions separate: an observed zero may be stale, incomplete or disclosure-restricted. <code>value_state</code> distinguishes OBSERVED, NOT_CALCULABLE, UNAVAILABLE, INVALID and DISPUTED; suppression is a separate disclosure state. Do not put zero into <code>value</code> for an unavailable result. An empty successful query proves zero only when the source contract and complete expected scope establish that interpretation.</p>
+<h3 id="c-access-and-interaction-design">C. Access and Interaction Design</h3>
+<p>Use a restrained work-focused layout: scope/time filters at the top; evidence/freshness strip; exception and decision queue; domain measures with source detail; immutable release history. A metric detail view exposes definition, denominator, inclusions, exclusions, missingness, observation period, extraction time, classification, confidence and limits. No decorative map implies programme jurisdiction, and no mock screenshot stands in for measured data.</p>
+<p>Restricted viewers authenticate under role, tenant, purpose and record-level controls. Apply checks on server-side queries, exports, deep links, cached results and subscriptions, not only visible controls. The public view consumes a separately approved minimal aggregate projection, never the internal API with hidden columns. Logs and evidence links exclude credentials and direct personal identifiers.</p>
+<p>Actions are view, filter, compare valid periods, inspect authorised evidence, download approved aggregate, raise a review task and follow a permitted source-system link. The dashboard does not execute payments or issue credentials. Ordinary human financial actions in their owning system retain authenticated RBAC/maker-checker with distinct executor; no AI gate is imposed here and AI governance is unchanged.</p>
+<h3 id="d-exceptions-corrections-and-operations">D. Exceptions, Corrections and Operations</h3>
+<p>Source failure retains the prior snapshot with explicit as-of age and degraded status; it does not replace the view with zeros. A schema change, unmapped provider status or conflicting source quarantines affected metrics and opens a source-owner task. A failed independent rebuild blocks publication of the affected result; do not silently carry a PASS from an earlier version.</p>
+<p>Late corrections create a new result/release referencing the original. Show old/new value or state, source revision, affected period, calculation version and reason. Reassess derived results and notify affected report owners. A previously public disclosure requires controlled withdrawal where necessary while preserving restricted audit history.</p>
+<p>At each reporting release, reconcile source manifests, expected returns, validation outcomes and displayed metric set. Monthly operations, quarterly financial and annual audited reporting follow REP-01; a frequent technical refresh never upgrades an annual audit claim. Exception routing requires structured records, safe references, correlation and acknowledged follow-up; no monitoring duty or escalation response is assumed without a verified service arrangement.</p>
+<h3 id="e-verification-form">E. Verification Form</h3>
+<p>Form fields: architecture/metric/source versions; audience/tenant; scenario; frozen input; expected result/state; observed result; independent calculation; privacy decision; tester/reviewer; defect; retest; human release decision.</p>
+<p>Test source outage, empty incomplete extract, duplicate event, late correction, stale watermark with fresh retrieval, zero denominator, unknown expected frame, mixed boundaries, forged role scope, unauthorised export, suppressed small group and adverse indicator omission. Verify identical metric IDs/versions produce identical values across views for identical inputs and filters. Test fixtures remain labelled and outside operational/public aggregates. No actual measurements, availability targets or deployment result is asserted here.</p>
+</main><footer>Source SHA-256: 777c800d896af480de336e1970e9fd1d5343e549447b74e531912f8f00d16dff<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

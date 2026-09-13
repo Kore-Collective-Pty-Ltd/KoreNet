@@ -34,12 +34,12 @@
 
 | Document | Status | Classification | Approved |
 |---|---|---|---|
-| `LEGAL_STRUCTURE.md` | Not started | — | — |
+| [`LEGAL_STRUCTURE.md`](LEGAL_STRUCTURE.md) | Drafted — pending approval | Mixed — see document | — |
 | [`ENTITY_REGISTER.md`](ENTITY_REGISTER.md) | Drafted — pending approval | Mixed — see document | — |
-| `CONTRACT_STANDARD.md` | Not started | — | — |
-| `IP_POLICY.md` | Not started | — | — |
-| `DISPUTE_MANAGEMENT.md` | Not started | — | — |
-| `LEGAL_OPINION_REGISTER.md` | Not started | — | — |
+| [`CONTRACT_STANDARD.md`](CONTRACT_STANDARD.md) | Drafted — pending approval | Mixed — see document | — |
+| [`IP_POLICY.md`](IP_POLICY.md) | Drafted — pending approval | Mixed — see document | — |
+| [`DISPUTE_MANAGEMENT.md`](DISPUTE_MANAGEMENT.md) | Drafted — pending approval | Mixed — see document | — |
+| [`LEGAL_OPINION_REGISTER.md`](LEGAL_OPINION_REGISTER.md) | Drafted — pending approval | Mixed — see document | — |
 
 ## Index rules
 
