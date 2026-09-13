@@ -177,6 +177,15 @@ jobs:
           tail -n 40 pytest-report.txt
           python Scripts/check_test_ratchet.py tests/known-failures.txt --report pytest-report.txt
 
+      - name: Preserve pytest failure diagnostics
+        if: always() && hashFiles('pytest-report.txt') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-report-${{ matrix.python-version }}-${{ github.run_attempt }}
+          path: pytest-report.txt
+          retention-days: 7
+          if-no-files-found: error
+
   # ─── Security scan (Trivy) ────────────────────────────────────────────────
   security-scan:
     name: Security Scan (Trivy)
