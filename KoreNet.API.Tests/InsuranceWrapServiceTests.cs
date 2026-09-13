@@ -154,6 +154,10 @@ public sealed class InsuranceWrapServiceTests
     [InlineData("loaded-inactive")]
     [InlineData("loaded-expiry")]
     [InlineData("loaded-currency")]
+    [InlineData("event-future")]
+    [InlineData("event-missing")]
+    [InlineData("event-unspecified")]
+    [InlineData("event-before-coverage")]
     public void MismatchedBackingRecordsFailConsistency(string conflict)
     {
         var (request, snapshot) = Evidence();
@@ -162,6 +166,10 @@ public sealed class InsuranceWrapServiceTests
         var mirrors = records.Mirrors!.ToArray();
         switch (conflict)
         {
+            case "event-future": snapshot.EventDateUtc = Now.AddTicks(1); break;
+            case "event-missing": snapshot.EventDateUtc = default; break;
+            case "event-unspecified": snapshot.EventDateUtc = DateTime.SpecifyKind(Now, DateTimeKind.Unspecified); break;
+            case "event-before-coverage": snapshot.EventDateUtc = snapshot.EffectiveDateUtc.AddTicks(-1); break;
             case "loaded-inactive": snapshot.CoverageActive = false; break;
             case "loaded-expiry": snapshot.ExpiryDateUtc = Now.AddMinutes(1); break;
             case "loaded-currency": snapshot.CoverageCurrency = "USD"; break;

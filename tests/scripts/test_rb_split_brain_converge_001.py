@@ -88,6 +88,31 @@ def test_convergence_and_dry_run(execute):
     assert mutations == ([parameters["targets"][0]["image"]] if execute else [])
 
 
+def test_rejected_noop_does_not_install_recovery_image():
+    parameters, baseline, mutations, current = setup_case()
+    parameters["execute"] = True
+    item = parameters["targets"][0]
+    current["spec"]["template"]["spec"]["containers"][0]["image"] = item["image"]
+    _, item["expectedSnapshot"] = module.snapshot(baseline, item)
+    rejected = False
+
+    def runner(args):
+        nonlocal rejected
+        if "patch" in args and "--dry-run=server" not in args and not rejected:
+            rejected = True
+            current["metadata"]["resourceVersion"] = "11"
+            return fixtures.subprocess.CompletedProcess(
+                args, 1, stdout="", stderr="resourceVersion test failed"
+            )
+        return baseline(args)
+
+    with pytest.raises(module.RunbookError, match="convergence failed"):
+        module.converge(parameters, module.UMA_ID, runner)
+    assert rejected
+    assert mutations == []
+    assert current["spec"]["template"]["spec"]["containers"][0]["image"] == item["image"]
+
+
 @pytest.mark.parametrize(
     "case",
     [
@@ -296,6 +321,26 @@ def test_multi_target_recovery_continues_after_failure():
 
 
 def test_both_registrations_are_packaged_and_use_signed_dispatch():
+    workflow = module.yaml.safe_load((ROOT / ".github/workflows/runbook-executor-ci.yml").read_text("utf-8"))
+    triggers = workflow.get("on", workflow.get(True))
+    for trigger in ("push", "pull_request"):
+        for path in (
+            "Scripts/rb_split_brain_converge_001.py",
+            "Scripts/rb_korebank_payroll_release_rollout_001.py",
+            "tests/scripts/test_rb_split_brain_converge_001.py",
+            "tests/scripts/test_rb_korebank_payroll_release_rollout_001.py",
+            "config/runbooks/rb-krn-split-brain-converge-001.yaml",
+            "config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml",
+            "config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml",
+        ):
+            assert path in triggers[trigger]["paths"]
+    steps = workflow["jobs"]["verify"]["steps"]
+    assert any(
+        step.get("run") == "python -m pytest tests/scripts/test_rb_split_brain_converge_001.py tests/scripts/test_rb_korebank_payroll_release_rollout_001.py --noconftest -o addopts='' -q"
+        and step.get("working-directory") == "${{ github.workspace }}"
+        and not step.get("continue-on-error", False)
+        for step in steps
+    )
     source = (ROOT / "Tools/runbook-executor/src/index.ts").read_text("utf-8")
     dockerfile = (ROOT / "Tools/runbook-executor/Dockerfile").read_text("utf-8")
     staging = (ROOT / "Scripts/deploy/stage-runbook-executor-context.ps1").read_text(

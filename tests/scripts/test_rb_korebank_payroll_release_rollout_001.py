@@ -98,7 +98,7 @@ def fake_runner_factory(rollback: dict[str, str]):
                             {
                                 "metadata": {
                                     "uid": f"pod-{target.key}",
-                                    "ownerReferences": [{"kind": "ReplicaSet", "controller": True,
+                                    "ownerReferences": [{"apiVersion": "apps/v1", "kind": "ReplicaSet", "controller": True,
                                                          "uid": f"replicaset-{target.key}"}],
                                 },
                                 "status": {
@@ -120,7 +120,7 @@ def fake_runner_factory(rollback: dict[str, str]):
         if "replicasets" in args:
             return completed(args, json.dumps({"items": [
                 {"metadata": {"uid": f"replicaset-{target.key}", "ownerReferences": [
-                    {"kind": "Deployment", "controller": True, "uid": f"deployment-{target.key}"}
+                    {"apiVersion": "apps/v1", "kind": "Deployment", "controller": True, "uid": f"deployment-{target.key}"}
                 ]}} for target in module.TARGETS
             ]}))
         return completed(args, "deployment.apps/validated")
@@ -136,6 +136,44 @@ def test_parameter_scope_rejects_extra_target() -> None:
         module.RunbookError, match="exactly the fixed release target keys"
     ):
         module.validate_parameters(value)
+
+
+@pytest.mark.parametrize("resource", ["pods", "replicasets"])
+@pytest.mark.parametrize("api_version", [None, "foreign.example/v1", "v1"])
+def test_attestation_rejects_untrusted_owner_api_version(resource, api_version):
+    _, rollback = module.validate_parameters(parameters())
+    baseline = fake_runner_factory(rollback)
+
+    def runner(args):
+        result = baseline(args)
+        if resource in args:
+            document = json.loads(result.stdout)
+            for item in document["items"]:
+                owner = item["metadata"]["ownerReferences"][0]
+                if api_version is None:
+                    owner.pop("apiVersion")
+                else:
+                    owner["apiVersion"] = api_version
+            return completed(args, json.dumps(document))
+        return result
+
+    target = module.TARGETS[0]
+    assert not module.ready_pod_attests(runner, target, rollback[target.key])
+
+
+@pytest.mark.parametrize("execute", ["true", "false", 1, 0, None, [], {}])
+def test_execute_must_be_a_json_boolean(execute):
+    value = parameters()
+    value["execute"] = execute
+    with pytest.raises(module.RunbookError, match="execute must be a boolean"):
+        module.validate_parameters(value)
+
+
+@pytest.mark.parametrize("execute", [True, False])
+def test_boolean_execute_is_accepted(execute):
+    value = parameters()
+    value["execute"] = execute
+    module.validate_parameters(value)
 
 
 def test_dry_run_requires_attested_rollback_images() -> None:
