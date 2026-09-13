@@ -195,6 +195,80 @@ def test_flask_adapter_registers_one_authorized_contract(monkeypatch):
     )
 
 
+@pytest.mark.parametrize("payload", [
+    None, [], [1], "private-input", 1, True,
+    {}, {"signals": None}, {"signals": []}, {"signals": {}},
+    {"signals": [None]}, {"signals": ["private-input"]},
+    {"signals": [1]}, {"signals": [True]}, {"signals": [[]]},
+    {"signals": [{"component": "ncd"}, None]},
+])
+@pytest.mark.parametrize("correlation_id", [None, "invalid-proposal-correlation"])
+def test_proposal_rejects_invalid_shapes_with_correlation(monkeypatch, payload, correlation_id):
+    import json
+    import uuid
+
+    def unexpected_build(*args, **kwargs):
+        pytest.fail("Invalid input must not reach proposal construction")
+
+    monkeypatch.setattr("ecosystem_control_center.build_autoheal_proposal", unexpected_build)
+    app = Flask(__name__)
+    app.testing = True
+    register_flask_control_center(app, "ncd", lambda function: function)
+    headers = {"X-Causation-Id": "invalid-proposal-cause"}
+    if correlation_id:
+        headers["X-Correlation-Id"] = correlation_id
+    response = app.test_client().post(
+        "/api/ecosystem-control/autoheal/proposals",
+        data=json.dumps(payload), content_type="application/json", headers=headers,
+    )
+    body = response.get_json()
+    assert response.status_code == 400
+    assert body["error"]
+    assert body["correlationId"] == response.headers["X-Correlation-Id"]
+    assert body["causationId"] == "invalid-proposal-cause"
+    if correlation_id:
+        assert body["correlationId"] == correlation_id
+    else:
+        assert str(uuid.UUID(body["correlationId"])) == body["correlationId"]
+    assert "private-input" not in response.get_data(as_text=True)
+
+
+@pytest.mark.parametrize("data,content_type", [
+    ("{", "application/json"), ("", "application/json"),
+    ('{"signals": [{}]}', "text/plain"),
+])
+def test_proposal_rejects_invalid_json_with_correlation(data, content_type):
+    app = Flask(__name__)
+    app.testing = True
+    register_flask_control_center(app, "ncd", lambda function: function)
+    response = app.test_client().post(
+        "/api/ecosystem-control/autoheal/proposals", data=data,
+        content_type=content_type, headers={"X-Correlation-Id": "invalid-json"},
+    )
+    assert response.status_code == 400
+    assert response.get_json()["correlationId"] == "invalid-json"
+    assert response.headers["X-Correlation-Id"] == "invalid-json"
+
+
+def test_proposal_accepts_signal_mappings_without_execution():
+    app = Flask(__name__)
+    app.testing = True
+    register_flask_control_center(app, "ncd", lambda function: function)
+    response = app.test_client().post(
+        "/api/ecosystem-control/autoheal/proposals",
+        json={"signals": [{"component": "ncd", "status": "degraded"}, {}]},
+        headers={"X-Correlation-Id": "valid-proposal", "X-Causation-Id": "valid-cause"},
+    )
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body["correlationId"] == "valid-proposal"
+    assert body["causationId"] == "valid-cause"
+    assert body["signals"][0]["status"] == "DEGRADED"
+    assert len(body["signals"]) == 2
+    assert body["executed"] is False
+    assert body["executionMode"] == "propose-only"
+
+
 def test_control_center_page_targets_only_shared_contract_routes():
     page = render_control_center_html("kcm1")
     assert "KCM1 / CRM Control Center" in page

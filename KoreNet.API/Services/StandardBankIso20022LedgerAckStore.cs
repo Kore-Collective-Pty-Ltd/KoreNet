@@ -43,7 +43,7 @@ public class StandardBankIso20022LedgerAckStore : IStandardBankIso20022AckStore
         _logger = logger;
     }
 
-    public void RegisterInitiation(string uetr, string? runbookId, string? standardBankPaymentId)
+    public void RegisterInitiation(string uetr, string? runbookId, string? standardBankPaymentId, string? reservationId = null)
     {
         var key = Normalise(uetr);
         if (key is null)
@@ -63,6 +63,7 @@ public class StandardBankIso20022LedgerAckStore : IStandardBankIso20022AckStore
             var meta = ReadMetadata(payment);
             meta.RunbookId ??= runbookId;
             meta.StandardBankPaymentId ??= standardBankPaymentId;
+            meta.ReservationId ??= reservationId;
             WriteMetadata(payment, meta);
         });
     }
@@ -166,6 +167,7 @@ public class StandardBankIso20022LedgerAckStore : IStandardBankIso20022AckStore
             Uetr = meta.Uetr ?? key,
             RunbookId = meta.RunbookId,
             StandardBankPaymentId = meta.StandardBankPaymentId,
+            ReservationId = meta.ReservationId,
             InitiationStatus = payment.CurrentState,
             UpdatedAtUtc = payment.UpdatedAt ?? payment.CreatedAt,
             Pain002 = ToRecord(acks.FirstOrDefault(a => Family(a.MessageType ?? string.Empty) == "pain.002")),
@@ -331,6 +333,7 @@ public class StandardBankIso20022LedgerAckStore : IStandardBankIso20022AckStore
         public string? Uetr { get; set; }
         public string? RunbookId { get; set; }
         public string? StandardBankPaymentId { get; set; }
+        public string? ReservationId { get; set; }
         public string Channel { get; set; } = StandardBankIso20022LedgerAckStore.Channel;
     }
 

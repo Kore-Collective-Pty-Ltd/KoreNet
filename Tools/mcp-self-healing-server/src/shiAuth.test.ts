@@ -1,5 +1,5 @@
 import type { AccessToken, TokenCredential } from '@azure/core-auth';
-import { getShiBearerToken } from './shiAuth';
+import { getShiBearerToken, hasShiAuthConfiguration } from './shiAuth';
 
 class FakeCredential implements TokenCredential {
   public scopes: string[] = [];
@@ -11,6 +11,18 @@ class FakeCredential implements TokenCredential {
     return this.accessToken;
   }
 }
+
+describe('hasShiAuthConfiguration', () => {
+  it.each([{}, { bearer: '' }, { entraScope: '' }, { bearer: '  ', entraScope: '\t' }])(
+    'rejects absent or blank authentication configuration: %j',
+    options => expect(hasShiAuthConfiguration(options)).toBe(false),
+  );
+
+  it.each([{ bearer: ' issued-token ' }, { entraScope: ' api://shi/.default ' }])(
+    'recognizes an explicit authentication source without claiming token validity: %j',
+    options => expect(hasShiAuthConfiguration(options)).toBe(true),
+  );
+});
 
 describe('getShiBearerToken', () => {
   it('uses an explicit issuer-provided bearer without calling Workload Identity', async () => {

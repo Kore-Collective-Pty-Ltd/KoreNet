@@ -5,6 +5,7 @@ import importlib.util
 import io
 import json
 import re
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -129,6 +130,37 @@ def test_receipt_requires_both_immutable_images():
     evidence = runbook.validate_receipt(receipt, source_sha, correlation_id)
     assert evidence["images"] == receipt["images"]
     assert evidence["supplyChain"] == receipt["supplyChain"]
+    assert evidence["gitopsValues"] == {
+        "koreorchestrator": {"image": {
+            "repository": "korenetsacr.azurecr.io/koreorchestrator",
+            "digest": "sha256:" + "b" * 64,
+            "tag": source_sha,
+        }},
+        "koreaudit": {"image": {
+            "repository": "korenetsacr.azurecr.io/koreaudit",
+            "digest": "sha256:" + "c" * 64,
+            "tag": source_sha,
+        }},
+    }
+    assert "gitopsValues" not in receipt
+    for chart, image_key in (
+        ("koreorchestrator", "orchestratorImage"),
+        ("koreaudit", "auditImage"),
+    ):
+        rendered = subprocess.run(
+            ["helm", "template", "omega-handoff", str(
+                ROOT / "Infrastructure/helm/korenet-umbrella/charts" / chart
+            ), "--values", "-"],
+            input=json.dumps(evidence["gitopsValues"][chart]),
+            capture_output=True, text=True, check=False,
+        )
+        assert rendered.returncode == 0, rendered.stderr
+        deployment = next(item for item in yaml.safe_load_all(rendered.stdout)
+                          if isinstance(item, dict) and item.get("kind") == "Deployment")
+        assert deployment["spec"]["template"]["spec"]["containers"][0]["image"] == receipt["images"][image_key]
+    for source, correlation in (("invalid", correlation_id), (source_sha, "invalid")):
+        with pytest.raises(runbook.RunbookError):
+            runbook.validate_receipt(receipt, source, correlation)
     receipt["images"].pop("auditImage")
     with pytest.raises(runbook.RunbookError, match="auditImage"):
         runbook.validate_receipt(receipt, source_sha, correlation_id)

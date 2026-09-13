@@ -51,9 +51,11 @@ import os
 import time
 import urllib.request
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+from korenet_infrastructure.genesis.block07_canonical import compute_commitment
 from korenet_infrastructure.sovereign._evidence import (
     SovereignEvidenceError,
     evidence_dir,
@@ -71,6 +73,8 @@ except Exception as _e:
         "eth_account is required for Block07 genesis. pip install eth-account"
     ) from _e
 
+logger = logging.getLogger("KoreNet.Block07SovereignGenesis")
+
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
 except ImportError as _eb_import_err:
@@ -86,8 +90,6 @@ except ImportError as _eb_import_err:
             topic,
         )
 
-logger = logging.getLogger("KoreNet.Block07SovereignGenesis")
-
 IS_REAL_IMPLEMENTATION: bool = True
 VERSION: str = "7.7.7"
 
@@ -101,9 +103,19 @@ INVESTEC_BIC = "IVESZAJJ"
 INVESTEC_FULL_NAME = "Investec Bank Limited"
 INVESTEC_NOSTRO_ID = "INVESTEC-NOSTRO-MARJORIE-20B"
 
-# Default M1 burn = 7 × 10^18 (7 M1 tokens at 18 decimals) — sovereign symbolic
-DEFAULT_M1_BURN_AMOUNT_WEI = 7_000_000_000_000_000_000
+# There is deliberately NO default burn quantity. The previous default of
+# 7e18 assumed an 18-decimal token; KoreStableV2 (the M1 contract this burn
+# targets) declares 6 decimals, so that default burned 7e12 tokens rather than
+# the 7 it documented. The quantity is now configured explicitly and scaled by
+# the decimals the contract actually reports on chain.
 DEAD_ADDRESS = "0x000000000000000000000000000000000000dEaD"
+
+# keccak256("decimals()")[:4]
+ERC20_DECIMALS_SELECTOR = "313ce567"
+
+# Sovereign anchor epoch, inclusive, per docs/BLOCK07_GENESIS_BIBLE.md.
+SOVEREIGN_ANCHOR_BLOCK = 7
+SOVEREIGN_ANCHOR_WINDOW_END = 14
 
 DEFAULT_SOVEREIGN_PROFILE = (
     "OMEGA ULTRA omega777 godmode eternal life genesis supreme satoshi "
@@ -153,9 +165,7 @@ class Block07SovereignGenesisOrchestrator:
             )
         self._deployer: LocalAccount = Account.from_key(deployer_key)
         self._m1_address: Optional[str] = self._env.get("KORECHAIN_M1_ADDRESS", "").strip() or None
-        self._m1_burn_amount: int = int(
-            self._env.get("BLOCK07_M1_BURN_AMOUNT", str(DEFAULT_M1_BURN_AMOUNT_WEI))
-        )
+        self._m1_burn_tokens, self._m1_burn_base_units = self._resolve_burn_config()
         self._sovereign_profile = (
             self._env.get("SOVEREIGN_PROFILE", "").strip() or DEFAULT_SOVEREIGN_PROFILE
         )
@@ -165,6 +175,62 @@ class Block07SovereignGenesisOrchestrator:
             for p in (raw_protocols or DEFAULT_SOVEREIGN_PROTOCOLS).split(",")
             if p.strip()
         ]
+
+    # ── Monetary configuration ───────────────────────────────────────────────
+
+    def _resolve_burn_config(self) -> tuple[Optional[Decimal], Optional[int]]:
+        """Resolve the M1 burn quantity, fail-closed.
+
+        Exactly one of the two forms must be supplied when an M1 contract is
+        configured:
+
+            BLOCK07_M1_BURN_TOKENS      whole tokens, scaled at execution time
+                                        by the decimals the contract reports
+            BLOCK07_M1_BURN_BASE_UNITS  raw base units, used verbatim
+
+        Neither has a default. An unspecified monetary quantity is an
+        unresolved input, not a value to guess.
+        """
+        raw_tokens = self._env.get("BLOCK07_M1_BURN_TOKENS", "").strip()
+        raw_base = self._env.get("BLOCK07_M1_BURN_BASE_UNITS", "").strip()
+
+        if self._env.get("BLOCK07_M1_BURN_AMOUNT", "").strip():
+            raise Block07GenesisError(
+                "BLOCK07_M1_BURN_AMOUNT is retired: it was interpreted as 18-decimal "
+                "wei against a 6-decimal token. Use BLOCK07_M1_BURN_TOKENS or "
+                "BLOCK07_M1_BURN_BASE_UNITS."
+            )
+        if raw_tokens and raw_base:
+            raise Block07GenesisError(
+                "BLOCK07_M1_BURN_TOKENS and BLOCK07_M1_BURN_BASE_UNITS are mutually "
+                "exclusive (fail-closed: ambiguous burn quantity)."
+            )
+        if raw_tokens:
+            try:
+                tokens = Decimal(raw_tokens)
+            except InvalidOperation as exc:
+                raise Block07GenesisError(
+                    f"BLOCK07_M1_BURN_TOKENS is not a decimal: {raw_tokens!r}"
+                ) from exc
+            if tokens <= 0:
+                raise Block07GenesisError("BLOCK07_M1_BURN_TOKENS must be positive")
+            return tokens, None
+        if raw_base:
+            try:
+                base_units = int(raw_base)
+            except ValueError as exc:
+                raise Block07GenesisError(
+                    f"BLOCK07_M1_BURN_BASE_UNITS is not an integer: {raw_base!r}"
+                ) from exc
+            if base_units <= 0:
+                raise Block07GenesisError("BLOCK07_M1_BURN_BASE_UNITS must be positive")
+            return None, base_units
+        if self._m1_address:
+            raise Block07GenesisError(
+                "KORECHAIN_M1_ADDRESS is set but no burn quantity was configured. "
+                "Set BLOCK07_M1_BURN_TOKENS or BLOCK07_M1_BURN_BASE_UNITS (fail-closed)."
+            )
+        return None, None
 
     # ── JSON-RPC helpers ─────────────────────────────────────────────────────
 
@@ -239,6 +305,40 @@ class Block07SovereignGenesisOrchestrator:
             raise Block07GenesisError(f"Block {block_number} not found on chain")
         return block["hash"]
 
+    def _get_token_decimals(self, contract: str) -> int:
+        """Read ERC-20 ``decimals()`` from the contract itself."""
+        result = self._rpc(
+            "eth_call",
+            [{"to": contract, "data": "0x" + ERC20_DECIMALS_SELECTOR}, "latest"],
+        )
+        if not isinstance(result, str) or result in ("0x", ""):
+            raise Block07GenesisError(
+                f"decimals() returned no data for {contract}; refusing to guess scale"
+            )
+        decimals = int(result, 16)
+        if decimals > 36:
+            raise Block07GenesisError(
+                f"decimals() returned implausible value {decimals} for {contract}"
+            )
+        return decimals
+
+    @staticmethod
+    def _require_success(receipt: Dict[str, Any], label: str) -> str:
+        """A mined transaction is not a successful one. Reverts fail closed."""
+        status = receipt.get("status")
+        if str(status).lower() != "0x1":
+            raise Block07GenesisError(
+                f"{label} transaction did not succeed on chain (receipt status={status!r})"
+            )
+        return "0x1"
+
+    def _require_anchor_window(self, block_number: int, label: str) -> None:
+        if not SOVEREIGN_ANCHOR_BLOCK <= block_number <= SOVEREIGN_ANCHOR_WINDOW_END:
+            raise Block07GenesisError(
+                f"{label} landed in block {block_number}, outside the sovereign anchor "
+                f"window [{SOVEREIGN_ANCHOR_BLOCK},{SOVEREIGN_ANCHOR_WINDOW_END}]"
+            )
+
     # ── Genesis phases ───────────────────────────────────────────────────────
 
     def _submit_sarb_attestation(self, nonce: int) -> Dict[str, Any]:
@@ -268,7 +368,9 @@ class Block07SovereignGenesisOrchestrator:
         )
         logger.info("SARB Block07 attestation tx submitted: %s", tx_hash)
         receipt = self._await_receipt(tx_hash)
+        status = self._require_success(receipt, "SARB attestation")
         block_num = int(receipt["blockNumber"], 16)
+        self._require_anchor_window(block_num, "SARB attestation")
         block_hash = self._get_block_hash(block_num)
         return {
             "institution": SARB_FULL_NAME,
@@ -276,7 +378,8 @@ class Block07SovereignGenesisOrchestrator:
             "tx_hash": tx_hash,
             "block_number": block_num,
             "block_hash": block_hash,
-            "status": "0x1" if receipt.get("status") == "0x1" else receipt.get("status"),
+            "status": status,
+            "calldata": calldata,
             "attestation": attestation,
         }
 
@@ -306,7 +409,9 @@ class Block07SovereignGenesisOrchestrator:
         )
         logger.info("Investec Block07 attestation tx submitted: %s", tx_hash)
         receipt = self._await_receipt(tx_hash)
+        status = self._require_success(receipt, "Investec attestation")
         block_num = int(receipt["blockNumber"], 16)
+        self._require_anchor_window(block_num, "Investec attestation")
         block_hash = self._get_block_hash(block_num)
         return {
             "institution": INVESTEC_FULL_NAME,
@@ -315,12 +420,13 @@ class Block07SovereignGenesisOrchestrator:
             "tx_hash": tx_hash,
             "block_number": block_num,
             "block_hash": block_hash,
-            "status": receipt.get("status"),
+            "status": status,
+            "calldata": calldata,
             "attestation": attestation,
         }
 
     def _submit_m1_burn(self, nonce: int) -> Dict[str, Any]:
-        """Burn M1 genesis allocation into 0x000…dead at Block07."""
+        """Burn the configured M1 genesis allocation into 0x000…dead at Block07."""
         if not self._m1_address:
             logger.warning(
                 "KORECHAIN_M1_ADDRESS not set — M1 burn SKIPPED "
@@ -330,10 +436,21 @@ class Block07SovereignGenesisOrchestrator:
                 "status": "SKIPPED",
                 "reason": "KORECHAIN_M1_ADDRESS not configured",
                 "dead_address": DEAD_ADDRESS,
-                "burn_amount_wei": str(self._m1_burn_amount),
             }
 
-        calldata = self._build_erc20_transfer_data(DEAD_ADDRESS, self._m1_burn_amount)
+        decimals = self._get_token_decimals(self._m1_address)
+        if self._m1_burn_base_units is not None:
+            base_units = self._m1_burn_base_units
+        else:
+            scaled = self._m1_burn_tokens.scaleb(decimals)  # type: ignore[union-attr]
+            if scaled != scaled.to_integral_value():
+                raise Block07GenesisError(
+                    f"BLOCK07_M1_BURN_TOKENS={self._m1_burn_tokens} is not representable "
+                    f"at {decimals} decimals without rounding (fail-closed)"
+                )
+            base_units = int(scaled)
+
+        calldata = self._build_erc20_transfer_data(DEAD_ADDRESS, base_units)
         tx_hash = self._sign_and_send(
             to=self._m1_address,
             data=calldata,
@@ -341,23 +458,26 @@ class Block07SovereignGenesisOrchestrator:
             gas=150_000,
         )
         logger.info(
-            "M1 burn tx submitted: %s  amount=%d wei  dead=%s",
+            "M1 burn tx submitted: %s  amount=%d base units (%d dp)  dead=%s",
             tx_hash,
-            self._m1_burn_amount,
+            base_units,
+            decimals,
             DEAD_ADDRESS,
         )
         receipt = self._await_receipt(tx_hash)
+        receipt_status = self._require_success(receipt, "M1 burn")
         block_num = int(receipt["blockNumber"], 16)
         block_hash = self._get_block_hash(block_num)
         return {
             "status": "BURNED",
             "m1_contract": self._m1_address,
             "dead_address": DEAD_ADDRESS,
-            "burn_amount_wei": str(self._m1_burn_amount),
+            "token_decimals": decimals,
+            "burn_base_units": str(base_units),
             "tx_hash": tx_hash,
             "block_number": block_num,
             "block_hash": block_hash,
-            "receipt_status": receipt.get("status"),
+            "receipt_status": receipt_status,
         }
 
     # ── Public execute ───────────────────────────────────────────────────────
@@ -375,7 +495,7 @@ class Block07SovereignGenesisOrchestrator:
         logger.info("KoreChain current block: %d", current_block)
 
         # Wait until we are at or past block 7 (sovereign anchor epoch)
-        anchor_block = 7
+        anchor_block = SOVEREIGN_ANCHOR_BLOCK
         if current_block < anchor_block:
             logger.info(
                 "Waiting for block %d (currently at %d)...",
@@ -406,13 +526,23 @@ class Block07SovereignGenesisOrchestrator:
         # 3. M1 burn
         m1_burn = self._submit_m1_burn(nonce)
 
+        # The monetary anchor is the point of Block 07. Without it the epoch is
+        # attested but not monetarily anchored, and must not claim completion.
+        status = (
+            "BLOCK07_SOVEREIGN_GENESIS_COMPLETE"
+            if m1_burn.get("status") == "BURNED"
+            else "BLOCK07_SOVEREIGN_GENESIS_INCOMPLETE_NO_MONETARY_ANCHOR"
+        )
+
         payload: Dict[str, Any] = {
             "version": VERSION,
             "orchestrator": "Block07SovereignGenesisOrchestrator",
             "chain_id": self._chain_id,
             "rpc_url": self._rpc_url,
             "deployer_address": self._deployer.address,
-            "anchor_block": current_block,
+            "anchor_block": sarb["block_number"],
+            "anchor_block_observed_at_start": current_block,
+            "anchor_window": [SOVEREIGN_ANCHOR_BLOCK, SOVEREIGN_ANCHOR_WINDOW_END],
             "started_at": started,
             "finished_at": utcnow(),
             "sovereignProfile": self._sovereign_profile,
@@ -420,8 +550,9 @@ class Block07SovereignGenesisOrchestrator:
             "sarb_attestation": sarb,
             "investec_attestation": investec,
             "m1_burn": m1_burn,
-            "status": "BLOCK07_SOVEREIGN_GENESIS_COMPLETE",
+            "status": status,
         }
+        payload["canonical_commitment"] = compute_commitment(payload)
 
         sealed = seal_phase(
             self._hmac_key,
@@ -433,10 +564,12 @@ class Block07SovereignGenesisOrchestrator:
 
         _eb_publish("sovereign.block07.complete", payload)
         logger.info(
-            "Block07 Sovereign Genesis COMPLETE. SARB tx=%s Investec tx=%s M1_burn=%s",
+            "Block07 Sovereign Genesis %s. SARB tx=%s Investec tx=%s M1_burn=%s commitment=%s",
+            status,
             sarb.get("tx_hash"),
             investec.get("tx_hash"),
             m1_burn.get("tx_hash", m1_burn.get("status")),
+            payload["canonical_commitment"],
         )
         return payload
 

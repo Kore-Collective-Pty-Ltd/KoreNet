@@ -12,7 +12,7 @@ from typing import Optional
 
 from .config import Settings
 from .events import emit_error, emit_event
-from .models import AckSource, InwardConfirmation, InwardStatement, SystemAck
+from .models import AckSource, InwardConfirmation, InwardStatement, SystemAck, payload_hash
 from .parsers import (
     ParseError,
     parse_bank_api_statement,
@@ -32,6 +32,7 @@ from .parsers import (
     parse_pacs002,
     parse_pain002,
 )
+from .provenance import ProvenanceError, require_genuine_statement_source
 from .security import lick_sign
 
 # Messages that correlate on UETR and land in the confirmations store.
@@ -64,6 +65,27 @@ _SYSTEM_ACK_PARSERS = {
 }
 
 
+def telemetry_payload(
+    evidence: InwardConfirmation | InwardStatement | SystemAck,
+) -> dict[str, str]:
+    """Allowlisted audit metadata with an opaque, account-safe evidence reference."""
+    payload = {
+        "source": evidence.source.value,
+        "capturedAt": evidence.captured_at,
+    }
+    if isinstance(evidence, InwardStatement):
+        # Provenance a reader needs to tell a delivered bank statement from a
+        # pull of the bank's API. Neither is ever inferred from the other.
+        payload["messageType"] = evidence.source.value
+        payload["channel"] = evidence.channel
+        payload["entryCount"] = str(len(evidence.entries))
+    if evidence.evidence_ref:
+        payload["evidenceRef"] = f"sha256:{payload_hash(evidence.evidence_ref)}"
+    if evidence.raw_payload_hash:
+        payload["rawPayloadSha256"] = evidence.raw_payload_hash
+    return payload
+
+
 class CaptureResult:
     def __init__(self, confirmation: InwardConfirmation, is_new: bool) -> None:
         self.confirmation = confirmation
@@ -79,7 +101,7 @@ def _persist_and_emit(
     settings: Settings, store, conf: InwardConfirmation, correlation_id: str
 ) -> CaptureResult:
     is_new = store.upsert(conf)
-    payload = conf.evidence_dict()
+    payload = telemetry_payload(conf)
     sig = lick_sign(settings, payload)
     if sig:
         payload["lickSignature"] = sig
@@ -109,11 +131,11 @@ def capture_message(
         raise ParseError(f"unsupported capture source: {source}")
     try:
         conf = parser(raw, explicit_uetr=explicit_uetr)
-    except ParseError as exc:
+    except ParseError:
         emit_error(
             settings,
             code="INWARD_PARSE_FAILED",
-            message=f"{source.value} parse failed: {exc}",
+            message=f"{source.value} parse failed",
             correlation_id=correlation_id,
         )
         raise
@@ -141,24 +163,43 @@ def capture_statement(
     raw: str,
     correlation_id: str,
 ) -> StatementCaptureResult:
-    """Parse and capture an inbound account statement (MT940/942/950, camt.053)."""
+    """Parse and capture an inbound account statement (MT940/942/950, camt.053).
+
+    Fail-closed twice over: the source must be a bank-originated statement
+    message type BEFORE anything is parsed, and the parsed statement is refused
+    again at construction and at the store. A statement line is never
+    synthesised from an unparseable or internally-issued payload.
+    """
+    try:
+        require_genuine_statement_source(source)
+    except ProvenanceError as exc:
+        emit_error(
+            settings,
+            code="INWARD_STATEMENT_SOURCE_REFUSED",
+            message=str(exc),
+            correlation_id=correlation_id,
+            category="compliance",
+        )
+        raise
     parser = _STATEMENT_PARSERS.get(source)
     if parser is None:
         raise ParseError(f"unsupported statement source: {source}")
     try:
         stmt = parser(raw)
-    except ParseError as exc:
+    except (ParseError, ProvenanceError) as exc:
         emit_error(
             settings,
             code="INWARD_STATEMENT_PARSE_FAILED",
-            message=f"{source.value} parse failed: {exc}",
+            message=f"{source.value} parse failed",
             correlation_id=correlation_id,
         )
+        if isinstance(exc, ProvenanceError):
+            raise ParseError(str(exc)) from exc
         raise
 
     stmt = replace(stmt, raw_payload=raw)
     is_new = store.upsert_statement(stmt)
-    payload = stmt.to_dict()
+    payload = telemetry_payload(stmt)
     sig = lick_sign(settings, payload)
     if sig:
         payload["lickSignature"] = sig
@@ -202,18 +243,18 @@ def capture_system_ack(
         raise ParseError(f"unsupported system-ack source: {source}")
     try:
         ack = parser(raw)
-    except ParseError as exc:
+    except ParseError:
         emit_error(
             settings,
             code="INWARD_SYSTEM_ACK_PARSE_FAILED",
-            message=f"{source.value} parse failed: {exc}",
+            message=f"{source.value} parse failed",
             correlation_id=correlation_id,
         )
         raise
 
     ack = replace(ack, raw_payload=raw)
     is_new = store.upsert_system_ack(ack)
-    payload = ack.to_dict()
+    payload = telemetry_payload(ack)
     sig = lick_sign(settings, payload)
     if sig:
         payload["lickSignature"] = sig
@@ -230,9 +271,7 @@ def capture_system_ack(
             settings,
             code="SWIFT_MESSAGE_ABORTED",
             message=(
-                f"{source.value} abort for MIR={ack.mir or '-'} MUR={ack.mur or '-'} "
-                f"reason={ack.reason_code or 'unstated'}: the original message was "
-                "NOT delivered"
+                f"{source.value} abort: the original message was NOT delivered"
             ),
             correlation_id=correlation_id,
         )

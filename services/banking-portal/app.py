@@ -304,7 +304,16 @@ class KoreNetClient:
                 status_code=502,
                 upstream_status=resp.status_code,
             )
-        return resp.json()
+        try:
+            return resp.json()
+        except ValueError:
+            slog("error", "backend_invalid_json", method="GET", path=path,
+                 upstream_status=resp.status_code, correlation_id=correlation_id)
+            raise KoreNetAPIError(
+                f"Backend returned invalid JSON: GET {path}",
+                status_code=502,
+                upstream_status=resp.status_code,
+            ) from None
 
     def post(self, path: str, *, payload: dict, correlation_id: str = "") -> dict:
         url  = f"{API_BASE_URL}{path}"

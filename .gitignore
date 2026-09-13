@@ -131,3 +131,16 @@ deliverables/unified-account-view/
 # See tests/test_no_rendered_secrets_committed.py
 Infrastructure/helm/korenet-umbrella/helm-rendered.txt
 Infrastructure/helm/korenet-umbrella/apply-output.txt
+
+# Agent scratch space: probe scripts, scan output, captured logs. The sibling
+# `.tmp-*/` rule above already covered the suffixed variants but not these.
+.tmp/
+.tmp_*
+**/.tmp_*
+
+# Bare mirrors created by history-rewrite tooling. Same rationale as the
+# LogicAppsNew/ rule above - a git directory nested inside the worktree.
+kn-purge/
+
+# Office lock files (`~$name.docx`) left behind by an open Word document.
+~$*

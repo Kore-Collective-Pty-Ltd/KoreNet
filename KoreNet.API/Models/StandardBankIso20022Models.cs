@@ -9,6 +9,7 @@ public class StandardBankIso20022InitiationRequest
     public string? TransactionId { get; set; }
     public string? CorrelationId { get; set; }
     public string? IdempotencyKey { get; set; }
+    public string? SourceVaultId { get; set; }
     public string OrderingAccountId { get; set; } = "051001645723";
     public string BeneficiaryBic { get; set; } = "SBZAZAJJ";
     public string? SenderAccount { get; set; }
@@ -49,6 +50,7 @@ public class StandardBankIso20022AckState
     public string Uetr { get; set; } = string.Empty;
     public string? RunbookId { get; set; }
     public string? StandardBankPaymentId { get; set; }
+    public string? ReservationId { get; set; }
     public string InitiationStatus { get; set; } = "PENDING";
     public StandardBankIso20022AckRecord? Pain002 { get; set; }
     public StandardBankIso20022AckRecord? Pacs002 { get; set; }
@@ -83,6 +85,9 @@ public class FourOne7StandardBankDispatchRequest
     public string Uetr { get; set; } = string.Empty;
     public string? TransactionId { get; set; }
     public string? CorrelationId { get; set; }
+    public string? SourceVaultId { get; set; }
+    public decimal? Amount { get; set; }
+    public string? Currency { get; set; }
     public bool WaitForAcks { get; set; } = true;
     public int AckTimeoutSeconds { get; set; } = 300;
     public int PollIntervalSeconds { get; set; } = 5;
@@ -119,6 +124,7 @@ public class StandardBankH2HLiquidityBatchRequest
     public string CorrelationId { get; set; } = string.Empty;
     public string SourceAccount { get; set; } = string.Empty;
     public string SourceAccountName { get; set; } = "Kore Collective Pty Ltd";
+    public string? SourceVaultId { get; set; }
     public string FeeBearer { get; set; } = "OUR";
     public List<StandardBankH2HLiquidityTransferLeg> Transfers { get; set; } = new();
     public bool WaitForAcks { get; set; } = true;

@@ -2,7 +2,7 @@
 
 Compute, deployment topology, networking, scaling and dependency health
 
-**Generated:** 2026-09-07T01:58:39Z  
+**Generated:** 2026-09-13T00:54:27Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -74,7 +74,7 @@ provisioned for the PKI root, is a real recurring cost decision that belongs to 
 | Gap | Severity | State | Wave | Mode | Closable by |
 |---|---|---|---|---|---|
 | G-P0-003 — 50 live workloads serve a fabricated HTTP 200 health response on every path | **P0** | PARTIAL | 0 | REPAIR | ENGINEERING |
-| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | OPEN | 0 | BUILD | ENGINEERING |
+| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | OPEN | 0 | EXTEND | ENGINEERING |
 | G-P0-013 — Leaked ops token still live under three unrotated key names | **P0** | OPEN | 1 | REPAIR | OPERATOR |
 | G-P0-021 — Agents assert governance and verification they cannot support | **P0** | OPEN | 5 | CREATE | ENGINEERING |
 | G-P0-022 — Governance records that agents are instructed to read are untracked in git | **P0** | OPEN | 5 | REPAIR | HUMAN |
@@ -87,6 +87,7 @@ provisioned for the PKI root, is a real recurring cost decision that belongs to 
 | G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | **P1** | OPEN | 6 | CREATE | ENGINEERING |
 | G-P2-007 — Agent tool grants and hub visibility can widen without a corresponding gate change | **P2** | PARTIAL | 5 | EXTEND | ENGINEERING |
 | G-P2-008 — Continuous drift detection (architecture, security, data, operations) does not exist | **P2** | OPEN | 6 | CREATE | ENGINEERING |
+| G-P3-003 — Dead Helm values that contradict the template caused a P0 to be misdiagnosed | **P3** | CLOSED | 0 | REPAIR | ENGINEERING |
 | G-P3-001 — Repository root holds thousands of one-off execution scripts and artifacts | **P3** | OPEN | 6 | MIGRATE | HUMAN |
 | G-P3-002 — Stranded capacity-bound workloads and stale image tags recur | **P3** | OPEN | 6 | REPAIR | OPERATOR |
 
@@ -132,7 +133,7 @@ provisioned for the PKI root, is a real recurring cost decision that belongs to 
 | Severity | **P0** |
 | State | OPEN |
 | Families | F59 BANK INTEGRATION, F60 PAYMENT RAILS, F64 SETTLEMENT, F92 EVENT PLATFORM |
-| Brownfield mode | BUILD |
+| Brownfield mode | EXTEND |
 | Wave | 0 |
 | Blocked by | G-P0-003 |
 | Tier cap while open | TIER 2 CORE |
@@ -528,6 +529,37 @@ provisioned for the PKI root, is a real recurring cost decision that belongs to 
 
 - Each detector runs on a schedule, emits evidence, and has a baseline that only shrinks
 - Each detector validated against a known planted true positive before being trusted
+
+### G-P3-003 — Dead Helm values that contradict the template caused a P0 to be misdiagnosed
+
+| | |
+|---|---|
+| Severity | **P3** |
+| State | CLOSED |
+| Families | F21 KRPT, F100 PROGRAMME GOVERNANCE, F89 DEVELOPER PLATFORM |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 14 OMEGA FINAL |
+| Complexity | LOW |
+| Closable by | ENGINEERING |
+
+**Claim.** charts/sentinel-krpt-api/values.yaml declared a configMaps block mounting sentinel-config at /app/config/sentinel. No template in the entire Helm tree reads .Values.configMaps, so the block was inert — while the deployment template actually mounts at /config/sentinel and the chart sets SENTINEL_CONFIG_PATH=/config/sentinel. A reader checking values.yaml would conclude the mount path and the env var disagreed, which is exactly the incorrect diagnosis recorded against G-P0-020. The live korenet-namespace deployment was separately recorded as carrying SENTINEL_CONFIG_PATH=/app/config/sentinel — byte-identical to the dead block — so this block is the probable origin of the live drift, not merely of the misreading. Removed 2026-09-13 after confirming zero consumers repo-wide and that helm template output is byte-identical.
+
+**Evidence.**
+
+- Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml — block removed
+- Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml — mounts are hardcoded to /config/krpt and /config/sentinel and never consult .Values.configMaps
+- Repo-wide search for .Values.configMaps across Infrastructure/helm returned zero matches
+
+**Impact.** Inert configuration that contradicts real behaviour is worse than no configuration: it reads as authoritative. This single block is the most likely origin of a P0 whose stated root cause was false, and acting on that diagnosis would have consumed engineering time finding nothing wrong. Isolated to this one chart of the fourteen sentinel charts checked.
+
+**Remediation risk.** None. The block had no consumer, so removal cannot change rendered output. Verified by searching every template and helper in the Helm tree before deleting.
+
+**Done when.**
+
+- No values key declares a mount path that the template does not honour
+- helm template output for the chart is byte-identical before and after the removal
 
 ### G-P3-001 — Repository root holds thousands of one-off execution scripts and artifacts
 
