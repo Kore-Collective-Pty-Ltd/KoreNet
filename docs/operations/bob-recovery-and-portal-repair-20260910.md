@@ -106,6 +106,35 @@ Each live execution still needs its exact confirmation and a fresh bound RS256
 approval plus passing PNR preflight. Do not mint short-lived approvals before
 images, registration, permissions and deployment parameters are ready.
 
+## Executor Binding Check - 2026-09-13
+
+Read-only inspection of `akskoreneet`, namespace `korenet-copilot`, found:
+
+- Deployment `mcp-bob`, UID `d1a98389-cf04-4c72-a240-9ead4e0580b8`,
+  generation 2, has two desired, updated, ready and available replicas. Its
+  pod template contains only the `receipts` and `tmp` volumes; the repository's
+  `executor-client` volume and mount are absent.
+- ConfigMap `mcp-bob-config`, UID `7ac3c13e-b615-43a8-bbcd-47aea8b98b43`,
+  resourceVersion `1067258502`, has none of the four `BOB_EXECUTOR_*_FILE`
+  settings declared in the repository manifest.
+- A name-only Secret listing filtered to `mcp-bob-executor-client` returned no
+  match. No secret data, certificate contents, private keys or tokens were read.
+
+These observations distinguish deployment availability from executor readiness.
+Adding file-path settings alone cannot restore the absent credential bundle.
+The existing `RB-MCP-BOB-ROLLOUT-001` contract is image-only and explicitly forbids
+configuration or credential changes; it is not a provisioning repair. The
+first-deployment contract is not verified as a repair path for this existing
+deployment.
+
+Required handoff: identify the approved Key Vault credential object references,
+issuing identity, and governed provisioning operation for `tls.crt`, `tls.key`,
+`ca.crt` and `token`. Then prepare an exact-target binding repair preserving the
+current image, replica policy, service account and unrelated settings. Review
+the proposal before obtaining a fresh parameter-bound approval and confirmation.
+Re-read live resource identities and state before executing; this snapshot must
+not be used as a stale mutation precondition. No live state was changed.
+
 ## Remaining Scope
 
 Full cross-cluster promotion, remediation of every ingress finding, complete
