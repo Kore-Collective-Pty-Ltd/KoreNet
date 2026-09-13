@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Health Data Policy</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT - proposed data-handling design; no processing authorised</p><a href="../../../10_Healthcare/HEALTH_DATA_POLICY.md">Source manuscript: 10_Healthcare/HEALTH_DATA_POLICY.md</a></header><main><h1 id="health-data-policy">Health Data Policy</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td><strong>Title</strong></td>
+<td>AFRA Global / KoreNation Health Data Policy</td>
+</tr>
+<tr><td><strong>Document ID</strong></td>
+<td>AFRA-10-HEALTH-DATA-POLICY</td>
+</tr>
+<tr><td><strong>Version</strong></td>
+<td>1.0.0</td>
+</tr>
+<tr><td><strong>Status</strong></td>
+<td>DRAFT - proposed data-handling design; no processing authorised</td>
+</tr>
+<tr><td><strong>Purpose</strong></td>
+<td>Define lawful, minimal, locally accountable health-data handling and evidence-controlled reporting.</td>
+</tr>
+<tr><td><strong>Scope</strong></td>
+<td>Programme coordination, provider assurance, incidents, research interfaces and aggregate publication; excludes provision of care and ownership of provider clinical judgement.</td>
+</tr>
+<tr><td><strong>Inherits</strong></td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, Articles 3, 4.8, 5, 6.2, 7 and 9.3</td>
+</tr>
+<tr><td><strong>Owner</strong></td>
+<td>Data Protection Officer with Health Director; named appointments require evidence</td>
+</tr>
+<tr><td><strong>Assurance</strong></td>
+<td>Local counsel, Clinical Governance Committee and independent Audit Branch</td>
+</tr>
+<tr><td><strong>Prepared</strong></td>
+<td>2026-09-08</td>
+</tr>
+<tr><td><strong>Author</strong></td>
+<td>GitHub Copilot; documentation authorship only</td>
+</tr>
+<tr><td><strong>Classification</strong></td>
+<td>Internal programme design; no personal health records</td>
+</tr>
+<tr><td><strong>Review</strong></td>
+<td>Before any new purpose or transfer, monthly for operational exceptions, and on material legal or system change</td>
+</tr>
+<tr><td><strong>Effective</strong></td>
+<td>Only after recorded adoption and approval of each country-specific processing activity</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="1-basis-unknowns-and-non-authorisation">1. Basis, Unknowns and Non-Authorisation</h2>
+<p><code>INTERNAL</code>: Charter HLTH-04 requires confidentiality and national health-data law; P5 requires minimum necessary collection and prohibits sale; P6 gives access and correction rights; S4 requires a lawful basis for cross-border movement. The shared <a href="../30_Policies/DATA_PROTECTION_POLICY.html">DATA_PROTECTION_POLICY.md</a> prohibits a central beneficiary register, requires sampled programme verification, and requires purpose limitation, encryption and logged need-based access.</p>
+<p><code>ASSUMPTION - proposed implementation</code>: the lifecycle below specifies controls for country adoption. It grants no access to a database and permits no collection, export, model training or publication by its existence. A pseudonymous record remains sensitive where re-identification is possible; replacing a name with a code is not proof of anonymity.</p>
+<p><code>UNSET for each processing dossier</code>: legal controller and processor identities, applicable law, ordinary and health-data processing bases, consent arrangements where appropriate, storage locations, retention periods, permissions, system controls, ethics approvals and usable health baselines require evidence. Their current real-world state cannot be determined from the available data examined here. Historical absence assertions in the shared policies and <a href="OUTCOME_FRAMEWORK.html">OUTCOME_FRAMEWORK.md</a> are not restated as current findings. The <a href="../34_Data/DATA_CATALOGUE.html">data catalogue</a> and <a href="../34_Data/SOURCE_LICENSING.html">licensing register</a> describe statistical sources; their existence does not establish a participant or provincial health baseline.</p>
+<h2 id="2-data-boundaries-and-custody">2. Data Boundaries and Custody</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Data class</th>
+<th scope="col">Proposed custody and minimum programme use</th>
+<th scope="col">Prohibited shortcut</th>
+</tr>
+</thead>
+<tbody><tr><td>Clinical record and patient identity</td>
+<td>Qualified local provider under its lawful responsibilities; programme receives only necessary coordination status</td>
+<td>Copying diagnoses, prescriptions, results or identity documents into a global register</td>
+</tr>
+<tr><td>Local coordination record</td>
+<td>Country-controlled restricted workflow with local case reference, service state, safe contact and next-action owner where necessary</td>
+<td>Treating a pseudonymous global case list as anonymous or unrestricted</td>
+</tr>
+<tr><td>Provider credential evidence</td>
+<td>Restricted commissioning dossier containing necessary issuer references and scope checks</td>
+<td>Publishing personnel documents or collecting patient histories as provider evidence</td>
+</tr>
+<tr><td>Incident and safeguarding record</td>
+<td>Separate restricted case custody with lawful cross-references and approved disclosure</td>
+<td>Including identifiable narratives in general minutes, dashboards or routine logs</td>
+</tr>
+<tr><td>Finance support</td>
+<td>Minimum authorised service and invoice evidence under Finance controls</td>
+<td>Using billing data as proof of health outcome or requesting full clinical files for reconciliation</td>
+</tr>
+<tr><td>Research data</td>
+<td>Separately approved study environment and access list after written ethics and lawful-use decisions</td>
+<td>Repurposing service data because the programme already holds it</td>
+</tr>
+<tr><td>Published aggregate</td>
+<td>Disclosure-reviewed, source-linked measures and documented limitations</td>
+<td>Assuming aggregate tables cannot identify a small or distinctive group</td>
+</tr>
+</tbody>
+</table>
+</div><p>Clinical patient matching and record retention remain provider responsibilities under local law, not the programme&#x27;s sampled administrative verification process. The local coordination design must demonstrate why every field is necessary and avoid central aggregation of participant-level records. If an activity cannot operate within the shared policy, return it for authorised policy resolution before collection; do not quietly create a central beneficiary register.</p>
+<h2 id="3-processing-request-intake-and-approval">3. Processing Request Intake and Approval</h2>
+<p>The requester submits a processing dossier before a new collection, linkage, transfer, analysis or reuse. It identifies purpose and benefit, affected groups, minimum fields, sources, recipients, legal entities and roles, jurisdiction, storage and support locations, retention, access, risks, participant notice, complaints, evidence licence or permission and intended outputs. State what cannot be done without the data and whether a less intrusive approach works.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Review step</th>
+<th scope="col">Responsible role</th>
+<th scope="col">Pass evidence or exception</th>
+</tr>
+</thead>
+<tbody><tr><td>Purpose and necessity</td>
+<td>Health Director and provider representative</td>
+<td>Defined service need and field-level minimisation; speculative collection rejected</td>
+</tr>
+<tr><td>Law and processing roles</td>
+<td>DPO and qualified local counsel</td>
+<td>Named controllers/processors, applicable obligations and health-data basis; unknown basis holds processing</td>
+</tr>
+<tr><td>Participant safety</td>
+<td>Safeguarding Lead</td>
+<td>Risk assessment, safe contact and independent reporting route; serious unresolved risks hold activity</td>
+</tr>
+<tr><td>Technical readiness</td>
+<td>Authorised system custodian and independent reviewer</td>
+<td>Region, encryption, access, revocation, audit, recovery and deletion tests</td>
+</tr>
+<tr><td>Research classification</td>
+<td>Research Lead and Independent Ethics Committee where applicable</td>
+<td>Written determination and approvals before study collection or secondary use</td>
+</tr>
+<tr><td>Rights and release</td>
+<td>DPO, Data Director and relevant clinical reviewer</td>
+<td>Accessible notice, rights process, permitted-use and disclosure decision</td>
+</tr>
+<tr><td>Activation</td>
+<td>Authorised accountable programme decision-maker</td>
+<td>Approved exact purpose, scope, recipients, expiry, restrictions and next review</td>
+</tr>
+</tbody>
+</table>
+</div><p>The shared policy cautions against aid-dependent consent. Do not default to consent, legitimate interests or legal obligation as sufficient for health data. Local counsel must establish the applicable basis and any additional health-data condition from relevant instruments. Clinical consent for treatment, voluntary programme participation, lawful data processing, optional media permission and research consent are separate. Refusal of research or photography cannot reduce service access.</p>
+<p>Unclear research classification must be resolved in writing before the proposed programme collection or reuse. Patient-reported experience surveys follow the ethics-approved requirement in <a href="OUTCOME_FRAMEWORK.html">OUTCOME_FRAMEWORK.md</a>. Provider clinical care is not reclassified as research merely because it produces records, and clinical consent remains provider-governed. Children and capacity-related questions require competent local review; the research policy&#x27;s guardian-consent and child-assent requirements must not be confused with a universal clinical-consent rule.</p>
+<h2 id="4-access-transfer-and-retention-lifecycle">4. Access, Transfer and Retention Lifecycle</h2>
+<ol start="1"><li><p>Collect only approved fields through tested local channels. Record source, purpose, notice version and event time zone. Do not silently change source values or infer identity from similar names, devices or addresses.</p>
+</li>
+<li><p>Validate structure and permitted scope at intake. Quarantine unexpected fields or malformed records for the authorised custodian; do not forward them into reporting while awaiting a decision.</p>
+</li>
+<li><p>Grant access to named roles for the minimum approved scope and duration. The requester cannot approve their own access. Log granting, use, changes and revocation without placing sensitive content in the audit entry.</p>
+</li>
+<li><p>Store identifiers separately from coordination or study records where necessary. Encrypt in transit and at rest, control keys, and test recovery. Do not put patient information, pseudonymous case histories or reversible identifiers in repository files, AI prompts, general collaboration channels or immutable public records.</p>
+</li>
+<li><p>Before transfer, verify destination, recipient authority, minimum fields, onward-transfer controls, lawful mechanism and receipt. Include remote support, cloud storage, backups, telemetry and subprocessors in the residency assessment. Uncertain destination or authority holds that transfer.</p>
+</li>
+<li><p>Retain under a country-approved schedule recording data class, purpose, legal authority, retention start, period, disposal owner and legal-hold exceptions. No fixed health-record period is invented here. Provider clinical records, finance evidence and safeguarding records may have different duties.</p>
+</li>
+<li><p>On expiry, revoke access and securely delete or de-identify as authorised, including derived copies and processor instructions. Record completion and limits such as backup expiry. A legal hold requires recorded authority and periodic review; never destroy safeguarding evidence merely to simplify closure.</p>
+</li>
+</ol>
+<p>No identifiable or pseudonymous health data is supplied to general AI services or training pipelines under this policy. A proposed future use requires a separate lawful-purpose, ethics, safeguarding and technical review; an analytics request or existing tool grant does not authorise it. No new AI governance permissions are established by this document.</p>
+<h2 id="5-participant-rights-and-corrections">5. Participant Rights and Corrections</h2>
+<p>Provide accessible routes to ask what is held, request correction, object or seek deletion, using proportionate identity verification that does not demand unnecessary documents. The receiving officer records the request reference and safe response method, then routes it to the correct controller. The DPO assigns the locally applicable deadline from an evidenced legal assessment, tracks acknowledgement and escalates overdue cases independently.</p>
+<p>The provider reviews clinical-record corrections; programme staff do not rewrite diagnoses. Preserve the original record, correction reason, source, authorisation and timestamp as legally required. Propagate authorised corrections to recipients and affected reports, with a disclosed restatement rather than silent rebasing. A denied request needs a lawful reason, decision authority and accessible independent challenge route. Withdrawal from research or programme participation is not a promise that all legally retained clinical or safeguarding records can be erased.</p>
+<h2 id="6-incident-and-exception-handling">6. Incident and Exception Handling</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Exception</th>
+<th scope="col">Immediate proposed response</th>
+<th scope="col">Resolution evidence</th>
+</tr>
+</thead>
+<tbody><tr><td>Wrong recipient or unexpected data</td>
+<td>Stop further disclosure, contain access and notify DPO; retain minimal incident evidence</td>
+<td>Recipient response, exposure assessment, lawful notifications and control retest</td>
+</tr>
+<tr><td>Loss of confidentiality creates safety risk</td>
+<td>Escalate concurrently to Safeguarding Lead and responsible provider</td>
+<td>Safe contact and protective-action records; disclosure limited by reviewed need</td>
+</tr>
+<tr><td>Unauthorised linkage or research reuse</td>
+<td>Hold analysis and outputs, restrict access, inform DPO and ethics reviewer</td>
+<td>Lawful disposition and new approval or termination; retrospective consent is not presumed valid</td>
+</tr>
+<tr><td>Expired licence or unclear reuse permission</td>
+<td>Quarantine affected source and derived release</td>
+<td>Rights review, provenance and documented permitted use before republication</td>
+</tr>
+<tr><td>Conflicting or duplicate records</td>
+<td>Preserve sources; mark <code>DISPUTED</code> or unresolved and ask custodian to review</td>
+<td>Evidenced identity or correction decision; no speculative merging</td>
+</tr>
+<tr><td>System outage or missing audit trail</td>
+<td>Suspend affected non-essential processing; use only approved minimal local continuity route</td>
+<td>Recovered records, access reconciliation and independent assurance</td>
+</tr>
+<tr><td>Participant request delayed or refused</td>
+<td>Escalate to DPO and independent rights route</td>
+<td>Lawful decision, notification and appeal information</td>
+</tr>
+</tbody>
+</table>
+</div><p>The shared data policy requires immediate containment and assessment of risk to people, DPO and Board notification within 24 hours, regulator notification where required and affected-person notification without undue delay where risk is high. Its reference to an often-applicable 72-hour deadline is not adopted as a universal legal deadline. The country dossier must identify the actual duties and clocks before processing begins; stricter applicable requirements prevail. Record every breach, including decisions not to notify and the supporting legal assessment.</p>
+<p>Preserve event time, discovery time and notification time separately, with time zones. Track failed delivery and alternate approved routes; sending a message is not proof of receipt. A clinical adverse event, safeguarding concern and privacy breach may require separate notifications and closure decisions. Closing one case must not silently close the others. Existing care continuity remains provider-led during a system or data incident.</p>
+<h2 id="7-source-licensing-and-evidence-release">7. Source Licensing and Evidence Release</h2>
+<p>For each proposed statistical source, the Data Director verifies publisher, series, vintage, geography, population, coverage, licence version, additional obligations, permitted derivations and publication rights against supplied or approved records. Reachability is not permission. <a href="../34_Data/SOURCE_LICENSING.html">SOURCE_LICENSING.md</a> records additional World Bank terms and an outstanding ratification item; their acceptance must be evidenced for the intended use, not assumed from a prior ingest.</p>
+<p>National context data cannot be downscaled into a measured local health baseline or substituted for programme participant records. This draft imports no dataset, asserts no health figure and performs no clinical analysis. The historical catalogue and Charter gap descriptions have differing scopes and dates; any adoption assessment must inspect the intended source records and record unresolved conflicts rather than claim all baselines are present or absent.</p>
+<p>Every release needs the metric contract from <a href="OUTCOME_FRAMEWORK.html">OUTCOME_FRAMEWORK.md</a>, source snapshot, reproducible SQL or Python calculation, independent recheck, disclosure-risk decision and qualified interpretation where clinical meaning is involved. Report missingness, duplicate treatment, denominator, sample size, complete comparison periods and limitations. No research result is inferred from service attendance. No causal language is used without an approved design under the evaluation standard.</p>
+<p>Small-cell thresholds must be set by a country-specific disclosure-risk assessment before publication; this policy does not invent a universally safe sample size. Review linked tables, repeated releases, complementary totals, precise geography and rare combinations. Suppress or broaden outputs when necessary, mark suppression distinctly from zero or missing data, and retain the reason. Adverse findings remain reportable in privacy-safe form, not suppressed for reputation.</p>
+<h2 id="8-monitoring-and-review">8. Monitoring and Review</h2>
+<p>Proposed monthly DPO review covers new purposes, access grants and revocations, unexplained access, transfers, retention exceptions, rights requests, incidents, processor changes and unpublished outputs awaiting evidence. Clinical and safeguarding urgency and statutory deadlines are handled sooner. A record of no reported incidents is not proof that collection and detection worked.</p>
+<p>Before activation and after material changes, independently test denied access, leaver revocation, wrong-destination transfer, correction propagation, rights routing, retention hold, recovery and small-cell suppression with labelled synthetic data. Record expected and actual results, defect owner and retest. Failed legal, privacy or safety prerequisites hold the affected processing and release. The clinical provider and Operations Lead maintain lawful care continuity while remediation proceeds. Approval expires or is reconsidered when purpose, population, recipient, jurisdiction or technology materially changes.</p>
+<h2 id="dependencies">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Dependency</th>
+<th scope="col">Required contribution</th>
+</tr>
+</thead>
+<tbody><tr><td><a href="../30_Policies/DATA_PROTECTION_POLICY.html">DATA_PROTECTION_POLICY.md</a></td>
+<td>Shared minimisation, no-central-register, lawful-basis and rights controls</td>
+</tr>
+<tr><td><a href="../30_Policies/SAFEGUARDING_POLICY.html">SAFEGUARDING_POLICY.md</a></td>
+<td>Independent safety response and protection before contact</td>
+</tr>
+<tr><td><a href="SERVICE_MODEL.html">SERVICE_MODEL.md</a></td>
+<td>Defines necessary local coordination states and continuity</td>
+</tr>
+<tr><td><a href="CLINICAL_GOVERNANCE.html">CLINICAL_GOVERNANCE.md</a></td>
+<td>Provider-led clinical records, incident routes and interpretation</td>
+</tr>
+<tr><td><a href="../33_Research/RESEARCH_ETHICS.html">RESEARCH_ETHICS.md</a></td>
+<td>Written ethics decisions, consent and harm monitoring before research</td>
+</tr>
+<tr><td><a href="../34_Data/SOURCE_LICENSING.html">SOURCE_LICENSING.md</a></td>
+<td>Source-specific rights and outstanding obligations requiring verification</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">REFERENCES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Source</th>
+<th scope="col">Basis and limitation</th>
+</tr>
+</thead>
+<tbody><tr><td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a></td>
+<td><code>INTERNAL</code> Article 3, P5..7, S4..5, HLTH-04/06/08 and DOC-00; not a jurisdiction-specific legal opinion</td>
+</tr>
+<tr><td><a href="SCOPE.html">SCOPE.md</a> and <a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a></td>
+<td><code>INTERNAL</code> health-data and evidence requirements</td>
+</tr>
+<tr><td><a href="HEALTHCARE_STRATEGY.html">HEALTHCARE_STRATEGY.md</a></td>
+<td><code>INTERNAL</code> local administration and role boundaries</td>
+</tr>
+<tr><td><a href="../34_Data/DATA_CATALOGUE.html">DATA_CATALOGUE.md</a></td>
+<td><code>INTERNAL</code> source inventory examined, not a fresh health-data or coverage audit</td>
+</tr>
+<tr><td><a href="OUTCOME_FRAMEWORK.html">OUTCOME_FRAMEWORK.md</a></td>
+<td><code>INTERNAL</code> metric and publication rules; dated absence claims not adopted</td>
+</tr>
+<tr><td><a href="../33_Research/EVALUATION_STANDARD.html">EVALUATION_STANDARD.md</a></td>
+<td><code>INTERNAL</code> ethics, reproducibility and inference constraints</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Required role</th>
+<th scope="col">Review decision</th>
+<th scope="col">Name, evidence and date</th>
+</tr>
+</thead>
+<tbody><tr><td>DPO and qualified local counsel</td>
+<td>PENDING - processing roles, national law, transfers and retention</td>
+<td>Not recorded for this draft</td>
+</tr>
+<tr><td>Health Director and Provider Clinical Lead</td>
+<td>PENDING - necessity, clinical custody and continuity</td>
+<td>Not recorded for this draft</td>
+</tr>
+<tr><td>Safeguarding Lead and Clinical Governance Committee</td>
+<td>PENDING - safety and disclosure boundaries</td>
+<td>Not recorded for this draft</td>
+</tr>
+<tr><td>Data Director and independent Audit Branch</td>
+<td>PENDING - provenance, validation and assurance</td>
+<td>Not recorded for this draft</td>
+</tr>
+<tr><td>Programme Owner</td>
+<td>PENDING - programme adoption</td>
+<td>Not recorded for this draft</td>
+</tr>
+</tbody>
+</table>
+</div><p>Research approvals are separate, study-specific records, not implied by policy adoption. No claim of legal compliance, ethics approval or system readiness is made by this approvals table.</p>
+<h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Initial proposed health-data lifecycle, rights, incident and evidence-release controls</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Document</th>
+<th scope="col">Interface</th>
+</tr>
+</thead>
+<tbody><tr><td><a href="PROVIDER_STANDARD.html">PROVIDER_STANDARD.md</a></td>
+<td>Commissioning and credential evidence with controlled access</td>
+</tr>
+<tr><td><a href="OUTCOME_FRAMEWORK.html">OUTCOME_FRAMEWORK.md</a></td>
+<td>Owns metric definitions and outcome publication acceptance</td>
+</tr>
+<tr><td><a href="../32_Compliance/README.html">Compliance</a></td>
+<td>Receives legal and processing evidence references</td>
+</tr>
+<tr><td><a href="../35_Dashboards/README.html">Dashboards</a></td>
+<td>Consumes approved aggregate releases only</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="appendix-a---processing-and-release-evidence-record">APPENDIX A - Processing and Release Evidence Record</h2>
+<p>Required restricted fields: request reference; purpose; controller and processor evidence; jurisdiction; affected groups; fields and necessity; source and licence; lawful health-data basis; notice and consent distinctions; research determination; ethics decision where required; storage and support regions; recipients and onward transfers; access roles and expiry; retention start and period with authority; legal holds; rights route; safeguarding review; technical tests; defects and retests; authorised decision; next review.</p>
+<p>For each release add source snapshot identifier; record or field references; metric and counting unit; exact method; complete period and time zone; baseline applicability; missingness and duplicates; independent recomputation; disclosure-risk assessment; suppression rationale; clinical and ethics review where applicable; approval and released version; correction route. Complete Charter 3.4 for every material finding. Confidence describes the finding&#x27;s support, not assumed implementation. If evidence or independent validation is insufficient, withhold the affected claim and state: &quot;This cannot be determined from the available data.&quot;</p>
+</main><footer>Source SHA-256: cffbfe05172609177626b717b0501fa779fc0c081b8f7b5bbda7d6e02378cf0c<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

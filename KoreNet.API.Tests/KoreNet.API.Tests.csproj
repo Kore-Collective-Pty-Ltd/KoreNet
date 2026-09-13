@@ -29,6 +29,7 @@
     <Compile Include="..\KoreNet.API\Tests\StandardBankIso20022Tests.cs" Link="Tests\StandardBankIso20022Tests.cs" />
     <Compile Include="..\KoreNet.API\Tests\FnbIso20022ControllerTests.cs" Link="Tests\FnbIso20022ControllerTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\FnbIso20022LedgerAckStoreTests.cs" Link="Tests\FnbIso20022LedgerAckStoreTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\StandardBankIso20022LedgerAckStoreTests.cs" Link="Tests\StandardBankIso20022LedgerAckStoreTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\FnbIso20022ReservationTests.cs" Link="Tests\FnbIso20022ReservationTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\AbnAmroIso20022Tests.cs" Link="Tests\AbnAmroIso20022Tests.cs" />
     <Compile Include="..\KoreNet.API\Tests\AbnAmroAccountInformationTests.cs" Link="Tests\AbnAmroAccountInformationTests.cs" />

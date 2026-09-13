@@ -18,9 +18,9 @@
 
 | Field | Value |
 |---|---|
-| Phase | Structure established |
+| Phase | Authoring in progress |
 | Governance files | Generated and current |
-| Substantive deliverables | 0 of 6 drafted |
+| Substantive deliverables | 6 of 6 drafted |
 | Charter compliance | Compliant — no contradictions |
 | Blockers | Programme-wide gaps E1–E6 open |
 
@@ -28,18 +28,19 @@
 
 | Deliverable | Status | Evidence classification |
 |---|---|---|
-| `COMMITTEE_STRUCTURE.md` | Not started | — |
-| `DELEGATED_AUTHORITY_MATRIX.md` | Not started | — |
-| `CONFLICT_OF_INTEREST_REGISTER.md` | Not started | — |
-| `MEETING_STANDARD.md` | Not started | — |
-| `ESCALATION_PROCEDURE.md` | Not started | — |
-| `BOARD_CALENDAR.md` | Not started | — |
+| [`COMMITTEE_STRUCTURE.md`](COMMITTEE_STRUCTURE.md) | Drafted — pending approval | Mixed — see document |
+| [`DELEGATED_AUTHORITY_MATRIX.md`](DELEGATED_AUTHORITY_MATRIX.md) | Drafted — pending approval | Mixed — see document |
+| [`CONFLICT_OF_INTEREST_REGISTER.md`](CONFLICT_OF_INTEREST_REGISTER.md) | Drafted — pending approval | Mixed — see document |
+| [`MEETING_STANDARD.md`](MEETING_STANDARD.md) | Drafted — pending approval | Mixed — see document |
+| [`ESCALATION_PROCEDURE.md`](ESCALATION_PROCEDURE.md) | Drafted — pending approval | Mixed — see document |
+| [`BOARD_CALENDAR.md`](BOARD_CALENDAR.md) | Drafted — pending approval | Mixed — see document |
 
 ## What is true right now
 
-This directory has its governance scaffold and inherits the Charter. It contains
-**no substantive programme content yet**. Nothing here should be cited, presented
-externally, or relied upon as a programme position.
+6 of 6 deliverables are drafted. Every one is an **unapproved draft**, and
+none has been legally reviewed. They may be read and reviewed internally. None
+should be published externally or relied upon as a settled programme position
+until approved.
 
 Per Charter Article 3.5, the programme is currently **designed**, not recognised,
 funded, insured, audited or operational.

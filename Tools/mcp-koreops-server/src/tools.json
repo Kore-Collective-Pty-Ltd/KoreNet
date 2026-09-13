@@ -1,13 +1,14 @@
 {
   "service": "koreops",
+  "displayName": "KoreNation KoreOps",
   "baseEnv": "KOREOPS_API_URL",
-  "baseDefault": "http://koreops.default.svc.cluster.local:8080",
+  "baseDefault": "http://koreops-readonly.korenet-copilot.svc.cluster.local:8080",
   "errorTopic": "korenet-infrastructure-errors",
   "category": "infrastructure",
   "tools": [
     {
       "name": "koreops_searchByUetr",
-      "description": "Search KoreOps by UETR.",
+      "description": "KoreNation KoreOps: search by UETR.",
       "path": "/api/v1/koreops/uetr/search/{uetr}",
       "params": [
         {
@@ -18,30 +19,30 @@
     },
     {
       "name": "koreops_searchByKoreId",
-      "description": "Search KoreOps by KoreID.",
-      "path": "/api/v1/koreops/uetr/search-by-kore-id/{koreId}",
+      "description": "KoreNation KoreOps: search by KoreID.",
+      "path": "/api/v1/koreops/uetr/search-by-kore-id",
       "params": [
         {
           "name": "koreId",
-          "in": "path"
+          "in": "query"
         }
       ]
     },
     {
       "name": "koreops_getSyncStatusUetr",
-      "description": "Get KoreOps UETR sync status.",
+      "description": "KoreNation KoreOps: read UETR synchronization status.",
       "path": "/api/v1/koreops/uetr/sync-status/uetr",
       "params": []
     },
     {
       "name": "koreops_getSyncStatusLedger",
-      "description": "Get KoreOps ledger sync status.",
+      "description": "KoreNation KoreOps: read ledger synchronization status.",
       "path": "/api/v1/koreops/uetr/sync-status/ledger",
       "params": []
     },
     {
       "name": "koreops_getSyncStatusTopology",
-      "description": "Get KoreOps topology sync status.",
+      "description": "KoreNation KoreOps: read topology synchronization status.",
       "path": "/api/v1/koreops/uetr/sync-status/topology",
       "params": []
     }

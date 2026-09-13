@@ -35,7 +35,22 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-                        return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+
+            var nodeUrl = _configuration["KoreChain:Validators:Moonriver:NodeUrl"]
+                ?? Environment.GetEnvironmentVariable("MOONRIVER_NODE_URL")
+                ?? "https://rpc.api.moonriver.moonbeam.network";
+
+            var receipt = await EvmTransactionVerifier.GetReceiptAsync(nodeUrl, txHash);
+
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = receipt.Confirmed,
+                TransactionHash = txHash,
+                BlockNumber = receipt.BlockNumber,
+                GasUsed = receipt.GasUsed,
+                Error = receipt.Error,
+                NetworkName = "Moonriver-PRODUCTION"
+            };
         }
 
         public async Task<bool> IsValidatorRunningAsync()

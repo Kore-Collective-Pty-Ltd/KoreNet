@@ -619,8 +619,8 @@
       },
       "Microsoft.OpenApi": {
         "type": "Transitive",
-        "resolved": "2.4.1",
-        "contentHash": "u7QhXCISMQuab3flasb1hoaiERmUqyWsW7tmQODyILoQ7mJV5IRGM+2KKZYo0QUfC13evEOcHAb6TPWgqEQtrw=="
+        "resolved": "2.7.5",
+        "contentHash": "0FA67RSnRM4tcBKqiqVu/HPdZ9+QOKbmeRjxRUGTCjPU4C0bmUhd97Dso7Yild5P7nOV6GxJ2xrK0Kv/O9xp0w=="
       },
       "Microsoft.VisualStudio.SolutionPersistence": {
         "type": "Transitive",
@@ -996,6 +996,7 @@
       "korenet.messaging": {
         "type": "Project",
         "dependencies": {
+          "Azure.Identity": "[1.14.1, )",
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.Net.Client": "[2.71.0, )",
@@ -1013,6 +1014,7 @@
           "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Design": "[10.0.3, )",
+          "Microsoft.OpenApi": "[2.7.5, )",
           "Npgsql": "[10.0.0, )",
           "StackExchange.Redis": "[2.8.16, )"
         }

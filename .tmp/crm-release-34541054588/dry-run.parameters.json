@@ -1,0 +1,20 @@
+{
+  "namespace": "default",
+  "deployment": "crm-portal",
+  "container": "crm-portal",
+  "image": "korenetsacr.azurecr.io/crm-portal@sha256:a2ef610bc3b68bcfa3a8aec8a9d07ed648dd0b75c9c279ee8613d1970a6c7106",
+  "sourceCommit": "2053a20b0a2f8d6ad2fde8da3396f6b9346aa8e3",
+  "rollbackImage": "korenetsacr.azurecr.io/crm-portal@sha256:a131dff89553a0bf7bf5e4c4b94b3ef624888d8918845146eaba89e3b190f2d3",
+  "rollbackOnFailure": true,
+  "verificationUrls": ["https://crm.korenet.cloud/health"],
+  "executionIntentObject": {
+    "runbookId": "RB-CRM-PORTAL-ROLLOUT-001",
+    "requestedAction": "VERIFY_CRM_PORTAL_IMAGE_ROLLOUT",
+    "target": "deployment/default/crm-portal",
+    "reason": "Read-only dry run for the confirmed CRM build 34541054588",
+    "movesMoney": false,
+    "preserveSignInPolicy": true,
+    "buildRunId": "34541054588"
+  },
+  "dryRun": true
+}

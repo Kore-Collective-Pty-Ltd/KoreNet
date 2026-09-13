@@ -21,6 +21,7 @@ Prerequisites:
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -31,7 +32,7 @@ from web3.middleware import ExtraDataToPOAMiddleware
 
 RPC_URL      = "http://127.0.0.1:18545"
 CHAIN_ID     = 7777
-DEPLOYER_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
+DEPLOYER_KEY = os.environ["KORECHAIN_DEPLOYER_KEY"]
 DEPLOYER     = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
 
 ARTIFACTS_ROOT  = Path(__file__).parent / "KoreNet.Blockchain" / "artifacts" / "contracts_v2"

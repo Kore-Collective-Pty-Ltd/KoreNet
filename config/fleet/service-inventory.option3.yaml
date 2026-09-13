@@ -481,8 +481,8 @@ services:
       health: 200
     adapterHints: [auth-entrypoint, tenant-provisioning]
 
-  - key: banking
-    aliases: [bank, bank-api, banking-api]
+  - key: korebank
+    aliases: [korebank-portal]
     host: korebank.korenet.cloud
     namespace: default
     domain: portals
@@ -490,6 +490,47 @@ services:
       root: 302
       health: 200
     adapterHints: [auth-entrypoint, fx-adapter]
+
+  # Distinct service from korebank despite the name; its own host and backend.
+  - key: banking
+    aliases: [banking-portal]
+    host: banking.korenet.cloud
+    namespace: default
+    domain: portals
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint]
+
+  - key: bank-dashboard
+    aliases: [bank]
+    host: bank.korenet.cloud
+    namespace: default
+    domain: portals
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint]
+
+  - key: bank-api
+    aliases: []
+    host: bank-api.korenet.cloud
+    namespace: default
+    domain: portals
+    expected:
+      root: 403
+      health: 403
+    adapterHints: [api-first, zero-trust]
+
+  - key: banking-module
+    aliases: [banking-api]
+    host: banking-api.korenet.cloud
+    namespace: default
+    domain: portals
+    expected:
+      root: 401
+      health: 401
+    adapterHints: [api-first, zero-trust]
 
   - key: banks
     aliases: [bank, bank-dashboard, bank-onboarding]

@@ -1,0 +1,17 @@
+{
+  "base": "14a9680e2beab4ea259eea78e82e280b767bf9d3",
+  "branch": "fix/ncd-save-mapping-build-only",
+  "tree": "2edc4666577939e9733e7049e45c5b86f3b47716",
+  "snapshot": "C:\\Users\\BRYANM~1\\AppData\\Local\\Temp\\ncd-remaining-JuEXXT",
+  "hashes": {
+    "CoreBanking.Connectors.Module/Services/ConnectorObApiGatewayService.cs": "404e8f3ad62e2dc29a6b914eae866587490f033346f78dfa1f2bba80b35e4e90",
+    "KORS.GoLive.Module.Tests/CoreBankingConnectorRegistrationTests.cs": "984a710a0cd17269c44372df861589bee8ee5ceabb70b77d8958a8c7e14421b3",
+    "services/ncd-portal/SAVE_REMEDIATION.md": "75481dff26f8499c5fcfe07a361eced85c80545defd132ae445848dc2c693375"
+  },
+  "connectorTestsPassed": 46,
+  "ncdTestsPassed": 159,
+  "published": true,
+  "deployed": false,
+  "commit": "c1098f4318dd48d26bc78fba621061e0280679f6",
+  "sharedHeadAndIndexPreserved": true
+}

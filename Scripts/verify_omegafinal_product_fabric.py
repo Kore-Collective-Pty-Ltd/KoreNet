@@ -221,6 +221,10 @@ def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[st
         "unsupported product-fabric schema",
     )
     _require(
+        document.get("mode") == "OMEGAFINAL",
+        "unsupported product-fabric mode",
+    )
+    _require(
         document.get("executionMode") == "human-rbac-and-bpm",
         "product fabric must use human RBAC and BPM controls",
     )

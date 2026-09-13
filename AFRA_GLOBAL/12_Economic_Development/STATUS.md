@@ -18,9 +18,9 @@
 
 | Field | Value |
 |---|---|
-| Phase | Structure established |
+| Phase | Authoring in progress |
 | Governance files | Generated and current |
-| Substantive deliverables | 0 of 6 drafted |
+| Substantive deliverables | 6 of 6 drafted |
 | Charter compliance | Compliant — no contradictions |
 | Blockers | Programme-wide gaps E1–E6 open |
 
@@ -28,18 +28,19 @@
 
 | Deliverable | Status | Evidence classification |
 |---|---|---|
-| `ECONOMIC_DEVELOPMENT_STRATEGY.md` | Not started | — |
-| `ENTERPRISE_PROGRAMME.md` | Not started | — |
-| `EMPLOYMENT_PATHWAYS.md` | Not started | — |
-| `LOCAL_PROCUREMENT_POLICY.md` | Not started | — |
-| `UBI_IMPLEMENTATION.md` | Not started | — |
-| `VALUE_CHAIN_ANALYSIS.md` | Not started | — |
+| [`ECONOMIC_DEVELOPMENT_STRATEGY.md`](ECONOMIC_DEVELOPMENT_STRATEGY.md) | Drafted — pending approval | Mixed — see document |
+| [`ENTERPRISE_PROGRAMME.md`](ENTERPRISE_PROGRAMME.md) | Drafted — pending approval | Mixed — see document |
+| [`EMPLOYMENT_PATHWAYS.md`](EMPLOYMENT_PATHWAYS.md) | Drafted — pending approval | Mixed — see document |
+| [`LOCAL_PROCUREMENT_POLICY.md`](LOCAL_PROCUREMENT_POLICY.md) | Drafted — pending approval | Mixed — see document |
+| [`UBI_IMPLEMENTATION.md`](UBI_IMPLEMENTATION.md) | Drafted — pending approval | Mixed — see document |
+| [`VALUE_CHAIN_ANALYSIS.md`](VALUE_CHAIN_ANALYSIS.md) | Drafted — pending approval | Mixed — see document |
 
 ## What is true right now
 
-This directory has its governance scaffold and inherits the Charter. It contains
-**no substantive programme content yet**. Nothing here should be cited, presented
-externally, or relied upon as a programme position.
+6 of 6 deliverables are drafted. Every one is an **unapproved draft**, and
+none has been legally reviewed. They may be read and reviewed internally. None
+should be published externally or relied upon as a settled programme position
+until approved.
 
 Per Charter Article 3.5, the programme is currently **designed**, not recognised,
 funded, insured, audited or operational.

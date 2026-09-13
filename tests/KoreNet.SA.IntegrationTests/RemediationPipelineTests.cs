@@ -1,5 +1,6 @@
 using FluentAssertions;
 using KoreNet.Bankserv.SA.Core.Entities;
+using KoreNet.Bankserv.SA.Core.Enums;
 using KoreNet.Bankserv.SA.Core.Interfaces;
 using KoreNet.Channel.SA.Core.Entities;
 using KoreNet.Channel.SA.Core.Interfaces;
@@ -77,7 +78,7 @@ public class RemediationPipelineTests
         result.IsSpendable.Should().BeTrue();
         result.Classification.Should().BeNull();
         result.FinalState.Should().Be("SPENDABLE");
-        result.Steps.Should().HaveCount(8);
+        result.Steps.Should().HaveCount(9);
     }
 
     [Fact]
@@ -89,7 +90,7 @@ public class RemediationPipelineTests
             .ReturnsAsync(BankservSettlementConfirmation.Create(tenantId, txnId, DateTime.UtcNow, "{}", "REF-001"));
 
         _returnRepo.Setup(x => x.GetByTransactionIdAsync(txnId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(BankservReturn.Create(tenantId, "AC01", "Incorrect account", "AccountError", "{}", null, txnId));
+            .ReturnsAsync(BankservReturn.Create(tenantId, "AC01", "Incorrect account", BankservReturnReasonCategory.AccountNotFound, "{}", null, txnId));
 
         var pipeline = CreatePipeline();
         var result = await pipeline.RunAsync(new RemediationRequest { TransactionId = txnId });

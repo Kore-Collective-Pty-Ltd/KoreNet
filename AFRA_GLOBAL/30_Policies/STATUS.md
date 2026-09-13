@@ -20,7 +20,7 @@
 |---|---|
 | Phase | Authoring in progress |
 | Governance files | Generated and current |
-| Substantive deliverables | 2 of 8 drafted |
+| Substantive deliverables | 8 of 8 drafted |
 | Charter compliance | Compliant — no contradictions |
 | Blockers | Programme-wide gaps E1–E6 open |
 
@@ -30,16 +30,16 @@
 |---|---|---|
 | [`POLICY_REGISTER.md`](POLICY_REGISTER.md) | Drafted — pending approval | Mixed — see document |
 | [`RISK_REGISTER.md`](RISK_REGISTER.md) | Drafted — pending approval | Mixed — see document |
-| `CODE_OF_CONDUCT.md` | Not started | — |
-| `WHISTLEBLOWING_POLICY.md` | Not started | — |
-| `ANTI_FRAUD_POLICY.md` | Not started | — |
-| `ANTI_BRIBERY_POLICY.md` | Not started | — |
-| `SAFEGUARDING_POLICY.md` | Not started | — |
-| `DATA_PROTECTION_POLICY.md` | Not started | — |
+| [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Drafted — pending approval | Mixed — see document |
+| [`WHISTLEBLOWING_POLICY.md`](WHISTLEBLOWING_POLICY.md) | Drafted — pending approval | Mixed — see document |
+| [`ANTI_FRAUD_POLICY.md`](ANTI_FRAUD_POLICY.md) | Drafted — pending approval | Mixed — see document |
+| [`ANTI_BRIBERY_POLICY.md`](ANTI_BRIBERY_POLICY.md) | Drafted — pending approval | Mixed — see document |
+| [`SAFEGUARDING_POLICY.md`](SAFEGUARDING_POLICY.md) | Drafted — pending approval | Mixed — see document |
+| [`DATA_PROTECTION_POLICY.md`](DATA_PROTECTION_POLICY.md) | Drafted — pending approval | Mixed — see document |
 
 ## What is true right now
 
-2 of 8 deliverables are drafted. Every one is an **unapproved draft**, and
+8 of 8 deliverables are drafted. Every one is an **unapproved draft**, and
 none has been legally reviewed. They may be read and reviewed internally. None
 should be published externally or relied upon as a settled programme position
 until approved.

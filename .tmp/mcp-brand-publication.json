@@ -1,0 +1,22 @@
+{
+  "base": "562e471a0fc3319565a7be0e9cf2c47c7683a6d3",
+  "tree": "f120711d98540814bca97bd385455e3cc9d50384",
+  "directory": "C:\\Users\\BRYANM~1\\AppData\\Local\\Temp\\korenation-mcp-release-BXLlQ1",
+  "files": [
+    "Scripts/generate-korenation-mcp-branding.ps1",
+    "Tools/mcp-contract-tests/read-only-paths.cjs",
+    "Tools/mcp-korebridge-server/package.json",
+    "Tools/mcp-korebridge-server/src/branding.json",
+    "Tools/mcp-korebridge-server/src/index.ts",
+    "Tools/mcp-koreops-server/src/branding.json",
+    "Tools/mcp-koreops-server/src/index.ts",
+    "Tools/mcp-koreops-server/src/readiness.test.ts",
+    "Tools/mcp-koreops-server/src/tools.json",
+    "Tools/mcp-koreops-server/src/tools.test.ts",
+    "Tools/mcp-onekore-server/package.json",
+    "Tools/mcp-onekore-server/src/branding.json",
+    "Tools/mcp-onekore-server/src/index.ts",
+    "assets/branding/korenation_branding_full_transparent.png"
+  ],
+  "branch": "fix/korenation-mcp-brand-boundaries-20260912"
+}

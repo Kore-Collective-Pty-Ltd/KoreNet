@@ -1,0 +1,292 @@
+{
+  "calculation": "openpyxl does not calculate; source formula caches empty; Excel untested",
+  "classification": "INTERNAL DRAFT - design only",
+  "input_state": "UNSET",
+  "precision": "Binary spreadsheet previews require independent exact Decimal rebuild; not CUR-04 accounting outputs",
+  "run_state": "BLOCKED_INPUT",
+  "slots": 3,
+  "version": "1.0.0",
+  "workbooks": [
+    {
+      "formulas": 119,
+      "path": "GLOBAL_MODEL.xlsx",
+      "sha256": "c9ae00e59ea415a46c1a993539025d41d59726ae7bdbf58a04d67d86ed4f6e52",
+      "sheets": 10,
+      "source_sha256": {
+        "00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+        "08_Financial_Models/BENJII_GLOBAL_ENDOWMENT.md": "bcd7d457a8b42a7375cf74add09db1f2a4798709a492beca4a4b3e9abcb15b85",
+        "08_Financial_Models/GLOBAL_MODEL.md": "63aa90327108c7af567351dec7a6a1aa82c551e1ffbf67832e2734a15beeba1b",
+        "08_Financial_Models/MODEL_GOVERNANCE.md": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+        "08_Financial_Models/QUALITY_STANDARD.md": "0df430052953f3fc419449e1ba5c20fd61d0077eab4642ae4969fee12a549688",
+        "08_Financial_Models/STRESS_TEST_LIBRARY.md": "dc4209d9cf8adae832566c31f20f2b3952caffd7d1d9263cfa0582c3adea4b6a",
+        "20_Brand/AFRA_BRAND_GUIDE.md": "16bbdc1b5fc1615d72001e3a0c2d5efe21b9562b069527ce217e68e39c1c4df2",
+        "20_Brand/KORENATION_BRAND_GUIDE.md": "5e5ec3c90d897e75ba4ca97b5f8fd8c32d0e96b48641adef02af8ac7eb788ec4",
+        "_tooling/brand.py": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+        "_tooling/generate_structure.py": "2203a7fa6aed197dbe5aaeaac2f4fd7ed5f4d50376c8a8bee70c9ecca90a851b"
+      }
+    },
+    {
+      "formulas": 109,
+      "path": "AFRICA_MODEL.xlsx",
+      "sha256": "67e92a02f4d2d1be9836339c0f08ed6bc4eb0028790b47c9cc9cb8cd469b8743",
+      "sheets": 10,
+      "source_sha256": {
+        "00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+        "08_Financial_Models/AFRICA_MODEL.md": "e9bc01d9a826530529ce34b5778b686438008cc41ab96236278b16dafc6d66bc",
+        "08_Financial_Models/BENJII_GLOBAL_ENDOWMENT.md": "bcd7d457a8b42a7375cf74add09db1f2a4798709a492beca4a4b3e9abcb15b85",
+        "08_Financial_Models/GLOBAL_MODEL.md": "63aa90327108c7af567351dec7a6a1aa82c551e1ffbf67832e2734a15beeba1b",
+        "08_Financial_Models/MODEL_GOVERNANCE.md": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+        "08_Financial_Models/QUALITY_STANDARD.md": "0df430052953f3fc419449e1ba5c20fd61d0077eab4642ae4969fee12a549688",
+        "08_Financial_Models/STRESS_TEST_LIBRARY.md": "dc4209d9cf8adae832566c31f20f2b3952caffd7d1d9263cfa0582c3adea4b6a",
+        "20_Brand/AFRA_BRAND_GUIDE.md": "16bbdc1b5fc1615d72001e3a0c2d5efe21b9562b069527ce217e68e39c1c4df2",
+        "20_Brand/KORENATION_BRAND_GUIDE.md": "5e5ec3c90d897e75ba4ca97b5f8fd8c32d0e96b48641adef02af8ac7eb788ec4",
+        "_tooling/brand.py": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+        "_tooling/generate_structure.py": "2203a7fa6aed197dbe5aaeaac2f4fd7ed5f4d50376c8a8bee70c9ecca90a851b"
+      }
+    },
+    {
+      "formulas": 117,
+      "path": "ASIA_MODEL.xlsx",
+      "sha256": "0805b205400c1a6c0d3209c6820236e1e33b76308b0118ba4b352b2364704a8c",
+      "sheets": 10,
+      "source_sha256": {
+        "00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+        "08_Financial_Models/ASIA_MODEL.md": "d87f9d631a31ade5ef9f3f6e566fa563eeb0c60373409967570737119ddf5e63",
+        "08_Financial_Models/BENJII_GLOBAL_ENDOWMENT.md": "bcd7d457a8b42a7375cf74add09db1f2a4798709a492beca4a4b3e9abcb15b85",
+        "08_Financial_Models/GLOBAL_MODEL.md": "63aa90327108c7af567351dec7a6a1aa82c551e1ffbf67832e2734a15beeba1b",
+        "08_Financial_Models/MODEL_GOVERNANCE.md": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+        "08_Financial_Models/QUALITY_STANDARD.md": "0df430052953f3fc419449e1ba5c20fd61d0077eab4642ae4969fee12a549688",
+        "08_Financial_Models/STRESS_TEST_LIBRARY.md": "dc4209d9cf8adae832566c31f20f2b3952caffd7d1d9263cfa0582c3adea4b6a",
+        "20_Brand/AFRA_BRAND_GUIDE.md": "16bbdc1b5fc1615d72001e3a0c2d5efe21b9562b069527ce217e68e39c1c4df2",
+        "20_Brand/KORENATION_BRAND_GUIDE.md": "5e5ec3c90d897e75ba4ca97b5f8fd8c32d0e96b48641adef02af8ac7eb788ec4",
+        "_tooling/brand.py": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+        "_tooling/generate_structure.py": "2203a7fa6aed197dbe5aaeaac2f4fd7ed5f4d50376c8a8bee70c9ecca90a851b"
+      }
+    },
+    {
+      "formulas": 124,
+      "path": "EUROPE_MODEL.xlsx",
+      "sha256": "95ee9d947848e1a91b7b212cfd982b15599444cc8a813c7b807ae0c8eaeb87c3",
+      "sheets": 10,
+      "source_sha256": {
+        "00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+        "08_Financial_Models/BENJII_GLOBAL_ENDOWMENT.md": "bcd7d457a8b42a7375cf74add09db1f2a4798709a492beca4a4b3e9abcb15b85",
+        "08_Financial_Models/EUROPE_MODEL.md": "39fb9fd1f3119c3d2163afde937eaf24f261670df221a05a1852603be6ee3f08",
+        "08_Financial_Models/GLOBAL_MODEL.md": "63aa90327108c7af567351dec7a6a1aa82c551e1ffbf67832e2734a15beeba1b",
+        "08_Financial_Models/MODEL_GOVERNANCE.md": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+        "08_Financial_Models/QUALITY_STANDARD.md": "0df430052953f3fc419449e1ba5c20fd61d0077eab4642ae4969fee12a549688",
+        "08_Financial_Models/STRESS_TEST_LIBRARY.md": "dc4209d9cf8adae832566c31f20f2b3952caffd7d1d9263cfa0582c3adea4b6a",
+        "20_Brand/AFRA_BRAND_GUIDE.md": "16bbdc1b5fc1615d72001e3a0c2d5efe21b9562b069527ce217e68e39c1c4df2",
+        "20_Brand/KORENATION_BRAND_GUIDE.md": "5e5ec3c90d897e75ba4ca97b5f8fd8c32d0e96b48641adef02af8ac7eb788ec4",
+        "_tooling/brand.py": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+        "_tooling/generate_structure.py": "2203a7fa6aed197dbe5aaeaac2f4fd7ed5f4d50376c8a8bee70c9ecca90a851b"
+      }
+    },
+    {
+      "formulas": 117,
+      "path": "AMERICAS_MODEL.xlsx",
+      "sha256": "6ac480c15939ff383369fd9d535254d43abc1dd8433ae67df458b3778e415519",
+      "sheets": 11,
+      "source_sha256": {
+        "00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+        "08_Financial_Models/AMERICAS_MODEL.md": "0d10cb76d985b008906da321a974176ecd01886b239d42396af4852d2662f612",
+        "08_Financial_Models/BENJII_GLOBAL_ENDOWMENT.md": "bcd7d457a8b42a7375cf74add09db1f2a4798709a492beca4a4b3e9abcb15b85",
+        "08_Financial_Models/GLOBAL_MODEL.md": "63aa90327108c7af567351dec7a6a1aa82c551e1ffbf67832e2734a15beeba1b",
+        "08_Financial_Models/MODEL_GOVERNANCE.md": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+        "08_Financial_Models/QUALITY_STANDARD.md": "0df430052953f3fc419449e1ba5c20fd61d0077eab4642ae4969fee12a549688",
+        "08_Financial_Models/STRESS_TEST_LIBRARY.md": "dc4209d9cf8adae832566c31f20f2b3952caffd7d1d9263cfa0582c3adea4b6a",
+        "20_Brand/AFRA_BRAND_GUIDE.md": "16bbdc1b5fc1615d72001e3a0c2d5efe21b9562b069527ce217e68e39c1c4df2",
+        "20_Brand/KORENATION_BRAND_GUIDE.md": "5e5ec3c90d897e75ba4ca97b5f8fd8c32d0e96b48641adef02af8ac7eb788ec4",
+        "_tooling/brand.py": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+        "_tooling/generate_structure.py": "2203a7fa6aed197dbe5aaeaac2f4fd7ed5f4d50376c8a8bee70c9ecca90a851b"
+      }
+    },
+    {
+      "formulas": 130,
+      "path": "OCEANIA_MODEL.xlsx",
+      "sha256": "d7b619dbc4b08cf89d1d21aa037f003bc56498eeeb5a91fd6a2de7cffcec0c88",
+      "sheets": 10,
+      "source_sha256": {
+        "00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+        "08_Financial_Models/BENJII_GLOBAL_ENDOWMENT.md": "bcd7d457a8b42a7375cf74add09db1f2a4798709a492beca4a4b3e9abcb15b85",
+        "08_Financial_Models/GLOBAL_MODEL.md": "63aa90327108c7af567351dec7a6a1aa82c551e1ffbf67832e2734a15beeba1b",
+        "08_Financial_Models/MODEL_GOVERNANCE.md": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+        "08_Financial_Models/OCEANIA_MODEL.md": "fcf3441ddc7b603f6ae3f471dbbd2e360fcedea1576391d36209fb039b0e5e6f",
+        "08_Financial_Models/QUALITY_STANDARD.md": "0df430052953f3fc419449e1ba5c20fd61d0077eab4642ae4969fee12a549688",
+        "08_Financial_Models/STRESS_TEST_LIBRARY.md": "dc4209d9cf8adae832566c31f20f2b3952caffd7d1d9263cfa0582c3adea4b6a",
+        "20_Brand/AFRA_BRAND_GUIDE.md": "16bbdc1b5fc1615d72001e3a0c2d5efe21b9562b069527ce217e68e39c1c4df2",
+        "20_Brand/KORENATION_BRAND_GUIDE.md": "5e5ec3c90d897e75ba4ca97b5f8fd8c32d0e96b48641adef02af8ac7eb788ec4",
+        "_tooling/brand.py": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+        "_tooling/generate_structure.py": "2203a7fa6aed197dbe5aaeaac2f4fd7ed5f4d50376c8a8bee70c9ecca90a851b"
+      }
+    },
+    {
+      "formulas": 109,
+      "path": "MIDDLE_EAST_MODEL.xlsx",
+      "sha256": "c1e1f0ed0ad1d883b47854378cdbd691ea0e0561f84ac728559b5f67a692fce9",
+      "sheets": 10,
+      "source_sha256": {
+        "00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+        "08_Financial_Models/BENJII_GLOBAL_ENDOWMENT.md": "bcd7d457a8b42a7375cf74add09db1f2a4798709a492beca4a4b3e9abcb15b85",
+        "08_Financial_Models/GLOBAL_MODEL.md": "63aa90327108c7af567351dec7a6a1aa82c551e1ffbf67832e2734a15beeba1b",
+        "08_Financial_Models/MIDDLE_EAST_MODEL.md": "dfb1d78da3abc30868dcc18ef0ee6920b8de0b3f74bd481bed405d43163e2494",
+        "08_Financial_Models/MODEL_GOVERNANCE.md": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+        "08_Financial_Models/QUALITY_STANDARD.md": "0df430052953f3fc419449e1ba5c20fd61d0077eab4642ae4969fee12a549688",
+        "08_Financial_Models/STRESS_TEST_LIBRARY.md": "dc4209d9cf8adae832566c31f20f2b3952caffd7d1d9263cfa0582c3adea4b6a",
+        "20_Brand/AFRA_BRAND_GUIDE.md": "16bbdc1b5fc1615d72001e3a0c2d5efe21b9562b069527ce217e68e39c1c4df2",
+        "20_Brand/KORENATION_BRAND_GUIDE.md": "5e5ec3c90d897e75ba4ca97b5f8fd8c32d0e96b48641adef02af8ac7eb788ec4",
+        "_tooling/brand.py": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+        "_tooling/generate_structure.py": "2203a7fa6aed197dbe5aaeaac2f4fd7ed5f4d50376c8a8bee70c9ecca90a851b"
+      }
+    },
+    {
+      "formulas": 143,
+      "path": "COUNTRY_MODEL_TEMPLATE.xlsx",
+      "sha256": "afe4928ad104e3d6616349e4b1b295e00ea675b7692702f8df19e15334e0b445",
+      "sheets": 12,
+      "source_sha256": {
+        "00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+        "08_Financial_Models/BENJII_GLOBAL_ENDOWMENT.md": "bcd7d457a8b42a7375cf74add09db1f2a4798709a492beca4a4b3e9abcb15b85",
+        "08_Financial_Models/COUNTRY_MODEL_TEMPLATE.md": "72aee342934d0d771dae3d66e4eaa855a170d76e89719e235e1ca62ed8de1757",
+        "08_Financial_Models/GLOBAL_MODEL.md": "63aa90327108c7af567351dec7a6a1aa82c551e1ffbf67832e2734a15beeba1b",
+        "08_Financial_Models/MODEL_GOVERNANCE.md": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+        "08_Financial_Models/QUALITY_STANDARD.md": "0df430052953f3fc419449e1ba5c20fd61d0077eab4642ae4969fee12a549688",
+        "08_Financial_Models/STRESS_TEST_LIBRARY.md": "dc4209d9cf8adae832566c31f20f2b3952caffd7d1d9263cfa0582c3adea4b6a",
+        "20_Brand/AFRA_BRAND_GUIDE.md": "16bbdc1b5fc1615d72001e3a0c2d5efe21b9562b069527ce217e68e39c1c4df2",
+        "20_Brand/KORENATION_BRAND_GUIDE.md": "5e5ec3c90d897e75ba4ca97b5f8fd8c32d0e96b48641adef02af8ac7eb788ec4",
+        "_tooling/brand.py": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+        "_tooling/generate_structure.py": "2203a7fa6aed197dbe5aaeaac2f4fd7ed5f4d50376c8a8bee70c9ecca90a851b"
+      }
+    },
+    {
+      "formulas": 151,
+      "path": "PROVINCIAL_MODEL_TEMPLATE.xlsx",
+      "sha256": "2352299da772b5e37bf809767d647be028c54c25c4ae7e5be3475611a408f4a7",
+      "sheets": 12,
+      "source_sha256": {
+        "00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+        "08_Financial_Models/BENJII_GLOBAL_ENDOWMENT.md": "bcd7d457a8b42a7375cf74add09db1f2a4798709a492beca4a4b3e9abcb15b85",
+        "08_Financial_Models/GLOBAL_MODEL.md": "63aa90327108c7af567351dec7a6a1aa82c551e1ffbf67832e2734a15beeba1b",
+        "08_Financial_Models/MODEL_GOVERNANCE.md": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+        "08_Financial_Models/PROVINCIAL_MODEL_TEMPLATE.md": "3aeb28ddf475bc6c5b44c5be2d64bba614a12aac54b86d906aeecdd20233e732",
+        "08_Financial_Models/QUALITY_STANDARD.md": "0df430052953f3fc419449e1ba5c20fd61d0077eab4642ae4969fee12a549688",
+        "08_Financial_Models/STRESS_TEST_LIBRARY.md": "dc4209d9cf8adae832566c31f20f2b3952caffd7d1d9263cfa0582c3adea4b6a",
+        "20_Brand/AFRA_BRAND_GUIDE.md": "16bbdc1b5fc1615d72001e3a0c2d5efe21b9562b069527ce217e68e39c1c4df2",
+        "20_Brand/KORENATION_BRAND_GUIDE.md": "5e5ec3c90d897e75ba4ca97b5f8fd8c32d0e96b48641adef02af8ac7eb788ec4",
+        "_tooling/brand.py": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+        "_tooling/generate_structure.py": "2203a7fa6aed197dbe5aaeaac2f4fd7ed5f4d50376c8a8bee70c9ecca90a851b"
+      }
+    },
+    {
+      "formulas": 162,
+      "path": "CITY_MODEL_TEMPLATE.xlsx",
+      "sha256": "f0ee5a19db40b6d55343142cc9f153be73e498588e80a449f564dbb363cbe1d0",
+      "sheets": 12,
+      "source_sha256": {
+        "00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+        "08_Financial_Models/BENJII_GLOBAL_ENDOWMENT.md": "bcd7d457a8b42a7375cf74add09db1f2a4798709a492beca4a4b3e9abcb15b85",
+        "08_Financial_Models/CITY_MODEL_TEMPLATE.md": "afde05b3013b94de32ddf92579cf5475daf786c52400004e219a8fecd766a7ad",
+        "08_Financial_Models/GLOBAL_MODEL.md": "63aa90327108c7af567351dec7a6a1aa82c551e1ffbf67832e2734a15beeba1b",
+        "08_Financial_Models/MODEL_GOVERNANCE.md": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+        "08_Financial_Models/QUALITY_STANDARD.md": "0df430052953f3fc419449e1ba5c20fd61d0077eab4642ae4969fee12a549688",
+        "08_Financial_Models/STRESS_TEST_LIBRARY.md": "dc4209d9cf8adae832566c31f20f2b3952caffd7d1d9263cfa0582c3adea4b6a",
+        "20_Brand/AFRA_BRAND_GUIDE.md": "16bbdc1b5fc1615d72001e3a0c2d5efe21b9562b069527ce217e68e39c1c4df2",
+        "20_Brand/KORENATION_BRAND_GUIDE.md": "5e5ec3c90d897e75ba4ca97b5f8fd8c32d0e96b48641adef02af8ac7eb788ec4",
+        "_tooling/brand.py": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+        "_tooling/generate_structure.py": "2203a7fa6aed197dbe5aaeaac2f4fd7ed5f4d50376c8a8bee70c9ecca90a851b"
+      }
+    },
+    {
+      "formulas": 151,
+      "path": "DISTRICT_MODEL_TEMPLATE.xlsx",
+      "sha256": "0a5a036f4801270f983d8c539badd6d5f4b67a7a454f4c70c572a1af3abb4d12",
+      "sheets": 12,
+      "source_sha256": {
+        "00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+        "08_Financial_Models/BENJII_GLOBAL_ENDOWMENT.md": "bcd7d457a8b42a7375cf74add09db1f2a4798709a492beca4a4b3e9abcb15b85",
+        "08_Financial_Models/DISTRICT_MODEL_TEMPLATE.md": "162201c4b5c26c74ebaa1dcae561be377818e3d9a1bac69a5add9ff5fdfac575",
+        "08_Financial_Models/GLOBAL_MODEL.md": "63aa90327108c7af567351dec7a6a1aa82c551e1ffbf67832e2734a15beeba1b",
+        "08_Financial_Models/MODEL_GOVERNANCE.md": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+        "08_Financial_Models/QUALITY_STANDARD.md": "0df430052953f3fc419449e1ba5c20fd61d0077eab4642ae4969fee12a549688",
+        "08_Financial_Models/STRESS_TEST_LIBRARY.md": "dc4209d9cf8adae832566c31f20f2b3952caffd7d1d9263cfa0582c3adea4b6a",
+        "20_Brand/AFRA_BRAND_GUIDE.md": "16bbdc1b5fc1615d72001e3a0c2d5efe21b9562b069527ce217e68e39c1c4df2",
+        "20_Brand/KORENATION_BRAND_GUIDE.md": "5e5ec3c90d897e75ba4ca97b5f8fd8c32d0e96b48641adef02af8ac7eb788ec4",
+        "_tooling/brand.py": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+        "_tooling/generate_structure.py": "2203a7fa6aed197dbe5aaeaac2f4fd7ed5f4d50376c8a8bee70c9ecca90a851b"
+      }
+    },
+    {
+      "formulas": 132,
+      "path": "COMMUNITY_MODEL_TEMPLATE.xlsx",
+      "sha256": "e216d083a350cd10d1ecd8aace20a24d14f94213b6f732aa667ecd2b5a5497f5",
+      "sheets": 12,
+      "source_sha256": {
+        "00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+        "08_Financial_Models/BENJII_GLOBAL_ENDOWMENT.md": "bcd7d457a8b42a7375cf74add09db1f2a4798709a492beca4a4b3e9abcb15b85",
+        "08_Financial_Models/COMMUNITY_MODEL_TEMPLATE.md": "c7827ef52afe58b95879000ad87999b25eeb958fe71c48fe213bdfd4672ad688",
+        "08_Financial_Models/GLOBAL_MODEL.md": "63aa90327108c7af567351dec7a6a1aa82c551e1ffbf67832e2734a15beeba1b",
+        "08_Financial_Models/MODEL_GOVERNANCE.md": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+        "08_Financial_Models/QUALITY_STANDARD.md": "0df430052953f3fc419449e1ba5c20fd61d0077eab4642ae4969fee12a549688",
+        "08_Financial_Models/STRESS_TEST_LIBRARY.md": "dc4209d9cf8adae832566c31f20f2b3952caffd7d1d9263cfa0582c3adea4b6a",
+        "20_Brand/AFRA_BRAND_GUIDE.md": "16bbdc1b5fc1615d72001e3a0c2d5efe21b9562b069527ce217e68e39c1c4df2",
+        "20_Brand/KORENATION_BRAND_GUIDE.md": "5e5ec3c90d897e75ba4ca97b5f8fd8c32d0e96b48641adef02af8ac7eb788ec4",
+        "_tooling/brand.py": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+        "_tooling/generate_structure.py": "2203a7fa6aed197dbe5aaeaac2f4fd7ed5f4d50376c8a8bee70c9ecca90a851b"
+      }
+    },
+    {
+      "formulas": 134,
+      "path": "BENJII_GLOBAL_ENDOWMENT.xlsx",
+      "sha256": "30012ebaf48cf28719e4646990003966b32158ce030d101e42e01c737a0b3534",
+      "sheets": 10,
+      "source_sha256": {
+        "00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+        "08_Financial_Models/BENJII_GLOBAL_ENDOWMENT.md": "bcd7d457a8b42a7375cf74add09db1f2a4798709a492beca4a4b3e9abcb15b85",
+        "08_Financial_Models/GLOBAL_MODEL.md": "63aa90327108c7af567351dec7a6a1aa82c551e1ffbf67832e2734a15beeba1b",
+        "08_Financial_Models/MODEL_GOVERNANCE.md": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+        "08_Financial_Models/QUALITY_STANDARD.md": "0df430052953f3fc419449e1ba5c20fd61d0077eab4642ae4969fee12a549688",
+        "08_Financial_Models/STRESS_TEST_LIBRARY.md": "dc4209d9cf8adae832566c31f20f2b3952caffd7d1d9263cfa0582c3adea4b6a",
+        "20_Brand/AFRA_BRAND_GUIDE.md": "16bbdc1b5fc1615d72001e3a0c2d5efe21b9562b069527ce217e68e39c1c4df2",
+        "20_Brand/KORENATION_BRAND_GUIDE.md": "5e5ec3c90d897e75ba4ca97b5f8fd8c32d0e96b48641adef02af8ac7eb788ec4",
+        "_tooling/brand.py": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+        "_tooling/generate_structure.py": "2203a7fa6aed197dbe5aaeaac2f4fd7ed5f4d50376c8a8bee70c9ecca90a851b"
+      }
+    },
+    {
+      "formulas": 80,
+      "path": "MODEL_GOVERNANCE.xlsx",
+      "sha256": "f116e496de6e1f49e5319015a8ccb6acfa568b70460a071d454eba132297be08",
+      "sheets": 10,
+      "source_sha256": {
+        "00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+        "08_Financial_Models/BENJII_GLOBAL_ENDOWMENT.md": "bcd7d457a8b42a7375cf74add09db1f2a4798709a492beca4a4b3e9abcb15b85",
+        "08_Financial_Models/GLOBAL_MODEL.md": "63aa90327108c7af567351dec7a6a1aa82c551e1ffbf67832e2734a15beeba1b",
+        "08_Financial_Models/MODEL_GOVERNANCE.md": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+        "08_Financial_Models/QUALITY_STANDARD.md": "0df430052953f3fc419449e1ba5c20fd61d0077eab4642ae4969fee12a549688",
+        "08_Financial_Models/STRESS_TEST_LIBRARY.md": "dc4209d9cf8adae832566c31f20f2b3952caffd7d1d9263cfa0582c3adea4b6a",
+        "20_Brand/AFRA_BRAND_GUIDE.md": "16bbdc1b5fc1615d72001e3a0c2d5efe21b9562b069527ce217e68e39c1c4df2",
+        "20_Brand/KORENATION_BRAND_GUIDE.md": "5e5ec3c90d897e75ba4ca97b5f8fd8c32d0e96b48641adef02af8ac7eb788ec4",
+        "_tooling/brand.py": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+        "_tooling/generate_structure.py": "2203a7fa6aed197dbe5aaeaac2f4fd7ed5f4d50376c8a8bee70c9ecca90a851b"
+      }
+    },
+    {
+      "formulas": 80,
+      "path": "STRESS_TEST_LIBRARY.xlsx",
+      "sha256": "30aba73034cb141f12ec53e3ee9727ccba5f5633acd0c5a378aa79b28c794965",
+      "sheets": 10,
+      "source_sha256": {
+        "00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+        "08_Financial_Models/BENJII_GLOBAL_ENDOWMENT.md": "bcd7d457a8b42a7375cf74add09db1f2a4798709a492beca4a4b3e9abcb15b85",
+        "08_Financial_Models/GLOBAL_MODEL.md": "63aa90327108c7af567351dec7a6a1aa82c551e1ffbf67832e2734a15beeba1b",
+        "08_Financial_Models/MODEL_GOVERNANCE.md": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+        "08_Financial_Models/QUALITY_STANDARD.md": "0df430052953f3fc419449e1ba5c20fd61d0077eab4642ae4969fee12a549688",
+        "08_Financial_Models/STRESS_TEST_LIBRARY.md": "dc4209d9cf8adae832566c31f20f2b3952caffd7d1d9263cfa0582c3adea4b6a",
+        "20_Brand/AFRA_BRAND_GUIDE.md": "16bbdc1b5fc1615d72001e3a0c2d5efe21b9562b069527ce217e68e39c1c4df2",
+        "20_Brand/KORENATION_BRAND_GUIDE.md": "5e5ec3c90d897e75ba4ca97b5f8fd8c32d0e96b48641adef02af8ac7eb788ec4",
+        "_tooling/brand.py": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+        "_tooling/generate_structure.py": "2203a7fa6aed197dbe5aaeaac2f4fd7ed5f4d50376c8a8bee70c9ecca90a851b"
+      }
+    }
+  ]
+}

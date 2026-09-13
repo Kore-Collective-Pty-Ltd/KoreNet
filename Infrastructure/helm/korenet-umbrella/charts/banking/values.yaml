@@ -14,7 +14,12 @@ securityPolicy:
   secretName: banking-portal-access-policy
   teamsWebhookKey: TEAMS_WEBHOOK_URL
   keyVaultCsi:
-    enabled: true
+    # Disabled: secret-provider-policy.yaml also requires authorizedEmailsObjectName
+    # and whitelistedIpsObjectName, which are defined nowhere in the repo or cluster.
+    # The live `banking` release carries no securityPolicy values and no
+    # SecretProviderClass, so this has never deployed. Enabling it without those two
+    # real Key Vault object names makes the chart unrenderable.
+    enabled: false
     keyVaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
@@ -22,8 +27,11 @@ securityPolicy:
 image:
   repository: korenetsacr.azurecr.io/banking-portal
   pullPolicy: Always
-  tag: 20260524-bff-full
-  digest: "sha256:3b40a5ef02e0e8c521c0e03384e0de7597e23692e34ac9cb9e1e96c385584769"
+  # Built from services/banking-portal/ current source. The previous digest
+  # predated the startup guard rework and crash-looped on a required env var
+  # that current source no longer asks for.
+  tag: required-env-sync-20260906
+  digest: "sha256:896a09a8358c82c9404be1d8045ef85c56d590c3e917f108bdec2656ab252703"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -295,12 +303,17 @@ env:
   # + the `crm` section of /api/360. korenet_auth.py reads KORENET_SERVICE_SECRET;
   # integration_registry reads KORENET_SERVICE_KEY — both must be set.
 livenessProbe: {}
+# /ready checks the banking-bff dependency inline and measures 5-11s, so it can
+# never pass Kubernetes' default 1s timeout. Period exceeds timeout so probes
+# cannot overlap.
 readinessProbe:
   httpGet:
     path: /ready
     port: 8080
   initialDelaySeconds: 10
-  periodSeconds: 5
+  periodSeconds: 20
+  timeoutSeconds: 15
+  failureThreshold: 3
 crossIntegration:
   enabled: true
   koreRouter:

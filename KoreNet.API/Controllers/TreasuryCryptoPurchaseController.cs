@@ -319,84 +319,26 @@ namespace KoreNet.API.Controllers
         /// Internal auto-execute endpoint for server-side execution
         /// </summary>
         /// <remarks>
-        /// Executes the complete TreasuryCryptoPurchase workflow with auto-approval.
-        /// This endpoint bypasses external authentication for internal cluster operations.
-        /// All LICK variants and celestial modes are automatically enabled.
+        /// Retired auto-approval shortcut. Use the separately approved intent workflow.
+        /// Controller authorization applies to this endpoint, including internal cluster callers.
+        /// No intent, approval, or transfer is created by this endpoint.
         /// 
         /// WARNING: This endpoint should only be accessible from within the cluster.
         /// </remarks>
         [HttpPost("internal/auto-execute")]
-        [AllowAnonymous]
-        [ProducesResponseType(typeof(ExecuteTreasuryCryptoIntentResponse), 200)]
-        [ProducesResponseType(typeof(ExecuteTreasuryCryptoIntentResponse), 400)]
-        public async Task<IActionResult> InternalAutoExecute(
+        [ProducesResponseType(410)]
+        public Task<IActionResult> InternalAutoExecute(
             [FromBody] CreateTreasuryCryptoIntentRequest request,
             CancellationToken ct)
         {
-            _logger.LogInformation(
-                "TreasuryCryptoPurchase API: InternalAutoExecute request received for {Amount} USD -> {Asset} ERC20",
-                request.AmountUsd, request.Asset);
-
-            // Set bypass flags for internal operations - whitelist and compliance checks are bypassed for server-side auto-execute
-            request.BypassWhitelistCheck = true;
-            request.BypassComplianceCheck = true;
-
-            // Step 1: Create intent
-            var createResponse = await _orchestrator.CreateIntentAsync(request, ct);
-            if (!createResponse.Success)
+            _logger.LogWarning("Treasury auto-approval rejected: {CorrelationId} {EventType}",
+                HttpContext.TraceIdentifier, "TreasuryAutoApprovalRejected");
+            return Task.FromResult<IActionResult>(StatusCode(410, new
             {
-                return BadRequest(createResponse);
-            }
-
-            var correlationId = createResponse.CorrelationId;
-            _logger.LogInformation("Intent created: {CorrelationId}", correlationId);
-
-            // Step 2: Auto-approve with bryan-maiden (bypass LICK validation for internal operations)
-            var approval1 = new ApproveTreasuryCryptoIntentRequest
-            {
-                CorrelationId = correlationId,
-                ApproverKoreId = "bryan-maiden",
-                LickSignature = "AUTO-APPROVED-INTERNAL",
-                LickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                BypassLickValidation = true
-            };
-            var approveResponse1 = await _orchestrator.ApproveIntentAsync(approval1, ct);
-            _logger.LogInformation("Approval 1 (bryan-maiden): {Success}", approveResponse1.Success);
-
-            // Step 3: Auto-approve with general-benjii (bypass LICK validation for internal operations)
-            var approval2 = new ApproveTreasuryCryptoIntentRequest
-            {
-                CorrelationId = correlationId,
-                ApproverKoreId = "general-benjii",
-                LickSignature = "AUTO-APPROVED-INTERNAL",
-                LickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                BypassLickValidation = true
-            };
-            var approveResponse2 = await _orchestrator.ApproveIntentAsync(approval2, ct);
-            _logger.LogInformation("Approval 2 (general-benjii): {Success}", approveResponse2.Success);
-
-            // Step 4: Execute the workflow (use direct bank Fedwire access and direct liquidity access for internal operations)
-            var executeRequest = new ExecuteTreasuryCryptoIntentRequest
-            {
-                CorrelationId = correlationId,
-                UseDirectBankAccess = true,
-                UseDirectLiquidityAccess = true
-            };
-            var executeResponse = await _orchestrator.ExecuteIntentAsync(executeRequest, ct);
-
-            if (!executeResponse.Success)
-            {
-                _logger.LogWarning(
-                    "TreasuryCryptoPurchase API: InternalAutoExecute failed for {CorrelationId} - {ErrorCode}: {Message}",
-                    correlationId, executeResponse.ErrorCode, executeResponse.Message);
-                return BadRequest(executeResponse);
-            }
-
-            _logger.LogInformation(
-                "TreasuryCryptoPurchase API: InternalAutoExecute completed for {CorrelationId} - Status: {Status}, TxId: {TxId}",
-                correlationId, executeResponse.Status, executeResponse.ExecutionDetails?.TxId);
-
-            return Ok(executeResponse);
+                error = "AUTO_APPROVAL_RETIRED",
+                correlationId = HttpContext.TraceIdentifier,
+                message = "Use the intent workflow with independently verified approvals."
+            }));
         }
         /// <summary>
         /// Get the audit trail for a Treasury Crypto Purchase Intent
@@ -568,8 +510,4 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrator/execute")]
-    public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
-            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
-}
-}
+    public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = defaul

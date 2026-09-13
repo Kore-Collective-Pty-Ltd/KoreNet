@@ -18,9 +18,9 @@
 
 | Field | Value |
 |---|---|
-| Phase | Structure established |
+| Phase | Authoring in progress |
 | Governance files | Generated and current |
-| Substantive deliverables | 0 of 9 drafted |
+| Substantive deliverables | 9 of 9 drafted |
 | Charter compliance | Compliant — no contradictions |
 | Blockers | Programme-wide gaps E1–E6 open |
 
@@ -28,21 +28,22 @@
 
 | Deliverable | Status | Evidence classification |
 |---|---|---|
-| `GLOBAL_LAUNCH_DECK.md` | Not started | — |
-| `INVESTOR_DECK.md` | Not started | — |
-| `GOVERNMENT_DECK.md` | Not started | — |
-| `HEALTHCARE_DECK.md` | Not started | — |
-| `EDUCATION_DECK.md` | Not started | — |
-| `ATLAS_DECK.md` | Not started | — |
-| `BRAND_DECK.md` | Not started | — |
-| `ENDOWMENT_DECK.md` | Not started | — |
-| `DECK_STANDARD.md` | Not started | — |
+| [`GLOBAL_LAUNCH_DECK.md`](GLOBAL_LAUNCH_DECK.md) | Drafted — pending approval | Mixed — see document |
+| [`INVESTOR_DECK.md`](INVESTOR_DECK.md) | Drafted — pending approval | Mixed — see document |
+| [`GOVERNMENT_DECK.md`](GOVERNMENT_DECK.md) | Drafted — pending approval | Mixed — see document |
+| [`HEALTHCARE_DECK.md`](HEALTHCARE_DECK.md) | Drafted — pending approval | Mixed — see document |
+| [`EDUCATION_DECK.md`](EDUCATION_DECK.md) | Drafted — pending approval | Mixed — see document |
+| [`ATLAS_DECK.md`](ATLAS_DECK.md) | Drafted — pending approval | Mixed — see document |
+| [`BRAND_DECK.md`](BRAND_DECK.md) | Drafted — pending approval | Mixed — see document |
+| [`ENDOWMENT_DECK.md`](ENDOWMENT_DECK.md) | Drafted — pending approval | Mixed — see document |
+| [`DECK_STANDARD.md`](DECK_STANDARD.md) | Drafted — pending approval | Mixed — see document |
 
 ## What is true right now
 
-This directory has its governance scaffold and inherits the Charter. It contains
-**no substantive programme content yet**. Nothing here should be cited, presented
-externally, or relied upon as a programme position.
+9 of 9 deliverables are drafted. Every one is an **unapproved draft**, and
+none has been legally reviewed. They may be read and reviewed internally. None
+should be published externally or relied upon as a settled programme position
+until approved.
 
 Per Charter Article 3.5, the programme is currently **designed**, not recognised,
 funded, insured, audited or operational.

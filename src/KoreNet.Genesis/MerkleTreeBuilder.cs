@@ -202,17 +202,33 @@ public class MerkleTreeBuilder
     /// </summary>
     public static bool VerifyProof(MerkleProof proof)
     {
+        if (proof is null || proof.LeafIndex < 0 || !IsSha256Hash(proof.LeafHash) ||
+            !IsSha256Hash(proof.Root) || proof.Siblings is null || proof.Siblings.Count > 31)
+            return false;
+
         var currentHash = proof.LeafHash;
+        var currentIndex = proof.LeafIndex;
 
         foreach (var sibling in proof.Siblings)
         {
+            if (sibling is null || !IsSha256Hash(sibling.Hash) || sibling.IsLeft != (currentIndex % 2 != 0))
+                return false;
             currentHash = sibling.IsLeft
                 ? ComputeSha256Hash(sibling.Hash + currentHash)
                 : ComputeSha256Hash(currentHash + sibling.Hash);
+            currentIndex /= 2;
         }
 
-        return currentHash == proof.Root;
+        return currentIndex == 0 && string.Equals(currentHash, proof.Root, StringComparison.Ordinal);
     }
+
+    public static bool VerifyProof(MerkleProof proof, string expectedRoot) =>
+        IsSha256Hash(expectedRoot) && proof is not null &&
+        string.Equals(proof.Root, expectedRoot, StringComparison.Ordinal) && VerifyProof(proof);
+
+    private static bool IsSha256Hash(string? hash) =>
+        hash is { Length: 64 } && hash.All(character =>
+            character is >= '0' and <= '9' or >= 'a' and <= 'f' or >= 'A' and <= 'F');
 
     /// <summary>
     /// Resets the builder for reuse.

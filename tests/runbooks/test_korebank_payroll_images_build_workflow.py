@@ -1,5 +1,6 @@
 """Static governance tests for the KoreBank payroll build-only workflow."""
 
+import re
 from pathlib import Path
 
 import yaml
@@ -43,6 +44,16 @@ def test_workflow_builds_exactly_seven_approved_repositories() -> None:
     assert "--build-arg PORTAL_VARIANT=kcm1" in text
 
 
+def test_treasury_build_includes_shared_guard_in_bounded_context() -> None:
+    text = WORKFLOW.read_text(encoding="utf-8")
+    dockerfile = (ROOT / "services/treasury-dashboard/Dockerfile").read_text(encoding="utf-8")
+    assert "WORKDIR /app/services/treasury-dashboard" in dockerfile
+    assert "COPY services/treasury-dashboard/ ./" in dockerfile
+    assert "COPY services/shared/fabricated_write_guard.py /app/services/shared/" in dockerfile
+    assert 'cp services/shared/fabricated_write_guard.py "${treasury_context}/services/shared/"' in text
+    assert '--file "${treasury_context}/services/treasury-dashboard/Dockerfile" "${treasury_context}"' in text
+
+
 def test_receipt_contains_exact_rollout_keys_and_compiles() -> None:
     workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     step = next(
@@ -81,15 +92,22 @@ def test_executor_uses_async_dispatch_for_long_running_build() -> None:
 
 def test_executor_packages_script_within_runtime_layer_budget() -> None:
     dockerfile = EXECUTOR_DOCKERFILE.read_text(encoding="utf-8")
-    runtime = dockerfile.split("FROM node:20-alpine AS runtime", 1)[1]
+    stages = re.split(r"(?m)^FROM [^\n]+ AS ([\w-]+)\s*$", dockerfile)
+    stage_contents = dict(zip(stages[1::2], stages[2::2]))
+    runtime = stage_contents["runtime"]
     runtime_layers = [
         line
         for line in runtime.splitlines()
         if line.startswith(("RUN ", "COPY ", "ADD "))
     ]
 
-    assert (
+    script_copy = (
         "COPY Scripts/rb_korebank_payroll_images_build_001.py "
         "./Scripts/rb_korebank_payroll_images_build_001.py"
-    ) in runtime
+    )
+    assert any(
+        script_copy in content
+        and (stage == "runtime" or f"COPY --from={stage} /payload/ ./" in runtime)
+        for stage, content in stage_contents.items()
+    )
     assert len(runtime_layers) < 110

@@ -20,7 +20,7 @@
 |---|---|
 | Phase | Authoring in progress |
 | Governance files | Generated and current |
-| Substantive deliverables | 1 of 6 drafted |
+| Substantive deliverables | 6 of 6 drafted |
 | Charter compliance | Compliant — no contradictions |
 | Blockers | Programme-wide gaps E1–E6 open |
 
@@ -28,16 +28,16 @@
 
 | Deliverable | Status | Evidence classification |
 |---|---|---|
-| `EDUCATION_STRATEGY.md` | Not started | — |
-| `CURRICULUM_ALIGNMENT.md` | Not started | — |
-| `ACCREDITATION_POLICY.md` | Not started | — |
-| `SAFEGUARDING_POLICY.md` | Not started | — |
-| `LEARNER_DATA_POLICY.md` | Not started | — |
+| [`EDUCATION_STRATEGY.md`](EDUCATION_STRATEGY.md) | Drafted — pending approval | Mixed — see document |
+| [`CURRICULUM_ALIGNMENT.md`](CURRICULUM_ALIGNMENT.md) | Drafted — pending approval | Mixed — see document |
+| [`ACCREDITATION_POLICY.md`](ACCREDITATION_POLICY.md) | Drafted — pending approval | Mixed — see document |
+| [`SAFEGUARDING_POLICY.md`](SAFEGUARDING_POLICY.md) | Drafted — pending approval | Mixed — see document |
+| [`LEARNER_DATA_POLICY.md`](LEARNER_DATA_POLICY.md) | Drafted — pending approval | Mixed — see document |
 | [`OUTCOME_FRAMEWORK.md`](OUTCOME_FRAMEWORK.md) | Drafted — pending approval | Mixed — see document |
 
 ## What is true right now
 
-1 of 6 deliverables are drafted. Every one is an **unapproved draft**, and
+6 of 6 deliverables are drafted. Every one is an **unapproved draft**, and
 none has been legally reviewed. They may be read and reviewed internally. None
 should be published externally or relied upon as a settled programme position
 until approved.

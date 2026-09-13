@@ -1,0 +1,936 @@
+{
+  "schemaVersion": "1.0.0",
+  "scope": "Sentinel and KRPT .NET projects tracked in git",
+  "clusterSnapshotProvided": true,
+  "summary": {
+    "projectCount": 45,
+    "classificationCounts": {
+      "EXISTING-COMPLETE": 1,
+      "EXISTING-DUPLICATE": 9,
+      "EXISTING-PARTIAL": 35
+    },
+    "classificationCountsNote": "EXISTING-BROKEN fell 2 -> 0 after the dangling Sentinel.Core references in Sentinel/Desktop and Sentinel/Web were repaired. Project count fell 47 -> 46 when the nested Sentinel/Core/Sentinel.Core child was retired (0 inbound references, 0 unique types, 865 fully-qualified collisions with its parent), then 46 -> 45 when the lowercase sentinel/ case-twin index entries were retired (0 unique paths; the 26 apparent differences were line endings only). See SENTINEL_CORE_CHILD_RETIREMENT.json and SENTINEL_CASE_TWIN_RETIREMENT.json. Build not re-verified: no .NET 10 SDK on this host.",
+    "inSolutionCount": 1,
+    "notInSolutionCount": 46,
+    "duplicateProjectGroups": {
+      "KoreNet.Sentinel.Worker": [
+        "Sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj"
+      ],
+      "Sentinel.Core": [
+        "KoreEcoSystem/repos/Sentinel/src/Sentinel.Core/Sentinel.Core.csproj",
+        "Sentinel.Core/Sentinel.Core.csproj",
+        "Sentinel/Core/Sentinel.Core.csproj"
+      ],
+      "SentinelDesktop": [
+        "Sentinel/Desktop/SentinelDesktop.csproj",
+        "SentinelDesktop/SentinelDesktop.csproj"
+      ],
+      "SentinelWebApi": [
+        "Sentinel/API/SentinelWebApi.csproj",
+        "SentinelWebApi/SentinelWebApi.csproj"
+      ],
+      "SentinelWebApp": [
+        "Sentinel/Web/SentinelWebApp.csproj",
+        "SentinelWebApp/SentinelWebApp.csproj"
+      ]
+    },
+    "liveWorkloadCount": 60,
+    "liveWorkloadsOnPlaceholderTag": [
+      "default/koresentinel -> korenetsacr.azurecr.io/koresentinel:7.7.7",
+      "default/omniview-krpt-listener -> korenetsacr.azurecr.io/omniview-krpt-listener:7.7.7",
+      "default/sentinel -> korenetsacr.azurecr.io/korenet/sentinel:7.7.7",
+      "default/sentinel-inbound-worker -> korenetsacr.azurecr.io/korenet/sentinel-inbound-worker:7.7.7",
+      "default/sentinel-ledger-finality -> korenetsacr.azurecr.io/sentinel-ledger-finality:7.7.7",
+      "kip-sentinel/sentinel -> korenetsacr.azurecr.io/korenet/sentinel:7.7.7",
+      "korenet/korenet-akskoreneet-sentinel -> korenetsacr.azurecr.io/korenet/sentinel:77.7.7",
+      "korenet/korenet-akskoreneet-sentinel-enforce -> korenetsacr.azurecr.io/sentinel-enforce:77.7.7",
+      "korenet/korenet-akskoreneet-sentinel-worker -> korenetsacr.azurecr.io/korenet/sentinel-worker:77.7.7",
+      "korenet/sentinel-inbound-worker -> korenetsacr.azurecr.io/sentinel-inbound-worker:7.7.7",
+      "korenet/sentinel-krpt-api -> korenetsacr.azurecr.io/sentinel-krpt-api:77.7.7",
+      "korenet/sentinel-ledger-finality -> korenetsacr.azurecr.io/sentinel-ledger-finality:7.7.7",
+      "korenet/sentinel-persona-sentinel-persona -> korenetsacr.azurecr.io/sentinel-persona:7.7.7",
+      "korenetprod/korenet-sentinel -> korenetsacr.azurecr.io/sentinel:7.7.7",
+      "korenetprod/korenet-sentinel-forceclear-engine -> korenetsacr.azurecr.io/korenet/sentinel-forceclear-engine:7.7.7",
+      "korenetprod/korenet-sentinel-forceclear-service -> korenetsacr.azurecr.io/korenet/sentinel-forceclear-service:7.7.7",
+      "korenetprod/korenet-sentinel-inbound-worker -> korenetsacr.azurecr.io/sentinel-inbound-worker:7.7.7",
+      "korenetprod/korenet-sentinel-ledger-finality -> korenetsacr.azurecr.io/sentinel-ledger-finality:7.7.7",
+      "korenetprod/korenet-sentinel-persona -> korenetsacr.azurecr.io/sentinel-persona:7.7.7",
+      "korenetprod/korenet-sentinel-worker -> korenetsacr.azurecr.io/korenet/sentinel-worker:7.7.7",
+      "korenetprod/sentinel-chat -> korenetsacr.azurecr.io/sentinel-chat:7.7.7",
+      "korenetprod/sentinel-krpt-api -> korenetsacr.azurecr.io/sentinel-krpt-api:7.7.7",
+      "korenetprod/sentinel-live-monitor -> korenetsacr.azurecr.io/sentinel-live-monitor:7.7.7",
+      "korenetprod/sentinel-omniview -> korenetsacr.azurecr.io/sentinel-omniview:7.7.7",
+      "korenetprod/sentinelcli -> korenetsacr.azurecr.io/sentinelcli:7.7.7"
+    ],
+    "workloadNamesInMultipleNamespaces": {
+      "cqo-krpt-retention": [
+        "default",
+        "korenet",
+        "korenetprod"
+      ],
+      "korenet-sentinel": [
+        "default",
+        "korenetprod"
+      ],
+      "korenet-sentinel-enforce": [
+        "default",
+        "korenetprod"
+      ],
+      "korenet-sentinel-persona": [
+        "default",
+        "korenetprod"
+      ],
+      "sentinel": [
+        "default",
+        "kip-sentinel",
+        "korenet"
+      ],
+      "sentinel-chat": [
+        "default",
+        "korenet",
+        "korenetprod"
+      ],
+      "sentinel-dashboard": [
+        "default",
+        "korenet"
+      ],
+      "sentinel-forceclear-engine": [
+        "default",
+        "sentinel"
+      ],
+      "sentinel-forceclear-service": [
+        "default",
+        "sentinel"
+      ],
+      "sentinel-inbound-worker": [
+        "default",
+        "korenet"
+      ],
+      "sentinel-krpt-api": [
+        "default",
+        "korenet",
+        "korenetprod"
+      ],
+      "sentinel-ledger-finality": [
+        "default",
+        "korenet"
+      ],
+      "sentinel-live-monitor": [
+        "default",
+        "korenet",
+        "korenetprod"
+      ],
+      "sentinel-omniview": [
+        "default",
+        "korenet",
+        "korenetprod"
+      ],
+      "sentinelcli": [
+        "default",
+        "korenet",
+        "korenetprod"
+      ]
+    }
+  },
+  "modules": [
+    {
+      "projectPath": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Api/Sentinel.Api.csproj",
+      "projectName": "Sentinel.Api",
+      "assemblyName": "Sentinel.Api",
+      "isTestProject": false,
+      "sourceFileCount": 1,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": [
+        {
+          "namespace": "default",
+          "name": "sentinel-api",
+          "image": "korenetsacr.azurecr.io/korenet/sentinel/api:77.7.31",
+          "ready": "2/2",
+          "imageIsPlaceholderTag": false
+        }
+      ]
+    },
+    {
+      "projectPath": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Core/Sentinel.Core.csproj",
+      "projectName": "Sentinel.Core",
+      "assemblyName": "Sentinel.Core",
+      "isTestProject": false,
+      "sourceFileCount": 2,
+      "projectReferenceCount": 0,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [
+        "Sentinel.Core/Sentinel.Core.csproj",
+        "Sentinel/Core/Sentinel.Core.csproj"
+      ],
+      "classification": "EXISTING-DUPLICATE",
+      "classificationBasis": "duplicate project stem present elsewhere in the repository",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Infrastructure/Sentinel.Infrastructure.csproj",
+      "projectName": "Sentinel.Infrastructure",
+      "assemblyName": "Sentinel.Infrastructure",
+      "isTestProject": false,
+      "sourceFileCount": 1,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Service/Sentinel.Service.csproj",
+      "projectName": "Sentinel.Service",
+      "assemblyName": "Sentinel.Service",
+      "isTestProject": false,
+      "sourceFileCount": 1,
+      "projectReferenceCount": 2,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "KoreEcoSystem/repos/Sentinel/tests/Sentinel.IntegrationTests/Sentinel.IntegrationTests.csproj",
+      "projectName": "Sentinel.IntegrationTests",
+      "assemblyName": "Sentinel.IntegrationTests",
+      "isTestProject": false,
+      "sourceFileCount": 1,
+      "projectReferenceCount": 2,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "KoreEcoSystem/repos/Sentinel/tests/Sentinel.UnitTests/Sentinel.UnitTests.csproj",
+      "projectName": "Sentinel.UnitTests",
+      "assemblyName": "Sentinel.UnitTests",
+      "isTestProject": false,
+      "sourceFileCount": 1,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "KoreNet.Sentinel.Contracts/KoreNet.Sentinel.Contracts.csproj",
+      "projectName": "KoreNet.Sentinel.Contracts",
+      "assemblyName": "KoreNet.Sentinel.Contracts",
+      "isTestProject": false,
+      "sourceFileCount": 20,
+      "projectReferenceCount": 0,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "OmniView/OmniView.KrptListener/OmniView.KrptListener.csproj",
+      "projectName": "OmniView.KrptListener",
+      "assemblyName": "OmniView.KrptListener",
+      "isTestProject": false,
+      "sourceFileCount": 3,
+      "projectReferenceCount": 3,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "Sentinel.Core.Client/Sentinel.Core.Client.csproj",
+      "projectName": "Sentinel.Core.Client",
+      "assemblyName": "Sentinel.Core.Client",
+      "isTestProject": false,
+      "sourceFileCount": 3,
+      "projectReferenceCount": 0,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "Sentinel.Core/Sentinel.Core.csproj",
+      "projectName": "Sentinel.Core",
+      "assemblyName": "Sentinel.Core",
+      "isTestProject": false,
+      "sourceFileCount": 85,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [
+        "KoreEcoSystem/repos/Sentinel/src/Sentinel.Core/Sentinel.Core.csproj",
+        "Sentinel/Core/Sentinel.Core.csproj"
+      ],
+      "classification": "EXISTING-DUPLICATE",
+      "classificationBasis": "duplicate project stem present elsewhere in the repository",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "Sentinel.DatabaseRotation.Tests/Sentinel.DatabaseRotation.Tests.csproj",
+      "projectName": "Sentinel.DatabaseRotation.Tests",
+      "assemblyName": "Sentinel.DatabaseRotation.Tests",
+      "isTestProject": true,
+      "sourceFileCount": 1,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj",
+      "projectName": "Sentinel.Escalation.Module",
+      "assemblyName": "Sentinel.Escalation.Module",
+      "isTestProject": false,
+      "sourceFileCount": 33,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "Sentinel.Escalation.Tests/Sentinel.Escalation.Tests.csproj",
+      "projectName": "Sentinel.Escalation.Tests",
+      "assemblyName": "Sentinel.Escalation.Tests",
+      "isTestProject": true,
+      "sourceFileCount": 3,
+      "projectReferenceCount": 2,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "Sentinel.FailClosed.Tests/Sentinel.FailClosed.Tests.csproj",
+      "projectName": "Sentinel.FailClosed.Tests",
+      "assemblyName": "Sentinel.FailClosed.Tests",
+      "isTestProject": true,
+      "sourceFileCount": 2,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "Sentinel.ForceClear.Engine/Sentinel.ForceClear.Engine.csproj",
+      "projectName": "Sentinel.ForceClear.Engine",
+      "assemblyName": "Sentinel.ForceClear.Engine",
+      "isTestProject": false,
+      "sourceFileCount": 2,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": [
+        {
+          "namespace": "default",
+          "name": "sentinel-forceclear-engine",
+          "image": "korenetsacr.azurecr.io/korenet/sentinel-forceclear-engine:20260509-live2",
+          "ready": "1/1",
+          "imageIsPlaceholderTag": false
+        },
+        {
+          "namespace": "sentinel",
+          "name": "sentinel-forceclear-engine",
+          "image": "korenetsacr.azurecr.io/korenet/sentinel-forceclear-engine:20260429-live1",
+          "ready": "1/1",
+          "imageIsPlaceholderTag": false
+        }
+      ]
+    },
+    {
+      "projectPath": "Sentinel.ForceClear.Service/Sentinel.ForceClear.Service.csproj",
+      "projectName": "Sentinel.ForceClear.Service",
+      "assemblyName": "Sentinel.ForceClear.Service",
+      "isTestProject": false,
+      "sourceFileCount": 1,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": [
+        {
+          "namespace": "default",
+          "name": "sentinel-forceclear-service",
+          "image": "korenetsacr.azurecr.io/korenet/sentinel-forceclear-service:20260509-live2",
+          "ready": "1/1",
+          "imageIsPlaceholderTag": false
+        },
+        {
+          "namespace": "sentinel",
+          "name": "sentinel-forceclear-service",
+          "image": "korenetsacr.azurecr.io/korenet/sentinel-forceclear-service:20260429-live1",
+          "ready": "1/1",
+          "imageIsPlaceholderTag": false
+        }
+      ]
+    },
+    {
+      "projectPath": "Sentinel.ForceClear.Smoke/Sentinel.ForceClear.Smoke.csproj",
+      "projectName": "Sentinel.ForceClear.Smoke",
+      "assemblyName": "sentinel-smoke",
+      "isTestProject": true,
+      "sourceFileCount": 1,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "Sentinel.ForceClear.Tests/Sentinel.ForceClear.Tests.csproj",
+      "projectName": "Sentinel.ForceClear.Tests",
+      "assemblyName": "Sentinel.ForceClear.Tests",
+      "isTestProject": true,
+      "sourceFileCount": 4,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "Sentinel.ForceClear/Sentinel.ForceClear.csproj",
+      "projectName": "Sentinel.ForceClear",
+      "assemblyName": "Sentinel.ForceClear",
+      "isTestProject": false,
+      "sourceFileCount": 13,
+      "projectReferenceCount": 0,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "Sentinel.Inbound.Module/Sentinel.Inbound.Module.csproj",
+      "projectName": "Sentinel.Inbound.Module",
+      "assemblyName": "Sentinel.Inbound.Module",
+      "isTestProject": false,
+      "sourceFileCount": 32,
+      "projectReferenceCount": 2,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "Sentinel.Inbound.Worker/Sentinel.Inbound.Worker.csproj",
+      "projectName": "Sentinel.Inbound.Worker",
+      "assemblyName": "Sentinel.Inbound.Worker",
+      "isTestProject": false,
+      "sourceFileCount": 4,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": [
+        {
+          "namespace": "default",
+          "name": "sentinel-inbound-worker",
+          "image": "korenetsacr.azurecr.io/korenet/sentinel-inbound-worker:7.7.7",
+          "ready": "1/1",
+          "imageIsPlaceholderTag": true
+        },
+        {
+          "namespace": "korenet",
+          "name": "sentinel-inbound-worker",
+          "image": "korenetsacr.azurecr.io/sentinel-inbound-worker:7.7.7",
+          "ready": "2/2",
+          "imageIsPlaceholderTag": true
+        }
+      ]
+    },
+    {
+      "projectPath": "Sentinel.LedgerFinality.Tests/Sentinel.LedgerFinality.Tests.csproj",
+      "projectName": "Sentinel.LedgerFinality.Tests",
+      "assemblyName": "Sentinel.LedgerFinality.Tests",
+      "isTestProject": true,
+      "sourceFileCount": 11,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "Sentinel.LedgerFinality/Sentinel.LedgerFinality.csproj",
+      "projectName": "Sentinel.LedgerFinality",
+      "assemblyName": "Sentinel.LedgerFinality",
+      "isTestProject": false,
+      "sourceFileCount": 40,
+      "projectReferenceCount": 3,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "Sentinel.Module.Tests/Sentinel.Module.Tests.csproj",
+      "projectName": "Sentinel.Module.Tests",
+      "assemblyName": "Sentinel.Module.Tests",
+      "isTestProject": true,
+      "sourceFileCount": 3,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "Sentinel.Module/Sentinel.Module.csproj",
+      "projectName": "Sentinel.Module",
+      "assemblyName": "Sentinel.Module",
+      "isTestProject": false,
+      "sourceFileCount": 56,
+      "projectReferenceCount": 3,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": [
+        {
+          "namespace": "default",
+          "name": "sentinel-module",
+          "image": "korenetsacr.azurecr.io/sentinel-module:77.7.38",
+          "ready": "1/1",
+          "imageIsPlaceholderTag": false
+        }
+      ]
+    },
+    {
+      "projectPath": "Sentinel.Persona.Module/Sentinel.Persona.Module.csproj",
+      "projectName": "Sentinel.Persona.Module",
+      "assemblyName": "Sentinel.Persona.Module",
+      "isTestProject": false,
+      "sourceFileCount": 5,
+      "projectReferenceCount": 2,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "Sentinel/API/SentinelWebApi.csproj",
+      "projectName": "SentinelWebApi",
+      "assemblyName": "SentinelWebApi",
+      "isTestProject": false,
+      "sourceFileCount": 74,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [
+        "SentinelWebApi/SentinelWebApi.csproj"
+      ],
+      "classification": "EXISTING-DUPLICATE",
+      "classificationBasis": "duplicate project stem present elsewhere in the repository",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "Sentinel/Core/Sentinel.Core.csproj",
+      "projectName": "Sentinel.Core",
+      "assemblyName": "Sentinel.Core",
+      "isTestProject": false,
+      "sourceFileCount": 276,
+      "projectReferenceCount": 0,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [
+        "KoreEcoSystem/repos/Sentinel/src/Sentinel.Core/Sentinel.Core.csproj",
+        "Sentinel.Core/Sentinel.Core.csproj"
+      ],
+      "classification": "EXISTING-DUPLICATE",
+      "classificationBasis": "duplicate project stem present elsewhere in the repository",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "Sentinel/Desktop/SentinelDesktop.csproj",
+      "projectName": "SentinelDesktop",
+      "assemblyName": "SentinelDesktop",
+      "isTestProject": false,
+      "sourceFileCount": 6,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [
+        "SentinelDesktop/SentinelDesktop.csproj"
+      ],
+      "classification": "EXISTING-DUPLICATE",
+      "classificationBasis": "was EXISTING-BROKEN; dangling ProjectReference repaired to ..\\Core\\Sentinel.Core.csproj. Remains a duplicate of SentinelDesktop/.",
+      "liveWorkloads": null,
+      "missingProjectReferences": [],
+      "repair": {
+        "previousReference": "Sentinel/Sentinel.Core/Sentinel.Core.csproj",
+        "repairedReference": "Sentinel/Core/Sentinel.Core.csproj",
+        "hadContainerBuildPath": false,
+        "wasGenuinelyUnbuildable": true,
+        "buildVerification": "UNKNOWN",
+        "buildVerificationBasis": "no .NET 10 SDK on this host; global.json pins 10.0.100, installed: 6.0.428, 8.0.424. Verified by path resolution only."
+      }
+    },
+    {
+      "projectPath": "Sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj",
+      "projectName": "KoreNet.Sentinel.Worker",
+      "assemblyName": "KoreNet.Sentinel.Worker",
+      "isTestProject": false,
+      "sourceFileCount": 51,
+      "projectReferenceCount": 0,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "sole remaining copy after the lowercase sentinel/ case-twin was retired",
+      "liveWorkloads": [
+        {
+          "namespace": "korenetprod",
+          "name": "korenet-sentinel-worker",
+          "image": "korenetsacr.azurecr.io/korenet/sentinel-worker:7.7.7",
+          "ready": "/",
+          "imageIsPlaceholderTag": true
+        }
+      ]
+    },
+    {
+      "projectPath": "Sentinel/Web/SentinelWebApp.csproj",
+      "projectName": "SentinelWebApp",
+      "assemblyName": "SentinelWebApp",
+      "isTestProject": false,
+      "sourceFileCount": 2,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [
+        "SentinelWebApp/SentinelWebApp.csproj"
+      ],
+      "classification": "EXISTING-DUPLICATE",
+      "classificationBasis": "initially misclassified EXISTING-BROKEN; the reference resolved inside its container because Sentinel/Web/Dockerfile renamed Core/ to Sentinel.Core/ on COPY. Broken for local/solution builds only.",
+      "liveWorkloads": null,
+      "missingProjectReferences": [],
+      "repair": {
+        "previousReference": "Sentinel/Sentinel.Core/Sentinel.Core.csproj",
+        "repairedReference": "Sentinel/Core/Sentinel.Core.csproj",
+        "hadContainerBuildPath": true,
+        "wasGenuinelyUnbuildable": false,
+        "dockerfileAligned": "Sentinel/Web/Dockerfile COPY destinations changed from Sentinel.Core/ to Core/ to match the working Sentinel/API/Dockerfile convention",
+        "buildVerification": "UNKNOWN",
+        "buildVerificationBasis": "no .NET 10 SDK on this host; global.json pins 10.0.100, installed: 6.0.428, 8.0.424. Verified by path resolution and parity with Sentinel/API.",
+        "openRisk": "Blazor WASM project links the server-side Sentinel.Core (EF Core, Npgsql, Nethereum, itext7). A WASM-safe Sentinel.Core.Client exists and is used by the SentinelWebApp/ twin. Repointing is owner-gated."
+      }
+    },
+    {
+      "projectPath": "SentinelCLI/SentinelCLI.csproj",
+      "projectName": "SentinelCLI",
+      "assemblyName": "sentinel",
+      "isTestProject": false,
+      "sourceFileCount": 1,
+      "projectReferenceCount": 0,
+      "inSolution": true,
+      "buildGatedByCI": true,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-COMPLETE",
+      "classificationBasis": "present in KoreNet.Solution.sln",
+      "liveWorkloads": [
+        {
+          "namespace": "default",
+          "name": "sentinelcli",
+          "image": "korenetsacr.azurecr.io/sentinelcli:20260609-go2",
+          "ready": "1/1",
+          "imageIsPlaceholderTag": false
+        },
+        {
+          "namespace": "korenet",
+          "name": "sentinelcli",
+          "image": "korenetsacr.azurecr.io/korenet-api:20260429-live1",
+          "ready": "1/1",
+          "imageIsPlaceholderTag": false
+        },
+        {
+          "namespace": "korenetprod",
+          "name": "sentinelcli",
+          "image": "korenetsacr.azurecr.io/sentinelcli:7.7.7",
+          "ready": "/",
+          "imageIsPlaceholderTag": true
+        }
+      ]
+    },
+    {
+      "projectPath": "SentinelDesktop/SentinelDesktop.csproj",
+      "projectName": "SentinelDesktop",
+      "assemblyName": "SentinelDesktop",
+      "isTestProject": false,
+      "sourceFileCount": 6,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [
+        "Sentinel/Desktop/SentinelDesktop.csproj"
+      ],
+      "classification": "EXISTING-DUPLICATE",
+      "classificationBasis": "duplicate project stem present elsewhere in the repository",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "SentinelLiveMonitor.Module/SentinelLiveMonitor.Module.csproj",
+      "projectName": "SentinelLiveMonitor.Module",
+      "assemblyName": "SentinelLiveMonitor.Module",
+      "isTestProject": false,
+      "sourceFileCount": 1,
+      "projectReferenceCount": 3,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "SentinelMobileApp/SentinelMobileApp.csproj",
+      "projectName": "SentinelMobileApp",
+      "assemblyName": "SentinelMobileApp",
+      "isTestProject": false,
+      "sourceFileCount": 41,
+      "projectReferenceCount": 0,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "SentinelWebApi/SentinelWebApi.csproj",
+      "projectName": "SentinelWebApi",
+      "assemblyName": "SentinelWebApi",
+      "isTestProject": false,
+      "sourceFileCount": 47,
+      "projectReferenceCount": 2,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [
+        "Sentinel/API/SentinelWebApi.csproj"
+      ],
+      "classification": "EXISTING-DUPLICATE",
+      "classificationBasis": "duplicate project stem present elsewhere in the repository",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "SentinelWebApp/SentinelWebApp.csproj",
+      "projectName": "SentinelWebApp",
+      "assemblyName": "SentinelWebApp",
+      "isTestProject": false,
+      "sourceFileCount": 3,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [
+        "Sentinel/Web/SentinelWebApp.csproj"
+      ],
+      "classification": "EXISTING-DUPLICATE",
+      "classificationBasis": "duplicate project stem present elsewhere in the repository",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "services/omniview/src/OmniView.Krpt/OmniView.Krpt.csproj",
+      "projectName": "OmniView.Krpt",
+      "assemblyName": "OmniView.Krpt",
+      "isTestProject": false,
+      "sourceFileCount": 20,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Sentinel.Krpt.Api.csproj",
+      "projectName": "Sentinel.Krpt.Api",
+      "assemblyName": "Sentinel.Krpt.Api",
+      "isTestProject": false,
+      "sourceFileCount": 13,
+      "projectReferenceCount": 0,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": [
+        {
+          "namespace": "default",
+          "name": "sentinel-krpt-api",
+          "image": "korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3",
+          "ready": "5/5",
+          "imageIsPlaceholderTag": false
+        },
+        {
+          "namespace": "korenet",
+          "name": "sentinel-krpt-api",
+          "image": "korenetsacr.azurecr.io/sentinel-krpt-api:77.7.7",
+          "ready": "2/2",
+          "imageIsPlaceholderTag": true
+        },
+        {
+          "namespace": "korenetprod",
+          "name": "sentinel-krpt-api",
+          "image": "korenetsacr.azurecr.io/sentinel-krpt-api:7.7.7",
+          "ready": "/",
+          "imageIsPlaceholderTag": true
+        }
+      ]
+    },
+    {
+      "projectPath": "services/sentinel-krpt-api/tests/Sentinel.Krpt.Api.Tests/Sentinel.Krpt.Api.Tests.csproj",
+      "projectName": "Sentinel.Krpt.Api.Tests",
+      "assemblyName": "Sentinel.Krpt.Api.Tests",
+      "isTestProject": true,
+      "sourceFileCount": 1,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "services/sentinel-omniview/src/Sentinel.OmniView.Console/Sentinel.OmniView.Console.csproj",
+      "projectName": "Sentinel.OmniView.Console",
+      "assemblyName": "Sentinel.OmniView.Console",
+      "isTestProject": false,
+      "sourceFileCount": 17,
+      "projectReferenceCount": 0,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "src/KoreNet.Sentinel/KoreNet.Sentinel.csproj",
+      "projectName": "KoreNet.Sentinel",
+      "assemblyName": "KoreNet.Sentinel",
+      "isTestProject": false,
+      "sourceFileCount": 11,
+      "projectReferenceCount": 3,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": [
+        {
+          "namespace": "default",
+          "name": "korenet-sentinel",
+          "image": "korenetsacr.azurecr.io/korenet/sentinel/api:77.7.31",
+          "ready": "1/1",
+          "imageIsPlaceholderTag": false
+        },
+        {
+          "namespace": "korenetprod",
+          "name": "korenet-sentinel",
+          "image": "korenetsacr.azurecr.io/sentinel:7.7.7",
+          "ready": "/",
+          "imageIsPlaceholderTag": true
+        }
+      ]
+    },
+    {
+      "projectPath": "src/KoreNet.SentinelEnforce/KoreNet.SentinelEnforce.csproj",
+      "projectName": "KoreNet.SentinelEnforce",
+      "assemblyName": "KoreNet.SentinelEnforce",
+      "isTestProject": false,
+      "sourceFileCount": 1,
+      "projectReferenceCount": 4,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "src/modules/KoreNet.Sentinel.SA/KoreNet.Sentinel.SA.Core/KoreNet.Sentinel.SA.Core.csproj",
+      "projectName": "KoreNet.Sentinel.SA.Core",
+      "assemblyName": "KoreNet.Sentinel.SA.Core",
+      "isTestProject": false,
+      "sourceFileCount": 3,
+      "projectReferenceCount": 0,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    },
+    {
+      "projectPath": "src/modules/KoreNet.Sentinel.SA/KoreNet.Sentinel.SA.Host/KoreNet.Sentinel.SA.Host.csproj",
+      "projectName": "KoreNet.Sentinel.SA.Host",
+      "assemblyName": "KoreNet.Sentinel.SA.Host",
+      "isTestProject": false,
+      "sourceFileCount": 2,
+      "projectReferenceCount": 1,
+      "inSolution": false,
+      "buildGatedByCI": false,
+      "duplicateProjectPaths": [],
+      "classification": "EXISTING-PARTIAL",
+      "classificationBasis": "absent from KoreNet.Solution.sln: not compiled or tested by the solution build",
+      "liveWorkloads": null
+    }
+  ]
+}

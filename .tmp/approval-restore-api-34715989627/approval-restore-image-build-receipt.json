@@ -1,0 +1,15 @@
+{
+  "eventType": "approval.restore.image.built",
+  "runbookId": "RB-APPROVAL-RESTORE-IMAGE-BUILD-001",
+  "correlationId": "faee52a1-d31d-4309-8513-cb147826e319",
+  "causationId": "faee52a1-d31d-4309-8513-cb147826e319",
+  "timestampUtc": "2026-09-12T20:29:33.819984+00:00",
+  "sourceSha": "f24194d218b21e6ce379511e10ccb47b2bcacd5d",
+  "dockerfile": "KoreNet.API/Dockerfile",
+  "hostProject": "KoreNet.API/KoreNet.API.csproj",
+  "movesMoney": false,
+  "deploymentPerformed": false,
+  "images": {
+    "approvalRestoreApi": "korenetsacr.azurecr.io/korenet/approval-restore-api@sha256:2f2d4327ead7bd7bffd313ae5cb1ae07fc203d4b62bcd941a4c0e0c9a64ee435"
+  }
+}

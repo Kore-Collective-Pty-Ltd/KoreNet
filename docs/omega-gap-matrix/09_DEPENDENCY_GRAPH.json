@@ -1,0 +1,989 @@
+{
+  "generated": "2026-09-07T01:58:39Z",
+  "note": "Two graphs. remediation: gap -> gap ordering constraints. family: families that share at least one component and therefore cannot be changed independently.",
+  "remediationEdges": [
+    {
+      "from": "G-P0-003",
+      "to": "G-P0-004",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P0-007",
+      "to": "G-P0-006",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P0-007",
+      "to": "G-P0-008",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P0-011",
+      "to": "G-P0-015",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P0-009",
+      "to": "G-P1-001",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P0-003",
+      "to": "G-P1-003",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P1-003",
+      "to": "G-P1-006",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P1-006",
+      "to": "G-P1-007",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P0-007",
+      "to": "G-P1-008",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P0-009",
+      "to": "G-P1-009",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P0-011",
+      "to": "G-P1-010",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P0-003",
+      "to": "G-P1-013",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P0-009",
+      "to": "G-P1-015",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P0-012",
+      "to": "G-P1-017",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P0-009",
+      "to": "G-P2-001",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P0-021",
+      "to": "G-P2-007",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P1-011",
+      "to": "G-P2-008",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P0-009",
+      "to": "G-P2-010",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    },
+    {
+      "from": "G-P0-017",
+      "to": "G-P3-001",
+      "type": "BLOCKS",
+      "layer": "remediation"
+    }
+  ],
+  "familyEdges": [
+    {
+      "from": "F02",
+      "to": "F90",
+      "type": "SHARED_COMPONENT",
+      "weight": 8,
+      "layer": "family"
+    },
+    {
+      "from": "F64",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 5,
+      "layer": "family"
+    },
+    {
+      "from": "F02",
+      "to": "F91",
+      "type": "SHARED_COMPONENT",
+      "weight": 4,
+      "layer": "family"
+    },
+    {
+      "from": "F07",
+      "to": "F50",
+      "type": "SHARED_COMPONENT",
+      "weight": 4,
+      "layer": "family"
+    },
+    {
+      "from": "F20",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 4,
+      "layer": "family"
+    },
+    {
+      "from": "F06",
+      "to": "F56",
+      "type": "SHARED_COMPONENT",
+      "weight": 3,
+      "layer": "family"
+    },
+    {
+      "from": "F38",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 3,
+      "layer": "family"
+    },
+    {
+      "from": "F51",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 3,
+      "layer": "family"
+    },
+    {
+      "from": "F60",
+      "to": "F62",
+      "type": "SHARED_COMPONENT",
+      "weight": 3,
+      "layer": "family"
+    },
+    {
+      "from": "F60",
+      "to": "F65",
+      "type": "SHARED_COMPONENT",
+      "weight": 3,
+      "layer": "family"
+    },
+    {
+      "from": "F72",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 3,
+      "layer": "family"
+    },
+    {
+      "from": "F72",
+      "to": "F84",
+      "type": "SHARED_COMPONENT",
+      "weight": 3,
+      "layer": "family"
+    },
+    {
+      "from": "F89",
+      "to": "F99",
+      "type": "SHARED_COMPONENT",
+      "weight": 3,
+      "layer": "family"
+    },
+    {
+      "from": "F89",
+      "to": "F91",
+      "type": "SHARED_COMPONENT",
+      "weight": 3,
+      "layer": "family"
+    },
+    {
+      "from": "F89",
+      "to": "F92",
+      "type": "SHARED_COMPONENT",
+      "weight": 3,
+      "layer": "family"
+    },
+    {
+      "from": "F01",
+      "to": "F52",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F89",
+      "to": "F90",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F65",
+      "to": "F91",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F04",
+      "to": "F59",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F04",
+      "to": "F64",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F59",
+      "to": "F64",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F06",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F10",
+      "to": "F60",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F12",
+      "to": "F94",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F13",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F14",
+      "to": "F61",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F20",
+      "to": "F90",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F20",
+      "to": "F55",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F38",
+      "to": "F94",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F44",
+      "to": "F50",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F44",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F55",
+      "to": "F90",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F55",
+      "to": "F91",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F90",
+      "to": "F91",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F55",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F59",
+      "to": "F94",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F59",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F64",
+      "to": "F96",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F89",
+      "to": "F96",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F70",
+      "to": "F74",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F72",
+      "to": "F94",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F89",
+      "to": "F95",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F100",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F89",
+      "to": "F93",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F01",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F02",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F02",
+      "to": "F13",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F13",
+      "to": "F90",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F02",
+      "to": "F65",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F02",
+      "to": "F96",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F03",
+      "to": "F90",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F03",
+      "to": "F64",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F03",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F04",
+      "to": "F94",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F04",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F05",
+      "to": "F55",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F05",
+      "to": "F65",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F05",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F05",
+      "to": "F94",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F56",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F07",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F50",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F10",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F11",
+      "to": "F82",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F11",
+      "to": "F74",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F12",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F13",
+      "to": "F94",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F18",
+      "to": "F74",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F18",
+      "to": "F82",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F18",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F20",
+      "to": "F96",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F20",
+      "to": "F94",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F20",
+      "to": "F21",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F21",
+      "to": "F90",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F20",
+      "to": "F76",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F20",
+      "to": "F91",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F26",
+      "to": "F64",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F47",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F51",
+      "to": "F84",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F52",
+      "to": "F65",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F52",
+      "to": "F59",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F52",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F55",
+      "to": "F59",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F55",
+      "to": "F94",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F58",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F58",
+      "to": "F94",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F59",
+      "to": "F87",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F59",
+      "to": "F85",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F60",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F60",
+      "to": "F64",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F62",
+      "to": "F94",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F63",
+      "to": "F64",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F64",
+      "to": "F69",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F64",
+      "to": "F98",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F89",
+      "to": "F98",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F64",
+      "to": "F94",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F64",
+      "to": "F84",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F65",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F89",
+      "to": "F94",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F74",
+      "to": "F84",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F76",
+      "to": "F77",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F76",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F79",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F82",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F83",
+      "to": "F90",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F83",
+      "to": "F94",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F84",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F87",
+      "to": "F94",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F100",
+      "to": "F87",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F87",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F90",
+      "to": "F96",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F94",
+      "to": "F95",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    }
+  ],
+  "criticalPath": [
+    "G-P0-003",
+    "G-P0-004",
+    "G-P0-014",
+    "G-P0-016",
+    "G-P0-017",
+    "G-P0-018",
+    "G-P1-016",
+    "G-P0-001",
+    "G-P0-002",
+    "G-P0-011",
+    "G-P0-012",
+    "G-P0-013",
+    "G-P0-015",
+    "G-P0-020",
+    "G-P1-017",
+    "G-P0-005",
+    "G-P0-006",
+    "G-P0-007",
+    "G-P0-008",
+    "G-P0-009",
+    "G-P1-001",
+    "G-P0-010",
+    "G-P1-008",
+    "G-P1-010",
+    "G-P1-013",
+    "G-P1-002",
+    "G-P1-003",
+    "G-P1-006",
+    "G-P1-007",
+    "G-P1-009",
+    "G-P1-011",
+    "G-P1-012",
+    "G-P1-014",
+    "G-P0-021",
+    "G-P0-022",
+    "G-P1-004",
+    "G-P1-005",
+    "G-P1-015"
+  ],
+  "singlePointsOfFailure": [
+    {
+      "node": "korenet-api",
+      "why": "hosts the PNR module, the fleet governance endpoints and the majority of financial controllers"
+    },
+    {
+      "node": "koreconfigsa (Key Vault)",
+      "why": "746 secrets including all bank credentials; no audit logging (G-P0-012)"
+    },
+    {
+      "node": "ArgoCD app korenet-akskoreneet",
+      "why": "pinned targetRevision gates every umbrella chart change (G-P1-003)"
+    },
+    {
+      "node": "korenet_fabric (Postgres)",
+      "why": "settlement, vault, nostro and genesis schemas in one database with no exercised restore (G-P1-014)"
+    },
+    {
+      "node": "runbook-executor",
+      "why": "single gate for every state-changing operation; hardcoded registry requires an image rebuild per runbook (G-P1-004)"
+    }
+  ],
+  "circularDependencies": [
+    {
+      "cycle": [
+        "G-P0-011",
+        "G-P0-015"
+      ],
+      "why": "key rotation needs an issuing CA; standing up a trusted CA is itself a key-custody operation. Broken by standing up the two-tier PKI first, then rotating."
+    },
+    {
+      "cycle": [
+        "G-P0-007",
+        "G-P0-006"
+      ],
+      "why": "reconciliation flags cannot be corrected without a statement store, and a statement store cannot be validated without knowing which accounts are real. Broken by ingesting statements for the 34 numeric-account rows first."
+    }
+  ],
+  "orphanServices": [
+    "src/Kore.Shared",
+    "KoreNet.API.BatchMigration.Tests",
+    "KoreNet.API.ComplianceDigest.Tests"
+  ]
+}

@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| **Title** | Policy Register — The Binding Policy Set |
+| **Title** | Policy Register — Drafts, Approval Evidence and Review |
 | **Document ID** | AFRA-30-POLICY-REGISTER |
 | **Version** | 1.0.0 |
 | **Status** | DRAFT — pending Owner approval |
@@ -18,9 +18,8 @@
 ## 1. WHY A REGISTER
 
 Policies proliferate, contradict each other, and pass their review dates while
-still being relied upon. A single register with enforced review dates is the only
-thing that prevents an organisation from being governed by documents nobody has
-read since they were written.
+still being relied upon. A register with enforced review dates supports traceable
+approval and review; it is not proof that policies are implemented.
 
 A policy past its review date is treated as **lapsed**, not as current
 (Charter RISK-07, fail-closed).
@@ -32,26 +31,33 @@ A policy past its review date is treated as **lapsed**, not as current
 | ID | Policy | Owner | Status | Review cycle |
 |---|---|---|---|---|
 | P-01 | [Risk Register](RISK_REGISTER.md) | Company Secretary | Drafted | Quarterly |
-| P-02 | Code of Conduct | Company Secretary | Not started | Annual |
-| P-03 | Whistleblowing Policy | Audit Branch | Not started | Annual |
-| P-04 | Anti-Fraud Policy | Chief Compliance Officer | Not started | Annual |
-| P-05 | Anti-Bribery Policy | Chief Compliance Officer | Not started | Annual |
-| P-06 | Safeguarding Policy | Education / Health Directors | Not started | **Before any enrolment** |
-| P-07 | Data Protection Policy | Data Director | Not started | Annual |
+| P-02 | [Code of Conduct](CODE_OF_CONDUCT.md) | Programme Owner | Drafted; approval unverified here | Annual |
+| P-03 | [Whistleblowing Policy](WHISTLEBLOWING_POLICY.md) | Compliance Lead | Drafted; approval unverified here | Annual |
+| P-04 | [Anti-Fraud Policy](ANTI_FRAUD_POLICY.md) | Finance Director | Drafted; approval unverified here | Annual |
+| P-05 | [Anti-Bribery Policy](ANTI_BRIBERY_POLICY.md) | Compliance Lead | Drafted; approval unverified here | Annual |
+| P-06 | [Safeguarding Policy](SAFEGUARDING_POLICY.md) | Safeguarding Lead | Drafted; operation requires verification | **Before any beneficiary contact or enrolment** |
+| P-07 | [Data Protection Policy](DATA_PROTECTION_POLICY.md) | Data Protection Officer | Drafted; approval unverified here | Annual |
+
+Owners above reproduce draft document roles, not verified appointments or new
+delegations. Named accountable individuals, approval records and dated reviews
+must be supplied before this register can attest that its lifecycle rules are met.
 
 ### 2.1 P-06 is a precondition, not a policy to write later
 
 No child may be enrolled in any education service before the safeguarding policy,
-vetting and reporting lines exist (Charter EDU-04). This is sequencing, not
+vetting and reporting lines are verified (Charter EDU-04). This is sequencing, not
 paperwork: enrolment before safeguarding is how institutional abuse becomes
 possible.
 
 ### 2.2 P-03 must be genuinely independent
 
 A whistleblowing route that reports into line management fails at exactly the
-moment it is needed. P-03 routes to the Audit Branch, which is appointed and paid
-by the Owner alone and cannot be directed by the Executive
+moment it is needed. P-03 requires independent alternatives to line management.
+The constitutional design describes an Audit Branch appointed and paid
+by the Owner alone and independent of the Executive
 ([GOVERNANCE_BRANCHES.md](../05_Constitution/GOVERNANCE_BRANCHES.md) §5.1).
+That design is not proof of an appointment or working route; verify the actual
+channels required by [WHISTLEBLOWING_POLICY.md](WHISTLEBLOWING_POLICY.md).
 
 ---
 
@@ -82,10 +88,12 @@ flowchart LR
 
 ## 5. CURRENT STATE
 
-One of seven policies drafted. Six outstanding, of which **P-06 blocks education
-and healthcare delivery entirely** and P-03 blocks any credible speak-up route.
+Draft documents are present for every policy listed above. Their presence is not
+approval or operational evidence. **P-06 requires verified safeguarding before
+beneficiary contact**, and P-03 requires verified independent reporting routes.
 
-Recorded plainly: the programme does not currently have an operative policy set.
+No verified operative policy set is supplied in this register; whether policies
+or approvals exist elsewhere cannot be determined from its contents.
 
 ---
 
@@ -105,13 +113,18 @@ Recorded plainly: the programme does not currently have an operative policy set.
 3. [../05_Constitution/GOVERNANCE_BRANCHES.md](../05_Constitution/GOVERNANCE_BRANCHES.md)
 4. [../28_AI/COMPLIANCE_ENGINE.md](../28_AI/COMPLIANCE_ENGINE.md)
 
+Source scope: linked internal drafts establish document availability and proposed
+roles only. They do not establish appointments, approvals, legal compliance or
+working channels. The lifecycle below is a programme reliance control, not a
+legal opinion about policies or rights outside the supplied records.
+
 ## APPROVALS
 
 | Role | Name | Status | Date |
 |---|---|---|---|
 | Programme Owner | Bryan Wayne Maiden | PENDING | — |
 | Company Secretary | — | PENDING | — |
-| Audit Branch | — | NOT YET CONSTITUTED | — |
+| Audit Branch | — | No verified constitution or approval supplied here | — |
 
 ## REVISION HISTORY
 
@@ -134,7 +147,8 @@ Recorded plainly: the programme does not currently have an operative policy set.
 |---|---|
 | Review date passed, no review | Lapsed |
 | Owner left, unreassigned | Lapsed |
-| Approval date absent | Never in force |
+| Approval evidence absent here | Not verified as in force; obtain the approval record before reliance |
 | Published in a language the bound party cannot read | Not published |
 
-Each row is a case where a policy exists on paper and governs nothing.
+Each row prevents this register from attesting current policy status. It does
+not extinguish statutory protections or establish that no policy governs elsewhere.

@@ -913,7 +913,28 @@ public class OmegaKoreCardService : IOmegaKoreCardService
 
     private async Task<bool> ValidateGeoLocationAsync(GeoLocation location, CancellationToken cancellationToken)
     {
-        return true;
+        if (location is null || string.IsNullOrWhiteSpace(location.Country))
+        {
+            _logger.LogWarning("Geolocation rejected: missing location or country");
+            return await Task.FromResult(false);
+        }
+
+        if (location.Latitude is < -90 or > 90 || location.Longitude is < -180 or > 180)
+        {
+            _logger.LogWarning(
+                "Geolocation rejected: coordinates out of range ({Latitude}, {Longitude})",
+                location.Latitude, location.Longitude);
+            return await Task.FromResult(false);
+        }
+
+        // (0,0) is the standard "no fix" sentinel, not a real card-present location.
+        if (location.Latitude == 0 && location.Longitude == 0)
+        {
+            _logger.LogWarning("Geolocation rejected: null-island sentinel coordinates");
+            return await Task.FromResult(false);
+        }
+
+        return await Task.FromResult(true);
     }
 
     private async Task<CurrencyConversionResult> ConvertCurrencyAsync(decimal amount, string fromCurrency, string toCurrency, CancellationToken cancellationToken)

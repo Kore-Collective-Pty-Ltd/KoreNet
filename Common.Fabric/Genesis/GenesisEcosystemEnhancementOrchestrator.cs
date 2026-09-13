@@ -2180,8 +2180,6 @@ namespace Common.Fabric.Genesis
                 result.SettleResult = await ExecuteSettleStepAsync(uetr, trn, ct);
 
                 var lickPayload = $"UNIFIED_SWIFT|{uetr}|{trn}|{amount}|{currency}|{DateTime.UtcNow:O}";
-                var lickResult = await _lickService.GenerateLickSignatureAsync(lickPayload, "unified-swift-orchestration", ct);
-                result.LickSignature = lickResult.Signature;
 
                 result.Success = result.TraceResult.Success &&
                                  result.ReconcileResult.Success &&
@@ -2189,6 +2187,13 @@ namespace Common.Fabric.Genesis
                                  result.ResubmitResult.Success &&
                                  result.AckResult.Success &&
                                  result.SettleResult.Success;
+
+                // Never issue a LICK attestation for a workflow that did not complete.
+                if (result.Success)
+                {
+                    var lickResult = await _lickService.GenerateLickSignatureAsync(lickPayload, "unified-swift-orchestration", ct);
+                    result.LickSignature = lickResult.Signature;
+                }
 
                 result.FinalStatus = result.Success ? "SETTLED" : "PENDING_MANUAL_INTERVENTION";
                 result.CompletedAt = DateTime.UtcNow;
@@ -2217,9 +2222,10 @@ namespace Common.Fabric.Genesis
         private async Task<OrchestrationStepResult> ExecuteTraceStepAsync(string uetr, CancellationToken ct)
         {
             var result = new OrchestrationStepResult { StepName = "TRACE", StartedAt = DateTime.UtcNow };
-            await Task.Delay(10, ct);
-            result.Success = true;
-            result.Details = $"UETR {uetr} traced across 5 layers";
+            await Task.CompletedTask;
+            // No SWIFT tracing integration is wired; report not-traced rather than assert a trace.
+            result.Success = false;
+            result.Details = $"No SWIFT tracing integration configured; UETR {uetr} was not traced";
             result.CompletedAt = DateTime.UtcNow;
             result.Duration = result.CompletedAt - result.StartedAt;
             return result;
@@ -2228,9 +2234,10 @@ namespace Common.Fabric.Genesis
         private async Task<OrchestrationStepResult> ExecuteReconcileStepAsync(string uetr, string trn, CancellationToken ct)
         {
             var result = new OrchestrationStepResult { StepName = "RECONCILE", StartedAt = DateTime.UtcNow };
-            await Task.Delay(10, ct);
-            result.Success = true;
-            result.Details = $"Reconciliation report generated for UETR {uetr}, TRN {trn}";
+            await Task.CompletedTask;
+            // No reconciliation source is wired; report not-reconciled rather than assert a report.
+            result.Success = false;
+            result.Details = $"No reconciliation source configured; UETR {uetr}, TRN {trn} was not reconciled";
             result.CompletedAt = DateTime.UtcNow;
             result.Duration = result.CompletedAt - result.StartedAt;
             return result;
@@ -2239,11 +2246,10 @@ namespace Common.Fabric.Genesis
         private async Task<OrchestrationStepResult> ExecuteHsmSignStepAsync(string uetr, decimal amount, string currency, CancellationToken ct)
         {
             var result = new OrchestrationStepResult { StepName = "HSM_SIGN", StartedAt = DateTime.UtcNow };
-            await Task.Delay(10, ct);
-            result.Success = true;
-            result.HsmSignature = Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(
-                System.Text.Encoding.UTF8.GetBytes($"{uetr}|{amount}|{currency}|{DateTime.UtcNow:O}")));
-            result.Details = $"HSM signature generated via PKCS#11/CloudKMS";
+            await Task.CompletedTask;
+            // No HSM/PKCS#11/CloudKMS provider is wired. A local hash is not an HSM signature, so emit none.
+            result.Success = false;
+            result.Details = $"No HSM provider configured; {uetr} {amount} {currency} was not HSM-signed";
             result.CompletedAt = DateTime.UtcNow;
             result.Duration = result.CompletedAt - result.StartedAt;
             return result;
@@ -2255,18 +2261,11 @@ namespace Common.Fabric.Genesis
         {
             var result = new OrchestrationStepResult { StepName = "RESUBMIT", StartedAt = DateTime.UtcNow };
 
-            var maxRetries = 5;
-            var backoffMs = 3000;
-
-            for (int attempt = 1; attempt <= maxRetries; attempt++)
-            {
-                await Task.Delay(backoffMs / 10, ct);
-                result.Success = true;
-                result.RetryAttempts = attempt;
-                break;
-            }
-
-            result.Details = $"Resubmission payload posted to KoreNet endpoint";
+            await Task.CompletedTask;
+            // No resubmission endpoint is wired; nothing is posted, so do not report a posted payload.
+            result.Success = false;
+            result.RetryAttempts = 0;
+            result.Details = $"No resubmission endpoint configured; nothing was posted for UETR {uetr}, TRN {trn}";
             result.CompletedAt = DateTime.UtcNow;
             result.Duration = result.CompletedAt - result.StartedAt;
             return result;
@@ -2276,21 +2275,11 @@ namespace Common.Fabric.Genesis
         {
             var result = new OrchestrationStepResult { StepName = "ACK_WAIT", StartedAt = DateTime.UtcNow };
 
-            var pollIntervalMs = 8000;
-            var timeoutMs = 180000;
-            var elapsed = 0;
-
-            while (elapsed < timeoutMs)
-            {
-                await Task.Delay(pollIntervalMs / 100, ct);
-                elapsed += pollIntervalMs;
-                result.Success = true;
-                result.AckReceived = true;
-                result.AckType = "SWIFT_ACK_POSITIVE";
-                break;
-            }
-
-            result.Details = $"ACK received for UETR {uetr}";
+            await Task.CompletedTask;
+            // No SWIFT ACK source is wired; a synthetic ACK must never be presented as genuine.
+            result.Success = false;
+            result.AckReceived = false;
+            result.Details = $"No SWIFT ACK source configured; no acknowledgement received for UETR {uetr}";
             result.CompletedAt = DateTime.UtcNow;
             result.Duration = result.CompletedAt - result.StartedAt;
             return result;
@@ -2299,12 +2288,13 @@ namespace Common.Fabric.Genesis
         private async Task<OrchestrationStepResult> ExecuteSettleStepAsync(string uetr, string trn, CancellationToken ct)
         {
             var result = new OrchestrationStepResult { StepName = "SETTLE", StartedAt = DateTime.UtcNow };
-            await Task.Delay(10, ct);
-            result.Success = true;
-            result.SettlementStatus = "SETTLED";
-            result.CommonLedgerCommit = true;
-            result.VaultReleaseAck = true;
-            result.Details = $"Settlement completed: UETR alive, Common Ledger Commit = TRUE, Vault release ACK";
+            await Task.CompletedTask;
+            // No ledger or vault integration is wired; never assert settlement without settlement evidence.
+            result.Success = false;
+            result.SettlementStatus = "NOT_SETTLED";
+            result.CommonLedgerCommit = false;
+            result.VaultReleaseAck = false;
+            result.Details = $"No settlement integration configured; UETR {uetr}, TRN {trn} was not settled";
             result.CompletedAt = DateTime.UtcNow;
             result.Duration = result.CompletedAt - result.StartedAt;
             return result;

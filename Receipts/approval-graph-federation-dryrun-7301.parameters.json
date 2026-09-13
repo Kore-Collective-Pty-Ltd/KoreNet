@@ -1,0 +1,12 @@
+{
+  "execute": false,
+  "executionIntentObject": {
+    "runbookId": "RB-APPROVAL-GRAPH-FEDERATION-REPAIR-001",
+    "requestedAction": "REPAIR_APPROVAL_GRAPH_FEDERATION",
+    "sharedServiceAccountReviewed": true,
+    "reviewReference": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/7301#issuecomment-5649126881",
+    "movesMoney": false,
+    "deploymentPerformed": false,
+    "roleGrantsChanged": false
+  }
+}

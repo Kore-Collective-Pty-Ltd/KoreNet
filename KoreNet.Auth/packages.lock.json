@@ -240,7 +240,7 @@
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },
-      "korenet.config": {
+      "KoreNet.Config.Teams": {
         "type": "Project",
         "dependencies": {
           "Azure.Identity": "[1.14.1, )",

@@ -41,8 +41,8 @@
 | [`AMERICAS_ATLAS.md`](AMERICAS_ATLAS.md) | Drafted — pending approval | Mixed — see document | — |
 | [`OCEANIA_ATLAS.md`](OCEANIA_ATLAS.md) | Drafted — pending approval | Mixed — see document | — |
 | [`MIDDLE_EAST_ATLAS.md`](MIDDLE_EAST_ATLAS.md) | Drafted — pending approval | Mixed — see document | — |
-| `ATLAS_DATA_STANDARD.md` | Not started | — | — |
-| `SOURCE_LICENCE_REGISTER.md` | Not started | — | — |
+| [`ATLAS_DATA_STANDARD.md`](ATLAS_DATA_STANDARD.md) | Drafted — pending approval | Mixed — see document | — |
+| [`SOURCE_LICENCE_REGISTER.md`](SOURCE_LICENCE_REGISTER.md) | Drafted — pending approval | Mixed — see document | — |
 
 ## Index rules
 

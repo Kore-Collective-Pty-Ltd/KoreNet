@@ -15,10 +15,12 @@ count would always read zero and would mean nothing.
 
 Usage:
     python AFRA_GLOBAL/_tooling/make_atlas.py
+    python AFRA_GLOBAL/_tooling/make_atlas.py --volumes-only
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from collections import Counter
@@ -34,12 +36,12 @@ OUT = ROOT / "18_Atlas"
 TODAY = date.today().isoformat()
 
 SERIES = [
-    ("SP.POP.TOTL", "Population", "{:,.0f}"),
-    ("NY.GDP.PCAP.CD", "GDP per capita (US$)", "${:,.0f}"),
-    ("SP.DYN.LE00.IN", "Life expectancy (yrs)", "{:.1f}"),
-    ("SP.POP.0014.TO.ZS", "Under 15 (%)", "{:.1f}%"),
-    ("FP.CPI.TOTL.ZG", "Inflation (%)", "{:.1f}%"),
-    ("SI.POV.DDAY", "Poverty $2.15/day (%)", "{:.1f}%"),
+    ("SP.POP.TOTL", "Population (persons)", "{:,.0f}"),
+    ("NY.GDP.PCAP.CD", "GDP per capita (current US$)", "${:,.0f}"),
+    ("SP.DYN.LE00.IN", "Life expectancy at birth (years)", "{:.1f}"),
+    ("SP.POP.0014.TO.ZS", "Ages 0-14 (% of total population)", "{:.1f}%"),
+    ("FP.CPI.TOTL.ZG", "Consumer price inflation (annual %)", "{:.1f}%"),
+    ("SI.POV.DDAY", "Poverty $2.15/day (% of population; stored label)", "{:.1f}%"),
 ]
 
 VOLUMES = [
@@ -72,6 +74,26 @@ def latest(payload: dict) -> dict[str, tuple[int, float]]:
 
 def fmt(v, spec):
     return spec.format(v) if v is not None else "—"
+
+
+def source_table(codes) -> str:
+    rows = [
+        "| Stored series | Stored name | Publisher | Recorded licence | Retrieval vintage |",
+        "|---|---|---|---|---|",
+    ]
+    for code in codes:
+        payload = load(code)
+        cells = [
+            f"[`{code}`](../34_Data/licensed/{code}.json)",
+            *[str(payload.get(field) or "UNSET").replace("|", "&#124;").replace("\n", " ")
+              for field in ("series_name", "publisher", "licence", "vintage")],
+        ]
+        rows.append("| " + " | ".join(cells) + " |")
+    return "\n".join(rows)
+
+
+def observation_years(observations) -> str:
+    return ", ".join(str(year) for year in sorted({year for year, _ in observations})) or "UNSET"
 
 
 COMMON_TAIL = """
@@ -155,26 +177,27 @@ def build(continent: str, filename: str, data: dict, names: dict,
         sa_note = f"""
 ---
 
-## 7. A KNOWN SOURCE DIVERGENCE — SOUTH AFRICA
+## 7. SOUTH AFRICA — COMPARISON NOT VERIFIED
 
-Two cited sources disagree about the same country. The disagreement is recorded,
-not resolved.
-
-| Source | Figure | Reference period |
+| Retained source | Population (persons) | Observation year |
 |---|---|---|
-| World Bank Open Data (`SP.POP.TOTL`) | **{v:,.0f}** | {yr} |
-| Statistics South Africa, mid-year estimate | **63,520,000** | mid-2026 |
+| [World Bank stored payload, `SP.POP.TOTL`, `iso3=ZAF`](../34_Data/licensed/SP.POP.TOTL.json) | **{v:,.0f}** | {yr} |
 
-The World Bank's **earlier** figure is the **higher** one. Population generally
-grows, so the year difference does not explain it — this points to a
-methodological divergence between two official estimates.
+This is the stored observation used in the country table, not an independently
+verified population estimate. The earlier manuscript compared unequal reference
+periods and reported a numerical mismatch. Such a mismatch does not establish
+methodological divergence, a population trend, or an error in either source.
 
-**Classification: `DISPUTED`** under Charter Article 3.3.
+**Explanation: `UNVERIFIED`.** The cause cannot be determined from the available
+data. No retained Statistics South Africa observation is supplied to this
+generator to validate that comparison, so its previously hardcoded figure is
+not reproduced. Equal-period observations and source methodology documentation
+are needed before interpreting a difference.
 
-Neither figure is adopted here. Any South African population figure used in a
-programme document must name its source on the face of the document, because the
-choice of source materially changes the number. Stats SA's licence terms remain
-`UNSET`, so its figure is shown for comparison only and is not ingested.
+[EXTENDED_SOURCE_REGISTER.md](../34_Data/EXTENDED_SOURCE_REGISTER.md) records
+Stats SA licence terms as `UNSET`. Comparison-only use is not evidence of
+permission to reproduce data. Source verification and licensing review remain
+required; this note does not confer either accuracy or reuse permission.
 """
 
     xref = "\n".join([
@@ -199,29 +222,33 @@ choice of source materially changes the number. Stats SA's licence terms remain
 | **Generated** | {TODAY} |
 | **Generator** | `_tooling/make_atlas.py` |
 
-> Generated from `34_Data/licensed/`. Hand-edits are overwritten. No figure below
-> was typed by a person; each is read from the ingested payload at build time.
+> Generated from `34_Data/licensed/`. Hand-edits are overwritten. Indicator values
+> are read from stored JSON; provenance is recorded metadata, not independent
+> certification of accuracy or permission to publish.
 
 ---
 
 ## 1. SOURCE AND LICENCE
 
-| Field | Value |
-|---|---|
-| Publisher | The World Bank (Open Data) |
-| Licence | CC BY 4.0, with World Bank mediation and arbitration terms |
-| Licence verified | 2026-09-07 — [SOURCE_LICENSING.md](../34_Data/SOURCE_LICENSING.md) §2.1 |
-| Vintage | {vintage} |
-| Classification | `VERIFIED` |
+{source_table(code for code, _, _ in SERIES)}
 
-**Attribution.** Source: World Bank Open Data. Licensed under CC BY 4.0. Series
-identifiers are the publisher's own and shown against every column.
+The linked JSON records supply the series names, publishers, recorded licences and
+retrieval vintages above. Observation years are attached to individual values;
+they are not retrieval dates. Recorded licence metadata is not a new licence
+verification or programme approval. Review
+[SOURCE_LICENSING.md](../34_Data/SOURCE_LICENSING.md) for terms and outstanding
+approvals before publication.
+
+**Attribution.** Source: World Bank Open Data. Series identifiers in the coverage
+table map to the country columns in the same order. The poverty threshold is the
+stored series label, not an independently verified current definition; the
+retained payload does not specify a PPP base year.
 
 ---
 
 ## 2. COVERAGE
 
-| Indicator | Series | Countries with data | Gap |
+| Indicator | Series | Countries/territories with data (count of convention total) | Gap (count) |
 |---|---|---|---|
 {chr(10).join(cov)}
 
@@ -239,15 +266,20 @@ Ordered by population, descending. Year of observation in parentheses — the la
 available year differs by country and by indicator, and is shown rather than
 harmonised.
 
-| Country | ISO | {" | ".join(s[1] for s in SERIES[1:])} |
-|---|---|{"---|" * len(SERIES)}
-{chr(10).join(rows) if rows else "| _No data held for this volume._ | — | — | — | — | — | — |"}
+Population and GDP per capita are displayed to the nearest whole unit; other
+indicators to one decimal place. Display rounding does not modify stored JSON.
 
-**Aggregate population across the {len(have)} countries with data: {total:,.0f}.**
+| Country | ISO | {" | ".join(s[1] for s in SERIES)} |
+|---|---|{"---|" * len(SERIES)}
+{chr(10).join(rows) if rows else "| _No data held for this volume._ | " + " | ".join("—" for _ in range(len(SERIES) + 1)) + " |"}
+
+**Aggregate population across the {len(have)} countries with data: {total:,.0f} persons.**
 
 That total is a sum of the figures above and nothing more. It is **not** a
 population estimate for {continent}: it omits countries without data and mixes
 observation years.
+
+**Population observation years represented:** {observation_years(have.values())}.
 
 ---
 
@@ -325,7 +357,7 @@ def build_global(data: dict, names: dict, vintage: str) -> Path:
         tot = sum(v for _, v in have.values())
         world_total += tot
         rows.append(f"| **{cont}** | {len(m)} | {len(have)} | {len(m) - len(have)} "
-                    f"| {tot:,.0f} |")
+                f"| {tot:,.0f} | {observation_years(have.values())} |")
 
     v = R.validate()
     pub = Counter(R.publisher_regions().values())
@@ -351,20 +383,26 @@ def build_global(data: dict, names: dict, vintage: str) -> Path:
 | **Assurance** | Research Lead |
 | **Generated** | {TODAY} |
 | **Generator** | `_tooling/make_atlas.py` |
-| **Vintage** | {vintage} |
+| **Population retrieval vintage** | {vintage} |
 
 ---
 
 ## 1. COVERAGE BY VOLUME
 
-| Volume | Countries in convention | With population data | Without | Population sum |
-|---|---|---|---|---|
+| Volume | Countries/territories in convention (count) | With population data (count) | Without population data (count) | Population sum (persons) | Observation years represented |
+|---|---|---|---|---|---|
 {chr(10).join(rows)}
 
-**Sum across all volumes: {world_total:,.0f}.**
+**Sum across all volumes: {world_total:,.0f} persons.**
 
 This is a sum of the figures held, not a world population estimate. It omits every
 country without data and mixes observation years across countries.
+
+{source_table(["SP.POP.TOTL"])}
+
+Provenance is read from the retained JSON. Recorded licence metadata does not
+independently establish accuracy or permission to publish; review
+[SOURCE_LICENSING.md](../34_Data/SOURCE_LICENSING.md) before publication.
 
 ---
 
@@ -426,11 +464,212 @@ produced it.
     return path
 
 
-def main() -> int:
+def build_licence_register() -> tuple[Path, int, int]:
+    """Emit the per-series licence position from the store's own provenance.
+
+    Rule G-1: transcribing these terms by hand is how a register drifts from
+    the data it describes.
+    """
+    rows = []
+    for f in sorted(STORE.glob("*.json")):
+        if f.stem.startswith("_"):
+            continue
+        rows.append(json.loads(f.read_text(encoding="utf-8")))
+
+    unset = [r for r in rows if not r.get("licence")]
+    pubs = sorted({r["publisher"] for r in rows})
+
+    L = [
+        "# Atlas Source Licence Register",
+        "",
+        "| Field | Value |",
+        "|---|---|",
+        "| **Title** | Atlas Source Licence Register |",
+        "| **Document ID** | AFRA-18-SOURCE-LICENCE-REGISTER |",
+        "| **Version** | 1.0.0 |",
+        "| **Status** | GENERATED — do not edit by hand |",
+        "| **Purpose** | Record the licence under which each atlas series is held "
+        "and the obligations that attach to publishing it. |",
+        f"| **Series held** | {len(rows)} |",
+        f"| **Publishers** | {len(pubs)} |",
+        f"| **Unset licences** | {len(unset)} |",
+        "| **Governed by** | [ATLAS_DATA_STANDARD.md](ATLAS_DATA_STANDARD.md) §2 |",
+        "| **Master terms** | [../34_Data/SOURCE_LICENSING.md]"
+        "(../34_Data/SOURCE_LICENSING.md) |",
+        f"| **Generated** | {TODAY} |",
+        "| **Generator** | `_tooling/make_atlas.py` |",
+        "",
+        "---",
+        "",
+        "## 1. WHAT THIS REGISTER IS",
+        "",
+        "This lists the licence attached to **every series actually held** in the "
+        "licensed store, read from the provenance recorded at ingest. It is not a "
+        "list of sources consulted, and not a list of sources wanted. A series "
+        "absent here is a series the atlas cannot draw on.",
+        "",
+        "The distinction matters because a source can be reachable, well known and "
+        "entirely unusable. Reachability is not permission.",
+        "",
+        "---",
+        "",
+        "## 2. SERIES HELD",
+        "",
+        "| Series | Name | Publisher | Licence | Vintage | Countries |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        cov = r.get("coverage", {})
+        lic = r.get("licence") or "**UNSET**"
+        L.append(
+            f"| `{r['series_id']}` | {r['series_name']} | {r['publisher']} | "
+            f"{lic} | {r['vintage']} | {cov.get('countries', '—')} |"
+        )
+
+    L += [
+        "",
+        "---",
+        "",
+        "## 3. OBLIGATIONS THAT ATTACH",
+        "",
+        "### 3.1 Attribution",
+        "",
+        "Required on every volume, plate and derived figure:",
+        "",
+    ]
+    for a in sorted({r["attribution"] for r in rows if r.get("attribution")}):
+        L += ["> " + a, ""]
+
+    L += [
+        "### 3.2 Licence texts",
+        "",
+        "| Publisher | Licence | Terms |",
+        "|---|---|---|",
+    ]
+    seen = set()
+    for r in rows:
+        k = (r["publisher"], r.get("licence"))
+        if k in seen:
+            continue
+        seen.add(k)
+        L.append(
+            f"| {r['publisher']} | {r.get('licence') or '**UNSET**'} | "
+            f"[{r.get('licence_url', '—')}]({r.get('licence_url', '')}) |"
+        )
+
+    L += [
+        "",
+        "### 3.3 The arbitration term",
+        "",
+        "The World Bank's CC BY 4.0 grant is **not** unmodified CC BY 4.0. It "
+        "carries mandatory UNCITRAL arbitration seated at World Bank "
+        "headquarters, and it does not waive the institution's privileges and "
+        "immunities.",
+        "",
+        "Accepting the data accepts that forum. This is recorded as **O-6** and "
+        "requires the Owner's ratification — it is a legal exposure, not a data "
+        "question, and it is not one the programme can accept by simply using "
+        "the files.",
+        "",
+        "See [../34_Data/SOURCE_LICENSING.md](../34_Data/SOURCE_LICENSING.md) §5.",
+        "",
+        "---",
+        "",
+        "## 4. WHAT IS NOT HELD",
+        "",
+        "The atlas draws on a deliberately narrow set. Sources examined and **not** "
+        "ingested — because their terms prohibit the use, or because their terms "
+        "could not be established — are recorded in "
+        "[../34_Data/EXTENDED_SOURCE_REGISTER.md]"
+        "(../34_Data/EXTENDED_SOURCE_REGISTER.md).",
+        "",
+        "Two consequences follow, and both are visible in the volumes:",
+        "",
+        "| Consequence | Effect on the atlas |",
+        "|---|---|",
+        "| No sub-national series is licensed | No volume shows provincial data |",
+        "| No mapping service permits printed derivative use | No volume renders a "
+        "base map |",
+        "",
+        "Neither gap is concealed. A volume that cannot show something says so.",
+        "",
+        "---",
+        "",
+        "## 5. ENFORCEMENT",
+        "",
+        "`brand.Source` refuses construction without publisher, series, vintage and "
+        "licence, and `brand.chart()` refuses to render without a `Source`. An "
+        "unlicensed series therefore cannot reach a plate — not by policy, but "
+        "because the code will not produce one.",
+        "",
+        f"At generation time **{len(unset)}** of {len(rows)} held series carried an "
+        "unset licence.",
+        "",
+        "---",
+        "",
+        "## DEPENDENCIES",
+        "",
+        "| Dependency | Source | Status |",
+        "|---|---|---|",
+        f"| Licensed store | `34_Data/licensed/` | {len(rows)} series |",
+        "| Sourcing rules | [ATLAS_DATA_STANDARD.md](ATLAS_DATA_STANDARD.md) §2 "
+        "| Draft |",
+        "| Master licence terms | [../34_Data/SOURCE_LICENSING.md]"
+        "(../34_Data/SOURCE_LICENSING.md) | Draft |",
+        "| O-6 ratification | Programme Owner | **Outstanding** |",
+        "| Enforcement | `_tooling/brand.py` | Implemented |",
+        "",
+        "## REFERENCES",
+        "",
+        "1. [ATLAS_DATA_STANDARD.md](ATLAS_DATA_STANDARD.md)",
+        "2. [../34_Data/SOURCE_LICENSING.md](../34_Data/SOURCE_LICENSING.md)",
+        "3. [../34_Data/EXTENDED_SOURCE_REGISTER.md]"
+        "(../34_Data/EXTENDED_SOURCE_REGISTER.md)",
+        "4. [../34_Data/DATA_CATALOGUE.md](../34_Data/DATA_CATALOGUE.md)",
+        "",
+        "## APPROVALS",
+        "",
+        "| Role | Name | Status | Date |",
+        "|---|---|---|---|",
+        "| Programme Owner | Bryan Wayne Maiden | PENDING | — |",
+        "| Data Director | — | PENDING | — |",
+        "| Legal Counsel (O-6) | — | PENDING | — |",
+        "",
+        "## REVISION HISTORY",
+        "",
+        "| Version | Date | Author | Change |",
+        "|---|---|---|---|",
+        f"| 1.0.0 | {TODAY} | Benjii Prime (generated) | Generated from "
+        "licensed store |",
+        "",
+        "## CROSS REFERENCES",
+        "",
+        "| Target | Relationship |",
+        "|---|---|",
+        "| [GLOBAL_ATLAS.md](GLOBAL_ATLAS.md) | Consumes these series |",
+        "| [ATLAS_DATA_STANDARD.md](ATLAS_DATA_STANDARD.md) | Requires this "
+        "register |",
+        "| [../31_Legal/README.md](../31_Legal/README.md) | Owns O-6 |",
+        "",
+        f"*Generated {TODAY} by `_tooling/make_atlas.py` from "
+        f"`34_Data/licensed/`. Hand edits are overwritten.*",
+        "",
+    ]
+
+    p = OUT / "SOURCE_LICENCE_REGISTER.md"
+    p.write_text("\n".join(L), encoding="utf-8")
+    return p, len(rows), len(unset)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--volumes-only", action="store_true",
+                        help="Write only continent and global volumes; leave the licence register unchanged.")
+    args = parser.parse_args(argv)
     try:
         pop = load("SP.POP.TOTL")
     except FileNotFoundError as e:
-        print(f"FAIL {e}")
+        print(json.dumps({"status": "FAIL", "error": str(e)}))
         return 1
 
     names = {r["iso3"]: r["country"] for r in pop["data"] if r["iso3"]}
@@ -440,15 +679,26 @@ def main() -> int:
     for code, _, _ in SERIES:
         data[code] = latest(load(code))
 
+    outputs = []
     for cont, fn in VOLUMES:
         p, n, cov = build(cont, fn, data, names, vintage)
-        print(f"OK   {p.name:<24} {n:>3} countries  coverage {cov}")
+        outputs.append({"file": p.name, "countries_with_population": n, "coverage": cov})
 
     g = build_global(data, names, vintage)
     v = R.validate()
-    print(f"OK   {g.name:<24} unassigned={len(v['unassigned'])} "
-          f"overlaps={len(v['overlaps'])}")
-    return 1 if (v["unassigned"] or v["overlaps"]) else 0
+    outputs.append({"file": g.name})
+    unset = [code for code, _, _ in SERIES if not load(code).get("licence")]
+    if not args.volumes_only:
+        lp, n, unset_count = build_licence_register()
+        outputs.append({"file": lp.name, "series_held": n, "unset_licences": unset_count})
+    else:
+        unset_count = len(unset)
+
+    failed = bool(v["unassigned"] or v["overlaps"] or unset_count)
+    print(json.dumps({"status": "FAIL" if failed else "OK", "outputs": outputs,
+                      "classification": v, "unset_licences": unset_count,
+                      "volumes_only": args.volumes_only}, ensure_ascii=True))
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

@@ -1,0 +1,240 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  annotations:
+    meta.helm.sh/release-name: korebtc-node
+    meta.helm.sh/release-namespace: korebtc
+  creationTimestamp: "2026-05-25T11:18:13Z"
+  generation: 1
+  labels:
+    app.kubernetes.io/component: korebtc-node
+    app.kubernetes.io/instance: korebtc-node
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: korebtc-node
+    app.kubernetes.io/part-of: korenet-umbrella
+    app.kubernetes.io/version: "27.0"
+    helm.sh/chart: korebtc-node-1.0.0
+    korenet.cloud/chain: korebtc
+    korenet.cloud/sovereign: "true"
+  name: korebtc-node-korebtc-node
+  namespace: korebtc
+  resourceVersion: "759008882"
+  uid: 7e02f2cd-ea63-47aa-91fb-92c34828b99a
+spec:
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  podManagementPolicy: OrderedReady
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korebtc-node
+      app.kubernetes.io/name: korebtc-node
+  serviceName: korebtc-node-korebtc-node-headless
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app.kubernetes.io/instance: korebtc-node
+        app.kubernetes.io/name: korebtc-node
+        azure.workload.identity/use: "true"
+    spec:
+      containers:
+      - command:
+        - bitcoind
+        - -datadir=/data/bitcoin
+        - -conf=/data/bitcoin/bitcoin.conf
+        image: korenetsacr.azurecr.io/korebtc-node:27.0-1.0.0
+        imagePullPolicy: IfNotPresent
+        name: kbitcoind
+        ports:
+        - containerPort: 38332
+          name: rpc
+          protocol: TCP
+        - containerPort: 38333
+          name: p2p
+          protocol: TCP
+        resources:
+          limits:
+            cpu: "8"
+            memory: 16Gi
+          requests:
+            cpu: "2"
+            memory: 8Gi
+        securityContext:
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: false
+          runAsGroup: 1000
+          runAsNonRoot: true
+          runAsUser: 1000
+          seccompProfile:
+            type: RuntimeDefault
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /data/bitcoin
+          name: chaindata
+      dnsPolicy: ClusterFirst
+      imagePullSecrets:
+      - name: korenetsacr-secret
+      initContainers:
+      - command:
+        - /bin/sh
+        - -euc
+        - |
+          # Render bitcoin.conf deterministically from federation secret.
+          # Fails closed if federation pubkeys / threshold are missing.
+          # Uses only python3 + stdlib (no korenet_infrastructure dependency).
+          set -e
+          : "${FEDERATION_PUBKEYS:?FEDERATION_PUBKEYS must be set}"
+          : "${FEDERATION_THRESHOLD:?FEDERATION_THRESHOLD must be set}"
+          : "${RPC_USER:?RPC_USER must be set}"
+          : "${RPC_PASSWORD:?RPC_PASSWORD must be set}"
+          python3 - <<'PY'
+          import os, hashlib, struct
+
+          # ΓöÇΓöÇ Parse federation pubkeys ΓöÇΓöÇ
+          raw = os.environ["FEDERATION_PUBKEYS"]
+          pubkeys = []
+          for token in raw.split(","):
+              s = token.strip().lower()
+              if not s:
+                  continue
+              assert len(s) == 66 and s[:2] in ("02", "03"), \
+                  f"Bad compressed pubkey: {token}"
+              pubkeys.append(bytes.fromhex(s))
+          assert pubkeys, "No pubkeys parsed"
+
+          m = int(os.environ["FEDERATION_THRESHOLD"])
+          n = len(pubkeys)
+          assert 1 <= m <= n <= 16, f"Bad threshold: m={m}, n={n}"
+
+          # ΓöÇΓöÇ Build m-of-n CHECKMULTISIG witness script ΓöÇΓöÇ
+          OP_1 = 0x51
+          OP_CHECKMULTISIG = 0xAE
+          ws = bytes([OP_1 - 1 + m])
+          for pk in pubkeys:
+              ws += bytes([len(pk)]) + pk  # push 33-byte key
+          ws += bytes([OP_1 - 1 + n])
+          ws += bytes([OP_CHECKMULTISIG])
+
+          # ΓöÇΓöÇ P2WSH scriptPubKey: OP_0 <push32 sha256(ws)> ΓöÇΓöÇ
+          ws_hash = hashlib.sha256(ws).digest()
+          spk = b"\x00\x20" + ws_hash  # OP_0 + push 32 bytes
+
+          # ΓöÇΓöÇ Write bitcoin.conf ΓöÇΓöÇ
+          conf = "\n".join([
+              "signet=1",
+              "listenonion=0",
+              "[signet]",
+              f"signetchallenge={spk.hex()}",
+              f"port={os.environ.get('P2P_PORT', '38333')}",
+              "txindex=1",
+              "listen=1",
+              "printtoconsole=1",
+              "dnsseed=0",
+              "fixedseeds=0",
+              "server=1",
+              "rpcbind=0.0.0.0",
+              f"rpcport={os.environ.get('RPC_PORT', '38332')}",
+              "rpcallowip=127.0.0.1",
+              "rpcallowip=10.0.0.0/8",
+              "rpcallowip=172.16.0.0/12",
+              "rpcallowip=192.168.0.0/16",
+              f"rpcuser={os.environ['RPC_USER']}",
+              f"rpcpassword={os.environ['RPC_PASSWORD']}",
+          ]) + "\n"
+          path = "/data/bitcoin/bitcoin.conf"
+          os.makedirs(os.path.dirname(path), exist_ok=True)
+          with open(path, "w") as f:
+              f.write(conf)
+          print(f"wrote {path} (sha256={hashlib.sha256(conf.encode()).hexdigest()})")
+          PY
+        env:
+        - name: FEDERATION_PUBKEYS
+          valueFrom:
+            secretKeyRef:
+              key: pubkeys
+              name: korebtc-federation
+        - name: FEDERATION_THRESHOLD
+          valueFrom:
+            secretKeyRef:
+              key: threshold
+              name: korebtc-federation
+        - name: RPC_USER
+          valueFrom:
+            secretKeyRef:
+              key: user
+              name: korebtc-rpc-auth
+        - name: RPC_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: password
+              name: korebtc-rpc-auth
+        - name: RPC_PORT
+          value: "38332"
+        - name: P2P_PORT
+          value: "38333"
+        image: python:3.12-slim
+        imagePullPolicy: IfNotPresent
+        name: render-conf
+        resources: {}
+        securityContext:
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: false
+          runAsGroup: 1000
+          runAsNonRoot: true
+          runAsUser: 1000
+          seccompProfile:
+            type: RuntimeDefault
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /data/bitcoin
+          name: chaindata
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsUser: 1000
+      serviceAccount: korebtc-node-korebtc-node
+      serviceAccountName: korebtc-node-korebtc-node
+      terminationGracePeriodSeconds: 30
+  updateStrategy:
+    rollingUpdate:
+      partition: 0
+    type: RollingUpdate
+  volumeClaimTemplates:
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      annotations:
+        korenet.cloud/reattach-policy: required
+      creationTimestamp: null
+      name: chaindata
+    spec:
+      accessModes:
+      - ReadWriteOnce
+      resources:
+        requests:
+          storage: 2Ti
+      storageClassName: managed-csi-premium
+      volumeMode: Filesystem
+    status:
+      phase: Pending
+status:
+  availableReplicas: 1
+  collisionCount: 0
+  currentReplicas: 1
+  currentRevision: korebtc-node-korebtc-node-7c6945f55d
+  observedGeneration: 1
+  readyReplicas: 1
+  replicas: 1
+  updateRevision: korebtc-node-korebtc-node-7c6945f55d
+  updatedReplicas: 1

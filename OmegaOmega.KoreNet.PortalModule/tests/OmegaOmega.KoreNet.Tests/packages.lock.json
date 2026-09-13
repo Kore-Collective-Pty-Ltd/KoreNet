@@ -114,8 +114,8 @@
       },
       "Grpc.Core.Api": {
         "type": "Transitive",
-        "resolved": "2.80.0",
-        "contentHash": "i/8s+MOrYa6n7BmZ5bilcbHk+EMJDQHm2MKLhwGAT+urQqlZ6cpjvSivYvuULjebuX+UKieLYZbLRCmVQxFRkw=="
+        "resolved": "2.83.0",
+        "contentHash": "xU8BT2bCw4Ct+/qIFJhhjkDEilKUbBOfp4US7l3Xa3hnlkN9l2LgISCbOw4PFYpW5jJFcK7FUAyWOFIQ94Hiqg=="
       },
       "Grpc.Net.Client": {
         "type": "Transitive",
@@ -957,7 +957,7 @@
         "type": "Project",
         "dependencies": {
           "KoreNet.Common": "[7.7.7, )",
-          "KoreNet.Config": "[7.7.7, )",
+          "KoreNet.Config.Teams": "[7.7.7, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.3, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.IdentityModel.Tokens": "[8.19.1, )",
@@ -972,7 +972,7 @@
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },
-      "korenet.config": {
+      "KoreNet.Config.Teams": {
         "type": "Project",
         "dependencies": {
           "Azure.Identity": "[1.14.1, )",
@@ -1007,7 +1007,7 @@
           "Grpc.Net.Client": "[2.76.0, )",
           "KoreNet.Auth": "[7.7.7, )",
           "KoreNet.Common": "[7.7.7, )",
-          "KoreNet.Config": "[7.7.7, )",
+          "KoreNet.Config.Teams": "[7.7.7, )",
           "KoreNet.Shared": "[7.7.7, )",
           "Microsoft.AspNetCore.SignalR.Client": "[10.0.3, )",
           "OmegaOmega.KoreNet.Core": "[1.0.0, )"

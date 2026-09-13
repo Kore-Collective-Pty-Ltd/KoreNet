@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "services" / "ncd-portal"))
 
 from ncd_update_guard import (  # noqa: E402
     ProtectedAssetBoundaryViolation,
+    assess_evidence_mapping,
     invalidate_stale_evidence_mapping,
     save_failure_contract,
     transition_evidence_mapping,
@@ -24,6 +25,47 @@ from ncd_update_guard import (  # noqa: E402
     validate_single_instrument_transition,
 )
 from korenet_infrastructure.persistence import ncd_dashboard_store  # noqa: E402
+
+
+@pytest.mark.parametrize("field,value", [("amount", "NaN"), ("amount", "0"), ("amount", True),
+                                        ("currency", "US"), ("isin", "invalid"), ("instrument_kore_id", [])])
+def test_mapping_assessment_rejects_invalid_binding_values(field, value):
+    record = {"instrument_kore_id": "KORE-TEST", "isin": "US0378331005",
+              "amount": "100.00", "currency": "USD"}
+    record[field] = value
+    assessment = assess_evidence_mapping(record)
+    assert assessment["checks"]["instrumentBindingValid"] is False
+    assert "instrumentBindingValid" in assessment["blockingChecks"]
+
+
+def test_mapping_assessment_is_read_only_and_does_not_trust_verification_labels():
+    from copy import deepcopy
+
+    record = {"instrument_kore_id": "KORE-TEST", "isin": "US0378331005",
+              "amount": "100.00", "currency": "USD"}
+    record["evidence_mapping"] = {
+        "binding": dict(record), "status": "APPROVED", "version": 2,
+        "connector_id": "BANK", "provider_transaction_id": "TX-TEST", "settlement_id": "SET-TEST",
+        "proposed_by": "maker", "reviewed_by": "checker", "verification_status": "VERIFIED",
+    }
+    before = deepcopy(record)
+    assessment = assess_evidence_mapping(record)
+    assert record == before
+    assert assessment["reviewReadyForVerification"] is True
+    assert assessment["blockingChecks"] == []
+    assert assessment["providerVerification"] == "NOT_PERFORMED"
+    assert assessment["registryReadiness"] == "NOT_DETERMINED"
+    record["amount"] = "101.00"
+    assert "instrumentBindingCurrent" in assess_evidence_mapping(record)["blockingChecks"]
+
+
+@pytest.mark.parametrize("mapping", [None, [], "invalid", {}, {"version": True},
+                                      {"status": "APPROVED", "proposed_by": "same", "reviewed_by": "same"}])
+def test_mapping_assessment_rejects_missing_or_malformed_review(mapping):
+    assessment = assess_evidence_mapping({"evidence_mapping": mapping})
+    assert assessment["reviewReadyForVerification"] is False
+    assert assessment["blockingChecks"]
+    assert assessment["registryReadiness"] == "NOT_DETERMINED"
 
 
 def _us_record(ncd_id: str = "NCD-1", kore_id: str = "KORE-1") -> dict:

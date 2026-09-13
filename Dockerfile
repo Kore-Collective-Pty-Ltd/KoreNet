@@ -26,5 +26,5 @@ COPY . .
 VOLUME ["/data"]
 
 # Default entrypoint generates all reports to /data (override with args)
-ENTRYPOINT ["python", "scripts/generate_kip_reports.py"]
+ENTRYPOINT ["python", "Scripts/generate_kip_reports.py"]
 CMD ["--output-dir", "/data", "--formats", "pdf,xlsx,csv,json", "--overwrite"]

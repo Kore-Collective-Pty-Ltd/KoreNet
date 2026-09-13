@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>City Financial Model Template</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: INTERNAL DRAFT - design only; run BLOCKED</p><a href="../../../08_Financial_Models/CITY_MODEL_TEMPLATE.md">Source manuscript: 08_Financial_Models/CITY_MODEL_TEMPLATE.md</a></header><main><h1 id="city-financial-model-template">City Financial Model Template</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>City Financial Model Template</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-08-CITY-MODEL</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>INTERNAL DRAFT - design only; run BLOCKED</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+<tr><td>Owner</td>
+<td>Finance Director</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Audit Branch; review pending</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>, Articles 3, 4, 6, 7 and 8</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="purpose">PURPOSE</h2>
+<p>Specify city-level service-capacity and financial tests without confusing affordable demand with deliverable services. This model inherits the Charter and does not assert that a municipality participates or a facility exists.</p>
+<h2 id="scope">SCOPE</h2>
+<p>One sourced city reporting node, its districts and city-owned shared services. <code>INTERNAL</code>: INV-01 is UNSET. No actual model inputs or outputs supplied. Methods and facility costing are <code>ASSUMPTION - PROPOSED DESIGN</code>, pending adoption. Local population and provider capacity are UNSET.</p>
+<h2 id="dependencies">DEPENDENCIES</h2>
+<p><a href="PROVINCIAL_MODEL_TEMPLATE.html">PROVINCIAL_MODEL_TEMPLATE.md</a> provides the parent envelope and PE checks. <a href="MODEL_GOVERNANCE.html">MODEL_GOVERNANCE.md</a> provides exact arithmetic, schemas and hierarchy. Require sourced city boundaries, country/PE eligibility, licensed service providers, approved demand/costs and full-horizon yield funding.</p>
+<h2 id="references">REFERENCES</h2>
+<p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>: HLTH-01/07, EDU-03/04/05, HOUS-05/07, UBI-08 and SUS-01. <a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a> governs assurance.</p>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Review</th>
+<th scope="col">Status</th>
+</tr>
+</thead>
+<tbody><tr><td>Finance Director</td>
+<td>Costs and capacity assumptions</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Audit Branch</td>
+<td>Independent source/finance rebuild</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Programme Owner</td>
+<td>Adopt city design assumptions</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Delivery specialist</td>
+<td>Facility licensing and service units</td>
+<td>PENDING</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Change</th>
+<th scope="col">Status</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>City shared-service and capacity specification</td>
+<td>Draft</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<p><a href="PROVINCIAL_MODEL_TEMPLATE.html">PROVINCIAL_MODEL_TEMPLATE.md</a> aggregates city views; <a href="MODEL_GOVERNANCE.html">MODEL_GOVERNANCE.md</a> prevents double-counted shared invoices and populations.</p>
+<h2 id="appendices">APPENDICES</h2>
+<h3 id="a-variable-dictionary-and-schema">A. Variable Dictionary and Schema</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Symbol / ID</th>
+<th scope="col">Meaning / unit</th>
+<th scope="col">Source</th>
+</tr>
+</thead>
+<tbody><tr><td>A(s,t),w(d,t) / MD-ALLOCATION, MD-WEIGHT</td>
+<td>City yield envelope and district shares</td>
+<td>Adopted province allocation</td>
+</tr>
+<tr><td>Q(k,t) / MD-DEMAND</td>
+<td>Required service units</td>
+<td>Licensed demand and cohort rules</td>
+</tr>
+<tr><td>Cap(k,t) / MD-CITY-CAPACITY</td>
+<td>Deliverable units, same unit as Q</td>
+<td>Provider credential and capacity evidence</td>
+</tr>
+<tr><td>u(k,t),F(k,t) / MD-UNIT-COST, MD-CITY-FIXED</td>
+<td>Variable cost/unit and fixed service cost</td>
+<td>Contract or labelled design quote</td>
+</tr>
+<tr><td>b(p,t) / MD-BENEFIT</td>
+<td>Cash benefit/person/period</td>
+<td>Country schedule; city-owned cohort only</td>
+</tr>
+<tr><td>O(s,t) / MD-OWN-COST</td>
+<td>City-only operating cost</td>
+<td>Unique budget line</td>
+</tr>
+</tbody>
+</table>
+</div><p>Add <code>city_boundary_ref, facility_id, service_unit, capacity_period, credential_ref, fixed_cost_owner, district_owner</code>. No verified input entries supplied. A service contact is not an individual and cannot be added to membership totals.</p>
+<h3 id="b-equations-and-ownership">B. Equations and Ownership</h3>
+<p><code>Deliverable(k,t)=min(Q(k,t),Cap(k,t))</code>; <code>Unmet(k,t)=max(0,Q(k,t)-Cap(k,t))</code>. Missing capacity blocks these outputs, not becomes zero. <code>DemandCost=sum_k(Q*u+F)+sum_own_persons b+O</code>. Also disclose <code>DeliverableCost=sum_k(Deliverable*u+F)+sum_own_persons b+O</code>; lower cost caused by unmet service is not an efficiency gain.</p>
+<p><code>DistrictEnvelope(d,t)=A(s,t)*w(d,t)</code>; <code>CityRetained=A-sum_d DistrictEnvelope</code>. City shared facilities and fixed charges post once. District shares of the same invoice are non-additive allocation views. <code>CityNeed=OwnNeed+sum_disjoint_d DistrictNeed</code>; own facility demand excludes district amounts already costing the same service.</p>
+<h3 id="c-checks-and-reconciliation">C. Checks and Reconciliation</h3>
+<p>Check facility licence/credential validity, demand and capacity unit equivalence, parent eligibility and safety gates. Reconcile district residents/benefit owners, shared-service referral ownership, invoices and allocation residuals. Compare cost capacity with sourced yield funding and due-date reservations separately from physical capacity. Neither test substitutes for the other.</p>
+<h3 id="d-sensitivity-and-stress">D. Sensitivity and Stress</h3>
+<p>Vary approved capacity and unit cost independently. Facility outage stress reduces capacity for a declared duration without erasing demand or assuming immediate replacement. Joint stress adds higher contracted fixed costs and yield shortfall; preserve unpaid commitments. A sourced alternative provider needs its own capacity and credential evidence. Report unmet units, cost gaps and first funded-horizon failure; scenario values and INV-01 remain UNSET.</p>
+<h3 id="e-city-acceptance-form">E. City Acceptance Form</h3>
+<p>Record boundary, parent, cohort partition, facilities and credential originals, service units, demand/capacity sources, fixed-cost ownership, invoice elimination, yield funding, scenarios, independent differences and sign-offs. Design cannot claim health, education or housing outcomes without separate evidence under Article 6.</p>
+</main><footer>Source SHA-256: afde05b3013b94de32ddf92579cf5475daf786c52400004e219a8fecd766a7ad<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

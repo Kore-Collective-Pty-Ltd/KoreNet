@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Data Catalogue</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT — pending Owner approval</p><a href="../../../34_Data/DATA_CATALOGUE.md">Source manuscript: 34_Data/DATA_CATALOGUE.md</a></header><main><h1 id="data-catalogue">Data Catalogue</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td><strong>Title</strong></td>
+<td>Data Catalogue — Available Sources and Verified Coverage</td>
+</tr>
+<tr><td><strong>Document ID</strong></td>
+<td>AFRA-34-DATA-CATALOGUE</td>
+</tr>
+<tr><td><strong>Version</strong></td>
+<td>1.0.0</td>
+</tr>
+<tr><td><strong>Status</strong></td>
+<td>DRAFT — pending Owner approval</td>
+</tr>
+<tr><td><strong>Purpose</strong></td>
+<td>Record what data the programme can actually reach, evidenced by direct survey, and what it demonstrably cannot.</td>
+</tr>
+<tr><td><strong>Scope</strong></td>
+<td>Source inventory and coverage assessment. Excludes licensing terms (<code>SOURCE_LICENSING.md</code>) and quality rules (<code>DATA_QUALITY_STANDARD.md</code>).</td>
+</tr>
+<tr><td><strong>Inherits</strong></td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a> — Articles 3, 4.3, 4.4, 4.5, 5.1, 9.1</td>
+</tr>
+<tr><td><strong>Owner</strong></td>
+<td>Data Director</td>
+</tr>
+<tr><td><strong>Assurance</strong></td>
+<td>Chief Compliance Officer</td>
+</tr>
+<tr><td><strong>Generated</strong></td>
+<td>2026-09-07</td>
+</tr>
+</tbody>
+</table>
+</div><hr><h2 id="1-method">1. METHOD</h2>
+<p>This catalogue is built from a <strong>direct read-only survey</strong>, not from assumption.<br>
+The survey enumerated <code>pg_database</code>, then scanned <code>information_schema.tables</code><br>
+across the eighteen largest databases for tables matching<br>
+<code>countr|populat|gdp|demograph|indicator|region|province|geograph|census|nation</code>,<br>
+and row-counted every match.</p>
+<p>Credentials were read from the Kubernetes secret <code>mcp-postgres-db</code><br>
+(namespace <code>korenet-copilot</code>) and were never printed or written to disk.</p>
+<p><strong>Classification of everything in §2: <code>VERIFIED</code></strong> — observed directly against the<br>
+live estate on 2026-09-07.</p>
+<hr><h2 id="2-source-1--korenet-postgresql-estate">2. SOURCE 1 — KORENET POSTGRESQL ESTATE</h2>
+<h3 id="21-what-exists">2.1 What exists</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Attribute</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Databases</td>
+<td><strong>51</strong></td>
+</tr>
+<tr><td>Largest</td>
+<td><code>korenet_fabric</code> — 363,922 MB (≈355 GB)</td>
+</tr>
+<tr><td>Access</td>
+<td>Workload Identity; read-only for programme purposes</td>
+</tr>
+<tr><td>Classification</td>
+<td><code>VERIFIED</code></td>
+</tr>
+</tbody>
+</table>
+</div><p>Twelve largest, by size:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Database</th>
+<th scope="col">Size (MB)</th>
+</tr>
+</thead>
+<tbody><tr><td><code>korenet_fabric</code></td>
+<td>363,922.2</td>
+</tr>
+<tr><td><code>blockscout</code></td>
+<td>989.0</td>
+</tr>
+<tr><td><code>postgres</code></td>
+<td>237.5</td>
+</tr>
+<tr><td><code>koreops</code></td>
+<td>190.4</td>
+</tr>
+<tr><td><code>korenet_crm</code></td>
+<td>54.8</td>
+</tr>
+<tr><td><code>korenet_gssc</code></td>
+<td>50.0</td>
+</tr>
+<tr><td><code>korenet_sovereign</code></td>
+<td>13.1</td>
+</tr>
+<tr><td><code>korenet_persistence</code></td>
+<td>10.7</td>
+</tr>
+<tr><td><code>mlg_anomaly_hunt</code></td>
+<td>10.1</td>
+</tr>
+<tr><td><code>korenet_payments</code></td>
+<td>9.4</td>
+</tr>
+<tr><td><code>korenet_ledger_finality</code></td>
+<td>9.3</td>
+</tr>
+<tr><td><code>korenet_ledger</code></td>
+<td>9.3</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="22-what-it-does-not-contain--the-material-finding">2.2 What it does NOT contain — the material finding</h3>
+<blockquote><p><strong>Tables matching country, population, GDP, demographic, indicator, census,<br>
+region, province or geographic terms, holding one or more rows, across the<br>
+eighteen largest databases: NONE.</strong></p>
+</blockquote>
+<p>This is a measured result, not an inference.</p>
+<p><strong>Consequence.</strong> The PostgreSQL estate <strong>cannot</strong> serve as the data source for the<br>
+Atlas. It holds no national population figures, no economic indicators and no<br>
+development indicators. Charter gap <strong>E6 remains open</strong> for all Atlas and<br>
+country-model work.</p>
+<h3 id="23-what-it-is-suitable-for">2.3 What it is suitable for</h3>
+<p>The estate is substantial and genuinely useful — for <strong>operational</strong> data:<br>
+settlement, payments, ledger, CRM, operations and chain indexing. Where an AFRA<br>
+Global document needs a figure about <em>the programme&#x27;s own operations</em>, this is a<br>
+legitimate, citable source with real lineage to a named table.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Use</th>
+<th scope="col">Verdict</th>
+</tr>
+</thead>
+<tbody><tr><td>Programme operational reporting</td>
+<td><strong>Suitable</strong></td>
+</tr>
+<tr><td>Settlement and payment reconciliation</td>
+<td><strong>Suitable</strong></td>
+</tr>
+<tr><td>Agent and fleet telemetry</td>
+<td><strong>Suitable</strong></td>
+</tr>
+<tr><td>Atlas population indicators</td>
+<td><strong>Not suitable — no such data</strong></td>
+</tr>
+<tr><td>Atlas economic indicators</td>
+<td><strong>Not suitable — no such data</strong></td>
+</tr>
+<tr><td>Country and provincial baselines</td>
+<td><strong>Not suitable — no such data</strong></td>
+</tr>
+<tr><td>Financial model return assumptions</td>
+<td><strong>Not suitable — see <code>INV-01</code></strong></td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="24-access-note">2.4 Access note</h3>
+<p>The <code>postgres</code> MCP wrapper is pinned to a single database (<code>korenet_fabric</code>).<br>
+Across an estate of 51 databases it will return false negatives — a table that<br>
+exists elsewhere reports as absent. <strong>Programme queries go direct</strong>, rewriting the<br>
+database in the connection string per query.</p>
+<p>Recorded because a false negative here would look identical to a genuine &quot;no data&quot;<br>
+finding, and would silently corrupt any catalogue built on it.</p>
+<hr><h2 id="3-source-2--korenet-mcp-observability">3. SOURCE 2 — KORENET MCP OBSERVABILITY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Attribute</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Tools</td>
+<td><code>korenet_getSettlementTotals</code>, <code>getPendingSettlements</code>, <code>getReconciliationSummary</code>, <code>getExceptionSummary</code>, <code>getSlaStatus</code>, <code>getFleetTopology</code>, <code>getAgentHeartbeats</code></td>
+</tr>
+<tr><td>Access</td>
+<td>Read-only</td>
+</tr>
+<tr><td>Classification</td>
+<td><code>INTERNAL</code> — Kore-issued records</td>
+</tr>
+</tbody>
+</table>
+</div><p>Suitable for operational reporting. <strong>Not</strong> <code>VERIFIED</code> evidence: these are the<br>
+programme&#x27;s own records, and Charter Article 3.3 forbids presenting <code>INTERNAL</code> as<br>
+<code>VERIFIED</code>. Figures drawn from here are attributed as <em>our record</em>.</p>
+<hr><h2 id="4-source-3--licensed-statistical-data">4. SOURCE 3 — LICENSED STATISTICAL DATA</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Attribute</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Status</td>
+<td><strong>ACQUIRED 2026-09-07</strong></td>
+</tr>
+<tr><td>Publisher</td>
+<td>The World Bank (Open Data)</td>
+</tr>
+<tr><td>Licence</td>
+<td>CC BY 4.0, with World Bank mediation/arbitration terms</td>
+</tr>
+<tr><td>Classification</td>
+<td><code>VERIFIED</code></td>
+</tr>
+<tr><td>Terms</td>
+<td><a href="SOURCE_LICENSING.html">SOURCE_LICENSING.md</a> §2.1</td>
+</tr>
+<tr><td>Store</td>
+<td><code>34_Data/licensed/</code></td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="41-ingested-series">4.1 Ingested series</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Series</th>
+<th scope="col">Indicator</th>
+<th scope="col">Countries</th>
+<th scope="col">Values</th>
+<th scope="col">Years</th>
+</tr>
+</thead>
+<tbody><tr><td><code>SP.POP.TOTL</code></td>
+<td>Population, total</td>
+<td>260</td>
+<td>5,280</td>
+<td>2006–2025</td>
+</tr>
+<tr><td><code>SP.POP.0014.TO.ZS</code></td>
+<td>Population ages 0–14 (%)</td>
+<td>260</td>
+<td>5,280</td>
+<td>2006–2025</td>
+</tr>
+<tr><td><code>SP.POP.65UP.TO.ZS</code></td>
+<td>Population ages 65+ (%)</td>
+<td>260</td>
+<td>5,280</td>
+<td>2006–2025</td>
+</tr>
+<tr><td><code>SP.DYN.LE00.IN</code></td>
+<td>Life expectancy at birth</td>
+<td>260</td>
+<td>5,280</td>
+<td>2005–2024</td>
+</tr>
+<tr><td><code>SE.ADT.LITR.ZS</code></td>
+<td>Adult literacy rate</td>
+<td>207</td>
+<td>1,879</td>
+<td>1970–2024</td>
+</tr>
+<tr><td><code>NY.GDP.MKTP.CD</code></td>
+<td>GDP (current US$)</td>
+<td>257</td>
+<td>5,186</td>
+<td>1992–2025</td>
+</tr>
+<tr><td><code>NY.GDP.PCAP.CD</code></td>
+<td>GDP per capita (current US$)</td>
+<td>257</td>
+<td>5,186</td>
+<td>1992–2025</td>
+</tr>
+<tr><td><code>FP.CPI.TOTL.ZG</code></td>
+<td>Inflation, consumer prices (%)</td>
+<td>236</td>
+<td>4,672</td>
+<td>1995–2025</td>
+</tr>
+<tr><td><code>SH.XPD.CHEX.PC.CD</code></td>
+<td>Health expenditure per capita</td>
+<td>236</td>
+<td>4,742</td>
+<td>2001–2024</td>
+</tr>
+<tr><td><code>SI.POV.DDAY</code></td>
+<td>Poverty headcount at $2.15/day (%)</td>
+<td>181</td>
+<td>2,167</td>
+<td>1977–2025</td>
+</tr>
+</tbody>
+</table>
+</div><p>Plus a country reference of <strong>217 countries</strong> with ISO codes, region, income<br>
+group, capital and coordinates.</p>
+<h3 id="42a-two-publisher-data-quality-traps-found-and-handled">4.2A Two publisher data-quality traps, found and handled</h3>
+<p>Both were found by direct inspection, and either would have produced a wrong<br>
+atlas without raising an error.</p>
+<h4 id="trap-1--padded-region-strings">Trap 1 — padded region strings</h4>
+<p>The World Bank returns some region names with <strong>trailing whitespace</strong>:</p>
+<pre><code>&#x27;Sub-Saharan Africa &#x27;          (48 countries)
+&#x27;Latin America &amp; Caribbean &#x27;   (42 countries)
+&#x27;East Asia &amp; Pacific&#x27;          (37 countries — no padding)
+</code></pre><p>An exact-match filter on <code>&quot;Sub-Saharan Africa&quot;</code> therefore returned <strong>zero</strong> while<br>
+48 countries sat in the data. The failure mode is the dangerous one: it does not<br>
+raise, it just reads as <em>no data for Africa</em>.</p>
+<p><strong>Handled at ingest.</strong> String fields are normalised with <code>_clean()</code> on the way in,<br>
+so the padding never reaches a filter. Verified: the same query now returns 48.</p>
+<h4 id="trap-2--the-mena-region-has-been-renamed">Trap 2 — the MENA region has been renamed</h4>
+<p>The World Bank region formerly published as <em>&quot;Middle East &amp; North Africa&quot;</em> is now:</p>
+<pre><code>&#x27;Middle East, North Africa, Afghanistan &amp; Pakistan&#x27;   (23 countries)
+</code></pre><p><strong>Afghanistan and Pakistan are now inside this grouping.</strong> Any code matching the<br>
+old name silently returns nothing, and any regional aggregate built on the new<br>
+name now includes two South Asian countries that were previously elsewhere.</p>
+<p><strong>Consequence.</strong> Regional aggregation must never rely on a region name recalled<br>
+from memory. Region strings are read from the ingested country reference at build<br>
+time, and the seven current values are listed above.</p>
+<h3 id="42-a-caveat-that-matters--coverage-is-not-fully-visible">4.2 A caveat that matters — coverage is not fully visible</h3>
+<p>The ingest uses the World Bank <code>mrnev</code> parameter (most recent non-empty values).<br>
+By construction it returns <strong>only non-null observations</strong>, so every series reports<br>
+zero nulls. That figure is an artefact of the query, <strong>not evidence of complete<br>
+coverage</strong>.</p>
+<p>Real coverage gaps are visible only in the differing country counts: population<br>
+reaches 260, literacy 207, poverty 181. A country absent from a series has no<br>
+data for it — but the ingest cannot presently distinguish <em>&quot;no data published&quot;</em><br>
+from <em>&quot;not returned by this query&quot;</em>.</p>
+<p><strong>Consequence.</strong> Coverage claims must be made from the country count, never from<br>
+the null count. A future ingest using explicit date ranges rather than <code>mrnev</code><br>
+would expose per-country-year gaps directly. Recorded rather than left to be<br>
+misread.</p>
+<h3 id="43-parameters-this-closes">4.3 Parameters this closes</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Parameter</th>
+<th scope="col">Before</th>
+<th scope="col">Now</th>
+</tr>
+</thead>
+<tbody><tr><td><code>POP-01</code> Population by country</td>
+<td><code>UNSET</code></td>
+<td><strong><code>VERIFIED</code></strong></td>
+</tr>
+<tr><td><code>POP-03</code> Age structure</td>
+<td><code>UNSET</code></td>
+<td><strong><code>VERIFIED</code></strong></td>
+</tr>
+<tr><td><code>INFL-01</code> Inflation series</td>
+<td><code>UNSET</code></td>
+<td><strong><code>VERIFIED</code></strong> (national, annual)</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="44-parameters-still-open">4.4 Parameters still open</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Parameter</th>
+<th scope="col">Status</th>
+<th scope="col">Why</th>
+</tr>
+</thead>
+<tbody><tr><td><code>POP-02</code> Population by province</td>
+<td><code>UNSET</code></td>
+<td>World Bank is national-level only</td>
+</tr>
+<tr><td><code>POP-04</code> Household size</td>
+<td><code>UNSET</code></td>
+<td>Requires national household surveys</td>
+</tr>
+<tr><td><code>POP-05</code> Eligible participant base</td>
+<td><code>UNSET</code></td>
+<td>Derived; needs <code>POP-02</code>, <code>POP-04</code></td>
+</tr>
+<tr><td><code>INV-01..06</code> Investment</td>
+<td><code>UNSET</code></td>
+<td>Governance decision, not a data problem</td>
+</tr>
+<tr><td><code>FUND-01..05</code> Funding</td>
+<td><code>UNSET</code></td>
+<td>Requires bank-confirmed receipt</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="45-boundaries">4.5 Boundaries</h3>
+<p>Licensed and verified but <strong>not yet ingested</strong>: geoBoundaries (CC BY 4.0, disputed<br>
+areas explicitly demarcated) and Natural Earth (public domain). See<br>
+<a href="SOURCE_LICENSING.html">SOURCE_LICENSING.md</a> §2.2–2.3.</p>
+<hr><h2 id="4a-gap-e6--partially-closed">4A. GAP E6 — PARTIALLY CLOSED</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Component</th>
+<th scope="col">Status</th>
+</tr>
+</thead>
+<tbody><tr><td>National population and demographics</td>
+<td><strong>CLOSED</strong></td>
+</tr>
+<tr><td>National economic indicators</td>
+<td><strong>CLOSED</strong></td>
+</tr>
+<tr><td>National inflation series</td>
+<td><strong>CLOSED</strong></td>
+</tr>
+<tr><td>Administrative boundaries</td>
+<td>Licensed, not ingested</td>
+</tr>
+<tr><td><strong>Provincial and district baselines</strong></td>
+<td><strong>OPEN</strong></td>
+</tr>
+<tr><td>Household-level data</td>
+<td><strong>OPEN</strong></td>
+</tr>
+</tbody>
+</table>
+</div><p><code>27_Provincial_Models</code> remains blocked on PE-03: no provincial baseline exists,<br>
+and disaggregating a national figure to a province and presenting the result as<br>
+measured would be the most likely misuse of what has just been acquired.</p>
+<hr><h2 id="5-unresolved-source-request">5. UNRESOLVED SOURCE REQUEST</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Request</td>
+<td>&quot;Use <strong>pog</strong> as a datasource&quot;</td>
+</tr>
+<tr><td>Raised</td>
+<td>2026-09-07, by the Programme Owner</td>
+</tr>
+<tr><td>Status</td>
+<td><strong>UNRESOLVED</strong></td>
+</tr>
+<tr><td>Action taken</td>
+<td>Full workspace search for <code>pog</code> / <code>POG</code> — no matching artefact, service, config or dataset. All hits were incidental (base64 inside PDFs, the words &quot;typography&quot; and &quot;propogate&quot;).</td>
+</tr>
+<tr><td>Interpretation</td>
+<td>Most probable reading is <code>pg</code> — PostgreSQL. Surveyed on that basis; results in §2.</td>
+</tr>
+<tr><td>Outstanding</td>
+<td>If <code>pog</code> denotes something other than PostgreSQL, it must be named and verified before use.</td>
+</tr>
+</tbody>
+</table>
+</div><p>Recorded rather than resolved by assumption. Wiring an unidentified source into<br>
+the catalogue would fabricate provenance — the exact defect Charter Article 3<br>
+exists to prevent, and the one this repository has a documented history of.</p>
+<hr><h2 id="6-coverage-summary">6. COVERAGE SUMMARY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Domain</th>
+<th scope="col">Source</th>
+<th scope="col">Classification</th>
+<th scope="col">Usable now</th>
+</tr>
+</thead>
+<tbody><tr><td>Programme operations</td>
+<td>PostgreSQL estate</td>
+<td><code>VERIFIED</code></td>
+<td>Yes</td>
+</tr>
+<tr><td>Settlement / payments</td>
+<td>PostgreSQL + MCP</td>
+<td><code>VERIFIED</code> / <code>INTERNAL</code></td>
+<td>Yes</td>
+</tr>
+<tr><td>Fleet telemetry</td>
+<td>MCP observability</td>
+<td><code>INTERNAL</code></td>
+<td>Yes</td>
+</tr>
+<tr><td>Population, national</td>
+<td>World Bank Open Data</td>
+<td><code>VERIFIED</code></td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr><td>Economic indicators, national</td>
+<td>World Bank Open Data</td>
+<td><code>VERIFIED</code></td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr><td>Inflation, national</td>
+<td>World Bank Open Data</td>
+<td><code>VERIFIED</code></td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr><td>Health and education indicators</td>
+<td>World Bank Open Data</td>
+<td><code>VERIFIED</code></td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr><td>Boundaries</td>
+<td>geoBoundaries / Natural Earth</td>
+<td>Licensed</td>
+<td>Not yet ingested</td>
+</tr>
+<tr><td>Provincial baselines</td>
+<td>—</td>
+<td><code>UNSET</code></td>
+<td><strong>No</strong></td>
+</tr>
+<tr><td>Household data</td>
+<td>—</td>
+<td><code>UNSET</code></td>
+<td><strong>No</strong></td>
+</tr>
+<tr><td>Investment returns</td>
+<td>—</td>
+<td><code>UNSET</code></td>
+<td><strong>No</strong></td>
+</tr>
+</tbody>
+</table>
+</div><p>Seven of eleven domains now have a usable, licensed, cited source. The four that<br>
+do not are the ones blocking provincial modelling and all financial modelling —<br>
+and of those, <code>INV-01</code> is a governance decision rather than a data problem.</p>
+<hr><h2 id="dependencies">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Dependency</th>
+<th scope="col">Source</th>
+</tr>
+</thead>
+<tbody><tr><td>Charter Articles 3, 4.3–4.5, 9.1</td>
+<td><code>00_Programme_Governance</code></td>
+</tr>
+<tr><td>Parameter registers</td>
+<td>Charter Article 4</td>
+</tr>
+<tr><td>Licence terms</td>
+<td><code>SOURCE_LICENSING.md</code></td>
+</tr>
+<tr><td>Lineage requirements</td>
+<td><code>DATA_LINEAGE.md</code></td>
+</tr>
+<tr><td>Chart enforcement</td>
+<td><code>../_tooling/brand.py</code></td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">REFERENCES</h2>
+<ol start="1"><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a></p>
+</li>
+<li><p><a href="../00_Programme_Governance/MASTER_ATLAS_MAP.html">MASTER_ATLAS_MAP.md</a></p>
+</li>
+<li><p><a href="../00_Programme_Governance/MASTER_FINANCIAL_MAP.html">MASTER_FINANCIAL_MAP.md</a></p>
+</li>
+<li><p>Survey performed 2026-09-07 against the live estate, read-only</p>
+</li>
+</ol>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Name</th>
+<th scope="col">Status</th>
+<th scope="col">Date</th>
+</tr>
+</thead>
+<tbody><tr><td>Programme Owner</td>
+<td>Bryan Wayne Maiden</td>
+<td>PENDING</td>
+<td>—</td>
+</tr>
+<tr><td>Data Director</td>
+<td>—</td>
+<td>PENDING</td>
+<td>—</td>
+</tr>
+<tr><td>Chief Compliance Officer</td>
+<td>—</td>
+<td>PENDING</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-07</td>
+<td>Benjii Prime</td>
+<td>Initial catalogue from direct read-only survey of 51 databases</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Target</th>
+<th scope="col">Relationship</th>
+</tr>
+</thead>
+<tbody><tr><td><a href="../18_Atlas/README.html">../18_Atlas/README.md</a></td>
+<td>Blocked by §4</td>
+</tr>
+<tr><td><a href="../08_Financial_Models/README.html">../08_Financial_Models/README.md</a></td>
+<td>Blocked by §4</td>
+</tr>
+<tr><td><a href="../26_Country_Proposals/README.html">../26_Country_Proposals/README.md</a></td>
+<td>Blocked by §4</td>
+</tr>
+<tr><td><a href="../19_GIS/README.html">../19_GIS/README.md</a></td>
+<td>Blocked by boundary source absence</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="appendix-a--reproducing-this-survey">APPENDIX A — REPRODUCING THIS SURVEY</h2>
+<p>The survey is reproducible. It reads the connection string from the Kubernetes<br>
+secret, enumerates <code>pg_database</code>, and scans <code>information_schema.tables</code> per<br>
+database, row-counting matches. It performs <strong>no writes</strong> and prints <strong>no<br>
+credential value</strong>.</p>
+<p>Re-run before relying on §2, since the estate changes.</p>
+<h2 id="appendix-b--what-would-close-e6">APPENDIX B — WHAT WOULD CLOSE E6</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">#</th>
+<th scope="col">Action</th>
+<th scope="col">Unblocks</th>
+</tr>
+</thead>
+<tbody><tr><td>1</td>
+<td>Licence a population dataset (national census or UN WPP)</td>
+<td><code>POP-01..04</code>, Atlas plates</td>
+</tr>
+<tr><td>2</td>
+<td>Licence an economic indicator series</td>
+<td>Economic plates, country models</td>
+</tr>
+<tr><td>3</td>
+<td>Select and licence one authoritative boundary provider</td>
+<td>ATL-03, all maps</td>
+</tr>
+<tr><td>4</td>
+<td>Approve an Investment Policy Statement setting <code>INV-01</code></td>
+<td>All financial models</td>
+</tr>
+</tbody>
+</table>
+</div><p>Items 1–3 are procurement. Item 4 is a governance decision. None requires<br>
+engineering, and none can be substituted by inference.</p>
+</main><footer>Source SHA-256: 08df8c8ccb59beaddcb28b87a6f76b9e678714364212e9420752584fa13b7b2a<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

@@ -23,6 +23,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/onboard")]
+    [Authorize(AuthenticationSchemes = "Bearer")]
     public class BankOnboardingController : ControllerBase
     {
         private readonly FabricDbContext _db;
@@ -72,7 +73,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost]
-        [AllowAnonymous]
+        [Authorize(AuthenticationSchemes = "Bearer")]
         public async Task<IActionResult> SubmitApplication([FromBody] BankOnboardingRequest request)
         {
             // Sovereign stack override: soft-pass all security and DB gates when override headers are present.
@@ -658,10 +659,4 @@ namespace KoreNet.API.Controllers
                 new { code = "CHASUS33", name = "JPMorgan Chase Bank, N.A.", country = "US", routing = "021000021" },
                 new { code = "EMIRIBAD", name = "Emirates Islamic Bank", country = "AE", routing = "N/A" },
                 new { code = "DEUTDEFF", name = "Deutsche Bank AG", country = "DE", routing = "N/A" },
-                new { code = "ABNANL2A", name = "ABN AMRO Bank N.V.", country = "NL", routing = "N/A" }
-            }, timestamp = DateTime.UtcNow.ToString("O") });
-        }
-
-    }
-
-}
+                new { code = "ABNANL2A", name = "ABN AMRO Bank N.V.", country = "NL",
