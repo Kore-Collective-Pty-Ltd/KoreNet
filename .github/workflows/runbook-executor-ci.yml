@@ -9,6 +9,13 @@ on:
   pull_request:
     paths:
       - 'Tools/runbook-executor/**'
+      - 'config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml'
+      - 'Scripts/rb_split_brain_converge_001.py'
+      - 'Scripts/rb_korebank_payroll_release_rollout_001.py'
+      - 'tests/scripts/test_rb_split_brain_converge_001.py'
+      - 'tests/scripts/test_rb_korebank_payroll_release_rollout_001.py'
+      - 'config/runbooks/rb-krn-split-brain-converge-001.yaml'
+      - 'config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml'
       - 'Scripts/rb_argo_appset_multicluster_release_001.py'
       - 'config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml'
       - 'tests/runbooks/test_argo_appset_release.py'
@@ -38,6 +45,13 @@ on:
     branches: [main]
     paths:
       - 'Tools/runbook-executor/**'
+      - 'config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml'
+      - 'Scripts/rb_split_brain_converge_001.py'
+      - 'Scripts/rb_korebank_payroll_release_rollout_001.py'
+      - 'tests/scripts/test_rb_split_brain_converge_001.py'
+      - 'tests/scripts/test_rb_korebank_payroll_release_rollout_001.py'
+      - 'config/runbooks/rb-krn-split-brain-converge-001.yaml'
+      - 'config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml'
       - 'Scripts/rb_argo_appset_multicluster_release_001.py'
       - 'config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml'
       - 'tests/runbooks/test_argo_appset_release.py'
@@ -122,6 +136,10 @@ jobs:
       - name: Every executable runbook has a handler in the repo and in the image
         working-directory: ${{ github.workspace }}
         run: python Scripts/check_runbook_handlers_present.py
+
+      - name: Test split-brain convergence and payroll recovery
+        working-directory: ${{ github.workspace }}
+        run: python -m pytest tests/scripts/test_rb_split_brain_converge_001.py tests/scripts/test_rb_korebank_payroll_release_rollout_001.py --noconftest -o addopts='' -q
 
       - name: Build
         run: npm run build
