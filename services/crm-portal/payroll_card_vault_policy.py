@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Mapping
+from datetime import datetime
 from typing import Any
 
 
@@ -21,6 +22,7 @@ def normalize_employee_kore_id(value: object) -> str:
     match = _CANONICAL_KORE_ID.fullmatch(kore_id)
     if not match:
         raise ValueError("employee KoreID must use canonical display format")
+    datetime.strptime(match.group("s1")[:6], "%d%m%y")
     if match.group("ct") not in _EMPLOYEE_IDENTITY_CT:
         raise ValueError("employee KoreID must use identity CT 07, 08, or 09")
     payload = "".join(
