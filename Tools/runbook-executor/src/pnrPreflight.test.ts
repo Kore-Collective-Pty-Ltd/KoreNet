@@ -215,6 +215,20 @@ describe('checkPnrPreflight', () => {
     expect(observedUrl).toBe('https://pnr.internal/api/v1/pnr/go-live/status');
   });
 
+  it('preserves the absolute cluster DNS hostname and refuses unauthorized responses', async () => {
+    const fetchImpl = jest.fn().mockResolvedValue({ ok: false, status: 401 });
+    const decision = await checkPnrPreflight({
+      pnrPreflightUrl: 'http://koreops-pnr.korenet.svc.cluster.local.:8080',
+      fetchImpl,
+    });
+    expect(fetchImpl).toHaveBeenCalledWith(
+      'http://koreops-pnr.korenet.svc.cluster.local.:8080/api/v1/pnr/go-live/status',
+      expect.objectContaining({ method: 'GET', signal: expect.any(AbortSignal) }),
+    );
+    expect(decision.allowed).toBe(false);
+    if (!decision.allowed) expect(decision.reason).toBe('PNR_PREFLIGHT_HTTP_ERROR');
+  });
+
   it('sends Authorization header when token configured', async () => {
     let observedAuth: string | undefined;
     const fetchImpl = (async (_input: unknown, init: { headers?: Record<string, string> } = {}) => {
