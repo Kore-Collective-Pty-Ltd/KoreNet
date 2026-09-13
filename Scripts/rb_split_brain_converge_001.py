@@ -12,9 +12,8 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
 
-import yaml
-
 import rb_korebank_payroll_release_rollout_001 as payroll
+import yaml
 
 FLEET_ID = "RB-KRN-SPLIT-BRAIN-CONVERGE-001"
 UMA_ID = "RB-UMA-SPLIT-BRAIN-CONVERGE-001"

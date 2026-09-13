@@ -147,12 +147,18 @@ def route(
 ) -> tuple[str, str, str, int | str | None]:
     spec = resource.get("spec", {})
     rules = spec.get("rules", [])
-    if not isinstance(rules, list) or len(rules) != 1 or rules[0].get("host") != expected_host:
+    if (
+        not isinstance(rules, list)
+        or len(rules) != 1
+        or rules[0].get("host") != expected_host
+    ):
         raise RunbookError(
             "reviewed ingress must contain exactly one matching host rule"
         )
     if spec.get("defaultBackend") is not None:
-        raise RunbookError("reviewed ingress must not contain an unreviewed default backend")
+        raise RunbookError(
+            "reviewed ingress must not contain an unreviewed default backend"
+        )
     paths = rules[0].get("http", {}).get("paths", [])
     if len(paths) != 1:
         raise RunbookError("reviewed ingress must contain exactly one path")
