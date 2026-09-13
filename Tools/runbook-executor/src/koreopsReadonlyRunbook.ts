@@ -23,9 +23,9 @@ export const koreopsReadonlyParametersSchema = z.object({
   mountCredentialBindings: z.boolean().default(false),
   bindingReferences: koreopsBindingReferencesSchema.optional(),
   sourceCommit: z.string().regex(/^[a-f0-9]{40}$/),
-  expectedMcpImage: z.string().regex(new RegExp(`^${mcpRepository}(?:@sha256:[a-f0-9]{64}|:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})$`)),
-  backendImage: z.string().regex(/^korenetsacr\.azurecr\.io\/koreops-module@sha256:[a-f0-9]{64}$/),
-  mcpImage: z.string().regex(new RegExp(`^${mcpRepository}@sha256:[a-f0-9]{64}$`)),
+  expectedMcpImage: z.string().regex(new RegExp(`^${mcpRepository}(?:@sha256:[a-f0-9]{64}|:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})$`)).optional(),
+  backendImage: z.string().regex(/^korenetsacr\.azurecr\.io\/koreops-module@sha256:[a-f0-9]{64}$/).optional(),
+  mcpImage: z.string().regex(new RegExp(`^${mcpRepository}@sha256:[a-f0-9]{64}$`)).optional(),
   serviceAccountName: z.literal('mcp-readonly-sa'),
   credentials: z.object({
     postgres: referenceSchema, jwt: referenceSchema, serviceBus: referenceSchema,
@@ -37,7 +37,10 @@ export const koreopsReadonlyParametersSchema = z.object({
     movesMoney: z.literal(false),
   }).strict(),
 }).strict().refine(value => (value.mountCredentialBindings || value.phase === 'bindings')
-  ? !!value.bindingReferences : value.bindingReferences === undefined);
+  ? !!value.bindingReferences : value.bindingReferences === undefined)
+  .refine(value => value.phase === 'bindings'
+    ? value.backendImage === undefined && value.mcpImage === undefined && value.expectedMcpImage === undefined
+    : !!value.backendImage && !!value.mcpImage && !!value.expectedMcpImage);
 type Parameters = z.infer<typeof koreopsReadonlyParametersSchema>;
 type JsonObject = Record<string, unknown>;
 export type KoreopsReadonlyKubectlRunner = (args: string[], input?: string) => NcdPortalCommandResult;
@@ -84,6 +87,8 @@ function credentialVolume(name: string) {
 }
 
 function resources(parameters: Parameters, correlationId: string): Manifest[] {
+  const backendImage = parameters.backendImage;
+  if (!backendImage) throw new Error('Backend image required');
   const metadata = { name: backendName, namespace,
     annotations: { [sourceAnnotation]: parameters.sourceCommit, [correlationAnnotation]: correlationId } };
   const secretEnv = (name: string, reference: z.infer<typeof referenceSchema>) => ({ name, valueFrom: { secretKeyRef: reference } });
@@ -102,7 +107,7 @@ function resources(parameters: Parameters, correlationId: string): Manifest[] {
         metadata: { labels: { app: backendName, 'azure.workload.identity/use': 'true' } }, spec: {
           serviceAccountName: parameters.serviceAccountName,
           securityContext: { runAsNonRoot: true, runAsUser: 1654, runAsGroup: 1654, fsGroup: 1654, seccompProfile: { type: 'RuntimeDefault' } },
-          containers: [{ name: backendName, image: parameters.backendImage, imagePullPolicy: 'IfNotPresent',
+          containers: [{ name: backendName, image: backendImage, imagePullPolicy: 'IfNotPresent',
             securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: ['ALL'] } },
             ports: [{ name: 'http', containerPort: 8080 }], env: [
               { name: 'ASPNETCORE_ENVIRONMENT', value: 'Production' }, { name: 'ASPNETCORE_URLS', value: 'http://+:8080' },
@@ -243,7 +248,8 @@ export function dispatchKoreopsReadonlyRunbook(
       { op: 'test', path: '/metadata/resourceVersion', value: resource.metadata.resourceVersion }, ...operations,
     ]), ...(dryRun ? ['--dry-run=server'] : []), '-o', 'name']);
   };
-  const desired = resources(request, correlationId);
+  let manifests: Manifest[] | undefined;
+  const desired = (): Manifest[] => (manifests ??= resources(request, correlationId));
   const attemptedCreates: string[] = [];
   const changes: Array<{ before: Resource; candidate: JsonObject; operations: Operation[]; attempted: boolean }> = [];
   let stage = 'preflight';
@@ -292,11 +298,11 @@ export function dispatchKoreopsReadonlyRunbook(
       if (presence.trim() !== 'nonempty') throw new Error('Credential reference unavailable');
     }
     if (request.phase === 'backend') {
-      for (const manifest of desired) if (read(manifest.kind, backendName, true)) throw new Error('Backend resource exists');
+      for (const manifest of desired()) if (read(manifest.kind, backendName, true)) throw new Error('Backend resource exists');
       stage = 'backend server dry-run';
-      for (const manifest of desired) run(['create', '-f', '-', '--dry-run=server', '-o', 'name'], manifest);
+      for (const manifest of desired()) run(['create', '-f', '-', '--dry-run=server', '-o', 'name'], manifest);
       if (!request.execute) return outcome(true, 'DRY_RUN: backend creation validated by server; references nonempty; connectivity and credential validity not tested');
-      for (const manifest of desired) {
+      for (const manifest of desired()) {
         stage = `create ${manifest.kind}/${backendName}`;
         attemptedCreates.push(`${manifest.kind}/${backendName}`);
         run(['create', '-f', '-', '-o', 'name'], manifest);
@@ -306,7 +312,7 @@ export function dispatchKoreopsReadonlyRunbook(
       }
       stage = 'backend rollout verification';
       wait(backendName);
-      for (const manifest of desired) {
+      for (const manifest of desired()) {
         const current = read(manifest.kind, backendName)!;
         if (current.metadata.annotations?.[correlationAnnotation] !== correlationId) throw new Error('Ownership changed');
         approvedBackend(current, manifest, true);
@@ -314,8 +320,10 @@ export function dispatchKoreopsReadonlyRunbook(
       return outcome(true, 'APPLIED: internal backend spec and updated ready replicas verified; operational credential validation still required');
     }
     const verifyBackend = (): void => {
-      for (const manifest of desired) approvedBackend(read(manifest.kind, backendName)!, manifest, true);
+      for (const manifest of desired()) approvedBackend(read(manifest.kind, backendName)!, manifest, true);
     };
+    const mcpImage = request.mcpImage;
+    if (!mcpImage || !request.expectedMcpImage) throw new Error('MCP images required');
     verifyBackend();
     const deployment = read('Deployment', mcpName)!;
     const service = read('Service', mcpName)!;
@@ -340,7 +348,7 @@ export function dispatchKoreopsReadonlyRunbook(
       const position = env.findIndex(existing => existing.name === entry.name);
       if (position < 0) env.push(entry); else env[position] = entry;
     }
-    container.env = env; container.image = request.mcpImage; container.readinessProbe = clone(mcpProbe);
+    container.env = env; container.image = mcpImage; container.readinessProbe = clone(mcpProbe);
     container.startupProbe = { httpGet: { path: '/health/live', port: 'health', scheme: 'HTTP' },
       periodSeconds: 5, timeoutSeconds: 2, failureThreshold: 30, successThreshold: 1, initialDelaySeconds: 0 };
     if (request.mountCredentialBindings) {
