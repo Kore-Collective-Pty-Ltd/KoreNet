@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       sourceSha:
-        description: Exact current origin/main source SHA to build
+        description: Merged origin/main source SHA to build (must be image-identical to current main)
         required: true
         type: string
       confirmationPhrase:
@@ -25,6 +25,8 @@ env:
   AZURE_CONFIG_DIR: /tmp/azcli-${{ github.run_id }}
   IMAGE: crm-portal
   EXPECTED_CONFIRMATION: 'CONFIRM BUILD ONLY: CRM-PORTAL'
+  # How far behind main an image-identical sourceSha may lag before it is refused.
+  MAX_COMMITS_BEHIND_MAIN: '50'
 
 jobs:
   build-only:
@@ -50,9 +52,37 @@ jobs:
           git fetch --no-tags origin main
           CURRENT_MAIN_SHA="$(git rev-parse origin/main)"
           CHECKED_OUT_SHA="$(git rev-parse HEAD)"
-          test "${SOURCE_SHA}" = "${CURRENT_MAIN_SHA}"
           test "${CHECKED_OUT_SHA}" = "${SOURCE_SHA}"
+          # Reviewed-source gate: only a commit already merged into main may build.
+          git merge-base --is-ancestor "${SOURCE_SHA}" "${CURRENT_MAIN_SHA}"
+          if [ "${SOURCE_SHA}" = "${CURRENT_MAIN_SHA}" ]; then
+            echo "SOURCE_BINDING=CURRENT_MAIN" >> "${GITHUB_ENV}"
+          else
+            # Every path baked into the image, plus this workflow, must be
+            # byte-identical to main, so the lagging commit builds the same image.
+            BUILD_INPUT_PATHS=(
+              services/crm-portal
+              services/shared
+              korenet_infrastructure
+              .dockerignore
+              .github/workflows/deploy-crm-portal.yml
+            )
+            DRIFTED="$(git diff --name-only "${SOURCE_SHA}" "${CURRENT_MAIN_SHA}" -- "${BUILD_INPUT_PATHS[@]}")"
+            if [ -n "${DRIFTED}" ]; then
+              echo "::error::CRM build inputs changed between ${SOURCE_SHA} and current main ${CURRENT_MAIN_SHA}:"
+              echo "${DRIFTED}"
+              exit 1
+            fi
+            BEHIND="$(git rev-list --count "${SOURCE_SHA}..${CURRENT_MAIN_SHA}")"
+            if [ "${BEHIND}" -gt "${MAX_COMMITS_BEHIND_MAIN}" ]; then
+              echo "::error::sourceSha is ${BEHIND} commits behind main (max ${MAX_COMMITS_BEHIND_MAIN}). Re-approve a current SHA."
+              exit 1
+            fi
+            echo "sourceSha is ${BEHIND} commit(s) behind main with identical CRM build inputs."
+            echo "SOURCE_BINDING=IMAGE_IDENTICAL_TO_MAIN" >> "${GITHUB_ENV}"
+          fi
           echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+          echo "CURRENT_MAIN_SHA=${CURRENT_MAIN_SHA}" >> "${GITHUB_ENV}"
 
       - name: Azure login (OIDC)
         uses: azure/login@v2
@@ -98,6 +128,8 @@ jobs:
               "eventType": "crm.portal.image.build.completed",
               "timestampUtc": datetime.now(timezone.utc).isoformat(),
               "sourceSha": source_sha,
+              "sourceBinding": os.environ["SOURCE_BINDING"],
+              "observedMainSha": os.environ["CURRENT_MAIN_SHA"],
               "image": f'{os.environ["ACR_LOGIN_SERVER"]}/crm-portal@{digest}',
               "digest": digest,
               "workflowRunId": os.environ["GITHUB_RUN_ID"],
