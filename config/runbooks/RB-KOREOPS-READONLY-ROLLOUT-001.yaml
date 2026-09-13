@@ -1,6 +1,6 @@
 runbookId: RB-KOREOPS-READONLY-ROLLOUT-001
 title: KoreOps Internal PostgreSQL Backend and MCP Rollout
-version: "1.1.0"
+version: "1.2.0"
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KOREOPS-READONLY-ROLLOUT-001"
 implementation: Tools/runbook-executor/src/koreopsReadonlyRunbook.ts
@@ -34,11 +34,13 @@ parameters:
     pattern: '^[a-f0-9]{40}$'
     rule: Reviewed source revision bound into the signed parameters; runtime annotation is provenance metadata, not independent image provenance verification
   expectedMcpImage:
-    rule: Exact observed mcp/koreops baseline image, tag or digest
+    rule: Exact observed mcp/koreops baseline image, tag or digest. Required for backend and mcp phases; forbidden for bindings
   backendImage:
     pattern: '^korenetsacr\.azurecr\.io/koreops-module@sha256:[a-f0-9]{64}$'
+    rule: Required for backend and mcp phases; forbidden for bindings, which creates no workload
   mcpImage:
     pattern: '^korenetsacr\.azurecr\.io/mcp/koreops@sha256:[a-f0-9]{64}$'
+    rule: Required for backend and mcp phases; forbidden for bindings, which creates no workload
   serviceAccountName:
     const: mcp-readonly-sa
   credentials:
@@ -54,6 +56,7 @@ parameters:
       movesMoney: false
 bindingsPhase:
   resources: Two canonical SecretProviderClasses; backend JWT/AES and MCP bearer only
+  images: forbidden; this phase creates no workload and must not depend on unpublished application digests
   identity: Fixed existing mcp-readonly-sa client identity, koreconfigsa vault and tenant
   versions: All Key Vault object names, aliases, versions and mirror keys bound to signed parameters
   creation: Server dry-run all missing objects before create; verify full specs afterward
