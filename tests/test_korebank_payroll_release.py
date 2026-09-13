@@ -23,6 +23,22 @@ def _load_module():
 verifier = _load_module()
 
 
+@pytest.mark.parametrize("owners", [None, {}, {"kma.korenet.cloud": "korenet/kma"}])
+def test_release_rejects_incomplete_expected_owner_coverage(owners):
+    release = verifier._read_mapping(REPO_ROOT / "config/releases/korebank-uma-kma-korechain-payroll.v1.yaml")
+    release["ingressOwnership"]["expectedOwners"] = owners
+    with pytest.raises(ValueError, match="expected ingress owner coverage"):
+        verifier.assess(REPO_ROOT, release=release)
+
+
+@pytest.mark.parametrize("age", [None, True, 0, -1, "nan", "inf", float("nan"), float("inf")])
+def test_release_rejects_invalid_evidence_age_limits(age):
+    release = verifier._read_mapping(REPO_ROOT / "config/releases/korebank-uma-kma-korechain-payroll.v1.yaml")
+    release["ingressOwnership"]["maximumEvidenceAgeHours"] = age
+    with pytest.raises(ValueError, match="maximum evidence age"):
+        verifier.assess(REPO_ROOT, release=release)
+
+
 @pytest.mark.parametrize("timestamp", [None, "invalid", "2026-09-13T10:00:00", "2026-09-13T12:00:01Z"])
 def test_inventory_time_cannot_be_missing_naive_or_future(timestamp):
     with pytest.raises(ValueError):
