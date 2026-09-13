@@ -5,7 +5,9 @@ replicaCount: 1
 
 image:
   repository: korenetsacr.azurecr.io/kors-golive
-  tag: full-20260607
+  # full-20260607 predates the MessagingRail.Adapters wiring, so it serves no
+  # /api/v1/gateway/messaging-rail routes and PASA/RTGS submissions 404.
+  tag: full-20260913
   pullPolicy: Always
 
 imagePullSecrets:
