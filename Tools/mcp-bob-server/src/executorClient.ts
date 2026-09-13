@@ -1,6 +1,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { access, readFile } from 'node:fs/promises';
+import { access, readFile, stat } from 'node:fs/promises';
+import { constants } from 'node:fs';
 import { Agent, fetch as secureFetch } from 'undici';
 import { z } from 'zod';
 import { argoRequestSchema, argoRunbookId, prepareArgoChange } from './argoOperations';
@@ -105,12 +106,19 @@ export async function executeOperations(input: unknown, connect: () => Promise<E
 
 export async function operationsReadiness(connect: () => Promise<ExecutorConnection> = connectExecutor) {
   const missing: string[] = [];
+  const unsetCredentialFileSettings: string[] = [];
+  const unusableCredentialFileSettings: string[] = [];
   for (const setting of credentialSettings) {
     const filename = process.env[setting];
-    if (!filename) { missing.push(setting); continue; }
-    try { await access(filename); } catch { missing.push(setting); }
+    if (!filename?.trim()) { missing.push(setting); unsetCredentialFileSettings.push(setting); continue; }
+    try {
+      await access(filename, constants.R_OK);
+      const info = await stat(filename);
+      if (!info.isFile() || info.size === 0) throw new Error('Unusable credential file');
+    } catch { missing.push(setting); unusableCredentialFileSettings.push(setting); }
   }
-  if (missing.length) return { ready: false, missingCredentialFileSettings: missing, executionAttempted: false };
+  if (missing.length) return { ready: false, missingCredentialFileSettings: missing,
+    unsetCredentialFileSettings, unusableCredentialFileSettings, executionAttempted: false };
   let connection: ExecutorConnection | undefined;
   try {
     connection = await connect();
