@@ -1040,16 +1040,22 @@ _MONEY_RE = re.compile(r"^-?\d+(?:\.\d+)?$")
 
 
 def _api_amount(value: object) -> Optional[str]:
-    """Money from a JSON feed, as an exact string. Floats are never trusted."""
+    """Money from a JSON feed, as an exact string. Floats are rejected.
+
+    A float has already lost the bank's exact figure by the time it arrives, so
+    accepting it would store a number the bank never stated. Fail closed and
+    make the feed send a string.
+    """
     if value is None:
         return None
     if isinstance(value, bool):
         return None
     if isinstance(value, float):
-        # a float has already lost precision; render it fixed and flag nothing
-        text = f"{value:.2f}"
-    else:
-        text = str(value).strip().replace(",", "")
+        raise ParseError(
+            f"bank-api amount {value!r} is a float; send the exact decimal as a "
+            "string so no precision is lost"
+        )
+    text = str(value).strip().replace(",", "")
     if not text or not _MONEY_RE.fullmatch(text):
         return None
     return text

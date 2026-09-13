@@ -108,6 +108,7 @@ namespace OmniView.Core.Configuration
         public bool Enabled { get; set; } = true;
         public string Type { get; set; } = string.Empty;
         public string RpcUrl { get; set; } = string.Empty;
+        public string? ExpectedChainId { get; set; }
         public string ApiKey { get; set; } = string.Empty;
     }
 

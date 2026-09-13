@@ -2,7 +2,7 @@
 
 Ledger integrity, settlement state, reserves, treasury and liquidity
 
-**Generated:** 2026-09-07T01:58:39Z  
+**Generated:** 2026-09-13T00:54:27Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -59,7 +59,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 
 | Gap | Severity | State | Wave | Mode | Closable by |
 |---|---|---|---|---|---|
-| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | OPEN | 0 | BUILD | ENGINEERING |
+| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | OPEN | 0 | EXTEND | ENGINEERING |
 | G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | **P0** | OPEN | 0 | REPAIR | ENGINEERING |
 | G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository | **P0** | PARTIAL | 0 | REPAIR | HUMAN |
 | G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written | **P0** | PARTIAL | 2 | EXTEND | ENGINEERING |
@@ -67,7 +67,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | G-P0-007 — The bank-statement store exists and is well modelled, but no bank channel has ever fed it | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
 | G-P0-008 — Vault balances (USD 3.77 quadrillion) are internal, stored twice, and the two copies disagree | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
 | G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores) | **P0** | PARTIAL | 2 | REFACTOR | HUMAN |
-| G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | **P0** | OPEN | 3 | EXTERNAL_DEPENDENCY | EXTERNAL |
+| G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | **P0** | OPEN | 3 | REUSE | EXTERNAL |
 | G-P1-016 — Six unremediated forced-acknowledgement scripts remain | **P1** | OPEN | 0 | REPAIR | HUMAN |
 | G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers | **P1** | PARTIAL | 2 | INTEGRATE | ENGINEERING |
 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | **P1** | OPEN | 4 | REPAIR | OPERATOR |
@@ -84,7 +84,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Severity | **P0** |
 | State | OPEN |
 | Families | F59 BANK INTEGRATION, F60 PAYMENT RAILS, F64 SETTLEMENT, F92 EVENT PLATFORM |
-| Brownfield mode | BUILD |
+| Brownfield mode | EXTEND |
 | Wave | 0 |
 | Blocked by | G-P0-003 |
 | Tier cap while open | TIER 2 CORE |
@@ -350,7 +350,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Severity | **P0** |
 | State | OPEN |
 | Families | F59 BANK INTEGRATION, F60 PAYMENT RAILS, F86 BANKING PARTNERS |
-| Brownfield mode | EXTERNAL_DEPENDENCY |
+| Brownfield mode | REUSE |
 | Wave | 3 |
 | Blocked by | nothing |
 | Tier cap while open | TIER 3 INTEGRATED |

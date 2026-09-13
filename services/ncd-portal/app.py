@@ -7063,7 +7063,9 @@ def api_update_instrument(ncd_id):
                 warnings = []
                 if instrument.get("isin"):
                     try:
-                        _identifier_registry().publish_public("isin", instrument["isin"], instrument)
+                        publication_result = _identifier_registry().publish_public("isin", instrument["isin"], instrument)
+                        if isinstance(publication_result, dict) and publication_result.get("ok") is False:
+                            raise RuntimeError("Identifier index synchronization failed")
                     except Exception as exc:
                         g.ncd_exception_type = type(exc).__name__
                         warnings.append({

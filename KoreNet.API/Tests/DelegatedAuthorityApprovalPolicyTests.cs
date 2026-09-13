@@ -1,10 +1,49 @@
 using KoreNet.API.Services;
+using Moq;
 using Xunit;
 
 namespace KoreNet.API.Tests;
 
 public sealed class DelegatedAuthorityApprovalPolicyTests
 {
+    [Theory]
+    [InlineData("checker@example.test")]
+    [InlineData("CHECKER@example.test")]
+    public async Task Workflow_RejectsRepeatCheckerBeforeAnySideEffects(string voterId)
+    {
+        var request = new KoreNet.API.Models.ApprovalRequest
+        {
+            RequestId = "duplicate-checker-test",
+            InitiatedBy = "maker@example.test",
+            Status = KoreNet.API.Models.ApprovalStatus.Pending,
+            RequiredApprovers = ["checker@example.test"],
+            RequiredApprovalCount = 2,
+            Votes = [new KoreNet.API.Models.ApprovalVote { VoterId = "checker@example.test" }]
+        };
+        var cache = new Moq.Mock<Microsoft.Extensions.Caching.Distributed.IDistributedCache>(Moq.MockBehavior.Strict);
+        cache.Setup(value => value.GetAsync("approval:request:duplicate-checker-test", Moq.It.IsAny<CancellationToken>()))
+            .ReturnsAsync(System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(request)));
+        cache.Setup(value => value.GetAsync("approval:index:pending", Moq.It.IsAny<CancellationToken>()))
+            .ReturnsAsync(System.Text.Encoding.UTF8.GetBytes("[\"duplicate-checker-test\"]"));
+        var audit = new Moq.Mock<global::Common.Fabric.Audit.IAuditTrail>(Moq.MockBehavior.Strict);
+        var encryption = new Moq.Mock<global::Common.Fabric.Security.IEncryptionService>(Moq.MockBehavior.Strict);
+        var bus = new Moq.Mock<global::Common.Fabric.Messaging.IMessageBus>(Moq.MockBehavior.Strict);
+        var service = new ApprovalWorkflowService(audit.Object, encryption.Object, bus.Object, cache.Object,
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<ApprovalWorkflowService>.Instance);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => service.SubmitVoteAsync(
+            request.RequestId, new KoreNet.API.Models.ApprovalVoteRequest(), voterId));
+
+        Assert.Contains("already voted", error.Message);
+        Assert.Empty(await service.GetPendingApprovalsForUserAsync(voterId));
+        audit.VerifyNoOtherCalls();
+        encryption.VerifyNoOtherCalls();
+        bus.VerifyNoOtherCalls();
+        cache.Verify(value => value.SetAsync(Moq.It.IsAny<string>(), Moq.It.IsAny<byte[]>(),
+            Moq.It.IsAny<Microsoft.Extensions.Caching.Distributed.DistributedCacheEntryOptions>(),
+            Moq.It.IsAny<CancellationToken>()), Moq.Times.Never);
+    }
+
     [Theory]
     [InlineData(null, "checker@example.test")]
     [InlineData("maker@example.test", null)]
