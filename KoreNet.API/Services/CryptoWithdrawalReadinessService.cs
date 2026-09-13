@@ -213,17 +213,45 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
                 return Blocked(checks, "Ethereum RPC not configured");
             }
 
-            var ethWeb3 = new Web3(ethRpc);
-            var ethBal = await ethWeb3.Eth.GetBalance.SendRequestAsync(ethTreasury);
+            return await AssessEthereumAsync(new Web3(ethRpc), ethTreasury, lockMintBridge, checks);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Ethereum readiness probe failed");
+            checks["ethereum_rpc"] = $"ERROR {ex.Message}";
+            return Blocked(checks, "Ethereum corridor probe failed");
+        }
+    }
+
+    internal async Task<CryptoWithdrawalReadinessResult> AssessEthereumAsync(
+        IWeb3 ethWeb3,
+        string ethTreasury,
+        string lockMintBridge,
+        Dictionary<string, string> checks)
+    {
+        try
+        {
+            var ethBal = await ethWeb3.Eth.GetBalance.SendRequestAsync(
+                ethTreasury, Nethereum.RPC.Eth.DTOs.BlockParameter.CreateLatest(), null);
             checks["ethereum_treasury_eth"] = Web3.Convert.FromWei(ethBal).ToString(CultureInfo.InvariantCulture);
             checks["ethereum_treasury_gas"] = ethBal >= Web3.Convert.ToWei(0.01m, Nethereum.Util.UnitConversion.EthUnit.Ether)
                 ? "SUFFICIENT"
                 : "LOW";
 
-            var bridgeCode = await ethWeb3.Eth.GetCode.SendRequestAsync(lockMintBridge);
-            checks["ethereum_lockmint_bridge"] = string.IsNullOrWhiteSpace(bridgeCode) || bridgeCode == "0x"
+            var bridgeCode = await ethWeb3.Eth.GetCode.SendRequestAsync(
+                lockMintBridge, Nethereum.RPC.Eth.DTOs.BlockParameter.CreateLatest(), null);
+            checks["ethereum_lockmint_bridge"] = string.IsNullOrWhiteSpace(bridgeCode) || string.Equals(bridgeCode, "0x", StringComparison.OrdinalIgnoreCase)
                 ? "NOT_DEPLOYED"
                 : "DEPLOYED";
+
+            if (checks["ethereum_treasury_gas"] != "SUFFICIENT")
+            {
+                return Blocked(checks, "Ethereum treasury gas below required 0.01 ETH");
+            }
+            if (checks["ethereum_lockmint_bridge"] != "DEPLOYED")
+            {
+                return Blocked(checks, "Ethereum lock/mint bridge not deployed");
+            }
         }
         catch (Exception ex)
         {

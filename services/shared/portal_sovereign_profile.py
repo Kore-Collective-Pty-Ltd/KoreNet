@@ -6,6 +6,7 @@ Aligns CRM and NCD portals with fabric-data sovereign stack env (ORCHESTRATION_L
 from __future__ import annotations
 
 import os
+from html import escape
 from typing import Any
 
 OMEGA777_FRAMEWORKS_BASE = [
@@ -157,12 +158,17 @@ def build_sovereign_ui_config(
     public_url: str = "",
     peer_portal_url: str = "",
     korenet_api_url: str = "",
+    application_version: str | None = None,
 ) -> dict[str, Any]:
     flags = sovereign_activation_flags()
     frameworks = get_omega777_frameworks()
     return {
         "portal": portal.strip().lower().replace(" ", "-"),
-        "version": PORTAL_VERSION_OMEGA,
+        "version": (
+            application_version if application_version is not None else PORTAL_VERSION_OMEGA
+        ),
+        "application_version": application_version,
+        "profile_version": PORTAL_VERSION_OMEGA,
         "public_url": public_url.rstrip("/"),
         "peer_portal_url": peer_portal_url.rstrip("/"),
         "korenet_api_url": korenet_api_url.rstrip("/"),
@@ -187,14 +193,22 @@ def render_sovereign_banner_html(profile: dict[str, Any]) -> str:
     tier = profile.get("tier_label", "SOVEREIGN APEX")
     grade = profile.get("apex_grade", "SOVEREIGN_APEX")
     orch = profile.get("orchestration_level", "Military")
-    ver = profile.get("version", "")
+    profile_version = profile.get("profile_version", PORTAL_VERSION_OMEGA)
+    application_version = profile.get("application_version")
+    if "application_version" not in profile and profile.get("version") != profile_version:
+        application_version = profile.get("version")
+    version_label = f"Profile v{escape(str(profile_version))}"
+    if application_version not in (None, ""):
+        version_label = (
+            f"Application v{escape(str(application_version))} | {version_label}"
+        )
     return (
         '<div id="omega-ultra-strip" class="sovereign-strip" '
         'style="margin:0;border-radius:0;border-left:none;border-right:none">'
         '<span class="ss-icon" style="font-size:20px;font-weight:900">O</span>'
         f'<span class="ss-label">{tier}</span>'
         f'<span class="ss-val">Orchestration: <b>{orch}</b> | Apex: <b>{grade}</b> | '
-        f"CRM-NCD federated | v{ver}</span>"
+        f"CRM-NCD federated | {version_label}</span>"
         '<span class="quantum-badge qb-omega" style="margin-left:auto">OMEGA ULTRA</span>'
         "</div>"
     )
@@ -214,12 +228,12 @@ def render_ncd_tier_badges_html(profile: dict[str, Any]) -> str:
 def merge_health_payload(base: dict[str, Any], portal: str, **url_kwargs: str) -> dict[str, Any]:
     profile = build_sovereign_ui_config(portal, **url_kwargs)
     base["sovereign_profile"] = {
+        "profile_version": profile["profile_version"],
         "tier_label": profile["tier_label"],
         "apex_grade": profile["apex_grade"],
         "omega_ultra": profile["omega_ultra"],
         "activation": profile["activation"],
     }
-    base["version"] = profile["version"]
     return base
 
 

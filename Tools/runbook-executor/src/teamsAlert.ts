@@ -41,14 +41,28 @@ export async function postTeamsAlert(
   if (context.status) lines.push(`Status: ${context.status}`);
 
   let response: Response;
+  const controller = new AbortController();
+  let deadline: ReturnType<typeof setTimeout> | undefined;
   try {
-    response = await fetchImpl(webhookUrl, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ text: lines.join('\n') }),
+    const timeout = new Promise<Response>((_resolve, reject) => {
+      deadline = setTimeout(() => {
+        controller.abort();
+        reject(new Error('Teams delivery deadline exceeded'));
+      }, 10_000);
     });
+    response = await Promise.race([
+      fetchImpl(webhookUrl, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: lines.join('\n') }),
+        signal: controller.signal,
+      }),
+      timeout,
+    ]);
   } catch {
     throw new Error(`Teams webhook transport failed; destinationHost=${destinationHost}; correlationId=${context.correlationId}; delivery outcome unknown`);
+  } finally {
+    if (deadline !== undefined) clearTimeout(deadline);
   }
   if (!response.ok) {
     throw new Error(`Teams webhook returned HTTP ${response.status}; destinationHost=${destinationHost}; correlationId=${context.correlationId}`);

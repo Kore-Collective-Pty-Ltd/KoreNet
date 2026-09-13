@@ -32,6 +32,8 @@ namespace Common.Fabric.Services.UnifiedAccount
         /// <summary>
         /// Initiates a payment that is routed to the correct ledger (internal SLT or bank Nostro)
         /// based on the source and destination account roles.
+        /// The funding source must resolve to a bank-confirmed balance; a vault-only balance is
+        /// refused with <see cref="UnifiedPaymentResult.Error"/> set (fail closed).
         /// </summary>
         Task<UnifiedPaymentResult> InitiateUnifiedPaymentAsync(UnifiedPaymentRequest request, CancellationToken ct = default);
 
@@ -51,6 +53,11 @@ namespace Common.Fabric.Services.UnifiedAccount
         Settlement          // Settlement ledger account
     }
 
+    /// <summary>
+    /// Vault-attributed figures and bank-confirmed figures are carried side by side and are
+    /// deliberately NOT summable: this type exposes no combined total. Only the bank-confirmed
+    /// figure is money — see <see cref="VaultSubledgerConstraints"/>.
+    /// </summary>
     public class UnifiedAccountBalance
     {
         public string VaultId { get; set; } = string.Empty;
@@ -59,12 +66,12 @@ namespace Common.Fabric.Services.UnifiedAccount
         public AccountRole Role { get; set; }
         public string Currency { get; set; } = string.Empty;
 
-        // KoreNet internal (SLT ledger)
+        // Vault-attributed (KoreNet-internal SLT subledger). NOT money, NOT spendable.
         public decimal KoreNetAvailableBalance { get; set; }
         public decimal KoreNetPendingBalance { get; set; }
         public decimal KoreNetFrozenBalance { get; set; }
 
-        // Bank-side (Nostro / open banking)
+        // Bank-confirmed (Nostro / open banking). The only figure that is money.
         public decimal BankAvailableBalance { get; set; }
         public decimal BankPendingBalance { get; set; }
         public string? BankName { get; set; }
@@ -72,18 +79,27 @@ namespace Common.Fabric.Services.UnifiedAccount
         public string? BankSwiftCode { get; set; }
         public bool BankAccountLinked { get; set; }
 
-        // Treasury position (from ULL)
+        // Treasury position (from ULL). Vault-attributed, same prohibition.
         public decimal TreasuryReserveBalance { get; set; }
 
-        // Combined view
-        public decimal TotalAvailableBalance => KoreNetAvailableBalance + BankAvailableBalance;
-        public decimal TotalBalance => TotalAvailableBalance + KoreNetPendingBalance + BankPendingBalance;
+        /// <summary>
+        /// The only figure that may fund a payment. Bank-confirmed only — never a sum with
+        /// any vault-attributed figure (permission document §3/§9).
+        /// </summary>
+        public decimal SpendableBalance => BankAccountLinked ? BankAvailableBalance : 0m;
+
+        /// <summary>True when this vault holds only an internal subledger figure.</summary>
+        public bool IsVaultAttributedOnly => !BankAccountLinked;
 
         public DateTime AsOf { get; set; } = DateTime.UtcNow;
         public bool IsReconciled { get; set; }
         public string? LastReconciliationId { get; set; }
     }
 
+    /// <summary>
+    /// Per-origin totals only. There is no grand total: a vault-attributed total and a
+    /// bank-confirmed total describe different things and adding them fabricates money.
+    /// </summary>
     public class UnifiedAccountSummary
     {
         public string KoreId { get; set; } = string.Empty;
@@ -91,7 +107,6 @@ namespace Common.Fabric.Services.UnifiedAccount
         public decimal TotalKoreNetBalance { get; set; }
         public decimal TotalBankBalance { get; set; }
         public decimal TotalTreasuryReserve { get; set; }
-        public decimal GrandTotal => TotalKoreNetBalance + TotalBankBalance + TotalTreasuryReserve;
         public string Currency { get; set; } = string.Empty;
         public DateTime AsOf { get; set; } = DateTime.UtcNow;
     }

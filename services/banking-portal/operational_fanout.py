@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 from datetime import datetime, timezone
 from typing import Any
 
 import requests
 from azure.servicebus import ServiceBusClient, ServiceBusMessage
+
+logger = logging.getLogger(__name__)
 
 
 class IncidentRoutingError(RuntimeError):
@@ -70,6 +73,7 @@ def route_incident(
         "context": context or {},
     }
     topic = _event_topic(category)
+    failures = []
     try:
         with ServiceBusClient.from_connection_string(
             os.environ["SERVICE_BUS_CONNECTION_STRING"]
@@ -84,7 +88,13 @@ def route_incident(
                 )
                 sender.send_messages(event)
     except Exception as exc:  # noqa: BLE001
-        raise IncidentRoutingError(f"EventBus publish failed for {topic}") from exc
+        failures.append(f"EventBus publish failed for {topic}")
+        logger.error(json.dumps({
+            "source": "banking-portal", "eventType": "incident.delivery.failed",
+            "correlationId": correlation_id, "causationId": causation_id,
+            "timestampUtc": timestamp, "severity": "HIGH", "topic": topic,
+            "destination": "EventBus", "errorType": type(exc).__name__,
+        }))
 
     card = {
         "type": "message",
@@ -119,7 +129,16 @@ def route_incident(
         response = requests.post(os.environ["TEAMS_WEBHOOK_URL"], json=card, timeout=10)
         response.raise_for_status()
     except requests.RequestException as exc:
-        raise IncidentRoutingError("Teams alert delivery failed") from exc
+        failures.append("Teams alert delivery failed")
+        logger.error(json.dumps({
+            "source": "banking-portal", "eventType": "incident.delivery.failed",
+            "correlationId": correlation_id, "causationId": causation_id,
+            "timestampUtc": timestamp, "severity": "HIGH", "topic": topic,
+            "destination": "Teams", "errorType": type(exc).__name__,
+        }))
+
+    if failures:
+        raise IncidentRoutingError("; ".join(failures))
 
     return {"eventBusTopic": topic, "teamsStatus": response.status_code}
 
