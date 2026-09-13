@@ -1,6 +1,6 @@
 # Implementation prompts
 
-_Generated 2026-09-07T01:58:39Z._
+_Generated 2026-09-13T00:54:27Z._
 
 One repository-specific implementation prompt per open P0, P1 and P2 gap (48 prompts). Each is scoped to this codebase — no generic instructions.
 
@@ -24,7 +24,7 @@ One repository-specific implementation prompt per open P0, P1 and P2 gap (48 pro
 | G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | P0 | 0 | ENGINEERING | [G-P0-016.md](implementation-prompts/G-P0-016.md) |
 | G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository | P0 | 0 | HUMAN | [G-P0-017.md](implementation-prompts/G-P0-017.md) |
 | G-P0-018 — Self-generated authority artifacts assert third-party issuance | P0 | 0 | HUMAN | [G-P0-018.md](implementation-prompts/G-P0-018.md) |
-| G-P0-020 — KRPT trigger registry is empty in production — zero triggers active | P0 | 1 | ENGINEERING | [G-P0-020.md](implementation-prompts/G-P0-020.md) |
+| G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted | P0 | 1 | ENGINEERING | [G-P0-020.md](implementation-prompts/G-P0-020.md) |
 | G-P0-021 — Agents assert governance and verification they cannot support | P0 | 5 | ENGINEERING | [G-P0-021.md](implementation-prompts/G-P0-021.md) |
 | G-P0-022 — Governance records that agents are instructed to read are untracked in git | P0 | 5 | HUMAN | [G-P0-022.md](implementation-prompts/G-P0-022.md) |
 | G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers | P1 | 2 | ENGINEERING | [G-P1-001.md](implementation-prompts/G-P1-001.md) |

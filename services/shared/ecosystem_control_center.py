@@ -483,15 +483,31 @@ def register_flask_control_center(app: Any, portal_key: str, authorize: Any) -> 
     )
     @authorize
     def ecosystem_control_autoheal():
-        body = request.get_json(silent=False) or {}
+        correlation_id = request.headers.get("X-Correlation-Id") or str(uuid.uuid4())
+        causation_id = request.headers.get("X-Causation-Id") or correlation_id
+
+        def invalid_request(message):
+            response = jsonify({
+                "error": message,
+                "correlationId": correlation_id,
+                "causationId": causation_id,
+            })
+            response.headers["X-Correlation-Id"] = correlation_id
+            return response, 400
+
+        body = request.get_json(silent=True)
+        if not isinstance(body, dict):
+            return invalid_request("body must be a JSON object")
         signals = body.get("signals")
         if not isinstance(signals, list) or not signals:
-            return jsonify({"error": "signals must be a non-empty array"}), 400
+            return invalid_request("signals must be a non-empty array")
+        if not all(isinstance(signal, Mapping) for signal in signals):
+            return invalid_request("each signal must be an object")
         return jsonify(
             build_autoheal_proposal(
                 portal_key,
                 signals,
-                correlation_id=request.headers.get("X-Correlation-Id"),
-                causation_id=request.headers.get("X-Causation-Id"),
+                correlation_id=correlation_id,
+                causation_id=causation_id,
             )
         )

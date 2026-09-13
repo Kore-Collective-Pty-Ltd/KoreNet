@@ -707,6 +707,13 @@ def live_payload(domain: str, route: str, **params: Any) -> Dict[str, Any]:
         root = path.split("/")[0]
         handler = _ROUTE_HANDLERS.get((domain, root))
 
+    if handler is None and domain == "onekore" and (
+        path == "corridors" or path.startswith("corridors/")
+    ):
+        raise ProductionLiveError(
+            f"No evidence-backed live handler registered for {domain}/{path}"
+        )
+
     if handler is None and "/" in path:
         # parameterized detail routes
         if path.startswith("vaults/") and domain == "vault-dashboard":

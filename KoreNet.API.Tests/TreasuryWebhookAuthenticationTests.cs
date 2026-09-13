@@ -27,7 +27,7 @@ public sealed class TreasuryWebhookAuthenticationTests
         var transfers = new Mock<ITreasuryTransferService>(MockBehavior.Strict);
         var reservations = new Mock<ITreasuryReservationService>(MockBehavior.Strict);
         var controller = CreateController(key, transfers, reservations);
-        var payload = new TreasuryWebhookPayload();
+        var payload = new TreasuryWebhookPayload { TransferId = "synthetic-transfer", Status = "success" };
         var signature = Sign(payload, key);
         if (mode == "invalid") signature = "invalid-base64";
         if (mode == "tampered") signature = Sign(payload, "different-test-only-key");
@@ -45,12 +45,19 @@ public sealed class TreasuryWebhookAuthenticationTests
         var transfers = new Mock<ITreasuryTransferService>(MockBehavior.Strict);
         var reservations = new Mock<ITreasuryReservationService>(MockBehavior.Strict);
         var controller = CreateController(key, transfers, reservations);
-        var payload = new TreasuryWebhookPayload { TransferId = "synthetic-transfer" };
-        transfers.Setup(service => service.GetTransferAsync(payload.TransferId)).ReturnsAsync((TreasuryTransfer?)null);
+        var payload = new TreasuryWebhookPayload { TransferId = "synthetic-transfer", Status = "success" };
+        var transfer = new TreasuryTransfer { ReservationId = "synthetic-reservation" };
+        transfers.Setup(service => service.GetTransferAsync(payload.TransferId)).ReturnsAsync(transfer);
+        transfers.Setup(service => service.UpdateTransferStatusAsync(payload.TransferId, payload.Status, payload.ProviderReference, null))
+            .ReturnsAsync(transfer);
+        reservations.Setup(service => service.CommitReservationAsync(transfer.ReservationId))
+            .ReturnsAsync(new TreasuryReservation());
         controller.Request.Headers["X-Treasury-Signature"] = Sign(payload, key);
 
         Assert.IsType<OkObjectResult>(await controller.HandleWebhook(payload));
         transfers.Verify(service => service.GetTransferAsync(payload.TransferId), Times.Once);
+        transfers.Verify(service => service.UpdateTransferStatusAsync(payload.TransferId, payload.Status, payload.ProviderReference, null), Times.Once);
+        reservations.Verify(service => service.CommitReservationAsync(transfer.ReservationId), Times.Once);
         transfers.VerifyNoOtherCalls();
         reservations.VerifyNoOtherCalls();
     }

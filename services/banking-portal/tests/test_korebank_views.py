@@ -137,6 +137,30 @@ def test_card_management_directory_is_scoped_and_backend_independent(portal) -> 
     assert denied.status_code == 403
 
 
+def test_malformed_upstream_json_returns_502_and_routes_incident(portal, monkeypatch):
+    module, _ = portal
+    client = module.KoreNetClient()
+    response = module.requests.Response()
+    response.status_code = 200
+    response._content = b"not-json-private-upstream-content"
+    monkeypatch.setattr(client._session, "get", lambda *_args, **_kwargs: response)
+    monkeypatch.setattr(module, "_api", client)
+    incidents = []
+    monkeypatch.setattr(module, "route_incident", lambda **kwargs: incidents.append(kwargs))
+
+    result = module.app.test_client().get("/accounts", headers=_auth_headers(module))
+
+    assert result.status_code == 502
+    assert len(incidents) == 1
+    assert incidents[0]["event_type"] == "banking.backend.error"
+    assert incidents[0]["category"] == "infrastructure"
+    assert incidents[0]["correlation_id"]
+    assert incidents[0]["context"]["upstreamStatus"] == 200
+    assert "invalid JSON" in incidents[0]["message"]
+    assert b"private-upstream-content" not in result.data
+    assert "private-upstream-content" not in str(incidents)
+
+
 @pytest.mark.parametrize("path", ["/cards/management", "/payroll", "/accounts"])
 def test_korenation_shell_preserves_authorized_navigation(portal, path):
     module, fake_api = portal

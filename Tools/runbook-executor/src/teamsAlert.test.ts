@@ -1,6 +1,41 @@
 import { postTeamsAlert, requiresTeamsAlert } from './teamsAlert';
 
 describe('Teams alert routing', () => {
+  test('bounds stalled delivery even if the transport ignores cancellation', async () => {
+    jest.useFakeTimers();
+    try {
+      const fetchImpl = jest.fn().mockImplementation(() => new Promise<Response>(() => {}));
+      const delivery = postTeamsAlert('https://example.invalid/private?sig=hidden', {
+        correlationId: 'timeout-correlation', severity: 'HIGH',
+        topic: 'korenet-infrastructure-errors', event: 'FAILED',
+      }, fetchImpl);
+      const assertion = expect(delivery).rejects.toThrow(
+        'Teams webhook transport failed; destinationHost=example.invalid; correlationId=timeout-correlation; delivery outcome unknown'
+      );
+      await jest.advanceTimersByTimeAsync(10_000);
+      await assertion;
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+      expect(fetchImpl.mock.calls[0][1].signal.aborted).toBe(true);
+      expect(jest.getTimerCount()).toBe(0);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  test('clears its deadline after successful delivery', async () => {
+    jest.useFakeTimers();
+    try {
+      const fetchImpl = jest.fn().mockResolvedValue({ ok: true, status: 202 });
+      await postTeamsAlert('https://example.invalid/teams', {
+        correlationId: 'success-correlation', severity: 'HIGH', topic: 'topic', event: 'COMPLETED',
+      }, fetchImpl);
+      expect(jest.getTimerCount()).toBe(0);
+      expect(fetchImpl.mock.calls[0][1].signal.aborted).toBe(false);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   test.each([
     ['RB-UMA-SPLIT-BRAIN-CONVERGE-001', 'HIGH'],
     ['RB-KRN-SPLIT-BRAIN-CONVERGE-001', 'CRITICAL'],

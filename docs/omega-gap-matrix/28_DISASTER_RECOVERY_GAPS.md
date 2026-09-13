@@ -2,7 +2,7 @@
 
 Backup, restore, failover, replay and continuity
 
-**Generated:** 2026-09-07T01:58:39Z  
+**Generated:** 2026-09-13T00:54:27Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -52,7 +52,7 @@ Each step produces evidence. Until it does, the honest answer to "is DR tested" 
 
 | Gap | Severity | State | Wave | Mode | Closable by |
 |---|---|---|---|---|---|
-| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | OPEN | 0 | BUILD | ENGINEERING |
+| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | OPEN | 0 | EXTEND | ENGINEERING |
 | G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | **P1** | OPEN | 4 | CREATE | ENGINEERING |
 | G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | **P1** | OPEN | 6 | CREATE | ENGINEERING |
 
@@ -65,7 +65,7 @@ Each step produces evidence. Until it does, the honest answer to "is DR tested" 
 | Severity | **P0** |
 | State | OPEN |
 | Families | F59 BANK INTEGRATION, F60 PAYMENT RAILS, F64 SETTLEMENT, F92 EVENT PLATFORM |
-| Brownfield mode | BUILD |
+| Brownfield mode | EXTEND |
 | Wave | 0 |
 | Blocked by | G-P0-003 |
 | Tier cap while open | TIER 2 CORE |

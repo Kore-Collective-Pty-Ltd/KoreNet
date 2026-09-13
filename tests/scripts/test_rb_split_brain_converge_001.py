@@ -88,6 +88,31 @@ def test_convergence_and_dry_run(execute):
     assert mutations == ([parameters["targets"][0]["image"]] if execute else [])
 
 
+def test_rejected_noop_does_not_install_recovery_image():
+    parameters, baseline, mutations, current = setup_case()
+    parameters["execute"] = True
+    item = parameters["targets"][0]
+    current["spec"]["template"]["spec"]["containers"][0]["image"] = item["image"]
+    _, item["expectedSnapshot"] = module.snapshot(baseline, item)
+    rejected = False
+
+    def runner(args):
+        nonlocal rejected
+        if "patch" in args and "--dry-run=server" not in args and not rejected:
+            rejected = True
+            current["metadata"]["resourceVersion"] = "11"
+            return fixtures.subprocess.CompletedProcess(
+                args, 1, stdout="", stderr="resourceVersion test failed"
+            )
+        return baseline(args)
+
+    with pytest.raises(module.RunbookError, match="convergence failed"):
+        module.converge(parameters, module.UMA_ID, runner)
+    assert rejected
+    assert mutations == []
+    assert current["spec"]["template"]["spec"]["containers"][0]["image"] == item["image"]
+
+
 @pytest.mark.parametrize(
     "case",
     [
@@ -306,6 +331,7 @@ def test_both_registrations_are_packaged_and_use_signed_dispatch():
             "tests/scripts/test_rb_korebank_payroll_release_rollout_001.py",
             "config/runbooks/rb-krn-split-brain-converge-001.yaml",
             "config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml",
+            "config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml",
         ):
             assert path in triggers[trigger]["paths"]
     steps = workflow["jobs"]["verify"]["steps"]

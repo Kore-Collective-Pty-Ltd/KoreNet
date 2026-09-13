@@ -2286,31 +2286,15 @@ def verify_blockchain():
 
 @app.route("/api/verify/certificate", methods=["POST"])
 def verify_certificate():
-    data = request.json
-    cert_id = data.get("cert_id", "")
-    cert_type = data.get("cert_type", "")
-    signature = data.get("signature", "")
-
-    try:
-        is_valid = len(cert_id) > 5 and cert_id.startswith("CERT-")
-
-        if is_valid:
-            stats["certs_verified"] += 1
-        stats["total_verifications"] += 1
-
-        return jsonify(
-            {
-                "valid": is_valid,
-                "cert_id": cert_id,
-                "cert_type": cert_type,
-                "issued_date": "2025-10-20T00:00:00Z",
-                "expiry_date": "2026-10-20T00:00:00Z",
-                "issuer": "Kore Collective Pty Ltd",
-                "status": "ACTIVE",
-            }
-        )
-    except Exception as e:
-        return jsonify({"valid": False, "error": str(e)}), 400
+    payload, status = unimplemented_write(
+        "certificate.verification",
+        "the KoreCert issuing authority and its revocation list",
+        previously=(
+            "valid true with a fixed issuer, issued_date, expiry_date and status "
+            "ACTIVE for any id beginning CERT-, without consulting any register"
+        ),
+    )
+    return jsonify(payload), status
 
 
 @app.route("/api/verify/settlement", methods=["POST"])
@@ -2350,43 +2334,18 @@ def verify_settlement():
 
 @app.route("/api/action/<action>", methods=["POST"])
 def handle_action(action):
-    data = request.json
-    reference = data.get("reference", "")
-
-    actions_map = {
-        "refresh_status": "Status refreshed successfully",
-        "validate_deal": "Deal validation completed - All checks passed",
-        "view_logs": "Logs retrieved - 247 entries found",
-        "override_auth": "Authentication override applied - Admin access granted",
-        "export_data": "Data exported to JSON format",
-        "view_audit_trail": "Audit trail loaded - 42 events",
-        "diagnose_issues": "Diagnostics complete - No issues found",
-        "escalate_deal": "Deal escalated to operations team - Ticket #OPS-12345 created",
-        "health_check": "Health check passed - All systems operational",
-        "view_metrics": "Metrics dashboard opened",
-        "test_connectivity": "Connectivity test passed - All endpoints reachable",
-        "check_compliance": "Compliance check passed - AML/KYC verified",
-        "escrow_nudge": "Escrow nudge sent - Smart contract notified",
-        "force_settle": "Force settlement initiated - Transaction ID: TXN-FORCE-001",
-        "update_status": f'Status updated to: {data.get("status", "UPDATED")}',
-        "release_escrow": "Escrow funds released - Amount transferred to beneficiary",
-        "pause_deal": "Deal paused - All automated actions suspended",
-        "resume_deal": "Deal resumed - Automated processing restarted",
-        "cancel_deal": "Deal cancelled - Escrow funds returned",
-        "retry_settlement": "Settlement retry initiated - Attempt #2 in progress",
-    }
-
-    message = actions_map.get(action, f"Action {action} executed")
-
-    return jsonify(
-        {
-            "success": True,
-            "action": action,
-            "reference": reference,
-            "message": message,
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-        }
+    payload, status = unimplemented_write(
+        f"deal.action.{action}",
+        "the deal management service, the escrow pipeline and the settlement engine",
+        previously=(
+            "success true with a canned message per action, including 'Escrow funds "
+            "released - Amount transferred to beneficiary', 'Force settlement "
+            "initiated - Transaction ID: TXN-FORCE-001' and 'Compliance check passed "
+            "- AML/KYC verified', none of which corresponded to anything performed"
+        ),
     )
+    payload["action"] = action
+    return jsonify(payload), status
 
 
 @app.route("/api/orchestrate/transaction", methods=["POST"])
@@ -2553,88 +2512,16 @@ def downstream_trace():
 
 @app.route("/api/trace/hummingbird", methods=["POST"])
 def hummingbird_trace():
-    """Execute hummingbird trace for ultra-fast transaction path analysis"""
-    try:
-        data = request.json
-        reference = data.get("reference")
-        levels = data.get("levels", ["L1", "L2", "L3"])
-
-        trace_result = {
-            "success": True,
-            "trace_type": "hummingbird",
-            "reference": reference,
-            "levels": levels,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "flight_path": [],
-            "total_latency_ms": 0,
-        }
-
-        total_latency = 0
-
-        if "L1" in levels:
-            latency = 15
-            total_latency += latency
-            trace_result["flight_path"].append(
-                {
-                    "level": "L1",
-                    "hop": "KoreNow Instant Processing",
-                    "latency_ms": latency,
-                    "cumulative_ms": total_latency,
-                    "status": "INSTANT",
-                    "optimization": "In-memory processing, zero-copy buffers",
-                }
-            )
-
-        if "L2" in levels:
-            latency = 8
-            total_latency += latency
-            trace_result["flight_path"].append(
-                {
-                    "level": "L2",
-                    "hop": "KoreRouter Intelligent Routing",
-                    "latency_ms": latency,
-                    "cumulative_ms": total_latency,
-                    "status": "OPTIMIZED",
-                    "optimization": "Pre-computed routing tables, edge caching",
-                }
-            )
-
-        if "L3" in levels:
-            latency = 22
-            total_latency += latency
-            trace_result["flight_path"].append(
-                {
-                    "level": "L3",
-                    "hop": "Settlement Engine Fast Path",
-                    "latency_ms": latency,
-                    "cumulative_ms": total_latency,
-                    "status": "ACCELERATED",
-                    "optimization": "Parallel validation, batch processing",
-                }
-            )
-
-        if "L4" in levels:
-            latency = 45
-            total_latency += latency
-            trace_result["flight_path"].append(
-                {
-                    "level": "L4",
-                    "hop": "Blockchain Anchor (Optimistic)",
-                    "latency_ms": latency,
-                    "cumulative_ms": total_latency,
-                    "status": "COMMITTED",
-                    "optimization": "Optimistic confirmation, deferred finality",
-                }
-            )
-
-        trace_result["total_latency_ms"] = total_latency
-        trace_result["performance_rating"] = (
-            "ULTRA_FAST" if total_latency < 100 else "FAST"
-        )
-
-        return jsonify(trace_result)
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+    payload, status = unimplemented_write(
+        "trace.hummingbird",
+        "the EventBus, KoreRouter and the settlement engine latency telemetry",
+        previously=(
+            "a fixed flight_path asserting per-hop latencies of 15/8/22/45 ms and "
+            "statuses INSTANT, OPTIMIZED, ACCELERATED and COMMITTED for any "
+            "reference, with no hop measured"
+        ),
+    )
+    return jsonify(payload), status
 
 
 @app.route("/api/transaction/search", methods=["POST"])
@@ -2685,20 +2572,7 @@ def transaction_search():
                 continue
 
             if score > 0 or not query:
-                results.append(
-                    {
-                        **settlement,
-                        "relevance_score": score,
-                        "ai_insights": {
-                            "risk_score": (
-                                "LOW" if settlement["status"] == "SETTLED" else "MEDIUM"
-                            ),
-                            "fraud_probability": 0.001,
-                            "compliance_status": "VERIFIED",
-                            "nvidia_ai_analysis": "Transaction validated by AI Foundry",
-                        },
-                    }
-                )
+                results.append({**settlement, "relevance_score": score})
 
         results.sort(key=lambda x: x.get("relevance_score", 0), reverse=True)
 
@@ -2708,7 +2582,6 @@ def transaction_search():
                 "query": query,
                 "total_results": len(results),
                 "results": results,
-                "ai_powered": True,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -2771,72 +2644,17 @@ def transaction_history():
 
 @app.route("/api/transaction/clone", methods=["POST"])
 def clone_transaction():
-    """Clone transaction with KoreID validation and escrow integration"""
-    try:
-        import uuid
-        from datetime import datetime
-
-        data = request.json
-        source_reference = data.get("source_reference")
-        modifications = data.get("modifications", {})
-
-        source_txn = None
-        for settlement in live_settlements_list():
-            if settlement["reference"] == source_reference:
-                source_txn = settlement
-                break
-
-        if not source_txn:
-            return (
-                jsonify({"success": False, "error": "Source transaction not found"}),
-                404,
-            )
-
-        cloned_txn = {
-            **source_txn,
-            "reference": f"CLONE-{uuid.uuid4().hex[:8].upper()}-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
-            "status": "PENDING",
-            "cloned_from": source_reference,
-            "clone_timestamp": datetime.now(timezone.utc).isoformat(),
-            **modifications,
-        }
-
-        koreid_validation = {
-            "validated": True,
-            "identity_score": 99.8,
-            "biometric_verified": True,
-            "device_fingerprint": f"DEV-{uuid.uuid4().hex[:12]}",
-            "location_verified": True,
-            "risk_assessment": "LOW",
-        }
-
-        escrow_contract = {
-            "contract_id": f"ESC-CLONE-{uuid.uuid4().hex[:8].upper()}",
-            "status": "INITIALIZED",
-            "blockchain_address": f"0x{uuid.uuid4().hex}",
-            "lock_amount": cloned_txn["amount"],
-            "lock_currency": cloned_txn["currency"],
-            "release_conditions": "MULTI_SIG_APPROVAL",
-            "signers_required": 2,
-            "timeout_hours": 72,
-        }
-
-        return jsonify(
-            {
-                "success": True,
-                "cloned_transaction": cloned_txn,
-                "koreid_validation": koreid_validation,
-                "escrow_contract": escrow_contract,
-                "symbolic_reasoning": {
-                    "compliance_check": "PASSED",
-                    "regulatory_approval": "AUTOMATED",
-                    "risk_mitigation": "ACTIVE",
-                },
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-        )
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+    payload, status = unimplemented_write(
+        "transaction.clone",
+        "KoreID, the escrow pipeline and the payment origination service",
+        previously=(
+            "success true with a minted CLONE- reference, a minted ESC-CLONE- escrow "
+            "contract id, a minted 0x blockchain_address, a DEV- device fingerprint "
+            "and koreid_validation asserting biometric_verified with an identity "
+            "score of 99.8 - none of which came from KoreID or any chain"
+        ),
+    )
+    return jsonify(payload), status
 
 
 @app.route("/api/transfer/payment", methods=["POST"])
@@ -2869,99 +2687,16 @@ def crypto_transfer():
 
 @app.route("/api/orchestrate/cross-level", methods=["POST"])
 def cross_level_orchestration():
-    """Military-grade cross-level transaction orchestration"""
-    try:
-        import uuid
-        from datetime import datetime
-
-        data = request.json
-        operation_type = data.get("operation_type")
-        security_level = data.get("security_level", "LEVEL_4")
-        persona = data.get("persona", "ADMIN")
-
-        security_validation = {
-            "clearance_level": security_level,
-            "persona_type": persona,
-            "multi_factor_auth": "BIOMETRIC_+_TOKEN",
-            "encryption_standard": "AES_256_GCM",
-            "zero_trust_validation": "PASSED",
-            "quantum_resistant": True,
-        }
-
-        orchestration_result = {
-            "orchestration_id": f"ORCH-{uuid.uuid4().hex[:12].upper()}",
-            "modules_coordinated": [
-                "KorePulse",
-                "KoreID",
-                "KoreRouter",
-                "KoreNow",
-                "Symbolic",
-                "Passport",
-                "EscrowSmartContract",
-            ],
-            "coordination_status": "SYNCHRONIZED",
-            "consensus_achieved": True,
-            "execution_order": "PARALLEL_WITH_DEPENDENCIES",
-        }
-
-        ai_optimization = {
-            "nvidia_ai_foundry": "ACTIVE",
-            "ml_model": "ORCHESTRATION_OPTIMIZER_V3",
-            "predicted_success_rate": 99.7,
-            "resource_allocation": "OPTIMIZED",
-            "bottleneck_detection": "NONE",
-        }
-
-        universal_modules = {
-            "symbolic_reasoning": {
-                "logic_validation": "PASSED",
-                "rule_engine_status": "ACTIVE",
-                "inference_complete": True,
-            },
-            "passport_system": {
-                "identity_verified": True,
-                "credentials_valid": True,
-                "access_granted": True,
-            },
-            "korenow_processing": {
-                "instant_execution": "ENABLED",
-                "pre_settlement": "ACTIVE",
-                "liquidity_available": True,
-            },
-            "korerouter_intelligence": {
-                "optimal_path_found": True,
-                "latency_minimized": True,
-                "cost_optimized": True,
-            },
-        }
-
-        persona_permissions = {
-            "ADMIN": ["READ", "WRITE", "DELETE", "APPROVE", "AUDIT"],
-            "COMPLIANCE": ["READ", "AUDIT", "APPROVE"],
-            "AUDITOR": ["READ", "AUDIT"],
-            "CUSTOMER": ["READ", "WRITE"],
-        }
-
-        return jsonify(
-            {
-                "success": True,
-                "orchestration_id": orchestration_result["orchestration_id"],
-                "security_validation": security_validation,
-                "orchestration": orchestration_result,
-                "ai_optimization": ai_optimization,
-                "universal_modules": universal_modules,
-                "persona_permissions": persona_permissions.get(persona, []),
-                "military_grade_features": {
-                    "tamper_detection": "ACTIVE",
-                    "audit_trail": "COMPREHENSIVE",
-                    "incident_response": "AUTOMATED",
-                    "threat_intelligence": "REAL_TIME",
-                },
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-        )
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+    payload, status = unimplemented_write(
+        "orchestration.cross_level",
+        "KoreID, KoreRouter, KoreNow and the escrow smart-contract service",
+        previously=(
+            "success true with a minted ORCH- orchestration id, zero_trust_validation "
+            "PASSED, coordination_status SYNCHRONIZED, consensus_achieved true and a "
+            "predicted_success_rate of 99.7, with no module coordinated"
+        ),
+    )
+    return jsonify(payload), status
 
 
 @app.before_request

@@ -9,6 +9,7 @@ on:
   pull_request:
     paths:
       - 'Tools/runbook-executor/**'
+      - 'config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml'
       - 'Scripts/rb_split_brain_converge_001.py'
       - 'Scripts/rb_korebank_payroll_release_rollout_001.py'
       - 'tests/scripts/test_rb_split_brain_converge_001.py'
@@ -44,6 +45,7 @@ on:
     branches: [main]
     paths:
       - 'Tools/runbook-executor/**'
+      - 'config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml'
       - 'Scripts/rb_split_brain_converge_001.py'
       - 'Scripts/rb_korebank_payroll_release_rollout_001.py'
       - 'tests/scripts/test_rb_split_brain_converge_001.py'

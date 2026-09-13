@@ -1763,25 +1763,15 @@ def config_page():
 # ──── API Endpoints ────
 @app.route("/api/v1/ops/deploy", methods=["POST"])
 def api_deploy():
-    data = request.get_json() or {}
-    name = data.get("name", "korenet-api")
-    tag = data.get("tag", "7.7.8")
-    replicas = data.get("replicas", 2)
-    ns = data.get("namespace", "korenet")
-    sig = hashlib.sha256(
-        f"{name}{tag}{datetime.now(timezone.utc).isoformat()}".encode()
-    ).hexdigest()[:16]
-    return jsonify(
-        {
-            "status": "DEPLOYED",
-            "deployment": name,
-            "image": f"korenetsacr.azurecr.io/korenet/{name}:{tag}",
-            "replicas": replicas,
-            "namespace": ns,
-            "rolloutStatus": "RollingUpdate complete",
-            "lick_signature": f"LICK-OPS-{sig.upper()}",
-        }
+    payload, status = unimplemented_write(
+        "deployment.rollout",
+        "the governed runbook executor and the Kubernetes control plane",
+        previously=(
+            "DEPLOYED with rolloutStatus 'RollingUpdate complete' and a LICK-OPS- "
+            "signature derived from a local SHA-256, without contacting any cluster"
+        ),
     )
+    return jsonify(payload), status
 
 
 @app.route("/api/v1/ops/transaction", methods=["POST"])
@@ -1835,34 +1825,15 @@ def api_escrow():
 
 @app.route("/api/v1/ops/reconcile", methods=["POST"])
 def api_reconcile():
-    data = request.get_json() or {}
-    now = datetime.now(timezone.utc)
-    run_hash = (
-        hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    payload, status = unimplemented_write(
+        "reconciliation.run",
+        "the reconciliation store, the ledger posting engine and the nostro feeds",
+        previously=(
+            "COMPLETE with hardcoded matched counts, breaks 0, a minted RECON- run id "
+            "and a LICK-REC- signature, without reconciling anything"
+        ),
     )
-    recon_type = data.get("type", "Payment")
-    matched = {
-        "Payment": "14,847",
-        "Nostro": "6/6",
-        "Vostro": "4/4",
-        "Ledger": "48,291",
-        "Blockchain": "847",
-        "SWIFT": "1,204",
-        "Full Portfolio": "64,985",
-    }.get(recon_type, "14,847")
-    return jsonify(
-        {
-            "status": "COMPLETE",
-            "runId": f"RECON-{run_hash}",
-            "type": recon_type,
-            "scope": data.get("scope", "ALL"),
-            "matched": matched,
-            "breaks": "0",
-            "duration": "2.1s",
-            "lick_signature": f"LICK-REC-{run_hash}",
-            "timestamp": now.isoformat(),
-        }
-    )
+    return jsonify(payload), status
 
 
 @app.route("/health")
