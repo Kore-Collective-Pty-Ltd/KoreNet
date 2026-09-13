@@ -2,10 +2,51 @@ const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
 const net = require('node:net');
+const http = require('node:http');
 const path = require('node:path');
 const { test } = require('node:test');
 const { Client } = require('@modelcontextprotocol/sdk/client/index.js');
 const { StreamableHTTPClientTransport } = require('@modelcontextprotocol/sdk/client/streamableHttp.js');
+const { observeResponseLifecycle } = require('./dist/responseLifecycle.js');
+
+test('an unfinished real POST response reports interruption exactly once', { timeout: 10000 }, async () => {
+  const records = [];
+  let resolveReport;
+  const reported = new Promise(resolve => { resolveReport = resolve; });
+  const server = http.createServer((request, response) => {
+    request.resume();
+    observeResponseLifecycle(response, request.method, (outcome, details) => {
+      records.push({ outcome, details });
+      resolveReport();
+    });
+    response.writeHead(200, { 'Content-Type': 'text/event-stream' });
+    response.write(': connection opened\n\n');
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  let timeout;
+  try {
+    const response = await fetch(`http://127.0.0.1:${server.address().port}`, {
+      method: 'POST', body: '{}', signal: AbortSignal.timeout(5000),
+    });
+    assert.equal(response.status, 200);
+    await response.body.cancel();
+    await Promise.race([
+      reported,
+      new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('No POST disconnect event')), 5000); }),
+    ]);
+  } finally {
+    clearTimeout(timeout);
+    server.closeAllConnections();
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
+  assert.equal(records.length, 1);
+  assert.equal(records[0].outcome, 'interrupted');
+  assert.equal(records[0].details.method, 'POST');
+  assert.equal(records[0].details.statusCode, 200);
+  assert.ok(records[0].details.durationMs >= 0);
+  assert.deepEqual(Object.keys(records[0].details).sort(), ['durationMs', 'method', 'statusCode']);
+});
 
 test('real HTTP transport delivers correlated errors and reuses its session without database credentials', { timeout: 30000 }, async () => {
   const reservation = net.createServer();
