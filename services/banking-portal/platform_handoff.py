@@ -15,14 +15,24 @@ EQUIPMENT_ENV = {
     "teamsAlerts": "TEAMS_WEBHOOK_URL",
     "portalAuthentication": "AUTH_SESSION_SECRET",
 }
-REQUIRED_CHECKS = frozenset({
-    "providerAvailability", "commercialAgreements", "securityAssessment",
-    "networkCertification", "productionReadiness",
-})
-REQUIRED_AGREEMENTS = frozenset({
-    "AGR-PAYMENT-PROVIDERS", "AGR-WIRE-SWIFT", "AGR-CARD-SCHEMES",
-    "AGR-FX-CUSTODY", "AGR-SECURITY-OPERATIONS",
-})
+REQUIRED_CHECKS = frozenset(
+    {
+        "providerAvailability",
+        "commercialAgreements",
+        "securityAssessment",
+        "networkCertification",
+        "productionReadiness",
+    }
+)
+REQUIRED_AGREEMENTS = frozenset(
+    {
+        "AGR-PAYMENT-PROVIDERS",
+        "AGR-WIRE-SWIFT",
+        "AGR-CARD-SCHEMES",
+        "AGR-FX-CUSTODY",
+        "AGR-SECURITY-OPERATIONS",
+    }
+)
 
 
 def evaluate_platform_handoff(environment: dict[str, str] | None = None) -> dict:
@@ -34,7 +44,11 @@ def evaluate_platform_handoff(environment: dict[str, str] | None = None) -> dict
         name: {
             "status": "PASS" if bool(env.get(variable, "").strip()) else "MISSING",
             "configuration": variable,
-            "evidence": "configured" if bool(env.get(variable, "").strip()) else "not_configured",
+            "evidence": (
+                "configured"
+                if bool(env.get(variable, "").strip())
+                else "not_configured"
+            ),
         }
         for name, variable in EQUIPMENT_ENV.items()
     }
@@ -42,7 +56,8 @@ def evaluate_platform_handoff(environment: dict[str, str] | None = None) -> dict
     raw_agreements = result.get("agreementSupportMatrix")
     agreements = raw_agreements if isinstance(raw_agreements, list) else []
     agreement_ids = [
-        item.get("id") for item in agreements
+        item.get("id")
+        for item in agreements
         if isinstance(item, dict) and isinstance(item.get("id"), str)
     ]
     coverage_blockers = []
@@ -56,8 +71,13 @@ def evaluate_platform_handoff(environment: dict[str, str] | None = None) -> dict
     ):
         coverage_blockers.append("REQUIRED_AGREEMENT_COVERAGE_INVALID")
     agreement_blockers = [
-        item.get("id", "INVALID_AGREEMENT") if isinstance(item, dict) else "INVALID_AGREEMENT"
-        for item in agreements if not isinstance(item, dict) or item.get("status") != "PASS"
+        (
+            item.get("id", "INVALID_AGREEMENT")
+            if isinstance(item, dict)
+            else "INVALID_AGREEMENT"
+        )
+        for item in agreements
+        if not isinstance(item, dict) or item.get("status") != "PASS"
     ]
     result["evidenceCoverageBlockers"] = coverage_blockers
     result["equipment"] = equipment
