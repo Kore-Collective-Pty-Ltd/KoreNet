@@ -58,14 +58,15 @@ jobs:
           if [ "${SOURCE_SHA}" = "${CURRENT_MAIN_SHA}" ]; then
             echo "SOURCE_BINDING=CURRENT_MAIN" >> "${GITHUB_ENV}"
           else
-            # Every path baked into the image, plus this workflow, must be
-            # byte-identical to main, so the lagging commit builds the same image.
+            # Every path baked into the image must be byte-identical to main, so
+            # the lagging commit cannot build a different image. This workflow is
+            # deliberately excluded: the definition that runs is always main's,
+            # so the checked-out copy is inert and would only cause false refusals.
             BUILD_INPUT_PATHS=(
               services/crm-portal
               services/shared
               korenet_infrastructure
               .dockerignore
-              .github/workflows/deploy-crm-portal.yml
             )
             DRIFTED="$(git diff --name-only "${SOURCE_SHA}" "${CURRENT_MAIN_SHA}" -- "${BUILD_INPUT_PATHS[@]}")"
             if [ -n "${DRIFTED}" ]; then
