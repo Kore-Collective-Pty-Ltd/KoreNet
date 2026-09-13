@@ -46,7 +46,6 @@ def test_source_binding_rules_are_declared():
         "services/shared",
         "korenet_infrastructure",
         ".dockerignore",
-        ".github/workflows/deploy-crm-portal.yml",
     ):
         assert path in text
     assert "MAX_COMMITS_BEHIND_MAIN" in text
@@ -187,6 +186,60 @@ def test_changed_build_inputs_and_ungoverned_sources_are_refused(workspace, tmp_
 
     stale, _ = _run_validation(workspace, workspace["base"], tmp_path, max_behind="0")
     assert stale.returncode != 0
+
+
+def _declared_build_input_paths():
+    """The path set the workflow diffs when admitting a lagging commit."""
+    text = WORKFLOW.read_text(encoding="utf-8")
+    body = text.split("BUILD_INPUT_PATHS=(", 1)[1].split(")", 1)[0]
+    return {line.strip() for line in body.splitlines() if line.strip()}
+
+
+def _dockerfile_source_paths():
+    """Repo-relative paths COPYed into the image from the build context."""
+    dockerfile = (ROOT / "services/crm-portal/Dockerfile").read_text(encoding="utf-8")
+    sources = set()
+    for line in dockerfile.splitlines():
+        stripped = line.strip()
+        if not stripped.upper().startswith("COPY "):
+            continue
+        parts = stripped.split()[1:]
+        # "--from=<stage>" copies come from an earlier image, not the repo.
+        if any(part.startswith("--from=") for part in parts):
+            continue
+        sources.update(part for part in parts[:-1] if not part.startswith("--"))
+    return sources
+
+
+def test_guard_covers_every_path_the_dockerfile_bakes_into_the_image():
+    """A new COPY must not silently escape the drift check.
+
+    The lagging-commit path claims the image "cannot differ". That holds only
+    while every build-context source is diffed, so the guard is derived from the
+    Dockerfile rather than trusted to stay in sync by hand.
+    """
+    declared = _declared_build_input_paths()
+    uncovered = []
+    for source in _dockerfile_source_paths():
+        normalised = source.rstrip("/")
+        if not any(
+            normalised == path or normalised.startswith(f"{path}/") for path in declared
+        ):
+            uncovered.append(source)
+
+    assert not uncovered, (
+        f"Dockerfile COPYs {uncovered} into the image, but the workflow's "
+        f"BUILD_INPUT_PATHS {sorted(declared)} does not diff them. A lagging "
+        "commit could build a different image than main."
+    )
+    # The context filter changes what is shipped without any COPY line changing.
+    assert ".dockerignore" in declared
+
+
+def test_guard_excludes_the_inert_workflow_copy():
+    """The executed definition is always main's, so diffing it only misfires."""
+    assert ".github/workflows/deploy-crm-portal.yml" not in _declared_build_input_paths()
+    assert "deploy-crm-portal.yml" not in _dockerfile_source_paths()
 
 
 def test_build_uses_only_sha_tag_and_emits_immutable_digest_receipt():
