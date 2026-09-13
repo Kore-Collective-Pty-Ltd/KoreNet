@@ -414,6 +414,36 @@ function isInitializeRequestBody(body: unknown): boolean {
 }
 
 async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, req: Request, res: Response): Promise<void> {
+  const candidateCorrelation = req.body?.params?.arguments?.correlationId ?? req.header('x-correlation-id');
+  const parsedCorrelation = z.string().uuid().safeParse(candidateCorrelation);
+  const correlationId = parsedCorrelation.success ? parsedCorrelation.data : uuidv4();
+  const started = performance.now();
+  let terminalLogged = false;
+  res.setHeader('X-Correlation-Id', correlationId);
+  res.once('finish', () => {
+    if (terminalLogged) return;
+    terminalLogged = true;
+    log(correlationId, 'LOW', 'MCP_HTTP_RESPONSE_FINISHED', {
+      method: req.method, statusCode: res.statusCode,
+      durationMs: Math.round(performance.now() - started),
+    });
+  });
+  res.once('close', () => {
+    if (terminalLogged || res.writableFinished) return;
+    terminalLogged = true;
+    if (req.method === 'GET') {
+      log(correlationId, 'LOW', 'MCP_HTTP_EVENT_STREAM_CLOSED', {
+        method: req.method, statusCode: res.statusCode,
+        durationMs: Math.round(performance.now() - started),
+      });
+      return;
+    }
+    void routeError(correlationId, 'MCP_HTTP_RESPONSE_INTERRUPTED',
+      'MCP response closed before completion; operation outcome must be reconciled before retry', {
+        method: req.method, statusCode: res.statusCode,
+        durationMs: Math.round(performance.now() - started),
+      });
+  });
   const sessionId = req.header('mcp-session-id');
   let session: StatefulMcpSession | undefined;
   if (sessionId) {
