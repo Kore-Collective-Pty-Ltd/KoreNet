@@ -16,7 +16,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
-import { getShiBearerToken } from './shiAuth.js';
+import { getShiBearerToken, hasShiAuthConfiguration } from './shiAuth.js';
 import { createToolFailureResult } from './toolFailureResult.js';
 
 type StatefulMcpSession = {
@@ -194,6 +194,9 @@ app.use(express.json({ limit: '4mb' }));
 app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, timestamp: new Date().toISOString() }));
 app.get('/readyz', (_req, res) => {
   if (!SHI_API_BASE_URL) return res.status(503).json({ status: 'not ready', reason: 'SHI_API_BASE_URL not set' });
+  if (!hasShiAuthConfiguration({ bearer: SHI_BEARER, entraScope: SHI_API_SCOPE })) {
+    return res.status(503).json({ status: 'not ready', reason: 'SHI authentication is not configured' });
+  }
   return res.status(200).json({ status: 'ready', service: SERVICE_NAME });
 });
 
