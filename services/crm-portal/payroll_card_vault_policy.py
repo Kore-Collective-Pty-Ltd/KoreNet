@@ -5,7 +5,6 @@ from collections.abc import Callable, Mapping
 from datetime import datetime
 from typing import Any
 
-
 _CANONICAL_KORE_ID = re.compile(
     r"^(?P<s1>[0-9]{6}(?P<ct>[0-9a-f]{2}))/"
     r"(?P<s2>[0-9a-f]{8})-(?P<ccc>[0-9a-f]{3})(?P<checksum>[0-9a-f])-"
