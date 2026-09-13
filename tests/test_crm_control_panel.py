@@ -92,6 +92,54 @@ def test_passport_ncd_links_require_recorded_identity(records, expected):
                and node.func.id == helper.name for node in ast.walk(route))
 
 
+def test_passport_never_asserts_an_unearned_certification():
+    """The passport digest is self-computed, so it must not claim to be certified.
+
+    Nothing signs, issues or verifies it. Presenting it as a certification would
+    assert a guarantee that does not exist.
+    """
+    import hashlib
+    from datetime import datetime, timezone
+
+    text = (CRM_ROOT / "app.py").read_text(encoding="utf-8-sig")
+    source = ast.parse(text)
+    helper = next(node for node in source.body if isinstance(node, ast.FunctionDef)
+                  and node.name == "_passport_record_digest")
+    namespace = {"_hashlib": hashlib, "datetime": datetime, "timezone": timezone}
+    exec(compile(ast.Module(body=[helper], type_ignores=[]), "digest-helper", "exec"), namespace)
+
+    covered = [("id", "b-1"), ("name", "ACME"), ("bic", "ABCDZAJJ"), ("account_number", "123")]
+    result = namespace[helper.name]("SVC-BEN", covered)
+
+    assert result["signed"] is False
+    assert result["externally_verified"] is False
+    assert result["issuing_authority"] is None
+    assert result["status"] == "UNSIGNED_SELF_REPORTED"
+    assert "CERTIFIED" not in json.dumps(result)
+
+    # A third party must be able to recompute it from the declared fields alone.
+    assert result["covered_fields"] == ["id", "name", "bic", "account_number"]
+    expected = hashlib.sha256(b"b-1|ACME|ABCDZAJJ|123").hexdigest()
+    assert result["content_digest"] == expected
+    assert result["digest_id"].endswith(expected[:16].upper())
+
+    # Absent fields must not silently shift the digest onto different values.
+    assert namespace[helper.name]("SVC-BEN", [("a", None), ("b", "x")])["content_digest"] == \
+        hashlib.sha256(b"|x").hexdigest()
+
+    for name in (
+        "api_enterprise_passport_beneficiary",
+        "api_enterprise_passport_contact",
+        "api_enterprise_passport_institution",
+    ):
+        route = next(node for node in source.body if isinstance(node, ast.FunctionDef)
+                     and node.name == name)
+        rendered = ast.dump(route)
+        assert "sovereign_certification" not in rendered
+        assert "record_digest" in rendered
+        assert "CERTIFIED" not in rendered
+
+
 def make_app(role=None):
     app = Flask(__name__)
     app.secret_key = "test-only"
