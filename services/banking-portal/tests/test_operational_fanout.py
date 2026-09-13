@@ -106,7 +106,11 @@ def test_route_incident_fails_closed_when_eventbus_fails(monkeypatch):
         lambda _connection: (_ for _ in ()).throw(RuntimeError("bus down")),
     )
     posts = []
-    monkeypatch.setattr(module.requests, "post", lambda *args, **kwargs: posts.append(kwargs) or _Response())
+    monkeypatch.setattr(
+        module.requests,
+        "post",
+        lambda *args, **kwargs: posts.append(kwargs) or _Response(),
+    )
 
     with pytest.raises(module.IncidentRoutingError, match="EventBus publish failed"):
         module.route_incident(
@@ -120,8 +124,12 @@ def test_route_incident_fails_closed_when_eventbus_fails(monkeypatch):
     assert len(posts) == 1
 
 
-@pytest.mark.parametrize("bus_failure,teams_failure", [(True, False), (False, True), (True, True)])
-def test_each_destination_is_attempted_and_failures_are_correlated(monkeypatch, caplog, bus_failure, teams_failure):
+@pytest.mark.parametrize(
+    "bus_failure,teams_failure", [(True, False), (False, True), (True, True)]
+)
+def test_each_destination_is_attempted_and_failures_are_correlated(
+    monkeypatch, caplog, bus_failure, teams_failure
+):
     module = _load_module()
     monkeypatch.setenv("SERVICE_BUS_CONNECTION_STRING", "Endpoint=sb://test/")
     monkeypatch.setenv("TEAMS_WEBHOOK_URL", "https://example.invalid/teams")
@@ -144,9 +152,12 @@ def test_each_destination_is_attempted_and_failures_are_correlated(monkeypatch, 
     monkeypatch.setattr(module.requests, "post", post)
     with pytest.raises(module.IncidentRoutingError) as raised:
         module.route_incident(
-            event_type="banking.backend.error", message="unavailable",
-            correlation_id="corr-delivery", causation_id="GET /accounts",
-            severity="HIGH", category="infrastructure",
+            event_type="banking.backend.error",
+            message="unavailable",
+            correlation_id="corr-delivery",
+            causation_id="GET /accounts",
+            severity="HIGH",
+            category="infrastructure",
         )
     assert attempts == ["EventBus", "Teams"]
     assert ("EventBus publish failed" in str(raised.value)) == bus_failure
@@ -154,9 +165,16 @@ def test_each_destination_is_attempted_and_failures_are_correlated(monkeypatch, 
     assert raised.value.__cause__ is None
     assert raised.value.__context__ is None
     assert "private-" not in caplog.text + str(raised.value)
-    records = [json.loads(record.message) for record in caplog.records if record.name == module.__name__]
+    records = [
+        json.loads(record.message)
+        for record in caplog.records
+        if record.name == module.__name__
+    ]
     assert len(records) == int(bus_failure) + int(teams_failure)
-    assert all(record["correlationId"] == "corr-delivery" and record["severity"] == "HIGH" for record in records)
+    assert all(
+        record["correlationId"] == "corr-delivery" and record["severity"] == "HIGH"
+        for record in records
+    )
 
 
 def test_validate_fanout_config_requires_both_destinations(monkeypatch):
