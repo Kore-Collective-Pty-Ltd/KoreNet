@@ -73,3 +73,24 @@ MCP_HTTP_ENABLED=true node dist/index.js
 This is enhancement **#3 Genesis MCP** and the Genesis Block 07 framework
 (#91–#99). It pins the Memory MCP's immutable audit anchors to canonical truth,
 and the Dream/Training MCP verifies chain integrity before replay.
+
+## HTTP response diagnostics
+
+`npm run test:transport` builds the server and tests it with the real MCP SDK
+over loopback HTTP without database or Azure credentials. It covers discovery,
+session reuse, correlated errors, unknown sessions, correlation sanitization,
+and normal GET event-stream closure.
+
+HTTP responses include `X-Correlation-Id`. A valid tool-argument correlation ID
+takes precedence over the request header; otherwise a new UUID is generated.
+`MCP_HTTP_RESPONSE_FINISHED` records server-side completion, not client receipt.
+`MCP_HTTP_RESPONSE_INTERRUPTED` reports unfinished non-GET responses through the
+existing infrastructure error route. Ordinary GET stream closure is recorded
+at LOW severity as `MCP_HTTP_EVENT_STREAM_CLOSED`. Request bodies, credentials
+and session identifiers are not included in these diagnostic records.
+
+Reconcile an interrupted write before retrying: a lost response does not mean
+the operation failed. These diagnostics do not change session affinity, TLS,
+authentication, database selection or financial state. Local test success does
+not establish the cause of the observed remote client interruption. The non-GET
+disconnect branch still needs a dedicated behavioral test.
