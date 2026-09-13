@@ -5,12 +5,14 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Grpc.Core;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Fabric.Data.Data;
 using Fabric.Data.Entities.Ops;
 using Fabric.Data.Protos.Ops;
@@ -652,11 +654,80 @@ namespace Fabric.Data.Services
             {
                 throw;
             }
+            catch (DbUpdateException ex) when (IsUniqueViolation(ex))
+            {
+                // The check above and the insert are not atomic, so a concurrent delivery can pass
+                // the check and lose the insert. The unique index is what makes that safe; this
+                // turns the loser into the same answer the check path would have given, rather
+                // than an error the caller would reasonably retry and duplicate again.
+                _dbContext.ChangeTracker.Clear();
+
+                var raced = await ResolveRacedDuplicateAsync(request, context.CancellationToken);
+                if (raced != null)
+                {
+                    _logger.LogInformation(
+                        "Concurrent duplicate resolved on unique violation: eventId={EventId}", request.EventId);
+                    return raced;
+                }
+
+                _logger.LogError(ex, "Unique violation ingesting {EventId} did not resolve to an existing row",
+                    request.EventId);
+                throw new RpcException(new Status(StatusCode.Internal,
+                    $"Failed to ingest event: {ex.Message}"));
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error ingesting event {EventId}", request.EventId);
                 throw new RpcException(new Status(StatusCode.Internal, $"Failed to ingest event: {ex.Message}"));
             }
+        }
+
+        private static bool IsUniqueViolation(DbUpdateException ex)
+            => ex.InnerException is PostgresException pg && pg.SqlState == "23505";
+
+        /// <summary>Re-reads the row the losing insert collided with, so the caller gets the winner's result.</summary>
+        private async Task<IngestEventResponse?> ResolveRacedDuplicateAsync(
+            IngestEventRequest request,
+            CancellationToken ct)
+        {
+            var dedupeKey = string.IsNullOrEmpty(request.IdempotencyKey)
+                ? ComputeDedupeHash(request.EventType, request.KoreId, request.CorrelationId)
+                : request.IdempotencyKey;
+
+            var dedupe = await _dbContext.EventDedupe
+                .AsNoTracking()
+                .FirstOrDefaultAsync(d => d.IdempotencyKey == dedupeKey, ct);
+
+            if (dedupe != null)
+            {
+                return new IngestEventResponse
+                {
+                    Success = true,
+                    InboxId = "",
+                    IsDuplicate = true,
+                    Message = "Event deduplicated"
+                };
+            }
+
+            if (Guid.TryParse(request.EventId, out var eventId))
+            {
+                var inbox = await _dbContext.EventInbox
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(e => e.EventId == eventId, ct);
+
+                if (inbox != null)
+                {
+                    return new IngestEventResponse
+                    {
+                        Success = true,
+                        InboxId = inbox.Id.ToString(),
+                        IsDuplicate = true,
+                        Message = "Event already exists in inbox"
+                    };
+                }
+            }
+
+            return null;
         }
 
         public override async Task<EventResponse> GetEventById(

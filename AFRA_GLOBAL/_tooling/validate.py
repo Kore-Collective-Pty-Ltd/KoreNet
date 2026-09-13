@@ -4,7 +4,7 @@
 Checks that must pass before any export or publication:
   1. Generated files match their source of truth (no drift).
   2. Every internal markdown link resolves.
-  3. Every authored document carries the DOC-00 required sections.
+    3. Authored documents have populated metadata, DOC-00 sections and body content.
   4. No document asserts a Charter Appendix B claim without evidence wording.
 
 Exit 1 on any failure, so it can gate CI.
@@ -36,6 +36,17 @@ MASTERS = {
 
 REQUIRED_SECTIONS = ["DEPENDENCIES", "REFERENCES", "APPROVALS",
                      "REVISION HISTORY", "CROSS REFERENCES"]
+REQUIRED_METADATA = ("Title", "Document ID", "Version", "Status", "Purpose", "Owner")
+METADATA_ALIASES = {name.casefold(): name for name in REQUIRED_METADATA}
+METADATA_ALIASES.update({
+    "accountable role": "Owner",
+    "proposed accountable role": "Owner",
+})
+HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$")
+PLACEHOLDER = re.compile(
+    r"(?:todo|tbd|tbc|pending|unset|placeholder|insert(?: text| content)?(?: here)?|"
+    r"to be (?:completed|written|added|determined)|n/?a|none)[.!?]*", re.I
+)
 
 # Charter Appendix B — assertions that need counterparty evidence.
 # Subject-anchored: an unanchored /is licensed/ matches "the dataset is licensed",
@@ -85,31 +96,193 @@ def check_links() -> list[str]:
     return fails
 
 
-def check_sections() -> list[str]:
-    fails = []
-    for f in docs():
-        if f.name in GENERATED or f.name in MASTERS:
+def visible_lines(text: str) -> list[str]:
+    """Exclude comments and fenced examples from document structure checks."""
+    text = re.sub(r"<!--[\s\S]*?-->", lambda match: "\n" * match[0].count("\n"), text)
+    lines = []
+    fence = ""
+    for line in text.splitlines():
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        if fence:
+            if re.fullmatch(rf" {{0,3}}{re.escape(fence[0])}{{{len(fence)},}}\s*", line):
+                fence = ""
+            lines.append("")
+        elif marker:
+            fence = marker[1]
+            lines.append("")
+        else:
+            lines.append(line)
+    return lines
+
+
+def plain(text: str) -> str:
+    return re.sub(r"[*_`]", "", text).strip()
+
+
+def populated(text: str) -> bool:
+    text = plain(text).strip(" >-\t")
+    return bool(re.search(r"\w", text)) and not PLACEHOLDER.fullmatch(text)
+
+
+def table_cells(line: str) -> list[str]:
+    return [plain(cell) for cell in line.strip().strip("|").split("|")]
+
+
+def table_separator(line: str) -> bool:
+    cells = table_cells(line)
+    return "|" in line and all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells)
+
+
+def has_content(lines: list[str]) -> bool:
+    """Accept explanatory text, links or populated rows, never table scaffolding."""
+    for index, line in enumerate(lines):
+        if HEADING.match(line) or table_separator(line):
             continue
-        text = f.read_text(encoding="utf-8")
-        # Sections may be numbered ("## 10. DEPENDENCIES") or bare.
-        missing = [s for s in REQUIRED_SECTIONS
-                   if not re.search(rf"^#{{1,3}}\s+(?:\d+\.\s*)?{re.escape(s)}",
-                                    text, re.M | re.I)]
-        if missing:
-            fails.append(f"{f.relative_to(ROOT)}: missing {', '.join(missing)}")
+        if "|" in line:
+            if index + 1 < len(lines) and table_separator(lines[index + 1]):
+                continue
+            cells = table_cells(line)
+            if sum(bool(re.search(r"\w", cell)) for cell in cells) >= 2 and any(
+                populated(cell) for cell in cells
+            ):
+                return True
+        elif populated(re.sub(r"^\s*(?:[-+*>]|\d+\.)\s+", "", line)):
+            return True
+    return False
+
+
+def document_structure(text: str) -> list[str]:
+    lines = visible_lines(text)
+    headings = []
+    for index, line in enumerate(lines):
+        match = HEADING.match(line)
+        if match:
+            name = re.sub(r"^\d+(?:\.\d+)*[.)]?\s+", "", plain(match[2])).upper()
+            headings.append((index, len(match[1]), name))
+
+    metadata = {}
+    body = lines.copy()
+    preamble_end = next((index for index, level, _ in headings if level > 1), len(lines))
+    for index, line in enumerate(lines[:preamble_end]):
+        cells = table_cells(line) if "|" in line else plain(line).split(":", 1)
+        if len(cells) == 2:
+            field = METADATA_ALIASES.get(plain(cells[0]).casefold())
+            if field:
+                metadata.setdefault(field, []).append(cells[1].strip())
+                body[index] = ""
+                if "|" in line:
+                    start, end = index, index + 1
+                    while start > 0 and "|" in lines[start - 1]:
+                        start -= 1
+                    while end < preamble_end and "|" in lines[end]:
+                        end += 1
+                    body[start:end] = [""] * (end - start)
+    if "Title" not in metadata:
+        title = next((HEADING.match(line) for line in lines[:preamble_end]
+                      if line.startswith("# ")), None)
+        if title:
+            metadata["Title"] = [plain(title[2])]
+
+    fails = []
+    found = set()
+    for position, (start, level, name) in enumerate(headings):
+        end = next((index for index, other_level, _ in headings[position + 1:]
+                    if other_level <= level), len(lines))
+        contents = lines[start + 1:end]
+        if name in REQUIRED_SECTIONS and level <= 3:
+            found.add(name)
+            if not has_content(contents):
+                fails.append(f"empty {name} (line {start + 1})")
+        field = METADATA_ALIASES.get(name.casefold())
+        if field and field not in metadata:
+            metadata[field] = ["\n".join(contents)] if has_content(contents) else [""]
+        if name in REQUIRED_SECTIONS or field or name == "SCOPE":
+            body[start:end] = [""] * (end - start)
+
+    for field in REQUIRED_METADATA:
+        values = metadata.get(field, [])
+        if not values:
+            fails.append(f"missing metadata {field}")
+        elif not all(populated(value) or (field == "Status" and plain(value).upper() == "PENDING")
+                 for value in values):
+            fails.append(f"empty metadata {field}")
+    missing = [name for name in REQUIRED_SECTIONS if name not in found]
+    if missing:
+        fails.append(f"missing {', '.join(missing)}")
+    if not has_content(body):
+        fails.append("missing meaningful body outside metadata and required sections")
     return fails
 
 
-# A match inside a line that also negates or qualifies it is a disclosure, not a
-# claim - e.g. a table row "AFRA is recognised by any state | Not evidenced".
-QUALIFIER = re.compile(
-    r"not evidenced|no evidence|cannot|may not|must not|never|prohibited|"
-    r"forbidden|absent|unverified|unconfirmed|\bgap E\d|not recognised|"
-    r"not recognized|not licensed|not regulated|not audited|claimed|"
-    r"out of scope|without (?:a )?(?:cited|counterparty)|pending|INTERNAL|UNSET|"
-    r"App(?:endix)? B|excluded|\bX-\d",
+def check_sections() -> list[str]:
+    fails = []
+    for document in docs():
+        if document.name in GENERATED or document.name in MASTERS:
+            continue
+        for failure in document_structure(document.read_text(encoding="utf-8")):
+            fails.append(f"{document.relative_to(ROOT)}: {failure}")
+    return fails
+
+
+CLAUSE_BOUNDARY = re.compile(r"[.!?;]|\b(?:and|but|however|whereas)\b", re.I)
+QUOTED = re.compile(r'''`[^`\n]+`|"[^"\n]+"|“[^”\n]+”|‘[^’\n]+’|(?<!\w)'[^'\n]+' ''', re.X)
+DISCLOSURE_PREFIX = re.compile(
+    r"\b(?:no evidence (?:that|to (?:claim|assert|say)(?: that)?)|"
+    r"(?:do not|must not|may not|cannot|never|don't) "
+    r"(?:claim|assert|say|state|write|imply|promise|represent|"
+    r"be (?:asserted|claimed|said|stated))(?: that)?|"
+    r"(?:prohibited|forbidden|unverified|unconfirmed|unsupported|false|negative)"
+    r"(?: (?:claim|statement|assertion|example|wording))?|whether|if)\s*[:=-]?\s*$",
     re.I,
 )
+DISCLOSURE_SUFFIX = re.compile(
+    r"^\s*(?:(?:is|are|remains?) (?:an? )?"
+    r"(?:not (?:evidenced|established|supported)|unverified|unconfirmed|"
+    r"unsupported|false|prohibited|forbidden)|"
+    r"(?:must not|may not|cannot) be (?:used|asserted|claimed|stated))\b",
+    re.I,
+)
+EVIDENCE_CELL = re.compile(
+    r"(?:not evidenced|no evidence|unverified|unconfirmed|unsupported|unset|"
+    r"prohibited|forbidden|not licensed|not regulated|not audited|"
+    r"not recogni[sz]ed)(?:\s*\([^)]*\)|\s*[-–—:]\s*gap E\d+)?[.!]?",
+    re.I,
+)
+
+
+def qualified_claim(line: str, start: int, end: int) -> bool:
+    """Recognise denial/example framing tied to this claim, not nearby topics."""
+    quote = next((match for match in QUOTED.finditer(line)
+                  if match.start() <= start and match.end() >= end), None)
+    if quote:
+        start, end = quote.span()
+    before = CLAUSE_BOUNDARY.split(line[:start])[-1]
+    after = CLAUSE_BOUNDARY.split(line[end:])[0]
+    if DISCLOSURE_PREFIX.search(plain(before)) or DISCLOSURE_SUFFIX.search(plain(after)):
+        return True
+    if "|" in line[:start] and "|" in line[end:]:
+        cell_start = line.rfind("|", 0, start) + 1
+        cell_end = line.find("|", end)
+        cell = line[cell_start:cell_end].strip().rstrip(".!?")
+        next_cell = line[cell_end + 1:].split("|", 1)[0]
+        if not CLAUSE_BOUNDARY.search(cell) and EVIDENCE_CELL.fullmatch(plain(next_cell)):
+            return True
+    return False
+
+
+def example_column(lines: list[str], line_number: int, offset: int) -> bool:
+    if not lines[line_number].lstrip().startswith("|"):
+        return False
+    start = line_number
+    while start > 0 and lines[start - 1].lstrip().startswith("|"):
+        start -= 1
+    if start + 1 >= line_number or not table_separator(lines[start + 1]):
+        return False
+    columns = table_cells(lines[start])
+    column = lines[line_number][:offset].count("|") - 1
+    return 0 <= column < len(columns) and columns[column].casefold() in {
+        "excluded claim", "prohibited claim", "forbidden claim", "negative example",
+    }
 
 
 def check_prohibited() -> list[str]:
@@ -122,7 +295,9 @@ def check_prohibited() -> list[str]:
         for pattern, label in PROHIBITED:
             for m in re.finditer(pattern, text, re.I):
                 n = text[:m.start()].count("\n")
-                if QUALIFIER.search(lines[n]):
+                offset = m.start() - (text.rfind("\n", 0, m.start()) + 1)
+                if (qualified_claim(lines[n], offset, offset + len(m[0]))
+                    or example_column(lines, n, offset)):
                     continue
                 fails.append(f"{f.relative_to(ROOT)}:{n + 1}: "
                              f"unqualified claim of {label} — Charter Appendix B")
@@ -133,7 +308,7 @@ def main() -> int:
     checks = [
         ("generator drift", check_drift),
         ("internal links", check_links),
-        ("required sections (DOC-00)", check_sections),
+        ("metadata, sections and body (DOC-00)", check_sections),
         ("prohibited assertions (Appendix B)", check_prohibited),
     ]
     total = 0

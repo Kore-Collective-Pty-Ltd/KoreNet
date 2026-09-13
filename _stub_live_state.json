@@ -1,0 +1,345 @@
+[
+  {
+    "ns": "bitcoin-core",
+    "dep": "korechain-validator",
+    "src": "KoreChain.Validators",
+    "state": "DONE",
+    "img": "korenet/korechain-validators:real-c3c2e6419446"
+  },
+  {
+    "ns": "bitcoin-supersonic",
+    "dep": "korechain-validator",
+    "src": "KoreChain.Validators",
+    "state": "DONE",
+    "img": "korenet/korechain-validators:real-c3c2e6419446"
+  },
+  {
+    "ns": "default",
+    "dep": "africa-dashboard",
+    "src": "services/africa-dashboard",
+    "state": "PLACEHOLDER-CMD",
+    "img": "korenet/african-ai-engine:2.0.3"
+  },
+  {
+    "ns": "default",
+    "dep": "autoheal-monitoring",
+    "src": "ops/docker/autoheal-monitoring",
+    "state": "PLACEHOLDER-CMD",
+    "img": "korenet/autoheal-monitoring:77.7.7"
+  },
+  {
+    "ns": "default",
+    "dep": "blockchain-monitor-grpc",
+    "src": "Infrastructure/blockchain",
+    "state": "PLACEHOLDER-CMD",
+    "img": "blockchain-monitor:7.7.7"
+  },
+  {
+    "ns": "default",
+    "dep": "crypto",
+    "src": "CryptoHostService.Module",
+    "state": "PLACEHOLDER-CMD",
+    "img": "korenet/crypto:77.7.7"
+  },
+  {
+    "ns": "default",
+    "dep": "flashloan",
+    "src": "Tools/mcp-flashloan-server",
+    "state": "PLACEHOLDER-CMD",
+    "img": "flashloan:77.7.7"
+  },
+  {
+    "ns": "default",
+    "dep": "korehq",
+    "src": "Tools/mcp-korehq-server",
+    "state": "PLACEHOLDER-CMD",
+    "img": "korehq:77.7.7"
+  },
+  {
+    "ns": "default",
+    "dep": "korenet-bitcoinservice",
+    "src": "BitcoinService.Module",
+    "state": "STUB",
+    "img": "korenet-bitcoinservice:77.7.7"
+  },
+  {
+    "ns": "default",
+    "dep": "korenet-cardprocessor",
+    "src": "CardProcessor.Module",
+    "state": "DONE",
+    "img": "korenet/cardprocessor:real-c3c2e6419446"
+  },
+  {
+    "ns": "default",
+    "dep": "korenet-cardtokenvault",
+    "src": "CardTokenVault.Module",
+    "state": "DONE",
+    "img": "korenet/cardtokenvault:real-c3c2e6419446"
+  },
+  {
+    "ns": "default",
+    "dep": "korenet-data",
+    "src": "Fabric.Data",
+    "state": "STUB",
+    "img": "korenet-data:7.7.7"
+  },
+  {
+    "ns": "default",
+    "dep": "korenet-globalmesh",
+    "src": "GlobalMesh.Module",
+    "state": "PLACEHOLDER-CMD",
+    "img": "korenet-globalmesh:7.7.7"
+  },
+  {
+    "ns": "default",
+    "dep": "korenet-integrations",
+    "src": "services/external_integrations",
+    "state": "STUB",
+    "img": "korenet-integrations:7.7.7"
+  },
+  {
+    "ns": "default",
+    "dep": "korenet-kcsa",
+    "src": "KCSA.Module",
+    "state": "DONE",
+    "img": "korenet/kcsa:real-c3c2e6419446"
+  },
+  {
+    "ns": "default",
+    "dep": "korenet-koremesh",
+    "src": "KoreMesh.Module",
+    "state": "PLACEHOLDER-CMD",
+    "img": "korenet-koremesh:77.7.7"
+  },
+  {
+    "ns": "default",
+    "dep": "korenet-koretunnel",
+    "src": "KoreTunnel.Module",
+    "state": "STUB",
+    "img": "korenet-koretunnel:7.7.7"
+  },
+  {
+    "ns": "default",
+    "dep": "korenet-korevaultdao",
+    "src": "KoreVaultDAO.Module",
+    "state": "DONE",
+    "img": "korenet/korevaultdao:real-c3c2e6419446"
+  },
+  {
+    "ns": "default",
+    "dep": "korenet-liquiditycard",
+    "src": "ESSL/ui",
+    "state": "STUB",
+    "img": "korenet-liquiditycard:7.7.7"
+  },
+  {
+    "ns": "default",
+    "dep": "korenet-onofframp",
+    "src": "OnOffRamp.Module",
+    "state": "DONE",
+    "img": "korenet/onofframp:real-c3c2e6419446"
+  },
+  {
+    "ns": "default",
+    "dep": "korenet-tokenization",
+    "src": "Tokenization.Module",
+    "state": "DONE",
+    "img": "korenet/tokenization:real-c3c2e6419446"
+  },
+  {
+    "ns": "default",
+    "dep": "korenet-ucc",
+    "src": "UCC.Module",
+    "state": "DONE",
+    "img": "korenet/ucc:real-c3c2e6419446"
+  },
+  {
+    "ns": "default",
+    "dep": "kores2siban",
+    "src": "KoreS2SIBAN.Module",
+    "state": "STUB",
+    "img": "kores2siban:7.7.7"
+  },
+  {
+    "ns": "default",
+    "dep": "ledger-truth",
+    "src": "src/KoreNet.LedgerTruth",
+    "state": "STUB",
+    "img": "ledger-truth:7.7.7"
+  },
+  {
+    "ns": "default",
+    "dep": "lickcli",
+    "src": "LICKCLI",
+    "state": "STUB",
+    "img": "korenet/lickcli:7.7.7"
+  },
+  {
+    "ns": "default",
+    "dep": "omniview",
+    "src": "services/omniview",
+    "state": "PLACEHOLDER-CMD",
+    "img": "korenet/african-ai-engine:2.0.3"
+  },
+  {
+    "ns": "default",
+    "dep": "orchestration",
+    "src": "Enterprise.Orchestration.Module",
+    "state": "STUB",
+    "img": "sentinel/orchestration:7.7.7"
+  },
+  {
+    "ns": "default",
+    "dep": "regulatory-gateway",
+    "src": "RegulatoryGateway.Module",
+    "state": "STUB",
+    "img": "korenet/regulatory-gateway:7.7.7"
+  },
+  {
+    "ns": "default",
+    "dep": "sa-payment-visibility",
+    "src": "KoreNet.SAPaymentVisibility.Module",
+    "state": "DONE",
+    "img": "korenet/sa-payment-visibility:real-c3c2e6419446"
+  },
+  {
+    "ns": "default",
+    "dep": "sentinel-web",
+    "src": "SentinelWebApi",
+    "state": "STUB",
+    "img": "korenet/african-ai-engine:2.0.3"
+  },
+  {
+    "ns": "default",
+    "dep": "stripe-webhook-injector",
+    "src": "Sentinel/Web",
+    "state": "STUB",
+    "img": "stripe-webhook-injector:7.7.7"
+  },
+  {
+    "ns": "korenet",
+    "dep": "globalmesh-dashboard",
+    "src": "GlobalMesh.Dashboard",
+    "state": "STUB",
+    "img": "korenet/globalmesh-dashboard:77.7.7"
+  },
+  {
+    "ns": "korenet",
+    "dep": "korenet-akskoreneet-atomic-settlement",
+    "src": "AtomicSettlement.Module",
+    "state": "STUB",
+    "img": "atomic-swap:77.7.7"
+  },
+  {
+    "ns": "korenet",
+    "dep": "korenet-akskoreneet-benjii-frontend",
+    "src": "frontend",
+    "state": "STUB",
+    "img": "korenet/benjii-frontend:77.7.7"
+  },
+  {
+    "ns": "korenet",
+    "dep": "korenet-akskoreneet-compliance-sa",
+    "src": "src/modules/KoreNet.Compliance.SA/KoreNet.Compliance.SA.Host",
+    "state": "STUB",
+    "img": "korenet/compliance-sa:77.7.7"
+  },
+  {
+    "ns": "korenet",
+    "dep": "korenet-akskoreneet-forensic-pack",
+    "src": "src/KoreNet.ForensicPack",
+    "state": "PLACEHOLDER-CMD",
+    "img": "forensic-pack:77.7.7"
+  },
+  {
+    "ns": "korenet",
+    "dep": "korenet-akskoreneet-koreglobal",
+    "src": "KoreGlobal.Module",
+    "state": "STUB",
+    "img": "koreglobal:77.7.7"
+  },
+  {
+    "ns": "korenet",
+    "dep": "korenet-akskoreneet-koremesh",
+    "src": "KoreMesh.Module",
+    "state": "STUB",
+    "img": "korenet/koremesh:77.7.7"
+  },
+  {
+    "ns": "korenet",
+    "dep": "korenet-akskoreneet-korequantum",
+    "src": "KoreQuantum.Module",
+    "state": "STUB",
+    "img": "korequantum:77.7.7"
+  },
+  {
+    "ns": "korenet",
+    "dep": "korenet-akskoreneet-ledger-truth",
+    "src": "src/KoreNet.LedgerTruth",
+    "state": "STUB",
+    "img": "ledger-truth:77.7.7"
+  },
+  {
+    "ns": "korenet",
+    "dep": "korenet-akskoreneet-onofframp",
+    "src": "OnOffRamp.Module",
+    "state": "STUB",
+    "img": "onofframp:77.7.7"
+  },
+  {
+    "ns": "korenet",
+    "dep": "korenet-akskoreneet-sentinel-enforce",
+    "src": "src/KoreNet.SentinelEnforce",
+    "state": "PLACEHOLDER-CMD",
+    "img": "sentinel-enforce:77.7.7"
+  },
+  {
+    "ns": "korenet",
+    "dep": "korenet-akskoreneet-validation",
+    "src": "Validation.Module",
+    "state": "STUB",
+    "img": "validation:77.7.7"
+  },
+  {
+    "ns": "korenet",
+    "dep": "korenet-akskoreneet-workflow-job",
+    "src": "src/services/workflow",
+    "state": "STUB",
+    "img": "workflow-job:77.7.7"
+  },
+  {
+    "ns": "korenet",
+    "dep": "lickcli",
+    "src": "LICKCLI",
+    "state": "STUB",
+    "img": "lickcli:77.7.11"
+  },
+  {
+    "ns": "korenet-validators",
+    "dep": "korechain-validator",
+    "src": "KoreChain.Validators",
+    "state": "DONE",
+    "img": "korenet/korechain-validators:real-c3c2e6419446"
+  },
+  {
+    "ns": "korenetprod",
+    "dep": "korechain-validators",
+    "src": "KoreChain.Validators",
+    "state": "DONE",
+    "img": "korenet/korechain-validators:real-c3c2e6419446"
+  },
+  {
+    "ns": "korenetprod",
+    "dep": "korenet",
+    "src": "KoreNet.API",
+    "state": "STUB",
+    "img": "korenet:7.7.7"
+  },
+  {
+    "ns": "korenetprod",
+    "dep": "korenet-data",
+    "src": "Fabric.Data",
+    "state": "STUB",
+    "img": "korenet.data:7.7.7"
+  }
+]

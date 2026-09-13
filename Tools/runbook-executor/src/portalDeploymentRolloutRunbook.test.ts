@@ -1,6 +1,9 @@
+import { EventEmitter } from 'node:events';
+import { describe, expect, jest, test } from '@jest/globals';
 import {
   CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
   dispatchPortalDeploymentRolloutRunbook,
+  dispatchPortalDeploymentRolloutRunbookAsync,
   KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
   KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID,
   type PortalDeploymentHttpRunner,
@@ -16,6 +19,52 @@ type Case = {
   rollbackImage: string;
   verificationUrls: string[];
 };
+
+test('worker dispatch leaves the event loop responsive and preserves validation failures', async () => {
+  let timerRan = false;
+  const timer = setTimeout(() => { timerRan = true; }, 0);
+  try {
+    const result = await dispatchPortalDeploymentRolloutRunbookAsync('worker-test', 'UNKNOWN', {});
+    expect(timerRan).toBe(true);
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toBe('runbookId is not permitted');
+  } finally {
+    clearTimeout(timer);
+  }
+});
+
+test('worker dispatch rejects invalid CRM parameters before any command', async () => {
+  const result = await dispatchPortalDeploymentRolloutRunbookAsync('worker-test', CRM_PORTAL_ROLLOUT_RUNBOOK_ID, {});
+  expect(result.status).toBe('FAILED');
+  expect(result.stderrTail).toBe('executionIntentObject must be a separate object');
+});
+
+test('worker creation failure returns a failed result without retry', async () => {
+  const result = await dispatchPortalDeploymentRolloutRunbookAsync('worker-test', CRM_PORTAL_ROLLOUT_RUNBOOK_ID, {
+    unsupported: () => undefined,
+  });
+  expect(result.status).toBe('FAILED');
+  expect(result.stderrTail).toContain('rollout worker could not start');
+});
+
+test('worker process failure reports an unknown mutation outcome without retry', async () => {
+  const workerThreads = jest.requireActual<typeof import('node:worker_threads')>('node:worker_threads');
+  const worker = new EventEmitter();
+  const constructor = jest.spyOn(workerThreads, 'Worker').mockImplementation(
+    () => worker as import('node:worker_threads').Worker,
+  );
+  try {
+    const pending = dispatchPortalDeploymentRolloutRunbookAsync('worker-test', 'UNKNOWN', {});
+    worker.emit('error', new Error('worker failure'));
+    worker.emit('exit', 1);
+    const result = await pending;
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toContain('mutation outcome requires inspection; no automatic retry');
+    expect(constructor).toHaveBeenCalledTimes(1);
+  } finally {
+    constructor.mockRestore();
+  }
+});
 
 const KCM2_REVIEWED_SOURCE = 'ba486e7fcb551e65f6822b15a54b791f8a081724';
 const KCM2_REVIEWED_IMAGE = 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:5228c6ec7c0c1b896424023c6cfcae86a4a07f80c5331a6d0a43ff5c1cf5fb76';
@@ -599,10 +648,7 @@ describe('CRM Portal rollout', () => {
     expect(result.stdoutTail).toContain('APPLIED');
     expect(kubectl.setImages).toEqual([targetImage]);
     expect(kubectl.calls.filter((call) => call.includes('get'))).toHaveLength(3);
-    expect(kubectl.calls).toContainEqual([
-      '-n', 'default', 'set', 'env', 'deployment/crm-portal',
-      '--containers=crm-portal', 'AUTH_ALLOW_ALL_M365_USERS=true', 'AUTH_REQUIRE_M365_DOMAIN-',
-    ]);
+    expect(kubectl.calls.some((call) => call.includes('env'))).toBe(false);
   });
 
   test('accepts the attested current CRM tag and applies the reviewed digest', () => {
@@ -625,7 +671,7 @@ describe('CRM Portal rollout', () => {
     expect(kubectl.calls.filter((call) => call.includes('pods'))).toHaveLength(1);
   });
 
-  test('restores domain-restricted access when image mutation fails', () => {
+  test('preserves existing access when image mutation fails', () => {
     const calls: string[][] = [];
     const runner: PortalDeploymentKubectlRunner = (args) => {
       calls.push(args);
@@ -645,11 +691,7 @@ describe('CRM Portal rollout', () => {
     );
 
     expect(result.status).toBe('FAILED');
-    expect(calls).toContainEqual([
-      '-n', 'default', 'set', 'env', 'deployment/crm-portal',
-      '--containers=crm-portal', 'AUTH_ALLOW_ALL_M365_USERS=false',
-      'AUTH_REQUIRE_M365_DOMAIN=korenet.cloud',
-    ]);
+    expect(calls.some((call) => call.includes('env'))).toBe(false);
   });
 
   test.each([
@@ -673,6 +715,58 @@ describe('CRM Portal rollout', () => {
     expect(calls).toBe(0);
   });
 
+  test('retries a retiring ingress backend before accepting CRM health', () => {
+    const kubectl = successfulKubectl(item);
+    const delays: number[] = [];
+    let attempts = 0;
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-crm-ingress-convergence',
+      CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
+      request(),
+      kubectl.runner,
+      (url) => {
+        attempts += 1;
+        return attempts === 1
+          ? { status: 1, stdout: '', stderr: 'read timed out' }
+          : healthy(url);
+      },
+      (milliseconds) => { delays.push(milliseconds); },
+    );
+
+    expect(result.status).toBe('COMPLETED');
+    expect(result.stdoutTail).toContain('verified on attempt 2');
+    expect(attempts).toBe(2);
+    expect(delays).toEqual([5_000]);
+    expect(kubectl.setImages).toEqual([targetImage]);
+    expect(kubectl.calls.filter((call) => call.includes('get'))).toHaveLength(3);
+    expect(kubectl.calls.some((call) => call.includes('env'))).toBe(false);
+  });
+
+  test('rolls back after bounded CRM transport retries are exhausted', () => {
+    const kubectl = successfulKubectl(item);
+    const delays: number[] = [];
+    let attempts = 0;
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-crm-ingress-timeout',
+      CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
+      request(),
+      kubectl.runner,
+      () => {
+        attempts += 1;
+        return { status: 1, stdout: '', stderr: 'read timed out' };
+      },
+      (milliseconds) => { delays.push(milliseconds); },
+    );
+
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toContain('after 5 attempts');
+    expect(result.stderrTail).toContain('rollback succeeded');
+    expect(attempts).toBe(5);
+    expect(delays).toEqual([5_000, 5_000, 5_000, 5_000]);
+    expect(kubectl.setImages).toEqual([targetImage, rollbackImage]);
+    expect(kubectl.calls.some((call) => call.includes('env'))).toBe(false);
+  });
+
   test('restores the exact live digest when health verification fails', () => {
     const kubectl = successfulKubectl(item);
     const result = dispatchPortalDeploymentRolloutRunbook(
@@ -681,11 +775,13 @@ describe('CRM Portal rollout', () => {
       request(),
       kubectl.runner,
       () => ({ status: 0, stdout: JSON.stringify({ status: 'degraded' }), stderr: '' }),
+      () => undefined,
     );
 
     expect(result.status).toBe('FAILED');
     expect(result.stderrTail).toContain('rollback succeeded');
     expect(kubectl.setImages).toEqual([targetImage, rollbackImage]);
+    expect(kubectl.calls.some((call) => call.includes('env'))).toBe(false);
   });
 
   test('accepts the current live digest as rollback and restores exactly that digest', () => {

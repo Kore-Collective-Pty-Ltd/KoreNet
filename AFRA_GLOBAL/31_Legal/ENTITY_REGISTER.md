@@ -20,14 +20,16 @@
 An entity register exists to answer one question for each entity: **can it
 lawfully do what the programme needs it to do?**
 
-That requires a registry extract, not an internal assertion. Where the extract is
-absent, this register says so rather than restating the claim more confidently.
+That requires appropriate constitutive and authority evidence, including a registry
+extract where applicable, and activity-specific legal review. Where evidence is
+not supplied, this register records the gap rather than inferring existence,
+nonexistence or capacity from an internal assertion.
 
 ---
 
 ## 2. REGISTER
 
-### 2.1 Evidenced entities
+### 2.1 Internally recorded entities
 
 | Entity | Type | Evidence held | Classification |
 |---|---|---|---|
@@ -51,13 +53,14 @@ presented or signed.
 
 ### 2.3 On E3 specifically
 
-E3 is the most operationally urgent of the three. Repository records show NOMFC
-named as a party in vault and account arrangements. If the registration is not
+E3 requires review because the cited internal repository records name NOMFC
+as a party in vault and account arrangements. If the registration is not
 confirmed, it is unclear whether those arrangements were entered into by an entity
 with capacity to enter them.
 
-This is a question about documents the programme should already hold, and it is
-answerable by producing one certificate.
+A registration certificate is one required evidence item; it does not alone
+resolve current standing, activity-specific capacity, authority or the validity
+of existing arrangements. Counsel must assess those questions against the records.
 
 ---
 
@@ -69,7 +72,7 @@ Until E1–E3 close, the programme:
 |---|---|
 | Describe itself as designed | Describe itself as recognised |
 | Publish its charters as its own instruments | Present them as conferring external legal standing |
-| Contract through Kore Collective Pty Ltd | Contract through an entity of unconfirmed capacity |
+| Assess contracting through Kore Collective Pty Ltd, after verifying identity, relevant capacity and signatory authority | Contract through an entity of unconfirmed capacity |
 | State what its records say | State that a state or regulator has recognised it |
 
 Charter L1 governs: **claimed status is not recognised status.**
@@ -85,8 +88,9 @@ Charter L1 governs: **claimed status is not recognised status.**
 | E3 | NOMFC / 4one7 Movement NPO registration certificate | Programme Owner | Not produced |
 | — | Kore Collective Pty Ltd CIPC registry extract | Company Secretary | Not produced |
 
-Each is a document that either exists or does not. None requires interpretation,
-and none can be closed by assertion.
+"Not produced" means not supplied for verification in this register, not that the
+document or entity does not exist. Evidence must be authenticated and its legal
+scope assessed; no gap is closed by assertion or a document title alone.
 
 ---
 
@@ -96,8 +100,8 @@ and none can be closed by assertion.
 2. Evidence is classified per Charter Article 3.3. `INTERNAL` is never upgraded by
    repetition, formatting or signature.
 3. An entity with unconfirmed capacity is not used as a contracting party.
-4. Registry extracts are re-verified annually; stale extracts are treated as
-   absent (RISK-07).
+4. Registry extracts are re-verified annually; a stale extract is insufficient for
+   current reliance (RISK-07), not evidence that the entity ceased to exist.
 5. Where records conflict, the conflict is recorded as `DISPUTED`, not resolved.
 
 ---
@@ -117,6 +121,12 @@ and none can be closed by assertion.
 2. `AFRA.Module/wwwroot/about.html` — AFRA, UAK, ACB governance chain
 3. `kcsa_treasury_bank_verification_ledger.md` — NOMFC entity and jurisdiction
 4. [../30_Policies/RISK_REGISTER.md](../30_Policies/RISK_REGISTER.md) R-21, R-22
+
+Source scope: §2 records are `INTERNAL`, attributed to the repository sources
+identified here and in the Charter; their external legal effect is not verified.
+This register is not an exhaustive search of registries, counterparties or counsel
+records. Missing supplied evidence establishes neither absence nor presence of an
+entity, licence, assets, funds, people, counsel or contractual relationships.
 
 ## APPROVALS
 
@@ -147,6 +157,6 @@ it. It is not evidence that anyone else accepts it.
 
 This is not a criticism of the charters — organisations legitimately constitute
 themselves by internal instrument. It becomes a defect only when the internal
-instrument is presented externally as though it carried recognition it does not.
+instrument is presented externally as though recognition had been verified when it has not.
 Keeping the classification honest here is what allows the documents to be used
 confidently everywhere they *are* sufficient.

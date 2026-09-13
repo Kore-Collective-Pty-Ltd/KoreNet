@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Dominican Republic",
+  "iso2": "DO",
+  "iso3": "DOM",
+  "region": "Americas",
+  "capital": "Santo Domingo",
+  "centralBank": "Central Bank of the Dominican Republic",
+  "currency": "DOP",
+  "configuredFxRate": "57.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "2850000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "6c729f761d5a4b825998d1ebcb827944686e382ffb42cb8a7b180ba4d3954194",
+      "sizeBytes": 3786
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "464d06171a84a05a54ef622bc8ce9ae862f4836eac11c708a1f059ffc53ad2a7",
+      "sizeBytes": 4142
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "e6198dd993e53eefb15d381df30d7798f30e986cea703937f38dd7b2a95f59b3",
+      "sizeBytes": 3853
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "bf31ec5b7cd52f2d4009d81b2c0e603e0084c005264a0b1ed0d0ccfa54682ed0",
+      "sizeBytes": 3947
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "32fab84749b406bd43b67e39ac8b1e1ec106180eecda134119eabce1d2a8d140",
+      "sizeBytes": 3849
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "a0f6461bc6432e1037542c8244c538bf6faffeff329c17caafcf9cbdc2bcc3f7",
+      "sizeBytes": 4993
+    }
+  ]
+}

@@ -33,7 +33,10 @@ describe('KoreBank payroll release rollout registration', () => {
       'COPY config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml',
     );
     expect(spec).toContain('immutableTargetAndRollbackDigests');
-    expect(spec).toContain('readyPodAttestsRollbackDigest');
+    expect(spec).toContain('completeOwnedReadyPodSetAttestsRollbackDigest');
+    expect(spec).toContain('uniqueNonTerminatingRunningPodsMatchDesiredReplicaCount');
+    expect(spec).toContain('podReplicaSetDeploymentControllerUidChain');
+    expect(spec).toContain('deploymentObservedGenerationAndReplicaCountsConverged');
     expect(spec).toContain('arbitraryTargetsAllowed: false');
     expect(spec).toContain('financialExecutionAllowed: false');
   });

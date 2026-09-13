@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Monaco",
+  "iso2": "MC",
+  "iso3": "MCO",
+  "region": "Europe",
+  "capital": "Monaco",
+  "centralBank": "Government of Monaco Treasury",
+  "currency": "EUR",
+  "configuredFxRate": "0.93",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "46500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "7bb6363a437646557474a996706463fef64c88a88526ed241b394eaa641903a5",
+      "sizeBytes": 3753
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "e069b3250e0646805736853dd7bd5263e5352429fddb45768ffd946f99f80882",
+      "sizeBytes": 4111
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "6d08c607a2ef9ec241c2d994c31f51a6a78eb299efb39eb6f118605da6b67aa2",
+      "sizeBytes": 3818
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "741c88bc5c8af2941b064880eca0ca62065c1cf75a0442774c15ba1c19c57196",
+      "sizeBytes": 3918
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "6f26987791e22e5cdd06914243cb6d2749202b3f9d1da2855b0071d5f87313c2",
+      "sizeBytes": 3812
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "fab6fa32306934bdd9532f78626bd98d375797691c401e40992c6a50d2f6564d",
+      "sizeBytes": 4955
+    }
+  ]
+}

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Agent Architecture</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT — pending Owner approval</p><a href="../../../28_AI/AGENT_ARCHITECTURE.md">Source manuscript: 28_AI/AGENT_ARCHITECTURE.md</a></header><main><h1 id="agent-architecture">Agent Architecture</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td><strong>Title</strong></td>
+<td>Agent Architecture — Fleet Structure, Authority Tiers and Gating</td>
+</tr>
+<tr><td><strong>Document ID</strong></td>
+<td>AFRA-28-AGENT-ARCHITECTURE</td>
+</tr>
+<tr><td><strong>Version</strong></td>
+<td>1.0.0</td>
+</tr>
+<tr><td><strong>Status</strong></td>
+<td>DRAFT — pending Owner approval</td>
+</tr>
+<tr><td><strong>Purpose</strong></td>
+<td>Document how the agent fleet is structured, how authority is bounded, and where the gate sits.</td>
+</tr>
+<tr><td><strong>Scope</strong></td>
+<td>Fleet-wide architecture. Excludes individual agent detail (<a href="BENJII_PRIME.html">BENJII_PRIME.md</a>, <a href="BENJII_MASS.html">BENJII_MASS.md</a>).</td>
+</tr>
+<tr><td><strong>Inherits</strong></td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a> — Articles 1.4–1.6, 2.5, 3</td>
+</tr>
+<tr><td><strong>Owner</strong></td>
+<td>Chief Technology Officer</td>
+</tr>
+<tr><td><strong>Assurance</strong></td>
+<td>Programme Owner</td>
+</tr>
+<tr><td><strong>Generated</strong></td>
+<td>2026-09-07</td>
+</tr>
+</tbody>
+</table>
+</div><hr><h2 id="1-shape-of-the-fleet">1. SHAPE OF THE FLEET</h2>
+<pre><code>flowchart TD
+    O[&quot;Programme Owner&lt;br/&gt;kill switch - supreme&quot;]:::o --&gt; P[Benjii Prime&lt;br/&gt;single authority]
+    P --&gt; M[Benjii Mass&lt;br/&gt;observe only]
+    P --&gt; W[Worker agents]
+    P --&gt; S[Support tier&lt;br/&gt;Builder / Deployer / Swarm]
+    P -.-&gt;|proposes| G{{&quot;Gate&lt;br/&gt;phrase + PNR preflight&quot;}}
+    G -.-&gt;|human confirms| X[Irreversible action]
+    classDef o fill:#163f34,color:#fffdf8,stroke:#cda349
+</code></pre><p>Every path to an irreversible action passes through the gate. There is no edge<br>
+that bypasses it, and adding one would itself be a gated governance change.</p>
+<hr><h2 id="2-authority-tiers">2. AUTHORITY TIERS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Tier</th>
+<th scope="col">Nature</th>
+<th scope="col">Agent may</th>
+</tr>
+</thead>
+<tbody><tr><td><strong>Tier 0</strong></td>
+<td>Read-only observability</td>
+<td>Act autonomously</td>
+</tr>
+<tr><td><strong>Tier 1</strong></td>
+<td>Reversible build, test, docs, UI, planning</td>
+<td>Act autonomously</td>
+</tr>
+<tr><td><strong>Tier 2</strong></td>
+<td>Money, settlement, ledger, vault, bank instruction, arming</td>
+<td><strong>Propose only</strong></td>
+</tr>
+</tbody>
+</table>
+</div><p>Tier 2 is <strong>never agent-liftable</strong>. No agent, at any authority level, converts a<br>
+Tier-2 action into a Tier-1 one.</p>
+<h3 id="21-classification-test">2.1 Classification test</h3>
+<p>An action is Tier 2 if <strong>any</strong> of the following hold:</p>
+<ol start="1"><li><p>It moves, approves or reverses value.</p>
+</li>
+<li><p>It mutates ledger, vault or settlement state.</p>
+</li>
+<li><p>It instructs a bank or counterparty.</p>
+</li>
+<li><p>It deletes infrastructure or data.</p>
+</li>
+<li><p>It arms a live-fire corridor.</p>
+</li>
+<li><p>It changes agent authority, tool grants, RBAC or gate logic.</p>
+</li>
+<li><p>It cannot be reversed by a subsequent equivalent action.</p>
+</li>
+</ol>
+<p>Item 7 is the catch-all. Where reversibility is uncertain, the action is Tier 2 —<br>
+fail-closed (Charter RISK-07).</p>
+<hr><h2 id="3-uniform-identity-posture">3. UNIFORM IDENTITY POSTURE</h2>
+<p>Every agent presents the same identity surface, regardless of role:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Control</th>
+<th scope="col">Implementation</th>
+</tr>
+</thead>
+<tbody><tr><td>mTLS</td>
+<td>Required, min TLS 1.3, client cert required; CA in Key Vault</td>
+</tr>
+<tr><td>JWT</td>
+<td>Issuer <code>https://auth.korenet.cloud</code>, audience <code>korenet-fleet</code>, RS256</td>
+</tr>
+<tr><td>LICK</td>
+<td>Per-agent HMAC-SHA256; <code>X-Kore-LICK-Signature</code> / <code>-Timestamp</code> / <code>-Nonce</code></td>
+</tr>
+<tr><td>Credentials</td>
+<td>Always Key Vault / Workload Identity references — never inline</td>
+</tr>
+<tr><td><code>bypassesStateChangeGate</code></td>
+<td><strong><code>false</code></strong>, universally</td>
+</tr>
+</tbody>
+</table>
+</div><p>This is an <strong>authentication</strong> contract. It establishes <em>who is calling</em>. It does<br>
+not establish <em>what they may do</em>, and it never lifts the gate.</p>
+<hr><h2 id="4-the-gate">4. THE GATE</h2>
+<pre><code>CONFIRM RUNBOOK EXECUTION: &lt;runbookId&gt;
+</code></pre><p>Plus a passing <strong>PNR preflight</strong>. The runbook executor refuses — even with a valid<br>
+phrase — if:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">#</th>
+<th scope="col">Condition</th>
+</tr>
+</thead>
+<tbody><tr><td>1</td>
+<td>GO-LIVE state is not <code>Armed</code></td>
+</tr>
+<tr><td>2</td>
+<td>Kill-switch is armed</td>
+</tr>
+<tr><td>3</td>
+<td>The PNR module is unreachable, non-2xx, or returns a malformed body</td>
+</tr>
+<tr><td>4</td>
+<td><code>PNR_PREFLIGHT_URL</code> is unset and preflight is not explicitly disabled</td>
+</tr>
+</tbody>
+</table>
+</div><p>Condition 4 is fail-closed by design. Silently letting runbooks through because<br>
+preflight was never wired is the failure being prevented — an unwired gate is<br>
+indistinguishable from an open one.</p>
+<p>Every refusal publishes <code>RUNBOOK_EXECUTION_REJECTED</code> to<br>
+<code>korenet-infrastructure-errors</code> with reason and detail.</p>
+<hr><h2 id="5-delegation-envelope">5. DELEGATION ENVELOPE</h2>
+<p>Every delegated task carries:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Purpose</th>
+</tr>
+</thead>
+<tbody><tr><td><code>taskId</code></td>
+<td>Identity</td>
+</tr>
+<tr><td><code>correlationId</code></td>
+<td>Trace across the whole chain</td>
+</tr>
+<tr><td><code>causationId</code></td>
+<td>What caused this task</td>
+</tr>
+<tr><td><code>tenantId</code></td>
+<td>Tenant boundary</td>
+</tr>
+<tr><td>Requester</td>
+<td>Accountability</td>
+</tr>
+<tr><td>Capability</td>
+<td>What is being asked</td>
+</tr>
+<tr><td>Deadline</td>
+<td>Bound</td>
+</tr>
+<tr><td>Idempotency key</td>
+<td>Replay safety</td>
+</tr>
+<tr><td>Evidence requirements</td>
+<td>What must be returned</td>
+</tr>
+<tr><td>Maximum authority tier</td>
+<td>Ceiling — never above the requester&#x27;s own</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Incomplete envelopes are rejected.</strong> <code>routeToAgent</code> is permitted only after<br>
+<code>queryFleet</code> and <code>getAgentStatus</code> succeed under the same correlation chain.</p>
+<hr><h2 id="6-event-discipline">6. EVENT DISCIPLINE</h2>
+<h3 id="61-error-routing">6.1 Error routing</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Category</th>
+<th scope="col">Topic</th>
+</tr>
+</thead>
+<tbody><tr><td>Payment</td>
+<td><code>korenet-payment-errors</code></td>
+</tr>
+<tr><td>Settlement</td>
+<td><code>korenet-settlement-errors</code></td>
+</tr>
+<tr><td>Compliance</td>
+<td><code>korenet-compliance-errors</code></td>
+</tr>
+<tr><td>Infrastructure</td>
+<td><code>korenet-infrastructure-errors</code></td>
+</tr>
+<tr><td>Vault / auth</td>
+<td><code>korenet-vault-errors</code></td>
+</tr>
+</tbody>
+</table>
+</div><p>Every caught error is logged as structured JSON <strong>and</strong> published. Silent<br>
+suppression is prohibited.</p>
+<h3 id="62-peek-lock-discipline">6.2 Peek-lock discipline</h3>
+<p>Every message received in peek-lock mode reaches <strong>exactly one</strong> terminal<br>
+disposition within the lock duration:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Outcome</th>
+<th scope="col">Disposition</th>
+</tr>
+</thead>
+<tbody><tr><td>Processed</td>
+<td><code>complete</code></td>
+</tr>
+<tr><td>Transient failure</td>
+<td><code>abandon</code> — redelivered</td>
+</tr>
+<tr><td>Permanent failure</td>
+<td><code>deadletter</code> with reason</td>
+</tr>
+</tbody>
+</table>
+</div><p>Letting a lock expire returns the message silently and counts as suppressed error.<br>
+Never <code>complete</code> a message that could not be processed.</p>
+<hr><h2 id="7-the-brain-layer">7. THE BRAIN LAYER</h2>
+<p>Memory-first cognition, none of which can execute financially:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Server</th>
+<th scope="col">Function</th>
+</tr>
+</thead>
+<tbody><tr><td><code>memory-mcp</code></td>
+<td>Knowledge Memory Fabric — recall, reinforcement, lineage</td>
+</tr>
+<tr><td><code>genesis-mcp</code></td>
+<td>Canonical truth anchoring over an immutable hash chain</td>
+</tr>
+<tr><td><code>knowledge-graph-mcp</code></td>
+<td>Entity and relation graph</td>
+</tr>
+<tr><td><code>intent-mcp</code></td>
+<td>Intent modelling and goal decomposition</td>
+</tr>
+<tr><td><code>presence-mcp</code></td>
+<td>Real-time fleet awareness</td>
+</tr>
+<tr><td><code>dream-mcp</code></td>
+<td>Memory decay, reinforcement, distillation</td>
+</tr>
+<tr><td><code>simulation-mcp</code></td>
+<td>Deterministic counterfactual scenarios</td>
+</tr>
+<tr><td><code>coordinator-mcp</code></td>
+<td>Capability directory, task board, quorum</td>
+</tr>
+<tr><td><code>sovereign-signing-mcp</code></td>
+<td>Hybrid LICK + Ed25519 signing</td>
+</tr>
+<tr><td><code>economic-brain-mcp</code></td>
+<td><strong>Shadow-mode</strong> monetary reasoning</td>
+</tr>
+</tbody>
+</table>
+</div><p><code>economic-brain-mcp</code> fails closed on any execution attempt and records a policy<br>
+violation to <code>korenet-compliance-errors</code>. Reasoning about money and moving money<br>
+are separated at the server boundary, not merely by convention.</p>
+<hr><h2 id="8-what-no-agent-may-ever-do">8. WHAT NO AGENT MAY EVER DO</h2>
+<ol start="1"><li><p>Amend governance, its own authority, or the gate logic.</p>
+</li>
+<li><p>Execute Tier 2 without phrase plus preflight.</p>
+</li>
+<li><p>Self-issue a confirmation.</p>
+</li>
+<li><p>Self-arm.</p>
+</li>
+<li><p>Proceed when governance cannot be resolved — it fails closed and reports.</p>
+</li>
+<li><p>Suppress an error.</p>
+</li>
+<li><p>Present <code>INTERNAL</code> evidence as <code>VERIFIED</code>.</p>
+</li>
+</ol>
+<hr><h2 id="dependencies">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Dependency</th>
+<th scope="col">Source</th>
+</tr>
+</thead>
+<tbody><tr><td>Fleet authority</td>
+<td><code>AGENTS.md</code> — <strong>superior instrument</strong></td>
+</tr>
+<tr><td>Manifests</td>
+<td><code>.github/agents/*.agent.md</code></td>
+</tr>
+<tr><td>Fleet posture</td>
+<td><code>config/fleet/quantum-sovereign-mesh-topology.option3.yaml</code></td>
+</tr>
+<tr><td>Worker agents</td>
+<td><code>config/fleet/orchestration-agents.option3.yaml</code></td>
+</tr>
+<tr><td>PNR preflight</td>
+<td><code>KoreOps.PNR.Module</code></td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">REFERENCES</h2>
+<ol start="1"><li><p><code>AGENTS.md</code></p>
+</li>
+<li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a></p>
+</li>
+<li><p><a href="BENJII_PRIME.html">Benjii Prime</a> · <a href="BENJII_MASS.html">Benjii Mass</a></p>
+</li>
+<li><p><a href="../05_Constitution/GOVERNANCE_BRANCHES.html">../05_Constitution/GOVERNANCE_BRANCHES.md</a> §8</p>
+</li>
+</ol>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Name</th>
+<th scope="col">Status</th>
+<th scope="col">Date</th>
+</tr>
+</thead>
+<tbody><tr><td>Programme Owner</td>
+<td>Bryan Wayne Maiden</td>
+<td>PENDING</td>
+<td>—</td>
+</tr>
+<tr><td>Chief Technology Officer</td>
+<td>—</td>
+<td>PENDING</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-07</td>
+<td>Benjii Prime</td>
+<td>Initial draft documenting live fleet architecture</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Target</th>
+<th scope="col">Relationship</th>
+</tr>
+</thead>
+<tbody><tr><td><a href="COMPLIANCE_ENGINE.html">COMPLIANCE_ENGINE.md</a></td>
+<td>Enforces §4</td>
+</tr>
+<tr><td><a href="DECISION_ENGINE.html">DECISION_ENGINE.md</a></td>
+<td>Operates within §2</td>
+</tr>
+<tr><td><a href="AUTOMATION_ENGINE.html">AUTOMATION_ENGINE.md</a></td>
+<td>Bounded by §2 and §4</td>
+</tr>
+<tr><td><a href="WORKFLOW_ENGINE.html">WORKFLOW_ENGINE.md</a></td>
+<td>Uses §5 envelopes</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="appendix-a--tier-test-applied">APPENDIX A — TIER TEST, APPLIED</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Action</th>
+<th scope="col">Tier</th>
+<th scope="col">Why</th>
+</tr>
+</thead>
+<tbody><tr><td>Read settlement totals</td>
+<td>0</td>
+<td>Read-only</td>
+</tr>
+<tr><td>Draft a country proposal</td>
+<td>1</td>
+<td>Reversible</td>
+</tr>
+<tr><td>Build and test an image</td>
+<td>1</td>
+<td>Candidate artefact only</td>
+</tr>
+<tr><td>Deploy to production</td>
+<td>2</td>
+<td>Not trivially reversible</td>
+</tr>
+<tr><td>Pay a participant</td>
+<td>2</td>
+<td>Moves value</td>
+</tr>
+<tr><td>Rescore a corridor</td>
+<td>2</td>
+<td>Affects routing of value</td>
+</tr>
+<tr><td>Widen an agent&#x27;s tool grant</td>
+<td>2</td>
+<td>Changes the safety model</td>
+</tr>
+<tr><td>Arm a live-fire corridor</td>
+<td>2</td>
+<td>Requires attested rehearsal</td>
+</tr>
+</tbody>
+</table>
+</div></main><footer>Source SHA-256: 7b81424aca2db3e6f8d92b37c0fd190aba13cf4da5f27d17d522e0cd56decf8f<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

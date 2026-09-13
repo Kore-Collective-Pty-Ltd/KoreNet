@@ -34,15 +34,17 @@ namespace KoreNet.API.Services
 
         public async Task<bool> ValidateMultiSignatureAsync(string[] signers, int threshold)
         {
-            await _auditTrail.LogAsync("ValidateMultiSignature", new
+            // Signer names are not signatures; counting them verified nothing.
+            await _auditTrail.LogAsync("ValidateMultiSignatureDenied", new
             {
                 signers,
                 signerCount = signers.Length,
                 threshold,
+                reason = "no-verifiable-signatures-supplied",
                 timestamp = DateTime.UtcNow
             });
 
-            return signers.Length >= threshold;
+            return false;
         }
 
         public async Task<bool> ValidateAuthorizedSignersAsync(string[] signers, string[] authorizedSigners)

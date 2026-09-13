@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Botswana",
+  "iso2": "BW",
+  "iso3": "BWA",
+  "region": "Africa",
+  "capital": "Gaborone",
+  "centralBank": "Bank of Botswana",
+  "currency": "BWP",
+  "configuredFxRate": "13.5",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "675000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "108a5263561a0d41fb4be83c8c9872ab53adecd2a599ff7510854cff834dfe18",
+      "sizeBytes": 3760
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "0828ac7a70cff10cfdf0c79aca7be49d9e7dbcded5d2bc6b82f944f455c27c14",
+      "sizeBytes": 4112
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "abb0c9609ef2d777726de389d36600cb271ca39dd908f5b075800707b21bb7f7",
+      "sizeBytes": 3823
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "072ff519ea16e38ade16485a6301e78d9966624624f021ab9eeef407f80f384d",
+      "sizeBytes": 3917
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "7c8621ac0d2bdcb677acd0bc69e4b1abf7f8858007126b58a90a85dd27ed37ac",
+      "sizeBytes": 3805
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "1779cca851a7647682295c9d06832c2fd278002095b1b9a4a01a6459c93a62ac",
+      "sizeBytes": 4956
+    }
+  ]
+}

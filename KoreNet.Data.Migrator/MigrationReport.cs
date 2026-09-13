@@ -9,6 +9,8 @@ public class MigrationReport
     public DateTime? CompletedAt { get; set; }
     public string Status { get; set; } = "IN_PROGRESS";
     public string? FatalError { get; set; }
+    public string? VerificationScope { get; set; }
+    public Services.LedgerTableDef[] ComparedMappings { get; set; } = [];
     public string SqlServerConnectionHash { get; set; } = "";
     public string PostgresConnectionHash { get; set; } = "";
     public PreFlightResult? PreFlightResult { get; set; }
@@ -23,6 +25,10 @@ public class MigrationReport
         sb.AppendLine("# KoreNet Data Migration Report");
         sb.AppendLine();
         sb.AppendLine($"- **Status**: {Status}");
+        if (VerificationScope != null)
+            sb.AppendLine($"- **Verification Scope**: {VerificationScope}");
+        foreach (var mapping in ComparedMappings)
+            sb.AppendLine($"- Comparison: {mapping.SourceName} -> {mapping.TargetName}; key: {mapping.OrderByColumn}");
         sb.AppendLine($"- **Started**: {StartedAt:O}");
         sb.AppendLine($"- **Completed**: {CompletedAt?.ToString("O") ?? "N/A"}");
         sb.AppendLine($"- **Duration**: {(CompletedAt ?? DateTime.UtcNow) - StartedAt}");
@@ -34,10 +40,9 @@ public class MigrationReport
         {
             sb.AppendLine("## Phase 1: Pre-Flight Validation");
             sb.AppendLine($"- Passed: {PreFlightResult.Passed}");
-            sb.AppendLine($"- SQL Server Accessible: {PreFlightResult.SqlServerAccessible}");
             sb.AppendLine($"- PostgreSQL Accessible: {PreFlightResult.PostgresAccessible}");
-            sb.AppendLine($"- SQL Server Table Count: {PreFlightResult.SqlServerTableCount}");
-            sb.AppendLine($"- SQL Server Total Rows: {PreFlightResult.SqlServerTotalRows}");
+            sb.AppendLine($"- PostgreSQL Table Count: {PreFlightResult.PostgresTableCount}");
+            sb.AppendLine($"- PostgreSQL Exact Total Rows: {PreFlightResult.PostgresTotalRows}");
             foreach (var t in PreFlightResult.TableRowCounts)
                 sb.AppendLine($"  - {t.Key}: {t.Value:N0} rows");
             sb.AppendLine();
@@ -72,7 +77,9 @@ public class MigrationReport
             sb.AppendLine("## Phase 4: Ledger Hash Validation");
             sb.AppendLine($"- All Passed: {HashValidationResult.AllPassed}");
             sb.AppendLine();
-            sb.AppendLine("| Table | SQL Hash | PG Hash | Match |");
+            foreach (var error in HashValidationResult.Errors)
+                sb.AppendLine($"- Error: {error}");
+            sb.AppendLine("| Table | Source Hash | Target Hash | Match |");
             sb.AppendLine("|-------|----------|---------|-------|");
             foreach (var h in HashValidationResult.TableHashes)
                 sb.AppendLine($"| {h.TableName} | {h.SqlServerHash[..12]}... | {h.PostgresHash[..12]}... | {h.Match} |");
@@ -93,11 +100,10 @@ public class MigrationReport
         sb.AppendLine("## Rollback Plan");
         sb.AppendLine();
         sb.AppendLine("If any validation failed:");
-        sb.AppendLine("1. Do NOT switch reads to PostgreSQL.");
-        sb.AppendLine("2. SQL Server remains system-of-record.");
-        sb.AppendLine("3. Investigate errors in this report.");
-        sb.AppendLine("4. Re-run migrator after fixes with `--resume` flag.");
-        sb.AppendLine("5. PostgreSQL data can be truncated and re-migrated safely.");
+        sb.AppendLine("1. Preserve current data and routing; this report does not establish a system of record.");
+        sb.AppendLine("2. Resolve mapping and verification errors before proposing a cutover.");
+        sb.AppendLine("3. Use the approved migration/rollback workflow with verified backup and restore evidence.");
+        sb.AppendLine("4. Never truncate or replace target data based on this report alone.");
 
         return sb.ToString();
     }
@@ -146,6 +152,7 @@ public class TableMigrationResult
 public class HashValidationResult
 {
     public bool AllPassed { get; set; }
+    public List<string> Errors { get; set; } = new();
     public List<TableHashResult> TableHashes { get; set; } = new();
 }
 

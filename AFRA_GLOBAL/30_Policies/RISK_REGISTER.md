@@ -39,20 +39,32 @@
 
 ## 2. REGISTER
 
+Evidence scope: these are proposed risk scenarios and draft assessment values,
+not measured likelihoods, verified incidents or proof of implemented treatments.
+Scores are `ASSUMPTION` pending owner rationale and dated review; referenced
+controls state required/design treatments, not live assurance. Role labels require
+confirmed individual ownership. Charter evidence gaps are recorded source gaps,
+not findings that entities, licences, funds or counterparties do not exist.
+
 ### 2.1 Critical
 
 | ID | Risk | L | I | Score | Owner | Treatment | Review |
 |---|---|---|---|---|---|---|---|
 | R-01 | **Fabricated figures enter programme documents.** Repository has a documented history of fabricated financial artefacts. | 4 | 5 | 20 | Data Director | Charter Art. 3 entrenched; `brand.chart()` raises on unsourced charts; Appendix B blocked at fact-check | Each release |
 | R-02 | **Distributions funded from corpus or new contributions**, presented as returns — the Ponzi mechanic. | 2 | 5 | 10→**Critical by nature** | Finance Director | UBI-01/02 and CAP-01..04 entrenched; hard block in Risk Engine §4 | Monthly |
-| R-03 | **Programme asserts recognition, licensing or audit it does not hold.** Gaps E1–E5 open. | 4 | 5 | 20 | The Jurist | Charter L1/L4, Appendix B; no external claim without counterparty artefact | Monthly |
+| R-03 | **Programme asserts recognition, licensing or audit without verified evidence.** Charter E1–E5 identify evidence gaps, not proven absence. | 4 | 5 | 20 | The Jurist | Charter L1/L4, Appendix B; no external claim without counterparty artefact | Monthly |
 | R-04 | **Operating without required licence in a jurisdiction.** | 3 | 5 | 15 | Chief Compliance Officer | CE-02 absolute; no entry on partial assessment | Per country |
 | R-05 | **Sanctions exposure.** | 2 | 5 | 10→**Critical by nature** | Chief Compliance Officer | CE-03 absolute; continuous screening; direct referral route | Continuous |
 | R-06 | **Safeguarding failure** in education, healthcare or housing delivery. | 3 | 5 | 15 | Education / Health Directors | EDU-04 before enrolment; JUDICIAL K7 immediate referral to authorities | Monthly |
 
-> R-02 and R-05 score numerically in the High band but are treated as Critical.
+> R-02 and R-05 are shown as Critical by nature, not by the numerical band.
 > Some risks are unacceptable at any likelihood, and letting a low likelihood
 > lower the response is how they eventually occur.
+
+Section placement is not a verified residual-risk assessment. R-04 and R-06 are
+listed for critical attention despite their numerical band; R-15's "treated" label
+does not evidence reduced risk. Preserve the stricter controls pending a documented
+human assessment; do not infer accepted or reduced exposure from layout.
 
 ### 2.2 High
 
@@ -82,13 +94,14 @@
 
 | ID | Risk | Why unscored | Owner |
 |---|---|---|---|
-| R-21 | Legal standing of the UAK and Kingdom of the Philippine Islands | No constituting or recognition instrument present (E1, E2) | The Jurist |
-| R-22 | NOMFC entity capacity to contract | No registration certificate present (E3) | The Jurist |
-| R-23 | Counterparty and custody exposure | No verified banking or custody relationship (E4) | Finance Director |
-| R-24 | Financial position | No audited statements (E5) | Finance Director |
+| R-21 | Legal standing of the UAK and Kingdom of the Philippine Islands | No verified constituting or recognition instrument supplied in this register (E1, E2) | The Jurist |
+| R-22 | NOMFC entity capacity to contract | No verified registration certificate supplied in this register (E3) | The Jurist |
+| R-23 | Counterparty and custody exposure | No verified banking or custody relationship evidence supplied in this register (E4) | Finance Director |
+| R-24 | Financial position | No verified audited statements supplied in this register (E5) | Finance Director |
 
 These are `UNSCORED` because the underlying facts are unknown, and Charter
-RISK-07 requires unknown to be treated as failed rather than as low.
+RISK-07 requires an unknown control state to be treated as failed rather than as
+low. That reliance rule does not establish the absence of the underlying facts.
 
 ---
 
@@ -119,13 +132,18 @@ RISK-07 requires unknown to be treated as failed rather than as low.
 3. [../28_AI/COMPLIANCE_ENGINE.md](../28_AI/COMPLIANCE_ENGINE.md)
 4. [../05_Constitution/JUDICIAL_FRAMEWORK.md](../05_Constitution/JUDICIAL_FRAMEWORK.md)
 
+Source scope: internal Charter, design controls and draft risk assessments only.
+No external legal opinion or current implementation audit is supplied here.
+Validate each treatment against its actual implementation and each legal question
+with qualified counsel before claiming assurance; no authority is changed here.
+
 ## APPROVALS
 
 | Role | Name | Status | Date |
 |---|---|---|---|
 | Programme Owner | Bryan Wayne Maiden | PENDING | — |
 | Company Secretary | — | PENDING | — |
-| Audit Branch | — | NOT YET CONSTITUTED | — |
+| Audit Branch | — | No verified constitution or approval supplied here | — |
 
 ## REVISION HISTORY
 

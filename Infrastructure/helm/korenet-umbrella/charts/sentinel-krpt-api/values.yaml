@@ -85,7 +85,7 @@ env:
   - name: ASPNETCORE_URLS
     value: http://+:8080
   - name: SENTINEL_CONFIG_PATH
-    value: /app/config/sentinel
+    value: /config/sentinel
   - name: SENTINEL_ARTIFACTS_PATH
     value: /app/artifacts
   - name: POSTGRES_CONNECTION_STRING

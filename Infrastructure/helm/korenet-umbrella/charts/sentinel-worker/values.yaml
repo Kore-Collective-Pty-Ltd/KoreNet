@@ -86,12 +86,12 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: azure-tenant-id
+        key: MicrosoftGraph__TenantId
   - name: MicrosoftGraph__ClientId
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: azure-client-id
+        key: MicrosoftGraph__ClientId
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:

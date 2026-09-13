@@ -1,0 +1,9 @@
+{
+  "eventType": "crm.portal.image.build.completed",
+  "timestampUtc": "2026-09-12T21:18:03.898575+00:00",
+  "sourceSha": "2bb2af18f73cd25d052c7722b999eafd1c75633d",
+  "image": "korenetsacr.azurecr.io/crm-portal@sha256:ce2fb1a4b8b242547a2575aeeba0c577a64c44cc556fa1def30aeac4caead9fe",
+  "digest": "sha256:ce2fb1a4b8b242547a2575aeeba0c577a64c44cc556fa1def30aeac4caead9fe",
+  "workflowRunId": "34718929055",
+  "deploymentPerformed": false
+}

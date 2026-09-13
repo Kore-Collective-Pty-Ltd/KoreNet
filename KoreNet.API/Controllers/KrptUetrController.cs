@@ -1,0 +1,118 @@
+using KoreNet.Common.Krpt;
+using KoreReconcile.Core.Validation;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+
+namespace KoreNet.API.Controllers;
+
+[ApiController]
+[Route("api/krpt/uetr/matched")]
+[Authorize(Policy = "ZeroTrust")]
+public sealed class KrptUetrController(
+    KrptTriggerRegistry registry,
+    IKrptUetrAuditSink auditSink,
+    ILogger<KrptUetrMatchedHandler> logger) : ControllerBase
+{
+    [HttpPost]
+    [RequestSizeLimit(16384)]
+    public Task<ActionResult<KrptDispatchResult>> Match([FromBody] KrptUetrComparisonEvidence evidence, CancellationToken ct) =>
+        Compare(evidence, true, ct);
+
+    [HttpPost("/api/krpt/uetr/unmatched")]
+    [RequestSizeLimit(16384)]
+    public Task<ActionResult<KrptDispatchResult>> Unmatched([FromBody] KrptUetrComparisonEvidence evidence, CancellationToken ct) =>
+        Compare(evidence, false, ct);
+
+    private async Task<ActionResult<KrptDispatchResult>> Compare(KrptUetrComparisonEvidence evidence, bool expectMatch, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        try
+        {
+            var result = await CompareCore(evidence, expectMatch, ct);
+            ct.ThrowIfCancellationRequested();
+            return result;
+        }
+        catch (Exception) when (ct.IsCancellationRequested)
+        {
+            throw new OperationCanceledException("UETR comparison cancelled.", ct);
+        }
+        catch (Exception)
+        {
+            throw new InvalidOperationException("UETR comparison or audit delivery failed.");
+        }
+    }
+
+    private async Task<ActionResult<KrptDispatchResult>> CompareCore(KrptUetrComparisonEvidence evidence, bool expectMatch, CancellationToken ct)
+    {
+        var triggerId = expectMatch ? KrptUetrMatchedHandler.Id : KrptUetrUnmatchedHandler.Id;
+        var correlationId = HttpContext.TraceIdentifier;
+        var tenantClaims = User.Identities.Where(identity => identity.IsAuthenticated)
+            .SelectMany(identity => identity.FindAll("tenant"))
+            .Select(claim => claim.Value).ToArray();
+        if (tenantClaims.Length != 1 || string.IsNullOrWhiteSpace(tenantClaims[0]) ||
+            evidence?.Canonical is null || evidence.Observed is null ||
+            evidence.Canonical.OrganizationId != tenantClaims[0] || evidence.Observed.OrganizationId != tenantClaims[0])
+        {
+            await PublishAuditAsync(triggerId, "TENANT_BINDING_REJECTED", ct);
+            return Forbid();
+        }
+        if (!registry.TryGet(triggerId, out var spec) || registry.SchemaVersion != "1.0.0" ||
+            spec.Id != triggerId || spec.IsGated || spec.Domain != "UETR" || spec.Mode != KrptExecutionMode.Validate ||
+            spec.Kind != (expectMatch ? KrptKind.Event : KrptKind.Alert) || spec.Risk != KrptRisk.High ||
+            spec.AuditClassification != "FINANCIAL" || spec.DataClassification != "RESTRICTED" ||
+            spec.RunbookId is not null || spec.ApprovalPolicyKey is not null || spec.RbacRoles.Count != 0 ||
+            spec.Boundary != KrptBoundary.InternalTruth || spec.Authorization != KrptAuthorization.Service)
+        {
+            await PublishAuditAsync(triggerId, "CATALOG_CONTRACT_CHANGED", ct);
+            return Problem(statusCode: 503, title: "Canonical UETR comparison contract changed.");
+        }
+        var envelope = new KrptEnvelope
+        {
+            TriggerId = spec.Id, KrptId = Guid.NewGuid().ToString(), Domain = spec.Domain,
+            Kind = spec.Kind, Risk = spec.Risk, Authorization = spec.Authorization, Boundary = spec.Boundary,
+            AuditClassification = spec.AuditClassification, DataClassification = spec.DataClassification,
+            Version = registry.SchemaVersion, ExecutionMode = KrptExecutionMode.Validate,
+            CorrelationId = correlationId, CausationId = correlationId, IdempotencyKey = Guid.NewGuid().ToString(),
+            OrganizationId = tenantClaims[0], EntityId = evidence.Canonical.EntityId,
+            EvidenceReferences = [evidence.Canonical.EvidenceReference, evidence.Observed.EvidenceReference],
+            CreatedAt = DateTimeOffset.UtcNow,
+        };
+        IKrptTriggerHandler handler = expectMatch
+            ? new KrptUetrMatchedHandler(evidence, auditSink, logger)
+            : new KrptUetrUnmatchedHandler(evidence, auditSink, logger);
+        var dispatcher = new KrptDispatcher(registry, [handler]);
+        var result = await dispatcher.DispatchAsync(envelope, ct: ct);
+        return result.Executed ? Ok(result) : UnprocessableEntity(result);
+    }
+
+    private async Task PublishAuditAsync(string triggerId, string status, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(5));
+        var audit = new KrptUetrAudit("krpt.uetr.failed", HttpContext.TraceIdentifier, HttpContext.TraceIdentifier,
+            DateTimeOffset.UtcNow, triggerId, status);
+        try
+        {
+            await auditSink.PublishAsync(audit, timeout.Token).WaitAsync(timeout.Token);
+            timeout.Token.ThrowIfCancellationRequested();
+            ct.ThrowIfCancellationRequested();
+        }
+        catch (Exception) when (ct.IsCancellationRequested)
+        {
+            using var terminalTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            try
+            {
+                await auditSink.PublishAsync(audit with { Status = "CANCELLED", TimestampUtc = DateTimeOffset.UtcNow }, terminalTimeout.Token)
+                    .WaitAsync(terminalTimeout.Token);
+                terminalTimeout.Token.ThrowIfCancellationRequested();
+            }
+            catch (Exception)
+            {
+                throw new OperationCanceledException("UETR comparison cancelled; terminal audit delivery failed.", ct);
+            }
+            throw new OperationCanceledException("UETR comparison cancelled.", ct);
+        }
+    }
+}

@@ -63,6 +63,7 @@ welcome-packs
 korenet-cli*
 # Large binary/archive files
 *.zip
+!deliverables/matilda/KoreNation_Matilda_Melanie_Welcome_Pack_20260910T011955Z.zip
 !MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90013.0.0.zip
 *.pfx
 *.p12

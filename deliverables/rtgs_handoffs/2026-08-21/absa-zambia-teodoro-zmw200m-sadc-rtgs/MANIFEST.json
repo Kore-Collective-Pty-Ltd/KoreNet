@@ -1,0 +1,65 @@
+{
+  "contains_credentials": false,
+  "execution_authorized": false,
+  "files": [
+    {
+      "path": "01-draft-rtgs-banker-handoff.pdf",
+      "sha256": "729f3473a13f77aa8c235e46ca796ceee3e4a174db1880152aef9efe6afb999e",
+      "size": 5072
+    },
+    {
+      "path": "02-absa-banker-execution-checklist.pdf",
+      "sha256": "652e663f8754d4735f43d2e28f4c9af7f1ca40f22c1cfaacacb080256082ca90",
+      "size": 4086
+    },
+    {
+      "path": "03-absa-rtgs-ack-template.pdf",
+      "sha256": "c702be2d05d5629c960fcc9bf50b6153c4d72100d8521f0288ae371cfc4f61a6",
+      "size": 4059
+    },
+    {
+      "path": "04-required-information-and-preconditions.pdf",
+      "sha256": "9c4260a417eb0547c3fc9705201a1c202a7204afbd8f16b6ca602b62b8f6a016",
+      "size": 3141
+    }
+  ],
+  "internal_reference": "DRAFT-KCPL-ABSA-ZM-SADC-20260821-003",
+  "issue_date": "2026-08-21",
+  "missing_preconditions": [
+    "Authenticated written ABSA Zambia sponsorship confirmation, participant code, secure submission coordinates, and KoreNet bilateral participant/client identifier",
+    "Bank-issued confirmation of the intended settlement account and available funded liquidity",
+    "Authenticated account mandate, authorized signatories, delegated limits, and maker-checker approval",
+    "Corrected quotation or signed commercial acceptance resolving the USD 10 arithmetic discrepancy in QUT 029-06/8, plus contract and applicable trade evidence",
+    "Requested value date and bank cut-off confirmation",
+    "ABSA confirmation that BEN is permitted and the resulting net beneficiary credit",
+    "Independent beneficiary-name/account verification through an authenticated ABSA channel",
+    "Completed KYC, beneficial-owner, AML, sanctions, PEP, adverse-media, exchange-control, tax, and regulatory checks",
+    "Authenticated human signatures on the final bank-accepted instruction"
+  ],
+  "pack_version": "2026-08-21.1",
+  "payment_transmitted": false,
+  "schema": "korenet.rtgs-banker-handoff/v1",
+  "settlement_confirmed": false,
+  "status": "DRAFT_NOT_AUTHORIZED_FOR_EXECUTION",
+  "transaction": {
+    "beneficiary": "TEODORO LIMITED",
+    "beneficiary_acceptance": "OPERATOR_REPORTED_ACCEPTED_ZMW_200000000_ON_2026-08-20",
+    "beneficiary_account": "2028934",
+    "beneficiary_bank": "ABSA BANK ZAMBIA",
+    "beneficiary_bic": "BARCZMLX",
+    "charge_option": "BEN",
+    "currency": "ZMW",
+    "expected_net_credit": "UNKNOWN_PENDING_BANK_FEE_QUOTE",
+    "gross_amount": "200,000,000.00",
+    "originating_system": "KoreNet private RTGS connector",
+    "purpose": "Copper concentrate purchase - quotation QUT 029-06/8 dated 2026-08-06",
+    "rail": "SADC_RTGS",
+    "receiving_leg": "ABSA_ZAMBIA_WITH_ZIPSS_IF_REQUIRED_BY_BANK",
+    "route_sponsorship": "OPERATOR_REPORTED_ABSA_ZAMBIA_SPONSOR; AUTHENTICATED_BANK_CONFIRMATION_PENDING",
+    "sender": "Kore Collective Pty Ltd",
+    "settlement_account": "PENDING - BANK-ISSUED SETTLEMENT ACCOUNT CONFIRMATION REQUIRED",
+    "settlement_operator": "ABSA BANK ZAMBIA - SPONSORSHIP OPERATOR-REPORTED; AUTHENTICATED CONFIRMATION REQUIRED",
+    "uetr": "NOT ASSIGNED - RETURN BANK-GENERATED UETR IN ACK",
+    "value_date": "NOT PROVIDED - BANK CONFIRMATION REQUIRED"
+  }
+}

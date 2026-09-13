@@ -4,7 +4,7 @@
 |---|---|
 | **Title** | White Paper Evidence Register — Every Claim and Its Basis |
 | **Document ID** | AFRA-03-WHITEPAPER-EVIDENCE-REGISTER |
-| **Version** | 1.0.0 |
+| **Version** | 1.1.0 |
 | **Status** | DRAFT — pending Owner approval |
 | **Purpose** | Register every material claim the White Paper makes, with its source and classification, so a sceptical reader can check it line by line. |
 | **Scope** | Claims in `AFRA_GLOBAL_WHITEPAPER.md`. Excludes peer review (`WHITEPAPER_PEER_REVIEW.md`). |
@@ -12,6 +12,7 @@
 | **Owner** | Research Lead |
 | **Assurance** | Audit Branch |
 | **Generated** | 2026-09-07 |
+| **Revised** | 2026-09-08 |
 
 ---
 
@@ -21,10 +22,9 @@ A white paper is the document most likely to be quoted back at the programme, by
 funders, regulators and journalists. Every figure in it must survive being
 checked by someone motivated to find it wrong.
 
-This register is written **before** the White Paper, not after, because a claim
-register compiled retrospectively documents what was already asserted rather than
-constraining what may be. The register is the gate; the paper is what passes
-through it.
+This register constrains publication and records corrections as the manuscript
+develops. Registration is not verification: a source must support the exact
+proposition, scope, period and evidence class used in the manuscript.
 
 **Rule:** a claim not in this register does not appear in the White Paper.
 
@@ -37,7 +37,7 @@ through it.
 | `VERIFIED` | Independent third-party artefact cited | Fact |
 | `INTERNAL` | Kore-issued record only | Our record, attributed |
 | `ASSUMPTION` | Declared parameter, stated basis, review date | Modelling input |
-| `UNSET` | No source exists | **Nothing** |
+| `UNSET` | Supporting source or approved parameter is not established for this use | No actual or model result; state the evidence need without asserting worldwide absence |
 | `DISPUTED` | Sources conflict | The conflict itself |
 
 ---
@@ -55,25 +55,25 @@ through it.
 | C-05 | The African Central Bank is recorded as AFRA's sister institution | Same | `INTERNAL` |
 | C-06 | KoreNation is recorded as the UAK's parent governance entity | Same | `INTERNAL` |
 | C-07 | The Kore Society Sovereign DAO Cooperative is recorded as a constitutional authority | Same | `INTERNAL` |
-| C-08 | AFRA operates a public service surface at `afra.korenet.cloud` | `AFRA.Module/` in this repository | `VERIFIED` |
+| C-08 | The Charter records an AFRA service surface; this paper has not established live availability or legal authority | [Charter](../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md), Article 1.2 | `INTERNAL` |
 | C-09 | NOMFC is recorded as `#NotOnMyF!@kingContinent`, registered as The 4one7 Movement NPO | `kcsa_treasury_bank_verification_ledger.md`; `create_4one7_vault_and_uganda_transfer.py` | `INTERNAL` |
 | C-10 | NOMFC's recorded jurisdiction is the Kingdom of the Philippine Islands | `kcsa_treasury_bank_verification_ledger.md` | `INTERNAL` |
 | C-11 | Kore Collective Pty Ltd registration number is `2020/118214/07` | `branding/kore_collective_branding.py` | `INTERNAL` |
 
-**No institutional claim is `VERIFIED` except C-08.** Every charter is Kore-issued.
+**No institutional claim in this register is independently `VERIFIED`.** The cited charters are Kore-issued.
 The White Paper must attribute them as the programme's own records.
 
 ### 3.2 Technical — Sections 12 and 13
 
 | # | Claim | Source | Class |
 |---|---|---|---|
-| C-12 | The agent fleet operates under a documented authority model with a confirmation-phrase gate | `AGENTS.md` | `VERIFIED` |
-| C-13 | Execution is refused when PNR preflight fails, is unreachable, or is unwired | `AGENTS.md` §PNR Preflight Gate | `VERIFIED` |
-| C-14 | Benjii Prime holds arming authority and cannot self-arm | `.github/agents/benjii-prime.agent.md` | `VERIFIED` |
-| C-15 | MASS observes and correlates; it holds no decision or arming authority | `.github/agents/mass.agent.md` | `VERIFIED` |
-| C-16 | The KoreNet PostgreSQL estate comprises 51 databases; largest ≈355 GB | Direct read-only survey, 2026-09-07 | `VERIFIED` |
-| C-17 | That estate holds no tables of country, population, GDP, census or development indicators with rows, across its 18 largest databases | Same survey | `VERIFIED` |
-| C-18 | The programme's document estate validates clean on drift, links, structure and prohibited assertions | `_tooling/validate.py` | `VERIFIED` |
+| C-12 | Repository governance documents an agent authority model and confirmation gate; runtime enforcement is not attested here | [Repository governance](../../AGENTS.md) | `INTERNAL` |
+| C-13 | Repository governance requires refusal on failed, unreachable or unwired PNR preflight; requirement is not proof of deployment | [Repository governance](../../AGENTS.md), PNR Preflight Gate | `INTERNAL` |
+| C-14 | Charter Article 1.5 records Benjii Prime's conditional arming role; this paper grants no authority | [Charter](../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md) | `INTERNAL` |
+| C-15 | Charter Article 1.6 separates MASS observation from Prime's role | [Charter](../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md) | `INTERNAL` |
+| C-16 | Historical estate-size figures are not reproduced as current actuals; no independent survey validation is supplied here | [Data Catalogue](../34_Data/DATA_CATALOGUE.md), section 2 | `INTERNAL`; quantitative claim withdrawn |
+| C-17 | A selected-database name-pattern survey cannot establish estate-wide data absence; later catalogue sections record acquisition | [Data Catalogue](../34_Data/DATA_CATALOGUE.md), sections 1, 2, 4 and 4A | `DISPUTED`; blanket absence claim withdrawn |
+| C-18 | The existence of a validator does not prove a successful current validation run or factual correctness | [Validator source](../_tooling/validate.py) | `INTERNAL`; estate-wide pass claim withdrawn |
 
 ### 3.3 Design — Sections 3 to 11
 
@@ -84,14 +84,58 @@ governing instruments. They are `INTERNAL` — they describe intent, not achieve
 |---|---|---|---|
 | C-19 | Distributions are paid only from yield, never corpus | Charter UBI-01/02 (entrenched) | `INTERNAL` |
 | C-20 | Corpus is permanent and may not be pledged or borrowed against | Charter CAP-01..04 (entrenched) | `INTERNAL` |
-| C-21 | No participant pays to receive a benefit; none is rewarded for recruiting | Charter P3, P4 (unamendable) | `INTERNAL` |
-| C-22 | Membership confers no financial return | Charter MEM-07 (unamendable) | `INTERNAL` |
-| C-23 | National law prevails over programme rules | Charter S5 (unamendable) | `INTERNAL` |
+| C-21 | P3/P4 prohibit payment for benefits and recruitment-linked reward | Charter Article 5.1; amendment follows Article 10 | `INTERNAL` |
+| C-22 | MEM-07 prohibits membership-linked securities, shares, dividend rights and tradable interests | Charter Article 6.5; no universal legal classification inferred | `INTERNAL` |
+| C-23 | S5 requires adaptation or withdrawal where national law prevails | Charter Article 5.2; entrenchment follows Article 10 A5 | `INTERNAL` |
 | C-24 | Country entry requires all eight CE gates, no waivers | Charter Article 7.1 | `INTERNAL` |
 | C-25 | The Assembly holds eight binding powers (A1–A8) | `05_Constitution/REPRESENTATION_MODEL.md` | `INTERNAL` |
 | C-26 | The Judicial Panel is not a court and must refuse eight matter classes | `05_Constitution/JUDICIAL_FRAMEWORK.md` | `INTERNAL` |
 
 ---
+
+### 3.4 Expanded Argument and Source Crosswalk
+
+PROPOSED is a presentation qualifier, not a sixth Charter classification. The
+underlying class for design choices is ASSUMPTION. Their basis is the cited
+internal programme design; review is before adoption and upon a material source,
+service or Charter change. Any additional assumption requiring programme reliance
+follows Charter Articles 4 and 10 first. No numerical parameter is set here.
+
+| ID | Manuscript coverage and bounded proposition | Source and locator | Class and limitation |
+|---|---|---|---|
+| C-27 | Sections 2/19: risk mechanisms and conditional development theory | [Theory of Change](../02_Strategy/THEORY_OF_CHANGE.md), sections 1-5 | ASSUMPTION reasoning, not measured prevalence or efficacy |
+| C-28 | Sections 20/21: separate development remit and accountable decision interfaces | [Delegated Authority Matrix](../09_Governance/DELEGATED_AUTHORITY_MATRIX.md), sections 1-7; Charter L1..L5/2.5 | INTERNAL constraints; ASSUMPTION procedures; no appointments or grants |
+| C-29 | Section 22: corpus, yield, liquidity and commitment distinctions | [Model Governance](../08_Financial_Models/MODEL_GOVERNANCE.md), appendices A-D; Charter Articles 4/8 | INTERNAL constraints; ASSUMPTION symbolic analysis; no populated model |
+| C-30 | Section 23: consolidation, allocation and elimination | [Global Model](../08_Financial_Models/GLOBAL_MODEL.md), appendices A-E | ASSUMPTION specification; no global financial position |
+| C-31 | Sections 24-27: integrated service pathways | [Theory of Change](../02_Strategy/THEORY_OF_CHANGE.md), section 3; Charter Articles 5-8 | ASSUMPTION design; not clinical advice or measured outcomes |
+| C-32 | Section 28: data, geography and publication evidence | [Data Catalogue](../34_Data/DATA_CATALOGUE.md), sections 1/4/4A; Charter Article 9.1 | INTERNAL catalogue account; DISPUTED historical absence; ASSUMPTION use controls |
+| C-33 | Section 29: AI support and evidence architecture | [Operations Manual](../29_Operations/OPERATIONS_MANUAL.md), sections 2-7; Charter Articles 1.5/1.6/2.5 | INTERNAL authority boundaries; ASSUMPTION architecture; no deployment claim |
+| C-34 | Section 30: operational ownership and continuity | [Operations Manual](../29_Operations/OPERATIONS_MANUAL.md), sections 3-7 | ASSUMPTION operating design, not completed exercises |
+| C-35 | Section 31: cross-regional adaptation questions | [Country Eligibility Assessment](../26_Country_Proposals/COUNTRY_ELIGIBILITY_ASSESSMENT.md), appendices A-D; Global Model appendix A | ASSUMPTION conditional adaptation, not regional facts or country selection |
+| C-36 | Section 32: staged adoption and implementation workstreams | [Strategic Options](../02_Strategy/STRATEGIC_OPTIONS.md), sections 1-5; Operations Manual section 3 | ASSUMPTION sequence, not approved calendar or delivery promise |
+| C-37 | Section 33: evaluation and independent reconstruction | [Evaluation Standard](../33_Research/EVALUATION_STANDARD.md), sections 1/3-6; Theory of Change sections 4/5 | INTERNAL draft controls; ASSUMPTION method explanation, not empirical findings |
+| C-38 | Section 34: dissent, alternatives and durable institutions | [Strategic Options](../02_Strategy/STRATEGIC_OPTIONS.md), sections 2-6; Charter Articles 5/8/10 | ASSUMPTION appraisal, no transferred authority or selected alternative |
+
+Confidence is HIGH that the examined documents contain the attributed design
+requirements, not that those requirements are implemented. Implementation and
+effectiveness are NOT ASSESSED. No operational source records or causal study
+were examined for this revision. Every chapter carries local source links.
+New actuals or legal findings require precise additional record-level entries.
+
+### 3.5 Source Discrepancies and Corrections
+
+The Data Catalogue's early absence conclusion and later acquisition account are
+not treated as interchangeable facts. Charter E6 remains an Owner/Data review
+matter; this paper amends neither the Charter nor the catalogue. The Research
+draft's baseline and enrolment absence statements are not adopted as current
+actuals. Its general design hierarchy does not certify causal validity.
+
+Zero adverse reports alone establish neither safety nor reporting failure.
+Internal survey notes and governance requirements are not independent verification.
+Neither a funding mechanism alone nor a membership label establishes a universal
+legal classification. Missing review publication does not prove an unfavourable
+review. These earlier overclaims are withdrawn, with source text outside this
+directory preserved for its owners to review.
 
 ## 4. CLAIMS THE WHITE PAPER MAY NOT MAKE
 
@@ -99,10 +143,10 @@ Registered as **excluded**, so their absence is deliberate and reviewable.
 
 | # | Excluded claim | Reason |
 |---|---|---|
-| X-01 | Any population, GDP or development figure | Gap E6 — no licensed dataset |
+| X-01 | Any unsupported population, GDP or development figure | Partial acquisition recorded in the Data Catalogue does not validate a particular observation or authorise use; this revision publishes no such actuals |
 | X-02 | Any target or achieved investment return | `INV-01` `UNSET`; Charter Art. 4.2 |
 | X-03 | Any endowment, reserve or balance figure | `FUND-*` all `UNSET`; App B item 5 |
-| X-04 | Any participant, cohort or coverage number | No participants enrolled |
+| X-04 | Any unsupported participant, cohort or coverage number | Reviewed evidence does not establish enrolment; it does not prove that enrolment is absent |
 | X-05 | That the UAK or Kingdom of the Philippine Islands is a recognised sovereign | Gaps E1, E2 |
 | X-06 | That NOMFC has confirmed capacity to contract | Gap E3 |
 | X-07 | That the programme is licensed, regulated or supervised | App B item 1 |
@@ -119,11 +163,10 @@ Registered as **excluded**, so their absence is deliberate and reviewable.
 The White Paper can argue **design, mechanism and governance** rigorously, because
 those are evidenced by instruments that exist.
 
-It cannot argue **scale, return or impact**, because no data supports them.
-
-That is an honest white paper for a programme at this stage. A paper claiming
-impact before a participant has been served would be a prospectus for something
-that does not yet exist.
+It cannot establish programme **scale, return or impact** from the evidence
+examined here. Relevant evidence may exist outside this review. Statistical
+acquisition may support validated contextual claims, but does not establish
+programme activity or causal effects.
 
 ---
 
@@ -168,6 +211,7 @@ that does not yet exist.
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 1.0.0 | 2026-09-07 | Benjii Prime | Initial register; 26 claims registered, 12 excluded |
+| 1.1.0 | 2026-09-08 | GitHub Copilot, White Paper stream | Correct evidence classes and absence claims; register expanded design arguments and source discrepancies |
 
 ## CROSS REFERENCES
 

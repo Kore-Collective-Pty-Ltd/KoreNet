@@ -1,0 +1,467 @@
+{
+  "schemaVersion": "1.0.0",
+  "subject": "Sentinel/Core/Sentinel.Core",
+  "action": "RETIRED - deleted from working tree",
+  "recoverableFrom": {
+    "commit": "c46ef98982b09070b89d392f8c4dc2e3e858dd57",
+    "note": "git show <commit>:<childPath> restores any file listed below"
+  },
+  "justification": {
+    "inboundProjectReferences": 0,
+    "solutionMemberships": 0,
+    "workflowReferences": 0,
+    "typesUniqueToChild": 0,
+    "fullyQualifiedTypeCollisionsWithParent": 865,
+    "parentCompileGlob": "default recursive **/*.cs with no exclusion - absorbs the child",
+    "consequence": "parent Sentinel/Core/Sentinel.Core.csproj cannot compile (CS0101 x865)"
+  },
+  "totals": {
+    "filesRetired": 132,
+    "identicalToParent": 88,
+    "divergentFromParent": 44
+  },
+  "divergentFiles": [
+    {
+      "path": "Data/SentinelDbContext.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Data/SentinelDbContext.cs",
+      "parentPath": "Sentinel/Core/Data/SentinelDbContext.cs",
+      "childBytes": 6856,
+      "parentBytes": 11762,
+      "childGitBlob": "78dcf8e7f3def4d7e25d8744eca4dea1c2728bf1"
+    },
+    {
+      "path": "Extensions/DependencyInjectionExtensions.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Extensions/DependencyInjectionExtensions.cs",
+      "parentPath": "Sentinel/Core/Extensions/DependencyInjectionExtensions.cs",
+      "childBytes": 11471,
+      "parentBytes": 15183,
+      "childGitBlob": "c0ae548b06231df9397afd2834ac29031ca47244"
+    },
+    {
+      "path": "Models/BlockchainModels.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Models/BlockchainModels.cs",
+      "parentPath": "Sentinel/Core/Models/BlockchainModels.cs",
+      "childBytes": 4384,
+      "parentBytes": 6527,
+      "childGitBlob": "088fc5e8a89c23edb0b49d210376e08d796a91d2"
+    },
+    {
+      "path": "Models/DeploymentModels.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Models/DeploymentModels.cs",
+      "parentPath": "Sentinel/Core/Models/DeploymentModels.cs",
+      "childBytes": 3592,
+      "parentBytes": 3824,
+      "childGitBlob": "b18ddf4448312ee5a908637b9632715dcdceeea0"
+    },
+    {
+      "path": "Models/MASSModels.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Models/MASSModels.cs",
+      "parentPath": "Sentinel/Core/Models/MASSModels.cs",
+      "childBytes": 16637,
+      "parentBytes": 17763,
+      "childGitBlob": "9d541c5895e30e7b4bf925c312f48721654279d0"
+    },
+    {
+      "path": "Models/PersonaImplementations.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Models/PersonaImplementations.cs",
+      "parentPath": "Sentinel/Core/Models/PersonaImplementations.cs",
+      "childBytes": 96891,
+      "parentBytes": 151490,
+      "childGitBlob": "d40705645cdfbf32acdf8de5d7471c769dcef643"
+    },
+    {
+      "path": "Sentinel.Core.csproj",
+      "childPath": "Sentinel/Core/Sentinel.Core/Sentinel.Core.csproj",
+      "parentPath": "Sentinel/Core/Sentinel.Core.csproj",
+      "childBytes": 2292,
+      "parentBytes": 2340,
+      "childGitBlob": "82dbc71f36dc5546bb7bcba4032f9d452c932a61"
+    },
+    {
+      "path": "Services/AutomatedSecretRotationService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/AutomatedSecretRotationService.cs",
+      "parentPath": "Sentinel/Core/Services/AutomatedSecretRotationService.cs",
+      "childBytes": 11074,
+      "parentBytes": 12115,
+      "childGitBlob": "6846b67ba6c7b86d5b1358ecf26783b0d4b96deb"
+    },
+    {
+      "path": "Services/Biometric/IMultiModalBiometricService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/Biometric/IMultiModalBiometricService.cs",
+      "parentPath": "Sentinel/Core/Services/Biometric/IMultiModalBiometricService.cs",
+      "childBytes": 10626,
+      "parentBytes": 10083,
+      "childGitBlob": "524ff51d3aa9fcfeca8cbb70783f1d05c0e53e93"
+    },
+    {
+      "path": "Services/Blockchain/IBlockchainIntegrationService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/Blockchain/IBlockchainIntegrationService.cs",
+      "parentPath": "Sentinel/Core/Services/Blockchain/IBlockchainIntegrationService.cs",
+      "childBytes": 12077,
+      "parentBytes": 49623,
+      "childGitBlob": "1f467f7bd17a8ef9e48d6cfc54b78f91a8b30e0f"
+    },
+    {
+      "path": "Services/BlockchainTransactionService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/BlockchainTransactionService.cs",
+      "parentPath": "Sentinel/Core/Services/BlockchainTransactionService.cs",
+      "childBytes": 21679,
+      "parentBytes": 21297,
+      "childGitBlob": "2dd85a75ad28ab90e11cfc592580c61072a71914"
+    },
+    {
+      "path": "Services/BondCallService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/BondCallService.cs",
+      "parentPath": "Sentinel/Core/Services/BondCallService.cs",
+      "childBytes": 7314,
+      "parentBytes": 6315,
+      "childGitBlob": "13ba8ba85e332c8406e58ce068778fd9c0c15937"
+    },
+    {
+      "path": "Services/BondIssuanceService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/BondIssuanceService.cs",
+      "parentPath": "Sentinel/Core/Services/BondIssuanceService.cs",
+      "childBytes": 2355,
+      "parentBytes": 2317,
+      "childGitBlob": "50f7f4f976dae59667174e32221d8f68a6d09d38"
+    },
+    {
+      "path": "Services/CallableVaultService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/CallableVaultService.cs",
+      "parentPath": "Sentinel/Core/Services/CallableVaultService.cs",
+      "childBytes": 23619,
+      "parentBytes": 24410,
+      "childGitBlob": "7962f5e2a4d52994a76af09b286b779adc300816"
+    },
+    {
+      "path": "Services/CardIssuanceService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/CardIssuanceService.cs",
+      "parentPath": "Sentinel/Core/Services/CardIssuanceService.cs",
+      "childBytes": 2386,
+      "parentBytes": 2359,
+      "childGitBlob": "31d5d708c615dadad2ca16a7498da885df234c02"
+    },
+    {
+      "path": "Services/ChainLaunchService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/ChainLaunchService.cs",
+      "parentPath": "Sentinel/Core/Services/ChainLaunchService.cs",
+      "childBytes": 2097,
+      "parentBytes": 2190,
+      "childGitBlob": "48d7cf5d58f19c886ecfc494c3cf820bfe46b9ad"
+    },
+    {
+      "path": "Services/Compliance/IComplianceIntegrationService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/Compliance/IComplianceIntegrationService.cs",
+      "parentPath": "Sentinel/Core/Services/Compliance/IComplianceIntegrationService.cs",
+      "childBytes": 15648,
+      "parentBytes": 15638,
+      "childGitBlob": "2d36e178af2aee3a88ff3de5622cd43fe59f769e"
+    },
+    {
+      "path": "Services/Deployment/DeploymentService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/Deployment/DeploymentService.cs",
+      "parentPath": "Sentinel/Core/Services/Deployment/DeploymentService.cs",
+      "childBytes": 3206,
+      "parentBytes": 3207,
+      "childGitBlob": "7eb7bc85cfe4742ee285d958097808f0486be092"
+    },
+    {
+      "path": "Services/EmergencyPaymentService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/EmergencyPaymentService.cs",
+      "parentPath": "Sentinel/Core/Services/EmergencyPaymentService.cs",
+      "childBytes": 7646,
+      "parentBytes": 7714,
+      "childGitBlob": "560697adc1ef6d778564783f34f5544aa4f1625b"
+    },
+    {
+      "path": "Services/ExodusLedgerService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/ExodusLedgerService.cs",
+      "parentPath": "Sentinel/Core/Services/ExodusLedgerService.cs",
+      "childBytes": 27850,
+      "parentBytes": 29278,
+      "childGitBlob": "6788148ba40e80bf74fa8550a202841c04a460ed"
+    },
+    {
+      "path": "Services/FamilyDirectorMonitoringService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/FamilyDirectorMonitoringService.cs",
+      "parentPath": "Sentinel/Core/Services/FamilyDirectorMonitoringService.cs",
+      "childBytes": 9864,
+      "parentBytes": 9941,
+      "childGitBlob": "e8fb21d7a4e8372123816614e614e94bdf036120"
+    },
+    {
+      "path": "Services/GIRCGovernanceService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/GIRCGovernanceService.cs",
+      "parentPath": "Sentinel/Core/Services/GIRCGovernanceService.cs",
+      "childBytes": 24183,
+      "parentBytes": 24332,
+      "childGitBlob": "1db0e2d8983f571dcfd60bbfa3fc8f17cc9f29f4"
+    },
+    {
+      "path": "Services/HSBCDissolvedFundsService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/HSBCDissolvedFundsService.cs",
+      "parentPath": "Sentinel/Core/Services/HSBCDissolvedFundsService.cs",
+      "childBytes": 5328,
+      "parentBytes": 5320,
+      "childGitBlob": "88050bb8e5842e39a8299f35dd70247a80abb5fa"
+    },
+    {
+      "path": "Services/HSMVaultService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/HSMVaultService.cs",
+      "parentPath": "Sentinel/Core/Services/HSMVaultService.cs",
+      "childBytes": 11822,
+      "parentBytes": 11986,
+      "childGitBlob": "a6a48248353d148d8f880ba607622c267226d290"
+    },
+    {
+      "path": "Services/IMultiAgentOrchestrator.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/IMultiAgentOrchestrator.cs",
+      "parentPath": "Sentinel/Core/Services/IMultiAgentOrchestrator.cs",
+      "childBytes": 1527,
+      "parentBytes": 2168,
+      "childGitBlob": "bee6860cce9bb98c1d9ac8e3fcc1b94630ea72b9"
+    },
+    {
+      "path": "Services/Integration/IBankingIntegrationService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/Integration/IBankingIntegrationService.cs",
+      "parentPath": "Sentinel/Core/Services/Integration/IBankingIntegrationService.cs",
+      "childBytes": 8156,
+      "parentBytes": 11010,
+      "childGitBlob": "edeee6a7ffa37ee06246f652ac7f60a433d2ef4e"
+    },
+    {
+      "path": "Services/Integration/IKoreNetEcosystemService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/Integration/IKoreNetEcosystemService.cs",
+      "parentPath": "Sentinel/Core/Services/Integration/IKoreNetEcosystemService.cs",
+      "childBytes": 12001,
+      "parentBytes": 12462,
+      "childGitBlob": "fbf6f1ad346931a4992008e88152a9803ca94159"
+    },
+    {
+      "path": "Services/KeyVaultService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/KeyVaultService.cs",
+      "parentPath": "Sentinel/Core/Services/KeyVaultService.cs",
+      "childBytes": 6203,
+      "parentBytes": 6503,
+      "childGitBlob": "fc5ca9424127f76a27e4cece21adc3c07d9069a4"
+    },
+    {
+      "path": "Services/KoreConXService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/KoreConXService.cs",
+      "parentPath": "Sentinel/Core/Services/KoreConXService.cs",
+      "childBytes": 16604,
+      "parentBytes": 16520,
+      "childGitBlob": "388965d3d6904cfad20f73be163135aa0a78153b"
+    },
+    {
+      "path": "Services/KoreIDValidationService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/KoreIDValidationService.cs",
+      "parentPath": "Sentinel/Core/Services/KoreIDValidationService.cs",
+      "childBytes": 8472,
+      "parentBytes": 8775,
+      "childGitBlob": "f7698ee342aa467492eb1a25a2ec7a6f670af83c"
+    },
+    {
+      "path": "Services/MASSModuleServices.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/MASSModuleServices.cs",
+      "parentPath": "Sentinel/Core/Services/MASSModuleServices.cs",
+      "childBytes": 20567,
+      "parentBytes": 14364,
+      "childGitBlob": "5968b12113d8c79dfb53c598b6fbb6823fea0c02"
+    },
+    {
+      "path": "Services/MASSOrchestrationService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/MASSOrchestrationService.cs",
+      "parentPath": "Sentinel/Core/Services/MASSOrchestrationService.cs",
+      "childBytes": 89056,
+      "parentBytes": 93692,
+      "childGitBlob": "e91bf63fc6e625a5e076a4edfbf453734c8c9adc"
+    },
+    {
+      "path": "Services/Orchestration/OrchestrationService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/Orchestration/OrchestrationService.cs",
+      "parentPath": "Sentinel/Core/Services/Orchestration/OrchestrationService.cs",
+      "childBytes": 5308,
+      "parentBytes": 5289,
+      "childGitBlob": "95109ff0fa53292d704302fb6cadb90c6ee460b3"
+    },
+    {
+      "path": "Services/OvexApiService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/OvexApiService.cs",
+      "parentPath": "Sentinel/Core/Services/OvexApiService.cs",
+      "childBytes": 11724,
+      "parentBytes": 11108,
+      "childGitBlob": "98f04000189658b8a29dea9740763e77c2991dff"
+    },
+    {
+      "path": "Services/PACSProcessingService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/PACSProcessingService.cs",
+      "parentPath": "Sentinel/Core/Services/PACSProcessingService.cs",
+      "childBytes": 5792,
+      "parentBytes": 5756,
+      "childGitBlob": "73470501316eda419af24fddef04cf5d4462246c"
+    },
+    {
+      "path": "Services/PaymentRoutingService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/PaymentRoutingService.cs",
+      "parentPath": "Sentinel/Core/Services/PaymentRoutingService.cs",
+      "childBytes": 5995,
+      "parentBytes": 5924,
+      "childGitBlob": "ae0bebfd67bf9163311e598613df94bef5740272"
+    },
+    {
+      "path": "Services/QuantumBarclaysService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/QuantumBarclaysService.cs",
+      "parentPath": "Sentinel/Core/Services/QuantumBarclaysService.cs",
+      "childBytes": 17083,
+      "parentBytes": 12839,
+      "childGitBlob": "526d6e7a6c53a84ea5e22dffe7baf8875808d080"
+    },
+    {
+      "path": "Services/ScriptRunnerService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/ScriptRunnerService.cs",
+      "parentPath": "Sentinel/Core/Services/ScriptRunnerService.cs",
+      "childBytes": 1338,
+      "parentBytes": 2589,
+      "childGitBlob": "a5a4c9f084e2a9034c3750971bcb7d219e000d58"
+    },
+    {
+      "path": "Services/Security/IPrivacyPreservingService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/Security/IPrivacyPreservingService.cs",
+      "parentPath": "Sentinel/Core/Services/Security/IPrivacyPreservingService.cs",
+      "childBytes": 7506,
+      "parentBytes": 7781,
+      "childGitBlob": "ebc15fc58b2143bb33998482640611e50bef8687"
+    },
+    {
+      "path": "Services/SentinelTriggerProcessor.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/SentinelTriggerProcessor.cs",
+      "parentPath": "Sentinel/Core/Services/SentinelTriggerProcessor.cs",
+      "childBytes": 14337,
+      "parentBytes": 85675,
+      "childGitBlob": "1d32ff0d75debfd96ddbb1b25f888fd1d000b3bd"
+    },
+    {
+      "path": "Services/SmartContract/ISmartContractComplianceService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/SmartContract/ISmartContractComplianceService.cs",
+      "parentPath": "Sentinel/Core/Services/SmartContract/ISmartContractComplianceService.cs",
+      "childBytes": 4509,
+      "parentBytes": 4618,
+      "childGitBlob": "a93c333a3f6f062bb180be41bd1cd551f757fd3c"
+    },
+    {
+      "path": "Services/SmartContractBridgeService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/SmartContractBridgeService.cs",
+      "parentPath": "Sentinel/Core/Services/SmartContractBridgeService.cs",
+      "childBytes": 10205,
+      "parentBytes": 7925,
+      "childGitBlob": "009376b2a3b1e8cd8cec795504bceca73f765d55"
+    },
+    {
+      "path": "Services/SovereignBiometricService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/SovereignBiometricService.cs",
+      "parentPath": "Sentinel/Core/Services/SovereignBiometricService.cs",
+      "childBytes": 16596,
+      "parentBytes": 16896,
+      "childGitBlob": "fa43cd9ba646ce45493ec8a29b50ae7c4bdf6e92"
+    },
+    {
+      "path": "Services/VaultBankWithdrawalService.cs",
+      "childPath": "Sentinel/Core/Sentinel.Core/Services/VaultBankWithdrawalService.cs",
+      "parentPath": "Sentinel/Core/Services/VaultBankWithdrawalService.cs",
+      "childBytes": 13620,
+      "parentBytes": 13427,
+      "childGitBlob": "cfd1bd7b2532725e218366a91372359b33f86a7f"
+    }
+  ],
+  "identicalFiles": [
+    "Models/AIEndpoints.cs",
+    "Models/Anomaly.cs",
+    "Models/AuditModels.cs",
+    "Models/BankingModels.cs",
+    "Models/BiometricModels.cs",
+    "Models/CardsModels.cs",
+    "Models/ComplianceModels.Extended.cs",
+    "Models/CryptoManagementModels.cs",
+    "Models/ExodusLedgerModels.cs",
+    "Models/GovernanceModels.cs",
+    "Models/IntegrationModels.cs",
+    "Models/KeyManagementModels.cs",
+    "Models/KoreConXModels.cs",
+    "Models/KoreNetModels.cs",
+    "Models/KrptTrigger.cs",
+    "Models/MonitoringModels.cs",
+    "Models/OrchestrationModels.cs",
+    "Models/PaymentsModels.cs",
+    "Models/Persona.cs",
+    "Models/PhilippineBankTransferRequest.cs",
+    "Models/PrivacyModels.cs",
+    "Models/ProcessResult.cs",
+    "Models/SentinelConfig.cs",
+    "Models/SmartContractModels.cs",
+    "Models/SovereignUpgradeModels.cs",
+    "Models/ValidationModels.cs",
+    "Models/VaultManagement.cs",
+    "Models/VaultModels.cs",
+    "Services/Advanced/AI/IAnomalyDetectionService.cs",
+    "Services/Advanced/Automation/ISelfHealingService.cs",
+    "Services/Advanced/DataProcessing/IRealTimeStreamingService.cs",
+    "Services/Advanced/Observability/IAdvancedObservabilityService.cs",
+    "Services/Advanced/Scalability/IMultiRegionService.cs",
+    "Services/Advanced/Security/IQuantumSecurityService.cs",
+    "Services/AlertTriggerMonitoringService.cs",
+    "Services/ApiKeyManagementService.cs",
+    "Services/AuditLogService.cs",
+    "Services/BankOfAmericaService.cs",
+    "Services/BarclaysPdfService.cs",
+    "Services/BarclaysQuantumService.cs",
+    "Services/BlockchainFundingService.cs",
+    "Services/CapitecService.cs",
+    "Services/ChainMonitoringService.cs",
+    "Services/Deployment/IDeploymentService.cs",
+    "Services/EnhancedKeyVaultMonitoringService.cs",
+    "Services/Expert/AIOptimization/IExpertAIService.cs",
+    "Services/Expert/BlockchainIntegration/IMultiChainExpertService.cs",
+    "Services/Expert/EnterpriseGrade/IEnterpriseIntegrationService.cs",
+    "Services/Expert/QuantumFinance/IQuestFinancialService.cs",
+    "Services/IAuditLogService.cs",
+    "Services/IBlockchainFundingService.cs",
+    "Services/IBlockchainTransactionService.cs",
+    "Services/ICallableVaultService.cs",
+    "Services/IdentityManagementService.cs",
+    "Services/IForceAccessService.cs",
+    "Services/IHSMVaultService.cs",
+    "Services/IInvisibleHandService.cs",
+    "Services/IKeyVaultService.cs",
+    "Services/IKoreConXService.cs",
+    "Services/IKoreIDValidationService.cs",
+    "Services/ILegalComplianceValidator.cs",
+    "Services/ILICKValidationService.cs",
+    "Services/Integration/EventStreamingService.cs",
+    "Services/Integration/IEventStreamingService.cs",
+    "Services/Integration/IMessageBrokerService.cs",
+    "Services/Integration/IServiceMeshService.cs",
+    "Services/Integration/MessageBrokerService.cs",
+    "Services/Integration/ServiceMeshService.cs",
+    "Services/IOvexApiService.cs",
+    "Services/IPersonaAlertService.cs",
+    "Services/ISovereignBiometricService.cs",
+    "Services/IUserAccountService.cs",
+    "Services/IVaultManagementService.cs",
+    "Services/KCSASasginService.cs",
+    "Services/KoreAIService.cs",
+    "Services/LegalComplianceValidator.cs",
+    "Services/LICKValidationService.cs",
+    "Services/Monitoring/IMonitoringService.cs",
+    "Services/Monitoring/MonitoringService.cs",
+    "Services/NowPaymentsService.cs",
+    "Services/Orchestration/IOrchestrationService.cs",
+    "Services/PersonaAlertService.cs",
+    "Services/QuantumIntegrationService.cs",
+    "Services/SniffSniffDetector.cs",
+    "Services/UserAccountService.cs",
+    "Services/Validation/IValidationService.cs",
+    "Services/Validation/ValidationService.cs",
+    "Services/VaultManagementService.cs"
+  ]
+}

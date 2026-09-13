@@ -34,12 +34,12 @@
 
 | Document | Status | Classification | Approved |
 |---|---|---|---|
-| `TREATY_FRAMEWORK.md` | Not started | — | — |
-| `COUNTRY_ACCESSION_TEMPLATE.md` | Not started | — | — |
-| `PROVINCIAL_AGREEMENT_TEMPLATE.md` | Not started | — | — |
-| `INSTITUTIONAL_MOU_TEMPLATE.md` | Not started | — | — |
-| `RATIFICATION_PROCEDURE.md` | Not started | — | — |
-| `DEPOSITARY_REGISTER.md` | Not started | — | — |
+| [`TREATY_FRAMEWORK.md`](TREATY_FRAMEWORK.md) | Drafted — pending approval | Mixed — see document | — |
+| [`COUNTRY_ACCESSION_TEMPLATE.md`](COUNTRY_ACCESSION_TEMPLATE.md) | Drafted — pending approval | Mixed — see document | — |
+| [`PROVINCIAL_AGREEMENT_TEMPLATE.md`](PROVINCIAL_AGREEMENT_TEMPLATE.md) | Drafted — pending approval | Mixed — see document | — |
+| [`INSTITUTIONAL_MOU_TEMPLATE.md`](INSTITUTIONAL_MOU_TEMPLATE.md) | Drafted — pending approval | Mixed — see document | — |
+| [`RATIFICATION_PROCEDURE.md`](RATIFICATION_PROCEDURE.md) | Drafted — pending approval | Mixed — see document | — |
+| [`DEPOSITARY_REGISTER.md`](DEPOSITARY_REGISTER.md) | Drafted — pending approval | Mixed — see document | — |
 
 ## Index rules
 

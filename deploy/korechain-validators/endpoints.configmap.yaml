@@ -1,0 +1,116 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korechain-validator-endpoints
+  namespace: default
+  labels:
+    app.kubernetes.io/part-of: korechain-validators
+    app.kubernetes.io/component: chain-endpoints
+  annotations:
+    korenet.io/purpose: >-
+      Read-only chain endpoints for KoreChain.Validators. Consumed as env vars;
+      ASP.NET Core maps __ to : so KoreChain__Validators__Ethereum__NodeUrl binds
+      KoreChain:Validators:Ethereum:NodeUrl.
+    korenet.io/not-secret: >-
+      Every value here is a public unauthenticated endpoint and is deliberately
+      NOT a secret. Authenticated providers and RPC credentials belong in Key
+      Vault and are referenced separately - never inlined here.
+    korenet.io/evidence-grade: >-
+      node = the chain's own node answered. indexer = a third party answered.
+      Validators mark indexer results with ChainLookupResult.IndexerSourced and
+      the audit record carries it. The two are not equivalent proof.
+    korenet.io/absent-chains: >-
+      Chains with no entry fail closed by design. See the accompanying comment
+      block - absence here is a deliberate refusal, not an oversight.
+data:
+  # ---------------------------------------------------------------------------
+  # EVM - node evidence (eth_getTransactionReceipt)
+  # ---------------------------------------------------------------------------
+  KoreChain__Validators__Ethereum__NodeUrl: "https://ethereum-rpc.publicnode.com"
+  KoreChain__Validators__BSC__NodeUrl: "https://bsc-dataseed.binance.org"
+  KoreChain__Validators__Polygon__NodeUrl: "https://polygon-rpc.com"
+  KoreChain__Validators__PolygonPos__NodeUrl: "https://polygon-rpc.com"
+  KoreChain__Validators__PolygonZkEvm__NodeUrl: "https://zkevm-rpc.com"
+  KoreChain__Validators__Avalanche__NodeUrl: "https://api.avax.network/ext/bc/C/rpc"
+  KoreChain__Validators__Arbitrum__NodeUrl: "https://arb1.arbitrum.io/rpc"
+  KoreChain__Validators__ArbitrumOne__NodeUrl: "https://arb1.arbitrum.io/rpc"
+  KoreChain__Validators__ArbitrumNova__NodeUrl: "https://nova.arbitrum.io/rpc"
+  KoreChain__Validators__Optimism__NodeUrl: "https://mainnet.optimism.io"
+  KoreChain__Validators__OptimismMainnet__NodeUrl: "https://mainnet.optimism.io"
+  KoreChain__Validators__Base__NodeUrl: "https://mainnet.base.org"
+  KoreChain__Validators__Fantom__NodeUrl: "https://rpc.ftm.tools"
+  KoreChain__Validators__Cronos__NodeUrl: "https://evm.cronos.org"
+  KoreChain__Validators__Celo__NodeUrl: "https://forno.celo.org"
+  KoreChain__Validators__Gnosis__NodeUrl: "https://rpc.gnosischain.com"
+  KoreChain__Validators__XDai__NodeUrl: "https://rpc.gnosischain.com"
+  KoreChain__Validators__Moonbeam__NodeUrl: "https://rpc.api.moonbeam.network"
+  KoreChain__Validators__Moonriver__NodeUrl: "https://rpc.api.moonriver.moonbeam.network"
+  KoreChain__Validators__Aurora__NodeUrl: "https://mainnet.aurora.dev"
+  KoreChain__Validators__Harmony__NodeUrl: "https://api.harmony.one"
+  KoreChain__Validators__Klaytn__NodeUrl: "https://public-en.node.kaia.io"
+  KoreChain__Validators__Metis__NodeUrl: "https://andromeda.metis.io/?owner=1088"
+  KoreChain__Validators__Boba__NodeUrl: "https://mainnet.boba.network"
+  KoreChain__Validators__Linea__NodeUrl: "https://rpc.linea.build"
+  KoreChain__Validators__Scroll__NodeUrl: "https://rpc.scroll.io"
+  KoreChain__Validators__ZkSyncEra__NodeUrl: "https://mainnet.era.zksync.io"
+  KoreChain__Validators__Mantle__NodeUrl: "https://rpc.mantle.xyz"
+  KoreChain__Validators__Blast__NodeUrl: "https://rpc.blast.io"
+  KoreChain__Validators__Mode__NodeUrl: "https://mainnet.mode.network"
+  KoreChain__Validators__Taiko__NodeUrl: "https://rpc.mainnet.taiko.xyz"
+  KoreChain__Validators__Evmos__NodeUrl: "https://evmos-evm.publicnode.com"
+  KoreChain__Validators__Kava__NodeUrl: "https://evm.kava.io"
+  KoreChain__Validators__Fuse__NodeUrl: "https://rpc.fuse.io"
+  KoreChain__Validators__Frax__NodeUrl: "https://rpc.frax.com"
+  KoreChain__Validators__Ronin__NodeUrl: "https://api.roninchain.com/rpc"
+  KoreChain__Validators__Theta__NodeUrl: "https://eth-rpc-api.thetatoken.org/rpc"
+  KoreChain__Validators__LiskL2__NodeUrl: "https://rpc.api.lisk.com"
+  KoreChain__Validators__Oasis__NodeUrl: "https://emerald.oasis.dev"
+
+  # ---------------------------------------------------------------------------
+  # Non-EVM - node evidence
+  # ---------------------------------------------------------------------------
+  KoreChain__Validators__Solana__RpcUrl: "https://api.mainnet-beta.solana.com"
+  KoreChain__Validators__Tron__NodeUrl: "https://api.trongrid.io"
+  KoreChain__Validators__Zilliqa__ApiUrl: "https://api.zilliqa.com"
+  KoreChain__Validators__Ark__ApiUrl: "https://wallets.ark.io"
+  KoreChain__Validators__Aptos__NodeUrl: "https://fullnode.mainnet.aptoslabs.com"
+  KoreChain__Validators__Cosmos__LcdUrl: "https://cosmos-rest.publicnode.com"
+
+  # ---------------------------------------------------------------------------
+  # Bitcoin mainnet - KoreNet's own fully-synced unpruned node, not a third party.
+  # Only these three: Bitcoin, BitcoinCore and BitcoinSegwit are the same chain
+  # (SegWit is a soft fork, not a separate network). Every other Bitcoin-prefixed
+  # validator is a DIFFERENT chain and must never point here - a BCH or BSV txid
+  # checked against a BTC node would be reported as not found, or worse, collide.
+  # Credentials are not here: the validators already fall back to
+  # BITCOIN_RPC_USERNAME / BITCOIN_RPC_PASSWORD from korenet-secrets.
+  # ---------------------------------------------------------------------------
+  KoreChain__Validators__Bitcoin__NodeUrl: "http://btc-rpc-jsonrpc.default.svc.cluster.local:8332"
+  KoreChain__Validators__BitcoinCore__NodeUrl: "http://btc-rpc-jsonrpc.default.svc.cluster.local:8332"
+  KoreChain__Validators__BitcoinSegwit__NodeUrl: "http://btc-rpc-jsonrpc.default.svc.cluster.local:8332"
+
+  # ---------------------------------------------------------------------------
+  # Indexer evidence - these protocols have no by-hash lookup at the node.
+  # Results are flagged IndexerSourced. Do not treat as node-authoritative.
+  # ---------------------------------------------------------------------------
+  KoreChain__Validators__Tezos__IndexerUrl: "https://api.tzkt.io"
+  KoreChain__Validators__Near__IndexerUrl: "https://api.nearblocks.io"
+  KoreChain__Validators__Cardano__IndexerUrl: "https://api.koios.rest/api/v1"
+
+  # ---------------------------------------------------------------------------
+  # DELIBERATELY ABSENT - these fail closed until a real endpoint is supplied.
+  #
+  # Polkadot   Subscan requires an API key. Key Vault, not here.
+  # Bitcoin    and all 20 forks (BitcoinCash, BitcoinSV, BitcoinGold, Litecoin,
+  #            Dogecoin, Zcash, Dash, Qtum, Monero, ...) speak authenticated
+  #            JSON-RPC on a node you run. There is no public endpoint, and the
+  #            RpcUser/RpcPassword pair is a credential - Key Vault, not here.
+  # Dead forks BitcoinDark, BitcoinFast, BitcoinBlue, BitcoinRed, BitcoinWhite,
+  #            BitcoinX, BitcoinZ, BitcoinAtom, BitcoinDiamond, BitcoinGreen,
+  #            BitcoinHD, BitcoinInterest, BitcoinPlus, BitcoinPrivate,
+  #            BitcoinRhodium - no maintained public infrastructure exists.
+  # OmgNetwork network was shut down.
+  # Others     Cartesi, Skale, Loopring, ImmutableX, MaticPlasma, PolygonHermez,
+  #            Lisk v1, BitcoinLightning - either not a plain RPC chain or the
+  #            endpoint is deployment-specific. Supply per environment.
+  # ---------------------------------------------------------------------------

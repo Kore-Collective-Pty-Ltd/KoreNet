@@ -54,6 +54,14 @@ builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, 
 builder.Services.AddSingleton<ILickSigner, LickSigner>();
 
 builder.Services.AddSingleton<IAuditTrail, Common.Fabric.Audit.AuditTrail>();
+
+// NpgsqlAuditPersistence throws without ConnectionStrings:FabricDb, so register it only
+// when configured; AuditTrail falls back to logging when no persistence is present.
+if (!string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("FabricDb")))
+{
+    builder.Services.AddSingleton<Common.Fabric.Audit.IAuditPersistence,
+                                  Common.Fabric.Audit.NpgsqlAuditPersistence>();
+}
 builder.Services.AddSingleton<IStructuredLogger, Common.Fabric.Logging.StructuredLogger>();
 
 // Escrow persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.

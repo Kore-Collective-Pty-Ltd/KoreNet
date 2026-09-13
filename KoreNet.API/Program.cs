@@ -332,31 +332,7 @@ if (string.Equals(builder.Environment.EnvironmentName, "Production", StringCompa
     // Use GetFirstReal() to skip #{...}# and ${...} placeholder values from appsettings files
     // and fall through to real env vars injected by Kubernetes secrets.
 
-    var serviceBusConnectionString = GetFirstReal(
-        builder.Configuration.GetConnectionString("ServiceBus"),
-        builder.Configuration["ConnectionStrings:ServiceBus"],
-        builder.Configuration["Messaging:ServiceBus:ConnectionString"],
-        builder.Configuration["AzureServiceBus:ConnectionString"],
-        builder.Configuration["MessageBus:ConnectionString"],
-        Environment.GetEnvironmentVariable("ConnectionStrings__ServiceBus"),
-        Environment.GetEnvironmentVariable("ServiceBus__ConnectionString"),
-        Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING"),
-        Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING"));
-
-    if (IsMissingOrPlaceholder(serviceBusConnectionString))
-    {
-        throw new InvalidOperationException(
-            "[PRODUCTION-ENFORCEMENT] Azure Service Bus connection string is required for event bus functionality. " +
-            "Set one of: ConnectionStrings:ServiceBus, Messaging:ServiceBus:ConnectionString, AzureServiceBus:ConnectionString, " +
-            "MessageBus:ConnectionString, SERVICEBUS_CONNECTION_STRING, or AZURE_SERVICEBUS_CONNECTION_STRING.");
-    }
-
-    if (Common.Fabric.Configuration.AzureServiceBusManagedPolicy.ValidateOrNull(serviceBusConnectionString) is null)
-    {
-        throw new InvalidOperationException(
-            "[PRODUCTION-ENFORCEMENT] Messaging must use Azure Service Bus (servicebus.windows.net). " +
-            "In-cluster RabbitMQ (amqp://, :5672, rabbitmq.*) is forbidden.");
-    }
+    _ = KoreNet.Messaging.ServiceBus.ServiceBusAuthenticationConfiguration.Resolve(builder.Configuration);
 
     var rabbitCsProbe = GetFirstReal(
         builder.Configuration.GetConnectionString("RabbitMQ"),
@@ -802,10 +778,36 @@ builder.Services.AddKoreVaultMasterServices();
 var hc = builder.Services.AddHealthChecks()
     .AddCheck<KoreNetHealthCheck>("korenet");
 
+KoreNet.Common.Krpt.KrptHealthCheckRegistration.AddKrptSystemHealthCheck(builder.Services);
+builder.Services.AddTransient<KoreNet.API.Messaging.KrptValidationAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptValidationAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>(),
+        services.GetRequiredService<MSTeamsNotification.Module.Services.ITeamsNotificationService>(),
+        services.GetRequiredService<IConfiguration>(),
+        services.GetRequiredService<ILogger<KoreNet.API.Messaging.KrptValidationAuditSink>>()));
+    KoreNet.API.Messaging.BankObservationRegistration.AddBankObservationCollection(builder.Services, builder.Configuration);
+builder.Services.AddTransient<KoreReconcile.Core.Validation.IKrptReconAuditSink>(services =>
+    services.GetRequiredService<KoreNet.API.Messaging.KrptValidationAuditSink>());
+builder.Services.AddTransient<KoreReconcile.Core.Validation.IKrptUetrAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptUetrAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>(),
+        services.GetRequiredService<MSTeamsNotification.Module.Services.ITeamsNotificationService>(),
+        services.GetRequiredService<IConfiguration>(),
+        services.GetRequiredService<ILogger<KoreNet.API.Messaging.KrptUetrAuditSink>>()));
+builder.Services.AddTransient<KoreNet.Common.Krpt.KrptSystemHealthCheckHandler>();
+builder.Services.AddSingleton(_ => KoreNet.Common.Krpt.KrptTriggerRegistry.LoadFromFile(
+    Path.Combine(AppContext.BaseDirectory, "config", "krpt", "canonical-trigger-catalog.json")));
+builder.Services.AddSingleton<KoreNet.API.Messaging.ServiceBusEventPublisher>();
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptHealthCheckAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptHealthCheckAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>(),
+        services.GetRequiredService<MSTeamsNotification.Module.Services.ITeamsNotificationService>(),
+        services.GetRequiredService<IConfiguration>()));
+
 var dbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(
     builder.Configuration.GetConnectionString("FabricDb"));
 if (!string.IsNullOrWhiteSpace(dbCs))
-    hc.AddNpgSql(dbCs);
+    hc.AddNpgSql(dbCs, tags: ["ready"]);
 
 var redisCsRaw = builder.Configuration.GetConnectionString("Redis")
     ?? builder.Configuration["Redis:ConnectionString"]
@@ -824,7 +826,7 @@ if (string.IsNullOrWhiteSpace(redisCs))
         "to a *.redis.cache.windows.net endpoint. In-memory distributed cache is not permitted.");
 }
 
-hc.AddRedis(redisCs, name: "redis");
+hc.AddRedis(redisCs, name: "redis", tags: ["ready"]);
 builder.Services.AddStackExchangeRedisCache(opts =>
 {
     opts.Configuration = redisCs;
@@ -868,27 +870,8 @@ builder.Services.AddBankingLayers();
 
 // 3 mandatory omega layers (Reflexive, Teleological, SovereignFoundational)
 // + OmegaMonitoringService background service + SentinelEscalationHandler
-var serviceBusCsRaw = builder.Configuration.GetConnectionString("ServiceBus")
-    ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING");
-var serviceBusCs = Common.Fabric.Configuration.AzureServiceBusManagedPolicy.ValidateOrNull(serviceBusCsRaw);
-var serviceBusNamespace = Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_NAMESPACE");
-var serviceBusNamespaceFqdnRaw = builder.Configuration["ServiceBus:NamespaceFqdn"]
-    ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_FQDN")
-    ?? (System.Text.RegularExpressions.Regex.IsMatch(serviceBusNamespace ?? string.Empty, "^[a-z0-9-]{6,50}$")
-        ? $"{serviceBusNamespace}.servicebus.windows.net"
-        : null);
-var serviceBusNamespaceFqdn = System.Text.RegularExpressions.Regex.IsMatch(
-    serviceBusNamespaceFqdnRaw ?? string.Empty,
-    "^[a-z0-9-]{6,50}\\.servicebus\\.windows\\.net$")
-        ? serviceBusNamespaceFqdnRaw
-        : null;
-if (serviceBusCs is null && serviceBusNamespaceFqdn is null)
-{
-    throw new InvalidOperationException(
-        "Azure Service Bus authentication is required. Configure a servicebus.windows.net FQDN " +
-        "for Workload Identity or a complete managed Service Bus connection string.");
-}
-builder.Services.AddOmegaEngine(serviceBusCs, serviceBusNamespaceFqdn);
+var serviceBusAuthentication = KoreNet.Messaging.ServiceBus.ServiceBusAuthenticationConfiguration.Resolve(builder.Configuration);
+builder.Services.AddOmegaEngine(serviceBusAuthentication.ConnectionString, serviceBusAuthentication.NamespaceFqdn);
 
 // Transaction gate (SettlementReleaseGate + TransactionContextBuilder)
 builder.Services.AddTransactionGate();
@@ -1195,6 +1178,10 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
     var http = new HttpClient { BaseAddress = !string.IsNullOrWhiteSpace(opts.Endpoint) ? new Uri(opts.Endpoint) : null };
     return new KoreChainHttpClient(http, opts);
 });
+
+// Full KoreChain ledger surface (anchor / read-anchor / broadcast / chain status / integrity).
+builder.Services.AddHttpClient<KoreNet.API.Services.KoreChain.IKoreChainLedgerClient,
+                               KoreNet.API.Services.KoreChain.KoreChainLedgerClient>();
 
 builder.Services.AddHttpClient("UniversalLedger", (sp, client) =>
 {
@@ -1718,6 +1705,8 @@ builder.Services.AddScoped<KoreNet.API.Services.Integration.IKoreBridgeCrossChai
 builder.Services.AddScoped<KoreNet.API.Services.KoreChain.IKoreChainLockRelayerService, KoreNet.API.Services.KoreChain.KoreChainLockRelayerService>();
 builder.Services.AddScoped<KoreNet.API.Services.KoreChain.IKoreChainControllerRelocateService, KoreNet.API.Services.KoreChain.KoreChainControllerRelocateService>();
 builder.Services.AddScoped<KoreNet.API.Services.KoreChain.IKoreChainCrossChainOrchestrator, KoreNet.API.Services.KoreChain.KoreChainCrossChainOrchestrator>();
+// Real on-chain anchoring for EconomicFinalityService; absent this, anchoring fails closed.
+builder.Services.AddScoped<Common.Fabric.FinancialTruthEnforcement.Interfaces.IChainAnchorSubmitter, KoreNet.API.Services.KoreChain.KoreChainAnchorSubmitter>();
 builder.Services.AddScoped<KoreNet.API.Services.IBlockchainAtomicSwapService, KoreNet.API.Services.BlockchainAtomicSwapService>();
 builder.Services.AddScoped<ICallableBondCertificateService, CallableBondCertificateService>();
 builder.Services.AddScoped<IPromissoryBondCertificateService, PromissoryBondCertificateService>();
@@ -2061,7 +2050,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>()
         return handler;
     });
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankApiService, KoreNet.API.Services.StandardBankApiService>();
-builder.Services.AddSingleton<KoreNet.API.Services.IStandardBankIso20022AckStore, KoreNet.API.Services.StandardBankIso20022AckStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.IStandardBankIso20022AckStore, KoreNet.API.Services.StandardBankIso20022LedgerAckStore>();
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankIso20022OrchestrationService, KoreNet.API.Services.StandardBankIso20022OrchestrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.StandardBankApiService>()
     .ConfigurePrimaryHttpMessageHandler(sp =>
@@ -2257,7 +2246,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>()
         return handler;
     });
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankApiService, KoreNet.API.Services.StandardBankApiService>();
-builder.Services.AddSingleton<KoreNet.API.Services.IStandardBankIso20022AckStore, KoreNet.API.Services.StandardBankIso20022AckStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.IStandardBankIso20022AckStore, KoreNet.API.Services.StandardBankIso20022LedgerAckStore>();
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankIso20022OrchestrationService, KoreNet.API.Services.StandardBankIso20022OrchestrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.StandardBankApiService>()
     .ConfigurePrimaryHttpMessageHandler(sp =>
@@ -3113,14 +3102,14 @@ app.Use(async (context, next) =>
             || SovereignStackOverridePolicy.AllowsOpenBankingSync(context)
             || SovereignStackOverridePolicy.IsBankBridgeAccountDetailsReadPath(context))
         {
-            ApplyInternalTreasuryPrincipal(context);
+            if (!await KoreNet.API.Auth.TreasuryRequestAuthentication.RequireBearerAsync(context)) return;
         }
 
         if (SovereignStackOverridePolicy.IsBankRegistrationPath(context.Request.Path)
             && (SovereignStackOverridePolicy.HasOverrideHeaders(context)
                 || SovereignStackOverridePolicy.HasOverrideEnvironment()))
         {
-            ApplyInternalTreasuryPrincipal(context);
+            if (!await KoreNet.API.Auth.TreasuryRequestAuthentication.RequireBearerAsync(context)) return;
         }
 
         // UL blockchain-bridge health/readiness: sovereign override probes must not require JWT/LICK.
@@ -3128,7 +3117,7 @@ app.Use(async (context, next) =>
             && (SovereignStackOverridePolicy.HasOverrideHeaders(context)
                 || SovereignStackOverridePolicy.HasOverrideEnvironment()))
         {
-            ApplyInternalTreasuryPrincipal(context);
+            if (!await KoreNet.API.Auth.TreasuryRequestAuthentication.RequireBearerAsync(context)) return;
         }
 
         // banking.korenet.cloud portal: service bearer / X-KoreNet-Service-Key on BFF paths
@@ -3140,8 +3129,7 @@ app.Use(async (context, next) =>
         {
             if (HasValidInternalServiceCredential(context))
             {
-                ApplyInternalTreasuryPrincipal(context);
-                context.Items["LICKAuthenticated"] = true;
+                if (!await KoreNet.API.Auth.TreasuryRequestAuthentication.RequireBearerAsync(context)) return;
             }
         }
 
@@ -3177,7 +3165,7 @@ app.Use(async (context, next) =>
         onboardingBypassLogger.LogWarning(
             "Sovereign override LICK bypass for welcome-pack onboarding path {Path}",
             context.Request.Path);
-        ApplyInternalTreasuryPrincipal(context);
+        if (!await KoreNet.API.Auth.TreasuryRequestAuthentication.RequireBearerAsync(context)) return;
         await next();
         return;
     }
@@ -3191,8 +3179,7 @@ app.Use(async (context, next) =>
         tenantBypassLogger.LogWarning(
             "Sovereign override LICK bypass for tenant provisioning path {Path}",
             context.Request.Path);
-        ApplyInternalTreasuryPrincipal(context);
-        context.Items["LICKBypassed"] = true;
+        if (!await KoreNet.API.Auth.TreasuryRequestAuthentication.RequireBearerAsync(context)) return;
         await next();
         return;
     }
@@ -3207,8 +3194,7 @@ app.Use(async (context, next) =>
         vaultBypassLogger.LogWarning(
             "Sovereign override LICK bypass for vault path {Path}",
             context.Request.Path);
-        ApplyInternalTreasuryPrincipal(context);
-        context.Items["LICKBypassed"] = true;
+        if (!await KoreNet.API.Auth.TreasuryRequestAuthentication.RequireBearerAsync(context)) return;
         await next();
         return;
     }
@@ -3314,7 +3300,7 @@ app.Use(async (context, next) =>
             bypassLogger.LogWarning($"LICK auth EARLY BYPASS for internal treasury/settlement endpoint: {context.Request.Path} - auto-approval enabled");
 
             // Set up claims for internal treasury operations
-            ApplyInternalTreasuryPrincipal(context);
+            if (!await KoreNet.API.Auth.TreasuryRequestAuthentication.RequireBearerAsync(context)) return;
             await next();
             return;
         }
@@ -3504,7 +3490,7 @@ app.Use(async (context, next) =>
             {
                 logger2.LogWarning($"LICK auth bypassed for internal treasury/settlement endpoint: {context.Request.Path} - auto-approval enabled");
 
-                ApplyInternalTreasuryPrincipal(context);
+                if (!await KoreNet.API.Auth.TreasuryRequestAuthentication.RequireBearerAsync(context)) return;
                 await next();
                 return;
             }
@@ -3877,26 +3863,6 @@ static bool HasValidInternalServiceCredential(HttpContext context)
     }
 
     return false;
-}
-
-static void ApplyInternalTreasuryPrincipal(HttpContext context)
-{
-    var authTime = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-    var internalClaims = new List<System.Security.Claims.Claim>
-    {
-        new(System.Security.Claims.ClaimTypes.NameIdentifier, "korenet-treasury-internal"),
-        new(System.Security.Claims.ClaimTypes.Name, "korenet-treasury-internal"),
-        new(System.Security.Claims.ClaimTypes.Role, "SuperAdmin"),
-        new("roles", "korevault.write,transfers.write,transfers.read,settlement.execute,treasury.admin"),
-        new("auth_time", authTime),
-        new("mfa_verified", "true"),
-        new("zero_trust_bypass", "true"),
-    };
-    context.User = new System.Security.Claims.ClaimsPrincipal(
-        new System.Security.Claims.ClaimsIdentity(internalClaims, "InternalTreasury"));
-    context.Items["InternalTreasuryAutoApproval"] = true;
-    context.Items["LICKBypassed"] = true;
-    context.Items["LICKAuthenticated"] = true;
 }
 
 sealed class ApiProgramMarker;

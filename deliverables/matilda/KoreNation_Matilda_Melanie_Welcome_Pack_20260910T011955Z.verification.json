@@ -1,0 +1,19 @@
+{
+  "eventType": "bundle.independent.validation",
+  "correlationId": "83509d86-2155-4784-995a-6f481ec70c76",
+  "causationId": "matilda-welcome-pack",
+  "timestampUtc": "2026-09-10T16:16:23.332357+00:00",
+  "source": "matilda-offline-console",
+  "severity": "INFO",
+  "archive": "KoreNation_Matilda_Melanie_Welcome_Pack_20260910T011955Z.zip",
+  "sha256": "f267fd675abd6a2fb5e973ebb4399932a9c69bcf8c1dcc0405b7f4c2bd548d1b",
+  "pdfCount": 16,
+  "pageCount": 99,
+  "bankSlots": 31,
+  "shippedTests": "10 PASSED",
+  "inventoryAndHashes": "PASS",
+  "EURAndTokenRequests": "PASS",
+  "allPageBounds": "PASS",
+  "liveProvisioning": false,
+  "runtime": "3.13.3 (tags/v3.13.3:6280bb5, Apr  8 2025, 14:47:33) [MSC v.1943 64 bit (AMD64)]"
+}

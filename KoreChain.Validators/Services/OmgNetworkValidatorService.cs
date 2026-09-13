@@ -35,7 +35,22 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-                        return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+
+            // OMG settles to Ethereum; without a configured endpoint there is nothing to verify against.
+            var nodeUrl = _configuration["KoreChain:Validators:OmgNetwork:NodeUrl"]
+                ?? Environment.GetEnvironmentVariable("OMG_NETWORK_NODE_URL");
+
+            var receipt = await EvmTransactionVerifier.GetReceiptAsync(nodeUrl, txHash);
+
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = receipt.Confirmed,
+                TransactionHash = txHash,
+                BlockNumber = receipt.BlockNumber,
+                GasUsed = receipt.GasUsed,
+                Error = receipt.Error,
+                NetworkName = "OmgNetwork-PRODUCTION"
+            };
         }
 
         public async Task<bool> IsValidatorRunningAsync()

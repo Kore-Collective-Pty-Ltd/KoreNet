@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Metric Dictionary</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT - proposed metric contracts; no values or targets populated</p><a href="../../../35_Dashboards/METRIC_DICTIONARY.md">Source manuscript: 35_Dashboards/METRIC_DICTIONARY.md</a></header><main><h1 id="metric-dictionary">Metric Dictionary</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>AFRA Global - Dashboard Metric Dictionary</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-35-METRIC-DICTIONARY</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - proposed metric contracts; no values or targets populated</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Define one meaning, owner, source, denominator and missing-data rule for every dashboard measure.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Executive, domain and public metric definitions; excludes actual data analysis, invented thresholds and causal claims.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>, Articles 3, 4.8, 6, 7 and 9.3</td>
+</tr>
+<tr><td>Accountable role</td>
+<td>Data Director; each metric has a proposed accountable domain role</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Audit Branch and qualified independent sector reviewers</td>
+</tr>
+<tr><td>Classification</td>
+<td>INTERNAL source requirements; ASSUMPTION proposed metric contracts</td>
+</tr>
+<tr><td>Review</td>
+<td>Before adoption/use; definition, source, cohort, calendar or disclosure change</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="dependencies">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Input</th>
+<th scope="col">Required evidence</th>
+<th scope="col">Missing response</th>
+</tr>
+</thead>
+<tbody><tr><td>Authoritative source</td>
+<td>Accepted schema, primary key, scope and access/rights</td>
+<td>UNAVAILABLE, not zero</td>
+</tr>
+<tr><td>Reporting frame</td>
+<td>Expected units, cohort and period/calendar</td>
+<td>No valid denominator or completeness claim</td>
+</tr>
+<tr><td>Domain interpretation</td>
+<td>Competent owner and outcome/source applicability review</td>
+<td>No ad hoc substitute measure</td>
+</tr>
+<tr><td>Calculation/review</td>
+<td>Frozen query version and independent SQL/Python rebuild</td>
+<td>Hold published result</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">REFERENCES</h2>
+<ul><li><p><a href="../10_Healthcare/OUTCOME_FRAMEWORK.html">Healthcare outcome framework</a>: outcome domains and clinical limits.</p>
+</li>
+<li><p><a href="../11_Education/OUTCOME_FRAMEWORK.html">Education outcome framework</a>: attendance denominator, cohort completion, matched change and attrition.</p>
+</li>
+<li><p><a href="../29_Operations/OPERATIONS_MANUAL.html">Operations manual</a>: source-system operational reports.</p>
+</li>
+<li><p><a href="../18_Atlas/ATLAS_DATA_STANDARD.html">Atlas data standard</a> and <a href="../34_Data/DATA_CATALOGUE.html">Data catalogue</a>: coverage, periods and non-null query caveat.</p>
+</li>
+<li><p><a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a>: one metric definition/owner and adverse visibility.</p>
+</li>
+</ul>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Review</th>
+<th scope="col">Proposed role</th>
+<th scope="col">Status</th>
+<th scope="col">Required record</th>
+</tr>
+</thead>
+<tbody><tr><td>Metric definitions</td>
+<td>Data Director and listed domain owners</td>
+<td>PENDING</td>
+<td>Per-metric source mapping and interpretation</td>
+</tr>
+<tr><td>Independent arithmetic/privacy</td>
+<td>Audit and competent privacy reviewer</td>
+<td>PENDING</td>
+<td>Rebuild and disclosure checks</td>
+</tr>
+<tr><td>Adoption</td>
+<td>Programme Owner</td>
+<td>PENDING</td>
+<td>Version-specific decision</td>
+</tr>
+</tbody>
+</table>
+</div><p>Role ownership is proposed, not an appointment. This dictionary reports no operating counts, resources or outcomes.</p>
+<h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Initial proposed definitions, denominator rules and metric registration form</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<ul><li><p><a href="DASHBOARD_ARCHITECTURE.html">DASHBOARD_ARCHITECTURE.md</a>: result and lineage schema.</p>
+</li>
+<li><p><a href="DATA_FRESHNESS_STANDARD.html">DATA_FRESHNESS_STANDARD.md</a>: freshness/completeness contract.</p>
+</li>
+<li><p><a href="EXECUTIVE_DASHBOARD.html">EXECUTIVE_DASHBOARD.md</a>: restricted metric use.</p>
+</li>
+<li><p><a href="PUBLIC_TRANSPARENCY_DASHBOARD.html">PUBLIC_TRANSPARENCY_DASHBOARD.md</a>: publication restrictions.</p>
+</li>
+<li><p><a href="../27_Provincial_Models/PROVINCIAL_MONITORING.html">Provincial monitoring</a>: local returns and comparison limits.</p>
+</li>
+</ul>
+<h2 id="appendices">APPENDICES</h2>
+<h3 id="a-universal-calculation-rules">A. Universal Calculation Rules</h3>
+<p>All definitions below are proposed ASSUMPTION until adopted; their basis is the cited domain requirements. <code>Count</code> means count of distinct valid logical records under the stated key, never raw callback count. A ratio is numerator divided by denominator; display as percent only where the approved sample/disclosure rules support interpretation. A zero or unknown denominator yields NOT_CALCULABLE with reason, never zero percent. No numerical target, minimum sample, suppression threshold or alert tolerance is set here.</p>
+<p>Every computed result carries scope, period/calendar/time zone, source vintage, numerator/denominator where relevant, unit, expected and observed coverage, missingness, source classification, confidence/limitations, query version and independent validation. Counts use a defined frame even when they have no mathematical denominator. Monetary values use exact decimals with currency and accounting basis; no unsupported FX, netting, rounding or cross-currency total. Unknown is never a confirmed zero or failure.</p>
+<p>Keep planned, committed, provider-reported, independently verified and observed outcomes separate. Do not reclassify INTERNAL source data as VERIFIED because a calculation or hash is correct. Causal findings require a separate supporting evaluation design, not a dashboard trend.</p>
+<h3 id="b-proposed-definition-registry">B. Proposed Definition Registry</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">ID / accountable owner</th>
+<th scope="col">Measure and authoritative source contract</th>
+<th scope="col">Numerator/value and denominator/frame</th>
+<th scope="col">Null, exclusion and interpretation rules</th>
+</tr>
+</thead>
+<tbody><tr><td>GOV-CE / Regional Director</td>
+<td>Country eligibility status counts; versioned country case/CE system</td>
+<td>Distinct current cases by all-PASS, held-unknown, held-disputed and evidenced-fail; frame is in-scope assessed activity cases at cutoff</td>
+<td>Count cases, not countries unless separately deduplicated; unknown source frame is unavailable; no average CE score</td>
+</tr>
+<tr><td>GOV-PE / Regional Director</td>
+<td>Provincial eligibility status counts; PE system linked to parent CE</td>
+<td>Distinct local cases by current PE/parent status; frame is defined local assessment cases</td>
+<td>A stale parent prevents current all-PASS; status is not operational delivery</td>
+</tr>
+<tr><td>OPS-DUE / Operations lead</td>
+<td>Accepted due-task ratio; authorised work-package system</td>
+<td>Due tasks accepted by cutoff / all non-cancelled tasks due in period under frozen schedule</td>
+<td>Unknown completion remains in denominator and makes result incomplete; cancellations separately counted with reasons; no silent rescheduling</td>
+</tr>
+<tr><td>OPS-OPEN / Operations lead</td>
+<td>Open case age; source case lifecycle</td>
+<td>Per-case cutoff minus original received time for cases not closed at cutoff; frame is open in-scope cases</td>
+<td>Unknown timestamps yield unknown age; show oldest known and unknown count; no invented business-hours adjustment</td>
+</tr>
+<tr><td>FIN-RECEIPTS / Finance Director</td>
+<td>Bank-confirmed funding receipts; Finance reconciled bank-source records</td>
+<td>Sum confirmed qualifying receipts in period, separately per currency/source category; frame is approved receipt ledger with bank evidence</td>
+<td>Exclude pledges/commitments, internal transfers and duplicate statement entries; show reversals separately; no claim of spendable balance</td>
+</tr>
+<tr><td>FIN-OBLIGATIONS / Finance Director</td>
+<td>Committed distributions by horizon; approved obligation source</td>
+<td>Sum outstanding approved obligations by due period/currency/cohort; frame includes unresolved obligation states</td>
+<td>Planned amounts separate; unknown source completeness prevents total-commitment claim; no invented yield or corpus availability</td>
+</tr>
+<tr><td>FIN-RECON / Finance Director</td>
+<td>Reconciliation completion ratio; instruction/reconciliation sources</td>
+<td>Distinct due instructions independently reconciled to required evidence / all instructions due for reconciliation by cutoff</td>
+<td>Due rule from approved rail contract; uncertain, partial and disputed remain denominator and separate buckets; matched does not universally mean beneficiary credited</td>
+</tr>
+<tr><td>FIN-BREAKS / Finance Director</td>
+<td>Unresolved reconciliation breaks and age; break source</td>
+<td>Distinct unresolved break IDs at cutoff; age from first detection; frame all in-scope breaks</td>
+<td>Separate currency/value where evidenced; multiple breaks on one instruction are not multiple payments; unknown detection time disclosed</td>
+</tr>
+<tr><td>EDU-ATT / Education Director</td>
+<td>Observed attendance ratio; required-session and attendance sources</td>
+<td>Attended required learner-sessions / all required learner-sessions for active enrolment in period</td>
+<td>Cancelled sessions excluded under recorded policy; unknown attendance remains denominator but not known absence; label incomplete and withhold complete-period comparison</td>
+</tr>
+<tr><td>EDU-FOLLOW / Education Director</td>
+<td>Assessment follow-up coverage; baseline/follow-up source</td>
+<td>Baseline-assessed learners with usable follow-up / baseline-assessed learners</td>
+<td>Distinguish unmatched, invalid and missing follow-up; source unknown means unavailable; no inference of missing learners&#x27; attainment</td>
+</tr>
+<tr><td>EDU-CHANGE / Education Director</td>
+<td>Matched learning change; validated assessment records</td>
+<td>Mean of follow-up minus baseline scores across valid matched pairs; denominator is valid pair count</td>
+<td>Comparable instrument/scale required; show baseline cohort, pairs and attrition; no pairs means not calculable; descriptive not causal</td>
+</tr>
+<tr><td>HLTH-REF / Health Director</td>
+<td>Verified referral closure ratio; qualified provider referral records</td>
+<td>Due referrals with source-confirmed closure by cutoff / all referrals due under approved clinical definition</td>
+<td>Unknown outcome remains denominator; show closures by clinical disposition; administrative closure is not recovery</td>
+</tr>
+<tr><td>HLTH-ADVERSE / Health Director</td>
+<td>Recorded adverse events; restricted clinical reporting source</td>
+<td>Distinct in-scope recorded events in period; frame defined providers/services and reporting completeness</td>
+<td>No generic rate without approved exposure denominator; zero needs independent channel/coverage review and does not prove safety or reporting failure</td>
+</tr>
+<tr><td>RIGHTS-CONCERNS / Protection lead</td>
+<td>Concerns and referrals; restricted grievance/safeguarding sources</td>
+<td>Distinct concerns received and referral events in period, separately; each has its own source frame</td>
+<td>Categories are not additive; case closure is not harm prevented; public release only after privacy review</td>
+</tr>
+<tr><td>ACCESS-BARRIERS / Inclusion lead</td>
+<td>Recorded access barriers and disposition; service journey source</td>
+<td>Distinct barrier cases by stage/channel and unresolved/resolved/unknown disposition; frame in-scope recorded journeys</td>
+<td>Same case changing channel counted once; no inferred sensitive traits; absence of complaints is not absence of barriers</td>
+</tr>
+<tr><td>DATA-COVERAGE / Data Director</td>
+<td>Expected-return completeness; source manifest</td>
+<td>Valid observed required reporting units / all expected required units for declared scope/period</td>
+<td>Frame must be source/contract-derived; non-null-only query cannot prove completeness; missing, rejected and disputed units separate</td>
+</tr>
+<tr><td>DATA-FRESH / Data Director</td>
+<td>Source freshness state and age; freshness contract/watermark</td>
+<td>Per source age and deadline comparison under DATA_FRESHNESS_STANDARD; frame registered required sources</td>
+<td>No approved timing/watermark means UNKNOWN, not fresh; no combined fleet-health average</td>
+</tr>
+<tr><td>ATLAS-COVERAGE / Data Director</td>
+<td>Statistical observation coverage; licensed observation/reference store</td>
+<td>Distinct eligible geographic units with valid observation for requested indicator/period / all units in approved reporting frame</td>
+<td>Publisher aggregates excluded from country denominator; latest non-empty values with mixed years cannot represent one common-year coverage rate</td>
+</tr>
+</tbody>
+</table>
+</div><p>Financial measures distinguish corpus and distributable yield when presented, using Finance&#x27;s separately evidenced accounting categories. No net asset value, funded-horizon ratio or coverage estimate is manufactured from this dictionary. Register any additional metric before display; an unavailable source is not permission to substitute another construct.</p>
+<h3 id="c-metric-registration-form">C. Metric Registration Form</h3>
+<p>Required fields: metric_id/version; name; decision question; accountable named owner and reviewer; evidence class; permitted audiences; source system/fields and keys; lawful basis/licence; scope/cohort/geography/boundary; period/calendar/zone; numerator; denominator or explicit count frame; formula; inclusions/exclusions; deduplication and correction rules; null/zero states; units/precision/rounding; comparability constraints; expected frame; freshness contract; privacy/suppression rule; threshold parameter references; query/test/rebuild references; approval and review trigger.</p>
+<p>An owner changing a denominator, eligibility rule, source basis or meaning creates a new semantic definition version and discloses comparability. A source correction without meaning change produces a new result version with restatement; retain the old output. No unreviewed metric name can be reused for a different denominator in a public view.</p>
+<h3 id="d-workflow-and-exception-handling">D. Workflow and Exception Handling</h3>
+<ol start="1"><li><p>Domain owner submits the registration form and source mapping. Data steward checks whether an equivalent definition already exists.</p>
+</li>
+<li><p>Analyst implements the definition against a frozen authorised extract in reproducible SQL/Python. Do not manually transcribe operational totals into a dashboard spreadsheet.</p>
+</li>
+<li><p>Independently rebuild totals, keys, denominators, missingness and scope. Reject denominator mismatch, duplicate logical events or unsupported unit conversion.</p>
+</li>
+<li><p>Domain reviewer approves interpretation; privacy reviewer approves the audience projection. Unset threshold means no red/green compliance verdict from that threshold.</p>
+</li>
+<li><p>Human release authority approves exact metric/result versions. Monitor source changes and trigger correction/review, with adverse findings retained visibly.</p>
+</li>
+</ol>
+<p>Unknown source coverage blocks claims of full programme totals. Conflicting sources remain DISPUTED; do not average them. Small/unsafe groups remain suppressed or coarsened under reviewed rules, with complementary suppression where needed. Human financial decisions remain in authenticated RBAC/maker-checker systems; metrics grant no execution authority or AI governance change.</p>
+<h3 id="e-verification-cases">E. Verification Cases</h3>
+<p>For each metric test duplicate keys, known zero, unknown value, zero denominator, missing expected frame, late correction, changed period, out-of-scope geography and disclosure restriction. For rates verify numerator is a valid subset of its denominator where defined; impossible ratios are invalid, not clipped. For matched change test unmatched records and changed scales. For Finance test mixed currencies and internal transfers. Verification form records input fixture/source, expected/observed result and state, query/rebuild versions, independent reviewer, defects and retest. These are test requirements, not populated results.</p>
+</main><footer>Source SHA-256: 657835ea933705354783035db5b56be5591afe765b86409b513e4a203891cc9c<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

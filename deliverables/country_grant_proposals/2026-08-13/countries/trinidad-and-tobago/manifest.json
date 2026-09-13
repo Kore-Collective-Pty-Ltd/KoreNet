@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Trinidad and Tobago",
+  "iso2": "TT",
+  "iso3": "TTO",
+  "region": "Americas",
+  "capital": "Port of Spain",
+  "centralBank": "Central Bank of Trinidad and Tobago",
+  "currency": "TTD",
+  "configuredFxRate": "6.78",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "339000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "62c803781943f84ed762e82fc091f7f2376f7d1a25d3b5d32cf9db191eb8161b",
+      "sizeBytes": 3788
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "0cde0b04b9a47dfbfc808715cef4631a78df615f9ee4a3290b4b8c7bcf4fcaac",
+      "sizeBytes": 4142
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "e11b06e5c652fc10a5404a5f2dd540cbfbbc58318b283edbb50b590d19804c9d",
+      "sizeBytes": 3850
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "748d9113fb7c7e5c11aeeca8ce935044d9c74cca61d8d57e608fb601aace31b9",
+      "sizeBytes": 3949
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "4defa661a659d5295d2841f8a62ae1a76aa83d2933b78aef3f1c8304791f8ed3",
+      "sizeBytes": 3848
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "0c3d76780e27838226d988f43a6d2ba74f9b8e2e3cb4369a523b2fb85a91eeef",
+      "sizeBytes": 4994
+    }
+  ]
+}

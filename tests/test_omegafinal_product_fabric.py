@@ -57,6 +57,21 @@ def test_complete_product_fabric_validates() -> None:
     }
 
 
+@pytest.mark.parametrize("mode", [None, "omega_full", "unknown", "", 1, {}, []])
+def test_unsupported_product_fabric_mode_is_rejected(mode) -> None:
+    document = _contract()
+    document["mode"] = mode
+    with pytest.raises(ValueError, match="unsupported product-fabric mode"):
+        verifier.validate(REPO_ROOT, document)
+
+
+def test_missing_product_fabric_mode_is_rejected() -> None:
+    document = _contract()
+    del document["mode"]
+    with pytest.raises(ValueError, match="unsupported product-fabric mode"):
+        verifier.validate(REPO_ROOT, document)
+
+
 def test_release_scope_ingress_ownership_is_exclusive() -> None:
     owners = verifier._validate_release_ingress_exclusivity(
         [

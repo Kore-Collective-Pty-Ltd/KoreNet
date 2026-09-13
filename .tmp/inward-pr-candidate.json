@@ -1,0 +1,22 @@
+{
+  "base": "558d676b7342efa757de7478c0c67d7796fca186",
+  "candidate": "C:\\Users\\BRYANM~1\\AppData\\Local\\Temp\\inward-webhook-pr-uQ6OWM",
+  "files": [
+    "services/inward-confirmation-ingestor/ici/app.py",
+    "services/inward-confirmation-ingestor/ici/models.py",
+    "services/inward-confirmation-ingestor/ici/parsers.py",
+    "services/inward-confirmation-ingestor/ici/service.py",
+    "services/inward-confirmation-ingestor/tests/test_ack_endpoints.py",
+    "services/inward-confirmation-ingestor/tests/test_parsers.py",
+    "services/inward-confirmation-ingestor/tests/test_uetr_validation.py",
+    "services/inward-confirmation-ingestor/WEBHOOK_HANDOVER.md",
+    "services/inward-confirmation-ingestor/DEPLOYMENT_PROPOSAL.md",
+    "Tools/runbook-executor/src/inwardIngestorRolloutRunbook.ts",
+    "Tools/runbook-executor/src/inwardIngestorRolloutRunbook.test.ts",
+    "config/runbooks/RB-INWARD-CONFIRMATION-INGESTOR-ROLLOUT-001.yaml",
+    "Tools/runbook-executor/src/index.ts",
+    "Tools/runbook-executor/Dockerfile"
+  ],
+  "branch": "feat/inward-webhooks-rollout-20260912",
+  "tree": "ac3d8c03a97f83979c6e4b93a0e9346ea3ce8db5"
+}

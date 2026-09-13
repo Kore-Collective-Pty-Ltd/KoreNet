@@ -12,9 +12,13 @@ from pathlib import Path
 
 GLOBALPIPELINES_MANIFEST = Path("deploy/k8s/globalpipelines/deployment.yaml")
 GLOBALPIPELINES_IMAGE_PLACEHOLDER = "GLOBALPIPELINES_IMAGE_PLACEHOLDER"
+# The rollout pins this manifest to a digest, but parks it on an explicit sentinel
+# whenever no digest is approved yet. Both are pin states this stager must flatten.
+GLOBALPIPELINES_UNRESOLVED_DIGEST = "REPLACE_WITH_APPROVED_DIGEST"
 GLOBALPIPELINES_IMAGE_PATTERN = re.compile(
     r"^(?P<prefix>\s*image:\s*)"
-    r"korenetsacr\.azurecr\.io/korenet/globalpipelines@sha256:[a-f0-9]{64}"
+    r"korenetsacr\.azurecr\.io/korenet/globalpipelines@sha256:"
+    rf"(?:[a-f0-9]{{64}}|{GLOBALPIPELINES_UNRESOLVED_DIGEST})"
     r"(?P<suffix>\s*)$",
     re.MULTILINE,
 )
