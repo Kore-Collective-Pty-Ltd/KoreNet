@@ -1,9 +1,36 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { prepareArgoChange } = require('../dist/argoOperations');
-const { executeOperations, validateExecution, executorRequestTimeout } = require('../dist/executorClient');
+const { executeOperations, validateExecution, executorRequestTimeout, operationsReadiness } = require('../dist/executorClient');
 const { promotionRunbookId } = require('../dist/operationsRuntime');
 const correlationId = '23841fca-d342-43d6-ad64-efbc0816bfce';
+test('readiness distinguishes unset settings from unusable files without exposing paths', async () => {
+  const fs = require('node:fs/promises');
+  const path = require('node:path');
+  const os = require('node:os');
+  const keys = ['BOB_EXECUTOR_CLIENT_CERT_FILE','BOB_EXECUTOR_CLIENT_KEY_FILE','BOB_EXECUTOR_CA_FILE','BOB_EXECUTOR_TOKEN_FILE'];
+  const original = keys.map(key => process.env[key]);
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'bob-readiness-'));
+  let connected = false;
+  try {
+    await fs.writeFile(path.join(directory, 'empty'), '');
+    delete process.env[keys[0]];
+    process.env[keys[1]] = path.join(directory, 'missing-private-path');
+    process.env[keys[2]] = directory;
+    process.env[keys[3]] = path.join(directory, 'empty');
+    const result = await operationsReadiness(async () => { connected = true; throw new Error('Must not connect'); });
+    assert.equal(result.ready, false);
+    assert.equal(result.executionAttempted, false);
+    assert.equal(connected, false);
+    assert.deepEqual(result.missingCredentialFileSettings, keys);
+    assert.deepEqual(result.unsetCredentialFileSettings, [keys[0]]);
+    assert.deepEqual(result.unusableCredentialFileSettings, keys.slice(1));
+    assert.equal(JSON.stringify(result).includes(directory), false);
+  } finally {
+    keys.forEach((key, index) => { if(original[index] === undefined) delete process.env[key]; else process.env[key] = original[index]; });
+    await fs.rm(directory, {recursive:true, force:true});
+  }
+});
 function request() {
   const proposal = prepareArgoChange({ action: 'SUSPEND', expectedSnapshotSha256: 'a'.repeat(64) }, correlationId);
   return { runbookId: proposal.runbookId, parameters: proposal.parameters, confirmationPhrase: proposal.confirmationPhrase, correlationId,
