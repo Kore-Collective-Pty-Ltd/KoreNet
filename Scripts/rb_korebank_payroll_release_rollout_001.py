@@ -186,6 +186,8 @@ def validate_parameters(
     unexpected = set(parameters) - allowed
     if unexpected:
         raise RunbookError(f"unsupported parameters: {sorted(unexpected)}")
+    if type(parameters.get("execute", False)) is not bool:
+        raise RunbookError("execute must be a boolean")
     images = parameters.get("images")
     rollback = parameters.get("rollbackImages")
     if not isinstance(images, dict) or set(images) != set(TARGET_BY_KEY):
@@ -288,6 +290,7 @@ def ready_pod_attests(runner: Runner, target: Target, rollback_image: str) -> bo
         if item.get("metadata", {}).get("uid")
         and any(
             owner.get("controller") is True
+            and owner.get("apiVersion") == "apps/v1"
             and owner.get("kind") == "Deployment"
             and owner.get("uid") == deployment_uid
             for owner in item.get("metadata", {}).get("ownerReferences", [])
@@ -318,6 +321,7 @@ def ready_pod_attests(runner: Runner, target: Target, rollback_image: str) -> bo
         seen_uids.add(uid)
         if not any(
             owner.get("controller") is True
+            and owner.get("apiVersion") == "apps/v1"
             and owner.get("kind") == "ReplicaSet"
             and owner.get("uid") in owned_replica_sets
             for owner in metadata.get("ownerReferences", [])

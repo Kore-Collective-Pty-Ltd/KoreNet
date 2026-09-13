@@ -302,7 +302,7 @@ namespace KoreNet.API.Services
                                 r.RequiredApprovers,
                                 userRoles ?? Array.Empty<string>(),
                                 r.Votes.Select(vote => vote.ApprovalRole)) != null) &&
-                           !r.Votes.Any(v => v.VoterId == userId))
+                           !r.Votes.Any(v => string.Equals(v.VoterId, userId, StringComparison.OrdinalIgnoreCase)))
                 .ToArray();
         }
 
@@ -330,7 +330,7 @@ namespace KoreNet.API.Services
             if (!authorizedByIdentity && matchedRole == null)
                 throw new UnauthorizedAccessException("User not authorized to vote on this request");
 
-            if (request.Votes.Any(v => v.VoterId == voterId))
+            if (request.Votes.Any(v => string.Equals(v.VoterId, voterId, StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidOperationException("User has already voted on this request"); // Production: operation guard
 
             var payloadToSign = JsonSerializer.Serialize(new
