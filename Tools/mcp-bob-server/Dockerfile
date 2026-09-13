@@ -2,7 +2,7 @@
 #
 # Like mcp-verification-server this image is deliberately fatter than the other MCP
 # servers: the server is a thin MCP wrapper around
-# scripts/Invoke-KoreNetVerificationSuite.ps1 (single source of truth), which shells
+# Scripts/Invoke-KoreNetVerificationSuite.ps1 (single source of truth), which shells
 # out to pwsh and calls kubectl / curl / az. Those binaries are therefore genuine
 # runtime dependencies, not conveniences.
 #
@@ -17,7 +17,7 @@ FROM node:20-bookworm-slim AS builder
 WORKDIR /app
 ENV NODE_OPTIONS=--max-old-space-size=4096
 COPY package*.json ./
-RUN npm install --ignore-scripts
+RUN npm ci --ignore-scripts
 COPY tsconfig.json ./
 COPY src/ ./src/
 RUN npm run build
@@ -30,7 +30,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 # pwsh + kubectl + az are required by Invoke-KoreNetVerificationSuite.ps1 itself.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates curl gnupg apt-transport-https lsb-release \
+ && apt-get install -y --no-install-recommends ca-certificates curl git gnupg apt-transport-https lsb-release \
  && curl -sSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft.gpg \
  && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/debian/12/prod bookworm main" > /etc/apt/sources.list.d/microsoft.list \
  && apt-get update \
@@ -45,13 +45,13 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY package*.json ./
-RUN npm install --omit=dev --ignore-scripts && npm cache clean --force
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY --from=builder /app/dist ./dist
 
-# BOB_REPO_ROOT layout: the server resolves <root>/scripts/<suite>.ps1 and reads
+# BOB_REPO_ROOT layout: the server resolves <root>/Scripts/<suite>.ps1 and reads
 # receipts from <root>/receipts, so both must exist under the same root.
-RUN mkdir -p /repo/scripts /repo/receipts
-COPY Invoke-KoreNetVerificationSuite.ps1 /repo/scripts/Invoke-KoreNetVerificationSuite.ps1
+RUN mkdir -p /repo/Scripts /repo/receipts
+COPY Invoke-KoreNetVerificationSuite.ps1 /repo/Scripts/Invoke-KoreNetVerificationSuite.ps1
 
 # The node base image already ships a `node` user at UID 1000; reuse it rather than
 # creating a second identity at the same UID (useradd exits 4 on a duplicate UID).

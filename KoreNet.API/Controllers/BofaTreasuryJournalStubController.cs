@@ -21,7 +21,7 @@ namespace KoreNet.API.Controllers;
 /// treasury connector is registered, delegate to it here instead of failing.
 /// </summary>
 [ApiController]
-[AllowAnonymous]
+[Authorize]
 public class BofaTreasuryJournalStubController : ControllerBase
 {
     private const string PaymentErrorTopic = "korenet-payment-errors";

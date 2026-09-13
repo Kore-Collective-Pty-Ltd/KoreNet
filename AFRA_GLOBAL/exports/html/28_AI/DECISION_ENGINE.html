@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Decision Engine</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT — pending Owner approval</p><a href="../../../28_AI/DECISION_ENGINE.md">Source manuscript: 28_AI/DECISION_ENGINE.md</a></header><main><h1 id="decision-engine">Decision Engine</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td><strong>Title</strong></td>
+<td>Decision Engine — How Decisions Are Formed, Recorded and Bounded</td>
+</tr>
+<tr><td><strong>Document ID</strong></td>
+<td>AFRA-28-DECISION-ENGINE</td>
+</tr>
+<tr><td><strong>Version</strong></td>
+<td>1.0.0</td>
+</tr>
+<tr><td><strong>Status</strong></td>
+<td>DRAFT — pending Owner approval</td>
+</tr>
+<tr><td><strong>Purpose</strong></td>
+<td>Document how the AI layer reaches a decision, what it may decide, and how every decision is made reviewable.</td>
+</tr>
+<tr><td><strong>Scope</strong></td>
+<td>Decision formation, aggregation and anchoring. Excludes execution (<a href="AUTOMATION_ENGINE.html">AUTOMATION_ENGINE.md</a>).</td>
+</tr>
+<tr><td><strong>Inherits</strong></td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a> — Articles 2.5, 3, 4.8</td>
+</tr>
+<tr><td><strong>Owner</strong></td>
+<td>Chief Technology Officer</td>
+</tr>
+<tr><td><strong>Assurance</strong></td>
+<td>Audit Branch</td>
+</tr>
+<tr><td><strong>Generated</strong></td>
+<td>2026-09-07</td>
+</tr>
+</tbody>
+</table>
+</div><hr><h2 id="1-what-a-decision-is-here">1. WHAT A &quot;DECISION&quot; IS HERE</h2>
+<p>A decision is a <strong>recorded selection between options, with reasons</strong>. It is not an<br>
+action. The engine decides; the gate determines whether anything happens as a<br>
+result.</p>
+<p>Separating the two means a wrong decision is recoverable — it produces a proposal<br>
+somebody declines, not a payment somebody has to claw back.</p>
+<hr><h2 id="2-the-pipeline">2. THE PIPELINE</h2>
+<pre><code>flowchart TD
+    A[Question] --&gt; B[Gather evidence]
+    B --&gt; C{Sufficient?}
+    C --&gt;|No| D[&quot;Return: cannot be determined&quot;]
+    C --&gt;|Yes| E[Generate options]
+    E --&gt; F[Score against criteria]
+    F --&gt; G[Think Tank advisory input]
+    G --&gt; H[Form decision + reasons]
+    H --&gt; I[Classify evidence - Article 3.3]
+    I --&gt; J{Tier?}
+    J --&gt;|0 or 1| K[Act, log, anchor]
+    J --&gt;|2| L[Gated proposal - human confirms]
+    K --&gt; M[Anchor to KoreChain]
+    L --&gt; M
+</code></pre><h3 id="21-the-evidence-gate-is-first-not-last">2.1 The evidence gate is first, not last</h3>
+<p>The engine cannot proceed past step C without sufficient evidence. This is<br>
+deliberate: a decision engine that always produces an answer will produce a<br>
+confident answer when it has no basis for one. &quot;This cannot be determined from the<br>
+available data&quot; is a valid, and often correct, output.</p>
+<hr><h2 id="3-decision-record">3. DECISION RECORD</h2>
+<p>Every decision persists with:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Purpose</th>
+</tr>
+</thead>
+<tbody><tr><td><code>decisionId</code></td>
+<td>Identity</td>
+</tr>
+<tr><td><code>correlationId</code> / <code>causationId</code></td>
+<td>Trace and cause</td>
+</tr>
+<tr><td><code>tenantId</code></td>
+<td>Boundary</td>
+</tr>
+<tr><td>Question</td>
+<td>What was being decided</td>
+</tr>
+<tr><td>Options considered</td>
+<td>Including those rejected</td>
+</tr>
+<tr><td>Evidence set</td>
+<td>Every input, with Article 3.3 classification</td>
+</tr>
+<tr><td>Reasons</td>
+<td>Why this option, why not the others</td>
+</tr>
+<tr><td>Confidence</td>
+<td>High / Moderate / Low</td>
+</tr>
+<tr><td>Tier</td>
+<td>0, 1 or 2</td>
+</tr>
+<tr><td>Outcome</td>
+<td>Acted, or proposed and awaiting confirmation</td>
+</tr>
+<tr><td>KoreChain anchor</td>
+<td>Hash-chain reference</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Rejected options are recorded.</strong> A decision log holding only chosen options<br>
+cannot be reviewed — a reviewer cannot tell whether the alternatives were weighed<br>
+or never considered.</p>
+<hr><h2 id="4-think-tank">4. THINK TANK</h2>
+<p>Advisory council queried before significant decisions. Outputs are <strong>advisory</strong> and<br>
+carry no execution authority:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Seat</th>
+<th scope="col">Contribution</th>
+</tr>
+</thead>
+<tbody><tr><td>The Oracle</td>
+<td>Predictive analytics, risk forecasting</td>
+</tr>
+<tr><td>Morrison</td>
+<td>Pattern and trend analysis</td>
+</tr>
+<tr><td>MASS</td>
+<td>Cross-fleet situational correlation</td>
+</tr>
+<tr><td>LiVinci Codex</td>
+<td>ML and model operations</td>
+</tr>
+<tr><td>Invisible Hand</td>
+<td>Liquidity and market stability</td>
+</tr>
+<tr><td>The Tart</td>
+<td>Real-time operational analytics</td>
+</tr>
+<tr><td>The Jurist / Lex</td>
+<td>Legal validity and risk</td>
+</tr>
+<tr><td>Sentinel</td>
+<td>Security and evidence</td>
+</tr>
+</tbody>
+</table>
+</div><p>Where seats disagree, the disagreement is recorded in the decision, not resolved<br>
+silently. A synthesis that hides dissent is less useful than the dissent.</p>
+<hr><h2 id="5-what-the-engine-may-decide">5. WHAT THE ENGINE MAY DECIDE</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Tier</th>
+<th scope="col">Examples</th>
+<th scope="col">Autonomy</th>
+</tr>
+</thead>
+<tbody><tr><td>0</td>
+<td>What to observe, what to report</td>
+<td>Full</td>
+</tr>
+<tr><td>1</td>
+<td>Document content, plan sequencing, delegation routing, test strategy</td>
+<td>Full</td>
+</tr>
+<tr><td>2</td>
+<td>Payments, settlement, deployment, arming, authority changes</td>
+<td><strong>Propose only</strong></td>
+</tr>
+</tbody>
+</table>
+</div><hr><h2 id="6-what-it-may-never-decide">6. WHAT IT MAY NEVER DECIDE</h2>
+<ol start="1"><li><p>That evidence is sufficient when it is not.</p>
+</li>
+<li><p>That an <code>INTERNAL</code> record is <code>VERIFIED</code>.</p>
+</li>
+<li><p>That a Tier-2 action may proceed without the gate.</p>
+</li>
+<li><p>That its own authority should change.</p>
+</li>
+<li><p>That a legal question is settled — that routes to counsel (Charter 1.5 routing).</p>
+</li>
+<li><p>That an unfavourable result need not be reported.</p>
+</li>
+</ol>
+<hr><h2 id="7-quantum-legal-routing">7. QUANTUM-LEGAL ROUTING</h2>
+<p>Any matter of legal validity, enforceability, cross-border or sovereign law, or<br>
+any of the four Quantum-Law gates (AML, governance, legal review, sanctions)<br>
+routes to counsel:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Counsel</th>
+<th scope="col">Lead on</th>
+</tr>
+</thead>
+<tbody><tr><td>The Jurist</td>
+<td>Sovereign, trade and securities law; transaction validity; settlement finality</td>
+</tr>
+<tr><td>Lex</td>
+<td>Sanctions, forensic accounting, ISO/PCI, crypto-asset regulation</td>
+</tr>
+</tbody>
+</table>
+</div><p>Their output is a governed opinion, <strong>advisory</strong>, disposition<br>
+<code>WITHHELD-PENDING-QUANTUM-LAW-COUNTERSIGNATURE</code>. A Quantum-Law gate is a hard<br>
+precondition: no commit proceeds past a <code>LEGAL_REQUIRED_APPROVAL</code> matter until the<br>
+opinion exists and the commit gate is separately satisfied.</p>
+<hr><h2 id="dependencies">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Dependency</th>
+<th scope="col">Source</th>
+</tr>
+</thead>
+<tbody><tr><td>Agent authority</td>
+<td><code>AGENTS.md</code></td>
+</tr>
+<tr><td>Anchoring</td>
+<td><code>genesis-mcp</code>, KoreChain</td>
+</tr>
+<tr><td>Advisory seats</td>
+<td>Fleet agents via <code>routeToAgent</code></td>
+</tr>
+<tr><td>Charter Articles 2.5, 3, 4.8</td>
+<td><code>00_Programme_Governance</code></td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">REFERENCES</h2>
+<ol start="1"><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a></p>
+</li>
+<li><p><a href="AGENT_ARCHITECTURE.html">Agent Architecture</a></p>
+</li>
+<li><p><a href="BENJII_PRIME.html">Benjii Prime</a></p>
+</li>
+<li><p><a href="COMPLIANCE_ENGINE.html">Compliance Engine</a></p>
+</li>
+</ol>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Name</th>
+<th scope="col">Status</th>
+<th scope="col">Date</th>
+</tr>
+</thead>
+<tbody><tr><td>Programme Owner</td>
+<td>Bryan Wayne Maiden</td>
+<td>PENDING</td>
+<td>—</td>
+</tr>
+<tr><td>Audit Branch</td>
+<td>—</td>
+<td>NOT YET CONSTITUTED</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-07</td>
+<td>Benjii Prime</td>
+<td>Initial draft</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Target</th>
+<th scope="col">Relationship</th>
+</tr>
+</thead>
+<tbody><tr><td><a href="AUTOMATION_ENGINE.html">AUTOMATION_ENGINE.md</a></td>
+<td>Acts on Tier 0/1 decisions</td>
+</tr>
+<tr><td><a href="RISK_ENGINE.html">RISK_ENGINE.md</a></td>
+<td>Supplies risk scoring</td>
+</tr>
+<tr><td><a href="COMPLIANCE_ENGINE.html">COMPLIANCE_ENGINE.md</a></td>
+<td>Blocks non-compliant decisions</td>
+</tr>
+<tr><td><a href="KNOWLEDGE_GRAPH.html">KNOWLEDGE_GRAPH.md</a></td>
+<td>Supplies relational evidence</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="appendix-a--the-sufficiency-test">APPENDIX A — THE SUFFICIENCY TEST</h2>
+<p>Evidence is sufficient only when every field below can be filled. If any cannot,<br>
+the decision is &quot;cannot be determined&quot;.</p>
+<pre><code>Question:
+Options considered:
+Evidence for each option:
+Source of each item:
+Classification:  VERIFIED / INTERNAL / ASSUMPTION / UNSET / DISPUTED
+Known contrary evidence:
+Confidence:      High / Moderate / Low
+What would change this decision:
+</code></pre><p>The last line is the most useful. A decision whose holder cannot say what would<br>
+change it is not a decision — it is a position.</p>
+</main><footer>Source SHA-256: b3725a96c14a4a3d94eb99f4f282924e00c3a4b698ee7bfc06d5e533dec80a2b<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

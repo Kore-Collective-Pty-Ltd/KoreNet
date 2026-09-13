@@ -83,8 +83,8 @@
       "Dapper": {
         "type": "Direct",
         "requested": "[2.*, )",
-        "resolved": "2.1.79",
-        "contentHash": "8YijbzgTfmqmQOnVNorYM6K++pxqnW3nJ4aC1sRHzxUA2CcuoJ9gsTem3kgBnPRMc38zZHl4Esb6hAezXIEEuw=="
+        "resolved": "2.1.86",
+        "contentHash": "v5wQfl9GfHhfTeFhorWTefa8c1Ev4HO8VF8i8wbSdZkq+P/az+1DTcqpkz8s9lMGyFf9kvoeJ+b2ABShW4cuIA=="
       },
       "Google.Protobuf": {
         "type": "Direct",
@@ -151,11 +151,11 @@
       },
       "Microsoft.AspNetCore.OpenApi": {
         "type": "Direct",
-        "requested": "[10.0.3, )",
-        "resolved": "10.0.3",
-        "contentHash": "SAvSrKDgnY5GDjDAngOXxPhUvEKlTU/0zIq8zidqHvh/xnZBPs0Vc4LqwyvnmnafNnyUaivtRABz4K4wodXfSg==",
+        "requested": "[10.0.11, )",
+        "resolved": "10.0.11",
+        "contentHash": "R/1EATnPLU+gRfB6lwVkMcymmyAY5ppBBdRN/5lhNEiT3xP1sWccuSFkU/f1lQvN/WgRq5Vn8AhCdE3fqgsL/w==",
         "dependencies": {
-          "Microsoft.OpenApi": "2.0.0"
+          "Microsoft.OpenApi": "[2.7.5, 3.0.0)"
         }
       },
       "Microsoft.EntityFrameworkCore.Design": {
@@ -187,11 +187,17 @@
       "Microsoft.Identity.Client": {
         "type": "Direct",
         "requested": "[4.*, )",
-        "resolved": "4.88.0",
-        "contentHash": "7Eg+0J3DQyy/HNMucGScRBCcxetZUJkti8KNxY6K/HtM5BsyYQpc25agW0xxKmjvpaZY9XcEbyUL7DbSkIIcZQ==",
+        "resolved": "4.89.0",
+        "contentHash": "yEdTHlphNceUvaZMOB3WDEoodVkp78ZxJjw8ZmJcsaZBPl1iB1HKQujs4nTkdDLZ3AZ99Psg3RZYIBBclFKNZA==",
         "dependencies": {
           "Microsoft.IdentityModel.Abstractions": "8.14.0"
         }
+      },
+      "Microsoft.OpenApi": {
+        "type": "Direct",
+        "requested": "[2.7.5, )",
+        "resolved": "2.7.5",
+        "contentHash": "0FA67RSnRM4tcBKqiqVu/HPdZ9+QOKbmeRjxRUGTCjPU4C0bmUhd97Dso7Yild5P7nOV6GxJ2xrK0Kv/O9xp0w=="
       },
       "NetEscapades.Configuration.Yaml": {
         "type": "Direct",
@@ -1301,11 +1307,6 @@
         "resolved": "17.6.3",
         "contentHash": "N0ZIanl1QCgvUumEL1laasU0a7sOE5ZwLZVTn0pAePnfhq8P7SvTjF8Axq+CnavuQkmdQpGNXQ1efZtu5kDFbA=="
       },
-      "Microsoft.OpenApi": {
-        "type": "Transitive",
-        "resolved": "2.4.1",
-        "contentHash": "u7QhXCISMQuab3flasb1hoaiERmUqyWsW7tmQODyILoQ7mJV5IRGM+2KKZYo0QUfC13evEOcHAb6TPWgqEQtrw=="
-      },
       "Microsoft.Rest.ClientRuntime": {
         "type": "Transitive",
         "resolved": "2.3.24",
@@ -1912,13 +1913,13 @@
           "Grpc.AspNetCore.Server.Reflection": "[2.67.0, )",
           "KoreChain.Validators": "[1.0.0, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.3, )",
           "Microsoft.IdentityModel.Tokens": "[8.19.1, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
-          "Swashbuckle.AspNetCore": "[10.1.4, )",
+          "Swashbuckle.AspNetCore": "[10.2.3, )",
           "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       },
@@ -2044,13 +2045,13 @@
         "type": "Project",
         "dependencies": {
           "Common.Fabric": "[1.0.0, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Nethereum.Contracts": "[4.*, )",
           "Nethereum.RPC": "[4.*, )",
           "Nethereum.Util": "[4.*, )",
           "Nethereum.Web3": "[4.*, )",
           "Newtonsoft.Json": "[13.0.3, )",
-          "Swashbuckle.AspNetCore": "[10.1.4, )"
+          "Swashbuckle.AspNetCore": "[10.2.3, )"
         }
       },
       "koreledger.module": {
@@ -2134,6 +2135,13 @@
       "korenet.config": {
         "type": "Project",
         "dependencies": {
+          "KoreNet.Shared.Contracts": "[7.7.7, )",
+          "YamlDotNet": "[16.2.1, )"
+        }
+      },
+      "KoreNet.Config.Teams": {
+        "type": "Project",
+        "dependencies": {
           "Azure.Identity": "[1.14.1, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "KoreNet.Common": "[7.7.7, )",
@@ -2211,6 +2219,7 @@
       "korenet.messaging": {
         "type": "Project",
         "dependencies": {
+          "Azure.Identity": "[1.14.1, )",
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.Net.Client": "[2.71.0, )",
@@ -2223,6 +2232,7 @@
       "korenet.omegaengine": {
         "type": "Project",
         "dependencies": {
+          "Azure.Identity": "[1.*, )",
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Dapper": "[2.*, )",
           "KoreNet.Governance": "[7.7.7, )",
@@ -2351,6 +2361,12 @@
           "KoreNet.Common": "[7.7.7, )"
         }
       },
+      "korenet.shared.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "YamlDotNet": "[16.2.1, )"
+        }
+      },
       "korenet.teams": {
         "type": "Project",
         "dependencies": {
@@ -2360,7 +2376,7 @@
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Azure.Storage.Blobs": "[12.21.2, )",
           "KoreNet.Common": "[7.7.7, )",
-          "KoreNet.Config": "[7.7.7, )",
+          "KoreNet.Config.Teams": "[7.7.7, )",
           "KoreNet.Shared": "[7.7.7, )",
           "Microsoft.Extensions.Caching.StackExchangeRedis": "[10.0.3, )",
           "Microsoft.Graph": "[5.56.0, )"
@@ -2445,7 +2461,7 @@
           "Microsoft.IdentityModel.Tokens": "[8.19.1, )",
           "Microsoft.ML": "[4.0.0, )",
           "Microsoft.ML.AutoML": "[0.21.1, )",
-          "Microsoft.OpenApi": "[2.4.1, )",
+          "Microsoft.OpenApi": "[2.7.5, )",
           "Nethereum.Web3": "[4.25.0, )",
           "Polly": "[8.5.0, )",
           "Serilog.AspNetCore": "[9.0.0, )",
@@ -2594,7 +2610,7 @@
           "Grpc.Tools": "[2.67.0, )",
           "KoreChain.Validators": "[1.0.0, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.3, )",
           "Microsoft.ML": "[3.0.1, )",
           "Nethereum.Web3": "[5.0.0, )",
@@ -2603,7 +2619,7 @@
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "OpenTelemetry.Instrumentation.Http": "[1.12.0, )",
-          "Swashbuckle.AspNetCore": "[10.1.4, )",
+          "Swashbuckle.AspNetCore": "[10.2.3, )",
           "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       },
@@ -2632,6 +2648,7 @@
           "MessagingRail.Adapters.Module": "[7.7.7, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.3, )",
           "Microsoft.IdentityModel.Tokens": "[8.19.1, )",
+          "Npgsql": "[10.0.0, )",
           "Serilog.AspNetCore": "[8.*, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )"
         }
@@ -2760,6 +2777,7 @@
           "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Design": "[10.0.3, )",
+          "Microsoft.OpenApi": "[2.7.5, )",
           "Npgsql": "[10.0.0, )",
           "StackExchange.Redis": "[2.8.16, )"
         }
@@ -2870,13 +2888,13 @@
           "Grpc.AspNetCore.Server.Reflection": "[2.67.0, )",
           "KoreChain.Validators": "[1.0.0, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.3, )",
           "Microsoft.IdentityModel.Tokens": "[8.19.1, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
-          "Swashbuckle.AspNetCore": "[10.1.4, )",
+          "Swashbuckle.AspNetCore": "[10.2.3, )",
           "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       },

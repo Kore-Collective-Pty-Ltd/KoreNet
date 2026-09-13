@@ -64,9 +64,15 @@ namespace KoreNet.API.Controllers
                 verified = _lickSigner.Verify($"grandmaster-omega-ultra|{ts}", ts, signatureHeader);
             }
 
-            var superadminPrincipal = _config["KoreNet:SuperadminPrincipal"]
-                ?? Environment.GetEnvironmentVariable("KORENET_SUPERADMIN_PRINCIPAL")
-                ?? "bryan@korenet.cloud";
+            // Reported only — nothing in the codebase authorises against this value.
+            var superadminPrincipals = (
+                    _config["KoreNet:SuperadminPrincipals"]
+                    ?? Environment.GetEnvironmentVariable("KORENET_SUPERADMIN_PRINCIPALS")
+                    ?? _config["KoreNet:SuperadminPrincipal"]
+                    ?? Environment.GetEnvironmentVariable("KORENET_SUPERADMIN_PRINCIPAL")
+                    ?? "bryan@korenet.cloud,shaun@korenet.cloud")
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var superadminPrincipal = superadminPrincipals[0];
 
             return Ok(new
             {
@@ -76,6 +82,7 @@ namespace KoreNet.API.Controllers
                 primevalGrandmasterEnabled = variant.Contains("grandmaster", StringComparison.OrdinalIgnoreCase)
                     || variant.Contains("omega", StringComparison.OrdinalIgnoreCase),
                 superadminPrincipal,
+                superadminPrincipals,
                 signaturePresent = !string.IsNullOrWhiteSpace(signatureHeader),
                 signatureVerified = verified,
                 hmacAlgorithm = "HMAC-SHA256",

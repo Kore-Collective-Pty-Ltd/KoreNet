@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -18,7 +18,7 @@ namespace KoreChain.Validators.Services
     {
         public BitcoinXValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
             : base(auditTrail, configuration, encryption, "BitcoinX",
-                   configuration["KoreChain:Validators:BitcoinX:NodeUrl"] ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinX:NodeUrl must be configured."),
+                   configuration["KoreChain:Validators:BitcoinX:NodeUrl"] ?? string.Empty,
                    configuration["KoreChain:Validators:BitcoinX:PrivateKey"])
         {
         }
@@ -28,35 +28,6 @@ namespace KoreChain.Validators.Services
             return await CreateStandardBitcoinTransaction(toAddress, amount);
         }
 
-        public override async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
-        {
-            try
-            {
-                if (string.IsNullOrEmpty(txHash) || txHash.Length != 64)
-                {
-                    return new KoreChain.Validators.Types.ValidatorTransactionResult
-                    {
-                        Success = false,
-                        Error = "Invalid transaction hash format",
-                        TransactionHash = string.Empty
-                    };
-                }
-
-                await _auditTrail.LogAsync("BitcoinXValidatorValidation", new { txHash, timestamp = DateTime.UtcNow });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = txHash,
-                    BlockNumber = "1",
-                    GasUsed = "0"
-                };
-            }
-            catch (Exception ex)
-            {
-                throw;
-            }
-        }
 
         public override async Task<bool> IsValidatorRunningAsync()
         {

@@ -1,0 +1,22 @@
+{
+  "base": "c0c4742c07ae9f1943c9aac3882b67fc2f0aba36",
+  "directory": "C:\\Users\\BRYANM~1\\AppData\\Local\\Temp\\ncd-brand-release-4osxEk",
+  "snapshot": "C:\\Users\\BRYANM~1\\AppData\\Local\\Temp\\ncd-brand-release-4osxEk\\snapshot",
+  "files": [
+    "services/ncd-portal/app.py",
+    "services/ncd-portal/Dockerfile",
+    "tests/test_ncd_portal_html.py"
+  ],
+  "branch": "feat/ncd-korenation-logo-seal-release",
+  "tree": "bc6ecdd3dab15c66e26582e92a76952a3fb151b9",
+  "hashes": {
+    "services/ncd-portal/app.py": "8b50646a033e3bf70b484466cd2b3785bddf9d9e97aab6751da82633bda9c5dc",
+    "services/ncd-portal/Dockerfile": "94dcd0398b6785849ca9536dc2b2c5316dd857195aba87fe4737a2ac461ce6df",
+    "tests/test_ncd_portal_html.py": "7463f53defc1ba542f3c4fe80f7d1470f739cd1a67c89e0cf24c4e75fd8f4ff6"
+  },
+  "testsPassed": 169,
+  "published": true,
+  "deployed": false,
+  "commit": "d6f95b6da9493d4e6f8e9ca64bb966708b7a73af",
+  "sharedHeadAndIndexPreserved": true
+}

@@ -16,6 +16,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/forced-credit")]
+    [Authorize(AuthenticationSchemes = "Bearer")]
     public class ForcedCreditController : ControllerBase
     {
         private readonly IForcedCreditService _forcedCreditService;
@@ -190,7 +191,6 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// List forced credits within a lookback window with optional filtering by currency or bank.
         /// </summary>
-        [AllowAnonymous]
         [HttpGet("list")]
         public async Task<IActionResult> ListForcedCredits(
             [FromQuery] int lookbackHours = 72,
@@ -226,7 +226,6 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Get detailed information about a specific forced credit by ID.
         /// </summary>
-        [AllowAnonymous]
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetForcedCreditById(Guid id)
         {
@@ -248,7 +247,6 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Get detailed information about a forced credit by correlation ID.
         /// </summary>
-        [AllowAnonymous]
         [HttpGet("by-correlation/{correlationId}")]
         public async Task<IActionResult> GetForcedCreditByCorrelationId(string correlationId)
         {
@@ -270,7 +268,6 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// List forced credits by status (e.g., PENDING, SETTLED, COMPLETED).
         /// </summary>
-        [AllowAnonymous]
         [HttpGet("by-status/{status}")]
         public async Task<IActionResult> GetForcedCreditsByStatus(string status)
         {
@@ -288,7 +285,6 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// List forced credits by classification (e.g., IN_VAULT_ONLY, IN_BANK_COMMON_OR_SUSPENSE).
         /// </summary>
-        [AllowAnonymous]
         [HttpGet("by-classification/{classification}")]
         public async Task<IActionResult> GetForcedCreditsByClassification(string classification)
         {
@@ -306,7 +302,6 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Get a summary of forced credits within a lookback window.
         /// </summary>
-        [AllowAnonymous]
         [HttpGet("summary")]
         public async Task<IActionResult> GetForcedCreditSummary([FromQuery] int lookbackHours = 72)
         {
@@ -324,7 +319,6 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Trace a forced credit end-to-end through the settlement pipeline.
         /// </summary>
-        [AllowAnonymous]
         [HttpGet("{id:guid}/trace")]
         public async Task<IActionResult> TraceForcedCredit(Guid id)
         {
@@ -661,9 +655,4 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrator/execute")]
-    public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
-            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
-}
-
-}
+    public async Task<IAct

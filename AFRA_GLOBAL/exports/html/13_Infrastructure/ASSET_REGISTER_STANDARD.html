@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Asset Register Standard</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT - proposed record standard awaiting adoption; not an asset inventory</p><a href="../../../13_Infrastructure/ASSET_REGISTER_STANDARD.md">Source manuscript: 13_Infrastructure/ASSET_REGISTER_STANDARD.md</a></header><main><h1 id="asset-register-standard">Asset Register Standard</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>AFRA Global / KoreNation - Asset Register Standard</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-13-ASSET-REGISTER-STANDARD</td>
+</tr>
+<tr><td>Version</td>
+<td>0.1.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - proposed record standard awaiting adoption; not an asset inventory</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+<tr><td>Owner</td>
+<td>Infrastructure Director; Asset Custodian as proposed process role</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Independent technical reconciliation and Audit Branch; PENDING</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>, Articles 3, 4.5-4.8, 6.4 and 9.3</td>
+</tr>
+<tr><td>Review trigger</td>
+<td>Before adoption, asset acceptance, transfer, impairment review or retirement</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="purpose">PURPOSE</h2>
+<p>Maintain a traceable distinction between proposed assets, physical existence, lawful ownership, technical acceptance and financial recognition. <code>INTERNAL</code>: Charter HOUS-07 requires funded maintenance; ACC requires appropriate accounting and related-party disclosure. <code>ASSUMPTION</code>: the register design below awaits adoption. It records no actual asset, title, valuation or balance.</p>
+<h2 id="scope">SCOPE</h2>
+<h3 id="record-boundary-and-identity">Record boundary and identity</h3>
+<p>Include physical assets and separately maintainable components from planning through retirement, with relationships to land, facilities, shared utilities and operating contracts. Choose component granularity according to maintenance, safety and replacement accountability, not an invented capitalisation threshold. Finance owns accounting recognition under the applicable framework; technical staff own condition and service records. A maintenance record cannot establish legal title or accounting value.</p>
+<p>Assign immutable internal asset IDs and preserve aliases, manufacturer identifiers and predecessor/successor links. IDs are administrative identifiers, not ownership certificates. Different assets with similar names remain separate until evidence establishes a duplicate. A shared plant is not counted again as a wholly owned asset for every connected housing unit.</p>
+<h3 id="minimum-record-specification">Minimum record specification</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Record group</th>
+<th scope="col">Required fields</th>
+<th scope="col">Evidence owner</th>
+</tr>
+</thead>
+<tbody><tr><td>Identity and location</td>
+<td>Asset/component ID, class, service, parent relation, location source and access sensitivity</td>
+<td>Custodian; qualified survey reference where needed</td>
+</tr>
+<tr><td>Rights and control</td>
+<td>Legal owner, operator, land reference, easements, restrictions, acquisition/transfer instrument</td>
+<td>Counsel verifies exact instruments; each unknown remains explicit</td>
+</tr>
+<tr><td>Technical configuration</td>
+<td>Design/as-built revision, manufacturer/model where evidenced, test/certificate scope, dependencies</td>
+<td>Qualified technical owner</td>
+</tr>
+<tr><td>Acceptance and condition</td>
+<td>Inspection date, method, competent inspector, condition finding, defects, restrictions and next review</td>
+<td>Independent inspector and operator</td>
+</tr>
+<tr><td>Finance</td>
+<td>Cost source, currency, accounting basis, recognition decision, funding restriction and valuation source/date</td>
+<td>Finance; no inferred valuation</td>
+</tr>
+<tr><td>Lifecycle</td>
+<td>Maintenance tasks/source, spares, warranty, renewal/closure obligations, funded horizon</td>
+<td>Operator and finance reviewer</td>
+</tr>
+<tr><td>Governance</td>
+<td>Record author/reviewer, evidence classification, source location, version, change reason and retention basis</td>
+<td>Custodian and assurance</td>
+</tr>
+</tbody>
+</table>
+</div><p>Represent unknown, confirmed zero, not applicable with reason, disputed and not yet inspected separately. Restrict precise locations of vulnerable occupants, sensitive utilities and ecological sites. Public summaries use disclosure-reviewed service geography and omit credentials, personal files and security details.</p>
+<h3 id="registration-and-reconciliation-workflow">Registration and reconciliation workflow</h3>
+<p>At project initiation, create a proposed-asset record linked to the approved brief. Receipt of equipment adds delivery evidence but does not set accepted or operational status. Technical acceptance attaches inspection/test results and restrictions; operator acceptance attaches responsibility and training evidence. Counsel separately verifies rights; finance separately records recognition. Each decision retains its date, scope and evidence.</p>
+<p>Use distinct status fields for project stage, physical verification, legal rights, technical acceptance, operational availability and financial recognition. A single green status conceals differences and is prohibited by this proposed design. An asset can physically exist while its ownership is disputed and service use is held.</p>
+<p>Reconcile project completion schedules, accepted contract quantities, operator inventories and finance records at handover and on the adopted review schedule. Use lawful independent physical verification where appropriate. Investigate unmatched records rather than creating balancing assets. Verification sample design reflects asset consequence and coverage; no universal sample percentage is set. Report unverified populations explicitly.</p>
+<p>Transfers require an instrument identifying both parties&#x27; capacity, asset scope, unresolved defects, funding obligations and acceptance. Preserve historical ownership/control and never overwrite it with the latest operator. Retirement requires safe closure, decommissioning/waste evidence, rights disposition and finance decision. Removing a record is not disposal; retain retired records and evidence under the lawful schedule.</p>
+<h3 id="change-defect-and-loss-handling">Change, defect and loss handling</h3>
+<p>The operator raises configuration changes with asset IDs and impact on permits, certificates, connected users and maintenance. Qualified reviewers decide whether inspection or consent must be renewed. Record new versions and keep previous values; a contractor upload cannot silently replace an accepted as-built drawing.</p>
+<p>For a missing asset, record the observation, search/verification boundary and discrepancy; do not declare theft or write-off without investigation and authority. For duplicate identifiers, preserve both source records, quarantine aggregate counting and resolve through independently evidenced identity. For expired certification, keep the asset record but hold the relevant use pending competent assessment. For a title dispute, refer to counsel and the land policy; no register edit resolves the dispute.</p>
+<p>A data breach triggers restricted access and privacy/legal response, preserving audit evidence and necessary safe operator access. Record correction requests and independent review. Retention periods, public-disclosure rules and cross-border data permission are UNSET until locally reviewed; no indefinite blanket retention is imposed.</p>
+<h3 id="measures-and-validation">Measures and validation</h3>
+<p>Report assets awaiting physical verification, rights review, acceptance, funding evidence and operator acknowledgement separately. Calculate completeness as records satisfying the specified evidence requirement divided by the full defined in-scope register population, showing exclusions and unknowns. Serviceability uses technical evidence, not metadata completeness. Monetary totals require common currency/basis or explicit sourced conversion and exact decimal SQL/Python. No totals are calculated here.</p>
+<p>Independent validation follows an asset from approved project through inspection, operator and finance records, then independently samples physical records back into the register to detect omissions. Test duplicate names, component replacements, partial acceptance and a shared utility to prevent double counting. A document link resolving is not proof its certificate is valid; issuer, scope and applicability still require review.</p>
+<h2 id="dependencies">DEPENDENCIES</h2>
+<p><a href="PROJECT_STANDARD.html">PROJECT_STANDARD.md</a> supplies accepted configuration and inspections. <a href="LIFECYCLE_FUNDING.html">LIFECYCLE_FUNDING.md</a> supplies obligations and finance references. <a href="../14_Housing/LAND_AND_TITLE_POLICY.html">LAND_AND_TITLE_POLICY.md</a> supplies rights evidence. Actual register platform, appointees, source permissions and records are UNSET here.</p>
+<h2 id="references">REFERENCES</h2>
+<ul><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>: INTERNAL Article 3, CUR, ACC, REP, HOUS-02/05/07 and DOC requirements.</p>
+</li>
+<li><p><a href="SCOPE.html">SCOPE.md</a>, <a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a>: INTERNAL asset and lifecycle remit.</p>
+</li>
+<li><p><a href="../12_Economic_Development/LOCAL_PROCUREMENT_POLICY.html">Local procurement policy</a>: INTERNAL proposed accepted-quantity and invoice reconciliation boundary.</p>
+</li>
+</ul>
+<h2 id="approvals">APPROVALS</h2>
+<p>Asset Custodian, Infrastructure Director, qualified technical reviewer, counsel, Finance reviewer and Audit Branch must review before Programme Owner adoption. All reviews and adoption are PENDING; appointments, decisions and dates are UNSET. No asset is certified, valued or transferred by approval of this document.</p>
+<h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>0.1.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Proposed multi-state asset evidence and reconciliation standard</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<p><a href="../14_Housing/HABITABILITY_STANDARD.html">HABITABILITY_STANDARD.md</a> consumes residential certificates and restrictions. <a href="../17_Climate/ENVIRONMENTAL_COMPLIANCE.html">ENVIRONMENTAL_COMPLIANCE.md</a> tracks operating conditions. <a href="../35_Dashboards/README.html">Dashboards</a> may receive approved aggregates, not sensitive asset evidence.</p>
+<h2 id="appendix-a---asset-change-form">APPENDIX A - ASSET CHANGE FORM</h2>
+<p>Capture change ID; asset/component IDs; previous value/source; proposed value/source; reason; physical/legal/technical/finance effects; duplicate and relationship checks; author; reviewer; authority; timestamp/time zone; resulting statuses; operator notice/acknowledgement; unresolved discrepancies; retention/legal hold; next review. A blank source blocks the asserted change, not preservation of the reported concern.</p>
+</main><footer>Source SHA-256: 73e8c0140a9d026eda0926d766e9a628a891e38edabdf9d68e0e9b585e4095d8<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

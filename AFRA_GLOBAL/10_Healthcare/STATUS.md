@@ -20,7 +20,7 @@
 |---|---|
 | Phase | Authoring in progress |
 | Governance files | Generated and current |
-| Substantive deliverables | 1 of 6 drafted |
+| Substantive deliverables | 6 of 6 drafted |
 | Charter compliance | Compliant — no contradictions |
 | Blockers | Programme-wide gaps E1–E6 open |
 
@@ -28,16 +28,16 @@
 
 | Deliverable | Status | Evidence classification |
 |---|---|---|
-| `HEALTHCARE_STRATEGY.md` | Not started | — |
-| `SERVICE_MODEL.md` | Not started | — |
-| `PROVIDER_STANDARD.md` | Not started | — |
-| `CLINICAL_GOVERNANCE.md` | Not started | — |
-| `HEALTH_DATA_POLICY.md` | Not started | — |
+| [`HEALTHCARE_STRATEGY.md`](HEALTHCARE_STRATEGY.md) | Drafted — pending approval | Mixed — see document |
+| [`SERVICE_MODEL.md`](SERVICE_MODEL.md) | Drafted — pending approval | Mixed — see document |
+| [`PROVIDER_STANDARD.md`](PROVIDER_STANDARD.md) | Drafted — pending approval | Mixed — see document |
+| [`CLINICAL_GOVERNANCE.md`](CLINICAL_GOVERNANCE.md) | Drafted — pending approval | Mixed — see document |
+| [`HEALTH_DATA_POLICY.md`](HEALTH_DATA_POLICY.md) | Drafted — pending approval | Mixed — see document |
 | [`OUTCOME_FRAMEWORK.md`](OUTCOME_FRAMEWORK.md) | Drafted — pending approval | Mixed — see document |
 
 ## What is true right now
 
-1 of 6 deliverables are drafted. Every one is an **unapproved draft**, and
+6 of 6 deliverables are drafted. Every one is an **unapproved draft**, and
 none has been legally reviewed. They may be read and reviewed internally. None
 should be published externally or relied upon as a settled programme position
 until approved.

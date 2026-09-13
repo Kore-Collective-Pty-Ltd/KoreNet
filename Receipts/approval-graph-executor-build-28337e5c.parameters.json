@@ -1,0 +1,13 @@
+{
+  "sourceSha": "28337e5cc78484a1adc72f83a4423d8c8b36b2e4",
+  "execute": true,
+  "timeoutSeconds": 7200,
+  "executionIntentObject": {
+    "runbookId": "RB-GLOBALPIPELINES-IMAGE-BUILD-001",
+    "requestedAction": "BUILD_GLOBALPIPELINES_AND_RUNBOOK_EXECUTOR_IMAGES",
+    "reason": "Build merged approval Graph federation repair from PR 7301 for subsequent governed deployment review.",
+    "reviewReference": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/7301#issuecomment-5649126881",
+    "movesMoney": false,
+    "deploymentPerformed": false
+  }
+}

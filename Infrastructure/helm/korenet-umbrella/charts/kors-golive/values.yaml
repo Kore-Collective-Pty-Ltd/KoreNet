@@ -216,15 +216,18 @@ env:
     value: "http://korenet-korenet-api:8080/api/v1/gateway/core-banking/FISERV"
   - name: CoreBanking__Fiserv__UpstreamGatewayUrl
     value: "https://fiserv.internal:8443"
-  # ── MessagingRail adapter gateway URLs (OBAPI gateway on KoreNet API) ──
+  # ── MessagingRail adapter gateway URLs ──
+  # The OBAPI messaging-rail gateway is served by kors-golive, which references
+  # MessagingRail.Adapters.Module. korenet-korenet-api does NOT — its running build
+  # registers 7901 routes and zero under messaging-rail, so these previously 404'd.
   - name: MessagingRails__ACH__GatewayUrl
-    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/ACH"
+    value: "http://kors-golive:8080/api/v1/gateway/messaging-rail/ACH"
   - name: MessagingRails__CardSettlement__GatewayUrl
-    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/CARD_SETTLEMENT"
+    value: "http://kors-golive:8080/api/v1/gateway/messaging-rail/CARD_SETTLEMENT"
   - name: MessagingRails__FIX__GatewayUrl
-    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/FIX"
+    value: "http://kors-golive:8080/api/v1/gateway/messaging-rail/FIX"
   - name: MessagingRails__FpML__GatewayUrl
-    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/FPML"
+    value: "http://kors-golive:8080/api/v1/gateway/messaging-rail/FPML"
   - name: MessagingRails__PASA__GatewayUrl
     value: "http://kors-golive.default.svc.cluster.local:8080/api/v1/gateway/messaging-rail/PASA"
   - name: MessagingRails__PASA__UpstreamGatewayUrl
@@ -236,13 +239,13 @@ env:
   - name: MessagingRails__InstitutionalRouting__RtgsConnectorBaseUrl
     value: "http://rtgs-connector.default.svc.cluster.local:8080"
   - name: ACH_GATEWAY_URL
-    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/ACH"
+    value: "http://kors-golive:8080/api/v1/gateway/messaging-rail/ACH"
   - name: FIX_GATEWAY_URL
-    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/FIX"
+    value: "http://kors-golive:8080/api/v1/gateway/messaging-rail/FIX"
   - name: FPML_GATEWAY_URL
-    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/FPML"
+    value: "http://kors-golive:8080/api/v1/gateway/messaging-rail/FPML"
   - name: CARD_SETTLEMENT_GATEWAY_URL
-    value: "http://korenet-korenet-api:8080/api/v1/gateway/messaging-rail/CARD_SETTLEMENT"
+    value: "http://kors-golive:8080/api/v1/gateway/messaging-rail/CARD_SETTLEMENT"
   - name: PASA_GATEWAY_URL
     value: "http://kors-golive.default.svc.cluster.local:8080/api/v1/gateway/messaging-rail/PASA"
   - name: RTGS_GATEWAY_URL

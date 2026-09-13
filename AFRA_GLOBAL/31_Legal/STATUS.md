@@ -20,7 +20,7 @@
 |---|---|
 | Phase | Authoring in progress |
 | Governance files | Generated and current |
-| Substantive deliverables | 1 of 6 drafted |
+| Substantive deliverables | 6 of 6 drafted |
 | Charter compliance | Compliant — no contradictions |
 | Blockers | Programme-wide gaps E1–E6 open |
 
@@ -28,16 +28,16 @@
 
 | Deliverable | Status | Evidence classification |
 |---|---|---|
-| `LEGAL_STRUCTURE.md` | Not started | — |
+| [`LEGAL_STRUCTURE.md`](LEGAL_STRUCTURE.md) | Drafted — pending approval | Mixed — see document |
 | [`ENTITY_REGISTER.md`](ENTITY_REGISTER.md) | Drafted — pending approval | Mixed — see document |
-| `CONTRACT_STANDARD.md` | Not started | — |
-| `IP_POLICY.md` | Not started | — |
-| `DISPUTE_MANAGEMENT.md` | Not started | — |
-| `LEGAL_OPINION_REGISTER.md` | Not started | — |
+| [`CONTRACT_STANDARD.md`](CONTRACT_STANDARD.md) | Drafted — pending approval | Mixed — see document |
+| [`IP_POLICY.md`](IP_POLICY.md) | Drafted — pending approval | Mixed — see document |
+| [`DISPUTE_MANAGEMENT.md`](DISPUTE_MANAGEMENT.md) | Drafted — pending approval | Mixed — see document |
+| [`LEGAL_OPINION_REGISTER.md`](LEGAL_OPINION_REGISTER.md) | Drafted — pending approval | Mixed — see document |
 
 ## What is true right now
 
-1 of 6 deliverables are drafted. Every one is an **unapproved draft**, and
+6 of 6 deliverables are drafted. Every one is an **unapproved draft**, and
 none has been legally reviewed. They may be read and reviewed internally. None
 should be published externally or relied upon as a settled programme position
 until approved.

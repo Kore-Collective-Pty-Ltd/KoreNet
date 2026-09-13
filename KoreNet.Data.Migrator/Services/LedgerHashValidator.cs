@@ -1,57 +1,57 @@
+using System.Data;
+using System.Globalization;
 using System.Security.Cryptography;
-using System.Text;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace KoreNet.Data.Migrator.Services;
 
-// Validates hash parity between public.* and ledger.* schemas within PostgreSQL (Azure PostgreSQL Flexible Server)
 public class LedgerHashValidator
 {
     private readonly string _pgCs;
     private readonly ILogger<LedgerHashValidator> _logger;
+    private readonly LedgerTableDef[] _tables;
 
-    // Each entry: (SourceSchema.Table, TargetSchema.Table, OrderByColumn)
-    private static readonly List<LedgerTableDef> LedgerTableDefs = new()
-    {
-        new("public.transactions",      "ledger.transactions",       "id", true),
-        new("public.transaction_lines", "ledger.transaction_lines",  "id", true),
-        new("public.ledger_entries",    "ledger.ledger_entries",     "id", true),
-        new("public.ledgers",           "ledger.ledgers",            "id", true),
-    };
-
-    public LedgerHashValidator(string pgCs, ILogger<LedgerHashValidator> logger)
+    public LedgerHashValidator(string pgCs, ILogger<LedgerHashValidator> logger, IEnumerable<LedgerTableDef>? tables = null)
     {
         _pgCs = pgCs;
         _logger = logger;
+        _tables = tables?.ToArray() ?? [];
     }
 
     public async Task<HashValidationResult> ValidateAsync(CancellationToken ct = default)
     {
         var result = new HashValidationResult { AllPassed = true };
-
-        foreach (var tableDef in LedgerTableDefs)
+        try
         {
-            try
+            ct.ThrowIfCancellationRequested();
+            ValidateMappings(_tables);
+            await using var conn = new NpgsqlConnection(_pgCs);
+            await conn.OpenAsync(ct);
+            await using var transaction = await conn.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
+            await using var readOnly = new NpgsqlCommand("SET TRANSACTION READ ONLY", conn, transaction);
+            await readOnly.ExecuteNonQueryAsync(ct);
+
+            foreach (var tableDef in _tables)
             {
-                if (!await PgTableExistsAsync(tableDef.SourceName, ct))
+                if (!await PgTableExistsAsync(conn, transaction, tableDef.SourceName, ct)
+                    || !await PgTableExistsAsync(conn, transaction, tableDef.TargetName, ct))
                 {
-                    _logger.LogInformation("Skipping source table (not found): {Table}", tableDef.SourceName);
+                    result.AllPassed = false;
+                    result.Errors.Add($"Required comparison table missing: {tableDef.SourceName} or {tableDef.TargetName}");
+                    _logger.LogError("Required ledger comparison table missing: {Source} or {Target}",
+                        tableDef.SourceName, tableDef.TargetName);
                     continue;
                 }
 
-                if (!await PgTableExistsAsync(tableDef.TargetName, ct))
-                {
-                    _logger.LogInformation("Skipping target table (not found): {Table}", tableDef.TargetName);
-                    continue;
-                }
-
-                var tableHash = await ValidateTableAsync(tableDef, ct);
+                var tableHash = await ValidateTableAsync(conn, transaction, tableDef, ct);
                 result.TableHashes.Add(tableHash);
 
                 if (!tableHash.Match)
                 {
                     result.AllPassed = false;
+                    result.Errors.Add($"Column metadata or data mismatch: {tableDef.SourceName} vs {tableDef.TargetName}");
                     _logger.LogError("HASH MISMATCH: {Source} vs {Target}: source={SourceHash}, target={TargetHash}",
                         tableDef.SourceName, tableDef.TargetName, tableHash.SqlServerHash, tableHash.PostgresHash);
                 }
@@ -61,11 +61,20 @@ public class LedgerHashValidator
                         tableDef.SourceName, tableDef.TargetName, tableHash.SqlServerHash[..16], tableHash.RowCount);
                 }
             }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Could not validate ledger table {Source}", tableDef.SourceName);
-            }
+            await transaction.RollbackAsync(ct);
         }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            result.AllPassed = false;
+            result.Errors.Add($"Comparison could not be completed ({ex.GetType().Name}); review diagnostic logs.");
+            _logger.LogError(ex, "Ledger verification failed; data parity has not been established");
+        }
+
+        result.AllPassed &= _tables.Length > 0 && result.TableHashes.Count == _tables.Length;
 
         _logger.LogInformation("Ledger hash validation: {Status} ({Count} tables checked)",
             result.AllPassed ? "ALL PASSED" : "FAILED", result.TableHashes.Count);
@@ -73,90 +82,193 @@ public class LedgerHashValidator
         return result;
     }
 
-    private async Task<TableHashResult> ValidateTableAsync(LedgerTableDef tableDef, CancellationToken ct)
+    private async Task<TableHashResult> ValidateTableAsync(NpgsqlConnection conn, NpgsqlTransaction transaction, LedgerTableDef tableDef, CancellationToken ct)
     {
-        var sourceHash = await ComputePostgresHashAsync(tableDef.SourceName, tableDef.OrderByColumn, ct);
-        var targetHash = await ComputePostgresHashAsync(tableDef.TargetName, tableDef.OrderByColumn, ct);
+        var sourceHash = await ComputePostgresHashAsync(conn, transaction, tableDef.SourceName, tableDef.OrderByColumn, ct);
+        var targetHash = await ComputePostgresHashAsync(conn, transaction, tableDef.TargetName, tableDef.OrderByColumn, ct);
 
         return new TableHashResult
         {
             TableName = tableDef.SourceName,
             SqlServerHash = sourceHash.Hash,   // reused field: source schema hash
             PostgresHash = targetHash.Hash,    // reused field: target schema hash
-            Match = sourceHash.Hash == targetHash.Hash,
+            Match = sourceHash.Hash == targetHash.Hash && sourceHash.RowCount == targetHash.RowCount,
             RowCount = sourceHash.RowCount
         };
     }
 
-    private async Task<(string Hash, long RowCount)> ComputePostgresHashAsync(string tableName, string orderByColumn, CancellationToken ct)
+    private async Task<(string Hash, long RowCount)> ComputePostgresHashAsync(NpgsqlConnection conn, NpgsqlTransaction transaction, string tableName, string orderByColumn, CancellationToken ct)
     {
-        await using var conn = new NpgsqlConnection(_pgCs);
-        await conn.OpenAsync(ct);
-
-        var countSql = $"SELECT COUNT(*) FROM {tableName}";
-        await using var countCmd = new NpgsqlCommand(countSql, conn);
-        var rowCount = Convert.ToInt64(await countCmd.ExecuteScalarAsync(ct));
-
-        if (rowCount == 0)
-            return (HashHelper.Sha256("EMPTY"), 0);
-
-        var selectSql = $"SELECT * FROM {tableName} ORDER BY \"{orderByColumn}\"";
-        await using var cmd = new NpgsqlCommand(selectSql, conn);
+        var structure = await ReadStructureAsync(conn, transaction, tableName, ct);
+        using var identifiers = new NpgsqlCommandBuilder();
+        var qualifiedTable = string.Join(".", tableName.Split('.').Select(identifiers.QuoteIdentifier));
+        var keyColumn = identifiers.QuoteIdentifier(orderByColumn);
+        await using var keyCheck = new NpgsqlCommand(
+            $"SELECT EXISTS (SELECT 1 FROM {qualifiedTable} GROUP BY {keyColumn} HAVING COUNT(*) > 1 OR {keyColumn} IS NULL)",
+            conn, transaction);
+        if (await keyCheck.ExecuteScalarAsync(ct) is true)
+            throw new InvalidOperationException($"Comparison key is not unique and non-null: {tableName}");
+        var selectSql = $"SELECT * FROM {qualifiedTable} ORDER BY {keyColumn}";
+        await using var cmd = new NpgsqlCommand(selectSql, conn, transaction);
         cmd.CommandTimeout = 600;
         await using var reader = await cmd.ExecuteReaderAsync(ct);
 
         using var hash = HashHelper.CreateIncrementalSha256();
+        hash.AppendData(JsonSerializer.SerializeToUtf8Bytes(structure));
+        var columns = reader.GetColumnSchema().Select(column => new
+        {
+            column.ColumnName,
+            column.DataTypeName,
+            column.NumericPrecision,
+            column.NumericScale,
+            column.AllowDBNull,
+            column.ColumnSize
+        }).ToArray();
+        hash.AppendData(JsonSerializer.SerializeToUtf8Bytes(columns));
         long count = 0;
 
         while (await reader.ReadAsync(ct))
         {
-            var rowData = new StringBuilder();
-            for (int i = 0; i < reader.FieldCount; i++)
+            var values = new object?[reader.FieldCount];
+            for (int column = 0; column < reader.FieldCount; column++)
             {
-                if (!reader.IsDBNull(i))
-                    rowData.Append(NormalizeValue(reader.GetValue(i)));
-                rowData.Append('|');
+                values[column] = reader.IsDBNull(column) ? null : reader.GetValue(column);
             }
-            hash.AppendData(Encoding.UTF8.GetBytes(rowData.ToString()));
+            AppendRow(hash, values);
             count++;
         }
 
         return (HashHelper.FinalizeHash(hash), count);
     }
 
-    private static string NormalizeValue(object value)
+    private static async Task<string> ReadStructureAsync(NpgsqlConnection conn, NpgsqlTransaction transaction, string tableName, CancellationToken ct)
+    {
+        var parts = tableName.Split('.');
+        await using var command = new NpgsqlCommand("""
+            SELECT jsonb_build_object(
+                'columns', COALESCE((
+                    SELECT jsonb_agg(jsonb_build_object(
+                        'name', a.attname,
+                        'type', format_type(a.atttypid, a.atttypmod),
+                        'not_null', a.attnotnull,
+                        'identity', a.attidentity,
+                        'generated', a.attgenerated,
+                        'collation', a.attcollation::regcollation::text,
+                        'default', pg_get_expr(d.adbin, d.adrelid)
+                    ) ORDER BY a.attnum)
+                    FROM pg_attribute a
+                    LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
+                    WHERE a.attrelid = t.oid AND a.attnum > 0 AND NOT a.attisdropped
+                ), '[]'::jsonb),
+                'constraints', COALESCE((
+                    SELECT jsonb_agg(definition ORDER BY definition::text)
+                    FROM (
+                        SELECT jsonb_build_object(
+                            'type', c.contype,
+                            'definition', pg_get_constraintdef(c.oid),
+                            'validated', c.convalidated,
+                            'deferrable', c.condeferrable,
+                            'deferred', c.condeferred
+                        ) AS definition
+                        FROM pg_constraint c WHERE c.conrelid = t.oid
+                    ) constraints
+                ), '[]'::jsonb),
+                'indexes', COALESCE((
+                    SELECT jsonb_agg(definition ORDER BY definition::text)
+                    FROM (
+                        SELECT jsonb_build_object(
+                            'method', am.amname,
+                            'unique', i.indisunique,
+                            'primary', i.indisprimary,
+                            'exclusion', i.indisexclusion,
+                            'valid', i.indisvalid,
+                            'ready', i.indisready,
+                            'immediate', i.indimmediate,
+                            'nulls_not_distinct', i.indnullsnotdistinct,
+                            'key_count', i.indnkeyatts,
+                            'options', i.indoption::text,
+                            'operator_classes', i.indclass::text,
+                            'collations', i.indcollation::text,
+                            'predicate', pg_get_expr(i.indpred, i.indrelid),
+                            'columns', (SELECT jsonb_agg(pg_get_indexdef(i.indexrelid, position, true) ORDER BY position)
+                                        FROM generate_series(1, i.indnatts) position)
+                        ) AS definition
+                        FROM pg_index i
+                        JOIN pg_class index_table ON index_table.oid = i.indexrelid
+                        JOIN pg_am am ON am.oid = index_table.relam
+                        WHERE i.indrelid = t.oid
+                    ) indexes
+                ), '[]'::jsonb)
+            )::text
+            FROM pg_class t JOIN pg_namespace n ON n.oid = t.relnamespace
+            WHERE n.nspname = @schema AND t.relname = @table AND t.relkind IN ('r', 'p')
+            """, conn, transaction);
+        command.Parameters.AddWithValue("schema", parts[0]);
+        command.Parameters.AddWithValue("table", parts[1]);
+        return await command.ExecuteScalarAsync(ct) as string
+            ?? throw new InvalidOperationException($"Table structure unavailable: {tableName}");
+    }
+
+    internal static void AppendRow(IncrementalHash hash, params object?[] values)
+    {
+        var normalized = values.Select(value => value is null or DBNull ? null : NormalizeValue(value)).ToArray();
+        hash.AppendData(JsonSerializer.SerializeToUtf8Bytes(normalized));
+    }
+
+    internal static string NormalizeValue(object value)
     {
         return value switch
         {
-            DateTime dt => dt.ToUniversalTime().ToString("O"),
-            DateTimeOffset dto => dto.UtcDateTime.ToString("O"),
-            decimal d => d.ToString("F4"),
-            double dbl => dbl.ToString("F4"),
-            float f => f.ToString("F4"),
-            Guid g => g.ToString("D").ToLower(),
-            bool b => b ? "true" : "false",
+            DateTime timestamp when timestamp.Kind == DateTimeKind.Local =>
+                throw new InvalidOperationException("Local timestamps require an explicit migration timezone mapping"),
+            DateTime timestamp => timestamp.ToString("O", CultureInfo.InvariantCulture),
+            DateTimeOffset timestamp => timestamp.UtcDateTime.ToString("O", CultureInfo.InvariantCulture),
+            decimal amount => amount.ToString("G29", CultureInfo.InvariantCulture),
+            double number => number.ToString("R", CultureInfo.InvariantCulture),
+            float number => number.ToString("R", CultureInfo.InvariantCulture),
+            Guid identifier => identifier.ToString("D"),
+            bool flag => flag ? "true" : "false",
             byte[] bytes => Convert.ToHexStringLower(bytes),
-            _ => value.ToString() ?? ""
+            string text => text,
+            IFormattable formatted => formatted.ToString(null, CultureInfo.InvariantCulture),
+            _ => throw new NotSupportedException($"No lossless migration encoding for {value.GetType().FullName}")
         };
     }
 
-    private async Task<bool> PgTableExistsAsync(string tableName, CancellationToken ct)
+    private async Task<bool> PgTableExistsAsync(NpgsqlConnection conn, NpgsqlTransaction transaction, string tableName, CancellationToken ct)
     {
         var parts = tableName.Split('.');
-        await using var conn = new NpgsqlConnection(_pgCs);
-        await conn.OpenAsync(ct);
         await using var cmd = new NpgsqlCommand(
             "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = @schema AND table_name = @table",
-            conn);
+            conn, transaction);
         cmd.Parameters.AddWithValue("schema", parts[0]);
         cmd.Parameters.AddWithValue("table", parts[1]);
         return Convert.ToInt32(await cmd.ExecuteScalarAsync(ct)) > 0;
     }
 
-    private static string ToSnakeCase(string name)
+    internal static void ValidateMappings(IReadOnlyList<LedgerTableDef> tables)
     {
-        return System.Text.RegularExpressions.Regex.Replace(name, "([a-z0-9])([A-Z])", "$1_$2").ToLower();
+        if (tables.Count == 0)
+            throw new InvalidOperationException("MIGRATION_TABLE_MAPPING_REQUIRED: Supply reviewed source and target table mappings; table names are never inferred.");
+        var sources = new HashSet<string>(StringComparer.Ordinal);
+        var targets = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var table in tables)
+        {
+            if (table is null || string.IsNullOrWhiteSpace(table.SourceName)
+                || string.IsNullOrWhiteSpace(table.TargetName)
+                || string.IsNullOrWhiteSpace(table.OrderByColumn)
+                || table.OrderByColumn.Contains('\0')
+                || !ValidTableName(table.SourceName) || !ValidTableName(table.TargetName))
+                throw new InvalidOperationException("MIGRATION_TABLE_MAPPING_INVALID: Schema-qualified tables and a comparison key are required.");
+            if (table.SourceName == table.TargetName || !sources.Add(table.SourceName) || !targets.Add(table.TargetName))
+                throw new InvalidOperationException("MIGRATION_TABLE_MAPPING_INVALID: Self-comparisons and duplicate source or target mappings are not evidence of migration.");
+        }
     }
+
+    private static bool ValidTableName(string name) =>
+        name.Split('.') is [var schema, var table]
+        && !string.IsNullOrWhiteSpace(schema) && !string.IsNullOrWhiteSpace(table)
+        && !name.Contains('\0');
 }
 
-internal record LedgerTableDef(string SourceName, string TargetName, string OrderByColumn, bool RequireFullHash);
+public record LedgerTableDef(string SourceName, string TargetName, string OrderByColumn);

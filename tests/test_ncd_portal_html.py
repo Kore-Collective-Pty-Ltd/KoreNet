@@ -26,6 +26,34 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 NCD_PORTAL_DIR = os.path.join(REPO_ROOT, "services", "ncd-portal")
 
 
+def test_korenation_brand_assets_are_served_and_packaged():
+    from flask import Flask, jsonify, send_file
+    from pathlib import Path
+
+    source = Path(NCD_PORTAL_DIR, "app.py").read_text(encoding="utf-8-sig")
+    tree = ast.parse(source)
+    function = next(item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name == "portal_branding_asset")
+    function.decorator_list = []
+    namespace = {"os": os, "_PORTAL_DIR": NCD_PORTAL_DIR, "_REPO_ROOT": REPO_ROOT,
+                 "send_file": send_file, "jsonify": jsonify}
+    exec(compile(ast.Module(body=[function], type_ignores=[]), "branding-route", "exec"), namespace)
+    application = Flask("branding-test")
+    application.add_url_rule("/static/branding/<filename>", view_func=namespace["portal_branding_asset"])
+    client = application.test_client()
+    dockerfile = Path(NCD_PORTAL_DIR, "Dockerfile").read_text()
+    for filename in ("korenation_crest.png", "korenation_seal.png", "korelation_logo.png"):
+        response = client.get("/static/branding/" + filename)
+        assert response.status_code == 200
+        assert response.mimetype == "image/png"
+        assert response.data == Path(REPO_ROOT, "assets", "branding", filename).read_bytes()
+        assert "assets/branding/" + filename in dockerfile
+        assert '/static/branding/' + filename in source
+    assert client.get("/static/branding/app.py").status_code == 404
+    assert client.get("/static/branding/..%2Fapp.py").status_code == 404
+    namespace["_PORTAL_DIR"] = namespace["_REPO_ROOT"] = "missing-branding-test-root"
+    assert client.get("/static/branding/korelation_logo.png").status_code == 404
+
+
 def test_ncd_sidecar_binds_its_own_readiness_port():
     import yaml
 
@@ -83,6 +111,13 @@ assert.doesNotMatch(ncdSaveError({missing:[],validationResults:{fundsEvidenceLin
     }
     const valid = await ncdSaveResponse({ok:true,status:200,headers:{get:()=>null},json:async()=>({success:true})});
     assert.equal(valid.success,true);
+    const warnings = [];
+    globalThis.alert = message => warnings.push(message);
+    const saved = await ncdSaveResponse({ok:true,status:200,headers:{get:()=> 'NCD-WARNING'},json:async()=>({success:true,warnings:[null,{}, {message:'Audit recording failed; do not resubmit.'}]})});
+    assert.equal(saved.success,true);
+    assert.equal(warnings.length,1);
+    assert.match(warnings[0], /do not resubmit/);
+    assert.match(warnings[0], /NCD-WARNING/);
     const failure = await ncdSaveResponse({ok:false,status:409,headers:{get:()=> 'NCD-TEST'},json:async()=>({success:true})});
     assert.equal(failure.success,false);
 })().catch(error => {process.stderr.write(String(error));process.exitCode=1;});
@@ -154,14 +189,14 @@ def test_mapping_ui_actions_are_version_bound(filename):
         literals = [item.value for item in ast.walk(ast.parse(source)) if isinstance(item, ast.Constant) and isinstance(item.value, str)]
         source = next(value for value in literals if "function renderEvidenceMapping" in value)
     helpers = []
-    for name in ("renderEvidenceMapping", "submitEvidenceMapping"):
+    for name in ("renderEvidenceMapping", "loadEvidenceMapping", "submitEvidenceMapping"):
         match = re.search(r"(?:async )?function " + name + r"\([^)]*\) \{.*?\n\}", source, re.S)
         assert match
         helpers.append(match.group(0))
     scenario = """
 const assert = require('node:assert/strict');
-const _editingNcdId = 'NCD-1';
-const _editingInstrument = {evidence_mapping:{version:3,status:'PENDING_REVIEW',connector_id:'BANK',provider_transaction_id:'TX-1',settlement_id:'SET-1'}};
+let _editingNcdId = 'NCD-1';
+let _editingInstrument = {evidence_mapping:{version:3,status:'PENDING_REVIEW',connector_id:'BANK',provider_transaction_id:'TX-1',settlement_id:'SET-1'}};
 const inputs = {'edit-connector_id':{value:'BANK'},'edit-provider_transaction_id':{value:'TX-1'},'edit-settlement_id':{value:'SET-1'}};
 const panel = {querySelectorAll:()=>[],innerHTML:''};
 const document = {getElementById:id=>id==='edit-evidence-mapping'?panel:inputs[id]};
@@ -173,10 +208,17 @@ const loadRegistry = ()=>{};
 const ncdSaveResponse = async response=>response;
 const ncdSaveError = value=>value.message;
 const calls = [];
-const fetch = async (url,options)=>{calls.push(JSON.parse(options.body));return {success:true,mapping:{..._editingInstrument.evidence_mapping,status:'APPROVED',version:4}};};
+let fetch = async (url,options)=>{calls.push(JSON.parse(options.body));return {success:true,mapping:{..._editingInstrument.evidence_mapping,status:'APPROVED',version:4}};};
 (async()=>{
 assert.match(renderEvidenceMapping(_editingInstrument), /UNVERIFIED/);
 assert.match(renderEvidenceMapping(_editingInstrument), /Approve Mapping/);
+_editingInstrument.evidence_mapping.verification_status = 'VERIFIED';
+_editingInstrument.evidence_assessment = {mappingVersion:3,reviewReadyForVerification:false,blockingChecks:['<untrusted>']};
+assert.match(renderEvidenceMapping(_editingInstrument), /Provider: UNVERIFIED/);
+assert.match(renderEvidenceMapping(_editingInstrument), /Registry readiness: NOT DETERMINED/);
+assert.match(renderEvidenceMapping(_editingInstrument), /&lt;untrusted>/);
+_editingInstrument.evidence_assessment.mappingVersion = 2;
+assert.doesNotMatch(renderEvidenceMapping(_editingInstrument), /Review checks:/);
 await submitEvidenceMapping('approve');
 assert.deepEqual(calls[0],{action:'approve',expected_version:3});
 inputs['edit-connector_id'].value='OTHER';
@@ -186,6 +228,33 @@ await submitEvidenceMapping('propose');
 assert.equal(calls[1].connector_id,'OTHER');
 assert.equal(calls[1].expected_version,4);
 assert(!('verification_status' in calls[1]));
+fetch = async (url, options)=>{
+    assert.equal(url, '/api/instruments/NCD-1/evidence-mapping');
+    assert.equal(options.cache, 'no-store');
+    return {success:true,mapping:{version:5,status:'PENDING_REVIEW'},assessment:{mappingVersion:5,reviewReadyForVerification:false,blockingChecks:['mappingApproved']}};
+};
+await loadEvidenceMapping();
+assert.equal(_editingInstrument.evidence_mapping.version, 5);
+assert.match(panel.innerHTML, /mappingApproved/);
+fetch = async ()=>{throw new Error('unavailable');};
+await loadEvidenceMapping();
+assert.match(panel.textContent, /Evidence assessment unavailable/);
+assert.equal(_editingInstrument.evidence_assessment, undefined);
+let complete;
+fetch = ()=>new Promise(resolve=>{complete=resolve;});
+const loading = loadEvidenceMapping();
+const otherInstrument = {evidence_mapping:{version:8,status:'PENDING_REVIEW'}};
+_editingInstrument = otherInstrument;
+_editingNcdId = 'NCD-2';
+complete({success:true,mapping:{version:6},assessment:{mappingVersion:6}});
+await loading;
+assert.equal(otherInstrument.evidence_mapping.version, 8);
+const posting = submitEvidenceMapping('propose');
+_editingInstrument = {evidence_mapping:{version:20}};
+_editingNcdId = 'NCD-3';
+complete({success:true,mapping:{version:9},assessment:{mappingVersion:9}});
+await posting;
+assert.equal(_editingInstrument.evidence_mapping.version, 20);
 })().catch(error=>{process.stderr.write(String(error));process.exitCode=1;});
 """
     node = shutil.which("node")

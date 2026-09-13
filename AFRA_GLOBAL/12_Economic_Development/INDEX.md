@@ -34,12 +34,12 @@
 
 | Document | Status | Classification | Approved |
 |---|---|---|---|
-| `ECONOMIC_DEVELOPMENT_STRATEGY.md` | Not started | — | — |
-| `ENTERPRISE_PROGRAMME.md` | Not started | — | — |
-| `EMPLOYMENT_PATHWAYS.md` | Not started | — | — |
-| `LOCAL_PROCUREMENT_POLICY.md` | Not started | — | — |
-| `UBI_IMPLEMENTATION.md` | Not started | — | — |
-| `VALUE_CHAIN_ANALYSIS.md` | Not started | — | — |
+| [`ECONOMIC_DEVELOPMENT_STRATEGY.md`](ECONOMIC_DEVELOPMENT_STRATEGY.md) | Drafted — pending approval | Mixed — see document | — |
+| [`ENTERPRISE_PROGRAMME.md`](ENTERPRISE_PROGRAMME.md) | Drafted — pending approval | Mixed — see document | — |
+| [`EMPLOYMENT_PATHWAYS.md`](EMPLOYMENT_PATHWAYS.md) | Drafted — pending approval | Mixed — see document | — |
+| [`LOCAL_PROCUREMENT_POLICY.md`](LOCAL_PROCUREMENT_POLICY.md) | Drafted — pending approval | Mixed — see document | — |
+| [`UBI_IMPLEMENTATION.md`](UBI_IMPLEMENTATION.md) | Drafted — pending approval | Mixed — see document | — |
+| [`VALUE_CHAIN_ANALYSIS.md`](VALUE_CHAIN_ANALYSIS.md) | Drafted — pending approval | Mixed — see document | — |
 
 ## Index rules
 

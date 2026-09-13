@@ -19,7 +19,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/credit-facilities")]
-    [AllowAnonymous]
+    [Authorize]
     public partial class CreditFacilitiesController : ControllerBase
     {
         private const string IdempotencyCacheScope = "credit-facility:idempotency";
@@ -105,7 +105,8 @@ namespace KoreNet.API.Controllers
 
                 if (!isValidSignature)
                 {
-                    _logger.LogWarning("LICK signature validation failed for operation {OperationKoreId}, proceeding with internal operation bypass", operationKoreId);
+                    _logger.LogWarning("LICK signature validation failed for operation {OperationKoreId}", operationKoreId);
+                    return Unauthorized(new { success = false, error = "Invalid LICK signature" });
                 }
 
                 if (!string.IsNullOrEmpty(idempotencyKey))
@@ -584,8 +585,4 @@ namespace KoreNet.API.Controllers
         public string VaultId { get; set; } = string.Empty;
         public bool UniversalLickAuthenticated { get; set; }
         public bool SovereignLickAuthenticated { get; set; }
-        public object? ActivationPayload { get; set; }
-        public DateTime InitiatedAt { get; set; }
-        public string? Error { get; set; }
-    }
-}
+        public object

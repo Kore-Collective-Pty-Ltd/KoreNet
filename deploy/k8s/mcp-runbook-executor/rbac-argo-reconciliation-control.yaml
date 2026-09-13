@@ -1,0 +1,37 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: runbook-argo-reconciliation-control
+  namespace: argocd
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [argocd-applicationset-controller]
+    verbs: [get, watch, patch]
+  - apiGroups: [apps]
+    resources: [statefulsets]
+    resourceNames: [argocd-application-controller]
+    verbs: [get, watch, patch]
+  - apiGroups: [argoproj.io]
+    resources: [applications, applicationsets]
+    verbs: [get, list]
+  - apiGroups: [autoscaling]
+    resources: [horizontalpodautoscalers]
+    verbs: [list]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: runbook-argo-reconciliation-control
+  namespace: argocd
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: runbook-argo-reconciliation-control
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot

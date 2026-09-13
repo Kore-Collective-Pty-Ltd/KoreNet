@@ -1,7 +1,7 @@
 runbookId: RB-FNB-KORE-COLLECTIVE-R25M-001
 version: "1.0.0"
 status: ACTIVE
-title: FNB Treasury to Kore Collective ZAR 25 Million Internal Transfer
+title: Standard Bank Treasury to Kore Collective ZAR 25 Million Internal Transfer
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-KORE-COLLECTIVE-R25M-001"
 contract:
@@ -14,8 +14,8 @@ contract:
   confirmationPhraseRequired: true
   failClosed: true
 scope:
-  sourceVaultId: FNB-ZAR-VAULT-TREASURY-627921
-  treasuryAccountId: "62792142095"
+  sourceVaultId: STANDBANK_ZAR_CORRIDOR
+  treasuryAccountId: "421058796"
   corporateAccountId: "63193789155"
   amount: "25000000.00"
   currency: ZAR
@@ -26,6 +26,29 @@ implementation:
   registrationStatus: ACTIVE
   implementationStatus: READY
   disableEnv: RUNBOOK_DISABLE_FNB_KORE_COLLECTIVE_R25M
+# Both legs are placed by an authorised human in FNB's channel and the outcome
+# is recorded here. KoreNet transmits nothing in this mode.
+manualSettlement:
+  permitted: true
+  transmitsBankInstruction: false
+  requiresDualApproval: true
+  recordEndpoint: /api/v1/fnb/iso20022/inbound/pacs002
+  requiredEvidence:
+    - FNB debit advice or statement line on the treasury account
+    - FNB credit advice or statement line on the corporate account
+    - FNB transfer reference for each leg
+  ledgerEffect:
+    reserveBeforeInstruction: true
+    commitOnCreditEvidence: true
+    releaseOnFailureEvidence: true
+  legs:
+    - leg: 1
+      evidenceRequired: true
+    - leg: 2
+      evidenceRequired: true
+      # Leg 2 must not be recorded until leg 1 credit evidence is present.
+      blockedUntilPriorLegConfirmed: true
+
 acceptance:
   - configured treasury and corporate account IDs match the approval-bound request before Leg 1
   - Leg 1 and Leg 2 each return a nonempty FNB transfer ID

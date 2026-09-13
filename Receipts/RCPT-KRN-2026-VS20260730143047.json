@@ -1,0 +1,78 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260730143047",
+  "kind": "verification-suite",
+  "correlationId": "46c48a46-8ac1-4bba-8930-92c5ffefb93e",
+  "startedUtc": "2026-07-30T12:30:47.0718914Z",
+  "finishedUtc": "2026-07-30T12:30:47.4181619Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": false,
+  "query": "EMP-001 Bryan Wayne Maiden initial payroll 2026-07",
+  "counts": {
+    "PROTECTED": 3
+  },
+  "results": [
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "payroll-readiness",
+      "tool": "Payroll Readiness",
+      "status": "PROTECTED",
+      "evidence": {
+        "note": "payroll policy/readiness API (authentication expected)",
+        "timeMs": 42.0,
+        "host": "crm.korenet.cloud",
+        "ingress": null,
+        "path": "/api/payroll/config",
+        "httpCode": 401
+      },
+      "correlationId": "46c48a46-8ac1-4bba-8930-92c5ffefb93e",
+      "atUtc": "2026-07-30T12:30:47.2458878Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "employee-record-checker",
+      "tool": "Employee Record Checker",
+      "status": "PROTECTED",
+      "evidence": {
+        "note": "employee record API (authentication expected)",
+        "timeMs": 38.0,
+        "host": "crm.korenet.cloud",
+        "ingress": null,
+        "path": "/api/payroll?status=ACTIVE&limit=1&page=1",
+        "httpCode": 401
+      },
+      "correlationId": "46c48a46-8ac1-4bba-8930-92c5ffefb93e",
+      "atUtc": "2026-07-30T12:30:47.3329498Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "benefits-link-checker",
+      "tool": "Benefits Link Checker",
+      "status": "PROTECTED",
+      "evidence": {
+        "note": "benefits summary API (authentication expected)",
+        "timeMs": 36.0,
+        "host": "crm.korenet.cloud",
+        "ingress": null,
+        "path": "/api/payroll/benefits/summary",
+        "httpCode": 401
+      },
+      "correlationId": "46c48a46-8ac1-4bba-8930-92c5ffefb93e",
+      "atUtc": "2026-07-30T12:30:47.4021418Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

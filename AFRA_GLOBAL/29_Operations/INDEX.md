@@ -34,12 +34,12 @@
 
 | Document | Status | Classification | Approved |
 |---|---|---|---|
-| `OPERATIONS_MANUAL.md` | Not started | — | — |
-| `SERVICE_LEVELS.md` | Not started | — | — |
-| `INCIDENT_MANAGEMENT.md` | Not started | — | — |
-| `WORKFORCE_POLICY.md` | Not started | — | — |
-| `BUSINESS_CONTINUITY.md` | Not started | — | — |
-| `SUPPLIER_MANAGEMENT.md` | Not started | — | — |
+| [`OPERATIONS_MANUAL.md`](OPERATIONS_MANUAL.md) | Drafted — pending approval | Mixed — see document | — |
+| [`SERVICE_LEVELS.md`](SERVICE_LEVELS.md) | Drafted — pending approval | Mixed — see document | — |
+| [`INCIDENT_MANAGEMENT.md`](INCIDENT_MANAGEMENT.md) | Drafted — pending approval | Mixed — see document | — |
+| [`WORKFORCE_POLICY.md`](WORKFORCE_POLICY.md) | Drafted — pending approval | Mixed — see document | — |
+| [`BUSINESS_CONTINUITY.md`](BUSINESS_CONTINUITY.md) | Drafted — pending approval | Mixed — see document | — |
+| [`SUPPLIER_MANAGEMENT.md`](SUPPLIER_MANAGEMENT.md) | Drafted — pending approval | Mixed — see document | — |
 
 ## Index rules
 

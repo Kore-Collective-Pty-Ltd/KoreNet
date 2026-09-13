@@ -34,15 +34,15 @@
 
 | Document | Status | Classification | Approved |
 |---|---|---|---|
-| `GLOBAL_LAUNCH_DECK.md` | Not started | — | — |
-| `INVESTOR_DECK.md` | Not started | — | — |
-| `GOVERNMENT_DECK.md` | Not started | — | — |
-| `HEALTHCARE_DECK.md` | Not started | — | — |
-| `EDUCATION_DECK.md` | Not started | — | — |
-| `ATLAS_DECK.md` | Not started | — | — |
-| `BRAND_DECK.md` | Not started | — | — |
-| `ENDOWMENT_DECK.md` | Not started | — | — |
-| `DECK_STANDARD.md` | Not started | — | — |
+| [`GLOBAL_LAUNCH_DECK.md`](GLOBAL_LAUNCH_DECK.md) | Drafted — pending approval | Mixed — see document | — |
+| [`INVESTOR_DECK.md`](INVESTOR_DECK.md) | Drafted — pending approval | Mixed — see document | — |
+| [`GOVERNMENT_DECK.md`](GOVERNMENT_DECK.md) | Drafted — pending approval | Mixed — see document | — |
+| [`HEALTHCARE_DECK.md`](HEALTHCARE_DECK.md) | Drafted — pending approval | Mixed — see document | — |
+| [`EDUCATION_DECK.md`](EDUCATION_DECK.md) | Drafted — pending approval | Mixed — see document | — |
+| [`ATLAS_DECK.md`](ATLAS_DECK.md) | Drafted — pending approval | Mixed — see document | — |
+| [`BRAND_DECK.md`](BRAND_DECK.md) | Drafted — pending approval | Mixed — see document | — |
+| [`ENDOWMENT_DECK.md`](ENDOWMENT_DECK.md) | Drafted — pending approval | Mixed — see document | — |
+| [`DECK_STANDARD.md`](DECK_STANDARD.md) | Drafted — pending approval | Mixed — see document | — |
 
 ## Index rules
 

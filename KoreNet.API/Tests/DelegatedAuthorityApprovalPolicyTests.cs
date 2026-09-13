@@ -6,6 +6,183 @@ namespace KoreNet.API.Tests;
 public sealed class DelegatedAuthorityApprovalPolicyTests
 {
     [Theory]
+    [InlineData(null, "checker@example.test")]
+    [InlineData("maker@example.test", null)]
+    [InlineData("", "checker@example.test")]
+    [InlineData("maker@example.test", "")]
+    [InlineData(" ", "checker@example.test")]
+    [InlineData("maker@example.test", "\t")]
+    [InlineData("maker@example.test", " maker@example.test")]
+    [InlineData("maker@example.test ", "maker@example.test")]
+    [InlineData("maker@example.test", "checker@example.test\n")]
+    public void EnsureMakerCheckerSeparation_RejectsMissingOrNoncanonicalIdentities(string? makerId, string? actorId)
+    {
+        Assert.Throws<UnauthorizedAccessException>(() =>
+            DelegatedAuthorityApprovalPolicy.EnsureMakerCheckerSeparation(makerId!, actorId!));
+    }
+
+    [Fact]
+    public void EnsureMakerCheckerSeparation_AcceptsDistinctCanonicalIdentities()
+    {
+        DelegatedAuthorityApprovalPolicy.EnsureMakerCheckerSeparation(
+            "maker@example.test", "checker@example.test");
+    }
+
+    private static readonly DateTimeOffset ValuationTime = new(2026, 9, 13, 12, 0, 0, TimeSpan.Zero);
+
+    private static GbpValuationQuote Quote(decimal rate = 0.5m) => new(
+        "tenant-test", "USD", "GBP", rate, ValuationTime.AddSeconds(-30),
+        ValuationTime.AddMinutes(1), "synthetic-quote", "offline-test-fixture");
+
+    [Theory]
+    [InlineData("400000000", 0)]
+    [InlineData("400000000.0000000002", 1)]
+    public void AssessQuotedGbpProposal_ValuesExactQuantityWithoutGrantingExecution(string quantity, int checkers)
+    {
+        var amount = decimal.Parse(quantity, System.Globalization.CultureInfo.InvariantCulture);
+        var quote = Quote();
+        var result = DelegatedAuthorityApprovalPolicy.AssessQuotedGbpProposal(
+            "tenant-test", "USD", amount, quote, ValuationTime, TimeSpan.FromMinutes(1));
+
+        Assert.Equal(amount * 0.5m, result.Approval.SuppliedGbpEquivalent);
+        Assert.Equal(checkers, result.Approval.RequiredAdditionalCheckerCount);
+        Assert.Equal(quote, result.Quote);
+        Assert.Equal(amount, result.Quantity);
+        Assert.Equal(ValuationTime, result.EvaluatedAt);
+        Assert.Equal(TimeSpan.FromMinutes(1), result.MaximumQuoteAge);
+        Assert.Equal("SUPPLIED_QUOTE_NOT_AUTHENTICATED", result.EvidenceStatus);
+        Assert.False(result.Approval.ValuationVerified);
+        Assert.False(result.Approval.CheckerIdentityVerified);
+        Assert.False(result.FinancialExecution);
+    }
+
+    [Theory]
+    [InlineData("tenant")]
+    [InlineData("asset")]
+    [InlineData("direction")]
+    [InlineData("zero-rate")]
+    [InlineData("negative-rate")]
+    [InlineData("future")]
+    [InlineData("stale")]
+    [InlineData("expired")]
+    [InlineData("interval")]
+    [InlineData("source")]
+    [InlineData("id")]
+    public void AssessQuotedGbpProposal_RejectsInvalidQuoteEvidence(string defect)
+    {
+        var quote = defect switch
+        {
+            "tenant" => Quote() with { TenantId = "other-tenant" },
+            "asset" => Quote() with { AssetId = "other-asset" },
+            "direction" => Quote() with { QuoteCurrency = "USD" },
+            "zero-rate" => Quote(0m),
+            "negative-rate" => Quote(-1m),
+            "future" => Quote() with { ObservedAt = ValuationTime.AddTicks(1) },
+            "stale" => Quote() with { ObservedAt = ValuationTime.AddMinutes(-1).AddTicks(-1) },
+            "expired" => Quote() with { ExpiresAt = ValuationTime },
+            "interval" => Quote() with { ExpiresAt = ValuationTime.AddMinutes(-2) },
+            "source" => Quote() with { Source = " " },
+            _ => Quote() with { QuoteId = "" }
+        };
+
+        Assert.ThrowsAny<ArgumentException>(() => DelegatedAuthorityApprovalPolicy.AssessQuotedGbpProposal(
+            "tenant-test", "USD", 10m, quote, ValuationTime, TimeSpan.FromMinutes(1)));
+    }
+
+    [Theory]
+    [InlineData("79228162514264337593543950335", "2")]
+    [InlineData("0.0000000000000000000000000001", "0.1")]
+    [InlineData("1.0000000000000000000000000001", "0.9")]
+    public void AssessQuotedGbpProposal_RejectsOverflowAndSilentDecimalRounding(string quantity, string rate)
+    {
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        Assert.Throws<OverflowException>(() => DelegatedAuthorityApprovalPolicy.AssessQuotedGbpProposal(
+            "tenant-test", "USD", decimal.Parse(quantity, culture), Quote(decimal.Parse(rate, culture)),
+            ValuationTime, TimeSpan.FromMinutes(1)));
+    }
+
+    [Fact]
+    public void AssessQuotedGbpProposal_AcceptsExactScaleReductionAndTimezoneEquivalentFreshness()
+    {
+        var quote = Quote(0.10m) with { ObservedAt = ValuationTime.AddMinutes(-1).ToOffset(TimeSpan.FromHours(2)) };
+        var result = DelegatedAuthorityApprovalPolicy.AssessQuotedGbpProposal(
+            "tenant-test", "USD", 10.00m, quote, ValuationTime, TimeSpan.FromMinutes(1));
+        Assert.Equal(1m, result.Approval.SuppliedGbpEquivalent);
+    }
+
+    [Fact]
+    public void AssessQuotedGbpProposal_GbpCannotUseNonUnitRate()
+    {
+        var quote = Quote() with { AssetId = "GBP" };
+        Assert.Throws<ArgumentException>(() => DelegatedAuthorityApprovalPolicy.AssessQuotedGbpProposal(
+            "tenant-test", "GBP", 10m, quote, ValuationTime, TimeSpan.FromMinutes(1)));
+        var result = DelegatedAuthorityApprovalPolicy.AssessQuotedGbpProposal(
+            "tenant-test", "GBP", 10m, quote with { GbpPerUnit = 1m }, ValuationTime, TimeSpan.FromMinutes(1));
+        Assert.Equal(10m, result.Approval.SuppliedGbpEquivalent);
+    }
+
+    [Fact]
+    public void AssessQuotedGbpProposal_RejectsMissingQuoteAndInvalidTransactionInputs()
+    {
+        Assert.Throws<ArgumentNullException>(() => DelegatedAuthorityApprovalPolicy.AssessQuotedGbpProposal(
+            "tenant-test", "USD", 10m, null!, ValuationTime, TimeSpan.FromMinutes(1)));
+        Assert.Throws<ArgumentException>(() => DelegatedAuthorityApprovalPolicy.AssessQuotedGbpProposal(
+            " ", "USD", 10m, Quote(), ValuationTime, TimeSpan.FromMinutes(1)));
+        Assert.Throws<ArgumentException>(() => DelegatedAuthorityApprovalPolicy.AssessQuotedGbpProposal(
+            "tenant-test", " ", 10m, Quote(), ValuationTime, TimeSpan.FromMinutes(1)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => DelegatedAuthorityApprovalPolicy.AssessQuotedGbpProposal(
+            "tenant-test", "USD", 0m, Quote(), ValuationTime, TimeSpan.FromMinutes(1)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => DelegatedAuthorityApprovalPolicy.AssessQuotedGbpProposal(
+            "tenant-test", "USD", 10m, Quote(), ValuationTime, TimeSpan.Zero));
+    }
+
+    [Theory]
+    [InlineData("0.01", 0)]
+    [InlineData("199999999.99", 0)]
+    [InlineData("200000000", 0)]
+    [InlineData("200000000.0000000001", 1)]
+    [InlineData("200000000.01", 1)]
+    [InlineData("79228162514264337593543950335", 1)]
+    public void AssessGbpProposal_UsesInclusiveExactGbpBoundary(string amount, int checkerCount)
+    {
+        var amountGbp = decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture);
+
+        var assessment = DelegatedAuthorityApprovalPolicy.AssessGbpProposal(amountGbp);
+
+        Assert.Equal(amountGbp, assessment.SuppliedGbpEquivalent);
+        Assert.Equal(checkerCount, assessment.RequiredAdditionalCheckerCount);
+        Assert.Equal(checkerCount > 0, assessment.RequiresDistinctChecker);
+        Assert.Equal("GBP", assessment.ReferenceCurrency);
+        Assert.Equal("PER_TRANSACTION", assessment.Scope);
+        Assert.Equal(200_000_000m, assessment.MakerOnlyLimit);
+        Assert.True(assessment.LimitInclusive);
+        Assert.Equal("PROPOSED_NOT_ACTIVE", assessment.PolicyStatus);
+        Assert.False(assessment.ValuationVerified);
+        Assert.False(assessment.CheckerIdentityVerified);
+        Assert.False(assessment.FinancialExecution);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void AssessGbpProposal_RejectsNonPositiveValues(decimal amountGbp)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            DelegatedAuthorityApprovalPolicy.AssessGbpProposal(amountGbp));
+    }
+
+    [Fact]
+    public void AssessGbpProposal_RecordsNamesWithoutGrantingIdentityOrChangingProductionBands()
+    {
+        var assessment = DelegatedAuthorityApprovalPolicy.AssessGbpProposal(200_000_001m);
+
+        Assert.Equal(new[] { "Guy", "Millicent", "Bryan", "Buddy", "Zaheer" }, assessment.ProposedCheckerNames);
+        Assert.Null(DelegatedAuthorityApprovalPolicy.MatchRequiredRole(
+            [DelegatedAuthorityApprovalPolicy.CheckerRole], assessment.ProposedCheckerNames));
+        Assert.Equal(4, DelegatedAuthorityApprovalPolicy.Resolve(200_000_000m).RequiredApprovalCount);
+    }
+
+    [Theory]
     [InlineData(1, "B1", 1)]
     [InlineData(1_000_000, "B1", 1)]
     [InlineData(1_000_001, "B2", 2)]

@@ -3,7 +3,7 @@ using System;
 namespace Common.Fabric.Configuration
 {
     /// <summary>
-    /// Enforces Azure Database for PostgreSQL (managed) only — no in-cluster Postgres pods.
+    /// Enforces Azure Database for PostgreSQL (managed) only â€” no in-cluster Postgres pods.
     /// </summary>
     public static class PostgresManagedServicePolicy
     {

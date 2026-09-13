@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Digital Identity</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT - proposed design, not an identity issuance or operational attestation</p><a href="../../../16_Digital_Transformation/DIGITAL_IDENTITY.md">Source manuscript: 16_Digital_Transformation/DIGITAL_IDENTITY.md</a></header><main><h1 id="digital-identity">Digital Identity</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>AFRA Global - Digital Identity</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-16-DIGITAL-IDENTITY</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - proposed design, not an identity issuance or operational attestation</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Define proportionate verification, duplicate review, account recovery and participant correction.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Programme membership and service access; excludes nationality determination, sovereign status, biometric expansion and financial approval.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>, Articles 3, 5, 6.5 and 9.3</td>
+</tr>
+<tr><td>Accountable role</td>
+<td>Chief Technology Officer, with proposed local identity steward; appointments require evidence</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Security and Audit and competent privacy/legal reviewers</td>
+</tr>
+<tr><td>Classification</td>
+<td>INTERNAL Charter requirements; ASSUMPTION proposed procedures</td>
+</tr>
+<tr><td>Review</td>
+<td>Before adoption; changes to lawful basis, verification method, recovery or residency</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="dependencies">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Input</th>
+<th scope="col">Required evidence</th>
+<th scope="col">Held activity</th>
+</tr>
+</thead>
+<tbody><tr><td>Local verification policy</td>
+<td>Lawful purpose, acceptable evidence, proportionality and appeal process</td>
+<td>Verification decisions under an unapproved rule</td>
+</tr>
+<tr><td>Access and custody</td>
+<td>Named record owner, role assignments, retention and residency decision</td>
+<td>Protected processing or disclosure</td>
+</tr>
+<tr><td>Service entitlement rules</td>
+<td>Approved version independent of digital channel</td>
+<td>Automated entitlement inference</td>
+</tr>
+<tr><td>Recovery arrangement</td>
+<td>Tested assisted recovery and separate reviewer</td>
+<td>Account control transfer without proof</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">REFERENCES</h2>
+<ul><li><p><a href="DIGITAL_STRATEGY.html">Digital strategy</a>: service architecture and no-device journey.</p>
+</li>
+<li><p><a href="../29_Operations/OPERATIONS_MANUAL.html">Operations manual</a>: case ownership, correction and escalation.</p>
+</li>
+<li><p><a href="../11_Education/OUTCOME_FRAMEWORK.html">Education outcome framework</a>: minimum necessary data and disclosure controls.</p>
+</li>
+<li><p><a href="SCOPE.html">SCOPE.md</a> and <a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a>: inclusion and residency requirements.</p>
+</li>
+</ul>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Decision</th>
+<th scope="col">Proposed role</th>
+<th scope="col">Status</th>
+<th scope="col">Evidence required</th>
+</tr>
+</thead>
+<tbody><tr><td>Verification and recovery design</td>
+<td>Identity steward and privacy reviewer</td>
+<td>PENDING</td>
+<td>Local policy and rights assessment</td>
+</tr>
+<tr><td>Independent security review</td>
+<td>Security and Audit</td>
+<td>PENDING</td>
+<td>Test findings and disposition</td>
+</tr>
+<tr><td>Adoption</td>
+<td>Programme Owner</td>
+<td>PENDING</td>
+<td>Version-specific decision and effective date</td>
+</tr>
+</tbody>
+</table>
+</div><p>Identity records, appointments and control implementation are not evidenced by this draft.</p>
+<h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Proposed identity lifecycle, case schema and test instrument</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<ul><li><p><a href="DIGITAL_INCLUSION.html">Digital inclusion</a>: accessible verification and independent appeal.</p>
+</li>
+<li><p><a href="SECURITY_STANDARD.html">Security standard</a>: protected sessions and access review.</p>
+</li>
+<li><p><a href="PAYMENT_RAILS.html">Payment rails</a>: membership never proves control of a receiving account.</p>
+</li>
+</ul>
+<h2 id="appendices">APPENDICES</h2>
+<h3 id="a-workflow-and-decision-states">A. Workflow and Decision States</h3>
+<p>PROPOSED / ASSUMPTION: use locally scoped participant references with a restricted evidence store. Basis: Charter P5/P6, S4 and MEM-02/03 require minimisation, correction, lawful residency and auditable duplicate detection. Review before adoption; no actual identity, citizenship or cross-border recognition is asserted.</p>
+<ol start="1"><li><p>Receive a digital or assisted request. Explain purpose, data use, rights, retention and appeal in an understood language. Separate necessary lawful processing from optional consent; do not use a compulsory consent box as a substitute for legal review.</p>
+</li>
+<li><p>Create RECEIVED case with minimal reference and original time. Check against the locally approved evidence policy. Missing documents produce EVIDENCE_REQUIRED and an assisted review, not automatic exclusion from benefits.</p>
+</li>
+<li><p>An authorised verifier examines permitted evidence and records provenance, method and outcome. Do not retain document copies when a verified reference suffices. Biometrics are not a default requirement; any proposed use requires necessity, lawful basis and specific review before collection.</p>
+</li>
+<li><p>Potential duplicates enter DUPLICATE_REVIEW. Names, addresses, devices and telephone numbers alone cannot establish that two records describe one person. Restrict possible-match details to reviewers; never disclose another applicant&#x27;s record.</p>
+</li>
+<li><p>An independent reviewer confirms link, distinct identity, or unresolved match with rationale. Retain the original records and linkage history. Do not silently merge, delete or deny on a similarity score.</p>
+</li>
+<li><p>Record VERIFIED_FOR_SCOPE, DECLINED_WITH_APPEAL or UNRESOLVED, with evidence and policy version. Verification is for a named programme purpose and validity period, not proof of nationality, universal identity or financial eligibility.</p>
+</li>
+<li><p>Explain the decision and correction/appeal routes through the participant&#x27;s safe chosen channel. A separate service decision establishes entitlement. Membership is free and confers no investment or tradable interest under MEM-01/07.</p>
+</li>
+</ol>
+<h3 id="b-identity-case-and-recovery-form">B. Identity Case and Recovery Form</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Contract</th>
+<th scope="col">Control</th>
+</tr>
+</thead>
+<tbody><tr><td>case_id, participant_ref, jurisdiction_ref</td>
+<td>Unique case; opaque local participant reference; sourced jurisdiction identifier</td>
+<td>No identity inferred from the identifier</td>
+</tr>
+<tr><td>purpose, policy_version, lawful_basis_ref</td>
+<td>Nonempty, scoped processing basis and applicable rule</td>
+<td>Unresolved basis holds processing</td>
+</tr>
+<tr><td>access_needs</td>
+<td>Necessary language/channel/adjustment requirements only</td>
+<td>Do not infer disability or ethnicity</td>
+</tr>
+<tr><td>evidence_items</td>
+<td>Issuer/source, type, validity, verification method, restricted evidence locator</td>
+<td>No credentials, raw documents or biometrics in general logs</td>
+</tr>
+<tr><td>match_review</td>
+<td>Candidate references, evidence, decision, independent reviewer and rationale</td>
+<td>Unresolved is not a confirmed duplicate</td>
+</tr>
+<tr><td>decision</td>
+<td>State, scope, actor, delegation, timestamp and next review</td>
+<td>Every transition audited</td>
+</tr>
+<tr><td>recovery_request</td>
+<td>Safe contact method, suspected compromise, lost factor, evidence method</td>
+<td>Contact number possession alone cannot transfer control</td>
+</tr>
+<tr><td>rights_request</td>
+<td>Access/correction/withdrawal, received time, safe response channel, disposition</td>
+<td>Preserve original values and lawful retention holds</td>
+</tr>
+<tr><td>audit</td>
+<td>correlationId, causationId, timestampUtc, eventType, prior/new version</td>
+<td>General events exclude direct identifiers</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="c-recovery-withdrawal-and-exceptions">C. Recovery, Withdrawal and Exceptions</h3>
+<p>Authenticate recovery through an approved alternate method; an agent or service desk must not ask a participant to disclose passwords or one-time codes. On suspected compromise, restrict the affected session/action, preserve evidence and use a safe independently verified contact route. Separate the recovery requester, reviewer and privileged operator where roles conflict. Revoke compromised access and notify safely after the authorised decision; record unresolved delivery of that notification.</p>
+<p>Withdrawal stops optional participation and data uses as applicable. Apply a counsel-reviewed retention schedule and legitimate holds; erasure is not assumed immediate or indefinite. Correct records through versioned amendments and notify authorised downstream recipients. A failed identity service offers assisted intake; it does not certify an identity or quietly bypass protected access. Human financial authority remains authenticated RBAC/maker-checker; AI governance is unchanged.</p>
+<h3 id="d-verification-instrument">D. Verification Instrument</h3>
+<p>Record scenario, rule version, test environment, expected and observed result, evidence locator, tester, independent reviewer, defect and retest date. Test shared phones with distinct people (no merge), changed name (no silent second membership), ambiguous duplicate (review), expired evidence (scope recheck), lost device (assisted recovery), unauthorised staff lookup (deny/audit), withdrawal under a lawful hold (restricted retention with explanation), and replayed recovery request (one disposition). PASS requires recorded observations. Actual method approval, country law, retention duration and participant records remain inputs to establish, not assumptions of availability or absence.# Digital Identity</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>AFRA Global - Digital Identity</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-16-DIGITAL-IDENTITY</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - proposed instrument, not an issued identity or operational certification</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Define proportionate membership verification, access, correction and recovery without exclusion.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Programme identity lifecycle and service-specific references; excludes sovereign/citizenship status, credential issuance and changes to AI governance.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>, Articles 2.4, 2.5, 3, 5, MEM-01..07 and 9.3</td>
+</tr>
+<tr><td>Accountable role</td>
+<td>Chief Technology Officer; proposed assignment</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Security and Audit, with privacy and competent legal review</td>
+</tr>
+<tr><td>Classification</td>
+<td>INTERNAL requirements; ASSUMPTION for proposed implementation design</td>
+</tr>
+<tr><td>Review trigger</td>
+<td>Before adoption; verification method, legal basis, access risk or supplier change</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="dependencies-1">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Input</th>
+<th scope="col">Required evidence</th>
+<th scope="col">Hold condition</th>
+</tr>
+</thead>
+<tbody><tr><td>Membership rules and operating authority</td>
+<td>Approved rules, authorised local operator and delegated roles</td>
+<td>No assumed entitlement or identity approval</td>
+</tr>
+<tr><td>Lawful processing</td>
+<td>Necessity, legal basis, residency, retention and recipient assessment</td>
+<td>Hold unapproved collection or disclosure</td>
+</tr>
+<tr><td>Verification methods</td>
+<td>Jurisdiction-specific accepted evidence, alternatives and trained reviewers</td>
+<td>Missing documents route to review, not invented identity</td>
+</tr>
+<tr><td>Participant protection</td>
+<td>Accessible notice, correction, appeal and assisted-channel arrangements</td>
+<td>No digital-only enrolment</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references-1">REFERENCES</h2>
+<ul><li><p><a href="SCOPE.html">SCOPE.md</a> and <a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a>: minimal identity data and inclusion.</p>
+</li>
+<li><p><a href="DIGITAL_STRATEGY.html">DIGITAL_STRATEGY.md</a>: shared contracts and local records.</p>
+</li>
+<li><p><a href="../29_Operations/OPERATIONS_MANUAL.html">Operations manual</a>: intake, evidence-qualified decisions and restricted records.</p>
+</li>
+<li><p><a href="../02_Strategy/OPERATING_MODEL.html">Operating model</a>: accountable human functions.</p>
+</li>
+</ul>
+<h2 id="approvals-1">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Review</th>
+<th scope="col">Proposed role</th>
+<th scope="col">Status</th>
+<th scope="col">Required record</th>
+</tr>
+</thead>
+<tbody><tr><td>Method and assisted access</td>
+<td>Identity steward and inclusion lead</td>
+<td>PENDING</td>
+<td>Accepted methods and tested alternatives</td>
+</tr>
+<tr><td>Privacy/security/legal suitability</td>
+<td>Security and Audit with competent counsel</td>
+<td>PENDING</td>
+<td>Assessment, conditions and resolved findings</td>
+</tr>
+<tr><td>Adoption</td>
+<td>Programme Owner</td>
+<td>PENDING</td>
+<td>Version-specific decision</td>
+</tr>
+</tbody>
+</table>
+</div><p>Named role holders, credentials and actual identity records are not established here.</p>
+<h2 id="revision-history-1">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Proposed identity lifecycle, minimisation and review forms</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references-1">CROSS REFERENCES</h2>
+<ul><li><p><a href="DIGITAL_INCLUSION.html">DIGITAL_INCLUSION.md</a>: equivalent access and assisted recovery.</p>
+</li>
+<li><p><a href="SECURITY_STANDARD.html">SECURITY_STANDARD.md</a>: authentication, authorisation and audit controls.</p>
+</li>
+<li><p><a href="PAYMENT_RAILS.html">PAYMENT_RAILS.md</a>: separate verification of participant-controlled destination.</p>
+</li>
+</ul>
+<h2 id="appendices-1">APPENDICES</h2>
+<h3 id="a-boundary-and-record-contract">A. Boundary and Record Contract</h3>
+<p>This is a proposed design, not proof of registration, citizenship, legal personality or service readiness. A programme identifier denotes only a local record within its authorised purpose. It confers no security, tradable interest or government recognition. A verified identity does not by itself establish benefit eligibility, consent to unrelated processing, or ownership of a bank account.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Type and validation</th>
+<th scope="col">Purpose/access</th>
+</tr>
+</thead>
+<tbody><tr><td>participant_ref</td>
+<td>Opaque, stable, locally scoped identifier</td>
+<td>Case linkage; no embedded name or national number</td>
+</tr>
+<tr><td>jurisdiction_ref, operator_ref</td>
+<td>Coded geography with source and authorised party reference</td>
+<td>Residency and authority; not territorial jurisdiction claimed by the programme</td>
+</tr>
+<tr><td>verification_state</td>
+<td>RECEIVED / UNDER_REVIEW / VERIFIED_FOR_PURPOSE / INSUFFICIENT / DISPUTED / SUSPENDED / CLOSED</td>
+<td>Status is purpose- and method-specific</td>
+</tr>
+<tr><td>method_ref, method_version</td>
+<td>Approved method and rule version</td>
+<td>No biometric method presumed necessary</td>
+</tr>
+<tr><td>evidence_refs</td>
+<td>Restricted artefact references, issuer, issue/expiry date where applicable, authenticity check</td>
+<td>Keep originals locally; downstream services receive only necessary decision claims</td>
+</tr>
+<tr><td>processing_basis_ref</td>
+<td>Purpose, lawful basis, notice version, rights route</td>
+<td>Consent is recorded separately when the applicable basis requires it</td>
+</tr>
+<tr><td>consent_record</td>
+<td>Purpose, language, notice version, decision, received time, representative authority if relevant</td>
+<td>No bundled research/marketing consent</td>
+</tr>
+<tr><td>access_needs</td>
+<td>Optional, necessary channel/language adjustment and permission to retain</td>
+<td>Do not infer disability or sensitive attributes</td>
+</tr>
+<tr><td>decision_record</td>
+<td>Human reviewer, authority, reasons, date, permitted scope, review trigger</td>
+<td>Separate applicant from deciding official</td>
+</tr>
+<tr><td>duplicate_links</td>
+<td>Candidate references, comparison basis, reviewed disposition</td>
+<td>Never merge from name similarity alone</td>
+</tr>
+<tr><td>audit</td>
+<td>correlationId, causationId, timestampUtc, eventType, version</td>
+<td>Exclude raw documents, biometrics and secrets from general logs</td>
+</tr>
+</tbody>
+</table>
+</div><p>Unknown evidence remains null with a reason; it never becomes a fictitious document number. Retention duration is UNSET until applicable law, purpose and schedule are reviewed. Record provenance and permitted recipients for any cross-system linkage. Pseudonymisation is not permission to export.</p>
+<h3 id="b-intake-and-decision-workflow">B. Intake and Decision Workflow</h3>
+<ol start="1"><li><p>Offer accessible digital or assisted intake free of membership charges. Explain purpose, necessary evidence, alternatives, rights and expected next contact using the adopted service agreement, not an invented timing promise.</p>
+</li>
+<li><p>Create a minimal receipt. A participant need not own a phone or email account. Authenticate the assisting worker and record assistance without letting the worker impersonate the participant.</p>
+</li>
+<li><p>Check the approved method, document authenticity and evidence sufficiency. Collect the minimum attributes required; do not retain copies merely because a supplier supports upload. Exceptional collection requires a necessity and lawful-basis review.</p>
+</li>
+<li><p>Compare potential duplicates using authorised evidence. An uncertain match enters DISPUTED review with both records preserved; no automated denial, merge or reassignment of benefits.</p>
+</li>
+<li><p>An authorised human records the scoped decision and evidence. A technically valid token means authenticated access, not VERIFIED identity. Provider self-assertion retains its source classification.</p>
+</li>
+<li><p>Notify the participant through the chosen safe channel, with reasons, correction and independent appeal. Do not disclose another person&#x27;s record when explaining a duplicate concern.</p>
+</li>
+<li><p>Share only the minimum purpose-bound result with authorised services. Changed evidence, expired method scope or suspected compromise triggers reassessment, not silent continued reliance.</p>
+</li>
+</ol>
+<h3 id="c-recovery-correction-and-withdrawal">C. Recovery, Correction and Withdrawal</h3>
+<p>Lost access starts a recovery case, not a new membership. Verify through an approved alternative independent of the lost factor, revoke compromised sessions through authorised security procedures, and notify via a safe channel. A shared device is not proof of duplicate membership. An unavailable identity service prevents protected access but does not remove assisted support or appeal.</p>
+<p>Corrections preserve original evidence, disputed values and reasons in restricted history. An independent reviewer resolves contested changes; identity correction never silently changes a payment destination. Finance separately verifies destination control and obtains fresh human approvals for changed instructions.</p>
+<p>Withdrawal stops optional processing and future use within the participant&#x27;s rights. Record the request time, scope, legal holds, lawful retention decision and disposal verification. Do not promise deletion where a documented legal hold applies; explain the limit. Closing membership must not destroy evidence needed for an unresolved complaint.</p>
+<h3 id="d-review-and-verification-forms">D. Review and Verification Forms</h3>
+<p>Identity decision form: case reference; purpose; approved method/version; evidence references; authenticity and sufficiency results; duplicate review; necessary-data justification; reviewer and delegation; decision/reasons; notification route; appeal reference; review trigger. Required checks use PASS / FAIL / UNKNOWN / DISPUTED; unknown is not a negative fact about a person.</p>
+<p>Recovery/correction form: original reference; requester authentication method; requested change; old/new restricted values; supporting evidence; independent reviewer; affected services; revocation/notification receipts; lawful retention decision; closure proof.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Test</th>
+<th scope="col">Expected observation</th>
+</tr>
+</thead>
+<tbody><tr><td>Same name, different evidenced people</td>
+<td>No automatic merge; review preserves both records</td>
+</tr>
+<tr><td>No smartphone or conventional evidence</td>
+<td>Assisted alternative and reasoned review remain available</td>
+</tr>
+<tr><td>Expired or unverifiable source</td>
+<td>No VERIFIED decision; case retained with next action</td>
+</tr>
+<tr><td>Cross-tenant lookup</td>
+<td>Denied without leaking whether another person&#x27;s record exists</td>
+</tr>
+<tr><td>Recovery request changes destination</td>
+<td>Identity workflow cannot approve payment change</td>
+</tr>
+<tr><td>Withdrawal with legal hold</td>
+<td>Optional use stops; narrowly retained evidence and explanation recorded</td>
+</tr>
+</tbody>
+</table>
+</div><p>Record tester, environment, expected/observed result, evidence, defect owner and independent retest. Actual identities, approved methods, retention periods and operating capacity cannot be determined from these design sources.</p>
+</main><footer>Source SHA-256: 657fa09caa998759d969dd0bcd23dc6bfcd01cbbd902bbe7361da3616938d7b3<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

@@ -18,9 +18,9 @@
 
 | Field | Value |
 |---|---|
-| Phase | Structure established |
+| Phase | Authoring in progress |
 | Governance files | Generated and current |
-| Substantive deliverables | 0 of 6 drafted |
+| Substantive deliverables | 6 of 6 drafted |
 | Charter compliance | Compliant — no contradictions |
 | Blockers | Programme-wide gaps E1–E6 open |
 
@@ -28,18 +28,19 @@
 
 | Deliverable | Status | Evidence classification |
 |---|---|---|
-| `TREATY_FRAMEWORK.md` | Not started | — |
-| `COUNTRY_ACCESSION_TEMPLATE.md` | Not started | — |
-| `PROVINCIAL_AGREEMENT_TEMPLATE.md` | Not started | — |
-| `INSTITUTIONAL_MOU_TEMPLATE.md` | Not started | — |
-| `RATIFICATION_PROCEDURE.md` | Not started | — |
-| `DEPOSITARY_REGISTER.md` | Not started | — |
+| [`TREATY_FRAMEWORK.md`](TREATY_FRAMEWORK.md) | Drafted — pending approval | Mixed — see document |
+| [`COUNTRY_ACCESSION_TEMPLATE.md`](COUNTRY_ACCESSION_TEMPLATE.md) | Drafted — pending approval | Mixed — see document |
+| [`PROVINCIAL_AGREEMENT_TEMPLATE.md`](PROVINCIAL_AGREEMENT_TEMPLATE.md) | Drafted — pending approval | Mixed — see document |
+| [`INSTITUTIONAL_MOU_TEMPLATE.md`](INSTITUTIONAL_MOU_TEMPLATE.md) | Drafted — pending approval | Mixed — see document |
+| [`RATIFICATION_PROCEDURE.md`](RATIFICATION_PROCEDURE.md) | Drafted — pending approval | Mixed — see document |
+| [`DEPOSITARY_REGISTER.md`](DEPOSITARY_REGISTER.md) | Drafted — pending approval | Mixed — see document |
 
 ## What is true right now
 
-This directory has its governance scaffold and inherits the Charter. It contains
-**no substantive programme content yet**. Nothing here should be cited, presented
-externally, or relied upon as a programme position.
+6 of 6 deliverables are drafted. Every one is an **unapproved draft**, and
+none has been legally reviewed. They may be read and reviewed internally. None
+should be published externally or relied upon as a settled programme position
+until approved.
 
 Per Charter Article 3.5, the programme is currently **designed**, not recognised,
 funded, insured, audited or operational.

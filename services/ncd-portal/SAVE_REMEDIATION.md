@@ -4,6 +4,21 @@ Package: `NCD_SAVE_FAILURE_REMEDIATION` 1.0.0
 
 ## Latest Verified State
 
+The resolved main-based candidate (base
+`f24194d218b21e6ce379511e10ccb47b2bcacd5d`) passed all three NCD test files:
+126 passed, zero failures, errors, or skips, independently checked in the JUnit
+report. This includes the 17 import-based tests previously excluded. The candidate
+HTML fixture now uses pytest-managed storage instead of a fixed `/data` path.
+
+The initial complete run had 15 harness failures because Windows reports
+`executable=None` in subprocess audit events. The runner now recognizes the exact
+resolved Node executable and only its `-e` / `--check` test modes. Python outbound
+socket operations and shell commands remain rejected; inherited credentials are
+cleared and runtime paths are temporary. This is test-process isolation, not an
+OS-level sandbox or evidence that arbitrary Node code has no network access.
+No application validation or authorization gate was removed. The tested candidate
+is still unpublished and undeployed; provider verification remains outstanding.
+
 Authenticated browser inspection at `https://ncd.korenet.cloud/` on
 2026-09-12 at 19:44:32.528 UTC confirmed the registry page and save handler load.
 Inspection read function definitions only; no save, identifier override, mapping
@@ -208,6 +223,66 @@ Neither an internal reference nor a UI checkbox becomes external evidence.
 
 ## Outstanding Acceptance Criteria
 
+### OmegaFinal Evidence Assessment Integration
+
+The existing tenant-authenticated evidence-mapping GET and POST responses now
+include a versioned, read-only `assessment`. It checks mapping presence/version,
+current instrument binding, source-ID syntax, approval status, and distinct
+recorded maker/checker identities. It does not retrieve or authenticate provider
+artifacts. `reviewReadyForVerification` means these local review checks passed;
+`providerVerification` remains `NOT_PERFORMED` and `registryReadiness` remains
+`NOT_DETERMINED`, even when an editable stored label says `VERIFIED`.
+
+Mapping responses are not cacheable. Existing mapping audit/lifecycle events
+include only allow-listed assessment metadata, not source IDs, amounts or the
+instrument binding. The shared control-center catalogue discovers this existing
+route and recognizes NCD's `/ready` endpoint. Discovery proves route registration,
+not downstream reachability or delivery to Teams, Copilot, or Fabric.
+
+The mapping panel never presents stored provider-verification labels as verified
+evidence. It retrieves the assessment when opened and displays a retrieval failure
+explicitly. Late read/write responses cannot overwrite a different instrument's
+panel. After a mapping action it displays the returned local assessment only
+for the matching mapping version. All three JavaScript copies are covered by
+executable rendering, asynchronous response, and version-binding tests.
+
+These changes are local, not a deployment attestation. The final local regression
+run passed 154 tests with no exclusions. The shared-control-center adapter test
+now uses an explicit catalogue fixture instead of a changing production count.
+The assessment also reuses existing amount/currency and ISIN validation to reject
+malformed instrument bindings; it does not normalize or repair source values.
+No provider-backed verification or real instrument mutation was performed.
+
+### Audit And Publication Outcomes
+
+The local audit writer reports `persisted: true/false`; file-write failures no
+longer return an apparently successful result. Failures log sanitized correlated
+metadata, attempt event publication, and route infrastructure alerts through the
+existing observer. Alert-routing failures are logged without exposing exception
+messages or changing the outcome of an already-committed instrument save.
+
+Lifecycle publication now waits for broker acknowledgment instead of starting a
+daemon thread. SDK retries are bounded, the sender socket timeout is five seconds,
+and each send has a ten-second timeout. This is not a ten-second request deadline:
+multiple publications and connection/authentication work can add latency.
+Missing configuration and rejected sends return `published: false`, log sanitized
+metadata, and attempt infrastructure alert routing. Event envelopes carry
+correlation, causation, timestamp, type and message identifiers while preserving
+legacy consumer fields.
+
+Save-response audit and publication failures add `NCD-AUDIT-001` and
+`NCD-EVENT-001` warnings respectively. The UI displays these with the correlation
+ID without changing `success: true` or inviting duplicate submission. Tests cover
+broker acceptance/rejection, missing configuration, audit-write failures and
+secondary alert failures using isolated files and mocked SDK calls.
+
+This is acknowledged publication, not a transactional outbox. There is no atomic
+commit spanning registry, audit and broker, no persisted replay queue, and no
+consumer-delivery or Teams-receipt guarantee. A timeout can leave broker acceptance
+uncertain; manually resubmitting the instrument is not a safe replay mechanism.
+
+### Remaining Source And Delivery Requirements
+
 - Full issuance-readiness validation of all seven requested fields is not implemented;
   the new ingress checks validate submitted edits, not the existence of funding or
   settlement records.
@@ -242,10 +317,10 @@ Neither an internal reference nor a UI checkbox becomes external evidence.
   `NCD.RegistryReady` events remain pending that source integration.
 - No settlement creation, money movement, or financial evidence fabrication was
   implemented or performed.
-- Existing audit persistence and lifecycle publication are best-effort. Durable
-  delivery, Teams receipt, production configuration, and rollout are unverified.
-  Publication now follows persistence, but this patch does not claim distributed
-  atomicity or automatic retry across those stores.
+- Audit storage is a local append file, not an immutable or cross-replica ledger.
+  Lifecycle sends now report acknowledgment, but durable replay, Teams receipt,
+  production configuration and rollout remain unverified. Publication follows
+  persistence; there is no distributed atomicity or replay across those stores.
 
 ## Focused Verification
 

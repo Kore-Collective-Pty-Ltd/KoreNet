@@ -224,9 +224,12 @@ def parse_camt054(
     except ET.ParseError as exc:
         raise ParseError(f"camt.054 is not well-formed XML: {exc}") from exc
 
-    entry = _find(root, "Ntry")
-    if entry is None:
-        raise ParseError("camt.054 has no Ntry (entry) element")
+    entries = list(_iter_named(root, "Ntry"))
+    if len(entries) != 1:
+        raise ParseError("camt.054 requires exactly one Ntry (entry) element")
+    entry = entries[0]
+    if len(list(_iter_named(entry, "TxDtls"))) > 1:
+        raise ParseError("camt.054 requires at most one TxDtls per notification")
 
     # References live under Ntry/NtryDtls/TxDtls/Refs, with Ntry-level fallbacks.
     refs = _find(entry, "Refs")
@@ -242,6 +245,11 @@ def parse_camt054(
         )
     if not uetr:
         raise ParseError("camt.054 has no UETR reference")
+    embedded_uetr = _validated_uetr(
+        _find_text(entry, "UETR"), source="camt.054", where="Ntry/UETR"
+    )
+    if embedded_uetr and embedded_uetr != uetr:
+        raise ParseError("camt.054 explicit uetr conflicts with payload UETR")
 
     acct_svcr_ref = None
     if refs is not None:
@@ -254,13 +262,18 @@ def parse_camt054(
         raise ParseError("camt.054 has no AcctSvcrRef (account-servicer reference)")
 
     cdt_dbt = _find_text(entry, "CdtDbtInd")
-    if cdt_dbt and cdt_dbt.upper() != "CRDT":
-        raise ParseError(f"camt.054 entry is not a credit (CdtDbtInd={cdt_dbt})")
+    if cdt_dbt and cdt_dbt.upper() not in ("CRDT", "DBIT"):
+        raise ParseError("camt.054 CdtDbtInd must be CRDT or DBIT")
 
     amt_el = _find(entry, "Amt")
     amount = amt_el.text.strip() if amt_el is not None and amt_el.text else None
     currency = amt_el.get("Ccy") if amt_el is not None else None
-    status = _find_text(entry, "Sts") or "BOOK"
+    status = _find_text(entry, "Sts")
+    status_element = _find(entry, "Sts")
+    if not status and status_element is not None:
+        status = _find_text(status_element, "Cd")
+    if cdt_dbt and cdt_dbt.upper() == "DBIT":
+        status = f"DBIT/{status}" if status else "DBIT"
     value_date = None
     val_dt = _find(entry, "ValDt")
     if val_dt is not None:
@@ -682,13 +695,14 @@ def _root_xml(raw: str, label: str) -> ET.Element:
 
 def _original_uetr(tx: ET.Element, explicit: Optional[str]) -> Optional[str]:
     uetr = _validated_uetr(explicit, source="ISO 20022", where="explicit uetr")
-    if uetr:
-        return uetr
     for name in ("OrgnlUETR", "UETR"):
         val = _find_text(tx, name)
         if val:
-            return _validated_uetr(val, source="ISO 20022", where=name)
-    return None
+            embedded = _validated_uetr(val, source="ISO 20022", where=name)
+            if uetr and embedded != uetr:
+                raise ParseError("ISO 20022 explicit uetr conflicts with payload UETR")
+            uetr = embedded
+    return uetr
 
 
 def _iso_reason(tx: ET.Element, *containers: str) -> Optional[str]:
@@ -752,14 +766,16 @@ def parse_pacs002(
 ) -> InwardConfirmation:
     """Parse a pacs.002 FI-to-FI Payment Status Report (ACSP / ACSC / RJCT ...)."""
     root = _root_xml(raw, "pacs.002")
-    tx = _find(root, "TxInfAndSts")
-    if tx is None:
-        raise ParseError("pacs.002 has no TxInfAndSts element")
+    transactions = list(_iter_named(root, "TxInfAndSts"))
+    if len(transactions) != 1:
+        raise ParseError("pacs.002 requires exactly one TxInfAndSts element")
+    tx = transactions[0]
     status = _find_text(tx, "TxSts")
     if not status:
         raise ParseError("pacs.002 has no TxSts (transaction status)")
     reference = (
-        _find_text(tx, "OrgnlTxId")
+        _find_text(tx, "AcctSvcrRef")
+        or _find_text(tx, "OrgnlTxId")
         or _find_text(tx, "OrgnlInstrId")
         or _find_text(tx, "OrgnlEndToEndId")
         or _find_text(tx, "StsId")
@@ -906,14 +922,29 @@ def _camt_balance(stmt: ET.Element, *codes: str) -> Dict[str, Optional[str]]:
 
 def parse_camt053(raw: str) -> InwardStatement:
     """Parse an ISO 20022 camt.053 Bank-to-Customer Statement."""
-    root = _root_xml(raw, "camt.053")
-    stmt = _find(root, "Stmt")
-    if stmt is None:
-        raise ParseError("camt.053 has no Stmt element")
+    return _parse_camt_account_report(raw, AckSource.CAMT_053, "BkToCstmrStmt", "Stmt")
+
+
+def parse_camt052(raw: str) -> InwardStatement:
+    """Capture one ISO 20022 camt.052 account report without posting entries."""
+    return _parse_camt_account_report(raw, AckSource.CAMT_052, "BkToCstmrAcctRpt", "Rpt")
+
+
+def _parse_camt_account_report(
+    raw: str, source: AckSource, envelope: str, report: str
+) -> InwardStatement:
+    root = _root_xml(raw, source.value)
+    container = _find(root, envelope)
+    if container is None:
+        raise ParseError(f"{source.value} has no {envelope} element")
+    reports = list(_iter_named(container, report))
+    if len(reports) != 1:
+        raise ParseError(f"{source.value} requires exactly one {report} element")
+    stmt = reports[0]
 
     reference = _child_text(stmt, "Id")
     if not reference:
-        raise ParseError("camt.053 has no Stmt/Id (statement reference)")
+        raise ParseError(f"{source.value} has no {report}/Id (report reference)")
 
     acct = _child(stmt, "Acct")
     account = None
@@ -931,7 +962,7 @@ def parse_camt053(raw: str) -> InwardStatement:
                 None,
             )
     if not account:
-        raise ParseError("camt.053 has no Acct/Id (account identification)")
+        raise ParseError(f"{source.value} has no Acct/Id (account identification)")
 
     opening = _camt_balance(stmt, "OPBD", "PRCD")
     closing = _camt_balance(stmt, "CLBD", "CLAV")
@@ -982,7 +1013,7 @@ def parse_camt053(raw: str) -> InwardStatement:
     return InwardStatement(
         statement_reference=reference,
         account=account,
-        source=AckSource.CAMT_053,
+        source=source,
         statement_number=_child_text(stmt, "ElctrncSeqNb")
         or _child_text(stmt, "LglSeqNb"),
         opening_balance=opening["amount"],
@@ -997,7 +1028,7 @@ def parse_camt053(raw: str) -> InwardStatement:
         ),
         entries=tuple(entries),
         raw_payload_hash=payload_hash(raw),
-        evidence_ref=f"camt.053:{account}:{reference}",
+        evidence_ref=f"{source.value}:{account}:{reference}",
     )
 
 
