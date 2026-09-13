@@ -985,7 +985,19 @@ def _authored(d: Domain) -> set[str]:
     drifts, and a status file that claims a document exists when it does not is
     the exact defect Charter Article 3 exists to prevent.
     """
-    return {x for x in d.deliverables if (ROOT / d.dirname / x).exists()}
+    return {x for x in d.deliverables if (ROOT / d.dirname / x).is_file()}
+
+
+def draft_presence(present: int, total: int) -> str:
+    if total == 0:
+        label = "No declared drafts"
+    elif present == total:
+        label = "All drafts present"
+    elif present == 0:
+        label = "No drafts present"
+    else:
+        label = "Some drafts present"
+    return f"{label} ({present}/{total})"
 
 
 def _deliverable_rows(d: Domain, cols: int) -> str:
@@ -994,26 +1006,20 @@ def _deliverable_rows(d: Domain, cols: int) -> str:
     for x in d.deliverables:
         if x in _authored(d):
             tail = " | ".join(["Mixed — see document"] + ["—"] * (cols - 1))
-            rows.append(f"| [`{x}`]({x}) | Drafted — pending approval | {tail} |")
+            rows.append(f"| [`{x}`]({x}) | Draft file present — see document for approval | {tail} |")
         else:
             tail = " | ".join(["—"] * cols)
-            rows.append(f"| `{x}` | Not started | {tail} |")
+            rows.append(f"| `{x}` | File absent | {tail} |")
     return "\n".join(rows)
 
 
 def _state_narrative(d: Domain) -> str:
     n, total = len(_authored(d)), len(d.deliverables)
-    if n == 0:
-        return (
-            "This directory has its governance scaffold and inherits the Charter. It contains\n"
-            "**no substantive programme content yet**. Nothing here should be cited, presented\n"
-            "externally, or relied upon as a programme position."
-        )
     return (
-        f"{n} of {total} deliverables are drafted. Every one is an **unapproved draft**, and\n"
-        "none has been legally reviewed. They may be read and reviewed internally. None\n"
-        "should be published externally or relied upon as a settled programme position\n"
-        "until approved."
+        f"{draft_presence(n, total)}. This counts declared files on disk only;\n"
+        "it does not establish substantive content, approval, legal review or operational readiness.\n"
+        "Content validation is reported separately by `_tooling/validate.py`. Review and\n"
+        "approval evidence must be read in each document before reliance or publication."
     )
 
 
@@ -1316,10 +1322,10 @@ def f_status(d: Domain) -> str:
 
 | Field | Value |
 |---|---|
-| Phase | {'Authoring in progress' if _authored(d) else 'Structure established'} |
+| Draft presence | {draft_presence(len(_authored(d)), len(d.deliverables))} |
 | Governance files | Generated and current |
-| Substantive deliverables | {len(_authored(d))} of {len(d.deliverables)} drafted |
-| Charter compliance | Compliant — no contradictions |
+| Declared files present | {len(_authored(d))} of {len(d.deliverables)} |
+| Charter compliance | Not established by file presence — see validation and review evidence |
 | Blockers | Programme-wide gaps E1–E6 open |
 
 ## Deliverable status

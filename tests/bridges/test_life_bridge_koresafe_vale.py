@@ -53,7 +53,7 @@ def test_execute_koresafe_vale_dry_run(monkeypatch):
 
     monkeypatch.setenv("KORECHAIN_ESCROW_VAULT", "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85")
     monkeypatch.setenv("KORECHAIN_LOCK_MINT_BRIDGE", "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e")
-    monkeypatch.setenv("KORE_RELAYER_SUBMITTER_KEY", "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80")
+    monkeypatch.setenv("KORE_RELAYER_SUBMITTER_KEY", "0x" + "11" * 32)
     monkeypatch.setenv("ALCHEMY_API_KEY", "test-alchemy-key")
 
     mock_client = MagicMock()

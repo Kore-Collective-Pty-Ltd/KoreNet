@@ -224,7 +224,7 @@ def mapping_client():
     sys.path.insert(0, str(ROOT / "services" / "shared"))
     sys.path.insert(0, str(PORTAL_DIR))
     from korenet_auth import require_role
-    from ncd_update_guard import transition_evidence_mapping, ProtectedAssetBoundaryViolation, save_failure_contract
+    from ncd_update_guard import transition_evidence_mapping, ProtectedAssetBoundaryViolation, save_failure_contract, assess_evidence_mapping
 
     tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
     functions = [item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name in {"api_evidence_mapping", "normalize_ncd_save_response"}]
@@ -243,6 +243,7 @@ def mapping_client():
         "_hashlib": hashlib, "datetime": datetime, "timezone": timezone, "logging": logging,
         "_registry_lock": threading.RLock(), "_load_registry": lambda: copy.deepcopy(records),
         "_save_single_instrument_update": save, "transition_evidence_mapping": transition_evidence_mapping,
+        "assess_evidence_mapping": assess_evidence_mapping,
         "ProtectedAssetBoundaryViolation": ProtectedAssetBoundaryViolation, "save_failure_contract": save_failure_contract,
         "_authenticated_actor": lambda: identity["sub"], "_audit_log": lambda *args: None,
         "_publish_event": lambda *args: events.append(args),
@@ -277,6 +278,8 @@ def test_mapping_http_proposal_review_and_replay(mapping_client):
     assert response.status_code == 200
     assert records[0]["evidence_mapping"]["status"] == "APPROVED"
     assert records[0]["evidence_mapping"]["verification_status"] == "UNVERIFIED"
+    assert response.json["assessment"]["reviewReadyForVerification"] is True
+    assert response.json["assessment"]["providerVerification"] == "NOT_PERFORMED"
     assert client.post(path, json=review, headers=headers).status_code == 409
     assert client.get(path).json["mapping"]["version"] == 2
     assert any(event[0] == "NCD.EvidenceMappingRecorded" for event in events)
@@ -290,6 +293,128 @@ def test_mapping_denies_nonhuman_foreign_or_unprivileged_identity(mapping_client
     assert response.status_code == 403
     assert response.json["correlationId"]
     assert "evidence_mapping" not in records[0]
+
+
+@pytest.mark.parametrize("delivery", ["accepted", "rejected", "unconfigured"])
+def test_event_publisher_reports_acknowledgment_without_background_threads(monkeypatch, caplog, delivery):
+    from contextlib import nullcontext
+    import azure.servicebus
+
+    tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
+    function = next(item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name == "_publish_event")
+    messages = []
+    alerts = []
+
+    def send(message, **kwargs):
+        assert kwargs == {"timeout": 10}
+        if delivery == "rejected":
+            raise OSError("private-connection-string")
+        messages.append(message)
+
+    def sender(**kwargs):
+        assert kwargs == {"topic_name": "test-topic", "socket_timeout": 5}
+        return nullcontext(SimpleNamespace(send_messages=send))
+
+    def client(connection, **kwargs):
+        assert kwargs == {"retry_total": 2}
+        return nullcontext(SimpleNamespace(get_topic_sender=sender))
+
+    monkeypatch.setattr(azure.servicebus.ServiceBusClient, "from_connection_string", client)
+    namespace = {"datetime": datetime, "timezone": timezone, "json": json, "uuid": uuid,
+        "logging": logging, "_SERVICEBUS_CONN": "test-only" if delivery != "unconfigured" else "",
+        "_SERVICEBUS_TOPIC": "test-topic",
+        "_obs": SimpleNamespace(logger=SimpleNamespace(error=lambda *args, **kwargs: alerts.append(kwargs)))}
+    exec(compile(ast.Module(body=[function], type_ignores=[]), "ncd-event", "exec"), namespace)
+    result = namespace["_publish_event"]("NCD.Saved", {"correlationId": "event-test", "documents": ["excluded"]})
+    assert result["published"] is (delivery == "accepted")
+    assert result["correlationId"] == "event-test"
+    if delivery == "accepted":
+        assert messages[0].correlation_id == "event-test"
+        body = json.loads(str(messages[0]))
+        assert body["eventType"] == body["event_type"] == "NCD.Saved"
+        assert body["causationId"] == "event-test"
+        assert "documents" not in body["instrument"]
+        assert alerts == []
+    else:
+        assert alerts[0]["category"] == "infrastructure"
+        assert "private-connection-string" not in caplog.text
+        assert messages == []
+
+
+def test_event_failure_warns_without_rejecting_committed_save(isolated_save_app):
+    client, namespace, _, _, saved = isolated_save_app
+    namespace["_publish_event"] = lambda *args: {"published": False}
+    response = client.put("/api/instruments/NCD-1", json={"amount": "150"})
+    assert response.status_code == 200
+    assert response.json["success"] is True
+    assert len(saved) == 1
+    assert any(item["code"] == "NCD-EVENT-001" for item in response.json["warnings"])
+
+
+def test_audit_failure_warns_without_misreporting_committed_save(isolated_save_app):
+    client, namespace, events, _, saved = isolated_save_app
+    namespace["_audit_log"] = lambda *args: {"persisted": False}
+    response = client.put("/api/instruments/NCD-1", json={"amount": "150"})
+    assert response.status_code == 200
+    assert response.json["success"] is True
+    assert len(saved) == 1
+    warning = next(item for item in response.json["warnings"] if item["code"] == "NCD-AUDIT-001")
+    assert warning["correlationId"] == response.json["correlationId"]
+    assert any(event[0] == "NCD.Saved" for event in events)
+
+
+@pytest.mark.parametrize("fail_write,routing_fails", [(False, False), (True, False), (True, True)])
+def test_audit_writer_reports_persistence_and_sanitizes_failure(tmp_path, caplog, fail_write, routing_fails):
+    tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
+    function = next(item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name == "_audit_log")
+    events = []
+    alerts = []
+    path = tmp_path / "audit.jsonl"
+    def route_error(*args, **kwargs):
+        alerts.append((args, kwargs))
+        if routing_fails:
+            raise OSError("private-routing-error")
+
+    namespace = {
+        "datetime": datetime, "timezone": timezone, "_hashlib": hashlib, "json": json,
+        "os": os, "uuid": uuid, "logging": logging, "_AUDIT_LOG_PATH": str(path),
+        "build_instrument_sovereign_envelope": lambda: {},
+        "_publish_event": lambda *args: events.append(args),
+        "_obs": SimpleNamespace(logger=SimpleNamespace(error=route_error)),
+    }
+    if fail_write:
+        def broken_open(*args, **kwargs):
+            raise OSError("private-file-path-and-token")
+        namespace["open"] = broken_open
+    exec(compile(ast.Module(body=[function], type_ignores=[]), "ncd-audit", "exec"), namespace)
+    result = namespace["_audit_log"]("NCD.Saved", "hashed-actor", {"correlationId": "audit-test", "private": "source-value"})
+    assert result["persisted"] is not fail_write
+    if fail_write:
+        assert events[0][0] == "NCD.AuditPersistenceFailed"
+        assert events[0][1]["correlationId"] == "audit-test"
+        assert alerts[0][1]["category"] == "infrastructure"
+        assert "private-file-path" not in caplog.text + repr(events) + repr(alerts)
+        assert "source-value" not in caplog.text + repr(events) + repr(alerts)
+        assert "private-routing-error" not in caplog.text
+        if routing_fails:
+            assert "NCD.ErrorRoutingFailed" in caplog.text
+    else:
+        assert json.loads(path.read_text())["event"] == "NCD.Saved"
+        assert events == alerts == []
+
+
+def test_mapping_read_exposes_correlated_assessment_without_mutation(mapping_client):
+    client, _, records, events = mapping_client
+    before = copy.deepcopy(records)
+    response = client.get("/api/instruments/NCD-1/evidence-mapping")
+    assert response.status_code == 200
+    assert response.headers["Cache-Control"] == "no-store"
+    assert response.json["assessment"]["reviewReadyForVerification"] is False
+    assert response.json["assessment"]["registryReadiness"] == "NOT_DETERMINED"
+    assert response.json["correlationId"] == events[-1][1]["correlationId"]
+    assert events[-1][1]["evidenceAssessment"]["providerVerification"] == "NOT_PERFORMED"
+    assert "binding" not in events[-1][1]["evidenceAssessment"]
+    assert records == before
 
 
 def test_mapping_denies_cross_origin_or_missing_request_header(mapping_client):

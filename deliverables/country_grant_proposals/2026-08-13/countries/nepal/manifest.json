@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Nepal",
+  "iso2": "NP",
+  "iso3": "NPL",
+  "region": "Asia",
+  "capital": "Kathmandu",
+  "centralBank": "Nepal Rastra Bank",
+  "currency": "NPR",
+  "configuredFxRate": "133.6",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "6680000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "0eb1780a4b00ce41f03a8292261627cfda89b28613f98b445551eb14f7f47378",
+      "sizeBytes": 3758
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "7fb8921a474a7298ba78e2795d70ab61a1574d1e537c2d4dd3c2666ce48c5999",
+      "sizeBytes": 4107
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "d4839920bb4eebc20d6e02b390c7c05c8303b7470eb01a3676c1f7d52f8e902e",
+      "sizeBytes": 3821
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "2d63e736427ac20f1b4d2c1a08b5018135b14d48c0417690a4a4eb145102a98e",
+      "sizeBytes": 3912
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "8bf96c6c369f1fdc4facf6f9648dbe715d2ce833c9d525ead5480716ebc1fca3",
+      "sizeBytes": 3803
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "d6a28c46389d6e0c9d652bc44b7d0c8cd44aed2e6baac4ea9a390a2022fbd017",
+      "sizeBytes": 4944
+    }
+  ]
+}

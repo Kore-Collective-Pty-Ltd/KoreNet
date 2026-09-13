@@ -47,21 +47,27 @@ spec:
           {{- if kindIs "slice" .Values.env }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
+            # korenet-secrets holds 13 Service Bus entries. Exactly two of them -
+            # azure-servicebus-connection-string and ConnectionStrings__ServiceBus -
+            # are endpoint-only with no SharedAccessKey, so ServiceBusClient(string)
+            # rejects them outright. koreaudit was wired to both, which is why it
+            # crash-looped. SERVICEBUS_CONNECTION_STRING carries a full SAS and is
+            # already proven in-cluster by the banking portal.
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AZURE_SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AzureServiceBus__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AZURE_TENANT_ID
               valueFrom:
                 secretKeyRef:
@@ -77,11 +83,13 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+            # Read first by Program.cs via GetConnectionString("ServiceBus"), so this
+            # one alone was enough to fail startup regardless of the others.
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: ConnectionStrings__ServiceBus
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:
@@ -127,17 +135,17 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-tenant-id
+                  key: MicrosoftGraph__TenantId
             - name: MicrosoftGraph__ClientId
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-id
+                  key: MicrosoftGraph__ClientId
             - name: MicrosoftGraph__ClientSecret
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-secret
+                  key: MicrosoftGraph__ClientSecret
           {{- end }}
           envFrom:
             - configMapRef:
@@ -150,6 +158,16 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           {{- if .Values.healthCheck.enabled }}
+          {{- with .Values.healthCheck.startup }}
+          startupProbe:
+            httpGet:
+              path: {{ .path }}
+              port: {{ .port }}
+            initialDelaySeconds: {{ .initialDelaySeconds }}
+            periodSeconds: {{ .periodSeconds }}
+            timeoutSeconds: {{ .timeoutSeconds }}
+            failureThreshold: {{ .failureThreshold }}
+          {{- end }}
           livenessProbe:
             httpGet:
               path: {{ .Values.healthCheck.liveness.path }}

@@ -402,11 +402,16 @@ namespace KoreNet.API.Controllers
                 }),
                 Expires = DateTime.UtcNow.AddHours(24),
                 Issuer = issuer,
-                Audience = audience,
                 SigningCredentials = new SigningCredentials(
                     new SymmetricSecurityKey(key),
                     SecurityAlgorithms.HmacSha256Signature)
             };
+
+            // aud must be a JSON array; a comma-joined string fails exact-match validators.
+            foreach (var audienceEntry in audience.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            {
+                tokenDescriptor.Audiences.Add(audienceEntry);
+            }
 
             var tokenHandler = new JwtSecurityTokenHandler();
             tokenHandler.MapInboundClaims = false;
@@ -473,11 +478,16 @@ namespace KoreNet.API.Controllers
                 }),
                 Expires = DateTime.UtcNow.AddDays(365),
                 Issuer = issuer,
-                Audience = audience,
                 SigningCredentials = new SigningCredentials(
                     new SymmetricSecurityKey(key),
                     SecurityAlgorithms.HmacSha256Signature)
             };
+
+            // aud must be a JSON array; a comma-joined string fails exact-match validators.
+            foreach (var audienceEntry in audience.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            {
+                tokenDescriptor.Audiences.Add(audienceEntry);
+            }
 
             var tokenHandler = new JwtSecurityTokenHandler();
             tokenHandler.MapInboundClaims = false;

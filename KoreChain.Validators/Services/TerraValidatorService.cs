@@ -73,7 +73,16 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            return await Task.FromResult(new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true, Error = null });
+            var lcdUrl = Environment.GetEnvironmentVariable("TERRA_LCD_URL") ?? "https://lcd.terra.dev";
+            var lookup = await NonEvmTransactionVerifier.GetCosmosAsync(lcdUrl, txHash);
+
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = lookup.Confirmed,
+                TransactionHash = txHash,
+                BlockNumber = lookup.BlockReference,
+                Error = lookup.Error
+            };
         }
 
         public async Task<bool> IsValidatorRunningAsync()

@@ -1,0 +1,17 @@
+{
+  "schema": "korenation.hsbc-uk-delivery/v1",
+  "issueDate": "2026-08-28",
+  "branding": "KoreNation navy-and-gold",
+  "documents": [
+    {
+      "filename": "01_KORENATION_HSBC_UK_MASTER_SOVEREIGN_PROPOSAL.pdf",
+      "sha256": "A6C171634213E037C6BF52045100238857B24EF5C080DC123174E58653B76D1C",
+      "sizeBytes": 519882
+    },
+    {
+      "filename": "02_KORENATION_HSBC_UK_LEDGER_GATEWAY_AUTHORISATION_GBP250M.pdf",
+      "sha256": "9122E3128637086EDD65264D957E0090CB049E62DBF7E14236B8614895A0AAC1",
+      "sizeBytes": 515136
+    }
+  ]
+}

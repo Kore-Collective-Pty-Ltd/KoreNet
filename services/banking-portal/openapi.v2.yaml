@@ -1,0 +1,187 @@
+openapi: 3.0.3
+info:
+  title: KoreBank Portal Read API
+  version: 2.0.0
+  x-internal-version: 2.0.0+omegafinal
+  description: Authenticated portal read adapters. No money movement or execution endpoints.
+servers:
+  - url: /
+security:
+  - bearerAuth: []
+paths:
+  /api/v2/profile:
+    get:
+      operationId: getKoreBankProfileV2
+      x-ms-visibility: important
+      x-required-module: Profile
+      description: Safe identity fields from the authenticated session. No caller-selected identity or inferred security assurances.
+      responses:
+        '200':
+          description: Authenticated profile.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [email, name, roles, authenticationMethod, correlationId]
+                properties:
+                  email: { type: string }
+                  name: { type: string, nullable: true }
+                  roles: { type: array, items: { type: string } }
+                  authenticationMethod: { type: string }
+                  correlationId: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/DependencyError' }
+  /api/v2/accounts:
+    get:
+      operationId: getKoreBankAccountsV2
+      x-ms-visibility: important
+      x-required-module: Accounts
+      description: Uses the authenticated session email for the backend request; caller email parameters are ignored. Backend tenant and account ownership enforcement remains a separate requirement.
+      responses:
+        '200':
+          description: Backend account records; missing source metadata remains null. This adapter does not independently attest ownership.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ReadEnvelope'
+                  - type: object
+                    required: [accounts]
+                    properties:
+                      accounts:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '502': { $ref: '#/components/responses/DependencyError' }
+        '503': { $ref: '#/components/responses/DependencyError' }
+  /api/v2/accounts/transactions:
+    get:
+      operationId: getKoreBankTransactionsV2
+      x-ms-visibility: important
+      x-required-module: Accounts
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        '200':
+          description: Backend transaction records when ownership-scoped reads are available. The containment backend otherwise returns 503; no empty-success fallback or inferred settlement state.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ReadEnvelope'
+                  - type: object
+                    required: [transactions]
+                    properties:
+                      transactions:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '502': { $ref: '#/components/responses/DependencyError' }
+        '503': { $ref: '#/components/responses/DependencyError' }
+  /api/v2/payments/options:
+    get:
+      operationId: getKoreBankPaymentOptionsV2
+      x-ms-visibility: important
+      x-required-module: Payments
+      responses:
+        '200':
+          description: Configured rail and currency discovery, not proof of provider execution readiness.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [rails, currencies, financialExecution, correlationId]
+                properties:
+                  rails: { type: array, items: { type: object, additionalProperties: true } }
+                  currencies: { type: array, items: { type: object, additionalProperties: true } }
+                  financialExecution: { type: boolean, enum: [false] }
+                  correlationId: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '502': { $ref: '#/components/responses/DependencyError' }
+        '503': { $ref: '#/components/responses/DependencyError' }
+  /api/v2/navigation:
+    get:
+      operationId: getKoreBankNavigationV2
+      x-ms-visibility: advanced
+      description: Role-filtered route inventory. Unknown roles receive no module routes or permissions.
+      responses:
+        '200':
+          description: Local implementation inventory, not production verification.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version, internalVersion, implementationStatus, financialExecution, primaryNavigation, unimplementedModules, apiRoutes, correlationId]
+                properties:
+                  version: { type: string, enum: ['2.0.0'] }
+                  internalVersion: { type: string, enum: ['2.0.0+omegafinal'] }
+                  implementationStatus: { type: string, enum: [PARTIAL] }
+                  financialExecution: { type: boolean, enum: [false] }
+                  correlationId: { type: string }
+                  primaryNavigation:
+                    type: array
+                    items:
+                      type: object
+                      required: [module, label, route]
+                      properties:
+                        module: { type: string }
+                        label: { type: string }
+                        route: { type: string }
+                  unimplementedModules: { type: array, items: { type: string } }
+                  apiRoutes:
+                    type: object
+                    additionalProperties: { type: array, items: { type: string } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ReadEnvelope:
+      type: object
+      required: [source, sourceTimestamp, correlationId]
+      properties:
+        source: { type: string, nullable: true }
+        sourceTimestamp: { type: string, nullable: true }
+        correlationId: { type: string }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        correlationId: { type: string }
+        correlation_id: { type: string }
+  responses:
+    Unauthorized:
+      description: Authentication required.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Authenticated identity lacks the module grant.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    InvalidRequest:
+      description: Invalid query parameter.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    DependencyError:
+      description: Backend data or mandatory incident delivery unavailable; access remains closed.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

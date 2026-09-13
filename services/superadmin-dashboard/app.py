@@ -22,6 +22,7 @@ if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from error_pages import register_error_pages  # noqa: E402
+from fabricated_write_guard import unimplemented_write  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
 from korenet_no_stubs import reject_synthetic  # noqa: E402
@@ -1298,69 +1299,38 @@ def api_docs_page():
 # ---------------------------------------------------------------------------
 @app.route("/api/v1/payments/initiate", methods=["POST"])
 def api_initiate_payment():
-    data = request.get_json() or {}
-    tx_id = (
-        "KORE-TXN-"
-        + os.urandom(4).hex().upper()
-        + "-"
-        + str(int(datetime.now(timezone.utc).timestamp()))
+    payload, status = unimplemented_write(
+        "payment.initiate",
+        "KoreRouter and the settlement engine",
+        previously=(
+            "ACCEPTED with escrowStatus LOCKED and a minted KORE-TXN id, while making "
+            "no call to KoreRouter at all"
+        ),
     )
-    return jsonify(
-        {
-            "status": "ACCEPTED",
-            "transactionId": tx_id,
-            "rail": data.get("rail", "SWIFT"),
-            "amount": data.get("amount", 0),
-            "currency": data.get("currency", "USD"),
-            "settlementEta": "T+0",
-            "escrowStatus": "LOCKED",
-            "message": "Payment routed via KoreRouter to settlement engine",
-        }
-    )
+    return jsonify(payload), status
 
 
 @app.route("/api/v1/cards/issue", methods=["POST"])
 def api_issue_card():
-    data = request.get_json() or {}
-    card_type = data.get("type", "virtual")
-    is_world_elite = "world-elite" in card_type
-    card_id = (
-        "KORE-CRD-"
-        + os.urandom(4).hex().upper()
-        + "-"
-        + str(int(datetime.now(timezone.utc).timestamp()) % 10000)
+    payload, status = unimplemented_write(
+        "card.issue",
+        "the card issuer and KoreCard provisioning",
+        previously=(
+            "ISSUED with productionMode true and threeDSecure true, on a minted "
+            "KORE-CRD id, with no issuer contacted"
+        ),
     )
-    return jsonify(
-        {
-            "status": "ISSUED",
-            "cardId": card_id,
-            "cardType": card_type,
-            "network": data.get("network", "visa"),
-            "holderName": data.get("holderName", ""),
-            "tier": "World Elite" if is_world_elite else "Standard",
-            "threeDSecure": True,
-            "productionMode": True,
-            "worldElitePrivileges": is_world_elite,
-            "message": "Card issued in sovereign production mode",
-        }
-    )
+    return jsonify(payload), status
 
 
 @app.route("/api/v1/crypto/trade", methods=["POST"])
 def api_crypto_trade():
-    data = request.get_json() or {}
-    trade_id = "TRD-" + os.urandom(4).hex().upper()
-    return jsonify(
-        {
-            "status": "EXECUTED",
-            "tradeId": trade_id,
-            "action": data.get("action", "BUY"),
-            "asset": data.get("asset", "BTC"),
-            "amount": data.get("amount", 0),
-            "network": "multi-chain",
-            "message": "Trade executed via KoreNet sovereign crypto engine",
-        }
+    payload, status = unimplemented_write(
+        "crypto.trade.execute",
+        "the digital-asset execution venue and custody",
+        previously="EXECUTED on a minted TRD- id, with no venue contacted",
     )
+    return jsonify(payload), status
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,57 @@
+{
+  "schema": "korenet.institution-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "institution": "London Stock Exchange Group",
+  "abbreviation": "LSEG",
+  "registryType": "Exchange",
+  "registryHeadquarters": "London",
+  "currency": "GBP",
+  "configuredFxRate": "0.79",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedCurrencyEquivalent": "39500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Institutional Development Proposal Cover Letter",
+      "sha256": "b6d171c2ff7dbb77f294119389bedde4c9438337c4e847fe5569fd16973422b1",
+      "sizeBytes": 3717
+    },
+    {
+      "filename": "01_Executive_Institution_Proposal.pdf",
+      "title": "Executive Institution Grant Proposal",
+      "sha256": "8dc05464356c9413440130d551ae226143600407f96bb6991d94356ddf02b411",
+      "sizeBytes": 4098
+    },
+    {
+      "filename": "02_Institution_and_Funding_Profile.pdf",
+      "title": "Institution and Funding Profile",
+      "sha256": "53d0ea10425dda741d8426503772fd4a30af3fc306b014c9c3ee49549deb828d",
+      "sizeBytes": 3696
+    },
+    {
+      "filename": "03_Technical_Integration_Overview.pdf",
+      "title": "Technical Integration Overview",
+      "sha256": "adbad6cbb38d6c38c035b743add494bd892b4220bc530bab1923a3e8d2255dc3",
+      "sizeBytes": 3887
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "ea45a35af6dfcdb186471e044526dd4f766ffa7da06872f4d0900e2121073a37",
+      "sizeBytes": 3771
+    },
+    {
+      "filename": "05_Implementation_and_Engagement_Plan.pdf",
+      "title": "Implementation and Engagement Plan",
+      "sha256": "e4b79ec9929062281e25ddb6809c64c11e7621e916cce48cb8211b9962e3715a",
+      "sizeBytes": 4941
+    }
+  ]
+}

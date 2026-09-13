@@ -34,11 +34,11 @@
 
 | Document | Status | Classification | Approved |
 |---|---|---|---|
-| `HEALTHCARE_STRATEGY.md` | Not started | — | — |
-| `SERVICE_MODEL.md` | Not started | — | — |
-| `PROVIDER_STANDARD.md` | Not started | — | — |
-| `CLINICAL_GOVERNANCE.md` | Not started | — | — |
-| `HEALTH_DATA_POLICY.md` | Not started | — | — |
+| [`HEALTHCARE_STRATEGY.md`](HEALTHCARE_STRATEGY.md) | Drafted — pending approval | Mixed — see document | — |
+| [`SERVICE_MODEL.md`](SERVICE_MODEL.md) | Drafted — pending approval | Mixed — see document | — |
+| [`PROVIDER_STANDARD.md`](PROVIDER_STANDARD.md) | Drafted — pending approval | Mixed — see document | — |
+| [`CLINICAL_GOVERNANCE.md`](CLINICAL_GOVERNANCE.md) | Drafted — pending approval | Mixed — see document | — |
+| [`HEALTH_DATA_POLICY.md`](HEALTH_DATA_POLICY.md) | Drafted — pending approval | Mixed — see document | — |
 | [`OUTCOME_FRAMEWORK.md`](OUTCOME_FRAMEWORK.md) | Drafted — pending approval | Mixed — see document | — |
 
 ## Index rules

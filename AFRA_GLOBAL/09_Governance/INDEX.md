@@ -34,12 +34,12 @@
 
 | Document | Status | Classification | Approved |
 |---|---|---|---|
-| `COMMITTEE_STRUCTURE.md` | Not started | — | — |
-| `DELEGATED_AUTHORITY_MATRIX.md` | Not started | — | — |
-| `CONFLICT_OF_INTEREST_REGISTER.md` | Not started | — | — |
-| `MEETING_STANDARD.md` | Not started | — | — |
-| `ESCALATION_PROCEDURE.md` | Not started | — | — |
-| `BOARD_CALENDAR.md` | Not started | — | — |
+| [`COMMITTEE_STRUCTURE.md`](COMMITTEE_STRUCTURE.md) | Drafted — pending approval | Mixed — see document | — |
+| [`DELEGATED_AUTHORITY_MATRIX.md`](DELEGATED_AUTHORITY_MATRIX.md) | Drafted — pending approval | Mixed — see document | — |
+| [`CONFLICT_OF_INTEREST_REGISTER.md`](CONFLICT_OF_INTEREST_REGISTER.md) | Drafted — pending approval | Mixed — see document | — |
+| [`MEETING_STANDARD.md`](MEETING_STANDARD.md) | Drafted — pending approval | Mixed — see document | — |
+| [`ESCALATION_PROCEDURE.md`](ESCALATION_PROCEDURE.md) | Drafted — pending approval | Mixed — see document | — |
+| [`BOARD_CALENDAR.md`](BOARD_CALENDAR.md) | Drafted — pending approval | Mixed — see document | — |
 
 ## Index rules
 

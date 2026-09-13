@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Panama",
+  "iso2": "PA",
+  "iso3": "PAN",
+  "region": "Americas",
+  "capital": "Panama City",
+  "centralBank": "National Bank of Panama",
+  "currency": "PAB",
+  "configuredFxRate": "1.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "50000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "c236e51c5cc587a752a064da351f32ac549253464cd567ee8db718bb988e5070",
+      "sizeBytes": 3750
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "0558063b4c3ced267806d2c3cea01da6d818d207b2dc507926fdac5222513822",
+      "sizeBytes": 4104
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "7ae138a232a3e90e9eebf775794a7b398edf32c40caefb4ff579ee733c9637ea",
+      "sizeBytes": 3814
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "cbb85c788129864294b6be0d0b8aa816a7f613740bc053fb6eafb5fe59847d5f",
+      "sizeBytes": 3913
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "91b805d6424de33bc6c83d6dea9891e33d8617a662241ffb0b2e392a08d4bfb1",
+      "sizeBytes": 3799
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "5200227eaf35c9d10804bf093f4e6aeced08b25a89ca5be3e205615e568869fe",
+      "sizeBytes": 4950
+    }
+  ]
+}

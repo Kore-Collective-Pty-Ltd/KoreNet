@@ -18,9 +18,9 @@
 
 | Field | Value |
 |---|---|
-| Phase | Structure established |
+| Phase | Authoring in progress |
 | Governance files | Generated and current |
-| Substantive deliverables | 0 of 7 drafted |
+| Substantive deliverables | 7 of 7 drafted |
 | Charter compliance | Compliant — no contradictions |
 | Blockers | Programme-wide gaps E1–E6 open |
 
@@ -28,19 +28,20 @@
 
 | Deliverable | Status | Evidence classification |
 |---|---|---|
-| `GLOBAL_LAUNCH_PLAN.md` | Not started | — |
-| `LAUNCH_READINESS_GATES.md` | Not started | — |
-| `MEDIA_BRIEFING.md` | Not started | — |
-| `PRESS_RELEASE.md` | Not started | — |
-| `FAQ.md` | Not started | — |
-| `VIDEO_SCRIPT.md` | Not started | — |
-| `DOCUMENTARY_SCRIPT.md` | Not started | — |
+| [`GLOBAL_LAUNCH_PLAN.md`](GLOBAL_LAUNCH_PLAN.md) | Drafted — pending approval | Mixed — see document |
+| [`LAUNCH_READINESS_GATES.md`](LAUNCH_READINESS_GATES.md) | Drafted — pending approval | Mixed — see document |
+| [`MEDIA_BRIEFING.md`](MEDIA_BRIEFING.md) | Drafted — pending approval | Mixed — see document |
+| [`PRESS_RELEASE.md`](PRESS_RELEASE.md) | Drafted — pending approval | Mixed — see document |
+| [`FAQ.md`](FAQ.md) | Drafted — pending approval | Mixed — see document |
+| [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md) | Drafted — pending approval | Mixed — see document |
+| [`DOCUMENTARY_SCRIPT.md`](DOCUMENTARY_SCRIPT.md) | Drafted — pending approval | Mixed — see document |
 
 ## What is true right now
 
-This directory has its governance scaffold and inherits the Charter. It contains
-**no substantive programme content yet**. Nothing here should be cited, presented
-externally, or relied upon as a programme position.
+7 of 7 deliverables are drafted. Every one is an **unapproved draft**, and
+none has been legally reviewed. They may be read and reviewed internally. None
+should be published externally or relied upon as a settled programme position
+until approved.
 
 Per Charter Article 3.5, the programme is currently **designed**, not recognised,
 funded, insured, audited or operational.

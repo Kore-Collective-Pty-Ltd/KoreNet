@@ -74,6 +74,27 @@ def test_normalizes_staged_globalpipelines_image_without_changing_source(tmp_pat
     assert manifest.read_bytes() == source
 
 
+def test_normalizes_globalpipelines_manifest_awaiting_an_approved_digest(tmp_path):
+    repo = tmp_path / "repo"
+    stage = tmp_path / "stage"
+    manifest = repo / stager.GLOBALPIPELINES_MANIFEST
+    write(
+        manifest,
+        "    image: korenetsacr.azurecr.io/korenet/globalpipelines@sha256:"
+        f"{stager.GLOBALPIPELINES_UNRESOLVED_DIGEST}\n",
+    )
+    write(
+        repo / "Dockerfile",
+        f"COPY {stager.GLOBALPIPELINES_MANIFEST.as_posix()} /app/deployment.yaml",
+    )
+
+    stager.stage_context(repo, stage, Path("Dockerfile"))
+
+    staged = (stage / stager.GLOBALPIPELINES_MANIFEST).read_text(encoding="utf-8")
+    assert staged.count(stager.GLOBALPIPELINES_IMAGE_PLACEHOLDER) == 1
+    assert stager.GLOBALPIPELINES_UNRESOLVED_DIGEST not in staged
+
+
 def test_rejects_globalpipelines_manifest_without_immutable_digest(tmp_path):
     repo = tmp_path / "repo"
     manifest = repo / stager.GLOBALPIPELINES_MANIFEST

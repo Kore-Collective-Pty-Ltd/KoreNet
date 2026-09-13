@@ -160,6 +160,29 @@ spec:
                   name: korenet-api-jwt
                   key: jwt-secret
                   optional: true
+            # See canonical deployment.yaml for rationale: Key Vault object
+            # JWT--SecretKey (verified via SHA256 comparison, never by reading the
+            # raw value) already holds the identical value korenet-secrets/jwt-secret
+            # (default namespace) does; sourced from korenet-api-jwt, the same
+            # secret that object already feeds via runbook-executor-governance.
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-jwt
+                  key: jwt-secret
+                  optional: true
+            # See canonical deployment.yaml for rationale: internal cluster-local
+            # kors-golive endpoint, restoring a previously-configured value.
+            - name: GOLIVE_API_URL
+              value: "http://kors-golive.default.svc.cluster.local:8080/api/v1/golive"
+            # See canonical deployment.yaml for rationale: pins the same in-cluster
+            # target loadFnbFourOne7Config() (RB-FNB-4ONE7-R10M-001) already
+            # defaults to in code - no behavior change, execution stays fully
+            # gated regardless.
+            - name: FNB_FOURONE7_API_BASE_URL
+              value: "http://korenet-korenet-api.default.svc.cluster.local:8080"
+            - name: FNB_FOURONE7_ALLOWED_HOSTS
+              value: "korenet-korenet-api.default.svc.cluster.local"
             - name: KORE_LICK_HMAC_KEY
               valueFrom:
                 secretKeyRef:
@@ -170,7 +193,7 @@ spec:
             # canonical deployment.yaml for rationale — prevents PermissionError
             # when a runbook persists an evidence pack.
             - name: KORENET_SOVEREIGN_EVIDENCE_DIR
-              value: "/app/deployments/sovereign_evidence"
+              value: "/var/lib/runbook-executor/evidence"
 
           securityContext:
             allowPrivilegeEscalation: false
@@ -209,9 +232,8 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
-            # Writable evidence root (rootfs is read-only); ephemeral per pod.
             - name: sovereign-evidence
-              mountPath: /app/deployments/sovereign_evidence
+              mountPath: /var/lib/runbook-executor/evidence
             # NOTE: the canonical CSI governance mount is intentionally OMITTED
             # here — a CSI mount crashes the pod if any referenced KV object is
             # missing, which is exactly the pre-Phase-0 state. Full secret sync is
@@ -221,7 +243,8 @@ spec:
         - name: tmp
           emptyDir: {}
         - name: sovereign-evidence
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: runbook-executor-evidence
 
       topologySpreadConstraints:
         - maxSkew: 1

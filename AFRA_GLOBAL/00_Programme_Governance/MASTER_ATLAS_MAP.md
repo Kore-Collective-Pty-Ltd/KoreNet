@@ -37,8 +37,8 @@
 | `AMERICAS_ATLAS.md` | Drafted |
 | `OCEANIA_ATLAS.md` | Drafted |
 | `MIDDLE_EAST_ATLAS.md` | Drafted |
-| `ATLAS_DATA_STANDARD.md` | Not started |
-| `SOURCE_LICENCE_REGISTER.md` | Not started |
+| `ATLAS_DATA_STANDARD.md` | Drafted |
+| `SOURCE_LICENCE_REGISTER.md` | Drafted |
 
 ## Binding data constraint
 

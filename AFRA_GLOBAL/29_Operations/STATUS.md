@@ -18,9 +18,9 @@
 
 | Field | Value |
 |---|---|
-| Phase | Structure established |
+| Phase | Authoring in progress |
 | Governance files | Generated and current |
-| Substantive deliverables | 0 of 6 drafted |
+| Substantive deliverables | 6 of 6 drafted |
 | Charter compliance | Compliant — no contradictions |
 | Blockers | Programme-wide gaps E1–E6 open |
 
@@ -28,18 +28,19 @@
 
 | Deliverable | Status | Evidence classification |
 |---|---|---|
-| `OPERATIONS_MANUAL.md` | Not started | — |
-| `SERVICE_LEVELS.md` | Not started | — |
-| `INCIDENT_MANAGEMENT.md` | Not started | — |
-| `WORKFORCE_POLICY.md` | Not started | — |
-| `BUSINESS_CONTINUITY.md` | Not started | — |
-| `SUPPLIER_MANAGEMENT.md` | Not started | — |
+| [`OPERATIONS_MANUAL.md`](OPERATIONS_MANUAL.md) | Drafted — pending approval | Mixed — see document |
+| [`SERVICE_LEVELS.md`](SERVICE_LEVELS.md) | Drafted — pending approval | Mixed — see document |
+| [`INCIDENT_MANAGEMENT.md`](INCIDENT_MANAGEMENT.md) | Drafted — pending approval | Mixed — see document |
+| [`WORKFORCE_POLICY.md`](WORKFORCE_POLICY.md) | Drafted — pending approval | Mixed — see document |
+| [`BUSINESS_CONTINUITY.md`](BUSINESS_CONTINUITY.md) | Drafted — pending approval | Mixed — see document |
+| [`SUPPLIER_MANAGEMENT.md`](SUPPLIER_MANAGEMENT.md) | Drafted — pending approval | Mixed — see document |
 
 ## What is true right now
 
-This directory has its governance scaffold and inherits the Charter. It contains
-**no substantive programme content yet**. Nothing here should be cited, presented
-externally, or relied upon as a programme position.
+6 of 6 deliverables are drafted. Every one is an **unapproved draft**, and
+none has been legally reviewed. They may be read and reviewed internally. None
+should be published externally or relied upon as a settled programme position
+until approved.
 
 Per Charter Article 3.5, the programme is currently **designed**, not recognised,
 funded, insured, audited or operational.

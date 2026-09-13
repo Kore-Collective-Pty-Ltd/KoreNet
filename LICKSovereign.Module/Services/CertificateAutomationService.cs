@@ -138,10 +138,11 @@ namespace LICKSovereign.Module.Services
 
         public async Task<bool> ValidateOcspAsync(string certificateId)
         {
-            _logger.LogInformation("Validating OCSP for certificate: {CertificateId}", certificateId);
-            
-            _logger.LogWarning("Service integration pending; returning default.");
-            return true;
+            // No OCSP responder is wired; report not-validated rather than assert revocation status.
+            _logger.LogWarning(
+                "OCSP responder not configured; reporting certificate {CertificateId} as not OCSP-validated",
+                certificateId);
+            return await Task.FromResult(false);
         }
 
         public async Task PushCertificateToNodesAsync(string certificateId, List<string> nodeUrls)

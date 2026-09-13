@@ -1,0 +1,12 @@
+phase: backend
+backend:
+  image: ''
+  serviceAccountName: ''
+  secrets:
+    postgres: {name: '', key: ''}
+    jwt: {name: '', key: ''}
+    serviceBus: {name: '', key: ''}
+    encryption: {name: '', key: ''}
+mcp:
+  image: ''
+  bearerSecret: {name: '', key: ''}

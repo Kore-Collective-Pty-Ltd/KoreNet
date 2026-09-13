@@ -13,25 +13,33 @@
 | **Assurance** | Research Lead |
 | **Generated** | 2026-09-08 |
 | **Generator** | `_tooling/make_atlas.py` |
-| **Vintage** | 2026-09-07 |
+| **Population retrieval vintage** | 2026-09-07 |
 
 ---
 
 ## 1. COVERAGE BY VOLUME
 
-| Volume | Countries in convention | With population data | Without | Population sum |
-|---|---|---|---|---|
-| **Africa** | 54 | 54 | 0 | 1,546,877,498 |
-| **Asia** | 36 | 35 | 1 | 4,413,835,844 |
-| **Europe** | 49 | 49 | 0 | 744,940,140 |
-| **Americas** | 45 | 45 | 0 | 1,050,093,635 |
-| **Oceania** | 19 | 19 | 0 | 47,293,944 |
-| **Middle East** | 15 | 15 | 0 | 389,037,091 |
+| Volume | Countries/territories in convention (count) | With population data (count) | Without population data (count) | Population sum (persons) | Observation years represented |
+|---|---|---|---|---|---|
+| **Africa** | 54 | 54 | 0 | 1,546,877,498 | 2025 |
+| **Asia** | 36 | 35 | 1 | 4,413,835,844 | 2025 |
+| **Europe** | 49 | 49 | 0 | 744,940,140 | 2025 |
+| **Americas** | 45 | 45 | 0 | 1,050,093,635 | 2025 |
+| **Oceania** | 19 | 19 | 0 | 47,293,944 | 2025 |
+| **Middle East** | 15 | 15 | 0 | 389,037,091 | 2025 |
 
-**Sum across all volumes: 8,192,078,152.**
+**Sum across all volumes: 8,192,078,152 persons.**
 
 This is a sum of the figures held, not a world population estimate. It omits every
 country without data and mixes observation years across countries.
+
+| Stored series | Stored name | Publisher | Recorded licence | Retrieval vintage |
+|---|---|---|---|---|
+| [`SP.POP.TOTL`](../34_Data/licensed/SP.POP.TOTL.json) | Population, total | The World Bank | CC BY 4.0 (with World Bank mediation/arbitration terms) | 2026-09-07 |
+
+Provenance is read from the retained JSON. Recorded licence metadata does not
+independently establish accuracy or permission to publish; review
+[SOURCE_LICENSING.md](../34_Data/SOURCE_LICENSING.md) before publication.
 
 ---
 

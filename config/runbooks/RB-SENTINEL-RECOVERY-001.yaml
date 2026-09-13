@@ -1,0 +1,94 @@
+runbookId: RB-SENTINEL-RECOVERY-001
+title: Sentinel Exact-Target Recovery
+version: "1.1.0"
+status: ACTIVE
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SENTINEL-RECOVERY-001"
+
+contract:
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  immutableImageRequired: true
+  rollbackOnFailure: true
+  movesMoney: false
+  modifiesSecretValues: false
+  modifiesRbac: false
+  modifiesReplicas: false
+  modifiesArgo: false
+  modifiesOnly: [targetContainerImage, canonicalCredentialReferences, explicitlyRequestedLedgerFinalityReadinessBootstrap]
+
+scope:
+  context: akskoreneet
+  namespace: korenet
+  oneTargetPerExecution: true
+  targets:
+    korenet-akskoreneet-sentinel-ledger-finality: sentinel-ledger-finality
+    korenet-akskoreneet-sentinel-persona: sentinel-persona
+    korenet-akskoreneet-sentinel-worker: korenet/sentinel-worker
+    sentinel-chat: korenet/sentinel-chat
+    sentinelcli: sentinelcli
+  registry: korenetsacr.azurecr.io
+  excluded: [forceclear, financialArming, scaledDownDeployments, otherNamespaces]
+
+requiredParameters:
+  - target
+  - image
+  - sourceCommit
+  - expectedUid
+  - expectedSpecSha256
+  - rollbackOnFailure
+  - executionIntentObject
+optionalParameters: [execute, timeoutSeconds, bootstrapReadiness]
+readinessBootstrap:
+  default: false
+  target: korenet-akskoreneet-sentinel-ledger-finality
+  requiresAbsentProbe: true
+  httpGet: {path: /health, port: 8080, scheme: HTTP}
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  successThreshold: 1
+  failureThreshold: 3
+  source: Sentinel.LedgerFinality/Program.cs
+  dependencyCheck: LedgerFinalityDbContext
+executionIntent:
+  requestedAction: RECOVER_SENTINEL_DEPLOYMENT
+  verificationOnly: false
+  movesMoney: false
+  financialExecution: false
+
+preflight:
+  - Exact deployment UID and canonical full-spec SHA256 match signed parameters.
+  - Target container has an existing readiness probe and no duplicate environment names, or bootstrapReadiness explicitly requests the fixed ledger-finality database health probe where none exists.
+  - Argo ApplicationSet and application controllers are attested scaled to zero by a separate approved maintenance operation.
+  - No Argo controller pods remain, including terminating pods.
+  - Canonical Graph credentials match the fixed tenant and application and authenticate without redirect.
+  - Canonical Service Bus connection targets an approved namespace and authenticates a read-only namespace-properties request.
+  - Server-side JSON patch dry-run succeeds.
+  - Repeat Argo and baseline checks immediately before compare-and-swap mutation.
+
+verification:
+  - Exact candidate spec, observed generation, updated, ready and available replica counts.
+  - Running Ready pods belong to ReplicaSets controlled by the exact deployment UID.
+  - Every target container uses and attests the approved immutable image digest.
+rollback:
+  restore: exactBaselinePodTemplate
+  concurrencyGuard: deploymentUidAndResourceVersionAndFullSpec
+  neverOverwriteConcurrentChange: true
+  healthyRecoveryClaim: false
+  report: BASELINE_RESTORED_HEALTH_UNVERIFIED or BASELINE_UNCHANGED or BLOCKED_CONCURRENT_CHANGE or FAILED
+
+limitations:
+  - Readiness bootstrap is verified only for ledger-finality; worker, persona, chat and CLI cannot use it.
+  - Source commit and image provenance require independent review before signing approval.
+  - Pod readiness is not an attestation of application functionality or downstream financial effects.
+  - Service Bus namespace-properties authentication requires management-read permission; insufficient permission blocks recovery.
+  - Missing or invalid canonical credentials require a separate approved credential-recovery operation.
+  - Restoring the previously unhealthy baseline does not resolve the incident.
+  - Keep Argo suspended until reviewed desired state matches the recovered template; resumption is separate and never automatic.
+
+implementation:
+  executionPath: in-process-exact-target-recovery
+  module: Tools/runbook-executor/src/sentinelRecoveryRunbook.ts

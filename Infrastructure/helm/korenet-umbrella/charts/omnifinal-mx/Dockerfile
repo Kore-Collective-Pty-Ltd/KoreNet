@@ -19,7 +19,7 @@ COPY Common.Fabric/ Common.Fabric/
 COPY KoreNet.Common/ KoreNet.Common/
 COPY Fabric.Data/ Fabric.Data/
 COPY KoreNet.Shared/ KoreNet.Shared/
-COPY scripts/execute_omnifinal_mx_universal_payments.py /app/scripts/
+COPY Scripts/execute_omnifinal_mx_universal_payments.py /app/scripts/
 
 WORKDIR /src/PaymentFinality.Module
 RUN dotnet build "PaymentFinality.Module.csproj" -c Release -o /app/build

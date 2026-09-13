@@ -153,6 +153,53 @@ def save_input_errors(data: dict[str, Any]) -> dict[str, str]:
     return errors
 
 
+def assess_evidence_mapping(record: dict[str, Any]) -> dict[str, Any]:
+    mapping = record.get("evidence_mapping")
+    mapping = mapping if isinstance(mapping, dict) else {}
+    binding_fields = ("instrument_kore_id", "isin", "amount", "currency")
+    binding = {field: record.get(field) for field in binding_fields}
+    binding_complete = all(value is not None and str(value).strip() for value in binding.values())
+    source_fields = ("connector_id", "provider_transaction_id", "settlement_id")
+    source_ids_valid = all(
+        isinstance(mapping.get(field), str)
+        and re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", mapping[field]) is not None
+        for field in source_fields
+    )
+    proposer = mapping.get("proposed_by")
+    reviewer = mapping.get("reviewed_by")
+    checks = {
+        "mappingPresent": bool(mapping),
+        "mappingVersionValid": type(mapping.get("version")) is int and mapping["version"] > 0,
+        "instrumentBindingComplete": bool(binding_complete),
+        "instrumentBindingValid": (
+            isinstance(binding["instrument_kore_id"], str) and bool(binding["instrument_kore_id"].strip())
+            and isinstance(binding["isin"], str) and validate_isin_format(binding["isin"])
+            and not save_input_errors({"amount": binding["amount"], "currency": binding["currency"]})
+        ),
+        "instrumentBindingCurrent": bool(binding_complete) and mapping.get("binding") == binding,
+        "sourceIdentifiersValid": source_ids_valid,
+        "mappingApproved": mapping.get("status") == "APPROVED",
+        "independentReviewRecorded": (
+            isinstance(proposer, str) and bool(proposer.strip())
+            and isinstance(reviewer, str) and bool(reviewer.strip())
+            and proposer != reviewer
+        ),
+    }
+    blockers = sorted(key for key, passed in checks.items() if not passed)
+    return {
+        "schemaVersion": 1,
+        "assessmentType": "NCD_EVIDENCE_MAPPING",
+        "mappingStatus": mapping.get("status") if isinstance(mapping.get("status"), str) else "NOT_RECORDED",
+        "mappingVersion": mapping.get("version") if checks["mappingVersionValid"] else None,
+        "reviewReadyForVerification": not blockers,
+        "checks": checks,
+        "blockingChecks": blockers,
+        "providerVerification": "NOT_PERFORMED",
+        "registryReadiness": "NOT_DETERMINED",
+        "limitations": ["Human review does not verify provider artifacts, funding, or settlement"],
+    }
+
+
 def invalidate_stale_evidence_mapping(record: dict[str, Any]) -> bool:
     mapping = record.get("evidence_mapping")
     if not isinstance(mapping, dict) or mapping.get("status") not in {"APPROVED", "PENDING_REVIEW"}:

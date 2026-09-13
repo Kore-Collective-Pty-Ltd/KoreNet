@@ -79,11 +79,19 @@ spec:
             failureThreshold: 3
             timeoutSeconds: 5
           volumeMounts:
+            - name: executor-client
+              mountPath: /var/run/bob-executor
+              readOnly: true
             - name: receipts
               mountPath: /repo/receipts
             - name: tmp
               mountPath: /tmp
       volumes:
+        - name: executor-client
+          secret:
+            secretName: mcp-bob-executor-client
+            optional: true
+            defaultMode: 0440
         - name: receipts
           emptyDir:
             sizeLimit: 256Mi

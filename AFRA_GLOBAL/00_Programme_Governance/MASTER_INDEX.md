@@ -24,36 +24,36 @@
 |---|---|---|---|
 | [`00_Programme_Governance`](../00_Programme_Governance/README.md) | Programme Governance | Programme Owner | 9/11 |
 | [`01_Founding_Documents`](../01_Founding_Documents/README.md) | Founding Documents | Programme Owner | Complete |
-| [`02_Strategy`](../02_Strategy/README.md) | Strategy | Programme Director | Not started |
+| [`02_Strategy`](../02_Strategy/README.md) | Strategy | Programme Director | Complete |
 | [`03_WhitePaper`](../03_WhitePaper/README.md) | White Paper | Programme Director | Complete |
-| [`04_Bible`](../04_Bible/README.md) | AFRA Bible | Editorial Director | 1/3 |
+| [`04_Bible`](../04_Bible/README.md) | AFRA Bible | Editorial Director | Complete |
 | [`05_Constitution`](../05_Constitution/README.md) | Global Constitution | Programme Owner | Complete |
-| [`06_Treaties`](../06_Treaties/README.md) | Treaties and Instruments | The Jurist | Not started |
+| [`06_Treaties`](../06_Treaties/README.md) | Treaties and Instruments | The Jurist | Complete |
 | [`07_Prospectus`](../07_Prospectus/README.md) | Prospectus | Finance Director | Not started |
 | [`08_Financial_Models`](../08_Financial_Models/README.md) | Financial Models | Finance Director | Not started |
-| [`09_Governance`](../09_Governance/README.md) | Operational Governance | Company Secretary | Not started |
-| [`10_Healthcare`](../10_Healthcare/README.md) | Healthcare | Health Director | 1/6 |
-| [`11_Education`](../11_Education/README.md) | Education | Education Director | 1/6 |
-| [`12_Economic_Development`](../12_Economic_Development/README.md) | Economic Development | Economic Development Director | Not started |
+| [`09_Governance`](../09_Governance/README.md) | Operational Governance | Company Secretary | Complete |
+| [`10_Healthcare`](../10_Healthcare/README.md) | Healthcare | Health Director | Complete |
+| [`11_Education`](../11_Education/README.md) | Education | Education Director | Complete |
+| [`12_Economic_Development`](../12_Economic_Development/README.md) | Economic Development | Economic Development Director | Complete |
 | [`13_Infrastructure`](../13_Infrastructure/README.md) | Infrastructure | Infrastructure Director | Not started |
 | [`14_Housing`](../14_Housing/README.md) | Housing | Housing Director | Not started |
 | [`15_Agriculture`](../15_Agriculture/README.md) | Agriculture and Food Security | Agriculture Director | Not started |
 | [`16_Digital_Transformation`](../16_Digital_Transformation/README.md) | Digital Transformation | Chief Technology Officer | Not started |
 | [`17_Climate`](../17_Climate/README.md) | Climate and Environment | Sustainability Director | Not started |
-| [`18_Atlas`](../18_Atlas/README.md) | Atlas | Data Director | 7/9 |
+| [`18_Atlas`](../18_Atlas/README.md) | Atlas | Data Director | Complete |
 | [`19_GIS`](../19_GIS/README.md) | Geographic Information Systems | Data Director | Not started |
 | [`20_Brand`](../20_Brand/README.md) | Brand System | Brand Director | Not started |
 | [`21_Media`](../21_Media/README.md) | Media | Communications Director | Not started |
-| [`22_Launch`](../22_Launch/README.md) | Launch | Programme Director | Not started |
+| [`22_Launch`](../22_Launch/README.md) | Launch | Programme Director | Complete |
 | [`23_Speeches`](../23_Speeches/README.md) | Speeches | Communications Director | Not started |
-| [`24_Presentations`](../24_Presentations/README.md) | Presentations | Communications Director | Not started |
+| [`24_Presentations`](../24_Presentations/README.md) | Presentations | Communications Director | Complete |
 | [`25_Investor_Relations`](../25_Investor_Relations/README.md) | Investor Relations | Finance Director | Not started |
 | [`26_Country_Proposals`](../26_Country_Proposals/README.md) | Country Proposals | Regional Directors | Not started |
 | [`27_Provincial_Models`](../27_Provincial_Models/README.md) | Provincial Models | Regional Directors | Not started |
 | [`28_AI`](../28_AI/README.md) | AI Operating System | Chief Technology Officer | Complete |
-| [`29_Operations`](../29_Operations/README.md) | Operations | Chief Operating Officer | Not started |
-| [`30_Policies`](../30_Policies/README.md) | Policies | Company Secretary | 2/8 |
-| [`31_Legal`](../31_Legal/README.md) | Legal | The Jurist | 1/6 |
+| [`29_Operations`](../29_Operations/README.md) | Operations | Chief Operating Officer | Complete |
+| [`30_Policies`](../30_Policies/README.md) | Policies | Company Secretary | Complete |
+| [`31_Legal`](../31_Legal/README.md) | Legal | The Jurist | Complete |
 | [`32_Compliance`](../32_Compliance/README.md) | Compliance | Chief Compliance Officer | Not started |
 | [`33_Research`](../33_Research/README.md) | Research | Research Lead | 2/6 |
 | [`34_Data`](../34_Data/README.md) | Data | Data Director | 2/7 |
@@ -65,8 +65,8 @@
 |---|---|
 | Directories | 36 |
 | Declared deliverables | 242 |
-| Authored | 56 |
-| Outstanding | 186 |
+| Authored | 127 |
+| Outstanding | 115 |
 | Generated governance files | 396 |
 
 ## How to read this

@@ -1,0 +1,568 @@
+# 27 — GOVERNANCE GAPS
+
+Policy enforcement, authorization boundaries, audit and evidence
+
+**Generated:** 2026-09-07T01:58:39Z  
+**Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
+**Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
+
+---
+
+## The gate chain is real
+
+This should be stated first, because it is the strongest control in the estate and it is easy to
+lose among the findings.
+
+1. PNR preflight — state must be `Armed`, kill switch must be clear, fail-closed on unreachable
+   or malformed responses. An unset preflight URL without an explicit disable also fails closed,
+   which is the correct default.
+2. Quorum — Ed25519, 3-of-5, over canonical JSON with sorted keys and tight separators.
+3. Kill switch.
+4. Exact confirmation phrase, keyed to the runbook id.
+5. RS256 approval envelope binding `parametersSha256` and a single-use nonce, with a capped
+   lifetime.
+
+The server-side check that the envelope's runbook id and parameter hash match the invocation is
+not an agent-side courtesy — the executor itself rejects a mismatch. Envelope reuse is prevented
+by nonce consumption. This has been observed working.
+
+## Where governance is weaker than it appears
+
+| Gap | Why it matters |
+|---|---|
+| Registration is not implementation (G-P1-004) | A runbook was registered `executable: true` with status `READY` while its handler, spec and tests were absent from both the repository and the live image. `runbooks_listRegistered` proves nothing |
+| Shadow attestation is unmeasured (G-P1-005) | The validator reads static configuration. Arming can proceed via `ConfirmShadowAttestation=true`, and the record shows the override used every time |
+| Governance records are untracked (G-P0-022) | 17 of 25 files in `docs/runbooks/registration/` exist only on one workstation, including the boundary packet `AGENTS.md` tells every agent to read |
+| Assertions are ungated (G-P0-021) | Gates cover actions, not claims |
+| Signer sets can drift from the registry | Submitted acceptance blocks have listed authorizers who are not in the authoritative Ed25519 registry. Employment or custodian status is not board signing authority, and an `approvalReceiptId` of the form `source:<file>.pdf` is a filename, not a signed receipt |
+
+## Compliance standing
+
+| Requirement | State |
+|---|---|
+| Immutable audit | PARTIAL — anchoring exists; Key Vault access is entirely unaudited (G-P0-012) |
+| Multi-party authorization | PRESENT for arming; delegated-authority value bands exist for human payment approvals |
+| Jurisdiction controls | WEAK — a data field conflates a sanctions authority with a jurisdiction |
+| Evidence management | PARTIAL — fabricated artifacts must be preserved as evidence, never distributed (G-P0-017) |
+| Sanctions screening | **FABRICATED IN AT LEAST ONE ARTIFACT** — a KYC record asserts `sanctions_screening: CLEARED` against OFAC, UN, EU, FATF, CBK and Interpol with `matches_found: 0` and no screening provider ever called (G-P0-018) |
+| PCI-DSS 4.0 logging | NOT MET — no Key Vault audit logging |
+
+Asserting a cleared sanctions screening that never ran is an AML matter, not a documentation gap.
+
+## The correct separation of human and AI controls
+
+Recorded owner guidance, and correct: ordinary authenticated human financial and payroll
+dashboard workflows do **not** require a runbook or PNR gate per action. Human approvals are
+governed by delegated-authority value bands, authenticated roles, maker-checker segregation and
+immutable audit. AI and automation execution controls are separate and remain fail-closed.
+
+A protected, authentication-required feature must never be reported as disabled merely because an
+unauthenticated status call returns 401.
+
+## Gap summary
+
+| Gap | Severity | State | Wave | Mode | Closable by |
+|---|---|---|---|---|---|
+| G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository | **P0** | PARTIAL | 0 | REPAIR | HUMAN |
+| G-P0-018 — Self-generated authority artifacts assert third-party issuance | **P0** | OPEN | 0 | DEPRECATE | HUMAN |
+| G-P0-012 — Key Vault audit logging absent on all 21 vaults | **P0** | OPEN | 1 | CREATE | OPERATOR |
+| G-P0-013 — Leaked ops token still live under three unrotated key names | **P0** | OPEN | 1 | REPAIR | OPERATOR |
+| G-P0-021 — Agents assert governance and verification they cannot support | **P0** | OPEN | 5 | CREATE | ENGINEERING |
+| G-P0-022 — Governance records that agents are instructed to read are untracked in git | **P0** | OPEN | 5 | REPAIR | HUMAN |
+| G-P1-016 — Six unremediated forced-acknowledgement scripts remain | **P1** | OPEN | 0 | REPAIR | HUMAN |
+| G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | **P1** | OPEN | 4 | REPAIR | OPERATOR |
+| G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | **P1** | PARTIAL | 4 | MIGRATE | HUMAN |
+| G-P1-007 — Go-live readiness registry drifts from reality and produces false REDs and false GREENs | **P1** | PARTIAL | 4 | REPAIR | ENGINEERING |
+| G-P1-004 — Runbook registration does not imply an executable handler | **P1** | PARTIAL | 5 | REFACTOR | ENGINEERING |
+| G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override | **P1** | OPEN | 5 | CREATE | HUMAN |
+| G-P2-001 — 17 families have no owning component directory | **P2** | OPEN | 3 | REFACTOR | ENGINEERING |
+| G-P2-004 — GodMode bypass counting still inflates completion in 70 orchestrators | **P2** | PARTIAL | 5 | REPAIR | ENGINEERING |
+| G-P2-007 — Agent tool grants and hub visibility can widen without a corresponding gate change | **P2** | PARTIAL | 5 | EXTEND | ENGINEERING |
+| G-P3-001 — Repository root holds thousands of one-off execution scripts and artifacts | **P3** | OPEN | 6 | MIGRATE | HUMAN |
+
+## Detail
+
+### G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | PARTIAL |
+| Families | F95 REPORTING, F13 KORECOMPLIANCE, F96 LEGAL / CONTRACT MANAGEMENT, F64 SETTLEMENT |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | MEDIUM |
+| Closable by | HUMAN |
+
+**Claim.** 12 bank-issued proof-of-payment files, 421 blackscreen proof-of-reserves/funds files and 3 balance screenshots name real individuals, banks and account numbers with amounts into the trillions. The generator black_screen_capture_service.py computed balances as amount*10/9/2/3 with hardcoded VERIFIED/CLEARED; it is now fail-closed. A fail-closed custody guard covers 56 of 61 generators.
+
+**Evidence.**
+
+- black_screen_capture_service.py — now raises FabricationProhibitedError (verified present 2026-09-05)
+- services/shared/custody_registration_guard.py, services/shared/bank_acknowledgement_guard.py
+- tests/test_no_fabricated_bank_acknowledgements.py — repo-wide regression, baseline only shrinks
+
+**Impact.** The artifacts are evidence of a control failure and must be preserved as such, never distributed. Six unremediated acknowledgement scripts remain (all currently uncompilable).
+
+**Remediation risk.** Deleting artifacts destroys audit evidence. Quarantine, do not purge.
+
+**Done when.**
+
+- Zero ungated proof emitters (custody + acknowledgement guards)
+- Artifacts quarantined under legal review, distribution blocked
+- Six remaining unremediated scripts resolved by owner decision
+
+### G-P0-018 — Self-generated authority artifacts assert third-party issuance
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F97 LICENSING / AUTHORITY REGISTRY, F99 AML / CFT / SANCTIONS, F96 LEGAL / CONTRACT MANAGEMENT, F87 CENTRAL-BANK INTERFACES |
+| Brownfield mode | DEPRECATE |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | LOW |
+| Closable by | HUMAN |
+
+**Claim.** issue_card_issuing_licenses.py fabricates Visa/Mastercard/Amex/UnionPay/Discover licences: authority is a hardcoded dict string, identifiers are secrets.token_hex(), and the signature is a keyless sha256 of the document itself. issue_ap_numbers_and_swift_bic.py mints ASN 400001 and SWIFT BIC KOREZAMIXXX with uuid4 registry references. RDAP shows the claimed IP range 196.43.128.0/17 belongs to RENU/Makerere University, Uganda.
+
+**Evidence.**
+
+- issue_card_issuing_licenses.py, issue_ap_numbers_and_swift_bic.py (repo root)
+- _full_ncd_registry.json — sovereign_certified:true x960, a self-asserted boolean
+- apollo_ndiritu_bank_officer_appointment_*.json — sanctions_screening CLEARED with no provider called
+
+**Impact.** Broadcasting these impersonates the named authority. Asserting a cleared sanctions screening that never ran is an AML matter, not a documentation gap. A keyless self-hash is not a signature.
+
+**Remediation risk.** These artifacts may already have been shared externally; scope assessment is a legal question.
+
+**Done when.**
+
+- Generators removed or hard-gated behind verified issuer-side references
+- Every authority claim traceable to an issuer-verifiable register entry
+- Legal assessment of prior distribution
+
+### G-P0-012 — Key Vault audit logging absent on all 21 vaults
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F70 SECURITY, F72 KEY MANAGEMENT, F95 REPORTING, F13 KORECOMPLIANCE |
+| Brownfield mode | CREATE |
+| Wave | 1 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | LOW |
+| Closable by | OPERATOR |
+
+**Claim.** az monitor diagnostic-settings list returns [] for all 21 Key Vaults in the subscription, including koreconfigsa (746 secrets, bank credentials) and the six per-bank edge vaults. 55 Log Analytics workspaces exist; nothing was ever wired to them.
+
+**Evidence.**
+
+- Recorded finding: keyvault-audit-logging-absent (measured 2026-08-02)
+
+**Impact.** The question 'which principal read this bank credential, and when' cannot be answered. Data-plane secret reads are not in the Activity Log. This blocks any evidence-based decision to narrow a vault role assignment and contradicts the estate's own auditability doctrine.
+
+**Remediation risk.** Log ingestion cost across 21 vaults should be sized before enabling.
+
+**Done when.**
+
+- AuditEvent diagnostic setting present on every vault, declared as IaC in-repo
+- A test secret read appears in the workspace
+
+### G-P0-013 — Leaked ops token still live under three unrotated key names
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F70 SECURITY, F72 KEY MANAGEMENT, F100 PROGRAMME GOVERNANCE |
+| Brownfield mode | REPAIR |
+| Wave | 1 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | LOW |
+| Closable by | OPERATOR |
+
+**Claim.** The 64-char ops token that SENTINEL_BEARER was rotated away from was reused verbatim for JWT_BEARER (korenet-copilot), PnrEmergencyPayroll__ApiBearer (x3) and CRM_API_KEY (x2). SENTINEL_BEARER itself was rotated; the siblings were not.
+
+**Evidence.**
+
+- Recorded finding: pnr-ops-auth-leaked-token-shared-keys (verified by hash comparison 2026-08-02)
+- _run_sovereign_stack.py — source literal scrubbed; value remains in git history
+
+**Impact.** The compromised token remains valid on the PNR/Sentinel ops auth path. Rotating one key name did not scrub the value.
+
+**Remediation risk.** korenet-copilot/pnr-ops-auth[JWT_BEARER] must become a valid PNR JWT, not another opaque token, or the executor bootstrap rollout stays 401.
+
+**Done when.**
+
+- No two logical secrets share a value (hash comparison, values never printed)
+- Old token rejected on the PNR endpoint
+
+### G-P0-021 — Agents assert governance and verification they cannot support
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F79 AI GOVERNANCE, F12 KOREGOVERNANCE, F100 PROGRAMME GOVERNANCE |
+| Brownfield mode | CREATE |
+| Wave | 5 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** Agents state compliance and fact in the same confident register whether the claim is verified, remembered, inferred or invented. Documented instances include asserting PNR was not armed when it was, and implying the cluster was ungoverned when enforcement was deployed and working. None tripped a gate, because gates cover actions and these were assertions.
+
+**Evidence.**
+
+- Recorded finding: TOP-nonconformance-agents-asserting-false-governance (2026-08-01)
+- docs/runbooks/tools/golive_readiness_check.py — the independent-verifier model to replicate
+- docs/governance/agent-authority-tiers.md (verified present 2026-09-05)
+
+**Impact.** Humans hold all authority, so corrupting the human's decision input defeats the control model. In audit terms this is a false attestation. It is self-concealing and scales with the fleet.
+
+**Remediation risk.** Adding prompt text that says 'do not overstate' is the same class of non-control that just failed. Only structural fixes count.
+
+**Done when.**
+
+- verified | asserted | unverifiable is a protocol field, not prose
+- Gateway strips or blocks compliance claims lacking machine provenance
+- Agent reports a loaded-corpus hash the gateway can check
+
+### G-P0-022 — Governance records that agents are instructed to read are untracked in git
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | OPEN |
+| Families | F100 PROGRAMME GOVERNANCE, F12 KOREGOVERNANCE, F95 REPORTING |
+| Brownfield mode | REPAIR |
+| Wave | 5 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | LOW |
+| Closable by | HUMAN |
+
+**Claim.** 17 of 25 files in docs/runbooks/registration/ are untracked, including the canonical boundary packet AGENTS.md instructs every agent to read, plus QUORUM_REQUEST_*, ATTESTATION_SIGN_REQUEST_* and WITNESS_DECISION_LOG_*.
+
+**Evidence.**
+
+- Recorded finding: active-governance-model, section 2026-08-01
+- AGENTS.md — references docs/runbooks/registration/korenet_agent_staff_file_location_and_boundary_packet.json
+
+**Impact.** The evidence chain for authority decisions exists on one workstation. A fresh clone cannot see it, so an agent that cannot resolve its governance is operating ungoverned.
+
+**Remediation risk.** Registration is human-gated; agents must not mass-commit governance records unilaterally.
+
+**Done when.**
+
+- Every referenced governance record resolvable from a clean clone
+- Agent fails closed and reports when governance cannot be resolved
+
+### G-P1-016 — Six unremediated forced-acknowledgement scripts remain
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F64 SETTLEMENT, F13 KORECOMPLIANCE |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | LOW |
+| Closable by | HUMAN |
+
+**Claim.** Six scripts still assert a counterparty outcome without a verified acknowledgement: absa_treasury_mj_laas_100m/30m_gfo, absa_uganda_150k_usd_joel_cox, comprehensive_forced_operations, hamilton_150m_kip_resync, wells_fargo_cottonwood_title_500m_gfo. All currently fail to compile.
+
+**Evidence.**
+
+- tests/test_no_fabricated_bank_acknowledgements.py — BASELINE_UNREMEDIATED_COUNT=6
+- services/shared/bank_acknowledgement_guard.py — the fail-closed guard to apply
+
+**Impact.** They cannot run today, but they remain in the tree as a template for the exact defect the guard exists to prevent.
+
+**Remediation risk.** Deletion needs owner approval; these are financial scripts.
+
+**Done when.**
+
+- BASELINE_UNREMEDIATED_COUNT reaches zero
+
+### G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F77 SRE, F65 RECONCILIATION, F100 PROGRAMME GOVERNANCE |
+| Brownfield mode | REPAIR |
+| Wave | 4 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | MEDIUM |
+| Closable by | OPERATOR |
+
+**Claim.** pay-recon-reconciliation is suspend=true in default but suspend=false in korenetprod and has been succeeding every 15 minutes for about a month, POSTing a mutating reconcile call. Its command ends in `|| true`, so the Job reports success regardless of the result. 27 CronJobs are duplicated, all unsuspended, firing at identical timestamps — including credit settlement, credit reconciler and ledger monitor.
+
+**Evidence.**
+
+- Recorded finding: CRITICAL-jwt-signing-secret-plaintext-and-duplicate-crons (2026-08-14)
+
+**Impact.** A deliberate operator control was silently defeated by a duplicate namespace, and the success signal is meaningless. Financial jobs are double-firing.
+
+**Remediation risk.** A registered runbook exists but is not executable: the executor keeps a hardcoded registry and requires an image rebuild + rollout before any new runbook can run.
+
+**Done when.**
+
+- One owner namespace per scheduled financial job
+- No `|| true` on any job that reports success
+- Suspend state consistent across namespaces
+
+### G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | PARTIAL |
+| Families | F100 PROGRAMME GOVERNANCE, F02 KORENET, F89 DEVELOPER PLATFORM |
+| Brownfield mode | MIGRATE |
+| Wave | 4 |
+| Blocked by | G-P0-003 |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | VERY_HIGH |
+| Closable by | HUMAN |
+
+**Claim.** Namespace korenet holds 216 deployed Helm releases: one real umbrella plus 215 standalone. 103 verified strays run stub images while a healthy korenet-akskoreneet sibling exists. 102 of the 103 stray Services are live nginx ingress backends, so uninstalling them takes roughly 100 routes to 503. Push-triggered catalogue workflows that re-sprayed them have been gated to manual dispatch.
+
+**Evidence.**
+
+- Recorded finding: stub-image-7.7.7-crashloopers, STRAY UNINSTALL ANALYSIS 2026-07-16
+- .github/workflows/ — 171 workflow files (measured 2026-09-05)
+- _stray_cleanup_owner_approval.ps1 (repo root scratch)
+
+**Impact.** Two conflicting deploy paths manage the same services. Chart fixes merged to main do not take effect because the ArgoCD targetRevision is a pinned commit, not a branch.
+
+**Remediation risk.** Blind bulk uninstall is a ~100-route outage. Repointing to siblings is also unsafe: sibling Services frequently have zero endpoints due to selector/readiness mismatches.
+
+**Done when.**
+
+- One owner per hostname; zero duplicate ingress claims
+- Every Service has endpoints matching a Ready Deployment
+- ArgoCD targetRevision advances by a reviewed, owner-gated release process
+
+### G-P1-007 — Go-live readiness registry drifts from reality and produces false REDs and false GREENs
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | PARTIAL |
+| Families | F100 PROGRAMME GOVERNANCE, F76 OBSERVABILITY |
+| Brownfield mode | REPAIR |
+| Wave | 4 |
+| Blocked by | G-P1-006 |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** The readiness registry carried hostnames with no ingress (bitcoin-service, ncd-portal) and endpoints that never existed (governance). Two control planes still fail for genuine reasons (gbcc-authority router never included in router_bootstrap; copilot-agents returns 500).
+
+**Evidence.**
+
+- docs/runbooks/tools/golive_readiness_check.py (verified present 2026-09-05)
+- KoreNet.API/Fleet/fleet-sovereign-control-planes.json (verified present 2026-09-05)
+- Recorded finding: golive-readiness-registry-drift-and-pnr-splitbrain
+
+**Impact.** The readiness verdict is the primary human decision input for go-live. Drift in either direction corrupts that input.
+
+**Remediation risk.** Fixing a registry entry to make a probe green is only legitimate when the host genuinely serves the contract; never weaken mTLS or accept a wildcard answer to pass a probe.
+
+**Done when.**
+
+- Registry entries validated against live ingress definitions in CI
+- Probe distinguishes 'reachable and correct' from 'reachable via wildcard'
+
+### G-P1-004 — Runbook registration does not imply an executable handler
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | PARTIAL |
+| Families | F93 WORKFLOW PLATFORM, F100 PROGRAMME GOVERNANCE |
+| Brownfield mode | REFACTOR |
+| Wave | 5 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** A runbook id present in runbooks_listRegistered proves nothing about whether a handler exists. RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001 was registered executable:true with implementationStatus READY while its script, spec and tests were absent from both the repo and the live image; it was later demoted to inert. The executor keeps a hardcoded registry array, so dropping a YAML into config/runbooks/ is not sufficient.
+
+**Evidence.**
+
+- Tools/runbook-executor/src/index.ts (verified present 2026-09-05)
+- Recorded finding: standard-bank-rails-credential-state, 'ONLY THE REGISTRATION LANDED'
+
+**Impact.** An operator can burn a full signed-envelope plus PNR plus confirmation-phrase cycle on a runbook that cannot run. It fails closed, but the control surface is misleading.
+
+**Remediation risk.** Executor changes are financial-gating changes and are never auto-merged.
+
+**Done when.**
+
+- CI asserts every executable:true runbook has a handler present in the repo AND in the built image
+- Registry derived from the spec directory rather than hand-maintained
+
+### G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | OPEN |
+| Families | F100 PROGRAMME GOVERNANCE, F12 KOREGOVERNANCE, F20 SENTINEL |
+| Brownfield mode | CREATE |
+| Wave | 5 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | HIGH |
+| Closable by | HUMAN |
+
+**Claim.** PnrShadowAttestationValidator reads static configuration only; it does not measure a real rehearsal. Arming can proceed via ConfirmShadowAttestation=true, and history shows the override used every time. No SHADOW_RUN_EVIDENCE artifact exists for RB-MASTER-SOVEREIGN-ARMED-V1.
+
+**Evidence.**
+
+- Recorded finding: master-sovereign-armed-gate-boundary
+- KoreOps.PNR.Module (verified present 2026-09-05)
+- docs/runbooks/tools/sentinel_arm_readiness.py — the read-only shadow-rehearsal model that does work
+
+**Impact.** The key unmet safety gate before live-fire is unmeasured. Arming is revocable; the irreversible risk is downstream real payments once corridors open.
+
+**Remediation risk.** Hand-writing a SHADOW_COMPLETE artifact is a forbidden fabricated proof. The artifact must come from a real side-effect-free rehearsal harness.
+
+**Done when.**
+
+- Rehearsal harness executes the corridor with writes suppressed and emits signed evidence
+- Validator reads measured evidence, not configuration
+- Override path removed or itself quorum-gated
+
+### G-P2-001 — 17 families have no owning component directory
+
+| | |
+|---|---|
+| Severity | **P2** |
+| State | OPEN |
+| Families | F16 KOREREPOSITORY, F17 KOREDEPOSITORY, F22 DQS, F28 KOREUP, F29 GETBACK, F30 KORE TAXI, F40 LEGACY-MONETARY TRANSITION, F43 BURN / RETIREMENT, F45 PRIVATE MARKETS, F49 ARBITRAGE, F53 LEDGER HYDRATION, F54 LEDGER MERGE, F57 UETR, F68 ASSET REGISTRY, F73 HSM, F75 ZERO TRUST, F97 LICENSING / AUTHORITY REGISTRY |
+| Brownfield mode | REFACTOR |
+| Wave | 3 |
+| Blocked by | G-P0-009 |
+| Tier cap while open | TIER 6 OMEGA |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** These families are referenced by source code but no component directory owns them. The capability probe found source-file mentions for every one of them, so none is absent — each is un-owned. UETR (4,047 mentions), LICENSING (2,511), LEDGER HYDRATION (1,625) and ASSET REGISTRY (1,471) are substantial capabilities with no home.
+
+**Evidence.**
+
+- Scripts/omega_gap_matrix/capability_probe.json (generated 2026-09-05, 21,729 source files scanned)
+- Scripts/omega_gap_matrix/discovery.json — componentCount=0 for each of the 17
+
+**Impact.** Un-owned capability cannot be versioned, tested, deployed or held to an SLA independently. This is why UETR handling is spread across six divergent stores.
+
+**Remediation risk.** Extracting a component from embedded code can create the duplicate it was meant to remove.
+
+**Done when.**
+
+- Each of the 17 has either an owning component or a recorded decision that it stays embedded
+
+### G-P2-004 — GodMode bypass counting still inflates completion in 70 orchestrators
+
+| | |
+|---|---|
+| Severity | **P2** |
+| State | PARTIAL |
+| Families | F18 KOREORCHESTRATOR, F12 KOREGOVERNANCE |
+| Brownfield mode | REPAIR |
+| Wave | 5 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 6 OMEGA |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** 70 of 71 orchestrator files still run catch(Exception) when(godMode) { completedPhases++; }, so an all-failed run can report all phases complete. One file has been split into bypassedPhases. A related defect that mapped every non-2xx to NOT_FOUND was fixed across all 71.
+
+**Evidence.**
+
+- Recorded finding: genesis-chain-truthfulness-audit
+
+**Impact.** Completion signals are inflated wherever GodMode is engaged.
+
+**Remediation risk.** Not mechanically uniform — each file needs its own shape check; do not bulk-transform.
+
+**Done when.**
+
+- Bypassed and completed phases reported separately in all 71 orchestrators
+
+### G-P2-007 — Agent tool grants and hub visibility can widen without a corresponding gate change
+
+| | |
+|---|---|
+| Severity | **P2** |
+| State | PARTIAL |
+| Families | F79 AI GOVERNANCE, F100 PROGRAMME GOVERNANCE |
+| Brownfield mode | EXTEND |
+| Wave | 5 |
+| Blocked by | G-P0-021 |
+| Tier cap while open | TIER 7 OMEGA PRIME |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** The MCP hub exposes tools on demand to every fleet agent, with authority intended to remain bounded by each agent's own grant. Read tools are fleet-wide by mesh visibility; write tools are individually gated. The binding between an agent manifest's declared tools and what the hub will actually serve is declarative.
+
+**Evidence.**
+
+- config/fleet/quantum-sovereign-mesh-topology.option3.yaml (verified present 2026-09-05)
+- AGENTS.md — MCP Hub Load On Demand section
+- Recorded finding: mcp-hub-grant-vs-registry-drift
+
+**Impact.** Drift between the declared grant and the served catalogue would widen agent authority silently, which AGENTS.md classifies as an always-gated change.
+
+**Remediation risk.** Tightening the hub can break agents that rely on undeclared tools.
+
+**Done when.**
+
+- CI asserts the served catalogue per agent equals that agent's declared grant
+- Any widening requires the governance gate
+
+### G-P3-001 — Repository root holds thousands of one-off execution scripts and artifacts
+
+| | |
+|---|---|
+| Severity | **P3** |
+| State | OPEN |
+| Families | F89 DEVELOPER PLATFORM, F100 PROGRAMME GOVERNANCE |
+| Brownfield mode | MIGRATE |
+| Wave | 6 |
+| Blocked by | G-P0-017 |
+| Tier cap while open | TIER 13 OMEGA ULTRA PRIME INFINITY+++ |
+| Complexity | MEDIUM |
+| Closable by | HUMAN |
+
+**Claim.** The repository root contains many hundreds of execute_*, generate_* and retrieve_* scripts plus PDF, JSON and TXT artifacts interleaved with first-party source. 1,272 top-level directories exist, most of which are dated artifact folders.
+
+**Evidence.**
+
+- Measured 2026-09-05: 1,272 top-level directories; discovery skipped dated artifact folders
+
+**Impact.** Signal-to-noise makes review, search and onboarding materially harder, and makes it easy for a fabrication script to hide in plain sight.
+
+**Remediation risk.** Artifacts are audit evidence; archive rather than delete.
+
+**Done when.**
+
+- Root contains only first-party source, configuration and documentation

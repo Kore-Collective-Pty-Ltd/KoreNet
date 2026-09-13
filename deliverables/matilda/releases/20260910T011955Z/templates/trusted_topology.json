@@ -1,0 +1,43 @@
+{
+  "purpose": "INTAKE_ONLY_NOT_RUNTIME_CONFIGURATION",
+  "tenantLabel": "Matilda",
+  "tenantId": null,
+  "registryVersion": null,
+  "approved": false,
+  "services": [
+    {
+      "environment": "sandbox",
+      "serviceId": null,
+      "endpoint": null,
+      "bankSlot": null,
+      "protocol": null,
+      "workloadIdentityId": null,
+      "jwtIssuer": null,
+      "jwtAudience": null,
+      "caReference": null,
+      "certificateFingerprint": null,
+      "lickProfile": null,
+      "keyId": null,
+      "ownerEvidence": null,
+      "approver": null,
+      "validUntil": null
+    },
+    {
+      "environment": "production",
+      "serviceId": null,
+      "endpoint": null,
+      "bankSlot": null,
+      "protocol": null,
+      "workloadIdentityId": null,
+      "jwtIssuer": null,
+      "jwtAudience": null,
+      "caReference": null,
+      "certificateFingerprint": null,
+      "lickProfile": null,
+      "keyId": null,
+      "ownerEvidence": null,
+      "approver": null,
+      "validUntil": null
+    }
+  ]
+}
