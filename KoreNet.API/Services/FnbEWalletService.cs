@@ -44,7 +44,7 @@ namespace KoreNet.API.Services
             _configuration = configuration;
             _httpClient = httpClientFactory.CreateClient("FnbEWallet");
             
-            _fnbApiBaseUrl = configuration["FnbApi:BaseUrl"] ?? "https://api.fnb.co.za";
+            _fnbApiBaseUrl = configuration["FnbApi:BaseUrl"] ?? "https://api.p.fnb.co.za/apigateway";
             _fnbClientId = configuration["FnbApi:ClientId"] ?? "";
             _fnbClientSecret = configuration["FnbApi:ClientSecret"] ?? "";
             _paystackSecretKey = configuration["Paystack:SecretKey"] ?? "";
