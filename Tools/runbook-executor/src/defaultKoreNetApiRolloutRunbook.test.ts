@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { runAsyncProcess } from './asyncProcess';
 import {
   DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID,
   dispatchDefaultKoreNetApiRolloutRunbook,
@@ -11,7 +12,60 @@ const validIntent = {
   verificationOnly: false,
 };
 
+jest.mock('./asyncProcess', () => ({ runAsyncProcess: jest.fn() }));
+
 describe('default KoreNet API rollout adapter', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.resetAllMocks();
+  });
+
+  test.each(['service', 'public', 'bindings'])('reports nonzero failure after successful rollout when %s verification fails', async (failure) => {
+    const image = `korenetsacr.azurecr.io/korenet-api@sha256:${'a'.repeat(64)}`;
+    const rollbackImage = `korenetsacr.azurecr.io/korenet-api@sha256:${'b'.repeat(64)}`;
+    const env = ['FNB__TreasuryAccountId', 'FNB__CorporateAccountId'].map((name) => ({
+      name, valueFrom: { secretKeyRef: { name: 'korenet-secrets', key: name } },
+    }));
+    const deployment = (currentImage: string, bindings = env) => ({
+      spec: { template: { spec: { containers: [{ name: 'korenet-korenet-api', image: currentImage, env: bindings }] } } },
+    });
+    const completed = (body: unknown = {}) => ({ status: 'COMPLETED' as const, exitCode: 0, stdoutTail: JSON.stringify(body), stderrTail: '' });
+    const process = jest.mocked(runAsyncProcess);
+    process.mockResolvedValue(completed());
+    process.mockResolvedValueOnce(completed({ items: [{ status: {
+      conditions: [{ type: 'Ready', status: 'True' }],
+      containerStatuses: [{ name: 'korenet-korenet-api', ready: true, imageID: rollbackImage }],
+    } }] }))
+      .mockResolvedValueOnce(completed(deployment(rollbackImage)))
+      .mockResolvedValueOnce(completed())
+      .mockResolvedValueOnce(completed())
+      .mockResolvedValueOnce(completed())
+      .mockResolvedValueOnce(completed(deployment(image, failure === 'bindings' ? [] : env)));
+    jest.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response('{}', { status: failure === 'service' ? 503 : 200 }))
+      .mockResolvedValueOnce(new Response('{}', { status: failure === 'public' ? 503 : 200 }));
+
+    const result = await dispatchDefaultKoreNetApiRolloutRunbook('corr',
+      `CONFIRM RUNBOOK EXECUTION: ${DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID}`,
+      DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID,
+      { image, rollbackImage, executionIntentObject: validIntent, execute: true });
+
+    expect(result.status).toBe('FAILED');
+    expect(result.exitCode).toBe(1);
+    expect(result.stdoutTail).toContain('rollbackRollout=COMPLETED');
+    const verificationLine = result.stdoutTail.split('\n').find((line) => line.startsWith('verification='));
+    expect(JSON.parse(verificationLine!.slice('verification='.length))).toEqual({
+      rollout: 'COMPLETED', deploymentRead: 'COMPLETED', imageMatches: true,
+      bindingsVerified: failure !== 'bindings',
+      serviceHealth: failure === 'service' ? 'FAILED' : 'COMPLETED',
+      publicHealth: failure === 'public' ? 'FAILED' : 'COMPLETED',
+      rollbackSet: 'COMPLETED', rollbackRollout: 'COMPLETED',
+    });
+    expect(process).toHaveBeenCalledTimes(8);
+    const rollbackArgs = process.mock.calls[6][1];
+    expect(JSON.parse(rollbackArgs[rollbackArgs.indexOf('--patch') + 1]).spec.template.spec.containers[0].image).toBe(rollbackImage);
+  });
+
   test('rejects floating images before accessing Kubernetes', async () => {
     const result = await dispatchDefaultKoreNetApiRolloutRunbook(
       'corr',
