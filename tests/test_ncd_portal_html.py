@@ -619,3 +619,46 @@ def test_portal_html_exposes_tab_handlers(ncd_app):
         "async function repairInstrument(",
     ):
         assert fn in body, f"missing JS handler in NCD portal: {fn!r}"
+
+
+def test_health_service_name_satisfies_ncd_rollout_verifier(monkeypatch):
+    """/health serviceName is a deployment contract, not a branding surface.
+
+    The NCD rollout verifier requires serviceName to contain "ncd-portal" and
+    rolls back when it does not. register_auth slugifies its display name into
+    that field, so rebranding would silently fail every rollout with a healthy
+    image - the failure CRM took four rollbacks to diagnose.
+    """
+    from flask import Flask
+
+    # Portals ship several korenet_auth copies; a bare import resolves to
+    # whichever a previous test cached, so load NCD's by explicit path.
+    spec = importlib.util.spec_from_file_location(
+        "ncd_pin_korenet_auth", os.path.join(NCD_PORTAL_DIR, "korenet_auth.py")
+    )
+    korenet_auth = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(korenet_auth)
+
+    monkeypatch.setenv("AUTH_SESSION_SECRET", "test-only-shared-secret")
+    app = Flask(__name__)
+    korenet_auth.register_auth(
+        app,
+        service_name="NCD Portal - ncd.korenet.cloud",
+        observability_service="ncd-portal",
+    )
+    payload = app.test_client().get("/health").get_json()
+    service = payload.get("serviceName") or payload.get("service")
+    assert payload["status"] == "healthy"
+    assert isinstance(service, str)
+    assert "ncd-portal" in service.lower(), (
+        f"serviceName {service!r} would fail the NCD rollout verifier"
+    )
+
+    # Without the pin a display rename silently breaks the contract.
+    unpinned = Flask(__name__)
+    korenet_auth.register_auth(unpinned, service_name="KoreNation Sovereign NCD")
+    drifted = unpinned.test_client().get("/health").get_json().get("serviceName", "")
+    assert "ncd-portal" not in drifted.lower()
+
+    with open(os.path.join(NCD_PORTAL_DIR, "app.py"), encoding="utf-8") as handle:
+        assert 'observability_service="ncd-portal"' in handle.read()
