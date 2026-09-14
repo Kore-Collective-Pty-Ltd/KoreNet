@@ -76,9 +76,9 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
         "VALIDATOR_NODE", "RELAY_NODE", "GATEWAY_NODE", "SENTINEL_NODE", "QUANTUM_NODE"
     };
 
-    private static readonly Dictionary<string, string> TopologyServiceEndpoints = new()
+    private readonly Dictionary<string, string> TopologyServiceEndpoints = new()
     {
-        { "api", "http://korenet-api.korenet.svc.cluster.local" },
+        { "api", "http://korenet-api.korenet.svc.cluster.local:8080" },
         { "mesh", "http://korenet-koremesh.korenet.svc.cluster.local" },
         { "satellite", "http://korenet-satellite-mesh.korenet.svc.cluster.local" },
         { "tunnel", "http://korenet-koretunnel.korenet.svc.cluster.local" },
@@ -95,6 +95,15 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
     {
         _logger = logger;
         _httpClient = httpClientFactory.CreateClient("GlobalTopologyOrchestrator");
+        if (_httpClient.BaseAddress is { } baseAddress)
+        {
+            if (!string.IsNullOrEmpty(baseAddress.Query) || !string.IsNullOrEmpty(baseAddress.Fragment)
+                || !string.IsNullOrEmpty(baseAddress.UserInfo))
+            {
+                throw new ArgumentException("The topology API base address must not contain credentials, a query or a fragment.", nameof(httpClientFactory));
+            }
+            TopologyServiceEndpoints["api"] = baseAddress.AbsoluteUri.TrimEnd('/');
+        }
         _auditTrail = auditTrail;
         _lickSigner = lickSigner;
         _logger.LogInformation("[GlobalTopologyOrchestrator] v{Version} initialized with {Regions} regions, {NodeTypes} node types",
