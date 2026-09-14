@@ -276,20 +276,23 @@ def load_config() -> FnbNodeConfig:
     region = _env("KORENET_REGION", "FNB_REGION", default="southafricanorth")
     endpoint = _env("FNB_API_BASE", "FnbApi__BaseUrl").rstrip("/")
 
-    # A QA base URL projected into a production node would flip production
-    # readiness green off sandbox data. Refuse rather than mislabel.
-    if environment == "production" and endpoint and ".p.fnb.co.za" in endpoint:
+    # FNB's issued KORE_COLLECTIVE.yaml declares exactly one gateway
+    # (api.p.fnb.co.za/apigateway) and names no separate production server, so the
+    # hostname is NOT a proven environment discriminator. Inferring it from the host
+    # is what previously let a QA base URL green a production node. Make the operator
+    # state which environment the endpoint serves, and refuse on disagreement.
+    endpoint_environment = _env("FNB_ENDPOINT_ENVIRONMENT").strip().lower()
+    if endpoint and not endpoint_environment:
         raise ConfigurationError(
-            "FNB QA host (.p.fnb.co.za) supplied to a production node; QA runs as a "
-            "separate deployment with FNB_ENVIRONMENT=qa and FNB-QA-* Key Vault names"
+            "FNB_API_BASE is set but FNB_ENDPOINT_ENVIRONMENT is not; the FNB gateway "
+            "hostname does not identify the environment, so it must be declared "
+            "explicitly (expected 'production' or 'qa')"
         )
-    if (
-        environment == "qa"
-        and endpoint
-        and endpoint.rstrip("/").endswith("api.fnb.co.za")
-    ):
+    if endpoint and endpoint_environment != environment:
         raise ConfigurationError(
-            "FNB production host supplied to a QA node; refusing to run QA against production"
+            f"FNB endpoint declared as '{endpoint_environment}' but this node runs as "
+            f"'{environment}'; refusing to report {environment} readiness off an "
+            f"{endpoint_environment} endpoint"
         )
 
     agent_node_id = _env(
