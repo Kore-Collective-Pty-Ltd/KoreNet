@@ -672,10 +672,20 @@ namespace KoreNet.API.Services
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
+                var reference = responseData?.GetValueOrDefault("reference_id")?.ToString();
+                if (string.IsNullOrWhiteSpace(reference))
+                {
+                    return new BankSubmissionResult
+                    {
+                        Success = false,
+                        ErrorMessage = "Citibank returned success without a payment reference; refusing to fabricate a submission acknowledgment."
+                    };
+                }
+
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData?.GetValueOrDefault("reference_id", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    Reference = reference,
                     TransactionId = responseData?.GetValueOrDefault("bank_transaction_id", "")?.ToString() ?? ""
                 };
             }
@@ -706,10 +716,20 @@ namespace KoreNet.API.Services
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
+                var reference = responseData?.GetValueOrDefault("paymentId")?.ToString();
+                if (string.IsNullOrWhiteSpace(reference))
+                {
+                    return new BankSubmissionResult
+                    {
+                        Success = false,
+                        ErrorMessage = "Deutsche Bank returned success without a payment reference; refusing to fabricate a submission acknowledgment."
+                    };
+                }
+
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData?.GetValueOrDefault("paymentId", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    Reference = reference,
                     TransactionId = responseData?.GetValueOrDefault("bankTransactionId", "")?.ToString() ?? ""
                 };
             }
@@ -740,10 +760,20 @@ namespace KoreNet.API.Services
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
+                var reference = responseData?.GetValueOrDefault("payment_id")?.ToString();
+                if (string.IsNullOrWhiteSpace(reference))
+                {
+                    return new BankSubmissionResult
+                    {
+                        Success = false,
+                        ErrorMessage = "Standard Bank returned success without a payment reference; refusing to fabricate a submission acknowledgment."
+                    };
+                }
+
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData?.GetValueOrDefault("payment_id", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    Reference = reference,
                     TransactionId = responseData?.GetValueOrDefault("transaction_id", "")?.ToString() ?? ""
                 };
             }
@@ -774,10 +804,20 @@ namespace KoreNet.API.Services
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
+                var reference = responseData?.GetValueOrDefault("paymentReference")?.ToString();
+                if (string.IsNullOrWhiteSpace(reference))
+                {
+                    return new BankSubmissionResult
+                    {
+                        Success = false,
+                        ErrorMessage = "ABSA returned success without a payment reference; refusing to fabricate a submission acknowledgment."
+                    };
+                }
+
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData?.GetValueOrDefault("paymentReference", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    Reference = reference,
                     TransactionId = responseData?.GetValueOrDefault("absaTransactionId", "")?.ToString() ?? ""
                 };
             }
@@ -808,10 +848,20 @@ namespace KoreNet.API.Services
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
+                var reference = responseData?.GetValueOrDefault("fnb_reference")?.ToString();
+                if (string.IsNullOrWhiteSpace(reference))
+                {
+                    return new BankSubmissionResult
+                    {
+                        Success = false,
+                        ErrorMessage = "FNB returned success without a payment reference; refusing to fabricate a submission acknowledgment."
+                    };
+                }
+
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData?.GetValueOrDefault("fnb_reference", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    Reference = reference,
                     TransactionId = responseData?.GetValueOrDefault("transaction_number", "")?.ToString() ?? ""
                 };
             }
@@ -842,10 +892,20 @@ namespace KoreNet.API.Services
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
+                var reference = responseData?.GetValueOrDefault("capitec_ref")?.ToString();
+                if (string.IsNullOrWhiteSpace(reference))
+                {
+                    return new BankSubmissionResult
+                    {
+                        Success = false,
+                        ErrorMessage = "Capitec returned success without a payment reference; refusing to fabricate a submission acknowledgment."
+                    };
+                }
+
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData?.GetValueOrDefault("capitec_ref", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    Reference = reference,
                     TransactionId = responseData?.GetValueOrDefault("transaction_id", "")?.ToString() ?? ""
                 };
             }
