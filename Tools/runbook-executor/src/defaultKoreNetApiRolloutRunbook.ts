@@ -36,6 +36,23 @@ function run(
   });
 }
 
+function probeFailureCode(error: unknown): string {
+  const allowed = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT',
+    'EHOSTUNREACH', 'ENETUNREACH', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_SOCKET',
+    'CERT_HAS_EXPIRED', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'DEPTH_ZERO_SELF_SIGNED_CERT']);
+  const pending: unknown[] = [error];
+  for (let inspected = 0; inspected < 8 && pending.length; inspected++) {
+    const current = pending.shift();
+    if (!current || typeof current !== 'object') continue;
+    const detail = current as { code?: unknown; name?: unknown; cause?: unknown; errors?: unknown };
+    if (typeof detail.code === 'string' && allowed.has(detail.code)) return detail.code;
+    if (detail.name === 'TimeoutError' || detail.name === 'AbortError') return detail.name;
+    if (detail.cause) pending.push(detail.cause);
+    if (Array.isArray(detail.errors)) pending.push(...detail.errors.slice(0, 4));
+  }
+  return 'FETCH_FAILED';
+}
+
 async function probeHttp(url: string): Promise<{
   status: 'COMPLETED' | 'FAILED';
   exitCode: number;
@@ -50,7 +67,7 @@ async function probeHttp(url: string): Promise<{
     }
     return { status: 'COMPLETED', exitCode: 0, stdoutTail: body, stderrTail: '' };
   } catch (error) {
-    return { status: 'FAILED', exitCode: 1, stdoutTail: '', stderrTail: String(error) };
+    return { status: 'FAILED', exitCode: 1, stdoutTail: '', stderrTail: `HTTP_PROBE_FAILED code=${probeFailureCode(error)}` };
   }
 }
 
