@@ -244,6 +244,12 @@ python Scripts/verify_sscd_attestation.py
 That script recomputes the body digest from this document, rebuilds the canonical payload,
 and checks the ECDSA signature against the public key above. All three must pass.
 
+The attested body includes the **blank** Sovereign Authority block, so this attestation
+covers the *unsigned* text. Signing on paper leaves it valid. Recording a signature in this
+file changes the attested text and invalidates the attestation by design — expected, not
+tampering — and the attestation must then be re-issued over the signed text or struck as
+spent. The verifier reports the two cases differently so they are never confused.
+
 This attestation supersedes an earlier one over `documentSha256 f80fa390…`, which was
 taken before the AI Operator was removed from the Article 5 Tier 3 signatory list and no
 longer covers the current text.
