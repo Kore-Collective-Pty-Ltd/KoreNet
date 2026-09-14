@@ -23,7 +23,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import List
+from typing import List, Sequence
 
 REPO = Path(__file__).resolve().parents[1]
 BRANCH = "feat/fnb-bank-rail-agent-node"
@@ -108,24 +108,32 @@ def git(*args: str, index: str = None, check: bool = True) -> str:
         env["GIT_INDEX_FILE"] = index
     else:
         env.pop("GIT_INDEX_FILE", None)
+    # Decode explicitly: the Windows locale codec (cp1252) cannot decode every byte
+    # that legitimately appears in tracked source, and would crash the guard.
     result = subprocess.run(
-        ["git", "-C", str(REPO), *args], capture_output=True, text=True, env=env
+        ["git", "-C", str(REPO), *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
     )
     if check and result.returncode != 0:
         raise RuntimeError(f"git {' '.join(args)} failed: {result.stderr[:400]}")
     return result.stdout.strip()
 
 
-def declared_paths() -> List[str]:
+def declared_paths(entries: Sequence[str] | None = None) -> List[str]:
+    entries = entries if entries is not None else (*TREES, *FILES)
     paths: List[str] = []
-    for tree in TREES:
-        root = REPO / tree
-        for path in sorted(root.rglob("*")):
-            if path.is_file() and "__pycache__" not in path.parts:
-                paths.append(path.relative_to(REPO).as_posix())
-    for name in FILES:
-        if (REPO / name).is_file():
-            paths.append(name)
+    for entry in entries:
+        target = REPO / entry
+        if target.is_dir():
+            for path in sorted(target.rglob("*")):
+                if path.is_file() and "__pycache__" not in path.parts:
+                    paths.append(path.relative_to(REPO).as_posix())
+        elif target.is_file():
+            paths.append(entry)
     # Ordinal dedupe: Sort-Object -Unique and friends are case-insensitive and
     # would silently drop paths differing only in case (this repo has Tools/ and tools/).
     seen, unique = set(), []
@@ -140,12 +148,9 @@ def crlf_report(paths: List[str]) -> List[str]:
     """Flag files whose worktree line endings differ from the stored blob."""
     mismatches = []
     for path in paths:
-        stored = git("cat-file", "-p", f"origin/main:{path}", check=False)
-        if not stored:
-            continue  # new file, nothing to match
         blob_sha = git("rev-parse", f"origin/main:{path}", check=False)
         if not blob_sha:
-            continue
+            continue  # new file, nothing to match
         raw = subprocess.run(
             ["git", "-C", str(REPO), "cat-file", "blob", blob_sha],
             capture_output=True,
@@ -161,20 +166,37 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--commit", action="store_true")
     parser.add_argument("--push", action="store_true")
+    parser.add_argument("--branch", default=BRANCH)
+    parser.add_argument(
+        "--path",
+        action="append",
+        help="file or directory to land; repeatable. Defaults to the FNB Agent.Node set.",
+    )
+    parser.add_argument("--message-file", help="file containing the commit message")
     args = parser.parse_args()
     if not (args.check or args.commit):
         parser.error("specify --check or --commit")
 
+    branch = args.branch
+    message = (
+        Path(args.message_file).read_text(encoding="utf-8")
+        if args.message_file
+        else MESSAGE
+    )
+
     git("fetch", "--no-tags", "origin", "main")
     base = git("rev-parse", "origin/main")
-    paths = declared_paths()
+    paths = declared_paths(args.path)
 
     print(f"base origin/main : {base}")
     print(f"declared paths   : {len(paths)}")
 
     mismatches = crlf_report(paths)
     if mismatches:
-        print(f"LINE-ENDING MISMATCH (would cause whole-file churn): {mismatches}", file=sys.stderr)
+        print(
+            f"LINE-ENDING MISMATCH (would cause whole-file churn): {mismatches}",
+            file=sys.stderr,
+        )
         return 1
     print("line endings     : consistent with stored blobs")
 
@@ -191,9 +213,17 @@ def main() -> int:
             fh.write("\n".join(paths) + "\n")
 
         git("read-tree", base, index=index)
-        git("add", "--pathspec-from-file", pathspec, "--no-pathspec-file-nul", index=index)
+        git(
+            "add",
+            "--pathspec-from-file",
+            pathspec,
+            "--no-pathspec-file-nul",
+            index=index,
+        )
 
-        staged = sorted(git("diff", "--cached", "--name-only", base, index=index).splitlines())
+        staged = sorted(
+            git("diff", "--cached", "--name-only", base, index=index).splitlines()
+        )
         unexpected = sorted(set(staged) - set(paths))
         if unexpected:
             print(f"CONTAMINATION: {unexpected}", file=sys.stderr)
@@ -207,14 +237,14 @@ def main() -> int:
         if git("diff", "--check", base, tree, index=index, check=False):
             print("WARNING: diff --check reported whitespace issues", file=sys.stderr)
 
-        commit = git("commit-tree", tree, "-p", base, "-m", MESSAGE, index=index)
+        commit = git("commit-tree", tree, "-p", base, "-m", message, index=index)
 
     print(f"\ncommit           : {commit}")
-    print(f"branch           : {BRANCH}")
+    print(f"branch           : {branch}")
 
     if args.push:
-        git("push", "origin", f"{commit}:refs/heads/{BRANCH}")
-        remote = git("ls-remote", "origin", f"refs/heads/{BRANCH}")
+        git("push", "origin", f"{commit}:refs/heads/{branch}")
+        remote = git("ls-remote", "origin", f"refs/heads/{branch}")
         if not remote.startswith(commit):
             print("FAILED: pushed SHA does not match", file=sys.stderr)
             return 1
