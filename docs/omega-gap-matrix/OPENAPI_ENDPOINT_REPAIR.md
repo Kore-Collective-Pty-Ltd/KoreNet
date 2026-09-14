@@ -1,5 +1,15 @@
 # OpenAPI Endpoint Repair
 
+## Confirmed Attempt Rolled Back
+
+The subsequent confirmed candidate `8a7b5d8cd5557bbe252b19d230ba31b5e088df98bf919cc72963984585993cd0` did not remain deployed. Read-only inspection on 2026-09-14 found deployment generation 494 observed at 494, with two desired, Ready and available replicas serving rollback digest `90610167a734813283eb2ac43a5137c7d5bbe8ebe69a1421f171581bdd1a6c50`. Both running pods attest that rollback image and show zero restarts.
+
+Kubernetes events record candidate ReplicaSet `696d7b4f5b` scaling up at 13:47:13 UTC and replacing the final old replica at 13:51:38. Rollback ReplicaSet `58df7c49c6` began scaling up at 13:51:50; the candidate scaled to zero at 13:57:23. Executor logs identify correlation `6f1bd060-41d3-42d6-9d23-b5a9df6efe49`, beginning at 13:47:10 and reporting failure at 13:57:25. Public `/health`, `/api/health` and `/openapi.json` returned HTTP 200 after rollback; the schema parsed as OpenAPI 3.1.0. These are point-in-time observations, not proof of uninterrupted availability during the attempt.
+
+The generic executor message said `failed (exit 0)`. In [defaultKoreNetApiRolloutRunbook.ts](../../Tools/runbook-executor/src/defaultKoreNetApiRolloutRunbook.ts), nullish exit-code selection could preserve the successful rollout command's zero even when later verification failed. The source now selects a nonzero command result or defaults to 1, and records safe per-stage verification outcomes. Six mocked regressions pass, including service-health, public-health and binding failures with successful rollback. Approval, target selection, verification conditions and rollback actions are unchanged. This reporting fix is not yet deployed to the executor.
+
+The precise failed verification check cannot be determined from the retrieved generic log. The latest attempt was also absent from the bounded approval-history response, which returned older records. The runbook publishes its detailed dispatch output to `korenet-infrastructure-errors`; that attempt's detailed audit record remains required before retrying. No repeat execution was attempted during this investigation, and the previous candidate approval was not repurposed for an executor deployment.
+
 ## Rebuild Registration Repair
 
 The [committed rebuild review](COMMITTED_API_REBUILD_REVIEW.json) records a successful clean Linux image build from commit `d7051a48d08f89e6e28ca34f044767a835ebd40c`, with no source overlays. Local image ID: `sha256:8a7b5d8cd5557bbe252b19d230ba31b5e088df98bf919cc72963984585993cd0`. The build stages reported zero warnings and errors after aligning `Microsoft.AspNetCore.OpenApi` to 10.0.11 in the shared package override. Packaged dependency inspection verified that version; packaged branding bytes match committed source. Focused validation passed 45 assurance/prevention tests and 12 middleware tests.
