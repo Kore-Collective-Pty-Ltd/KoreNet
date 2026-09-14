@@ -434,6 +434,7 @@ const SPLIT_BRAIN_CONVERGE_RUNBOOK_IDS = [
   'RB-KRN-SPLIT-BRAIN-CONVERGE-001',
   'RB-UMA-SPLIT-BRAIN-CONVERGE-001',
 ];
+const KOREBRIDGE_IMAGE_READINESS_RUNBOOK_ID = 'RB-KOREBRIDGE-IMAGE-READINESS-001';
 const BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID = 'RB-BENJII-DASHBOARD-ROLLOUT-001';
 const ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID = 'RB-ADO-MCP-FLEET-PIPELINE-SETUP-001';
 const COPILOT_PRIME_CATALOG_DEPLOY_RUNBOOK_ID = 'RB-COPILOT-PRIME-CATALOG-DEPLOY-001';
@@ -5316,6 +5317,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Dry-run by default. Selected allowlisted Deployments only; signed snapshots, explicit reviewed immutable convergence/recovery images, atomic image-only patches, complete owned-pod verification. No registry writes or automatic digest selection.',
+  },
+  {
+    runbookId: KOREBRIDGE_IMAGE_READINESS_RUNBOOK_ID,
+    title: 'KoreBridge Exact-Target Image and Process Readiness Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREBRIDGE_IMAGE_READINESS', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['targets', 'sourceCommit', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-KOREBRIDGE-IMAGE-READINESS-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'One of four exact bridge targets per invocation. Immutable reviewed image and recovery image plus fixed process-readiness probe only. Snapshot CAS, owned-pod attestation, surge-first strategy, Argo refusal, signed approval and PNR checks remain required. Recovery retains the fixed probe. No financial transaction submitted.',
   },
   {
     runbookId: SPLIT_BRAIN_CONVERGE_RUNBOOK_IDS[1],
@@ -10429,9 +10450,10 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review immutable images, rollback attestations, rollout health, and public probes.`);
       }
-    } else if (SPLIT_BRAIN_CONVERGE_RUNBOOK_IDS.includes(runbookId)) {
+    } else if (SPLIT_BRAIN_CONVERGE_RUNBOOK_IDS.includes(runbookId) || runbookId === KOREBRIDGE_IMAGE_READINESS_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
-        path.join('Scripts', 'rb_split_brain_converge_001.py'), corrId,
+        path.join('Scripts', runbookId === KOREBRIDGE_IMAGE_READINESS_RUNBOOK_ID
+          ? 'rb_korebridge_image_readiness_001.py' : 'rb_split_brain_converge_001.py'), corrId,
         confirmationPhrase, runbookId, parameters, 18_000_000
       );
       result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
