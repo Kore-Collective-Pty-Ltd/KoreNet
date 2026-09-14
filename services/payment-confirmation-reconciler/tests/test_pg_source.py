@@ -50,6 +50,8 @@ def test_evidence_returns_real_reference(monkeypatch) -> None:
     assert ev.bank_reference == "SREF-20250809-000106"
     assert ev.source == "pg.settlement_transactions"
     assert ev.evidence_ref == "Settled"
+    # SREF-20250809-000106 is our own sequence number, not a reference a bank assigned.
+    assert ev.bank_sourced is False
 
 
 def test_evidence_none_when_no_genuine_row(monkeypatch) -> None:
