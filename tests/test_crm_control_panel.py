@@ -67,6 +67,54 @@ def test_korenation_branding_preserves_service_identity():
     assert 'logging.getLogger("crm-portal")' in source
 
 
+def test_health_service_name_satisfies_rollout_verifier(monkeypatch):
+    """/health serviceName is a deployment contract, not a branding surface.
+
+    RB-CRM-PORTAL-ROLLOUT-001 verifies `serviceName` contains "crm-portal" and
+    rolls back when it does not. Branding the display name previously renamed
+    this field, so every rollout failed verification with a healthy app.
+    """
+    import korenet_auth
+
+    monkeypatch.setenv("AUTH_SESSION_SECRET", "test-only-shared-secret")
+    app = Flask(__name__)
+    korenet_auth.register_auth(
+        app,
+        service_name="KoreNation Sovereign CRM · crm.korenet.cloud",
+        observability_service="crm-portal",
+    )
+
+    response = app.test_client().get("/health")
+    assert response.status_code == 200
+    payload = response.get_json()
+
+    # Exactly the check portalDeploymentRolloutRunbook.ts performs.
+    service = payload.get("serviceName") or payload.get("service")
+    assert payload["status"] == "healthy"
+    assert isinstance(service, str)
+    assert "crm-portal" in service.lower(), (
+        f"serviceName {service!r} would fail RB-CRM-PORTAL-ROLLOUT-001 verification "
+        "and roll the deployment back"
+    )
+
+    # The display name must still be free to carry branding.
+    assert "KoreNation Sovereign CRM" in (CRM_ROOT / "app.py").read_text(encoding="utf-8-sig")
+
+
+def test_branding_display_name_cannot_rename_the_health_identity(monkeypatch):
+    """Without the pin, a display rename silently breaks the rollout contract."""
+    import korenet_auth
+
+    monkeypatch.setenv("AUTH_SESSION_SECRET", "test-only-shared-secret")
+    unpinned = Flask(__name__)
+    korenet_auth.register_auth(unpinned, service_name="KoreNation Sovereign CRM · crm.korenet.cloud")
+    service = unpinned.test_client().get("/health").get_json().get("serviceName", "")
+    assert "crm-portal" not in service.lower()
+
+    source = (CRM_ROOT / "app.py").read_text(encoding="utf-8-sig")
+    assert 'observability_service="crm-portal"' in source
+
+
 @pytest.mark.parametrize("records,expected", [
     ([{"beneficiary_name": "Same Name"}], []),
     ([{"crm_beneficiary_id": "CRM-42"}], [0]),

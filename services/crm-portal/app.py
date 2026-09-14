@@ -91,7 +91,11 @@ app = Flask(__name__)
 CORS(app)
 
 # ─────────────────────────── Authentication ─────────────────────────────────
-register_auth(app, service_name="KoreNation Sovereign CRM · crm.korenet.cloud")
+register_auth(
+    app,
+    service_name="KoreNation Sovereign CRM · crm.korenet.cloud",
+    observability_service="crm-portal",
+)
 register_ai_chat_popout(app, brand="KoreNation Sovereign CRM", service="crm-portal")
 
 # UX enhancement layer (fail-safe: degrade, but never silently)
