@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 const HOST = 'korenet-api.default.svc.cluster.local';
 const TIMEOUT_MS = 5000;
+export const API_CONNECTIVITY_DIAGNOSTIC_RUNBOOK_ID = 'RB-EXECUTOR-API-CONNECTIVITY-DIAGNOSTIC-001';
 const SAFE_CODES = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET',
   'ETIMEDOUT', 'EHOSTUNREACH', 'ENETUNREACH', 'HPE_HEADER_OVERFLOW', 'HPE_INVALID_CONSTANT']);
 
@@ -76,4 +77,30 @@ export function diagnoseApiConnectivity(correlationId: string): Promise<ApiConne
     }, TIMEOUT_MS);
     probe.end();
   });
+}
+
+export async function dispatchApiConnectivityDiagnostic(
+  correlationId: string,
+  parameters: Record<string, unknown>,
+  configuredTenant: string | undefined,
+) {
+  const input = z.object({
+    tenantId: z.string().uuid(),
+    executionIntentObject: z.object({
+      runbookId: z.literal(API_CONNECTIVITY_DIAGNOSTIC_RUNBOOK_ID),
+      requestedAction: z.literal('DIAGNOSE_INTERNAL_API_CONNECTIVITY'),
+      verificationOnly: z.literal(true),
+    }).strict(),
+  }).strict().safeParse(parameters);
+  const tenant = z.string().uuid().safeParse(configuredTenant);
+  if (!input.success || !tenant.success || input.data.tenantId.toLowerCase() !== tenant.data.toLowerCase()) {
+    return { status: 'FAILED', exitCode: 2, stdoutTail: '', stderrTail: 'DIAGNOSTIC_SCOPE_REJECTED' };
+  }
+  const diagnostic = await diagnoseApiConnectivity(correlationId);
+  return {
+    status: diagnostic.status === 'PASS' ? 'COMPLETED' : 'FAILED',
+    exitCode: diagnostic.status === 'PASS' ? 0 : 1,
+    stdoutTail: JSON.stringify({ ...diagnostic, tenantId: tenant.data.toLowerCase() }),
+    stderrTail: diagnostic.status === 'PASS' ? '' : `DIAGNOSTIC_FAILED code=${diagnostic.errorCode}`,
+  };
 }
