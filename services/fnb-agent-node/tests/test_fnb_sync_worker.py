@@ -1,0 +1,337 @@
+"""Tests for the FNB ledger-sync / reconciliation worker.
+
+Inline module purge — sibling services under services/ share top-level module
+names and pytest's prepend import mode lets the first suite to import win.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+
+for _name in (
+    "app",
+    "config",
+    "eventbus",
+    "peer",
+    "probe",
+    "readiness",
+    "schemas",
+    "shadow_ledger",
+    "states",
+    "handshake",
+    "sync_worker",
+):
+    sys.modules.pop(_name, None)
+
+SERVICE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+while SERVICE_DIR in sys.path:
+    sys.path.remove(SERVICE_DIR)
+sys.path.insert(0, SERVICE_DIR)
+
+import pytest  # noqa: E402
+import shadow_ledger as sl  # noqa: E402
+import sync_worker  # noqa: E402
+
+import config as config_module  # noqa: E402
+import schemas  # noqa: E402
+
+
+# ---------------------------------------------------------------- doubles
+class _Publisher:
+    def __init__(self):
+        self.events = []
+        self.errors = []
+
+    @staticmethod
+    def sdk_available():
+        return True
+
+    def enabled(self):
+        return True
+
+    def publish(self, event, **kwargs):
+        schemas.verify_event(event)
+        self.events.append(event)
+        return {"topic": schemas.topic_for(event["eventType"])}
+
+    def publish_error(self, **kwargs):
+        self.errors.append(kwargs)
+        return True
+
+
+class _Store:
+    def __init__(self, *, fail_recon=False):
+        self.reconciliations = []
+        self.sync_attempts = []
+        self._fail_recon = fail_recon
+
+    def configured(self):
+        return True
+
+    def record_reconciliation(self, **kwargs):
+        if self._fail_recon:
+            raise RuntimeError("database down")
+        self.reconciliations.append(kwargs)
+        return {"reconciliationId": "r-1", "verdict": kwargs["verdict"]}
+
+    def record_sync_attempt(self, **kwargs):
+        self.sync_attempts.append(kwargs)
+        return {"syncId": "s-1"}
+
+
+class _Primary:
+    def __init__(self, entry=None, occurrences=0, raises=False):
+        self._entry = entry
+        self._occurrences = occurrences
+        self._raises = raises
+
+    def configured(self):
+        return True
+
+    def find(self, canonical):
+        if self._raises:
+            raise RuntimeError("connection refused")
+        return self._entry, self._occurrences
+
+
+def _config():
+    saved = {k: os.environ.get(k) for k in ("FNB_ENVIRONMENT", "KORENET_REGION")}
+    os.environ["FNB_ENVIRONMENT"] = "production"
+    os.environ["KORENET_REGION"] = "southafricanorth"
+    try:
+        return config_module.load_config()
+    finally:
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
+_CANONICAL = {
+    "schemaVersion": "1.0.0",
+    "bankId": "FNB",
+    "environment": "production",
+    "sourceNodeId": "bank",
+    "destinationNodeId": "korenet",
+    "bankTransactionId": "FNB-TXN-0001",
+    "uetr": "3f2d6f2e-5b4a-4c1d-9a2b-7e6f5d4c3b2a",
+    "endToEndId": "E2E-1",
+    "accountId": "62792142095",
+    "valueDate": "2026-09-12",
+    "amount": "1500.500000",
+    "currency": "ZAR",
+    "direction": "CREDIT",
+    "bankState": "BOOKED",
+    "eventTimestamp": "2026-09-12T10:15:00+00:00",
+}
+
+_PRIMARY_MATCH = {
+    "entryId": "ULB-abc",
+    "amount": "1500.50",
+    "currency": "ZAR",
+    "direction": "CREDIT",
+    "uetr": _CANONICAL["uetr"],
+    "eventTimestamp": "2026-09-12T10:15:00+00:00",
+}
+
+
+def _event(**overrides):
+    payload = {
+        "shadowId": "11111111-1111-4111-8111-111111111111",
+        "idempotencyKey": "k" * 64,
+        "canonical": dict(_CANONICAL),
+        "rawPayloadSha256": "a" * 64,
+    }
+    payload.update(overrides.pop("payload", {}))
+    return schemas.build_event(
+        event_type=overrides.pop(
+            "event_type", schemas.LEDGER_TRANSACTION_CANONICALIZED
+        ),
+        producer="fnb-agent-node",
+        environment="production",
+        bank_id=overrides.pop("bank_id", "FNB"),
+        node_id="node-1",
+        correlation_id="c-1",
+        payload=payload,
+    )
+
+
+def _worker(*, primary=None, store=None, publisher=None):
+    return sync_worker.LedgerSyncWorker(
+        _config(),
+        publisher=publisher or _Publisher(),
+        store=store or _Store(),
+        primary=primary or _Primary(),
+    )
+
+
+# ---------------------------------------------------------------- happy path
+def test_matched_reconciliation_completes_and_emits_reconciled():
+    publisher, store = _Publisher(), _Store()
+    worker = _worker(
+        primary=_Primary(_PRIMARY_MATCH, 1), store=store, publisher=publisher
+    )
+    result = worker.process(_event())
+
+    assert result["action"] == "complete"
+    assert result["verdict"] == "MATCHED"
+    assert store.reconciliations[0]["verdict"] == "MATCHED"
+    assert publisher.events[0]["eventType"] == schemas.LEDGER_TRANSACTION_RECONCILED
+
+
+def test_matched_reconciliation_never_claims_a_posting_occurred():
+    """MATCHED means the books agree. It must not imply this worker posted
+    anything — it has no posting authority at all."""
+    publisher = _Publisher()
+    _worker(primary=_Primary(_PRIMARY_MATCH, 1), publisher=publisher).process(_event())
+    payload = publisher.events[0]["payload"]
+    assert payload["posted"] is False
+    assert "no funds moved" in payload["note"]
+
+
+# ---------------------------------------------------------------- mismatches
+def test_missing_from_primary_is_reported_as_missing():
+    store = _Store()
+    result = _worker(primary=_Primary(None, 0), store=store).process(_event())
+    assert result["verdict"] == "MISSING"
+    assert store.reconciliations[0]["verdict"] == "MISSING"
+
+
+def test_duplicate_in_primary_is_reported_as_duplicate():
+    result = _worker(primary=_Primary(_PRIMARY_MATCH, 3)).process(_event())
+    assert result["verdict"] == "DUPLICATE"
+
+
+def test_amount_mismatch_emits_mismatch_event_not_reconciled():
+    publisher = _Publisher()
+    primary = _Primary({**_PRIMARY_MATCH, "amount": "1500.51"}, 1)
+    result = _worker(primary=primary, publisher=publisher).process(_event())
+
+    assert result["verdict"] == "AMOUNT_MISMATCH"
+    assert publisher.events[0]["eventType"] == schemas.LEDGER_RECONCILIATION_MISMATCH
+    assert publisher.events[0]["payload"]["difference"]["amount"]
+
+
+def test_mismatch_is_never_recorded_as_a_successful_posting():
+    store = _Store()
+    primary = _Primary({**_PRIMARY_MATCH, "currency": "USD"}, 1)
+    _worker(primary=primary, store=store).process(_event())
+    assert store.sync_attempts[0]["outcome"] != "POSTED"
+    assert store.sync_attempts[0]["failure_code"] == "CURRENCY_MISMATCH"
+
+
+def test_no_path_records_outcome_posted():
+    """The worker holds no posting authority, so POSTED must be unreachable
+    regardless of the reconciliation result."""
+    for primary in (
+        _Primary(_PRIMARY_MATCH, 1),
+        _Primary(None, 0),
+        _Primary({**_PRIMARY_MATCH, "amount": "9.99"}, 1),
+        _Primary(_PRIMARY_MATCH, 4),
+    ):
+        store = _Store()
+        _worker(primary=primary, store=store).process(_event())
+        assert all(a["outcome"] != "POSTED" for a in store.sync_attempts)
+
+
+# ---------------------------------------------------------------- settlement
+def test_schema_violation_is_dead_lettered_not_retried():
+    publisher = _Publisher()
+    event = _event()
+    event["payload"]["canonical"]["amount"] = "999999.00"  # breaks payloadHash
+    result = _worker(publisher=publisher).process(event)
+
+    assert result["action"] == "deadletter"
+    assert result["reason"] == "schema-violation"
+    assert publisher.errors[0]["error_code"] == "FNB_SYNC_SCHEMA_VIOLATION"
+
+
+def test_incomplete_payload_is_dead_lettered():
+    event = _event(payload={"shadowId": None})
+    assert _worker().process(event)["action"] == "deadletter"
+
+
+def test_ledger_outage_abandons_for_redelivery_rather_than_dead_lettering():
+    """A transient infrastructure failure must not destroy the event."""
+    result = _worker(primary=_Primary(raises=True)).process(_event())
+    assert result["action"] == "abandon"
+    assert result["reason"] == "ledger-unavailable"
+
+
+def test_poison_message_is_dead_lettered_after_the_attempt_threshold():
+    publisher = _Publisher()
+    result = _worker(publisher=publisher).process(
+        _event(), delivery_count=sync_worker.MAX_DELIVERY_ATTEMPTS + 1
+    )
+    assert result["action"] == "deadletter"
+    assert result["reason"] == "poison-message"
+    assert publisher.errors[0]["error_code"] == "FNB_SYNC_POISON_MESSAGE"
+
+
+def test_unpersisted_verdict_abandons_so_the_event_is_not_lost():
+    store = _Store(fail_recon=True)
+    result = _worker(primary=_Primary(_PRIMARY_MATCH, 1), store=store).process(_event())
+    assert result["action"] == "abandon"
+
+
+def test_every_outcome_settles_the_message_exactly_once():
+    """No branch may fall through: an unsettled lock silently returns the message
+    to the queue, which is suppressed error handling."""
+    cases = [
+        (_event(), _Primary(_PRIMARY_MATCH, 1), 1),
+        (_event(), _Primary(None, 0), 1),
+        (_event(), _Primary(raises=True), 1),
+        (_event(), _Primary(_PRIMARY_MATCH, 1), sync_worker.MAX_DELIVERY_ATTEMPTS + 1),
+        (_event(payload={"idempotencyKey": None}), _Primary(), 1),
+    ]
+    for event, primary, attempts in cases:
+        result = _worker(primary=primary).process(event, delivery_count=attempts)
+        assert result["action"] in ("complete", "abandon", "deadletter")
+
+
+# ---------------------------------------------------------------- filtering
+def test_events_for_another_bank_are_completed_without_processing():
+    store = _Store()
+    result = _worker(store=store).process(_event(bank_id="ABSA"))
+    assert result["action"] == "complete"
+    assert store.reconciliations == []
+
+
+def test_unrelated_event_types_are_completed_without_processing():
+    store = _Store()
+    result = _worker(store=store).process(_event(event_type=schemas.AGENT_HEARTBEAT))
+    assert result["action"] == "complete"
+    assert result["reason"] == "not-a-sync-event"
+    assert store.reconciliations == []
+
+
+def test_worker_never_raises_into_the_receive_loop():
+    """An exception here would leave the peek-lock to expire silently."""
+    for event in ({}, {"eventType": "x"}, _event(payload={"canonical": {}})):
+        result = _worker().process(event)
+        assert "action" in result
+
+
+# ---------------------------------------------------------------- read-only
+def test_primary_reader_reports_unconfigured_without_a_connection_string():
+    reader = sync_worker.PrimaryLedgerReader(connection_string="")
+    assert reader.configured() is False
+    with pytest.raises(RuntimeError):
+        reader.find(dict(_CANONICAL))
+
+
+def test_primary_reader_returns_nothing_without_a_usable_reference():
+    reader = sync_worker.PrimaryLedgerReader(connection_string="postgresql://x/y")
+    canonical = {
+        **_CANONICAL,
+        "uetr": None,
+        "bankTransactionId": None,
+        "endToEndId": None,
+    }
+    assert reader.find(canonical) == (None, 0)
+
+
+def test_timestamp_normaliser_is_public_api():
+    assert sl.normalise_timestamp("2026-09-12T10:15:00Z").tzinfo is not None
