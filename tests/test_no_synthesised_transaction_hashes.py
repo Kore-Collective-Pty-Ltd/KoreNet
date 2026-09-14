@@ -1,10 +1,19 @@
 """A transaction hash must come from a chain, not from us.
 
-KoreChain has produced 744,479 blocks containing zero transactions, yet the
+No settlement hash this estate has produced has ever reached KoreChain, yet the
 estate is full of values named ``tx_hash`` that look exactly like receipts. They
 are HMACs, SHA-256 digests, random UUIDs and literal strings. A synthesised hash
 is indistinguishable downstream from a real one, which is why nobody noticed
-that nothing has ever been anchored.
+that settlement anchoring has never worked.
+
+An earlier version of this docstring said the chain had produced 744,479 blocks
+"containing zero transactions". That was wrong, and worth recording because of
+how it was reached: seven blocks were sampled out of 744,479 on a Clique chain
+that mines mostly-empty blocks. The chain does carry transactions - token
+deployments, mints and burns around blocks 237k-260k. What is true, and what
+this guard exists for, is narrower and was established by looking the hashes up
+BY HASH rather than by sampling: the settlement hashes are absent from the chain
+because they were never submitted to it.
 
 The anchoring contract already says this plainly - "Returning null means the
 anchor did not land, callers fail closed and must never synthesise a hash in its
