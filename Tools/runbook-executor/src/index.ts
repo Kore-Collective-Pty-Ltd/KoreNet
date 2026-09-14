@@ -373,6 +373,7 @@ const TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-IMAGE-BUILD
 const TIER_ONE_TRADING_ROLLOUT_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-ROLLOUT-001';
 const KOREPULSE_IMAGE_BUILD_RUNBOOK_ID = 'RB-KOREPULSE-IMAGE-BUILD-001';
 const KOREPULSE_RBAC_APPLY_RUNBOOK_ID = 'RB-KOREPULSE-RBAC-APPLY-001';
+const FNB_R1_BINDING_RBAC_APPLY_RUNBOOK_ID = 'RB-FNB-R1-BINDING-RBAC-APPLY-001';
 const KOREPULSE_ROLLOUT_RUNBOOK_ID = 'RB-KOREPULSE-ROLLOUT-001';
 const SEARCH_DISCOVERY_CATALOG_IMAGE_BUILD_RUNBOOK_ID =
   'RB-SEARCH-DISCOVERY-CATALOG-IMAGE-BUILD-001';
@@ -4588,6 +4589,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Dispatches a PNR-gated OIDC workflow that applies only the reviewed KorePulse Role and RoleBinding, verifies positive permissions and an out-of-scope denial, and emits a correlation-bound receipt.',
+  },
+  {
+    runbookId: FNB_R1_BINDING_RBAC_APPLY_RUNBOOK_ID,
+    title: 'Install FNB R1 Named-Secret Read Grant',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_R1_BINDING_RBAC_APPLY', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'fixed-scope-oidc-workflow',
+    requiredParams: ['sourceSha', 'manifestSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Dry-run by default. Separate OIDC workflow installs only get on Secret runbook-executor-fnb-r1 for mcp-runbook-executor-sa in korenet-copilot. Exact-source/hash, PNR and positive/negative permission checks required. No Secret contents, financial calls or executor self-RBAC grants. Dispatch acceptance is not workflow completion.',
   },
   {
     runbookId: KOREPULSE_ROLLOUT_RUNBOOK_ID,
@@ -10022,6 +10043,34 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review KorePulse image-build workflow and receipt diagnostics.`);
       }
+    } else if (runbookId === FNB_R1_BINDING_RBAC_APPLY_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_fnb_r1_binding_rbac_apply_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters, 120_000
+      );
+      if (dispatched.exitCode !== 0) {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+        });
+        throw new Error('FNB binding RBAC request failed; inspect correlated workflow before retrying');
+      }
+      const receipt = z.object({
+        runbookId: z.literal(FNB_R1_BINDING_RBAC_APPLY_RUNBOOK_ID),
+        correlationId: z.literal(corrId),
+        status: z.enum(['COMPLETED', 'ACCEPTED']),
+        mode: z.literal('DRY_RUN').optional(),
+        completionVerified: z.literal(false).optional(),
+        movesMoney: z.literal(false),
+        paymentSubmitted: z.literal(false),
+      }).parse(JSON.parse(dispatched.stdoutTail));
+      if (parameters['execute'] === true
+        ? receipt.status !== 'ACCEPTED' || receipt.completionVerified !== false
+        : receipt.status !== 'COMPLETED' || receipt.mode !== 'DRY_RUN') {
+        throw new Error('FNB binding RBAC receipt does not match the requested execution mode');
+      }
+      const script = { ...dispatched, status: receipt.status };
+      result = { status: receipt.status, message: buildRunbookExecutionMessage(runbookId, script),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script };
     } else if (runbookId === KOREPULSE_RBAC_APPLY_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_korepulse_rbac_apply_001.py'), corrId,

@@ -9,11 +9,13 @@ on:
       - 'Tools/mcp-self-healing-server/**'
       - 'deploy/omega10/self-healing/**'
       - '.github/workflows/omega10-shi-cicd.yml'
+      - 'tests/helm/test_shi_workflow.py'
   pull_request:
     paths:
       - 'services/omega10/self-healing/**'
       - 'Tools/mcp-self-healing-server/**'
       - '.github/workflows/omega10-shi-cicd.yml'
+      - 'tests/helm/test_shi_workflow.py'
   workflow_dispatch:
     inputs:
       image_tag:
@@ -47,7 +49,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install pytest black isort
+          pip install pytest black isort PyYAML
       - name: Lint (black + isort)
         run: |
           black --check shi app.py tests
@@ -57,6 +59,9 @@ jobs:
           SHI_LICK_ALLOW_DEV_KEY: 'true'
           SHI_AUTH_ENFORCE: 'false'
         run: pytest tests/ -q
+      - name: Test workflow recovery contract (offline)
+        working-directory: ${{ github.workspace }}
+        run: python -m pytest tests/helm/test_shi_workflow.py --noconftest -o addopts= -q
 
   build-mcp:
     runs-on: self-hosted
@@ -88,6 +93,10 @@ jobs:
           TAG="${{ github.event.inputs.image_tag }}"
           if [ -z "$TAG" ]; then TAG="1.0.0-$(date +%Y%m%d)-${GITHUB_SHA::7}"; fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Isolate authentication state
+        shell: bash
+        run: |
+          printf 'AZURE_CONFIG_DIR=%s\n' "$RUNNER_TEMP/shi-azure-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_JOB" >> "$GITHUB_ENV"
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
@@ -112,14 +121,31 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v4
+      - name: Isolate authentication state
+        shell: bash
+        run: |
+          printf 'AZURE_CONFIG_DIR=%s\n' "$RUNNER_TEMP/shi-azure-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_JOB" >> "$GITHUB_ENV"
+          printf 'KUBECONFIG=%s\n' "$RUNNER_TEMP/shi-kubeconfig-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_JOB" >> "$GITHUB_ENV"
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
       - name: Get AKS credentials
         run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+      - name: Capture rollback revisions
+        id: baseline
+        shell: bash
+        run: |
+          for deployment in omega10-self-healing mcp-self-healing; do
+            revision=$(kubectl get deployment "$deployment" -n default -o 'jsonpath={.metadata.annotations.deployment\.kubernetes\.io/revision}')
+            if [[ ! "$revision" =~ ^[1-9][0-9]*$ ]]; then
+              echo "::error::Missing or invalid rollback revision for $deployment"
+              exit 1
+            fi
+            printf '%s=%s\n' "$deployment" "$revision" >> "$GITHUB_OUTPUT"
+          done
       - name: Roll out new images
-        id: apply
+        id: rollout
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"
           kubectl set image deployment/omega10-self-healing \
@@ -131,7 +157,31 @@ jobs:
           kubectl rollout status deployment/omega10-self-healing -n default --timeout=180s
           kubectl rollout status deployment/mcp-self-healing -n default --timeout=180s
       - name: Rollback on failure
-        if: failure() && steps.apply.outcome == 'success'
+        if: failure() && (steps.rollout.outcome == 'success' || steps.rollout.outcome == 'failure')
+        shell: bash
+        env:
+          SHI_ROLLBACK_REVISION: ${{ steps.baseline.outputs['omega10-self-healing'] }}
+          MCP_ROLLBACK_REVISION: ${{ steps.baseline.outputs['mcp-self-healing'] }}
         run: |
-          kubectl rollout undo deployment/omega10-self-healing -n default || true
-          kubectl rollout undo deployment/mcp-self-healing -n default || true
+          rollback_failed=0
+          for deployment in omega10-self-healing mcp-self-healing; do
+            revision="$SHI_ROLLBACK_REVISION"
+            if [[ "$deployment" == 'mcp-self-healing' ]]; then
+              revision="$MCP_ROLLBACK_REVISION"
+            fi
+            if [[ ! "$revision" =~ ^[1-9][0-9]*$ ]]; then
+              echo "::error::Invalid rollback revision for $deployment; recovery is NOT verified"
+              rollback_failed=1
+              continue
+            fi
+            if ! kubectl rollout undo "deployment/$deployment" -n default --to-revision="$revision"; then
+              echo "::error::Rollback command failed for $deployment; recovery is NOT verified"
+              rollback_failed=1
+              continue
+            fi
+            if ! kubectl rollout status "deployment/$deployment" -n default --timeout=180s; then
+              echo "::error::Rollback health verification failed for $deployment; recovery is NOT verified"
+              rollback_failed=1
+            fi
+          done
+          exit "$rollback_failed"
