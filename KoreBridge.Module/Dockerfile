@@ -22,7 +22,10 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 ENV ASPNETCORE_ENVIRONMENT=Production
-ENV ASPNETCORE_URLS=http://+:8080
+ENV Kestrel__Endpoints__Http__Url=http://+:8080
+ENV Kestrel__Endpoints__Http__Protocols=Http1
+ENV Kestrel__Endpoints__Grpc__Url=http://+:50051
+ENV Kestrel__Endpoints__Grpc__Protocols=Http2
 ENV ORCHESTRATION_LEVEL=Military
 ENV CATEGORY=blockchain
 ENTRYPOINT ["dotnet", "KoreBridge.Module.dll"]
