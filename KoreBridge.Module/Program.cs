@@ -181,7 +181,7 @@ app.MapGet("/health/ready", () => Results.Ok(new {
     status = "ready",
     module = "KoreBridge",
     version = "7.7.7",
-    quantumState = "entangled"
+    evidence_basis = "process is serving HTTP; no dependency probed"
 }));
 app.MapGet("/health/live", () => Results.Ok(new {
     status = "live",
