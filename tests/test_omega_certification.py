@@ -161,6 +161,14 @@ def test_image_branding_digest_scope_and_proof_fail_closed(tmp_path, defect):
     assert module.build_certification(tmp_path, manifest)["productionReady"] is False
 
 
+def test_openapi_middleware_is_registered_before_other_request_handlers():
+    program = (ROOT / "KoreNet.API/Program.cs").read_text(encoding="utf-8-sig")
+    registration = "app.UseMiddleware<KoreNet.API.Middleware.OpenApiDocumentMiddleware>(fastApiUpstream);"
+    assert program.count(registration) == 1
+    startup = program.split("var app = builder.Build();", 1)[1].lstrip()
+    assert startup.startswith(registration)
+
+
 def test_api_recipe_declares_branding_without_certification_claim():
     recipe = (ROOT / "KoreNet.API/Dockerfile").read_text(encoding="utf-8")
     for key, value in module.IMAGE_LABELS.items():

@@ -1,5 +1,11 @@
 # OpenAPI Endpoint Repair
 
+## Rebuild Registration Repair
+
+Post-commit inspection found that the earlier deployed image included a temporary startup-registration overlay, but commit `0d870956a077` contained only the middleware class, not its registration in the normal API startup. The earlier Source Repair paragraph described the isolated image behavior; it did not establish that the shared source registration had been saved. A normal rebuild from that commit could therefore lose the live endpoint fix.
+
+The registration is now persisted immediately after `builder.Build()` in [Program.cs](../../KoreNet.API/Program.cs). A regression in [test_omega_certification.py](../../tests/test_omega_certification.py) requires one registration before all other request handlers. Validation: 40 assurance tests and 12 middleware tests passed; API compilation with existing restored references succeeded with zero warnings and errors. This verifies the source correction, not a new production rollout or the full committed fleet.
+
 ## Deployed and Verified
 
 The owner supplied the exact confirmation phrase. Governed runbook `RB-DEFAULT-KORENET-API-ROLLOUT-001` accepted the signed approval at `2026-09-14T00:24:12.539Z` and completed at `2026-09-14T00:28:22.223Z`. Correlation ID: `356d909e-19cc-4343-8fc2-0ec5bde064b9`. The executor returned approval and completion receipts; their signatures were not independently verified by this documentation step.
