@@ -2,6 +2,10 @@
 
 ## Rebuild Registration Repair
 
+The [committed rebuild review](COMMITTED_API_REBUILD_REVIEW.json) records a successful clean Linux image build from commit `d7051a48d08f89e6e28ca34f044767a835ebd40c`, with no source overlays. Local image ID: `sha256:8a7b5d8cd5557bbe252b19d230ba31b5e088df98bf919cc72963984585993cd0`. The build stages reported zero warnings and errors after aligning `Microsoft.AspNetCore.OpenApi` to 10.0.11 in the shared package override. Packaged dependency inspection verified that version; packaged branding bytes match committed source. Focused validation passed 45 assurance/prevention tests and 12 middleware tests.
+
+The exact-image offline scan reports no high/critical or .NET-package findings, but retains 17 medium and 5 low OS findings, without scanner-listed fixed versions. The scan uses the recorded cached database, not proof of the absence of newer disclosures. The standard runtime is not the separate chiseled candidate. This image is local only: it was not pushed, deployed, started against production dependencies or certified. A rollback baseline, live configuration/runtime checks and a fresh runbook approval are still needed for a new rollout.
+
 Post-commit inspection found that the earlier deployed image included a temporary startup-registration overlay, but commit `0d870956a077` contained only the middleware class, not its registration in the normal API startup. The earlier Source Repair paragraph described the isolated image behavior; it did not establish that the shared source registration had been saved. A normal rebuild from that commit could therefore lose the live endpoint fix.
 
 The registration is now persisted immediately after `builder.Build()` in [Program.cs](../../KoreNet.API/Program.cs). A regression in [test_omega_certification.py](../../tests/test_omega_certification.py) requires one registration before all other request handlers. Validation: 40 assurance tests and 12 middleware tests passed; API compilation with existing restored references succeeded with zero warnings and errors. This verifies the source correction, not a new production rollout or the full committed fleet.
