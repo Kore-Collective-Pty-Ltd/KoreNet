@@ -1,4 +1,5 @@
 import { constants, createHash, generateKeyPairSync, sign } from 'node:crypto';
+import { ZodError } from 'zod';
 import { prepareShiBindingPlan, verifyShiBindingReview } from './shiBindingPlan';
 
 const now = new Date('2026-09-13T12:00:00.000Z');
@@ -104,6 +105,16 @@ describe('offline review signature verification', () => {
       { ...attestation, signature: bytes.toString('base64') }, reviewer, now)).toThrow('signature invalid');
   });
 
+  it.each(['issuedAt', 'expiresAt'])('rejects sub-millisecond signed %s', field => {
+    const value = field === 'issuedAt' ? '2026-09-13T12:00:00.0009Z' : '2026-09-13T12:04:00.0009Z';
+    expect(() => verifyShiBindingReview(signedRequest, baseline, signReview({ [field]: value }), reviewer, now)).toThrow();
+  });
+
+  it.each(['notBefore', 'expiresAt'])('rejects sub-millisecond reviewer %s', field => {
+    const value = field === 'notBefore' ? '2026-09-13T12:00:00.00099Z' : '2026-09-13T13:00:00.0009Z';
+    expect(() => verifyShiBindingReview(signedRequest, baseline, signReview(), { ...reviewer, [field]: value }, now)).toThrow();
+  });
+
   it('rejects changed packet contents', () => {
     expect(() => verifyShiBindingReview({ ...signedRequest, causationId: request.correlationId },
       baseline, signReview(), reviewer, now)).toThrow('context mismatch');
@@ -120,6 +131,42 @@ describe('offline review signature verification', () => {
 });
 
 describe('offline SHI binding candidate', () => {
+  it.each(['.', '..', '..token'])('rejects reserved observation key %s at schema validation', key => {
+    expect(() => prepareShiBindingPlan(request, { ...baseline, kubernetesSecretKey: key }, now))
+      .toThrow(ZodError);
+  });
+
+  it.each(['.', '..', '..token'])('rejects reserved secret key %s with matching references', key => {
+    expect(() => prepareShiBindingPlan(
+      { ...request, credential: { ...request.credential, kubernetesSecretKey: key } },
+      { ...baseline, kubernetesSecretKey: key }, now,
+    )).toThrow();
+  });
+
+  it.each(['.token', 'token.key', 'SHI_API_BEARER', '_token', '-token'])('accepts supported secret key %s', key => {
+    expect(prepareShiBindingPlan(
+      { ...request, credential: { ...request.credential, kubernetesSecretKey: key } },
+      { ...baseline, kubernetesSecretKey: key }, now,
+    ).executable).toBe(false);
+  });
+
+  it.each(['issuedAt', 'notBefore', 'expiresAt', 'verifiedAt'])('rejects sub-millisecond credential %s', field => {
+    const value = request.verification[field as keyof typeof request.verification] as string;
+    expect(() => prepareShiBindingPlan({ ...request, verification: {
+      ...request.verification, [field]: value.replace('.000Z', '.0009Z'),
+    } }, baseline, now)).toThrow();
+  });
+
+  it('rejects sub-millisecond observations', () => {
+    expect(() => prepareShiBindingPlan(request, { ...baseline, observedAt: '2026-09-13T12:00:00.0009Z' }, now)).toThrow();
+  });
+
+  it.each(['2026-09-13T12:00:00Z', '2026-09-13T12:00:00.0Z', '2026-09-13T12:00:00.00Z', '2026-09-13T12:00:00.000Z'])(
+    'accepts timestamps representable without precision loss: %s', observedAt => {
+      expect(prepareShiBindingPlan(request, { ...baseline, observedAt }, now).executable).toBe(false);
+    },
+  );
+
   it('returns only a review proposal, never execution authority', () => {
     const result = prepareShiBindingPlan(request, baseline, now);
     expect(result).toMatchObject({ status: 'REVIEW_REQUIRED', registered: false, executable: false,
