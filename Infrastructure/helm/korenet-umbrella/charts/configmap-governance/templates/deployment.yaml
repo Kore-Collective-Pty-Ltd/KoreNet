@@ -65,7 +65,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-secret
+                  key: MicrosoftGraph__ClientSecret
             # M365/Entra federated SSO session + domain allow-list (added so
             # korenet_auth.py Flask sessions validate across replicas).
             - name: AUTH_SESSION_SECRET
