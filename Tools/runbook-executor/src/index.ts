@@ -179,6 +179,8 @@ import { KORS_PREREQUISITE_REPAIR_RUNBOOK_ID, dispatchKorsPrerequisiteRepairRunb
 import { KORS_ROUTING_REPAIR_RUNBOOK_ID, dispatchKorsRoutingRepairRunbook } from './korsRoutingRepairRunbook';
 import { CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID, dispatchClusterWorkloadRepairRunbook } from './clusterWorkloadRepairRunbook';
 import { QUEST_KOREBRIDGE_REPAIR_RUNBOOK_ID, dispatchQuestKorebridgeRepairRunbook } from './questKorebridgeRepairRunbook';
+import { EXECUTOR_PNR_DNS_REPAIR_ID } from './executorPnrDnsRepairPlan';
+import { dispatchExecutorPnrDnsRepair, executorDnsKube, executorDnsPreflight, verifyExecutorDnsHandoff } from './executorPnrDnsRepairRunbook';
 import { EVIDENCE_STORAGE_MIGRATION_RUNBOOK_ID, dispatchEvidenceStorageMigrationRunbook } from './evidenceStorageMigrationRunbook';
 import { KOREID_FOUNDATION_MIGRATE_RUNBOOK_ID, dispatchKoreIdFoundationMigration } from './koreIdFoundationMigrationRunbook';
 import { CARDPORTAL_ORPHAN_HPA_RUNBOOK_ID, dispatchCardportalOrphanHpaRunbook } from './cardportalOrphanHpaRunbook';
@@ -4017,6 +4019,27 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Dry-run by default. Only akskoreneet/korenet/cardportal HPA, only if Argo marks it requiresPruning and its Deployment target is absent. Persists original HPA before UID/resource-version guarded deletion; no workload changes or broad pruning. Shared signed approval, PNR and audit boundary applies.',
+  },
+  {
+    runbookId: EXECUTOR_PNR_DNS_REPAIR_ID,
+    title: 'Executor PNR Absolute DNS Repair',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_EXECUTOR_PNR_DNS_REPAIR', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'detached-executor-pnr-dns-repair',
+    requiredParams: ['expectedClusterUid', 'expectedDeploymentUid', 'expectedResourceVersion', 'expectedSpecSha256', 'expectedImage',
+      'emptyEvidenceBundle', 'bundleSha256', 'exportCorrelationId', 'executionQuiesced', 'recoveryCopyVerified', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Fixed executor PNR URL only; dry-run by default. Requires a signed verified-empty export matching current owned pods and operator recovery/quiescence attestations. Rejects non-empty bundles and Argo ownership. Detached Job repeats signature/expiry, PNR, full-spec CAS and pod checks; DNS-only rollback refuses concurrent drift. No RBAC, credential, image or storage changes.',
   },
   {
     runbookId: QUEST_KOREBRIDGE_REPAIR_RUNBOOK_ID,
@@ -9604,6 +9627,23 @@ function createMcpServer(): McpServer {
           + 'Review the run/section status and tenant scoping before retrying.'
         );
       }
+    } else if (runbookId === EXECUTOR_PNR_DNS_REPAIR_ID) {
+      const dispatched = await dispatchExecutorPnrDnsRepair(corrId, confirmationPhrase, parameters, approvalEnvelope, {
+        kube: executorDnsKube,
+        preflight: executorDnsPreflight,
+        authorize: () => verifyExecutorDnsHandoff(approvalEnvelope, parameters, corrId, getTrustedAuthorities()),
+        audit: async (eventType, status) => {
+          await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+            event: eventType, eventType, status, runbookId, severity: 'HIGH',
+            correlationId: corrId, causationId: corrId, timestampUtc: new Date().toISOString(),
+          });
+        },
+      });
+      result = {
+        status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+      };
+      if (dispatched.status === 'FAILED') throw new Error(`[RUNBOOK] ${runbookId}: ${dispatched.stderrTail}`);
     } else if (runbookId === EVIDENCE_STORAGE_MIGRATION_RUNBOOK_ID) {
       const dispatched = dispatchEvidenceStorageMigrationRunbook(corrId, confirmationPhrase, runbookId, parameters);
       result = {
