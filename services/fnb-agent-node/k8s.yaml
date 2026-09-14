@@ -128,7 +128,7 @@ spec:
             sizeLimit: 16Mi
       containers:
         - name: fnb-agent-node
-          image: korenetsacr.azurecr.io/fnb-agent-node@sha256:581f17acd5dd03baf1e13fbdab165b5e505eb1e8163356ab4df85a939ea6b268
+          image: korenetsacr.azurecr.io/fnb-agent-node@sha256:7f32d7c1a5a62d4a89afb48684060040170ca0296b8b783d20ec239c3b5e6acd
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
