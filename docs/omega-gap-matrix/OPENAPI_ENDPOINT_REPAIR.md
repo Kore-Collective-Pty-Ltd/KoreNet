@@ -1,5 +1,59 @@
 # OpenAPI Endpoint Repair
 
+## Executed Connectivity Diagnostic
+
+The owner-confirmed diagnostic ran once under correlation
+`65986abb-d86e-4475-9647-e16a0e521679`. The detailed audit record was recovered by
+non-destructive peeks from `korenet-servicebus.servicebus.windows.net`, topic
+`korenet-infrastructure-errors`, subscription `error-archiver`, sequence `197454`,
+enqueued `2026-09-14T16:47:21.078Z`. It reports:
+
+```json
+{
+	"timestampUtc": "2026-09-14T16:47:15.922Z",
+	"dns": "RESOLVED",
+	"tcpConnected": true,
+	"httpStatus": null,
+	"errorCode": "DEADLINE_EXCEEDED",
+	"redirectsFollowed": false,
+	"responseBodyRead": false
+}
+```
+
+The five-second deadline occurred before HTTP response headers, after DNS and TCP
+completed. Confidence is High for this invocation's recorded stages. This does
+not prove that the earlier rollout failed at exactly the same stage, nor that a
+network intermediary delivered the request to the intended application. It does
+not support changing DNS to fix this invocation. No repeat diagnostic or rollout
+was attempted during reconciliation.
+
+Independent read-only Kubernetes proxy checks reproduced a path-dependent stall
+on both backing API pods (`58df7c49c6-zk6jq` and `58df7c49c6-cdm86`):
+`/health/live` and `/health/startup` returned plain `Healthy`; `/health` and
+`/api/health` returned no bytes before their eight-second request timeouts.
+Service-proxy checks also timed out at 25 seconds on those two routes. Trailing
+slashes did not change that result; `/health/ready` timed out and
+`/health/omniversal` returned `Healthy`. These are transport observations, not
+healthy dependency verdicts. Proxy requests have a different network path and
+potentially different headers from the executor request.
+
+Three isolated [health response writer tests](../../KoreNet.API.Tests/HealthResponseWriterTests.cs)
+passed, including empty and unhealthy reports and real loopback Kestrel HTTP
+headers. This disproves an unconditional JSON-writer stall in the tested local
+environment, not a production-specific interaction. No production response
+writer or health predicate was changed.
+
+Bounded API log inspection found no retained match for the diagnostic correlation.
+It did identify repeated `redis` health checks reporting `Unhealthy`. Separately,
+`System.FormatException` stacks identify
+`Azure.Messaging.ServiceBus.ServiceBusConnectionStringProperties.Parse` from
+`KoreOrchestrator.Module.Services.Implementations.FabricIntegrationBase` construction.
+Raw connection strings and request payloads were not displayed. These are distinct
+dependency/configuration findings; neither has been proved to cause the HTTP-header
+stall. Full application-path tracing and authorized configuration validation remain
+necessary. Do not replace dependency health with liveness, extend the timeout merely
+to claim success, or retry the candidate before the failed path is understood.
+
 ## Confirmed Attempt Rolled Back
 
 The subsequent confirmed candidate `8a7b5d8cd5557bbe252b19d230ba31b5e088df98bf919cc72963984585993cd0` did not remain deployed. Read-only inspection on 2026-09-14 found deployment generation 494 observed at 494, with two desired, Ready and available replicas serving rollback digest `90610167a734813283eb2ac43a5137c7d5bbe8ebe69a1421f171581bdd1a6c50`. Both running pods attest that rollback image and show zero restarts.
