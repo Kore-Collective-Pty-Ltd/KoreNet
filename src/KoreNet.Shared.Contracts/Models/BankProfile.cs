@@ -242,6 +242,10 @@ public class SentinelThresholdsConfig
     [JsonPropertyName("velocityLimits")]
     public VelocityLimitsConfig VelocityLimits { get; set; } = new();
 
+    /// <summary>
+    /// Declarative compliance annotations only. Deserialised and read by nothing; these are
+    /// not the KRPT escalation triggers, which live in config/krpt/triggers.yaml.
+    /// </summary>
     [JsonPropertyName("krptTriggers")]
     public List<string> KrptTriggers { get; set; } = new();
 }
