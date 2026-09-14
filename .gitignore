@@ -114,6 +114,8 @@ Tools/runbook-executor/tmp/*.json
 *.pem.b64
 # Decoded Kubernetes rollback snapshots - carry plaintext env values (e.g. AUTH_SESSION_SECRET)
 _rollback/
+/Receipts/*.backup.yaml
+/Receipts/*.backup.yml
 
 # Transient agent/session workspaces created at the repo root (multi-GB, never source of truth)
 .tmp-*/
