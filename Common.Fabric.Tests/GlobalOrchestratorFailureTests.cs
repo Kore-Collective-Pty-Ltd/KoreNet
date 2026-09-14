@@ -10,6 +10,536 @@ namespace Common.Fabric.Tests;
 
 public class GlobalOrchestratorFailureTests
 {
+    [Fact]
+    public async Task FullMigrationDoesNotInventUnreportedGlobalState()
+    {
+        var handler = new RecordingHandler(HttpStatusCode.OK, responseBodyForRequest: request => PhasePayload(request));
+        var result = await IntegrityMigration(handler).ExecuteFullMigrationAsync();
+
+        Assert.True(result.Success);
+        Assert.False(result.OldSystemDecommissioned);
+        Assert.False(result.NewSystemLive);
+        Assert.False(result.GodModeEnabled);
+        Assert.False(result.FullAutonomy);
+        Assert.DoesNotContain(handler.Paths, path => path.Contains("/uv/") || path.Contains("/quantum/"));
+    }
+
+    [Theory]
+    [InlineData("accounts", true)]
+    [InlineData("accounts", false)]
+    [InlineData("currencies", true)]
+    [InlineData("currencies", false)]
+    [InlineData("activation", true)]
+    [InlineData("activation", false)]
+    public async Task RemainingPhasesPreserveReportedEvidence(string phase, bool success)
+    {
+        var handler = new RecordingHandler(HttpStatusCode.OK, responseBodyForRequest: request => PhasePayload(request, success));
+        var migration = IntegrityMigration(handler);
+        if (phase == "accounts")
+        {
+            var result = await migration.MigrateLegacyAccountsAsync();
+            Assert.Equal(success, result.Success);
+            Assert.Equal(85, result.AccountsMigrated);
+            Assert.Equal(20, result.AccountsDecommissioned);
+            Assert.Equal(6.15m, result.TotalBalanceMigrated);
+            Assert.Equal(new[] { "reported-network" }, result.MigratedNetworks);
+            Assert.Equal(ReportTimestamp, result.MigratedAt);
+        }
+        else if (phase == "currencies")
+        {
+            var result = await migration.MigrateLegacyCurrenciesAsync();
+            Assert.Equal(success, result.Success);
+            Assert.Equal(success, result.AllCurrenciesMigrated);
+            Assert.Equal(6.15m, result.TotalValueConverted);
+            Assert.Equal(new[] { "reported-old" }, result.OldCurrenciesRetired);
+            Assert.Equal(new[] { "reported-new" }, result.NewCurrenciesActivated);
+            Assert.Equal(ReportTimestamp, result.MigratedAt);
+        }
+        else
+        {
+            var result = await migration.ActivateNewSystemAsync();
+            Assert.Equal(success, result.Success);
+            Assert.Equal("reported-system", result.SystemId);
+            Assert.False(result.ProductionMode);
+            Assert.False(result.InfinityFundsEnabled);
+            Assert.Equal(7, result.ActiveServices.Length);
+            Assert.Equal(ReportTimestamp, result.ActivatedAt);
+        }
+        Assert.Equal(phase == "activation" ? 7 : 5, handler.Paths.Count);
+    }
+
+    [Theory]
+    [InlineData("accounts")]
+    [InlineData("currencies")]
+    [InlineData("activation")]
+    public async Task RemainingPhasesRejectInvalidReports(string phase)
+    {
+        var route = PhaseRoute(phase);
+        using var request = new HttpRequestMessage(HttpMethod.Post, "https://migration.test/source/" + route);
+        var valid = PhasePayload(request);
+        var invalid = new List<string>
+        {
+            "null", "{}", "<html>login</html>",
+            valid.Replace("\"success\":true,", ""),
+            valid.Replace("\"success\":true", "\"success\":true,\"success\":false"),
+            valid.Replace("\"success\":true", "\"extra\":true,\"success\":true"),
+            valid.Replace("2026-09-14T00:00:00+00:00", "0001-01-01T00:00:00+00:00")
+        };
+        if (phase == "accounts")
+        {
+            invalid.Add(valid.Replace("\"accountsMigrated\":17", "\"accountsMigrated\":-1"));
+            invalid.Add(valid.Replace("\"accountsDecommissioned\":4", "\"accountsDecommissioned\":-1"));
+            invalid.Add(valid.Replace("[\"reported-network\"]", "null"));
+            invalid.Add(valid.Replace("[\"reported-network\"]", "[]"));
+            invalid.Add(valid.Replace("[\"reported-network\"]", "[\"same\",\"same\"]"));
+            invalid.Add(valid.Replace("1.23", "\"1.23\""));
+        }
+        else if (phase == "currencies")
+        {
+            invalid.Add(valid.Replace("\"allCurrenciesMigrated\":true", "\"allCurrenciesMigrated\":false"));
+            invalid.Add(valid.Replace("[\"reported-old\"]", "null"));
+            invalid.Add(valid.Replace("[\"reported-new\"]", "[\"\"]"));
+            invalid.Add(valid.Replace("1.23", "\"1.23\""));
+        }
+        else
+        {
+            invalid.Add(valid.Replace("reported-system", ""));
+            invalid.Add(valid.Replace("[\"source\"]", "null"));
+            invalid.Add(valid.Replace("[\"source\"]", "[]"));
+        }
+        foreach (var payload in invalid)
+            await Assert.ThrowsAnyAsync<System.Text.Json.JsonException>(() => RunPhase(IntegrityMigration(
+                new RecordingHandler(HttpStatusCode.OK, responseBody: payload)), phase));
+    }
+
+    [Fact]
+    public async Task ActivationRejectsConflictingSystemIdentities()
+    {
+        var handler = new RecordingHandler(HttpStatusCode.OK, responseBodyForRequest: request =>
+            PhasePayload(request).Replace("reported-system", request.RequestUri!.Segments[1].Trim('/')));
+        await Assert.ThrowsAnyAsync<System.Text.Json.JsonException>(() => IntegrityMigration(handler).ActivateNewSystemAsync());
+    }
+
+    [Theory]
+    [InlineData("accounts", "\"accountsMigrated\":17", "\"accountsMigrated\":9223372036854775807")]
+    [InlineData("accounts", "\"accountsDecommissioned\":4", "\"accountsDecommissioned\":9223372036854775807")]
+    [InlineData("accounts", "1.23", "79228162514264337593543950335")]
+    [InlineData("currencies", "1.23", "79228162514264337593543950335")]
+    public async Task RemainingPhasesRejectTotalOverflow(string phase, string original, string replacement)
+    {
+        var handler = new RecordingHandler(HttpStatusCode.OK, responseBodyForRequest: request => PhasePayload(request).Replace(original, replacement));
+        await Assert.ThrowsAsync<OverflowException>(() => RunPhase(IntegrityMigration(handler), phase));
+    }
+
+    [Theory]
+    [InlineData("accounts")]
+    [InlineData("currencies")]
+    [InlineData("activation")]
+    public async Task RemainingPhasesPropagateCancellationAndTransportFailure(string phase)
+    {
+        using var cancellation = new CancellationTokenSource();
+        var handler = new RecordingHandler(HttpStatusCode.OK, responseForRequest: request =>
+        {
+            cancellation.Cancel();
+            cancellation.Token.ThrowIfCancellationRequested();
+            return HttpStatusCode.OK;
+        });
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => RunPhase(IntegrityMigration(handler), phase, cancellation.Token));
+        var rejected = new RecordingHandler(HttpStatusCode.ServiceUnavailable);
+        await Assert.ThrowsAsync<HttpRequestException>(() => RunPhase(IntegrityMigration(rejected), phase));
+        Assert.Equal(phase == "activation" ? 7 : 5, rejected.Paths.Count);
+    }
+
+    private static DateTimeOffset ReportTimestamp => DateTimeOffset.Parse("2026-09-14T00:00:00Z");
+
+    private static string PhaseRoute(string phase) => phase switch
+    {
+        "accounts" => "migrate-accounts", "currencies" => "migrate-currencies", _ => "activate"
+    };
+
+    private static async Task RunPhase(MigrationOrchestrator migration, string phase, CancellationToken ct = default)
+    {
+        if (phase == "accounts") await migration.MigrateLegacyAccountsAsync(ct);
+        else if (phase == "currencies") await migration.MigrateLegacyCurrenciesAsync(ct);
+        else await migration.ActivateNewSystemAsync(ct);
+    }
+
+    private static string PhasePayload(HttpRequestMessage request, bool success = true)
+    {
+        var route = request.RequestUri!.Segments.Last();
+        object report = route switch
+        {
+            "migrate-accounts" => new LegacyAccountMigrationResult(success, 17, 4, 1.23m, new[] { "reported-network" }, ReportTimestamp),
+            "migrate-currencies" => new CurrencyMigrationResult(success, new[] { "reported-old" }, new[] { "reported-new" }, 1.23m, success, ReportTimestamp),
+            "migrate-ledger" => new LedgerMigrationResult(success, 17, 4, success, ReportTimestamp),
+            "validate-migration" => new MigrationIntegrityResult(success, success, 0, 0, success, ReportTimestamp),
+            _ => new NewSystemActivationResult(success, "reported-system", false, false,
+                new[] { request.RequestUri.Segments[^2].Trim('/') }, ReportTimestamp)
+        };
+        return System.Text.Json.JsonSerializer.Serialize(report, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+    }
+
+    [Theory]
+    [InlineData("accounts")]
+    [InlineData("currencies")]
+    [InlineData("activation")]
+    public async Task RemainingMigrationPhasesRejectBareAcknowledgments(string phase)
+    {
+        var migration = IntegrityMigration(new RecordingHandler(HttpStatusCode.OK));
+        await Assert.ThrowsAnyAsync<System.Text.Json.JsonException>(async () =>
+        {
+            if (phase == "accounts") await migration.MigrateLegacyAccountsAsync();
+            else if (phase == "currencies") await migration.MigrateLegacyCurrenciesAsync();
+            else await migration.ActivateNewSystemAsync();
+        });
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public async Task LedgerMigrationUsesReportedCountsAndState(bool success, bool integrity)
+    {
+        var payload = LedgerPayload(success, integrity, 17, 4);
+        var handler = new RecordingHandler(HttpStatusCode.OK, responseBody: payload);
+        var migration = IntegrityMigration(handler);
+
+        var result = await migration.MigrateLedgerDataAsync();
+
+        Assert.Equal(5, handler.Paths.Count);
+        Assert.Equal(85, result.EntriesMigrated);
+        Assert.Equal(20, result.LegacyEntriesVoided);
+        Assert.Equal(success, result.Success);
+        Assert.Equal(integrity, result.LedgerIntegrityVerified);
+        Assert.Equal(DateTimeOffset.Parse("2026-09-14T00:00:00Z"), result.MigratedAt);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("{}")]
+    [InlineData("null")]
+    [InlineData("<html>sign in</html>")]
+    public async Task LedgerMigrationRejectsMissingEvidence(string payload)
+    {
+        var migration = IntegrityMigration(new RecordingHandler(HttpStatusCode.OK, responseBody: payload));
+        await Assert.ThrowsAnyAsync<System.Text.Json.JsonException>(() => migration.MigrateLedgerDataAsync());
+    }
+
+    private static string LedgerPayload(bool success, bool integrity, long migrated, long voided) =>
+        System.Text.Json.JsonSerializer.Serialize(new LedgerMigrationResult(
+            success, migrated, voided, integrity, DateTimeOffset.Parse("2026-09-14T00:00:00Z")),
+            new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+
+    [Fact]
+    public async Task LedgerMigrationRejectsContradictoryAndAmbiguousReports()
+    {
+        var valid = LedgerPayload(true, true, 17, 4);
+        var invalidReports = new[]
+        {
+            LedgerPayload(true, false, 17, 4),
+            LedgerPayload(true, true, -1, 4),
+            LedgerPayload(true, true, 17, -1),
+            valid.Replace("\"success\":true,", ""),
+            valid.Replace("\"success\":true", "\"success\":true,\"success\":false"),
+            valid.Replace("\"success\":true", "\"unexpected\":true,\"success\":true"),
+            valid.Replace("\"entriesMigrated\":17", "\"entriesMigrated\":\"17\""),
+            valid.Replace("\"entriesMigrated\":17", "\"entriesMigrated\":17.5"),
+            valid.Replace("2026-09-14T00:00:00+00:00", "0001-01-01T00:00:00+00:00")
+        };
+        foreach (var payload in invalidReports)
+        {
+            var migration = IntegrityMigration(new RecordingHandler(HttpStatusCode.OK, responseBody: payload));
+            await Assert.ThrowsAnyAsync<System.Text.Json.JsonException>(() => migration.MigrateLedgerDataAsync());
+        }
+    }
+
+    [Theory]
+    [InlineData(long.MaxValue, 0)]
+    [InlineData(0, long.MaxValue)]
+    public async Task LedgerMigrationRejectsOverflowingReportTotals(long migrated, long voided)
+    {
+        var migration = IntegrityMigration(new RecordingHandler(HttpStatusCode.OK,
+            responseBody: LedgerPayload(true, true, migrated, voided)));
+        await Assert.ThrowsAsync<OverflowException>(() => migration.MigrateLedgerDataAsync());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task LedgerMigrationPropagatesFailuresWithoutRetryAndAuditsThem(bool transportFailure)
+    {
+        var correlations = new System.Collections.Concurrent.ConcurrentBag<string>();
+        var handler = new RecordingHandler(HttpStatusCode.ServiceUnavailable, responseForRequest: request =>
+        {
+            correlations.Add(Assert.Single(request.Headers.GetValues("X-Correlation-ID")));
+            return transportFailure ? throw new HttpRequestException("Synthetic transport failure") : HttpStatusCode.ServiceUnavailable;
+        });
+        var audit = Audit();
+        var migration = IntegrityMigration(handler, audit);
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => migration.MigrateLedgerDataAsync());
+
+        Assert.Equal(5, handler.Paths.Count);
+        Assert.Equal(5, handler.Paths.Distinct().Count());
+        var correlation = Assert.Single(correlations.Distinct());
+        Assert.True(Guid.TryParse(correlation, out _));
+        Mock.Get(audit).Verify(value => value.LogAsync("LEDGER_MIGRATION_FAILED", It.IsAny<object>()), Times.Once);
+        Mock.Get(audit).Verify(value => value.LogAsync("Migration.MigrateLedgerData", It.IsAny<object>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task LedgerMigrationPropagatesCancellation(bool beforeStart)
+    {
+        using var cancellation = new CancellationTokenSource();
+        if (beforeStart) cancellation.Cancel();
+        var handler = new RecordingHandler(HttpStatusCode.OK, responseForRequest: request =>
+        {
+            cancellation.Cancel();
+            cancellation.Token.ThrowIfCancellationRequested();
+            return HttpStatusCode.OK;
+        });
+        var audit = Audit();
+        var migration = IntegrityMigration(handler, audit);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => migration.MigrateLedgerDataAsync(cancellation.Token));
+
+        if (beforeStart) Assert.Empty(handler.Paths);
+        Mock.Get(audit).Verify(value => value.LogAsync("Migration.MigrateLedgerData", It.IsAny<object>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(0, 0, true)]
+    [InlineData(3, 2, false)]
+    public async Task MigrationIntegrityUsesReportedCounts(long found, long resolved, bool complete)
+    {
+        var payload = System.Text.Json.JsonSerializer.Serialize(new MigrationIntegrityResult(
+            complete, complete, found, resolved, complete, DateTimeOffset.Parse("2026-09-14T00:00:00Z")),
+            new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        var handler = new RecordingHandler(HttpStatusCode.OK, responseBody: payload);
+        var signer = new Mock<ILickSigner>();
+        signer.Setup(value => value.Sign(It.IsAny<string>(), It.IsAny<long>())).Returns("test-signature");
+        var migration = new MigrationOrchestrator(Factory(handler, "https://migration.test/"), NullLogger<MigrationOrchestrator>.Instance, Audit(), signer.Object);
+
+        var result = await migration.ValidateMigrationIntegrityAsync();
+
+        Assert.Equal(5, handler.Paths.Count);
+        Assert.Equal(found * 5, result.DiscrepanciesFound);
+        Assert.Equal(resolved * 5, result.DiscrepanciesResolved);
+        Assert.Equal(complete, result.Success);
+        Assert.Equal(complete, result.AllDataVerified);
+        Assert.Equal(complete, result.MigrationComplete);
+        Assert.Equal(DateTimeOffset.Parse("2026-09-14T00:00:00Z"), result.VerifiedAt);
+    }
+
+    [Fact]
+    public async Task MigrationIntegrityRejectsContradictoryAndAmbiguousReports()
+    {
+        var valid = "{\"success\":true,\"allDataVerified\":true,\"discrepanciesFound\":0,\"discrepanciesResolved\":0,\"migrationComplete\":true,\"verifiedAt\":\"2026-09-14T00:00:00Z\"}";
+        var invalidReports = new[]
+        {
+            valid.Replace("\"discrepanciesFound\":0", "\"discrepanciesFound\":-1"),
+            valid.Replace("\"discrepanciesResolved\":0", "\"discrepanciesResolved\":1"),
+            valid.Replace("\"discrepanciesResolved\":0", "\"discrepanciesResolved\":-1"),
+            valid.Replace("\"discrepanciesFound\":0", "\"discrepanciesFound\":1"),
+            valid.Replace("\"allDataVerified\":true", "\"allDataVerified\":false"),
+            valid.Replace("\"migrationComplete\":true", "\"migrationComplete\":false"),
+            valid.Replace("\"success\":true", "\"success\":false"),
+            valid.Replace("\"success\":true,", ""),
+            valid.Replace("\"success\":true", "\"success\":true,\"success\":false"),
+            valid.Replace("\"success\":true", "\"unexpected\":true,\"success\":true"),
+            valid.Replace("2026-09-14T00:00:00Z", "0001-01-01T00:00:00Z")
+        };
+        foreach (var payload in invalidReports)
+        {
+            var migration = IntegrityMigration(new RecordingHandler(HttpStatusCode.OK, responseBody: payload));
+            await Assert.ThrowsAnyAsync<System.Text.Json.JsonException>(() => migration.ValidateMigrationIntegrityAsync());
+        }
+    }
+
+    [Fact]
+    public async Task MigrationIntegrityRejectsOverflowingReportTotals()
+    {
+        var payload = System.Text.Json.JsonSerializer.Serialize(new MigrationIntegrityResult(
+            true, true, long.MaxValue, long.MaxValue, true, DateTimeOffset.Parse("2026-09-14T00:00:00Z")),
+            new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        var migration = IntegrityMigration(new RecordingHandler(HttpStatusCode.OK, responseBody: payload));
+        await Assert.ThrowsAsync<OverflowException>(() => migration.ValidateMigrationIntegrityAsync());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task MigrationIntegrityDoesNotConvertRequestFailuresIntoResolvedDiscrepancies(bool transportFailure)
+    {
+        var handler = new RecordingHandler(HttpStatusCode.ServiceUnavailable, responseForRequest: request =>
+            transportFailure ? throw new HttpRequestException("Synthetic transport failure") : HttpStatusCode.ServiceUnavailable);
+        var migration = IntegrityMigration(handler);
+        await Assert.ThrowsAsync<HttpRequestException>(() => migration.ValidateMigrationIntegrityAsync());
+    }
+
+    [Fact]
+    public async Task MigrationIntegrityPropagatesInFlightCancellation()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var handler = new RecordingHandler(HttpStatusCode.OK, responseForRequest: request =>
+        {
+            cancellation.Cancel();
+            cancellation.Token.ThrowIfCancellationRequested();
+            return HttpStatusCode.OK;
+        });
+        var migration = IntegrityMigration(handler);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => migration.ValidateMigrationIntegrityAsync(cancellation.Token));
+    }
+
+    private static MigrationOrchestrator IntegrityMigration(HttpMessageHandler handler, IAuditTrail? audit = null)
+    {
+        var signer = new Mock<ILickSigner>();
+        signer.Setup(value => value.Sign(It.IsAny<string>(), It.IsAny<long>())).Returns("test-signature");
+        return new MigrationOrchestrator(Factory(handler, "https://migration.test/"), NullLogger<MigrationOrchestrator>.Instance, audit ?? Audit(), signer.Object);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("{}")]
+    [InlineData("null")]
+    [InlineData("<html>sign in</html>")]
+    public async Task MigrationIntegrityRejectsMissingEvidence(string payload)
+    {
+        var handler = new RecordingHandler(HttpStatusCode.OK, responseBody: payload);
+        var signer = new Mock<ILickSigner>();
+        signer.Setup(value => value.Sign(It.IsAny<string>(), It.IsAny<long>())).Returns("test-signature");
+        var migration = new MigrationOrchestrator(Factory(handler, "https://migration.test/"), NullLogger<MigrationOrchestrator>.Instance, Audit(), signer.Object);
+
+        await Assert.ThrowsAnyAsync<System.Text.Json.JsonException>(() => migration.ValidateMigrationIntegrityAsync());
+    }
+
+    [Theory]
+    [InlineData("migrate-accounts")]
+    [InlineData("migrate-currencies")]
+    [InlineData("migrate-ledger")]
+    [InlineData("activate")]
+    public async Task MigrationStopsAfterRejectedPhase(string rejectedPhase)
+    {
+        var handler = new RecordingHandler(HttpStatusCode.OK, path =>
+            path.EndsWith("/" + rejectedPhase) ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.OK,
+            responseBodyForRequest: request => PhasePayload(request));
+        var signer = new Mock<ILickSigner>();
+        signer.Setup(value => value.Sign(It.IsAny<string>(), It.IsAny<long>())).Returns("test-signature");
+        var migration = new MigrationOrchestrator(Factory(handler, "https://migration.test/"), NullLogger<MigrationOrchestrator>.Instance, Audit(), signer.Object);
+
+        var result = await migration.ExecuteFullMigrationAsync();
+
+        Assert.False(result.Success);
+        Assert.Equal("FAILED", result.Phase);
+        Assert.Contains(handler.Paths, path => path.EndsWith("/" + rejectedPhase));
+        var phases = new[] { "migrate-accounts", "migrate-currencies", "migrate-ledger", "activate", "validate-migration" };
+        foreach (var laterPhase in phases.Skip(Array.IndexOf(phases, rejectedPhase) + 1))
+            Assert.DoesNotContain(handler.Paths, path => path.EndsWith("/" + laterPhase));
+        Assert.DoesNotContain(handler.Paths, path => path.Contains("/uv/") || path.Contains("/quantum/"));
+    }
+
+    [Fact]
+    public async Task MigrationFailureDoesNotStartUnrelatedOrchestration()
+    {
+        var handler = new RecordingHandler(HttpStatusCode.OK);
+        var factory = new Mock<IHttpClientFactory>();
+        factory.Setup(value => value.CreateClient("MigrationOrchestrator")).Returns(new HttpClient(handler));
+        factory.Setup(value => value.CreateClient("FabricGateway")).Throws(new HttpRequestException("Gateway unavailable"));
+        var audit = Audit();
+        var migration = new MigrationOrchestrator(factory.Object, NullLogger<MigrationOrchestrator>.Instance, audit, Mock.Of<ILickSigner>());
+
+        var result = await migration.ExecuteFullMigrationAsync();
+
+        Assert.False(result.Success);
+        Assert.Equal("FAILED", result.Phase);
+        Assert.Empty(handler.Paths);
+        Mock.Get(audit).Verify(value => value.LogAsync("MIGRATION_FAILED", It.IsAny<object>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task MigrationPropagatesCancellationBeforeStartingAnyPhase()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        var handler = new RecordingHandler(HttpStatusCode.OK);
+        var migration = new MigrationOrchestrator(Factory(handler), NullLogger<MigrationOrchestrator>.Instance, Audit(), Mock.Of<ILickSigner>());
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => migration.ExecuteFullMigrationAsync(cancellation.Token));
+
+        Assert.Empty(handler.Paths);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ApiAddressOverrideIsIsolatedBetweenInstances(bool topology)
+    {
+        var requests = new System.Collections.Concurrent.ConcurrentBag<Uri>();
+        var handler = new RecordingHandler(HttpStatusCode.OK, responseForRequest: request =>
+        {
+            requests.Add(request.RequestUri!);
+            return HttpStatusCode.OK;
+        });
+        var firstFactory = Factory(handler, "https://first.test/prefix");
+        var secondFactory = Factory(handler, "https://second.test/other");
+        if (topology)
+        {
+            var first = Topology(firstFactory);
+            _ = Topology(secondFactory);
+            await first.IntegrateTopologyDependenciesAsync();
+        }
+        else
+        {
+            var first = Hydration(firstFactory);
+            _ = Hydration(secondFactory);
+            await first.IntegrateHydrationDependenciesAsync();
+        }
+        Assert.NotEmpty(requests);
+        Assert.All(requests, address => Assert.Equal("first.test", address.Host));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void InvalidApiBaseAddressIsRejectedBeforeAnyRequest(bool topology)
+    {
+        foreach (var address in new[] { "https://api.test/base?route=x", "https://api.test/base#fragment", "https://user@api.test/base" })
+        {
+            var handler = new RecordingHandler(HttpStatusCode.OK);
+            var factory = Factory(handler, address);
+            var exception = Assert.Throws<ArgumentException>(() =>
+            {
+                if (topology) _ = Topology(factory);
+                else _ = Hydration(factory);
+            });
+            Assert.DoesNotContain(address, exception.Message);
+            Assert.Empty(handler.Paths);
+        }
+    }
+
+    [Theory]
+    [InlineData(true, null)]
+    [InlineData(false, null)]
+    [InlineData(true, "https://orchestrator.test:8443/tenant-a/")]
+    [InlineData(false, "https://orchestrator.test:8443/tenant-a")]
+    public async Task IntegrationUsesConfiguredApiAddressOrServicePort(bool topology, string? baseAddress)
+    {
+        var requests = new System.Collections.Concurrent.ConcurrentBag<Uri>();
+        var handler = new RecordingHandler(HttpStatusCode.OK, responseForRequest: request =>
+        {
+            requests.Add(request.RequestUri!);
+            return HttpStatusCode.OK;
+        });
+        var factory = Factory(handler, baseAddress);
+        if (topology) await Topology(factory).IntegrateTopologyDependenciesAsync();
+        else await Hydration(factory).IntegrateHydrationDependenciesAsync();
+        var expectedBase = baseAddress?.TrimEnd('/') ?? "http://korenet-api.korenet.svc.cluster.local:8080";
+        var area = topology ? "topology" : "hydration";
+        Assert.NotEmpty(requests);
+        Assert.All(requests, address => Assert.Equal($"{expectedBase}/internal/{area}/integrate", address.AbsoluteUri));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -507,10 +1037,13 @@ public class GlobalOrchestratorFailureTests
         return System.Text.Json.JsonSerializer.Serialize(fields);
     }
 
-    private static IHttpClientFactory Factory(HttpMessageHandler handler)
+    private static IHttpClientFactory Factory(HttpMessageHandler handler, string? baseAddress = null)
     {
         var factory = new Mock<IHttpClientFactory>();
-        factory.Setup(value => value.CreateClient(It.IsAny<string>())).Returns(new HttpClient(handler));
+        factory.Setup(value => value.CreateClient(It.IsAny<string>())).Returns(new HttpClient(handler)
+        {
+            BaseAddress = baseAddress is null ? null : new Uri(baseAddress)
+        });
         return factory.Object;
     }
 
@@ -528,7 +1061,8 @@ public class GlobalOrchestratorFailureTests
         new(NullLogger<GlobalHydrationOrchestrator>.Instance, factory, Audit(), Mock.Of<ILickSigner>());
 
     private sealed class RecordingHandler(HttpStatusCode status, Func<string, HttpStatusCode>? responseForPath = null,
-        Func<HttpRequestMessage, HttpStatusCode>? responseForRequest = null, string? responseBody = null) : HttpMessageHandler
+        Func<HttpRequestMessage, HttpStatusCode>? responseForRequest = null, string? responseBody = null,
+        Func<HttpRequestMessage, string>? responseBodyForRequest = null) : HttpMessageHandler
     {
         public System.Collections.Concurrent.ConcurrentBag<string> Paths { get; } = new();
         public System.Collections.Concurrent.ConcurrentBag<string> Bodies { get; } = new();
@@ -541,7 +1075,8 @@ public class GlobalOrchestratorFailureTests
             var fallbackStatus = request.RequestUri.AbsolutePath.EndsWith("/events/publish")
                 || request.RequestUri.AbsolutePath.EndsWith("/teams/notify") ? HttpStatusCode.OK : status;
             var response = new HttpResponseMessage(responseForRequest?.Invoke(request) ?? responseForPath?.Invoke(request.RequestUri.AbsolutePath) ?? fallbackStatus);
-            if (responseBody is not null) response.Content = new StringContent(responseBody, System.Text.Encoding.UTF8, "application/json");
+            var body = responseBodyForRequest?.Invoke(request) ?? responseBody;
+            if (body is not null) response.Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
             return response;
         }
     }

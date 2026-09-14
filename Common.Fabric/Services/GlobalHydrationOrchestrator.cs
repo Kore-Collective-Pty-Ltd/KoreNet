@@ -73,9 +73,9 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
         "VAULT_PAIRINGS", "CORRIDOR_ENTITIES", "RAIL_MAPPINGS", "TOGGLE_STATES"
     };
 
-    private static readonly Dictionary<string, string> HydrationServiceEndpoints = new()
+    private readonly Dictionary<string, string> HydrationServiceEndpoints = new()
     {
-        { "api", "http://korenet-api.korenet.svc.cluster.local" },
+        { "api", "http://korenet-api.korenet.svc.cluster.local:8080" },
         { "treasury", "http://korenet-treasury.korenet.svc.cluster.local" },
         { "ledger", "http://korenet-korevault-ledger.korenet.svc.cluster.local" },
         { "settlement", "http://korenet-koresettlement.korenet.svc.cluster.local" },
@@ -91,6 +91,15 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
     {
         _logger = logger;
         _httpClient = httpClientFactory.CreateClient("GlobalHydrationOrchestrator");
+        if (_httpClient.BaseAddress is { } baseAddress)
+        {
+            if (!string.IsNullOrEmpty(baseAddress.Query) || !string.IsNullOrEmpty(baseAddress.Fragment)
+                || !string.IsNullOrEmpty(baseAddress.UserInfo))
+            {
+                throw new ArgumentException("The hydration API base address must not contain credentials, a query or a fragment.", nameof(httpClientFactory));
+            }
+            HydrationServiceEndpoints["api"] = baseAddress.AbsoluteUri.TrimEnd('/');
+        }
         _auditTrail = auditTrail;
         _lickSigner = lickSigner;
         _logger.LogInformation("[GlobalHydrationOrchestrator] v{Version} initialized with {Count} hydration targets", VERSION, HydrationTargets.Length);
