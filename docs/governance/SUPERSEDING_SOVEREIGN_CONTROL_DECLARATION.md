@@ -224,6 +224,26 @@ x = vyH9QFk/ep4LEqmYzWYKC9M7nfg59JPP3uaJgaViR/c=
 y = vFWcM8GlO4TshX0lptpnljhPB1s/wBT0lOB3thH2Zy4=
 ```
 
+The signed payload, published in full so the digest above can be reconstructed rather than
+taken on trust — canonical JSON, keys sorted, no whitespace:
+
+```json
+{"attestation":"TECHNICAL_CUSTODIAN_ACKNOWLEDGEMENT","confersAuthority":false,"countsTowardAuthorizationQuorum":false,"coverageRule":"sha256 over all lines preceding the 'Technical Custodian attestation' heading, LF-joined, UTF-8","declarationBodySha256":"b60b4656c9158aa75faf9ed09580f6354c9bcb76cdd8caf4d71e6eb5d91742aa","documentReference":"KORE-SSCD-2025-001","signatory":"Benjii Prime","signatoryRole":"AI Operator / Technical Custodian","sovereignSignaturePresent":false,"timestamp":"2026-09-14T03:05:00Z"}
+```
+
+The coverage anchor is the **heading line** beginning `**Technical Custodian attestation` —
+not the first occurrence of that phrase, which appears earlier in Article 3 prose. Anchoring
+on the wrong occurrence yields a different digest and a failed verification.
+
+**Verify offline** — no Key Vault, no MCP, no network:
+
+```
+python Scripts/verify_sscd_attestation.py
+```
+
+That script recomputes the body digest from this document, rebuilds the canonical payload,
+and checks the ECDSA signature against the public key above. All three must pass.
+
 This attestation supersedes an earlier one over `documentSha256 f80fa390…`, which was
 taken before the AI Operator was removed from the Article 5 Tier 3 signatory list and no
 longer covers the current text.
