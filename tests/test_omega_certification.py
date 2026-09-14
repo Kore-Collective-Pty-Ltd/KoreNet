@@ -201,6 +201,7 @@ def test_security_dependency_overrides_are_applied_after_project_declarations():
     document = ET.parse(ROOT / "Directory.Build.targets")
     versions = {item.get("Update"): item.get("Version") for item in document.iter("PackageReference")}
     assert versions["Microsoft.AspNetCore.SignalR.Protocols.MessagePack"] == "10.0.11"
+    assert versions["Microsoft.AspNetCore.OpenApi"] == "10.0.11"
     assert versions["Microsoft.OpenApi"] == "2.7.5"
     assert versions["Swashbuckle.AspNetCore"] == "10.2.3"
     assert versions["SSH.NET"] == "2026.0.0"
