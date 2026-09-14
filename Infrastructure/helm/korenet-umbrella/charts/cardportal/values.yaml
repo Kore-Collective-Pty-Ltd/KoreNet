@@ -110,7 +110,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: azure-client-secret
+        key: MicrosoftGraph__ClientSecret
   - name: KORECARD_API_URL
     value: https://korecard.korenet.cloud
   - name: QUANTUM_API_URL

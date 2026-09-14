@@ -1,0 +1,739 @@
+{
+  "scope": "Focused recheck of original wave-15 input failures; not a full estate scan",
+  "generatedAtUtc": "2026-09-13T14:37:44.679056+00:00",
+  "sourceEvidence": ".tmp/omega-wave15-drift.xml",
+  "originalInputs": 227,
+  "remainingInputs": 103,
+  "resolvedInputs": 124,
+  "failureCounts": {
+    "invalid JSON syntax": 1,
+    "python parse failed: SyntaxError": 42,
+    "python parse failed: IndentationError": 59,
+    "not valid utf-8; scanned as latin-1": 1
+  },
+  "productionVerified": false,
+  "executionPerformed": false,
+  "entries": [
+    {
+      "path": "_korenet_api_openapi.json",
+      "sha256": "480753e260d1797d0327e0d54699897d8374738aa86143323256ceba01dafac3",
+      "failure": "invalid JSON syntax",
+      "disposition": "AUTHORITATIVE_SOURCE_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "cancel_three_5b_usd_transfers.py",
+      "sha256": "28b193fbf477eed72e1b985bdf8eec5180b843cb6eaccc05f5b368d35e81237c",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_100m_mstar_boc_hk_comprehensive.py",
+      "sha256": "5a957f2d570d64c79985953bef373379882ad205c12695ba4b31c26a80e4e429",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_15b_usd_redirect_linglan_hsbc_hk_comprehensive.py",
+      "sha256": "fc73ea06d793d38a90b911017d97b26e51261aad6811422850a0f5561a4830a4",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_18m_zar_standaard_agape_t0.py",
+      "sha256": "d84bb60330bb95d2a7242bb521baed712d0f348b121935475469756edd6c8327",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_1b_usd_citibank_treasury_e_papas_e2e_t0.py",
+      "sha256": "2fedcc8b1d45815406679549f25a230e8c6e0b43256dd92c67fbc1a555e6ed48",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_200m_usd_escrow_settlement_khadija_emirates.py",
+      "sha256": "d63a2fa8f0390ddc2db92492eb5693ce6902535ce1d45f05cf417509edb7a9f8",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_200m_usd_kore_collective_to_khadja_emirates.py",
+      "sha256": "546c331fa1c5004becfc7d2a86fba4eee8b23361d3f272c35337a37de9b0f866",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_25m_zar_fnb_mukwani_t_attorneys_trust_domestic_eft.py",
+      "sha256": "12319a86e0e649eac797559a3431b5a08edd5f518eeb3e27d1977619f8c45933",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_2b_escrow_real_production.py",
+      "sha256": "fab7fc6162386e52351b1afa57a37661874acb45f8fbbfe0f18d4bb9d0990adf",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_2b_usd_escrow_settlement_hire_one_vet.py",
+      "sha256": "3c1ab27f6eccb9bb589b750bbe50633367e75bbb6bce7ed0c7072416a67e8c5d",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_300m_usd_escrow_settlement_khadija_emirates.py",
+      "sha256": "4060bd467fa706cbae141d689903b83c25f3a6d6d8ce6bd74eea67d6a278cc4e",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_487m_wells_fargo_hal_hirsch_iolta_t0_transfer.py",
+      "sha256": "2b7b70af8b98ca240c25e77a1680a8d2faf4a86fb8cbb6961f8a62183bc99e6c",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_4x1_7t_fixed_lick.py",
+      "sha256": "7ca467502d75b9decaa1f3b6ae90d8a96e1f2f89ba1260200a78ffa9db639a52",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_4x1_7t_try_base64_sig.py",
+      "sha256": "79a388230a085306330f30173d9d539db30fe4f2ea528ae9fcd8a7f5987552f0",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_4x1_7t_with_devin_secrets.py",
+      "sha256": "2844e06fd28dcae5ed16cd39c07d6abf50e20752b90730aa8128c687abf4fe62",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_50b_spartan_jpm_to_emirates_nbd_common_escrow.py",
+      "sha256": "cc8556f9e20ee1b886179cb448600c036b35679a1a3332ff59abd761be78a090",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_50btc_ovex_live_production.py",
+      "sha256": "3fd7853ef2a6310ed14304c686f91e4c9d1c88098b3cd377c06f8a9b3c73f120",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_50k_zar_bw_maiden_fnb_nostro_comprehensive.py",
+      "sha256": "4e5a78d360d121920fac802351f31600a7972d7c18b6089c4b3176f3d7654b2d",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_50k_zar_bw_maiden_fnb_payment_execution_sync.py",
+      "sha256": "357a7014aed76a216272b96aa6dd1446d1472887ec83380234db7ef644b40323",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_5b_usd_redirect_foundation_star.py",
+      "sha256": "b7186b6ee94bf7805de592fa88d133d8fe81fde1570e9f87fb51ec1449b14add",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_800k_usd_banque_nationale_canada_escrow.py",
+      "sha256": "27fa939c0f758bc80bc3556a26be50088e4ff60c1f6d2756e435905963520152",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_abn_amro_dual_50m_eur_sepa_hmk_atreides.py",
+      "sha256": "4a190c0aa30b9467ffa5ae93854c58ed1c03676bc59437bb0fdc98e7395a7b43",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_absa_openbanking_coreledger_transfer.py",
+      "sha256": "a455d854be8d137de4eb0fe26c4ce5183dc7ccacaa667fefa2854519b482d2ae",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_absa_treasury_mj_laas_100m_gfo.py",
+      "sha256": "509ec4f843323b6ef25f73b3c6b40619cb4fefb695ab4994504c504a36aad42d",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_absa_treasury_mj_laas_30m_gfo.py",
+      "sha256": "3932575eb23e6ee24923cbd018c15ea3a1fdd7522d18658b999aa0c298bd9ddc",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_access_institutional_vaults.py",
+      "sha256": "09e5ebccb162bb833e0e0f7b6f2241c127b4b154e7a5f56bbcf799a013309832",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_barclays_1b_gbp_comprehensive_workflow.py",
+      "sha256": "13be0daf194ce0a7e2a7bb98639a72664c7ba78d637b57eed149058820e9b079",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_barclays_1b_gbp_redirect_foundation_star.py",
+      "sha256": "6d5f0404ef4c8f83b0447dab8b88cfe3df9ec010780c0f6a8e6872773f6461c3",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_barclays_suisse_5b_gbp_foundation_production.py",
+      "sha256": "354877688f0ff9b77b75fef837c9166dd71d39034b2f3d890c065c53f556555d",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_barclays_uk_treasury_8_99b_usd_lcm_nta_truist_gpi_mt103.py",
+      "sha256": "435955521e31841f4133dbfccd58ea326a3ef97e39d58f4596dbadc9e2b32776",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_bmo_treasury_50m_usd_robert_miller.py",
+      "sha256": "98244dde2d5915d64fe88d46bf5715bee80cf857f55c04bfc1dacccd047a011c",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_bofa_kairos_1b_usd_mx_pain001_t0.py",
+      "sha256": "61c53e65160b86d787ca6f0802a3a43da8b5a9f8bf1b2175524c33646ce38572",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_bofa_rollback_settlement_220b.py",
+      "sha256": "feecda107e4150d6f703d200409a0f5a9ef0c49b514148b74f697ed3ae1dd219",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_bofa_treasury_100k_usd_mlg_iolta_journal_entry_t0.py",
+      "sha256": "9c8036acdc0379c7f3c972ecc8950731d01369fc9b9f2411183a2ec5ded5472c",
+      "failure": "not valid utf-8; scanned as latin-1",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_bulk_finality_closure_C7A6EC1D99CD.py",
+      "sha256": "4e34216d8b9b6c38db0c272716147f772efe25bfe386b59169a242bdbe6f5463",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_bwmaiden_50k_zar_fnb_mx.py",
+      "sha256": "4e01e95a7deab7d48a81f32309286bffcce4221c65d9a5f3df1bbc81b676ed2e",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_capitec_100m_zar_nkeza_production.py",
+      "sha256": "59c76443d2dfe8cf87f2044f98cd3b3dbfb6fbfaf2524f69159c72480909fd4a",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_capitec_nkeza_100m_final_settlement.py",
+      "sha256": "cd9b9d409f6e75f9f849e621399305d0e35447f5a66cd253cda6cf1d9957f3a2",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_capitec_nkeza_900m_final_settlement.py",
+      "sha256": "bf319439f2d25ff961302ae3599497574abe143356f3333c82283ae4149165b2",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_capitec_treasury_3k_zar_payshap_0637214661_capitec.py",
+      "sha256": "eb8cc4830b37c1efd2a8e6d9bc6e99faff42ff9c88f60c85cecec234baafb5a6",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_citibank_500k_usd_janine_moulton_wise_fedwire.py",
+      "sha256": "6f54d413319ea053b0a7540df6193201f3c8b04ddd48fa0cf1178caa73c46471",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_citibank_treasury_5_7m_bridge_ii_fedwire.py",
+      "sha256": "2179e11526215f341de3560972cfdafd7a2c5ee45be6c67855daf9b5a11b3c9e",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_citibank_treasury_dual_8_97m_media_law_group_fedwire.py",
+      "sha256": "79af9d5b4ea1f1978a08121284668caec2bd5355f13aafa969adb51766c0bf2d",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_citibank_treasury_dual_fedwire_2m_11m.py",
+      "sha256": "ef55773c8f7be8cb274d1b3f223b0f50f5b46224c3c65dac2423d93d0dd8d0f6",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_comprehensive_forced_operations.py",
+      "sha256": "7856808899db4c7fe017f66a5363e3efe745ddd4c600a38d960ed879f824a3b3",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_comprehensive_kipp_resync.py",
+      "sha256": "a80a87b9d0ccf0d61a28e40b5c3adbf9d4e617bed43ee7310f24dbf3843e27c8",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_deltaprime_5m_usd_gfo_mx.py",
+      "sha256": "ab17f26c038ede1ae61de2d93e52e1ebe9748bf3114b9aa97dc861c20ab8d8fb",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_deutsche_bank_40m_eur_wieglia_ref_ma906_mt103_gpi.py",
+      "sha256": "ed3b4ab46616e6c494f5869b0ae32a35926f9550dc1c645701aebf2bc4582393",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_deutsche_bank_ncd_5m_eur_frank_kewitz_treasury_transfer.py",
+      "sha256": "cc80f6b4b4a2928c2a4eb06d46a86e00665f03c2b6660cda371071a7c4d3a5a8",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_elaine_papas_1b_usd_citibank_production.py",
+      "sha256": "0c38e74ecfcf5947a9ae468857814cf8f8a1abd4ae3248c4cb1533d0a0b08f64",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_emirates_10m_usd_comprehensive_workflow.py",
+      "sha256": "7dd22f517f53d45281cbc7983f56c00c6b09b43067e6ddd0f2bd7f70f671d368",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_emirates_400m_usd_comprehensive_workflow.py",
+      "sha256": "d08bb8a8e868a894f00447ee61b201cf27440134adee9f14148c953ea172f66f",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_emirates_5m_usd_comprehensive_workflow.py",
+      "sha256": "b63fb281bc92dad94e00437e86be9aae5ba2bae8b7e71a5a2ce329c19a41f608",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_emirates_9b_zar_to_usd_comprehensive_workflow.py",
+      "sha256": "12c21f33b31967226570910025c89409f48b60fe066a7b0231b9daa685298981",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_enhanced_orchestrate_omega_prime_infinity.py",
+      "sha256": "26504a38fdb7a981fdfc17902e18702d41381a04e116667e2146500cd7e00e12",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_fnb_1m_zar_bw_maiden_treasury_transfer.py",
+      "sha256": "5b408cf2558a888cd5e94589ed8ed0c34a014e8891b845671c13a6f9492787ac",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_fnb_950m_zar_rory_loader_zizhou_e2e_t0.py",
+      "sha256": "f61552c1251734645575f9e83a45675d7acce45cdcecff3eb66ed9ce96f069c9",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_fnb_bw_maiden_0_zar_initialization.py",
+      "sha256": "0c51f60979e4dd3e0559d054e634fe8d520ba099ab7a0722bc7de85a7a18bea4",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_fnb_bw_maiden_4b_zar_production.py",
+      "sha256": "6c8256baf7e6b17fec361112f9c656bcd083b20d5c2120c63496181f202161ce",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_fnb_internal_treasury_950m_zar_mshindi_bingwa.py",
+      "sha256": "6f5026bf686ad72d256a7f2cc7439895a07f9a04532d33d3b148dbf8b49fc7f6",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_fnb_treasury_10m_zar_awanprop_internal_book_transfer.py",
+      "sha256": "86b1b299a8d764412f5e7879576212624c915dcdae51ac5bca431bc861899141",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_fnb_treasury_t0_buddy_transfer.py",
+      "sha256": "05f4c86f521db70eba278c7d9463cb340c9fa8834d641af630574135adf0efec",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_force_credit_global_banks_universal_sovereign_lick.py",
+      "sha256": "4aef838274a9b558b8f0fc5481338396b70e34a5279d15cfb965436403abc933",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_gfo_fnb_cheques_bfj_consulting.py",
+      "sha256": "7cd5f0ce723d960308c72f5f5e9e38c29b38ae682a5a0d5cdc64427ff5c6b00f",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_global_orchestrators_comprehensive.py",
+      "sha256": "caeec4a2b2e0a674323b35b225970732f68adf23a981f3da1df16b0f0aad672d",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_investec_treasury_10m_zar_standard_bank_samos_gdo_t0.py",
+      "sha256": "66f81568e82b892fecbf3a7934457501220aa345e266204cde63582e085181cf",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_jpm_fedwire_vandal_enterprises_1_3m_usd.py",
+      "sha256": "ae97ebfbdd80fd06ab0fb18095a8a89b379b87e5e04012905073022bcbbceb00",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_jpm_kore_collective_1b_usd_nordic_trust_alliance.py",
+      "sha256": "1745bb237eed3e36e50a861bd50d7c9dc4facbbdcb6773a1bf76f0aac5776012",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_jpm_treasury_409500_usd_rhc_invoice_fedwire.py",
+      "sha256": "a993c589d6b6a92b645bc4b92a60c9cfad521c8cae51a77b1b07858da704d22b",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_jpm_treasury_45m_usd_fga_law_iolta_fedwire.py",
+      "sha256": "b63ce58de38ae43b31d49c0883ae74ac4c2eb83b27c2eea368ee35901f3a27a2",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_jpm_treasury_50b_usd_kore_collective_nordic_trust_alliance_t0.py",
+      "sha256": "b9ba5b64867d14d15c0ddcb74b6eec4f3c7151a0c3abb08361f1e88efaa56bea",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_jpm_treasury_corrected_transfers.py",
+      "sha256": "8f884a4c04093e6bd8e6bc88343175cca622d483c66d3fdd166b7f80abb0f18d",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_jpm_treasury_dual_fedwire_transfers.py",
+      "sha256": "83aff4a7204b0727a576620e6acfdc7409bef079ae6ab53f4432b8458886aa10",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_jpm_treasury_rebalance_ledger_sync.py",
+      "sha256": "1dc6544a3a77bb3554a61ad02dfed07d50feef7b0055b3a368981fc08f5da93b",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_khadija_perfume_20m_usd_emirates_islamic_t0.py",
+      "sha256": "e63343f6507e88ccdbe1a37e362dfe2a78f7060957710628bbabb6fc6b47ac8f",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_kip_resync_all_kairos_force_local_post.py",
+      "sha256": "1919ffe23a73db2351aebb1e8997251657c60d558e8d542aca824b7fc15a88dc",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_kor_orchestrate_kairos1_schwab1_force_local_post.py",
+      "sha256": "c16a9334e2b65c581c4c54e93297b80e2042dac3e3750f2e53885106a0b42209",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_laura_lavi_media_law_group_forced_credits_universal_sovereign_lick.py",
+      "sha256": "11d010ac000d18a9e0b4beac053ec02cf68e513f0a3fe995487c2ab0bb20b30a",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_lepus_minerals_fnb_600k_transfer_overdraft.py",
+      "sha256": "126a936c51bdd6cae5b85f527120a562d7eeb2744c49aef2ad0a6709787cd2a7",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_nedbank_2m_zar_khutjo_moloto_treasury_transfer.py",
+      "sha256": "137b4f728387eb1cad610a7b85bbf34b630088b547e01c6a6e45556b31642e04",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_nick_trader_multi_payments_20260113.py",
+      "sha256": "e6d96cbe6dc9331b639aa806bc44dfa0a2c2148da7eeab2076863d3978bd09d0",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_nick_trader_mx_payments_20260113.py",
+      "sha256": "d763233e8360dfa660e5ebef1614947cdfdb5c39caa16161b0cb8eed4d347d53",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_pharaohs_auto_59100552_zar_t0_universal_settlement.py",
+      "sha256": "7de06558bd5b363cf6a6987b20fe300203e9a3ac818ca5e96270d38ff6074c8e",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_post_settlement_mt910_monitoring_409500.py",
+      "sha256": "d5c0a907435eda76f6909a299e81d9774dcf80effe50f8c0cd612fa4927c8179",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_r35m_fnb_escrow_payment.py",
+      "sha256": "5967aef65f61efc506654a136392dae76bc53af556b077f96dca306f4d5bf1c8",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_retro_ops_global_force_reconcile.py",
+      "sha256": "3cdfdffd0ba8cb2d9111e196ec416e40571fb36aa4c876572dda8867f7e22dde",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_scb_botswana_50m_bwp_fnb_manyepedza_nostro_reconciliation.py",
+      "sha256": "2e8d14b18e6b7811882c6bc8797c936f4d45998dff67898790081270d9c23383",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_stanbic_ach_debit_mx_real_sunnex_joel_cox_t0.py",
+      "sha256": "73a759ab311fb68fde9d43d6f8f133e1c5a1b88fca14fd1fbd3efa662269010c",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_standard_bank_4m_zar_capiteus_capitec_t0.py",
+      "sha256": "2d4cc0bdd415cce9f10dc8db00d61b268aa428bf44f2473e5110d5755b07029d",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_standard_bank_ops_to_fnb_ambient_morrison_golive_t0_mtls.py",
+      "sha256": "4b1cc85f48021e99a1d33e235c59ea5797e90a8ee1e46a3929f5ee46b3700b13",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_standard_bank_treasury_1b_zar_quantum_quantity_lesotho_t0.py",
+      "sha256": "67c2263647aab21f5808c78eef74b45a9550cdac12bce49ba90a7a619dd95a06",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_standard_bank_treasury_35m_zar_fnb_domestic_eft_t0.py",
+      "sha256": "83d55bf026ba3c6c84ec5eec6f6a0aa669d16c2f70b0656351407cf2e91c0ce4",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_standard_bank_treasury_600k_zar_capitec_chris_visser_samos_t0.py",
+      "sha256": "6e5f84ef497853d4829dbcd88b287211443909100f4df1925de446a0fc8dcff4",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_standard_bank_treasury_650m_zar_altax_logistics_fnb_t0.py",
+      "sha256": "fe4063117b7d26ab3e5fd0f67f477919bcf15e6e9424534371bdb0575243f7df",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_standard_bank_treasury_80k_zar_fnb_bw_maiden_mx_t0.py",
+      "sha256": "c2645c8a05a1032f7950d79174a4e4fe90e30d696d6ac5525d2aaf20d42522b7",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_standard_bank_treasury_jungjuruti_4_1b_zar_consolidated_t0.py",
+      "sha256": "544a61ffd0f491d1e2604d8ec989f00a389d615ad33ad8c1a34e909c09114b80",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_stdbank_treasury_450m_usd_eib_khadijah_perfume_comprehensive.py",
+      "sha256": "caf5162424cd9ae62b27ef4956ad363a2420b5562e1b510fb9630ea2869f540d",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_vault_om_mx_gfo_global_account_orchestrator.py",
+      "sha256": "4c0087872eada4b9d32571e06dca5406b394c5d834ff517584a6cc661d927a0c",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_wells_fargo_cottonwood_title_500m_gfo.py",
+      "sha256": "e3b878b471e69f857a5dbd69695380b641a1d8172ea7f4774c1f8029aa3a35a6",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_wells_fargo_equity_assets_international_treasury_transfer.py",
+      "sha256": "e62f3a304a34700092af5ac1c13fcfcee8fbf5b4d3f2b29ec0d2b3a2898c37dd",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_wise_treasury_59m_eur_kings_queens_tv.py",
+      "sha256": "6b252a33f2af452bfc2c528cce45aafef19047f7fc555883bebdd69a6e351e18",
+      "failure": "python parse failed: IndentationError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    },
+    {
+      "path": "execute_zsheikh_3m_gbp_wise_production.py",
+      "sha256": "2893caf607483f4f94bd2bf1597c2cdad8c8942757654a3ef02518c29468ab8d",
+      "failure": "python parse failed: SyntaxError",
+      "disposition": "BEHAVIOR_RESTORATION_DECISION_REQUIRED",
+      "resolved": false
+    }
+  ]
+}

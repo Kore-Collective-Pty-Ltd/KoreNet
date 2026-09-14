@@ -30,6 +30,49 @@ public static class EvmTransactionVerifier
         && txHash.StartsWith("0x", StringComparison.Ordinal)
         && txHash.AsSpan(2).ToString().All(Uri.IsHexDigit);
 
+    /// <summary>
+    /// Asks the node for its current head via eth_blockNumber. Returns false when the node is
+    /// unconfigured, unreachable, or answers with an RPC error - never an assumed "running".
+    /// </summary>
+    public static async Task<bool> IsNodeReachableAsync(string? nodeUrl, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(nodeUrl))
+        {
+            return false;
+        }
+
+        try
+        {
+            var payload = JsonSerializer.Serialize(new
+            {
+                jsonrpc = "2.0",
+                method = "eth_blockNumber",
+                @params = Array.Empty<object>(),
+                id = 1,
+            });
+
+            using var content = new StringContent(payload, Encoding.UTF8, "application/json");
+            using var response = await Http.PostAsync(nodeUrl, content, ct);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return false;
+            }
+
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+            var root = doc.RootElement;
+
+            return !root.TryGetProperty("error", out _)
+                && root.TryGetProperty("result", out var result)
+                && result.ValueKind == JsonValueKind.String
+                && !string.IsNullOrWhiteSpace(result.GetString());
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     public static async Task<EvmReceipt> GetReceiptAsync(
         string? nodeUrl,
         string txHash,

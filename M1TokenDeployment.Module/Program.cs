@@ -57,8 +57,8 @@ app.MapGet("/", () => new
 {
     service = "M1TokenDeployment",
     version = "7.7.7",
-    description = "M1 Token Deployment Lifecycle - Ethereum Mainnet",
-    deploymentFlow = new[]
+    description = "M1 Token Deployment Lifecycle - Ethereum Mainnet (request surface only)",
+    declared_deployment_flow = new[]
     {
         "1. Commander Deploys M1 Token Contract",
         "2. Contract Verified on Etherscan",
@@ -67,24 +67,26 @@ app.MapGet("/", () => new
         "5. Token Ownership Transferred to Safe",
         "6. Uniswap V3 Pool Created + Liquidity Added",
         "7. Transaction Simulated via Tenderly",
-        "8. Test Swap Executed (10 M1 -> 0.099 USDC)",
+        "8. Test Swap Executed",
         "9. Handover Package Generated for Commander"
     },
-    uniswapDefaults = new
+    declared_uniswap_defaults = new
     {
         tokenB = "USDC (0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48)",
         feeTier = "0.3%",
         initialPrice = "1 M1 = 0.01 USDC",
         liquidity = "10,000 USDC / 1,000,000 M1"
     },
-    gnosisSafe = new { threshold = "2-of-3", roles = new[] { "Commander", "Operator", "Treasurer" } },
+    declared_gnosis_safe = new { threshold = "2-of-3", roles = new[] { "Commander", "Operator", "Treasurer" } },
     grpcEnabled = true,
-    productionReady = true
+    onChainExecutionState = "UNCONFIGURED",
+    productionReady = false,
+    evidence_basis = "declared_* fields are static configuration intent, not executed steps; no EVM signer or JSON-RPC transport is registered, so every on-chain operation fails closed"
 });
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "M1TokenDeployment", version = "7.7.7", state = "sovereign-operational" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "M1TokenDeployment", version = "7.7.7", ethereum = "connected" }));
-app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "M1TokenDeployment", version = "7.7.7", nethereum = true }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "M1TokenDeployment", version = "7.7.7", evidence_basis = "process is serving HTTP; no chain or downstream dependency is probed" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "M1TokenDeployment", version = "7.7.7", ethereum = "UNCONFIGURED", evidence_basis = "process is accepting requests; no Ethereum JSON-RPC client is registered so chain connectivity is not probed" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "M1TokenDeployment", version = "7.7.7", nethereum = false, evidence_basis = "Nethereum is referenced in the csproj but no Web3 client is constructed or used by this service" }));
 
 app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigner? lickSigner, [FromServices] IAuditTrail? auditTrail) =>
 {

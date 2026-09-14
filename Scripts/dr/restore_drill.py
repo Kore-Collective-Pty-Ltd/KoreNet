@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import subprocess
@@ -340,7 +341,13 @@ def _rpo_rto_context(store: str, declaration: dict[str, Any]) -> dict[str, Any]:
 
 def _objective_verdict(context: dict[str, Any], measured_seconds: float | None) -> dict[str, Any]:
     """Never assert MET/BREACHED against an undeclared target."""
-    if context.get("status") != "DECLARED" or context.get("rtoMinutes") is None:
+    ratified_by = context.get("ratifiedBy")
+    if (
+        context.get("status") != "DECLARED"
+        or context.get("rtoMinutes") is None
+        or not isinstance(ratified_by, str)
+        or not ratified_by.strip()
+    ):
         return {
             "verdict": "UNDECLARED_CANNOT_ASSERT",
             "reason": (
@@ -348,13 +355,28 @@ def _objective_verdict(context: dict[str, Any], measured_seconds: float | None) 
                 "within objective' is undefined."
             ),
         }
+    rto_minutes = context["rtoMinutes"]
+    if type(rto_minutes) is not int or rto_minutes < 0:
+        return {
+            "verdict": "INVALID_OBJECTIVE_CANNOT_ASSERT",
+            "reason": "RTO minutes must be a non-negative integer.",
+        }
     if measured_seconds is None:
         return {"verdict": "NOT_MEASURED", "reason": "drill was not executed"}
-    budget = float(context["rtoMinutes"]) * 60.0
+    if (
+        type(measured_seconds) not in (int, float)
+        or measured_seconds < 0
+        or (isinstance(measured_seconds, float) and not math.isfinite(measured_seconds))
+    ):
+        return {
+            "verdict": "INVALID_MEASUREMENT_CANNOT_ASSERT",
+            "reason": "Drill recovery seconds must be a finite, non-negative number.",
+        }
+    budget = rto_minutes * 60
     met = measured_seconds <= budget
     return {
         "verdict": "MET" if met else "BREACHED",
-        "reason": f"measured {measured_seconds:.1f}s against a {budget:.0f}s RTO budget",
+        "reason": f"measured {measured_seconds}s against a {budget}s RTO budget",
     }
 
 

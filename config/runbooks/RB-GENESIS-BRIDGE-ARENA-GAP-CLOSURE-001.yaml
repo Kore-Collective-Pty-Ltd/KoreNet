@@ -1,0 +1,197 @@
+runbookId: RB-GENESIS-BRIDGE-ARENA-GAP-CLOSURE-001
+title: Genesis to Continental Bridge and Arena Evidence-Gated Gap Closure
+version: "1.0.0"
+status: PROPOSED_NOT_EXECUTABLE
+risk: CRITICAL
+registration:
+  registered: false
+  executable: false
+  disabledForExecution: true
+  directExecutionSupported: false
+  implementationStatus: PLAN_ONLY_NO_DISPATCHER
+  preparationApproved: true
+  executionApproved: false
+  blockedReason: >-
+    This is a staged gap-closure proposal, not a master financial executor.
+    No aggregate approval can substitute for stage-specific approvals,
+    external evidence or separately registered state-changing runbooks.
+scope:
+  repository: Kore-Collective-Pty-Ltd/KoreNet
+  sourceBrief: Owner's Continental Bridge, Arena and canonical Genesis Block 07 request, sections 0-35.
+  supportingReport: docs/Genesis_Block_07_Reconstruction_Report.md
+  brownfieldOnly: true
+  noParallelPlatform: true
+  noNewAuthoritativeDatabase: true
+  noInventedFinancialRecords: true
+  coversAllBriefSections: true
+effects:
+  planningAndVerificationOnly: true
+  deploys: false
+  movesMoney: false
+  genesisActivation: false
+  registryMutation: false
+  secretMutation: false
+  rbacMutation: false
+gate:
+  confirmationPhraseTemplate: "CONFIRM RUNBOOK EXECUTION: RB-GENESIS-BRIDGE-ARENA-GAP-CLOSURE-001"
+  confirmationPhraseIssued: false
+  executeDefault: false
+  rs256ApprovalEnvelopeRequired: true
+  nonceAntiReplayRequired: true
+  approvalExpiryEnforced: true
+  pnrPreflightRequired: true
+  killSwitchBlocks: true
+  perStageApprovalRequired: true
+  automaticPromotionAllowed: false
+  blanketFinancialAuthority: false
+  unresolvedEvidenceBlocks: true
+stageProtocol:
+  initialState: NOT_STARTED
+  states: [NOT_STARTED, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, VERIFIED, REJECTED, SUPERSEDED]
+  dependencyRule: Every dependency must have independently reviewed VERIFIED evidence for the same scope and revision.
+  completionRule: All acceptance checks must pass; missing, failed or unavailable checks block completion.
+  evidenceFields: [stageId, sourceCommit, inputReferences, inputHashes, actualChecks, result, reviewer, correlationId, causationId, timestampUtc, auditReference]
+  emptyResultsAreSuccess: false
+  toolSuccessEqualsStageCompletion: false
+  retryRule: Resolve the prior outcome before retry; reuse the same logical command identity.
+  unknownOutcome: BLOCKED
+stages:
+  - id: S01
+    title: Repository truth and authority reconciliation
+    briefSections: [0, 1, 2, 15, 34, 35]
+    dependsOn: []
+    status: NOT_STARTED
+    acceptance:
+      - Inventory executable owners, persistence, migrations, contracts, deployment and Git history across every surface named in the brief.
+      - Trace Block07, monetary layers, hydration, mirroring, KoreUp and GETBACK from code and authoritative records rather than names.
+      - Record conflicting authority claims and obtain owner-reviewed canonical ownership; never overwrite disputed state.
+      - Recover prior verification procedure and reproduce why it accepted incorrect state, or label causation unresolved.
+    stopConditions: [Unresolved authoritative inputs, Unreviewed ownership conflicts, Unavailable historical records]
+  - id: S02
+    title: Genesis observability and scoped transport repair
+    briefSections: [1, 5, 20, 28, 31]
+    dependsOn: [S01]
+    status: NOT_STARTED
+    proposedChildRegistration: RB-MCP-GENESIS-ROLLOUT-001
+    childExecutionPermittedByThisPlan: false
+    acceptance:
+      - Independently verify existing evidence retrieval and remote no-cookie response delivery.
+      - Verify runtime image, database identity and key/certificate references without exposing secret material.
+      - Keep the knowledge-anchor MCP chain distinct from the monetary Genesis unless evidence links them.
+    stopConditions: [Missing scoped rollout registration, Missing authenticated evidence access, Unverified runtime image]
+  - id: S03
+    title: Canonical Genesis reconstruction and correction specification
+    briefSections: [2, 3, 4, 5, 16, 17, 27, 28, 35]
+    dependsOn: [S01, S02]
+    status: NOT_STARTED
+    acceptance:
+      - Specify each justified field's meaning, source, mutability, validation, serialization, cryptographic role and database/API/event/audit representation.
+      - Define pre-genesis, created, derived, immutable and metadata-only state and explicit correction/version transitions.
+      - Reconstruct commitment and appropriate state root from authoritative inputs with independently validated signer/certificate trust and previous-block linkage.
+      - Detect duplicate/conflicting/superseded genesis and byte-level drift; a caller-supplied digest or HMAC alone never establishes authority.
+      - Produce section 27 independent stored-record acceptance evidence; do not activate Genesis through this plan.
+    stopConditions: [Missing monetary inputs, Missing trust provenance, Undefined previous block, Unapproved correction policy]
+  - id: S04
+    title: Existing persistence and canonical correlation graph
+    briefSections: [13, 18, 23, 24]
+    dependsOn: [S03]
+    status: NOT_STARTED
+    acceptance:
+      - Use the existing authoritative database with non-destructive reviewed migrations, foreign keys, unique constraints, concurrency controls and indexes.
+      - Model evidence, immutable transitions, genesis verification, corridors, executions, settlement, liquidity and applicable escrow without duplicating financial state.
+      - Resolve transaction/UETR/UV/message/vault/settlement/ledger/Arena references to one canonical transaction with verified alias uniqueness and tenant isolation.
+      - Validate transactional outbox or existing equivalent, idempotency, replay, reordering, concurrent delivery, timeout and restart recovery.
+    stopConditions: [Unknown database owner, Unresolved alias conflicts, Missing migration rehearsal or recovery evidence]
+  - id: S05
+    title: Continental Bridge and participant/corridor interoperability
+    briefSections: [6, 7, 14, 16, 22]
+    dependsOn: [S03, S04]
+    status: NOT_STARTED
+    acceptance:
+      - Reuse existing corridor, identity, participant, routing and liquidity owners; configure only evidenced authorized participants and limits.
+      - Separate identity, routing, liquidity, settlement, visibility and finality with explicit evidence-backed transitions.
+      - Reference canonical Genesis and protocol/configuration commitments without copying monetary state.
+      - Validate KoreOracle source, pair, timestamp, validity window and provenance where rates are required; reject missing/stale data.
+    stopConditions: [Unverified participants, Unverified liquidity, Missing jurisdiction approval, Missing applicable oracle evidence]
+  - id: S06
+    title: Vault, escrow and Universal Settlement coordination
+    briefSections: [8, 9, 12, 14, 32]
+    dependsOn: [S04, S05]
+    status: NOT_STARTED
+    acceptance:
+      - Reconcile existing vault reservation, commitment, funding, settlement and custody authority paths.
+      - Distinguish vault/reserved/committed/settlement/bank-posted/available/spendable balances through recorded transitions only.
+      - Track pacs.008, pacs.002, applicable pacs.004, posting, UAL/ULL and ledger evidence independently; preserve legacy messages as evidence.
+      - Enable VellumPay escrow topology only after actual participant configuration and authorization are verified; test lock/release/timeout/dispute/reversal semantics.
+      - Specify rail-specific finality evidence; no escrow, acceptance or posting event automatically implies spendability.
+    stopConditions: [Missing custody/funding evidence, Missing external rail evidence, Unverified escrow participant, Ambiguous balance ownership]
+  - id: S07
+    title: Arena orchestration and controlled lifecycle
+    briefSections: [10, 11, 19, 20, 21, 23, 24]
+    dependsOn: [S05, S06]
+    status: NOT_STARTED
+    acceptance:
+      - Reuse the existing orchestration owner and assign one canonical execution identity.
+      - Implement explicit success/failure/suspension/human-review transitions with actor, service, timestamp, reason, evidence, transaction references and audit.
+      - Enforce mandates, risk, policy, approvals, tenant isolation and separate sandbox/production contexts without promoting synthetic evidence.
+      - Integrate Sentinel ALLOW/DENY/HOLD/SUSPEND/REQUIRE_HUMAN_ACK/RECONCILIATION_REQUIRED without manufacturing state.
+      - Preserve approved execution adapters and human controls; this plan never submits instructions or reverses final settlement.
+    stopConditions: [Missing execution owner, Missing authority controls, Unverified transition evidence, Unresolved finality]
+  - id: S08
+    title: Reconciliation, APIs, audit and drift detection
+    briefSections: [19, 20, 21, 22, 23, 24, 25, 28]
+    dependsOn: [S04, S05, S06, S07]
+    status: NOT_STARTED
+    acceptance:
+      - Expose implemented Genesis/Bridge/Arena/settlement APIs with auth, tenant scope, validation, rate controls, idempotency, correlation and consistent errors.
+      - Reconcile Genesis through vault, Bridge, Arena, Universal Settlement, bank/rail, UAL/ULL, ledger and applicable KoreChain records.
+      - Create explicit cases for missing/duplicate transactions, amount/currency/state discrepancies, funding/posting/visibility/Genesis mismatches; never silently repair.
+      - Detect database/configuration/protocol/root/deployment drift and publish critical conflicts to Sentinel, audit and operations.
+      - Verify versioned replay-safe events and EventBus/Teams error receipts; unavailable observability cannot count as a pass.
+    stopConditions: [Missing reconciliation source, Unauthorized API surface, Incomplete audit trail, Unverified drift baseline]
+  - id: S09
+    title: Independent acceptance, failure and security testing
+    briefSections: [5, 17, 24, 26, 27, 33]
+    dependsOn: [S03, S04, S05, S06, S07, S08]
+    status: NOT_STARTED
+    acceptance:
+      - Pass unit/contract/integration tests for all implemented lifecycles and cross-system boundaries.
+      - Validate invalid/conflicting Genesis, forged signatures/certificates, insufficient liquidity, duplicates, timeouts, bank/escrow failure and reconciliation mismatch.
+      - Validate replay, out-of-order delivery, concurrency, restart, cross-tenant access and privilege escalation failures.
+      - Prove full section 27 reconstruction independently of the producer; unit fixtures never count as production evidence.
+      - Produce source-linked machine-readable and human-reviewed test evidence; failing or skipped required gates block release.
+    stopConditions: [Any required test failure, Missing production evidence, Shared producer/verifier assumptions, Missing human review]
+  - id: S10
+    title: Governed release, publication and closure
+    briefSections: [29, 30, 31, 33, 34, 35]
+    dependsOn: [S09]
+    status: NOT_STARTED
+    acceptance:
+      - Validate exact source, immutable images, migration rehearsal, runtime wiring and service-specific rollback plans in the current environment.
+      - Execute deployments only through separately approved registered runbooks with fresh snapshots, signed parameters and PNR checks.
+      - Independently verify live behavior; code merge, build success and pod readiness alone cannot close a production gap.
+      - Publish implemented architecture, field/API/event/security/reconciliation specifications, state diagrams and operations/incident/verification/onboarding/execution/deployment/recovery runbooks.
+      - Verify final artifacts exist and are accessible through the established SharePoint/docs.korenet.cloud workflow.
+      - Produce all section 34 A-W deliverables with genuine blockers and explicit not-implemented items and source-linked evidence.
+      - Reconcile every section 33 readiness checkbox; any unresolved item prevents all-gaps-complete status.
+    stopConditions: [No approved release route, Failed live verification, Unverified artifact publication, Remaining required gap]
+irreversibleBoundary:
+  includedExecution: false
+  operationsRequiringSeparateAuthority: [genesis activation, monetary correction, mint, burn, funds transfer, escrow release, settlement submission, bank instruction, ledger mutation]
+  rollback: Deployment rollback restores code only; it cannot reverse financial finality.
+audit:
+  topic: korenet-infrastructure-errors
+  criticalGenesisConflicts: CRITICAL
+  teamsNotificationRequired: true
+  secretsInLogsAllowed: false
+  publishFinancialPayloads: false
+outstandingInputs:
+  canonicalOwnerDecision: null
+  authoritativeGenesisInputReferences: null
+  trustedSignerCertificateReferences: null
+  previousBlockEvidence: null
+  correctionVersionPolicy: null
+  tenantJurisdictionParticipantScope: null
+  perStageImplementationAndReleaseApprovals: null
+  sharePointDestinationReference: null
+  note: Null means unresolved; no empty or inferred value satisfies an acceptance gate.

@@ -6,10 +6,15 @@ using Microsoft.Extensions.Logging;
 namespace Tokenization.Module.Services;
 
 /// <summary>
-/// Real Tokenization service: in-process tokenized-asset registry with
-/// full ownership ledger, whitelist, custody, valuation history,
-/// fractionalization, deploy records, and report generation.
-/// Thread-safe ConcurrentDictionary state; every mutation is audit-logged.
+/// In-process, OFF-CHAIN tokenized-asset registry: ownership ledger, whitelist,
+/// custody, valuation history, fractionalization, contract bindings and report
+/// generation. Thread-safe ConcurrentDictionary state; every mutation is
+/// audit-logged.
+/// This service holds NO blockchain client. It never deploys a contract, never
+/// broadcasts a transaction, and therefore never has a contract address or a
+/// transaction hash to report: identifiers it mints are "registry:"-scoped and
+/// on-chain hash fields are returned as null. Supply figures are the registry's
+/// own book balances, not an on-chain totalSupply() read.
 /// </summary>
 public class TokenizationService : ITokenizationService
 {
@@ -64,8 +69,8 @@ public class TokenizationService : ITokenizationService
         if (string.IsNullOrWhiteSpace(request.OwnerWallet)) return new TokenizeResult(false, null, null, null, "OwnerWallet required");
 
         var tokenId = $"TKN-{Guid.NewGuid():N}";
-        var contract = $"0x{Guid.NewGuid():N}";
-        var txHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}"[..66];
+        // Registry-scoped binding, not an on-chain address: nothing was deployed.
+        var contract = $"registry:{tokenId}";
         var state = new TokenState
         {
             Info = new TokenInfo(tokenId, request.Name, request.Symbol, request.AssetType,
@@ -82,7 +87,7 @@ public class TokenizationService : ITokenizationService
             request.AssetType, false, DateTime.UtcNow);
         await _auditTrail.LogAsync("Tokenization.Tokenize",
             new { tokenId, request.AssetId, request.Name, request.TotalSupply, request.OwnerWallet });
-        return new TokenizeResult(true, tokenId, contract, txHash, null);
+        return new TokenizeResult(true, tokenId, contract, null, null);
     }
 
     public Task<TokenInfo> GetTokenAsync(string tokenId)
@@ -142,9 +147,8 @@ public class TokenizationService : ITokenizationService
             };
             holderKey = holder.Key;
         }
-        var txHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}"[..66];
         await _auditTrail.LogAsync("Tokenization.Burn", new { tokenId, request.Amount, request.Reason, holder = holderKey });
-        return new BurnResult(true, txHash, request.Amount, null);
+        return new BurnResult(true, null, request.Amount, null);
     }
 
     // ---------------- Transfer ----------------
@@ -182,12 +186,13 @@ public class TokenizationService : ITokenizationService
             if (!s.AcquiredAt.ContainsKey(request.ToWallet)) s.AcquiredAt[request.ToWallet] = DateTime.UtcNow;
             s.LastTransferAt[request.FromWallet] = DateTime.UtcNow;
         }
-        var txHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}"[..66];
-        s.AddTransfer(new TransferRecord(txHash, request.FromWallet, request.ToWallet,
-            request.Amount, DateTime.UtcNow, "Confirmed"));
+        // Registry-scoped transfer id, not an on-chain transaction hash.
+        var transferId = $"registry:xfer:{Guid.NewGuid():N}";
+        s.AddTransfer(new TransferRecord(transferId, request.FromWallet, request.ToWallet,
+            request.Amount, DateTime.UtcNow, "Recorded"));
         await _auditTrail.LogAsync("Tokenization.Transfer",
             new { request.TokenId, request.FromWallet, request.ToWallet, request.Amount });
-        return new TransferResult(true, txHash, request.Amount, DateTime.UtcNow, null);
+        return new TransferResult(true, null, request.Amount, DateTime.UtcNow, null);
     }
 
     public async Task<TransferResult> TransferBatchAsync(BatchTransferRequest request)
@@ -252,8 +257,7 @@ public class TokenizationService : ITokenizationService
         var valuation = _tokens[parent.Key].LatestValuation?.CurrentValue ?? 0m;
         var unitVal = f.TotalFractions == 0 ? 0m : valuation / f.TotalFractions;
         var value = unitVal * request.FractionsToRedeem;
-        var txHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}"[..66];
-        return Task.FromResult(new RedeemResult(true, decimal.Round(value, 6), txHash, null));
+        return Task.FromResult(new RedeemResult(true, decimal.Round(value, 6), null, null));
     }
 
     // ---------------- Compliance / whitelist ----------------
@@ -355,14 +359,14 @@ public class TokenizationService : ITokenizationService
 
     public Task<DeployResult> DeployTokenContractAsync(DeployContractRequest request)
     {
-        if (!_tokens.TryGetValue(request.TokenId, out var s))
+        if (!_tokens.ContainsKey(request.TokenId))
             return Task.FromResult(new DeployResult(false, null, null, $"Token {request.TokenId} not found"));
-        var contract = $"0x{Guid.NewGuid():N}";
-        var txHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}"[..66];
-        _contracts[request.TokenId] = new ContractInfo(request.TokenId, contract, request.Chain,
-            request.ContractTemplate, false, DateTime.UtcNow);
-        s.Info = s.Info with { ContractAddress = contract, Chain = request.Chain };
-        return Task.FromResult(new DeployResult(true, contract, txHash, null));
+        // This service has no blockchain client, so it cannot deploy a contract
+        // and has no address or transaction hash to return. Previously it minted
+        // a random "0x..." string and reported success, which is indistinguishable
+        // downstream from a real deployment.
+        return Task.FromResult(new DeployResult(false, null, null,
+            "No blockchain client configured: contract deployment is not available from the off-chain tokenization registry"));
     }
 
     public Task<ContractInfo> GetContractInfoAsync(string tokenId)
@@ -373,9 +377,9 @@ public class TokenizationService : ITokenizationService
 
     public Task<bool> VerifyContractAsync(string tokenId)
     {
-        if (!_contracts.TryGetValue(tokenId, out var c)) return Task.FromResult(false);
-        _contracts[tokenId] = c with { IsVerified = true };
-        return Task.FromResult(true);
+        // Contract verification requires a block explorer or chain client. There
+        // is none here, so no contract can be marked verified.
+        return Task.FromResult(false);
     }
 
     // ---------------- Reporting ----------------

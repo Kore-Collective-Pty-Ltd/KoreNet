@@ -102,14 +102,16 @@ namespace KoreChain.Validators.Services
             return await VerifyQuantumSignature(block.ValidatorSignature, block.BlockHash);
         }
 
-        private async Task<double> CalculateConsensusConfidence(Block block)
+        private async Task<double?> CalculateConsensusConfidence(Block block)
         {
-            var baseConfidence = 0.85;
-            var stakeWeight = await GetValidatorStakeWeight(block.Header.ValidatorKoreId);
-            var authorityWeight = await GetValidatorAuthorityWeight(block.Header.ValidatorKoreId);
-            var quantumWeight = 0.1; // Quantum signature adds 10% confidence
-
-            return Math.Min(1.0, baseConfidence + stakeWeight + authorityWeight + quantumWeight);
+            // The stake and authority weights that this score was meant to combine are not
+            // measured anywhere, so any number produced here would be invented. Returning null
+            // reports "not scored" instead of a constant dressed up as a confidence.
+            await Task.CompletedTask;
+            _logger.LogInformation(
+                "Consensus confidence not scored for block {BlockHash}: no stake or authority weighting source configured",
+                block.BlockHash);
+            return null;
         }
 
         private async Task<double> GetValidatorStake(string validatorKoreId)
@@ -157,7 +159,46 @@ namespace KoreChain.Validators.Services
 
         private async Task<string[]> GetAuthorizedValidators()
         {
-            return Array.Empty<string>();
+            var registryEndpoint = Environment.GetEnvironmentVariable("KORECHAIN_AUTHORITY_REGISTRY_ENDPOINT");
+            var registryApiKey = Environment.GetEnvironmentVariable("KORECHAIN_AUTHORITY_REGISTRY_API_KEY");
+
+            if (string.IsNullOrEmpty(registryEndpoint) || string.IsNullOrEmpty(registryApiKey))
+            {
+                _logger.LogError("Production authority registry configuration required for proof-of-authority validation");
+                throw new InvalidOperationException(
+                    "Production authority registry configuration required for proof-of-authority validation. " +
+                    "Configure KORECHAIN_AUTHORITY_REGISTRY_ENDPOINT and KORECHAIN_AUTHORITY_REGISTRY_API_KEY environment variables.");
+            }
+
+            try
+            {
+                using var httpClient = new HttpClient();
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {registryApiKey}");
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+
+                var response = await httpClient.GetAsync($"{registryEndpoint}/validators/authorized");
+                response.EnsureSuccessStatusCode();
+
+                var content = await response.Content.ReadAsStringAsync();
+                var registry = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(content);
+                var authorized = registry.TryGetProperty("validators", out var list) && list.ValueKind == System.Text.Json.JsonValueKind.Array
+                    ? list.EnumerateArray().Select(v => v.GetString() ?? string.Empty).Where(v => v.Length > 0).ToArray()
+                    : Array.Empty<string>();
+
+                await _auditTrail.LogAsync("AuthorizedValidatorLookup", new
+                {
+                    authorizedCount = authorized.Length,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return authorized;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to load the authorized validator set");
+                throw new InvalidOperationException(
+                    "Failed to load the authorized validator set. Production requires real authority registry connectivity.", ex);
+            }
         }
 
         private async Task<bool> VerifyQuantumSignature(string signature, string blockHash)
@@ -208,16 +249,6 @@ namespace KoreChain.Validators.Services
                 _logger.LogError(ex, "Failed to verify quantum signature for block {BlockHash}", blockHash);
                 throw new InvalidOperationException($"Failed to verify quantum signature for block {blockHash}. Production requires real quantum verifier connectivity.", ex);
             }
-        }
-
-        private async Task<double> GetValidatorStakeWeight(string validatorKoreId)
-        {
-            return 0.0;
-        }
-
-        private async Task<double> GetValidatorAuthorityWeight(string validatorKoreId)
-        {
-            return 0.0;
         }
     }
 }

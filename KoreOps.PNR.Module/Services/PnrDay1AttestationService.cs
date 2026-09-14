@@ -41,10 +41,10 @@ public sealed class PnrDay1AttestationService : IPnrDay1AttestationService
             return Fail("StabilitySummary is required");
 
         if (!_state.IsGoLiveArmed)
-            return Fail("GO-LIVE not armed — Day-1 attestation requires operational GO-LIVE state");
+            return Fail("GO-LIVE not armed [byte 0x97] Day-1 attestation requires operational GO-LIVE state");
 
         if (_state.IsKillSwitchArmed)
-            return Fail("Kill-switch is armed — resolve before Day-1 attestation");
+            return Fail("Kill-switch is armed [byte 0x97] resolve before Day-1 attestation");
 
         if (!request.KillSwitchDrillConfirmed)
             return Fail("Kill-switch drill confirmation required (untriggered drill attestation)");

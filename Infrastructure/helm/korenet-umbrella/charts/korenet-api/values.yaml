@@ -43,8 +43,8 @@ trueLayerCredentials:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 20260804-8275b4021a7b
-  digest: sha256:6b8c62dfac61995a137be225e124887f92d5a6028c031d977095edce769d2fb2
+  tag: 20260907-cdca4469fe1c
+  digest: sha256:7fcc4ddd52b6d6fece3c44cfb9b877fadbe6dd0f0701d7396688cd7d42e1cf7f
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -77,38 +77,6 @@ ingress:
     enabled: true
     annotations: {}
     paths:
-      - path: /api/v1/ledger
-        pathType: Prefix
-      - path: /api/v1/visibility
-        pathType: Prefix
-      - path: /api/v1/reconciliation
-        pathType: Prefix
-      - path: /api/v1/acknowledgment
-        pathType: Prefix
-      - path: /api/v1/confirmation
-        pathType: Prefix
-      - path: /api/v1/broadcast
-        pathType: Prefix
-      - path: /api/v1/settlement
-        pathType: Prefix
-      - path: /api/v1/vault
-        pathType: Prefix
-      - path: /api/v1/credit
-        pathType: Prefix
-      - path: /api/v1/compliance
-        pathType: Prefix
-      - path: /api/v1/integration
-        pathType: Prefix
-      - path: /api/v1/index
-        pathType: Prefix
-      - path: /api/v1/node
-        pathType: Prefix
-      - path: /api/v1/finalize
-        pathType: Prefix
-      - path: /api/v1/gfo
-        pathType: Prefix
-      - path: /api/v1/payments
-        pathType: Prefix
       - path: /api/v1/treasury
         pathType: Prefix
       - path: /api/v1/treasury/reservations/prepare
@@ -122,8 +90,6 @@ ingress:
       - path: /api/v1/payment-mirror/mint
         pathType: Exact
       - path: /api/v1/payment-mirror/
-        pathType: Prefix
-      - path: /api/v1/vector-zulu/proposals
         pathType: Prefix
       - path: /api/v1/oracle
         pathType: Prefix
@@ -173,15 +139,11 @@ ingress:
         pathType: Prefix
       - path: /api/v1/universal-ledger
         pathType: Prefix
-      - path: /api/v1/universal-ledger/blockchain-bridge
-        pathType: Prefix
       - path: /api/v1/universal-ledger/blockchain-bridge/health
         pathType: Exact
       - path: /api/rails
         pathType: Prefix
       - path: /api/ull
-        pathType: Prefix
-      - path: /api/quantumhandshake
         pathType: Prefix
   className: nginx
   annotations:
@@ -502,7 +464,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: azure-client-secret
+        key: MicrosoftGraph__ClientSecret
         optional: true
   - name: MicrosoftGraph__OpsMailbox
     value: acbops@korenet.cloud

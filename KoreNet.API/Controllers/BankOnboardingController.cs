@@ -241,7 +241,9 @@ namespace KoreNet.API.Controllers
                 {
                     ApplicationId = applicationId,
                     EventType = "application_submitted",
-                    Actor = request.SubmittedByEmail,
+                    // Audit records who actually called, not the contact email supplied in the body.
+                    Actor = KoreNet.API.Security.FnbPortalAuthorization.ResolveEmail(User)
+                        ?? request.SubmittedByEmail,
                     EventData = JsonSerializer.Serialize(new
                     {
                         institutionName = request.InstitutionName,
@@ -364,6 +366,22 @@ namespace KoreNet.API.Controllers
                 if (application == null)
                     return NotFound(new { success = false, message = "Application not found" });
 
+                var callerEmail = KoreNet.API.Security.FnbPortalAuthorization.ResolveEmail(User);
+                if (string.IsNullOrWhiteSpace(callerEmail))
+                    return Forbid();
+
+                // Without this, any authenticated user could attach documents to someone else's application.
+                var isSubmitter = string.Equals(
+                    callerEmail, application.SubmittedByEmail, StringComparison.OrdinalIgnoreCase);
+
+                if (!isSubmitter && !User.IsInRole("BankOnboardingReviewer"))
+                {
+                    _logger.LogWarning(
+                        "Upload refused for application {ApplicationId}: caller is neither submitter nor reviewer",
+                        applicationId);
+                    return Forbid();
+                }
+
                 if (file == null || file.Length == 0)
                     return BadRequest(new { success = false, message = "No file provided" });
 
@@ -400,7 +418,7 @@ namespace KoreNet.API.Controllers
                 {
                     ApplicationId = applicationId,
                     EventType = "document_uploaded",
-                    Actor = application.SubmittedByEmail,
+                    Actor = callerEmail,
                     EventData = JsonSerializer.Serialize(new
                     {
                         documentId = uploadResult.DocumentId,

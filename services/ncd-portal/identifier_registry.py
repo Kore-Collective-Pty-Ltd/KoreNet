@@ -869,11 +869,28 @@ class IdentifierRegistry:
         return result
 
 
-def generate_cins_default(swift_code: str = "") -> str:
-    """Generate a checksum-valid CINS (letter + 7 hex chars + check digit)."""
-    prefix = (swift_code or "X")[0].upper()
-    if not prefix.isalpha():
-        prefix = "A"
+# CINS first character is a country/region code (CUSIP International Numbering System).
+# Single source of truth: ncd_update_guard validates against this same table.
+CINS_COUNTRY_LETTERS = {
+    "AT": "A", "BE": "B", "CA": "C", "DE": "D", "ES": "E", "FR": "F",
+    "GB": "G", "CH": "H", "IT": "I", "JP": "J", "DK": "K", "LU": "L",
+    "MX": "M", "NL": "N", "AU": "O", "NZ": "O", "PT": "P", "SE": "Q",
+    "ZA": "S", "FI": "T", "NO": "R", "SG": "Y", "HK": "Y",
+}
+
+
+def cins_country_letter(country_code: str = "", swift_code: str = "") -> str:
+    """CINS country letter, preferring an explicit country over the BIC country (chars 5-6)."""
+    country = (country_code or "").strip().upper()[:2]
+    if not country:
+        bic = (swift_code or "").strip().upper()
+        country = bic[4:6] if len(bic) >= 6 else ""
+    return CINS_COUNTRY_LETTERS.get(country, "X")
+
+
+def generate_cins_default(swift_code: str = "", country_code: str = "") -> str:
+    """Generate a checksum-valid CINS (country letter + 7 hex chars + check digit)."""
+    prefix = cins_country_letter(country_code=country_code, swift_code=swift_code)
     first_eight = f"{prefix}{uuid.uuid4().hex[:7].upper()}"
     check_digit = _cusip_check_digit(first_eight)
     if check_digit is None:

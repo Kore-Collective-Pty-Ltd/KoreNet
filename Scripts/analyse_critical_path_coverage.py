@@ -147,8 +147,6 @@ def load_discovery(path: Path) -> dict[str, Any]:
 def _validate_family_ids(discovery: dict[str, Any]) -> list[str]:
     """Family ids in this module that the snapshot no longer knows about."""
     known = set(discovery.get("families") or {})
-    if not known:
-        return []
     return sorted(CRITICAL_FAMILIES - known)
 
 

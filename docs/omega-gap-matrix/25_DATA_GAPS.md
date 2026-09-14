@@ -2,7 +2,7 @@
 
 Stores, quality, lineage, residency and the data platform
 
-**Generated:** 2026-09-13T00:54:27Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -77,10 +77,10 @@ returned 200.
 | G-P1-008 — Genesis chain cannot run end to end and has produced zero runs | **P1** | PARTIAL | 3 | EXTEND | ENGINEERING |
 | G-P1-013 — Three services have zero implementation behind live public hostnames | **P1** | OPEN | 3 | DEPRECATE | HUMAN |
 | G-P1-009 — Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows | **P1** | PARTIAL | 4 | EXTEND | ENGINEERING |
-| G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | **P1** | OPEN | 4 | CREATE | ENGINEERING |
+| G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | **P1** | PARTIAL | 4 | CREATE | ENGINEERING |
 | G-P2-001 — 17 families have no owning component directory | **P2** | OPEN | 3 | REFACTOR | ENGINEERING |
 | G-P2-010 — CRM is an independent data island with only a narrow push linkage | **P2** | OPEN | 4 | INTEGRATE | ENGINEERING |
-| G-P2-008 — Continuous drift detection (architecture, security, data, operations) does not exist | **P2** | OPEN | 6 | CREATE | ENGINEERING |
+| G-P2-008 — Drift detectors implemented; continuous operation remains unverified | **P2** | PARTIAL | 6 | CREATE | ENGINEERING |
 | G-P4-001 — Fabric capacity billed hourly should be paused between uses | **P4** | OPEN | 6 | REUSE | OPERATOR |
 
 ## Detail
@@ -468,7 +468,7 @@ returned 200.
 | | |
 |---|---|
 | Severity | **P1** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F78 DISASTER RECOVERY, F91 DATA PLATFORM, F64 SETTLEMENT |
 | Brownfield mode | CREATE |
 | Wave | 4 |
@@ -477,12 +477,13 @@ returned 200.
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** No RPO/RTO declaration, no exercised restore and no failover evidence was located for the settlement, ledger or vault data stores.
+**Claim.** An offline restore-drill evaluator now rejects unratified objectives and invalid elapsed measurements. Local tests validate that behavior; owner-approved recovery objectives, production-store restore evidence and regional failover evidence remain unverified.
 
 **Evidence.**
 
 - Scripts/omega_gap_matrix/discovery.json — F78 has no owning component directory
 - Capability probe: disaster-recovery keywords appear in source but no owning component exists
+- Scripts/dr/restore_drill.py; tests/test_dr_restore_drill.py
 
 **Impact.** OMEGA FINAL explicitly requires verified restore and verified failover. Neither can be asserted.
 
@@ -552,12 +553,12 @@ returned 200.
 
 - Shadow projection matches live CRM before any write-back is enabled
 
-### G-P2-008 — Continuous drift detection (architecture, security, data, operations) does not exist
+### G-P2-008 — Drift detectors implemented; continuous operation remains unverified
 
 | | |
 |---|---|
 | Severity | **P2** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F76 OBSERVABILITY, F70 SECURITY, F91 DATA PLATFORM, F77 SRE |
 | Brownfield mode | CREATE |
 | Wave | 6 |
@@ -566,14 +567,16 @@ returned 200.
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** No automated architecture-drift, security-drift, data-drift or operational-drift detector was located. Drift is currently found by ad-hoc investigation.
+**Claim.** Architecture, security, data and operations detectors now have repository implementations, regression tests and initial debt baselines. Baseline creation does not remediate findings. Scheduled execution, operational evidence delivery and runtime verification remain unverified.
 
 **Evidence.**
 
-- Scripts/omega_gap_matrix/discovery.json — no owning component for drift detection
-- Precedents that could be generalised: _scan_health_spoof.py, Scripts/audit_fabricated_write_endpoints.py, docs/runbooks/tools/golive_readiness_check.py
+- Scripts/drift/run_all.py; Scripts/drift/common.py
+- Scripts/drift/architecture_drift.py; Scripts/drift/security_drift.py; Scripts/drift/data_drift.py; Scripts/drift/operations_drift.py
+- Scripts/drift/baselines/ — initial observed debt, not evidence of remediation
+- tests/test_drift_detectors.py — planted findings and baseline ratchet checks
 
-**Impact.** OMEGA ULTRA PRIME INFINITY+++ requires all four. Every drift finding in this assessment was discovered manually, which does not scale.
+**Impact.** OMEGA ULTRA PRIME INFINITY+++ requires all four operating continuously; local detectors alone do not demonstrate ongoing detection or remediation.
 
 **Remediation risk.** A detector with a wrong baseline creates false confidence — the same failure mode as the health spoof.
 

@@ -37,7 +37,7 @@ if (-not $SkipPublish) {
         & $deployScript -SkipBuild -CopilotProduction
     }
     if ($LASTEXITCODE -ne 0) {
-        Write-Host "[WARN] Some catalog publishes failed ù continuing with enable for published apps." -ForegroundColor Yellow
+        Write-Host "[WARN] Some catalog publishes failed [byte 0x9d] continuing with enable for published apps." -ForegroundColor Yellow
     }
 } else {
     Write-Host "`n=== [1/2] Skipping catalog publish (-SkipPublish) ===" -ForegroundColor DarkGray

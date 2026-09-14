@@ -135,7 +135,11 @@ public sealed class KrptUetrMatchedHandler(
         return evidence.Canonical.EvidenceReference != evidence.Observed.EvidenceReference;
     }
 
-    private async Task EmitAsync(KrptEnvelope envelope, string eventType, string status, CancellationToken ct)
+    private Task EmitAsync(KrptEnvelope envelope, string eventType, string status, CancellationToken ct) =>
+        EmitAuditAsync(envelope, eventType, status, auditSink, logger, ct);
+
+    internal static async Task EmitAuditAsync(KrptEnvelope envelope, string eventType, string status,
+        IKrptUetrAuditSink auditSink, ILogger<KrptUetrMatchedHandler> logger, CancellationToken ct)
     {
         var audit = new KrptUetrAudit(eventType, envelope.CorrelationId, envelope.CausationId,
             DateTimeOffset.UtcNow, envelope.TriggerId, status);

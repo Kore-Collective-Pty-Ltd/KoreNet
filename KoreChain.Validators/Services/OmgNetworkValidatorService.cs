@@ -53,9 +53,15 @@ namespace KoreChain.Validators.Services
             };
         }
 
-        public async Task<bool> IsValidatorRunningAsync()
+        public override async Task<bool> IsValidatorRunningAsync()
         {
-                        return true;
+            var nodeUrl = _configuration["KoreChain:Validators:OmgNetwork:NodeUrl"]
+                ?? Environment.GetEnvironmentVariable("OMGNETWORK_NODE_URL")
+                ?? _nodeUrl;
+
+            var reachable = await EvmTransactionVerifier.IsNodeReachableAsync(nodeUrl);
+            await _auditTrail.LogAsync("OmgNetworkValidatorService", new { action = "IsValidatorRunning", reachable });
+            return reachable;
         }
     }
 }
