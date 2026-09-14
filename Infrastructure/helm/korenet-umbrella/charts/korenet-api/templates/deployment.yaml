@@ -593,7 +593,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-secret
+                  key: MicrosoftGraph__ClientSecret
             {{- end }}
             - name: FNB_PORTAL_CREDENTIALS_UPLOAD_TOKEN
               valueFrom:
