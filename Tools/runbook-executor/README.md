@@ -86,6 +86,158 @@ Every call publishes to `korenet-infrastructure-errors` Service Bus topic:
 
 ## Implementing Runbooks
 
+### Executor Database Persistence
+
+All invocations reaching the shared dispatcher require PostgreSQL persistence.
+The accepted approval and parameter hash are committed before dispatch, keyed by
+the configured tenant and invocation correlation ID. A duplicate invocation never
+dispatches again. Results and signed completion receipts are committed before a
+success response is returned. An interrupted dispatch remains `DISPATCHING` or
+`UNKNOWN`; neither authorizes a retry. `ACCEPTED` records a detached job handoff,
+not completion of that job. Approval nonces remain in their existing Azure Table
+store; this database does not replace signature, nonce, PNR or confirmation checks.
+
+Required deployment configuration:
+
+- `KORENET_PG_CONNECTION_STRING`: reuse the executor's existing approved secret
+  reference. `EXECUTOR_PG_CONNECTION_STRING` optionally selects a dedicated URI;
+  an explicitly invalid override fails rather than falling back. Never log either.
+- `EXECUTOR_PG_DATABASE`: optional expected database name; otherwise derive it from
+  the configured URI. Always checked against `current_database()`. A new database
+  or additional credential is not required. Only TLS-enforcing `sslmode` query
+  options are accepted, with certificate verification enforced by the client.
+- `EXECUTOR_TENANT_ID`: authorized tenant UUID; supplied runbook tenant IDs must match.
+- `EXECUTOR_PG_CA_PEM`: optional trusted CA certificate for verified TLS. Certificate
+  verification is always enabled; no plaintext production fallback is supported.
+
+The current source calls `ensureExecutorSchema()` on `/readyz`, applying bundled
+`runtime/executor-persistence.sql` to that exact database under a transaction,
+advisory lock and recorded checksum before checking readiness. Deploying this
+candidate therefore includes schema creation; review that effect and the database
+identity's existing permissions in the rollout approval. A changed applied checksum
+is rejected, and missing DDL permission blocks readiness rather than being bypassed.
+No grants are provisioned by the preparation command. Backups, retention, encryption
+at rest and access-controlled evidence reads must be provisioned before cutover.
+`/readyz` returns 503 until
+database configuration and schema checks pass. Database failures block dispatch;
+there is no in-memory or local-file fallback.
+
+R1 uses atomic database uniqueness on both reference and idempotency ID, and stores
+the bank response as an integrity-checked artifact. Its reviewed binding file is
+still read-only configuration, not mutable execution state.
+
+### Thorium variable-destination entry point
+
+`runbooks_execute` with `runbookId: RB-FNB-THORIUM-EFT-001` accepts destination
+details (including optional `destination.bank`) and a positive decimal-string ZAR amount. The source is fixed to
+`THORIUM QA` / `FNB_QA_ACCOUNT_ID` (suffix 9385), using the selected QA credential
+set for real-money instructions. It does not reuse or widen the fixed R1 trial.
+Source code registration is not proof of live deployment.
+
+Request shape (synthetic example only; supply real values through protected input):
+
+```json
+{
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "destination": { "name": "TEST RECIPIENT", "accountNumber": "22222222", "branchCode": "250655" },
+  "amount": "12.34",
+  "currency": "ZAR",
+  "sourceAccountSha256": "<SHA-256 of the exact configured source account string>",
+  "executionDate": "<YYYY-MM-DD>",
+  "creationDateTime": "<current UTC timestamp>",
+  "reference": "<unique reference>",
+  "idempotencyId": "<UUID>",
+  "causationId": "<UUID>",
+  "execute": false,
+  "executionIntentObject": { "runbookId": "RB-FNB-THORIUM-EFT-001", "requestedAction": "FNB_THORIUM_EFT" }
+}
+```
+
+The signed approval binds all request fields, including destination and amount.
+For interbank testing, set `destination.bank` to `Standard Bank` and supply the
+recipient's Standard Bank account and branch explicitly. Do not reuse the FNB
+account solely because the account-holder name matches. The bank name is signed
+metadata and is included in the binding hash when supplied; it is not added as
+an undocumented field to the bank API payload. Routing remains the supplied
+account number and `creditorAgent.branchId`. The application does not verify
+bank/branch ownership from the bank-name label. Existing callers may omit `bank`.
+Use the existing `invoke:runbook` command with a protected parameters file and
+approval-envelope file. Actual submission additionally requires
+`RUNBOOK_DISABLE_FNB_THORIUM_EFT=false`, `FNB_THORIUM_ALLOW_SEND=true`,
+`execute=true`, exact operator confirmation and the existing server-side gates.
+The R1 enablement variable does not enable this entry point. Amounts that cannot
+be serialized exactly are rejected, never rounded. Requests default to no bank
+calls; attempted submissions remain UNKNOWN until bank-originated response,
+camt or statement evidence supports a stronger outcome. No automatic retries.
+
+### Fixed R1 preparation
+
+The owner selected QA on 2026-09-14. The prepared deployment therefore uses
+`FNB_QA_*`, not the LIVE credential references described below. Its
+`fnb-r1-qa-secretproviderclass.yaml` projects `fnb-qa-client-id` and
+`fnb-qa-client-secret` from `koreconfigsa` via Workload Identity into
+`runbook-executor-fnb-r1-qa`. The separate `runbook-executor-fnb-r1` secret
+supplies only the reviewed `binding.json`, with `environment: QA`. Use
+`--environment QA` for this selected configuration. Optional QA scope/auth-code
+objects are not created or guessed. Manifests alone do not provision the live
+projection; deployment and verified identity access remain required.
+
+After building, run `node dist/prepareFnbR1Eft.js --help`. The command reads a
+protected binding file and emits only validated approval parameters to stdout:
+
+```powershell
+node dist/prepareFnbR1Eft.js --binding $bindingPath --environment LIVE --reference $reference --idempotency-id $idempotencyId --causation-id $causationId --execute false
+```
+
+The binding must contain the operator-reviewed full source and beneficiary accounts,
+names, six-digit creditor branch, initiating-party BIC, execution date, expiry,
+tenant and environment accepted by `src/fnbR1EftRunbook.ts`. The command never
+generates or guesses bank routing, changes the binding, signs an approval, makes
+network requests or submits a payment. It hashes the exact file bytes and uses the
+same validator as the runtime. Keep the file outside source control and mount the
+identical bytes read-only at `FNB_R1_BINDING_PATH` in every executor replica.
+
+Before live execution, the governed deployment must supply
+`RUNBOOK_DISABLE_FNB_R1_EFT=false`, `FNB_R1_ALLOW_SEND=true`, the binding mount,
+and approved secret references for `FNB_R1_CLIENT_ID` and `FNB_R1_CLIENT_SECRET`.
+Optional scope/auth-code references remain environment-specific; QA credentials
+are never substituted for LIVE. Neither enablement flag is set by this command.
+The deployment manifest references the proposed dedicated secret
+`runbook-executor-fnb-r1`: required keys `client-id`, `client-secret`, `binding.json`,
+optional keys `scope`, `auth-code`. Provision it through the approved Key Vault
+sync process before applying the manifest. This is a configuration contract, not
+an assertion that the secret or its bank credentials exist. The binding mount is
+read-only and contains only `binding.json`; missing required keys prevent startup.
+Verify the live registry entry, database readiness and historical evidence retention.
+
+Prepare a new request with `--execute true` only for the reviewed live instruction.
+Its creation timestamp must remain within five minutes at execution. The dry-run
+and live parameter objects each need their own short-lived signed approval and
+nonce through the existing signing workflow. The executor still requires exact
+operator confirmation, execution intent and passing PNR preflight. Do not change
+reference or idempotency ID to retry an ambiguous submission; obtain bank inquiry
+evidence first. An HTTP response alone does not establish debit or beneficiary credit.
+
+Historical exports from `Scripts/operations/export_executor_evidence.py` are
+validated by `validateEvidenceExport` and imported by `importExecutorEvidence`
+in `src/executorEvidenceImport.ts`. The importer requires the externally recorded
+bundle SHA-256, expected deployment UID, authorized tenant and actual database
+name. It never exports from pods or attests quiescence itself. It stores the exact
+export bytes in `evidence_exports` and each file copy with its original pod UID,
+path and hash in `historical_evidence`, not as a fabricated completed execution.
+Conflicting source copies abort the transaction. Exact re-imports are idempotent;
+post-commit reads verify every file. An importer identity needs schema USAGE and
+SELECT/INSERT on those two tables only; it does not need execution-table writes.
+Apply the updated schema through the approved migration process before importing.
+The importer is a library for that approved process, not an ungated live command.
+
+This does not automatically redirect legacy scripts' filesystem writes. Preserve
+and export existing pod-local evidence before replacing pods, import it through
+the approved migration process, and retain the original recovery bundle. Legacy
+writers/readers must be migrated before removing
+their filesystem dependency. Do not treat a successful journal deployment as
+proof that historical files have been imported or that detached jobs completed.
+
 Register new runbooks through the existing dispatcher and preserve every gate: signed approval, durable replay protection, confirmation phrase, change freeze, PNR preflight, execution-intent policy and audit events. Runbook-specific secrets must come from Key Vault through Workload Identity and must never be embedded in source or manifests.
 
 ### Vector Zulu proposal preflight

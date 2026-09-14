@@ -12,7 +12,7 @@ fail-closes on LICK_HMAC_KEY / KORECHAIN_DEPLOYER_KEY by design).
 
 from __future__ import annotations
 
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 import pytest
 
@@ -197,3 +197,43 @@ def test_blocks_outside_the_anchor_window_fail_closed(block_number):
 
 def test_anchor_window_bounds_are_the_documented_ones():
     assert (SOVEREIGN_ANCHOR_BLOCK, SOVEREIGN_ANCHOR_WINDOW_END) == (7, 14)
+
+
+@pytest.mark.parametrize("raw", ["NaN", "sNaN", "Infinity", "-Infinity"])
+def test_nonfinite_burn_tokens_are_rejected(raw):
+    with pytest.raises(Block07GenesisError, match="finite"):
+        orch({"BLOCK07_M1_BURN_TOKENS": raw})._resolve_burn_config()
+
+
+@pytest.mark.parametrize("precision", [6, 28, 80])
+def test_burn_scaling_preserves_all_digits(precision):
+    instance = orch()
+    instance._m1_burn_base_units = None
+    instance._m1_burn_tokens = Decimal("123456789012345678901234567890.123456")
+    with localcontext() as context:
+        context.prec = precision
+        assert instance._resolve_burn_base_units(6) == 123456789012345678901234567890123456
+
+
+def test_burn_scaling_never_rounds_fractional_base_units():
+    instance = orch()
+    instance._m1_burn_base_units = None
+    instance._m1_burn_tokens = Decimal("123456789012345678901234567890.1234567")
+    with localcontext() as context:
+        context.prec = 6
+        with pytest.raises(Block07GenesisError, match="without rounding"):
+            instance._resolve_burn_base_units(6)
+
+
+@pytest.mark.parametrize("base_units", [True, 1.5, 0, -1, 2**256])
+def test_burn_base_units_must_fit_uint256(base_units):
+    instance = orch()
+    instance._m1_burn_base_units = base_units
+    with pytest.raises(Block07GenesisError, match="uint256"):
+        instance._resolve_burn_base_units(6)
+
+
+def test_burn_base_units_accepts_uint256_maximum():
+    instance = orch()
+    instance._m1_burn_base_units = 2**256 - 1
+    assert instance._resolve_burn_base_units(6) == 2**256 - 1

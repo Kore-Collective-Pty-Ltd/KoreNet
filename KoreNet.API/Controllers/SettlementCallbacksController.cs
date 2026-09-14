@@ -15,8 +15,17 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/settlement/callback")]
+    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
     public partial class SettlementCallbacksController : ControllerBase
     {
+        /// <summary>Statuses a settlement provider may report; anything else is rejected rather than persisted.</summary>
+        private static readonly HashSet<string> AcceptedCallbackStatuses = new(StringComparer.Ordinal)
+        {
+            Fabric.Data.Data.Models.TransferStatus.Dispatched,
+            Fabric.Data.Data.Models.TransferStatus.Completed,
+            Fabric.Data.Data.Models.TransferStatus.Failed
+        };
+
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<SettlementCallbacksController> _logger;
@@ -56,11 +65,17 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Logic Apps callback received for transfer {TransferId}", request.TransferId);
 
-                var authHeader = Request.Headers["Authorization"].ToString();
-                if (string.IsNullOrEmpty(authHeader) || !authHeader.StartsWith("Bearer "))
+                if (string.IsNullOrWhiteSpace(request.TransferId))
                 {
-                    _logger.LogWarning("Missing or invalid Authorization header from Logic Apps");
-                    return Unauthorized(new { error = "Missing or invalid Authorization header" });
+                    return BadRequest(new { error = "TransferId is required" });
+                }
+
+                if (!AcceptedCallbackStatuses.Contains(request.Status))
+                {
+                    _logger.LogWarning(
+                        "Rejected Logic Apps callback for transfer {TransferId}: unsupported status",
+                        request.TransferId);
+                    return BadRequest(new { error = "Unsupported settlement status" });
                 }
 
                 var transfer = await _treasuryTransferService.UpdateTransferStatusAsync(
@@ -81,10 +96,11 @@ namespace KoreNet.API.Controllers
                     timestamp = request.Timestamp
                 });
 
-                await _hubContext.Clients.All.SendAsync("SettlementStatusUpdate", new
+                // Scoped to the owning vault: a settlement status carries counterparty references.
+                await _hubContext.Clients.Group($"vault:{transfer.FromVaultId}").SendAsync("SettlementStatusUpdate", new
                 {
                     transferId = request.TransferId,
-                    koreId = request.KoreId,
+                    vaultId = transfer.FromVaultId,
                     status = request.Status,
                     uetr = request.Uetr,
                     trn = request.Trn,
@@ -101,10 +117,15 @@ namespace KoreNet.API.Controllers
                     message = "Callback processed successfully"
                 });
             }
+            catch (InvalidOperationException)
+            {
+                _logger.LogWarning("Logic Apps callback referenced unknown transfer {TransferId}", request.TransferId);
+                return NotFound(new { error = "Transfer not found" });
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing Logic Apps callback for transfer {TransferId}", request.TransferId);
-                return StatusCode(500, new { error = ex.Message });
+                return StatusCode(500, new { error = "Callback processing failed" });
             }
         }
         /// <summary>

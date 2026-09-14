@@ -4,8 +4,8 @@ Read-only. Intended to be the scheduled entry point::
 
     python Scripts/drift/run_all.py --json drift-evidence.json
 
-Exit 0 when every detector is at or below its baseline, 2 on any new finding,
-a stale baseline entry, a missing baseline, or a detector that crashed. A
+Exit 0 when every scan is complete and matches its baseline, 2 on any new finding,
+a stale baseline entry, a missing baseline, an incomplete scan, or a detector that crashed. A
 detector that fails to run is reported as drift, never as clean — a scanner that
 returns zero because it fell over is the failure mode this whole package exists
 to prevent.
@@ -75,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
         bundle[name] = evidence(report, new, stale,
                                 baseline_present=baseline is not None,
                                 correlation_id=correlation_id)
-        if baseline is None or new or stale:
+        if baseline is None or new or stale or not report.scan_complete:
             failed = True
 
     payload = {
@@ -84,6 +84,7 @@ def main(argv: list[str] | None = None) -> int:
         "correlationId": correlation_id,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "severity": "HIGH" if failed else "LOW",
+        "scanComplete": all(section.get("scanComplete", False) for section in bundle.values()),
         "root": str(root),
         "detectors": bundle,
     }
@@ -99,6 +100,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  ERROR  {name}: {section['error']}", file=sys.stderr)
             continue
         status = "OK    " if not (section["new"] or section["stale"]) else "DRIFT "
+        if not section["scanComplete"]:
+            status = "INCOMPLETE"
         if not section["baselinePresent"]:
             status = "NOBASE"
             print(f"  {status} {name}: missing {baseline_path(name)}", file=sys.stderr)

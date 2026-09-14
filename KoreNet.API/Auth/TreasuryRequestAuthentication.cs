@@ -16,6 +16,20 @@ public static class TreasuryRequestAuthentication
         }, "LICK");
     }
 
+    /// <summary>
+    /// Identity only, carrying no roles or scopes: a verified service key proves who is calling,
+    /// never what they may do.
+    /// </summary>
+    public static ClaimsIdentity CreateVerifiedServiceIdentity(string serviceId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(serviceId);
+        return new ClaimsIdentity(new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, serviceId),
+            new Claim(ClaimTypes.Name, serviceId)
+        }, "InternalServiceKey");
+    }
+
     public static async Task<bool> RequireBearerAsync(HttpContext context)
     {
         context.Items.Remove("InternalTreasuryAutoApproval");

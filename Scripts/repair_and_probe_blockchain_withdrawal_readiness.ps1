@@ -10,7 +10,7 @@ Set-Location $Root
 Write-Host "`n=== Repair blockchain withdrawal env on korenet-api ===" -ForegroundColor Cyan
 $patch = Join-Path $Root '_cluster_patches/korenet-api-blockchain-withdrawal-env.json'
 kubectl patch deployment korenet-api -n default --type=json --patch-file $patch
-if ($LASTEXITCODE -ne 0) { throw 'Patch failed ù env indices may have shifted; re-index patch file.' }
+if ($LASTEXITCODE -ne 0) { throw 'Patch failed [byte 0x9d] env indices may have shifted; re-index patch file.' }
 
 Write-Host "Rolling out korenet-api..." -ForegroundColor Yellow
 kubectl rollout restart deployment/korenet-api -n default | Out-Null

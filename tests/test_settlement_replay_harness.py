@@ -144,6 +144,61 @@ def test_same_key_different_payload_is_failclosed_conflict_not_overwrite() -> No
     assert projection.terminal_state() == before, "conflict silently overwrote state"
 
 
+@pytest.mark.parametrize(
+    ("first_type", "conflicting_type"),
+    [
+        (first_type, conflicting_type)
+        for first_type in H.EVENT_TO_STATUS
+        for conflicting_type in H.EVENT_TO_STATUS
+        if first_type != conflicting_type
+    ],
+)
+def test_same_key_different_event_type_is_failclosed_conflict(
+    first_type: str, conflicting_type: str
+) -> None:
+    projection = H.SettlementProjection()
+    original = _event("S1", first_type, key="shared-key")
+    conflicting = _event("S1", conflicting_type, key="shared-key")
+    assert original.request_hash() == conflicting.request_hash()
+    assert projection.apply(original).outcome is H.ApplyOutcome.APPLIED
+    before = projection.fingerprint()
+
+    result = projection.apply(conflicting)
+
+    assert result.outcome is H.ApplyOutcome.CONFLICT_HASH_MISMATCH
+    assert result.reason_code == "IDEMPOTENCY_HASH_MISMATCH"
+    assert result.dead_letter
+    assert not result.mutated
+    assert projection.fingerprint() == before
+    assert projection.apply(original).outcome is H.ApplyOutcome.IDEMPOTENT_SUPPRESSED
+    assert projection.fingerprint() == before
+    assert len(projection.effects) == 1
+
+
+def test_event_type_conflict_deadletters_without_poisoning_valid_progression() -> None:
+    original = _event("S1", H.EVENT_SETTLEMENT_DISPATCHED, key="shared-key")
+    conflicting = _event("S1", H.EVENT_SETTLEMENT_ACKNOWLEDGED, key="shared-key")
+    valid_next = _event("S1", H.EVENT_SETTLEMENT_ACKNOWLEDGED, key="ack-key")
+    bus = H.PeekLockBus([original, conflicting, original, valid_next, valid_next])
+    projection = H.SettlementProjection()
+
+    report = H.drive(bus, projection)
+
+    assert report.applied == 2
+    assert report.suppressed == 2
+    assert report.dead_lettered == 1
+    assert report.dispositions["completed"] == 4
+    assert report.dispositions["deadlettered"] == 1
+    assert report.discipline_ok
+    assert bus.depth == 0
+    assert bus.dead_letters[0]["eventType"] == H.EVENT_SETTLEMENT_ACKNOWLEDGED
+    assert bus.dead_letters[0]["deadletterReason"].startswith(
+        "IDEMPOTENCY_HASH_MISMATCH:"
+    )
+    assert projection.terminal_state()["settlements"]["S1"]["status"] == "ACKNOWLEDGED"
+    assert len(projection.effects) == 2
+
+
 def test_request_hash_matches_treasury_reservation_service_shape() -> None:
     # Independent recomputation of the canonical string used by
     # TreasuryReservationService.ComputeRequestHash:

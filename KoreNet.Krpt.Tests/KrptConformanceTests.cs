@@ -33,6 +33,21 @@ public class KrptConformanceTests
 
     internal static KrptTriggerRegistry LoadRegistry() => Registry();
 
+    [Theory]
+    [InlineData("authorization", "999")]
+    [InlineData("authorization", "0")]
+    [InlineData("risk", "-1")]
+    [InlineData("kind", "999")]
+    [InlineData("mode", "7")]
+    [InlineData("boundary", "999")]
+    public void Catalog_rejects_numeric_policy_values(string field, string value)
+    {
+        var catalog = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(CatalogPath()))!;
+        catalog["domains"]![0]!["triggers"]![0]![field] = value;
+
+        Assert.Throws<KrptRegistryException>(() => KrptTriggerRegistry.Load(catalog.ToJsonString()));
+    }
+
     private static readonly Lazy<KrptTriggerRegistry> CatalogWideRegistry = new(Registry);
 
     public static IEnumerable<object[]> EveryTriggerChecks()
@@ -145,6 +160,8 @@ public class KrptConformanceTests
         Risk = spec.Risk,
         Authorization = spec.Authorization,
         Boundary = spec.Boundary,
+        AuditClassification = spec.AuditClassification,
+        DataClassification = spec.DataClassification,
         CreatedAt = DateTimeOffset.UtcNow,
     };
 

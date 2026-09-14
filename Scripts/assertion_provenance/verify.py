@@ -133,6 +133,10 @@ def verify_attestation(
         "depth": depth,
         "missingReferences": manifest["missingReferences"],
     }
+    if manifest["missingReferences"]:
+        failures.append("corpus-coverage-incomplete")
+    if manifest["fileCount"] == 0:
+        failures.append("corpus-empty")
 
     declared = attestation.get("governanceCorpus")
     if not isinstance(declared, dict):
@@ -141,9 +145,17 @@ def verify_attestation(
         report["governanceCorpus"]["declaredSha256"] = declared.get("corpusSha256")
         declared_roots = declared.get("roots")
         declared_depth = declared.get("depth")
-        if declared_roots is not None and list(declared_roots) != list(roots):
+        if (
+            not isinstance(declared_roots, list)
+            or not declared_roots
+            or any(not isinstance(value, str) or not value.strip() for value in declared_roots)
+        ):
+            failures.append("corpus-scope-invalid:roots")
+        elif declared_roots != list(roots):
             failures.append("corpus-scope-mismatch:roots")
-        if declared_depth is not None and declared_depth != depth:
+        if type(declared_depth) is not int or declared_depth < 0:
+            failures.append("corpus-scope-invalid:depth")
+        elif declared_depth != depth:
             failures.append("corpus-scope-mismatch:depth")
         declared_hash = declared.get("corpusSha256")
         if not isinstance(declared_hash, str) or not declared_hash.strip():

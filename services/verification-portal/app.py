@@ -2350,79 +2350,43 @@ def handle_action(action):
 
 @app.route("/api/orchestrate/transaction", methods=["POST"])
 def orchestrate_transaction():
-    """Orchestrate E2E transaction with cross-module integration"""
-    if not ORCHESTRATOR_ENABLED:
-        return (
-            jsonify({"success": False, "error": "Orchestrator module not available"}),
-            503,
-        )
-
-    try:
-        data = request.json
-        result = orchestrate_portal_transaction(data)
-        return jsonify(result)
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+    payload, status = unimplemented_write(
+        "transaction.orchestrate",
+        "authenticated authoritative routing, escrow and settlement services",
+        previously=(
+            "success true and modules_executed even when module calls failed, "
+            "with fallback AI claims of completed compliance and chain execution"
+        ),
+    )
+    return jsonify(payload), status
 
 
 @app.route("/api/orchestrate/validate", methods=["POST"])
 def orchestrate_validate():
-    """Validate transaction across all modules"""
-    if not ORCHESTRATOR_ENABLED:
-        return (
-            jsonify({"success": False, "error": "Orchestrator module not available"}),
-            503,
-        )
-
-    try:
-        data = request.json
-        result = validate_portal_transaction(data)
-        return jsonify(result)
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+    payload, status = unimplemented_write(
+        "transaction.validate",
+        "the signature verifier, chain RPC, escrow registry and compliance providers",
+        previously=(
+            "valid true with hardcoded passed AML/KYC/sanctions checks, signature "
+            "validity, 142 confirmations and active escrow based only on input fields"
+        ),
+    )
+    return jsonify(payload), status
 
 
 @app.route("/api/ai/persona/<persona>", methods=["POST"])
 def get_persona_insights(persona):
-    """Get AI insights from specific persona"""
-    if not ORCHESTRATOR_ENABLED:
-        return (
-            jsonify({"success": False, "error": "Orchestrator module not available"}),
-            503,
-        )
-
-    try:
-        from orchestrator import KoreNetOrchestrator, TransactionContext
-
-        data = request.json
-        context = TransactionContext(
-            reference=data.get("reference", ""),
-            amount=data.get("amount", 0.0),
-            currency=data.get("currency", "USD"),
-            status=data.get("status", "PENDING"),
-            koreid=data.get("koreid", ""),
-            blockchain_anchor=data.get("blockchain_anchor"),
-            escrow_contract=data.get("escrow_contract"),
-        )
-
-        orchestrator = KoreNetOrchestrator()
-        persona_type = PersonaType(persona)
-        insight = orchestrator.get_ai_insights(context, persona_type)
-
-        return jsonify(
-            {
-                "success": True,
-                "persona": insight.persona.value,
-                "message": insight.message,
-                "confidence": insight.confidence,
-                "predictions": insight.predictions,
-                "recommendations": insight.recommendations,
-                "risk_score": insight.risk_score,
-                "timestamp": insight.timestamp,
-            }
-        )
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+    payload, status = unimplemented_write(
+        "persona.insights",
+        "authenticated authoritative compliance, settlement and chain evidence services",
+        previously=(
+            "success true with fallback claims of completed AML/KYC verification, "
+            "no sanctions matches and successful smart-contract execution, without "
+            "evidence from the systems responsible for those outcomes"
+        ),
+    )
+    payload["persona"] = persona
+    return jsonify(payload), status
 
 
 @app.route("/api/trace/deep-root", methods=["POST"])

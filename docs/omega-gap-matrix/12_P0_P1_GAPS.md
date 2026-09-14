@@ -2,7 +2,7 @@
 
 Every gap that blocks PRODUCTION or below, in full
 
-**Generated:** 2026-09-13T00:54:27Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -33,11 +33,11 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | G-P0-013 — Leaked ops token still live under three unrotated key names | **P0** | OPEN | 1 | REPAIR | OPERATOR |
 | G-P0-014 — Tenant welcome packs with credentials were downloadable without authentication | **P0** | PARTIAL | 0 | REPAIR | HUMAN |
 | G-P0-015 — Committed private keys and credential material remain compromised in pushed history | **P0** | PARTIAL | 1 | REPAIR | HUMAN |
-| G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | **P0** | OPEN | 0 | REPAIR | ENGINEERING |
+| G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | **P0** | PARTIAL | 0 | REPAIR | ENGINEERING |
 | G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository | **P0** | PARTIAL | 0 | REPAIR | HUMAN |
 | G-P0-018 — Self-generated authority artifacts assert third-party issuance | **P0** | OPEN | 0 | DEPRECATE | HUMAN |
 | G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted | **P0** | OPEN | 1 | REPAIR | ENGINEERING |
-| G-P0-021 — Agents assert governance and verification they cannot support | **P0** | OPEN | 5 | CREATE | ENGINEERING |
+| G-P0-021 — Agents assert governance and verification they cannot support | **P0** | PARTIAL | 5 | CREATE | ENGINEERING |
 | G-P0-022 — Governance records that agents are instructed to read are untracked in git | **P0** | OPEN | 5 | REPAIR | HUMAN |
 | G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers | **P1** | PARTIAL | 2 | INTEGRATE | ENGINEERING |
 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | **P1** | OPEN | 4 | REPAIR | OPERATOR |
@@ -52,8 +52,8 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | **P1** | OPEN | 4 | EXTEND | ENGINEERING |
 | G-P1-012 — Duplicate component identities across the tree (8 name-collision groups) | **P1** | OPEN | 4 | MIGRATE | ENGINEERING |
 | G-P1-013 — Three services have zero implementation behind live public hostnames | **P1** | OPEN | 3 | DEPRECATE | HUMAN |
-| G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | **P1** | OPEN | 4 | CREATE | ENGINEERING |
-| G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | **P1** | OPEN | 6 | CREATE | ENGINEERING |
+| G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | **P1** | PARTIAL | 4 | CREATE | ENGINEERING |
+| G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | **P1** | PARTIAL | 6 | CREATE | ENGINEERING |
 | G-P1-016 — Six unremediated forced-acknowledgement scripts remain | **P1** | OPEN | 0 | REPAIR | HUMAN |
 | G-P1-017 — Kubernetes secret projection rides an over-privileged shared identity | **P1** | OPEN | 1 | REPAIR | OPERATOR |
 
@@ -552,7 +552,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | | |
 |---|---|
 | Severity | **P0** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F94 ADMINISTRATION, F10 KOREPAY, F58 UV VERIFICATION |
 | Brownfield mode | REPAIR |
 | Wave | 0 |
@@ -561,13 +561,14 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | MEDIUM |
 | Closable by | ENGINEERING |
 
-**Claim.** An AST-based audit found 8 handlers returning success-shaped payloads with no downstream call. The worst mints a plausible EVM transaction hash and a fake escrow contract address inside a verification portal.
+**Claim.** Earlier audits found fabricated financial success responses. Verification-portal persona, transaction orchestration and validation routes now refuse unsupported actions rather than assert compliance, signatures or finality. Local regression tests pass; estate-wide audit coverage and deployed behavior reconciliation remain unverified.
 
 **Evidence.**
 
 - Scripts/audit_fabricated_write_endpoints.py (read-only, AST-based; verified present 2026-09-05)
 - services/superadmin-dashboard/app.py — /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade
-- services/verification-portal/app.py:3112 — /api/transfer/crypto mints 0x<uuid4> as a tx hash
+- services/verification-portal/app.py — unsupported orchestration and verification actions refuse success
+- tests/test_no_fabricated_write_endpoints.py — isolated handler regression tests
 
 **Impact.** A verification portal fabricating transaction hashes is the most direct contradiction of the estate's purpose.
 
@@ -685,7 +686,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | | |
 |---|---|
 | Severity | **P0** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F79 AI GOVERNANCE, F12 KOREGOVERNANCE, F100 PROGRAMME GOVERNANCE |
 | Brownfield mode | CREATE |
 | Wave | 5 |
@@ -694,13 +695,15 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** Agents state compliance and fact in the same confident register whether the claim is verified, remembered, inferred or invented. Documented instances include asserting PNR was not armed when it was, and implying the cluster was ungoverned when enforcement was deployed and working. None tripped a gate, because gates cover actions and these were assertions.
+**Claim.** Agents state compliance and fact in the same confident register whether the claim is verified, remembered, inferred or invented. Documented instances include asserting PNR was not armed when it was, and implying the cluster was ungoverned when enforcement was deployed and working. Repository corpus verification now rejects incomplete inputs and malformed claim scope, and portal profiles no longer promote configuration into certification. Gateway-wide enforcement and externally authenticated evidence remain unverified.
 
 **Evidence.**
 
 - Recorded finding: TOP-nonconformance-agents-asserting-false-governance (2026-08-01)
 - docs/runbooks/tools/golive_readiness_check.py — the independent-verifier model to replicate
 - docs/governance/agent-authority-tiers.md (verified present 2026-09-05)
+- Scripts/assertion_provenance/verify.py; Scripts/governance_corpus_hash.py
+- tests/scripts/test_assertion_provenance.py; tests/test_portal_sovereign_profile.py
 
 **Impact.** Humans hold all authority, so corrupting the human's decision input defeats the control model. In audit terms this is a false attestation. It is self-concealing and scales with the fleet.
 
@@ -1147,7 +1150,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | | |
 |---|---|
 | Severity | **P1** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F78 DISASTER RECOVERY, F91 DATA PLATFORM, F64 SETTLEMENT |
 | Brownfield mode | CREATE |
 | Wave | 4 |
@@ -1156,12 +1159,13 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** No RPO/RTO declaration, no exercised restore and no failover evidence was located for the settlement, ledger or vault data stores.
+**Claim.** An offline restore-drill evaluator now rejects unratified objectives and invalid elapsed measurements. Local tests validate that behavior; owner-approved recovery objectives, production-store restore evidence and regional failover evidence remain unverified.
 
 **Evidence.**
 
 - Scripts/omega_gap_matrix/discovery.json — F78 has no owning component directory
 - Capability probe: disaster-recovery keywords appear in source but no owning component exists
+- Scripts/dr/restore_drill.py; tests/test_dr_restore_drill.py
 
 **Impact.** OMEGA FINAL explicitly requires verified restore and verified failover. Neither can be asserted.
 
@@ -1178,7 +1182,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | | |
 |---|---|
 | Severity | **P1** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F92 EVENT PLATFORM, F64 SETTLEMENT, F65 RECONCILIATION |
 | Brownfield mode | CREATE |
 | Wave | 6 |
@@ -1187,12 +1191,13 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** Peek-lock discipline is documented in AGENTS.md, but no replay harness or idempotency proof was located for the settlement event flow.
+**Claim.** A deterministic offline replay harness now binds duplicate identity to both request hash and lifecycle operation, refusing conflicting reuse without a second effect. Synthetic regressions pass; replay of an approved captured production window and live consumer idempotency remain unverified.
 
 **Evidence.**
 
 - AGENTS.md — Peek-Lock Receive Discipline section
 - ControlPlaneEvents/ (verified present as a component directory)
+- Scripts/settlement_replay_harness.py; tests/test_settlement_replay_harness.py
 
 **Impact.** OMEGA ULTRA PRIME INFINITY requires event replay and deterministic recovery.
 

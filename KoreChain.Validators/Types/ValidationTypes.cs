@@ -17,7 +17,8 @@ namespace KoreChain.Validators.Types
         public bool Success { get; set; }
         public List<string> Errors { get; } = new List<string>();
         public List<string> Warnings { get; } = new List<string>();
-        public double ConfidenceScore { get; set; } = 1.0;
+        /// <summary>Null when no layer produced a measured confidence; never defaulted to certainty.</summary>
+        public double? ConfidenceScore { get; set; }
         public string ValidationTimestamp { get; set; } = DateTime.UtcNow.ToString("O");
     }
 
@@ -111,14 +112,19 @@ namespace KoreChain.Validators.Types
             _chainId = chainId ?? throw new ArgumentNullException(nameof(chainId)); // Production: null guard
         }
 
+        // A well-formed hash is not evidence of inclusion, so this asks the configured node for
+        // the receipt instead of inspecting the string.
         public virtual async Task<bool> ValidateTransactionAsync(string transactionHash)
         {
-            return await Task.FromResult(!string.IsNullOrWhiteSpace(transactionHash));
+            var receipt = await KoreChain.Validators.Services.EvmTransactionVerifier
+                .GetReceiptAsync(_rpcEndpoint, transactionHash);
+            return receipt.Confirmed;
         }
 
         public virtual async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            return await KoreChain.Validators.Services.EvmTransactionVerifier
+                .IsNodeReachableAsync(_rpcEndpoint);
         }
 
         protected virtual async Task<ValidatorTransactionResult> CreateStandardEVMTransaction(string toAddress, double amount, string currency, string contractAddress = null)
@@ -220,14 +226,18 @@ namespace KoreChain.Validators.Types
             }
         }
 
+        // This base cannot know how to query an arbitrary non-EVM chain. A subclass that does not
+        // override this gets a denial rather than a pass derived from the hash's shape.
         public virtual async Task<bool> ValidateTransactionAsync(string transactionHash)
         {
-            return await Task.FromResult(!string.IsNullOrWhiteSpace(transactionHash));
+            await _auditTrail.LogAsync("NonEvmValidateTransaction.NotImplemented", new { network = _networkId, transactionHash });
+            return false;
         }
 
         public virtual async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            await _auditTrail.LogAsync("NonEvmValidatorHealth.NotImplemented", new { network = _networkId });
+            return false;
         }
 
         protected virtual async Task<ValidatorTransactionResult> CreateProductionTransaction(string toAddress, double amount, string currency)

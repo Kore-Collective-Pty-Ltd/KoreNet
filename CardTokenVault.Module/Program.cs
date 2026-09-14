@@ -89,107 +89,84 @@ app.MapGrpcReflectionService();
 app.MapGrpcService<HealthService>();
 
 
-// Omega-Celestial-Sovereign Quantum Health Endpoints with DLT/Payment Provider Integration
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
-    module = "CardTokenVault", 
+// Health endpoints. Every field below is either measured at request time or is an explicitly
+// DECLARED value derived from configuration presence. Nothing here asserts a capability that
+// the process cannot demonstrate.
+app.MapGet("/health", () => Results.Ok(new {
+    status = "healthy",
+    module = "CardTokenVault",
     version = "7.7.7",
-    state = "omega-celestial-sovereign"
+    evidence_basis = "process is running and serving HTTP; no dependency was probed"
 }));
-app.MapGet("/health/ready", () => Results.Ok(new { 
-    status = "ready", 
-    module = "CardTokenVault", 
+
+// Kubernetes readinessProbe/startupProbe target: must reflect the backing store, otherwise the
+// pod is advertised as able to serve tokenisation traffic while the vault database is unreachable.
+app.MapGet("/health/ready", async (FabricDbContext db) =>
+{
+    var dbReachable = await ConfigProbe.CanConnectAsync(db);
+    var body = new
+    {
+        status = dbReachable ? "ready" : "not-ready",
+        module = "CardTokenVault",
+        version = "7.7.7",
+        database = ConfigProbe.StateFromConfig(dbReachable, "REACHABLE", "UNREACHABLE"),
+        evidence_basis = "FabricDbContext.Database.CanConnectAsync() against the card vault store"
+    };
+    return dbReachable ? Results.Ok(body) : Results.Json(body, statusCode: StatusCodes.Status503ServiceUnavailable);
+});
+
+app.MapGet("/health/live", () => Results.Ok(new {
+    status = "live",
+    module = "CardTokenVault",
     version = "7.7.7",
-    quantumState = "entangled"
+    evidence_basis = "process liveness only; no dependency or capability was probed"
 }));
-app.MapGet("/health/live", () => Results.Ok(new { 
-    status = "live", 
-    module = "CardTokenVault", 
+
+app.MapGet("/health/omniversal", () => Results.Ok(new {
+    status = "reporting",
+    module = "CardTokenVault",
     version = "7.7.7",
-    grandmasterMode = true
+    declared_features = new[] { "card-tokenisation", "network-token-registry", "token-lifecycle", "access-audit" },
+    dlt_integration = ConfigProbe.LedgerStates(),
+    payment_providers = ConfigProbe.PaymentProviderStates(),
+    evidence_basis = "declared_features are static declarations; integration states derive solely from environment variable presence, not from any connectivity or handshake test"
 }));
-app.MapGet("/health/omniversal", () => Results.Ok(new { 
-    status = "omniversal", 
-    module = "CardTokenVault", 
-    version = "7.7.7",
-    aiMlEnabled = true,
-    monitoringEnabled = true,
-    orchestrationEnabled = true,
-    validationEnabled = true,
-    crossModuleIntegration = true,
-    questEnabled = true,
-    grandmasterMode = true,
-    symbolicPassport = true,
-    primevalAudit = true,
-    imaxVisualization = true,
-    totalityMode = true,
-    quantumSignatures = true,
-    militaryGradeSecurity = true,
-    worldExpertLevel = true,
-    dltIntegration = new {
-        ullEnabled = true,
-        ublEnabled = true,
-        ualEnabled = true,
-        uvEnabled = true,
-        ledgerSyncActive = true
-    },
-    paymentProviders = new {
-        stripeEnabled = true,
-        wiseEnabled = true,
-        okxEnabled = true,
-        binanceEnabled = true,
-        coinbaseEnabled = true,
-        valeEnabled = true,
-        krakenEnabled = true,
-        ovexEnabled = true,
-        vertofxEnabled = true,
-        korePayEnabled = true,
-        korePayXEnabled = true
-    }
-}));
+
+// Post-quantum / QKD claims removed: this module performs no post-quantum key exchange and no
+// quantum signature verification. Certification reference is surfaced only when externally supplied.
 app.MapGet("/health/quantum", () => Results.Ok(new {
-    status = "quantum-ready",
+    status = "not-implemented",
     module = "CardTokenVault",
     version = "7.7.7",
-    entanglementState = "coherent",
-    quantumSignatureVerification = true,
-    postQuantumCryptography = true,
-    quantumKeyDistribution = true
+    post_quantum_cryptography = false,
+    quantum_key_distribution = false,
+    certification_ref = ConfigProbe.GetConfiguredEnv("KORE_PQC_CERTIFICATION_REF"),
+    evidence_basis = "no post-quantum or QKD primitive is implemented in this module; certification_ref is null unless KORE_PQC_CERTIFICATION_REF is set"
 }));
+
 app.MapGet("/health/grandmaster", () => Results.Ok(new {
-    status = "grandmaster-active",
+    status = "not-implemented",
     module = "CardTokenVault",
     version = "7.7.7",
-    aiOrchestration = true,
-    totalityControl = true,
-    omniversalIntegration = true,
-    symbolicPassportValidation = true,
-    primevalAuditTrail = true
+    evidence_basis = "no orchestration, passport-validation or audit subsystem is implemented behind this route; retained only so existing callers do not 404"
 }));
+
 app.MapGet("/health/dlt", () => Results.Ok(new {
-    status = "dlt-integrated",
+    status = "reporting",
     module = "CardTokenVault",
     version = "7.7.7",
-    universalLiquidityLedger = new { enabled = true, syncStatus = "active", broadcastReady = true },
-    universalBankingLedger = new { enabled = true, syncStatus = "active", reconciliationActive = true },
-    universalAssetLedger = new { enabled = true, syncStatus = "active", assetTrackingEnabled = true },
-    universalVisibility = new { enabled = true, syncStatus = "active", realTimeTracking = true }
+    ledgers = ConfigProbe.LedgerStates(),
+    sync_status = (string?)null,
+    last_broadcast_at = (string?)null,
+    evidence_basis = "environment variable presence only; this module performs no ledger broadcast, so sync_status and last_broadcast_at are unmeasured"
 }));
+
 app.MapGet("/health/payments", () => Results.Ok(new {
-    status = "payments-integrated",
+    status = "reporting",
     module = "CardTokenVault",
     version = "7.7.7",
-    stripe = new { enabled = true, webhooksActive = true, settlementReady = true },
-    wise = new { enabled = true, apiConnected = true, multiCurrencyEnabled = true },
-    okx = new { enabled = true, tradingEnabled = true, withdrawalsEnabled = true },
-    binance = new { enabled = true, spotEnabled = true, futuresEnabled = true },
-    coinbase = new { enabled = true, primeEnabled = true, custodyEnabled = true },
-    vale = new { enabled = true, bridgeActive = true, liquidityPoolEnabled = true },
-    kraken = new { enabled = true, tradingEnabled = true, stakingEnabled = true },
-    ovex = new { enabled = true, otcEnabled = true, institutionalEnabled = true },
-    vertofx = new { enabled = true, fxEnabled = true, hedgingEnabled = true },
-    korePay = new { enabled = true, instantSettlement = true, crossBorderEnabled = true },
-    korePayX = new { enabled = true, enterpriseEnabled = true, bulkPaymentsEnabled = true }
+    providers = ConfigProbe.PaymentProviderStates(),
+    evidence_basis = "CONFIGURED means the provider credential environment variable is non-empty in this process; it does not assert reachability, authentication or settlement capability"
 }));
 
 
@@ -236,48 +213,75 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
         authMessage,
         traceId,
         module = "CardTokenVault",
-        version = "7.7.7-omega-celestial-sovereign",
+        version = "7.7.7",
         lickVariant,
-        lickVariants = new {
-            standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },
-            uvLick = new { enabled = true, universalVisibility = true, realTimeTracking = true },
-            omniViewLick = new { enabled = true, omniVisionIntegration = true, crossLayerVisibility = true },
-            omegaCelestialLick = new { enabled = true, sovereignLevel = true, quantumSignatures = true },
-            omegaUltraPrimeInfinityLick = new { enabled = true, enhancedSovereignTier = true, militaryGrade = true },
-            sovereignLick = new { enabled = true, zeroTrust = true, primevalAudit = true },
-            liquidityLick = new { enabled = true, liquidityBridge = true, cryptoMovement = true },
-            settlementLick = new { enabled = true, universalSettlement = true, t0Settlement = true }
-        },
-        authentication = new {
-            required = !isAuthenticated,
-            algorithm = "HMAC-SHA256",
-            hmacSecret = "azure-key-vault://koreconfigsa/KORE-LICK-HMAC-KEY",
+        declared_lick_variants = new[] { "standard", "uv", "omniview", "omegaCelestial", "sovereign", "liquidity", "settlement" },
+        signer = new {
+            configured = lickSigner != null,
+            algorithm = lickSigner != null ? "HMAC-SHA256" : null,
             timestampHeader = "x-lick-ts",
             signatureHeader = "x-lick-sig",
             traceHeader = "x-sentinel-trace",
             variantHeader = "x-lick-variant",
-            routeHeader = "x-krpt-route",
             signatureFormat = "hex",
             messageFormat = "body + newline + timestamp"
         },
-        visibility = new {
-            totalVisibility = true,
-            apoStates = new[] { "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE" },
-            realTimeTracking = true,
-            auditTrailEnabled = true,
-            crossLayerVisibility = true
-        },
-        keyDomains = new {
-            standard = "lick.korenet.cloud",
-            uv = "uv.lick.korenet.cloud",
-            omniView = "omniview.lick.korenet.cloud",
-            omegaCelestial = "omega.lick.korenet.cloud",
-            sovereign = "sovereign.lick.korenet.cloud"
-        }
+        evidence_basis = isAuthenticated
+            ? "ILickSigner.Verify returned true for the supplied x-lick-sig/x-lick-ts pair"
+            : "no valid LICK signature was presented on this request; declared_lick_variants is a static declaration and asserts no per-variant verification, routing or key-domain capability"
     });
 });
 
 app.Run();
+
+/// <summary>
+/// Derives reported state from observable facts only: environment variable presence and live
+/// dependency probes. It never asserts reachability, authentication or compliance.
+/// </summary>
+internal static class ConfigProbe
+{
+    /// <summary>Returns the first non-empty value among <paramref name="keys"/>, else null.</summary>
+    internal static string? GetConfiguredEnv(params string[] keys)
+    {
+        foreach (var key in keys)
+        {
+            var value = Environment.GetEnvironmentVariable(key);
+            if (!string.IsNullOrWhiteSpace(value)) return value;
+        }
+        return null;
+    }
+
+    internal static bool HasConfiguredEnv(params string[] keys) => GetConfiguredEnv(keys) != null;
+
+    internal static string StateFromConfig(bool configured, string whenTrue = "CONFIGURED", string whenFalse = "UNCONFIGURED")
+        => configured ? whenTrue : whenFalse;
+
+    internal static async Task<bool> CanConnectAsync(FabricDbContext db)
+    {
+        try { return await db.Database.CanConnectAsync(); }
+        catch { return false; }
+    }
+
+    internal static Dictionary<string, string> LedgerStates() => new()
+    {
+        ["universalLiquidityLedger"] = StateFromConfig(HasConfiguredEnv("ULL_API_ENDPOINT", "ULL_BROADCAST_URL")),
+        ["universalBankingLedger"] = StateFromConfig(HasConfiguredEnv("UBL_API_ENDPOINT")),
+        ["universalAssetLedger"] = StateFromConfig(HasConfiguredEnv("UAL_API_ENDPOINT")),
+        ["universalVisibility"] = StateFromConfig(HasConfiguredEnv("UV_API_ENDPOINT"))
+    };
+
+    internal static Dictionary<string, string> PaymentProviderStates() => new()
+    {
+        ["stripe"] = StateFromConfig(HasConfiguredEnv("STRIPE_API_KEY", "STRIPE_SECRET_KEY")),
+        ["wise"] = StateFromConfig(HasConfiguredEnv("WISE_API_TOKEN", "WISE_API_KEY")),
+        ["okx"] = StateFromConfig(HasConfiguredEnv("OKX_API_KEY")),
+        ["binance"] = StateFromConfig(HasConfiguredEnv("BINANCE_API_KEY")),
+        ["coinbase"] = StateFromConfig(HasConfiguredEnv("COINBASE_API_KEY")),
+        ["kraken"] = StateFromConfig(HasConfiguredEnv("KRAKEN_API_KEY")),
+        ["ovex"] = StateFromConfig(HasConfiguredEnv("OVEX_API_KEY")),
+        ["vertofx"] = StateFromConfig(HasConfiguredEnv("VERTOFX_API_KEY"))
+    };
+}
 
 // Health check service
 public class HealthService : Grpc.Health.V1.Health.HealthBase

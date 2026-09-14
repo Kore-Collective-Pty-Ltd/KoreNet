@@ -10,7 +10,7 @@
   kubectl context (default: akskoreneet)
 
 .PARAMETER TargetDatabase
-  korenetprog database name (default: korenet ù same as in-cluster; use korenet_fabric only after schema review)
+  korenetprog database name (default: korenet [byte 0x9d] same as in-cluster; use korenet_fabric only after schema review)
 
 .PARAMETER SourceNamespace
   default kip-system
@@ -42,7 +42,7 @@ kubectl config use-context $Context | Out-Null
 
 $pod = kubectl get pods -n $SourceNamespace -l $SourcePodLabel -o jsonpath='{.items[0].metadata.name}' 2>$null
 if (-not $pod) {
-    Write-Warning "No postgres-primary pod in $SourceNamespace ù nothing to migrate (may already be decommissioned)."
+    Write-Warning "No postgres-primary pod in $SourceNamespace [byte 0x9d] nothing to migrate (may already be decommissioned)."
     exit 0
 }
 Write-Host "Source pod: $pod"

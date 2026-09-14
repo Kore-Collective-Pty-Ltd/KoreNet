@@ -419,6 +419,7 @@ CRM_ORPHAN = "ORPHAN_IN_CRM"
 CRM_STATUS_MISMATCH = "STATUS_MISMATCH"
 CRM_AMOUNT_MISMATCH = "AMOUNT_MISMATCH"
 CRM_CURRENCY_MISMATCH = "CURRENCY_MISMATCH"
+CRM_CONFLICTING_UETR = "CONFLICTING_UETR_IN_CRM"
 
 # Settlement and CRM use different status vocabularies. Anything not listed is
 # UNMAPPED and falls back to a literal comparison, so an unknown value surfaces
@@ -621,18 +622,23 @@ class ShadowCrmProjection:
         ]
 
 
-def _index_crm(records: Iterable[CrmPaymentRecord]) -> tuple[dict[str, CrmPaymentRecord], int, int]:
-    """Index live CRM rows by UETR, counting rows observed and rows with no UETR."""
+def _index_crm(
+    records: Iterable[CrmPaymentRecord],
+) -> tuple[dict[str, CrmPaymentRecord], int, int, set[str]]:
+    """Index CRM rows, retaining conflicting UETRs instead of choosing a winner."""
     out: dict[str, CrmPaymentRecord] = {}
     observed = 0
     without_uetr = 0
+    conflicts: set[str] = set()
     for r in records:
         observed += 1
         if r.uetr and r.uetr.strip():
-            out[r.uetr] = r
+            existing = out.setdefault(r.uetr, r)
+            if existing != r:
+                conflicts.add(r.uetr)
         else:
             without_uetr += 1
-    return out, observed, without_uetr
+    return out, observed, without_uetr, conflicts
 
 
 def _compare_row(row: ShadowCrmRow, crm: CrmPaymentRecord) -> list[CrmDriftItem]:
@@ -708,17 +714,27 @@ def build_shadow_projection(
     may action.
     """
     rows = project_crm_shadow(reader, correlation_id=correlation_id)
-    crm_index, observed, without_uetr = _index_crm(crm_reader.records())
+    crm_index, observed, without_uetr, conflicts = _index_crm(crm_reader.records())
 
     projection = ShadowCrmProjection(
         rows=rows,
         crm_rows_observed=observed,
         crm_rows_without_uetr=without_uetr,
     )
+    for uetr in sorted(conflicts):
+        projection.drift.append(
+            CrmDriftItem(
+                uetr=uetr,
+                kind=CRM_CONFLICTING_UETR,
+                detail=f"conflicting rows share a UETR in {LIVE_CRM_TABLE}; no row selected",
+            )
+        )
 
     projected_uetrs = {row.uetr for row in rows}
 
     for row in rows:
+        if row.uetr in conflicts:
+            continue
         crm = crm_index.get(row.uetr)
         if crm is None:
             projection.drift.append(

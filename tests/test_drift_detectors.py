@@ -26,6 +26,7 @@ Run::
 
 from __future__ import annotations
 
+import json
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -369,6 +370,18 @@ def test_baseline_exists(name):
     )
 
 
+def test_architecture_ci_reference_does_not_match_another_component(tmp_path):
+    write(tmp_path, "Block07.Module/Block07.Module.csproj", "<Project />")
+    write(tmp_path, "Block07.Module/Dockerfile", "FROM scratch\n")
+    write(tmp_path, ".github/workflows/build.yml",
+          "steps:\n  - run: dotnet build GenesisBlock07.Module/GenesisBlock07.Module.csproj\n")
+    found = rules(architecture_drift.scan(tmp_path), "COMPONENT_LOST_CI_REFERENCE")
+    assert [finding.path for finding in found] == ["Block07.Module"]
+    write(tmp_path, ".github/workflows/build.yml",
+          "steps:\n  - run: dotnet build Block07.Module/Block07.Module.csproj\n")
+    assert not rules(architecture_drift.scan(tmp_path), "COMPONENT_LOST_CI_REFERENCE")
+
+
 @pytest.mark.parametrize("name", sorted(DETECTORS))
 def test_no_new_findings(name):
     report = repo_report(name)
@@ -391,6 +404,15 @@ def test_baseline_has_no_stale_entries(name):
         f"{len(stale)} {name} baseline entr(ies) no longer match anything. "
         "Remove them — the ratchet only holds if it shrinks:\n"
         + "\n".join(f"  {k}" for k in stale)
+    )
+
+
+@pytest.mark.parametrize("name", sorted(DETECTORS))
+def test_repository_scan_is_complete(name):
+    report = repo_report(name)
+    assert report.scan_complete, (
+        f"{name} scan incomplete; repair inputs, do not accept them in the baseline:\n"
+        + "\n".join(f"  {finding.key}: {finding.detail}" for finding in report.unparseable)
     )
 
 
@@ -453,3 +475,231 @@ def test_run_all_reports_drift_on_a_planted_positive(tmp_path, capsys):
     assert "MASKED_BUILD_STEP" in payload
     for required in ("correlationId", "timestamp", "severity", "source", "eventType"):
         assert f'"{required}"' in payload, f"evidence must carry {required}"
+
+
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "utf-16", "utf-32"])
+def test_scan_completeness_decodes_explicit_unicode_bom(tmp_path, encoding):
+    path = tmp_path / "source.json"
+    source = '{"amount": 12.5}'
+    path.write_bytes(source.encode(encoding))
+    report = common.DriftReport("probe", str(tmp_path))
+    assert common.read_text(path, report, path.name) == source
+    assert report.scan_complete
+
+
+@pytest.mark.parametrize("text,valid", [
+    ('{"bic":"TESTZAJJ"}\n{"bic":"TESTGB22"}\n', True),
+    ('{"bic":"TESTZAJJ"}\n{broken', False),
+    ('{"bic":"TESTZAJJ"}\nnull', False),
+    ('\n', False),
+])
+def test_scan_completeness_declared_ndjson_contract(tmp_path, text, valid):
+    path = tmp_path / "bic_directory_raw.json"
+    path.write_text(text, encoding="utf-8")
+    report = common.DriftReport("probe", str(tmp_path))
+    common.read_text(path, report, path.name)
+    assert report.scan_complete is valid
+
+
+def test_scan_completeness_other_json_rejects_multiple_documents(tmp_path):
+    path = tmp_path / "ordinary.json"
+    path.write_text('{}\n{}', encoding="utf-8")
+    report = common.DriftReport("probe", str(tmp_path))
+    common.read_text(path, report, path.name)
+    assert not report.scan_complete
+
+
+def test_scan_completeness_decoded_json_must_parse(tmp_path):
+    path = tmp_path / "source.json"
+    path.write_bytes("not a JSON document".encode("utf-16"))
+    report = common.DriftReport("probe", str(tmp_path))
+    assert common.read_text(path, report, path.name) == "not a JSON document"
+    assert not report.scan_complete
+    assert report.unparseable[0].detail == "invalid JSON syntax"
+
+
+@pytest.mark.parametrize("encoding", ["utf-16", "utf-32"])
+def test_scan_completeness_rejects_unsupported_python_bom(tmp_path, encoding):
+    path = tmp_path / "source.py"
+    path.write_bytes("pass\n".encode(encoding))
+    report = common.DriftReport("probe", str(tmp_path))
+    assert common.read_text(path, report, path.name) is None
+    assert not report.scan_complete
+
+
+@pytest.mark.parametrize("raw", [b"\xff\xfe\x00", b"\xff\xfe\x00\x00\x41", b"text\x00data"])
+def test_scan_completeness_rejects_malformed_unicode_and_binary(tmp_path, raw):
+    path = tmp_path / "source.json"
+    path.write_bytes(raw)
+    report = common.DriftReport("probe", str(tmp_path))
+    assert common.read_text(path, report, path.name) is None
+    assert not report.scan_complete
+
+
+def plant_scan_failure(tmp_path, monkeypatch, rel, failure):
+    path = write(tmp_path, rel, "# ordinary source\n")
+    if failure == "oversize":
+        with path.open("ab") as stream:
+            stream.truncate(common.MAX_INPUT_BYTES + 1)
+    else:
+        method = "stat" if failure == "stat" else "open"
+        original = getattr(Path, method)
+
+        def denied(candidate, *args, **kwargs):
+            if candidate == path:
+                raise PermissionError("planted denial; not reportable content")
+            return original(candidate, *args, **kwargs)
+
+        monkeypatch.setattr(Path, method, denied)
+    return path
+
+
+@pytest.mark.parametrize("name", sorted(DETECTORS))
+@pytest.mark.parametrize("failure", ["oversize", "stat", "read"])
+def test_scan_completeness_reports_planted_input_failure(tmp_path, monkeypatch, name, failure):
+    rel = "services/probe/Chart.yaml"
+    plant_scan_failure(tmp_path, monkeypatch, rel, failure)
+    report = DETECTORS[name](tmp_path)
+    expected_key = f"UNPARSEABLE|{rel}|#0"
+    assert not report.scan_complete
+    assert report.keys == {expected_key}
+    assert len(report.unparseable) == 1
+    assert "planted denial" not in report.unparseable[0].detail
+    assert ("oversize" if failure == "oversize" else "PermissionError") in report.unparseable[0].detail
+    assert DETECTORS[name](tmp_path).keys == report.keys
+    payload = common.evidence(report, [], [], baseline_present=True, correlation_id="probe")
+    assert payload["scanComplete"] is False
+    assert payload["severity"] == "HIGH"
+
+
+@pytest.mark.parametrize("name", sorted(DETECTORS))
+@pytest.mark.parametrize("failure", ["oversize", "stat", "read"])
+def test_scan_completeness_respects_legitimate_exclusions(tmp_path, monkeypatch, name, failure):
+    for rel in ("node_modules/pkg/Chart.yaml", ".tmp/generated/Chart.yaml",
+                "Scripts/drift/Chart.yaml", "tests/drift/Chart.yaml",
+                "tests/test_drift_detectors.py", "services/probe/ignored.bin"):
+        plant_scan_failure(tmp_path, monkeypatch, rel, failure)
+    report = DETECTORS[name](tmp_path)
+    assert report.scan_complete, report.findings
+    assert not report.findings
+
+
+@pytest.mark.parametrize("failure", ["oversize", "stat", "read"])
+def test_scan_completeness_respects_architecture_non_owning_yaml(tmp_path, monkeypatch, failure):
+    plant_scan_failure(tmp_path, monkeypatch, "docs/example.yaml", failure)
+    report = architecture_drift.scan(tmp_path)
+    assert report.scan_complete, report.findings
+    assert not report.findings
+
+
+@pytest.mark.parametrize("rel", ["services/probe/Dockerfile", ".github/workflows/ci.json",
+                                 ".azuredevops/build.json", "azure-pipelines.yml"])
+@pytest.mark.parametrize("failure", ["oversize", "stat", "read"])
+def test_scan_completeness_architecture_auxiliary_inputs(tmp_path, monkeypatch, rel, failure):
+    plant_scan_failure(tmp_path, monkeypatch, rel, failure)
+    report = architecture_drift.scan(tmp_path)
+    assert not report.scan_complete
+    assert report.keys == {f"UNPARSEABLE|{rel}|#0"}
+    assert len(report.unparseable) == 1
+
+
+@pytest.mark.parametrize("name", sorted(DETECTORS))
+def test_scan_completeness_reports_unreadable_directory(tmp_path, monkeypatch, name):
+    blocked = write(tmp_path, "services/blocked/Chart.yaml", "name: blocked\n").parent
+    original = common.os.scandir
+
+    def denied(path):
+        if Path(path) == blocked:
+            raise PermissionError(13, "planted denial", str(path))
+        return original(path)
+
+    monkeypatch.setattr(common.os, "scandir", denied)
+    report = DETECTORS[name](tmp_path)
+    assert not report.scan_complete
+    assert report.keys == {"UNPARSEABLE|services/blocked|#0"}
+    assert len(report.unparseable) == 1
+
+
+@pytest.mark.parametrize("name", sorted(DETECTORS))
+def test_scan_completeness_does_not_enter_pruned_directories(tmp_path, monkeypatch, name):
+    excluded = {
+        write(tmp_path, rel, "name: excluded\n").parent
+        for rel in ("node_modules/Chart.yaml", ".tmp/Chart.yaml",
+                    "Scripts/drift/Chart.yaml", "tests/drift/Chart.yaml")
+    }
+    original = common.os.scandir
+
+    def guarded(path):
+        if Path(path) in excluded:
+            pytest.fail("excluded directories must not be traversed")
+        return original(path)
+
+    monkeypatch.setattr(common.os, "scandir", guarded)
+    report = DETECTORS[name](tmp_path)
+    assert report.scan_complete, report.findings
+    assert not report.findings
+
+
+@pytest.mark.parametrize("name", sorted(DETECTORS))
+def test_scan_completeness_missing_root_is_not_clean(tmp_path, name):
+    report = DETECTORS[name](tmp_path / "missing")
+    assert not report.scan_complete
+    assert report.keys == {"UNPARSEABLE|.|#0"}
+
+
+def test_scan_completeness_read_limit_and_growth(tmp_path, monkeypatch):
+    path = write(tmp_path, "source.py", "pass\n")
+    report = common.DriftReport("probe", str(tmp_path))
+    assert common.read_text(path, report, "source.py", max_bytes=5) == "pass\n"
+    assert report.scan_complete
+    original_stat = path.stat()
+    path.write_bytes(b"pass\n# grew")
+    monkeypatch.setattr(Path, "stat", lambda *args, **kwargs: original_stat)
+    assert common.read_text(path, report, "source.py", max_bytes=5) is None
+    assert report.keys == {"UNPARSEABLE|source.py|#0"}
+    assert not report.scan_complete
+
+
+@pytest.mark.parametrize("entrypoint", ["single", "all", "update"])
+def test_scan_completeness_cannot_be_baselined_clean(tmp_path, monkeypatch, capsys, entrypoint):
+    plant_scan_failure(tmp_path, monkeypatch, "services/probe/Chart.yaml", "oversize")
+    accepted = {"UNPARSEABLE|services/probe/Chart.yaml|#0", "RULE|unmeasured.py|#0"}
+    report = operations_drift.scan(tmp_path)
+    assert common.ratchet(report, accepted) == ([], [])
+    monkeypatch.setattr(common, "read_baseline", lambda detector: accepted)
+    monkeypatch.setattr(run_all, "read_baseline", lambda detector: accepted)
+
+    def forbidden_write(*args, **kwargs):
+        pytest.fail("an incomplete scan must never rewrite a baseline")
+
+    monkeypatch.setattr(common, "write_baseline", forbidden_write)
+    output = tmp_path / "evidence.json"
+    args = ["--root", str(tmp_path), "--json", str(output)]
+    if entrypoint == "all":
+        code = run_all.main(args + ["--only", "operations"])
+    else:
+        if entrypoint == "update":
+            args.append("--update-baseline")
+        code = common.run_cli("operations", operations_drift.scan, args)
+    assert code == common.EXIT_DRIFT
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    assert payload["scanComplete"] is False
+    assert payload["severity"] == "HIGH"
+    section = payload["detectors"]["operations"] if entrypoint == "all" else payload
+    assert section["scanComplete"] is False
+    assert section["new"] == section["stale"] == []
+    captured = capsys.readouterr()
+    assert "incomplete" in (captured.out + captured.err).lower()
+
+
+@pytest.mark.parametrize("entrypoint", ["single", "all"])
+def test_scan_completeness_clean_control(tmp_path, monkeypatch, entrypoint):
+    write(tmp_path, "scripts/build.sh", "dotnet build All.sln\n")
+    monkeypatch.setattr(common, "read_baseline", lambda detector: set())
+    monkeypatch.setattr(run_all, "read_baseline", lambda detector: set())
+    args = ["--root", str(tmp_path)]
+    if entrypoint == "all":
+        code = run_all.main(args + ["--only", "operations"])
+    else:
+        code = common.run_cli("operations", operations_drift.scan, args)
+    assert code == common.EXIT_CLEAN

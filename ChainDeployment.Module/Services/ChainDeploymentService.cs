@@ -39,9 +39,23 @@ public class ChainDeploymentService : IChainDeploymentService, IDisposable
         var payload = new { operation = "deploy_chain_node", operation_id = opId, chain = request.Chain, node_type = request.NodeType, region = request.Region, config = request.Config, lick_signature = request.LickSignature };
         var response = await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Post, $"{_koreChainEndpoint}/chains/deploy", payload), ct);
         response.EnsureSuccessStatusCode();
-        var persistPayload = new { entity_type = "chain_node", entity_id = $"{request.Chain}-{request.Region}", data = new { chain = request.Chain, node_type = request.NodeType, region = request.Region, status = "Active", endpoint = $"https://{request.Chain}.nodes.korenet.cloud", deployed_at = DateTime.UtcNow.ToString("O") } };
+        var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
+        var endpoint = NullIfBlank(result?.GetValueOrDefault("endpoint")?.ToString());
+        var reportedStatus = NullIfBlank(result?.GetValueOrDefault("status")?.ToString());
+
+        // Fail closed: without an endpoint from KoreChain there is no evidence a node was
+        // provisioned, and a constructed hostname would be an unverified assertion.
+        if (endpoint is null)
+        {
+            const string reason = "FAIL-CLOSED: KoreChain returned no endpoint for the chain-node deployment, so provisioning cannot be confirmed. No node endpoint or Active status is reported.";
+            await _auditTrail.LogAsync("Chain.Node.DeployRejected", new { opId, request.Chain, request.NodeType, request.Region, reason, evidence_basis = "KoreChain chains/deploy response contained no endpoint" });
+            _logger.LogError("Chain node deployment rejected for {OperationId}: {Reason}", opId, reason);
+            return new ChainDeployResult(false, opId, "DeployUnconfirmed", request.Chain, DateTime.UtcNow, reason);
+        }
+
+        var persistPayload = new { entity_type = "chain_node", entity_id = $"{request.Chain}-{request.Region}", data = new { chain = request.Chain, node_type = request.NodeType, region = request.Region, status = reportedStatus ?? "Unknown", endpoint, deployed_at = DateTime.UtcNow.ToString("O"), evidence_basis = "endpoint and status exactly as returned by KoreChain chains/deploy" } };
         await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Post, $"{_fabricApiEndpoint}/entities", persistPayload), ct);
-        await _auditTrail.LogAsync("Chain.Node.Deployed", new { opId, request.Chain, request.NodeType, request.Region });
+        await _auditTrail.LogAsync("Chain.Node.Deployed", new { opId, request.Chain, request.NodeType, request.Region, endpoint, reportedStatus });
         return new ChainDeployResult(true, opId, "Deployed", request.Chain, DateTime.UtcNow, null);
     }
 
@@ -52,17 +66,26 @@ public class ChainDeploymentService : IChainDeploymentService, IDisposable
         var tasks = SupportedChains.Select(async chain => {
             var req = new ChainNodeDeployRequest(chain, "FullNode", "global", null, lickSignature);
             var result = await DeployChainNodeAsync(req, ct);
-            if (result.Success) chainNodes[chain] = $"https://{chain}.nodes.korenet.cloud";
+            if (result.Success) chainNodes[chain] = result.Status;
         });
         await Task.WhenAll(tasks);
-        await _auditTrail.LogAsync("Chain.AllNodes.Deployed", new { batchId, chainCount = SupportedChains.Length });
-        return new ChainDeployResult(true, batchId, "AllDeployed", null, DateTime.UtcNow, null, new Dictionary<string, string>(chainNodes));
+        await _auditTrail.LogAsync("Chain.AllNodes.Deployed", new { batchId, attempted = SupportedChains.Length, confirmed = chainNodes.Count, evidence_basis = "confirmed counts only chains for which KoreChain returned a node endpoint" });
+        var allConfirmed = chainNodes.Count == SupportedChains.Length;
+        return new ChainDeployResult(allConfirmed, batchId, allConfirmed ? "AllDeployed" : "PartiallyDeployed", null, DateTime.UtcNow,
+            allConfirmed ? null : $"{chainNodes.Count} of {SupportedChains.Length} chain-node deployments were confirmed.",
+            new Dictionary<string, string>(chainNodes));
     }
 
     public async Task<ChainDeployResult> ConfigureChainAsync(string chain, Dictionary<string, object> config, string lickSignature, CancellationToken ct = default)
     {
         var payload = new { operation = "configure_chain", chain, config, lick_signature = lickSignature };
-        await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Post, $"{_koreChainEndpoint}/chains/{chain}/configure", payload), ct);
+        var response = await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Post, $"{_koreChainEndpoint}/chains/{chain}/configure", payload), ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            var reason = $"FAIL-CLOSED: KoreChain rejected the configure request (HTTP {(int)response.StatusCode}). Chain configuration is unchanged and unconfirmed.";
+            await _auditTrail.LogAsync("Chain.ConfigureRejected", new { chain, statusCode = (int)response.StatusCode, evidence_basis = "non-success HTTP status from KoreChain chains/configure" });
+            return new ChainDeployResult(false, chain, "ConfigureUnconfirmed", chain, DateTime.UtcNow, reason);
+        }
         return new ChainDeployResult(true, chain, "Configured", chain, DateTime.UtcNow, null);
     }
 
@@ -70,23 +93,53 @@ public class ChainDeploymentService : IChainDeploymentService, IDisposable
     {
         var response = await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Get, $"{_fabricApiEndpoint}/entities/chain_node/{chain}-global", null), ct);
         if (!response.IsSuccessStatusCode) return null;
-        return new ChainNodeInfo(chain, "FullNode", "global", "Active", $"https://{chain}.nodes.korenet.cloud", 0, DateTime.UtcNow);
+        var d = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
+        if (d == null) return null;
+        var endpoint = NullIfBlank(d.GetValueOrDefault("endpoint")?.ToString());
+        var latestBlock = long.TryParse(d.GetValueOrDefault("latest_block")?.ToString(), out var lb) ? lb : 0L;
+        return new ChainNodeInfo(
+            chain,
+            NullIfBlank(d.GetValueOrDefault("node_type")?.ToString()) ?? "Unknown",
+            NullIfBlank(d.GetValueOrDefault("region")?.ToString()) ?? "Unknown",
+            NullIfBlank(d.GetValueOrDefault("status")?.ToString()) ?? "Unknown",
+            endpoint ?? string.Empty,
+            latestBlock,
+            DateTime.UtcNow);
     }
 
     public async Task<List<ChainNodeInfo>> GetAllChainNodesAsync(CancellationToken ct = default)
     {
         var response = await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Get, $"{_fabricApiEndpoint}/entities/chain_node?limit=100", null), ct);
         response.EnsureSuccessStatusCode();
-        return SupportedChains.Select(c => new ChainNodeInfo(c, "FullNode", "global", "Active", $"https://{c}.nodes.korenet.cloud", 0, DateTime.UtcNow)).ToList();
+        // Only nodes recorded in the entity store are returned. The supported-chain list is a
+        // declaration of intent and must never be rendered as a set of live Active nodes.
+        var records = await response.Content.ReadFromJsonAsync<List<Dictionary<string, object>>>(cancellationToken: ct) ?? new();
+        return records.Select(d => new ChainNodeInfo(
+            NullIfBlank(d.GetValueOrDefault("chain")?.ToString()) ?? "Unknown",
+            NullIfBlank(d.GetValueOrDefault("node_type")?.ToString()) ?? "Unknown",
+            NullIfBlank(d.GetValueOrDefault("region")?.ToString()) ?? "Unknown",
+            NullIfBlank(d.GetValueOrDefault("status")?.ToString()) ?? "Unknown",
+            NullIfBlank(d.GetValueOrDefault("endpoint")?.ToString()) ?? string.Empty,
+            long.TryParse(d.GetValueOrDefault("latest_block")?.ToString(), out var lb) ? lb : 0L,
+            DateTime.UtcNow)).ToList();
     }
 
     public async Task<ChainDeployResult> SyncChainAsync(string chain, string lickSignature, CancellationToken ct = default)
     {
-        await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Post, $"{_koreChainEndpoint}/chains/{chain}/sync", new { chain, lick_signature = lickSignature }), ct);
+        var response = await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Post, $"{_koreChainEndpoint}/chains/{chain}/sync", new { chain, lick_signature = lickSignature }), ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            var reason = $"FAIL-CLOSED: KoreChain rejected the sync request (HTTP {(int)response.StatusCode}). Chain sync is unconfirmed.";
+            await _auditTrail.LogAsync("Chain.SyncRejected", new { chain, statusCode = (int)response.StatusCode, evidence_basis = "non-success HTTP status from KoreChain chains/sync" });
+            return new ChainDeployResult(false, chain, "SyncUnconfirmed", chain, DateTime.UtcNow, reason);
+        }
         return new ChainDeployResult(true, chain, "Synced", chain, DateTime.UtcNow, null);
     }
 
+    // Health reflects process liveness only; no chain or downstream dependency is probed.
     public Task<bool> GetHealthAsync() => Task.FromResult(true);
+
+    private static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
 
     private string GenerateKoreId(string prefix) => $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{GenerateSecureHex(8)}";
     private static string GenerateSecureHex(int len) { var b = new byte[len / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..len].ToLowerInvariant(); }

@@ -34,14 +34,18 @@ EXIT_FAIL = 2
 def build_corpus_claim(manifest: dict, *, claim_id: str) -> dict:
     """A ready-to-submit corpus-hash claim envelope for this manifest."""
 
+    if manifest["missingReferences"] or manifest["fileCount"] == 0:
+        raise ValueError("Cannot claim verification of an incomplete or empty corpus")
+
     return {
         "schema": CLAIM_SCHEMA,
         "claimId": claim_id,
         "category": "governance",
         "provenance": "verified",
         "statement": (
-            f"Loaded governance corpus {manifest['corpusSha256']} "
-            f"({manifest['fileCount']} files, depth {manifest['depth']})."
+            f"Governance corpus digest {manifest['corpusSha256']} "
+            f"({manifest['fileCount']} files, depth {manifest['depth']}). "
+            "Unsigned content hash; not a signature or proof of agent loading or compliance."
         ),
         "evidence": {
             "verifierId": "governance_corpus_hash",
@@ -78,6 +82,7 @@ def main(argv: list[str] | None = None) -> int:
         manifest = build_corpus_manifest(
             Path(args.repo_root), tuple(args.roots or DEFAULT_ROOTS), depth=args.depth
         )
+        claim = build_corpus_claim(manifest, claim_id=args.claim_id) if args.emit_claim else None
     except Exception as exc:  # noqa: BLE001 - fail closed
         print(json.dumps({"error": str(exc), "ok": False}), file=sys.stderr)
         return EXIT_FAIL
@@ -87,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
             json.dump(manifest, handle, indent=2, sort_keys=True)
 
     if args.emit_claim:
-        print(json.dumps(build_corpus_claim(manifest, claim_id=args.claim_id), indent=2))
+        print(json.dumps(claim, indent=2))
         return EXIT_OK
 
     print(f"corpusSha256 : {manifest['corpusSha256']}")
@@ -99,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"missingRefs  : {len(manifest['missingReferences'])}")
         for reference in manifest["missingReferences"]:
             print(f"  - {reference}")
-    return EXIT_OK
+    return EXIT_FAIL if manifest["missingReferences"] or manifest["fileCount"] == 0 else EXIT_OK
 
 
 if __name__ == "__main__":

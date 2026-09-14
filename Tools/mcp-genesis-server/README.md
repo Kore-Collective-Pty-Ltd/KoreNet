@@ -73,3 +73,39 @@ MCP_HTTP_ENABLED=true node dist/index.js
 This is enhancement **#3 Genesis MCP** and the Genesis Block 07 framework
 (#91–#99). It pins the Memory MCP's immutable audit anchors to canonical truth,
 and the Dream/Training MCP verifies chain integrity before replay.
+
+## HTTP response diagnostics
+
+HTTP mode uses a request-scoped, stateless MCP transport with finite JSON
+responses. Any replica can handle any POST without an affinity cookie or
+`Mcp-Session-Id`. GET and DELETE return 405 with `Allow: POST`; there is no
+long-lived event stream or session to resume. Existing clients should reconnect
+after rollout. Stdio mode, tool contracts, database transactions and ingress
+security configuration are unchanged. Stateless transport does not add write
+idempotency or make retrying an interrupted write safe.
+
+`npm run test:transport` builds the server and tests it with the real MCP SDK
+over loopback HTTP without database or Azure credentials. It alternates every
+SDK request between two real server processes without cookies or session IDs,
+checking discovery, correlated errors, finite JSON responses, stale session
+header handling, correlation sanitization and an interrupted real POST response.
+
+HTTP responses include `X-Correlation-Id`. A valid tool-argument correlation ID
+takes precedence over the request header; otherwise a new UUID is generated.
+`MCP_HTTP_RESPONSE_FINISHED` records server-side completion, not client receipt.
+`MCP_HTTP_RESPONSE_INTERRUPTED` reports unfinished non-GET responses through the
+existing infrastructure error route. The shared lifecycle observer also supports
+LOW `MCP_HTTP_EVENT_STREAM_CLOSED` diagnostics, but stateless HTTP mode does not
+open GET streams. Request bodies, credentials
+and session identifiers are not included in these diagnostic records.
+
+Reconcile an interrupted write before retrying: a lost response does not mean
+the operation failed. This repair does not change ingress affinity, TLS,
+authentication, database selection or financial state. A remote SDK comparison
+reproduced HTTP 404 `Session not found` without cookie preservation, while the
+same read-only flow succeeded when `KORENET_AFFINITY` was retained. The new
+transport removes dependence on that cookie. This does not establish that every
+past interruption had the same cause; live verification after rollout is still
+required. The existing
+brain-layer build workflow runs these tests for the Genesis matrix entry before
+Azure login and image publication.

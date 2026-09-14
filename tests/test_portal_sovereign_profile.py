@@ -1,11 +1,15 @@
-"""Offline compatibility tests for profile and application version metadata."""
+"""Offline tests for profile provenance and application version metadata."""
+
+from copy import deepcopy
 
 import pytest
 
 from services.shared.portal_sovereign_profile import (
     PORTAL_VERSION_OMEGA,
+    build_instrument_sovereign_envelope,
     build_sovereign_ui_config,
     merge_health_payload,
+    render_ncd_tier_badges_html,
     render_sovereign_banner_html,
 )
 
@@ -76,3 +80,112 @@ def test_banner_escapes_caller_release():
     banner = render_sovereign_banner_html(profile)
     assert '<release&"candidate">' not in banner
     assert "Application v&lt;release&amp;&quot;candidate&quot;&gt;" in banner
+
+
+@pytest.mark.parametrize("audit_setting", [None, "true", "false"])
+def test_profile_configuration_is_not_external_evidence(monkeypatch, audit_setting):
+    monkeypatch.delenv("QUANTUM_GLOBAL_AUDIT", raising=False)
+    monkeypatch.delenv("QUANTUM_GLOBAL_AUDIT_ENABLED", raising=False)
+    if audit_setting is not None:
+        monkeypatch.setenv("QUANTUM_GLOBAL_AUDIT", audit_setting)
+    profile = build_sovereign_ui_config("crm")
+    envelope = build_instrument_sovereign_envelope()
+    for result in (profile, envelope):
+        assert result["externally_verified"] is False
+        assert result["evidence_scope"] == "CONFIGURED_PROFILE_ONLY"
+        assert result["frameworks_scope"] == "INTERNAL_CATALOGUE_NOT_CERTIFICATION"
+        assert result["onekore_network"] == "UNVERIFIED"
+        assert result["omniversal_ledger"] == "UNVERIFIED"
+    assert envelope["sovereign_certified"] is False
+    assert envelope["quantum_global_audit_status"] == "UNVERIFIED"
+    assert envelope["universal_registry"] == "UNVERIFIED"
+    assert envelope["unverified_claims"] == {"instrument": {}, "omega": {}}
+
+
+@pytest.mark.parametrize("certified", [True, "CERTIFIED", "true", False])
+def test_instrument_claims_are_preserved_without_attestation(certified):
+    instrument = {
+        "sovereign_cert_id": "self-issued-id",
+        "sovereign_cert_hash": "self-computed-digest",
+        "sovereign_certified": certified,
+        "omega777_id": "internal-id",
+        "omega_infinity_ref": "internal-ref",
+        "quantum_global_apex": "CERTIFIED",
+        "sovereign_signature": "unverified-signature",
+        "certified_at": "2026-09-13T00:00:00Z",
+        "verification_url": "https://example.invalid/verification",
+    }
+    original = deepcopy(instrument)
+    envelope = build_instrument_sovereign_envelope(instrument)
+    assert instrument == original
+    assert envelope["unverified_claims"]["instrument"] == original
+    assert envelope["sovereign_certified"] is False
+    assert envelope["externally_verified"] is False
+    assert envelope["quantum_global_audit_status"] == "UNVERIFIED"
+    for key in instrument.keys() - {"sovereign_certified"}:
+        assert key not in envelope
+
+
+def test_omega_claims_cannot_promote_or_override_profile_evidence():
+    omega = {
+        "externally_verified": True,
+        "sovereign_certified": True,
+        "quantum_global_audit_status": "CERTIFIED",
+        "onekore_network": "ACTIVE",
+        "omniversal_ledger": "SYNCHRONIZED",
+        "universal_registry": "REGISTERED",
+        "status": "CERTIFIED",
+        "ready": True,
+        "issuing_authority": "self-asserted-authority",
+        "verification_url": "https://example.invalid/verification",
+        "frameworks": ["self-asserted-certification"],
+        "evidence_scope": "EXTERNALLY_VERIFIED",
+        "frameworks_scope": "EXTERNAL_CERTIFICATION",
+        "unverified_claims": {"externally_verified": True},
+        "custom_metadata": {"source": "caller"},
+    }
+    original = deepcopy(omega)
+    baseline = build_instrument_sovereign_envelope()
+    envelope = build_instrument_sovereign_envelope(omega=omega)
+    assert omega == original
+    assert envelope["unverified_claims"]["omega"] == original
+    for key in baseline.keys() - {"unverified_claims"}:
+        assert envelope[key] == baseline[key]
+    assert envelope.keys() == baseline.keys()
+
+
+def test_health_merge_preserves_human_application_status_without_attesting_profile():
+    base = {"status": "ready", "authenticated": True, "actions": ["view", "approve"]}
+    original = deepcopy(base)
+    result = merge_health_payload(base, "crm")
+    assert result is base
+    for key, value in original.items():
+        assert result[key] == value
+    assert result["sovereign_profile"]["externally_verified"] is False
+    assert result["sovereign_profile"]["evidence_scope"] == "CONFIGURED_PROFILE_ONLY"
+    assert result.keys() == original.keys() | {"sovereign_profile"}
+
+
+def test_profile_renderers_label_configuration_without_federation_claim():
+    profile = build_sovereign_ui_config("ncd")
+    banner = render_sovereign_banner_html(profile)
+    badges = render_ncd_tier_badges_html(profile)
+    assert "Configured profile:" in banner
+    assert "Configured profile:" in badges
+    assert "CRM-NCD federated" not in banner
+    assert "CRM-NCD federation: unverified" in banner
+
+
+def test_profile_renderers_escape_configured_labels():
+    profile = {
+        "tier_label": "<b>CERTIFIED</b>",
+        "apex_grade": "<b>VERIFIED</b>",
+        "orchestration_level": "<b>READY</b>",
+    }
+    banner = render_sovereign_banner_html(profile)
+    badges = render_ncd_tier_badges_html(profile)
+    for label in profile.values():
+        assert label not in banner
+    assert profile["tier_label"] not in badges
+    assert "Configured profile: &lt;b&gt;CERTIFIED&lt;/b&gt;" in banner
+    assert "Configured profile: &lt;b&gt;CERTIFIED&lt;/b&gt;" in badges

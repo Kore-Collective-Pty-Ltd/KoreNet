@@ -106,3 +106,76 @@ def test_every_discovered_project_is_classified(report):
         assert isinstance(entry["hasTests"], bool)
         assert isinstance(entry["referenced"], bool)
         assert entry["testCount"] >= 0
+
+
+def test_validator_baseline_is_not_an_execution_reference(validator):
+    assert validator._build_reference_index(
+        [
+            "Scripts/validate_test_projects.py",
+            "tests/test_validate_test_projects.py",
+        ]
+    ) == ""
+
+
+@pytest.mark.parametrize("output_dir", ["bin", "obj"])
+def test_default_compile_ignores_build_output_tests(validator, tmp_path, output_dir):
+    project = tmp_path / "Empty.Tests.csproj"
+    text = "<Project Sdk='Microsoft.NET.Sdk'><PropertyGroup><IsTestProject>true</IsTestProject></PropertyGroup></Project>"
+    project.write_text(text, encoding="utf-8")
+    generated = tmp_path / output_dir / "Debug" / "net10.0" / "GeneratedTests.cs"
+    generated.parent.mkdir(parents=True)
+    generated.write_text("[Fact]\npublic void GeneratedTest() {}", encoding="utf-8")
+
+    sources = validator._compiled_sources(project, text)
+
+    assert sources == []
+    assert validator._count_tests(sources) == (0, 0)
+
+
+@pytest.mark.parametrize("source_dir", ["Tests", "Tests/bin", "Tests/obj"])
+def test_default_compile_keeps_non_output_sources(validator, tmp_path, source_dir):
+    project = tmp_path / "Real.Tests.csproj"
+    source = tmp_path / source_dir / "RealTests.cs"
+    source.parent.mkdir(parents=True)
+    source.write_text("[Fact]\npublic void RealTest() {}", encoding="utf-8")
+
+    sources = validator._compiled_sources(project, "<Project />")
+
+    assert sources == [source.resolve()]
+    assert validator._count_tests(sources) == (1, 1)
+
+
+@pytest.mark.parametrize("default_compile", ["true", "false"])
+def test_explicit_compile_keeps_output_and_linked_tests(
+    validator, tmp_path, default_compile
+):
+    project_dir = tmp_path / "Project"
+    generated = project_dir / "obj" / "ExplicitTests.cs"
+    generated.parent.mkdir(parents=True)
+    generated.write_text("[Theory]\npublic void ExplicitTest() {}", encoding="utf-8")
+    linked = tmp_path / "LinkedTests.cs"
+    linked.write_text("[Fact]\npublic void LinkedTest() {}", encoding="utf-8")
+    text = (
+        "<Project><PropertyGroup>"
+        f"<EnableDefaultCompileItems>{default_compile}</EnableDefaultCompileItems>"
+        "</PropertyGroup><ItemGroup>"
+        '<Compile Include="obj/ExplicitTests.cs" />'
+        '<Compile Include="../LinkedTests.cs" Link="LinkedTests.cs" />'
+        "</ItemGroup></Project>"
+    )
+
+    sources = validator._compiled_sources(project_dir / "Real.Tests.csproj", text)
+
+    assert set(sources) == {generated.resolve(), linked.resolve()}
+    assert validator._count_tests(sources) == (2, 2)
+
+
+def test_compile_remove_excludes_default_test_source(validator, tmp_path):
+    source = tmp_path / "RemovedTests.cs"
+    source.write_text("[Fact]\npublic void RemovedTest() {}", encoding="utf-8")
+    text = '<Project><ItemGroup><Compile Remove="RemovedTests.cs" /></ItemGroup></Project>'
+
+    sources = validator._compiled_sources(tmp_path / "Empty.Tests.csproj", text)
+
+    assert sources == []
+    assert validator._count_tests(sources) == (0, 0)

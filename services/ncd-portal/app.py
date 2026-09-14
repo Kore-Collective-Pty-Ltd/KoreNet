@@ -1021,11 +1021,29 @@ def _isin_is_unique(isin: str, *, exclude_ncd_id: str = "") -> bool:
     )
 
 
-def generate_isin(country_code="FR"):
+def generate_isin(country_code="FR", cusip=""):
     """Generate a valid, unique 12-character ISIN (ISO 6166)."""
     cc = (country_code or "FR")[:2].upper()
     if not cc.isalpha() or cc in {"SP", "XX", "ZZ"}:
         cc = "FR"
+    # ISO 6166 requires US/CA ISINs to carry the CUSIP as the NSIN; the registration
+    # guard enforces isin[2:11] == cusip, so a random NSIN would be rejected on save.
+    embedded = (cusip or "").strip().upper()
+    if cc in {"US", "CA"} and embedded:
+        if not validate_cusip_format(embedded):
+            raise ValueError(
+                f"Cannot build a {cc} ISIN from an invalid CUSIP '{embedded}'"
+            )
+        base = cc + embedded
+        candidate = base + _isin_check_digit(base)
+        if not validate_isin_format(candidate):
+            raise RuntimeError(f"Derived {cc} ISIN failed ISO 6166 validation")
+        if not _isin_is_unique(candidate):
+            raise RuntimeError(
+                f"{cc} ISIN {candidate} already exists; the CUSIP determines the ISIN, "
+                "so a new CUSIP must be issued rather than retried"
+            )
+        return candidate
     candidate = f"{cc}0000000000"
     for _attempt in range(200):
         nsin = "".join([str(uuid.uuid4().int % 10) for _ in range(9)])
@@ -1300,7 +1318,7 @@ def generate_ncd_pack(params):
             lambda: generate_cusip(swift_code[:6] if swift_code else "XXXXXX"),
         )
         if not cins and _cins_applicable(_country, isin):
-            cins = generate_cins_default(swift_code)
+            cins = generate_cins_default(swift_code, country_code=_country)
         _anna_meta = populate_anna_fields(
             {"isin": isin, "cusip": cusip, "cins": cins},
             portal_base_url=_PORTAL_BASE_URL,
@@ -1317,7 +1335,7 @@ def generate_ncd_pack(params):
                 swift_code[:6] if swift_code else "XXXXXX"
             ),
             generate_cins=lambda: (
-                generate_cins_default(swift_code)
+                generate_cins_default(swift_code, country_code=_country)
                 if _cins_applicable(_country, params.get("isin") or "")
                 else ""
             ),
@@ -1327,8 +1345,17 @@ def generate_ncd_pack(params):
         isin = _resolved["isin"]
         cusip = _resolved["cusip"]
         cins = _resolved.get("cins") or cins
+        # US/CA ISINs must carry the resolved CUSIP as their NSIN, and the CUSIP is only
+        # known after resolution, so a generated ISIN is rebuilt here rather than guessed.
+        if (
+            not params.get("isin")
+            and _country[:2].upper() in {"US", "CA"}
+            and cusip
+            and isin[2:11] != cusip
+        ):
+            isin = generate_isin(_country, cusip=cusip)
         if not cins and _cins_applicable(_country, isin):
-            cins = generate_cins_default(swift_code)
+            cins = generate_cins_default(swift_code, country_code=_country)
         _anna_meta = populate_anna_fields(
             {
                 "isin": isin,

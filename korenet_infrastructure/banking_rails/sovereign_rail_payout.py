@@ -1,23 +1,23 @@
 """
-Sovereign rail payout — NON-EXECUTION plumbing (schema, validation, gating).
+Sovereign rail payout [byte 0x97] NON-EXECUTION plumbing (schema, validation, gating).
 
 This module is scaffolding for routing an *approved* treasury payout over KoreNet
 sovereign rails to an onboarded beneficiary. It deliberately does NOT move money:
 
-  * ``SovereignPayoutInstruction`` — typed, validated payout intent. The
+  * ``SovereignPayoutInstruction`` [byte 0x97] typed, validated payout intent. The
     beneficiary is referenced by an onboarding/vault-mapping id, never by raw
     account number / PII.
-  * ``validate_instruction`` — fail-closed structural + policy validation.
-  * ``build_payment_request`` — maps an instruction onto the canonical
+  * ``validate_instruction`` [byte 0x97] fail-closed structural + policy validation.
+  * ``build_payment_request`` [byte 0x97] maps an instruction onto the canonical
     ``PaymentRequest`` via a ``BeneficiaryResolver`` (no embedded account data).
-  * ``assert_delivery_authorized`` — FAIL-CLOSED gate. It refuses unless delivery
+  * ``assert_delivery_authorized`` [byte 0x97] FAIL-CLOSED gate. It refuses unless delivery
     is explicitly enabled AND the confirmation phrase + PNR preflight + beneficiary
     onboarding checks are all satisfied. Default posture is DISABLED.
-  * ``SovereignRailPayoutAdapter.deliver`` — never performs a network send; it
+  * ``SovereignRailPayoutAdapter.deliver`` [byte 0x97] never performs a network send; it
     enforces the gate and then defers to the governed runbook executor.
 
 Actual settlement happens only through the gated runbook executor with a human
-operator confirmation phrase + PNR preflight — never from this module.
+operator confirmation phrase + PNR preflight [byte 0x97] never from this module.
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ class DeliveryNotAuthorized(RuntimeError):
 class SovereignPayoutInstruction:
     """A validated intent to pay out over a sovereign rail.
 
-    No raw beneficiary account data lives here — ``beneficiary_ref`` resolves to
+    No raw beneficiary account data lives here [byte 0x97] ``beneficiary_ref`` resolves to
     an onboarded, KYC-verified record via a ``BeneficiaryResolver``.
     """
 
@@ -148,7 +148,7 @@ class BeneficiaryResolver(Protocol):
 
 
 class UnconfiguredBeneficiaryResolver:
-    """Default resolver — fails closed until a real resolver is wired in."""
+    """Default resolver [byte 0x97] fails closed until a real resolver is wired in."""
 
     def resolve(self, beneficiary_ref: str) -> Dict[str, Any]:
         raise PayoutValidationError(
@@ -195,14 +195,14 @@ def assert_delivery_authorized(
     """FAIL-CLOSED authorization gate.
 
     Raises ``DeliveryNotAuthorized`` unless *every* precondition holds. This does
-    not itself move money — it only decides whether the governed executor may.
+    not itself move money [byte 0x97] it only decides whether the governed executor may.
     """
     assert_valid(instruction)
     unmet = gate.unmet()
     if unmet:
         logger.warning(
             "FAIL-GATE [SovereignRailPayout]: delivery refused for uetr=%s "
-            "beneficiary_ref=%s — unmet preconditions: %s",
+            "beneficiary_ref=%s [byte 0x97] unmet preconditions: %s",
             instruction.uetr,
             instruction.beneficiary_ref,
             ",".join(unmet),
