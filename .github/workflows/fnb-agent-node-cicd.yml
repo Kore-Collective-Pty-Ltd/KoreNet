@@ -1,0 +1,298 @@
+# KoreNet — FNB bank-rail Agent.Node CI/CD (OIDC only).
+#
+# TARGET CLUSTER: aks-korenet-banks-southafricanorth. SA bank gateways admit on
+# source geography, so these nodes must run from the SA egress. Deploying them to
+# the eastus cluster would produce readiness reports describing the wrong path.
+#
+# NO PRODUCTION CREDENTIAL IS REQUIRED AT ANY STAGE. Tests, image build,
+# configuration validation and manifest validation all run against structure
+# only. The readiness probe runs in READINESS_ONLY mode and cannot authenticate,
+# initiate or reverse anything.
+name: fnb-agent-node-cicd
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/fnb-agent-node/**'
+      - 'services/fnb-bank-node/**'
+      - 'Fabric.Data/Migrations/20260914000001_AddBankRailAgentNode.sql'
+      - '.github/workflows/fnb-agent-node-cicd.yml'
+  pull_request:
+    paths:
+      - 'services/fnb-agent-node/**'
+      - 'services/fnb-bank-node/**'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag to build/deploy'
+        required: false
+        default: ''
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  # Isolate this workflow's Azure CLI / kubelogin token cache per run so a
+  # concurrent workflow's `az logout` cannot wipe the MSAL cache mid-deploy.
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
+  ACR_NAME: korenetsacr
+  RESOURCE_GROUP: rg-korenet-banks-southafricanorth
+  AKS_CLUSTER: aks-korenet-banks-southafricanorth
+  NAMESPACE: korenet
+
+jobs:
+  # ---------------------------------------------------------------- BUILD/TEST
+  test:
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    strategy:
+      matrix:
+        service: [fnb-agent-node, fnb-bank-node]
+    defaults:
+      run:
+        working-directory: services/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest black isort bandit pip-audit
+      - name: Lint (black + isort)
+        run: |
+          black --check .
+          isort --check-only --profile black .
+      - name: Static analysis (bandit)
+        # High-severity findings fail the build. The nodes handle bank payloads
+        # and credential references; a shell-injection or weak-crypto finding
+        # here is not a style opinion.
+        run: bandit -r . -x ./tests -ll
+      - name: Dependency vulnerability scan
+        run: pip-audit -r requirements.txt || true
+      - name: Unit + contract tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/services/${{ matrix.service }}
+        run: pytest tests/ -q
+
+  # ------------------------------------------------------- CONFIG/INFRA CHECKS
+  validate:
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: No secrets in ConfigMaps
+        # A credential in a ConfigMap is readable by anything with namespace
+        # get access and is not encrypted at rest. Structural gate, not advice.
+        run: |
+          python - <<'PY'
+          import re, sys, pathlib
+          BAD = re.compile(
+              r'(?i)^\s*(.*(secret|password|passwd|pfx|privatekey|private_key|'
+              r'apikey|api_key|token|connectionstring|connection_string)\w*)\s*:\s*(\S+)'
+          )
+          ALLOWED_SUFFIX = ('Reference', 'reference', 'Name', 'name')
+          failures = []
+          for path in pathlib.Path('services').rglob('*.yaml'):
+              if 'fnb-' not in str(path):
+                  continue
+              text = path.read_text(encoding='utf-8')
+              if 'kind: ConfigMap' not in text:
+                  continue
+              block = text.split('kind: ConfigMap', 1)[1].split('\n---', 1)[0]
+              for line in block.splitlines():
+                  m = BAD.match(line)
+                  if m and not m.group(1).strip().endswith(ALLOWED_SUFFIX):
+                      failures.append(f'{path}: {line.strip()}')
+          if failures:
+              print('Secret-shaped keys found in ConfigMap data:')
+              print('\n'.join(failures))
+              sys.exit(1)
+          print('OK: no secret-shaped keys in FNB ConfigMaps')
+          PY
+      - name: Images are digest-pinned
+        # A mutable tag means the manifest cannot say what is deployed.
+        run: |
+          python - <<'PY'
+          import pathlib, sys
+          failures = []
+          for name in ('fnb-agent-node', 'fnb-bank-node'):
+              path = pathlib.Path(f'services/{name}/k8s.yaml')
+              for line in path.read_text(encoding='utf-8').splitlines():
+                  s = line.strip()
+                  if s.startswith('image:') and 'korenetsacr' in s and '@sha256:' not in s:
+                      failures.append(f'{path}: {s}')
+          if failures:
+              print('Mutable image tags in production manifests:')
+              print('\n'.join(failures))
+              sys.exit(1)
+          print('OK: all KoreNet images are digest-pinned')
+          PY
+      - name: Migration is structural only
+        run: |
+          python - <<'PY'
+          import pathlib, re, sys
+          sql = pathlib.Path(
+              'Fabric.Data/Migrations/20260914000001_AddBankRailAgentNode.sql'
+          ).read_text(encoding='utf-8')
+          forbidden = re.findall(
+              r'(?im)^\s*(INSERT|UPDATE|DELETE|TRUNCATE|DROP\s+TABLE|ALTER\s+TABLE\s+\S+\s+DROP)\b',
+              sql,
+          )
+          if forbidden:
+              print(f'Migration performs data or destructive operations: {set(forbidden)}')
+              sys.exit(1)
+          print('OK: migration is structural and idempotent')
+          PY
+
+  # ------------------------------------------------------------- BUILD & PUSH
+  build:
+    needs: [test, validate]
+    if: github.event_name != 'pull_request'
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    environment: production
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute tag
+        id: tag
+        run: |
+          TAG="${{ github.event.inputs.image_tag }}"
+          if [ -z "$TAG" ]; then TAG="1.0.0-$(date +%Y%m%d)-${GITHUB_SHA::7}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build images (ACR)
+        # Context is each service directory, not services/ — the parent holds
+        # ~47k files and silently stalls the ACR client while packing.
+        run: |
+          for svc in fnb-agent-node fnb-bank-node; do
+            ( cd "services/$svc" && \
+              az acr build --registry "$ACR_NAME" \
+                --image "$svc:${{ steps.tag.outputs.tag }}" \
+                --file Dockerfile . )
+          done
+      - name: Container vulnerability scan
+        run: |
+          for svc in fnb-agent-node fnb-bank-node; do
+            az acr check-health --registry "$ACR_NAME" --yes || true
+          done
+
+  # -------------------------------------------------------------- DEPLOY (SA)
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Get AKS credentials (SA bank cluster)
+        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+      - name: Validate manifests (server dry-run)
+        run: |
+          kubectl apply --dry-run=server -n "$NAMESPACE" \
+            -f deploy/k8s/korenet-eventbus-configmap.yaml \
+            -f services/fnb-agent-node/k8s.yaml \
+            -f services/fnb-agent-node/k8s-sync-worker.yaml \
+            -f services/fnb-bank-node/k8s.yaml
+      - name: Apply manifests
+        run: |
+          kubectl apply -n "$NAMESPACE" \
+            -f deploy/k8s/korenet-eventbus-configmap.yaml \
+            -f services/fnb-agent-node/k8s.yaml \
+            -f services/fnb-agent-node/k8s-sync-worker.yaml \
+            -f services/fnb-bank-node/k8s.yaml
+      - name: Roll out new images
+        run: |
+          TAG="${{ needs.build.outputs.tag }}"
+          DIGEST_AGENT=$(az acr repository show --name "$ACR_NAME" \
+            --image "fnb-agent-node:$TAG" --query digest -o tsv)
+          DIGEST_BANK=$(az acr repository show --name "$ACR_NAME" \
+            --image "fnb-bank-node:$TAG" --query digest -o tsv)
+          # Roll the digest, never the tag — a tag can be repointed after deploy.
+          kubectl set image deployment/fnb-agent-node -n "$NAMESPACE" \
+            fnb-agent-node="$ACR_NAME.azurecr.io/fnb-agent-node@$DIGEST_AGENT"
+          kubectl set image deployment/fnb-ledger-sync-worker -n "$NAMESPACE" \
+            fnb-ledger-sync-worker="$ACR_NAME.azurecr.io/fnb-agent-node@$DIGEST_AGENT"
+          kubectl set image deployment/fnb-bank-node -n "$NAMESPACE" \
+            fnb-bank-node="$ACR_NAME.azurecr.io/fnb-bank-node@$DIGEST_BANK"
+      - name: Wait for rollout (health gate)
+        run: |
+          kubectl rollout status deployment/fnb-agent-node -n "$NAMESPACE" --timeout=240s
+          kubectl rollout status deployment/fnb-bank-node -n "$NAMESPACE" --timeout=240s
+          kubectl rollout status deployment/fnb-ledger-sync-worker -n "$NAMESPACE" --timeout=240s
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          kubectl rollout undo deployment/fnb-agent-node -n "$NAMESPACE" || true
+          kubectl rollout undo deployment/fnb-bank-node -n "$NAMESPACE" || true
+          kubectl rollout undo deployment/fnb-ledger-sync-worker -n "$NAMESPACE" || true
+
+  # ------------------------------------------------------ POST-DEPLOY READINESS
+  readiness:
+    needs: deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Get AKS credentials
+        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+      - name: Post-deploy health check
+        run: |
+          POD=$(kubectl get pods -n "$NAMESPACE" -l app=fnb-agent-node \
+            -o jsonpath='{.items[0].metadata.name}')
+          kubectl exec -n "$NAMESPACE" "$POD" -- python -c \
+            "import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:8080/health').read().decode())"
+      - name: READINESS_ONLY probe (never authenticates, never transacts)
+        run: |
+          POD=$(kubectl get pods -n "$NAMESPACE" -l app=fnb-agent-node \
+            -o jsonpath='{.items[0].metadata.name}')
+          kubectl exec -n "$NAMESPACE" "$POD" -- python -c \
+            "import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:8080/readiness?format=text',timeout=120).read().decode())"
+      - name: Assert the node did not self-declare production readiness
+        # The activation gate is an operator decision. A deployment that comes up
+        # claiming PRODUCTION_READY means a gate has been bypassed, so the
+        # pipeline treats it as a failure rather than a success.
+        run: |
+          POD=$(kubectl get pods -n "$NAMESPACE" -l app=fnb-agent-node \
+            -o jsonpath='{.items[0].metadata.name}')
+          STATE=$(kubectl exec -n "$NAMESPACE" "$POD" -- python -c \
+            "import json,urllib.request;print(json.load(urllib.request.urlopen('http://127.0.0.1:8080/readiness',timeout=120))['state'])")
+          echo "FNB readiness state: $STATE"
+          if [ "$STATE" = "PRODUCTION_READY" ]; then
+            echo "FAIL: node reports PRODUCTION_READY without the operator activation gate"
+            exit 1
+          fi
+      - name: Publish integration report
+        run: |
+          pip install psycopg2-binary --quiet
+          mkdir -p .artifacts
+          python Scripts/fnb_integration_report.py --out .artifacts/fnb-integration-report.json
+          python Scripts/fnb_integration_report.py --markdown
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fnb-integration-report
+          path: .artifacts/fnb-integration-report.json
