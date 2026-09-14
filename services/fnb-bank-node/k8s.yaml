@@ -86,7 +86,7 @@ spec:
             sizeLimit: 16Mi
       containers:
         - name: fnb-bank-node
-          image: korenetsacr.azurecr.io/fnb-bank-node@sha256:4bcb0c44ee05a036137ec7eb314eccb76fc88df0bd88be6e5608c6956742c47d
+          image: korenetsacr.azurecr.io/fnb-bank-node@sha256:ce4d79b0fbc578fa992640f49e852a39ee2e12a03d371f957c4620ad84ce06b8
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
