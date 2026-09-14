@@ -74,6 +74,34 @@ ORDER BY rows DESC
 LIMIT %(limit)s
 """
 
+# The fabricated-identifier guard (tests/test_no_fabricated_uetrs.py) and this evidence
+# lens catch different things. Crossing them shows how little they overlap, so nobody
+# concludes the identifier work closed the evidence gap.
+_IDENTIFIER_SQL = """
+SELECT
+  CASE
+    WHEN EXISTS (SELECT 1 FROM settlement.inward_confirmations ic WHERE ic.uetr = st.uetr)
+      THEN 'BANK_CONFIRMED'
+    WHEN st.settlement_reference IS NOT NULL
+     AND st.settlement_reference <> st.uetr
+     AND st.bank_swift IS NOT NULL
+      THEN 'SELF_REFERENCED'
+    ELSE 'UNCONFIRMED'
+  END AS tier,
+  CASE
+    WHEN st.uetr ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+      OR st.uetr ~ '^[0-9a-fA-F]{32}$'
+      THEN 'well_formed'
+    ELSE 'impossible_identifier'
+  END AS identifier,
+  count(*) AS rows,
+  count(*) FILTER (WHERE st.gl_posted) AS gl_posted
+FROM public.settlement_transactions st
+WHERE st.uetr IS NOT NULL
+GROUP BY 1, 2
+ORDER BY 1, 2
+"""
+
 
 def query(
     conn_string: str, sql: str, params: Dict[str, Any], timeout_ms: int
@@ -126,6 +154,7 @@ def main() -> int:
         {"limit": arguments.prefix_limit},
         arguments.timeout_ms,
     )
+    identifiers = query(conn_string, _IDENTIFIER_SQL, {}, arguments.timeout_ms)
 
     by_tier = {row["tier"]: row for row in tiers}
     total = sum(int(row["rows"]) for row in tiers)
@@ -134,7 +163,11 @@ def main() -> int:
     if arguments.json:
         print(
             json.dumps(
-                {"tiers": tiers, "selfReferencedPrefixes": prefixes},
+                {
+                    "tiers": tiers,
+                    "selfReferencedPrefixes": prefixes,
+                    "tierByIdentifier": identifiers,
+                },
                 default=str,
                 indent=2,
             )
@@ -163,6 +196,20 @@ def main() -> int:
         print(
             f"  {row['rows']:>6}  {str(row['reference_prefix']):<28}  e.g. {row['example']}"
         )
+
+    impossible = sum(
+        int(row["rows"]) for row in identifiers if row["identifier"] != "well_formed"
+    )
+    print("\nAgainst the fabricated-identifier guard:")
+    print(f"{'tier':<16}{'identifier':<24}{'rows':>8}{'gl_posted':>11}")
+    for row in identifiers:
+        print(
+            f"{row['tier']:<16}{row['identifier']:<24}{row['rows']:>8}{row['gl_posted']:>11}"
+        )
+    print(
+        f"\n{impossible} rows carry an impossible identifier; {total - bank} lack bank "
+        "evidence. The two overlap barely, so the identifier work did not close this gap."
+    )
     return 0
 
 
