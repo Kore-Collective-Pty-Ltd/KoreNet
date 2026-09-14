@@ -464,7 +464,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: azure-client-secret
+        key: MicrosoftGraph__ClientSecret
         optional: true
   - name: MicrosoftGraph__OpsMailbox
     value: acbops@korenet.cloud
