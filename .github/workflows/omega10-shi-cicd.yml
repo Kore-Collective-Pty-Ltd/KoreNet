@@ -142,6 +142,10 @@ jobs:
               echo "::error::Missing or invalid rollback revision for $deployment"
               exit 1
             fi
+            if ! kubectl rollout status "deployment/$deployment" -n default --revision="$revision" --timeout=30s; then
+              echo "::error::Rollback baseline is not healthy for $deployment; image updates are blocked"
+              exit 1
+            fi
             printf '%s=%s\n' "$deployment" "$revision" >> "$GITHUB_OUTPUT"
           done
       - name: Roll out new images

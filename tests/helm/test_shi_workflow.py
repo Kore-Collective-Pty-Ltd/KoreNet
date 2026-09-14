@@ -129,7 +129,7 @@ def test_baseline_validation_prevents_updates_on_invalid_revision(revision):
         for step in _jobs()["deploy"]["steps"]
         if step.get("id") == "baseline"
     )
-    mock = 'kubectl() { printf "%s" "$TEST_REVISION"; }\n'
+    mock = 'kubectl() { if [[ "$1" == get ]]; then printf "%s" "$TEST_REVISION"; else return 0; fi; }\n'
     result = subprocess.run(
         [
             bash,
@@ -234,3 +234,65 @@ done < "$GITHUB_OUTPUT"
             check=False,
         )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("failed_target", ("", *TARGETS))
+@pytest.mark.parametrize("failure_reason", ("unhealthy", "revision changed"))
+def test_baseline_health_blocks_image_updates(failed_target, failure_reason):
+    bash = (
+        "C:/Program Files/Git/bin/bash.exe" if os.name == "nt" else shutil.which("bash")
+    )
+    assert bash and Path(bash).is_file()
+    baseline = next(
+        step["run"]
+        for step in _jobs()["deploy"]["steps"]
+        if step.get("id") == "baseline"
+    )
+    mock = r"""
+kubectl() {
+    case "$*" in
+        "get deployment omega10-self-healing "*) printf '11' ;;
+        "get deployment mcp-self-healing "*) printf '22' ;;
+        "rollout status deployment/omega10-self-healing -n default --revision=11 --timeout=30s"|"rollout status deployment/mcp-self-healing -n default --revision=22 --timeout=30s")
+            printf 'CHECK:%s\n' "$3"
+            if [[ "$3" == "deployment/$FAILED_TARGET" ]]; then
+                printf '%s\n' "$FAILURE_REASON" >&2
+                return 1
+            fi ;;
+        *) return 99 ;;
+    esac
+}
+"""
+    result = subprocess.run(
+        [
+            bash,
+            "--noprofile",
+            "--norc",
+            "-e",
+            "-o",
+            "pipefail",
+            "-c",
+            mock + baseline + '\nprintf "UPDATES_ALLOWED\\n"',
+        ],
+        env={
+            "PATH": "",
+            "FAILED_TARGET": failed_target,
+            "FAILURE_REASON": failure_reason,
+            "GITHUB_OUTPUT": "/dev/null",
+            **({"SYSTEMROOT": os.environ["SYSTEMROOT"]} if os.name == "nt" else {}),
+        },
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+    assert result.returncode == (1 if failed_target else 0), (
+        result.stdout + result.stderr
+    )
+    assert ("UPDATES_ALLOWED" in result.stdout) == (not failed_target)
+    if failed_target:
+        assert "::error::Rollback baseline is not healthy" in result.stdout
+        assert failure_reason in result.stderr
+    else:
+        for target in TARGETS:
+            assert f"CHECK:deployment/{target}" in result.stdout
