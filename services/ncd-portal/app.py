@@ -125,7 +125,11 @@ if os.name == "nt":
     )
 
 # ─────────────────────────── Authentication ─────────────────────────────────
-register_auth(app, service_name="NCD Portal - ncd.korenet.cloud")
+register_auth(
+    app,
+    service_name="NCD Portal - ncd.korenet.cloud",
+    observability_service="ncd-portal",
+)
 
 # UX enhancement layer (fail-safe)
 try:
