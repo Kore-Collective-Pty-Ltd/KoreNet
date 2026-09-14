@@ -45,11 +45,22 @@ from peer import (  # noqa: E402
     BankPeerConfig,
     InboundAuthError,
     PeerDescriptorIncomplete,
+    UnsafePeerUrlError,
     load_peer_config,
+    validate_http_url,
 )
 
 VERSION = "1.0.0"
 SERVICE = "fnb-bank-node"
+
+# Opener carrying ONLY the HTTP/HTTPS handlers. The default global opener also
+# honours file://, ftp:// and data://, so a URL reaching urlopen could be made to
+# read a local path. Restricting the handler set means an unexpected scheme fails
+# to open rather than succeeding against the wrong resource.
+_OPENER = urllib.request.build_opener(
+    urllib.request.HTTPHandler,
+    urllib.request.HTTPSHandler,
+)
 
 app = FastAPI(title="KoreNet FNB Bank-Facing Node", version=VERSION)
 _config: BankPeerConfig = load_peer_config()
@@ -171,7 +182,7 @@ def handshake_responder(
             },
             method="POST",
         )
-        with urllib.request.urlopen(request, timeout=_config.timeout_s) as response:
+        with _OPENER.open(request, timeout=_config.timeout_s) as response:
             return JSONResponse(
                 status_code=response.status,
                 content=json.loads(response.read().decode()),
@@ -263,7 +274,7 @@ async def inbound_callback(
             },
             method="POST",
         )
-        with urllib.request.urlopen(forward, timeout=_config.timeout_s) as response:
+        with _OPENER.open(forward, timeout=_config.timeout_s) as response:
             payload = json.loads(response.read().decode())
             _inbound_accepted += 1
             return JSONResponse(status_code=response.status, content=payload)
