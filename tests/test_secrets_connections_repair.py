@@ -14,6 +14,94 @@ from pathlib import Path
 import pytest
 
 
+@pytest.mark.parametrize("mode", ["missing", "success", "false", "exception"])
+def test_managed_redis_verification_is_required_and_redacted(tmp_path, mode):
+    script = Path(__file__).resolve().parents[1] / "Scripts" / "sync_korenet_managed_service_secrets.sh"
+    text = script.read_text(encoding="utf-8")
+    verifier = tmp_path / "verify.py"
+    verifier.write_text(text.split("<<'PY'\n", 1)[1].split("\nPY\n", 1)[0], encoding="utf-8")
+    bootstrap = '''
+import os, runpy, sys, types
+mode, verifier = sys.argv[1:]
+class FakeRedis:
+    def __init__(self, **kwargs):
+        assert kwargs['ssl'] is True
+        assert kwargs['ssl_cert_reqs'] == 'required'
+        assert kwargs['ssl_check_hostname'] is True
+        assert kwargs['socket_connect_timeout'] == 10
+        assert kwargs['socket_timeout'] == 10
+        assert kwargs['password'] == 'synthetic-sensitive-marker'
+    def __enter__(self):
+        return self
+    def __exit__(self, *arguments):
+        return False
+    def ping(self):
+        if mode == 'exception':
+            raise RuntimeError('synthetic-sensitive-marker')
+        return mode == 'success'
+sys.modules['redis'] = None if mode == 'missing' else types.SimpleNamespace(Redis=FakeRedis)
+os.environ['KORENET_REDIS_VERIFY_PASSWORD'] = 'synthetic-sensitive-marker'
+sys.argv = [verifier, 'cache.example.invalid', '6380', 'synthetic-sensitive-marker']
+runpy.run_path(verifier, run_name='__main__')
+'''
+    result = subprocess.run(
+        [sys.executable, "-c", bootstrap, mode, str(verifier)],
+        capture_output=True, text=True, timeout=15,
+    )
+    assert (result.returncode == 0) == (mode == "success"), result.stderr
+    assert "synthetic-sensitive-marker" not in result.stdout + result.stderr
+
+
+def test_managed_redis_verifier_dependency_preflight():
+    script = Path(__file__).resolve().parents[1] / "Scripts" / "sync_korenet_managed_service_secrets.sh"
+    text = script.read_text(encoding="utf-8")
+    assert text.index("require python3") < text.index('KV_REDIS_CONN="$(fetch')
+    assert 'python3 - "$REDIS_HOST" "$REDIS_PORT" "$KV_REDIS_PW"' not in text
+
+
+@pytest.mark.parametrize("failure", ["dependency", "verification", "none"])
+def test_managed_sync_stops_before_writes_and_redacts_dry_run(tmp_path, failure):
+    git_bash = Path("C:/Program Files/Git/bin/bash.exe")
+    bash = str(git_bash) if os.name == "nt" and git_bash.is_file() else shutil.which("bash")
+    if not bash:
+        pytest.skip("Bash is required for the managed sync integration test")
+    script = Path(__file__).resolve().parents[1] / "Scripts" / "sync_korenet_managed_service_secrets.sh"
+    environment = dict(
+        os.environ, TEST_FAILURE=failure, DRY_RUN="1", NAMESPACES="synthetic-target",
+        TEST_FETCH_MARKER=(tmp_path / "fetched").as_posix(),
+        TEST_CLUSTER_MARKER=(tmp_path / "cluster-read").as_posix(),
+    )
+    wrapper = '''
+az() { touch "$TEST_FETCH_MARKER"; printf '%s' 'synthetic-sensitive-marker'; }
+python3() {
+    if [ "$1" = '-c' ]; then
+        [ "$TEST_FAILURE" != 'dependency' ]
+    else
+        cat >/dev/null
+        [ "$TEST_FAILURE" != 'verification' ]
+    fi
+}
+kubectl() {
+    touch "$TEST_CLUSTER_MARKER"
+    case "$1 $2" in
+        'get namespace'|'get pod') return 0 ;;
+        *) echo 'Unexpected cluster operation' >&2; return 99 ;;
+    esac
+}
+source "$1"
+'''
+    result = subprocess.run(
+        [bash, "-c", wrapper, "offline-managed-sync", script.as_posix()],
+        env=environment, capture_output=True, text=True, timeout=20,
+    )
+    assert (result.returncode == 0) == (failure == "none"), result.stderr
+    assert "synthetic-sensitive-marker" not in result.stdout + result.stderr
+    assert (tmp_path / "fetched").exists() == (failure != "dependency")
+    assert (tmp_path / "cluster-read").exists() == (failure == "none")
+    if failure == "none":
+        assert "REDIS_CONNECTION_STRING" in result.stdout
+
+
 @pytest.mark.parametrize("from_file", [False, True])
 @pytest.mark.parametrize("replicate", [False, True])
 @pytest.mark.parametrize("existing_state", ["present", "absent", "export-fails"])
