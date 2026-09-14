@@ -2,6 +2,30 @@
 
 ## Executed Connectivity Diagnostic
 
+### Managed Redis Verification Hardening
+
+The managed-service sync now requires Python and its Redis package before fetching
+vault values. The embedded check no longer succeeds when the package is missing:
+it requires a successful PING with certificate and hostname verification enabled,
+ten-second connect/read socket timeouts, and client cleanup. These are individual
+socket deadlines, not a guaranteed overall operation deadline. Failure messages
+exclude raw exceptions and no longer recommend rotating credentials without an
+authentication diagnosis. The verifier password is passed through a process-local
+environment variable, removed by the verifier, rather than its command arguments.
+This does not eliminate all credential exposure surfaces in the broader sync tool.
+
+An offline regression also reproduced values appearing in `DRY_RUN=1` output.
+Dry runs now list key names only. Twenty-two focused tests passed, including fake
+Redis success/failure/dependency cases, shell dependency/verification failures that
+stop before cluster access, dry-run redaction, and the existing merge matrix.
+All external calls were mocked; no production sync or secret retrieval occurred.
+
+The check validates the separately fetched password against `REDIS_HOST` and
+`REDIS_PORT`. It does not parse or validate `Redis-ConnectionString`, prove that
+the two vault values agree, identify live provisioning ownership, or establish
+that the API can authenticate from its own network context. Those remain release
+limitations; these local repairs are not evidence that the outage is resolved.
+
 ### Redis Sync Helper Ordering Repair
 
 Repository tracing found [sync-redis-secrets-from-kv.sh](../../Scripts/deploy/sync-redis-secrets-from-kv.sh).
@@ -15,10 +39,10 @@ The broader [managed-service sync](../../Scripts/sync_korenet_managed_service_se
 explicitly fetches `Redis-ConnectionString` and `redis-password` from the configured
 vault (default `koreconfigsa`) and also uses this merge helper. This identifies a
 repository-intended source, not evidence that it currently provisions the API's
-Secrets. Its Redis check may be skipped when Python/the Redis library is absent,
-and the Redis client uses `ssl_cert_reqs=None`; its verification messages must not
-be accepted as proof of authenticated, certificate-verified readiness. It was not
-executed or changed in this repair.
+Secrets. At the ordering-repair checkpoint, its Redis check could be skipped when
+Python/the Redis library was absent and used `ssl_cert_reqs=None`. The subsequent
+verification hardening above repairs those paths; the script has not been executed
+against production as part of either repair.
 
 The merge helper had a reproducible ordering defect: it staged replacements and
 then exported existing Secret data into the same directory, overwriting those
