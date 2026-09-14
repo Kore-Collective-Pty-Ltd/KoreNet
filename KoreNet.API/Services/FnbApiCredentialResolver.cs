@@ -100,8 +100,9 @@ public static class FnbApiCredentialResolver
                 ?? "https://fnb.edge.korenet.cloud";
         }
 
+        // Gateway declared by FNB's issued KORE_COLLECTIVE.yaml; api.fnb.co.za serves no API.
         return FirstNonEmpty(ResolveFromConfiguration(configuration, BaseUrlKeys))
-            ?? "https://api.fnb.co.za";
+            ?? "https://api.p.fnb.co.za/apigateway";
     }
 
     /// <summary>
