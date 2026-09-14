@@ -2922,6 +2922,8 @@ builder.Services.AddHttpClient<
 
 var app = builder.Build();
 
+app.UseMiddleware<KoreNet.API.Middleware.OpenApiDocumentMiddleware>(fastApiUpstream);
+
 app.Use(async (context, next) =>
 {
     var path = context.Request.Path.Value;
