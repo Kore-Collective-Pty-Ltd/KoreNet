@@ -86,7 +86,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: azure-client-secret
+        key: MicrosoftGraph__ClientSecret
   - name: Storage__ConnectionString
     valueFrom:
       secretKeyRef:
