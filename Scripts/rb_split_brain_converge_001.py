@@ -146,7 +146,7 @@ def target_for(item: dict) -> payroll.Target:
     )
 
 
-def snapshot(runner, item: dict) -> tuple[dict, dict]:
+def snapshot(runner, item: dict, *, require_readiness: bool = True) -> tuple[dict, dict]:
     target = target_for(item)
     document = payroll.deployment(runner, target)
     desired = payroll.require_fully_ready(document, target)
@@ -157,7 +157,7 @@ def snapshot(runner, item: dict) -> tuple[dict, dict]:
     selected = [
         container for container in containers if container["name"] == item["container"]
     ]
-    if len(selected) != 1 or not selected[0].get("readinessProbe"):
+    if len(selected) != 1 or (require_readiness and not selected[0].get("readinessProbe")):
         raise RunbookError("unique target container with readiness probe required")
     if document["spec"].get("paused"):
         raise RunbookError("paused deployment cannot converge")
