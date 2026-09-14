@@ -44,3 +44,17 @@ def test_probe_endpoint_declares_process_only_evidence():
     assert (
         'evidence_basis = "process is serving HTTP; no dependency probed"' in endpoint
     )
+
+
+def test_container_configures_separate_http_and_grpc_listeners():
+    source = (ROOT / "KoreBridge.Module" / "Dockerfile").read_text(encoding="utf-8")
+    environment = dict(
+        line[4:].split("=", 1)
+        for line in source.splitlines()
+        if line.startswith("ENV ")
+    )
+    assert environment["Kestrel__Endpoints__Http__Url"] == "http://+:8080"
+    assert environment["Kestrel__Endpoints__Http__Protocols"] == "Http1"
+    assert environment["Kestrel__Endpoints__Grpc__Url"] == "http://+:50051"
+    assert environment["Kestrel__Endpoints__Grpc__Protocols"] == "Http2"
+    assert "ASPNETCORE_URLS" not in environment
