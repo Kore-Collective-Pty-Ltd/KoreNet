@@ -22,6 +22,7 @@ COPY deploy/k8s/mcp-koreoracle/service.yaml ./deploy/k8s/mcp-koreoracle/service.
 COPY Scripts/rb_tygenpay_tenant_onboard_001.py ./Scripts/rb_tygenpay_tenant_onboard_001.py
 COPY deploy/k8s/tygenpay-tenant.yaml ./deploy/k8s/tygenpay-tenant.yaml
 COPY config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml ./config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml
+COPY config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml ./config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml
 COPY config/runbooks/RB-KOREOPS-READONLY-ROLLOUT-001.yaml ./config/runbooks/RB-KOREOPS-READONLY-ROLLOUT-001.yaml
 COPY config/runbooks/RB-KOREOPS-CREDENTIAL-PROVISION-001.yaml ./config/runbooks/RB-KOREOPS-CREDENTIAL-PROVISION-001.yaml
 COPY config/releases/omega-control-plane-production.v1.yaml ./config/releases/omega-control-plane-production.v1.yaml
@@ -101,6 +102,8 @@ COPY Scripts/rb_korebank_payroll_ingress_consolidate_001.py ./Scripts/rb_koreban
 COPY config/runbooks/RB-KOREBANK-PAYROLL-INGRESS-CONSOLIDATE-001.yaml ./config/runbooks/RB-KOREBANK-PAYROLL-INGRESS-CONSOLIDATE-001.yaml
 COPY Scripts/rb_korebank_payroll_release_rollout_001.py ./Scripts/rb_korebank_payroll_release_rollout_001.py
 COPY Scripts/rb_split_brain_converge_001.py ./Scripts/rb_split_brain_converge_001.py
+COPY Scripts/rb_korebridge_image_readiness_001.py ./Scripts/rb_korebridge_image_readiness_001.py
+COPY config/runbooks/RB-KOREBRIDGE-IMAGE-READINESS-001.yaml ./config/runbooks/RB-KOREBRIDGE-IMAGE-READINESS-001.yaml
 COPY config/runbooks/rb-krn-split-brain-converge-001.yaml ./config/runbooks/rb-krn-split-brain-converge-001.yaml
 COPY config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml ./config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml
 COPY config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml ./config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml
