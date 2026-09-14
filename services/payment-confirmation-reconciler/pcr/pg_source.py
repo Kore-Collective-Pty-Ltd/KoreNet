@@ -1,12 +1,16 @@
 """Read-only PostgreSQL source for pending payments and bank-confirmation evidence.
 
 This is the production data path for the reconciler. It reads the authoritative
-KoreNet settlement tables directly (READ-ONLY) and applies an *honest* definition
-of a bank confirmation: a payment is only CONFIRMED when it carries a genuine
-external ``settlement_reference`` (distinct from the UETR itself) together with a
-real ``bank_swift``. Synthetic rows whose ``settlement_reference`` merely echoes
-the UETR — and which have no bank SWIFT — are treated as UNCONFIRMED, never as a
-real confirmation. Nothing is ever written; nothing is fabricated.
+KoreNet settlement tables directly (READ-ONLY).
+
+The reference it can offer is ``settlement_reference``, which we write ourselves, so
+evidence from here is returned with ``bank_sourced=False`` and classifies as
+SELF_ASSERTED, never CONFIRMED. Rejecting only the degenerate case where
+``settlement_reference`` echoes the UETR is not enough: any reference we minted looks
+just as well-formed, and measured against the estate this tier would otherwise report
+774 payments as bank-confirmed when banks have confirmed one. Real confirmations come
+from ``EVIDENCE_SOURCE_URL`` (the Inward Confirmation Ingestor). Nothing is ever
+written; nothing is fabricated.
 
 Auth: the connection string is sourced from Key Vault (``POSTGRES_CONNECTION_STRING``
 / ``KORENET_PG_CONNECTION_STRING``) — never hardcoded. Every statement runs inside a
@@ -382,4 +386,5 @@ class PgSources:
             bank_reference=ref,
             source="pg.settlement_transactions",
             evidence_ref=(row.get("settlement_status") or row.get("status") or None),
+            bank_sourced=False,
         )
