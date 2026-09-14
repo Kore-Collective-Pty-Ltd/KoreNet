@@ -2,9 +2,78 @@
 
 from __future__ import annotations
 
+import base64
 import importlib.util
+import json
 import os
+import shutil
+import subprocess
+import sys
 from pathlib import Path
+
+import pytest
+
+
+@pytest.mark.parametrize("from_file", [False, True])
+@pytest.mark.parametrize("replicate", [False, True])
+@pytest.mark.parametrize("existing_state", ["present", "absent", "export-fails"])
+def test_merge_korenet_secret_replacements_win(tmp_path, from_file, replicate, existing_state):
+    git_bash = Path("C:/Program Files/Git/bin/bash.exe")
+    bash = str(git_bash) if os.name == "nt" and git_bash.is_file() else shutil.which("bash")
+    if not bash:
+        pytest.skip("Bash is required for the secret merge integration test")
+    script = Path(__file__).resolve().parents[1] / "Scripts" / "deploy" / "merge-korenet-secret.sh"
+    existing = {"REDIS_CONNECTION_STRING": "synthetic-old", "KEEP": "synthetic-retained"}
+    environment = dict(os.environ, TMPDIR=tmp_path.as_posix(), TEST_PYTHON=Path(sys.executable).as_posix())
+    environment["TEST_EXISTING"] = json.dumps({
+        "data": {key: base64.b64encode(value.encode()).decode() for key, value in existing.items()}
+    })
+    environment["TEST_EXISTING_STATE"] = existing_state
+    environment["TEST_APPLY_MARKER"] = (tmp_path / "applied").as_posix()
+    environment["TEST_KUBECTL"] = """
+import base64, json, os, pathlib, sys
+arguments = sys.argv[1:]
+if arguments[:2] == ['get', 'secret']:
+    if os.environ['TEST_EXISTING_STATE'] == 'absent':
+        raise SystemExit(1)
+    if os.environ['TEST_EXISTING_STATE'] == 'export-fails' and '-o' in arguments:
+        raise SystemExit(1)
+    print(os.environ['TEST_EXISTING'])
+elif arguments[:3] == ['create', 'secret', 'generic']:
+    directory = next(argument.split('=', 1)[1] for argument in arguments if argument.startswith('--from-file='))
+    print(json.dumps({'data': {entry.name: base64.b64encode(entry.read_bytes()).decode()
+                              for entry in pathlib.Path(directory).iterdir()}}))
+elif arguments == ['apply', '-f', '-']:
+    pathlib.Path(os.environ['TEST_APPLY_MARKER']).touch()
+    print(json.dumps(json.load(sys.stdin)))
+else:
+    raise SystemExit('Unexpected mocked kubectl call')
+"""
+    wrapper = '''kubectl() { "$TEST_PYTHON" -c "$TEST_KUBECTL" "$@"; }
+python3() { "$TEST_PYTHON" "$@"; }
+source "$1" "${@:2}"
+'''
+    arguments = [bash, "-c", wrapper, "offline-merge-test", script.as_posix(), "test-target"]
+    if replicate:
+        arguments.extend(["--replicate-from", "test-source"])
+    if from_file:
+        replacement = tmp_path / "replacement.txt"
+        replacement.write_text("synthetic-new", encoding="utf-8")
+        arguments.extend(["--from-file", f"REDIS_CONNECTION_STRING={replacement.as_posix()}"])
+    else:
+        arguments.append("REDIS_CONNECTION_STRING=synthetic-new")
+    arguments.append("ADDED=synthetic-added")
+    result = subprocess.run(arguments, env=environment, capture_output=True, text=True, timeout=20)
+    if existing_state == "export-fails":
+        assert result.returncode != 0
+        assert not (tmp_path / "applied").exists()
+        return
+    assert result.returncode == 0, result.stderr
+    merged = {key: base64.b64decode(value).decode() for key, value in json.loads(result.stdout)["data"].items()}
+    expected = {"REDIS_CONNECTION_STRING": "synthetic-new", "ADDED": "synthetic-added"}
+    if existing_state == "present":
+        expected["KEEP"] = "synthetic-retained"
+    assert merged == expected
 
 
 def test_managed_secret_sync_script_exports_canonical_aliases():
