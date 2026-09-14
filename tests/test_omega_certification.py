@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import posixpath
+import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -159,6 +161,22 @@ def test_image_branding_digest_scope_and_proof_fail_closed(tmp_path, defect):
         document["build"]["BRANDING"]["evidence"] = []
     (tmp_path / "image.json").write_text(json.dumps(document))
     assert module.build_certification(tmp_path, manifest)["productionReady"] is False
+
+
+def test_api_dependency_explicit_compile_inputs_are_tracked():
+    tracked = set(subprocess.check_output(
+        ["git", "ls-files", "-z"], cwd=ROOT,
+    ).decode("utf-8").split("\0"))
+    project = "Fabric.Data/Fabric.Data.csproj"
+    missing = []
+    for element in ET.parse(ROOT / project).iter("Compile"):
+        source = element.get("Include", "").replace("\\", "/")
+        if not source or any(marker in source for marker in ("*", "?", "$")):
+            continue
+        path = posixpath.normpath(posixpath.join(posixpath.dirname(project), source))
+        if path not in tracked:
+            missing.append(path)
+    assert not missing, f"Explicit compile inputs missing from Git: {missing}"
 
 
 def test_openapi_middleware_is_registered_before_other_request_handlers():
