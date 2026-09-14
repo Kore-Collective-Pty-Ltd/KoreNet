@@ -46,6 +46,7 @@ import { postTeamsAlert, requiresTeamsAlert } from './teamsAlert';
 import { handleStatelessMcpHttpRequest } from './statelessMcpHttp';
 import { runAsyncProcess } from './asyncProcess';
 import { sanitizedRunbookReason } from './runbookDiagnostic';
+import { API_CONNECTIVITY_DIAGNOSTIC_RUNBOOK_ID, dispatchApiConnectivityDiagnostic } from './apiConnectivityDiagnostic';
 import {
   INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID,
   executeInstitutionalWalletAccessRunbook,
@@ -4041,6 +4042,25 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Restricts mutation to korenet/korenet-akskoreneet-korenet-api and container korenet-api, requires immutable target and Ready-pod-attested rollback digests, reconciles the release-scoped Vector Zulu CSI secret contract, verifies rollout plus public /api/health, and restores the attested rollback image on any failure.',
+  },
+  {
+    runbookId: API_CONNECTIVITY_DIAGNOSTIC_RUNBOOK_ID,
+    title: 'Executor Internal API Connectivity Diagnostic',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_API_CONNECTIVITY_DIAGNOSTIC', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-fixed-target-read',
+    requiredParams: ['tenantId', 'executionIntentObject'],
+    optionalParams: [],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'One bounded credential-free GET to the fixed internal API health target. No redirects, response body, arbitrary targets or workload mutation. Executor tenant match, signed approval, confirmation, PNR and audit/Teams routing remain mandatory.',
   },
   {
     runbookId: DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID,
@@ -9699,6 +9719,27 @@ function createMcpServer(): McpServer {
           `[RUNBOOK] ${API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review kubectl output in stdout/stderr tails.`
         );
+      }
+    } else if (runbookId === API_CONNECTIVITY_DIAGNOSTIC_RUNBOOK_ID) {
+      const dispatched = await dispatchApiConnectivityDiagnostic(corrId, parameters, process.env['EXECUTOR_TENANT_ID']);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(API_CONNECTIVITY_DIAGNOSTIC_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+        event: dispatched.status === 'COMPLETED' ? 'API_CONNECTIVITY_DIAGNOSTIC_COMPLETED' : 'API_CONNECTIVITY_DIAGNOSTIC_FAILED',
+        causationId: corrId,
+        tenantId: executionTenant,
+        runbookId,
+        status: dispatched.status,
+        script: dispatched,
+      });
+      if (dispatched.status !== 'COMPLETED') {
+        throw new Error(`[RUNBOOK] ${API_CONNECTIVITY_DIAGNOSTIC_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ${dispatched.stderrTail}`);
       }
     } else if (runbookId === DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID) {
       const dispatched = await dispatchDefaultKoreNetApiRolloutRunbook(
