@@ -22,6 +22,7 @@
     <Compile Include="DependencyInjection.cs" />
     <!-- Interfaces: no Common.Fabric deps -->
     <Compile Include="Repositories/IBankAccountPairingRepository.cs" />
+    <Compile Include="Repositories/IBankConfirmationLookup.cs" />
     <Compile Include="Repositories/IIdentityRepository.cs" />
     <Compile Include="Repositories/INostroRepository.cs" />
     <Compile Include="Repositories/IValueRepository.cs" />
@@ -32,6 +33,7 @@
     <Compile Include="Repositories/IVaultForcedCreditRepository.cs" />
     <Compile Include="Repositories/IVaultRepository.cs" />
     <Compile Include="Repositories/SettlementTransactionRepository.cs" />
+    <Compile Include="Repositories/InwardConfirmationLookup.cs" />
     <Compile Include="Repositories/StagedTransactionRepository.cs" />
     <Compile Include="Repositories/VaultForcedCreditRepository.cs" />
     <!-- ULLRepository.cs uses Common.Fabric.KoreChain → circular dep → EXCLUDED -->
