@@ -39,7 +39,7 @@ spec:
               secretKeyRef: { name: korenet-secrets, key: azure-client-id }
           - name: AZURE_CLIENT_SECRET
             valueFrom:
-              secretKeyRef: { name: korenet-secrets, key: azure-client-secret }
+              secretKeyRef: { name: korenet-secrets, key: MicrosoftGraph__ClientSecret }
           - name: ConnectionStrings__ServiceBus
             valueFrom:
               secretKeyRef: { name: korenet-secrets, key: ConnectionStrings__ServiceBus }
