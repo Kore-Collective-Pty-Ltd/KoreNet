@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// Admin console live API — Primeval Grandmaster Omega Ultra tier, M365 certification,
+/// Admin console live API \x97 Primeval Grandmaster Omega Ultra tier, M365 certification,
 /// metrics, clusters, orchestration status, and security rights.
 /// </summary>
 [ApiController]

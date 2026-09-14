@@ -26,12 +26,12 @@ a{color:#58a6ff}
 <body>
 <div class="topbar">
   <h1>KORENET ACTIVATION</h1>
-  <p class="meta" style="margin-top:6px">Phase 2 — Activation state machine &amp; posting enforcement</p>
+  <p class="meta" style="margin-top:6px">Phase 2 [byte 0x97] Activation state machine &amp; posting enforcement</p>
 </div>
 <div class="main">
   <div class="card">
     <h2>Service status <span class="badge">OPERATIONAL</span></h2>
-    <p class="meta">Version 7.7.7 · KoreNet.Activation · gRPC :50051 · REST :8080</p>
+    <p class="meta">Version 7.7.7 [byte 0xb7] KoreNet.Activation [byte 0xb7] gRPC :50051 [byte 0xb7] REST :8080</p>
   </div>
   <div class="card">
     <h2>REST endpoints (JSON)</h2>
@@ -47,7 +47,7 @@ a{color:#58a6ff}
   <div class="card">
     <h2>Operations</h2>
     <p class="meta">Machine clients: send <code>Accept: application/json</code> to <a href="/?format=json">/</a> for the API index.</p>
-    <p class="meta" style="margin-top:8px">Health: <a href="/health">/health</a> · Swagger: <a href="/swagger">/swagger</a></p>
+    <p class="meta" style="margin-top:8px">Health: <a href="/health">/health</a> [byte 0xb7] Swagger: <a href="/swagger">/swagger</a></p>
   </div>
 </div>
 </body>

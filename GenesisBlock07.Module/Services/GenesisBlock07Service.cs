@@ -476,7 +476,7 @@ public class GenesisBlock07Service : IGenesisBlock07Service
 
     public Task<GenesisHealthResult> GetHealthAsync(CancellationToken ct = default)
     {
-        return Task.FromResult(new GenesisHealthResult(true, "7.7.7", "GenesisBlock07", true, DateTime.UtcNow));
+        return Task.FromResult(new GenesisHealthResult(true, "7.7.7", "GenesisBlock07", false, DateTime.UtcNow));
     }
 
     #endregion

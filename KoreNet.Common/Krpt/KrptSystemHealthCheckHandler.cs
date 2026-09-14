@@ -28,7 +28,8 @@ public sealed class KrptSystemHealthCheckHandler(
 
     internal async Task<KrptDispatchResult> HandleSelectedAsync(
         KrptEnvelope envelope, string triggerId, string eventPrefix, string scope,
-        Func<HealthCheckRegistration, bool>? predicate, bool allowEmpty, CancellationToken ct)
+        Func<HealthCheckRegistration, bool>? predicate, bool allowEmpty, CancellationToken ct,
+        bool requireDegraded = false)
     {
         ArgumentNullException.ThrowIfNull(envelope);
         if (envelope.TriggerId != triggerId || envelope.Domain != "SYSTEM" ||
@@ -64,6 +65,14 @@ public sealed class KrptSystemHealthCheckHandler(
             }
 
             var status = report.Status.ToString();
+            if (requireDegraded && report.Status == HealthStatus.Healthy)
+            {
+                await EmitAsync(envelope, $"{eventPrefix}.refused", "DEGRADATION_NOT_OBSERVED", ct);
+                ct.ThrowIfCancellationRequested();
+                return KrptDispatchResult.Refuse(triggerId, envelope.CorrelationId,
+                    KrptRefusalReason.EvidenceMismatch,
+                    "Configured host checks are healthy; degradation was not observed.");
+            }
             await EmitAsync(envelope, report.Status == HealthStatus.Healthy
                 ? $"{eventPrefix}.completed" : $"{eventPrefix}.failed", status, ct);
             ct.ThrowIfCancellationRequested();
@@ -147,6 +156,24 @@ public sealed class KrptSystemLivenessHandler(KrptSystemHealthCheckHandler check
         checks.HandleSelectedAsync(envelope, Id, "krpt.liveness", "host-process-only", _ => false, true, ct);
 }
 
+public sealed class KrptSystemDegradedHandler(KrptSystemHealthCheckHandler checks) : IKrptTriggerHandler
+{
+    public const string Id = "KRPT.SYSTEM.DEGRADED";
+    public string TriggerId => Id;
+
+    public Task<KrptDispatchResult> HandleAsync(KrptEnvelope envelope, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(envelope);
+        if (envelope.Kind != KrptKind.Alert || envelope.Boundary != KrptBoundary.InternalTruth ||
+            envelope.Risk != KrptRisk.Medium || envelope.Authorization != KrptAuthorization.Service ||
+            envelope.Version != "1.0.0" || envelope.AuditClassification != "OPERATIONAL" ||
+            envelope.DataClassification != "INTERNAL")
+            throw new ArgumentException("Invalid system degradation envelope.", nameof(envelope));
+        return checks.HandleSelectedAsync(envelope, Id, "krpt.degraded", "host-degradation",
+            null, false, ct, requireDegraded: true);
+    }
+}
+
 public static class KrptHealthCheckRegistration
 {
     public static IServiceCollection AddKrptSystemHealthCheck(this IServiceCollection services)
@@ -155,9 +182,11 @@ public static class KrptHealthCheckRegistration
         services.TryAddTransient<KrptSystemHealthCheckHandler>();
         services.TryAddTransient<KrptSystemReadinessHandler>();
         services.TryAddTransient<KrptSystemLivenessHandler>();
+        services.TryAddTransient<KrptSystemDegradedHandler>();
         services.TryAddEnumerable(ServiceDescriptor.Transient<IKrptTriggerHandler, KrptSystemHealthCheckHandler>());
         services.TryAddEnumerable(ServiceDescriptor.Transient<IKrptTriggerHandler, KrptSystemReadinessHandler>());
         services.TryAddEnumerable(ServiceDescriptor.Transient<IKrptTriggerHandler, KrptSystemLivenessHandler>());
+        services.TryAddEnumerable(ServiceDescriptor.Transient<IKrptTriggerHandler, KrptSystemDegradedHandler>());
         return services;
     }
 }

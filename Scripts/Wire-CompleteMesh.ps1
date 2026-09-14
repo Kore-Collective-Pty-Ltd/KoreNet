@@ -5,7 +5,7 @@
 
 .DESCRIPTION
   Single orchestrator for:
-  1. Secret consolidation (korenet-secrets — one secret throughout)
+  1. Secret consolidation (korenet-secrets [byte 0x97] one secret throughout)
   2. EventBus topic + Teams channel catalog sync and provision
   3. MCP bus wireup (module subscriptions)
   4. Teams channel wiring (ConfigMaps + korenet-secrets merge)
@@ -66,7 +66,7 @@ Write-Host @"
 
 ????????????????????????????????????????????????????????????????
 ?  KoreNet Complete Mesh Wire-Up                               ?
-?  Secrets · Service Bus · Teams · Institution · Global Mesh   ?
+?  Secrets [byte 0xb7] Service Bus [byte 0xb7] Teams [byte 0xb7] Institution [byte 0xb7] Global Mesh   ?
 ????????????????????????????????????????????????????????????????
 "@ -ForegroundColor Cyan
 
@@ -89,25 +89,25 @@ if (-not $env:SERVICE_BUS_CONNECTION_STRING -and -not $DryRun) {
 }
 
 # ?? Phase 1: Single secret consolidation ?????????????????????????????????????
-Invoke-Step 'Phase 1 — Consolidate to korenet-secrets' {
+Invoke-Step 'Phase 1 [byte 0x97] Consolidate to korenet-secrets' {
     & (Join-Path $root 'Scripts\Consolidate-KoreNetSecrets.ps1')
 }
 
 # ?? Phase 2: Topics + Teams channels ?????????????????????????????????????????
-Invoke-Step 'Phase 2 — Sync EventBus channel catalog' {
+Invoke-Step 'Phase 2 [byte 0x97] Sync EventBus channel catalog' {
     Push-Location $root
     try { & $py (Join-Path $root 'Scripts\sync_eventbus_channel_catalog.py') }
     finally { Pop-Location }
 }
 
-Invoke-Step 'Phase 2 — Provision Service Bus topics (teams-dispatcher)' {
+Invoke-Step 'Phase 2 [byte 0x97] Provision Service Bus topics (teams-dispatcher)' {
     Push-Location $root
     try { & $py (Join-Path $root 'Scripts\provision_teams_eventbus_topics.py') }
     finally { Pop-Location }
 }
 
 if (-not $SkipMcpWireup) {
-    Invoke-Step 'Phase 2 — MCP bus wireup (module subscriptions)' {
+    Invoke-Step 'Phase 2 [byte 0x97] MCP bus wireup (module subscriptions)' {
         Push-Location $root
         try { & $py (Join-Path $root 'Scripts\provision_mcp_bus_wireup.py') }
         finally { Pop-Location }
@@ -116,7 +116,7 @@ if (-not $SkipMcpWireup) {
 
 if (-not $SkipTeamsChannels) {
     $provisionArgs = @{ TeamId = $TeamId }
-    Invoke-Step 'Phase 2 — Create missing Teams channels' {
+    Invoke-Step 'Phase 2 [byte 0x97] Create missing Teams channels' {
         & (Join-Path $root 'Scripts\Provision-EventBusTeamsChannels.ps1') @provisionArgs
     }
 }
@@ -124,25 +124,25 @@ if (-not $SkipTeamsChannels) {
 $syncArgs = @{}
 if ($ApplyKubectl) { $syncArgs['ApplyKubectl'] = $true }
 if ($PushKeyVault) { $syncArgs['PushKeyVault'] = $true }
-Invoke-Step 'Phase 2 — Sync Teams channel wiring ? korenet-secrets' {
+Invoke-Step 'Phase 2 [byte 0x97] Sync Teams channel wiring ? korenet-secrets' {
     & (Join-Path $root 'Scripts\Sync-EventBusTeamsChannelWiring.ps1') @syncArgs
 }
 
-Invoke-Step 'Phase 2 — Unified Service Bus ? korenet-secrets' {
+Invoke-Step 'Phase 2 [byte 0x97] Unified Service Bus ? korenet-secrets' {
     if ($ApplyKubectl) {
         & (Join-Path $root 'Scripts\Sync-UnifiedServiceBusConfig.ps1')
     }
 }
 
 # ?? Phase 3: MCP deployment mesh wiring ??????????????????????????????????????
-Invoke-Step 'Phase 3 — Patch MCP deployments (korenet-secrets)' {
+Invoke-Step 'Phase 3 [byte 0x97] Patch MCP deployments (korenet-secrets)' {
     if ($ApplyKubectl) {
         & (Join-Path $root 'Scripts\patch-mcp-deployments.ps1')
     }
 }
 
 # Apply sovereign integration mesh helm values overlay (ConfigMap refs)
-Invoke-Step 'Phase 3 — Apply sovereign integration mesh ConfigMaps' {
+Invoke-Step 'Phase 3 [byte 0x97] Apply sovereign integration mesh ConfigMaps' {
     if (-not $ApplyKubectl) { return }
     $channelsFile = Join-Path $root 'infra\teams\eventbus-channels.json'
     $deployedMap = Join-Path $root 'deploy\k8s\configmaps\teams-eventbus-channels.yaml'
@@ -159,17 +159,17 @@ Invoke-Step 'Phase 3 — Apply sovereign integration mesh ConfigMaps' {
 }
 
 # ?? Phase 4: Institution + sovereign mesh ????????????????????????????????????
-Invoke-Step 'Phase 4 — Sync institution registry' {
+Invoke-Step 'Phase 4 [byte 0x97] Sync institution registry' {
     & (Join-Path $root 'Scripts\Sync-InstitutionRegistry.ps1')
 }
 
-Invoke-Step 'Phase 4 — Sync Teams integration bridge' {
+Invoke-Step 'Phase 4 [byte 0x97] Sync Teams integration bridge' {
     if ($ApplyKubectl) {
         & (Join-Path $root 'k8s\Sync-TeamsIntegrationBridge.ps1')
     }
 }
 
-Invoke-Step 'Phase 4 — Wire institution mesh via API' {
+Invoke-Step 'Phase 4 [byte 0x97] Wire institution mesh via API' {
     $headers = @{
         'X-Correlation-Id'   = "MESH-WIRE-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
         'X-Governance-Probe' = $GovernanceProbeKey
@@ -186,18 +186,18 @@ Invoke-Step 'Phase 4 — Wire institution mesh via API' {
         Write-Host "  Vault tiers: $($vaultWire.wiredCount) planes" -ForegroundColor Green
     }
     catch {
-        Write-Host "  [warn] External API unavailable — continuing with Python mesh wire" -ForegroundColor Yellow
+        Write-Host "  [warn] External API unavailable [byte 0x97] continuing with Python mesh wire" -ForegroundColor Yellow
     }
 }
 
-Invoke-Step 'Phase 4 — Activate complete mesh (Python two-way hub + global mesh)' {
+Invoke-Step 'Phase 4 [byte 0x97] Activate complete mesh (Python two-way hub + global mesh)' {
     Push-Location $root
     try { & $py (Join-Path $root 'Scripts\wire_complete_mesh.py') }
     finally { Pop-Location }
 }
 
 # ?? Phase 5: Restart mesh consumers ??????????????????????????????????????????
-Invoke-Step 'Phase 5 — Restart mesh consumer deployments' {
+Invoke-Step 'Phase 5 [byte 0x97] Restart mesh consumer deployments' {
     if (-not $ApplyKubectl) { return }
     foreach ($dep in @(
             'mcp-eventbus', 'mcp-korenet', 'mcp-control-plane', 'mcp-graph',
@@ -212,7 +212,7 @@ Invoke-Step 'Phase 5 — Restart mesh consumer deployments' {
 }
 
 # ?? Phase 6: Validation ??????????????????????????????????????????????????????
-Invoke-Step 'Phase 6 — Validate mesh wiring' {
+Invoke-Step 'Phase 6 [byte 0x97] Validate mesh wiring' {
     $testScript = Join-Path $root 'Scripts\Test-EventBusTeamsChannelWiring.ps1'
     if (Test-Path $testScript) {
         & $testScript

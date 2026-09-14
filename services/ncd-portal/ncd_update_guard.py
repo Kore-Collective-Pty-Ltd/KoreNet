@@ -9,6 +9,7 @@ import re
 from typing import Any, Callable
 
 from identifier_registry import (
+    CINS_COUNTRY_LETTERS as _CINS_COUNTRY_LETTERS,
     validate_cins_format,
     validate_cusip_format,
     validate_isin_format,
@@ -30,31 +31,6 @@ _EUROCLEAR_FIELDS = (
     "transmission_status",
 )
 _CONFIRMED_DEPOSIT_STATES = {"CONFIRMED", "RECONCILED", "SETTLED", "VERIFIED"}
-_CINS_COUNTRY_LETTERS = {
-    "AT": "A",
-    "BE": "B",
-    "CA": "C",
-    "DE": "D",
-    "ES": "E",
-    "FR": "F",
-    "GB": "G",
-    "CH": "H",
-    "IT": "I",
-    "JP": "J",
-    "DK": "K",
-    "LU": "L",
-    "MX": "M",
-    "NL": "N",
-    "AU": "O",
-    "NZ": "O",
-    "PT": "P",
-    "SE": "Q",
-    "NO": "R",
-    "ZA": "S",
-    "FI": "T",
-    "SG": "Y",
-    "HK": "Y",
-}
 
 
 @dataclass

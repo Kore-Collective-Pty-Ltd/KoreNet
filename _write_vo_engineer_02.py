@@ -4,7 +4,7 @@ import pathlib
 
 BASE = pathlib.Path(r"C:\Code\KoreNet\KoreNet\docs\whitepapers\courses\korechain-dlt\validator-operations\engineer")
 
-HANDBOOK = r"""# KoreChain-DLT — Validator Operations — Engineer (KN-E-DLT-VO) — Student Handbook
+HANDBOOK = r'''# KoreChain-DLT — Validator Operations — Engineer (KN-E-DLT-VO) — Student Handbook
 
 ## 1. Abstract
 
@@ -1103,7 +1103,7 @@ Annual abbreviated re-attestation covers: updated quorum configuration exercises
 ### 9.3 Competence maintenance
 
 Between re-attestations, the Engineer must maintain a production activity log demonstrating at least four validator lifecycle events per quarter. The log is submitted to the Lead Faculty at the annual abbreviated session and is a contributing factor in the re-attestation assessment. Events that qualify for the log include: epoch key rotations, quorum configuration updates, integration test executions, performance profiling runs, and incident response actions.
-"""
+'''
 
 (BASE / "02-handbook.md").write_text(HANDBOOK, encoding="utf-8")
 lines = HANDBOOK.count("\n") + 1

@@ -1,0 +1,715 @@
+{
+  "mode": "OFFLINE_PROPOSAL_ONLY",
+  "executionPerformed": false,
+  "originalsLocation": ".tmp/offline-proposal-originals (local only)",
+  "previousReceiptSha256": "f23d2da2a7d68973cd8f741958ace24758123cbe3f1dc6b26be7e24b2cb4c39f",
+  "scripts": [
+    {
+      "path": "cancel_three_5b_usd_transfers.py",
+      "sourceSha256": "28b193fbf477eed72e1b985bdf8eec5180b843cb6eaccc05f5b368d35e81237c",
+      "adapterSha256": "a9a10c318969230cd65306cdadd6f4f637bc6dacf0c5c46d4f0f8c834d960bc3",
+      "candidateCount": 30,
+      "unresolvedFieldCount": 6
+    },
+    {
+      "path": "execute_100m_mstar_boc_hk_comprehensive.py",
+      "sourceSha256": "5a957f2d570d64c79985953bef373379882ad205c12695ba4b31c26a80e4e429",
+      "adapterSha256": "d7ecf7e292b4c99d9633f892b5de6bf0ede0e03328b7f26c34903a035b4fcb10",
+      "candidateCount": 6,
+      "unresolvedFieldCount": 6
+    },
+    {
+      "path": "execute_15b_usd_redirect_linglan_hsbc_hk_comprehensive.py",
+      "sourceSha256": "fc73ea06d793d38a90b911017d97b26e51261aad6811422850a0f5561a4830a4",
+      "adapterSha256": "7ae1ae413e2a2c0b087e7347708900b2e00ebb6f8aa684604d8e6ff40c29672e",
+      "candidateCount": 7,
+      "unresolvedFieldCount": 8
+    },
+    {
+      "path": "execute_18m_zar_standaard_agape_t0.py",
+      "sourceSha256": "d84bb60330bb95d2a7242bb521baed712d0f348b121935475469756edd6c8327",
+      "adapterSha256": "e9a8de1893f423bd8a876adf68ef668b94c5a601b634fb2a5ed21f629132656a",
+      "candidateCount": 5,
+      "unresolvedFieldCount": 63
+    },
+    {
+      "path": "execute_1b_usd_citibank_treasury_e_papas_e2e_t0.py",
+      "sourceSha256": "2fedcc8b1d45815406679549f25a230e8c6e0b43256dd92c67fbc1a555e6ed48",
+      "adapterSha256": "a38db64adcc2e850e6409523b925328e731993dfbbbb728507dc68ffc9c9d61a",
+      "candidateCount": 6,
+      "unresolvedFieldCount": 25
+    },
+    {
+      "path": "execute_200m_usd_escrow_settlement_khadija_emirates.py",
+      "sourceSha256": "d63a2fa8f0390ddc2db92492eb5693ce6902535ce1d45f05cf417509edb7a9f8",
+      "adapterSha256": "20ba60dd4a8468a26aee0581acf92c57ad8b0c7366a28d2acc1ac5cdb66b1a00",
+      "candidateCount": 16,
+      "unresolvedFieldCount": 34
+    },
+    {
+      "path": "execute_200m_usd_kore_collective_to_khadja_emirates.py",
+      "sourceSha256": "546c331fa1c5004becfc7d2a86fba4eee8b23361d3f272c35337a37de9b0f866",
+      "adapterSha256": "08793b8ebaef0edee60f058f7f0410589ae721d81e61adda76bfbb8d53ee27cb",
+      "candidateCount": 16,
+      "unresolvedFieldCount": 34
+    },
+    {
+      "path": "execute_25m_zar_fnb_mukwani_t_attorneys_trust_domestic_eft.py",
+      "sourceSha256": "12319a86e0e649eac797559a3431b5a08edd5f518eeb3e27d1977619f8c45933",
+      "adapterSha256": "19ed1d4c440932ddc1199029f28e9928de7cae8af57d4ecf558ed7670bbeb8e8",
+      "candidateCount": 11,
+      "unresolvedFieldCount": 48
+    },
+    {
+      "path": "execute_2b_escrow_real_production.py",
+      "sourceSha256": "fab7fc6162386e52351b1afa57a37661874acb45f8fbbfe0f18d4bb9d0990adf",
+      "adapterSha256": "a35da3a0f7e857d78c929a561dd8355b3d3ff30e81f65a61b74a03c11edef922",
+      "candidateCount": 7,
+      "unresolvedFieldCount": 7
+    },
+    {
+      "path": "execute_2b_usd_escrow_settlement_hire_one_vet.py",
+      "sourceSha256": "3c1ab27f6eccb9bb589b750bbe50633367e75bbb6bce7ed0c7072416a67e8c5d",
+      "adapterSha256": "6266b1686eb6a40bf4057777651f20fc596bff34c0077805a3c5ff5e48021fcf",
+      "candidateCount": 8,
+      "unresolvedFieldCount": 42
+    },
+    {
+      "path": "execute_300m_usd_escrow_settlement_khadija_emirates.py",
+      "sourceSha256": "4060bd467fa706cbae141d689903b83c25f3a6d6d8ce6bd74eea67d6a278cc4e",
+      "adapterSha256": "f2ce046f822652e803c94acd82dfc4c58f843d19680a50958bf6407ae279046b",
+      "candidateCount": 16,
+      "unresolvedFieldCount": 34
+    },
+    {
+      "path": "execute_487m_wells_fargo_hal_hirsch_iolta_t0_transfer.py",
+      "sourceSha256": "2b7b70af8b98ca240c25e77a1680a8d2faf4a86fb8cbb6961f8a62183bc99e6c",
+      "adapterSha256": "0499195281d91153520559e7b4ce2d2f62ccf8698e1c1b7052b6d5717587a3e7",
+      "candidateCount": 10,
+      "unresolvedFieldCount": 38
+    },
+    {
+      "path": "execute_4x1_7t_fixed_lick.py",
+      "sourceSha256": "7ca467502d75b9decaa1f3b6ae90d8a96e1f2f89ba1260200a78ffa9db639a52",
+      "adapterSha256": "02470fcc7989319742f9bb329c19035180fde5114b4cd8bef1f72b2be3d60b65",
+      "candidateCount": 4,
+      "unresolvedFieldCount": 3
+    },
+    {
+      "path": "execute_4x1_7t_try_base64_sig.py",
+      "sourceSha256": "79a388230a085306330f30173d9d539db30fe4f2ea528ae9fcd8a7f5987552f0",
+      "adapterSha256": "72a103c32ac2ed6089e389dafdc61e6c23179e708f6c70879c47093cc3ed86e7",
+      "candidateCount": 3,
+      "unresolvedFieldCount": 6
+    },
+    {
+      "path": "execute_4x1_7t_with_devin_secrets.py",
+      "sourceSha256": "2844e06fd28dcae5ed16cd39c07d6abf50e20752b90730aa8128c687abf4fe62",
+      "adapterSha256": "f6711dff6e83c7b636df6cdd89c965993fc4b34ba986509f442d4d8b6b4562dd",
+      "candidateCount": 3,
+      "unresolvedFieldCount": 6
+    },
+    {
+      "path": "execute_50b_spartan_jpm_to_emirates_nbd_common_escrow.py",
+      "sourceSha256": "cc8556f9e20ee1b886179cb448600c036b35679a1a3332ff59abd761be78a090",
+      "adapterSha256": "cfc790835b3f3e29510353eeeeb5c9138e97d132455e3f2acb211778098142a8",
+      "candidateCount": 22,
+      "unresolvedFieldCount": 24
+    },
+    {
+      "path": "execute_50btc_ovex_live_production.py",
+      "sourceSha256": "3fd7853ef2a6310ed14304c686f91e4c9d1c88098b3cd377c06f8a9b3c73f120",
+      "adapterSha256": "550ee1622d4fd22ae1d56479d140126f48bb93f94865587096e6ee73f47d6dc8",
+      "candidateCount": 1,
+      "unresolvedFieldCount": 4
+    },
+    {
+      "path": "execute_50k_zar_bw_maiden_fnb_nostro_comprehensive.py",
+      "sourceSha256": "4e5a78d360d121920fac802351f31600a7972d7c18b6089c4b3176f3d7654b2d",
+      "adapterSha256": "0f4fb3fbe8b022f1adda05e7f92c913be85790cbfb2f4976467ad11e27daf05b",
+      "candidateCount": 3,
+      "unresolvedFieldCount": 28
+    },
+    {
+      "path": "execute_50k_zar_bw_maiden_fnb_payment_execution_sync.py",
+      "sourceSha256": "357a7014aed76a216272b96aa6dd1446d1472887ec83380234db7ef644b40323",
+      "adapterSha256": "3707c7ac46495ae6ca48049e4403850807ddc9cce6c899af8f74758f154237cc",
+      "candidateCount": 10,
+      "unresolvedFieldCount": 30
+    },
+    {
+      "path": "execute_5b_usd_redirect_foundation_star.py",
+      "sourceSha256": "b7186b6ee94bf7805de592fa88d133d8fe81fde1570e9f87fb51ec1449b14add",
+      "adapterSha256": "af32be51c4029a2c4e953eacd4312e88e1a89aace404e0c949f8c750031ee88b",
+      "candidateCount": 7,
+      "unresolvedFieldCount": 4
+    },
+    {
+      "path": "execute_800k_usd_banque_nationale_canada_escrow.py",
+      "sourceSha256": "27fa939c0f758bc80bc3556a26be50088e4ff60c1f6d2756e435905963520152",
+      "adapterSha256": "95a6b5133f7d9e6a29d093fe9b83d88c7baf89cb98194ee0608c0a4b6ce35101",
+      "candidateCount": 22,
+      "unresolvedFieldCount": 25
+    },
+    {
+      "path": "execute_abn_amro_dual_50m_eur_sepa_hmk_atreides.py",
+      "sourceSha256": "4a190c0aa30b9467ffa5ae93854c58ed1c03676bc59437bb0fdc98e7395a7b43",
+      "adapterSha256": "ac8750d61b17d360daab31073e4291e77229f8782c3e1dee727b699c991e0549",
+      "candidateCount": 20,
+      "unresolvedFieldCount": 33
+    },
+    {
+      "path": "execute_absa_openbanking_coreledger_transfer.py",
+      "sourceSha256": "a455d854be8d137de4eb0fe26c4ce5183dc7ccacaa667fefa2854519b482d2ae",
+      "adapterSha256": "f78419578978424be45e6eee3a367e34769a1eb184d45bd748f90dd25837bf7e",
+      "candidateCount": 13,
+      "unresolvedFieldCount": 63
+    },
+    {
+      "path": "execute_absa_treasury_mj_laas_100m_gfo.py",
+      "sourceSha256": "509ec4f843323b6ef25f73b3c6b40619cb4fefb695ab4994504c504a36aad42d",
+      "adapterSha256": "146b89ec3fd7942df2f12732e478caf793b3eb19ef3900364016661a3e4cc823",
+      "candidateCount": 8,
+      "unresolvedFieldCount": 51
+    },
+    {
+      "path": "execute_absa_treasury_mj_laas_30m_gfo.py",
+      "sourceSha256": "3932575eb23e6ee24923cbd018c15ea3a1fdd7522d18658b999aa0c298bd9ddc",
+      "adapterSha256": "55629720dfa772dc7797012ddd7e8bb164f892cc5ae3c8ce7d87e5cb64adecd2",
+      "candidateCount": 8,
+      "unresolvedFieldCount": 51
+    },
+    {
+      "path": "execute_access_institutional_vaults.py",
+      "sourceSha256": "09e5ebccb162bb833e0e0f7b6f2241c127b4b154e7a5f56bbcf799a013309832",
+      "adapterSha256": "7af2913be7627c607971f49a4382f895cccc7923551584f6885fba00854b5cf8",
+      "candidateCount": 12,
+      "unresolvedFieldCount": 3
+    },
+    {
+      "path": "execute_barclays_1b_gbp_comprehensive_workflow.py",
+      "sourceSha256": "13be0daf194ce0a7e2a7bb98639a72664c7ba78d637b57eed149058820e9b079",
+      "adapterSha256": "98f9439233a80d41f16dcf79c843021909b441e7a998dbe68efa176f4031a0b9",
+      "candidateCount": 6,
+      "unresolvedFieldCount": 10
+    },
+    {
+      "path": "execute_barclays_1b_gbp_redirect_foundation_star.py",
+      "sourceSha256": "6d5f0404ef4c8f83b0447dab8b88cfe3df9ec010780c0f6a8e6872773f6461c3",
+      "adapterSha256": "c07639c8186d5134a4fe0420a2339faeb0c68040b546911e26a3c3ce73bffad5",
+      "candidateCount": 7,
+      "unresolvedFieldCount": 4
+    },
+    {
+      "path": "execute_barclays_suisse_5b_gbp_foundation_production.py",
+      "sourceSha256": "354877688f0ff9b77b75fef837c9166dd71d39034b2f3d890c065c53f556555d",
+      "adapterSha256": "97bbabb59f5a37052530f7e43466cfa8a08b64a333be2817aec3a6d3660206c6",
+      "candidateCount": 24,
+      "unresolvedFieldCount": 30
+    },
+    {
+      "path": "execute_barclays_uk_treasury_8_99b_usd_lcm_nta_truist_gpi_mt103.py",
+      "sourceSha256": "435955521e31841f4133dbfccd58ea326a3ef97e39d58f4596dbadc9e2b32776",
+      "adapterSha256": "31fee1f896927357ffa4284c968b3d5d25ef944463c39a3c659b1de2e25a39d7",
+      "candidateCount": 23,
+      "unresolvedFieldCount": 24
+    },
+    {
+      "path": "execute_bmo_treasury_50m_usd_robert_miller.py",
+      "sourceSha256": "98244dde2d5915d64fe88d46bf5715bee80cf857f55c04bfc1dacccd047a011c",
+      "adapterSha256": "e22e4d3f52a04a1bc47a470881ef45a228c892d77f01725000abe1e9a61d2b2c",
+      "candidateCount": 7,
+      "unresolvedFieldCount": 24
+    },
+    {
+      "path": "execute_bofa_kairos_1b_usd_mx_pain001_t0.py",
+      "sourceSha256": "61c53e65160b86d787ca6f0802a3a43da8b5a9f8bf1b2175524c33646ce38572",
+      "adapterSha256": "26f639a2ed6c6db7484b0b863b8855939c29eb519a69d9640c32abf7c86c4a41",
+      "candidateCount": 8,
+      "unresolvedFieldCount": 20
+    },
+    {
+      "path": "execute_bofa_rollback_settlement_220b.py",
+      "sourceSha256": "feecda107e4150d6f703d200409a0f5a9ef0c49b514148b74f697ed3ae1dd219",
+      "adapterSha256": "55de832451301aaaa29ce29a5d1d414f0b791a86867645d24d4603313c27f7a3",
+      "candidateCount": 5,
+      "unresolvedFieldCount": 10
+    },
+    {
+      "path": "execute_bulk_finality_closure_C7A6EC1D99CD.py",
+      "sourceSha256": "4e34216d8b9b6c38db0c272716147f772efe25bfe386b59169a242bdbe6f5463",
+      "adapterSha256": "4219af11aab2b899837ed7c3c396a110bc37e904c31c4482e995d0ac30d0e654",
+      "candidateCount": 9,
+      "unresolvedFieldCount": 11
+    },
+    {
+      "path": "execute_bwmaiden_50k_zar_fnb_mx.py",
+      "sourceSha256": "4e01e95a7deab7d48a81f32309286bffcce4221c65d9a5f3df1bbc81b676ed2e",
+      "adapterSha256": "011d106de912db9ec1abfc5bec3b21e77445dd1bfe27e9b2180b9e7a265e5987",
+      "candidateCount": 6,
+      "unresolvedFieldCount": 39
+    },
+    {
+      "path": "execute_capitec_100m_zar_nkeza_production.py",
+      "sourceSha256": "59c76443d2dfe8cf87f2044f98cd3b3dbfb6fbfaf2524f69159c72480909fd4a",
+      "adapterSha256": "6a0ccca0f99f9529e04c6ff7b2c0cffeb49d70092e1c0ba9b63c352beef7159d",
+      "candidateCount": 4,
+      "unresolvedFieldCount": 8
+    },
+    {
+      "path": "execute_capitec_nkeza_100m_final_settlement.py",
+      "sourceSha256": "cd9b9d409f6e75f9f849e621399305d0e35447f5a66cd253cda6cf1d9957f3a2",
+      "adapterSha256": "730b2a5b6af8ca418684f19a2a147226d56a2d0b609815a70ca6a73a2e9a7f03",
+      "candidateCount": 5,
+      "unresolvedFieldCount": 24
+    },
+    {
+      "path": "execute_capitec_nkeza_900m_final_settlement.py",
+      "sourceSha256": "bf319439f2d25ff961302ae3599497574abe143356f3333c82283ae4149165b2",
+      "adapterSha256": "17fe0a2c30bfff1f64c1566821a8b9f858af8c8f0bb9dd8555d1736940f6c34f",
+      "candidateCount": 5,
+      "unresolvedFieldCount": 24
+    },
+    {
+      "path": "execute_capitec_treasury_3k_zar_payshap_0637214661_capitec.py",
+      "sourceSha256": "eb8cc4830b37c1efd2a8e6d9bc6e99faff42ff9c88f60c85cecec234baafb5a6",
+      "adapterSha256": "00207d2ee2f776b4f4efc3b4c8bc95fe14ae64d21fdb755252e3014542110d5b",
+      "candidateCount": 8,
+      "unresolvedFieldCount": 54
+    },
+    {
+      "path": "execute_citibank_500k_usd_janine_moulton_wise_fedwire.py",
+      "sourceSha256": "6f54d413319ea053b0a7540df6193201f3c8b04ddd48fa0cf1178caa73c46471",
+      "adapterSha256": "607b2b1dd36b97b63ee178627ab7aac89397def99e753afe5bcb5cfa2e30f2b3",
+      "candidateCount": 6,
+      "unresolvedFieldCount": 20
+    },
+    {
+      "path": "execute_citibank_treasury_5_7m_bridge_ii_fedwire.py",
+      "sourceSha256": "2179e11526215f341de3560972cfdafd7a2c5ee45be6c67855daf9b5a11b3c9e",
+      "adapterSha256": "03417b0c0589addb74dee8353bdf24b5f973f970d1cfeea32c319f22fda3031f",
+      "candidateCount": 19,
+      "unresolvedFieldCount": 37
+    },
+    {
+      "path": "execute_citibank_treasury_dual_8_97m_media_law_group_fedwire.py",
+      "sourceSha256": "79af9d5b4ea1f1978a08121284668caec2bd5355f13aafa969adb51766c0bf2d",
+      "adapterSha256": "27fc0bc5d03917ade0754b25dac88d725126ba8ec51afe4f13e062b2cb24a054",
+      "candidateCount": 29,
+      "unresolvedFieldCount": 47
+    },
+    {
+      "path": "execute_citibank_treasury_dual_fedwire_2m_11m.py",
+      "sourceSha256": "ef55773c8f7be8cb274d1b3f223b0f50f5b46224c3c65dac2423d93d0dd8d0f6",
+      "adapterSha256": "6826a07bc929e5c8fae2db49fdd76aad54fb585cc98a17fd556873d1a3937ced",
+      "candidateCount": 21,
+      "unresolvedFieldCount": 30
+    },
+    {
+      "path": "execute_comprehensive_forced_operations.py",
+      "sourceSha256": "7856808899db4c7fe017f66a5363e3efe745ddd4c600a38d960ed879f824a3b3",
+      "adapterSha256": "a414ebdc739a77be35bf8ac3edefcc5b30a97be334009c2b542b1e821e7c9245",
+      "candidateCount": 13,
+      "unresolvedFieldCount": 17
+    },
+    {
+      "path": "execute_comprehensive_kipp_resync.py",
+      "sourceSha256": "a80a87b9d0ccf0d61a28e40b5c3adbf9d4e617bed43ee7310f24dbf3843e27c8",
+      "adapterSha256": "8a3801f23c5d05a53e03c90b2ce939c14e569ff4838ee6ea76d3fefb1077e0f6",
+      "candidateCount": 33,
+      "unresolvedFieldCount": 29
+    },
+    {
+      "path": "execute_deltaprime_5m_usd_gfo_mx.py",
+      "sourceSha256": "ab17f26c038ede1ae61de2d93e52e1ebe9748bf3114b9aa97dc861c20ab8d8fb",
+      "adapterSha256": "4666a61e6daa2eb737189ab005aaf7de5c6fe2292e1aa93d38bf2b99530b90ad",
+      "candidateCount": 15,
+      "unresolvedFieldCount": 43
+    },
+    {
+      "path": "execute_deutsche_bank_40m_eur_wieglia_ref_ma906_mt103_gpi.py",
+      "sourceSha256": "ed3b4ab46616e6c494f5869b0ae32a35926f9550dc1c645701aebf2bc4582393",
+      "adapterSha256": "29860c6b5317aa2d98704cb670442b4f646b3270679fd95c9ef6f3c8f0a86450",
+      "candidateCount": 8,
+      "unresolvedFieldCount": 39
+    },
+    {
+      "path": "execute_deutsche_bank_ncd_5m_eur_frank_kewitz_treasury_transfer.py",
+      "sourceSha256": "cc80f6b4b4a2928c2a4eb06d46a86e00665f03c2b6660cda371071a7c4d3a5a8",
+      "adapterSha256": "5a8adffdd96e89c6a93f2e15ef837b74cadc9e6c9da3293994e9edbe56f538a0",
+      "candidateCount": 9,
+      "unresolvedFieldCount": 34
+    },
+    {
+      "path": "execute_elaine_papas_1b_usd_citibank_production.py",
+      "sourceSha256": "0c38e74ecfcf5947a9ae468857814cf8f8a1abd4ae3248c4cb1533d0a0b08f64",
+      "adapterSha256": "c5aaff6653b26ac35e1a705e098c3d1fa259f5b62c419f23259dd7b1552031e1",
+      "candidateCount": 33,
+      "unresolvedFieldCount": 32
+    },
+    {
+      "path": "execute_emirates_10m_usd_comprehensive_workflow.py",
+      "sourceSha256": "7dd22f517f53d45281cbc7983f56c00c6b09b43067e6ddd0f2bd7f70f671d368",
+      "adapterSha256": "5824c5e7cb4e86eec13b8ebacbd43d446e98c5a7ada280f8f3cce3f896db6058",
+      "candidateCount": 6,
+      "unresolvedFieldCount": 9
+    },
+    {
+      "path": "execute_emirates_400m_usd_comprehensive_workflow.py",
+      "sourceSha256": "d08bb8a8e868a894f00447ee61b201cf27440134adee9f14148c953ea172f66f",
+      "adapterSha256": "cf90b5619b21c5778b1fd8b562b2df0ed80b0b10056d45bfb4e8ebcd532a903c",
+      "candidateCount": 5,
+      "unresolvedFieldCount": 11
+    },
+    {
+      "path": "execute_emirates_5m_usd_comprehensive_workflow.py",
+      "sourceSha256": "b63fb281bc92dad94e00437e86be9aae5ba2bae8b7e71a5a2ce329c19a41f608",
+      "adapterSha256": "3a3b77a832d2da12086ca5ca04dbafa487fce5ea49bd4aa8ecfe98e1ccfdba0e",
+      "candidateCount": 6,
+      "unresolvedFieldCount": 9
+    },
+    {
+      "path": "execute_emirates_9b_zar_to_usd_comprehensive_workflow.py",
+      "sourceSha256": "12c21f33b31967226570910025c89409f48b60fe066a7b0231b9daa685298981",
+      "adapterSha256": "1afa629073313d68355531e2cec8ca64e3f312101cfd29bb24c90b49c8895386",
+      "candidateCount": 7,
+      "unresolvedFieldCount": 11
+    },
+    {
+      "path": "execute_enhanced_orchestrate_omega_prime_infinity.py",
+      "sourceSha256": "26504a38fdb7a981fdfc17902e18702d41381a04e116667e2146500cd7e00e12",
+      "adapterSha256": "f6649eb75d2d68c7c69f0c13cac06e761e73bf929e7f411f98d38b08f5bccbb3",
+      "candidateCount": 2,
+      "unresolvedFieldCount": 3
+    },
+    {
+      "path": "execute_fnb_1m_zar_bw_maiden_treasury_transfer.py",
+      "sourceSha256": "5b408cf2558a888cd5e94589ed8ed0c34a014e8891b845671c13a6f9492787ac",
+      "adapterSha256": "c981ad55a4e513e7eb193a2d019f64347f7c3ad13c5cdf817c89cc769924533d",
+      "candidateCount": 6,
+      "unresolvedFieldCount": 20
+    },
+    {
+      "path": "execute_fnb_950m_zar_rory_loader_zizhou_e2e_t0.py",
+      "sourceSha256": "f61552c1251734645575f9e83a45675d7acce45cdcecff3eb66ed9ce96f069c9",
+      "adapterSha256": "d314a63466c9afa7d57f5212579fa9317f3bf69153754c914484434e99bc51cc",
+      "candidateCount": 9,
+      "unresolvedFieldCount": 25
+    },
+    {
+      "path": "execute_fnb_bw_maiden_0_zar_initialization.py",
+      "sourceSha256": "0c51f60979e4dd3e0559d054e634fe8d520ba099ab7a0722bc7de85a7a18bea4",
+      "adapterSha256": "ce203d45548dad3af0590b80b72d6c78f253aebe8ce4a952b868cfdd9bd9aaba",
+      "candidateCount": 7,
+      "unresolvedFieldCount": 16
+    },
+    {
+      "path": "execute_fnb_bw_maiden_4b_zar_production.py",
+      "sourceSha256": "6c8256baf7e6b17fec361112f9c656bcd083b20d5c2120c63496181f202161ce",
+      "adapterSha256": "899f5e75d0b443f848115b4f1f27e8696b56f1a057951b4b2fce73cb06fd283f",
+      "candidateCount": 7,
+      "unresolvedFieldCount": 20
+    },
+    {
+      "path": "execute_fnb_internal_treasury_950m_zar_mshindi_bingwa.py",
+      "sourceSha256": "6f5026bf686ad72d256a7f2cc7439895a07f9a04532d33d3b148dbf8b49fc7f6",
+      "adapterSha256": "c123c87eef82f3bf496821e1f6bffc7283b1860c0d10f7cdac2c9c241d126e65",
+      "candidateCount": 10,
+      "unresolvedFieldCount": 30
+    },
+    {
+      "path": "execute_fnb_treasury_10m_zar_awanprop_internal_book_transfer.py",
+      "sourceSha256": "86b1b299a8d764412f5e7879576212624c915dcdae51ac5bca431bc861899141",
+      "adapterSha256": "5b01626faebddee1d9122085f4efbe9221f31cffc0629dc8f59bd801ce9179a7",
+      "candidateCount": 7,
+      "unresolvedFieldCount": 29
+    },
+    {
+      "path": "execute_fnb_treasury_t0_buddy_transfer.py",
+      "sourceSha256": "05f4c86f521db70eba278c7d9463cb340c9fa8834d641af630574135adf0efec",
+      "adapterSha256": "e6e8fb6ad889c82ef29321e03b89ca5322c67dc472a2ec06b6cde821137bee26",
+      "candidateCount": 7,
+      "unresolvedFieldCount": 29
+    },
+    {
+      "path": "execute_force_credit_global_banks_universal_sovereign_lick.py",
+      "sourceSha256": "4aef838274a9b558b8f0fc5481338396b70e34a5279d15cfb965436403abc933",
+      "adapterSha256": "67f994876d5b1c4a8d32ba4faaa7ffe7bb1c3889a69a694e44dd250cb2256762",
+      "candidateCount": 94,
+      "unresolvedFieldCount": 24
+    },
+    {
+      "path": "execute_gfo_fnb_cheques_bfj_consulting.py",
+      "sourceSha256": "7cd5f0ce723d960308c72f5f5e9e38c29b38ae682a5a0d5cdc64427ff5c6b00f",
+      "adapterSha256": "2d43c513d1c1f0af6b32d1074703bd11702e27deafcee017f60701340ea9ddbc",
+      "candidateCount": 14,
+      "unresolvedFieldCount": 17
+    },
+    {
+      "path": "execute_global_orchestrators_comprehensive.py",
+      "sourceSha256": "caeec4a2b2e0a674323b35b225970732f68adf23a981f3da1df16b0f0aad672d",
+      "adapterSha256": "fdf7da405ec76fbcd0d543db935d9b0bff611b37f35df442df91367c0215199b",
+      "candidateCount": 62,
+      "unresolvedFieldCount": 6
+    },
+    {
+      "path": "execute_investec_treasury_10m_zar_standard_bank_samos_gdo_t0.py",
+      "sourceSha256": "66f81568e82b892fecbf3a7934457501220aa345e266204cde63582e085181cf",
+      "adapterSha256": "1fd69b8d051d6d816a8dc8abaef45284c151fb346ee6eb065781321380624892",
+      "candidateCount": 12,
+      "unresolvedFieldCount": 50
+    },
+    {
+      "path": "execute_jpm_fedwire_vandal_enterprises_1_3m_usd.py",
+      "sourceSha256": "ae97ebfbdd80fd06ab0fb18095a8a89b379b87e5e04012905073022bcbbceb00",
+      "adapterSha256": "05e70963967f058f213608df8f13411881eb35557f181bd9f214ec412cee0910",
+      "candidateCount": 10,
+      "unresolvedFieldCount": 27
+    },
+    {
+      "path": "execute_jpm_kore_collective_1b_usd_nordic_trust_alliance.py",
+      "sourceSha256": "1745bb237eed3e36e50a861bd50d7c9dc4facbbdcb6773a1bf76f0aac5776012",
+      "adapterSha256": "6859e813c72f308d7e664b7a79fb9580377630f96981afb46e603656e94f05e6",
+      "candidateCount": 11,
+      "unresolvedFieldCount": 65
+    },
+    {
+      "path": "execute_jpm_treasury_409500_usd_rhc_invoice_fedwire.py",
+      "sourceSha256": "a993c589d6b6a92b645bc4b92a60c9cfad521c8cae51a77b1b07858da704d22b",
+      "adapterSha256": "34c9180d2206977eb5e05560ce97276baece43990349d063712e31b483c2214f",
+      "candidateCount": 20,
+      "unresolvedFieldCount": 46
+    },
+    {
+      "path": "execute_jpm_treasury_45m_usd_fga_law_iolta_fedwire.py",
+      "sourceSha256": "b63ce58de38ae43b31d49c0883ae74ac4c2eb83b27c2eea368ee35901f3a27a2",
+      "adapterSha256": "6f103c71f39eb3146fcc3b5663945b1d1b55e0d0f02f989ffa61d0a1b8e945e3",
+      "candidateCount": 19,
+      "unresolvedFieldCount": 42
+    },
+    {
+      "path": "execute_jpm_treasury_50b_usd_kore_collective_nordic_trust_alliance_t0.py",
+      "sourceSha256": "b9ba5b64867d14d15c0ddcb74b6eec4f3c7151a0c3abb08361f1e88efaa56bea",
+      "adapterSha256": "e7a77222e567460b72a6f924e9653763c069eb6741c146e593827a0631111a93",
+      "candidateCount": 9,
+      "unresolvedFieldCount": 57
+    },
+    {
+      "path": "execute_jpm_treasury_corrected_transfers.py",
+      "sourceSha256": "8f884a4c04093e6bd8e6bc88343175cca622d483c66d3fdd166b7f80abb0f18d",
+      "adapterSha256": "54ab7ee9bbe8aa4d34db667d030e266f836093d0f51f66f766f9de54dcc3f0ec",
+      "candidateCount": 11,
+      "unresolvedFieldCount": 38
+    },
+    {
+      "path": "execute_jpm_treasury_dual_fedwire_transfers.py",
+      "sourceSha256": "83aff4a7204b0727a576620e6acfdc7409bef079ae6ab53f4432b8458886aa10",
+      "adapterSha256": "69d683c0e4b5721185b6fa7a11e82a866862e8af74f28f12bd99c0fcd4c9275e",
+      "candidateCount": 11,
+      "unresolvedFieldCount": 38
+    },
+    {
+      "path": "execute_jpm_treasury_rebalance_ledger_sync.py",
+      "sourceSha256": "1dc6544a3a77bb3554a61ad02dfed07d50feef7b0055b3a368981fc08f5da93b",
+      "adapterSha256": "aa78d1fe6d526e6ac36450fe01e35ea392f050adf13b2764f58396e97d932920",
+      "candidateCount": 10,
+      "unresolvedFieldCount": 4
+    },
+    {
+      "path": "execute_khadija_perfume_20m_usd_emirates_islamic_t0.py",
+      "sourceSha256": "e63343f6507e88ccdbe1a37e362dfe2a78f7060957710628bbabb6fc6b47ac8f",
+      "adapterSha256": "d4c123b961e8a8d8155f0f6ba7d0de745f2442db54d5249139fc5e871f9732c4",
+      "candidateCount": 14,
+      "unresolvedFieldCount": 45
+    },
+    {
+      "path": "execute_kip_resync_all_kairos_force_local_post.py",
+      "sourceSha256": "1919ffe23a73db2351aebb1e8997251657c60d558e8d542aca824b7fc15a88dc",
+      "adapterSha256": "07af81b8d60f174f6d36fb238f0b35c47a4e1964dbc18019e2d40d36645290f3",
+      "candidateCount": 36,
+      "unresolvedFieldCount": 10
+    },
+    {
+      "path": "execute_kor_orchestrate_kairos1_schwab1_force_local_post.py",
+      "sourceSha256": "c16a9334e2b65c581c4c54e93297b80e2042dac3e3750f2e53885106a0b42209",
+      "adapterSha256": "3344181c428d1e4436a3cfabedd4ca517ad7a14c133bf3d9f571839f446a8365",
+      "candidateCount": 25,
+      "unresolvedFieldCount": 20
+    },
+    {
+      "path": "execute_laura_lavi_media_law_group_forced_credits_universal_sovereign_lick.py",
+      "sourceSha256": "11d010ac000d18a9e0b4beac053ec02cf68e513f0a3fe995487c2ab0bb20b30a",
+      "adapterSha256": "57d892a8276ba140a1011907852d4efaa4085e9fecd48ea995d17d818ba6be6e",
+      "candidateCount": 32,
+      "unresolvedFieldCount": 22
+    },
+    {
+      "path": "execute_lepus_minerals_fnb_600k_transfer_overdraft.py",
+      "sourceSha256": "126a936c51bdd6cae5b85f527120a562d7eeb2744c49aef2ad0a6709787cd2a7",
+      "adapterSha256": "32f8feb781f1a33789f1f72ae0c0477ce627be30e3f9d9e028ca90c30db3e253",
+      "candidateCount": 4,
+      "unresolvedFieldCount": 27
+    },
+    {
+      "path": "execute_nedbank_2m_zar_khutjo_moloto_treasury_transfer.py",
+      "sourceSha256": "137b4f728387eb1cad610a7b85bbf34b630088b547e01c6a6e45556b31642e04",
+      "adapterSha256": "96d0fe2d1fc07be7c86cbbb12eddbcaa8854592a9e6b8ca44bbc9baed3645ac3",
+      "candidateCount": 6,
+      "unresolvedFieldCount": 35
+    },
+    {
+      "path": "execute_nick_trader_multi_payments_20260113.py",
+      "sourceSha256": "e6d96cbe6dc9331b639aa806bc44dfa0a2c2148da7eeab2076863d3978bd09d0",
+      "adapterSha256": "0f9fc798c15d0db21d7a6cae828d38112fee75af39178f64e1d0420c768fc4a8",
+      "candidateCount": 49,
+      "unresolvedFieldCount": 8
+    },
+    {
+      "path": "execute_nick_trader_mx_payments_20260113.py",
+      "sourceSha256": "d763233e8360dfa660e5ebef1614947cdfdb5c39caa16161b0cb8eed4d347d53",
+      "adapterSha256": "168c77c43f4de2f1c78a6f41415483aca42905c9491e49d99e299ff61d4e0472",
+      "candidateCount": 49,
+      "unresolvedFieldCount": 7
+    },
+    {
+      "path": "execute_pharaohs_auto_59100552_zar_t0_universal_settlement.py",
+      "sourceSha256": "7de06558bd5b363cf6a6987b20fe300203e9a3ac818ca5e96270d38ff6074c8e",
+      "adapterSha256": "02bf9febc0857de10d7140a5d9144d812b08d73b8a3e51a4874bc71623383413",
+      "candidateCount": 15,
+      "unresolvedFieldCount": 51
+    },
+    {
+      "path": "execute_post_settlement_mt910_monitoring_409500.py",
+      "sourceSha256": "d5c0a907435eda76f6909a299e81d9774dcf80effe50f8c0cd612fa4927c8179",
+      "adapterSha256": "843715a12c21424fa2c9af975fccfc1fdd795d768303c5f8d93a3c379aabb861",
+      "candidateCount": 19,
+      "unresolvedFieldCount": 23
+    },
+    {
+      "path": "execute_r35m_fnb_escrow_payment.py",
+      "sourceSha256": "5967aef65f61efc506654a136392dae76bc53af556b077f96dca306f4d5bf1c8",
+      "adapterSha256": "08ec048a0aa283572ee5939c0c2cec42b793e9f3549a468fb4620435f00ea89d",
+      "candidateCount": 10,
+      "unresolvedFieldCount": 58
+    },
+    {
+      "path": "execute_retro_ops_global_force_reconcile.py",
+      "sourceSha256": "3cdfdffd0ba8cb2d9111e196ec416e40571fb36aa4c876572dda8867f7e22dde",
+      "adapterSha256": "70b29ca1c6a3672b770074db5b651b92c88ed26d93cc12f133aa1ea9e1f5d5de",
+      "candidateCount": 6,
+      "unresolvedFieldCount": 30
+    },
+    {
+      "path": "execute_scb_botswana_50m_bwp_fnb_manyepedza_nostro_reconciliation.py",
+      "sourceSha256": "2e8d14b18e6b7811882c6bc8797c936f4d45998dff67898790081270d9c23383",
+      "adapterSha256": "7d8a014723adc64e5cb6734bec58c9b27bc58139c1e362b504b5d5feacec0eaa",
+      "candidateCount": 8,
+      "unresolvedFieldCount": 23
+    },
+    {
+      "path": "execute_stanbic_ach_debit_mx_real_sunnex_joel_cox_t0.py",
+      "sourceSha256": "73a759ab311fb68fde9d43d6f8f133e1c5a1b88fca14fd1fbd3efa662269010c",
+      "adapterSha256": "263a0941e8dcc0b0a437caf7ee846961c0b11840b4877ff2fa9935105637cccb",
+      "candidateCount": 37,
+      "unresolvedFieldCount": 37
+    },
+    {
+      "path": "execute_standard_bank_4m_zar_capiteus_capitec_t0.py",
+      "sourceSha256": "2d4cc0bdd415cce9f10dc8db00d61b268aa428bf44f2473e5110d5755b07029d",
+      "adapterSha256": "66126d12907ec2a669796b3f2c28155216b201b7b55b5f4975e441b9a4edc345",
+      "candidateCount": 5,
+      "unresolvedFieldCount": 60
+    },
+    {
+      "path": "execute_standard_bank_ops_to_fnb_ambient_morrison_golive_t0_mtls.py",
+      "sourceSha256": "4b1cc85f48021e99a1d33e235c59ea5797e90a8ee1e46a3929f5ee46b3700b13",
+      "adapterSha256": "44e99fbd2b48f96d07b0faf6a7de76be47c097a7e75de0d28b058dd35810b1ae",
+      "candidateCount": 11,
+      "unresolvedFieldCount": 20
+    },
+    {
+      "path": "execute_standard_bank_treasury_1b_zar_quantum_quantity_lesotho_t0.py",
+      "sourceSha256": "67c2263647aab21f5808c78eef74b45a9550cdac12bce49ba90a7a619dd95a06",
+      "adapterSha256": "2959d096bbbf0bcfb56e5e1534976641c5d4b0d857d6922a30b38e020703754a",
+      "candidateCount": 15,
+      "unresolvedFieldCount": 77
+    },
+    {
+      "path": "execute_standard_bank_treasury_35m_zar_fnb_domestic_eft_t0.py",
+      "sourceSha256": "83d55bf026ba3c6c84ec5eec6f6a0aa669d16c2f70b0656351407cf2e91c0ce4",
+      "adapterSha256": "c1e9c64160f2c49f902c8d0b74fd44a5cc2a4ba1a4b2b02d16def8b39f3001a9",
+      "candidateCount": 8,
+      "unresolvedFieldCount": 43
+    },
+    {
+      "path": "execute_standard_bank_treasury_600k_zar_capitec_chris_visser_samos_t0.py",
+      "sourceSha256": "6e5f84ef497853d4829dbcd88b287211443909100f4df1925de446a0fc8dcff4",
+      "adapterSha256": "ffc6b1e2eae5ab3ef70742fc569098448725c83c0179370ae2ffa3803b5cafcd",
+      "candidateCount": 5,
+      "unresolvedFieldCount": 60
+    },
+    {
+      "path": "execute_standard_bank_treasury_650m_zar_altax_logistics_fnb_t0.py",
+      "sourceSha256": "fe4063117b7d26ab3e5fd0f67f477919bcf15e6e9424534371bdb0575243f7df",
+      "adapterSha256": "0f9b1148c514dc80584b40934661b22bb58b993cb30a75322b60dfea77671ff3",
+      "candidateCount": 5,
+      "unresolvedFieldCount": 50
+    },
+    {
+      "path": "execute_standard_bank_treasury_80k_zar_fnb_bw_maiden_mx_t0.py",
+      "sourceSha256": "c2645c8a05a1032f7950d79174a4e4fe90e30d696d6ac5525d2aaf20d42522b7",
+      "adapterSha256": "76015f5a46dd21534093046c7841bfcf2125736586c97e2a2256b64a1782472b",
+      "candidateCount": 5,
+      "unresolvedFieldCount": 56
+    },
+    {
+      "path": "execute_standard_bank_treasury_jungjuruti_4_1b_zar_consolidated_t0.py",
+      "sourceSha256": "544a61ffd0f491d1e2604d8ec989f00a389d615ad33ad8c1a34e909c09114b80",
+      "adapterSha256": "7ba0e590bdc20566f912f2253a05e75b53a89a4931a316cc307f65205b50869c",
+      "candidateCount": 7,
+      "unresolvedFieldCount": 58
+    },
+    {
+      "path": "execute_stdbank_treasury_450m_usd_eib_khadijah_perfume_comprehensive.py",
+      "sourceSha256": "caf5162424cd9ae62b27ef4956ad363a2420b5562e1b510fb9630ea2869f540d",
+      "adapterSha256": "b35b8ea15c6cb74f7d1b873d7cef9bc95f9355993d5935050a9b98161d087337",
+      "candidateCount": 11,
+      "unresolvedFieldCount": 34
+    },
+    {
+      "path": "execute_vault_om_mx_gfo_global_account_orchestrator.py",
+      "sourceSha256": "4c0087872eada4b9d32571e06dca5406b394c5d834ff517584a6cc661d927a0c",
+      "adapterSha256": "a9d6c28e1e65721ae926c147c3e272fc4f2c626d205f1c7f80994c7a8a2c8ed0",
+      "candidateCount": 54,
+      "unresolvedFieldCount": 9
+    },
+    {
+      "path": "execute_wells_fargo_cottonwood_title_500m_gfo.py",
+      "sourceSha256": "e3b878b471e69f857a5dbd69695380b641a1d8172ea7f4774c1f8029aa3a35a6",
+      "adapterSha256": "12cfb80c7828f761bea598fe073283fee18bbd5233953e4ebc874f3d9b999576",
+      "candidateCount": 9,
+      "unresolvedFieldCount": 51
+    },
+    {
+      "path": "execute_wells_fargo_equity_assets_international_treasury_transfer.py",
+      "sourceSha256": "e62f3a304a34700092af5ac1c13fcfcee8fbf5b4d3f2b29ec0d2b3a2898c37dd",
+      "adapterSha256": "7ba336292737777df96222263fefc6438af39e736fb006615d8dd70cf66ace56",
+      "candidateCount": 6,
+      "unresolvedFieldCount": 37
+    },
+    {
+      "path": "execute_wise_treasury_59m_eur_kings_queens_tv.py",
+      "sourceSha256": "6b252a33f2af452bfc2c528cce45aafef19047f7fc555883bebdd69a6e351e18",
+      "adapterSha256": "26efc48ea33cda85f96a6296a30d61298c1d83911bcd8aa8d7ea51c1e6ef9897",
+      "candidateCount": 7,
+      "unresolvedFieldCount": 24
+    },
+    {
+      "path": "execute_zsheikh_3m_gbp_wise_production.py",
+      "sourceSha256": "2893caf607483f4f94bd2bf1597c2cdad8c8942757654a3ef02518c29468ab8d",
+      "adapterSha256": "0087ca7342115f73af787dd93e3a9df9531aedda1d1909d0db46a5f0a2679ef7",
+      "candidateCount": 4,
+      "unresolvedFieldCount": 12
+    }
+  ]
+}

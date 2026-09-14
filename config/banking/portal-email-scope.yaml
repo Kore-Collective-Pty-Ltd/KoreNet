@@ -1,4 +1,4 @@
-# Banking portal visibility scope — maps portal login emails to transaction/account filters.
+# Banking portal visibility scope \x97 maps portal login emails to transaction/account filters.
 # Banks see only their corridor; regulators see all supervised institutions under them.
 version: "1.0.0"
 updatedAt: "2026-06-18T00:00:00Z"

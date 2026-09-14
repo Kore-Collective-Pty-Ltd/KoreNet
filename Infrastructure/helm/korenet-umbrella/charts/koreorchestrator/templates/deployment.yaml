@@ -122,7 +122,7 @@ spec:
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: azure-client-secret
+              key: MicrosoftGraph__ClientSecret
         - name: ConnectionStrings__ServiceBus
           valueFrom:
             secretKeyRef:

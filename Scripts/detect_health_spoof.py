@@ -120,7 +120,9 @@ def _yaml_block(lines: list[str], start: int) -> tuple[str, int]:
         line = lines[index]
         if line.strip():
             indent = len(line) - len(line.lstrip())
-            if indent <= base:
+            if indent < base or (
+                indent == base and not re.match(r"-\s", line.lstrip())
+            ):
                 break
         collected.append(line)
         index += 1

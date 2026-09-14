@@ -180,3 +180,81 @@ def test_a_grant_the_hub_does_not_register_fails(fleet, run_against):
 def test_an_authorised_agent_without_the_grant_fails(fleet, run_against):
     fleet["manifest"]("sentinel", ["read"])
     assert run_against() == 1
+
+
+@pytest.mark.parametrize(
+    "manifest",
+    [
+        "tools: ['read']\n",
+        "---\nname: X\n---\ntools: ['read']\n",
+        "---\ntools: ['read']\n",
+        "---\ntools: ['read']\ntools: ['graph-mcp/*']\n---\n",
+        "---\ntools: ['read']\n\"tools\": ['graph-mcp/*']\n---\n",
+        "---\ntools: ['read'] trailing\n---\n",
+        "---\ntools: ['read]\n---\n",
+        "---\ntools: [read,,]\n---\n",
+        "---\ntools: [read, read]\n---\n",
+        "---\ntools: [read, null]\n---\n",
+        "---\ntools: [read, {graph-mcp: '*'}]\n---\n",
+        "---\ntools: read\n---\n",
+        "---\ntools: !custom [read]\n---\n",
+    ],
+    ids=[
+        "no-frontmatter",
+        "body-only-tools",
+        "unclosed-frontmatter",
+        "duplicate-tools",
+        "quoted-duplicate-tools",
+        "trailing-garbage",
+        "unmatched-quote",
+        "empty-item",
+        "duplicate-grant",
+        "null-item",
+        "mapping-item",
+        "scalar-tools",
+        "custom-tag",
+    ],
+)
+def test_invalid_manifest_cannot_hide_grants(manifest, fleet, run_against, capsys):
+    (fleet["dir"] / "morrison.agent.md").write_text(manifest, encoding="utf-8")
+    assert grants.parse_tools(manifest) is None
+    assert run_against() == 1
+    assert "morrison: missing, malformed or ambiguous" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "tool",
+    ["", " read ", "*", "graph-*/*", "graph-mcp/**", "graph-mcp/msgraph_*", "read/../graph-mcp/*"],
+)
+def test_invalid_tool_names_and_wildcard_scopes_fail_closed(tool, fleet, run_against):
+    fleet["manifest"]("morrison", ["read", tool])
+    text = (fleet["dir"] / "morrison.agent.md").read_text(encoding="utf-8")
+    assert grants.parse_tools(text) is None
+    assert run_against() == 1
+
+
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        "tools: ['read', 'graph-mcp/*']",
+        "tools:\n  - read\n  - graph-mcp/*",
+        "\"tools\": [read, \"graph-mcp\\u002f*\"]",
+    ],
+)
+def test_yaml_tool_lists_cannot_hide_widening(declaration, fleet, run_against, capsys):
+    manifest = f"---\nname: X\n{declaration}\n---\n"
+    (fleet["dir"] / "morrison.agent.md").write_text(manifest, encoding="utf-8")
+    assert grants.parse_tools(manifest) == ["read", "graph-mcp/*"]
+    assert run_against() == 1
+    assert "UNAUTHORISED WIDENING" in capsys.readouterr().out
+
+
+def test_only_frontmatter_grants_are_parsed():
+    assert grants.parse_tools(
+        "\ufeff---\r\nname: X\r\ntools: [read, microsoft/playwright-mcp, graph-mcp/*,]\r\n"
+        "---\r\ntools: ['ignored-mcp/*']\r\n"
+    ) == ["read", "microsoft/playwright-mcp", "graph-mcp/*"]
+
+
+def test_explicit_empty_tools_is_not_missing_tools():
+    assert grants.parse_tools("---\ntools: []\n---\n") == []

@@ -44,7 +44,7 @@ $syncScript = Join-Path $PSScriptRoot 'Sync-FleetAgentManifestsToCluster.ps1'
 if (Test-Path $syncScript) {
     & $syncScript
 } else {
-    Write-Warning "Sync-FleetAgentManifestsToCluster.ps1 not found — skipping manifest sync"
+    Write-Warning "Sync-FleetAgentManifestsToCluster.ps1 not found [byte 0x97] skipping manifest sync"
 }
 
 Write-Host "`n=== 3. Sovereign stack monitor (live probes) ===" -ForegroundColor Cyan

@@ -1,6 +1,8 @@
 # Cryptography Report
 
 Release: `UNASSIGNED`
+Internal evidence review only; not external accreditation or sovereign certification.
+
 Verdict: **NOT_CERTIFIED**
 
 | Gate | Status | Evidence | Detail |

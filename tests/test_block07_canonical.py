@@ -14,7 +14,11 @@ from __future__ import annotations
 
 import hashlib
 import json
-from decimal import Decimal
+import secrets
+import subprocess
+import sys
+from decimal import Decimal, localcontext
+from pathlib import Path
 
 import pytest
 
@@ -32,10 +36,141 @@ from korenet_infrastructure.genesis.block07_canonical import (
     canonical_json,
     compute_commitment,
     verify_block07,
+    verify_sealed_block07,
 )
 
 H = "0x" + "a" * 64
 ADDR = "0x" + "1" * 40
+
+
+def test_canonical_import_requires_only_standard_library():
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-S",
+            "-c",
+            "from korenet_infrastructure.genesis.block07_canonical import canonical_json; "
+            "assert canonical_json({'b': 2, 'a': 1}) == '{\"a\":1,\"b\":2}'",
+        ],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        env={},
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_persisted_seal_verifies_real_hmac_without_claiming_authority(tmp_path):
+    from korenet_infrastructure.sovereign._evidence import seal_phase
+
+    key = secrets.token_bytes(32)
+    payload = evidence()
+    payload.pop("lick_signature")
+    payload["canonical_commitment"] = compute_commitment(payload)
+    sealed = seal_phase(key, tmp_path, "block07-unit-test", payload)
+    envelope = json.loads(Path(sealed["evidence_path"]).read_text())
+    result = verify_sealed_block07(envelope, verification_key=key)
+    assert _status(result, "B07-15") is CheckStatus.PASS
+    assert _status(result, "B07-16") is CheckStatus.PASS
+    assert _status(result, "B07-17") is CheckStatus.PASS
+    assert _status(result, "B07-14") is CheckStatus.UNRESOLVED
+    assert _status(result, "B07-04") is CheckStatus.UNRESOLVED
+    assert result.canonical is False
+
+    assert _status(verify_sealed_block07(envelope), "B07-16") is CheckStatus.UNRESOLVED
+    wrong_key = secrets.token_bytes(32)
+    assert _status(verify_sealed_block07(envelope, verification_key=wrong_key), "B07-16") is CheckStatus.FAIL
+
+    envelope["evidence"]["operator_metadata"] = "modified after sealing"
+    tampered = verify_sealed_block07(envelope, verification_key=key)
+    assert _status(tampered, "B07-15") is CheckStatus.FAIL
+    assert _status(tampered, "B07-16") is CheckStatus.FAIL
+
+
+@pytest.mark.parametrize("envelope", [{}, {"evidence": []}, None])
+def test_invalid_sealed_envelope_returns_failed_check(envelope):
+    result = verify_sealed_block07(envelope)
+    assert _status(result, "B07-15") is CheckStatus.FAIL
+    assert result.canonical is False
+    json.dumps(result.to_dict())
+
+
+def test_rehashed_payload_cannot_forge_persisted_signature(tmp_path):
+    from korenet_infrastructure.sovereign._evidence import canonical_sha256, seal_phase
+
+    key = secrets.token_bytes(32)
+    payload = evidence()
+    payload["canonical_commitment"] = compute_commitment(payload)
+    sealed = seal_phase(key, tmp_path, "block07-integrity-test", payload)
+    envelope = json.loads(Path(sealed["evidence_path"]).read_text())
+    envelope["evidence"]["operator_metadata"] = "untrusted change"
+    envelope["canonical_sha256"] = canonical_sha256(envelope["evidence"])
+    result = verify_sealed_block07(envelope, verification_key=key)
+    assert _status(result, "B07-15") is CheckStatus.PASS
+    assert _status(result, "B07-16") is CheckStatus.FAIL
+    assert result.canonical is False
+    assert key.hex() not in json.dumps(result.to_dict())
+
+
+def test_valid_seal_does_not_bless_wrong_candidate_commitment(tmp_path):
+    from korenet_infrastructure.sovereign._evidence import seal_phase
+
+    key = secrets.token_bytes(32)
+    payload = evidence()
+    payload["canonical_commitment"] = "0" * 64
+    sealed = seal_phase(key, tmp_path, "block07-commitment-test", payload)
+    envelope = json.loads(Path(sealed["evidence_path"]).read_text())
+    result = verify_sealed_block07(envelope, verification_key=key)
+    assert _status(result, "B07-16") is CheckStatus.PASS
+    assert _status(result, "B07-17") is CheckStatus.FAIL
+    assert result.canonical is False
+
+
+@pytest.mark.parametrize("key", [b"", "not-bytes"])
+def test_invalid_verification_key_fails_without_exposing_it(tmp_path, key):
+    from korenet_infrastructure.sovereign._evidence import seal_phase
+
+    payload = evidence()
+    sealed = seal_phase(secrets.token_bytes(32), tmp_path, "block07-key-test", payload)
+    envelope = json.loads(Path(sealed["evidence_path"]).read_text())
+    result = verify_sealed_block07(envelope, verification_key=key)
+    assert _status(result, "B07-16") is CheckStatus.FAIL
+    assert "not-bytes" not in json.dumps(result.to_dict())
+
+
+def test_verification_cli_reads_existing_pack_without_writing(tmp_path):
+    from korenet_infrastructure.sovereign._evidence import seal_phase
+
+    payload = evidence()
+    payload.pop("lick_signature")
+    payload["canonical_commitment"] = compute_commitment(payload)
+    sealed = seal_phase(secrets.token_bytes(32), tmp_path, "block07-cli-test", payload)
+    pack = Path(sealed["evidence_path"])
+    before = pack.read_bytes()
+    command = Path(__file__).resolve().parents[1] / "Scripts" / "verify_genesis_block07.py"
+    result = subprocess.run(
+        [sys.executable, "-S", str(command), str(pack)],
+        capture_output=True, text=True, timeout=30,
+    )
+    assert result.returncode == 2, result.stderr
+    output = json.loads(result.stdout)
+    assert output["status"] == "UNRESOLVED"
+    assert output["canonical"] is False
+    assert pack.read_bytes() == before
+    assert set(tmp_path.iterdir()) == {pack}
+
+
+def test_verification_cli_rejects_duplicate_fields(tmp_path):
+    pack = tmp_path / "duplicate.json"
+    pack.write_text('{"evidence":{},"evidence":{}}', encoding="utf-8")
+    command = Path(__file__).resolve().parents[1] / "Scripts" / "verify_genesis_block07.py"
+    result = subprocess.run(
+        [sys.executable, "-S", str(command), str(pack)],
+        capture_output=True, text=True, timeout=30,
+    )
+    assert result.returncode == 1
+    assert json.loads(result.stdout)["errorCode"] == "GENESIS_VERIFICATION_INPUT_INVALID"
 
 
 def _calldata(attestation: dict) -> str:
@@ -132,6 +267,18 @@ def test_unsupported_type_is_rejected():
 
 def test_decimal_is_emitted_exponent_free():
     assert canonical_json(Decimal("1E+3")) == '"1000"'
+
+
+@pytest.mark.parametrize("precision", [6, 28, 80])
+def test_decimal_serialization_preserves_every_digit_at_any_precision(precision):
+    amount = Decimal("123456789012345678901234567890.123456789")
+    with localcontext() as context:
+        context.prec = precision
+        assert canonical_json(amount) == '"123456789012345678901234567890.123456789"'
+
+
+def test_decimal_negative_zero_has_one_canonical_representation():
+    assert canonical_json(Decimal("-0.00")) == canonical_json(Decimal("0"))
 
 
 def test_decimal_scale_is_normalised_away():
@@ -302,6 +449,28 @@ def test_missing_leg_fails_structural_check():
     assert _status(result, "B07-01") is CheckStatus.FAIL
 
 
+@pytest.mark.parametrize(
+    "section,field,value",
+    [
+        (None, "chain_id", True),
+        (None, "chain_id", 0),
+        (None, "deployer_address", "invalid"),
+        ("sarb_attestation", "tx_hash", "invalid"),
+        ("investec_attestation", "block_hash", None),
+        ("m1_burn", "m1_contract", "invalid"),
+        ("m1_burn", "block_number", True),
+        ("m1_burn", "block_number", -1),
+    ],
+)
+def test_structural_check_rejects_malformed_chain_identity(section, field, value):
+    pack = evidence()
+    target = pack if section is None else pack[section]
+    target[field] = value
+    result = verify_block07(pack)
+    assert _status(result, "B07-01") is CheckStatus.FAIL
+    assert result.canonical is False
+
+
 def test_wrong_protocol_version_fails():
     assert _status(verify_block07(evidence(version="6.0.0")), "B07-02") is CheckStatus.FAIL
 
@@ -311,6 +480,38 @@ def test_tampered_calldata_fails_attestation_binding():
     pack["sarb_attestation"] = dict(pack["sarb_attestation"])
     pack["sarb_attestation"]["calldata"] = _calldata({"bic": "FORGED"})
     assert _status(verify_block07(pack), "B07-05") is CheckStatus.FAIL
+
+
+@pytest.mark.parametrize(
+    "raw_json",
+    [
+        '{"bic":"DISCARDED","bic":"SARBZAJ0","epoch":"BLOCK07","seq":1}',
+        '{ "bic": "SARBZAJ0", "epoch": "BLOCK07", "seq": 1 }',
+    ],
+)
+def test_calldata_binding_checks_exact_bytes(raw_json):
+    pack = evidence()
+    pack["sarb_attestation"]["calldata"] = "0x" + raw_json.encode("utf-8").hex()
+    assert _status(verify_block07(pack), "B07-05") is CheckStatus.FAIL
+
+
+def test_calldata_binding_matches_producer_unicode_encoding():
+    pack = evidence()
+    payload = {"label": "\u00e9"}
+    pack["sarb_attestation"]["attestation"] = payload
+    pack["sarb_attestation"]["calldata"] = _calldata(payload)
+    assert _status(verify_block07(pack), "B07-05") is CheckStatus.PASS
+
+
+@pytest.mark.parametrize("value", [1.5, Decimal("NaN"), object()])
+def test_invalid_attestation_value_returns_structured_failure(value):
+    pack = evidence()
+    pack["sarb_attestation"]["attestation"] = {"amount": value}
+    result = verify_block07(pack)
+    assert _status(result, "B07-03") is CheckStatus.FAIL
+    assert _status(result, "B07-05") is CheckStatus.FAIL
+    assert result.canonical is False
+    json.dumps(result.to_dict())
 
 
 def test_undecodable_calldata_fails_rather_than_being_unresolved():
@@ -383,6 +584,37 @@ def test_implausible_token_decimals_fails():
     assert _status(verify_block07(pack), "B07-12") is CheckStatus.FAIL
 
 
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("token_decimals", True),
+        ("token_decimals", Decimal("6.5")),
+        ("token_decimals", "6"),
+        ("burn_base_units", True),
+        ("burn_base_units", 7.5),
+        ("burn_base_units", Decimal("7.5")),
+        ("burn_base_units", "7.5"),
+        ("burn_base_units", 2**256),
+    ],
+)
+def test_monetary_verification_rejects_lossy_or_out_of_range_inputs(field, value):
+    pack = evidence()
+    pack["m1_burn"][field] = value
+    assert _status(verify_block07(pack), "B07-12") is CheckStatus.FAIL
+
+
+def test_monetary_verification_detail_preserves_exact_quantity():
+    pack = evidence()
+    pack["m1_burn"]["burn_base_units"] = "123456789012345678901234567890123456"
+    pack["m1_burn"]["token_decimals"] = 6
+    with localcontext() as context:
+        context.prec = 6
+        result = verify_block07(pack)
+    check = next(check for check in result.checks if check.id == "B07-12")
+    assert check.status is CheckStatus.PASS
+    assert "123456789012345678901234567890.123456 tokens" in check.detail
+
+
 def test_conflicting_commitment_is_detected():
     pack = evidence()
     result = verify_block07(pack, known_commitments=[compute_commitment(pack), "0" * 64])
@@ -393,6 +625,33 @@ def test_no_conflicting_commitment_passes():
     pack = evidence()
     result = verify_block07(pack, known_commitments=[compute_commitment(pack)])
     assert _status(result, "B07-13") is CheckStatus.PASS
+
+
+def test_empty_commitment_registry_is_unresolved():
+    result = verify_block07(evidence(), known_commitments=[])
+    assert _status(result, "B07-13") is CheckStatus.UNRESOLVED
+
+
+@pytest.mark.parametrize("registry", ["a" * 64, 1, [None], [""], [False], ["invalid"]])
+def test_malformed_commitment_registry_fails_structurally(registry):
+    result = verify_block07(evidence(), known_commitments=registry)
+    assert _status(result, "B07-13") is CheckStatus.FAIL
+    json.dumps(result.to_dict())
+
+
+@pytest.mark.parametrize("expected", [1, False, b"a" * 64, "", "bad"])
+def test_invalid_expected_commitment_returns_failed_check(expected):
+    result = verify_block07(evidence(), expected_commitment=expected)
+    assert _status(result, "B07-04") is CheckStatus.FAIL
+    json.dumps(result.to_dict())
+
+
+def test_repeated_matching_registry_entries_are_not_conflicts():
+    pack = evidence()
+    digest = compute_commitment(pack)
+    result = verify_block07(pack, known_commitments=[digest, digest.upper()])
+    assert _status(result, "B07-13") is CheckStatus.PASS
+    assert result.canonical is False
 
 
 def test_result_serialises_for_machine_consumption():

@@ -85,7 +85,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-secret
+                  key: MicrosoftGraph__ClientSecret
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

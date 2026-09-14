@@ -1,0 +1,112 @@
+{
+  "generatedAtUtc": "2026-09-14T01:32:30.085640+00:00",
+  "scope": "Current pods in four configured clusters; not all historical manifests or dormant workloads",
+  "clusterContexts": [
+    "akskoreneet",
+    "akskoreneet-australiaeast",
+    "akskoreneet-canadacentral",
+    "akskoreneet-eastus2"
+  ],
+  "sourceInventorySha256": "4a628aafb24f5332317c7bb9c7843b356088a80d4a4247e3834f9943e8628c6e",
+  "parallelBuilds": 5,
+  "builds": [
+    {
+      "service": "api",
+      "missingProductionImage": "korenetsacr.azurecr.io/umbrella/api:prod",
+      "source": "umbrella-services\\api\\Dockerfile",
+      "sourceSha256": "9effdbfe2ba2867f249df95ea9288ec77bdf9ccbb84f0e169799ba5aea109946",
+      "localTag": "korenet-review/umbrella-api:20260914-repaired-9effdbfe2ba2",
+      "buildExitCode": 0,
+      "buildLog": ".tmp\\repaired-image-builds-20260914-v2\\api\\build.log",
+      "productionReady": false,
+      "certified": false,
+      "registryPushed": false,
+      "blocker": "Backend implementation remains absent; false success/readiness removed. Not a functional production service.",
+      "imageId": "sha256:7a3763211a938d364d8b05cc23ca8239399567bbdab80ca0fbbe620f2a84068f",
+      "entrypoint": [
+        "dotnet",
+        "UmbrellaApi.dll"
+      ],
+      "verified": true
+    },
+    {
+      "service": "dashboard",
+      "missingProductionImage": "korenetsacr.azurecr.io/umbrella/dashboard:prod",
+      "source": "umbrella-services\\dashboard\\Dockerfile",
+      "sourceSha256": "422aa08965e75472ad616d70fd16ad156ea182f53905307071a0daa60bf490b7",
+      "localTag": "korenet-review/umbrella-dashboard:20260914-repaired-422aa08965e7",
+      "buildExitCode": 0,
+      "buildLog": ".tmp\\repaired-image-builds-20260914-v2\\dashboard\\build.log",
+      "productionReady": false,
+      "certified": false,
+      "registryPushed": false,
+      "blocker": "Backend implementation remains absent; false success/readiness removed. Not a functional production service.",
+      "imageId": "sha256:eb68512458d266976edc05a569597a3d67bfff4e7d9360d05a89374662323272",
+      "entrypoint": [
+        "dotnet",
+        "UmbrellaDashboard.dll"
+      ],
+      "verified": true
+    },
+    {
+      "service": "evidence-worker",
+      "missingProductionImage": "korenetsacr.azurecr.io/umbrella/evidence-worker:prod",
+      "source": "umbrella-services\\evidence-worker\\Dockerfile",
+      "sourceSha256": "4fe42cc7e19d802f089b6c9868c0592c94b6bef81b86e7de95e6a11787949625",
+      "localTag": "korenet-review/umbrella-evidence-worker:20260914-repaired-4fe42cc7e19d",
+      "buildExitCode": 0,
+      "buildLog": ".tmp\\repaired-image-builds-20260914-v2\\evidence-worker\\build.log",
+      "productionReady": false,
+      "certified": false,
+      "registryPushed": false,
+      "blocker": "Backend implementation remains absent; false success/readiness removed. Not a functional production service.",
+      "imageId": "sha256:6a4801ac7bf070b794eafeeef0365df2a26971f916f76f99cce32e22ea2fa845",
+      "entrypoint": [
+        "dotnet",
+        "UmbrellaEvidenceWorker.dll"
+      ],
+      "verified": true
+    },
+    {
+      "service": "pdf-renderer",
+      "missingProductionImage": "korenetsacr.azurecr.io/umbrella/pdf-renderer:prod",
+      "source": "umbrella-services\\pdf-renderer\\Dockerfile",
+      "sourceSha256": "d51475fae0795423d48df2216a137c271a1ab1209f5a7dab135bc34567348f4e",
+      "localTag": "korenet-review/umbrella-pdf-renderer:20260914-repaired-d51475fae079",
+      "buildExitCode": 0,
+      "buildLog": ".tmp\\repaired-image-builds-20260914-v2\\pdf-renderer\\build.log",
+      "productionReady": false,
+      "certified": false,
+      "registryPushed": false,
+      "blocker": "Backend implementation remains absent; false success/readiness removed. Not a functional production service.",
+      "imageId": "sha256:80d3360a199ff88fb423076e2ab1710f33492076123fc446f641740f0fcfead3",
+      "entrypoint": [
+        "dotnet",
+        "UmbrellaPdfRenderer.dll"
+      ],
+      "verified": true
+    },
+    {
+      "service": "snapshotter",
+      "missingProductionImage": "korenetsacr.azurecr.io/umbrella/snapshotter:prod",
+      "source": "umbrella-services\\snapshotter\\Dockerfile",
+      "sourceSha256": "1a3f21123a7966def42a5277c7350accbfff2d37bb5f873b0e5e066648c8f7af",
+      "localTag": "korenet-review/umbrella-snapshotter:20260914-repaired-1a3f21123a79",
+      "buildExitCode": 0,
+      "buildLog": ".tmp\\repaired-image-builds-20260914-v2\\snapshotter\\build.log",
+      "productionReady": false,
+      "certified": false,
+      "registryPushed": false,
+      "blocker": "Backend implementation remains absent; false success/readiness removed. Not a functional production service.",
+      "imageId": "sha256:1ffed1158d8d7ff008748e1f4e007e25eab2cc022343bbe191b1935e66228e4d",
+      "entrypoint": [
+        "dotnet",
+        "UmbrellaSnapshotter.dll"
+      ],
+      "verified": true
+    }
+  ],
+  "deploymentPerformed": false,
+  "productionPullsResolved": false,
+  "reason": "Missing :prod tags were not populated because that would activate unimplemented services"
+}

@@ -37,7 +37,7 @@ public sealed class EcosystemSitrepNotifier : IEcosystemSitrepNotifier
             || teamId.StartsWith("${", StringComparison.Ordinal) || channelId.StartsWith("${", StringComparison.Ordinal))
         {
             _logger.LogWarning(
-                "[EcosystemSitrep] Teams channel not configured ù SITREP logged only correlationId={CorrelationId}",
+                "[EcosystemSitrep] Teams channel not configured [byte 0x9d] SITREP logged only correlationId={CorrelationId}",
                 correlationId);
             return new EcosystemSitrepPostResult
             {
@@ -105,7 +105,7 @@ public sealed class EcosystemSitrepNotifier : IEcosystemSitrepNotifier
         }
 
         sb.Append("</table>");
-        sb.Append("<p><i>KoreHQ ù OneKore ù Ecosystem Apex</i></p>");
+        sb.Append("<p><i>KoreHQ [byte 0x9d] OneKore [byte 0x9d] Ecosystem Apex</i></p>");
         return sb.ToString();
     }
 }

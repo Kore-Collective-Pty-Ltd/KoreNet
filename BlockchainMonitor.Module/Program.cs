@@ -107,25 +107,49 @@ app.MapGrpcReflectionService();
 app.MapGrpcService<BlockchainMonitorGrpcService>();
 
 
-// Omega-Celestial-Sovereign Quantum Health Endpoints with DLT/Payment Provider Integration
+// Health/diagnostic endpoints.
+//
+// Every status field below must be derived from something this process can actually
+// read: a live probe, a database round-trip, a DI registration, or the presence of a
+// configuration value. A field that cannot be derived is reported as null and the
+// `evidence_basis` field states exactly what does (and does not) back the response.
+// Purely static declarations are prefixed `declared_` so a consumer cannot mistake
+// them for measurements.
+
+// Returns the trimmed value of the first populated variable, else null.
+static string? ConfiguredEnv(params string[] keys)
+{
+    foreach (var key in keys)
+    {
+        var value = Environment.GetEnvironmentVariable(key);
+        if (!string.IsNullOrWhiteSpace(value)) return value.Trim();
+    }
+    return null;
+}
+
+static string StateFromConfig(bool configured) => configured ? "CONFIGURED" : "UNCONFIGURED";
+
 app.MapGet("/health", () => Results.Ok(new {
     status = "healthy",
     module = "BlockchainMonitor",
     version = "7.7.7",
-    state = "omega-celestial-sovereign"
+    declared_state = "omega-celestial-sovereign",
+    evidence_basis = "process liveness only: the HTTP listener answered this request. No chain RPC, database, or downstream dependency was probed. Use /health/ready for a measured database check."
 }));
 app.MapGet("/health/ready", async (BlockchainMonitor.Module.Data.BlockchainMonitorDbContext db) =>
 {
     var dbOk = await db.Database.CanConnectAsync();
+    const string evidence = "measured: EF Core CanConnectAsync() round-trip against the BlockchainMonitor PostgreSQL database at request time. Chain RPC reachability is not covered by this endpoint.";
     return dbOk
-        ? Results.Ok(new { status = "ready", module = "BlockchainMonitor", version = "7.7.7", database = "connected" })
-        : Results.Json(new { status = "not-ready", module = "BlockchainMonitor", version = "7.7.7", database = "unreachable" }, statusCode: 503);
+        ? Results.Ok(new { status = "ready", module = "BlockchainMonitor", version = "7.7.7", database = "connected", evidence_basis = evidence })
+        : Results.Json(new { status = "not-ready", module = "BlockchainMonitor", version = "7.7.7", database = "unreachable", evidence_basis = evidence }, statusCode: 503);
 });
 app.MapGet("/health/live", () => Results.Ok(new {
     status = "live",
     module = "BlockchainMonitor",
     version = "7.7.7",
-    grandmasterMode = true
+    declared_orchestration_level = ConfiguredEnv("ORCHESTRATION_LEVEL"),
+    evidence_basis = "process liveness only: the HTTP listener answered this request. declared_orchestration_level is the ORCHESTRATION_LEVEL environment value verbatim, not a capability assessment."
 }));
 
 // Ledger sync hook invoked by KoreNet.API BlockchainOrchestrator (ULL blockchain-bridge).
@@ -145,98 +169,95 @@ app.MapPost("/api/ledgers/{ledgerId}/sync", async (
             timestamp = DateTime.UtcNow
         });
     }
-    return Results.Ok(new
+    // This module implements no ledger synchronisation. The handler previously returned
+    // success=true / recordsSynced=1000 without performing any sync, and that fabricated
+    // count propagated into the ULL bridge audit trail. Fail closed rather than emit it.
+    return Results.Json(new
     {
         ledgerId,
-        success = true,
-        recordsSynced = 1000L,
-        message = "Synced",
+        synced = false,
+        recordsSynced = (long?)null,
+        message = "BlockchainMonitor does not implement ledger synchronisation.",
         correlationId,
-        timestamp = DateTime.UtcNow
-    });
+        timestamp = DateTime.UtcNow,
+        evidence_basis = "no synchronisation is performed by this endpoint; the request was written to the audit trail only"
+    }, statusCode: StatusCodes.Status501NotImplemented);
 });
 app.MapGet("/health/omniversal", () => Results.Ok(new {
-    status = "omniversal",
+    status = "diagnostic",
     module = "BlockchainMonitor",
     version = "7.7.7",
-    aiMlEnabled = true,
-    monitoringEnabled = true,
-    orchestrationEnabled = true,
-    validationEnabled = true,
-    crossModuleIntegration = true,
-    questEnabled = true,
-    grandmasterMode = true,
-    symbolicPassport = true,
-    primevalAudit = true,
-    imaxVisualization = true,
-    totalityMode = true,
-    quantumSignatures = true,
-    militaryGradeSecurity = true,
-    worldExpertLevel = true,
-    dltIntegration = new {
-        ullEnabled = true,
-        ublEnabled = true,
-        ualEnabled = true,
-        uvEnabled = true,
-        ledgerSyncActive = true
+    // Configuration presence only — each value below is derived from an environment
+    // variable this process can read, not from a capability test.
+    configuration = new {
+        database = StateFromConfig(ConfiguredEnv("BLOCKCHAINMONITOR_DB_CONNECTION_STRING", "POSTGRES_CONNECTION_STRING", "DATABASE_CONNECTION_STRING") is not null),
+        ethereumRpc = StateFromConfig(ConfiguredEnv("ETHEREUM_INFURA_URL") is not null),
+        bscRpc = StateFromConfig(ConfiguredEnv("BSC_NODE_URL") is not null),
+        bitcoinNode = StateFromConfig(ConfiguredEnv("BITCOIN_NODE_URL") is not null),
+        tronApiKey = StateFromConfig(ConfiguredEnv("TRON_API_KEY") is not null),
+        serviceBus = StateFromConfig(ConfiguredEnv("AZURE_SERVICEBUS_CONNECTION") is not null),
+        otlpExporter = StateFromConfig(ConfiguredEnv("OTEL_EXPORTER_OTLP_ENDPOINT") is not null)
     },
-    paymentProviders = new {
-        stripeEnabled = true,
-        wiseEnabled = true,
-        okxEnabled = true,
-        binanceEnabled = true,
-        coinbaseEnabled = true,
-        valeEnabled = true,
-        krakenEnabled = true,
-        ovexEnabled = true,
-        vertofxEnabled = true,
-        korePayEnabled = true,
-        korePayXEnabled = true
-    }
+    // Named capabilities this module is intended to expose. Declarations, not assessments.
+    declared_features = new[] {
+        "chain-status", "block-lookup", "transaction-lookup", "address-balance",
+        "address-watch", "token-introspection", "alerting", "grpc-health"
+    },
+    // This module contains no ULL/UBL/UAL/UV client and no payment-provider client.
+    // Reporting them as enabled would be fabrication; they are null by construction.
+    dltIntegration = (object?)null,
+    paymentProviders = (object?)null,
+    evidence_basis = "environment-variable presence only. No chain RPC, ledger, or payment-provider endpoint is contacted by this route. dltIntegration and paymentProviders are null because no such integration code exists in this module."
 }));
-app.MapGet("/health/quantum", () => Results.Ok(new {
-    status = "quantum-ready",
+app.MapGet("/health/quantum", ([FromServices] ILickSigner? lickSigner) => Results.Ok(new {
+    status = "diagnostic",
     module = "BlockchainMonitor",
     version = "7.7.7",
-    entanglementState = "coherent",
-    quantumSignatureVerification = true,
-    postQuantumCryptography = true,
-    quantumKeyDistribution = true
+    // Only the LICK signer is verifiable here: it is either resolvable from DI or not.
+    // Post-quantum cryptography, QKD and entanglement claims were asserted with no
+    // implementation behind them and have been removed rather than softened.
+    lickSigner = lickSigner is null ? "UNREGISTERED" : "REGISTERED",
+    lickHmacKey = StateFromConfig(ConfiguredEnv("KORE_LICK_HMAC_KEY", "LICK_HMAC_KEY") is not null),
+    evidence_basis = "DI resolution of ILickSigner plus LICK HMAC key configuration presence. This module implements no post-quantum, QKD, or entanglement primitive."
 }));
 app.MapGet("/health/grandmaster", () => Results.Ok(new {
-    status = "grandmaster-active",
+    status = "diagnostic",
     module = "BlockchainMonitor",
     version = "7.7.7",
-    aiOrchestration = true,
-    totalityControl = true,
-    omniversalIntegration = true,
-    symbolicPassportValidation = true,
-    primevalAuditTrail = true
+    declared_orchestration_level = ConfiguredEnv("ORCHESTRATION_LEVEL"),
+    declared_category = ConfiguredEnv("CATEGORY"),
+    evidence_basis = "environment-variable echo only. No orchestration, audit, or passport subsystem is probed by this route."
 }));
 app.MapGet("/health/dlt", () => Results.Ok(new {
-    status = "dlt-integrated",
+    status = "diagnostic",
     module = "BlockchainMonitor",
     version = "7.7.7",
-    universalLiquidityLedger = new { enabled = true, syncStatus = "active", broadcastReady = true },
-    universalBankingLedger = new { enabled = true, syncStatus = "active", reconciliationActive = true },
-    universalAssetLedger = new { enabled = true, syncStatus = "active", assetTrackingEnabled = true },
-    universalVisibility = new { enabled = true, syncStatus = "active", realTimeTracking = true }
+    // Previously claimed syncStatus="active" for four ledgers this module never contacts.
+    universalLiquidityLedger = (object?)null,
+    universalBankingLedger = (object?)null,
+    universalAssetLedger = (object?)null,
+    universalVisibility = (object?)null,
+    evidence_basis = "no DLT integration exists in this module: it contains no ULL, UBL, UAL, or UV client and performs no ledger sync. POST /api/ledgers/{ledgerId}/sync returns 501."
 }));
 app.MapGet("/health/payments", () => Results.Ok(new {
-    status = "payments-integrated",
+    status = "diagnostic",
     module = "BlockchainMonitor",
     version = "7.7.7",
-    stripe = new { enabled = true, webhooksActive = true, settlementReady = true },
-    wise = new { enabled = true, apiConnected = true, multiCurrencyEnabled = true },
-    okx = new { enabled = true, tradingEnabled = true, withdrawalsEnabled = true },
-    binance = new { enabled = true, spotEnabled = true, futuresEnabled = true },
-    coinbase = new { enabled = true, primeEnabled = true, custodyEnabled = true },
-    vale = new { enabled = true, bridgeActive = true, liquidityPoolEnabled = true },
-    kraken = new { enabled = true, tradingEnabled = true, stakingEnabled = true },
-    ovex = new { enabled = true, otcEnabled = true, institutionalEnabled = true },
-    vertofx = new { enabled = true, fxEnabled = true, hedgingEnabled = true },
-    korePay = new { enabled = true, instantSettlement = true, crossBorderEnabled = true },
-    korePayX = new { enabled = true, enterpriseEnabled = true, bulkPaymentsEnabled = true }
+    // Each provider is reported from credential presence alone. This module contains no
+    // client for any of them, so CONFIGURED means "a credential is present in the
+    // environment", never "the integration works".
+    providerCredentials = new {
+        stripe = StateFromConfig(ConfiguredEnv("STRIPE_API_KEY", "STRIPE_SECRET_KEY") is not null),
+        wise = StateFromConfig(ConfiguredEnv("WISE_API_KEY", "WISE_API_TOKEN") is not null),
+        okx = StateFromConfig(ConfiguredEnv("OKX_API_KEY") is not null),
+        binance = StateFromConfig(ConfiguredEnv("BINANCE_API_KEY") is not null),
+        coinbase = StateFromConfig(ConfiguredEnv("COINBASE_API_KEY") is not null),
+        kraken = StateFromConfig(ConfiguredEnv("KRAKEN_API_KEY") is not null),
+        ovex = StateFromConfig(ConfiguredEnv("OVEX_API_KEY") is not null),
+        vertofx = StateFromConfig(ConfiguredEnv("VERTOFX_API_KEY") is not null)
+    },
+    integrationCode = "NONE",
+    evidence_basis = "credential environment-variable presence only. BlockchainMonitor implements no payment-provider client; no provider endpoint is contacted by this route."
 }));
 
 
@@ -285,15 +306,13 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
         module = "BlockchainMonitor",
         version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
-        lickVariants = new {
-            standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },
-            uvLick = new { enabled = true, universalVisibility = true, realTimeTracking = true },
-            omniViewLick = new { enabled = true, omniVisionIntegration = true, crossLayerVisibility = true },
-            omegaCelestialLick = new { enabled = true, sovereignLevel = true, quantumSignatures = true },
-            omegaUltraPrimeInfinityLick = new { enabled = true, enhancedSovereignTier = true, militaryGrade = true },
-            sovereignLick = new { enabled = true, zeroTrust = true, primevalAudit = true },
-            liquidityLick = new { enabled = true, liquidityBridge = true, cryptoMovement = true },
-            settlementLick = new { enabled = true, universalSettlement = true, t0Settlement = true }
+        lickSigner = lickSigner is null ? "UNREGISTERED" : "REGISTERED",
+        // Variant names this service recognises on the x-lick-variant header. Naming a
+        // variant is not evidence that its tier-specific guarantees are implemented here,
+        // so they are listed as declarations rather than enabled=true capability flags.
+        declared_lick_variants = new[] {
+            "standardLick", "uvLick", "omniViewLick", "omegaCelestialLick",
+            "omegaUltraPrimeInfinityLick", "sovereignLick", "liquidityLick", "settlementLick"
         },
         authentication = new {
             required = !isAuthenticated,
@@ -307,20 +326,17 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
             signatureFormat = "hex",
             messageFormat = "body + newline + timestamp"
         },
-        visibility = new {
-            totalVisibility = true,
-            apoStates = new[] { "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE" },
-            realTimeTracking = true,
-            auditTrailEnabled = true,
-            crossLayerVisibility = true
-        },
-        keyDomains = new {
+        declared_apo_states = new[] { "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE" },
+        declared_key_domains = new {
             standard = "lick.korenet.cloud",
             uv = "uv.lick.korenet.cloud",
             omniView = "omniview.lick.korenet.cloud",
             omegaCelestial = "omega.lick.korenet.cloud",
             sovereign = "sovereign.lick.korenet.cloud"
-        }
+        },
+        evidence_basis = isAuthenticated
+            ? "measured: the supplied x-lick-sig was verified against the configured LICK HMAC key by ILickSigner.Verify at request time. All declared_* fields are static declarations and were not tested."
+            : "no signature was verified on this request. 'authenticated' reflects ILickSigner.Verify only; all declared_* fields are static declarations and were not tested."
     });
 });
 

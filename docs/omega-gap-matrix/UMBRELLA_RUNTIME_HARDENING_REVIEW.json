@@ -1,0 +1,119 @@
+{
+  "generatedAtUtc": "2026-09-14T02:26:41.412628+00:00",
+  "correlationId": "ed58c8e2-a6a1-4407-a831-ae9d868304cd",
+  "classification": "local-candidate-evidence-review",
+  "imageId": "sha256:666c5a603b184d2ce18a536b89cd4cddd68690d3a86065c63a8f6eceff45e2dd",
+  "imageConfigDigest": "sha256:6d92e4d81b7875ec3f9ccb0f2dabe61d79d2c8043440ba522c178a3d86297893",
+  "scanner": "aquasec/trivy@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c",
+  "database": {
+    "Version": 2,
+    "NextUpdate": "2026-09-14T19:03:02.879390028Z",
+    "UpdatedAt": "2026-09-13T19:03:02.879390299Z",
+    "DownloadedAt": "2026-09-14T00:50:32.146250725Z"
+  },
+  "offlineSameDatabaseComparison": true,
+  "beforeCounts": {
+    "MEDIUM": 7,
+    "LOW": 5
+  },
+  "afterCounts": {
+    "MEDIUM": 2,
+    "LOW": 1
+  },
+  "removedPackageCvePairs": [
+    [
+      "libc-bin",
+      "CVE-2026-18374"
+    ],
+    [
+      "libsystemd0",
+      "CVE-2026-40228"
+    ],
+    [
+      "libudev1",
+      "CVE-2026-40228"
+    ],
+    [
+      "login",
+      "CVE-2024-56433"
+    ],
+    [
+      "passwd",
+      "CVE-2024-56433"
+    ],
+    [
+      "perl-base",
+      "CVE-2026-15534"
+    ],
+    [
+      "perl-base",
+      "CVE-2026-19487"
+    ],
+    [
+      "tar",
+      "CVE-2026-18477"
+    ],
+    [
+      "tar",
+      "CVE-2026-18508"
+    ]
+  ],
+  "newPackageCvePairs": [],
+  "remainingFindings": [
+    {
+      "target": "/evidence/umbrella-read-api-v5-image.tar (ubuntu 24.04)",
+      "class": "os-pkgs",
+      "package": "libc6",
+      "installedVersion": "2.39-0ubuntu8.9",
+      "vulnerabilityId": "CVE-2026-18374",
+      "severity": "MEDIUM",
+      "fixedVersion": null
+    },
+    {
+      "target": "/evidence/umbrella-read-api-v5-image.tar (ubuntu 24.04)",
+      "class": "os-pkgs",
+      "package": "libicu74",
+      "installedVersion": "74.2-1ubuntu3.1",
+      "vulnerabilityId": "CVE-2025-5222",
+      "severity": "LOW",
+      "fixedVersion": null
+    },
+    {
+      "target": "/evidence/umbrella-read-api-v5-image.tar (ubuntu 24.04)",
+      "class": "os-pkgs",
+      "package": "zlib1g",
+      "installedVersion": "1:1.3.dfsg-3.1ubuntu2.2",
+      "vulnerabilityId": "CVE-2026-85091",
+      "severity": "MEDIUM",
+      "fixedVersion": null
+    }
+  ],
+  "containerAndSourceTestsPassed": 14,
+  "applicationContentAndOwnershipPreserved": true,
+  "retainedPackageInventoryVerified": true,
+  "metadataLabelsVerified": {
+    "org.korenet.delivery.profile": "omegafinal",
+    "org.korenet.branding.profile": "omega_full",
+    "org.korenet.brand": "KoreNet",
+    "org.korenet.sovereignty": "sovereign"
+  },
+  "artifactSha256": {
+    "docs/omega-gap-matrix/UMBRELLA_READ_API_BUILD_V3.json": "7465255b29473def883ad6584de296e45e90da0910fd24683795ee0e6e86c4e2",
+    "docs/omega-gap-matrix/UMBRELLA_READ_API_BUILD_V5.json": "5c315dd8c619e952782fe2ed37439538e6317491d71a2b65a5266a8648a52ec5",
+    ".tmp/umbrella-read-api-v3-scan.json": "25950046f45149580f3be702e38e59b934a8e9f08d4c8a54f655adc13de3e64c",
+    ".tmp/umbrella-read-api-v5-scan.json": "f140aad5f377eada1f9c088df64f5ed08e2f8d4f12326def8bc050e582061225",
+    ".tmp/umbrella-read-api-v5-sbom.json": "bf64ed3bf7858ee69a179a15f7400006c204c7bdb33139ced9ed131d649dd078",
+    ".tmp/os-trivy-cache/db/metadata.json": "cb36935cb6b69e6f8c6e8029bd575e32acdda594d7946d216013e6476f709fb4",
+    ".tmp/umbrella-v5-container-tests.xml": "1d6a1d39b9a897ebf0b17454b28106dbb2507c058e74339ee74297c6c7d0e974"
+  },
+  "limitations": [
+    "Three OS package findings remain; scanner reports no fixed versions",
+    "Evidence index has no verified compatible backend contract",
+    "Production upstream authorization, tenant enforcement, Service Bus delivery and Teams forwarding remain unverified",
+    "Brand labels are metadata, not visual branding verification or certification",
+    "Other umbrella backends remain incomplete; readiness remains 503"
+  ],
+  "registryPushed": false,
+  "deploymentPerformed": false,
+  "certificationGranted": false
+}

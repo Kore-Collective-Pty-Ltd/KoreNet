@@ -26,12 +26,36 @@ of these named families is claimed.
 
 ## Current implementation scope
 
-There are eighteen concrete canonical handler IDs in the current Common/Reconcile
-source: three host checks, two UETR assertions, two RECON assertions, catalog
+There are nineteen concrete canonical handler IDs in the current Common/Reconcile
+source: four host checks/assertions, two UETR assertions, two RECON assertions, catalog
 validation, configuration drift, RSA verification, SLO breach, latency breach and
 error-rate breach, retention assessment, recovery verification and recovery
 reconciliation, duplicate-event assertion and integer metric ingestion. Source implementation does not establish deployment or complete
 coverage of the catalog. Historical wave records below describe their own runs.
+
+`KRPT.SYSTEM.DEGRADED` runs the host's configured `HealthCheckService` probes in
+Validate mode. A nonempty Degraded or Unhealthy report supports the assertion and
+emits `krpt.degraded.failed` through the existing infrastructure-error and Teams
+alert path. The event suffix describes host condition, not failure to evaluate the
+assertion. A Healthy report refuses with `EvidenceMismatch`; missing probes or
+probe failure never establish degradation. Successful evaluation is conditional
+on audit delivery. Results omit probe descriptions, exceptions and data.
+
+The fixed `POST /api/krpt/system/degraded` endpoint inherits ZeroTrust and builds
+the envelope from canonical metadata and server trace identifiers. The handler
+validates its kind, risk, authorization, boundary, version and classifications.
+Observe stays non-executing; LiveExecution and other unsupported modes refuse.
+This does not implement remediation, detect a historical state transition, verify
+all fleet services, establish source authenticity, or enable production execution.
+Repeated validation runs may emit repeated observations; this read-only operation
+does not provide persistent event deduplication.
+
+Local verification for this addition: 43 focused host/runtime tests and 6,600
+tests in the complete `KoreNet.Krpt.Tests` suite passed. Runtime tests use actual
+controller and audit-sink code with isolated health, EventBus and Teams doubles;
+they do not establish live delivery or middleware enforcement. The broader
+catalog remains incomplete; no generic handler or successful placeholder was
+registered for the remaining declarations.
 
 The validation API now has eleven fixed routes. In addition to the four documented
 validators, it exposes `POST /api/krpt/validate/latency-breach` and

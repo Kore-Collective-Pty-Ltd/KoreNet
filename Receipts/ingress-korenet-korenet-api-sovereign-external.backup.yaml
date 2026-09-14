@@ -1,0 +1,426 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    meta.helm.sh/release-name: korenet-api
+    meta.helm.sh/release-namespace: korenet
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet/korenet-client-mtls
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: optional
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "1"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      set $corr_id $http_x_correlation_id;
+      if ($corr_id = "") { set $corr_id $request_id; }
+      more_set_headers "X-Correlation-Id: $corr_id";
+      more_set_headers "X-Sovereign-External-Ingress: korenet-nginx-optional-mtls";
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "30"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  creationTimestamp: "2026-07-15T17:57:34Z"
+  generation: 5
+  labels:
+    app.kubernetes.io/instance: korenet-api
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/version: 7.7.7
+    helm.sh/chart: korenet-api-7.7.7
+    korenet.cloud/ingress-tier: sovereign-external
+  name: korenet-api-sovereign-external
+  namespace: korenet
+  resourceVersion: "1148238190"
+  uid: d49b7551-ecd4-4ee8-8bc7-8f4cc7001a67
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: api.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/ledger
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/visibility
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/reconciliation
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/acknowledgment
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/confirmation
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/broadcast
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/settlement
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/vault
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/credit
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/compliance
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/integration
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/index
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/node
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/finalize
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/gfo
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/payments
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/treasury
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/treasury/reservations/prepare
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/ach
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/ach/submit
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/payment-mirror
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/payment-mirror/mint
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/payment-mirror/
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/vector-zulu/proposals
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/oracle
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/oracle/sanctions-screen
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/oracle/sanctions
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/vaults/VZ-USD-VAULT/balance
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/vaults/VZ-USDT-VAULT/balance
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/vaults/VZ-BTC-VAULT/balance
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/vault/VZ-USD-VAULT/balance
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/vault/VZ-USDT-VAULT/balance
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/vault/VZ-BTC-VAULT/balance
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/swift
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/swift
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/swift/pacs008/submit
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/swift/pacs008
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/swift/pacs008
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/pacs008/submit
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/swift/pacs002/status
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/ull/status
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/ull/status
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/ull/transaction
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/insurance/health
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/claims/health
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/blockchain
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/standardbank/iso20022
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/universal-ledger
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/universal-ledger/blockchain-bridge
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/universal-ledger/blockchain-bridge/health
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/rails
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/ull
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/quantumhandshake
+        pathType: Prefix
+  tls:
+  - hosts:
+    - api.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+status:
+  loadBalancer:
+    ingress:
+    - ip: 172.191.98.135

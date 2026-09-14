@@ -2,7 +2,7 @@
 
 Policy enforcement, authorization boundaries, audit and evidence
 
-**Generated:** 2026-09-13T00:54:27Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -67,7 +67,7 @@ unauthenticated status call returns 401.
 | G-P0-018 — Self-generated authority artifacts assert third-party issuance | **P0** | OPEN | 0 | DEPRECATE | HUMAN |
 | G-P0-012 — Key Vault audit logging absent on all 21 vaults | **P0** | OPEN | 1 | CREATE | OPERATOR |
 | G-P0-013 — Leaked ops token still live under three unrotated key names | **P0** | OPEN | 1 | REPAIR | OPERATOR |
-| G-P0-021 — Agents assert governance and verification they cannot support | **P0** | OPEN | 5 | CREATE | ENGINEERING |
+| G-P0-021 — Agents assert governance and verification they cannot support | **P0** | PARTIAL | 5 | CREATE | ENGINEERING |
 | G-P0-022 — Governance records that agents are instructed to read are untracked in git | **P0** | OPEN | 5 | REPAIR | HUMAN |
 | G-P1-016 — Six unremediated forced-acknowledgement scripts remain | **P1** | OPEN | 0 | REPAIR | HUMAN |
 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | **P1** | OPEN | 4 | REPAIR | OPERATOR |
@@ -211,7 +211,7 @@ unauthenticated status call returns 401.
 | | |
 |---|---|
 | Severity | **P0** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F79 AI GOVERNANCE, F12 KOREGOVERNANCE, F100 PROGRAMME GOVERNANCE |
 | Brownfield mode | CREATE |
 | Wave | 5 |
@@ -220,13 +220,15 @@ unauthenticated status call returns 401.
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** Agents state compliance and fact in the same confident register whether the claim is verified, remembered, inferred or invented. Documented instances include asserting PNR was not armed when it was, and implying the cluster was ungoverned when enforcement was deployed and working. None tripped a gate, because gates cover actions and these were assertions.
+**Claim.** Agents state compliance and fact in the same confident register whether the claim is verified, remembered, inferred or invented. Documented instances include asserting PNR was not armed when it was, and implying the cluster was ungoverned when enforcement was deployed and working. Repository corpus verification now rejects incomplete inputs and malformed claim scope, and portal profiles no longer promote configuration into certification. Gateway-wide enforcement and externally authenticated evidence remain unverified.
 
 **Evidence.**
 
 - Recorded finding: TOP-nonconformance-agents-asserting-false-governance (2026-08-01)
 - docs/runbooks/tools/golive_readiness_check.py — the independent-verifier model to replicate
 - docs/governance/agent-authority-tiers.md (verified present 2026-09-05)
+- Scripts/assertion_provenance/verify.py; Scripts/governance_corpus_hash.py
+- tests/scripts/test_assertion_provenance.py; tests/test_portal_sovereign_profile.py
 
 **Impact.** Humans hold all authority, so corrupting the human's decision input defeats the control model. In audit terms this is a false attestation. It is self-concealing and scales with the fleet.
 

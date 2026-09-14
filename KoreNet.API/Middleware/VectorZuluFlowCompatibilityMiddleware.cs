@@ -178,12 +178,18 @@ public sealed class VectorZuluFlowCompatibilityMiddleware
             }
 
             var db = context.RequestServices.GetRequiredService<FabricDbContext>();
+            var fromVaultId = GetString(payload, "vaultId")
+                ?? GetString(payload, "fromVaultId")
+                ?? "VECTOR-ZULU-PROPOSAL";
+
+            // Scoped to the requesting vault: matching on UETR alone returns another party's transfer id.
             var existing = await db.TreasuryTransfers
                 .AsNoTracking()
                 .FirstOrDefaultAsync(
                     transfer => transfer.Uetr == uetr
                         && transfer.Provider == route.Provider
-                        && transfer.Method == route.Method,
+                        && transfer.Method == route.Method
+                        && transfer.FromVaultId == fromVaultId,
                     context.RequestAborted);
 
             var transferId = existing?.TransferId ?? $"VZ-PROP-{Guid.NewGuid():N}"[..32];
@@ -192,9 +198,7 @@ public sealed class VectorZuluFlowCompatibilityMiddleware
                 var proposal = new TreasuryTransfer
                 {
                     TransferId = transferId,
-                    FromVaultId = GetString(payload, "vaultId")
-                        ?? GetString(payload, "fromVaultId")
-                        ?? "VECTOR-ZULU-PROPOSAL",
+                    FromVaultId = fromVaultId,
                     ToRecipientCode = GetString(payload, "destinationVault")
                         ?? GetString(payload, "beneficiaryAccount")
                         ?? "PENDING-APPROVAL",

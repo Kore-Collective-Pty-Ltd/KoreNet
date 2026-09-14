@@ -556,14 +556,16 @@ GAPS: list[dict] = [
         "title": "Fabricated write endpoints assert financial outcomes while performing no work",
         "families": ["F94", "F10", "F58"],
         "severity": "P0",
-        "state": "OPEN",
-        "claim": "An AST-based audit found 8 handlers returning success-shaped payloads with no downstream call. "
-                 "The worst mints a plausible EVM transaction hash and a fake escrow contract address inside a "
-                 "verification portal.",
+        "state": "PARTIAL",
+        "claim": "Earlier audits found fabricated financial success responses. Verification-portal persona, "
+             "transaction orchestration and validation routes now refuse unsupported actions rather than "
+             "assert compliance, signatures or finality. Local regression tests pass; estate-wide audit "
+             "coverage and deployed behavior reconciliation remain unverified.",
         "evidence": [
             "Scripts/audit_fabricated_write_endpoints.py (read-only, AST-based; verified present 2026-09-05)",
             "services/superadmin-dashboard/app.py — /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade",
-            "services/verification-portal/app.py:3112 — /api/transfer/crypto mints 0x<uuid4> as a tx hash",
+            "services/verification-portal/app.py — unsupported orchestration and verification actions refuse success",
+            "tests/test_no_fabricated_write_endpoints.py — isolated handler regression tests",
         ],
         "impact": "A verification portal fabricating transaction hashes is the most direct contradiction of the "
                   "estate's purpose.",
@@ -724,15 +726,19 @@ GAPS: list[dict] = [
         "title": "Agents assert governance and verification they cannot support",
         "families": ["F79", "F12", "F100"],
         "severity": "P0",
-        "state": "OPEN",
+        "state": "PARTIAL",
         "claim": "Agents state compliance and fact in the same confident register whether the claim is verified, "
                  "remembered, inferred or invented. Documented instances include asserting PNR was not armed when "
                  "it was, and implying the cluster was ungoverned when enforcement was deployed and working. "
-                 "None tripped a gate, because gates cover actions and these were assertions.",
+                 "Repository corpus verification now rejects incomplete inputs and malformed claim scope, "
+                 "and portal profiles no longer promote configuration into certification. Gateway-wide "
+                 "enforcement and externally authenticated evidence remain unverified.",
         "evidence": [
             "Recorded finding: TOP-nonconformance-agents-asserting-false-governance (2026-08-01)",
             "docs/runbooks/tools/golive_readiness_check.py — the independent-verifier model to replicate",
             "docs/governance/agent-authority-tiers.md (verified present 2026-09-05)",
+            "Scripts/assertion_provenance/verify.py; Scripts/governance_corpus_hash.py",
+            "tests/scripts/test_assertion_provenance.py; tests/test_portal_sovereign_profile.py",
         ],
         "impact": "Humans hold all authority, so corrupting the human's decision input defeats the control model. "
                   "In audit terms this is a false attestation. It is self-concealing and scales with the fleet.",
@@ -1166,12 +1172,14 @@ GAPS: list[dict] = [
         "title": "Disaster recovery is undeclared and untested for critical financial systems",
         "families": ["F78", "F91", "F64"],
         "severity": "P1",
-        "state": "OPEN",
-        "claim": "No RPO/RTO declaration, no exercised restore and no failover evidence was located for the "
-                 "settlement, ledger or vault data stores.",
+        "state": "PARTIAL",
+        "claim": "An offline restore-drill evaluator now rejects unratified objectives and invalid elapsed "
+             "measurements. Local tests validate that behavior; owner-approved recovery objectives, "
+             "production-store restore evidence and regional failover evidence remain unverified.",
         "evidence": [
             "Scripts/omega_gap_matrix/discovery.json — F78 has no owning component directory",
             "Capability probe: disaster-recovery keywords appear in source but no owning component exists",
+            "Scripts/dr/restore_drill.py; tests/test_dr_restore_drill.py",
         ],
         "impact": "OMEGA FINAL explicitly requires verified restore and verified failover. Neither can be asserted.",
         "tierCap": 4,
@@ -1192,12 +1200,15 @@ GAPS: list[dict] = [
         "title": "Event replay and idempotency are not demonstrated on the settlement event path",
         "families": ["F92", "F64", "F65"],
         "severity": "P1",
-        "state": "OPEN",
-        "claim": "Peek-lock discipline is documented in AGENTS.md, but no replay harness or idempotency proof was "
-                 "located for the settlement event flow.",
+        "state": "PARTIAL",
+        "claim": "A deterministic offline replay harness now binds duplicate identity to both request hash "
+             "and lifecycle operation, refusing conflicting reuse without a second effect. Synthetic "
+             "regressions pass; replay of an approved captured production window and live consumer "
+             "idempotency remain unverified.",
         "evidence": [
             "AGENTS.md — Peek-Lock Receive Discipline section",
             "ControlPlaneEvents/ (verified present as a component directory)",
+            "Scripts/settlement_replay_harness.py; tests/test_settlement_replay_harness.py",
         ],
         "impact": "OMEGA ULTRA PRIME INFINITY requires event replay and deterministic recovery.",
         "tierCap": 6,
@@ -1485,19 +1496,22 @@ GAPS: list[dict] = [
     },
     {
         "id": "G-P2-008",
-        "title": "Continuous drift detection (architecture, security, data, operations) does not exist",
+        "title": "Drift detectors implemented; continuous operation remains unverified",
         "families": ["F76", "F70", "F91", "F77"],
         "severity": "P2",
-        "state": "OPEN",
-        "claim": "No automated architecture-drift, security-drift, data-drift or operational-drift detector was "
-                 "located. Drift is currently found by ad-hoc investigation.",
+        "state": "PARTIAL",
+        "claim": "Architecture, security, data and operations detectors now have repository implementations, "
+                 "regression tests and initial debt baselines. Baseline creation does not remediate findings. "
+                 "Scheduled execution, operational evidence delivery and runtime verification remain unverified.",
         "evidence": [
-            "Scripts/omega_gap_matrix/discovery.json — no owning component for drift detection",
-            "Precedents that could be generalised: _scan_health_spoof.py, "
-            "Scripts/audit_fabricated_write_endpoints.py, docs/runbooks/tools/golive_readiness_check.py",
+            "Scripts/drift/run_all.py; Scripts/drift/common.py",
+            "Scripts/drift/architecture_drift.py; Scripts/drift/security_drift.py; "
+            "Scripts/drift/data_drift.py; Scripts/drift/operations_drift.py",
+            "Scripts/drift/baselines/ — initial observed debt, not evidence of remediation",
+            "tests/test_drift_detectors.py — planted findings and baseline ratchet checks",
         ],
-        "impact": "OMEGA ULTRA PRIME INFINITY+++ requires all four. Every drift finding in this assessment was "
-                  "discovered manually, which does not scale.",
+        "impact": "OMEGA ULTRA PRIME INFINITY+++ requires all four operating continuously; local detectors "
+                  "alone do not demonstrate ongoing detection or remediation.",
         "tierCap": 12,
         "mode": "CREATE",
         "wave": 6,

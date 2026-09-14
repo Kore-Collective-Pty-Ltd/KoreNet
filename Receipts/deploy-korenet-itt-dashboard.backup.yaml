@@ -1,0 +1,215 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    argocd.argoproj.io/tracking-id: korenet-akskoreneet:apps/Deployment:korenet/itt-dashboard
+    deployment.kubernetes.io/revision: "24"
+  creationTimestamp: "2026-04-27T19:31:36Z"
+  generation: 41
+  labels:
+    app: itt-dashboard
+  name: itt-dashboard
+  namespace: korenet
+  resourceVersion: "1222994699"
+  uid: eccb1b17-a660-4328-84d3-679318e66263
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: itt-dashboard
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/restartedAt: "2026-06-02T22:04:34+02:00"
+      creationTimestamp: null
+      labels:
+        app: itt-dashboard
+        azure.workload.identity/use: "true"
+    spec:
+      containers:
+      - env:
+        - name: SERVICEBUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              key: azure-servicebus-connection-string
+              name: korenet-secrets
+        - name: AZURE_SERVICEBUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              key: azure-servicebus-connection-string
+              name: korenet-secrets
+        - name: AZURE_TENANT_ID
+          valueFrom:
+            secretKeyRef:
+              key: azure-tenant-id
+              name: korenet-secrets
+        - name: AZURE_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              key: azure-client-id
+              name: korenet-secrets
+        - name: AZURE_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: azure-client-secret
+              name: korenet-secrets
+        - name: ConnectionStrings__ServiceBus
+          valueFrom:
+            secretKeyRef:
+              key: ConnectionStrings__ServiceBus
+              name: korenet-secrets
+        - name: JWT__SecretKey
+          valueFrom:
+            secretKeyRef:
+              key: jwt-secret
+              name: korenet-secrets
+        - name: DATABASE_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              key: database-connection-string
+              name: korenet-secrets
+        - name: ConnectionStrings__FabricDb
+          valueFrom:
+            secretKeyRef:
+              key: database-connection-string
+              name: korenet-secrets
+        - name: ConnectionStrings__PostgresConnection
+          valueFrom:
+            secretKeyRef:
+              key: postgres-connection-string
+              name: korenet-secrets
+        - name: POSTGRES_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              key: postgres-connection-string
+              name: korenet-secrets
+        - name: ENCRYPTION_KEY
+          valueFrom:
+            secretKeyRef:
+              key: encryption-key
+              name: korenet-secrets
+        - name: HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              key: UNIVERSAL_LICK_HMAC_KEY
+              name: korenet-secrets
+        - name: AzureServiceBus__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              key: azure-servicebus-connection-string
+              name: korenet-secrets
+        - name: MicrosoftGraph__TenantId
+          valueFrom:
+            secretKeyRef:
+              key: azure-tenant-id
+              name: korenet-secrets
+        - name: MicrosoftGraph__ClientId
+          valueFrom:
+            secretKeyRef:
+              key: azure-client-id
+              name: korenet-secrets
+        - name: MicrosoftGraph__ClientSecret
+          valueFrom:
+            secretKeyRef:
+              key: azure-client-secret
+              name: korenet-secrets
+        - name: Azure__Storage__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              key: Azure__Storage__ConnectionString
+              name: korenet-secrets
+        - name: KORENET_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: KORENET_ADMIN_PASSWORD
+              name: korenet-secrets
+        - name: KORENET_SIGNING_KEY
+          valueFrom:
+            secretKeyRef:
+              key: ENCRYPTION_KEY
+              name: kore-security-secrets
+              optional: false
+        - name: REDIS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              key: REDIS_CONNECTION_STRING
+              name: koreconfigsa
+        - name: ConnectionStrings__Redis
+          valueFrom:
+            secretKeyRef:
+              key: REDIS_CONNECTION_STRING
+              name: koreconfigsa
+        - name: Redis__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              key: REDIS_CONNECTION_STRING
+              name: koreconfigsa
+        envFrom:
+        - configMapRef:
+            name: korenet-topology-hydration
+        - configMapRef:
+            name: korenet-uv-hydration
+        image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+        imagePullPolicy: Always
+        name: itt-dashboard
+        ports:
+        - containerPort: 80
+          name: http
+          protocol: TCP
+        resources:
+          limits:
+            cpu: 500m
+            memory: 4Gi
+          requests:
+            cpu: 100m
+            memory: 256Mi
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /config/krpt
+          name: krpt-config
+          readOnly: true
+        - mountPath: /config/sentinel
+          name: sentinel-config
+          readOnly: true
+      dnsPolicy: ClusterFirst
+      imagePullSecrets:
+      - name: acr-secret
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - configMap:
+          defaultMode: 420
+          name: korenet-krpt-yaml
+        name: krpt-config
+      - configMap:
+          defaultMode: 420
+          name: korenet-sentinel-yaml
+        name: sentinel-config
+status:
+  conditions:
+  - lastTransitionTime: "2026-04-27T23:51:20Z"
+    lastUpdateTime: "2026-09-10T00:42:04Z"
+    message: ReplicaSet "itt-dashboard-5f6c8d5c6b" has successfully progressed.
+    reason: NewReplicaSetAvailable
+    status: "True"
+    type: Progressing
+  - lastTransitionTime: "2026-09-14T01:39:35Z"
+    lastUpdateTime: "2026-09-14T01:39:35Z"
+    message: Deployment does not have minimum availability.
+    reason: MinimumReplicasUnavailable
+    status: "False"
+    type: Available
+  observedGeneration: 41
+  replicas: 1
+  unavailableReplicas: 1
+  updatedReplicas: 1

@@ -36,6 +36,8 @@ import re
 import sys
 from typing import Iterable
 
+import yaml
+
 REPO = pathlib.Path(__file__).resolve().parent.parent
 AGENTS_DIR = REPO / ".github" / "agents"
 AGENTS_MD = REPO / "AGENTS.md"
@@ -343,24 +345,49 @@ UNGOVERNED_HOLDER_BASELINE: dict[str, int] = {"runbook-mcp": 53}
 
 
 def parse_tools(text: str) -> list[str] | None:
-    """Extract the inline ``tools: [...]`` array from a manifest's frontmatter."""
-    m = re.search(r"^tools:\s*\[", text, re.M)
-    if not m:
+    """Read an unambiguous YAML frontmatter tool list, or fail closed."""
+    frontmatter = re.match(
+        r"\A\ufeff?---[ \t]*\r?\n(.*?)^---[ \t]*\r?$", text, re.M | re.S
+    )
+    if frontmatter is None:
         return None
-    start = m.end() - 1
-    depth = 0
-    for i in range(start, len(text)):
-        if text[i] == "[":
-            depth += 1
-        elif text[i] == "]":
-            depth -= 1
-            if depth == 0:
-                return [
-                    t.strip().strip("'\"")
-                    for t in text[start + 1 : i].split(",")
-                    if t.strip()
-                ]
-    return None
+    try:
+        document = yaml.compose(frontmatter.group(1), Loader=yaml.SafeLoader)
+    except yaml.YAMLError:
+        return None
+    if not isinstance(document, yaml.MappingNode):
+        return None
+    fields: dict[str, yaml.Node] = {}
+    for key, value in document.value:
+        if (
+            not isinstance(key, yaml.ScalarNode)
+            or key.tag != "tag:yaml.org,2002:str"
+            or key.value in fields
+        ):
+            return None
+        fields[key.value] = value
+    tool_list = fields.get("tools")
+    if (
+        not isinstance(tool_list, yaml.SequenceNode)
+        or tool_list.tag != "tag:yaml.org,2002:seq"
+    ):
+        return None
+    tools: list[str] = []
+    seen: set[str] = set()
+    for tool in tool_list.value:
+        if (
+            not isinstance(tool, yaml.ScalarNode)
+            or tool.tag != "tag:yaml.org,2002:str"
+            or re.fullmatch(
+                r"[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*(?:/\*)?",
+                tool.value,
+            ) is None
+            or tool.value in seen
+        ):
+            return None
+        seen.add(tool.value)
+        tools.append(tool.value)
+    return tools
 
 
 def server_id(grant: str) -> str:
@@ -458,7 +485,7 @@ def main() -> int:
         slug = path.name[: -len(".agent.md")]
         tools = parse_tools(path.read_text(encoding="utf-8"))
         if tools is None:
-            failures.append(f"{slug}: no inline 'tools: [...]' array")
+            failures.append(f"{slug}: missing, malformed or ambiguous frontmatter tool grants")
             continue
         grants[slug] = {server_id(t) for t in tools}
 
