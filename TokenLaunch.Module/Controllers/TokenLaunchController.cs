@@ -72,6 +72,8 @@ public class TokenLaunchController : ControllerBase
     public async Task<IActionResult> GetHealthAsync()
     {
         var healthy = await _service.GetHealthAsync();
-        return healthy ? Ok(new { status = "healthy", version = "7.7.7" }) : StatusCode(503);
+        return healthy
+            ? Ok(new { status = "healthy", version = "7.7.7", evidence_basis = "LICK HMAC secret is configured, so outbound signed calls can be made; no upstream connectivity probe performed" })
+            : StatusCode(503, new { status = "unhealthy", version = "7.7.7", evidence_basis = "LICK HMAC secret is not configured; every outbound call would fail to sign" });
     }
 }

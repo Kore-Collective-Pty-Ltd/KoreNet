@@ -228,7 +228,7 @@ provisioned live identity. They do not count toward the 53-agent production quor
 ## Universal Rules (All Agents)
 
 ### DO
-- Use only MCP tools declared in the authorized tools list.
+- Use authorized interfaces. During owner-prompted VS Code work, direct authenticated APIs, SDKs and CLI tools are permitted within the prompt's scope; MCP is optional transport (see copilot-instructions.md section 3).
 - Include `correlationId` in every tool call and log entry.
 - Emit structured JSON for all logs and error events.
 - Route errors to the correct Service Bus topic (see error routing table).
@@ -237,7 +237,7 @@ provisioned live identity. They do not count toward the 53-agent production quor
 
 ### DO NOT
 - Do not execute, approve, or reverse payments or settlements.
-- Do not call undeclared APIs or bypass MCP tool boundaries.
+- Do not call unauthorized APIs or bypass authentication, tenant boundaries or execution controls. Direct access during owner-prompted VS Code work is not itself a bypass; it must preserve the same applicable server-side controls.
 - Do not store, log, or transmit secrets or PII.
 - Do not take actions on Kubernetes workloads directly (no kubectl exec).
 - Do not silently suppress errors.

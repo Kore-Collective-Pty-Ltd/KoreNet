@@ -1,11 +1,8 @@
 {
-  "spdxVersion": "SPDX-2.3",
-  "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "KoreNet-UNASSIGNED",
-  "dataLicense": "CC0-1.0",
-  "documentNamespace": "https://korenet.cloud/sbom/UNASSIGNED",
-  "packages": [],
+  "schema": "korenet.sbom-evidence-index/v1",
+  "releaseId": "UNASSIGNED",
+  "isReleaseSbom": false,
   "certificationStatus": "NOT_RUN",
   "evidence": [],
-  "comment": "This index is not a release SBOM unless the SBOM certification gate is PASS."
+  "comment": "Evidence index only, never an SPDX/CycloneDX SBOM. Validate the referenced release SBOM independently, even when the declared gate is PASS."
 }

@@ -2,7 +2,7 @@
 
 Which gaps can be worked simultaneously, and which must not be
 
-**Generated:** 2026-09-13T00:54:27Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -125,7 +125,7 @@ Continuous validation and drift detection. Requires a stable baseline from Waves
 | Gap | Sev | Mode | Complexity | Blocked by | Blocks | Closable by |
 |---|---|---|---|---|---|---|
 | G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | P1 | CREATE | HIGH | G-P0-009 | - | ENGINEERING |
-| G-P2-008 — Continuous drift detection (architecture, security, data, operations) does not exist | P2 | CREATE | HIGH | G-P1-011 | - | ENGINEERING |
+| G-P2-008 — Drift detectors implemented; continuous operation remains unverified | P2 | CREATE | HIGH | G-P1-011 | - | ENGINEERING |
 | G-P3-001 — Repository root holds thousands of one-off execution scripts and artifacts | P3 | MIGRATE | MEDIUM | G-P0-017 | - | HUMAN |
 | G-P3-002 — Stranded capacity-bound workloads and stale image tags recur | P3 | REPAIR | LOW | - | - | OPERATOR |
 | G-P4-001 — Fabric capacity billed hourly should be paused between uses | P4 | REUSE | LOW | - | - | OPERATOR |

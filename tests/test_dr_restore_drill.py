@@ -105,6 +105,36 @@ def test_dry_run_never_asserts_an_undeclared_objective_was_met(drill, capsys):
     assert payload["objectiveVerdict"]["verdict"] == "UNDECLARED_CANNOT_ASSERT"
 
 
+@pytest.mark.parametrize("ratified_by", [None, "", "  ", False, {"name": "owner"}])
+def test_objective_requires_named_owner_ratification(drill, ratified_by):
+    context = {"status": "DECLARED", "rtoMinutes": 1, "ratifiedBy": ratified_by}
+    result = drill._objective_verdict(context, 30)
+    assert result["verdict"] == "UNDECLARED_CANNOT_ASSERT"
+
+
+@pytest.mark.parametrize("budget", [-1, True, "1", 1.5, float("nan"), float("inf")])
+def test_objective_rejects_invalid_rto_budget(drill, budget):
+    context = {"status": "DECLARED", "rtoMinutes": budget, "ratifiedBy": "test-owner"}
+    result = drill._objective_verdict(context, 30)
+    assert result["verdict"] == "INVALID_OBJECTIVE_CANNOT_ASSERT"
+
+
+@pytest.mark.parametrize("seconds", [-1, True, "30", float("nan"), float("inf"), -float("inf")])
+def test_objective_rejects_invalid_recovery_measurement(drill, seconds):
+    context = {"status": "DECLARED", "rtoMinutes": 1, "ratifiedBy": "test-owner"}
+    result = drill._objective_verdict(context, seconds)
+    assert result["verdict"] == "INVALID_MEASUREMENT_CANNOT_ASSERT"
+
+
+@pytest.mark.parametrize(
+    "seconds,expected",
+    [(None, "NOT_MEASURED"), (0, "MET"), (60, "MET"), (60.01, "BREACHED")],
+)
+def test_objective_preserves_missing_measurement_and_exact_boundary(drill, seconds, expected):
+    context = {"status": "DECLARED", "rtoMinutes": 1, "ratifiedBy": "test-owner"}
+    assert drill._objective_verdict(context, seconds)["verdict"] == expected
+
+
 # --------------------------------------------------------------------------
 # Production targets are refused, in dry-run as well as execute mode.
 # --------------------------------------------------------------------------

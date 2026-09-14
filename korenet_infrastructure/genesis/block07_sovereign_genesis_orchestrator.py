@@ -212,6 +212,8 @@ class Block07SovereignGenesisOrchestrator:
                 raise Block07GenesisError(
                     f"BLOCK07_M1_BURN_TOKENS is not a decimal: {raw_tokens!r}"
                 ) from exc
+            if not tokens.is_finite():
+                raise Block07GenesisError("BLOCK07_M1_BURN_TOKENS must be finite")
             if tokens <= 0:
                 raise Block07GenesisError("BLOCK07_M1_BURN_TOKENS must be positive")
             return tokens, None
@@ -231,6 +233,26 @@ class Block07SovereignGenesisOrchestrator:
                 "Set BLOCK07_M1_BURN_TOKENS or BLOCK07_M1_BURN_BASE_UNITS (fail-closed)."
             )
         return None, None
+
+    def _resolve_burn_base_units(self, decimals: int) -> int:
+        if type(decimals) is not int or not 0 <= decimals <= 36:
+            raise Block07GenesisError("Token decimals must be an integer between 0 and 36")
+        if self._m1_burn_base_units is not None:
+            base_units = self._m1_burn_base_units
+        else:
+            tokens = self._m1_burn_tokens
+            if not isinstance(tokens, Decimal) or not tokens.is_finite() or tokens <= 0:
+                raise Block07GenesisError("Burn tokens must be finite and positive")
+            numerator, denominator = tokens.as_integer_ratio()
+            base_units, remainder = divmod(numerator * 10**decimals, denominator)
+            if remainder:
+                raise Block07GenesisError(
+                    f"BLOCK07_M1_BURN_TOKENS={tokens} is not representable "
+                    f"at {decimals} decimals without rounding (fail-closed)"
+                )
+        if type(base_units) is not int or not 0 < base_units < 2**256:
+            raise Block07GenesisError("Burn base units must be a positive uint256 integer")
+        return base_units
 
     # ── JSON-RPC helpers ─────────────────────────────────────────────────────
 
@@ -439,16 +461,7 @@ class Block07SovereignGenesisOrchestrator:
             }
 
         decimals = self._get_token_decimals(self._m1_address)
-        if self._m1_burn_base_units is not None:
-            base_units = self._m1_burn_base_units
-        else:
-            scaled = self._m1_burn_tokens.scaleb(decimals)  # type: ignore[union-attr]
-            if scaled != scaled.to_integral_value():
-                raise Block07GenesisError(
-                    f"BLOCK07_M1_BURN_TOKENS={self._m1_burn_tokens} is not representable "
-                    f"at {decimals} decimals without rounding (fail-closed)"
-                )
-            base_units = int(scaled)
+        base_units = self._resolve_burn_base_units(decimals)
 
         calldata = self._build_erc20_transfer_data(DEAD_ADDRESS, base_units)
         tx_hash = self._sign_and_send(

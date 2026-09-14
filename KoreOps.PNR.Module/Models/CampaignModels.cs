@@ -63,7 +63,7 @@ public sealed class CampaignShadowAttestation
 }
 
 /// <summary>
-/// QU.E.S.T. campaign arming response — includes PNR control-plane outcome and sovereign attestation envelope.
+/// QU.E.S.T. campaign arming response \x97 includes PNR control-plane outcome and sovereign attestation envelope.
 /// </summary>
 public sealed class CampaignArmResponse
 {

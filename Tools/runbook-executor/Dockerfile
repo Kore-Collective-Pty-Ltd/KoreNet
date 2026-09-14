@@ -15,6 +15,10 @@ RUN npm run build
 # layers, so new files are added to whichever stage below has headroom).
 FROM scratch AS runtime-payload
 WORKDIR /payload
+COPY Tools/runbook-executor/runtime/executor-persistence.sql ./runtime/executor-persistence.sql
+COPY Tools/runbook-executor/public/thorium/ ./public/thorium/
+COPY config/runbooks/rb-fnb-bw-maiden-zar1-eft-trial-001.yaml ./config/runbooks/rb-fnb-bw-maiden-zar1-eft-trial-001.yaml
+COPY config/runbooks/RB-FNB-THORIUM-EFT-001.yaml ./config/runbooks/RB-FNB-THORIUM-EFT-001.yaml
 COPY KoreOracle.Module/k8s.yaml ./KoreOracle.Module/k8s.yaml
 COPY deploy/k8s/mcp-koreoracle/configmap.yaml ./deploy/k8s/mcp-koreoracle/configmap.yaml
 COPY deploy/k8s/mcp-koreoracle/deployment.yaml ./deploy/k8s/mcp-koreoracle/deployment.yaml

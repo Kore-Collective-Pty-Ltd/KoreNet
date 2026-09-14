@@ -680,6 +680,7 @@ app.get('/api/orchestrator/health', async (req, res) => {
   }
   
   healthResults.overall_status = healthResults.services_down === 0 ? 'HEALTHY' : 'DEGRADED';
+  healthResults.evidence_basis = 'live HTTP probe of each core service endpoint with a 3000ms timeout; status is measured, not declared';
   healthResults.timestamp = new Date().toISOString();
   res.json(healthResults);
 });
@@ -859,6 +860,7 @@ app.get('/api/orchestrator/korehq-onekore-quest', (req, res) => {
       url: 'https://quest.korenet.cloud',
       features: ['gamification', 'rewards', 'achievements']
     },
+    evidence_basis: 'static capability declaration; no downstream dependency is probed at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -885,6 +887,7 @@ app.get('/api/orchestrator/koreid-ledger-vault', (req, res) => {
       features: ['multi_sig', 'escrow', 'treasury', 'cold_storage'],
       supported_currencies: SUPPORTED_CURRENCIES
     },
+    evidence_basis: 'static capability declaration; no downstream dependency is probed at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -915,6 +918,7 @@ app.get('/api/orchestrator/universal-layers', (req, res) => {
       status: 'OPERATIONAL',
       features: ['payment_routing', 'fx_conversion', 'settlement_optimization']
     },
+    evidence_basis: 'static capability declaration; no downstream dependency is probed at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -942,6 +946,7 @@ app.get('/api/orchestrator/settlement-engines', (req, res) => {
     },
     settlement_rails: SETTLEMENT_RAILS,
     t0_enabled: true,
+    evidence_basis: 'static capability declaration; no downstream dependency is probed at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -987,6 +992,7 @@ app.get('/api/orchestrator/sahara-rrr', (req, res) => {
       status: 'OPERATIONAL',
       features: ['emergency_liquidity', 'crisis_management', 'rapid_deployment']
     },
+    evidence_basis: 'static capability declaration; no downstream dependency is probed at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -1045,6 +1051,7 @@ app.get('/api/orchestrator/fx-trading', (req, res) => {
     },
     liquidity_providers: ['Reuters', 'Bloomberg', 'Refinitiv', 'LMAX'],
     execution_types: ['SPOT', 'FORWARD', 'SWAP', 'NDF'],
+    evidence_basis: 'static capability declaration; no downstream dependency is probed at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -1070,6 +1077,7 @@ app.get('/api/orchestrator/control-mesh', (req, res) => {
       global_mesh: { status: 'OPERATIONAL', regions: 5 },
       service_mesh: { status: 'OPERATIONAL', sidecars: 180 }
     },
+    evidence_basis: 'static capability declaration; no downstream dependency is probed at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -1115,6 +1123,7 @@ app.get('/api/orchestrator/bridges-routers', (req, res) => {
       banks: ['Citibank', 'Capitec', 'JP Morgan', 'Bank of China'],
       payout_bank: 'Bank of China'
     },
+    evidence_basis: 'static capability declaration; no downstream dependency is probed at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -1141,6 +1150,7 @@ app.get('/api/orchestrator/monitoring', (req, res) => {
       status: 'OPERATIONAL',
       features: ['real_time_metrics', 'dashboards', 'reporting']
     },
+    evidence_basis: 'static capability declaration; no downstream dependency is probed at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -1167,6 +1177,7 @@ app.get('/api/orchestrator/quantum-security', (req, res) => {
       tls: true,
       interceptors: ['auth', 'logging', 'metrics']
     },
+    evidence_basis: 'static capability declaration; no downstream dependency is probed at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -1232,6 +1243,7 @@ app.get('/api/orchestrator/lick-auth', (req, res) => {
     },
     headers: ['x-lick-ts', 'x-lick-sig', 'x-lick-variant'],
     auto_signature: true,
+    evidence_basis: 'static capability declaration; no downstream dependency is probed at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -1258,6 +1270,7 @@ app.get('/api/orchestrator/omnivision', (req, res) => {
       status: 'OMNIVERSAL',
       features: ['cross_chain', 'cross_border', 'cross_currency', 'cross_asset']
     },
+    evidence_basis: 'static capability declaration; no downstream dependency is probed at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -1291,6 +1304,7 @@ app.get('/api/orchestrator/defi-tokenization', (req, res) => {
       amm: true,
       concentrated_liquidity: true
     },
+    evidence_basis: 'static capability declaration; no downstream dependency is probed at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -1323,6 +1337,7 @@ app.get('/api/orchestrator/kore-services', (req, res) => {
       status: 'OPERATIONAL',
       features: ['24_7_monitoring', 'alerting', 'escalation']
     },
+    evidence_basis: 'static capability declaration; no downstream dependency is probed at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -1355,6 +1370,7 @@ app.get('/api/orchestrator/mesh-tunnel', (req, res) => {
       status: 'OPERATIONAL',
       features: ['multi_chain', 'defi_integration', 'nft_custody', 'dao_treasury']
     },
+    evidence_basis: 'static capability declaration; no downstream dependency is probed at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -1388,6 +1404,7 @@ app.get('/api/orchestrator/compliance-governance', (req, res) => {
       status: 'OPERATIONAL',
       jurisdictions: ['US', 'EU', 'UK', 'ZA', 'SG', 'HK', 'AE', 'CH']
     },
+    evidence_basis: 'static capability declaration; no downstream dependency is probed at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -1480,31 +1497,33 @@ app.get('/api/orchestrator/banking-infrastructure', (req, res) => {
 app.get('/api/orchestrator/security-infrastructure', (req, res) => {
   res.json({
     pass: 'PASS_71_80_SECURITY_INFRASTRUCTURE',
-    status: 'SECURITY_INFRASTRUCTURE_ACTIVE',
+    status: 'SECURITY_INFRASTRUCTURE_CONFIGURATION_REPORTED',
     version: CRYPTOHOST_VERSION,
     hsm: {
-      status: 'OPERATIONAL',
-      type: 'FIPS_140_2_LEVEL_3',
-      features: ['key_generation', 'signing', 'encryption', 'key_storage']
+      status: stateFromConfig(Boolean(getConfiguredEnv('HSM_ENDPOINT', 'HSM_URL'))),
+      // A FIPS level may only be asserted from a cited certificate reference, never hardcoded.
+      certification_ref: getConfiguredEnv('HSM_FIPS_CERTIFICATE_REF'),
+      declared_features: ['key_generation', 'signing', 'encryption', 'key_storage']
     },
     pkcs11: {
-      status: 'OPERATIONAL',
-      features: ['token_management', 'key_operations', 'crypto_operations']
+      status: stateFromConfig(Boolean(getConfiguredEnv('PKCS11_MODULE_PATH', 'PKCS11_LIBRARY'))),
+      declared_features: ['token_management', 'key_operations', 'crypto_operations']
     },
     cloud_kms: {
-      status: 'OPERATIONAL',
-      provider: 'AZURE_KEY_VAULT',
-      features: ['key_management', 'secret_management', 'certificate_management']
+      status: stateFromConfig(Boolean(getConfiguredEnv('AZURE_KEY_VAULT_URI', 'KEY_VAULT_URI'))),
+      provider: getConfiguredEnv('AZURE_KEY_VAULT_URI', 'KEY_VAULT_URI') ? 'AZURE_KEY_VAULT' : null,
+      declared_features: ['key_management', 'secret_management', 'certificate_management']
     },
     certificate_management: {
-      status: 'OPERATIONAL',
-      ca: 'KORENET_CA',
-      features: ['issuance', 'renewal', 'revocation', 'rotation']
+      status: stateFromConfig(Boolean(getConfiguredEnv('KORENET_CA_ENDPOINT', 'CERT_MANAGER_ISSUER'))),
+      ca: getConfiguredEnv('KORENET_CA_ENDPOINT', 'CERT_MANAGER_ISSUER') ? 'KORENET_CA' : null,
+      declared_features: ['issuance', 'renewal', 'revocation', 'rotation']
     },
     mtls: {
-      status: 'ENABLED',
-      features: ['mutual_authentication', 'certificate_pinning', 'auto_rotation']
+      status: stateFromConfig(Boolean(getConfiguredEnv('MTLS_CLIENT_CERT_PATH', 'MTLS_ENABLED'))),
+      declared_features: ['mutual_authentication', 'certificate_pinning', 'auto_rotation']
     },
+    evidence_basis: 'environment configuration presence only; no HSM, PKCS#11, Key Vault or certificate authority is probed and no FIPS or NIST conformance is verified',
     timestamp: new Date().toISOString()
   });
 });
@@ -1639,6 +1658,7 @@ app.get('/api/flows/escrow-smart-contract', (req, res) => {
     version: CRYPTOHOST_VERSION,
     stages: ['escrow_create', 'vault_lock', 'ledger_record', 'sentinel_verify', 'smart_contract_execute', 'korechain_anchor'],
     current_escrows: escrowVaults.size,
+    evidence_basis: 'static flow definition; no step is executed or verified at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -1650,6 +1670,7 @@ app.get('/api/flows/basf-kesf-mass', (req, res) => {
     version: CRYPTOHOST_VERSION,
     stages: ['settlement_initiate', 'vault_debit', 'ull_broadcast', 'ubl_sync', 'ual_verify', 'ledger_finalize'],
     settlement_rails: SETTLEMENT_RAILS,
+    evidence_basis: 'static flow definition; no step is executed or verified at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -1661,6 +1682,7 @@ app.get('/api/flows/global-audit', (req, res) => {
     version: CRYPTOHOST_VERSION,
     stages: ['ledger_extract', 'sentinel_trace', 'korechain_verify', 'compliance_validate', 'report_generate'],
     audit_entries: auditTrail.length,
+    evidence_basis: 'static flow definition; no step is executed or verified at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -1672,6 +1694,7 @@ app.get('/api/flows/korechain-integration', (req, res) => {
     version: CRYPTOHOST_VERSION,
     stages: ['transaction_prepare', 'validator_submit', 'consensus_achieve', 'block_finalize', 'cross_chain_bridge'],
     supported_chains: SUPPORTED_CHAINS,
+    evidence_basis: 'static flow definition; no step is executed or verified at request time',
     timestamp: new Date().toISOString()
   });
 });
@@ -1685,6 +1708,7 @@ app.get('/api/personas/bryan-fury', (req, res) => {
     status: 'ACTIVE',
     capabilities: ['treasury_control', 'emergency_disbursements', 'sovereign_override', 'gbcc_authority'],
     modules: ['treasury', 'vault', 'settlement', 'escrow', 'gbcc'],
+    evidence_basis: 'static persona definition; not a runtime health measurement',
     timestamp: new Date().toISOString()
   });
 });
@@ -1697,6 +1721,7 @@ app.get('/api/personas/inspector-gadget', (req, res) => {
     status: 'ACTIVE',
     capabilities: ['deep_trace', 'sniff_sniff', 'transaction_forensics', 'wallet_clustering', 'flow_analysis'],
     modules: ['sentinel', 'chainalysis', 'elliptic', 'koreguard', 'watchdog'],
+    evidence_basis: 'static persona definition; not a runtime health measurement',
     timestamp: new Date().toISOString()
   });
 });
@@ -1709,6 +1734,7 @@ app.get('/api/personas/hard-kore', (req, res) => {
     status: 'ACTIVE',
     capabilities: ['quantum_encryption', 'zero_knowledge', 'mpc_signing', 'hsm_control', 'threat_neutralization'],
     modules: ['quantum-security', 'hsm', 'koresafe', 'koreguard', 'mtls'],
+    evidence_basis: 'static persona definition; not a runtime health measurement',
     timestamp: new Date().toISOString()
   });
 });
@@ -1721,6 +1747,7 @@ app.get('/api/personas/hummingbird', (req, res) => {
     status: 'ACTIVE',
     capabilities: ['t0_settlement', 'instant_transfer', 'real_time_gross', 'flash_settlement', 'atomic_swap'],
     modules: ['settlement', 'basf', 'kesf', 'mass', 'rtgs', 'flashloan'],
+    evidence_basis: 'static persona definition; not a runtime health measurement',
     timestamp: new Date().toISOString()
   });
 });
@@ -1733,6 +1760,7 @@ app.get('/api/personas/acribe', (req, res) => {
     status: 'ACTIVE',
     capabilities: ['global_audit', 'compliance_validation', 'regulatory_reporting', 'aml_kyc', 'sanctions_screening'],
     modules: ['compliance', 'audit', 'aml', 'kyc', 'sanctions', 'regulatory'],
+    evidence_basis: 'static persona definition; not a runtime health measurement',
     timestamp: new Date().toISOString()
   });
 });
@@ -1772,6 +1800,7 @@ app.get('/api/pre-genesis/status', (req, res) => {
       primordial_seed: crypto.randomBytes(64).toString('hex')
     },
     patented_by: 'Livinci Codex • General Benjii • KoreID',
+    evidence_basis: 'static protocol declaration; these values are not measured at runtime',
     timestamp: new Date().toISOString()
   });
 });
@@ -1803,6 +1832,7 @@ app.get('/api/pre-genesis/singularity', (req, res) => {
       gate_terminus: 'STANDBY',
       cross_dimensional_bridge: 'OPERATIONAL'
     },
+    evidence_basis: 'static protocol declaration; these values are not measured at runtime',
     timestamp: new Date().toISOString()
   });
 });
@@ -1836,6 +1866,7 @@ app.get('/api/pre-genesis/origin-chain', (req, res) => {
       to_cosmos: 'OPERATIONAL',
       to_polkadot: 'OPERATIONAL'
     },
+    evidence_basis: 'static protocol declaration; these values are not measured at runtime',
     timestamp: new Date().toISOString()
   });
 });
@@ -1865,6 +1896,7 @@ app.get('/api/pre-genesis/temporal-anchor', (req, res) => {
       point_in_time_recovery: 'ENABLED',
       temporal_audit_trail: 'ACTIVE'
     },
+    evidence_basis: 'static protocol declaration; these values are not measured at runtime',
     timestamp: new Date().toISOString()
   });
 });
@@ -1893,6 +1925,7 @@ app.get('/api/pre-genesis/dimensional-fabric', (req, res) => {
       dark_energy_density: 'NOMINAL',
       cosmological_constant: 'FINE_TUNED'
     },
+    evidence_basis: 'static protocol declaration; these values are not measured at runtime',
     timestamp: new Date().toISOString()
   });
 });
@@ -1921,6 +1954,7 @@ app.get('/api/pre-genesis/causal-chain', (req, res) => {
       fork_resolution: 'LONGEST_CHAIN_QUANTUM',
       finality_guarantee: 'ABSOLUTE'
     },
+    evidence_basis: 'static protocol declaration; these values are not measured at runtime',
     timestamp: new Date().toISOString()
   });
 });
@@ -1928,28 +1962,22 @@ app.get('/api/pre-genesis/causal-chain', (req, res) => {
 // PRE-GENESIS: Entropy Management Endpoint
 app.get('/api/pre-genesis/entropy', (req, res) => {
   res.json({
-    entropy_status: 'MINIMAL_PRIMORDIAL_STATE',
+    entropy_status: 'REPORTED_FROM_RUNTIME_CONFIGURATION',
     epoch: PRE_GENESIS_EPOCH,
     version: CRYPTOHOST_VERSION,
     entropy_sources: {
-      quantum_random: 'ACTIVE',
-      cosmic_background: 'SAMPLED',
-      radioactive_decay: 'MONITORED',
-      atmospheric_noise: 'COLLECTED',
-      hardware_rng: 'OPERATIONAL'
+      // The platform CSPRNG is the only source this process actually draws from.
+      platform_csprng: 'AVAILABLE',
+      hardware_rng: stateFromConfig(Boolean(getConfiguredEnv('HARDWARE_RNG_DEVICE'))),
+      quantum_random: stateFromConfig(Boolean(getConfiguredEnv('QUANTUM_RNG_ENDPOINT')))
     },
     entropy_pool: {
-      size_bits: 4096,
-      refresh_rate: 'CONTINUOUS',
-      quality: 'CRYPTOGRAPHIC_GRADE',
-      nist_compliant: true
+      size_bits: null,
+      refresh_rate: null,
+      quality: null,
+      certification_ref: getConfiguredEnv('ENTROPY_CERTIFICATION_REF')
     },
-    thermodynamic_state: {
-      second_law: 'RESPECTED',
-      information_entropy: 'MAXIMIZED',
-      negentropy_reserve: 'MAINTAINED',
-      maxwell_demon: 'CONTAINED'
-    },
+    evidence_basis: 'platform CSPRNG availability and environment configuration presence; no entropy quality is measured and no NIST conformance is verified',
     timestamp: new Date().toISOString()
   });
 });
@@ -2009,6 +2037,7 @@ app.get('/api/pre-genesis/primordial-vault', (req, res) => {
       delegate: 'ENABLED',
       governance: 'ENABLED'
     },
+    evidence_basis: 'static protocol declaration; these values are not measured at runtime',
     timestamp: new Date().toISOString()
   });
 });
@@ -2039,6 +2068,7 @@ app.get('/api/pre-genesis/cross-integration', (req, res) => {
     },
     total_services: servicesCatalog.total_services || 180,
     total_integrations: 500,
+    evidence_basis: 'static protocol declaration; these values are not measured at runtime',
     timestamp: new Date().toISOString()
   });
 });

@@ -65,7 +65,7 @@ _ROUTE_ATTR = re.compile(r"\[\s*Route\s*\(\s*\"([^\"]*)\"")
 
 
 def _anon_financial_controllers(root: Path, report: DriftReport) -> None:
-    for path in iter_files(root, suffixes=(".cs",)):
+    for path in iter_files(root, report=report, suffixes=(".cs",)):
         rel = relpath(path, root)
         if is_self_excluded(rel):
             continue
@@ -156,7 +156,7 @@ def _shape_hits(text: str) -> list[tuple[str, int]]:
 
 
 def _hardcoded_literals(root: Path, report: DriftReport) -> None:
-    for path in iter_files(root, suffixes=SOURCE_SUFFIXES):
+    for path in iter_files(root, report=report, suffixes=SOURCE_SUFFIXES):
         rel = relpath(path, root)
         if is_self_excluded(rel):
             continue
@@ -192,7 +192,7 @@ _INERT_VALUE = re.compile(
 
 
 def _manifest_secrets(root: Path, report: DriftReport) -> None:
-    for path in iter_files(root, suffixes=MANIFEST_SUFFIXES):
+    for path in iter_files(root, report=report, suffixes=MANIFEST_SUFFIXES):
         rel = relpath(path, root)
         if is_self_excluded(rel):
             continue

@@ -82,7 +82,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-secret
+                  key: MicrosoftGraph__ClientSecret
             # Read first by Program.cs via GetConnectionString("ServiceBus"), so this
             # one alone was enough to fail startup regardless of the others.
             - name: ConnectionStrings__ServiceBus

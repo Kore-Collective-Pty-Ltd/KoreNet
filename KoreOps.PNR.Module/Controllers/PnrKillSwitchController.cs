@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace KoreOps.PNR.Module.Controllers;
 
 /// <summary>
-/// PNR global kill-switch ù halts execution corridors; intake continues (Day-0/Day-1 runbook).
+/// PNR global kill-switch \x9d halts execution corridors; intake continues (Day-0/Day-1 runbook).
 /// </summary>
 [ApiController]
 [Route("api/v1/pnr/kill")]

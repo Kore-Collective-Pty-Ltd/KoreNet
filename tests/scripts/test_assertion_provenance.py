@@ -13,6 +13,8 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "Scripts"))
 
@@ -33,6 +35,10 @@ from assertion_provenance.verify import (  # noqa: E402
     EXIT_OK,
     main as verify_main,
     verify_attestation,
+)
+from governance_corpus_hash import (  # noqa: E402
+    build_corpus_claim,
+    main as corpus_main,
 )
 
 NOW = datetime(2026, 9, 13, 12, 0, 0, tzinfo=timezone.utc)
@@ -430,6 +436,67 @@ def test_verifier_rejects_a_narrowed_corpus_scope(tmp_path: Path) -> None:
     assert "corpus-scope-mismatch:roots" in report["failures"]
 
 
+@pytest.mark.parametrize("missing", ["AGENTS.md", "docs/governance/instructions.md"])
+def test_verifier_rejects_matching_hash_of_incomplete_corpus(
+    tmp_path: Path, missing: str,
+) -> None:
+    root = _mini_repo(tmp_path)
+    (root / missing).unlink()
+    attestation = _attestation(root)
+    report = verify_attestation(attestation, root, now=NOW)
+    assert report["governanceCorpus"]["declaredSha256"] == report["governanceCorpus"]["recomputedSha256"]
+    assert missing in report["governanceCorpus"]["missingReferences"]
+    assert "corpus-coverage-incomplete" in report["failures"]
+    assert report["ok"] is False
+    if missing == "AGENTS.md":
+        assert "corpus-empty" in report["failures"]
+
+
+@pytest.mark.parametrize("field", ["roots", "depth"])
+def test_verifier_rejects_omitted_corpus_scope(tmp_path: Path, field: str) -> None:
+    root = _mini_repo(tmp_path)
+    attestation = _attestation(root)
+    del attestation["governanceCorpus"][field]
+    report = verify_attestation(attestation, root, now=NOW)
+    assert report["ok"] is False
+    assert f"corpus-scope-invalid:{field}" in report["failures"]
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("roots", None), ("roots", 1), ("roots", "AGENTS.md"),
+        ("roots", {"AGENTS.md": True}), ("roots", []), ("roots", [None]),
+        ("depth", None), ("depth", True), ("depth", 1.0),
+        ("depth", "1"), ("depth", -1), ("depth", {}),
+    ],
+)
+def test_verifier_rejects_malformed_corpus_scope(
+    tmp_path: Path, field: str, value: object,
+) -> None:
+    root = _mini_repo(tmp_path)
+    attestation = _attestation(root)
+    attestation["governanceCorpus"][field] = value
+    report = verify_attestation(attestation, root, now=NOW)
+    assert report["ok"] is False
+    assert f"corpus-scope-invalid:{field}" in report["failures"]
+
+
+def test_corpus_claim_rejects_incomplete_coverage(tmp_path: Path) -> None:
+    root = _mini_repo(tmp_path)
+    (root / "docs/governance/instructions.md").unlink()
+    with pytest.raises(ValueError, match="incomplete or empty corpus"):
+        build_corpus_claim(build_corpus_manifest(root), claim_id="corpus")
+
+
+def test_corpus_claim_describes_unsigned_digest(tmp_path: Path) -> None:
+    root = _mini_repo(tmp_path)
+    claim = build_corpus_claim(build_corpus_manifest(root), claim_id="corpus")
+    assert "Unsigned content hash; not a signature" in claim["statement"]
+    assert "proof of agent loading or compliance" in claim["statement"]
+    assert claim["evidence"]["sha256"] == compute_corpus_hash(root)
+
+
 def test_verifier_rejects_duplicate_claim_ids(tmp_path: Path) -> None:
     root = _mini_repo(tmp_path)
     digest = _evidence_file(root, "evidence/pnr.json", '{"state":"Armed"}\n')
@@ -495,6 +562,27 @@ def test_verifier_rejects_a_corpus_hash_claim_that_does_not_match(
 # --------------------------------------------------------------------------
 # 6. CLI exit codes: 0 on success, 2 on every failure path
 # --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("emit_claim", [False, True])
+def test_corpus_cli_fails_on_incomplete_coverage(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], emit_claim: bool,
+) -> None:
+    root = _mini_repo(tmp_path)
+    (root / "docs/governance/instructions.md").unlink()
+    args = ["--repo-root", str(root)]
+    if emit_claim:
+        args.append("--emit-claim")
+    assert corpus_main(args) == EXIT_FAIL
+    assert '"provenance": "verified"' not in capsys.readouterr().out
+
+
+def test_cli_rejects_matching_incomplete_corpus(tmp_path: Path) -> None:
+    root = _mini_repo(tmp_path)
+    (root / "docs/governance/instructions.md").unlink()
+    path = tmp_path / "attestation.json"
+    path.write_text(json.dumps(_attestation(root)), encoding="utf-8")
+    assert verify_main(["--attestation", str(path), "--repo-root", str(root)]) == EXIT_FAIL
 
 
 def test_cli_exits_zero_for_a_sound_attestation(tmp_path: Path) -> None:

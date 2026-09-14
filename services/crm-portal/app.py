@@ -91,7 +91,11 @@ app = Flask(__name__)
 CORS(app)
 
 # ─────────────────────────── Authentication ─────────────────────────────────
-register_auth(app, service_name="KoreNation Sovereign CRM · crm.korenet.cloud")
+register_auth(
+    app,
+    service_name="KoreNation Sovereign CRM · crm.korenet.cloud",
+    observability_service="crm-portal",
+)
 register_ai_chat_popout(app, brand="KoreNation Sovereign CRM", service="crm-portal")
 
 # UX enhancement layer (fail-safe: degrade, but never silently)
@@ -19796,6 +19800,31 @@ def _omega777_compliance_score(entity: dict, entity_type: str) -> dict:
     return {"score": round(total, 2), "grade": grade, "dimensions": scores}
 
 
+def _passport_record_digest(prefix, covered):
+    """Reproducible SHA-256 digest over CRM-held fields.
+
+    This is deliberately NOT called a certification. Nothing external signs,
+    issues or verifies it, so presenting it as one would assert a guarantee that
+    does not exist. Callers get the covered field names so a third party can
+    recompute the digest independently.
+    """
+    payload = "|".join((value or "") for _, value in covered)
+    digest = _hashlib.sha256(payload.encode()).hexdigest()
+    return {
+        "digest_id": (
+            f"{prefix}-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+            f"-{digest[:16].upper()}"
+        ),
+        "content_digest": digest,
+        "digest_algorithm": "sha256",
+        "covered_fields": [name for name, _ in covered],
+        "signed": False,
+        "issuing_authority": None,
+        "externally_verified": False,
+        "status": "UNSIGNED_SELF_REPORTED",
+    }
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # ENTERPRISE PASSPORT ROUTES
 # ══════════════════════════════════════════════════════════════════════════════
@@ -19865,12 +19894,15 @@ def api_enterprise_passport_beneficiary(ben_id):
     # Compliance score
     compliance = _omega777_compliance_score(entity, "beneficiary")
 
-    # Sovereign certification
-    cert_fields = (
-        f"{ben_id}|{name}|{entity.get('bic', '')}|{entity.get('account_number', '')}"
+    record_digest = _passport_record_digest(
+        "SVC-BEN",
+        [
+            ("id", ben_id),
+            ("name", name),
+            ("bic", entity.get("bic", "")),
+            ("account_number", entity.get("account_number", "")),
+        ],
     )
-    cert_hash = _hashlib.sha256(cert_fields.encode()).hexdigest()
-    cert_id = f"SVC-BEN-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
 
     _crm_audit_log(
         "ENTERPRISE_PASSPORT_GENERATED",
@@ -19878,7 +19910,7 @@ def api_enterprise_passport_beneficiary(ben_id):
         {
             "entity_type": "beneficiary",
             "entity_id": ben_id,
-            "cert_id": cert_id,
+            "digest_id": record_digest["digest_id"],
         },
     )
 
@@ -19889,12 +19921,7 @@ def api_enterprise_passport_beneficiary(ben_id):
             "framework": "OneKore · Omega777 · Quantum Global Apex Sovereign",
             "issued_at": datetime.now(timezone.utc).isoformat(),
             "issued_by": "KoreNet Sovereign CRM Authority",
-            "sovereign_certification": {
-                "cert_id": cert_id,
-                "cert_hash": cert_hash,
-                "status": "CERTIFIED",
-                "authority": "Kore Sovereign DAO Cooperative",
-            },
+            "record_digest": record_digest,
             "entity": {
                 k: (str(v) if v is not None else None) for k, v in entity.items()
             },
@@ -19942,10 +19969,14 @@ def api_enterprise_passport_contact(contact_id):
             except Exception:
                 pass
 
-    cert_hash = _hashlib.sha256(
-        f"{contact_id}|{entity.get('name', '')}|{entity.get('email', '')}".encode()
-    ).hexdigest()
-    cert_id = f"SVC-CON-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+    record_digest = _passport_record_digest(
+        "SVC-CON",
+        [
+            ("id", contact_id),
+            ("name", entity.get("name", "")),
+            ("email", entity.get("email", "")),
+        ],
+    )
 
     return jsonify(
         {
@@ -19954,11 +19985,7 @@ def api_enterprise_passport_contact(contact_id):
             "framework": "OneKore · Omega777 · Quantum Global Apex Sovereign",
             "issued_at": datetime.now(timezone.utc).isoformat(),
             "issued_by": "KoreNet Sovereign CRM Authority",
-            "sovereign_certification": {
-                "cert_id": cert_id,
-                "cert_hash": cert_hash,
-                "status": "CERTIFIED",
-            },
+            "record_digest": record_digest,
             "entity": {
                 k: (str(v) if v is not None else None) for k, v in entity.items()
             },
@@ -19989,10 +20016,14 @@ def api_enterprise_passport_institution(inst_id):
     omega = _crm_omega_stamp(inst_id, "INSTITUTION", entity.get("name", ""))
     compliance = _omega777_compliance_score(entity, "institution")
 
-    cert_hash = _hashlib.sha256(
-        f"{inst_id}|{entity.get('swift_bic', '')}|{entity.get('lei_code', '')}".encode()
-    ).hexdigest()
-    cert_id = f"SVC-INS-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+    record_digest = _passport_record_digest(
+        "SVC-INS",
+        [
+            ("id", inst_id),
+            ("swift_bic", entity.get("swift_bic", "")),
+            ("lei_code", entity.get("lei_code", "")),
+        ],
+    )
 
     return jsonify(
         {
@@ -20001,11 +20032,7 @@ def api_enterprise_passport_institution(inst_id):
             "framework": "OneKore · Omega777 · Quantum Global Apex Sovereign",
             "issued_at": datetime.now(timezone.utc).isoformat(),
             "issued_by": "KoreNet Sovereign CRM Authority",
-            "sovereign_certification": {
-                "cert_id": cert_id,
-                "cert_hash": cert_hash,
-                "status": "CERTIFIED",
-            },
+            "record_digest": record_digest,
             "entity": {
                 k: (str(v) if v is not None else None) for k, v in entity.items()
             },

@@ -36,6 +36,31 @@ describe('decodeVaultResponse', () => {
     expect(decodeVaultResponse(balancePath, 200, JSON.stringify(body))).toEqual(body);
   });
 
+  it.each([
+    [balancePath, { vaultId: 'offline-vault', balance: 0 }],
+    [operationsPath, { total: 0, operations: [] }],
+    ['/api/v1/vault-manager/list', { total: 0, vaults: [] }],
+    ['/api/v1/vault-manager/offline-vault', { extension: 'unchanged' }],
+    ['/api/v1/vault-manager/dashboard', { extension: 'unchanged' }],
+    ['/custom', { extension: 'unchanged' }],
+  ])('rejects failed or malformed success envelopes for %s', (path, payload) => {
+    for (const success of [false, null, 0, 1, 'false', 'true', {}, []]) {
+      const body = { ...payload, success, error: 'sensitive-marker' };
+      expect(() => decodeVaultResponse(path, 200, JSON.stringify(body)))
+        .toThrow('invalid response shape');
+      try {
+        decodeVaultResponse(path, 200, JSON.stringify(body));
+      } catch (error) {
+        const result = createToolFailureResult('offline-read', 'offline-correlation', {}, error);
+        expect(result.isError).toBe(true);
+        expect(JSON.stringify(result)).not.toContain('sensitive-marker');
+        expect(JSON.parse(result.content[0].text).correlationId).toBe('offline-correlation');
+      }
+    }
+    const body = { ...payload, success: true };
+    expect(decodeVaultResponse(path, 200, JSON.stringify(body))).toEqual(body);
+  });
+
   it('accepts empty collections without equating total with the limited page size', () => {
     expect(decodeVaultResponse(operationsPath, 200, '{"total":12,"operations":[]}'))
       .toEqual({ total: 12, operations: [] });

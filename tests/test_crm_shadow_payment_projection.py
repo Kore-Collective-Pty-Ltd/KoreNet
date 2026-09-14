@@ -7,6 +7,7 @@ is never written. Enabling write-back is an owner decision, not a code path.
 
 import importlib.util
 import sys
+from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 
@@ -14,6 +15,7 @@ import pytest
 
 from korenet_infrastructure.reconciliation.payments_convergence import (
     CRM_AMOUNT_MISMATCH,
+    CRM_CONFLICTING_UETR,
     CRM_CURRENCY_MISMATCH,
     CRM_DRIFT_EVENT,
     CRM_MISSING,
@@ -234,6 +236,74 @@ def test_duplicate_uetrs_collapse_to_one_shadow_row():
     rows = project_crm_shadow(settlement)
     assert len(rows) == 1
     assert rows[0].uetr == UETR_A
+
+
+@pytest.mark.parametrize(
+    "difference",
+    [
+        {"status": "PENDING"},
+        {"amount": Decimal("100.01")},
+        {"currency": "ZAR"},
+        {"payment_ref": "OTHER-PAYMENT"},
+    ],
+    ids=["status", "amount", "currency", "payment-ref"],
+)
+def test_conflicting_crm_uetr_never_matches_regardless_of_order(difference):
+    matching = _crm(UETR_A, ref="CRM-PAYMENT")
+    conflicting = replace(matching, **difference)
+    original = [conflicting, matching, matching]
+    projections = []
+    for records in (original, list(reversed(original))):
+        crm = FakeCrmReader([*records, _crm(UETR_B)])
+        before = crm.records()
+        projection = build_shadow_projection(
+            FakeSettlementReader([_settlement(UETR_A), _settlement(UETR_B)]),
+            crm,
+            correlation_id="cid-conflict",
+        )
+        assert projection.crm_rows_observed == 4
+        assert projection.matched == 1
+        assert projection.match_rate == Decimal("0.5000")
+        assert projection.matches_live_crm is False
+        assert [(item.uetr, item.kind) for item in projection.drift] == [
+            (UETR_A, CRM_CONFLICTING_UETR)
+        ]
+        event = projection.to_events("cid-conflict")[0]
+        assert event["topic"] == ERROR_TOPIC
+        assert event["correlationId"] == "cid-conflict"
+        assert event["severity"] == "HIGH"
+        assert event["liveCrmWritten"] is False
+        assert crm.records() == before
+        projections.append(projection)
+    assert projections[0] == projections[1]
+
+
+def test_identical_crm_replays_match_once():
+    record = _crm(UETR_A, ref="CRM-PAYMENT")
+    projection = build_shadow_projection(
+        FakeSettlementReader([_settlement(UETR_A)]),
+        FakeCrmReader([record, replace(record), record]),
+    )
+    assert projection.crm_rows_observed == 3
+    assert projection.matched == 1
+    assert projection.matches_live_crm is True
+    assert projection.drift == []
+
+
+def test_portal_reports_crm_conflict_without_changing_canonical_plan():
+    report = shadow_portal.build_shadow_report(
+        FakeSettlementReader([_settlement(UETR_A)]),
+        FakeCrmReader([_crm(UETR_A, status="PENDING"), _crm(UETR_A)]),
+        correlation_id="cid-conflict-report",
+    )
+    assert report["matchesLiveCrm"] is False
+    assert report["matchRate"] == "0.0000"
+    assert report["driftCount"] == 1
+    assert report["driftEvents"][0]["kind"] == CRM_CONFLICTING_UETR
+    assert report["summaryEvent"]["severity"] == "HIGH"
+    assert report["summaryEvent"]["matched"] == 0
+    assert report["plannedShadowUpserts"] == 1
+    assert report["status"]["liveCrmWritten"] is False
 
 
 # --------------------------------------------------------------------------- #

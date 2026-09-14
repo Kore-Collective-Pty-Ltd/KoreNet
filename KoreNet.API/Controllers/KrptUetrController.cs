@@ -24,6 +24,68 @@ public sealed class KrptUetrController(
     public Task<ActionResult<KrptDispatchResult>> Unmatched([FromBody] KrptUetrComparisonEvidence evidence, CancellationToken ct) =>
         Compare(evidence, false, ct);
 
+    [HttpPost("/api/krpt/uetr/missing")]
+    [RequestSizeLimit(16384)]
+    public Task<ActionResult<KrptDispatchResult>> Missing([FromBody] KrptUetrObservation evidence, CancellationToken ct) =>
+        ValidateField(evidence, true, ct);
+
+    [HttpPost("/api/krpt/uetr/invalid")]
+    [RequestSizeLimit(16384)]
+    public Task<ActionResult<KrptDispatchResult>> Invalid([FromBody] KrptUetrObservation evidence, CancellationToken ct) =>
+        ValidateField(evidence, false, ct);
+
+    private async Task<ActionResult<KrptDispatchResult>> ValidateField(KrptUetrObservation evidence, bool missing, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var triggerId = missing ? KrptUetrMissingHandler.Id : KrptUetrInvalidHandler.Id;
+        try
+        {
+            var tenants = User.Identities.Where(identity => identity.IsAuthenticated)
+                .SelectMany(identity => identity.FindAll("tenant")).Select(claim => claim.Value).ToArray();
+            if (tenants.Length != 1 || string.IsNullOrWhiteSpace(tenants[0]) || evidence is null || evidence.OrganizationId != tenants[0])
+            {
+                await PublishAuditAsync(triggerId, "TENANT_BINDING_REJECTED", ct);
+                return Forbid();
+            }
+            if (!registry.TryGet(triggerId, out var spec) || registry.SchemaVersion != "1.0.0" ||
+                spec.IsGated || spec.Domain != "UETR" || spec.Mode != KrptExecutionMode.Validate ||
+                spec.Kind != KrptKind.Alert || spec.Risk != KrptRisk.High ||
+                spec.AuditClassification != "FINANCIAL" || spec.DataClassification != "RESTRICTED" ||
+                spec.RunbookId is not null || spec.ApprovalPolicyKey is not null || spec.RbacRoles.Count != 0 ||
+                spec.Boundary != KrptBoundary.InternalTruth || spec.Authorization != KrptAuthorization.Service)
+            {
+                await PublishAuditAsync(triggerId, "CATALOG_CONTRACT_CHANGED", ct);
+                return Problem(statusCode: 503, title: "Canonical UETR field validation contract changed.");
+            }
+            var correlationId = HttpContext.TraceIdentifier;
+            var envelope = new KrptEnvelope
+            {
+                TriggerId = spec.Id, KrptId = Guid.NewGuid().ToString(), Domain = spec.Domain,
+                Kind = spec.Kind, Risk = spec.Risk, Authorization = spec.Authorization, Boundary = spec.Boundary,
+                AuditClassification = spec.AuditClassification, DataClassification = spec.DataClassification,
+                Version = registry.SchemaVersion, ExecutionMode = KrptExecutionMode.Validate,
+                CorrelationId = correlationId, CausationId = correlationId, SourceEventId = correlationId,
+                IdempotencyKey = Guid.NewGuid().ToString(), OrganizationId = tenants[0], EntityId = evidence.EntityId,
+                SourceSystem = evidence.SourceSystem, EvidenceReferences = [evidence.EvidenceReference],
+                CreatedAt = DateTimeOffset.UtcNow,
+            };
+            IKrptTriggerHandler handler = missing
+                ? new KrptUetrMissingHandler(evidence, auditSink, logger)
+                : new KrptUetrInvalidHandler(evidence, auditSink, logger);
+            var result = await new KrptDispatcher(registry, [handler]).DispatchAsync(envelope, ct: ct);
+            ct.ThrowIfCancellationRequested();
+            return result.Executed ? Ok(result) : UnprocessableEntity(result);
+        }
+        catch (Exception) when (ct.IsCancellationRequested)
+        {
+            throw new OperationCanceledException("UETR field validation cancelled.", ct);
+        }
+        catch (Exception)
+        {
+            throw new InvalidOperationException("UETR field validation or audit delivery failed.");
+        }
+    }
+
     private async Task<ActionResult<KrptDispatchResult>> Compare(KrptUetrComparisonEvidence evidence, bool expectMatch, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();

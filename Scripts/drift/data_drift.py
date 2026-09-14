@@ -130,7 +130,7 @@ def _verifies_anything(fn: ast.AST) -> bool:
 
 
 def _self_asserted_reconciliation(root: Path, report: DriftReport) -> None:
-    for path in iter_files(root, suffixes=(".py",)):
+    for path in iter_files(root, report=report, suffixes=(".py",)):
         rel = relpath(path, root)
         if is_self_excluded(rel):
             continue
@@ -184,12 +184,19 @@ _SQL_FLOAT_MONEY = re.compile(
 
 # ``float`` on a rate, a ratio or a score is correct; only stored money is wrong.
 _NOT_MONEY = re.compile(r"rate|ratio|score|percent|pct|factor|weight|confidence"
-                        r"|latency|duration|seconds|ms\b|threshold|temperature",
+                        r"|latency|duration|seconds|ms\b|threshold|temperature"
+                        r"|time|elapsed",
                         re.IGNORECASE)
+
+# Bare generic identifiers match a money word but carry no evidence of holding
+# money: ``double Value`` is as likely a metric or a config reading. Flagging
+# them asserts a monetary meaning the source does not establish, so a qualifier
+# is required — ``fundValue`` and ``current_value`` still match.
+_UNQUALIFIED = frozenset({"value", "total", "limit", "quantity", "credit", "debit"})
 
 
 def _float_money(root: Path, report: DriftReport) -> None:
-    for path in iter_files(root, suffixes=(".cs", ".py", ".sql")):
+    for path in iter_files(root, report=report, suffixes=(".cs", ".py", ".sql")):
         rel = relpath(path, root)
         if is_self_excluded(rel):
             continue
@@ -206,6 +213,8 @@ def _float_money(root: Path, report: DriftReport) -> None:
         seen: dict[str, int] = {}
         for field_name in matches:
             if _NOT_MONEY.search(field_name):
+                continue
+            if field_name.lower() in _UNQUALIFIED:
                 continue
             ordinal = seen.get(field_name.lower(), 0)
             seen[field_name.lower()] = ordinal + 1
@@ -241,7 +250,7 @@ _ASSIGNMENT = re.compile(
 
 
 def _placeholder_identifiers(root: Path, report: DriftReport) -> None:
-    for path in iter_files(root, suffixes=(".py", ".cs", ".ts", ".js", ".json",
+    for path in iter_files(root, report=report, suffixes=(".py", ".cs", ".ts", ".js", ".json",
                                            ".yaml", ".yml", ".sql")):
         rel = relpath(path, root)
         if is_self_excluded(rel):

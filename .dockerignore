@@ -17,6 +17,10 @@ deployments
 sovereign_evidence
 payroll_payslips
 .tmp
+# Scratch trees that no Dockerfile copies from; .tmp-* also keeps recovery
+# scratch (which can hold secret material) out of the uploaded build context.
+.tmp-*
+kn-purge
 docker-deploy-*
 *-m365-*
 korenet-api-m365-deploy-*

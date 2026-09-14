@@ -22,6 +22,10 @@ public sealed class KrptHealthController(
     [HttpPost("/api/krpt/system/liveness")]
     public Task<ActionResult<KrptDispatchResult>> Liveness(CancellationToken ct) => DispatchCheck(liveness, ct);
 
+    [HttpPost("/api/krpt/system/degraded")]
+    public Task<ActionResult<KrptDispatchResult>> Degraded(
+        [FromServices] KrptSystemDegradedHandler degraded, CancellationToken ct) => DispatchCheck(degraded, ct);
+
     private async Task<ActionResult<KrptDispatchResult>> DispatchCheck(IKrptTriggerHandler selected, CancellationToken ct)
     {
         var correlationId = HttpContext.TraceIdentifier;
@@ -41,6 +45,8 @@ public sealed class KrptHealthController(
             Risk = spec.Risk,
             Authorization = spec.Authorization,
             Boundary = spec.Boundary,
+            AuditClassification = spec.AuditClassification,
+            DataClassification = spec.DataClassification,
             ExecutionMode = KrptExecutionMode.Validate,
             CreatedAt = DateTimeOffset.UtcNow,
         };

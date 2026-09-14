@@ -171,104 +171,43 @@ class BridgeService {
     }
   }
 
+  // Every executor below fails closed. There is no bridge, custody or bank integration
+  // behind this class, so it must never report a swap as 'completed' - executeCrossChainSwap
+  // catches these and records status 'failed'.
   async executeBTCToETHSwap(transaction) {
-    logger.info(`Executing BTC->ETH swap: ${transaction.swapId}`);
-    
-    await this.simulateDelay(5000);
-    
-    const sourceTxHash = this.generateTxHash('btc');
-    await this.simulateDelay(10000);
-    
-    const targetTxHash = this.generateTxHash('eth');
-    
-    return {
-      status: 'completed',
-      sourceTxHash,
-      targetTxHash,
-      bridge: 'thorchain'
-    };
+    throw new Error(
+      `BTC->ETH swap ${transaction.swapId} not executed: no ThorChain bridge integration is wired to this service.`
+    );
   }
 
   async executeETHToBTCSwap(transaction) {
-    logger.info(`Executing ETH->BTC swap: ${transaction.swapId}`);
-    
-    await this.simulateDelay(3000);
-    
-    const sourceTxHash = this.generateTxHash('eth');
-    await this.simulateDelay(15000);
-    
-    const targetTxHash = this.generateTxHash('btc');
-    
-    return {
-      status: 'completed',
-      sourceTxHash,
-      targetTxHash,
-      bridge: 'renbridge'
-    };
+    throw new Error(
+      `ETH->BTC swap ${transaction.swapId} not executed: no RenBridge integration is wired to this service.`
+    );
   }
 
   async executeBTCToGoldSwap(transaction) {
-    logger.info(`Executing BTC->GOLD swap: ${transaction.swapId}`);
-    
-    await this.simulateDelay(2000);
-    
-    const sourceTxHash = this.generateTxHash('btc');
-    const goldCertificateId = this.generateGoldCertificate();
-    
-    return {
-      status: 'completed',
-      sourceTxHash,
-      targetTxHash: goldCertificateId,
-      bridge: 'gold_tokenization'
-    };
+    throw new Error(
+      `BTC->GOLD swap ${transaction.swapId} not executed: no gold tokenization or custody integration is wired to this service.`
+    );
   }
 
   async executeGoldToBTCSwap(transaction) {
-    logger.info(`Executing GOLD->BTC swap: ${transaction.swapId}`);
-    
-    await this.simulateDelay(8000);
-    
-    const goldRedemptionId = this.generateGoldRedemption();
-    const targetTxHash = this.generateTxHash('btc');
-    
-    return {
-      status: 'completed',
-      sourceTxHash: goldRedemptionId,
-      targetTxHash,
-      bridge: 'gold_redemption'
-    };
+    throw new Error(
+      `GOLD->BTC swap ${transaction.swapId} not executed: no gold redemption or custody integration is wired to this service.`
+    );
   }
 
   async executeBTCToFiatSwap(transaction) {
-    logger.info(`Executing BTC->USD swap: ${transaction.swapId}`);
-    
-    await this.simulateDelay(3000);
-    
-    const sourceTxHash = this.generateTxHash('btc');
-    const bankTransferId = this.generateBankTransfer();
-    
-    return {
-      status: 'completed',
-      sourceTxHash,
-      targetTxHash: bankTransferId,
-      bridge: 'fiat_gateway'
-    };
+    throw new Error(
+      `BTC->USD swap ${transaction.swapId} not executed: no fiat gateway integration is wired to this service.`
+    );
   }
 
   async executeFiatToBTCSwap(transaction) {
-    logger.info(`Executing USD->BTC swap: ${transaction.swapId}`);
-    
-    await this.simulateDelay(6000);
-    
-    const bankDebitId = this.generateBankDebit();
-    const targetTxHash = this.generateTxHash('btc');
-    
-    return {
-      status: 'completed',
-      sourceTxHash: bankDebitId,
-      targetTxHash,
-      bridge: 'fiat_onramp'
-    };
+    throw new Error(
+      `USD->BTC swap ${transaction.swapId} not executed: no fiat on-ramp integration is wired to this service.`
+    );
   }
 
   async getSwapStatus(swapId) {
@@ -300,27 +239,6 @@ class BridgeService {
 
   generateSwapId() {
     return `SWAP-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
-  }
-
-  generateTxHash(network) {
-    const prefix = network === 'btc' ? '' : '0x';
-    return `${prefix}${Math.random().toString(16).substr(2, 64)}`;
-  }
-
-  generateGoldCertificate() {
-    return `GOLD-CERT-${Date.now()}-${Math.random().toString(36).substr(2, 8).toUpperCase()}`;
-  }
-
-  generateGoldRedemption() {
-    return `GOLD-REDEEM-${Date.now()}-${Math.random().toString(36).substr(2, 8).toUpperCase()}`;
-  }
-
-  generateBankTransfer() {
-    return `BANK-TXN-${Date.now()}-${Math.random().toString(36).substr(2, 8).toUpperCase()}`;
-  }
-
-  generateBankDebit() {
-    return `BANK-DEBIT-${Date.now()}-${Math.random().toString(36).substr(2, 8).toUpperCase()}`;
   }
 
   async simulateDelay(ms) {

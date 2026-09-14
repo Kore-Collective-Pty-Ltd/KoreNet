@@ -192,6 +192,47 @@ def test_missing_snapshot_fails_closed(tmp_path):
     assert analyser.main(["--discovery", str(malformed)]) == 2
 
 
+@pytest.mark.parametrize("catalogue_state", ["absent", "null", "empty"])
+def test_missing_family_catalogue_cannot_claim_gate_passed(
+    tmp_path, capsys, catalogue_state
+):
+    components = [
+        _synthetic(
+            componentId=f"KC-{index:04d}",
+            families=["F64"],
+            hasTests=True,
+            referencedInCi=True,
+            deployable=True,
+        )
+        for index in range(analyser.MINIMUM_EXPECTED_CRITICAL_COMPONENTS)
+    ]
+    discovery = {
+        "componentCount": len(components),
+        "components": components,
+        "families": {
+            family_id: {"familyName": family_id}
+            for family_id in analyser.CRITICAL_FAMILIES
+        },
+    }
+    assert analyser.evaluate(analyser.build_report(discovery)) == []
+
+    if catalogue_state == "absent":
+        del discovery["families"]
+    else:
+        discovery["families"] = None if catalogue_state == "null" else {}
+
+    snapshot = tmp_path / "discovery.json"
+    snapshot.write_text(json.dumps(discovery), encoding="utf-8")
+    assert analyser.main(["--discovery", str(snapshot), "--json"]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["gatePassed"] is False
+    assert report["unknownFamilyIds"] == sorted(analyser.CRITICAL_FAMILIES)
+    assert len(report["failures"]) == 1
+    assert "family ids no longer present" in report["failures"][0]
+    assert report["critical"]["withoutTests"] == 0
+    assert report["critical"]["notReferencedInCi"] == 0
+
+
 def test_cli_emits_parseable_json_and_exits_zero():
     if not analyser.DEFAULT_DISCOVERY.is_file():
         _discovery_or_skip()
