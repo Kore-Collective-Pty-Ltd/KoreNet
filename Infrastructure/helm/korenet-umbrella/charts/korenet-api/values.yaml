@@ -637,7 +637,7 @@ env:
   - name: FnbApi__PaymentHistoryPath
     value: /payments/history
   - name: FNB_API_BASE
-    value: https://api.fnb.co.za
+    value: https://api.p.fnb.co.za/apigateway
   - name: PAYSHAP_BANKSERVAFRICA_URL
     value: https://payshap.bankservafrica.com/api
   - name: PayShap__BankservAfricaUrl
