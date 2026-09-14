@@ -2,6 +2,38 @@
 
 ## Executed Connectivity Diagnostic
 
+### Redis Sync Helper Ordering Repair
+
+Repository tracing found [sync-redis-secrets-from-kv.sh](../../Scripts/deploy/sync-redis-secrets-from-kv.sh).
+It defaults to vault `koreconfigsa`, selects the first nonempty result from several
+candidate secret names, and passes three replacement keys to
+[merge-korenet-secret.sh](../../Scripts/deploy/merge-korenet-secret.sh). It does
+not establish which candidate was used in production or synchronize the live
+`ConnectionStrings__Redis` Secret key. Neither script was run against production.
+
+The broader [managed-service sync](../../Scripts/sync_korenet_managed_service_secrets.sh)
+explicitly fetches `Redis-ConnectionString` and `redis-password` from the configured
+vault (default `koreconfigsa`) and also uses this merge helper. This identifies a
+repository-intended source, not evidence that it currently provisions the API's
+Secrets. Its Redis check may be skipped when Python/the Redis library is absent,
+and the Redis client uses `ssl_cert_reqs=None`; its verification messages must not
+be accepted as proof of authenticated, certificate-verified readiness. It was not
+executed or changed in this repair.
+
+The merge helper had a reproducible ordering defect: it staged replacements and
+then exported existing Secret data into the same directory, overwriting those
+replacements with old values. Four offline regressions reproduced this failure
+using synthetic data and a fully mocked `kubectl`. The helper now stages overrides
+separately, imports existing data, and overlays explicit replacements last.
+
+Thirteen focused tests in [test_secrets_connections_repair.py](../../tests/test_secrets_connections_repair.py)
+pass: the existing source check plus a twelve-case matrix covering literal/file
+replacement, replication, existing/absent Secrets and failed exports. Unrelated
+keys are preserved; a failed export does not reach apply. This does not establish
+behavior for every Kubernetes error or resolve the canonical Redis source. The
+production outage has not been attributed to this script. No credential retrieval,
+secret synchronization, rotation or deployment was performed by these tests.
+
 ### Redis Ownership Follow-up (2026-09-14)
 
 Read-only inspection at `2026-09-14T17:32:37.9048958Z`, correlation
