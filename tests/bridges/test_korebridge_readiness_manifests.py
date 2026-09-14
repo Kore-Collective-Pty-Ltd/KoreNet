@@ -46,8 +46,9 @@ def test_probe_endpoint_declares_process_only_evidence():
     )
 
 
-def test_container_configures_separate_http_and_grpc_listeners():
-    source = (ROOT / "KoreBridge.Module" / "Dockerfile").read_text(encoding="utf-8")
+@pytest.mark.parametrize("filename", ["Dockerfile", "Dockerfile.recovery"])
+def test_container_configures_separate_http_and_grpc_listeners(filename):
+    source = (ROOT / "KoreBridge.Module" / filename).read_text(encoding="utf-8")
     environment = dict(
         line[4:].split("=", 1)
         for line in source.splitlines()
