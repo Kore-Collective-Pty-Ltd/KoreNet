@@ -505,7 +505,11 @@ def _get_m365_scopes() -> list:
 # ──────────────────────────── Main Auth Blueprint ────────────────────────────
 
 
-def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
+def register_auth(
+    app: Flask,
+    service_name: str = "KoreNet Portal",
+    observability_service: str | None = None,
+) -> None:
     """Register authentication on a Flask app.
 
     Adds:
@@ -931,7 +935,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         from korenet_observability import CorrelationContext as _CorCtx
         from korenet_observability import KoreObservability
 
-        _obs_service = (
+        # /health serviceName is a machine contract other systems match on, so it
+        # must not follow display branding. Callers pin it via observability_service.
+        _obs_service = observability_service or (
             service_name.lower()
             .replace(" ", "-")
             .replace("·", "")
