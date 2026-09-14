@@ -15,6 +15,9 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DECLARATION = ROOT / "docs/governance/SUPERSEDING_SOVEREIGN_CONTROL_DECLARATION.md"
 
+# ci.yml installs cryptography best-effort (`|| true`); skip rather than break collection.
+pytest.importorskip("cryptography")
+
 
 def _load_verifier():
     path = ROOT / "Scripts/verify_sscd_attestation.py"
