@@ -237,10 +237,22 @@ export async function dispatchDefaultKoreNetApiRolloutRunbook(
     660_000,
     childEnv,
   );
+  const verification = {
+    rollout: rollout.status,
+    deploymentRead: verify.status,
+    imageMatches: liveImage === image,
+    bindingsVerified,
+    serviceHealth: serviceHealth.status,
+    publicHealth: publicHealth.status,
+    rollbackSet: rollbackSet.status,
+    rollbackRollout: rollbackRollout.status,
+  };
   return {
     status: 'FAILED',
-    exitCode: rollout.exitCode ?? verify.exitCode ?? serviceHealth.exitCode ?? publicHealth.exitCode ?? 1,
-    stdoutTail: `${JSON.stringify(plan)}\nliveImage=${liveImage}\nbindingsVerified=${bindingsVerified}\nrollbackImage=${rollbackImage}\nrollbackSet=${rollbackSet.status}\nrollbackRollout=${rollbackRollout.status}`,
+    exitCode: [rollout, verify, serviceHealth, publicHealth, rollbackSet, rollbackRollout]
+      .map((result) => result.exitCode)
+      .find((code) => code !== null && code !== 0) ?? 1,
+    stdoutTail: `${JSON.stringify(plan)}\nverification=${JSON.stringify(verification)}\nliveImage=${liveImage}\nbindingsVerified=${bindingsVerified}\nrollbackImage=${rollbackImage}\nrollbackSet=${rollbackSet.status}\nrollbackRollout=${rollbackRollout.status}`,
     stderrTail: `${rollout.stderrTail.slice(-1000)}\n${verify.stderrTail.slice(-1000)}\n${serviceHealth.stderrTail.slice(-1000)}\n${publicHealth.stderrTail.slice(-1000)}\n${rollbackSet.stderrTail.slice(-1000)}\n${rollbackRollout.stderrTail.slice(-1000)}`,
   };
 }
