@@ -33,7 +33,7 @@ outputContract:
 channel:
   baseUrlResolver: KoreNet.API/Services/FnbApiCredentialResolver.cs::ResolveBaseUrl
   useSovereignStack: false          # true routes to the dead fnb.edge.korenet.cloud
-  resolvedBaseUrl: https://api.fnb.co.za
+  resolvedBaseUrl: https://api.p.fnb.co.za/apigateway   # per FNB's issued KORE_COLLECTIVE.yaml
   initiatePathEnv: FnbApi__Iso20022InitiatePath
   statusPathEnv: FnbApi__Iso20022StatusPath
   oauthScopeEnv: FnbApi__Iso20022Scope
@@ -48,7 +48,7 @@ preflight:
     note: EnsureOAuthConfigured throws if client id/secret absent — fail closed.
   - name: entitlement_probe
     note: >-
-      FNB credentials have never been exercised against api.fnb.co.za. Confirm the
+      FNB credentials have never been exercised against api.p.fnb.co.za. Confirm the
       ISO 20022 scope is entitled before any value-bearing message.
   - name: uetr_mint
     format: RFC4122-v4
@@ -128,7 +128,7 @@ blockers:
     detail: BankApiConnector.transmit() raises RailError; no HTTP client exists.
     severity: FATAL
   - id: ENTITLEMENT_UNVERIFIED
-    detail: FNB ISO 20022 scope entitlement never exercised against api.fnb.co.za.
+    detail: FNB ISO 20022 scope entitlement never exercised against api.p.fnb.co.za.
     severity: HIGH
   - id: IDEMPOTENCY_CONTRACT_UNKNOWN
     detail: FNB duplicate-submission semantics undocumented here; required before retry logic.
