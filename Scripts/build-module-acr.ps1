@@ -1,4 +1,4 @@
-# Enterprise ACR module build ù validates dockerignore allowlist, builds, verifies tag.
+# Enterprise ACR module build \x9d validates dockerignore allowlist, builds, verifies tag.
 # Usage:
 #   .\Scripts\build-module-acr.ps1 -Image banking-module -Dockerfile Banking.Module/Dockerfile
 #   .\Scripts\build-module-acr.ps1 -Image livinci-orchestrator -Dockerfile services/livinci-orchestrator/Dockerfile -Wait

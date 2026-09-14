@@ -1,4 +1,4 @@
-# KoreOps Unified PNR Control Plane — authoritative binding
+# KoreOps Unified PNR Control Plane \x97 authoritative binding
 version: "1.0.0"
 armingClass: SOVEREIGN
 tenantId: korenet-production

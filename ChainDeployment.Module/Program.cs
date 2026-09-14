@@ -68,8 +68,8 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapGrpcReflectionService();
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "ChainDeployment", version = "7.7.7" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "ChainDeployment", version = "7.7.7" }));
-app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "ChainDeployment", version = "7.7.7" }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "ChainDeployment", version = "7.7.7", evidence_basis = "process is serving HTTP; no KoreChain or chain-node dependency is probed" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "ChainDeployment", version = "7.7.7", evidence_basis = "process is accepting requests; upstream KoreChain reachability is not probed" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "ChainDeployment", version = "7.7.7", evidence_basis = "process liveness only" }));
 
 app.Run();

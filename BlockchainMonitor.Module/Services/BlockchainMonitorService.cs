@@ -157,7 +157,7 @@ public class BlockchainMonitorService : IBlockchainMonitorService
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "ChainStatus failed for {ChainId}", e.ChainId);
-                return new ChainStatus(e.ChainId, e.Name, e.Type, e.Enabled, false, 0, DateTime.MinValue, TimeSpan.Zero, 0);
+                return new ChainStatus(e.ChainId, e.Name, e.Type, e.Enabled, false, 0, DateTime.MinValue, TimeSpan.Zero, null);
             }
         });
         return await Task.WhenAll(tasks);
@@ -588,15 +588,16 @@ public class BlockchainMonitorService : IBlockchainMonitorService
     };
 
     // --------------------------------------------------------------- analytics
-    public async Task<ChainMetrics> GetChainMetricsAsync(string chainId, DateTime from, DateTime to)
+    public Task<ChainMetrics> GetChainMetricsAsync(string chainId, DateTime from, DateTime to)
     {
-        var cfg = RequireChain(chainId);
-        var latest = await GetLatestBlockAsync(chainId);
-        var avgSec = ChainAverageBlockSeconds(cfg.Type);
-        var window = (to - from).TotalSeconds;
-        var blocks = (long)Math.Max(0, window / avgSec);
-        var tps = avgSec > 0 ? (decimal)(1.0 / avgSec * 200) : 0m; // 200 tx / block avg sentinel estimate
-        return new ChainMetrics(chainId, blocks, blocks * 200, 0m, (decimal)avgSec, tps, from, to);
+        _ = RequireChain(chainId);
+        // Previously derived TotalBlocks from a hardcoded average block time and then
+        // multiplied it by a literal "200 tx per block" to synthesise TotalTransactions
+        // and AverageTPS. Those were invented figures presented as chain measurements.
+        // Windowed chain metrics require an indexer; fail closed until one is wired.
+        throw new NotSupportedException(
+            $"Windowed chain metrics for '{chainId}' require a chain indexer that is not configured. "
+            + "Refusing to synthesise block, transaction, volume, or TPS figures.");
     }
 
     public async Task<GasMetrics> GetGasMetricsAsync(string chainId, DateTime from, DateTime to)
@@ -606,7 +607,10 @@ public class BlockchainMonitorService : IBlockchainMonitorService
             throw new NotSupportedException($"Gas metrics are EVM-only; requested {cfg.Type}.");
         var gasPriceHex = await EvmRpcAsync<string>(cfg, "eth_gasPrice");
         var gasPrice = HexToBigDecimal(gasPriceHex) / 1_000_000_000m; // gwei
-        return new GasMetrics(chainId, gasPrice, gasPrice, gasPrice, gasPrice, 0m, from, to);
+        // eth_gasPrice is an instantaneous reading. The windowed average/median/min/max and
+        // total gas used cannot be derived from it without an indexer, so they stay null
+        // rather than repeating the spot price four times as if it were four statistics.
+        return new GasMetrics(chainId, null, null, null, null, null, from, to, gasPrice);
     }
 
     public async Task<NetworkHealth> GetNetworkHealthAsync(string chainId)
@@ -617,12 +621,15 @@ public class BlockchainMonitorService : IBlockchainMonitorService
             var (latest, lastTime, peers) = await ChainTipAsync(cfg);
             var lag = DateTime.UtcNow - lastTime;
             var healthy = lag < TimeSpan.FromMinutes(5);
-            return new NetworkHealth(chainId, healthy, peers, lag, (decimal)ChainAverageBlockSeconds(cfg.Type), DateTime.UtcNow);
+            // BlockPropagationTime is not measured anywhere in this module; it previously
+            // carried the hardcoded per-chain average block time, which is a different
+            // quantity entirely. Reported as null until a real measurement exists.
+            return new NetworkHealth(chainId, healthy, peers, lag, null, DateTime.UtcNow);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "NetworkHealth failed for {ChainId}", chainId);
-            return new NetworkHealth(chainId, false, 0, TimeSpan.MaxValue, 0m, DateTime.UtcNow);
+            return new NetworkHealth(chainId, false, null, TimeSpan.MaxValue, null, DateTime.UtcNow);
         }
     }
 
@@ -864,26 +871,27 @@ public class BlockchainMonitorService : IBlockchainMonitorService
     }
 
     // =============================================================== shared helpers
-    private async Task<(long latest, DateTime lastTime, int peers)> ChainTipAsync(ChainConfig cfg)
+    private async Task<(long latest, DateTime lastTime, int? peers)> ChainTipAsync(ChainConfig cfg)
     {
         switch (cfg.Type)
         {
             case ChainType.EVM:
                 var b = await EvmGetBlockByTagAsync(cfg, "latest");
-                int peerCount = 0;
+                int? peerCount = null;
                 try { peerCount = (int)HexToLong(await EvmRpcAsync<string>(cfg, "net_peerCount")); }
-                catch { /* public RPCs usually restrict net_peerCount; keep 0 */ }
+                catch { /* public RPCs usually restrict net_peerCount; unknown, not zero */ }
                 return (b.BlockNumber, b.Timestamp, peerCount);
             case ChainType.Solana:
                 var slot = await SolanaRpcAsync<long>(cfg, "getSlot");
-                return (slot, DateTime.UtcNow, 0);
+                // getSlot carries no block timestamp; the tip time is not measured here.
+                return (slot, DateTime.UtcNow, null);
             case ChainType.Bitcoin:
                 var height = long.Parse(await Http().GetStringAsync($"{cfg.RpcUrl}/blocks/tip/height"), CultureInfo.InvariantCulture);
                 var bb = await BitcoinGetBlockByHeightAsync(cfg, height);
-                return (height, bb.Timestamp, 0);
+                return (height, bb.Timestamp, null);
             default:
                 var tb = await TronGetLatestBlockAsync(cfg);
-                return (tb.BlockNumber, tb.Timestamp, 0);
+                return (tb.BlockNumber, tb.Timestamp, null);
         }
     }
 

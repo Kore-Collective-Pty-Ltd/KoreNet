@@ -326,16 +326,17 @@ class SettlementProjection:
 
     Idempotency contract (mirrors TreasuryReservationService):
       * keyed on ``idempotencyKey``;
-      * a repeat with the SAME ``requestHash`` is suppressed with no effect;
-      * a repeat with a DIFFERENT ``requestHash`` is a fail-closed conflict
+        * a repeat with the SAME ``requestHash`` and event type is suppressed;
+        * a DIFFERENT ``requestHash`` or event type is a fail-closed conflict
         (``IDEMPOTENCY_HASH_MISMATCH``) — never a silent overwrite.
 
+    The event type additionally binds the key to the lifecycle operation.
     The projection moves no value. It is a read-model only.
     """
 
     def __init__(self) -> None:
         self._records: Dict[str, _SettlementRecord] = {}
-        self._by_key: Dict[str, str] = {}  # idempotencyKey -> requestHash
+        self._by_key: Dict[str, tuple[str, str]] = {}
         self._effects: List[Dict[str, Any]] = []
         self._counts: Dict[str, int] = {o.value: 0 for o in ApplyOutcome}
 
@@ -344,7 +345,7 @@ class SettlementProjection:
     @property
     def effects(self) -> List[Dict[str, Any]]:
         """Append-only log of state mutations. Length is the 'effect count'."""
-        return list(self._effects)
+        return [dict(effect) for effect in self._effects]
 
     @property
     def counts(self) -> Dict[str, int]:
@@ -364,7 +365,7 @@ class SettlementProjection:
                 for sid, rec in sorted(self._records.items())
             },
             "effectCount": len(self._effects),
-            "effects": self._effects,
+            "effects": self.effects,
         }
 
     def fingerprint(self) -> str:
@@ -398,9 +399,10 @@ class SettlementProjection:
             )
 
         incoming_hash = event.request_hash()
-        known_hash = self._by_key.get(event.idempotency_key)
-        if known_hash is not None:
-            if known_hash != incoming_hash:
+        incoming_request = (incoming_hash, event.event_type)
+        known_request = self._by_key.get(event.idempotency_key)
+        if known_request is not None:
+            if known_request != incoming_request:
                 # Same key, different payload. Fail closed — do NOT overwrite.
                 return ApplyResult(
                     ApplyOutcome.CONFLICT_HASH_MISMATCH,
@@ -409,7 +411,7 @@ class SettlementProjection:
                     reason_code="IDEMPOTENCY_HASH_MISMATCH",
                     detail=(
                         f"idempotencyKey {event.idempotency_key!r} already applied "
-                        "with a different payload"
+                        "with a different payload or event type"
                     ),
                 )
             # Same key, same payload: already applied. No second effect.
@@ -435,7 +437,7 @@ class SettlementProjection:
             )
 
         # -- the only mutating path -----------------------------------------
-        self._by_key[event.idempotency_key] = incoming_hash
+        self._by_key[event.idempotency_key] = incoming_request
         self._records[event.settlement_id] = _SettlementRecord(
             settlement_id=event.settlement_id,
             status=status,
@@ -609,7 +611,7 @@ class PeekLockBus:
 
     @property
     def dead_letters(self) -> List[Dict[str, Any]]:
-        return list(self._dead_letters)
+        return [dict(letter) for letter in self._dead_letters]
 
     def disposition_counts(self) -> Dict[str, int]:
         counts = {d.value: 0 for d in Disposition}

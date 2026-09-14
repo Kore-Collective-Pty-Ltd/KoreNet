@@ -76,7 +76,7 @@ BUILD_FILE_SUFFIXES = (".yml", ".yaml", ".sh", ".ps1", ".bat", ".cmd", ".mk")
 
 
 def _masked_build_steps(root: Path, report: DriftReport) -> None:
-    candidates = list(iter_files(root, suffixes=BUILD_FILE_SUFFIXES,
+    candidates = list(iter_files(root, report=report, suffixes=BUILD_FILE_SUFFIXES,
                                  names=("Dockerfile", "Makefile")))
     for path in candidates:
         rel = relpath(path, root)
@@ -122,7 +122,7 @@ DEPLOYABLE_KINDS = {"Deployment", "StatefulSet", "DaemonSet", "CronJob", "Job", 
 
 
 def _stub_images(root: Path, report: DriftReport) -> None:
-    for path in iter_files(root, suffixes=(".yaml", ".yml")):
+    for path in iter_files(root, report=report, suffixes=(".yaml", ".yml")):
         rel = relpath(path, root)
         if is_self_excluded(rel):
             continue
@@ -181,7 +181,7 @@ INERT_CALLS = {
 
 
 def _python_health(root: Path, report: DriftReport) -> None:
-    for path in iter_files(root, suffixes=(".py",)):
+    for path in iter_files(root, report=report, suffixes=(".py",)):
         rel = relpath(path, root)
         if is_self_excluded(rel):
             continue
@@ -244,7 +244,7 @@ _CS_HEALTH_MAP = re.compile(
 
 
 def _csharp_health(root: Path, report: DriftReport) -> None:
-    for path in iter_files(root, suffixes=(".cs",)):
+    for path in iter_files(root, report=report, suffixes=(".cs",)):
         rel = relpath(path, root)
         if is_self_excluded(rel):
             continue

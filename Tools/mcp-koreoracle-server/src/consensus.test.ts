@@ -80,6 +80,33 @@ test('a stale source raises rather than contributing a stale price', () => {
   ).toThrow('need 2');
 });
 
+test('future-dated providers are discarded and cannot satisfy independent quorum', () => {
+  const future: SourceFeed = {
+    source: 'bitstamp',
+    samples: window(100).map((sample) => ({
+      ...sample,
+      timestamp: '2026-09-13T12:00:01Z',
+    })),
+  };
+  const result = resolvePriceConsensus(feeds({ c: future }), options, nowMs);
+  expect(result.independentSources).toBe(2);
+  expect(result.operators).toEqual(['coinbase', 'kraken']);
+  expect(result.price).toBe(resolvePriceConsensus(feeds().slice(0, 2), options, nowMs).price);
+  expect(result.discarded).toEqual([
+    {
+      source: 'bitstamp',
+      operator: 'bitstamp',
+      reason: 'Future KoreOracle sample timestamp (fail-closed)',
+    },
+  ]);
+  expect(() => resolvePriceConsensus([feeds()[0], future], options, nowMs)).toThrow(
+    '1 usable independent source(s), need 2',
+  );
+  expect(() => resolvePriceConsensus(
+    [future, { ...future, source: 'coinbase' }], options, nowMs,
+  )).toThrow('0 usable independent source(s), need 2');
+});
+
 test('a uniformly wrong provider is rejected even though MAD accepts its own window', () => {
   const compromised: SourceFeed = { source: 'bitstamp', samples: window(200) };
   const result = resolvePriceConsensus(feeds({ c: compromised }), options, nowMs);

@@ -1,6 +1,6 @@
 # Synthesised transaction hashes: values that look like a chain receipt but
 # were computed locally. Ratchet - this list may shrink, never grow.
-# 103 entries.
+# 100 entries.
 Common.Fabric/Services/GlobalRestrictionRevocationOrchestrator.cs::1437  digest
 Common.Fabric/Services/GlobalRestrictionRevocationOrchestrator.cs::1472  digest
 Common.Fabric/Services/GlobalRestrictionRevocationOrchestrator.cs::1480  digest
@@ -9,9 +9,6 @@ Common.Fabric/Services/ZkSnarkProofService.cs::213  digest
 ExchangeLiquidity.Module/Services/ExchangeLiquidityService.cs::1170  digest
 KoreNet.API/Controllers/TreasuryBookingController.cs::161  digest
 KoreNet.API/Controllers/TreasuryBookingController.cs::337  digest
-M1TokenDeployment.Module/Services/M1TokenDeploymentService.cs::265  digest
-M1TokenDeployment.Module/Services/M1TokenDeploymentService.cs::365  digest
-M1TokenDeployment.Module/Services/M1TokenDeploymentService.cs::470  digest
 OmniView.Module/Services/OmniVisionGodMode48Service.cs::1699  digest
 OmniView.Module/Services/OmniVisionGodMode48Service.cs::1782  digest
 Scripts/allocate_royal_dragon_vaults.py::331  random

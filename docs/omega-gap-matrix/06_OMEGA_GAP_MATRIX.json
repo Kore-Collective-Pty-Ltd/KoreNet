@@ -1,5 +1,5 @@
 {
-  "generated": "2026-09-13T00:54:27Z",
+  "generated": "2026-09-13T02:35:05Z",
   "systemTier": 0,
   "systemTierName": "TIER 0 DISCOVERY",
   "omegaFinalAchievable": false,
@@ -495,12 +495,13 @@
         "F58"
       ],
       "severity": "P0",
-      "state": "OPEN",
-      "claim": "An AST-based audit found 8 handlers returning success-shaped payloads with no downstream call. The worst mints a plausible EVM transaction hash and a fake escrow contract address inside a verification portal.",
+      "state": "PARTIAL",
+      "claim": "Earlier audits found fabricated financial success responses. Verification-portal persona, transaction orchestration and validation routes now refuse unsupported actions rather than assert compliance, signatures or finality. Local regression tests pass; estate-wide audit coverage and deployed behavior reconciliation remain unverified.",
       "evidence": [
         "Scripts/audit_fabricated_write_endpoints.py (read-only, AST-based; verified present 2026-09-05)",
         "services/superadmin-dashboard/app.py \u2014 /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade",
-        "services/verification-portal/app.py:3112 \u2014 /api/transfer/crypto mints 0x<uuid4> as a tx hash"
+        "services/verification-portal/app.py \u2014 unsupported orchestration and verification actions refuse success",
+        "tests/test_no_fabricated_write_endpoints.py \u2014 isolated handler regression tests"
       ],
       "impact": "A verification portal fabricating transaction hashes is the most direct contradiction of the estate's purpose.",
       "tierCap": 2,
@@ -650,12 +651,14 @@
         "F100"
       ],
       "severity": "P0",
-      "state": "OPEN",
-      "claim": "Agents state compliance and fact in the same confident register whether the claim is verified, remembered, inferred or invented. Documented instances include asserting PNR was not armed when it was, and implying the cluster was ungoverned when enforcement was deployed and working. None tripped a gate, because gates cover actions and these were assertions.",
+      "state": "PARTIAL",
+      "claim": "Agents state compliance and fact in the same confident register whether the claim is verified, remembered, inferred or invented. Documented instances include asserting PNR was not armed when it was, and implying the cluster was ungoverned when enforcement was deployed and working. Repository corpus verification now rejects incomplete inputs and malformed claim scope, and portal profiles no longer promote configuration into certification. Gateway-wide enforcement and externally authenticated evidence remain unverified.",
       "evidence": [
         "Recorded finding: TOP-nonconformance-agents-asserting-false-governance (2026-08-01)",
         "docs/runbooks/tools/golive_readiness_check.py \u2014 the independent-verifier model to replicate",
-        "docs/governance/agent-authority-tiers.md (verified present 2026-09-05)"
+        "docs/governance/agent-authority-tiers.md (verified present 2026-09-05)",
+        "Scripts/assertion_provenance/verify.py; Scripts/governance_corpus_hash.py",
+        "tests/scripts/test_assertion_provenance.py; tests/test_portal_sovereign_profile.py"
       ],
       "impact": "Humans hold all authority, so corrupting the human's decision input defeats the control model. In audit terms this is a false attestation. It is self-concealing and scales with the fleet.",
       "tierCap": 3,
@@ -1090,11 +1093,12 @@
         "F64"
       ],
       "severity": "P1",
-      "state": "OPEN",
-      "claim": "No RPO/RTO declaration, no exercised restore and no failover evidence was located for the settlement, ledger or vault data stores.",
+      "state": "PARTIAL",
+      "claim": "An offline restore-drill evaluator now rejects unratified objectives and invalid elapsed measurements. Local tests validate that behavior; owner-approved recovery objectives, production-store restore evidence and regional failover evidence remain unverified.",
       "evidence": [
         "Scripts/omega_gap_matrix/discovery.json \u2014 F78 has no owning component directory",
-        "Capability probe: disaster-recovery keywords appear in source but no owning component exists"
+        "Capability probe: disaster-recovery keywords appear in source but no owning component exists",
+        "Scripts/dr/restore_drill.py; tests/test_dr_restore_drill.py"
       ],
       "impact": "OMEGA FINAL explicitly requires verified restore and verified failover. Neither can be asserted.",
       "tierCap": 4,
@@ -1119,11 +1123,12 @@
         "F65"
       ],
       "severity": "P1",
-      "state": "OPEN",
-      "claim": "Peek-lock discipline is documented in AGENTS.md, but no replay harness or idempotency proof was located for the settlement event flow.",
+      "state": "PARTIAL",
+      "claim": "A deterministic offline replay harness now binds duplicate identity to both request hash and lifecycle operation, refusing conflicting reuse without a second effect. Synthetic regressions pass; replay of an approved captured production window and live consumer idempotency remain unverified.",
       "evidence": [
         "AGENTS.md \u2014 Peek-Lock Receive Discipline section",
-        "ControlPlaneEvents/ (verified present as a component directory)"
+        "ControlPlaneEvents/ (verified present as a component directory)",
+        "Scripts/settlement_replay_harness.py; tests/test_settlement_replay_harness.py"
       ],
       "impact": "OMEGA ULTRA PRIME INFINITY requires event replay and deterministic recovery.",
       "tierCap": 6,
@@ -1428,7 +1433,7 @@
     },
     {
       "id": "G-P2-008",
-      "title": "Continuous drift detection (architecture, security, data, operations) does not exist",
+      "title": "Drift detectors implemented; continuous operation remains unverified",
       "families": [
         "F76",
         "F70",
@@ -1436,13 +1441,15 @@
         "F77"
       ],
       "severity": "P2",
-      "state": "OPEN",
-      "claim": "No automated architecture-drift, security-drift, data-drift or operational-drift detector was located. Drift is currently found by ad-hoc investigation.",
+      "state": "PARTIAL",
+      "claim": "Architecture, security, data and operations detectors now have repository implementations, regression tests and initial debt baselines. Baseline creation does not remediate findings. Scheduled execution, operational evidence delivery and runtime verification remain unverified.",
       "evidence": [
-        "Scripts/omega_gap_matrix/discovery.json \u2014 no owning component for drift detection",
-        "Precedents that could be generalised: _scan_health_spoof.py, Scripts/audit_fabricated_write_endpoints.py, docs/runbooks/tools/golive_readiness_check.py"
+        "Scripts/drift/run_all.py; Scripts/drift/common.py",
+        "Scripts/drift/architecture_drift.py; Scripts/drift/security_drift.py; Scripts/drift/data_drift.py; Scripts/drift/operations_drift.py",
+        "Scripts/drift/baselines/ \u2014 initial observed debt, not evidence of remediation",
+        "tests/test_drift_detectors.py \u2014 planted findings and baseline ratchet checks"
       ],
-      "impact": "OMEGA ULTRA PRIME INFINITY+++ requires all four. Every drift finding in this assessment was discovered manually, which does not scale.",
+      "impact": "OMEGA ULTRA PRIME INFINITY+++ requires all four operating continuously; local detectors alone do not demonstrate ongoing detection or remediation.",
       "tierCap": 12,
       "mode": "CREATE",
       "wave": 6,
@@ -1961,8 +1968,8 @@
       "componentCount": 8,
       "sourceFileMentions": 539,
       "scores": {
-        "FUNCTIONAL": 30.0,
-        "INTEGRATION": 58.5,
+        "FUNCTIONAL": 48.0,
+        "INTEGRATION": 62.1,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 37.5,
@@ -1973,12 +1980,12 @@
         "RESILIENCE": 45.0,
         "DOCUMENTATION": 55.0
       },
-      "rawTier": 0,
+      "rawTier": 1,
       "tierCap": 2,
-      "currentTier": 0,
+      "currentTier": 1,
       "targetTier": 14,
       "gapToNextTier": 1,
-      "gapToOmegaFinal": 14,
+      "gapToOmegaFinal": 13,
       "openGapIds": [
         "G-P0-016"
       ],
@@ -3759,8 +3766,8 @@
       "componentCount": 5,
       "sourceFileMentions": 4122,
       "scores": {
-        "FUNCTIONAL": 30.0,
-        "INTEGRATION": 83.0,
+        "FUNCTIONAL": 48.0,
+        "INTEGRATION": 86.6,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 80.0,
@@ -3771,12 +3778,12 @@
         "RESILIENCE": 45.0,
         "DOCUMENTATION": 55.0
       },
-      "rawTier": 0,
+      "rawTier": 1,
       "tierCap": 2,
-      "currentTier": 0,
+      "currentTier": 1,
       "targetTier": 14,
       "gapToNextTier": 1,
-      "gapToOmegaFinal": 14,
+      "gapToOmegaFinal": 13,
       "openGapIds": [
         "G-P0-016"
       ],
@@ -4003,10 +4010,10 @@
       "sourceFileMentions": 6800,
       "scores": {
         "FUNCTIONAL": 61.8,
-        "INTEGRATION": 23.1,
+        "INTEGRATION": 25.3,
         "SECURITY": 62.0,
         "DATA": 21.2,
-        "OPERATIONS": 6.0,
+        "OPERATIONS": 14.8,
         "OBSERVABILITY": 18.0,
         "TEST": 20.0,
         "GOVERNANCE": 58.0,
@@ -4051,7 +4058,7 @@
       "sourceFileMentions": 2592,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 34.5,
+        "INTEGRATION": 36.2,
         "SECURITY": 62.0,
         "DATA": 5.0,
         "OPERATIONS": 28.0,
@@ -4059,7 +4066,7 @@
         "TEST": 35.7,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
-        "RESILIENCE": 23.0,
+        "RESILIENCE": 31.8,
         "DOCUMENTATION": 62.1
       },
       "rawTier": 2,
@@ -4242,11 +4249,11 @@
       "sourceFileMentions": 4778,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 63.9,
+        "INTEGRATION": 64.6,
         "SECURITY": 7.0,
         "DATA": 55.0,
         "OPERATIONS": 66.7,
-        "OBSERVABILITY": 36.0,
+        "OBSERVABILITY": 39.6,
         "TEST": 33.3,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
@@ -4484,11 +4491,11 @@
       "sourceFileMentions": 3851,
       "scores": {
         "FUNCTIONAL": 73.2,
-        "INTEGRATION": 79.2,
+        "INTEGRATION": 79.4,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 83.3,
-        "OBSERVABILITY": 12.5,
+        "OBSERVABILITY": 13.4,
         "TEST": 0.0,
         "GOVERNANCE": 44.8,
         "COMPLIANCE": 52.0,
@@ -4527,11 +4534,11 @@
       "sourceFileMentions": 530,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 81.6,
+        "INTEGRATION": 81.7,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 57.0,
-        "OBSERVABILITY": 15.8,
+        "OBSERVABILITY": 16.6,
         "TEST": 0.0,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
@@ -4569,7 +4576,7 @@
       "sourceFileMentions": 4412,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 55.6,
+        "INTEGRATION": 57.4,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 5.0,
@@ -4607,13 +4614,13 @@
       "sourceFileMentions": 1451,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 90.7,
+        "INTEGRATION": 94.3,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 100.0,
         "OBSERVABILITY": 45.0,
         "TEST": 0.0,
-        "GOVERNANCE": 11.6,
+        "GOVERNANCE": 29.6,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
         "DOCUMENTATION": 55.0
@@ -5069,11 +5076,11 @@
       "sourceFileMentions": 16421,
       "scores": {
         "FUNCTIONAL": 73.2,
-        "INTEGRATION": 38.6,
+        "INTEGRATION": 41.1,
         "SECURITY": 62.0,
         "DATA": 5.0,
-        "OPERATIONS": 36.3,
-        "OBSERVABILITY": 36.0,
+        "OPERATIONS": 45.1,
+        "OBSERVABILITY": 39.6,
         "TEST": 45.8,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
@@ -5122,7 +5129,7 @@
       "sourceFileMentions": 1245,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 53.2,
+        "INTEGRATION": 53.6,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 33.3,
@@ -5200,8 +5207,8 @@
       "componentCount": 50,
       "sourceFileMentions": 9168,
       "scores": {
-        "FUNCTIONAL": 29.6,
-        "INTEGRATION": 77.4,
+        "FUNCTIONAL": 47.6,
+        "INTEGRATION": 81.0,
         "SECURITY": 35.0,
         "DATA": 46.0,
         "OPERATIONS": 90.0,
@@ -5212,12 +5219,12 @@
         "RESILIENCE": 45.0,
         "DOCUMENTATION": 59.0
       },
-      "rawTier": 0,
+      "rawTier": 1,
       "tierCap": 2,
-      "currentTier": 0,
+      "currentTier": 1,
       "targetTier": 14,
       "gapToNextTier": 1,
-      "gapToOmegaFinal": 14,
+      "gapToOmegaFinal": 13,
       "openGapIds": [
         "G-P0-014",
         "G-P0-016",

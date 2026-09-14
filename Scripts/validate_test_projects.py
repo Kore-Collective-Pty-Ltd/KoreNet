@@ -200,7 +200,12 @@ def _compiled_sources(project: Path, text: str) -> list[Path]:
     sources: list[Path] = []
 
     if not DEFAULT_COMPILE_DISABLED.search(text):
-        sources.extend(p for p in project_dir.rglob("*.cs") if p.is_file())
+        sources.extend(
+            source
+            for source in project_dir.rglob("*.cs")
+            if source.is_file()
+            and source.relative_to(project_dir).parts[0].lower() not in {"bin", "obj"}
+        )
 
     for pattern in COMPILE_INCLUDE.findall(text):
         sources.extend(_resolve_globs(project_dir, pattern))
@@ -241,6 +246,11 @@ def _build_reference_index(tracked: list[str]) -> str:
         if not rel.lower().endswith(REFERENCE_SUFFIXES):
             continue
         path = REPO_ROOT / rel
+        if path.resolve() == Path(__file__).resolve() or (
+            path.suffix.lower() == ".py"
+            and (path.name.startswith("test_") or path.name.endswith("_test.py"))
+        ):
+            continue
         try:
             chunks.append(_read(path).replace("\\", "/").lower())
         except OSError:

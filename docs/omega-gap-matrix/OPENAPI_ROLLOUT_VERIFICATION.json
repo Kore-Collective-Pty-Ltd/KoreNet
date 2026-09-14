@@ -1,0 +1,76 @@
+{
+  "schema": "korenet.openapi-rollout-verification/v1",
+  "correlationId": "356d909e-19cc-4343-8fc2-0ec5bde064b9",
+  "generatedAtUtc": "2026-09-14T00:29:39.265917+00:00",
+  "runbookId": "RB-DEFAULT-KORENET-API-ROLLOUT-001",
+  "runbookStatus": "COMPLETED",
+  "runbookCompletedAt": "2026-09-14T00:28:22.223Z",
+  "approvalAcceptedAt": "2026-09-14T00:24:12.539Z",
+  "completionReceiptSha256": "1cc662873599635426f567f1c01a9e14bdc716521a4e01cc2db1bd92af026045",
+  "receiptProvenance": "Returned by the governed executor; signature not independently verified here",
+  "image": "korenetsacr.azurecr.io/korenet-api@sha256:90610167a734813283eb2ac43a5137c7d5bbe8ebe69a1421f171581bdd1a6c50",
+  "deploymentPerformed": true,
+  "publicOpenApiVerified": true,
+  "checks": [
+    {
+      "path": "/openapi.json",
+      "method": "GET",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "sha256": "33061de949020d339d9dad6d1399f8fe5d20ef980bff5fc89a4aa19bb9f2c802",
+      "openapi": "3.1.0",
+      "pathCount": 7866
+    },
+    {
+      "path": "/health",
+      "method": "GET",
+      "status": 200,
+      "contentType": "application/json"
+    },
+    {
+      "path": "/openapi.json/private",
+      "method": "GET",
+      "status": 403,
+      "contentType": null
+    },
+    {
+      "path": "/openapi.json",
+      "method": "POST",
+      "status": 403,
+      "contentType": null
+    },
+    {
+      "path": "/branding/omega_full.png",
+      "method": "GET",
+      "status": 200,
+      "sha256": "5ae62b962c830cf343205abbd8cbbe479baf8f94cfed7da53241ccd8f172edca"
+    }
+  ],
+  "readyPods": [
+    {
+      "pod": "korenet-korenet-api-58df7c49c6-cp598",
+      "imageId": "korenetsacr.azurecr.io/korenet-api@sha256:90610167a734813283eb2ac43a5137c7d5bbe8ebe69a1421f171581bdd1a6c50",
+      "ready": true
+    },
+    {
+      "pod": "korenet-korenet-api-58df7c49c6-klhvr",
+      "imageId": "korenetsacr.azurecr.io/korenet-api@sha256:90610167a734813283eb2ac43a5137c7d5bbe8ebe69a1421f171581bdd1a6c50",
+      "ready": true
+    }
+  ],
+  "recoveredCapture": {
+    "path": "_korenet_api_openapi.json",
+    "sourceUrl": "https://api.korenet.cloud/openapi.json",
+    "sha256": "33061de949020d339d9dad6d1399f8fe5d20ef980bff5fc89a4aa19bb9f2c802",
+    "previousSha256": "480753e260d1797d0327e0d54699897d8374738aa86143323256ceba01dafac3",
+    "previousCaptureBackup": ".tmp\\openapi-original-failed-capture-20260914.bin"
+  },
+  "sovereignCertified": false,
+  "fullIngressEgressCertification": false,
+  "limitations": [
+    "17 MEDIUM and 5 LOW OS scan findings remain without scanner-listed fixes",
+    "These endpoint and health checks do not verify financial execution or every ingress/egress integration",
+    "OpenAPI shape and provenance verified; full OpenAPI specification validation was not performed",
+    "No /docs route change was included"
+  ]
+}

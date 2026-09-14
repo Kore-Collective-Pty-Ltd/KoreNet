@@ -2,7 +2,7 @@
 
 Compute, deployment topology, networking, scaling and dependency health
 
-**Generated:** 2026-09-13T00:54:27Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -76,7 +76,7 @@ provisioned for the PKI root, is a real recurring cost decision that belongs to 
 | G-P0-003 — 50 live workloads serve a fabricated HTTP 200 health response on every path | **P0** | PARTIAL | 0 | REPAIR | ENGINEERING |
 | G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | OPEN | 0 | EXTEND | ENGINEERING |
 | G-P0-013 — Leaked ops token still live under three unrotated key names | **P0** | OPEN | 1 | REPAIR | OPERATOR |
-| G-P0-021 — Agents assert governance and verification they cannot support | **P0** | OPEN | 5 | CREATE | ENGINEERING |
+| G-P0-021 — Agents assert governance and verification they cannot support | **P0** | PARTIAL | 5 | CREATE | ENGINEERING |
 | G-P0-022 — Governance records that agents are instructed to read are untracked in git | **P0** | OPEN | 5 | REPAIR | HUMAN |
 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | **P1** | OPEN | 4 | REPAIR | OPERATOR |
 | G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | **P1** | PARTIAL | 4 | MIGRATE | HUMAN |
@@ -84,9 +84,9 @@ provisioned for the PKI root, is a real recurring cost decision that belongs to 
 | G-P1-007 — Go-live readiness registry drifts from reality and produces false REDs and false GREENs | **P1** | PARTIAL | 4 | REPAIR | ENGINEERING |
 | G-P1-004 — Runbook registration does not imply an executable handler | **P1** | PARTIAL | 5 | REFACTOR | ENGINEERING |
 | G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override | **P1** | OPEN | 5 | CREATE | HUMAN |
-| G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | **P1** | OPEN | 6 | CREATE | ENGINEERING |
+| G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | **P1** | PARTIAL | 6 | CREATE | ENGINEERING |
 | G-P2-007 — Agent tool grants and hub visibility can widen without a corresponding gate change | **P2** | PARTIAL | 5 | EXTEND | ENGINEERING |
-| G-P2-008 — Continuous drift detection (architecture, security, data, operations) does not exist | **P2** | OPEN | 6 | CREATE | ENGINEERING |
+| G-P2-008 — Drift detectors implemented; continuous operation remains unverified | **P2** | PARTIAL | 6 | CREATE | ENGINEERING |
 | G-P3-003 — Dead Helm values that contradict the template caused a P0 to be misdiagnosed | **P3** | CLOSED | 0 | REPAIR | ENGINEERING |
 | G-P3-001 — Repository root holds thousands of one-off execution scripts and artifacts | **P3** | OPEN | 6 | MIGRATE | HUMAN |
 | G-P3-002 — Stranded capacity-bound workloads and stale image tags recur | **P3** | OPEN | 6 | REPAIR | OPERATOR |
@@ -197,7 +197,7 @@ provisioned for the PKI root, is a real recurring cost decision that belongs to 
 | | |
 |---|---|
 | Severity | **P0** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F79 AI GOVERNANCE, F12 KOREGOVERNANCE, F100 PROGRAMME GOVERNANCE |
 | Brownfield mode | CREATE |
 | Wave | 5 |
@@ -206,13 +206,15 @@ provisioned for the PKI root, is a real recurring cost decision that belongs to 
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** Agents state compliance and fact in the same confident register whether the claim is verified, remembered, inferred or invented. Documented instances include asserting PNR was not armed when it was, and implying the cluster was ungoverned when enforcement was deployed and working. None tripped a gate, because gates cover actions and these were assertions.
+**Claim.** Agents state compliance and fact in the same confident register whether the claim is verified, remembered, inferred or invented. Documented instances include asserting PNR was not armed when it was, and implying the cluster was ungoverned when enforcement was deployed and working. Repository corpus verification now rejects incomplete inputs and malformed claim scope, and portal profiles no longer promote configuration into certification. Gateway-wide enforcement and externally authenticated evidence remain unverified.
 
 **Evidence.**
 
 - Recorded finding: TOP-nonconformance-agents-asserting-false-governance (2026-08-01)
 - docs/runbooks/tools/golive_readiness_check.py — the independent-verifier model to replicate
 - docs/governance/agent-authority-tiers.md (verified present 2026-09-05)
+- Scripts/assertion_provenance/verify.py; Scripts/governance_corpus_hash.py
+- tests/scripts/test_assertion_provenance.py; tests/test_portal_sovereign_profile.py
 
 **Impact.** Humans hold all authority, so corrupting the human's decision input defeats the control model. In audit terms this is a false attestation. It is self-concealing and scales with the fleet.
 
@@ -444,7 +446,7 @@ provisioned for the PKI root, is a real recurring cost decision that belongs to 
 | | |
 |---|---|
 | Severity | **P1** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F92 EVENT PLATFORM, F64 SETTLEMENT, F65 RECONCILIATION |
 | Brownfield mode | CREATE |
 | Wave | 6 |
@@ -453,12 +455,13 @@ provisioned for the PKI root, is a real recurring cost decision that belongs to 
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** Peek-lock discipline is documented in AGENTS.md, but no replay harness or idempotency proof was located for the settlement event flow.
+**Claim.** A deterministic offline replay harness now binds duplicate identity to both request hash and lifecycle operation, refusing conflicting reuse without a second effect. Synthetic regressions pass; replay of an approved captured production window and live consumer idempotency remain unverified.
 
 **Evidence.**
 
 - AGENTS.md — Peek-Lock Receive Discipline section
 - ControlPlaneEvents/ (verified present as a component directory)
+- Scripts/settlement_replay_harness.py; tests/test_settlement_replay_harness.py
 
 **Impact.** OMEGA ULTRA PRIME INFINITY requires event replay and deterministic recovery.
 
@@ -500,12 +503,12 @@ provisioned for the PKI root, is a real recurring cost decision that belongs to 
 - CI asserts the served catalogue per agent equals that agent's declared grant
 - Any widening requires the governance gate
 
-### G-P2-008 — Continuous drift detection (architecture, security, data, operations) does not exist
+### G-P2-008 — Drift detectors implemented; continuous operation remains unverified
 
 | | |
 |---|---|
 | Severity | **P2** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F76 OBSERVABILITY, F70 SECURITY, F91 DATA PLATFORM, F77 SRE |
 | Brownfield mode | CREATE |
 | Wave | 6 |
@@ -514,14 +517,16 @@ provisioned for the PKI root, is a real recurring cost decision that belongs to 
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** No automated architecture-drift, security-drift, data-drift or operational-drift detector was located. Drift is currently found by ad-hoc investigation.
+**Claim.** Architecture, security, data and operations detectors now have repository implementations, regression tests and initial debt baselines. Baseline creation does not remediate findings. Scheduled execution, operational evidence delivery and runtime verification remain unverified.
 
 **Evidence.**
 
-- Scripts/omega_gap_matrix/discovery.json — no owning component for drift detection
-- Precedents that could be generalised: _scan_health_spoof.py, Scripts/audit_fabricated_write_endpoints.py, docs/runbooks/tools/golive_readiness_check.py
+- Scripts/drift/run_all.py; Scripts/drift/common.py
+- Scripts/drift/architecture_drift.py; Scripts/drift/security_drift.py; Scripts/drift/data_drift.py; Scripts/drift/operations_drift.py
+- Scripts/drift/baselines/ — initial observed debt, not evidence of remediation
+- tests/test_drift_detectors.py — planted findings and baseline ratchet checks
 
-**Impact.** OMEGA ULTRA PRIME INFINITY+++ requires all four. Every drift finding in this assessment was discovered manually, which does not scale.
+**Impact.** OMEGA ULTRA PRIME INFINITY+++ requires all four operating continuously; local detectors alone do not demonstrate ongoing detection or remediation.
 
 **Remediation risk.** A detector with a wrong baseline creates false confidence — the same failure mode as the health spoof.
 

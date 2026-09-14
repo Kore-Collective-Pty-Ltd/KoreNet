@@ -1,0 +1,86 @@
+# OpenAPI Endpoint Repair
+
+## Deployed and Verified
+
+The owner supplied the exact confirmation phrase. Governed runbook `RB-DEFAULT-KORENET-API-ROLLOUT-001` accepted the signed approval at `2026-09-14T00:24:12.539Z` and completed at `2026-09-14T00:28:22.223Z`. Correlation ID: `356d909e-19cc-4343-8fc2-0ec5bde064b9`. The executor returned approval and completion receipts; their signatures were not independently verified by this documentation step.
+
+[Independent rollout verification](OPENAPI_ROLLOUT_VERIFICATION.json) confirmed:
+
+- Both ready serving pods run `korenetsacr.azurecr.io/korenet-api@sha256:90610167a734813283eb2ac43a5137c7d5bbe8ebe69a1421f171581bdd1a6c50`.
+- Public GET `/openapi.json`: HTTP 200, parsed OpenAPI 3.1.0 with 7,866 path entries. This count describes the document, not independently tested endpoints.
+- Public `/health`: HTTP 200. The executor also reported healthy database and Redis checks.
+- POST `/openapi.json` and GET `/openapi.json/private`: HTTP 403. Existing controls still handle those requests.
+- Public `/branding/omega_full.png`: HTTP 200, SHA-256 equal to the verified build asset.
+- The [recovered schema capture](../../_korenet_api_openapi.json) is the live response, SHA-256 `33061de949020d339d9dad6d1399f8fe5d20ef980bff5fc89a4aa19bb9f2c802`. The failed original is preserved byte-exact in `.tmp/openapi-original-failed-capture-20260914.bin`.
+
+The root cause and hardening recommendation were published to `korenet-infrastructure-events` at `2026-09-14T00:30:07.842Z`, and Teams at `2026-09-14T00:30:10.630Z`, under the rollout correlation ID. Retain the exact-route tests and require post-deployment public schema validation, image attestation, and negative method/subpath checks on future rollouts.
+
+The endpoint repair is complete. Residual limits remain: 17 MEDIUM and 5 LOW OS findings without scanner-listed fixes, no full OpenAPI specification validation, no complete ingress/egress integration certification, and no sovereign accreditation claim. `/docs` was not changed. Historical reports below retain their original point-in-time statuses.
+
+## Pre-Deployment Release Record
+
+The owner approved dependency remediation and deployment preparation. The [patched release review](OPENAPI_PATCHED_RELEASE_REVIEW.json) supersedes the original blocked candidate for promotion decisions. The original scan remains preserved as historical evidence.
+
+- Patched candidate built and pushed to ACR: `korenetsacr.azurecr.io/korenet-api@sha256:90610167a734813283eb2ac43a5137c7d5bbe8ebe69a1421f171581bdd1a6c50`.
+- Registry digest independently verified after push; `latest` was not changed.
+- Resolved upgrades: MessagePack 2.5.302, SignalR MessagePack 10.0.11, Microsoft.OpenApi 2.7.5, SSH.NET 2026.0.0 and Swashbuckle.AspNetCore 10.2.3. Shared overrides are in [Directory.Build.targets](../../Directory.Build.targets).
+- Fresh exact-image scan: **0 CRITICAL, 0 HIGH, 17 MEDIUM, 5 LOW** occurrences. Remaining OS findings have no scanner-listed fixed versions; they are not suppressed or considered resolved.
+- CycloneDX SBOM generated; 15 isolated OpenAPI/library compatibility tests passed. These smoke checks do not establish full SSH/SFTP integration compatibility. Image-assurance/override suite: 38 passed.
+- Branding PNG hash verified in the patched image. No sovereign certification or complete ingress/egress validation is claimed.
+- Live FNB references already match the runbook; its reference reassertion does not introduce a new mapping. Two Ready serving pods re-attested the documented rollback digest.
+- Deployment has **not** occurred: the confirmation prompt returned an owner-unavailable response rather than the required exact phrase. No approval envelope was minted or runbook invoked.
+
+That approval was subsequently supplied and the exact rollout executed, as recorded above. Its scope included the documented residual OS risk and account-controller compile prerequisite, not unrelated shared-checkout changes.
+
+The remediation/approval-pending event was published to `korenet-infrastructure-errors` at `2026-09-14T00:19:06.323Z`, correlation ID `7a683c53-c85e-429f-a140-7a99f1d5f3f2`.
+
+## Observed Failure
+
+Read-only HTTPS checks on 2026-09-14 returned:
+
+| Route on api.korenet.cloud | HTTP | Observation |
+|---|---|---|
+| /openapi.json | 403 | Access denied by zero-trust policy |
+| /docs | 403 | Same denial; not changed in this repair |
+| /swagger/v1/swagger.json | 200 | JSON documentation response |
+| /health | 200 | Health response |
+
+The original `_korenet_api_openapi.json` file contained failed UTF-16 PowerShell command output, not an OpenAPI document. Following verified live recovery, it was backed up byte-exact and replaced with the actual `/openapi.json` response; no error response or different API version was silently substituted.
+
+## Source Repair
+
+[Program.cs](../../KoreNet.API/Program.cs) now registers [OpenApiDocumentMiddleware](../../KoreNet.API/Middleware/OpenApiDocumentMiddleware.cs) beside the existing early Swagger documentation handler. Previously the OpenAPI alias reached zero-trust middleware before its reverse-proxy route, unlike the already-public Swagger document.
+
+Only an exact GET to `/openapi.json` is handled. It retrieves the configured upstream's `/openapi.json`, checks the document shape, and returns the original JSON without rewriting its OpenAPI version. Operational APIs, subpaths and non-GET methods continue through their existing middleware. Upstream failures and invalid document bodies produce a correlated infrastructure error event and HTTP 502, not a misleading authentication denial. Client disconnect cancellation is propagated. Retrieval has a 30-second deadline.
+
+## Verification
+
+- API compilation succeeded with zero errors and three dependency-version warnings.
+- All 12 [middleware tests](../../KoreNet.API.Tests/OpenApiDocumentMiddlewareTests.cs) passed: exact route, method/subpath isolation, valid upstream forwarding, invalid/failed upstream handling and infrastructure error publication.
+- Validation is local. Full OpenAPI specification conformance, production endpoint recovery and deployment certification are not established by these checks.
+
+## Live Handoff
+
+Read-only cluster inspection confirmed `default/korenet-api` Service selects `app.kubernetes.io/instance=korenet`, `app.kubernetes.io/name=korenet-api`. Its two ready endpoints belong to `korenet-korenet-api` pods.
+
+The live runbook catalogue lists `RB-DEFAULT-KORENET-API-ROLLOUT-001` as active, targeting only deployment/container `default/korenet-korenet-api`. Required parameters are `image`, `rollbackImage`, and `executionIntentObject`; `execute` is optional and defaults to dry-run. It requires immutable candidate and Ready-pod-attested rollback digests, checks direct/public health, and restores the attested rollback image on failure.
+
+The patched candidate was deployed through the confirmed runbook after rollback re-attestation. The public alias now returns valid JSON with HTTP 200 and the tested method/subpath boundaries remain denied, as recorded above.
+
+## Original Candidate History
+
+The isolated context is pinned to commit `5712f4975a4321f52ca5c60e9028e6fa33ad672c` and contains the API project-reference tree. Unrelated shared-checkout authentication, ledger and PNR changes were excluded. The first isolated build exposed three existing account-controller references to removed model members. The retry includes the existing read-only controller correction: `SpendableBalance` and `IsVaultAttributedOnly` replace obsolete totals, and the nonexistent `GrandTotal` is omitted. This changes that response contract and must be part of release review. All overlay hashes, including this prerequisite, are in the candidate review.
+
+Build succeeded for local image `korenet-api:20260914-openapi-omegafinal-isolated`, image index ID `sha256:4b4172bab2033d62058c62948bebab035fa7cf6d84acfc3a7e48160965113b57`. Inspection verified the four OmegaFinal/omega_full/sovereign display labels and non-root UID `10001`. A network-disabled container verified the packaged PNG hash against the source asset. This is branding verification, not certification. The application was not started against production dependencies.
+
+Trivy 0.69.3, pinned by image digest, scanned an export of that image and generated a CycloneDX SBOM. The report's UTC timestamp is preserved verbatim in the evidence review. Results: **34 HIGH, 89 MEDIUM and 5 LOW occurrences**, across all scanned dependency manifests. The HIGH occurrences deduplicate to **5 vulnerability/package/version findings** affecting MessagePack, SignalR MessagePack, Microsoft.OpenApi and SSH.NET. Repeated manifests are not separate unique vulnerabilities. No CRITICAL entries were reported by this scan.
+
+The scanner lists fixed versions, but those require shared dependency compatibility testing, including an SSH.NET major-version upgrade; they have not been applied to this OpenAPI candidate. Security findings do not establish exploitability, but this candidate has not passed the promotion gate. Image runtime integration and live ingress/egress evidence remain NOT_RUN. Neither sovereign certification nor production readiness is claimed.
+
+Observed rollback image on both ready serving pods: `korenetsacr.azurecr.io/korenet-api@sha256:7fcc4ddd52b6d6fece3c44cfb9b877fadbe6dd0f0701d7396688cd7d42e1cf7f`. Re-attest before execution. A blocking audit event was successfully published to `korenet-infrastructure-errors` with correlation ID `ff641a01-6976-4c99-9d1e-3c2359451ea1` at `2026-09-13T23:05:32.394Z`.
+
+## Related Work
+
+The shared [certification validator](../../Scripts/generate_omega_certification.py) now requires a complete immutable image inventory, `omegafinal`/`omega_full` sovereign branding labels, digest-bound build/SBOM/scan/branding evidence, and identical ingress/egress evidence gates: TLS, authentication, authorization, tenant isolation, correlation, audit, timeout and failure handling. These are internal evidence checks, not sovereign accreditation. The API recipe now packages the labels and existing omega_full PNG; 37 image-assurance tests pass. Actual images and live boundaries have not been certified. Fleet-wide build-pipeline coverage remains unverified.
+
+The offline adapter refresh provides specific unresolved-field reasons and tested signed/multiline literal handling. It did not reduce the current 2,899 unresolved occurrences; runtime values still require supplied evidence. The combined adapter, pilot and image-assurance suite passed 170 tests.

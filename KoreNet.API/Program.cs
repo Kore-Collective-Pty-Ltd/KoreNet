@@ -532,6 +532,8 @@ builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignBankBridgeOm
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestrator, KoreNet.API.Services.Fnb.FnbPortalOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService, KoreNet.API.Services.Fnb.FnbPortalCredentialsService>();
 builder.Services.AddHttpClient("KoreNetInternal");
+builder.Services.AddHttpClient("DevinPostureProbe", client => client.Timeout = TimeSpan.FromSeconds(10))
+    .ConfigurePrimaryHttpMessageHandler(KoreNet.API.Controllers.AgentPostureController.CreateDevinProbeHandler);
 builder.Services.AddHttpClient("esim-smdp");
 builder.Services.AddHttpClient("esim-voice");
 // ── Sovereign Gateway: single allow-listed egress to control planes, MCP fleet,
@@ -716,6 +718,7 @@ builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregati
 builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IBankAccountPairingRepository, Fabric.Data.Repositories.Impl.BankAccountPairingRepository>();
 builder.Services.AddScoped<ISettlementTransactionRepository, SettlementTransactionRepository>();
+builder.Services.AddScoped<IBankConfirmationLookup, InwardConfirmationLookup>();
 builder.Services.AddScoped<IVaultForcedCreditRepository, VaultForcedCreditRepository>();
 builder.Services.AddScoped<ITwoPhaseTransactionHandler, TwoPhaseTransactionHandler>();
 
@@ -3376,7 +3379,14 @@ app.Use(async (context, next) =>
                 context.Items["LICKSigner"] = signerId;
                 context.Items["LICKNonce"] = lickNonce;
 
-                var identity = KoreNet.API.Auth.TreasuryRequestAuthentication.CreateVerifiedLickIdentity(signerId);
+                var claims = new List<System.Security.Claims.Claim>
+                {
+                    new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, signerId),
+                    new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Name, signerId),
+                    new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role, "SuperAdmin"),
+                    new System.Security.Claims.Claim("roles", "korevault.write,bitcoin.write,wallet.pair,transfers.write,transfers.read")
+                };
+                var identity = new System.Security.Claims.ClaimsIdentity(claims, "LICK");
                 context.User = new System.Security.Claims.ClaimsPrincipal(identity);
 
                 await next();

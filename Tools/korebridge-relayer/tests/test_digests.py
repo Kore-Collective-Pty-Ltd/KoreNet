@@ -18,7 +18,7 @@ from korebridge_relayer.digests import (
 )
 from korebridge_relayer.federation import LocalFederationSigner
 
-# Deterministic throwaway test keys (NOT secrets — anvil/hardhat defaults).
+# Deterministic throwaway test keys (NOT secrets \x97 anvil/hardhat defaults).
 KEY_A = "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d"
 KEY_B = "0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a"
 
