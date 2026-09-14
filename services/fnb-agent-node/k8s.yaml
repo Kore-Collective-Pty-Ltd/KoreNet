@@ -1,0 +1,275 @@
+# KoreNet FNB Agent.Node — KoreNet-side member of the bank-rail node fleet.
+#
+# DEPLOYMENT TARGET: aks-korenet-banks-southafricanorth, namespace korenet.
+# SA bank gateways admit on SOURCE GEOGRAPHY. The same request that returns
+# HTTP 401 (gateway reachable, auth missing) from the SA cluster egress
+# 102.133.202.254 returns no HTTP response at all from the eastus clusters.
+# Readiness measured from eastus therefore describes the wrong network path and
+# has previously produced false "FNB is unreachable" conclusions.
+#
+# The node starts DORMANT. Every FNB secret reference is optional, so the pod
+# runs, serves /health, and reports an honest CREDENTIAL_PENDING on /readiness
+# rather than crash-looping or claiming a rail it does not have.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: fnb-agent-node
+  namespace: korenet
+  labels:
+    app: fnb-agent-node
+    azure.workload.identity/use: "true"
+  annotations:
+    # id-fnb-agent-node (rg-korenet-banks-southafricanorth), federated to
+    # system:serviceaccount:korenet:fnb-agent-node. Holds Service Bus Data Sender
+    # at namespace scope and Data Receiver on the fnb-ledger-sync subscription only.
+    #
+    # This lives HERE, not in a separate overlay. A second file defining the same
+    # ServiceAccount without the annotation silently strips it depending on apply
+    # order — which is exactly how this binding was lost once already.
+    azure.workload.identity/client-id: "91c76eab-f657-4478-9848-6113d56e56c4"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fnb-agent-node-config
+  namespace: korenet
+  labels:
+    app: fnb-agent-node
+data:
+  # NON-SECRET configuration only. No credential, key, secret, connection string
+  # or banking authentication material may ever appear in this ConfigMap.
+  FNB_ENVIRONMENT: "production"
+  KORENET_REGION: "southafricanorth"
+  FNB_PROTOCOL: "https"
+  FNB_API_VERSION: "v1"
+  FNB_TLS_MODE: "tls1.2+"
+  FNB_MTLS_MODE: "optional"
+
+  # Service Bus routing — existing korenet-servicebus topics. No per-bank topic
+  # sprawl: routing is by eventType + bankId via subscription filters.
+  FNB_SERVICE_BUS_TOPIC: "rail-events"
+  FNB_SERVICE_BUS_SUBSCRIPTION: "fnb-ledger-sync"
+
+  FNB_LEDGER_REFERENCE: "korenet_fabric:CoreLedger"
+  FNB_SHADOW_LEDGER_REFERENCE: "korenet_fabric:railsync.bank_shadow_ledger"
+  FNB_TENANT_REFERENCE: "kore-collective"
+
+  # Least privilege. REQUEST_POSTING and REQUEST_SETTLEMENT are deliberately
+  # absent — this node observes and reconciles; it never asks for money to move.
+  FNB_VAULT_PERMISSIONS: "READ_LEDGER,READ_BALANCE,RECONCILE,PUBLISH_LEDGER_EVENT"
+
+  FNB_SYNC_INTERVAL_S: "300"
+  FNB_RECONCILIATION_INTERVAL_S: "900"
+  FNB_HEARTBEAT_INTERVAL_S: "60"
+  FNB_MAX_CLOCK_SKEW_S: "120"
+  FNB_TIMEOUT_S: "30"
+  FNB_RETRY_MAX_ATTEMPTS: "5"
+  FNB_RETRY_INITIAL_BACKOFF_S: "1"
+  FNB_RETRY_MAX_BACKOFF_S: "60"
+  FNB_RETRY_MULTIPLIER: "2"
+  FNB_CB_FAILURE_THRESHOLD: "5"
+  FNB_CB_RESET_TIMEOUT_S: "120"
+  FNB_CB_HALF_OPEN_MAX_CALLS: "1"
+
+  FNB_NODE_ENABLED: "true"
+  # The activation gate. Flipping this to "true" is the ONLY change required to
+  # move from readiness to production operation once FNB issues credentials —
+  # no source change, no rebuild.
+  FNB_PRODUCTION_ENABLED: "false"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fnb-agent-node
+  namespace: korenet
+  labels:
+    app: fnb-agent-node
+    version: "1.0.0"
+    layer: "integrations"
+    bank: "fnb"
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: fnb-agent-node
+  template:
+    metadata:
+      labels:
+        app: fnb-agent-node
+        version: "1.0.0"
+        bank: "fnb"
+        # Required on the POD, not just the ServiceAccount — the webhook only
+        # injects the projected token volume when the pod carries this label.
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: fnb-agent-node
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: fnb-agent-node
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      containers:
+        - name: fnb-agent-node
+          image: korenetsacr.azurecr.io/fnb-agent-node@sha256:581f17acd5dd03baf1e13fbdab165b5e505eb1e8163356ab4df85a939ea6b268
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: fnb-agent-node-config
+          env:
+            - name: TMPDIR
+              value: /tmp
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+
+            # --- secrets: projected from Key Vault, never inline -------------
+            # All optional so the node starts dormant and reports the gap.
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-agent-node-secrets
+                  key: pgConnectionString
+                  optional: true
+            - name: FNB_API_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-agent-node-secrets
+                  key: apiBaseUrl
+                  optional: true
+            - name: FNB_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-agent-node-secrets
+                  key: clientId
+                  optional: true
+            - name: FNB_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-agent-node-secrets
+                  key: clientSecret
+                  optional: true
+            - name: FNB_TRANSPORT_CERT_PFX_BASE64
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-agent-node-secrets
+                  key: transportCertPfxBase64
+                  optional: true
+            - name: FNB_TRANSPORT_CERT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-agent-node-secrets
+                  key: transportCertPassword
+                  optional: true
+            - name: FNB_TRUSTED_TOPOLOGY
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-agent-node-secrets
+                  key: trustedTopology
+                  optional: true
+            - name: KORENET_AP_NUMBER
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-agent-node-secrets
+                  key: apNumber
+                  optional: true
+            - name: FNB_VAULT_REFERENCE
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-agent-node-secrets
+                  key: vaultReference
+                  optional: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "160Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            failureThreshold: 12
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+          readinessProbe:
+            # /health/ready evaluates LOCAL wiring only. It never calls FNB, so a
+            # bank outage cannot roll every replica out of service, and the bank
+            # gateway is not probed once per period per pod.
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fnb-agent-node
+  namespace: korenet
+  labels:
+    app: fnb-agent-node
+spec:
+  type: ClusterIP
+  selector:
+    app: fnb-agent-node
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: fnb-agent-node
+  namespace: korenet
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: fnb-agent-node
