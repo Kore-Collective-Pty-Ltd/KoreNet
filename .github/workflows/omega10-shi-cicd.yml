@@ -69,8 +69,8 @@ jobs:
         with:
           node-version: '20'
       - run: npm install --ignore-scripts
-      - name: Test MCP authentication and readiness configuration
-        run: node node_modules/jest/bin/jest.js --runInBand --runTestsByPath src/shiAuth.test.ts
+      - name: Test MCP authentication and offline binding planner
+        run: node node_modules/jest/bin/jest.js --runInBand --runTestsByPath src/shiAuth.test.ts src/shiBindingPlan.test.ts
       - run: npm run build
       - run: npm run lint
 
