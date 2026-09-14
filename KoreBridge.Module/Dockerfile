@@ -10,8 +10,8 @@ COPY ["KoreBridge.Module/KoreBridge.Module.csproj", "KoreBridge.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
-RUN dotnet restore "KoreBridge.Module/KoreBridge.Module.csproj"
 COPY . .
+RUN dotnet restore "KoreBridge.Module/KoreBridge.Module.csproj"
 WORKDIR "/src/KoreBridge.Module"
 RUN dotnet build "KoreBridge.Module.csproj" -c Release -o /app/build
 
