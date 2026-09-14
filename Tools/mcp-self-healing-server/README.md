@@ -81,6 +81,14 @@ successful consistency checks always return `REVIEW_REQUIRED`, `registered:false
 The review-packet hash covers the schema-normalized JSON request and observation;
 it is NOT the executor's approval-parameters hash and must not be used as one.
 
+### Metadata Precision And Secret Keys
+
+All proposal, observation, review and reviewer timestamps must use UTC `Z`
+with zero to three fractional-second digits. Higher precision is rejected, not
+rounded, because validity comparisons use JavaScript millisecond timestamps.
+Kubernetes Secret keys must use supported characters and cannot be `.` or
+start with `..`; both requested and observed references use the same validation.
+
 ### Offline Review Signature Verification
 
 `verifyShiBindingReview` first validates the proposal, then verifies an RS256
