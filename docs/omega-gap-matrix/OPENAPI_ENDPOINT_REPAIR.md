@@ -2,6 +2,45 @@
 
 ## Executed Connectivity Diagnostic
 
+### Redis Ownership Follow-up (2026-09-14)
+
+Read-only inspection at `2026-09-14T17:32:37.9048958Z`, correlation
+`b8efb4bf-ed7d-4531-9150-dfa8c2792db9`, reconfirmed deployment
+`akskoreneet/default/korenet-korenet-api`, UID
+`865d11e1-2c4b-49db-a4f9-68f4edd46236`, generation/observed generation `494`,
+still using image digest `90610167a734813283eb2ac43a5137c7d5bbe8ebe69a1421f171581bdd1a6c50`.
+The case-conflicting references from the
+[release investigation](../../Receipts/global-orchestration-api-b2ef8d24-release-preparation.md)
+remain present: `ConnectionStrings__Redis` references
+`koreconfigsa/REDIS_CONNECTION_STRING`, while `CONNECTIONSTRINGS__REDIS`
+references `korenet-secrets/ConnectionStrings__Redis`. Neither entry is a
+literal environment value. Secret values were not read or compared.
+
+Deployment labels/annotations identify Helm release `korenet` in `default`.
+Managed fields also record `kubectl` Apply, `kubectl-set` Update and
+`kubectl-patch` Update ownership for Redis entries. The uppercase alias appears
+under `kubectl-set`, with entry timestamp `2026-09-07T07:16:52Z`. Managed-field
+timestamps describe manager entries, not a complete per-field change history
+or attribution to a human, script or runbook. The current API rollout adapter
+contains no explicit Redis binding logic. These observations do not establish
+Helm as the authoritative source of the running credentials.
+
+The deployment declares no CSI volumes. At `2026-09-14T17:33:12.2874744Z`, a
+Redis-key-filtered inspection of all SecretProviderClass `secretObjects` in
+`default` returned no mappings for either `koreconfigsa` or `korenet-secrets`.
+API-resource discovery for `external-secrets.io` returned no resources. This
+does not exclude manual provisioning, other controllers or other namespaces;
+it does not prove the Secrets or keys are missing.
+
+Confidence is High for these returned metadata observations, not for credential
+validity or failure attribution. The independent earlier deployment-reference
+snapshot agrees with the conflicting aliases. Canonical source, effective
+endpoint and authentication remain undetermined. Before preparing a binding
+change, obtain the owning provisioning configuration or an operator-attested
+canonical Kubernetes Secret/key and its approved projection provenance. Do not
+paste credential values. No Secret reads, workload changes, probe weakening or
+runbook retries were performed in this follow-up.
+
 ### Redis Alias Render Guard
 
 The API chart previously emitted user-supplied `env` entries before appending
