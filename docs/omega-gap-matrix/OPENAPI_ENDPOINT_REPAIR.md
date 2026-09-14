@@ -22,7 +22,24 @@ The latest attempt was absent from the bounded approval-history response, which 
 
 `PASS` means a 2xx response header was received during this diagnostic, not that business dependencies are healthy. `NOT_OBSERVED` DNS is distinct from a DNS failure. Request destruction bounds the HTTP operation; operating-system DNS resolution already in progress may finish later, but cannot change the returned result. This uses Node's HTTP client to expose socket stages, whereas the rollout uses `fetch`; a diagnostic result must not be treated as proof that both transports behave identically.
 
-Ten mocked tests cover success, redirects, auth/server rejection, DNS failure, connection refusal, secret-text exclusion, timeout cleanup, late events and invalid input. Executor typechecking passes. The module is not registered as an MCP tool or runbook, is not deployed and has not been invoked in production. An approved integration must enforce caller/tenant authorization and route its returned event through existing audit and Teams handling; importing this module alone emits no audit event and grants no authority. Existing verification runbooks do not substitute for this test: the dry verifier returns mocked success, while the production verifier includes broader write operations.
+The owner requested registration and deployment. Source registration now exposes `RB-EXECUTOR-API-CONNECTIVITY-DIAGNOSTIC-001` through the existing `runbooks_execute` approval path, not a separate unauthenticated tool. It requires the configured executor tenant, exact execution intent, signed approval, confirmation, PNR and pre-dispatch persistence. Extra parameters, arbitrary targets and tenant mismatches are rejected. Its outcome is published at HIGH severity through the existing Service Bus and Teams publisher, including failed probes. Neither success nor failure changes workloads or submits financial operations.
+
+Parameters for a future approved invocation are:
+
+```json
+{
+	"tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+	"executionIntentObject": {
+		"runbookId": "RB-EXECUTOR-API-CONNECTIVITY-DIAGNOSTIC-001",
+		"requestedAction": "DIAGNOSE_INTERNAL_API_CONNECTIVITY",
+		"verificationOnly": true
+	}
+}
+```
+
+Seventy-one tests across diagnostic, rollout, approval-envelope, PNR and Teams suites pass, and executor typechecking passes. This is source registration only: the live executor has not been updated and the diagnostic has not run in production. Existing verification runbooks do not substitute for this test: the dry verifier returns mocked success, while the production verifier includes broader write operations.
+
+Deployment remains blocked on evidence preservation. The last read-only inspection found two Ready executor pods with `sovereign-evidence` on `emptyDir`, and neither retained export covers their UIDs. Follow the [operator export procedure](../runbooks/executor-evidence-export.md) to establish quiescence, current-pod coverage and an independently verified protected durable recovery copy, with a reviewed restoration plan or completed persistent-storage migration. Only then prepare a fresh signed executor rollout approval. The prior main-API rollout confirmation does not authorize replacing the executor. Do not restart it merely to gain diagnostic capability.
 
 ## Rebuild Registration Repair
 
