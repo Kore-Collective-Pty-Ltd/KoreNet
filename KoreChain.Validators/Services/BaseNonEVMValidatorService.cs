@@ -61,13 +61,18 @@ namespace KoreChain.Validators.Services
             };
         }
 
+        // Protocol-agnostic: this base has no way to probe an arbitrary non-EVM node, so a
+        // subclass that does not override this reports unknown-as-not-running rather than a
+        // health state it never measured.
         public virtual async Task<bool> IsValidatorRunningAsync()
         {
-            await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new { 
-                action = "HealthCheck" 
+            await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new {
+                action = "HealthCheck",
+                running = false,
+                reason = "No chain reachability probe implemented for this network"
             });
 
-            return true;
+            return false;
         }
     }
 }

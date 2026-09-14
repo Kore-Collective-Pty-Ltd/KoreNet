@@ -1,0 +1,19 @@
+{
+  "namespace": "default",
+  "deployment": "crm-portal",
+  "container": "crm-portal",
+  "image": "korenetsacr.azurecr.io/crm-portal@sha256:01a4cfb3ffb2b53a62b0f59e1a32fedf3e887fb0169a087271c427a36e3600cf",
+  "sourceCommit": "d4900bfb8085af4bf0089b35635b8157eb34d428",
+  "rollbackImage": "korenetsacr.azurecr.io/crm-portal@sha256:4bef038d266c2d8a66139168a3301d3f73265120cf6c6ce44a946fcfd4141ab8",
+  "rollbackOnFailure": true,
+  "verificationUrls": [
+    "https://crm.korenet.cloud/health"
+  ],
+  "executionIntentObject": {
+    "runbookId": "RB-CRM-PORTAL-ROLLOUT-001",
+    "requestedAction": "ROLL_OUT_CRM_PORTAL_IMAGE",
+    "movesMoney": false,
+    "preserveSignInPolicy": true,
+    "sourceCommit": "d4900bfb8085af4bf0089b35635b8157eb34d428"
+  }
+}

@@ -63,7 +63,7 @@ if ($Publish) {
     Write-Host "Graph device sign-in may be required (AppCatalog.ReadWrite.All)." -ForegroundColor Gray
     & (Join-Path $RepoRoot 'Scripts\Deploy-TeamsFleetToTenant.ps1') -SkipBuild -CopilotProduction
     if ($LASTEXITCODE -ne 0) {
-        Write-Host "[WARN] Publish had failures ù fix Graph auth or RAI wording and re-run -Publish" -ForegroundColor Yellow
+        Write-Host "[WARN] Publish had failures [byte 0x9d] fix Graph auth or RAI wording and re-run -Publish" -ForegroundColor Yellow
     }
 } else {
     Write-Host "`n[5/7] Skipping tenant publish (pass -Publish)" -ForegroundColor DarkGray

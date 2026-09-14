@@ -22,8 +22,10 @@ Three properties are enforced here rather than left to each detector:
 
 Exit codes follow the read-only verifier model used by
 ``docs/runbooks/tools/golive_readiness_check.py``: ``0`` clean, ``2`` drift or
-an unusable baseline, ``3`` internal error. Absent baseline means every finding
-is new, which fails — fail-closed, never fail-open.
+an incomplete scan or unusable baseline, ``3`` internal error. Absent baseline
+means every finding is new, which fails. UNPARSEABLE findings make the scan
+incomplete even when baselined; an incomplete scan cannot prove entries stale
+or rewrite the baseline.
 """
 
 from __future__ import annotations
@@ -51,6 +53,8 @@ UNPARSEABLE = "UNPARSEABLE"
 EXIT_CLEAN = 0
 EXIT_DRIFT = 2
 EXIT_ERROR = 3
+MAX_INPUT_BYTES = 32_000_000
+NDJSON_INPUTS = frozenset({"bic_directory_raw.json"})
 
 # Build output, vendored code and evidence archives. Mirrors the prune set in
 # Scripts/omega_gap_matrix/discover.py so both scanners agree on what a
@@ -87,6 +91,8 @@ SELF_EXCLUDED_PREFIXES = (
 
 
 def _prune(name: str) -> bool:
+    if name == ".azuredevops":
+        return False
     if name in PRUNE_DIR_NAMES:
         return True
     return any(p.search(name) for p in PRUNE_DIR_PATTERNS)
@@ -95,24 +101,33 @@ def _prune(name: str) -> bool:
 def iter_files(
     root: Path,
     *,
+    report: DriftReport,
     suffixes: Iterable[str] = (),
     names: Iterable[str] = (),
-    max_bytes: int = 4_000_000,
 ) -> Iterator[Path]:
     """Yield candidate files under ``root``, pruning build output as we descend.
 
     ``rglob`` would walk .git and node_modules in full and only then let a filter
     reject them, which is most of the runtime on a tree this size.
 
-    ``max_bytes`` skips generated blobs — a 40 MB single-line bundle is not a
-    hand-written manifest. Skipped files are reported by the caller via
-    :func:`oversize`, never dropped in silence.
+    Size and readability checks belong to :func:`read_text`, after the caller's
+    scope exclusions. Traversal failures are reported here, never silently lost.
     """
     wanted_suffixes = {s.lower() for s in suffixes}
     wanted_names = set(names)
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if not _prune(d))
+
+    def walk_error(exc: OSError) -> None:
+        path = Path(exc.filename) if exc.filename is not None else root
+        report.unreadable(relpath(path, Path(report.root)),
+                          f"directory traversal failed: {exc.__class__.__name__}")
+
+    for dirpath, dirnames, filenames in os.walk(root, onerror=walk_error):
         here = Path(dirpath)
+        dirnames[:] = sorted(
+            name for name in dirnames
+            if not _prune(name)
+            and not is_self_excluded(relpath(here / name, Path(report.root)) + "/")
+        )
         for filename in sorted(filenames):
             if wanted_names and filename in wanted_names:
                 pass
@@ -121,11 +136,6 @@ def iter_files(
             else:
                 continue
             path = here / filename
-            try:
-                if path.stat().st_size > max_bytes:
-                    continue
-            except OSError:
-                continue
             yield path
 
 
@@ -186,7 +196,13 @@ class DriftReport:
         Emitted as a finding on purpose: an unparseable file is an unmeasured
         file, and an unmeasured file is exactly where a defect hides.
         """
-        self.findings.append(Finding(UNPARSEABLE, rel, detail=reason))
+        finding = Finding(UNPARSEABLE, rel, detail=reason)
+        if not any(existing.key == finding.key for existing in self.unparseable):
+            self.findings.append(finding)
+
+    @property
+    def scan_complete(self) -> bool:
+        return not self.unparseable
 
     @property
     def keys(self) -> set[str]:
@@ -207,28 +223,73 @@ class DriftReport:
 # Reading
 # --------------------------------------------------------------------------
 
-def read_text(path: Path, report: DriftReport, rel: str) -> str | None:
+def _reject_json_constant(value: str):
+    raise ValueError("Nonstandard JSON numeric constant")
+
+
+def read_text(
+    path: Path, report: DriftReport, rel: str, *, max_bytes: int = MAX_INPUT_BYTES,
+) -> str | None:
     """Decode a source file, reporting rather than skipping on failure.
 
     Several ``Common.Fabric`` C# files in this repository are not valid UTF-8.
     ``errors="replace"`` would hide that; the two-step here keeps byte-exact
     latin-1 as the fallback so ASCII patterns still match, and records that the
     file needed it.
+
+    The byte limit applies only after caller exclusions. Read at most one byte
+    past the limit, including when a file grows after stat, and never scan a
+    truncated prefix as if it were the complete file.
     """
     try:
-        raw = path.read_bytes()
-    except OSError as exc:
+        if path.stat().st_size > max_bytes:
+            report.unreadable(rel, f"oversize: exceeds {max_bytes} byte scan limit")
+            return None
+        with path.open("rb") as stream:
+            raw = stream.read(max_bytes + 1)
+    except (OSError, OverflowError) as exc:
         report.unreadable(rel, f"unreadable: {exc.__class__.__name__}")
         return None
-    if b"\x00" in raw[:8192]:
-        report.unreadable(rel, "binary content in a text-suffixed file")
+    if len(raw) > max_bytes:
+        report.unreadable(rel, f"oversize: exceeds {max_bytes} byte scan limit")
+        return None
+    if raw.startswith((b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff")):
+        encoding = "utf-32"
+    elif raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        encoding = "utf-16"
+    else:
+        encoding = "utf-8-sig"
+    if path.suffix.lower() == ".py" and encoding != "utf-8-sig":
+        report.unreadable(rel, f"unsupported Python source encoding: {encoding}")
         return None
     try:
-        return raw.decode("utf-8-sig")
+        text = raw.decode(encoding)
     except UnicodeDecodeError:
-        # Not fatal for ASCII patterns, but it is a fact worth surfacing.
+        if encoding != "utf-8-sig":
+            report.unreadable(rel, f"invalid {encoding} text")
+            return None
         report.unreadable(rel, "not valid utf-8; scanned as latin-1")
-        return raw.decode("latin-1")
+        text = raw.decode("latin-1")
+    if "\x00" in text:
+        report.unreadable(rel, "binary content in a text-suffixed file")
+        return None
+    if path.suffix.lower() == ".json":
+        try:
+            if rel in NDJSON_INPUTS:
+                records = 0
+                for line in text.splitlines():
+                    if not line.strip():
+                        continue
+                    if not isinstance(json.loads(line, parse_constant=_reject_json_constant), dict):
+                        raise ValueError("NDJSON record must be an object")
+                    records += 1
+                if not records:
+                    raise ValueError("NDJSON input is empty")
+            else:
+                json.loads(text, parse_constant=_reject_json_constant)
+        except (ValueError, RecursionError):
+            report.unreadable(rel, "invalid JSON syntax")
+    return text
 
 
 def parse_python(source: str, path: Path, report: DriftReport, rel: str):
@@ -353,11 +414,11 @@ def write_baseline(detector: str, keys: Iterable[str], *, header: str = "") -> P
 
 
 def ratchet(report: DriftReport, baseline: set[str] | None) -> tuple[list[str], list[str]]:
-    """Return ``(new, stale)`` keys. Absent baseline makes everything new."""
+    """Return ``(new, stale)`` keys; incomplete scans cannot prove keys stale."""
     if baseline is None:
         return sorted(report.keys), []
     found = report.keys
-    return sorted(found - baseline), sorted(baseline - found)
+    return sorted(found - baseline), sorted(baseline - found) if report.scan_complete else []
 
 
 # --------------------------------------------------------------------------
@@ -375,7 +436,7 @@ def evidence(
     severity = "LOW"
     if stale:
         severity = "MEDIUM"
-    if new or not baseline_present:
+    if new or not baseline_present or not report.scan_complete:
         severity = "HIGH"
     return {
         "source": f"drift/{report.detector}",
@@ -386,6 +447,7 @@ def evidence(
         "detector": report.detector,
         "root": report.root,
         "baselinePresent": baseline_present,
+        "scanComplete": report.scan_complete,
         "findingCount": len(report.findings),
         "unparseableCount": len(report.unparseable),
         "byRule": report.by_rule(),
@@ -424,7 +486,7 @@ def run_cli(detector: str, scan: ScanFn, argv: Sequence[str] | None = None) -> i
         }), file=sys.stderr)
         return EXIT_ERROR
 
-    if args.update_baseline:
+    if args.update_baseline and report.scan_complete:
         path = write_baseline(detector, report.keys)
         print(f"wrote {path} ({len(report.keys)} keys)")
         return EXIT_CLEAN
@@ -441,6 +503,10 @@ def run_cli(detector: str, scan: ScanFn, argv: Sequence[str] | None = None) -> i
 
     print(json.dumps({k: v for k, v in payload.items() if k != "findings"}, indent=2))
 
+    if not report.scan_complete:
+        print("\nFAIL: incomplete scan; baseline acceptance cannot make it clean.",
+              file=sys.stderr)
+        return EXIT_DRIFT
     if baseline is None:
         print(f"\nFAIL: no baseline at {baseline_path(detector)} — fail-closed.",
               file=sys.stderr)

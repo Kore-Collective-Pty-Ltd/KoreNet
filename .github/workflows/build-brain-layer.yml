@@ -88,6 +88,19 @@ jobs:
           test -f "${CTX}/package.json" || { echo "Missing ${CTX}/package.json"; exit 1; }
           echo "context=${CTX}" >> "$GITHUB_ENV"
 
+      - name: Set up Node for Genesis transport tests
+        if: matrix.server == 'genesis'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Test Genesis HTTP response lifecycle
+        if: matrix.server == 'genesis'
+        working-directory: Tools/mcp-genesis-server
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run test:transport
+
       # Shared self-hosted runners reuse one HOME/~/.azure. Concurrent matrix jobs each
       # calling `az login` would overwrite the same credential cache, causing later
       # `az acr build` steps to fail with "Could not retrieve credential from local

@@ -1217,6 +1217,30 @@
           "kind": "ALERT"
         },
         {
+          "id": "KRPT.UETR.MISSING",
+          "kind": "ALERT",
+          "notes": "Assert a missing supplied UETR using UetrValidator.Empty. Requires an authenticated tenant-bound source observation. Does not generate identifiers or change financial state.",
+          "handler": "KoreReconcile.Core.Validation.KrptUetrMissingHandler",
+          "eventSource": "POST /api/krpt/uetr/missing",
+          "inputContract": "KrptUetrObservation",
+          "outputContract": "KrptDispatchResult",
+          "requiredEvidence": ["source observation", "tenant", "entity", "UTC observation timestamp", "evidence reference"],
+          "productionStatus": "SOURCE_IMPLEMENTED_NOT_DEPLOYED",
+          "externalVerificationRequirement": "Source authenticity remains UNVERIFIED; no bank or settlement verification is asserted."
+        },
+        {
+          "id": "KRPT.UETR.INVALID",
+          "kind": "ALERT",
+          "notes": "Assert a present but malformed supplied UETR using the existing UetrValidator format contract. Blank values belong to MISSING; valid unequal identifiers belong to UNMATCHED.",
+          "handler": "KoreReconcile.Core.Validation.KrptUetrInvalidHandler",
+          "eventSource": "POST /api/krpt/uetr/invalid",
+          "inputContract": "KrptUetrObservation",
+          "outputContract": "KrptDispatchResult",
+          "requiredEvidence": ["source observation", "tenant", "entity", "UTC observation timestamp", "evidence reference"],
+          "productionStatus": "SOURCE_IMPLEMENTED_NOT_DEPLOYED",
+          "externalVerificationRequirement": "Source authenticity remains UNVERIFIED; no bank or settlement verification is asserted."
+        },
+        {
           "id": "KRPT.UETR.STATUS_UPDATED"
         },
         {

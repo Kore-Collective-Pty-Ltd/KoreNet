@@ -20,6 +20,7 @@ Scope boundary (important):
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import re
 from dataclasses import dataclass, field
@@ -39,6 +40,7 @@ __all__ = [
     "build_canonical_block07",
     "compute_commitment",
     "verify_block07",
+    "verify_sealed_block07",
     "COMMITMENT_DOMAIN",
     "CANONICAL_PROTOCOL_VERSION",
     "SOVEREIGN_ANCHOR_BLOCK",
@@ -60,6 +62,7 @@ DEAD_ADDRESS_CANONICAL = "0x000000000000000000000000000000000000dead"
 
 _HEX32 = re.compile(r"^0x[0-9a-f]{64}$")
 _HEX_ADDR = re.compile(r"^0x[0-9a-f]{40}$")
+_COMMITMENT_HEX = re.compile(r"[0-9a-fA-F]{64}")
 
 
 class CanonicalizationError(ValueError):
@@ -134,9 +137,10 @@ def _canonicalize(value: Any, path: str = "$") -> Any:
     if isinstance(value, Decimal):
         if not value.is_finite():
             raise CanonicalizationError(f"non-finite Decimal at {path}")
-        # Exponent-free, sign-normalised text form so that 1.50 and 1.5 differ
-        # only if the source truly differs in scale.
-        return format(value.normalize(), "f")
+        if value.is_zero():
+            return "0"
+        text = format(value, "f")
+        return text.rstrip("0").rstrip(".") if "." in text else text
     if isinstance(value, str):
         return value
     if isinstance(value, (bytes, bytearray)):
@@ -186,14 +190,24 @@ def attestation_digest(attestation: Mapping[str, Any]) -> str:
     reproduces those bytes, so the digest can be recomputed by any party holding
     only the on-chain transaction input.
     """
-    return canonical_digest(attestation)
+    body = json.dumps(
+        _canonicalize(attestation),
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=True,
+        allow_nan=False,
+    ).encode("utf-8")
+    return hashlib.sha256(body).hexdigest()
 
 
 def calldata_to_attestation_digest(calldata: str) -> str:
     """Digest the attestation recovered from raw on-chain calldata."""
     raw = calldata[2:] if calldata.startswith("0x") else calldata
-    decoded = json.loads(bytes.fromhex(raw).decode("utf-8"))
-    return attestation_digest(decoded)
+    body = bytes.fromhex(raw)
+    decoded = json.loads(body.decode("utf-8"))
+    if not isinstance(decoded, dict):
+        raise CanonicalizationError("attestation calldata must contain a JSON object")
+    return hashlib.sha256(body).hexdigest()
 
 
 # ── Canonical model ──────────────────────────────────────────────────────────
@@ -325,11 +339,32 @@ def verify_block07(
         )
         if not leg
     ]
+    invalid = []
+    chain_id = evidence.get("chain_id")
+    if type(chain_id) is not int or chain_id <= 0:
+        invalid.append("chain_id")
+    if _norm_addr(evidence.get("deployer_address")) is None:
+        invalid.append("deployer_address")
+    for name, leg in (
+        ("sarb_attestation", sarb),
+        ("investec_attestation", investec),
+        ("m1_burn", burn),
+    ):
+        for field_name in ("tx_hash", "block_hash"):
+            if _norm_hash(leg.get(field_name)) is None:
+                invalid.append(f"{name}.{field_name}")
+        block_number = leg.get("block_number")
+        if type(block_number) is not int or block_number < 0:
+            invalid.append(f"{name}.block_number")
+    if _norm_addr(burn.get("m1_contract")) is None:
+        invalid.append("m1_burn.m1_contract")
     add(
         "B07-01",
         "Is Block 07 structurally valid?",
-        CheckStatus.FAIL if missing else CheckStatus.PASS,
-        f"missing legs: {', '.join(missing)}" if missing else "all three legs present",
+        CheckStatus.FAIL if missing or invalid else CheckStatus.PASS,
+        f"missing legs: {', '.join(missing)}; invalid fields: {', '.join(invalid)}"
+        if missing or invalid
+        else "all three legs and chain identifiers structurally valid",
     )
 
     # 2. Protocol version
@@ -362,13 +397,20 @@ def verify_block07(
             CheckStatus.UNRESOLVED,
             "no expected_commitment supplied",
         )
+    elif not isinstance(expected_commitment, str) or not _COMMITMENT_HEX.fullmatch(expected_commitment):
+        add(
+            "B07-04",
+            "Does its commitment match the recorded one?",
+            CheckStatus.FAIL,
+            "expected commitment must be a 64-character hexadecimal digest",
+        )
     else:
         match = commitment == expected_commitment.lower()
         add(
             "B07-04",
             "Does its commitment match the recorded one?",
             CheckStatus.PASS if match else CheckStatus.FAIL,
-            f"computed={commitment} expected={expected_commitment}",
+            "commitment matches" if match else "commitment does not match",
         )
 
     # 5. Attestation calldata binds to the anchored transaction
@@ -390,15 +432,16 @@ def verify_block07(
         else:
             try:
                 recovered = calldata_to_attestation_digest(calldata)
-            except Exception as exc:  # malformed calldata is a failure, not unknown
+                expected_digest = attestation_digest(payload)
+            except (ValueError, TypeError, UnicodeError):
                 add(
                     cid,
                     f"Does the {name} attestation match its on-chain calldata?",
                     CheckStatus.FAIL,
-                    f"calldata undecodable: {exc}",
+                    "calldata or attestation cannot be encoded or decoded without ambiguity",
                 )
             else:
-                same = recovered == attestation_digest(payload)
+                same = recovered == expected_digest
                 add(
                     cid,
                     f"Does the {name} attestation match its on-chain calldata?",
@@ -456,13 +499,35 @@ def verify_block07(
             CheckStatus.UNRESOLVED,
             "no commitment registry supplied",
         )
+    elif (
+        not isinstance(known_commitments, Sequence)
+        or isinstance(known_commitments, (str, bytes, bytearray))
+        or any(
+            not isinstance(entry, str) or not _COMMITMENT_HEX.fullmatch(entry)
+            for entry in known_commitments
+        )
+    ):
+        add(
+            "B07-13",
+            "Is there another conflicting Block 07?",
+            CheckStatus.FAIL,
+            "registry must be a sequence of 64-character hexadecimal commitments",
+        )
+    elif not known_commitments:
+        add(
+            "B07-13",
+            "Is there another conflicting Block 07?",
+            CheckStatus.UNRESOLVED,
+            "empty registry supplies no evidence of canonical membership or uniqueness",
+        )
     else:
-        others = [c for c in known_commitments if c and c.lower() != commitment]
+        others = {entry.lower() for entry in known_commitments if entry.lower() != commitment}
         add(
             "B07-13",
             "Is there another conflicting Block 07?",
             CheckStatus.FAIL if others else CheckStatus.PASS,
-            f"conflicting commitments: {others}" if others else "no conflicting commitment",
+            "conflicting commitments supplied" if others
+            else "supplied commitments match; registry authority and completeness not established",
         )
 
     # 10. Signature / signer trust are the sealing layer's responsibility. This
@@ -492,6 +557,106 @@ def verify_block07(
     )
 
 
+def verify_sealed_block07(
+    envelope: Mapping[str, Any],
+    *,
+    verification_key: Optional[bytes] = None,
+    expected_commitment: Optional[str] = None,
+    known_commitments: Optional[Sequence[str]] = None,
+) -> Block07VerificationResult:
+    """Verify a persisted seal_phase envelope without granting canonical authority."""
+    from korenet_infrastructure.sovereign._evidence import (
+        canonical_json as seal_json,
+    )
+
+    payload = envelope.get("evidence") if isinstance(envelope, Mapping) else None
+    if not isinstance(payload, dict):
+        return Block07VerificationResult(
+            canonical=False,
+            commitment=None,
+            protocol_version=None,
+            checks=[Block07Check(
+                "B07-15", "Is the persisted evidence envelope valid?",
+                CheckStatus.FAIL, "evidence must be a JSON object",
+            )],
+        )
+
+    try:
+        canonical_bytes(payload)
+        payload_bytes = seal_json(payload).encode("utf-8")
+    except (ValueError, TypeError, UnicodeError):
+        return Block07VerificationResult(
+            canonical=False,
+            commitment=None,
+            protocol_version=None,
+            checks=[Block07Check(
+                "B07-15", "Is the persisted evidence envelope valid?",
+                CheckStatus.FAIL, "evidence cannot be canonically serialized",
+            )],
+        )
+
+    result = verify_block07(
+        payload,
+        expected_commitment=expected_commitment,
+        known_commitments=known_commitments,
+    )
+    computed_hash = hashlib.sha256(payload_bytes).hexdigest()
+    recorded_hash = envelope.get("canonical_sha256")
+    hash_matches = (
+        isinstance(recorded_hash, str)
+        and re.fullmatch(r"[0-9a-f]{64}", recorded_hash) is not None
+        and hmac.compare_digest(computed_hash, recorded_hash)
+    )
+    result.checks.append(Block07Check(
+        "B07-15", "Does the full persisted payload match its sealed hash?",
+        CheckStatus.PASS if hash_matches else CheckStatus.FAIL,
+        "full payload hash matches" if hash_matches else "full payload hash missing or mismatched",
+    ))
+
+    signature = envelope.get("lick_signature_hex")
+    signature_status = CheckStatus.FAIL
+    if not isinstance(signature, str) or re.fullmatch(r"[0-9a-f]{64}", signature) is None:
+        detail = "LICK signature missing or malformed"
+    elif not hash_matches:
+        detail = "payload integrity failed; signature cannot establish integrity"
+    elif verification_key is None:
+        signature_status = CheckStatus.UNRESOLVED
+        detail = "no verification key supplied"
+    elif not isinstance(verification_key, bytes) or not verification_key:
+        detail = "verification key must be nonempty bytes"
+    else:
+        signed_bytes = seal_json({
+            "canonical_sha256": recorded_hash, "payload": payload,
+        }).encode("utf-8")
+        expected_signature = hmac.new(verification_key, signed_bytes, hashlib.sha256).hexdigest()
+        signature_status = (
+            CheckStatus.PASS if hmac.compare_digest(expected_signature, signature)
+            else CheckStatus.FAIL
+        )
+        detail = (
+            "HMAC matches supplied key; signer authority not established"
+            if signature_status is CheckStatus.PASS else "HMAC verification failed"
+        )
+    result.checks.append(Block07Check(
+        "B07-16", "Does the persisted LICK HMAC verify?", signature_status, detail,
+    ))
+    result.checks = [check for check in result.checks if check.id != "B07-14"]
+    result.checks.append(Block07Check(
+        "B07-14", "Is the seal signature valid and the signer trusted?",
+        CheckStatus.FAIL if signature_status is CheckStatus.FAIL else CheckStatus.UNRESOLVED,
+        "signer authority, key provenance and certificate trust require independent evidence",
+    ))
+    recorded_commitment = payload.get("canonical_commitment")
+    result.checks.append(Block07Check(
+        "B07-17", "Does the sealed candidate commitment match reconstruction?",
+        CheckStatus.PASS if recorded_commitment == result.commitment and result.commitment is not None
+        else CheckStatus.FAIL,
+        "candidate comparison does not establish authoritative registry membership",
+    ))
+    result.canonical = False
+    return result
+
+
 def _check_monetary_consistency(burn: Mapping[str, Any]):
     question = "Is the monetary state internally consistent?"
     if not burn:
@@ -512,17 +677,24 @@ def _check_monetary_consistency(burn: Mapping[str, Any]):
             "burn recorded without token_decimals/burn_base_units; the burned "
             "quantity is not interpretable",
         )
-    try:
-        decimals_i = int(decimals)
+    if type(decimals) is not int:
+        return question, CheckStatus.FAIL, "non-integer decimals or base units"
+    decimals_i = decimals
+    if type(base_units) is int:
+        base_i = base_units
+    elif isinstance(base_units, str) and re.fullmatch(r"[0-9]+", base_units):
         base_i = int(base_units)
-    except (TypeError, ValueError):
+    else:
         return question, CheckStatus.FAIL, "non-integer decimals or base units"
     if decimals_i < 0 or decimals_i > 36:
         return question, CheckStatus.FAIL, f"implausible token decimals: {decimals_i}"
     if base_i <= 0:
         return question, CheckStatus.FAIL, f"non-positive burn: {base_i}"
+    if base_i >= 2**256:
+        return question, CheckStatus.FAIL, "burn exceeds uint256"
 
-    tokens = Decimal(base_i).scaleb(-decimals_i)
+    digits = Decimal(base_i).as_tuple().digits
+    tokens = Decimal((0, digits, -decimals_i))
     return (
         question,
         CheckStatus.PASS,

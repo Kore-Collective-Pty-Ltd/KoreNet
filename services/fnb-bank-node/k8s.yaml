@@ -1,0 +1,218 @@
+# KoreNet FNB bank-facing node.
+#
+# OPERATED BY KORENET. This terminates the FNB side of the channel; it is not
+# software hosted by First National Bank. See services/fnb-bank-node/app.py.
+#
+# DEPLOYMENT TARGET: aks-korenet-banks-southafricanorth, namespace korenet.
+# Starts CREDENTIAL_PENDING: with no FNB-issued callback secret it serves
+# /health and /readiness and REFUSES every inbound callback with 503, rather
+# than accepting unauthenticated "bank events" into the shadow ledger.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: fnb-bank-node
+  namespace: korenet
+  labels:
+    app: fnb-bank-node
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fnb-bank-node-config
+  namespace: korenet
+  labels:
+    app: fnb-bank-node
+data:
+  # NON-SECRET only. The callback secret, client secret and certificate are
+  # Key Vault material and must never appear here.
+  FNB_ENVIRONMENT: "production"
+  KORENET_REGION: "southafricanorth"
+  FNB_API_VERSION: "v1"
+  FNB_TLS_MODE: "tls1.2+"
+  FNB_MTLS_MODE: "optional"
+  FNB_CALLBACK_PATH: "/api/v1/fnb/bank-node/callback"
+  FNB_AGENT_NODE_URL: "http://fnb-agent-node.korenet.svc.cluster.local:8080"
+  FNB_TIMEOUT_S: "30"
+  FNB_RETRY_MAX_ATTEMPTS: "5"
+  FNB_CB_FAILURE_THRESHOLD: "5"
+  FNB_BANK_NODE_ENABLED: "true"
+  FNB_PRODUCTION_ENABLED: "false"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fnb-bank-node
+  namespace: korenet
+  labels:
+    app: fnb-bank-node
+    version: "1.0.0"
+    layer: "integrations"
+    bank: "fnb"
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: fnb-bank-node
+  template:
+    metadata:
+      labels:
+        app: fnb-bank-node
+        version: "1.0.0"
+        bank: "fnb"
+    spec:
+      serviceAccountName: fnb-bank-node
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: fnb-bank-node
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      containers:
+        - name: fnb-bank-node
+          image: korenetsacr.azurecr.io/fnb-bank-node@sha256:4bcb0c44ee05a036137ec7eb314eccb76fc88df0bd88be6e5608c6956742c47d
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: fnb-bank-node-config
+          env:
+            - name: TMPDIR
+              value: /tmp
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            # All optional — the node starts dormant and names the gap.
+            - name: FNB_API_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-bank-node-secrets
+                  key: apiBaseUrl
+                  optional: true
+            - name: FNB_INBOUND_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-bank-node-secrets
+                  key: inboundHost
+                  optional: true
+            - name: FNB_CALLBACK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-bank-node-secrets
+                  key: callbackSecret
+                  optional: true
+            - name: FNB_CREDENTIAL_REFERENCE
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-bank-node-secrets
+                  key: credentialReference
+                  optional: true
+            - name: FNB_CERTIFICATE_REFERENCE
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-bank-node-secrets
+                  key: certificateReference
+                  optional: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "384Mi"
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            failureThreshold: 12
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fnb-bank-node
+  namespace: korenet
+  labels:
+    app: fnb-bank-node
+spec:
+  type: ClusterIP
+  selector:
+    app: fnb-bank-node
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: fnb-bank-node
+  namespace: korenet
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: fnb-bank-node
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: fnb-bank-node-ingress
+  namespace: korenet
+  labels:
+    app: fnb-bank-node
+spec:
+  # The inbound terminator is reachable from the ingress controller only. Without
+  # this, any pod in the namespace could POST a "bank event" at the callback
+  # endpoint; HMAC verification is the authentication, this is the second layer.
+  podSelector:
+    matchLabels:
+      app: fnb-bank-node
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8080

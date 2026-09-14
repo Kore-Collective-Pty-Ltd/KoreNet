@@ -109,6 +109,9 @@ import {
   FNB_FOURONE7_R10M_RUNBOOK_ID,
   type FnbFourOne7R10mResult,
 } from './fnbFourOne7R10mRunbook';
+import { executeFnbR1Eft, FNB_R1_EFT_RUNBOOK_ID, type FnbR1EftResult } from './fnbR1EftRunbook';
+import { executeThoriumEft, FNB_THORIUM_EFT_RUNBOOK_ID, type FnbThoriumEftResult } from './fnbThoriumEftRunbook';
+import { createExecutorPersistence, type ExecutorPersistence } from './executorPersistence';
 import {
   executeFnbKoreCollectiveR25m,
   FNB_KORE_COLLECTIVE_R25M_RUNBOOK_ID,
@@ -2173,6 +2176,38 @@ type RunbookRegistration = {
   implementationStatus?: 'READY' | 'PENDING';
 };
 
+let sharedExecutorPersistence: ExecutorPersistence | undefined;
+
+function executorPersistence(): ExecutorPersistence {
+  sharedExecutorPersistence ??= createExecutorPersistence(process.env, () => {
+    const correlationId = uuidv4();
+    log(correlationId, 'CRITICAL', 'Executor PostgreSQL pool connection failed');
+    void publishAuditEvent(correlationId, 'CRITICAL', 'korenet-infrastructure-errors', {
+      event: 'EXECUTOR_PERSISTENCE_CONNECTION_FAILED',
+      message: 'PostgreSQL pool connection failed; no local persistence fallback is allowed.',
+    }).catch(() => log(correlationId, 'CRITICAL', 'Failed to publish persistence connection error'));
+  });
+  return sharedExecutorPersistence;
+}
+
+// The bundled schema is checksum-bound and advisory-locked, so concurrent replicas
+// converge on one application and a changed schema demands a new migration id.
+let executorSchemaApplied: Promise<unknown> | undefined;
+
+function ensureExecutorSchema(): Promise<unknown> {
+  executorSchemaApplied ??= (async () => {
+    const schema = await fs.promises.readFile(
+      path.join(REPO_ROOT, 'runtime', 'executor-persistence.sql'), 'utf8');
+    const outcome = await executorPersistence().migrate(schema);
+    log(uuidv4(), 'HIGH', 'Executor persistence schema verified', outcome as Record<string, unknown>);
+    return outcome;
+  })().catch(error => {
+    executorSchemaApplied = undefined;
+    throw error;
+  });
+  return executorSchemaApplied;
+}
+
 type RunbookExecutionResult =
   | InstitutionalWalletAccessResult
   | VectorZuluProposalRunbookResult
@@ -2187,6 +2222,8 @@ type RunbookExecutionResult =
   | UniversalSovereignCascadeResult
   | BofAPrologisH2HResult
   | FnbFourOne7R10mResult
+  | FnbR1EftResult
+  | FnbThoriumEftResult
   | FnbKoreCollectiveR25mResult
   | MlgIoltaWfAchResult
   | {
@@ -2292,6 +2329,14 @@ function isFnbFourOne7R10mResult(
   result: RunbookExecutionResult
 ): result is FnbFourOne7R10mResult {
   return result.runbookId === FNB_FOURONE7_R10M_RUNBOOK_ID && 'bankInstructionSent' in result;
+}
+
+function isFnbR1EftResult(result: RunbookExecutionResult): result is FnbR1EftResult {
+  return result.runbookId === FNB_R1_EFT_RUNBOOK_ID && 'payloadSha256' in result;
+}
+
+function isFnbThoriumEftResult(result: RunbookExecutionResult): result is FnbThoriumEftResult {
+  return result.runbookId === FNB_THORIUM_EFT_RUNBOOK_ID && 'payloadSha256' in result;
 }
 
 function isFnbKoreCollectiveR25mResult(
@@ -2531,6 +2576,50 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'On-us ACH: both accounts are at Wells Fargo. This DOES submit a bank instruction, via api/wells-fargo-ach/vault-to-account, which escrows the amount before calling Wells Fargo and releases the escrow if the bank rejects. settlementSpeed is pinned to STANDARD because that is what the runbook approves; at USD 777,777.77 the amount is under the NACHA same-day cap of USD 1,000,000, so SAME_DAY is eligible but not selected, and the API model default of SAME_DAY is refused. Beneficiary ACH routing is 125008547 (Wells Fargo Direct Deposit and Electronic Payments); 121000248 is its domestic wire routing and is refused on this rail. Every identifier returned is bank-issued; locally-generated WF-PAY-/WF-TRC-/ACH- patterns are rejected, and a success response missing paymentId, traceNumber, escrowId, status or operationKoreId fails closed. A non-2xx is UNKNOWN and is never auto-retried. Submission is not finality: ACH returns can arrive for five business days. Signed approval, exact confirmation, PNR Armed, and kill-switch-clear gates remain mandatory.',
+  },
+  {
+    runbookId: FNB_R1_EFT_RUNBOOK_ID,
+    title: 'FNB EFT to BW Maiden ZAR 1.00 Trial',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_R1_EFT', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'in-process-fnb-r1-eft',
+    requiredParams: ['amount', 'currency', 'environment', 'tenantId', 'causationId',
+      'bindingSha256', 'reference', 'idempotencyId', 'creationDateTime', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-fnb-bw-maiden-zar1-eft-trial-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Fixed ZAR 1.00, BW Maiden suffix 6273. QA or LIVE must match the reviewed hash-bound account/date/evidence binding; the same endpoint may have real financial effects. Requires explicitly configured credentials and shared executor PostgreSQL persistence. Dry-run defaults to no bank network activity. Every submitted result is UNKNOWN pending bank inquiry; no automatic retry or credit/completion claim. Existing signed approval and PNR gates apply.',
+  },
+  {
+    runbookId: FNB_THORIUM_EFT_RUNBOOK_ID,
+    title: 'Thorium QA Account EFT to Supplied Destination',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_THORIUM_EFT', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'in-process-fnb-thorium-eft',
+    requiredParams: ['tenantId', 'destination', 'amount', 'currency', 'sourceAccountSha256',
+      'executionDate', 'creationDateTime', 'reference', 'idempotencyId', 'causationId', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-FNB-THORIUM-EFT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Variable destination and exact decimal-string ZAR amount, source fixed to THORIUM QA via FNB_QA_ACCOUNT_ID with a signed account hash. Uses QA credentials for real-money instructions. Shared approvals, PNR, durable uniqueness and audit remain required. No bank call unless execute=true and FNB_THORIUM_ALLOW_SEND=true. Bank outcome remains UNKNOWN pending inquiry; no automatic retry.',
   },
   {
     runbookId: FNB_FOURONE7_R10M_RUNBOOK_ID,
@@ -5995,6 +6084,14 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
     };
   }
 
+  if (isFnbR1EftResult(result)) {
+    return { ...result };
+  }
+
+  if (isFnbThoriumEftResult(result)) {
+    return { ...result };
+  }
+
   if (isFnbFourOne7R10mResult(result)) {
     return {
       status: result.status,
@@ -7811,6 +7908,10 @@ function createMcpServer(): McpServer {
   },
   async ({ runbookId, parameters, confirmationPhrase, correlationId, severity, approvalEnvelope }: { runbookId: string; parameters: Record<string, unknown>; confirmationPhrase: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; approvalEnvelope: ApprovalEnvelope }) => {
     const corrId = correlationId ?? approvalEnvelope.correlationId;
+    let executionStore: ExecutorPersistence | undefined;
+    let executionTenant = '';
+    let executionClaimed = false;
+    let executionRecorded = false;
 
     try {
 
@@ -8080,6 +8181,25 @@ function createMcpServer(): McpServer {
       severity,
       status: 'PENDING',
     });
+
+    try {
+      executionTenant = z.string().uuid().parse(process.env['EXECUTOR_TENANT_ID']);
+      if (parameters['tenantId'] !== undefined && parameters['tenantId'] !== executionTenant) {
+        throw new Error('Executor tenant mismatch');
+      }
+      executionStore = executorPersistence();
+      await executionStore.assertReady();
+      const claimed = await executionStore.claim({
+        tenantId: executionTenant, correlationId: corrId, runbookId,
+        idempotencyKey: corrId, parametersSha256: approvalEnvelope.parametersSha256,
+        authorityId: approvalDecision.authorityId ?? approvalEnvelope.authorityId,
+        acceptanceReceipt: approvalDecision.acceptanceReceipt,
+      });
+      if (!claimed) throw new Error('Executor correlation already claimed');
+      executionClaimed = true;
+    } catch {
+      throw new Error('Executor database pre-dispatch persistence failed or invocation already exists; no dispatcher was called.');
+    }
 
     let result: RunbookExecutionResult;
     if (runbookId === GENESIS_RECONCILE_BANK_RUNBOOK_ID) {
@@ -10796,6 +10916,42 @@ function createMcpServer(): McpServer {
         parameters,
         correlationId: corrId,
       });
+    } else if (runbookId === FNB_THORIUM_EFT_RUNBOOK_ID) {
+      try {
+        result = await executeThoriumEft({ parameters, correlationId: corrId, persistence: executionStore });
+      } catch {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-payment-errors', {
+          event: 'FNB_THORIUM_EXECUTION_FAILED', runbookId,
+          causationId: parameters['causationId'], tenantId: parameters['tenantId'],
+          message: 'Thorium EFT failed. Inspect protected evidence before retrying; submission may have occurred.',
+        });
+        throw new Error('Thorium EFT failed. Inspect protected evidence before retrying; submission may have occurred.');
+      }
+      if (result.executionStatus === 'UNKNOWN') {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-payment-errors', {
+          event: 'FNB_THORIUM_OUTCOME_UNKNOWN', runbookId, result,
+          causationId: parameters['causationId'], tenantId: parameters['tenantId'],
+        });
+        throw new Error(`Thorium EFT outcome UNKNOWN; bank inquiry required, no retry. Evidence ID: ${result.evidenceId}`);
+      }
+    } else if (runbookId === FNB_R1_EFT_RUNBOOK_ID) {
+      try {
+        result = await executeFnbR1Eft({ parameters, correlationId: corrId, persistence: executionStore });
+      } catch {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-payment-errors', {
+          event: 'FNB_R1_EXECUTION_FAILED', runbookId,
+          causationId: parameters['causationId'], tenantId: parameters['tenantId'],
+          message: 'R1 failed. Inspect protected evidence storage before any retry; submission may have occurred.',
+        });
+        throw new Error('R1 failed. Inspect protected evidence storage before retrying; submission may have occurred.');
+      }
+      if (result.executionStatus === 'UNKNOWN') {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-payment-errors', {
+          event: 'FNB_R1_OUTCOME_UNKNOWN', runbookId, result,
+          causationId: parameters['causationId'], tenantId: parameters['tenantId'],
+        });
+        throw new Error(`R1 outcome UNKNOWN; bank inquiry required, no retry. Evidence ID: ${result.evidenceId}`);
+      }
     } else if (runbookId === FNB_FOURONE7_R10M_RUNBOOK_ID) {
       result = await executeFnbFourOne7R10m({
         parameters,
@@ -11068,6 +11224,14 @@ function createMcpServer(): McpServer {
       const completionAuditTopic = CAPACITY_BOOTSTRAP_RUNBOOK_IDS.has(runbookId)
         ? 'quest-decision-log'
         : 'korenet-infrastructure-errors';
+      try {
+        await executionStore.finish(executionTenant, corrId, resultStatus, {
+          result, approvalAcceptanceReceipt: approvalDecision.acceptanceReceipt, cascadeCompletionReceipt,
+        });
+        executionRecorded = true;
+      } catch {
+        throw new Error('Executor outcome persistence failed after dispatch; do not retry execution.');
+      }
       await publishAuditEvent(corrId, severity, completionAuditTopic, {
         event: resultStatus === 'ACCEPTED'
           ? 'RUNBOOK_EXECUTION_ACCEPTED'
@@ -11094,6 +11258,20 @@ function createMcpServer(): McpServer {
         ],
       };
     } catch (err: unknown) {
+      if (executionStore && executionClaimed && !executionRecorded) {
+        try {
+          await executionStore.finish(executionTenant, corrId, 'UNKNOWN', {
+            errorCode: 'EXECUTION_INTERRUPTED_OR_OUTCOME_UNVERIFIED',
+            runbookId, correlationId: corrId, retryAllowed: false,
+          });
+        } catch {
+          log(corrId, 'CRITICAL', 'Executor database could not persist UNKNOWN outcome; retain original claim and do not retry');
+          await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+            event: 'EXECUTOR_OUTCOME_PERSISTENCE_FAILED', runbookId,
+            tenantId: executionTenant, retryAllowed: false,
+          }).catch(() => log(corrId, 'CRITICAL', 'Failed to publish outcome persistence failure'));
+        }
+      }
       const failureMessage = errorMessage(err);
       const failureChain = serializeRunbookErrorChain(err);
       log(corrId, 'CRITICAL', `Runbook execution FAILED: ${runbookId}`, {
@@ -11219,6 +11397,15 @@ function ensureStreamableMcpAcceptHeader(req: Request): void {
 const app = express();
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
+app.use('/thorium', express.static(path.join(REPO_ROOT, 'public', 'thorium'), {
+  setHeaders: res => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'");
+    res.setHeader('Referrer-Policy', 'no-referrer');
+  },
+}));
+
 app.get(['/health', '/healthz'], (_req, res) => {
   res.status(200).json({ status: 'ok', service: 'runbook-executor', timestamp: new Date().toISOString() });
 });
@@ -11234,6 +11421,19 @@ app.get('/readyz', async (_req, res) => {
       error: errorMessage(error),
     });
     return res.status(503).json({ status: 'not ready', reason: 'approval replay store unavailable' });
+  }
+  try {
+    z.string().uuid().parse(process.env['EXECUTOR_TENANT_ID']);
+    await ensureExecutorSchema();
+    await executorPersistence().assertReady();
+  } catch {
+    const correlationId = uuidv4();
+    log(correlationId, 'HIGH', 'Executor PostgreSQL readiness check failed');
+    await publishAuditEvent(correlationId, 'HIGH', 'korenet-infrastructure-errors', {
+      event: 'EXECUTOR_PERSISTENCE_NOT_READY',
+      message: 'Executor database configuration, connection or schema is unavailable.',
+    }).catch(() => log(correlationId, 'CRITICAL', 'Failed to publish executor persistence readiness failure'));
+    return res.status(503).json({ status: 'not ready', reason: 'executor database unavailable', correlationId });
   }
   return res.status(200).json({ status: 'ready', service: 'runbook-executor' });
 });

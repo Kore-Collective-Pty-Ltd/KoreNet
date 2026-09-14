@@ -67,19 +67,14 @@ GENERIC_IDENTITIES = {
 def _ci_corpus(root: Path, report: DriftReport) -> str:
     """Everything CI could plausibly reference a component from, concatenated."""
     chunks: list[str] = []
-    workflow_dirs = [root / ".github" / "workflows", root / ".azuredevops"]
-    for wd in workflow_dirs:
-        if not wd.is_dir():
+    for path in iter_files(root, report=report, suffixes=(".yml", ".yaml", ".json")):
+        rel = relpath(path, root)
+        if is_self_excluded(rel):
             continue
-        for path in iter_files(wd, suffixes=(".yml", ".yaml", ".json")):
-            rel = relpath(path, root)
-            text = read_text(path, report, rel)
-            if text is not None:
-                chunks.append(text)
-    for path in iter_files(root, suffixes=(".yml", ".yaml")):
         name = path.name.lower()
-        if "pipeline" in name or name.startswith("azure-pipelines"):
-            rel = relpath(path, root)
+        if rel.startswith((".github/workflows/", ".azuredevops/")) or (
+            path.suffix.lower() in {".yaml", ".yml"} and "pipeline" in name
+        ):
             text = read_text(path, report, rel)
             if text is not None:
                 chunks.append(text)
@@ -90,7 +85,7 @@ def _identities(root: Path, report: DriftReport) -> list[tuple[str, str, str]]:
     """``(identity, kind, relative directory)`` for every declaration found."""
     out: list[tuple[str, str, str]] = []
 
-    for path in iter_files(root, names=("Chart.yaml", "package.json"), suffixes=(".csproj",)):
+    for path in iter_files(root, report=report, names=("Chart.yaml", "package.json"), suffixes=(".csproj",)):
         rel = relpath(path, root)
         if is_self_excluded(rel):
             continue
@@ -124,7 +119,7 @@ def _identities(root: Path, report: DriftReport) -> list[tuple[str, str, str]]:
 def _workload_owners(root: Path, report: DriftReport) -> dict[str, set[str]]:
     """Workload name -> set of owning manifest roots."""
     owners: dict[str, set[str]] = defaultdict(set)
-    for path in iter_files(root, suffixes=(".yaml", ".yml")):
+    for path in iter_files(root, report=report, suffixes=(".yaml", ".yml")):
         rel = relpath(path, root)
         if is_self_excluded(rel):
             continue
@@ -190,14 +185,18 @@ def scan(root: Path) -> DriftReport:
     corpus = _ci_corpus(root, report)
     dockerised = {
         Path(relpath(p, root)).parent.as_posix()
-        for p in iter_files(root, names=("Dockerfile",))
+        for p in iter_files(root, report=report, names=("Dockerfile",))
         if not is_self_excluded(relpath(p, root))
+        and read_text(p, report, relpath(p, root)) is not None
     }
     for identity, places in sorted(by_identity.items()):
         for directory in sorted({d for d, _ in places}):
             if directory not in dockerised:
                 continue
-            if identity in corpus or directory.lower() in corpus:
+            if any(
+                re.search(r"(?<![a-z0-9_.-])" + re.escape(reference) + r"(?![a-z0-9_-])", corpus)
+                for reference in (identity, directory.lower())
+            ):
                 continue
             report.add(
                 "COMPONENT_LOST_CI_REFERENCE", directory, identity,

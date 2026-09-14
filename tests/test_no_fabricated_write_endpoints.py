@@ -48,9 +48,16 @@ FAIL_CLOSED_ROUTES = {
         "/api/v1/crypto/trade",
     ],
     "services/verification-portal/app.py": [
+        "/api/ai/persona/<persona>",
+        "/api/action/<action>",
+        "/api/orchestrate/transaction",
+        "/api/orchestrate/validate",
         "/api/transfer/crypto",
         "/api/transfer/payment",
         "/api/verify/blockchain",
+        "/api/verify/certificate",
+        "/api/trace/deep-root",
+        "/api/trace/hummingbird",
         "/api/trace/sniff",
         "/api/trace/downstream",
         "/api/transaction/clone",
@@ -60,6 +67,7 @@ FAIL_CLOSED_ROUTES = {
         "/api/v1/ops/trace",
         "/api/v1/ops/transaction",
         "/api/v1/ops/settle",
+        "/api/v1/ops/escrow",
         "/api/v1/ops/deploy",
         "/api/v1/ops/reconcile",
     ],
@@ -238,3 +246,60 @@ def test_guard_returns_a_refusal_not_a_success():
 
     with pytest.raises(ValueError):
         guard.unimplemented_write("", "KoreRouter")
+
+
+@pytest.mark.parametrize("orchestrator_enabled", [False, True])
+@pytest.mark.parametrize(
+    "portal,route",
+    [
+        (portal, route)
+        for portal, routes in FAIL_CLOSED_ROUTES.items()
+        if portal != "services/superadmin-dashboard/app.py"
+        for route in routes
+    ],
+)
+def test_portal_refusal_handlers_execute_without_backends(
+    audit, portal, route, orchestrator_enabled
+):
+    """Execute only the handler AST, never portal startup or network integrations."""
+    tree, _ = _parse(REPO_ROOT / portal)
+    handlers = [
+        node for node, path in _write_handlers(tree, audit) if path == route
+    ]
+    assert len(handlers) == 1, f"expected exactly one handler for {portal}:{route}"
+    handler = handlers[0]
+    handler.decorator_list = []
+    guard = _load_module(GUARD_MODULE, "_g_p0_016_handler_guard")
+    namespace = {
+        "__builtins__": {},
+        "jsonify": lambda payload: payload,
+        "unimplemented_write": guard.unimplemented_write,
+        "ORCHESTRATOR_ENABLED": orchestrator_enabled,
+    }
+    isolated = ast.Module(body=[handler], type_ignores=[])
+    exec(compile(isolated, str(REPO_ROOT / portal), "exec"), namespace)
+    arguments = (
+        ["settlement-expert", "compliance-officer", "blockchain-analyst",
+         "risk-manager", "operations-lead", "fraud-detective", "unknown"]
+        if "<persona>" in route
+        else ["release-escrow", "force-settlement", "compliance-check"]
+        if "<action>" in route
+        else [None]
+    )
+    for argument in arguments:
+        payload, status = (
+            namespace[handler.name](argument)
+            if argument is not None
+            else namespace[handler.name]()
+        )
+        assert status == 501
+        assert payload["status"] == "NOT_IMPLEMENTED"
+        assert payload["error"] == "no_backend_integration"
+        assert payload["requiredBackend"]
+        assert payload.get("success") is not True
+        assert payload.get("valid") is not True
+        assert not {
+            "transaction_id", "transaction_hash", "uetr", "contract_address",
+            "lick_signature", "validation_results", "predictions", "confidence",
+            "risk_score", "validations", "modules_executed", "ai_insights",
+        }.intersection(payload)

@@ -153,6 +153,48 @@ public sealed class KrptHealthRuntimeTests
     }
 
     [Theory]
+    [InlineData(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Healthy, false, true)]
+    [InlineData(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Degraded, true, true)]
+    [InlineData(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Unhealthy, true, true)]
+    [InlineData(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Degraded, true, false)]
+    public async Task Degraded_endpoint_uses_configured_checks_and_requires_alert_delivery(
+        Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus status, bool supported, bool delivered)
+    {
+        var publisher = new Publisher();
+        var teams = DispatchProxy.Create<ITeamsNotificationService, TeamsProxy>();
+        var proxy = (TeamsProxy)(object)teams;
+        proxy.Delivered = delivered;
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddKrptSystemHealthCheck();
+        services.AddHealthChecks().AddCheck("local-probe", () => new Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult(status));
+        services.AddSingleton<IKrptHealthCheckAuditSink>(new KrptHealthCheckAuditSink(publisher, teams, Config()));
+        using var provider = services.BuildServiceProvider();
+        var controller = new KrptHealthController(KrptConformanceTests.LoadRegistry(), provider.GetRequiredService<KrptSystemHealthCheckHandler>(),
+            provider.GetRequiredService<KrptSystemReadinessHandler>(), provider.GetRequiredService<KrptSystemLivenessHandler>())
+        {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { TraceIdentifier = "degraded-trace" } },
+        };
+        var handler = provider.GetRequiredService<KrptSystemDegradedHandler>();
+        if (!delivered)
+            await Assert.ThrowsAsync<InvalidOperationException>(() => controller.Degraded(handler, default));
+        else
+        {
+            var response = await controller.Degraded(handler, default);
+            var result = Assert.IsType<KrptDispatchResult>(Assert.IsType<OkObjectResult>(response.Result).Value);
+            Assert.Equal(supported, result.Executed);
+            Assert.Equal(KrptSystemDegradedHandler.Id, result.TriggerId);
+            Assert.Equal("degraded-trace", result.CorrelationId);
+        }
+        Assert.Equal(supported ? "korenet-infrastructure-errors" : "sentinel-events", publisher.Events[^1].Topic);
+        Assert.Equal(supported ? 1 : 0, proxy.Alerts.Count);
+        var method = typeof(KrptHealthController).GetMethod(nameof(KrptHealthController.Degraded))!;
+        Assert.Null(method.GetCustomAttribute<AllowAnonymousAttribute>());
+        Assert.Equal("/api/krpt/system/degraded", method.GetCustomAttribute<HttpPostAttribute>()!.Template);
+        Assert.Equal("ZeroTrust", typeof(KrptHealthController).GetCustomAttribute<AuthorizeAttribute>()!.Policy);
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task Specialized_endpoints_dispatch_fixed_ids_and_preserve_audit_routing(bool readiness)

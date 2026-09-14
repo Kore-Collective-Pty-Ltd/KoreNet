@@ -2,7 +2,7 @@
 
 KORE NATION / KORENET / L.I.F.E. — complete brownfield application, family, tier and deployment gap assessment
 
-**Generated:** 2026-09-13T00:54:27Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -18,13 +18,13 @@ behind that single number is:
 
 | Tier | Families | Comment |
 |---|---|---|
-| 0 TIER 0 DISCOVERY | 27 | includes all 17 families with no owning component |
-| 1 TIER 1 FOUNDATION | 38 |  |
+| 0 TIER 0 DISCOVERY | 24 | includes all 17 families with no owning component |
+| 1 TIER 1 FOUNDATION | 41 |  |
 | 2 TIER 2 CORE | 18 |  |
 | 3 TIER 3 INTEGRATED | 17 |  |
 
 So the honest reading is not "the system is at DISCOVERY". It is: **a real, substantially built
-platform contains 27 families that have not cleared FOUNDATION, and the
+platform contains 24 families that have not cleared FOUNDATION, and the
 system can only be as strong as those.**
 
 **OMEGA FINAL is not achievable today.** 21 P0 and 17 P1 gaps are open.
@@ -90,7 +90,7 @@ and more tractable problem.
 | F07 KOREORACLE | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 1 | 0 | YES | - | G-P2-009 | STRUCTURAL WORK ONLY |
 | F08 KOREPULSE | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F09 KOREVALUES | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
-| F10 KOREPAY | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 1 | 0 | 0 | 0 | YES | - | G-P0-016 | BLOCKED |
+| F10 KOREPAY | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 1 | 0 | 0 | 0 | YES | - | G-P0-016 | BLOCKED |
 | F11 KOREAUTH | 2 CORE | 14 OMEGA FINAL | 12 | 2 | 1 | 0 | 0 | YES | G-P0-012 | G-P0-001 | BLOCKED |
 | F12 KOREGOVERNANCE | 2 CORE | 14 OMEGA FINAL | 12 | 2 | 1 | 1 | 0 | YES | - | G-P0-021 | BLOCKED |
 | F13 KORECOMPLIANCE | 2 CORE | 14 OMEGA FINAL | 12 | 2 | 1 | 0 | 0 | PARTIAL (waves 0-1) | - | G-P0-012 | BLOCKED |
@@ -138,7 +138,7 @@ and more tractable problem.
 | F55 LEDGER SYNCHRONIZATION | 2 CORE | 14 OMEGA FINAL | 12 | 1 | 2 | 0 | 0 | PARTIAL (waves 2-3) | G-P0-003, G-P0-007 | G-P0-009 | BLOCKED |
 | F56 RAILSYNC | 2 CORE | 14 OMEGA FINAL | 12 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F57 UETR | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 0 | 0 | 1 | 0 | YES | G-P0-009 | G-P2-001 | UNOWNED — capability embedded elsewhere |
-| F58 UV VERIFICATION | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 1 | 0 | 0 | 0 | YES | - | G-P0-016 | BLOCKED |
+| F58 UV VERIFICATION | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 1 | 0 | 0 | 0 | YES | - | G-P0-016 | BLOCKED |
 | F59 BANK INTEGRATION | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 4 | 0 | 0 | 0 | PARTIAL (waves 0-3) | G-P0-003 | G-P0-001 | BLOCKED |
 | F60 PAYMENT RAILS | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 2 | 1 | 1 | 0 | PARTIAL (waves 0-3) | G-P0-003, G-P0-009 | G-P0-004 | BLOCKED |
 | F61 ISO 20022 | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
@@ -174,7 +174,7 @@ and more tractable problem.
 | F91 DATA PLATFORM | 2 CORE | 14 OMEGA FINAL | 12 | 5 | 2 | 2 | 0 | PARTIAL (waves 2-6) | G-P0-007, G-P0-009, G-P1-011 | G-P0-005 | BLOCKED |
 | F92 EVENT PLATFORM | 2 CORE | 14 OMEGA FINAL | 12 | 1 | 1 | 0 | 0 | PARTIAL (waves 0-6) | G-P0-003, G-P0-009 | G-P0-004 | BLOCKED |
 | F93 WORKFLOW PLATFORM | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 1 | 0 | 0 | YES | - | G-P1-004 | IN PROGRESS |
-| F94 ADMINISTRATION | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 2 | 0 | 1 | 0 | PARTIAL (waves 0-4) | G-P0-009 | G-P0-014 | BLOCKED |
+| F94 ADMINISTRATION | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 2 | 0 | 1 | 0 | PARTIAL (waves 0-4) | G-P0-009 | G-P0-014 | BLOCKED |
 | F95 REPORTING | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 3 | 1 | 0 | 0 | PARTIAL (waves 0-5) | G-P0-009 | G-P0-012 | BLOCKED |
 | F96 LEGAL / CONTRACT MANAGEMENT | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 2 | 0 | 0 | 0 | YES | - | G-P0-017 | BLOCKED |
 | F97 LICENSING / AUTHORITY REGISTRY | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 1 | 0 | 1 | 0 | PARTIAL (waves 0-3) | G-P0-009 | G-P0-018 | UNOWNED — capability embedded elsewhere |

@@ -39,7 +39,7 @@ describe('restart runbook proposal routing', () => {
     expect(proposal.stateChanged).toBe(false);
   });
 
-  it('fails closed for services without a reviewed restart contract', () => {
+  it('blocks unsupported local mappings without claiming live registry absence', () => {
     const proposal = buildRestartRunbookProposal(
       'unknown-service',
       'restart requested',
@@ -51,5 +51,47 @@ describe('restart runbook proposal routing', () => {
       throw new Error(`Unexpected proposal status: ${proposal.status}`);
     }
     expect(proposal.stateChanged).toBe(false);
+    expect(proposal.note).toBe(
+      'No local restart mapping exists for serviceId unknown-service. Live runbook registration has not been checked.'
+    );
+    expect(proposal).not.toHaveProperty('runbookId');
+    expect(proposal).not.toHaveProperty('confirmationPhrase');
   });
+
+  describe.each([BITCOIN_HEALTH_RESTART_SERVICE_ID, 'korepulse', 'unknown-service'])(
+    '%s proposal provenance and reason validation',
+    (serviceId) => {
+      const correlationId = '224e07ee-d004-4bda-a96c-2d08752138c9';
+
+      it('reports local-only provenance without registration, execution or expiry claims', () => {
+        const proposal = buildRestartRunbookProposal(serviceId, 'health timeout', correlationId);
+
+        expect(proposal).toMatchObject({
+          registered: false,
+          executed: false,
+          correlationId,
+          provenance: {
+            source: 'mcp-control-plane-server',
+            basis: 'LOCAL_STATIC_MAPPING',
+            liveRegistrationChecked: false,
+          },
+        });
+        expect(proposal.provenance.note).toContain('not the live registry');
+        expect(proposal.provenance.note).toContain('not verified live registrations');
+        expect(proposal).not.toHaveProperty('expiresAt');
+      });
+
+      it('trims the reason while preserving its internal content', () => {
+        const proposal = buildRestartRunbookProposal(serviceId, ' \t health  timeout\r\n', correlationId);
+
+        expect(proposal.status === 'PROPOSED' ? proposal.parameters.reason : proposal.reason)
+          .toBe('health  timeout');
+      });
+
+      it.each(['', '   ', '\t\r\n'])('rejects blank reason %j', (reason) => {
+        expect(() => buildRestartRunbookProposal(serviceId, reason, correlationId))
+          .toThrow('Restart proposal reason must not be blank.');
+      });
+    }
+  );
 });

@@ -45,10 +45,11 @@ namespace Common.Fabric.Security
         public bool Verify(string body, long ts, string hexSignature)
         {
             var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            if (Math.Abs(now - ts) > _skewSecs)
+            var delta = Math.Abs((decimal)now - ts);
+            if (delta > _skewSecs)
             {
                 _ = EmitLickErrorAsync("LICK_TIMESTAMP_SKEW",
-                    $"ts={ts} now={now} delta={Math.Abs(now - ts)}s skewLimit={_skewSecs}s");
+                    $"ts={ts} now={now} delta={delta}s skewLimit={_skewSecs}s");
                 return false;
             }
             var expected = Sign(body, ts);

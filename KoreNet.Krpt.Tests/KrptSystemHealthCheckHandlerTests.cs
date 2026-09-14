@@ -67,6 +67,92 @@ public sealed class KrptSystemHealthCheckHandlerTests
         Assert.Equal(envelope.CorrelationId, sink.Events[^1].CorrelationId);
     }
 
+    [Theory]
+    [InlineData(HealthStatus.Healthy, false)]
+    [InlineData(HealthStatus.Degraded, true)]
+    [InlineData(HealthStatus.Unhealthy, true)]
+    public async Task Degraded_assertion_requires_actual_nonhealthy_checks(HealthStatus status, bool supported)
+    {
+        var checks = new Checks(status);
+        var sink = new AuditSink();
+        var handler = new KrptSystemDegradedHandler(Handler(checks, sink));
+        var registry = KrptConformanceTests.LoadRegistry();
+        var envelope = KrptConformanceTests.EnvelopeFor(registry.Get(handler.TriggerId), KrptExecutionMode.Validate);
+        var result = await new KrptDispatcher(registry, [handler]).DispatchAsync(envelope);
+        Assert.Equal(supported, result.Executed);
+        Assert.Equal(supported ? KrptRefusalReason.None : KrptRefusalReason.EvidenceMismatch, result.Refusal);
+        Assert.Equal(1, checks.Calls);
+        Assert.DoesNotContain("Private", result.Detail!);
+        Assert.Equal(new[] { "krpt.degraded.started", supported ? "krpt.degraded.failed" : "krpt.degraded.refused" },
+            sink.Events.Select(audit => audit.EventType));
+        Assert.All(sink.Events, audit =>
+        {
+            Assert.Equal(envelope.CorrelationId, audit.CorrelationId);
+            Assert.Equal(handler.TriggerId, audit.TriggerId);
+        });
+        Assert.Equal(supported ? status.ToString() : "DEGRADATION_NOT_OBSERVED", sink.Events[^1].Status);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task Degraded_assertion_does_not_infer_degradation_from_missing_or_failed_probes(bool empty, bool fail)
+    {
+        var sink = new AuditSink();
+        var handler = new KrptSystemDegradedHandler(Handler(new Checks(HealthStatus.Healthy, empty, fail), sink));
+        var envelope = KrptConformanceTests.EnvelopeFor(KrptConformanceTests.LoadRegistry().Get(handler.TriggerId), KrptExecutionMode.Validate);
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => handler.HandleAsync(envelope));
+        Assert.DoesNotContain("Private", failure.ToString());
+        Assert.Equal("CHECK_FAILED", sink.Events[^1].Status);
+        Assert.Equal("krpt.degraded.failed", sink.Events[^1].EventType);
+    }
+
+    [Fact]
+    public async Task Degraded_assertion_requires_audit_before_probing()
+    {
+        var checks = new Checks(HealthStatus.Degraded);
+        var handler = new KrptSystemDegradedHandler(Handler(checks, new AuditSink { Fail = true }));
+        var envelope = KrptConformanceTests.EnvelopeFor(KrptConformanceTests.LoadRegistry().Get(handler.TriggerId), KrptExecutionMode.Validate);
+        await Assert.ThrowsAsync<IOException>(() => handler.HandleAsync(envelope));
+        Assert.Equal(0, checks.Calls);
+    }
+
+    [Fact]
+    public async Task Degraded_assertion_rejects_changed_catalog_metadata_before_probing()
+    {
+        var checks = new Checks(HealthStatus.Degraded);
+        var sink = new AuditSink();
+        var handler = new KrptSystemDegradedHandler(Handler(checks, sink));
+        var envelope = KrptConformanceTests.EnvelopeFor(KrptConformanceTests.LoadRegistry().Get(handler.TriggerId), KrptExecutionMode.Validate);
+        foreach (var invalid in new[]
+        {
+            envelope with { Kind = KrptKind.Command }, envelope with { Boundary = KrptBoundary.ExternalVerifiedFact },
+            envelope with { Risk = KrptRisk.Low }, envelope with { Authorization = KrptAuthorization.None },
+            envelope with { Version = "2.0.0" }, envelope with { AuditClassification = "FINANCIAL" },
+            envelope with { DataClassification = null }, envelope with { TriggerId = KrptSystemHealthCheckHandler.Id },
+            envelope with { Domain = "OTHER" }, envelope with { CorrelationId = "" },
+        })
+            await Assert.ThrowsAsync<ArgumentException>(() => handler.HandleAsync(invalid));
+        Assert.Equal(0, checks.Calls);
+        Assert.Empty(sink.Events);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Degraded_probe_cancellation_uses_independent_terminal_audit(bool returnReport)
+    {
+        using var cancellation = new CancellationTokenSource();
+        var sink = new AuditSink();
+        var checks = new KrptSystemHealthCheckHandler(new CancellingChecks(cancellation, returnReport), sink,
+            NullLogger<KrptSystemHealthCheckHandler>.Instance);
+        var handler = new KrptSystemDegradedHandler(checks);
+        var envelope = KrptConformanceTests.EnvelopeFor(KrptConformanceTests.LoadRegistry().Get(handler.TriggerId), KrptExecutionMode.Validate);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => handler.HandleAsync(envelope, cancellation.Token));
+        Assert.Equal("krpt.degraded.failed", sink.Events[^1].EventType);
+        Assert.Equal("CANCELLED", sink.Events[^1].Status);
+    }
+
     private static KrptSystemHealthCheckHandler Handler(Checks checks, AuditSink sink) =>
         new(checks, sink, NullLogger<KrptSystemHealthCheckHandler>.Instance);
 
@@ -157,9 +243,10 @@ public sealed class KrptSystemHealthCheckHandlerTests
         services.AddSingleton<IKrptHealthCheckAuditSink>(new AuditSink());
         using var provider = services.BuildServiceProvider();
         var handlers = provider.GetServices<IKrptTriggerHandler>().ToArray();
-        Assert.Equal(3, handlers.Length);
-        Assert.Equal(3, handlers.Select(handler => handler.TriggerId).Distinct().Count());
+        Assert.Equal(4, handlers.Length);
+        Assert.Equal(4, handlers.Select(handler => handler.TriggerId).Distinct().Count());
         Assert.Contains(handlers, handler => handler is KrptSystemHealthCheckHandler);
+        Assert.Contains(handlers, handler => handler is KrptSystemDegradedHandler);
     }
 
     [Theory]
@@ -260,6 +347,7 @@ public sealed class KrptSystemHealthCheckHandlerTests
     [Theory]
     [InlineData(KrptSystemReadinessHandler.Id)]
     [InlineData(KrptSystemLivenessHandler.Id)]
+    [InlineData(KrptSystemDegradedHandler.Id)]
     public async Task Specialized_handlers_preserve_observe_and_refuse_live_execution(string triggerId)
     {
         var services = new ServiceCollection();
@@ -289,8 +377,8 @@ public sealed class KrptSystemHealthCheckHandlerTests
         using var provider = services.BuildServiceProvider();
         var registry = KrptConformanceTests.LoadRegistry();
         var dispatcher = new KrptDispatcher(registry, provider.GetServices<IKrptTriggerHandler>());
-        Assert.Equal(new[] { KrptSystemHealthCheckHandler.Id, KrptSystemLivenessHandler.Id, KrptSystemReadinessHandler.Id },
+        Assert.Equal(new[] { KrptSystemDegradedHandler.Id, KrptSystemHealthCheckHandler.Id, KrptSystemLivenessHandler.Id, KrptSystemReadinessHandler.Id },
             dispatcher.ImplementedTriggerIds.OrderBy(id => id, StringComparer.Ordinal));
-        Assert.Equal(registry.Count - 3, dispatcher.UnimplementedTriggerIds.Count);
+        Assert.Equal(registry.Count - 4, dispatcher.UnimplementedTriggerIds.Count);
     }
 }

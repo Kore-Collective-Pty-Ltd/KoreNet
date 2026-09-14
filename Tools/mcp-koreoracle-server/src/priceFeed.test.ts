@@ -51,6 +51,32 @@ test('rejects an invalid timestamp even on a price that MAD would discard', () =
   expect(() => cleanPriceFeed(input, options, nowMs)).toThrow('Invalid KoreOracle sample timestamp');
 });
 
+test.each([0, 1, 2])('rejects a future timestamp at sample index %p', (index) => {
+  const input = samples();
+  input[index].timestamp = '2026-09-13T12:00:00.001Z';
+  expect(() => cleanPriceFeed(input, options, nowMs)).toThrow('Future KoreOracle sample timestamp');
+});
+
+test('rejects a future timestamp even on a price that MAD would discard', () => {
+  const input = [...samples(), { price: 10000, timestamp: '2026-09-13T12:00:01Z' }];
+  expect(() => cleanPriceFeed(input, options, nowMs)).toThrow('Future KoreOracle sample timestamp');
+});
+
+test('accepts a sample timestamp exactly at the evaluation time', () => {
+  const input = samples();
+  input[0].timestamp = '2026-09-13T12:00:00Z';
+  const feed = cleanPriceFeed(input, options, nowMs);
+  expect(feed.stalenessSeconds).toBe(0);
+  expect(feed.kept).toHaveLength(3);
+  expect(Number.isFinite(feed.twap)).toBe(true);
+});
+
+test.each([NaN, Infinity, -Infinity])('rejects a nonfinite evaluation time %p', (evaluationTime) => {
+  expect(() => cleanPriceFeed(samples(), options, evaluationTime)).toThrow(
+    'Invalid KoreOracle evaluation time',
+  );
+});
+
 test('empty and insufficient sample controls remain fail-closed', () => {
   expect(() => cleanPriceFeed([], options, nowMs)).toThrow('No samples');
   expect(() => cleanPriceFeed(samples().slice(0, 2), options, nowMs)).toThrow('Not enough samples');

@@ -27,9 +27,24 @@ export function cleanPriceFeed(
   if (samples.length === 0) {
     throw new Error('No samples returned from KoreOracle (fail-closed)');
   }
+  if (!Number.isFinite(nowMs)) {
+    throw new Error('Invalid KoreOracle evaluation time (fail-closed)');
+  }
+  if (!Number.isFinite(options.madZ) || options.madZ <= 0
+      || !Number.isInteger(options.minSamples) || options.minSamples <= 0
+      || !Number.isFinite(options.maxStalenessSeconds) || options.maxStalenessSeconds <= 0) {
+    throw new Error('Invalid KoreOracle feed options (fail-closed)');
+  }
   for (const sample of samples) {
-    if (!Number.isFinite(Date.parse(sample.timestamp))) {
+    if (!sample || !Number.isFinite(sample.price) || sample.price <= 0) {
+      throw new Error('Invalid KoreOracle sample price (fail-closed)');
+    }
+    const timestampMs = Date.parse(sample.timestamp);
+    if (!Number.isFinite(timestampMs)) {
       throw new Error('Invalid KoreOracle sample timestamp (fail-closed)');
+    }
+    if (timestampMs > nowMs) {
+      throw new Error('Future KoreOracle sample timestamp (fail-closed)');
     }
   }
 
@@ -37,6 +52,9 @@ export function cleanPriceFeed(
   const med = median(prices);
   const absDev = prices.map((price) => Math.abs(price - med));
   const mad = median(absDev);
+  if (!Number.isFinite(med) || !Number.isFinite(mad)) {
+    throw new Error('Nonfinite KoreOracle filter arithmetic (fail-closed)');
+  }
   const kept: RawSample[] = [];
   const rejected: RawSample[] = [];
   for (const sample of samples) {
@@ -65,6 +83,9 @@ export function cleanPriceFeed(
     weightedSum += kept[index].price * weight;
   }
   const twap = weightedSum / totalWeight;
+  if (!Number.isFinite(weightedSum) || !Number.isFinite(totalWeight) || !Number.isFinite(twap)) {
+    throw new Error('Nonfinite KoreOracle weighted arithmetic (fail-closed)');
+  }
   const newest = kept[kept.length - 1];
   const stalenessSeconds = (nowMs - Date.parse(newest.timestamp)) / 1000;
   if (stalenessSeconds > options.maxStalenessSeconds) {

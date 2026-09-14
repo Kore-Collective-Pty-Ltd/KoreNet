@@ -45,6 +45,30 @@ public sealed class TreasuryRequestAuthenticationTests
         Assert.Throws<ArgumentException>(() => TreasuryRequestAuthentication.CreateVerifiedLickIdentity(signerId));
     }
 
+    [Theory]
+    [InlineData("banking-bff")]
+    [InlineData("SuperAdmin")]
+    public void VerifiedServiceIdentityDoesNotGrantAuthority(string serviceId)
+    {
+        var identity = TreasuryRequestAuthentication.CreateVerifiedServiceIdentity(serviceId);
+        var principal = new ClaimsPrincipal(identity);
+
+        Assert.True(identity.IsAuthenticated);
+        Assert.Equal(serviceId, identity.Name);
+        Assert.Equal(2, identity.Claims.Count());
+        Assert.False(principal.IsInRole("SuperAdmin"));
+        Assert.DoesNotContain(identity.Claims, claim =>
+            claim.Type is "roles" or "scope" or "permissions" or "mfa_verified" or "zero_trust_bypass");
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void VerifiedServiceIdentityRejectsBlankServiceId(string serviceId)
+    {
+        Assert.Throws<ArgumentException>(() => TreasuryRequestAuthentication.CreateVerifiedServiceIdentity(serviceId));
+    }
+
     [Fact]
     public async Task HttpPipelineRejectsForgedCredentialsAndDoesNotElevateValidUsers()
     {

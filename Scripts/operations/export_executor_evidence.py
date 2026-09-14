@@ -315,6 +315,55 @@ def export_evidence(destination: Path, correlation_id: str, quiesced: bool) -> s
     return digest
 
 
+def failure_diagnostic(error: Exception) -> dict[str, str]:
+    known = {
+        "Choose an existing access-controlled directory outside the repository": (
+            "EXPORT_DESTINATION_INVALID", "Choose an existing secure folder outside the repository; supply a new bundle filename within it."),
+        "Operator must quiesce and drain execution first": (
+            "EXECUTION_NOT_QUIESCED", "Quiesce and drain executor activity before attesting that condition."),
+        "Executor must have positive replica count": (
+            "EXECUTOR_REPLICAS_INVALID", "Retain existing pods and inspect the executor replica count."),
+        "Executor rollout is not stable": (
+            "EXECUTOR_ROLLOUT_UNSTABLE", "Wait for the existing rollout to stabilize; do not replace pods to force export."),
+        "Pod inventory differs from stable replica count": (
+            "EXECUTOR_POD_INVENTORY_MISMATCH", "Inspect Deployment-owned ReplicaSets and pods; retain all evidence-bearing pods."),
+        "Executor pod is terminating or not running": (
+            "EXECUTOR_POD_NOT_STABLE", "Retain the source pods and investigate their lifecycle state."),
+        "Unexpected evidence subpath": (
+            "EVIDENCE_SUBPATH_UNEXPECTED", "Review the evidence mount before choosing a migration path."),
+        "Expected pod-local evidence volume": (
+            "EVIDENCE_VOLUME_TYPE_CHANGED", "Recheck the evidence volume type; this exporter expects the existing pod-local volume."),
+        "Executor container is not ready": (
+            "EXECUTOR_CONTAINER_NOT_READY", "Inspect executor readiness without deleting evidence-bearing pods."),
+        "Export supports at most four pods per reviewed operation": (
+            "EXPORT_POD_LIMIT_EXCEEDED", "Request a reviewed export scope for the actual pod inventory."),
+        "Evidence changed between scans": (
+            "EVIDENCE_CHANGED_DURING_EXPORT", "Confirm every evidence writer has drained before another export."),
+        "Deployment or pod identity changed during export": (
+            "SOURCE_IDENTITY_CHANGED", "Stabilize and re-inventory the source without discarding earlier evidence."),
+        "Evidence digest mismatch": (
+            "EVIDENCE_FILE_HASH_MISMATCH", "Retain the source files and investigate the hash discrepancy."),
+        "Evidence size mismatch or export limit exceeded": (
+            "EVIDENCE_SIZE_INVALID", "Inspect the evidence size and export limits without truncating files."),
+        "Unsafe evidence path": (
+            "EVIDENCE_PATH_INVALID", "Review unsafe source paths; do not silently rename or omit evidence."),
+        "Duplicate evidence path": (
+            "EVIDENCE_PATH_DUPLICATE", "Review duplicate evidence entries before retrying."),
+        "Export bundle digest mismatch": (
+            "EXPORT_BUNDLE_HASH_MISMATCH", "Preserve the bundle and compare it with the separately recorded export hash."),
+        "Kubernetes operation failed; raw output withheld": (
+            "KUBERNETES_READ_FAILED", "Inspect Kubernetes authentication and read/export permissions in the operator terminal; do not share credentials."),
+    }
+    detail = known.get(str(error)) if type(error) in (ValueError, RuntimeError) else None
+    if detail:
+        return {"reasonCode": detail[0], "nextAction": detail[1]}
+    if isinstance(error, FileExistsError):
+        return {"reasonCode": "EXPORT_DESTINATION_EXISTS", "nextAction": "Retain the existing bundle and choose a new filename; do not overwrite it."}
+    if isinstance(error, PermissionError):
+        return {"reasonCode": "EXPORT_PERMISSION_DENIED", "nextAction": "Check operator access to the selected secure folder; do not weaken its permissions."}
+    return {"reasonCode": "EXPORT_VALIDATION_FAILED", "nextAction": "Retain source pods and report this reason code and error type; raw exception details remain withheld."}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Operator-only executor evidence export; never run by an agent against production")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -361,6 +410,7 @@ def main() -> int:
     except Exception as error:
         print(json.dumps({**log_context, "eventType": "executor.evidence.export.failed", "severity": "HIGH",
                           "errorType": type(error).__name__, "deploymentPerformed": False,
+                          **failure_diagnostic(error),
                           "message": "Export verification failed; retain source pods and route this failure to operations"}), file=sys.stderr)
         return 1
 

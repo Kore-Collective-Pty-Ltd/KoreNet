@@ -205,7 +205,8 @@ public sealed class KrptTriggerRegistry
     private static TEnum ParseEnum<TEnum>(string raw, string triggerId, string field) where TEnum : struct, Enum
     {
         var candidate = raw.Replace("_", string.Empty);
-        if (Enum.TryParse<TEnum>(candidate, ignoreCase: true, out var parsed))
+        if (Enum.GetNames<TEnum>().Any(name => string.Equals(name, candidate, StringComparison.OrdinalIgnoreCase))
+            && Enum.TryParse<TEnum>(candidate, ignoreCase: true, out var parsed))
         {
             return parsed;
         }

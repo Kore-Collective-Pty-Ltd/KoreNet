@@ -3,7 +3,7 @@
 # with GoDaddy wildcardcloudcert-fullchain on all ingresses.
 #
 # Root cause: secret wildcard-korenet-cloud-tls (and similar) held an internal
-# Kore Collective Root CA cert — trusted only inside KoreNet, not by browsers.
+# Kore Collective Root CA cert \x97 trusted only inside KoreNet, not by browsers.
 #
 # Requires: az login (for key), kubectl + AKS credentials, complete_chain.crt at repo root.
 set -euo pipefail

@@ -121,6 +121,14 @@ def test_signature_outside_a_command_is_not_a_finding() -> None:
     assert detector.scan_manifest("_health_spoof_report.json", report) == []
 
 
+def test_indentless_command_stops_before_sibling_metadata() -> None:
+    manifest = (
+        "command:\n- dotnet\n- App.dll\n"
+        f"annotations:\n  historicalPayload: {PYTHON_RESPONDER_B64}\n"
+    )
+    assert detector.scan_manifest("deployment.yaml", manifest) == []
+
+
 def test_honest_healthcheck_command_is_not_a_finding() -> None:
     manifest = (
         "kind: Deployment\n"

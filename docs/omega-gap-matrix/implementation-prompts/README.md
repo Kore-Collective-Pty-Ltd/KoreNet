@@ -1,6 +1,6 @@
 # Implementation prompts
 
-_Generated 2026-09-13T00:54:27Z._
+_Generated 2026-09-13T02:35:05Z._
 
 One repository-specific implementation prompt per open P0, P1 and P2 gap (48 prompts). Each is scoped to this codebase — no generic instructions.
 
@@ -51,6 +51,6 @@ One repository-specific implementation prompt per open P0, P1 and P2 gap (48 pro
 | G-P2-005 — Common.Fabric sources are not valid UTF-8, and several files carry corrupted line endings | P2 | 5 | ENGINEERING | [G-P2-005.md](implementation-prompts/G-P2-005.md) |
 | G-P2-006 — PayShap is limited to ZAR 3,000 per transaction and per day | P2 | 3 | ENGINEERING | [G-P2-006.md](implementation-prompts/G-P2-006.md) |
 | G-P2-007 — Agent tool grants and hub visibility can widen without a corresponding gate change | P2 | 5 | ENGINEERING | [G-P2-007.md](implementation-prompts/G-P2-007.md) |
-| G-P2-008 — Continuous drift detection (architecture, security, data, operations) does not exist | P2 | 6 | ENGINEERING | [G-P2-008.md](implementation-prompts/G-P2-008.md) |
+| G-P2-008 — Drift detectors implemented; continuous operation remains unverified | P2 | 6 | ENGINEERING | [G-P2-008.md](implementation-prompts/G-P2-008.md) |
 | G-P2-009 — Oracle price integrity and bridge finality are asserted, not independently proven | P2 | 3 | ENGINEERING | [G-P2-009.md](implementation-prompts/G-P2-009.md) |
 | G-P2-010 — CRM is an independent data island with only a narrow push linkage | P2 | 4 | ENGINEERING | [G-P2-010.md](implementation-prompts/G-P2-010.md) |
