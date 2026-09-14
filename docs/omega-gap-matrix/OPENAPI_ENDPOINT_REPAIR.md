@@ -2,6 +2,25 @@
 
 ## Executed Connectivity Diagnostic
 
+### Redis Alias Render Guard
+
+The API chart previously emitted user-supplied `env` entries before appending
+three fixed Redis aliases. This allowed a second alias, including a case variant
+such as `CONNECTIONSTRINGS__REDIS`, to collide with .NET's normalized configuration
+keys. The template now rejects custom entries that normalize to
+`redis_connection_string`, `connectionstrings:redis` or `redis:connectionstring`.
+Default rendering still binds each of the three managed aliases once to
+`korenet-secrets/REDIS_CONNECTION_STRING`. Nine tests in
+[test_approvals_env_uniqueness.py](../../tests/test_approvals_env_uniqueness.py)
+passed, including real Helm renders, alternate-case and colon-form rejection,
+and default binding checks. The values comment now describes the actual template
+reference rather than claiming a different Kubernetes Secret or vault provenance.
+
+This is a source-only prevention fix. It does not remove existing live environment
+entries, compare their secret values, prove the canonical Redis credential source,
+or resolve the observed Redis health failure. Production reconciliation still
+requires verified ownership/projection metadata and an approved scoped rollout.
+
 The owner-confirmed diagnostic ran once under correlation
 `65986abb-d86e-4475-9647-e16a0e521679`. The detailed audit record was recovered by
 non-destructive peeks from `korenet-servicebus.servicebus.windows.net`, topic
