@@ -103,24 +103,35 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
         await _auditTrail.LogAsync("HydrationMerge:" + mergeId, new { status = "STARTED" });
 
         int hydrated = 0, failures = 0;
-        var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+        var acknowledgedTargets = new ConcurrentDictionary<string, byte>();
+        using var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
 
         for (int repeat = 0; repeat < REPEAT_COUNT; repeat++)
         {
-            hydrated = 0; failures = 0;
+            ct.ThrowIfCancellationRequested();
+            failures = 0;
+            var pendingTargets = HydrationTargets.Where(target => !acknowledgedTargets.ContainsKey(target)).ToArray();
 
-            var tasks = HydrationTargets.Select(async target =>
+            var tasks = pendingTargets.Select(async target =>
             {
                 await semaphore.WaitAsync(ct);
                 try
                 {
-                    var resp = await _httpClient.PostAsJsonAsync(
+                    using var resp = await _httpClient.PostAsJsonAsync(
                         $"{HydrationServiceEndpoints["api"]}/internal/hydration/merge",
                         new { target, mergeId, timestamp = DateTime.UtcNow, repeat }, ct);
-                    if (resp.IsSuccessStatusCode) Interlocked.Increment(ref hydrated);
+                    if (resp.IsSuccessStatusCode)
+                    {
+                        if (acknowledgedTargets.TryAdd(target, 0)) Interlocked.Increment(ref hydrated);
+                    }
                     else Interlocked.Increment(ref failures);
                 }
-                catch { Interlocked.Increment(ref failures); }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                catch (Exception ex)
+                {
+                    Interlocked.Increment(ref failures);
+                    _logger.LogError(ex, "Hydration merge request failed correlationId={CorrelationId} target={Target}", mergeId, target);
+                }
                 finally { semaphore.Release(); }
             });
             await Task.WhenAll(tasks);
@@ -129,7 +140,10 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
         }
 
         var sig = _lickSigner.Sign($"HYDRATION_MERGE:{mergeId}:{hydrated}:{failures}", DateTime.UtcNow.Ticks);
-        await PublishHydrationEventAsync("HYDRATION_MERGE_COMPLETE", new { mergeId, hydrated, failures }, ct);
+        var mergeEventType = failures == 0 ? "HYDRATION_MERGE_COMPLETE" : "HYDRATION_MERGE_FAILED";
+        var mergeEvent = new { correlationId = mergeId, causationId = mergeId, eventType = mergeEventType, timestampUtc = DateTime.UtcNow, severity = failures == 0 ? "INFO" : "HIGH", mergeId, hydrated, failures };
+        await _auditTrail.LogAsync(mergeEventType, mergeEvent);
+        await PublishHydrationEventAsync(mergeEventType, mergeEvent, ct);
         return new HydrationMergeResult(mergeId, HydrationTargets.Length, hydrated, failures, failures == 0, DateTime.UtcNow, sig);
     }
 
@@ -139,8 +153,8 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
         _logger.LogInformation("[GlobalHydrationOrchestrator] SYNC starting id={SyncId}", syncId);
         await _auditTrail.LogAsync("HydrationSync:" + syncId, new { status = "STARTED" });
 
-        int ledgers = 0, accounts = 0;
-        var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+        int ledgers = 0, accounts = 0, failures = 0;
+        using var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
 
         var tasks = HydrationServiceEndpoints.Select(async ep =>
         {
@@ -149,18 +163,27 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
             {
                 for (int repeat = 0; repeat < REPEAT_COUNT; repeat++)
                 {
-                    var resp = await _httpClient.PostAsJsonAsync($"{ep.Value}/internal/hydration/sync",
+                    using var resp = await _httpClient.PostAsJsonAsync($"{ep.Value}/internal/hydration/sync",
                         new { syncId, timestamp = DateTime.UtcNow }, ct);
                     if (resp.IsSuccessStatusCode) { Interlocked.Increment(ref ledgers); Interlocked.Increment(ref accounts); break; }
+                    if (repeat == REPEAT_COUNT - 1) resp.EnsureSuccessStatusCode();
                 }
             }
-            catch { /* logged at service level */ }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+            catch (Exception ex)
+            {
+                Interlocked.Increment(ref failures);
+                _logger.LogError(ex, "Hydration sync failed correlationId={CorrelationId} service={Service}", syncId, ep.Key);
+                var failure = new { correlationId = syncId, causationId = syncId, eventType = "HYDRATION_SYNC_FAILED", timestampUtc = DateTime.UtcNow, severity = "HIGH", service = ep.Key, exceptionType = ex.GetType().Name };
+                await _auditTrail.LogAsync("HYDRATION_SYNC_FAILED", failure);
+                await PublishHydrationEventAsync("HYDRATION_SYNC_FAILED", failure, ct);
+            }
             finally { semaphore.Release(); }
         });
         await Task.WhenAll(tasks);
 
         var sig = _lickSigner.Sign($"HYDRATION_SYNC:{syncId}:{ledgers}:{accounts}", DateTime.UtcNow.Ticks);
-        return new HydrationSyncResult(syncId, ledgers, accounts, true, DateTime.UtcNow, sig);
+        return new HydrationSyncResult(syncId, ledgers, accounts, failures == 0 && ledgers == HydrationServiceEndpoints.Count, DateTime.UtcNow, sig);
     }
 
     public async Task<HydrationIntegrationResult> IntegrateHydrationDependenciesAsync(CancellationToken ct = default)
@@ -170,8 +193,22 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
         int wired = 0;
         foreach (var dep in dependencies)
         {
-            try { await _httpClient.PostAsJsonAsync($"{HydrationServiceEndpoints["api"]}/internal/hydration/integrate", new { integrationId, dependency = dep }, ct); wired++; }
-            catch (Exception ex) { _logger.LogError(ex, "[GlobalHydrationOrchestrator] INTEGRATE failed dep={Dep}", dep); }
+            ct.ThrowIfCancellationRequested();
+            try
+            {
+                using var response = await _httpClient.PostAsJsonAsync($"{HydrationServiceEndpoints["api"]}/internal/hydration/integrate", new { integrationId, dependency = dep }, ct);
+                response.EnsureSuccessStatusCode();
+                wired++;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Hydration integration failed correlationId={CorrelationId} dep={Dep}", integrationId, dep);
+                var failure = new { correlationId = integrationId, causationId = integrationId, eventType = "HYDRATION_INTEGRATION_FAILED", timestampUtc = DateTime.UtcNow, severity = "HIGH", dependency = dep, exceptionType = ex.GetType().Name };
+                await _auditTrail.LogAsync("HYDRATION_INTEGRATION_FAILED", failure);
+                await PublishHydrationEventAsync("HYDRATION_INTEGRATION_FAILED", failure, ct);
+                return new HydrationIntegrationResult(integrationId, wired, false, DateTime.UtcNow);
+            }
         }
         return new HydrationIntegrationResult(integrationId, wired, wired == dependencies.Length, DateTime.UtcNow);
     }
@@ -185,9 +222,18 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
 
         foreach (var stage in stages)
         {
-            var resp = await _httpClient.PostAsJsonAsync($"{HydrationServiceEndpoints["api"]}/internal/hydration/orchestrate/stage",
+            ct.ThrowIfCancellationRequested();
+            using var resp = await _httpClient.PostAsJsonAsync($"{HydrationServiceEndpoints["api"]}/internal/hydration/orchestrate/stage",
                 new { orchId, stage, timestamp = DateTime.UtcNow }, ct);
             stageResults.Add($"{stage}:{(resp.IsSuccessStatusCode ? "OK" : "FAIL")}");
+            if (!resp.IsSuccessStatusCode)
+            {
+                var failure = new { correlationId = orchId, causationId = orchId, eventType = "HYDRATION_STAGE_FAILED", timestampUtc = DateTime.UtcNow, severity = "HIGH", stage, httpStatus = (int)resp.StatusCode };
+                _logger.LogError("Hydration stage failed correlationId={CorrelationId} stage={Stage} status={Status}", orchId, stage, (int)resp.StatusCode);
+                await _auditTrail.LogAsync("HYDRATION_STAGE_FAILED", failure);
+                await PublishHydrationEventAsync("HYDRATION_STAGE_FAILED", failure, ct);
+                return new HydrationOrchestrationResult(orchId, stageResults.Count - 1, stages.Length, false, started, DateTime.UtcNow, string.Empty, stageResults);
+            }
             await PublishHydrationEventAsync($"HYDRATION_STAGE_{stage}", new { orchId, stage }, ct);
         }
 
@@ -207,9 +253,11 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
 
         var sync = await SyncHydrationStateAsync(ct);
         stageResults.Add($"SYNC:{(sync.AllSynced ? "OK" : "FAIL")}");
+        if (!sync.AllSynced) throw new InvalidOperationException("Hydration sync failed - abort");
 
         var integrate = await IntegrateHydrationDependenciesAsync(ct);
         stageResults.Add($"INTEGRATE:{(integrate.Success ? "OK" : "FAIL")}");
+        if (!integrate.Success) throw new InvalidOperationException("Hydration integration failed - abort");
 
         var readiness = await CheckPreGenesisReadinessAsync(ct);
         stageResults.Add($"READINESS:{(readiness.OverallReady ? "OK" : "FAIL")}");
@@ -217,10 +265,9 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
 
         var orch = await OrchestrateHydrationAsync(ct);
         stageResults.AddRange(orch.StageResults);
+        if (!orch.Success) throw new InvalidOperationException("Hydration stage orchestration failed - abort");
 
         var sig = _lickSigner.Sign($"HYDRATION_FULL:{orchId}:{stageResults.Count}", DateTime.UtcNow.Ticks);
-        await PublishHydrationEventAsync("HYDRATION_FULL_COMPLETE", new { orchId, stages = stageResults.Count }, ct);
-        await NotifyHydrationTeamsAsync("hydration-ops", $"FULL Hydration {orchId} COMPLETE - {stageResults.Count} stages", ct);
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -244,33 +291,70 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
             var lickResult = await ExecuteAllLickVariantSigningAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
             _logger.LogInformation("[GlobalHydrationOrchestrator] All LICK variants signed: {Signed}/{Total}", lickResult.VariantsSigned, lickResult.TotalVariants);
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception _orchEx)
         {
             _logger.LogError(_orchEx, "[GlobalHydrationOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
         }
 
-
+        ct.ThrowIfCancellationRequested();
+        var outcome = new { correlationId = orchId, causationId = orchId, eventType = "HYDRATION_FULL_INCOMPLETE", timestampUtc = DateTime.UtcNow, severity = "HIGH", success = false, orchId, stages = stageResults.Count };
+        await _auditTrail.LogAsync("HYDRATION_FULL_INCOMPLETE", outcome);
+        await PublishHydrationEventAsync("HYDRATION_FULL_INCOMPLETE", outcome, ct);
+        await NotifyHydrationTeamsAsync("hydration-ops", $"FULL Hydration {orchId} INCOMPLETE - end-to-end verification outstanding", ct);
         return new HydrationOrchestrationResult(orchId, stageResults.Count, stageResults.Count, false, started, DateTime.UtcNow, sig, stageResults);
     }
 
     public async Task<HydrationSearchResult> SearchHydrationByUetrAsync(string uetr, CancellationToken ct = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(uetr);
+        ct.ThrowIfCancellationRequested();
         _logger.LogInformation("[GlobalHydrationOrchestrator] SearchByUetr uetr={Uetr}", uetr);
-        var resp = await _httpClient.GetAsync($"{HydrationServiceEndpoints["api"]}/api/v1/hydration/search/uetr/{uetr}", ct);
-        await _httpClient.PostAsJsonAsync($"{GraphApiEndpoint}/correlate", new { uetr, source = "HydrationOrchestrator", timestamp = DateTime.UtcNow }, ct);
-        await PublishHydrationEventAsync("HYDRATION_UETR_SEARCH", new { uetr, found = resp.IsSuccessStatusCode, timestamp = DateTime.UtcNow }, ct);
-        await _auditTrail.LogAsync("HydrationUetrSearch:" + uetr, new { status = resp.IsSuccessStatusCode ? "FOUND" : "NOT_FOUND" });
-        return new HydrationSearchResult(uetr, resp.IsSuccessStatusCode, "HYDRATED", DateTime.UtcNow);
+        using var resp = await _httpClient.GetAsync($"{HydrationServiceEndpoints["api"]}/api/v1/hydration/search/uetr/{Uri.EscapeDataString(uetr)}", ct);
+        resp.EnsureSuccessStatusCode();
+        var options = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)
+        {
+            PropertyNameCaseInsensitive = false,
+            RespectRequiredConstructorParameters = true,
+            AllowDuplicateProperties = false,
+            UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow
+        };
+        var result = await resp.Content.ReadFromJsonAsync<HydrationSearchResult>(options, ct);
+        if (result is null || !string.Equals(result.Uetr, uetr, StringComparison.Ordinal)
+            || result.Timestamp == default || result.HydrationState is null
+            || (result.Found && string.IsNullOrWhiteSpace(result.HydrationState))
+            || (!result.Found && result.HydrationState.Length != 0))
+            throw new System.Text.Json.JsonException("Hydration lookup response does not match the requested result contract");
+        using var correlation = await _httpClient.PostAsJsonAsync($"{GraphApiEndpoint}/correlate", new { uetr, source = "HydrationOrchestrator", timestamp = DateTime.UtcNow }, ct);
+        correlation.EnsureSuccessStatusCode();
+        await PublishHydrationEventAsync("HYDRATION_UETR_SEARCH", new { uetr, found = result.Found, timestamp = DateTime.UtcNow }, ct);
+        await _auditTrail.LogAsync("HydrationUetrSearch:" + uetr, new { status = result.Found ? "FOUND" : "NOT_FOUND" });
+        return result;
     }
 
     public async Task<HydrationReadinessResult> CheckPreGenesisReadinessAsync(CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         var readinessId = $"HREADY-{DateTime.UtcNow:yyyyMMddHHmmss}";
-        bool accounts = false, ledgers = false, vaults = false, corridors = false;
-        try { var r = await _httpClient.GetAsync($"{HydrationServiceEndpoints["accounts"]}/health", ct); accounts = r.IsSuccessStatusCode; } catch { }
-        try { var r = await _httpClient.GetAsync($"{HydrationServiceEndpoints["ledger"]}/health", ct); ledgers = r.IsSuccessStatusCode; } catch { }
-        try { var r = await _httpClient.GetAsync($"{HydrationServiceEndpoints["vault"]}/health", ct); vaults = r.IsSuccessStatusCode; } catch { }
-        try { var r = await _httpClient.GetAsync($"{HydrationServiceEndpoints["settlement"]}/health", ct); corridors = r.IsSuccessStatusCode; } catch { }
+        async Task<bool> ProbeAsync(string service)
+        {
+            ct.ThrowIfCancellationRequested();
+            try
+            {
+                using var response = await _httpClient.GetAsync($"{HydrationServiceEndpoints[service]}/health", ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+            catch (Exception ex)
+            {
+                _logger.LogError("Hydration health probe failed correlationId={CorrelationId} service={Service} exceptionType={ExceptionType}", readinessId, service, ex.GetType().Name);
+                return false;
+            }
+        }
+        var accounts = await ProbeAsync("accounts");
+        var ledgers = await ProbeAsync("ledger");
+        var vaults = await ProbeAsync("vault");
+        var corridors = await ProbeAsync("settlement");
         var overall = accounts && ledgers && vaults && corridors;
         if (!overall) await NotifyHydrationTeamsAsync("hydration-alerts", $"PRE-GENESIS READINESS FAILED - Accounts:{accounts} Ledgers:{ledgers} Vaults:{vaults} Corridors:{corridors}", ct);
         return new HydrationReadinessResult(readinessId, accounts, ledgers, vaults, corridors, overall, DateTime.UtcNow);
@@ -278,14 +362,34 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
 
     private async Task PublishHydrationEventAsync(string eventType, object payload, CancellationToken ct)
     {
-        try { await _httpClient.PostAsJsonAsync($"{EventHubEndpoint}/api/events/publish", new { eventType, payload, source = "GlobalHydrationOrchestrator", timestamp = DateTime.UtcNow }, ct); }
-        catch (Exception ex) { _logger.LogError(ex, "[GlobalHydrationOrchestrator] EventHub publish failed"); }
+        ct.ThrowIfCancellationRequested();
+        try
+        {
+            using var response = await _httpClient.PostAsJsonAsync($"{EventHubEndpoint}/api/events/publish", new { eventType, payload, source = "GlobalHydrationOrchestrator", timestamp = DateTime.UtcNow }, ct);
+            response.EnsureSuccessStatusCode();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[GlobalHydrationOrchestrator] EventHub publish failed eventType={EventType}", eventType);
+            throw;
+        }
     }
 
     private async Task NotifyHydrationTeamsAsync(string channel, string message, CancellationToken ct)
     {
-        try { await _httpClient.PostAsJsonAsync($"{TeamsWebhookEndpoint}/api/teams/notify", new { channel, message, source = "GlobalHydrationOrchestrator", timestamp = DateTime.UtcNow }, ct); }
-        catch (Exception ex) { _logger.LogError(ex, "[GlobalHydrationOrchestrator] Teams notify failed"); }
+        ct.ThrowIfCancellationRequested();
+        try
+        {
+            using var response = await _httpClient.PostAsJsonAsync($"{TeamsWebhookEndpoint}/api/teams/notify", new { channel, message, source = "GlobalHydrationOrchestrator", timestamp = DateTime.UtcNow }, ct);
+            response.EnsureSuccessStatusCode();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[GlobalHydrationOrchestrator] Teams notify failed channel={Channel}", channel);
+            throw;
+        }
     }
 
     // ======================================================
