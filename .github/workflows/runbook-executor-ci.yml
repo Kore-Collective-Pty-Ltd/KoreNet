@@ -11,6 +11,9 @@ on:
       - 'Tools/runbook-executor/**'
       - 'config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml'
       - 'Scripts/rb_split_brain_converge_001.py'
+      - 'Scripts/rb_korebridge_image_readiness_001.py'
+      - 'tests/scripts/test_rb_korebridge_image_readiness_001.py'
+      - 'config/runbooks/RB-KOREBRIDGE-IMAGE-READINESS-001.yaml'
       - 'Scripts/rb_korebank_payroll_release_rollout_001.py'
       - 'tests/scripts/test_rb_split_brain_converge_001.py'
       - 'tests/scripts/test_rb_korebank_payroll_release_rollout_001.py'
@@ -47,6 +50,9 @@ on:
       - 'Tools/runbook-executor/**'
       - 'config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml'
       - 'Scripts/rb_split_brain_converge_001.py'
+      - 'Scripts/rb_korebridge_image_readiness_001.py'
+      - 'tests/scripts/test_rb_korebridge_image_readiness_001.py'
+      - 'config/runbooks/RB-KOREBRIDGE-IMAGE-READINESS-001.yaml'
       - 'Scripts/rb_korebank_payroll_release_rollout_001.py'
       - 'tests/scripts/test_rb_split_brain_converge_001.py'
       - 'tests/scripts/test_rb_korebank_payroll_release_rollout_001.py'
@@ -140,6 +146,10 @@ jobs:
       - name: Test split-brain convergence and payroll recovery
         working-directory: ${{ github.workspace }}
         run: python -m pytest tests/scripts/test_rb_split_brain_converge_001.py tests/scripts/test_rb_korebank_payroll_release_rollout_001.py --noconftest -o addopts='' -q
+
+      - name: Test KoreBridge image and readiness rollout
+        working-directory: ${{ github.workspace }}
+        run: python -m pytest tests/scripts/test_rb_korebridge_image_readiness_001.py --noconftest -o addopts='' -q
 
       - name: Build
         run: npm run build
