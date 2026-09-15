@@ -1,5 +1,40 @@
 # OpenAPI Endpoint Repair
 
+## Redis Recovery Verified (2026-09-15)
+
+On the owner's request to repair Redis, fresh read-only checks showed the earlier
+failure was no longer present. Correlation:
+`3c92cab0-97a0-4303-8825-d8d7f7664c72`. At `04:20:25.7654821Z`, deployment
+`akskoreneet/default/korenet-korenet-api` retained UID
+`865d11e1-2c4b-49db-a4f9-68f4edd46236`, now generation `497`, with image
+`sha256:2e1bc15535fa891419c386066ef7d98dcadd88efaf788444d67c665d08b310b0`.
+This image change was not performed by this investigation.
+
+- Public `/health/ready`: HTTP 200, plain `Healthy` at `04:21:00.5310872Z`.
+- Public `/health`: HTTP 200 at `04:21:30.9198861Z`; overall, `korenet`,
+	`npgsql` and `redis` entries all `Healthy`. Redis duration: `00:00:00.0355396`.
+- Independent Kubernetes Service proxy `default/korenet-api:8080/health/ready`:
+	plain `Healthy`.
+- Pod proxy aggregate health for `korenet-korenet-api-69c5f87568-bcg5d`, UID
+	`cf7418b5-a6b9-4fac-b33f-b18890aa14aa`, at `04:22:14.0058769Z`: overall and
+	Redis `Healthy`, Redis duration `00:00:00.0468165`.
+- Pod proxy aggregate health for `korenet-korenet-api-69c5f87568-gdznc`, UID
+	`f8ce6a70-659a-4b75-8d8a-0e2b5c807cec`, at `04:22:15.4560926Z`: overall and
+	Redis `Healthy`, Redis duration `00:00:00.0351294`.
+
+Both pods report the same new image above. Confidence is High for these returned
+health observations, not for continuous availability or root-cause attribution.
+No credential values or raw health descriptions were displayed. No repair,
+rotation, restart or rollout was performed: the current evidence did not justify
+one. The earlier Redis outage is not reproduced by these checks.
+
+The case-conflicting Redis environment references remain unchanged from the
+ownership investigation below. Healthy checks do not establish which binding is
+authoritative, prove that referenced values agree, or remove this drift risk.
+The live runbook catalog search found a PostgreSQL-only Secret sync, not a
+Redis-specific sync; the PostgreSQL runbook must not be repurposed for Redis.
+Recovery cause and durable binding reconciliation remain unresolved.
+
 ## Executed Connectivity Diagnostic
 
 ### Managed Redis Verification Hardening
