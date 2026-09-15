@@ -36,6 +36,7 @@ import {
   loadTrustedAuthoritiesFromEnv,
   verifyApprovalEnvelope,
 } from './approvalEnvelope';
+import { dispatchTeamsR1ReviewRelease, TEAMS_R1_REVIEW_RELEASE_RUNBOOK_ID } from './teamsR1ReviewReleaseRunbook';
 import { loadApprovalNonceStoreFromEnv } from './approvalNonceStore';
 import { loadApprovalReceiptSignerFromEnv } from './approvalAcceptanceReceipt';
 import {
@@ -5077,6 +5078,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Builds the exact-current-main dedicated approvals host image, validates a correlation-bound immutable digest receipt, and exposes no migration or deployment API.',
   },
   {
+    runbookId: TEAMS_R1_REVIEW_RELEASE_RUNBOOK_ID,
+    title: 'Teams Durable R1 Review Service and Delegated Bot Bridge Release',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_TEAMS_R1_REVIEW_RELEASE', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'in-process-teams-r1-review-release',
+    requiredParams: ['sourceSha', 'expectedClusterUid', 'service', 'bot', 'serviceImage', 'botImage',
+      'serviceRollbackImage', 'botRollbackImage', 'expectedDatabaseHost', 'expectedDatabaseName',
+      'migrationSha256', 'backupEvidenceSha256', 'authenticationConfigurationSha256', 'configuration', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Disabled by default. Fixed default/teams-integration and default/korenet-korenet-msteams targets; checksum-pinned additive Teams migration in korenet_fabric, verified TLS and privileges, fresh backup evidence, immutable rollback images, snapshot comparisons and preservation-only rollback. Requires separately provisioned database/backup projections and approved permissions. Never changes identity grants, routes, R1 activation or payments; interactive acceptance remains separate.',
+  },
+  {
     runbookId: TEAMS_APPROVALS_MESSAGING_REPAIR_RUNBOOK_ID,
     title: 'Teams Approvals Service Bus Messaging Repair',
     registered: true,
@@ -9619,9 +9643,16 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
+        // The adapter emits a verification={...} line naming which gate failed; without it a
+        // caller only learns that something did.
+        const gateSummary = dispatched.stdoutTail
+          .split(/\r?\n/)
+          .find((line) => line.startsWith('verification='))
+          ?? primaryScriptDetail(dispatched);
         throw new Error(
           `[RUNBOOK] ${DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). `
-          + 'Review exact-target rollout, service health, public health, and rollback diagnostics.'
+          + 'Review exact-target rollout, service health, public health, and rollback diagnostics. '
+          + gateSummary
         );
       }
     } else if (runbookId === GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID) {
@@ -10358,6 +10389,12 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Teams approvals image-build diagnostics.`);
       }
+    } else if (runbookId === TEAMS_R1_REVIEW_RELEASE_RUNBOOK_ID) {
+      const dispatched = await dispatchTeamsR1ReviewRelease(corrId, confirmationPhrase, runbookId, parameters);
+      result = {
+        status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+      };
     } else if (runbookId === TEAMS_APPROVALS_MESSAGING_REPAIR_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_teams_approvals_messaging_repair_001.py'), corrId,

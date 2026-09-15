@@ -5,6 +5,8 @@ using KoreNet.Shared.Teams.DTOs;
 using KoreNet.Shared.Teams.Interfaces;
 using System.Text.Json;
 using System.Security.Cryptography;
+using Fabric.Data.Entities.Teams;
+using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.Teams.Services;
 
@@ -14,23 +16,24 @@ namespace KoreNet.Teams.Services;
 /// </summary>
 public sealed class AuditWriter : IAuditWriter
 {
+    private static readonly JsonSerializerOptions MappingOptions = new() { PropertyNameCaseInsensitive = true };
     private readonly TeamsOptions _options;
     private readonly ILogger<AuditWriter> _logger;
 
-    // In-memory storage for audit logs (in production, use database)
-    private readonly List<TeamsAuditLogDto> _auditLogs = new();
-    private readonly object _lock = new();
+    private readonly TeamsApprovalDbContext _database;
 
     public AuditWriter(
         IOptions<TeamsOptions> options,
-        ILogger<AuditWriter> logger)
+        ILogger<AuditWriter> logger,
+        TeamsApprovalDbContext database)
     {
         _options = options.Value;
         _logger = logger;
+        _database = database;
     }
 
     /// <inheritdoc />
-    public Task<TeamsAuditLogDto> WriteAsync(
+    public async Task<TeamsAuditLogDto> WriteAsync(
         Guid? caseId,
         string actorAadId,
         string actorDisplayName,
@@ -50,6 +53,8 @@ public sealed class AuditWriter : IAuditWriter
         string? teamsMessageId = null,
         CancellationToken cancellationToken = default)
     {
+        if (correlationId == Guid.Empty) throw new ArgumentException("Audit correlation ID is required", nameof(correlationId));
+        if (durationMs is < 0 or > int.MaxValue) throw new ArgumentOutOfRangeException(nameof(durationMs));
         var auditLog = new TeamsAuditLogDto
         {
             Id = Guid.NewGuid(),
@@ -73,10 +78,12 @@ public sealed class AuditWriter : IAuditWriter
             Timestamp = DateTime.UtcNow
         };
 
-        lock (_lock)
-        {
-            _auditLogs.Add(auditLog);
-        }
+        var entity = JsonSerializer.Deserialize<TeamsAuditLogEntity>(JsonSerializer.Serialize(auditLog), MappingOptions)
+            ?? throw new InvalidOperationException("Audit mapping failed");
+        if (caseId.HasValue && !await _database.Cases.AnyAsync(entry => entry.Id == caseId.Value, cancellationToken))
+            entity.CaseId = null;
+        _database.Audit.Add(entity);
+        await _database.SaveChangesAsync(cancellationToken);
 
         if (success)
         {
@@ -91,7 +98,7 @@ public sealed class AuditWriter : IAuditWriter
                 action, actorDisplayName, actorRole, caseId, error, correlationId);
         }
 
-        return Task.FromResult(auditLog); // Production: sync result wrapped
+        return auditLog;
     }
 
     /// <inheritdoc />
@@ -312,7 +319,7 @@ public sealed class AuditWriter : IAuditWriter
         var payload = new
         {
             CardAction = cardAction,
-            CardTokenPrefix = cardToken.Length > 16 ? cardToken.Substring(0, 16) + "..." : cardToken,
+            CardTokenSha256 = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(cardToken))).ToLowerInvariant(),
             TokenValid = tokenValid
         };
 
@@ -392,11 +399,7 @@ public sealed class AuditWriter : IAuditWriter
         Guid caseId,
         CancellationToken cancellationToken = default)
     {
-        lock (_lock)
-        {
-            var logs = _auditLogs.Where(l => l.CaseId == caseId).OrderByDescending(l => l.Timestamp).ToList();
-            return Task.FromResult<IReadOnlyList<TeamsAuditLogDto>>(logs.AsReadOnly());
-        }
+        return ReadAsync(_database.Audit.Where(entry => entry.CaseId == caseId), null, null, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -404,11 +407,7 @@ public sealed class AuditWriter : IAuditWriter
         Guid correlationId,
         CancellationToken cancellationToken = default)
     {
-        lock (_lock)
-        {
-            var logs = _auditLogs.Where(l => l.CorrelationId == correlationId).OrderByDescending(l => l.Timestamp).ToList();
-            return Task.FromResult<IReadOnlyList<TeamsAuditLogDto>>(logs.AsReadOnly());
-        }
+        return ReadAsync(_database.Audit.Where(entry => entry.CorrelationId == correlationId), null, null, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -418,19 +417,7 @@ public sealed class AuditWriter : IAuditWriter
         DateTime? to = null,
         CancellationToken cancellationToken = default)
     {
-        lock (_lock)
-        {
-            var query = _auditLogs.Where(l => l.ActorAadId == actorAadId);
-
-            if (from.HasValue)
-                query = query.Where(l => l.Timestamp >= from.Value);
-
-            if (to.HasValue)
-                query = query.Where(l => l.Timestamp <= to.Value);
-
-            var logs = query.OrderByDescending(l => l.Timestamp).ToList();
-            return Task.FromResult<IReadOnlyList<TeamsAuditLogDto>>(logs.AsReadOnly());
-        }
+        return ReadAsync(_database.Audit.Where(entry => entry.ActorAadId == actorAadId), from, to, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -440,19 +427,7 @@ public sealed class AuditWriter : IAuditWriter
         DateTime? to = null,
         CancellationToken cancellationToken = default)
     {
-        lock (_lock)
-        {
-            var query = _auditLogs.Where(l => l.Action == action);
-
-            if (from.HasValue)
-                query = query.Where(l => l.Timestamp >= from.Value);
-
-            if (to.HasValue)
-                query = query.Where(l => l.Timestamp <= to.Value);
-
-            var logs = query.OrderByDescending(l => l.Timestamp).ToList();
-            return Task.FromResult<IReadOnlyList<TeamsAuditLogDto>>(logs.AsReadOnly());
-        }
+        return ReadAsync(_database.Audit.Where(entry => entry.Action == action), from, to, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -461,18 +436,17 @@ public sealed class AuditWriter : IAuditWriter
         DateTime? to = null,
         CancellationToken cancellationToken = default)
     {
-        lock (_lock)
-        {
-            var query = _auditLogs.Where(l => !l.Success);
+        return ReadAsync(_database.Audit.Where(entry => !entry.Success), from, to, cancellationToken);
+    }
 
-            if (from.HasValue)
-                query = query.Where(l => l.Timestamp >= from.Value);
-
-            if (to.HasValue)
-                query = query.Where(l => l.Timestamp <= to.Value);
-
-            var logs = query.OrderByDescending(l => l.Timestamp).ToList();
-            return Task.FromResult<IReadOnlyList<TeamsAuditLogDto>>(logs.AsReadOnly());
-        }
+    private static async Task<IReadOnlyList<TeamsAuditLogDto>> ReadAsync(IQueryable<TeamsAuditLogEntity> query,
+        DateTime? from, DateTime? to, CancellationToken cancellationToken)
+    {
+        if (from.HasValue) query = query.Where(entry => entry.Timestamp >= from.Value);
+        if (to.HasValue) query = query.Where(entry => entry.Timestamp <= to.Value);
+        var entries = await query.AsNoTracking().OrderByDescending(entry => entry.Timestamp).ThenBy(entry => entry.Id)
+            .ToListAsync(cancellationToken);
+        return entries.Select(entry => JsonSerializer.Deserialize<TeamsAuditLogDto>(JsonSerializer.Serialize(entry), MappingOptions)
+            ?? throw new InvalidOperationException("Audit mapping failed")).ToArray();
     }
 }
