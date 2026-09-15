@@ -45,6 +45,8 @@ describe('Ledger freeze registration only', () => {
   });
 
   test('packages the unchanged pinned SQL and a non-executable specification', () => {
+    const attributes = readFileSync(resolve(__dirname, '..', '.gitattributes'), 'utf8');
+    expect(attributes.split(/\r?\n/)).toContain('ledger-freeze.sql -text');
     const dockerfile = readFileSync(resolve(__dirname, '..', 'Dockerfile'), 'utf8');
     expect(dockerfile).toContain('COPY Tools/runbook-executor/ledger-freeze.sql ./ledger-freeze.sql');
     expect(dockerfile).toContain(`COPY config/runbooks/${runbookId}.yaml ./config/runbooks/${runbookId}.yaml`);
