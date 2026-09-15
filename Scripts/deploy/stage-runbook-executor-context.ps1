@@ -373,5 +373,7 @@ Copy-RepoPath "config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-INWARD-CONFIRMATION-INGESTOR-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-MCP-BOB-ROLLOUT-001.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml"
+Copy-RepoPath "Tools/runbook-executor/ledger-freeze.sql"
+Copy-RepoPath "config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml"
 
 Write-Output $StageRoot
