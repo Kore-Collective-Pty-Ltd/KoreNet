@@ -2,9 +2,20 @@
 
 ## Redis Reconciliation Handoff (2026-09-15)
 
-Status: PREPARATION ONLY; canonical binding unresolved; no execution packet or
-approval minted. The owner requested reconciliation but did not supply a canonical
-Secret/key. An unavailable owner is not confirmation of a proposed binding.
+Status: PREPARATION ONLY; repository-canonical target selected following the owner's
+instruction to use the authoritative source; live projection/authentication remains
+unverified. No execution packet or approval minted.
+
+Selected source: vault `koreconfigsa`, secret `Redis-ConnectionString`, as explicitly
+fetched by the [canonical managed-service sync](../../Scripts/sync_korenet_managed_service_secrets.sh).
+Selected API binding: Kubernetes namespace `default`, Secret `korenet-secrets`, key
+`REDIS_CONNECTION_STRING`, matching all three fixed aliases in the
+[API deployment template](../../Infrastructure/helm/korenet-umbrella/charts/korenet-api/templates/deployment.yaml).
+The Kubernetes Secret named `koreconfigsa` is not the vault itself and is not the
+selected binding. No fallback to a competing live alias is authorized by this
+selection. Repository intent establishes the target, not current value equivalence
+or proof of successful provisioning. This selection supersedes the earlier request
+for the owner to choose between aliases; do not repeat that question.
 
 Read-only baseline at `06:11:43.5122416Z`: context `akskoreneet`, namespace
 `default`, deployment `korenet-korenet-api`, UID
@@ -21,9 +32,9 @@ was found in the inspected current executor entrypoint.
 
 Required verification before proposing a mutation:
 
-1. Establish the authoritative provisioning source and Kubernetes Secret/key by
-	operator attestation or approved provisioning evidence. Chart defaults and
-	successful health checks alone do not resolve the competing references.
+1. Verify the selected vault-to-Kubernetes projection against approved provisioning
+	evidence. The source and target are selected above; healthy checks alone do not
+	prove that the live target contains the selected source's current value.
 2. Through an approved workload-identity diagnostic, verify that the selected
 	connection string has the intended Azure Redis endpoint, TLS configuration and
 	authentication from the workload network. Return only sanitized validation
