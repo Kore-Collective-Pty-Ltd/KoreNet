@@ -113,6 +113,10 @@ import {
   FNB_FOURONE7_R10M_RUNBOOK_ID,
   type FnbFourOne7R10mResult,
 } from './fnbFourOne7R10mRunbook';
+import { FNB_R1_EFT_RUNBOOK_ID } from './fnbR1EftRunbook';
+import { executePersistedFnbR1 } from './fnbR1PersistedExecution';
+import { dispatchFnbR1ProvisionRunbook, FNB_R1_PROVISION_RUNBOOK_ID } from './fnbR1ProvisionRunbook';
+import { createExecutorPersistence, type ExecutorPersistence } from './executorPersistence';
 import {
   executeFnbKoreCollectiveR25m,
   FNB_KORE_COLLECTIVE_R25M_RUNBOOK_ID,
@@ -2175,6 +2179,18 @@ type RunbookRegistration = {
   implementationStatus?: 'READY' | 'PENDING';
 };
 
+let r1Persistence: ExecutorPersistence | undefined;
+function getR1Persistence(): ExecutorPersistence {
+  r1Persistence ??= createExecutorPersistence(process.env, () => {
+    const correlationId = uuidv4();
+    log(correlationId, 'CRITICAL', 'R1 PostgreSQL pool failed');
+    void publishAuditEvent(correlationId, 'CRITICAL', 'korenet-infrastructure-errors', {
+      event: 'R1_PERSISTENCE_CONNECTION_FAILED',
+    }).catch(() => log(correlationId, 'CRITICAL', 'R1 persistence error publication failed'));
+  });
+  return r1Persistence;
+}
+
 type RunbookExecutionResult =
   | InstitutionalWalletAccessResult
   | VectorZuluProposalRunbookResult
@@ -2559,6 +2575,50 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'On-us ACH: both accounts are at Wells Fargo. This DOES submit a bank instruction, via api/wells-fargo-ach/vault-to-account, which escrows the amount before calling Wells Fargo and releases the escrow if the bank rejects. settlementSpeed is pinned to STANDARD because that is what the runbook approves; at USD 777,777.77 the amount is under the NACHA same-day cap of USD 1,000,000, so SAME_DAY is eligible but not selected, and the API model default of SAME_DAY is refused. Beneficiary ACH routing is 125008547 (Wells Fargo Direct Deposit and Electronic Payments); 121000248 is its domestic wire routing and is refused on this rail. Every identifier returned is bank-issued; locally-generated WF-PAY-/WF-TRC-/ACH- patterns are rejected, and a success response missing paymentId, traceNumber, escrowId, status or operationKoreId fails closed. A non-2xx is UNKNOWN and is never auto-retried. Submission is not finality: ACH returns can arrive for five business days. Signed approval, exact confirmation, PNR Armed, and kill-switch-clear gates remain mandatory.',
+  },
+  {
+    runbookId: FNB_R1_EFT_RUNBOOK_ID,
+    title: 'FNB EFT to BW Maiden ZAR 1.00 Trial',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_R1_EFT', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'in-process-fnb-r1-eft',
+    requiredParams: ['amount', 'currency', 'environment', 'tenantId', 'causationId',
+      'bindingSha256', 'reference', 'idempotencyId', 'creationDateTime', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-fnb-bw-maiden-zar1-eft-trial-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Fixed ZAR 1.00 and BW Maiden suffix 6273; disabled by default. Requires hash-bound QA/LIVE binding and explicit environment credentials. R1-only durable PostgreSQL invocation and operation claims precede bank submission. Ambiguous results stay UNKNOWN; no automatic retry or inferred credit. Existing signed approval, confirmation and PNR gates apply.',
+  },
+  {
+    runbookId: FNB_R1_PROVISION_RUNBOOK_ID,
+    title: 'Fixed FNB R1 Executor Configuration Activation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_R1_ACTIVATION', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'fixed-scope-fnb-r1-activation-job',
+    requiredParams: ['image', 'expectedDeploymentUid', 'expectedResourceVersion', 'bindingSha256',
+      'credentialProjectionSha256', 'executionIntentObject'],
+    optionalParams: ['execute', 'bootstrapMissing', 'preparedBindingJson'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-FNB-R1-ACTIVATION-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Dry-run by default. Fixed-target configuration activation with reviewed protected binding, QA projection and snapshot checks. Explicit bootstrap is create-only and requires separately granted permissions; never grants itself access. Separate Job verifies rollout and preserves unrelated state. No bank submission.',
   },
   {
     runbookId: FNB_FOURONE7_R10M_RUNBOOK_ID,
@@ -10868,6 +10928,28 @@ function createMcpServer(): McpServer {
         parameters,
         correlationId: corrId,
       });
+    } else if (runbookId === FNB_R1_PROVISION_RUNBOOK_ID) {
+      const dispatched = await dispatchFnbR1ProvisionRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+    } else if (runbookId === FNB_R1_EFT_RUNBOOK_ID) {
+      try {
+        const outcome = await executePersistedFnbR1({ parameters, correlationId: corrId,
+          authorityId: approvalDecision.authorityId ?? approvalEnvelope.authorityId,
+          acceptanceReceipt: approvalDecision.acceptanceReceipt, persistence: getR1Persistence(), env: process.env });
+        if (outcome.executionStatus === 'UNKNOWN') {
+          throw new Error('Unverified bank outcome');
+        }
+        result = { status: outcome.status, message: 'R1 instruction validated; not submitted.',
+          runbookId, correlationId: corrId, executedAt: outcome.executedAt,
+          script: { status: outcome.status, exitCode: 0, stdoutTail: JSON.stringify(outcome), stderrTail: '' } };
+      } catch {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-payment-errors', {
+          event: 'FNB_R1_EXECUTION_UNVERIFIED', runbookId,
+          message: 'Inspect protected evidence and bank inquiry before retrying; no credit is asserted.',
+        });
+        throw new Error('R1 result unverified; inspect protected evidence before retrying');
+      }
     } else if (runbookId === FNB_FOURONE7_R10M_RUNBOOK_ID) {
       result = await executeFnbFourOne7R10m({
         parameters,
