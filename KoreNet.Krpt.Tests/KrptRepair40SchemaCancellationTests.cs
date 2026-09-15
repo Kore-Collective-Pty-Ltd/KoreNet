@@ -101,7 +101,7 @@ public sealed class KrptRepair40SchemaCancellationTests
         try
         {
             var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(
-                () => handler.HandleAsync(Envelope(), caller.Token).WaitAsync(TimeSpan.FromSeconds(15)));
+                () => handler.HandleAsync(Envelope(), caller.Token).WaitAsync(KrptTestTimeouts.HarnessGuard));
 
             Assert.Equal(new[] { "VALIDATING", "CANCELLED" }, sink.Events.Select(audit => audit.Status));
             Assert.NotEqual(caller.Token, sink.Tokens[^1]);
@@ -134,9 +134,9 @@ public sealed class KrptRepair40SchemaCancellationTests
             .HandleAsync(Envelope(), caller.Token);
         try
         {
-            await entered.Task.WaitAsync(TimeSpan.FromSeconds(15));
+            await entered.Task.WaitAsync(KrptTestTimeouts.HarnessGuard);
             caller.Cancel();
-            var error = await Assert.ThrowsAsync<OperationCanceledException>(() => operation.WaitAsync(TimeSpan.FromSeconds(15)));
+            var error = await Assert.ThrowsAsync<OperationCanceledException>(() => operation.WaitAsync(KrptTestTimeouts.HarnessGuard));
             Assert.Equal(caller.Token, error.CancellationToken);
             Assert.Null(error.InnerException);
             Assert.False(pending.Task.IsCompleted);

@@ -380,7 +380,7 @@ public sealed class KrptRecoveryHandlerTests
         try
         {
             var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                Handler(Evidence(envelope), sink).HandleAsync(envelope, caller.Token).WaitAsync(TimeSpan.FromSeconds(10)));
+                Handler(Evidence(envelope), sink).HandleAsync(envelope, caller.Token).WaitAsync(KrptTestTimeouts.HarnessGuard));
             Assert.Equal("Recovery terminal audit delivery failed.", error.Message);
             Assert.Null(error.InnerException);
             Assert.True(Assert.Single(sink.Tokens).IsCancellationRequested);

@@ -119,9 +119,9 @@ public sealed class KrptRepair40UetrCompletionTests
         var operation = Handler(false, sink, logger).HandleAsync(Envelope(), caller.Token);
         try
         {
-            await entered.Task.WaitAsync(TimeSpan.FromSeconds(2));
+            await entered.Task.WaitAsync(KrptTestTimeouts.HarnessGuard);
             caller.Cancel();
-            var exception = await Assert.ThrowsAsync<OperationCanceledException>(() => operation.WaitAsync(TimeSpan.FromSeconds(2)));
+            var exception = await Assert.ThrowsAsync<OperationCanceledException>(() => operation.WaitAsync(KrptTestTimeouts.HarnessGuard));
             AssertCancelled(exception, caller.Token, logger);
             Assert.Equal("CANCELLED", sink.Attempts[^1].Status);
             Assert.Single(sink.Attempts.Where(audit => audit.Status == "CANCELLED"));
@@ -206,7 +206,7 @@ public sealed class KrptRepair40UetrCompletionTests
         try
         {
             var exception = await Assert.ThrowsAsync<OperationCanceledException>(() =>
-                Handler(false, sink, logger).HandleAsync(Envelope(), caller.Token).WaitAsync(TimeSpan.FromSeconds(10)));
+                Handler(false, sink, logger).HandleAsync(Envelope(), caller.Token).WaitAsync(KrptTestTimeouts.HarnessGuard));
             AssertCancelled(exception, caller.Token, logger);
             Assert.True(sink.Tokens[^1].IsCancellationRequested);
             Assert.Contains("terminal audit delivery failed", exception.Message);
