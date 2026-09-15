@@ -34,17 +34,22 @@ describe('Ledger freeze registration only', () => {
     ].sort());
   });
 
-  test('retains audited disabled-runbook rejection without importing a migration runtime', () => {
-    expect(source).not.toMatch(/from ['"]\.\/ledgerFreeze/);
+  test('retains audited disabled-runbook rejection before the wired migration runtime', () => {
+    expect(source).toContain("from './ledgerFreezeMigrationRunbook'");
     const guard = source.indexOf('if (registration?.disabledForExecution)');
     expect(guard).toBeGreaterThan(0);
     const rejection = source.slice(guard, guard + 1100);
     expect(rejection).toContain("reason: 'RUNBOOK_DISABLED_FOR_EXECUTION'");
     expect(rejection).toContain('publishAuditEvent');
     expect(rejection).toContain('throw new Error');
+    expect(source.indexOf('await executeLedgerFreezeMigrationRunbook(')).toBeGreaterThan(guard);
   });
 
   test('packages the unchanged pinned SQL and a non-executable specification', () => {
+    const stager = readFileSync(resolve(__dirname, '../../../Scripts/deploy/stage-runbook-executor-context.ps1'), 'utf8');
+    for (const staged of ['Tools/runbook-executor/ledger-freeze.sql', `config/runbooks/${runbookId}.yaml`]) {
+      expect(stager.split(`Copy-RepoPath "${staged}"`)).toHaveLength(2);
+    }
     const attributes = readFileSync(resolve(__dirname, '..', '.gitattributes'), 'utf8');
     expect(attributes.split(/\r?\n/)).toContain('ledger-freeze.sql -text');
     const dockerfile = readFileSync(resolve(__dirname, '..', 'Dockerfile'), 'utf8');

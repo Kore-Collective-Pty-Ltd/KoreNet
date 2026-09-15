@@ -39,6 +39,7 @@ import {
 import { dispatchTeamsR1ReviewRelease, TEAMS_R1_REVIEW_RELEASE_RUNBOOK_ID } from './teamsR1ReviewReleaseRunbook';
 import { loadApprovalNonceStoreFromEnv } from './approvalNonceStore';
 import { loadApprovalReceiptSignerFromEnv } from './approvalAcceptanceReceipt';
+import { executeLedgerFreezeMigrationRunbook, ledgerFreezeOuterApprovalOptions } from './ledgerFreezeMigrationRunbook';
 import {
   createCascadeCompletionReceipt,
   hashRunbookExecutionResult,
@@ -8041,6 +8042,7 @@ function createMcpServer(): McpServer {
         getApprovalNonceStore(),
         { runbookId, correlationId: corrId, parameters },
         getApprovalReceiptSigner(),
+        ledgerFreezeOuterApprovalOptions(runbookId),
       );
     } catch (error: unknown) {
       approvalDecision = {
@@ -8068,7 +8070,9 @@ function createMcpServer(): McpServer {
       throw new Error(`[AUTHORITY-GATE] Runbook execution refused. Reason: ${approvalDecision.reason}`);
     }
 
-    log(corrId, 'HIGH', 'Signed approval envelope accepted', {
+    log(corrId, 'HIGH', ledgerFreezeOuterApprovalOptions(runbookId)
+      ? 'Migration approval signature validated; nonce acceptance deferred to locked migration'
+      : 'Signed approval envelope accepted', {
       runbookId,
       authorityId: approvalDecision.authorityId,
       authorityRole: approvalDecision.authorityRole,
@@ -8211,6 +8215,37 @@ function createMcpServer(): McpServer {
         log(corrId, 'CRITICAL', `Failed to publish rejection audit event: ${pubErr instanceof Error ? pubErr.message : String(pubErr)}`);
       });
       throw new Error(`[SECURITY] Runbook "${runbookId}" (${registration.title}) is registered but disabled for execution.`);
+    }
+
+    if (runbookId === 'RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001') {
+      try {
+        const migration = await executeLedgerFreezeMigrationRunbook(parameters, corrId, confirmationPhrase, approvalEnvelope, {
+          env: process.env, nonceStore: getApprovalNonceStore(), receiptSigner: getApprovalReceiptSigner(),
+          loadCurrentAuthorities: async () => loadTrustedAuthoritiesFromEnv(),
+          reportFailure: async event => {
+            log(corrId, 'CRITICAL', 'Ledger freeze migration failure; retain approval evidence and reconcile', event);
+            await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', event);
+          },
+          onPoolError: () => {
+            log(corrId, 'CRITICAL', 'Ledger freeze migration PostgreSQL pool failed');
+            void publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+              event: 'LEDGER_FREEZE_MIGRATION_POOL_FAILED', runbookId, retryAllowed: false,
+            }).catch(() => log(corrId, 'CRITICAL', 'Migration pool failure audit could not be published'));
+          },
+        });
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-events', {
+          event: 'LEDGER_FREEZE_MIGRATION_RESULT', runbookId, result: migration,
+        });
+        log(corrId, 'HIGH', 'Ledger freeze migration outcome recorded', { runbookId, status: migration.status });
+        return { content: [{ type: 'text', text: JSON.stringify({ runbookId, correlationId: corrId, ...migration }) }] };
+      } catch {
+        log(corrId, 'CRITICAL', 'Ledger freeze migration response unavailable; reconcile before retry');
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+          event: 'LEDGER_FREEZE_MIGRATION_RECONCILIATION_REQUIRED', runbookId, outcome: 'UNKNOWN', retryAllowed: false,
+        }).catch(() => log(corrId, 'CRITICAL', 'Migration UNKNOWN outcome audit could not be published; reconcile before retry'));
+        return { isError: true, content: [{ type: 'text', text: JSON.stringify({ runbookId, correlationId: corrId,
+          status: 'UNKNOWN', retryAllowed: false, message: 'Migration response unavailable; reconcile before retry' }) }] };
+      }
     }
 
     log(corrId, severity, `Runbook execution AUTHORIZED: ${runbookId}`, {
