@@ -42,6 +42,9 @@
     <Compile Include="../KoreNet.API/Services/Events/KrptUetrOutboxRegistration.cs" Link="Runtime/KrptUetrOutboxRegistration.cs" />
     <Compile Include="../KoreNet.API/Services/Events/KrptUetrOutboxReplayWorker.cs" Link="Runtime/KrptUetrOutboxReplayWorker.cs" />
     <Compile Include="../KoreNet.API/Services/Events/KrptHealthCheckAuditSink.cs" Link="Runtime/KrptHealthCheckAuditSink.cs" />
+    <Compile Include="../KoreNet.API/Services/Events/KrptEmergencyAuditSink.cs" Link="Runtime/KrptEmergencyAuditSink.cs" />
+    <Compile Include="../KoreNet.API/Services/Events/KrptSystemEmergencyStopAuditSink.cs" Link="Runtime/KrptSystemEmergencyStopAuditSink.cs" />
+    <Compile Include="../KoreNet.API/Services/Events/KrptSystemFailsafeAuditSink.cs" Link="Runtime/KrptSystemFailsafeAuditSink.cs" />
     <Compile Include="../KoreNet.API/Services/Events/IEventPublisher.cs" Link="Runtime/IEventPublisher.cs" />
     <Compile Include="../MSTeamsNotification.Module/Services/ITeamsNotificationService.cs" Link="Runtime/ITeamsNotificationService.cs" />
   </ItemGroup>

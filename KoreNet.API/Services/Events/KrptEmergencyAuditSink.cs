@@ -15,28 +15,34 @@ public sealed class KrptEmergencyAuditSink(IEventPublisher publisher) : IKrptEme
         ArgumentNullException.ThrowIfNull(audit);
         ct.ThrowIfCancellationRequested();
         var refused = audit.EventType.EndsWith(".refused", StringComparison.Ordinal);
+        var payload = new
+        {
+            eventType = audit.EventType,
+            correlationId = audit.CorrelationId,
+            causationId = audit.CausationId,
+            timestampUtc = audit.TimestampUtc,
+            source = "krpt-emergency",
+            triggerId = audit.TriggerId,
+            organizationId = audit.OrganizationId,
+            actorId = audit.ActorId,
+            pauseReference = audit.PauseReference,
+            severity = "CRITICAL",
+            status = audit.Status,
+            refused,
+            auditClassification = "IMMUTABLE_EVIDENCE",
+            pauseAppliedByHandler = false,
+            killSwitchArmedByHandler = false,
+            financialStateChanged = false,
+        };
         try
         {
-            // WaitAsync bounds a transport that ignores the token; awaiting it alone would hang.
-            await publisher.PublishAsync("korenet-infrastructure-errors", new
+            // Sentinel sees refusals too: an unattributable pause claim is the anomaly it exists
+            // to catch. A partial delivery throws, so the handler reports it as unconfirmed.
+            foreach (var topic in new[] { "sentinel-events", "korenet-infrastructure-errors" })
             {
-                eventType = audit.EventType,
-                correlationId = audit.CorrelationId,
-                causationId = audit.CausationId,
-                timestampUtc = audit.TimestampUtc,
-                source = "krpt-emergency",
-                triggerId = audit.TriggerId,
-                organizationId = audit.OrganizationId,
-                actorId = audit.ActorId,
-                pauseReference = audit.PauseReference,
-                severity = "CRITICAL",
-                status = audit.Status,
-                refused,
-                auditClassification = "IMMUTABLE_EVIDENCE",
-                pauseAppliedByHandler = false,
-                killSwitchArmedByHandler = false,
-                financialStateChanged = false,
-            }, ct).WaitAsync(ct);
+                // WaitAsync bounds a transport that ignores the token; awaiting it alone would hang.
+                await publisher.PublishAsync(topic, payload, ct).WaitAsync(ct);
+            }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
