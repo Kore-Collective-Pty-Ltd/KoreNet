@@ -209,6 +209,7 @@
     "korenet.cloud",
     "*.korenet.cloud",
     "login.microsoftonline.com",
+    "token.botframework.com",
     "graph.microsoft.com",
     "management.azure.com",
     "portal.azure.com",
