@@ -316,7 +316,7 @@ public sealed class KrptSystemHealthCheckHandlerTests
         var registry = KrptConformanceTests.LoadRegistry();
         var envelope = KrptConformanceTests.EnvelopeFor(registry.Get(handler.TriggerId), KrptExecutionMode.Validate);
 
-        var result = await handler.HandleAsync(envelope).WaitAsync(TimeSpan.FromSeconds(10));
+        var result = await handler.HandleAsync(envelope).WaitAsync(KrptTestTimeouts.HarnessGuard);
 
         Assert.True(result.Executed);
         Assert.Equal(1, lowercaseCalls);

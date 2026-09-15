@@ -192,7 +192,7 @@ public sealed class KrptRepair40ReconTests
         var logger = new RecordingLogger();
 
         var error = await Assert.ThrowsAsync<OperationCanceledException>(() => Handler(match, request, sink, logger)
-            .HandleAsync(envelope, cancellation.Token)).WaitAsync(TimeSpan.FromSeconds(10));
+            .HandleAsync(envelope, cancellation.Token)).WaitAsync(KrptTestTimeouts.HarnessGuard);
 
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Equal("Snapshot comparison cancelled.", error.Message);
@@ -378,7 +378,7 @@ public sealed class KrptRepair40ReconTests
         var logger = new RecordingLogger { ThrowOn = (level, _) => throwErrorLogger && level == LogLevel.Error };
 
         var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Handler(match, request, sink, logger)
-            .HandleAsync(KrptReconHandlerTests.Envelope(request, match), cancellation.Token).WaitAsync(TimeSpan.FromSeconds(15)));
+            .HandleAsync(KrptReconHandlerTests.Envelope(request, match), cancellation.Token).WaitAsync(KrptTestTimeouts.HarnessGuard));
 
         Assert.NotSame(original, error);
         Assert.Equal(cancellation.Token, error.CancellationToken);

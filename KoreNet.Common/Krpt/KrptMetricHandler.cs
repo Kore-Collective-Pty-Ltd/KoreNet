@@ -116,7 +116,7 @@ public sealed class KrptMetricHandler(KrptMetricEvidence evidence, IKrptMetricAu
     private async Task Emit(KrptEnvelope envelope, string phase, string status, KrptMetricEvidence? metric, CancellationToken ct)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        deadline.CancelAfter(TimeSpan.FromSeconds(5));
+        deadline.CancelAfter(KrptAuditDelivery.Bound);
         try
         {
             deadline.Token.ThrowIfCancellationRequested();
@@ -128,6 +128,8 @@ public sealed class KrptMetricHandler(KrptMetricEvidence evidence, IKrptMetricAu
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         { throw new OperationCanceledException("Metric audit cancelled.", ct); }
+        catch (OperationCanceledException) when (KrptAuditDelivery.IsBoundExpiry(deadline.Token, ct))
+        { throw KrptAuditDelivery.Timeout("Metric audit delivery"); }
         catch (Exception) { throw new InvalidOperationException("Metric audit delivery failed."); }
     }
 

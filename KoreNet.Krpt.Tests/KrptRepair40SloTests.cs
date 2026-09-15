@@ -102,7 +102,7 @@ public sealed class KrptRepair40SloTests
                     totalEvents, badEvents, Start, End, End, true)),
             sink, NullLogger<KrptSloBreachHandler>.Instance);
 
-        var result = await handler.HandleAsync(envelope).WaitAsync(TimeSpan.FromSeconds(15));
+        var result = await handler.HandleAsync(envelope).WaitAsync(KrptTestTimeouts.HarnessGuard);
 
         Assert.False(result.Executed);
         using var document = JsonDocument.Parse(result.Detail!);
@@ -214,7 +214,7 @@ public sealed class KrptRepair40SloTests
         });
 
         var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            Handler(sink).HandleAsync(Envelope(), cancellation.Token).WaitAsync(TimeSpan.FromSeconds(15)));
+            Handler(sink).HandleAsync(Envelope(), cancellation.Token).WaitAsync(KrptTestTimeouts.HarnessGuard));
 
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.NotSame(sinkError, error);
@@ -245,10 +245,10 @@ public sealed class KrptRepair40SloTests
 
         try
         {
-            await entered.Task.WaitAsync(TimeSpan.FromSeconds(15));
+            await entered.Task.WaitAsync(KrptTestTimeouts.HarnessGuard);
             cancellation.Cancel();
             var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-                execution.WaitAsync(TimeSpan.FromSeconds(15)));
+                execution.WaitAsync(KrptTestTimeouts.HarnessGuard));
 
             Assert.Equal(cancellation.Token, error.CancellationToken);
             Assert.Null(error.InnerException);
@@ -351,7 +351,7 @@ public sealed class KrptRepair40SloTests
         try
         {
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-                Handler(sink).HandleAsync(Envelope(), cancellation.Token).WaitAsync(TimeSpan.FromSeconds(15)));
+                Handler(sink).HandleAsync(Envelope(), cancellation.Token).WaitAsync(KrptTestTimeouts.HarnessGuard));
 
             Assert.Equal(2, sink.Attempts.Count);
             Assert.Equal("CANCELLED", sink.Attempts[1].Status);

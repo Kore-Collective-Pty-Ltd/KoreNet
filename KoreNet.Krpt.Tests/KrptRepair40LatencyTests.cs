@@ -405,7 +405,7 @@ public sealed class KrptRepair40LatencyTests
         var operation = Handler(Evidence(), sink).HandleAsync(Envelope(), callerToken);
         try
         {
-            var failure = await Assert.ThrowsAsync<OperationCanceledException>(() => operation.WaitAsync(TimeSpan.FromSeconds(15)));
+            var failure = await Assert.ThrowsAsync<OperationCanceledException>(() => operation.WaitAsync(KrptTestTimeouts.HarnessGuard));
             Assert.Equal(callerToken, failure.CancellationToken);
             Assert.Null(failure.InnerException);
             Assert.NotEqual(callerToken, Assert.Single(sink.Tokens));
@@ -491,9 +491,9 @@ public sealed class KrptRepair40LatencyTests
         var operation = Handler(Evidence(), sink).HandleAsync(Envelope(), caller.Token);
         try
         {
-            await entered.Task.WaitAsync(TimeSpan.FromSeconds(15));
+            await entered.Task.WaitAsync(KrptTestTimeouts.HarnessGuard);
             caller.Cancel();
-            var error = await Assert.ThrowsAsync<OperationCanceledException>(() => operation.WaitAsync(TimeSpan.FromSeconds(15)));
+            var error = await Assert.ThrowsAsync<OperationCanceledException>(() => operation.WaitAsync(KrptTestTimeouts.HarnessGuard));
             Assert.Equal(caller.Token, error.CancellationToken);
             Assert.Null(error.InnerException);
             Assert.False(pending.Task.IsCompleted);
