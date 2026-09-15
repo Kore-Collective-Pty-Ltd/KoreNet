@@ -41,11 +41,20 @@
     }
   },
   "validDomains": [
-    "api.korenet.cloud",
     "korenet.cloud",
+    "*.korenet.cloud",
     "login.microsoftonline.com",
+    "token.botframework.com",
     "graph.microsoft.com",
-    "servicebus.windows.net"
+    "management.azure.com",
+    "portal.azure.com",
+    "github.com",
+    "*.github.com",
+    "raw.githubusercontent.com",
+    "api.githubcopilot.com",
+    "copilotstudio.microsoft.com",
+    "*.windows.net",
+    "eventhubs.azure.net"
   ],
   "packageName": "com.korecollective.korenet.koreops_comms"
 }
