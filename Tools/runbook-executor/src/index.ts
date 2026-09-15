@@ -378,6 +378,7 @@ const TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-IMAGE-BUILD
 const TIER_ONE_TRADING_ROLLOUT_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-ROLLOUT-001';
 const KOREPULSE_IMAGE_BUILD_RUNBOOK_ID = 'RB-KOREPULSE-IMAGE-BUILD-001';
 const KOREPULSE_RBAC_APPLY_RUNBOOK_ID = 'RB-KOREPULSE-RBAC-APPLY-001';
+const API_REDIS_READ_RBAC_RUNBOOK_ID = 'RB-API-REDIS-READ-RBAC-APPLY-001';
 const KOREPULSE_ROLLOUT_RUNBOOK_ID = 'RB-KOREPULSE-ROLLOUT-001';
 const SEARCH_DISCOVERY_CATALOG_IMAGE_BUILD_RUNBOOK_ID =
   'RB-SEARCH-DISCOVERY-CATALOG-IMAGE-BUILD-001';
@@ -4751,6 +4752,25 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Dispatches the OIDC build-only workflow for the exact current main SHA, requires locked restore/build plus vulnerability gating, and verifies a correlation-bound immutable digest receipt. It cannot deploy resources.',
+  },
+  {
+    runbookId: API_REDIS_READ_RBAC_RUNBOOK_ID,
+    title: 'Install Approved Redis Verification Read Grants',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_API_REDIS_READ_RBAC', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'source-bound-redis-read-grant-workflow',
+    requiredParams: ['sourceSha', 'manifestSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    risk: 'HIGH',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    specPath: 'config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml',
+    note: 'Owner-approved four-object read grant only. Source/hash validation and existing signed approval/PNR gates; a separate OIDC workflow refuses conflicting RBAC and verifies both reads. Dispatch acceptance is not installation. Never activates Redis reconciliation or changes workloads.',
   },
   {
     runbookId: KOREPULSE_RBAC_APPLY_RUNBOOK_ID,
@@ -10323,6 +10343,31 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review KorePulse image-build workflow and receipt diagnostics.`);
       }
+    } else if (runbookId === API_REDIS_READ_RBAC_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_api_redis_read_rbac_apply_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters, 120_000
+      );
+      if (dispatched.exitCode !== 0) {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+        });
+        throw new Error('Redis read grant dispatch failed; inspect correlated workflow before retrying');
+      }
+      const receipt = z.object({
+        runbookId: z.literal(API_REDIS_READ_RBAC_RUNBOOK_ID), correlationId: z.literal(corrId),
+        status: z.enum(['COMPLETED', 'ACCEPTED']), mode: z.literal('OFFLINE_VALIDATION_ONLY').optional(),
+        completionVerified: z.literal(false).optional(),
+        readsSecretContents: z.literal(false), activatesRedisRunbook: z.literal(false),
+      }).parse(JSON.parse(dispatched.stdoutTail));
+      if (parameters['execute'] === true
+        ? receipt.status !== 'ACCEPTED' || receipt.completionVerified !== false
+        : receipt.status !== 'COMPLETED' || receipt.mode !== 'OFFLINE_VALIDATION_ONLY') {
+        throw new Error('Redis read grant receipt does not match requested execution mode');
+      }
+      const script = { ...dispatched, status: receipt.status };
+      result = { status: receipt.status, message: buildRunbookExecutionMessage(runbookId, script),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script };
     } else if (runbookId === KOREPULSE_RBAC_APPLY_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_korepulse_rbac_apply_001.py'), corrId,
