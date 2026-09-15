@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import os
 from pathlib import Path
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from starlette.responses import JSONResponse
 
 REPO = Path(__file__).resolve().parents[2]
 RUNBOOK_PATH = (
@@ -22,28 +23,39 @@ _spec.loader.exec_module(runbook)
 
 @pytest.fixture()
 def orchestrator_client(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("KORENET_JWT_SECRET", "dev-jwt-secret")
-    monkeypatch.setenv("KORENET_SIGNING_KEY", "dev-signing-key-0123456789abcdef")
-    # Use the suite-wide admin password (set by conftest). Do NOT override it to a
-    # divergent value here: the module-level `app` singleton in
-    # korenet_infrastructure.api.app bakes the admin user's password from
-    # KORENET_ADMIN_PASSWORD at first import, and importing create_app below would
-    # trigger that import. Forcing a different password poisons the shared admin
-    # user for every later test that logs in with the conftest value.
-    admin_password = os.environ.get("KORENET_ADMIN_PASSWORD", "admin")
-    monkeypatch.setenv("KORE_LICK_HMAC_KEY", "dGVzdC1saWNrLWhtYWMta2V5LWJ5dGVzISE=")
-    from korenet_infrastructure.api.app import create_app
+    from korenet_infrastructure.api import orchestrator_router as router_module
 
-    app = create_app()
-    with TestClient(app) as client:
-        login = client.post(
-            "/api/v1/auth/login",
-            json={"username": "admin", "password": admin_password},
+    forwarded = []
+
+    async def proxy(method, path, request, *, json_body):
+        assert method == "POST"
+        assert path == request.url.path
+        assert json_body == await request.json()
+        assert request.headers["Authorization"] == "Bearer test-only"
+        forwarded.append(path)
+        return JSONResponse(
+            {"status": "UPSTREAM_PENDING", "success": False},
+            status_code=app.state.upstream_status,
         )
-        assert login.status_code == 200
-        token = login.json()["access_token"]
-        client.headers.update({"Authorization": f"Bearer {token}"})
+
+    monkeypatch.setattr(router_module, "proxy_to_korenet_api", proxy)
+    app = FastAPI()
+    app.state.upstream_status = 202
+    app.include_router(router_module.orchestrator_router)
+    with TestClient(app) as client:
+        client.headers.update({"Authorization": "Bearer test-only"})
         yield client
+    assert len(forwarded) == 1
+
+
+@pytest.mark.parametrize("status", [403, 503])
+def test_orchestrator_preserves_upstream_rejection(orchestrator_client, status):
+    orchestrator_client.app.state.upstream_status = status
+    response = orchestrator_client.post(
+        "/api/v1/settlement/execute", json={"koreId": "test-record"}
+    )
+    assert response.status_code == status
+    assert response.json()["success"] is False
 
 
 def test_global_release_preflight_route(orchestrator_client: TestClient):
@@ -51,10 +63,8 @@ def test_global_release_preflight_route(orchestrator_client: TestClient):
         "/api/v1/orchestrator/global/release/preflight",
         json={"runbookId": runbook.RUNBOOK_ID, "phase": "RELEASE_PREFLIGHT"},
     )
-    assert resp.status_code == 200
-    body = resp.json()
-    assert body["success"] is True
-    assert body["phase"] == "RELEASE_PREFLIGHT"
+    assert resp.status_code == 202
+    assert resp.json() == {"status": "UPSTREAM_PENDING", "success": False}
 
 
 def test_metrobank_corridor_handoff_route(orchestrator_client: TestClient):
@@ -67,44 +77,36 @@ def test_metrobank_corridor_handoff_route(orchestrator_client: TestClient):
             "koreId": "KORE-TXN-MBTC-500M-CHF-FIDELITER",
         },
     )
-    assert resp.status_code == 200
-    body = resp.json()
-    assert body["edgeNodeId"] == "edge-metrobank-southeastasia"
-    assert body["status"] == "HANDOFF_ACK"
+    assert resp.status_code == 202
+    assert resp.json() == {"status": "UPSTREAM_PENDING", "success": False}
 
 
-def test_settlement_execute_route_validates_and_acknowledges(
+def test_settlement_route_preserves_upstream_pending_result(
     orchestrator_client: TestClient,
 ):
     resp = orchestrator_client.post(
         "/api/v1/settlement/execute",
         json={
             "koreId": "KORE-TXN-MBTC-500M-CHF-FIDELITER",
-            "uetr": "UETR-METROBANK-FIDELITER-001",
+            "uetr": "a9a16f40-fb5c-4b89-9b4a-4dd40935d7aa",
             "amount": "500000000",
             "currency": "CHF",
             "rail": "SWIFT",
         },
     )
-    assert resp.status_code == 200
-    body = resp.json()
-    assert body["success"] is True
-    assert body["data"]["koreId"] == "KORE-TXN-MBTC-500M-CHF-FIDELITER"
-    assert body["data"]["status"] == "SETTLED"
-    assert body["data"]["glPosted"] is True
+    assert resp.status_code == 202
+    assert resp.json() == {"status": "UPSTREAM_PENDING", "success": False}
 
 
-def test_settlement_execute_route_rejects_missing_kore_id(
+def test_settlement_route_forwards_validation_to_upstream(
     orchestrator_client: TestClient,
 ):
     resp = orchestrator_client.post(
         "/api/v1/settlement/execute",
         json={"amount": "500000000", "currency": "CHF"},
     )
-    assert resp.status_code == 200
-    body = resp.json()
-    assert body["success"] is False
-    assert body["error"] == "KoreId is required"
+    assert resp.status_code == 202
+    assert resp.json() == {"status": "UPSTREAM_PENDING", "success": False}
 
 
 def test_runbook_dotnet_lick_canonical_matches_message_contract():
@@ -119,7 +121,7 @@ def test_runbook_dotnet_lick_canonical_matches_message_contract():
     assert len(sig) == 64
 
 
-def test_gfo777_force_returns_finality_status(orchestrator_client: TestClient):
+def test_gfo777_route_does_not_invent_finality(orchestrator_client: TestClient):
     resp = orchestrator_client.post(
         "/api/v1/orchestrator/gfo777/force",
         json={
@@ -128,8 +130,5 @@ def test_gfo777_force_returns_finality_status(orchestrator_client: TestClient):
             "koreId": "KORE-TXN-MBTC-500M-CHF-FIDELITER",
         },
     )
-    assert resp.status_code == 200
-    body = resp.json()
-    assert body["status"] == "SUBMITTED"
-    assert body["finalityStatus"] == "FINALITY_CONFIRMED"
-    assert body["executionState"] == "COMPLETED"
+    assert resp.status_code == 202
+    assert resp.json() == {"status": "UPSTREAM_PENDING", "success": False}
