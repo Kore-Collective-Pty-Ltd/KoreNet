@@ -1,5 +1,36 @@
 # OpenAPI Endpoint Repair
 
+## Redis Alias Planner Implemented
+
+[apiRedisAliasPlan.ts](../../Tools/runbook-executor/src/apiRedisAliasPlan.ts) now
+prepares the fixed `akskoreneet/default/korenet-korenet-api` alias change offline.
+It accepts only snapshot identity/version/hash/image inputs and rejects execution
+or arbitrary-target parameters. All three configuration keys must already exist
+as known Secret references; literal values and unknown sources are rejected.
+Canonical output uses `korenet-secrets/REDIS_CONNECTION_STRING`, with required
+references, and removes normalized case/colon variants. Other entries, including
+`REDIS_PASSWORD`, are preserved. Already-canonical inputs produce no patch.
+
+The JSON patch tests deployment UID, resourceVersion and complete spec before
+replacing only the API container's environment array. Rollback preparation checks
+cluster/deployment identity and the exact proposed spec, refuses concurrent changes,
+and uses the fresh resourceVersion. Saved rollback state is independent of caller
+mutations. Patch documents contain deployment configuration and must not be logged;
+only the sanitized summary is suitable for audit output.
+
+Eighteen offline tests passed in
+[apiRedisAliasPlan.test.ts](../../Tools/runbook-executor/src/apiRedisAliasPlan.test.ts),
+covering preservation, no-op, guarded rollback, stale snapshots, unsafe sources,
+unstable deployments and execution rejection. A narrow strict TypeScript check
+passed and editor diagnostics were clean. No network or credential calls exist in
+the planner. It reuses the neighboring planner's deterministic JSON spec hashing.
+
+This is not a registered runbook or an executable handler. Its summary explicitly
+reports `PREPARED_NOT_EXECUTABLE`, `sourceVerified=false`, `approvalVerified=false`
+and `preflightVerified=false`. No live snapshot was passed to it, no patch applied,
+and no image built or deployed. Approved live source validation, handler integration,
+audit/health verification and signed execution remain prerequisites below.
+
 ## Redis Reconciliation Handoff (2026-09-15)
 
 Status: PREPARATION ONLY; repository-canonical target selected following the owner's
