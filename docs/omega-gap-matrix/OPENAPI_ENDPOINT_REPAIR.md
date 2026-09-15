@@ -1,5 +1,53 @@
 # OpenAPI Endpoint Repair
 
+## Redis Reconciliation Handoff (2026-09-15)
+
+Status: PREPARATION ONLY; canonical binding unresolved; no execution packet or
+approval minted. The owner requested reconciliation but did not supply a canonical
+Secret/key. An unavailable owner is not confirmation of a proposed binding.
+
+Read-only baseline at `06:11:43.5122416Z`: context `akskoreneet`, namespace
+`default`, deployment `korenet-korenet-api`, UID
+`865d11e1-2c4b-49db-a4f9-68f4edd46236`, generation `497`, resourceVersion
+`1226935737`. Image remains the `2e1bc155...` digest recorded below. All five
+Redis references remain as previously recorded. This baseline must be refreshed
+before any approved change; it is not a concurrency lock.
+
+The existing [fixed-workload repair adapter](../../Tools/runbook-executor/src/clusterWorkloadRepairRunbook.ts)
+does not allow this deployment and restricts environment repairs to two Service
+Bus aliases on its South Africa API target. Do not repurpose it or the
+PostgreSQL-only synchronization runbook for Redis. No Redis-specific registration
+was found in the inspected current executor entrypoint.
+
+Required verification before proposing a mutation:
+
+1. Establish the authoritative provisioning source and Kubernetes Secret/key by
+	operator attestation or approved provisioning evidence. Chart defaults and
+	successful health checks alone do not resolve the competing references.
+2. Through an approved workload-identity diagnostic, verify that the selected
+	connection string has the intended Azure Redis endpoint, TLS configuration and
+	authentication from the workload network. Return only sanitized validation
+	outcomes; never credential values. Do not substitute a PING using a separately
+	fetched password as proof that the connection string is valid.
+3. Prepare and review a dedicated fixed-target executor handler. Preserve existing
+	approval, PNR, kill-switch, tenant and audit controls; registration or permission
+	changes require their own review. No new execution authority is implied here.
+
+Once those prerequisites are met, the proposed change is limited to normalizing
+the connection-string environment entries to exactly `REDIS_CONNECTION_STRING`,
+`ConnectionStrings__Redis` and `Redis__ConnectionString`, all referencing the one
+verified source. Remove the case-colliding `CONNECTIONSTRINGS__REDIS` entry.
+Preserve `REDIS_PASSWORD`, every unrelated environment entry, image, replicas,
+service account and networking configuration. Do not rotate or rewrite Secrets.
+
+Execution must test the refreshed deployment UID/resourceVersion and old alias
+references before patching. Retain the original alias references for guarded
+rollback, and refuse to overwrite concurrent template changes. Verify rollout
+health and the Redis entry on every backing API pod, plus internal Service and
+public aggregate health. A failed check requires guarded rollback and verification
+of restored health; record failure rather than weakening the checks. A fresh,
+parameter-bound approval and exact confirmation are required for execution.
+
 ## Redis Recovery Verified (2026-09-15)
 
 On the owner's request to repair Redis, fresh read-only checks showed the earlier
