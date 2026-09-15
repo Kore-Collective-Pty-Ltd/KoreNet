@@ -1,6 +1,14 @@
 # OpenAPI Endpoint Repair
 
-## Redis Read Grant Prepared For Review
+## Redis Read Grant Scope Approved
+
+On 2026-09-15, the owner replied `APPROVE IT FOR BOTH` to the explicit review
+request for the two grants below. Permission-scope review is complete, including
+GET access to all paths on the named Service and port, not only `/health`.
+Do not request this same scope approval again. This records the chat approval;
+it is not a signed execution envelope or evidence that installation occurred.
+The approval does not include unrelated bootstrap effects, credential rotation,
+or automatic activation/execution of the Redis reconciliation runbook.
 
 [rbac-api-redis-verification.yaml](../../deploy/k8s/mcp-runbook-executor/rbac-api-redis-verification.yaml)
 adds only the two missing reads for
@@ -15,7 +23,7 @@ adds only the two missing reads for
 These grants contain no wildcard, Secret access, writes, pod execution or broad
 namespace listing. Kubernetes RBAC cannot restrict a Service proxy grant to the
 `/health` suffix: this grants GET access to other paths on that same named Service
-and port. This residual scope requires explicit review; the handler itself uses
+and port. The owner approved this residual scope; the handler itself uses
 only the fixed health path. The grant does not constrain permissions the service
 account already holds from other roles.
 
