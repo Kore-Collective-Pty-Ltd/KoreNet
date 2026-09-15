@@ -15,6 +15,10 @@ RUN npm run build
 # layers, so new files are added to whichever stage below has headroom).
 FROM scratch AS runtime-payload
 WORKDIR /payload
+COPY Scripts/rb_pipeline_rollout_001.py Scripts/rb_bob_mcp_agent_catalog_deploy_001.py ./Scripts/
+COPY config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml ./config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
+COPY services/korepipeline/k8s.yaml services/korepipeline/ingress.yaml ./services/korepipeline/
+COPY MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v114.0.0.zip MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v114.0.0.zip MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v114.0.0.zip ./MSTeamsNotification.Module/TeamsAgentManifests/production_zips/
 COPY Tools/runbook-executor/runtime/executor-persistence.sql ./runtime/executor-persistence.sql
 COPY config/runbooks/RB-FNB-THORIUM-EFT-001.yaml ./config/runbooks/RB-FNB-THORIUM-EFT-001.yaml
 COPY config/runbooks/rb-fnb-bw-maiden-zar1-eft-trial-001.yaml ./config/runbooks/rb-fnb-bw-maiden-zar1-eft-trial-001.yaml
