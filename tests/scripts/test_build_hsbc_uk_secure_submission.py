@@ -4,6 +4,8 @@ import json
 import zipfile
 from pathlib import Path
 
+import pytest
+
 SCRIPT = (
     Path(__file__).resolve().parents[2]
     / "Scripts"
@@ -130,3 +132,33 @@ def test_verifier_rejects_preconfirmed_hsbc_rail(tmp_path):
         assert "pre-confirm" in str(error)
     else:
         raise AssertionError("Expected pre-confirmed HSBC rail to fail")
+
+
+@pytest.mark.parametrize("mutation", ["missing-manifest-entry", "duplicate-manifest-entry", "wrong-package", "requested-payment"])
+def test_verifier_rejects_rehashed_contract_tampering(tmp_path, mutation):
+    result = MODULE.build_bundle(_entity_source(tmp_path), None, tmp_path / "output", "test-address")
+    path = Path(result["bundle"])
+    with zipfile.ZipFile(path) as archive:
+        files = {name: archive.read(name) for name in archive.namelist()}
+    manifest = json.loads(files["00-submission-manifest.json"])
+    if mutation == "missing-manifest-entry":
+        manifest["files"].pop()
+    elif mutation == "duplicate-manifest-entry":
+        manifest["files"][0] = manifest["files"][1]
+    else:
+        name = "04-hsbc-uk-rail-requirements.json"
+        requirements = json.loads(files[name])
+        if mutation == "wrong-package":
+            requirements["packageId"] = "different-package"
+        else:
+            requirements["paymentInitiation"]["requestedInCurrentApplication"] = True
+        files[name] = json.dumps(requirements).encode()
+        entry = next(item for item in manifest["files"] if item["name"] == name)
+        entry["sha256"] = hashlib.sha256(files[name]).hexdigest()
+        entry["bytes"] = len(files[name])
+    files["00-submission-manifest.json"] = json.dumps(manifest).encode()
+    with zipfile.ZipFile(path, "w") as archive:
+        for name, content in files.items():
+            archive.writestr(name, content)
+    with pytest.raises(ValueError):
+        MODULE.verify_bundle(path)
