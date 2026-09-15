@@ -1,0 +1,105 @@
+# Least-privilege RBAC for RB-KOREBRIDGE-IMAGE-READINESS-001.
+#
+# The runbook replaces one bridge container image and adds a process-level
+# readinessProbe on a single deployment per invocation. It needs to read the
+# deployment, read the replicasets and pods it owns to build the approved
+# snapshot, and patch that one deployment. Nothing else.
+#
+# Deliberately absent: secrets, configmaps, services, ingresses, exec, delete,
+# and any create verb. The runbook cannot publish a bridge, read credential
+# material, scale, or remove a workload. Pod access is read-only -- it never
+# creates a probe pod.
+#
+# deployments are resourceName-scoped to the four allow-listed bridges, which
+# matches TARGETS in Scripts/rb_korebridge_image_readiness_001.py. replicasets
+# and pods cannot be resourceName-scoped because the runbook lists them to
+# derive ownership, so those are namespace-scoped list/get only.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: korebridge-image-readiness-executor
+  namespace: korenet-bridges
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames:
+      - bitcoin-bsc-bridge
+      - ethereum-bsc-bridge
+      - ethereum-polygon-bridge
+    verbs: ["get", "patch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments/status"]
+    resourceNames:
+      - bitcoin-bsc-bridge
+      - ethereum-bsc-bridge
+      - ethereum-polygon-bridge
+    verbs: ["get"]
+  # Ownership derivation for the approved snapshot; read-only, no resourceNames
+  # because the runbook lists to discover which replicasets and pods it owns.
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["get", "list"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: korebridge-image-readiness-executor
+  namespace: korenet-bridges
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: korebridge-image-readiness-executor
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: korebridge-image-readiness-executor
+  namespace: koresafe-wallets
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["wise-ovex-vale-bridge"]
+    verbs: ["get", "patch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments/status"]
+    resourceNames: ["wise-ovex-vale-bridge"]
+    verbs: ["get"]
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["get", "list"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: korebridge-image-readiness-executor
+  namespace: koresafe-wallets
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: korebridge-image-readiness-executor
