@@ -20,7 +20,18 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-_BUNDLED = Path(__file__).resolve().parents[2] / "config" / "fnb" / "qa-calendar.json"
+
+def _bundled_default() -> Path:
+    """Find the baked-in plan under either the repo tree or the container's flat /app."""
+    here = Path(__file__).resolve()
+    for base in here.parents:
+        candidate = base / "config" / "fnb" / "qa-calendar.json"
+        if candidate.is_file():
+            return candidate
+    return here.parent / "config" / "fnb" / "qa-calendar.json"
+
+
+_BUNDLED = _bundled_default()
 
 _lock = threading.Lock()
 _cache: Dict[str, Tuple[float, dict]] = {}
