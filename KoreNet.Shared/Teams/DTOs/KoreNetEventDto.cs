@@ -332,6 +332,10 @@ public sealed class TeamsApprovalDto
     [JsonPropertyName("actionHashShort")]
     public string ActionHashShort { get; set; } = string.Empty;
 
+    [JsonPropertyName("reviewContextJson")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ReviewContextJson { get; set; }
+
     /// <summary>
     /// Requested by actor Azure AD ID
     /// </summary>

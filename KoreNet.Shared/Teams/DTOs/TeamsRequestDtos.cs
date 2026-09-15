@@ -457,6 +457,14 @@ public sealed class CardTokenPayload
     [JsonPropertyName("correlationId")]
     public string CorrelationId { get; set; } = string.Empty;
 
+    [JsonPropertyName("approvalId")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ApprovalId { get; set; }
+
+    [JsonPropertyName("actionHash")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ActionHash { get; set; }
+
     /// <summary>
     /// Expiration timestamp (Unix epoch seconds)
     /// </summary>
