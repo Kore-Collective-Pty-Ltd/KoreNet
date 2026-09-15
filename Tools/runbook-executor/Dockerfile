@@ -9,6 +9,13 @@ COPY Tools/runbook-executor/tsconfig.json ./
 COPY Tools/runbook-executor/src/ ./src/
 RUN npm run build
 
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS redis-verifier-build
+WORKDIR /redis-verifier
+COPY Tools/runbook-executor/runtime/RedisVerifier/RedisVerifier.csproj ./
+RUN dotnet restore -r linux-x64
+COPY Tools/runbook-executor/runtime/RedisVerifier/Program.cs ./
+RUN dotnet publish -c Release -r linux-x64 --self-contained true --no-restore -o /redis-publish
+
 # Assemble late runtime assets across independent low-depth scratch stages
 # (each FROM scratch resets the graph-driver layer-depth counter; a single
 # stage hit "max depth exceeded" once this crossed ~130 individual COPY
@@ -290,6 +297,7 @@ COPY Tools/runbook-executor/package*.json ./
 RUN npm install --omit=dev --ignore-scripts && npm cache clean --force
 
 COPY --from=builder /app/dist ./dist
+COPY --from=redis-verifier-build /redis-publish ./redis-verifier
 COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREVAULTS-ROLLOUT-001.yaml config/runbooks/RB-MTLS-TRUST-BUNDLE-ROTATE-001.yaml config/runbooks/RB-MCP-BOB-ROLLOUT-001.yaml ./config/runbooks/
 COPY deploy/k8s/mcp-korevaults ./deploy/k8s/mcp-korevaults
 COPY config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml ./config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml
