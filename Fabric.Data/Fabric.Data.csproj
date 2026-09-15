@@ -76,7 +76,7 @@
       <Protobuf Include="Protos/muntaha_deposit_rail.proto" GrpcServices="Both" />
     </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../RailSync.Module/RailSync.Module.csproj" AdditionalProperties="GenerateDependencyFile=false;GenerateRuntimeConfigurationFiles=false" />
+    <ProjectReference Include="../RailSync.Module/RailSync.Module.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3">

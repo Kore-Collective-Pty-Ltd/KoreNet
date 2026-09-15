@@ -10,22 +10,15 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_railsync_metadata_settings_are_reference_scoped():
+def test_railsync_metadata_generation_is_not_suppressed():
     consumer = ElementTree.parse(ROOT / "Fabric.Data/Fabric.Data.csproj")
     reference = consumer.find(
         ".//ProjectReference[@Include='../RailSync.Module/RailSync.Module.csproj']"
     )
     assert reference is not None
-    settings = dict(
-        entry.split("=", 1)
-        for entry in reference.attrib["AdditionalProperties"].split(";")
-    )
-    assert settings == {
-        "GenerateDependencyFile": "false",
-        "GenerateRuntimeConfigurationFiles": "false",
-    }
+    assert "AdditionalProperties" not in reference.attrib
     standalone = ElementTree.parse(ROOT / "RailSync.Module/RailSync.Module.csproj")
-    for setting in settings:
+    for setting in ("GenerateDependencyFile", "GenerateRuntimeConfigurationFiles"):
         assert standalone.find(f".//PropertyGroup/{setting}") is None
         assert consumer.find(f".//PropertyGroup/{setting}") is None
     assert reference.find("Private") is None
@@ -53,6 +46,16 @@ def test_ledger_keeps_publish_collision_detection_enabled():
         ROOT / "Sentinel.LedgerFinality/Sentinel.LedgerFinality.csproj"
     )
     assert ledger.find(".//ErrorOnDuplicatePublishOutputFiles") is None
+    target = ledger.find(".//Target[@Name='ExcludeReferencedRailSyncHostMetadata']")
+    assert target is not None
+    assert target.attrib["BeforeTargets"] == "_HandleFileConflictsForPublish"
+    exclusion = target.find("ItemGroup/ResolvedFileToPublish")
+    assert exclusion is not None
+    assert exclusion.attrib["Remove"] == "@(ResolvedFileToPublish)"
+    assert exclusion.attrib["Condition"] == (
+        "'%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'RailSync.Module.deps.json' Or "
+        "'%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'RailSync.Module.runtimeconfig.json'"
+    )
 
 
 @pytest.mark.skipif(
@@ -97,6 +100,26 @@ def test_linux_publish_and_standalone_metadata(tmp_path):
 
     ledger = tmp_path / "ledger"
     standalone = tmp_path / "standalone"
+    result = subprocess.run(
+        [
+            dotnet,
+            "build",
+            str(source / "Sentinel.Module/Sentinel.Module.csproj"),
+            "-c",
+            "Release",
+            "--nologo",
+            "-tl:off",
+            "-v",
+            "quiet",
+            "-m:2",
+            "-nr:false",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
     publish("Sentinel.LedgerFinality/Sentinel.LedgerFinality.csproj", ledger)
     publish("RailSync.Module/RailSync.Module.csproj", standalone)
     publish("Sentinel.LedgerFinality/Sentinel.LedgerFinality.csproj", ledger)
@@ -119,3 +142,5 @@ def test_linux_publish_and_standalone_metadata(tmp_path):
         (ledger / "Sentinel.LedgerFinality.deps.json").read_text(encoding="utf-8")
     )
     assert any(name.startswith("RailSync.Module/") for name in manifest["libraries"])
+    assert not (ledger / "RailSync.Module.deps.json").exists()
+    assert not (ledger / "RailSync.Module.runtimeconfig.json").exists()

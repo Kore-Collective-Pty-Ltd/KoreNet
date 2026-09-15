@@ -60,15 +60,27 @@ portable publish output. No registry push was performed.
 
 ## Packaging Repair Follow-Up
 
-- Fabric.Data's RailSync project reference now sets `GenerateDependencyFile=false`
-  and `GenerateRuntimeConfigurationFiles=false` on that reference only. RailSync's
-  standalone project properties and assembly remain unchanged.
+- The initial Fabric.Data reference-scoped metadata suppression was rejected by CI:
+  RID-less Sentinel.Module and Fabric.LedgerApi builds attempted to copy RailSync
+  deps/runtimeconfig files that had not been generated (MSB3030). Earlier Linux-only
+  checks missed this regression. That reference override has been removed.
+- The corrected change is confined to ledger-finality's publish output list. It
+  excludes exactly `RailSync.Module.deps.json` and `RailSync.Module.runtimeconfig.json`
+  before duplicate checking. RailSync generates its normal outputs, its DLL and
+  dependencies remain in ledger output, and standalone publishing is unchanged.
 - A fresh candidate tree `20cab3282d93c32aa1ec9255b8665955b991c519`, based on
   `fd32c0356c4bc9fc35e4a30379eff12cdb06b58d`, successfully published ledger-finality
   for `linux-x64` with duplicate-file checking still enabled.
 - The automated integration check publishes ledger, standalone RailSync, then ledger
   again without cleaning, with two MSBuild workers. It verifies required DLLs,
   Linux dependency manifests, standalone runtime metadata and the native library.
+  It now also builds Sentinel.Module without a runtime identifier before publishing
+  and verifies RailSync's standalone host manifests are absent from ledger output.
+- Local reproduction of the three CI-failing projects after correction passed:
+  Sentinel.Module.Tests (27), Sentinel.LedgerFinality.Tests (117), and
+  Fabric.LedgerApi.Tests (17). The latter retains unrelated Swagger-version warnings.
+  These runs used SDK 10.0.303 on Windows, not the CI runner's SDK 10.0.401 on Linux;
+  a fresh remote CI result remains necessary before promotion.
 - Persona's OpenAPI/Swagger references were aligned to its real validator dependency:
   `10.0.11` / `10.2.3`. Its full build then completed with zero warnings/errors;
   Linux publish also succeeded. The persona dependency manifest does not require
@@ -87,6 +99,8 @@ portable publish output. No registry push was performed.
 - Native linkage checks are not application startup, database validation, Graph/Bus
   authentication, or functional certification. Concurrent production writers and
   unrelated mixed-reference application builds were not exhaustively tested.
+  The local images above predate the ledger-only CI correction and must not be
+  promoted as images of that corrected source.
 
 Run the real packaging regression with `SENTINEL_PUBLISH_SOURCE` pointing to an
 isolated candidate source tree and `DOTNET_EXE` pointing to the .NET SDK executable:
