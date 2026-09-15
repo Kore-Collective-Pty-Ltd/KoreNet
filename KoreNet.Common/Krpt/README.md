@@ -1,5 +1,13 @@
 # Canonical host-check handlers
 
+## Current implementation evidence
+
+See [KRPT implementation status](../../docs/krpt/README.md) for the 2026-09-14
+Release receipt, two added UETR field controls, shared registry/approval repairs,
+and explicit production gaps. The compiled inventory now reports 21 canonical
+handler IDs in Common/Reconcile. Counts in historical sections below describe
+their earlier runs; they are not current production-readiness claims.
+
 ## Legacy Omega paths
 
 The Omega product/orchestrator names are not interchangeable with canonical handler

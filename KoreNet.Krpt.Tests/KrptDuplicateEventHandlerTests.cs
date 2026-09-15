@@ -191,7 +191,7 @@ public sealed class KrptDuplicateEventHandlerTests
         try
         {
             var error = await Record.ExceptionAsync(() => new KrptDuplicateEventHandler(Evidence(), sink,
-                NullLogger<KrptDuplicateEventHandler>.Instance).HandleAsync(Envelope(), caller.Token).WaitAsync(TimeSpan.FromSeconds(10)));
+                NullLogger<KrptDuplicateEventHandler>.Instance).HandleAsync(Envelope(), caller.Token).WaitAsync(KrptTestTimeouts.HarnessGuard));
             Assert.NotNull(error);
             if (stalled) Assert.Equal(caller.Token, Assert.IsType<OperationCanceledException>(error).CancellationToken);
             else Assert.IsType<InvalidOperationException>(error);
