@@ -298,7 +298,7 @@ public sealed class KrptRetentionHandlerTests
         try
         {
             var error = await Assert.ThrowsAsync<OperationCanceledException>(() =>
-                Handler(Evidence(), sink).HandleAsync(Envelope(), cancellation.Token).WaitAsync(TimeSpan.FromSeconds(10)));
+                Handler(Evidence(), sink).HandleAsync(Envelope(), cancellation.Token).WaitAsync(KrptTestTimeouts.HarnessGuard));
             Assert.Equal("Retention cancellation audit delivery timed out.", error.Message);
             Assert.True(terminalToken.IsCancellationRequested);
             Assert.Null(error.InnerException);

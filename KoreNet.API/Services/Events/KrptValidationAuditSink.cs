@@ -17,7 +17,7 @@ public sealed class KrptValidationAuditSink(
     public async Task PublishAsync(KrptMetricAudit audit, CancellationToken ct)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        deadline.CancelAfter(TimeSpan.FromSeconds(5));
+        deadline.CancelAfter(KrptAuditDelivery.Bound);
         try
         {
             deadline.Token.ThrowIfCancellationRequested();
@@ -100,21 +100,65 @@ public sealed class KrptValidationAuditSink(
     public Task PublishAsync(KrptConfigDriftAudit audit, CancellationToken ct) =>
         PublishAsync(audit.EventType, audit.CorrelationId, audit.CausationId, audit.TriggerId, audit.Status, ct);
     public Task PublishAsync(KrptCryptoVerifyAudit audit, CancellationToken ct) =>
-        PublishAsync(audit.EventType, audit.CorrelationId, audit.CausationId, audit.TriggerId, audit.Status, ct);
+        PublishCoreAsync(audit.EventType, audit.CorrelationId, audit.CausationId, audit.TriggerId, audit.Status, ct, audit);
     public Task PublishAsync(KrptSloBreachAudit audit, CancellationToken ct) =>
         PublishAsync(audit.EventType, audit.CorrelationId, audit.CausationId, audit.TriggerId, audit.Status, ct);
 
-    public async Task PublishAsync(string eventType, string? correlationId, string? causationId,
-        string triggerId, string status, CancellationToken ct)
+    public IKrptCryptoVerifyAuditSink BindCryptoEnvelope(KrptEnvelope envelope) =>
+        new BoundCryptoAuditSink(this, envelope with { EvidenceReferences = envelope.EvidenceReferences.ToArray() });
+
+    public IKrptSchemaValidationAuditSink BindSchemaEnvelope(KrptEnvelope envelope) =>
+        new BoundSchemaAuditSink(this, envelope with { EvidenceReferences = envelope.EvidenceReferences.ToArray() });
+
+    private sealed class BoundSchemaAuditSink(KrptValidationAuditSink sink, KrptEnvelope envelope) : IKrptSchemaValidationAuditSink
+    {
+        public Task PublishAsync(KrptSchemaValidationAudit audit, CancellationToken ct) =>
+            sink.PublishCoreAsync(audit.EventType, audit.CorrelationId, audit.CausationId,
+                audit.TriggerId, audit.Status, ct, schemaEnvelope: envelope);
+    }
+
+    private sealed class BoundCryptoAuditSink(KrptValidationAuditSink sink, KrptEnvelope envelope) : IKrptCryptoVerifyAuditSink
+    {
+        public Task PublishAsync(KrptCryptoVerifyAudit audit, CancellationToken ct) =>
+            sink.PublishCoreAsync(audit.EventType, audit.CorrelationId, audit.CausationId,
+                audit.TriggerId, audit.Status, ct, audit, envelope);
+    }
+
+    public Task PublishAsync(string eventType, string? correlationId, string? causationId,
+        string triggerId, string status, CancellationToken ct) =>
+        PublishCoreAsync(eventType, correlationId, causationId, triggerId, status, ct);
+
+    private async Task PublishCoreAsync(string eventType, string? correlationId, string? causationId,
+        string triggerId, string status, CancellationToken ct,
+        KrptCryptoVerifyAudit? cryptoAudit = null, KrptEnvelope? cryptoEnvelope = null,
+        KrptEnvelope? schemaEnvelope = null)
     {
         ct.ThrowIfCancellationRequested();
         var failure = !eventType.EndsWith(".started", StringComparison.Ordinal) &&
             !eventType.EndsWith(".completed", StringComparison.Ordinal);
-        failure |= status is "SUPPLIED_DIVERGENCE" or "BREACH_SUPPORTED";
+        failure |= status is "SUPPLIED_DIVERGENCE" or "BREACH_SUPPORTED" ||
+            (triggerId == KrptCryptoSignatureFailureHandler.Id && status == "VERIFIER_SIGNATURE_FAILURE_RECORDED");
+        var crypto = cryptoAudit is null ? null : new
+        {
+            krptId = cryptoAudit.KrptId, organizationId = cryptoEnvelope?.OrganizationId,
+            entityId = cryptoEnvelope?.EntityId, evidenceReferences = cryptoEnvelope?.EvidenceReferences,
+            idempotencyKey = cryptoEnvelope?.IdempotencyKey, sourceEventId = cryptoEnvelope?.SourceEventId,
+            createdAt = cryptoEnvelope?.CreatedAt, auditClassification = cryptoEnvelope?.AuditClassification,
+            dataClassification = cryptoEnvelope?.DataClassification,
+        };
         var payload = new
         {
-            eventType, correlationId, causationId, timestampUtc = DateTimeOffset.UtcNow,
+            eventType, correlationId, causationId, timestampUtc = cryptoAudit?.TimestampUtc ?? DateTimeOffset.UtcNow,
             source = "krpt-supplied-evidence-validation", severity = failure ? "HIGH" : "INFO", triggerId, status,
+            crypto,
+            schema = schemaEnvelope is null ? null : new
+            {
+                organizationId = schemaEnvelope.OrganizationId, entityId = schemaEnvelope.EntityId,
+                krptId = schemaEnvelope.KrptId, idempotencyKey = schemaEnvelope.IdempotencyKey,
+                sourceEventId = schemaEnvelope.SourceEventId, createdAt = schemaEnvelope.CreatedAt,
+                auditClassification = schemaEnvelope.AuditClassification,
+                dataClassification = schemaEnvelope.DataClassification,
+            },
         };
         var loggingFailed = !TryLog(LogLevel.Information, payload);
         if (loggingFailed)
@@ -133,6 +177,7 @@ public sealed class KrptValidationAuditSink(
                 eventType = "krpt.validation.delivery.failed", correlationId, causationId,
                 timestampUtc = DateTimeOffset.UtcNow, source = "krpt-supplied-evidence-validation",
                 severity = "HIGH", triggerId, status = "TEAMS_CHANNEL_UNCONFIGURED",
+                crypto,
             }, ct).WaitAsync(ct);
             ct.ThrowIfCancellationRequested();
             throw new InvalidOperationException("Krpt:Validation:TeamsChannelId is required.");
@@ -155,7 +200,11 @@ public sealed class KrptValidationAuditSink(
                 teamsFailed = !await teams.SendAlertAsync(new TeamsAlert(channel, "KRPT_VALIDATION", "HIGH",
                     "KRPT validation requires attention", busFailed ? "AUDIT_PUBLICATION_FAILED" : payload.status,
                     "krpt-supplied-evidence-validation", DateTime.UtcNow,
-                    new Dictionary<string, string> { ["correlationId"] = correlationId ?? "unavailable", ["triggerId"] = triggerId }))
+                    new Dictionary<string, string>
+                    {
+                        ["correlationId"] = correlationId ?? "unavailable", ["triggerId"] = triggerId,
+                        ["causationId"] = causationId ?? "unavailable", ["krptId"] = cryptoAudit?.KrptId ?? "unavailable",
+                    }))
                     .WaitAsync(ct);
                 ct.ThrowIfCancellationRequested();
             }
@@ -171,6 +220,7 @@ public sealed class KrptValidationAuditSink(
             eventType = "krpt.validation.delivery.failed", correlationId, causationId,
             timestampUtc = DateTimeOffset.UtcNow, source = "krpt-supplied-evidence-validation", severity = "HIGH",
             triggerId, busFailed, teamsFailed, loggingFailed,
+            crypto,
         };
         TryLog(LogLevel.Error, delivery);
         try

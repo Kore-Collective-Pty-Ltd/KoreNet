@@ -117,7 +117,7 @@ public sealed class KrptValidationRuntimeTests
         {
             var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sink.PublishAsync(
                 "krpt.validation.failed", "correlation-a", "cause-a", KrptDuplicateEventHandler.Id, "DUPLICATE_SUPPORTED", caller.Token)
-                .WaitAsync(TimeSpan.FromSeconds(2)));
+                .WaitAsync(KrptTestTimeouts.HarnessGuard));
             Assert.Equal(caller.Token, error.CancellationToken);
             Assert.Single(publisher.Events);
         }
@@ -823,7 +823,7 @@ public sealed class KrptValidationRuntimeTests
 
         var response = await (latency
             ? runtime.Controller.LatencyBreach(Latency(99), default)
-            : runtime.Controller.ErrorRate(Errors(2), default)).WaitAsync(TimeSpan.FromSeconds(5));
+            : runtime.Controller.ErrorRate(Errors(2), default)).WaitAsync(KrptTestTimeouts.HarnessGuard);
         var result = Result(response, 200);
 
         Assert.True(Guid.TryParse(result.CorrelationId, out var generatedCorrelationId));

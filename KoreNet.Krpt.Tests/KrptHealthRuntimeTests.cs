@@ -15,6 +15,10 @@ namespace KoreNet.Krpt.Tests;
 
 public sealed class KrptHealthRuntimeTests
 {
+    private static System.Security.Claims.ClaimsPrincipal AuthenticatedTenant() =>
+        new(new System.Security.Claims.ClaimsIdentity(
+            [new System.Security.Claims.Claim("tenant", "health-runtime-tenant")], "health-runtime-fixture"));
+
     private sealed class Publisher : IEventPublisher
     {
         public bool Fail { get; set; }
@@ -103,7 +107,7 @@ public sealed class KrptHealthRuntimeTests
         var controller = new KrptHealthController(KrptConformanceTests.LoadRegistry(), provider.GetRequiredService<KrptSystemHealthCheckHandler>(),
             provider.GetRequiredService<KrptSystemReadinessHandler>(), provider.GetRequiredService<KrptSystemLivenessHandler>())
         {
-            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { TraceIdentifier = "teams-failure-trace" } },
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { TraceIdentifier = "teams-failure-trace", User = AuthenticatedTenant() } },
         };
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
 
@@ -138,7 +142,7 @@ public sealed class KrptHealthRuntimeTests
         var controller = new KrptHealthController(KrptConformanceTests.LoadRegistry(), provider.GetRequiredService<KrptSystemHealthCheckHandler>(),
             provider.GetRequiredService<KrptSystemReadinessHandler>(), provider.GetRequiredService<KrptSystemLivenessHandler>())
         {
-            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { TraceIdentifier = "request-trace" } },
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { TraceIdentifier = "request-trace", User = AuthenticatedTenant() } },
         };
         var response = await controller.Check(default);
         var result = Assert.IsType<KrptDispatchResult>(Assert.IsType<OkObjectResult>(response.Result).Value);
@@ -173,7 +177,7 @@ public sealed class KrptHealthRuntimeTests
         var controller = new KrptHealthController(KrptConformanceTests.LoadRegistry(), provider.GetRequiredService<KrptSystemHealthCheckHandler>(),
             provider.GetRequiredService<KrptSystemReadinessHandler>(), provider.GetRequiredService<KrptSystemLivenessHandler>())
         {
-            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { TraceIdentifier = "degraded-trace" } },
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { TraceIdentifier = "degraded-trace", User = AuthenticatedTenant() } },
         };
         var handler = provider.GetRequiredService<KrptSystemDegradedHandler>();
         if (!delivered)
@@ -210,7 +214,7 @@ public sealed class KrptHealthRuntimeTests
         var controller = new KrptHealthController(KrptConformanceTests.LoadRegistry(), provider.GetRequiredService<KrptSystemHealthCheckHandler>(),
             provider.GetRequiredService<KrptSystemReadinessHandler>(), provider.GetRequiredService<KrptSystemLivenessHandler>())
         {
-            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { TraceIdentifier = "scoped-trace" } },
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { TraceIdentifier = "scoped-trace", User = AuthenticatedTenant() } },
         };
         var response = readiness ? await controller.Readiness(default) : await controller.Liveness(default);
         var result = Assert.IsType<KrptDispatchResult>(Assert.IsType<OkObjectResult>(response.Result).Value);

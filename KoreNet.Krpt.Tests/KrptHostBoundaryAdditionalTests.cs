@@ -87,12 +87,12 @@ public sealed class KrptHostBoundaryAdditionalTests
 
         try
         {
-            await checkEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await checkEntered.Task.WaitAsync(KrptTestTimeouts.HarnessGuard);
             Assert.False(operation.IsCompleted);
             cancellation.Cancel();
 
             var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => operation)
-                .WaitAsync(TimeSpan.FromSeconds(10));
+                .WaitAsync(KrptTestTimeouts.HarnessGuard);
 
             Assert.False(checkRelease.Task.IsCompleted);
             Assert.Equal(cancellation.Token, failure.CancellationToken);
@@ -262,7 +262,7 @@ public sealed class KrptHostBoundaryAdditionalTests
 
         try
         {
-            await completionEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await completionEntered.Task.WaitAsync(KrptTestTimeouts.HarnessGuard);
             Assert.False(operation.IsCompleted);
             Assert.Equal(1, checks.Calls);
             cancellation.Cancel();
@@ -489,7 +489,7 @@ public sealed class KrptHostBoundaryAdditionalTests
         {
             var operation = Handler(triggerId, checks, sink).HandleAsync(Envelope(triggerId), cancellation.Token);
             var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => operation)
-                .WaitAsync(TimeSpan.FromSeconds(15));
+                .WaitAsync(KrptTestTimeouts.HarnessGuard);
 
             Assert.Equal("System health-check cancellation audit failed.", failure.Message);
             Assert.Null(failure.InnerException);

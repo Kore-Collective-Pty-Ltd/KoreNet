@@ -369,10 +369,10 @@ public sealed class KrptMetricHandlerTests
         var operation = new KrptMetricHandler(Evidence(), sink).HandleAsync(Envelope(), caller.Token);
         try
         {
-            await started.Task.WaitAsync(TimeSpan.FromSeconds(2));
+            await started.Task.WaitAsync(KrptTestTimeouts.HarnessGuard);
             Assert.False(operation.IsCompleted);
             caller.Cancel();
-            var error = await Assert.ThrowsAsync<OperationCanceledException>(() => operation.WaitAsync(TimeSpan.FromSeconds(2)));
+            var error = await Assert.ThrowsAsync<OperationCanceledException>(() => operation.WaitAsync(KrptTestTimeouts.HarnessGuard));
             Assert.Equal(caller.Token, error.CancellationToken);
             Assert.Equal(new[] { "krpt.metric.started", "krpt.metric.cancelled" }, sink.Events.Select(audit => audit.EventType));
             Assert.All(sink.Events, audit => Assert.Null(audit.Metric));

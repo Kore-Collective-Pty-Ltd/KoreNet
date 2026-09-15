@@ -384,7 +384,7 @@ public sealed class KrptConfigDriftHandlerTests
         try
         {
             var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-                handler.HandleAsync(envelope, cancellation.Token).WaitAsync(TimeSpan.FromSeconds(8)));
+                handler.HandleAsync(envelope, cancellation.Token).WaitAsync(KrptTestTimeouts.HarnessGuard));
             Assert.Equal(cancellation.Token, error.CancellationToken);
             Assert.Equal("krpt.config.drift.cancelled", sink.Events[^1].EventType);
             if (blockedPhase == "cancelled") Assert.Contains("audit delivery timed out", error.Message);
