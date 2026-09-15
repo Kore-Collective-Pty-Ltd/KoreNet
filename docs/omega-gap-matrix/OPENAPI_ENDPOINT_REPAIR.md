@@ -1,5 +1,44 @@
 # OpenAPI Endpoint Repair
 
+## Redis Read Grant Prepared For Review
+
+[rbac-api-redis-verification.yaml](../../deploy/k8s/mcp-runbook-executor/rbac-api-redis-verification.yaml)
+adds only the two missing reads for
+`system:serviceaccount:korenet-copilot:mcp-runbook-executor-sa`:
+
+- A Role in `default`: `get` on `services/proxy`, resource name
+	`korenet-api:8080`, matching the handler's port-qualified proxy request.
+- A ClusterRole: `get` on `namespaces`, resource name `kube-system`, to verify
+	cluster identity. Namespace objects are cluster-scoped, so a namespaced Role
+	cannot supply this permission.
+
+These grants contain no wildcard, Secret access, writes, pod execution or broad
+namespace listing. Kubernetes RBAC cannot restrict a Service proxy grant to the
+`/health` suffix: this grants GET access to other paths on that same named Service
+and port. This residual scope requires explicit review; the handler itself uses
+only the fixed health path. The grant does not constrain permissions the service
+account already holds from other roles.
+
+The [bootstrap workflow](../../.github/workflows/runbook-executor-bootstrap-rollout.yml)
+names this manifest in a separate installation step behind boolean input
+`installReviewedRedisReadGrants`, default `false`. The step follows the existing
+bootstrap confirmation and PNR checks, performs server dry-run before apply, and
+checks both exact authorizations afterwards. It does not activate the Redis
+runbook. Existing bootstrap runs therefore do not silently install this grant.
+This is wiring for an already-approved bootstrap operation, not a recommendation
+to run the broad bootstrap solely for Redis: that workflow also modifies executor
+configuration, evidence mounts and other RBAC. A Redis-only operational change
+must use an approved scope that excludes those unrelated effects.
+
+Two offline [RBAC contract tests](../../tests/runbooks/test_api_redis_verification_rbac.py)
+pass, verifying exact roles, subject bindings, false-default opt-in, confirmation
+and PNR ordering, and post-apply checks. Live read-only authorization reviews at
+`2026-09-15T14:13:53.6953875Z` and `2026-09-15T14:13:55.2183882Z` returned `no`
+for `get namespace/kube-system` and `get service/korenet-api:8080 --subresource=proxy`
+respectively. These are the current prerequisite gaps, not proof that a future
+grant will work without server-side validation. No manifest was applied, no
+workflow dispatched, and no runbook activation or production deployment occurred.
+
 ## Redis Handler Candidate And Deployment Blockers
 
 The [handler](../../Tools/runbook-executor/src/apiRedisAliasRunbook.ts) now wires
