@@ -11,15 +11,6 @@ CRM_PORTAL = REPO / "services" / "crm-portal"
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(CRM_PORTAL))
 
-import types
-
-_infra = types.ModuleType("korenet_infrastructure")
-_infra.__path__ = [str(REPO / "korenet_infrastructure")]
-_sovereign = types.ModuleType("korenet_infrastructure.sovereign")
-_sovereign.__path__ = [str(REPO / "korenet_infrastructure" / "sovereign")]
-sys.modules.setdefault("korenet_infrastructure", _infra)
-sys.modules["korenet_infrastructure.sovereign"] = _sovereign
-
 from korenet_infrastructure.sovereign.emergency_payroll_crm import (  # noqa: E402
     crm_payroll_row_to_roster_line,
 )
@@ -54,6 +45,7 @@ def test_swift_mx_payload_uses_employee_account_not_ssi():
         "destinationAccountHolder": "Smith Phillippus Lodewyk Jacobus",
         "bic": "SBICUGKX",
         "ssiRef": "KORE-EMP-EMP-494692",
+        "uetr": "a9a16f40-fb5c-4b89-9b4a-4dd40935d7aa",
     }
     payload = build_swift_mx_payload(
         emp,
