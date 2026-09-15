@@ -1,6 +1,21 @@
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
-import { executorSpecSha256 } from './executorPnrDnsRepairPlan';
+import { hashApprovalParameters } from './approvalEnvelope';
+
+export function redisSpecSha256(spec: Record<string, unknown>): string {
+  const validate = (value: unknown): void => {
+    if (value === null || typeof value === 'string' || typeof value === 'boolean' ||
+        (typeof value === 'number' && Number.isFinite(value))) return;
+    if (Array.isArray(value)) { value.forEach(validate); return; }
+    if (typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
+      Object.values(value).forEach(validate);
+      return;
+    }
+    throw new Error('Snapshot must contain only JSON values');
+  };
+  validate(spec);
+  return hashApprovalParameters(spec);
+}
 
 const deploymentName = 'korenet-korenet-api';
 const aliases = ['REDIS_CONNECTION_STRING', 'ConnectionStrings__Redis', 'Redis__ConnectionString'];
@@ -47,7 +62,7 @@ export function prepareApiRedisAliases(request: unknown, observedClusterUid: str
       deployment.metadata.resourceVersion !== plan.expectedResourceVersion || deployment.metadata.deletionTimestamp) {
     throw new Error('Deployment identity or version changed');
   }
-  if (executorSpecSha256(deployment.spec) !== plan.expectedSpecSha256) throw new Error('Deployment spec changed');
+  if (redisSpecSha256(deployment.spec) !== plan.expectedSpecSha256) throw new Error('Deployment spec changed');
   if (deployment.spec.paused !== undefined && deployment.spec.paused !== false) throw new Error('Deployment paused');
   const replicas = z.number().int().positive().parse(deployment.spec.replicas);
   if (deployment.status.observedGeneration !== deployment.metadata.generation ||
