@@ -115,6 +115,7 @@ import {
 } from './fnbFourOne7R10mRunbook';
 import { FNB_R1_EFT_RUNBOOK_ID } from './fnbR1EftRunbook';
 import { executePersistedFnbR1 } from './fnbR1PersistedExecution';
+import { executePersistedThoriumEft, FNB_THORIUM_EFT_RUNBOOK_ID } from './fnbThoriumEftRunbook';
 import { dispatchFnbR1ProvisionRunbook, FNB_R1_PROVISION_RUNBOOK_ID } from './fnbR1ProvisionRunbook';
 import { createExecutorPersistence, type ExecutorPersistence } from './executorPersistence';
 import {
@@ -2575,6 +2576,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'On-us ACH: both accounts are at Wells Fargo. This DOES submit a bank instruction, via api/wells-fargo-ach/vault-to-account, which escrows the amount before calling Wells Fargo and releases the escrow if the bank rejects. settlementSpeed is pinned to STANDARD because that is what the runbook approves; at USD 777,777.77 the amount is under the NACHA same-day cap of USD 1,000,000, so SAME_DAY is eligible but not selected, and the API model default of SAME_DAY is refused. Beneficiary ACH routing is 125008547 (Wells Fargo Direct Deposit and Electronic Payments); 121000248 is its domestic wire routing and is refused on this rail. Every identifier returned is bank-issued; locally-generated WF-PAY-/WF-TRC-/ACH- patterns are rejected, and a success response missing paymentId, traceNumber, escrowId, status or operationKoreId fails closed. A non-2xx is UNKNOWN and is never auto-retried. Submission is not finality: ACH returns can arrive for five business days. Signed approval, exact confirmation, PNR Armed, and kill-switch-clear gates remain mandatory.',
+  },
+  {
+    runbookId: FNB_THORIUM_EFT_RUNBOOK_ID,
+    title: 'Thorium ZAR EFT to Supplied Beneficiary',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_THORIUM_EFT', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'in-process-persisted-thorium-eft',
+    requiredParams: ['tenantId', 'amount', 'currency', 'destination', 'sourceAccountSha256',
+      'executionDate', 'creationDateTime', 'reference', 'idempotencyId', 'causationId', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-FNB-THORIUM-EFT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Disabled by default. Source suffix 9385 and exact source hash; supplied beneficiary account, branch and exact ZAR amount are approval-bound. Separate send enablement and durable invocation/operation claims required. No automatic retry, beneficiary substitution or inferred credit. Environment labels do not establish sandbox isolation.',
   },
   {
     runbookId: FNB_R1_EFT_RUNBOOK_ID,
@@ -10973,6 +10996,24 @@ function createMcpServer(): McpServer {
         parameters,
         correlationId: corrId,
       });
+    } else if (runbookId === FNB_THORIUM_EFT_RUNBOOK_ID) {
+      try {
+        const outcome = await executePersistedThoriumEft({ parameters, correlationId: corrId,
+          authorityId: approvalDecision.authorityId ?? approvalEnvelope.authorityId,
+          acceptanceReceipt: approvalDecision.acceptanceReceipt, persistence: getR1Persistence(), env: process.env });
+        if (outcome.executionStatus !== 'VALIDATED_NOT_SUBMITTED' || outcome.status !== 'COMPLETED') {
+          throw new Error('Unverified bank outcome');
+        }
+        result = { status: outcome.status, message: 'Thorium instruction validated; not submitted.',
+          runbookId, correlationId: corrId, executedAt: outcome.executedAt,
+          script: { status: outcome.status, exitCode: 0, stdoutTail: JSON.stringify(outcome), stderrTail: '' } };
+      } catch {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-payment-errors', {
+          event: 'FNB_THORIUM_EXECUTION_UNVERIFIED', runbookId,
+          message: 'Inspect protected evidence and bank inquiry before retrying; no credit is asserted.',
+        });
+        throw new Error('Thorium result unverified; inspect protected evidence before retrying');
+      }
     } else if (runbookId === FNB_R1_PROVISION_RUNBOOK_ID) {
       const dispatched = await dispatchFnbR1ProvisionRunbook(corrId, confirmationPhrase, runbookId, parameters);
       result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
