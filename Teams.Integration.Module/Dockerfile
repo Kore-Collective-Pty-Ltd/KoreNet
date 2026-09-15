@@ -18,6 +18,7 @@ ENV ASPNETCORE_HTTP_PORTS=8080
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
+COPY ["Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "global.json", "./"]
 COPY ["Teams.Integration.Module/Teams.Integration.Module.csproj", "Teams.Integration.Module/"]
 COPY ["KoreNet.Teams/KoreNet.Teams.csproj", "KoreNet.Teams/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
@@ -25,6 +26,8 @@ COPY ["KoreNet.Shared/KoreNet.Shared.csproj", "KoreNet.Shared/"]
 COPY ["KoreNet.Config/KoreNet.Config.csproj", "KoreNet.Config/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["RailSync.Module/RailSync.Module.csproj", "RailSync.Module/"]
+COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
 
 RUN dotnet restore "Teams.Integration.Module/Teams.Integration.Module.csproj"
 
