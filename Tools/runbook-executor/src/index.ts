@@ -9643,9 +9643,16 @@ function createMcpServer(): McpServer {
           status: dispatched.status,
           script: dispatched,
         });
+        // The adapter emits a verification={...} line naming which gate failed; without it a
+        // caller only learns that something did.
+        const gateSummary = dispatched.stdoutTail
+          .split(/\r?\n/)
+          .find((line) => line.startsWith('verification='))
+          ?? primaryScriptDetail(dispatched);
         throw new Error(
           `[RUNBOOK] ${DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). `
-          + 'Review exact-target rollout, service health, public health, and rollback diagnostics.'
+          + 'Review exact-target rollout, service health, public health, and rollback diagnostics. '
+          + gateSummary
         );
       }
     } else if (runbookId === GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID) {
