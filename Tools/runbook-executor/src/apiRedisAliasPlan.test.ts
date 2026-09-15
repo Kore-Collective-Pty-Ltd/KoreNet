@@ -1,6 +1,9 @@
 import { expect, test } from '@jest/globals';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { prepareApiRedisAliases } from './apiRedisAliasPlan';
 import { executorSpecSha256 } from './executorPnrDnsRepairPlan';
+import { API_REDIS_ALIAS_RUNBOOK_ID, dispatchApiRedisAliases, RedisRunbookIo } from './apiRedisAliasRunbook';
 
 const uid = '865d11e1-2c4b-49db-a4f9-68f4edd46236';
 const image = `korenetsacr.azurecr.io/korenet-api@sha256:${'a'.repeat(64)}`;
@@ -84,4 +87,122 @@ test('rollback refuses another cluster or deployment identity', () => {
   expect(() => result.prepareRollback('other', deployment)).toThrow('identity');
   deployment.metadata.uid = '11111111-1111-4111-8111-111111111111';
   expect(() => result.prepareRollback(uid, deployment)).toThrow('identity');
+});
+
+function harness(fault = '') {
+  let deployment = fixture();
+  let patched = false;
+  let patches = 0;
+  let sourceReads = 0;
+  let preflights = 0;
+  const events: string[] = [];
+  const parameters = {
+    ...request(), correlationId: undefined, tenantId: 'c44685be-fd01-4433-a3b6-c46d3e11b82c', execute: true,
+    executionIntentObject: { runbookId: API_REDIS_ALIAS_RUNBOOK_ID, requestedAction: 'RECONCILE_API_REDIS_ALIASES', movesMoney: false, rotateSecrets: false },
+  };
+  delete parameters.correlationId;
+  const io: RedisRunbookIo = {
+    async kube(args, input) {
+      if (args.includes('patch')) {
+        const operations = JSON.parse(input!);
+        expect(operations[0].value).toBe(deployment.metadata.uid);
+        expect(operations[1].value).toBe(deployment.metadata.resourceVersion);
+        expect(operations[2].value).toEqual(deployment.spec);
+        if (!args.includes('--dry-run=server')) {
+          patches++;
+          deployment.spec.template.spec.containers[1]!.env = operations[3].value;
+          deployment.metadata.resourceVersion = String(Number(deployment.metadata.resourceVersion) + 1);
+          patched = patches === 1;
+          if (fault === 'uncertain-patch' && patched) throw new Error('synthetic-sensitive');
+        }
+        return 'deployment.apps/korenet-korenet-api';
+      }
+      if (args.includes('rollout')) {
+        if (fault === 'concurrent' && patched) {
+          deployment.spec.template.spec.serviceAccountName = 'concurrent-owner';
+          throw new Error('synthetic-sensitive');
+        }
+        return '';
+      }
+      if (args.includes('namespace')) return JSON.stringify({ metadata: { uid } });
+      if (args.includes('deployment')) return JSON.stringify(deployment);
+      if (args.includes('secret')) return JSON.stringify({
+        kind: 'Secret', metadata: { name: 'korenet-secrets', namespace: 'default', uid, resourceVersion: '45' },
+        data: { REDIS_CONNECTION_STRING: Buffer.from('synthetic-sensitive').toString('base64') },
+      });
+      if (args.includes('replicasets')) return JSON.stringify({ items: [{ metadata: { uid: 'rs-id', ownerReferences: [{ uid, controller: true }] } }] });
+      if (args.includes('pods')) return JSON.stringify({ items: ['api-pod-one', 'api-pod-two'].map(name => ({
+        metadata: { name, ownerReferences: [{ uid: 'rs-id', controller: true }] },
+        status: { conditions: [{ type: 'Ready', status: 'True' }] },
+      })) });
+      if (args.includes('--raw')) return JSON.stringify({ status: fault === 'post-health' && patched ? 'Unhealthy' : 'Healthy', entries: { redis: { status: 'Healthy' } } });
+      throw new Error('Unexpected mock command');
+    },
+    async canonical() {
+      sourceReads++;
+      return { value: fault === 'mismatch' ? 'different-synthetic' : 'synthetic-sensitive',
+        version: (fault === 'source-drift' && sourceReads > 1) || (fault === 'late-source-drift' && sourceReads > 2) ? 'changed' : 'version-one' };
+    },
+    async verify(value) { expect(value).toBe('synthetic-sensitive'); if (fault === 'verification') throw new Error(value); },
+    async publicHealth() {},
+    async preflight() { preflights++; if (fault === 'preflight' && preflights > 1) throw new Error('closed'); },
+    async audit(event) { events.push(event); },
+  };
+  return { parameters, io, events, patches: () => patches, deployment: () => deployment };
+}
+
+test.each(['dry-run', 'execute'])('handler validates source and health before %s', async mode => {
+  const mock = harness();
+  mock.parameters.execute = mode === 'execute';
+  const result = await dispatchApiRedisAliases(uid, `CONFIRM RUNBOOK EXECUTION: ${API_REDIS_ALIAS_RUNBOOK_ID}`,
+    mock.parameters, mock.parameters.tenantId, mock.io);
+  expect(result.status).toBe('COMPLETED');
+  expect(mock.patches()).toBe(mode === 'execute' ? 1 : 0);
+  expect(result.stdoutTail + result.stderrTail).not.toContain('synthetic-sensitive');
+});
+
+test.each(['mismatch', 'verification', 'source-drift', 'preflight'])('handler refuses mutation on %s', async fault => {
+  const mock = harness(fault);
+  const result = await dispatchApiRedisAliases(uid, `CONFIRM RUNBOOK EXECUTION: ${API_REDIS_ALIAS_RUNBOOK_ID}`,
+    mock.parameters, mock.parameters.tenantId, mock.io);
+  expect(result.status).toBe('FAILED');
+  expect(mock.patches()).toBe(0);
+  expect(mock.events).toContain('REDIS_RECONCILIATION_FAILED');
+  expect(result.stdoutTail + result.stderrTail).not.toContain('synthetic-sensitive');
+});
+
+test.each(['uncertain-patch', 'post-health', 'concurrent', 'late-source-drift'])('handler handles %s with guarded recovery', async fault => {
+  const mock = harness(fault);
+  const result = await dispatchApiRedisAliases(uid, `CONFIRM RUNBOOK EXECUTION: ${API_REDIS_ALIAS_RUNBOOK_ID}`,
+    mock.parameters, mock.parameters.tenantId, mock.io);
+  expect(result.status).toBe('FAILED');
+  expect(mock.patches()).toBe(fault === 'concurrent' ? 1 : 2);
+  expect(JSON.parse(result.stdoutTail).rollback).toBe(fault === 'concurrent' ? 'FAILED_OR_REFUSED' : 'VERIFIED');
+  if (fault !== 'concurrent') expect(mock.deployment().spec).toEqual(fixture().spec);
+});
+
+test.each(['tenant', 'confirmation', 'extra'])('handler rejects %s before any cluster access', async fault => {
+  const mock = harness();
+  mock.io.kube = async () => { throw new Error('No cluster access permitted'); };
+  const result = await dispatchApiRedisAliases(uid, fault === 'confirmation' ? 'wrong' : `CONFIRM RUNBOOK EXECUTION: ${API_REDIS_ALIAS_RUNBOOK_ID}`,
+    { ...mock.parameters, ...(fault === 'extra' ? { arbitraryTarget: 'other' } : {}) },
+    fault === 'tenant' ? 'other' : mock.parameters.tenantId, mock.io);
+  expect(JSON.parse(result.stdoutTail).stage).toBe('parameters');
+  expect(mock.events).toEqual(['REDIS_RECONCILIATION_REJECTED']);
+});
+
+test('registration remains disabled and uses shared tenant, audit and PNR gates', () => {
+  const entrypoint = readFileSync(join(__dirname, 'index.ts'), 'utf8');
+  const registration = entrypoint.split('runbookId: API_REDIS_ALIAS_RUNBOOK_ID,')[1]!.split('\n  },')[0]!;
+  expect(registration).toContain("parseBooleanEnv('RUNBOOK_DISABLE_API_REDIS_ALIAS_RECONCILE', true)");
+  expect(registration).toContain('eligibleOnlyAfterArming: true');
+  expect(registration).toContain('executionIntentRequired: true');
+  const dispatch = entrypoint.split('} else if (runbookId === API_REDIS_ALIAS_RUNBOOK_ID) {')[1]!.split('} else if')[0]!;
+  expect(dispatch).toContain("process.env['EXECUTOR_TENANT_ID']");
+  expect(dispatch).toContain('pnrPreflightDisabled: false');
+  expect(dispatch).toContain("publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors'");
+  const dockerfile = readFileSync(join(__dirname, '..', 'Dockerfile'), 'utf8');
+  expect(dockerfile).toContain('AS redis-verifier-build');
+  expect(dockerfile).toContain('--self-contained true');
+  expect(dockerfile).toContain('COPY --from=redis-verifier-build /redis-publish ./redis-verifier');
 });
