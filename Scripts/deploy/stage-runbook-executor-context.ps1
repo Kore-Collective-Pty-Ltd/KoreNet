@@ -49,6 +49,8 @@ Copy-RepoPath "Tools/runbook-executor/package-lock.json"
 Copy-RepoPath "Tools/runbook-executor/tsconfig.json"
 Copy-RepoPath "Tools/runbook-executor/Dockerfile"
 Copy-RepoPath "Tools/runbook-executor/src" -Recurse
+Copy-RepoPath "config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml"
+Copy-RepoPath "Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql"
 Copy-RepoPath "config/runbooks/rb-ncd-sidecar-port-repair-001.yaml"
 Copy-RepoPath "config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREOPS-READONLY-ROLLOUT-001.yaml"
