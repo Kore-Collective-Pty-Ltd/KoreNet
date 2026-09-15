@@ -97,6 +97,16 @@ CLASS_EXTERNAL = "EXTERNAL_DEPENDENCY"
 CLASS_HUMAN = "REQUIRES_HUMAN_APPROVAL"
 CLASS_REGULATORY = "REQUIRES_EXTERNAL_REGULATORY_CONFIRMATION"
 
+SOURCE_SUFFIXES = {".cs", ".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".java", ".kt", ".kts", ".sql", ".ps1", ".psm1", ".sh"}
+IMPLEMENTATION_FIELDS = (
+    "purpose", "eventSource", "eventSchema", "inputContract", "outputContract", "handler",
+    "severity", "policyClass", "requiredPermissions", "requiredEvidence", "idempotencyRequirements",
+    "correlationRequirements", "causationRequirements", "auditRequirements", "metrics", "telemetry",
+    "retryBehavior", "deadLetterBehavior", "failureBehavior", "securityRequirements", "humanApprovalRequirements",
+    "productionStatus", "testStatus", "integrationStatus", "owner", "dependencies", "relatedTriggers",
+    "enabled", "featureFlag", "externalDependency", "externalVerificationRequirement",
+)
+
 HUMAN_AUTHZ = {"HUMAN_APPROVAL", "QUORUM", "MAKER_CHECKER"}
 REGULATORY_AUTHZ = {"LEGAL_AUTHORITY", "REGULATORY_AUTHORITY"}
 
@@ -111,6 +121,7 @@ class Occurrence:
     is_consumer: bool
     is_schema: bool
     broken: list[str] = field(default_factory=list)
+    is_source: bool = False
 
 
 @dataclass
@@ -228,7 +239,11 @@ def scan(root: Path, exclude: frozenset[Path] = frozenset()) -> tuple[dict[str, 
             continue
 
         rel = path.relative_to(root).as_posix()
-        is_test = any(h in rel.lower() for h in TEST_PATH_HINTS)
+        is_test = any(
+            part.lower() in TEST_PATH_HINTS or part.lower().endswith(".tests")
+            for part in path.relative_to(root).parts[:-1]
+        ) or path.name.lower().startswith("test_") or bool(re.search(r"[.](test|spec)[.]", path.name.lower()))
+        is_source = path.suffix.lower() in SOURCE_SUFFIXES
         lines = content.splitlines()
 
         for lineno, line in enumerate(lines, start=1):
@@ -250,6 +265,7 @@ def scan(root: Path, exclude: frozenset[Path] = frozenset()) -> tuple[dict[str, 
                         is_consumer=bool(CONSUMER_RE.search(context)),
                         is_schema=bool(SCHEMA_HINT_RE.search(context)),
                         broken=broken,
+                        is_source=is_source,
                     )
                 )
 
@@ -269,24 +285,16 @@ def classify(spec: TriggerSpec, occs: list[Occurrence]) -> tuple[str, list[str]]
     if not occs:
         return CLASS_MISSING, gates
 
-    non_test = [o for o in occs if not o.is_test]
-    if any(o.broken for o in occs):
+    non_test = [o for o in occs if o.is_source and not o.is_test]
+    if any(o.broken for o in non_test):
         return CLASS_EXISTING_BROKEN, gates
     if not non_test:
-        # Referenced only from tests: no production implementation exists.
-        return CLASS_EXISTING_PARTIAL, gates
-
-    has_producer = any(o.is_producer for o in non_test)
-    has_consumer = any(o.is_consumer for o in non_test)
-    has_test = any(o.is_test for o in occs)
-
-    if has_producer and has_consumer and has_test:
-        return CLASS_EXISTING_COMPLETE, gates
+        return CLASS_MISSING, gates
     return CLASS_EXISTING_PARTIAL, gates
 
 
 def quality(occs: list[Occurrence]) -> dict[str, Any]:
-    non_test = [o for o in occs if not o.is_test]
+    non_test = [o for o in occs if o.is_source and not o.is_test]
     return {
         "occurrences": len(occs),
         "productionOccurrences": len(non_test),
@@ -294,7 +302,10 @@ def quality(occs: list[Occurrence]) -> dict[str, Any]:
         "hasConsumer": any(o.is_consumer for o in non_test),
         "hasSchemaReference": any(o.is_schema for o in occs),
         "hasTest": any(o.is_test for o in occs),
-        "brokenSignals": sorted({b for o in occs for b in o.broken}),
+        "brokenSignals": sorted({b for o in non_test for b in o.broken}),
+        "implementationVerified": False,
+        "runtimeWiringVerified": False,
+        "productionVerified": False,
     }
 
 
@@ -319,8 +330,9 @@ def build_matrix(rows: list[dict[str, Any]], meta: dict[str, Any]) -> str:
         f"Files scanned: {meta['filesScanned']}  |  Canonical triggers: {meta['totalTriggers']}",
         "",
         "This matrix is derived exclusively from repository evidence. `Existing?`",
-        "reflects whether a canonical identifier was located in scanned source; it",
-        "does not assert that the trigger is deployed, wired, or live.",
+        "reflects whether a canonical identifier was located in executable source;",
+        "documentation and configuration alone are not implementation evidence.",
+        "Text matches NEVER establish complete implementation, dispatchability, or production readiness.",
         "",
         "## Summary",
         "",
@@ -418,6 +430,7 @@ def main(argv: list[str] | None = None) -> int:
     index, files_scanned = scan(args.root, excluded)
 
     by_id = {s.id: s for s in specs}
+    declarations = {trigger["id"]: trigger for domain in raw["domains"] for trigger in domain["triggers"]}
     existing: list[dict[str, Any]] = []
     missing: list[dict[str, Any]] = []
     broken: list[dict[str, Any]] = []
@@ -449,6 +462,8 @@ def main(argv: list[str] | None = None) -> int:
             "quality": q,
             "locations": locations(occs),
             "action": action_for(classification, gates),
+            "implementationContract": {field: declarations[spec.id].get(field) for field in IMPLEMENTATION_FIELDS},
+            "unspecifiedContractFields": [field for field in IMPLEMENTATION_FIELDS if field not in declarations[spec.id]],
         }
         rows.append(row)
         class_counts[classification] += 1
@@ -497,6 +512,8 @@ def main(argv: list[str] | None = None) -> int:
         "schemaVersion": raw.get("schemaVersion"),
         "filesScanned": files_scanned,
         "totalTriggers": len(specs),
+        "evidenceLevel": "SOURCE_REFERENCE_DISCOVERY_ONLY",
+        "productionReadiness": "NOT_ASSESSED",
         "classificationCounts": dict(sorted(class_counts.items())),
         "domainCounts": domain_counts,
     }

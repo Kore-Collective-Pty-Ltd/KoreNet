@@ -126,6 +126,7 @@ public sealed class KrptConfigDriftHandler : IKrptTriggerHandler
         envelope is not null && envelope.TriggerId == Id && envelope.Domain == "SYSTEM" &&
         envelope.Kind == KrptKind.Alert && envelope.Risk == KrptRisk.Medium &&
         envelope.Authorization == KrptAuthorization.Service && envelope.Boundary == KrptBoundary.InternalTruth &&
+        envelope.AuditClassification == "OPERATIONAL" && envelope.DataClassification == "INTERNAL" &&
         envelope.Version == "1.0.0" && ValidUuid(envelope.CorrelationId) && ValidUuid(envelope.KrptId) &&
         (envelope.CausationId is null || ValidUuid(envelope.CausationId)) && ValidToken(envelope.IdempotencyKey) &&
         ValidToken(envelope.OrganizationId) && ValidToken(envelope.EntityId) &&

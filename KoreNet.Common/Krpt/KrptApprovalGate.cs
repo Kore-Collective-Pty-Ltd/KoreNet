@@ -87,6 +87,12 @@ public sealed class KrptApprovalGate(
 
     /// <summary>Returns null when the approval is valid, otherwise the reason it is not.</summary>
     public string? Validate(KrptApprovalEnvelope? envelope, KrptTriggerSpec spec, string parametersJson)
+        => ValidateCore(envelope, spec, parametersJson, consumeNonce: true);
+
+    internal string? Inspect(KrptApprovalEnvelope? envelope, KrptTriggerSpec spec, string parametersJson)
+        => ValidateCore(envelope, spec, parametersJson, consumeNonce: false);
+
+    private string? ValidateCore(KrptApprovalEnvelope? envelope, KrptTriggerSpec spec, string parametersJson, bool consumeNonce)
     {
         if (envelope is null)
         {
@@ -180,7 +186,7 @@ public sealed class KrptApprovalGate(
 
         // Consumed last so a rejected envelope does not burn its nonce - otherwise a malformed
         // approval could be used to block the correct one from being presented.
-        if (!_nonces.TryConsume(envelope.Nonce))
+        if (consumeNonce && !_nonces.TryConsume(envelope.Nonce))
         {
             return "Approval nonce has already been used; replay refused.";
         }

@@ -28,7 +28,15 @@ public sealed class KrptUetrFieldValidationTests
     }
 
     private static KrptUetrObservation Evidence(string? value) =>
-        new(value!, "evidence-1", "source-1", "tenant-1", "entity-1", Timestamp);
+        new(value, "evidence-1", "source-1", "tenant-1", "entity-1", Timestamp);
+
+    [Fact]
+    public void Missing_value_reaches_validation_without_implicit_required_rejection()
+    {
+        var property = typeof(KrptUetrObservation).GetProperty(nameof(KrptUetrObservation.Value))!;
+        var metadata = new System.Reflection.NullabilityInfoContext().Create(property);
+        Assert.Equal(System.Reflection.NullabilityState.Nullable, metadata.ReadState);
+    }
 
     private static KrptEnvelope Envelope(bool missing) => KrptConformanceTests.EnvelopeFor(
         KrptConformanceTests.LoadRegistry().Get(missing ? KrptUetrMissingHandler.Id : KrptUetrInvalidHandler.Id),

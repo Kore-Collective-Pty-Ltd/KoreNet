@@ -272,7 +272,7 @@ public sealed class KrptRepair40ErrorRateTests
         try
         {
             var operation = Handler(Evidence(), sink).HandleAsync(Envelope(), new CancellationToken(true));
-            var exception = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => operation.WaitAsync(TimeSpan.FromSeconds(10)));
+            var exception = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => operation.WaitAsync(KrptTestTimeouts.HarnessGuard));
             Assert.Contains("audit delivery timed out", exception.Message);
         }
         finally { pending.TrySetResult(true); }
@@ -467,7 +467,7 @@ public sealed class KrptRepair40ErrorRateTests
         };
         var envelope = Envelope() with { Boundary = KrptBoundary.ExternalUnverifiedClaim };
         var sink = new AuditSink();
-        var result = await Handler(evidence, sink).HandleAsync(envelope).WaitAsync(TimeSpan.FromSeconds(10));
+        var result = await Handler(evidence, sink).HandleAsync(envelope).WaitAsync(KrptTestTimeouts.HarnessGuard);
         Assert.True(result.Executed);
         using var json = JsonDocument.Parse(result.Detail!);
         var detail = json.RootElement;
@@ -537,9 +537,9 @@ public sealed class KrptRepair40ErrorRateTests
         try
         {
             var operation = Handler(evidence, sink).HandleAsync(envelope, caller.Token);
-            await entered.Task.WaitAsync(TimeSpan.FromSeconds(15));
+            await entered.Task.WaitAsync(KrptTestTimeouts.HarnessGuard);
             caller.Cancel();
-            var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => operation.WaitAsync(TimeSpan.FromSeconds(15)));
+            var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => operation.WaitAsync(KrptTestTimeouts.HarnessGuard));
             Assert.Equal(caller.Token, error.CancellationToken);
             Assert.Null(error.InnerException);
             Assert.False(pending.Task.IsCompleted);

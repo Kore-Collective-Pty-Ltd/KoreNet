@@ -223,7 +223,7 @@ public sealed class KrptUetrMatchedHandlerTests
         try
         {
             var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-                handler.HandleAsync(envelope, cancellation.Token).WaitAsync(TimeSpan.FromSeconds(2)));
+                handler.HandleAsync(envelope, cancellation.Token).WaitAsync(KrptTestTimeouts.HarnessGuard));
             Assert.Equal(cancellation.Token, failure.CancellationToken);
             Assert.DoesNotContain("Private", failure.ToString());
             Assert.DoesNotContain(sink.Events, audit => audit.EventType == "krpt.uetr.completed");
@@ -421,9 +421,9 @@ public sealed class KrptUetrRuntimeTests
         var operation = unmatched ? controller.Unmatched(Evidence(false), cancellation.Token) : controller.Match(Evidence(), cancellation.Token);
         try
         {
-            await proxy.Entered.Task.WaitAsync(TimeSpan.FromSeconds(2));
+            await proxy.Entered.Task.WaitAsync(KrptTestTimeouts.HarnessGuard);
             cancellation.Cancel();
-            var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => operation.WaitAsync(TimeSpan.FromSeconds(2)));
+            var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => operation.WaitAsync(KrptTestTimeouts.HarnessGuard));
             Assert.Equal(cancellation.Token, failure.CancellationToken);
             Assert.False(pending.Task.IsCompleted);
             Assert.Contains(catalogRejection ? "CATALOG_CONTRACT_CHANGED" : "TENANT_BINDING_REJECTED", JsonSerializer.Serialize(publisher.Events[0].Payload));
@@ -472,11 +472,11 @@ public sealed class KrptUetrRuntimeTests
         var operation = sink.PublishAsync(audit, cancellation.Token);
         try
         {
-            await proxy.Entered.Task.WaitAsync(TimeSpan.FromSeconds(2));
+            await proxy.Entered.Task.WaitAsync(KrptTestTimeouts.HarnessGuard);
             Assert.Contains("LOGGING_FAILED", JsonSerializer.Serialize(publisher.Events[^1].Payload));
             Assert.False(pending.Task.IsCompleted);
             cancellation.Cancel();
-            var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => operation.WaitAsync(TimeSpan.FromSeconds(2)));
+            var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => operation.WaitAsync(KrptTestTimeouts.HarnessGuard));
             Assert.Equal(cancellation.Token, failure.CancellationToken);
             Assert.DoesNotContain("Private", failure.ToString());
         }
@@ -517,7 +517,7 @@ public sealed class KrptUetrRuntimeTests
         try
         {
             var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-                AuditSink(publisher, teams).PublishAsync(audit, cancellation.Token).WaitAsync(TimeSpan.FromSeconds(2)));
+                AuditSink(publisher, teams).PublishAsync(audit, cancellation.Token).WaitAsync(KrptTestTimeouts.HarnessGuard));
             Assert.Equal(cancellation.Token, failure.CancellationToken);
             Assert.False(pending.Task.IsCompleted);
         }
