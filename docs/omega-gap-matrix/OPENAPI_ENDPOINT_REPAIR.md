@@ -1,5 +1,58 @@
 # OpenAPI Endpoint Repair
 
+## Redis Handler Candidate And Deployment Blockers
+
+The [handler](../../Tools/runbook-executor/src/apiRedisAliasRunbook.ts) now wires
+canonical source comparison, actual .NET connection verification, guarded alias
+patching and rollback. The fixed vault value must byte-match
+`default/korenet-secrets/REDIS_CONNECTION_STRING`; mismatch refuses the repair,
+without rewriting either Secret. Source version and projection identity/version
+are rechecked before mutation and after rollout. Cluster/deployment identity and
+spec guards are retained, and every owned API pod, the internal Service and public
+aggregate health must report Redis healthy. The direct TLS/PING check runs from
+the executor network context; the post-change pod probes separately verify API
+connectivity. This is not proof of identical networking between those contexts.
+
+The [verifier](../../Tools/runbook-executor/runtime/RedisVerifier/Program.cs) uses
+StackExchange.Redis's parser, a fixed `korenet-redis.redis.cache.windows.net:6380`
+endpoint, TLS 1.2/1.3 with default certificate validation, bounded input and waits,
+stdin-only credentials and sanitized output. It rejects unsupported endpoints,
+missing passwords, disabled TLS and mismatched TLS hostnames. It does not rotate
+keys or perform Redis writes.
+
+Source registration is disabled by default under
+`RUNBOOK_DISABLE_API_REDIS_ALIAS_RECONCILE`, with pending catalog status. Existing
+signed approval, tenant, persistence, audit/Teams and PNR checks remain in the
+entrypoint; the handler repeats non-disabled PNR checks before mutation/rollback.
+Do not activate this registration merely because local tests pass.
+
+Verification: 75 tests passed across Redis, approval-envelope, PNR and Teams
+suites; 10 isolated .NET parser/redaction tests passed. Full executor typechecking
+passed after registration. The actual Docker verifier build stage restored and
+published successfully from a minimal temporary context. A Linux self-contained
+verifier started in `node:20-bookworm-slim` with networking disabled, read-only
+filesystem, dropped capabilities and non-root UID; its exact argument-rejection
+exit code was 2. No real credential or Redis network test was performed.
+
+Live authorization reviews for
+`system:serviceaccount:korenet-copilot:mcp-runbook-executor-sa` returned `yes` for
+the named canonical Secret read, named API deployment patch, pod/ReplicaSet list,
+and pod proxy read. They returned `no` for Service proxy read in `default` and
+`get namespace/kube-system`. These are authorization-review observations, not
+successful resource operations. A reviewed least-privilege grant for the fixed
+Service health proxy and fixed cluster-identity namespace is required before the
+handler can work; no grants were applied. Key Vault data-plane permission remains
+unverified. Executor baseline observed generation/observed `713`, ready replicas
+`2`, image `35eb21ac3f3ad98311c1991d8646e3490b6d3b823df7858abfab5f1b71e57e1e`.
+
+Only the verifier stage, not a complete executor release image, was built in this
+step. Shared entrypoint/Dockerfile changes from other workstreams are excluded
+from the Redis source change. Deployment still requires reviewed permissions and
+activation, an isolated complete candidate build and registry digest, current
+executor evidence-preservation checks, and a fresh confirmed signed rollout.
+The Redis repair itself then requires its own separately approved dry-run/live
+parameters. No existing approval was reused and no production mutation occurred.
+
 ## Redis Alias Planner Implemented
 
 [apiRedisAliasPlan.ts](../../Tools/runbook-executor/src/apiRedisAliasPlan.ts) now

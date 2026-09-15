@@ -181,6 +181,7 @@ import { KORS_PREREQUISITE_REPAIR_RUNBOOK_ID, dispatchKorsPrerequisiteRepairRunb
 import { KORS_ROUTING_REPAIR_RUNBOOK_ID, dispatchKorsRoutingRepairRunbook } from './korsRoutingRepairRunbook';
 import { ARGO_RECONCILIATION_RUNBOOK_ID, dispatchArgoReconciliationRunbook } from './argoReconciliationRunbook';
 import { CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID, dispatchClusterWorkloadRepairRunbook } from './clusterWorkloadRepairRunbook';
+import { API_REDIS_ALIAS_RUNBOOK_ID, dispatchApiRedisAliases, apiRedisKube, readCanonicalRedis, verifyCanonicalRedis, verifyPublicRedisHealth } from './apiRedisAliasRunbook';
 import { QUEST_KOREBRIDGE_REPAIR_RUNBOOK_ID, dispatchQuestKorebridgeRepairRunbook } from './questKorebridgeRepairRunbook';
 import { CARDPORTAL_ORPHAN_HPA_RUNBOOK_ID, dispatchCardportalOrphanHpaRunbook } from './cardportalOrphanHpaRunbook';
 import { EVIDENCE_STORAGE_MIGRATION_RUNBOOK_ID, dispatchEvidenceStorageMigrationRunbook } from './evidenceStorageMigrationRunbook';
@@ -4159,6 +4160,24 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Dry-run by default. Requires a trusted source checkout and a Synced/Healthy Argo baseline. Exact source delta is quest KoreBridge port 80 to 8008 only; single eastus destination, revision-only CAS and concurrency-safe verified rollback. Shared PNR and signed approval gates apply.',
+  },
+  {
+    runbookId: API_REDIS_ALIAS_RUNBOOK_ID,
+    title: 'API Canonical Redis Alias Reconciliation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_API_REDIS_ALIAS_RECONCILE', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-fixed-redis-alias-reconciliation',
+    requiredParams: ['tenantId', 'expectedClusterUid', 'expectedDeploymentUid', 'expectedResourceVersion', 'expectedSpecSha256', 'expectedImage', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    risk: 'HIGH',
+    registrationStatus: 'PENDING_IMPLEMENTATION',
+    implementationStatus: 'PENDING',
+    note: 'Disabled by default pending reviewed activation. Compares fixed canonical vault and Kubernetes values without logging them; .NET TLS/PING verifier; alias-only CAS patch, per-pod health and guarded rollback. Never rewrites Secrets. Signed approval, tenant, PNR and audit gates remain required.',
   },
   {
     runbookId: CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID,
@@ -9847,6 +9866,25 @@ function createMcpServer(): McpServer {
         });
         throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
       }
+    } else if (runbookId === API_REDIS_ALIAS_RUNBOOK_ID) {
+      const dispatched = await dispatchApiRedisAliases(corrId, confirmationPhrase, parameters, process.env['EXECUTOR_TENANT_ID'] ?? '', {
+        kube: apiRedisKube,
+        canonical: readCanonicalRedis,
+        verify: verifyCanonicalRedis,
+        publicHealth: verifyPublicRedisHealth,
+        preflight: async () => {
+          const decision = await checkPnrPreflight({ ...loadPreflightConfigFromEnv(), pnrPreflightDisabled: false });
+          if (!decision.allowed) throw new Error('Redis reconciliation PNR preflight refused');
+        },
+        audit: async (eventType, detail) => {
+          await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+            ...detail, event: eventType, eventType, severity: 'HIGH', runbookId,
+          });
+        },
+      });
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') throw new Error(`[RUNBOOK] ${runbookId}: ${dispatched.stderrTail}`);
     } else if (runbookId === CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID) {
       const dispatched = dispatchClusterWorkloadRepairRunbook(corrId, confirmationPhrase, runbookId, parameters);
       result = {
