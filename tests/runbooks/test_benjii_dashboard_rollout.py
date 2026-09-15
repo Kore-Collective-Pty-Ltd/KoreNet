@@ -215,7 +215,7 @@ def test_executor_registration_packaging_and_bootstrap_contract():
     assert "Scripts/rb_benjii_dashboard_rollout_001.py" in powershell_stager
     assert "benjii-dashboard-rollout-rbac.yaml" in workflow
     assert "applications.argoproj.io" in workflow
-    assert "--resource-name=benjii-dashboard" in workflow
+    assert "kubectl auth can-i patch deployments.apps/benjii-dashboard" in workflow
     assert "directArgoRevisionAdvance: prohibited" in spec
     assert 'resourceNames: ["korenet-akskoreneet"]' in rbac
     assert 'resourceNames: ["benjii-dashboard"]' in rbac
