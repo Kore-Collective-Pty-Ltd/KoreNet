@@ -2,22 +2,22 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-describe('Ledger freeze registration only', () => {
+describe('Ledger freeze governed registration', () => {
   const runbookId = 'RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001';
   const source = readFileSync(resolve(__dirname, 'index.ts'), 'utf8');
   const start = source.indexOf(`runbookId: '${runbookId}'`);
   const registration = source.slice(start, source.indexOf('\n  },', start));
   const spec = readFileSync(resolve(__dirname, '../../../config/runbooks', `${runbookId}.yaml`), 'utf8');
 
-  test('lists one hard-disabled pending entry with no enable toggle', () => {
+  test('lists one enabled handler while preserving execution gates', () => {
     expect(start).toBeGreaterThan(0);
     expect(source.split(`runbookId: '${runbookId}'`)).toHaveLength(2);
     for (const field of [
-      'registered: true', 'disabledForExecution: true', 'executable: false',
+      'registered: true', 'disabledForExecution: false', 'executable: true',
       'eligibleOnlyAfterArming: true', 'executionIntentRequired: true',
       'pnrPreflightRequired: true', 'approvalEnvelopeRequired: true',
       'directExecutionSupported: false', 'movesMoney: false',
-      "registrationStatus: 'PENDING_IMPLEMENTATION'", "implementationStatus: 'PENDING'",
+      "registrationStatus: 'ACTIVE'", "implementationStatus: 'READY'",
       "risk: 'CRITICAL'",
     ]) expect(registration).toContain(field);
     expect(registration).not.toContain('parseBooleanEnv');
@@ -45,7 +45,7 @@ describe('Ledger freeze registration only', () => {
     expect(source.indexOf('await executeLedgerFreezeMigrationRunbook(')).toBeGreaterThan(guard);
   });
 
-  test('packages the unchanged pinned SQL and a non-executable specification', () => {
+  test('packages the unchanged pinned SQL without claiming production migration readiness', () => {
     const stager = readFileSync(resolve(__dirname, '../../../Scripts/deploy/stage-runbook-executor-context.ps1'), 'utf8');
     for (const staged of ['Tools/runbook-executor/ledger-freeze.sql', `config/runbooks/${runbookId}.yaml`]) {
       expect(stager.split(`Copy-RepoPath "${staged}"`)).toHaveLength(2);
@@ -58,9 +58,10 @@ describe('Ledger freeze registration only', () => {
     const digest = createHash('sha256').update(readFileSync(resolve(__dirname, '..', 'ledger-freeze.sql'))).digest('hex');
     expect(digest).toBe('a11740817b765d6300665b17ee43858503c26e7a914558b4e1a9ceab58e38b19');
     expect(spec).toContain(`const: ${digest}`);
-    expect(spec).toContain('candidateRuntimePublished: false');
+    expect(spec).toContain('enablementDeployed: false');
     expect(spec).toContain('liveRegistrationVerified: false');
     expect(spec).toContain('migrationApplied: false');
-    expect(spec).toContain('executable: false');
+    expect(spec).toContain('executable: true');
+    expect(spec).toContain('prerequisiteVerifierConfigured: false');
   });
 });
