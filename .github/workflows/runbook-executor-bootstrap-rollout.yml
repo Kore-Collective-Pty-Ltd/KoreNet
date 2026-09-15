@@ -630,6 +630,7 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/benjii-dashboard-rollout-rbac.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/abnamro-route-repair-rbac.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-emirates-tenant-ingress-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korebridge-image-readiness.yaml
           test "$(kubectl auth can-i create jobs.batch \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n "${NAMESPACE}")" = "yes"
