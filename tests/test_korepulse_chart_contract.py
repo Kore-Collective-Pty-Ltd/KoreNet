@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import subprocess
 
 import yaml
@@ -29,7 +30,7 @@ def test_korepulse_listener_service_and_probes_use_port_8081() -> None:
 
     environment = {item["name"]: item for item in values["env"]}
     assert environment["ASPNETCORE_URLS"]["value"] == "http://+:8081"
-    assert values["service"]["http"] == {"port": 8081, "targetPort": 8081}
+    assert values["service"]["http"] == {"port": 8080, "targetPort": 8081}
     assert "containerPort: {{ .Values.service.http.targetPort }}" in deployment
     assert deployment.count("path: /health") == 3
     assert deployment.count("port: http") == 3
@@ -49,9 +50,10 @@ def test_korepulse_uses_dedicated_digest_aware_image_contract() -> None:
     digest = "sha256:" + "a" * 64
 
     assert values["image"]["repository"] == "korenetsacr.azurecr.io/korepulse"
-    assert values["image"]["digest"] == ""
+    assert re.fullmatch(r"sha256:[0-9a-f]{64}", values["image"]["digest"])
     assert "korenet-api" not in values["image"]["repository"]
-    assert render_image() == "korenetsacr.azurecr.io/korepulse:7.7.7"
+    assert render_image() == f"korenetsacr.azurecr.io/korepulse@{values['image']['digest']}"
+    assert render_image("--set-string", "image.digest=", "--set-string", "image.tag=test-tag") == "korenetsacr.azurecr.io/korepulse:test-tag"
     assert render_image("--set-string", f"image.digest={digest}") == (
         f"korenetsacr.azurecr.io/korepulse@{digest}"
     )
