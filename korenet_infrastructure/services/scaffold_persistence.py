@@ -551,6 +551,10 @@ class ScaffoldPersistedRecords(Generic[T]):
     def list_all(self) -> List[T]:
         return list(self._records)
 
+    def __len__(self) -> int:
+        with self._lock:
+            return len(self._records)
+
     def persist_update(self, record: T) -> None:
         item_id = str(getattr(record, self._id_field))
         self._store.upsert(item_id, _record_to_dict(record))

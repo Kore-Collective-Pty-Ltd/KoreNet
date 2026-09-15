@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -31,7 +33,7 @@ def test_chart_is_digest_aware_and_preserves_8080_to_8081_contract():
     ingress = (CHART / "templates/ingress.yaml").read_text(encoding="utf-8")
 
     assert values["image"]["repository"] == "korenetsacr.azurecr.io/korepulse"
-    assert values["image"]["digest"] == ""
+    assert re.fullmatch(r"sha256:[0-9a-f]{64}", values["image"]["digest"])
     assert values["service"]["http"] == {"port": 8080, "targetPort": 8081}
     assert values["service"]["grpc"] == {"port": 50051, "targetPort": 50051}
     assert "@{{ .Values.image.digest }}" in deployment
@@ -47,6 +49,17 @@ def test_chart_is_digest_aware_and_preserves_8080_to_8081_contract():
     )
     assert "eq (.Values.ingress.ownerNamespace" in ingress
     assert "eq (.Values.ingress.ownerRelease" in ingress
+
+    for digest, suffix in ((values["image"]["digest"], "@" + values["image"]["digest"]), ("", ":test-tag")):
+        rendered = subprocess.run(
+            ["helm", "template", "test", str(CHART), "--show-only", "templates/deployment.yaml",
+             "--set", "enabled=true", "--set-string", "image.tag=test-tag",
+             "--set-string", "image.digest=" + digest],
+            check=True, capture_output=True, text=True, encoding="utf-8",
+        ).stdout
+        document = yaml.safe_load(rendered)
+        container = document["spec"]["template"]["spec"]["containers"][0]
+        assert container["image"] == values["image"]["repository"] + suffix
 
 
 def test_rollout_scope_and_default_dry_run(monkeypatch, capsys):
