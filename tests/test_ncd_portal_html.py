@@ -124,7 +124,10 @@ def test_ncd_workflow_builds_only_confirmed_immutable_source():
     assert steps[0]["with"]["ref"] == "${{ inputs.sourceSha }}"
     guard = steps[1]["run"]
     assert 'test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"' in guard
-    assert 'test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"' in guard
+    assert 'CURRENT_MAIN_SHA="$(git rev-parse origin/main)"' in guard
+    assert 'git merge-base --is-ancestor "${SOURCE_SHA}" "${CURRENT_MAIN_SHA}"' in guard
+    assert 'git diff --name-only "${SOURCE_SHA}" "${CURRENT_MAIN_SHA}" -- "${BUILD_INPUT_PATHS[@]}"' in guard
+    assert 'SOURCE_BINDING=IMAGE_IDENTICAL_TO_MAIN' in guard
     assert 'test "${SOURCE_SHA}" = "$(git rev-parse HEAD)"' in guard
     assert '--image "${IMAGE}:${SOURCE_SHA}"' in scripts
     assert '--file services/ncd-portal/Dockerfile' in scripts
@@ -144,13 +147,15 @@ def test_ncd_build_receipt_emitter_binds_digest_and_source(tmp_path, monkeypatch
     receipt_path = tmp_path / "receipt.json"
     values = {"IMAGE_DIGEST": "sha256:" + "a" * 64, "SOURCE_SHA": "b" * 40,
               "ACR_LOGIN_SERVER": "registry.example.invalid", "IMAGE": "korenet/ncd-portal",
-              "GITHUB_RUN_ID": "test-run", "RECEIPT_PATH": str(receipt_path)}
+              "GITHUB_RUN_ID": "test-run", "RECEIPT_PATH": str(receipt_path),
+              "SOURCE_BINDING": "CURRENT_MAIN", "CURRENT_MAIN_SHA": "b" * 40}
     for name, value in values.items():
         monkeypatch.setenv(name, value)
     exec(compile(emitter, "ncd-build-receipt", "exec"), {})
     receipt = json.loads(receipt_path.read_text())
     assert receipt["image"] == "registry.example.invalid/korenet/ncd-portal@" + values["IMAGE_DIGEST"]
     assert receipt["sourceSha"] == values["SOURCE_SHA"]
+    assert receipt["sourceBinding"] == values["SOURCE_BINDING"]
     assert receipt["workflowRunId"] == "test-run"
     assert receipt["correlationId"] == "github-actions:test-run"
     assert receipt["causationId"] == values["SOURCE_SHA"]

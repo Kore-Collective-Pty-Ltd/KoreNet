@@ -119,15 +119,27 @@ def test_unbalanced_statement_fails_closed():
     assert mm[0]["severity"] == "HIGH"
 
 
-def test_publish_failure_is_fail_gated_not_raised():
+def test_publish_failure_is_not_reported_as_success():
     def boom(topic, payload):
         raise RuntimeError("bus down")
 
-    # Should not raise; failure is logged/surfaced, ingestion result still returned.
-    result = BankLedgerIngestor(publish=boom).ingest(
-        bank_name="B", bic="BIC", statement=_balanced_statement()
+    with pytest.raises(RuntimeError, match="bus down"):
+        BankLedgerIngestor(publish=boom).ingest(
+            bank_name="B", bic="BIC", statement=_balanced_statement()
+        )
+
+
+def test_parallel_publication_failure_returns_failed_result():
+    def boom(topic, payload):
+        raise RuntimeError("bus down")
+
+    results = ingest_ledgers_parallel(
+        {}, {"BIC": _balanced_statement()}, ingestor=BankLedgerIngestor(publish=boom)
     )
-    assert result.ok is True  # balance ok; publish failures are fail-gated
+    assert len(results) == 1
+    assert results[0].ok is False
+    assert results[0].entries_ingested == 0
+    assert results[0].error == "bus down"
 
 
 # --------------------------------------------------------------------------- #
@@ -182,6 +194,48 @@ def test_empty_batch_returns_empty():
     assert ingest_ledgers_parallel({}, {}) == []
 
 
+@pytest.mark.parametrize("acknowledgement", [None, {}, {"status": "ERROR", "reason": "private-provider-data"}, {"status": "NO_CONNECTION_STRING"}, {"status": "SDK_UNAVAILABLE"}])
+def test_default_publisher_requires_acknowledgement(monkeypatch, acknowledgement, caplog):
+    from types import SimpleNamespace
+    from korenet_infrastructure.middleware import event_bus_singleton
+
+    calls = []
+
+    def publish(topic, payload):
+        calls.append((topic, payload))
+        return acknowledgement
+
+    monkeypatch.setattr(event_bus_singleton, "get_event_bus", lambda: SimpleNamespace(publish=publish))
+    with pytest.raises(RuntimeError, match="not acknowledged"):
+        BankLedgerIngestor().ingest(bank_name="Test Bank", bic="TESTZAJJ", statement=_balanced_statement())
+    assert len(calls) == 1
+    assert "private-provider-data" not in caplog.text
+
+
+def test_default_publisher_rejects_missing_bus(monkeypatch):
+    from korenet_infrastructure.middleware import event_bus_singleton
+
+    monkeypatch.setattr(event_bus_singleton, "get_event_bus", lambda: None)
+    with pytest.raises(RuntimeError, match="unavailable"):
+        BankLedgerIngestor().ingest(bank_name="Test Bank", bic="TESTZAJJ", statement=_balanced_statement())
+
+
+def test_default_publisher_accepts_acknowledged_events(monkeypatch):
+    from types import SimpleNamespace
+    from korenet_infrastructure.middleware import event_bus_singleton
+
+    calls = []
+
+    def publish(topic, payload):
+        calls.append((topic, payload))
+        return {"status": "OK"}
+
+    monkeypatch.setattr(event_bus_singleton, "get_event_bus", lambda: SimpleNamespace(publish=publish))
+    result = BankLedgerIngestor().ingest(bank_name="Test Bank", bic="TESTZAJJ", statement=_balanced_statement())
+    assert result.ok
+    assert len(calls) == 4
+
+
 # --------------------------------------------------------------------------- #
 # base connector fail-closed fetch_statement + dispatcher pull orchestration
 # --------------------------------------------------------------------------- #
@@ -212,8 +266,12 @@ def test_base_fetch_statement_fails_closed():
         c.fetch_statement("ACC-1")
 
 
-def test_pull_and_ingest_classifies_skip_error_and_pull():
+def test_pull_and_ingest_classifies_skip_error_and_pull(monkeypatch):
+    from korenet_infrastructure.banking_rails import bank_ledger_ingestion
     from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
+
+    events = []
+    monkeypatch.setattr(bank_ledger_ingestion, "_default_publish", lambda topic, payload: events.append((topic, payload)))
 
     class _Good:
         bank_name = "Good"
@@ -248,7 +306,7 @@ def test_pull_and_ingest_classifies_skip_error_and_pull():
     d.ingest_all_ledgers = _fake_ingest  # type: ignore[assignment]
 
     results, skipped, errors = d.pull_and_ingest_all(
-        {"GOODBANK1XXX": "A1", "NOIMPL001XXX": "A2", "ERRBANK01XXX": "A3"}
+        {"GOODBANK1XXX": "ZA-ACC-1", "NOIMPL001XXX": "A2", "ERRBANK01XXX": "A3"}
     )
     assert "GOODBANK1XXX" in captured["statements"]
     assert "NOIMPL001XXX" not in captured["statements"]
@@ -256,3 +314,5 @@ def test_pull_and_ingest_classifies_skip_error_and_pull():
     assert skipped == ["NOIMPL001XXX"]
     assert "ERRBANK01XXX" in errors
     assert results == []
+    assert len(events) == 1
+    assert events[0][0] == "korenet-infrastructure-errors"

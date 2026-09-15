@@ -54,6 +54,20 @@ def test_scaffold_persisted_records_append_and_get():
     assert len(records.list_all()) == 1
 
 
+def test_scaffold_records_length_tracks_replacement_and_removal():
+    records = ScaffoldPersistedRecords("test_scaffold_record_length", SampleRecord)
+    assert len(records) == 0
+    records.append(SampleRecord(record_id="first"))
+    records.append(SampleRecord(record_id="second"))
+    assert len(records) == 2
+    replacement = SampleRecord(record_id="first", value=3.0)
+    records.append(replacement)
+    assert len(records) == 2
+    records.remove(replacement)
+    assert len(records) == 1
+    assert len(records) == len(records.list_all())
+
+
 def test_ensure_schema_acquires_advisory_lock_before_ddl(monkeypatch):
     """Schema init must take a transaction-scoped advisory lock BEFORE any DDL.
 
