@@ -38,7 +38,7 @@ import qa_calendar  # noqa: E402
 from config import FnbQaConfig, FnbQaConfigError, load_config  # noqa: E402
 from fnb_qa_client import FnbQaClient, FnbQaError, build_credit_transfer  # noqa: E402
 
-VERSION = "1.0.0"
+VERSION = "1.0.3"
 SERVICE = "fnb-qa-harness"
 
 app = FastAPI(title="KoreNet FNB QA Harness", version=VERSION)
@@ -183,9 +183,16 @@ def health() -> Dict[str, Any]:
 
 @app.get("/readyz")
 def readyz(x_correlation_id: Optional[str] = Header(None)) -> JSONResponse:
-    """Readiness -- fail closed until QA credentials exist and the plan still covers today."""
+    """Readiness -- fail closed until QA credentials exist.
+
+    Plan coverage is deliberately NOT a readiness gate. An expired plan stops
+    the harness defaulting a QA date; it does not stop it reaching or
+    authenticating to FNB. Gating readiness on it removed a working pod from
+    the Service endpoints and made a live rail look dead.
+    """
     correlation_id = _corr(x_correlation_id)
     gaps: list[str] = []
+    advisories: list[str] = []
     plan: Dict[str, Any] = {}
 
     if _config is None:
@@ -196,15 +203,18 @@ def readyz(x_correlation_id: Optional[str] = Header(None)) -> JSONResponse:
     try:
         plan = qa_calendar.plan_status()
         if plan["expired"]:
-            gaps.append(
-                f"FNB QA plan expired on {plan['coverageTo']}; request a new plan from FNB"
+            advisories.append(
+                f"FNB QA plan expired on {plan['coverageTo']}; request a new plan from FNB. "
+                "Routes that default a QA date refuse until then; supply explicit dates to proceed."
             )
     except qa_calendar.QaCalendarError as exc:
-        gaps.append(str(exc))
+        advisories.append(str(exc))
 
     ready = not gaps
     if not ready:
         _log(correlation_id, "MEDIUM", "readiness gate closed", unmetRequirements=gaps)
+    if advisories:
+        _log(correlation_id, "LOW", "readiness advisory", advisories=advisories)
     return JSONResponse(
         status_code=200 if ready else 503,
         content={
@@ -215,6 +225,7 @@ def readyz(x_correlation_id: Optional[str] = Header(None)) -> JSONResponse:
             "correlationId": correlation_id,
             "baseUrl": _config.base_url if _config else None,
             "unmetRequirements": gaps,
+            "advisories": advisories,
             "plan": plan,
             "eventBus": {"enabled": eventbus.enabled()},
         },
