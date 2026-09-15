@@ -1,21 +1,23 @@
 runbookId: RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001
 title: Scoped Azure PostgreSQL Ledger Freeze Schema Migration
 version: "1.0.0"
-status: PROPOSED_NOT_EXECUTABLE
+status: GOVERNED_ENABLEMENT_CANDIDATE
 risk: CRITICAL
 registration:
-  registered: false
+  registered: true
   localCatalogRegistered: true
   liveRegistrationVerified: false
-  executable: false
-  disabledForExecution: true
+  executable: true
+  disabledForExecution: false
+  enablementOwnerApproved: true
+  enablementDeployed: false
   directExecutionSupported: false
-  implementationStatus: LOCAL_CATALOG_REGISTERED_DISABLED
+  implementationStatus: LOCAL_GOVERNED_HANDLER_ENABLED
   preparationApproved: true
   executionApproved: false
-  blockedReason: Local orchestrator and mocked tests exist; production prerequisite verifiers, reviewed role separation, registration and Azure concurrency/recovery acceptance are not established.
+  blockedReason: Enablement requires publication and governed rollout; actual migration still requires verified issuer binding, signed prerequisite reports, role/lifecycle review and a fresh parameter-bound approval. Handler availability is not migration readiness.
 implementation:
-  candidateRuntimePublished: false
+  candidateRuntimePublished: true
   localDispatcherWired: true
   runtimeAdapter: Tools/runbook-executor/src/ledgerFreezeMigrationRunbook.ts
   runtimeAdapterTests: Tools/runbook-executor/src/ledgerFreezeMigrationRunbook.test.ts
