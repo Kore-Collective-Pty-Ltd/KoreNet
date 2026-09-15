@@ -142,12 +142,17 @@ export function approvalSigningPayload(envelope: Omit<ApprovalEnvelope, 'signatu
   return Buffer.from(canonicalize(envelope), 'utf8');
 }
 
+export type ApprovalVerificationOptions = {
+  consumeNonce?: boolean;
+};
+
 export async function verifyApprovalEnvelope(
   envelope: ApprovalEnvelope,
   authorities: readonly TrustedAuthority[],
   nonceStore: ApprovalNonceStore,
   context: ApprovalVerificationContext,
   receiptSigner: ApprovalReceiptSigner,
+  options?: ApprovalVerificationOptions,
 ): Promise<ApprovalVerificationResult> {
   if (envelope.version !== APPROVAL_ENVELOPE_VERSION) {
     return { allowed: false, reason: 'APPROVAL_VERSION_UNSUPPORTED', detail: `Expected version ${APPROVAL_ENVELOPE_VERSION}` };
@@ -227,6 +232,15 @@ export async function verifyApprovalEnvelope(
     };
   }
   const provenanceClaim = createApprovalProvenanceClaim(envelope, now, acceptanceReceipt);
+  if (options?.consumeNonce === false) {
+    return {
+      allowed: true,
+      authorityId: envelope.authorityId,
+      authorityRole: envelope.authorityRole,
+      nonceSha256: provenanceClaim.nonceSha256,
+      acceptanceReceipt,
+    };
+  }
   try {
     if (!await nonceStore.consume(provenanceClaim)) {
       return { allowed: false, reason: 'APPROVAL_REPLAYED', detail: 'Approval nonce has already been consumed' };

@@ -15,9 +15,17 @@ registration:
   executionApproved: false
   blockedReason: Local orchestrator and mocked tests exist; production prerequisite verifiers, reviewed role separation, registration and Azure concurrency/recovery acceptance are not established.
 implementation:
-  publicationScope: Disabled catalog entry, specification and inert SQL only; local candidate runtime is excluded.
   candidateRuntimePublished: false
-  registrationTests: Tools/runbook-executor/src/ledgerFreezeRegistration.test.ts
+  localDispatcherWired: true
+  runtimeAdapter: Tools/runbook-executor/src/ledgerFreezeMigrationRunbook.ts
+  runtimeAdapterTests: Tools/runbook-executor/src/ledgerFreezeMigrationRunbook.test.ts
+  evidenceReferencesEnvironmentVariable: LEDGER_FREEZE_MIGRATION_EVIDENCE_REFERENCES
+  approvalHandoff: Outer signature validation only; sole durable nonce consumption inside locked migration after evidence and PNR rechecks.
+  source: Tools/runbook-executor/src/ledgerFreezeSchemaMigration.ts
+  tests: Tools/runbook-executor/src/ledgerFreezeSchemaMigration.test.ts
+  evidenceAdapter: Tools/runbook-executor/src/ledgerFreezeMigrationEvidence.ts
+  evidenceAdapterTests: Tools/runbook-executor/src/ledgerFreezeMigrationEvidence.test.ts
+  evidenceAdapterImplemented: true
   prerequisiteVerifierConfigured: false
   azureAcceptanceVerified: false
   migrationApplied: false
