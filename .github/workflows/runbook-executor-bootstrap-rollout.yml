@@ -11,6 +11,11 @@ on:
         description: Exact Phase-0 executor bootstrap confirmation phrase
         required: true
         type: string
+      installReviewedRedisReadGrants:
+        description: Install reviewed Redis namespace identity and named Service proxy GET grants; does not enable the Redis runbook
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -127,6 +132,17 @@ jobs:
           )
           raise SystemExit(0 if result.get("allowed") is True else 1)
           PY
+
+      - name: Install reviewed Redis verification read grants
+        if: ${{ inputs.installReviewedRedisReadGrants == true }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          kubectl apply --dry-run=server -f deploy/k8s/mcp-runbook-executor/rbac-api-redis-verification.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-api-redis-verification.yaml
+          EXECUTOR_IDENTITY=system:serviceaccount:korenet-copilot:mcp-runbook-executor-sa
+          test "$(kubectl auth can-i get namespace/kube-system --as="${EXECUTOR_IDENTITY}")" = yes
+          test "$(kubectl -n default auth can-i get service/korenet-api:8080 --subresource=proxy --as="${EXECUTOR_IDENTITY}")" = yes
 
       - name: Repair writable evidence path without masking bundled plans
         shell: bash
