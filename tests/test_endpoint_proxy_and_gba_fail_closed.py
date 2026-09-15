@@ -4,6 +4,7 @@ import importlib
 import socket
 import sys
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import pytest
@@ -361,7 +362,12 @@ def test_real_app_readiness_tracks_proxy_configuration(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _allow_public_gateway(monkeypatch)
-    gateway_main = importlib.import_module("main")
+    unrelated_main = ModuleType("main")
+    monkeypatch.setitem(sys.modules, "main", unrelated_main)
+    spec = importlib.util.spec_from_file_location("gateway_readiness_test_main", FASTAPI_ROOT / "main.py")
+    assert spec is not None and spec.loader is not None
+    gateway_main = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gateway_main)
 
     with TestClient(gateway_main.app) as client:
         ready = client.get("/readyz")
@@ -374,6 +380,7 @@ def test_real_app_readiness_tracks_proxy_configuration(
         assert not_ready.json()["error"] == (
             "KORENET_API_UPSTREAM_ALLOWLIST_NOT_CONFIGURED"
         )
+    assert sys.modules["main"] is unrelated_main
 
 
 def test_gba_defaults_disarmed_and_blocks_execution(
