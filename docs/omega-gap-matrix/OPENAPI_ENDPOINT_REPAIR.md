@@ -1,5 +1,41 @@
 # OpenAPI Endpoint Repair
 
+## Dedicated Redis Read Grant Installer
+
+The approved read scope now has a dedicated installation path:
+`RB-API-REDIS-READ-RBAC-APPLY-001`, implemented by
+[the installer](../../Scripts/rb_api_redis_read_rbac_apply_001.py),
+[the OIDC workflow](../../.github/workflows/api-redis-read-rbac-apply.yml), and
+[the runbook contract](../../config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml).
+Do not use the broad executor bootstrap solely to install the Redis grants.
+
+The installer validates the immutable source, reviewed manifest checksum, exact
+four-object content, fixed subject and intent. It reads existing named objects,
+refuses conflicts, performs a server dry-run, and creates only missing objects
+after repeated PNR checks. It verifies object readback and the two exact effective
+read permissions. Partial failures retain created objects and report failure;
+there is no automatic deletion, overwrite or workload change. Existing permissions
+from other roles are not reduced or asserted absent by these checks.
+
+The executor dispatch branch uses the existing signed approval, confirmation,
+tenant/persistence, PNR and audit path. `execute=false` validates local source only;
+it is not a server dry-run or live authorization check. `execute=true` dispatches
+the dedicated current-main workflow, returning `ACCEPTED` with
+`completionVerified=false`. Only the workflow's successful receipt and verification
+establish installation. The workflow publishes Service Bus and Teams results and
+retains a receipt; neither operation enables the Redis alias-reconciliation handler.
+
+Twenty-one offline tests pass, including exact object scope, source/checksum and
+intent rejection, conflicting objects, partial creation, closed PNR, denied or
+malformed authorization reviews, no-op existing grants, dispatch result semantics,
+workflow restrictions and packaging. Full executor typechecking passes. No live
+installation, workflow dispatch, secret read, image rollout or activation was
+performed. The new source/workflow must be published together, and the executor
+must contain this dispatcher, before requesting a fresh source-bound execution:
+`CONFIRM RUNBOOK EXECUTION: RB-API-REDIS-READ-RBAC-APPLY-001`.
+The owner's approval of both grant scopes remains recorded below and need not
+be repeated; it is separate from this execution confirmation.
+
 ## Redis Read Grant Scope Approved
 
 On 2026-09-15, the owner replied `APPROVE IT FOR BOTH` to the explicit review
