@@ -26,7 +26,7 @@ signed approval, tenant, persistence, audit/Teams and PNR checks remain in the
 entrypoint; the handler repeats non-disabled PNR checks before mutation/rollback.
 Do not activate this registration merely because local tests pass.
 
-Verification: 75 tests passed across Redis, approval-envelope, PNR and Teams
+Verification: 76 tests passed across Redis, approval-envelope, PNR and Teams
 suites; 10 isolated .NET parser/redaction tests passed. Full executor typechecking
 passed after registration. The actual Docker verifier build stage restored and
 published successfully from a minimal temporary context. A Linux self-contained
@@ -44,6 +44,12 @@ Service health proxy and fixed cluster-identity namespace is required before the
 handler can work; no grants were applied. Key Vault data-plane permission remains
 unverified. Executor baseline observed generation/observed `713`, ready replicas
 `2`, image `35eb21ac3f3ad98311c1991d8646e3490b6d3b823df7858abfab5f1b71e57e1e`.
+
+An isolated archive check of candidate `f31be9f585` exposed an uncommitted DNS
+helper dependency in the earlier planner. The follow-up removes that import and
+reuses the committed approval module's deterministic JSON hash, with explicit
+JSON-only validation. Full typechecking and the 76 tests passed against that
+isolated archive plus only this dependency correction, not unrelated shared edits.
 
 Only the verifier stage, not a complete executor release image, was built in this
 step. Shared entrypoint/Dockerfile changes from other workstreams are excluded
@@ -76,7 +82,7 @@ Eighteen offline tests passed in
 covering preservation, no-op, guarded rollback, stale snapshots, unsafe sources,
 unstable deployments and execution rejection. A narrow strict TypeScript check
 passed and editor diagnostics were clean. No network or credential calls exist in
-the planner. It reuses the neighboring planner's deterministic JSON spec hashing.
+the planner. It now reuses committed approval JSON hashing with JSON-only validation.
 
 This is not a registered runbook or an executable handler. Its summary explicitly
 reports `PREPARED_NOT_EXECUTABLE`, `sourceVerified=false`, `approvalVerified=false`

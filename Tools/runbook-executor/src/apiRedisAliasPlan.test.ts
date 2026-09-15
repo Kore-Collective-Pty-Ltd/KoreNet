@@ -1,8 +1,7 @@
 import { expect, test } from '@jest/globals';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { prepareApiRedisAliases } from './apiRedisAliasPlan';
-import { executorSpecSha256 } from './executorPnrDnsRepairPlan';
+import { prepareApiRedisAliases, redisSpecSha256 } from './apiRedisAliasPlan';
 import { API_REDIS_ALIAS_RUNBOOK_ID, dispatchApiRedisAliases, RedisRunbookIo } from './apiRedisAliasRunbook';
 
 const uid = '865d11e1-2c4b-49db-a4f9-68f4edd46236';
@@ -28,7 +27,7 @@ function fixture() {
 }
 function request(deployment = fixture()) {
   return { correlationId: uid, expectedClusterUid: uid, expectedDeploymentUid: uid,
-    expectedResourceVersion: deployment.metadata.resourceVersion, expectedSpecSha256: executorSpecSha256(deployment.spec), expectedImage: image };
+    expectedResourceVersion: deployment.metadata.resourceVersion, expectedSpecSha256: redisSpecSha256(deployment.spec), expectedImage: image };
 }
 test('plans only aliases, preserves other configuration and does not mutate input', () => {
   const deployment = fixture();
@@ -205,4 +204,11 @@ test('registration remains disabled and uses shared tenant, audit and PNR gates'
   expect(dockerfile).toContain('AS redis-verifier-build');
   expect(dockerfile).toContain('--self-contained true');
   expect(dockerfile).toContain('COPY --from=redis-verifier-build /redis-publish ./redis-verifier');
+});
+
+test('Redis snapshot hashing is deterministic and rejects non-JSON input', () => {
+  expect(redisSpecSha256({ first: 1, second: 2 })).toBe(redisSpecSha256({ second: 2, first: 1 }));
+  expect(() => redisSpecSha256({ value: undefined })).toThrow('JSON');
+  expect(() => redisSpecSha256({ value: Number.NaN })).toThrow('JSON');
+  expect(() => redisSpecSha256({ value: new Date() })).toThrow('JSON');
 });
