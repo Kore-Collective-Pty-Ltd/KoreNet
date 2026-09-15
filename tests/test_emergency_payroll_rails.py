@@ -10,14 +10,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-import types
+import pytest
 
-_infra = types.ModuleType("korenet_infrastructure")
-_infra.__path__ = [str(REPO / "korenet_infrastructure")]
-_sovereign = types.ModuleType("korenet_infrastructure.sovereign")
-_sovereign.__path__ = [str(REPO / "korenet_infrastructure" / "sovereign")]
-sys.modules.setdefault("korenet_infrastructure", _infra)
-sys.modules["korenet_infrastructure.sovereign"] = _sovereign
+TEST_UETR = "11111111-1111-4111-8111-111111111111"
 
 from korenet_infrastructure.sovereign.emergency_payroll_rails import (  # noqa: E402
     RAIL_PASA,
@@ -88,6 +83,7 @@ def test_payroll_execution_dates_today():
 def test_build_pasa_payload_sender_pays_value_today():
     emp = {
         "beneficiaryId": "EMP-ZA-3",
+        "uetr": TEST_UETR,
         "amount": 2500.0,
         "currency": "ZAR",
         "destinationAccountNumber": "62000012345",
@@ -111,6 +107,7 @@ def test_build_pasa_payload_sender_pays_value_today():
     assert payload["chargeBearer"] == "DEBT"
     assert payload["senderPaysFullValue"] is True
     assert payload["destinationBankBic"] == "SBZAZAJJ"
+    assert payload["uetr"] == TEST_UETR
 
 
 def test_build_samos_rtgs_payload_legacy_sender_pays_today():
@@ -143,6 +140,7 @@ def test_build_samos_rtgs_payload_legacy_sender_pays_today():
 def test_build_swift_mx_payload_sender_pays_value_today():
     emp = {
         "beneficiaryId": "EMP-US-2",
+        "uetr": TEST_UETR,
         "amount": 5000.0,
         "currency": "USD",
         "country": "US",
@@ -164,6 +162,20 @@ def test_build_swift_mx_payload_sender_pays_value_today():
     assert payload["valueDate"] == today
     assert payload["executionDate"] == today
     assert payload["senderPaysFullValue"] is True
+    assert payload["uetr"] == TEST_UETR
+
+
+@pytest.mark.parametrize("builder", [build_pasa_payload, build_swift_mx_payload])
+def test_payload_rejects_missing_original_uetr(builder):
+    source = {
+        "source_holder": "Test Source",
+        "source_ssi": "TEST-SSI",
+        "source_bic": "TESTZAJJ",
+    }
+    if builder is build_pasa_payload:
+        source["source_account"] = "test-source-account"
+    with pytest.raises(ValueError, match="UETR"):
+        builder({"amount": 1, "currency": "ZAR"}, "TEST-BATCH", "TEST-RUNBOOK", **source)
 
 
 def test_split_roster_groups_za_under_pasa():

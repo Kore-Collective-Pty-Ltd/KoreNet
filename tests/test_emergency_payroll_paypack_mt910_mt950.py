@@ -15,10 +15,13 @@ from korenet_infrastructure.sovereign.emergency_payroll_paypack import (
     write_payment_folder,
 )
 
+TEST_UETR = "11111111-1111-4111-8111-111111111111"
+
 @pytest.fixture
 def minimal_emp():
     return {
         "beneficiaryId": "EMP-MT910-001",
+        "uetr": TEST_UETR,
         "destinationAccountHolder": "Test Employee",
         "amount": 15000.0,
         "currency": "ZAR",
@@ -46,11 +49,12 @@ def test_stub_mt910_payroll_has_sovereign_seal(minimal_emp):
         emp=minimal_emp,
         pay={"eft_reference": "EFT-001", "status": "DONE"},
         runbook_id="EPR-MT910-TEST",
-        rail_payload={"uetr": "a" * 36, "koreId": "KORE-001"},
+        rail_payload={"uetr": TEST_UETR, "koreId": "KORE-001"},
         local_seal={"authority": "KoreNet Sovereign Authority"},
     )
     assert data["documentType"] == "MT910_CONFIRMATION_OF_CREDIT_PAYROLL"
     assert data["messageType"] == "MT910"
+    assert data["uetr"] == TEST_UETR
     assert data["documentId"].startswith("MT910-PAY-")
     assert data["sovereignSeal"]["status"] == "STAMPED_AND_SEALED"
     assert data["t0Settlement"] is True
@@ -61,14 +65,28 @@ def test_stub_mt950_payroll_has_fin_block(minimal_emp):
         emp=minimal_emp,
         pay={"eft_reference": "EFT-001", "status": "DONE"},
         runbook_id="EPR-MT910-TEST",
-        rail_payload={"uetr": "b" * 36, "koreId": "KORE-001"},
+        rail_payload={"uetr": TEST_UETR, "koreId": "KORE-001"},
         local_seal={"authority": "KoreNet Sovereign Authority"},
     )
     assert data["documentType"] == "MT950_STATEMENT_PAYROLL"
     assert data["messageType"] == "MT950"
+    assert data["uetr"] == TEST_UETR
     assert data["documentId"].startswith("MT950-PAY-")
     assert ":20:MT950-PAY-" in data["swiftFinBlock"]
     assert data["sovereignSeal"]["status"] == "STAMPED_AND_SEALED"
+
+
+@pytest.mark.parametrize("builder", [_stub_mt910_payroll, _stub_mt950_payroll])
+@pytest.mark.parametrize("uetr", [None, "", "a" * 36])
+def test_document_builder_rejects_missing_or_malformed_uetr(minimal_emp, builder, uetr):
+    with pytest.raises(ValueError, match="UETR"):
+        builder(
+            emp=minimal_emp,
+            pay={},
+            runbook_id="TEST-RUNBOOK",
+            rail_payload={"uetr": uetr},
+            local_seal={},
+        )
 
 
 def test_write_payment_folder_includes_mt910_mt950_artifacts(
