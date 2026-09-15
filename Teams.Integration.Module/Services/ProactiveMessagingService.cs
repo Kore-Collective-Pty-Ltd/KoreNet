@@ -253,7 +253,7 @@ public sealed class ProactiveMessagingService : IProactiveMessagingService
         TeamsApprovalDto approvalDto,
         CancellationToken cancellationToken = default)
     {
-        var correlationId = GenerateSecureGuid();
+        var correlationId = approvalDto.CorrelationId;
         
         _logger.LogInformation(
             "Sending approval request for case {CaseId}, approval {ApprovalId}, correlation: {CorrelationId}",
@@ -264,10 +264,10 @@ public sealed class ProactiveMessagingService : IProactiveMessagingService
             var teamId = caseDto.TeamsTeamId ?? _options.Graph.TeamId;
             var channelId = _options.ChannelRouting.TreasuryChannelId;
 
-            var cardToken = await _cardTokenSigner.GenerateTokenAsync(
-                caseDto.Id,
-                "approval",
-                correlationId);
+            if (caseDto.Id != approvalDto.CaseId)
+                throw new ArgumentException("Approval does not belong to the supplied case", nameof(approvalDto));
+
+            var cardToken = _cardTokenSigner.CreateApprovalToken(approvalDto);
 
             var adaptiveCard = _cardFactory.CreateApprovalCard(caseDto, approvalDto, cardToken, correlationId);
             var fallbackText = $"Approval required for case {caseDto.Id} - {approvalDto.ActionName}";
