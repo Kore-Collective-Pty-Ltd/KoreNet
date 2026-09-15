@@ -2,6 +2,22 @@
 
 Gated, audited execution API for KoreNet state-changing operations.
 
+## Ledger Freeze Registration
+
+`RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001` is catalog-registered as
+`PENDING_IMPLEMENTATION`, hard-disabled and non-executable. Its
+[specification](../../config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml)
+and [pinned SQL](ledger-freeze.sql) are packaged as inert assets, not executed
+on startup. This registration does not publish or dispatch the candidate
+migration runtime. It does not grant authority, change ledger state, or prove
+Azure acceptance. No environment switch can enable this entry.
+
+Execution integration requires a separately reviewed change after authoritative
+evidence wiring, an approved RS256 issuer binding, Azure acceptance, role
+separation, recovery and quiescence review. Image publication and governed
+rollout are separate from local catalog registration; live registration must
+be verified from the deployed executor catalog.
+
 ## Security Model
 
 **Every state-changing operation in KoreNet MUST go through this executor.**

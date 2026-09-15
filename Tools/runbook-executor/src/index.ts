@@ -2303,6 +2303,32 @@ function isFnbKoreCollectiveR25mResult(
 
 const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   {
+    runbookId: 'RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001',
+    title: 'Scoped Azure PostgreSQL Ledger Freeze Schema Migration',
+    registered: true,
+    disabledForExecution: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: false,
+    verificationOnly: false,
+    requiredParams: [
+      'host', 'database', 'migrationPath', 'migrationSha256', 'sourceCommit',
+      'expectedSchemaSha256', 'recoveryEvidenceSha256', 'azureAcceptanceEvidenceSha256',
+      'roleReviewEvidenceSha256', 'quiescenceEvidenceSha256', 'correlationId',
+      'idempotencyKey', 'execute',
+    ],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml',
+    registrationStatus: 'PENDING_IMPLEMENTATION',
+    implementationStatus: 'PENDING',
+    note: 'REGISTRATION-ONLY. Migration runtime is not published or dispatched by this registration. Blocked on authoritative evidence wiring, RS256 issuer binding, Azure acceptance, role separation, recovery and quiescence review. No schema application, handler activation, authority grants or monetary changes are authorized by registration.',
+  },
+  {
     runbookId: VECTOR_ZULU_PROPOSAL_RUNBOOK_ID,
     title: 'Vector Zulu Proposal Execution Preflight (verification only)',
     registered: true,
