@@ -88,15 +88,15 @@ describe('migration catalog registration', () => {
   const start = source.indexOf(`runbookId: '${LEDGER_FREEZE_MIGRATION_ID}'`);
   const registration = source.slice(start, source.indexOf('\n  },', start));
 
-  test('publishes one pending, hard-disabled entry with exact migration parameters', () => {
+  test('publishes one governed enabled entry with exact migration parameters', () => {
     expect(start).toBeGreaterThan(0);
     expect(source.split(`runbookId: '${LEDGER_FREEZE_MIGRATION_ID}'`)).toHaveLength(2);
     for (const field of [
-      'registered: true', 'disabledForExecution: true', 'executable: false',
+      'registered: true', 'disabledForExecution: false', 'executable: true',
       'eligibleOnlyAfterArming: true', 'executionIntentRequired: true',
       'pnrPreflightRequired: true', 'approvalEnvelopeRequired: true',
       'directExecutionSupported: false', 'movesMoney: false',
-      "registrationStatus: 'PENDING_IMPLEMENTATION'", "implementationStatus: 'PENDING'",
+      "registrationStatus: 'ACTIVE'", "implementationStatus: 'READY'",
       "risk: 'CRITICAL'",
     ]) expect(registration).toContain(field);
     expect(registration).not.toContain('parseBooleanEnv');
