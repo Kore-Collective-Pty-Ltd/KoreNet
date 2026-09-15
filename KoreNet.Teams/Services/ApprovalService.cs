@@ -5,6 +5,9 @@ using KoreNet.Shared.Teams.DTOs;
 using KoreNet.Shared.Teams.Interfaces;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
+using Fabric.Data.Entities.Teams;
+using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.Teams.Services;
 
@@ -20,37 +23,74 @@ public sealed class ApprovalService : IApprovalService
     private readonly ITeamsMessageComposer _messageComposer;
     private readonly IAdaptiveCardFactory _cardFactory;
 
-    // In-memory storage for approvals (in production, use database)
-    private readonly Dictionary<Guid, TeamsApprovalDto> _approvals = new();
-    private readonly Dictionary<Guid, List<TeamsApprovalDecisionDto>> _decisions = new();
+    private readonly TeamsApprovalDbContext _database;
 
     public ApprovalService(
         IOptions<TeamsOptions> options,
         ILogger<ApprovalService> logger,
         ITeamsClient teamsClient,
         ITeamsMessageComposer messageComposer,
-        IAdaptiveCardFactory cardFactory)
+        IAdaptiveCardFactory cardFactory,
+        TeamsApprovalDbContext database)
     {
         _options = options.Value;
         _logger = logger;
         _teamsClient = teamsClient;
         _messageComposer = messageComposer;
         _cardFactory = cardFactory;
+        _database = database;
     }
 
     /// <inheritdoc />
-    public async Task<TeamsApprovalDto> CreateApprovalAsync(
+    public Task<TeamsApprovalDto> CreateApprovalAsync(
         Guid caseId,
         string actionName,
         string requestedByAadId,
         string requestedByDisplayName,
         Guid correlationId,
         CancellationToken cancellationToken = default)
+        => CreateCoreAsync(caseId, actionName, requestedByAadId, requestedByDisplayName, correlationId, null, cancellationToken);
+
+    public Task<TeamsApprovalDto> CreateR1ActivationApprovalAsync(Guid caseId, string requestedByAadId,
+        string requestedByDisplayName, Guid correlationId, JsonElement parameters, CancellationToken cancellationToken = default)
+        => CreateCoreAsync(caseId, R1ActivationBinding.ActionName, requestedByAadId, requestedByDisplayName,
+            correlationId, R1ActivationBinding.Validate(parameters), cancellationToken);
+
+    private async Task<TeamsApprovalDto> CreateCoreAsync(Guid caseId, string actionName, string requestedByAadId,
+        string requestedByDisplayName, Guid correlationId, R1ActivationReview? review, CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Creating approval for case {CaseId}, action {Action}", caseId, actionName);
+        if (caseId == Guid.Empty || correlationId == Guid.Empty) throw new ArgumentException("Case and correlation IDs are required");
+        ArgumentException.ThrowIfNullOrWhiteSpace(actionName);
+        if (actionName.Length > 64) throw new ArgumentException("Action name exceeds 64 characters", nameof(actionName));
+        requestedByAadId = NormalizeActor(requestedByAadId);
+        var groups = new[] { _options.Approval.TreasuryGroupName, _options.Approval.ComplianceGroupName };
+        if (groups.Any(group => string.IsNullOrWhiteSpace(group) || group.Contains(',') || group.Length > 128)
+            || groups.Distinct(StringComparer.OrdinalIgnoreCase).Count() != groups.Length
+            || _options.Approval.ExpirationHours <= 0)
+            throw new InvalidOperationException("Approval policy requires distinct nonempty groups and positive expiry");
 
         var approvalId = Guid.NewGuid();
-        var actionHash = ComputeActionHash(caseId, actionName, correlationId);
+        if (actionName == R1ActivationBinding.ActionName && review is null)
+            throw new ArgumentException("R1 activation requires an exact parameter review");
+        var identityHash = ComputeActionHash(caseId, actionName, correlationId);
+        var actionHash = review is null ? identityHash : R1ActivationBinding.ComputeActionHash(caseId, correlationId, review);
+        await using var transaction = await _database.Database.BeginTransactionAsync(cancellationToken);
+        var lockKey = unchecked((long)Convert.ToUInt64(identityHash[..16], 16));
+        await _database.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({lockKey})", cancellationToken);
+        var query = _database.Approvals.AsNoTracking();
+        var existing = review is null
+            ? await query.SingleOrDefaultAsync(approval => approval.ActionHash == actionHash, cancellationToken)
+            : await query.SingleOrDefaultAsync(approval => approval.CaseId == caseId && approval.ActionName == actionName
+                && approval.CorrelationId == correlationId, cancellationToken);
+        if (existing is not null)
+        {
+            if (!string.Equals(existing.RequestedByAadId, requestedByAadId, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Approval retry requester mismatch");
+            if (existing.ActionHash != actionHash)
+                throw new InvalidOperationException("Approval retry parameters changed; a new correlation and review are required");
+            await transaction.CommitAsync(cancellationToken);
+            return ToDto(existing);
+        }
 
         var approval = new TeamsApprovalDto
         {
@@ -59,6 +99,7 @@ public sealed class ApprovalService : IApprovalService
             ActionName = actionName,
             ActionHash = actionHash,
             ActionHashShort = actionHash.Substring(0, 8),
+            ReviewContextJson = review is null ? null : JsonSerializer.Serialize(review),
             RequiredGroups = new List<string>
             {
                 _options.Approval.TreasuryGroupName,
@@ -73,26 +114,38 @@ public sealed class ApprovalService : IApprovalService
             ExpiresAt = DateTime.UtcNow.AddHours(_options.Approval.ExpirationHours)
         };
 
-        _approvals[approvalId] = approval;
-        _decisions[approvalId] = new List<TeamsApprovalDecisionDto>();
-
-        _logger.LogInformation("Approval {ApprovalId} created for case {CaseId}", approvalId, caseId);
+        var entity = new TeamsApprovalEntity
+        {
+            Id = approval.Id, CaseId = approval.CaseId, ActionName = approval.ActionName,
+            ActionHash = actionHash, RequiredGroups = string.Join(',', groups), Status = 0,
+            ContextJson = approval.ReviewContextJson,
+            RequestedByAadId = requestedByAadId, RequestedByDisplayName = requestedByDisplayName,
+            CorrelationId = correlationId, CreatedAt = approval.CreatedAt, ExpiresAt = approval.ExpiresAt
+        };
+        _database.Approvals.Add(entity);
+        AddAudit(entity, "APPROVAL_CREATED", requestedByAadId, null);
+        await _database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        _logger.LogInformation("Approval {ApprovalId} persisted; correlationId={CorrelationId}", approvalId, correlationId);
 
         return approval;
     }
 
     /// <inheritdoc />
-    public Task<TeamsApprovalDto?> GetApprovalAsync(Guid approvalId, CancellationToken cancellationToken = default)
+    public async Task<TeamsApprovalDto?> GetApprovalAsync(Guid approvalId, CancellationToken cancellationToken = default)
     {
-        _approvals.TryGetValue(approvalId, out var approval);
-        return Task.FromResult(approval); // Production: sync result wrapped
+        var approval = await _database.Approvals.AsNoTracking().SingleOrDefaultAsync(entry => entry.Id == approvalId, cancellationToken);
+        return approval is null ? null : ToDto(approval);
     }
 
     /// <inheritdoc />
-    public Task<TeamsApprovalDto?> GetApprovalByCaseAsync(Guid caseId, CancellationToken cancellationToken = default)
+    public async Task<TeamsApprovalDto?> GetApprovalByCaseAsync(Guid caseId, CancellationToken cancellationToken = default)
     {
-        var approval = _approvals.Values.FirstOrDefault(a => a.CaseId == caseId && a.Status == 0);
-        return Task.FromResult(approval); // Production: sync result wrapped
+        var now = DateTime.UtcNow;
+        var approval = await _database.Approvals.AsNoTracking()
+            .Where(entry => entry.CaseId == caseId && entry.Status == 0 && entry.ExpiresAt > now)
+            .OrderByDescending(entry => entry.CreatedAt).ThenBy(entry => entry.Id).FirstOrDefaultAsync(cancellationToken);
+        return approval is null ? null : ToDto(approval);
     }
 
     /// <inheritdoc />
@@ -105,28 +158,40 @@ public sealed class ApprovalService : IApprovalService
         string? reason = null,
         CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Recording decision for approval {ApprovalId} by {Actor} ({Group}): {Decision}",
-            approvalId, actorDisplayName, actorGroup, decision);
-
-        if (!_approvals.TryGetValue(approvalId, out var approval))
+        if (decision is not (1 or 2)) throw new ArgumentOutOfRangeException(nameof(decision));
+        actorAadId = NormalizeActor(actorAadId);
+        await using var transaction = await _database.Database.BeginTransactionAsync(cancellationToken);
+        var entity = await LockApprovalAsync(approvalId, cancellationToken);
+        var approval = ToDto(entity);
+        var storedDecisions = await _database.Decisions.AsNoTracking()
+            .Where(entry => entry.ApprovalId == approvalId).ToListAsync(cancellationToken);
+        var replay = storedDecisions.SingleOrDefault(entry => string.Equals(entry.ActorAadId, actorAadId, StringComparison.OrdinalIgnoreCase));
+        if (replay is not null)
         {
-            throw new InvalidOperationException($"Approval {approvalId} not found");
+            if (replay.Decision != decision || replay.ActorGroup != actorGroup || replay.Reason != reason)
+                throw new InvalidOperationException("Conflicting approval decision replay");
+            await transaction.CommitAsync(cancellationToken);
+            return ToDto(replay);
         }
 
-        if (approval.Status != 0) // Not PENDING
+        if (entity.Status != 0) // Not PENDING
         {
             throw new InvalidOperationException($"Approval {approvalId} is not pending (status: {approval.StatusString})");
         }
 
-        if (approval.ExpiresAt < DateTime.UtcNow)
+        if (entity.ExpiresAt is null || entity.ExpiresAt <= DateTime.UtcNow)
         {
-            approval.Status = 3; // EXPIRED
-            approval.StatusString = "EXPIRED";
+            entity.Status = 3;
+            entity.CompletedAt = DateTime.UtcNow;
+            AddAudit(entity, "APPROVAL_EXPIRED", actorAadId, null);
+            await _database.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
             throw new InvalidOperationException($"Approval {approvalId} has expired");
         }
 
-        // Check if actor already voted
-        var existingDecisions = _decisions[approvalId];
+        if (string.Equals(entity.RequestedByAadId, actorAadId, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Requester cannot approve or reject their own request");
+        var existingDecisions = storedDecisions.Select(ToDto).ToList();
         if (existingDecisions.Any(d => d.ActorAadId == actorAadId))
         {
             throw new InvalidOperationException($"Actor {actorAadId} has already voted on approval {approvalId}");
@@ -161,23 +226,30 @@ public sealed class ApprovalService : IApprovalService
 
         // Update approval status based on decisions
         await UpdateApprovalStatusAsync(approval, existingDecisions, cancellationToken);
-
-        _logger.LogInformation("Decision recorded for approval {ApprovalId}: {Decision} by {Actor}",
-            approvalId, decisionDto.DecisionString, actorDisplayName);
+        _database.Decisions.Add(new TeamsApprovalDecisionEntity
+        {
+            Id = decisionDto.Id, ApprovalId = approvalId, ActorAadId = actorAadId,
+            ActorDisplayName = actorDisplayName, ActorGroup = actorGroup, Decision = decision,
+            Reason = reason, CorrelationId = entity.CorrelationId, Timestamp = decisionDto.Timestamp.UtcDateTime
+        });
+        entity.Status = approval.Status;
+        entity.CompletedAt = approval.CompletedAt;
+        AddAudit(entity, decision == 1 ? "APPROVAL_VOTE_APPROVE" : "APPROVAL_VOTE_REJECT", actorAadId, decisionDto.Id);
+        await _database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        _logger.LogInformation("Approval decision persisted; approvalId={ApprovalId}; correlationId={CorrelationId}", approvalId, entity.CorrelationId);
 
         return decisionDto;
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<TeamsApprovalDecisionDto>> GetDecisionsAsync(
+    public async Task<IReadOnlyList<TeamsApprovalDecisionDto>> GetDecisionsAsync(
         Guid approvalId,
         CancellationToken cancellationToken = default)
     {
-        if (_decisions.TryGetValue(approvalId, out var decisions))
-        {
-            return Task.FromResult<IReadOnlyList<TeamsApprovalDecisionDto>>(decisions.AsReadOnly());
-        }
-        return Task.FromResult<IReadOnlyList<TeamsApprovalDecisionDto>>(Array.Empty<TeamsApprovalDecisionDto>());
+        var decisions = await _database.Decisions.AsNoTracking().Where(entry => entry.ApprovalId == approvalId)
+            .OrderBy(entry => entry.Timestamp).ThenBy(entry => entry.Id).ToListAsync(cancellationToken);
+        return decisions.Select(ToDto).ToArray();
     }
 
     /// <inheritdoc />
@@ -208,7 +280,7 @@ public sealed class ApprovalService : IApprovalService
         CancellationToken cancellationToken = default)
     {
         var decisions = await GetDecisionsAsync(approvalId, cancellationToken);
-        return decisions.Any(d => d.ActorAadId == actorAadId);
+        return decisions.Any(d => string.Equals(d.ActorAadId, NormalizeActor(actorAadId), StringComparison.OrdinalIgnoreCase));
     }
 
     /// <inheritdoc />
@@ -230,16 +302,8 @@ public sealed class ApprovalService : IApprovalService
     {
         _logger.LogInformation("Cancelling approval {ApprovalId} by {Actor}", approvalId, cancelledByAadId);
 
-        if (!_approvals.TryGetValue(approvalId, out var approval))
-        {
-            throw new InvalidOperationException($"Approval {approvalId} not found");
-        }
-
-        approval.Status = 4; // CANCELLED
-        approval.StatusString = "CANCELLED";
-        approval.CompletedAt = DateTime.UtcNow;
-
-        return approval;
+        ArgumentException.ThrowIfNullOrWhiteSpace(reason);
+        return await TransitionAsync(approvalId, 4, NormalizeActor(cancelledByAadId), reason, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -249,23 +313,16 @@ public sealed class ApprovalService : IApprovalService
     {
         _logger.LogInformation("Expiring approval {ApprovalId}", approvalId);
 
-        if (!_approvals.TryGetValue(approvalId, out var approval))
-        {
-            throw new InvalidOperationException($"Approval {approvalId} not found");
-        }
-
-        approval.Status = 3; // EXPIRED
-        approval.StatusString = "EXPIRED";
-        approval.CompletedAt = DateTime.UtcNow;
-
-        return approval;
+        return await TransitionAsync(approvalId, 3, null, "Approval deadline reached", cancellationToken);
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<TeamsApprovalDto>> GetPendingApprovalsAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<TeamsApprovalDto>> GetPendingApprovalsAsync(CancellationToken cancellationToken = default)
     {
-        var pending = _approvals.Values.Where(a => a.Status == 0).ToList();
-        return Task.FromResult<IReadOnlyList<TeamsApprovalDto>>(pending.AsReadOnly());
+        var now = DateTime.UtcNow;
+        var pending = await _database.Approvals.AsNoTracking().Where(entry => entry.Status == 0 && entry.ExpiresAt > now)
+            .OrderBy(entry => entry.CreatedAt).ThenBy(entry => entry.Id).ToListAsync(cancellationToken);
+        return pending.Select(ToDto).ToArray();
     }
 
     /// <inheritdoc />
@@ -282,6 +339,75 @@ public sealed class ApprovalService : IApprovalService
         var expectedHash = ComputeActionHash(caseId, actionName, correlationId);
         return string.Equals(expectedHash, providedHash, StringComparison.OrdinalIgnoreCase);
     }
+
+    private async Task<TeamsApprovalEntity> LockApprovalAsync(Guid approvalId, CancellationToken cancellationToken)
+    {
+        _database.ChangeTracker.Clear();
+        return await _database.Approvals.FromSqlInterpolated($"SELECT * FROM teams.teams_approval WHERE id = {approvalId} FOR UPDATE")
+            .SingleOrDefaultAsync(cancellationToken) ?? throw new InvalidOperationException("Approval not found");
+    }
+
+    private async Task<TeamsApprovalDto> TransitionAsync(Guid approvalId, int status, string? actorId,
+        string reason, CancellationToken cancellationToken)
+    {
+        await using var transaction = await _database.Database.BeginTransactionAsync(cancellationToken);
+        var approval = await LockApprovalAsync(approvalId, cancellationToken);
+        if (approval.Status == status) return ToDto(approval);
+        if (approval.Status != 0) throw new InvalidOperationException("Terminal approval cannot be changed");
+        if (status == 3 && approval.ExpiresAt > DateTime.UtcNow)
+            throw new InvalidOperationException("Approval has not expired");
+        approval.Status = status;
+        approval.CompletedAt = DateTime.UtcNow;
+        approval.FinalStatusReason = reason;
+        AddAudit(approval, status == 3 ? "APPROVAL_EXPIRED" : "APPROVAL_CANCELLED", actorId, null);
+        await _database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return ToDto(approval);
+    }
+
+    private void AddAudit(TeamsApprovalEntity approval, string action, string? actorId, Guid? decisionId)
+    {
+        _database.Audit.Add(new TeamsAuditLogEntity
+        {
+            Id = Guid.NewGuid(), CaseId = approval.CaseId, ActorAadId = actorId,
+            Action = action, ActionCategory = "APPROVAL", CorrelationId = approval.CorrelationId
+                ?? throw new InvalidOperationException("Approval has no correlation ID"),
+            Success = true, Timestamp = DateTime.UtcNow,
+            PayloadJson = JsonSerializer.Serialize(new { approvalId = approval.Id, decisionId, status = approval.Status,
+                eventType = action, causationId = approval.CorrelationId, source = "teams-approval-service" })
+        });
+    }
+
+    private static string NormalizeActor(string actorId) => Guid.TryParse(actorId, out var actor) && actor != Guid.Empty
+        ? actor.ToString("D") : throw new ArgumentException("Entra actor UUID is required", nameof(actorId));
+
+    private static TeamsApprovalDto ToDto(TeamsApprovalEntity approval)
+    {
+        var status = approval.Status == 0 && (approval.ExpiresAt is null || approval.ExpiresAt <= DateTime.UtcNow) ? 3 : approval.Status;
+        return new TeamsApprovalDto
+        {
+            Id = approval.Id, CaseId = approval.CaseId, ActionName = approval.ActionName, ActionHash = approval.ActionHash,
+            ReviewContextJson = approval.ContextJson,
+            ActionHashShort = approval.ActionHash[..Math.Min(8, approval.ActionHash.Length)],
+            RequiredGroups = approval.RequiredGroups.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList(),
+            Status = status, StatusString = StatusName(status), RequestedByAadId = approval.RequestedByAadId ?? "",
+            RequestedByDisplayName = approval.RequestedByDisplayName ?? "", CorrelationId = approval.CorrelationId ?? Guid.Empty,
+            CreatedAt = approval.CreatedAt, ExpiresAt = approval.ExpiresAt ?? approval.CreatedAt, CompletedAt = approval.CompletedAt
+        };
+    }
+
+    private static TeamsApprovalDecisionDto ToDto(TeamsApprovalDecisionEntity decision) => new()
+    {
+        Id = decision.Id, ApprovalId = decision.ApprovalId, ActorAadId = decision.ActorAadId,
+        ActorDisplayName = decision.ActorDisplayName, ActorGroup = decision.ActorGroup, Decision = decision.Decision,
+        DecisionString = decision.Decision == 1 ? "APPROVE" : "REJECT", Reason = decision.Reason, Timestamp = decision.Timestamp
+    };
+
+    private static string StatusName(int status) => status switch
+    {
+        0 => "PENDING", 1 => "APPROVED", 2 => "REJECTED", 3 => "EXPIRED", 4 => "CANCELLED",
+        _ => throw new InvalidOperationException("Unknown approval status")
+    };
 
     private Task UpdateApprovalStatusAsync(
         TeamsApprovalDto approval,
