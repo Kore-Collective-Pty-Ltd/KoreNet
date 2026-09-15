@@ -14,21 +14,24 @@ CRM_APP_DIR = CRM_APP_PATH.parent
 SERVICE_KEY = "test-service-key"
 
 
-def _ensure_module(name: str) -> types.ModuleType:
-    existing = sys.modules.get(name)
-    if existing is not None:
-        return existing
-    module = types.ModuleType(name)
-    module.__dict__.setdefault("__path__", [])
-    sys.modules[name] = module
-    parent_name, _, child_name = name.rpartition(".")
-    if parent_name:
-        parent = _ensure_module(parent_name)
-        setattr(parent, child_name, module)
-    return module
+def _install_optional_stubs(monkeypatch) -> None:
+    stubs = {}
 
+    def _ensure_module(name: str) -> types.ModuleType:
+        if name in stubs:
+            return stubs[name]
+        module = types.ModuleType(name)
+        existing = sys.modules.get(name)
+        if existing is not None:
+            module.__dict__.update(vars(existing))
+        module.__dict__.setdefault("__path__", [])
+        stubs[name] = module
+        monkeypatch.setitem(sys.modules, name, module)
+        parent_name, _, child_name = name.rpartition(".")
+        if parent_name:
+            setattr(_ensure_module(parent_name), child_name, module)
+        return module
 
-def _install_optional_stubs() -> None:
     ai_chat_popout = _ensure_module("ai_chat_popout")
     ai_chat_popout.register = lambda *args, **kwargs: None
 
@@ -199,11 +202,15 @@ class FakeConn:
 
 
 def _load_crm_module(monkeypatch):
-    _install_optional_stubs()
+    _install_optional_stubs(monkeypatch)
     monkeypatch.setenv("AUTH_SESSION_SECRET", "test-session-secret")
     monkeypatch.setenv("KORENET_SERVICE_SECRET", SERVICE_KEY)
-    if str(CRM_APP_DIR) not in sys.path:
-        sys.path.insert(0, str(CRM_APP_DIR))
+    monkeypatch.syspath_prepend(str(CRM_APP_DIR))
+    auth_spec = importlib.util.spec_from_file_location("korenet_auth", CRM_APP_DIR / "korenet_auth.py")
+    assert auth_spec is not None and auth_spec.loader is not None
+    auth = importlib.util.module_from_spec(auth_spec)
+    auth_spec.loader.exec_module(auth)
+    monkeypatch.setitem(sys.modules, "korenet_auth", auth)
     module_name = f"crm_portal_runtime_{uuid.uuid4().hex}"
     spec = importlib.util.spec_from_file_location(module_name, CRM_APP_PATH)
     module = importlib.util.module_from_spec(spec)
@@ -219,6 +226,16 @@ def _build_client(module, conn: FakeConn):
     client = module.app.test_client()
     headers = {"X-KoreNet-Service-Key": SERVICE_KEY, "Accept": "application/json"}
     return client, headers
+
+
+def test_runtime_loader_ignores_other_portal_auth_module(monkeypatch):
+    def incompatible_register(app, service_name):
+        raise AssertionError("Wrong portal authentication module was used")
+
+    monkeypatch.setitem(sys.modules, "korenet_auth", types.SimpleNamespace(register_auth=incompatible_register))
+    module = _load_crm_module(monkeypatch)
+    assert module.app is not None
+    assert Path(sys.modules["korenet_auth"].__file__).resolve() == CRM_APP_DIR / "korenet_auth.py"
 
 
 def test_payroll_koreid_normalizer_is_bound_at_module_scope(monkeypatch):

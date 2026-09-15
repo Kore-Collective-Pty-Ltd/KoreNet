@@ -5551,6 +5551,38 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Digest-locked to schema-valid bob-the-builder v90013.0.0 with 60 OpenAPI/plugin/runtime bindings, including governed registration requests. Registration requests remain PENDING_REVIEW and cannot register, enable, sign, arm, or execute. Uses executor Workload Identity and Key Vault catalog-publisher credentials; requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, and execution intent.',
   },
   {
+    runbookId: 'RB-BOB-MCP-AGENT-CATALOG-DEPLOY-001',
+    title: 'Digest-Locked Bob MCP Agent Catalog Deployment',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BOB_MCP_AGENT_CATALOG_DEPLOY_001', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['version', 'teamName', 'install', 'execute', 'executionFlag', 'executionIntentObject'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    risk: 'HIGH',
+    note: 'Disabled by default. Publishes only the three digest-locked v114.0.0 packages using the existing Workload Identity-backed catalog publisher credential provider. Requires exact phrase, signed approval, durable nonce, PNR and execution intent. Verifies catalog version and Team installation, rejects ambiguity and downgrade; missing credentials fail closed.',
+  },
+  {
+    runbookId: 'RB-PIPELINE-ROLLOUT-001',
+    title: 'Kore Financial Pipeline Governed Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PIPELINE_ROLLOUT_001', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute', 'executionFlag'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml',
+    note: 'Disabled by default. Uses the existing digest-checked rollout artifacts and fixed koresettle/korepipeline scope. Requires exact phrase, signed approval, durable nonce, PNR and execution intent. Live mode requires execute and executionFlag; failed rollout invokes the existing rollback.',
+  },
+  {
     runbookId: BOB_TEAMS_TWOWAY_REPAIR_RUNBOOK_ID,
     title: 'Bob The Builder Teams Two-Way Conversation Repair',
     registered: true,
@@ -10646,6 +10678,19 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Bob M365 hub plugin publication diagnostics.`);
+      }
+    } else if (runbookId === 'RB-BOB-MCP-AGENT-CATALOG-DEPLOY-001' || runbookId === 'RB-PIPELINE-ROLLOUT-001') {
+      const scriptName = runbookId === 'RB-PIPELINE-ROLLOUT-001'
+        ? 'rb_pipeline_rollout_001.py'
+        : 'rb_bob_mcp_agent_catalog_deploy_001.py';
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', scriptName), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review governed runbook diagnostics.`);
       }
     } else if (runbookId === BOB_TEAMS_TWOWAY_REPAIR_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(

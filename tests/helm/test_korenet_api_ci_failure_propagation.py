@@ -30,7 +30,6 @@ def test_root_ci_installs_ncd_barcode_dependency():
     ncd_requirements = (
         (ROOT / "services/ncd-portal/requirements.txt").read_text().splitlines()
     )
-    barcode = next(
-        line for line in ncd_requirements if line.startswith("python-barcode==")
-    )
-    assert barcode in root_requirements
+    for dependency in ("python-barcode==", "qrcode[pil]=="):
+        requirement = next(line for line in ncd_requirements if line.startswith(dependency))
+        assert requirement in root_requirements
