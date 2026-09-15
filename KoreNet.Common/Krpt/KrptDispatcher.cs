@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Diagnostics.Metrics;
 
 namespace KoreNet.Common.Krpt;
 
@@ -104,6 +106,13 @@ public sealed record KrptApprovalPolicy
 /// </summary>
 public sealed class KrptDispatcher
 {
+    public const string MeterName = "KoreNet.Krpt.Dispatcher";
+    private static readonly Meter DispatchMeter = new(MeterName, "1.0.0");
+    private static readonly Counter<long> TriggerCount = DispatchMeter.CreateCounter<long>("krpt.trigger.count");
+    private static readonly Counter<long> SuccessCount = DispatchMeter.CreateCounter<long>("krpt.success.count");
+    private static readonly Counter<long> RefusalCount = DispatchMeter.CreateCounter<long>("krpt.blocked.count");
+    private static readonly Counter<long> FailureCount = DispatchMeter.CreateCounter<long>("krpt.failure.count");
+    private static readonly Histogram<double> Duration = DispatchMeter.CreateHistogram<double>("krpt.duration", "s");
     private readonly KrptTriggerRegistry _registry;
     private readonly KrptApprovalPolicy _policy;
     private readonly KrptApprovalGate? _approvalGate;
@@ -161,6 +170,34 @@ public sealed class KrptDispatcher
         string parametersJson,
         CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(envelope);
+        ct.ThrowIfCancellationRequested();
+        var tag = new KeyValuePair<string, object?>("trigger.id",
+            _registry.TryGet(envelope.TriggerId, out _) ? envelope.TriggerId : "unknown");
+        var started = Stopwatch.GetTimestamp();
+        KrptDispatchResult? result = null;
+        TriggerCount.Add(1, tag);
+        try
+        {
+            result = await DispatchCoreAsync(envelope, grant, approval, parametersJson, ct);
+            return result;
+        }
+        finally
+        {
+            if (result is null) FailureCount.Add(1, tag);
+            else if (result.Executed) SuccessCount.Add(1, tag);
+            else RefusalCount.Add(1, tag,
+                new KeyValuePair<string, object?>("refusal.reason", result.Refusal.ToString()));
+            Duration.Record(Stopwatch.GetElapsedTime(started).TotalSeconds, tag);
+        }
+    }
+
+    private async Task<KrptDispatchResult> DispatchCoreAsync(
+        KrptEnvelope envelope, KrptAuthorizationGrant? grant, KrptApprovalEnvelope? approval,
+        string parametersJson, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(envelope);
+        ct.ThrowIfCancellationRequested();
         var correlationId = envelope.CorrelationId;
 
         if (!_registry.TryGet(envelope.TriggerId, out var spec))
@@ -176,7 +213,15 @@ public sealed class KrptDispatcher
             // forged grant with the right shape would look like a satisfied control.
             if (_approvalGate is not null)
             {
-                var envelopeRefusal = _approvalGate.Validate(approval, spec, parametersJson);
+                if (grant is not null && approval is not null &&
+                    (string.IsNullOrWhiteSpace(grant.ApprovalReference) ||
+                     !string.Equals(grant.CorrelationId, correlationId, StringComparison.Ordinal) ||
+                     !string.Equals(approval.CorrelationId, correlationId, StringComparison.Ordinal)))
+                {
+                    return KrptDispatchResult.Refuse(spec.Id, correlationId, KrptRefusalReason.NotAuthorized,
+                        "Approval reference and correlation must bind to this dispatch.");
+                }
+                var envelopeRefusal = _approvalGate.Inspect(approval, spec, parametersJson);
                 if (envelopeRefusal is not null)
                 {
                     return KrptDispatchResult.Refuse(
@@ -190,6 +235,13 @@ public sealed class KrptDispatcher
                 return KrptDispatchResult.Refuse(
                     spec.Id, correlationId, KrptRefusalReason.NotAuthorized, refusal);
             }
+
+            if (_approvalGate is null)
+            {
+                return KrptDispatchResult.Refuse(spec.Id, correlationId, KrptRefusalReason.NotAuthorized,
+                    "No approval gate is configured; an unverified approval record cannot authorize execution.");
+            }
+
         }
         else if (grant is not null && !string.Equals(grant.TriggerId, spec.Id, StringComparison.Ordinal))
         {
@@ -212,6 +264,25 @@ public sealed class KrptDispatcher
             return KrptDispatchResult.Refuse(
                 spec.Id, correlationId, KrptRefusalReason.ObserveMode,
                 "Execution mode is Observe; the handler was resolved but not run.");
+        }
+
+        // An OBSERVE-declared COMMAND is a state change the catalog has not authorised. Read-only
+        // assertions on OBSERVE triggers stay permitted; taking the mode from the caller's envelope
+        // alone would let any caller escalate one of those commands by asking for LiveExecution.
+        if (spec.Kind == KrptKind.Command && spec.Mode == KrptExecutionMode.Observe)
+        {
+            return KrptDispatchResult.Refuse(
+                spec.Id, correlationId, KrptRefusalReason.ObserveMode,
+                $"The canonical catalog declares the command '{spec.Id}' as OBSERVE; a caller-selected " +
+                "execution mode cannot escalate it.");
+        }
+
+        ct.ThrowIfCancellationRequested();
+        if (spec.IsGated)
+        {
+            var refusal = _approvalGate!.Validate(approval, spec, parametersJson);
+            if (refusal is not null)
+                return KrptDispatchResult.Refuse(spec.Id, correlationId, KrptRefusalReason.NotAuthorized, refusal);
         }
 
         return await handler.HandleAsync(envelope, ct);

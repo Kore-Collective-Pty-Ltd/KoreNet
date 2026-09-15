@@ -1,3 +1,4 @@
+using KoreNet.Common.Krpt;
 using KoreReconcile.Core.Validation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -15,7 +16,7 @@ public sealed class KrptUetrAuditSink(
     {
         ct.ThrowIfCancellationRequested();
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromSeconds(5));
+        timeout.CancelAfter(KrptAuditDelivery.Bound);
         try
         {
             await PublishCoreAsync(audit, timeout.Token).WaitAsync(timeout.Token);
@@ -24,6 +25,10 @@ public sealed class KrptUetrAuditSink(
         catch (Exception) when (ct.IsCancellationRequested)
         {
             throw new OperationCanceledException("UETR audit delivery cancelled.", ct);
+        }
+        catch (OperationCanceledException) when (KrptAuditDelivery.IsBoundExpiry(timeout.Token, ct))
+        {
+            throw KrptAuditDelivery.Timeout("UETR comparison audit delivery");
         }
         catch (Exception)
         {

@@ -80,7 +80,7 @@ public sealed class KrptReconHandlerTests
                 : new KrptReconMismatchHandler(request, audit);
             var dispatcher = new KrptDispatcher(KrptConformanceTests.LoadRegistry(), [handler]);
             var result = await dispatcher.DispatchAsync(Envelope(request, expectMatch))
-                .WaitAsync(TimeSpan.FromSeconds(5));
+                .WaitAsync(KrptTestTimeouts.HarnessGuard);
             Assert.Equal(!expectMatch, result.Executed);
             using var detail = JsonDocument.Parse(result.Detail!);
             var root = detail.RootElement;

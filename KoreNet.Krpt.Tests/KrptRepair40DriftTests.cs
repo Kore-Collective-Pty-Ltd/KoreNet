@@ -33,7 +33,7 @@ public sealed class KrptRepair40DriftTests
         var operation = handler.HandleAsync(envelope, request.Token);
         try
         {
-            var terminalToken = await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            var terminalToken = await entered.Task.WaitAsync(KrptTestTimeouts.HarnessGuard);
             Assert.True(request.IsCancellationRequested);
             Assert.True(terminalToken.CanBeCanceled);
             Assert.False(terminalToken.IsCancellationRequested);
@@ -41,7 +41,7 @@ public sealed class KrptRepair40DriftTests
             Assert.False(operation.IsCompleted);
             acknowledged.SetResult();
             var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => operation)
-                .WaitAsync(TimeSpan.FromSeconds(10));
+                .WaitAsync(KrptTestTimeouts.HarnessGuard);
             Assert.Equal(request.Token, error.CancellationToken);
             var terminal = Assert.Single(sink.Events.Where(audit => audit.EventType == "krpt.config.drift.cancelled"));
             Assert.Same(terminal, sink.Events[^1]);
@@ -79,7 +79,7 @@ public sealed class KrptRepair40DriftTests
             Assert.NotEqual(request.Token, terminalToken);
             Assert.False(terminalToken.IsCancellationRequested);
             var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => operation)
-                .WaitAsync(TimeSpan.FromSeconds(10));
+                .WaitAsync(KrptTestTimeouts.HarnessGuard);
             Assert.True(terminalToken.IsCancellationRequested);
             Assert.False(pending.Task.IsCompleted);
             Assert.Equal(request.Token, error.CancellationToken);
@@ -113,7 +113,7 @@ public sealed class KrptRepair40DriftTests
         });
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
             new KrptConfigDriftHandler(Evidence(envelope), sink).HandleAsync(envelope, request.Token))
-            .WaitAsync(TimeSpan.FromSeconds(10));
+            .WaitAsync(KrptTestTimeouts.HarnessGuard);
         Assert.True(terminalToken.CanBeCanceled);
         Assert.False(terminalTokenWasCancelled);
         Assert.NotEqual(request.Token, terminalToken);
@@ -141,7 +141,7 @@ public sealed class KrptRepair40DriftTests
         var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             new KrptConfigDriftHandler(Evidence(envelope, "{\"private-secret\":1}"), sink)
                 .HandleAsync(nullEnvelope ? null! : envelope, request.Token))
-            .WaitAsync(TimeSpan.FromSeconds(10));
+            .WaitAsync(KrptTestTimeouts.HarnessGuard);
         Assert.Equal(request.Token, error.CancellationToken);
         var terminal = Assert.Single(sink.Events);
         Assert.Equal("krpt.config.drift.cancelled", terminal.EventType);

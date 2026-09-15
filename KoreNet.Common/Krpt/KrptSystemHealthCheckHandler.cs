@@ -36,6 +36,16 @@ public sealed class KrptSystemHealthCheckHandler(
             string.IsNullOrWhiteSpace(envelope.CorrelationId) || string.IsNullOrWhiteSpace(envelope.KrptId))
             throw new ArgumentException("Invalid system health-check envelope.", nameof(envelope));
 
+        // Caller-supplied policy metadata must match this trigger's canonical contract; probing on a
+        // downgraded risk or authorisation would record the observation under the wrong classification.
+        if (envelope.Kind != (requireDegraded ? KrptKind.Alert : KrptKind.Event) ||
+            envelope.Risk != (requireDegraded ? KrptRisk.Medium : KrptRisk.Low) ||
+            envelope.Authorization != KrptAuthorization.Service ||
+            envelope.Boundary != KrptBoundary.InternalTruth ||
+            envelope.Version != "1.0.0" ||
+            envelope.AuditClassification != "OPERATIONAL" || envelope.DataClassification != "INTERNAL")
+            throw new ArgumentException("Invalid system health-check envelope.", nameof(envelope));
+
         ct.ThrowIfCancellationRequested();
         try
         {

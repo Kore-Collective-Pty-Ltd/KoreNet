@@ -80,7 +80,7 @@ public sealed class KrptCryptoVerifyHandlerTests
             Failure = new OperationCanceledException("private provider message", new IOException("private inner message"), caller.Token),
         };
         var error = await Record.ExceptionAsync(() => Handler(Evidence(envelope), sink)
-            .HandleAsync(envelope, caller.Token).WaitAsync(TimeSpan.FromSeconds(10)));
+            .HandleAsync(envelope, caller.Token).WaitAsync(KrptTestTimeouts.HarnessGuard));
         Assert.NotNull(error);
         Assert.DoesNotContain("private", error.ToString());
         Assert.Null(error.InnerException);
@@ -413,9 +413,9 @@ public sealed class KrptCryptoVerifyHandlerTests
         var operation = Handler(Evidence(envelope), sink).HandleAsync(envelope, caller.Token);
         try
         {
-            await entered.Task.WaitAsync(TimeSpan.FromSeconds(15));
+            await entered.Task.WaitAsync(KrptTestTimeouts.HarnessGuard);
             caller.Cancel();
-            var error = await Assert.ThrowsAsync<OperationCanceledException>(() => operation.WaitAsync(TimeSpan.FromSeconds(15)));
+            var error = await Assert.ThrowsAsync<OperationCanceledException>(() => operation.WaitAsync(KrptTestTimeouts.HarnessGuard));
             Assert.Equal(caller.Token, error.CancellationToken);
             Assert.Null(error.InnerException);
             Assert.False(pending.Task.IsCompleted);
