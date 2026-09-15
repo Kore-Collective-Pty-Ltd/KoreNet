@@ -4,21 +4,11 @@
 from __future__ import annotations
 
 import json
-import os
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
-
-import types
-
-_infra = types.ModuleType("korenet_infrastructure")
-_infra.__path__ = [str(REPO / "korenet_infrastructure")]
-_sovereign = types.ModuleType("korenet_infrastructure.sovereign")
-_sovereign.__path__ = [str(REPO / "korenet_infrastructure" / "sovereign")]
-sys.modules.setdefault("korenet_infrastructure", _infra)
-sys.modules["korenet_infrastructure.sovereign"] = _sovereign
 
 from korenet_infrastructure.sovereign.emergency_payroll_config import load_emergency_payroll_config
 from korenet_infrastructure.sovereign.emergency_payroll_orchestrator import (
@@ -138,15 +128,16 @@ def test_samos_rtgs_connection_refused_not_success(tmp_path):
     assert "connection refused" in detail.lower() or "10061" in detail
 
 
-def test_dispatch_payment_connection_refused_not_settled(tmp_path):
-    os.environ["LICK_HMAC_KEY"] = "0x" + "ab" * 32
-    os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"] = str(tmp_path)
-    os.environ.pop("PAYROLL_AUTO_COMPLETE", None)
-    os.environ.pop("PAYROLL_ALLOW_SOVEREIGN_FALLBACK", None)
-    os.environ.pop("PAYROLL_DRY_RUN", None)
+def test_dispatch_payment_connection_refused_not_settled(tmp_path, monkeypatch):
+    monkeypatch.setenv("LICK_HMAC_KEY", "0x" + "ab" * 32)
+    monkeypatch.setenv("KORENET_SOVEREIGN_EVIDENCE_DIR", str(tmp_path))
+    monkeypatch.delenv("PAYROLL_AUTO_COMPLETE", raising=False)
+    monkeypatch.delenv("PAYROLL_ALLOW_SOVEREIGN_FALLBACK", raising=False)
+    monkeypatch.delenv("PAYROLL_DRY_RUN", raising=False)
     orch = EmergencyPayrollOrchestrator()
     emp = {
         "beneficiaryId": "EMP-REFUSED",
+        "uetr": "11111111-1111-4111-8111-111111111111",
         "amount": 100.0,
         "currency": "ZAR",
         "destinationAccountNumber": "123",
@@ -201,21 +192,21 @@ def test_automated_run_reaches_ready(tmp_path, monkeypatch):
 
     monkeypatch.setattr(epo, "generate_per_payment_paypacks", _stub_paypack)
 
-    os.environ["LICK_HMAC_KEY"] = "0x" + "ab" * 32
-    os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"] = str(tmp_path)
-    os.environ["KIP_SKIP_LIVE_HANDSHAKE"] = "1"
-    os.environ["PAYROLL_OPERATOR_HANDOVER_REQUIRED"] = "0"
-    os.environ["PAYROLL_DRY_RUN"] = "1"
-    os.environ["PAYROLL_REQUIRE_CRM"] = "0"
+    monkeypatch.setenv("LICK_HMAC_KEY", "0x" + "ab" * 32)
+    monkeypatch.setenv("KORENET_SOVEREIGN_EVIDENCE_DIR", str(tmp_path))
+    monkeypatch.setenv("KIP_SKIP_LIVE_HANDSHAKE", "1")
+    monkeypatch.setenv("PAYROLL_OPERATOR_HANDOVER_REQUIRED", "0")
+    monkeypatch.setenv("PAYROLL_DRY_RUN", "1")
+    monkeypatch.setenv("PAYROLL_REQUIRE_CRM", "0")
     for _crm_key in (
         "CRM_API_KEY",
         "PAYROLL_CRM_API_KEY",
         "CRM_SERVICE_KEY",
         "KORENET_SERVICE_SECRET",
     ):
-        os.environ.pop(_crm_key, None)
-    os.environ["PAYROLL_CORRIDOR_BANK_ACK"] = "MT199-ACK-TEST-AUTOMATED"
-    os.environ["PAYROLL_CORRIDOR_BANK_ACK_BY"] = "Test Harness"
+        monkeypatch.delenv(_crm_key, raising=False)
+    monkeypatch.setenv("PAYROLL_CORRIDOR_BANK_ACK", "MT199-ACK-TEST-AUTOMATED")
+    monkeypatch.setenv("PAYROLL_CORRIDOR_BANK_ACK_BY", "Test Harness")
 
     roster_path = tmp_path / "roster-proceed.json"
     roster_path.write_text(
@@ -241,7 +232,7 @@ def test_automated_run_reaches_ready(tmp_path, monkeypatch):
         ),
         encoding="utf-8",
     )
-    os.environ["PAYROLL_ROSTER_PATH"] = str(roster_path)
+    monkeypatch.setenv("PAYROLL_ROSTER_PATH", str(roster_path))
 
     orch = EmergencyPayrollOrchestrator()
     result = orch.execute(
