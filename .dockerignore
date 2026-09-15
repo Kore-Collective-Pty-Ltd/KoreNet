@@ -241,3 +241,7 @@ artifacts/virtual_card_readiness/2026-05/*
 !artifacts/
 artifacts/*
 !artifacts/isin_registration_proof_20260424T121636Z.json
+
+!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v114.0.0.zip
+!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v114.0.0.zip
+!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v114.0.0.zip
