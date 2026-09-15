@@ -298,6 +298,9 @@ RUN npm install --omit=dev --ignore-scripts && npm cache clean --force
 
 COPY --from=builder /app/dist ./dist
 COPY --from=redis-verifier-build /redis-publish ./redis-verifier
+COPY Scripts/rb_api_redis_read_rbac_apply_001.py ./Scripts/rb_api_redis_read_rbac_apply_001.py
+COPY config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml ./config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml
+COPY deploy/k8s/mcp-runbook-executor/rbac-api-redis-verification.yaml ./deploy/k8s/mcp-runbook-executor/rbac-api-redis-verification.yaml
 COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREVAULTS-ROLLOUT-001.yaml config/runbooks/RB-MTLS-TRUST-BUNDLE-ROTATE-001.yaml config/runbooks/RB-MCP-BOB-ROLLOUT-001.yaml ./config/runbooks/
 COPY deploy/k8s/mcp-korevaults ./deploy/k8s/mcp-korevaults
 COPY config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml ./config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml
