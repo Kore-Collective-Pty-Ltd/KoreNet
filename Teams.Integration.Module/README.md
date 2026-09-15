@@ -217,8 +217,20 @@ Read-only checks of the live tenant, cluster, registry and database server:
    exposed. That is an owner decision, so it was not performed autonomously.
 4. **OAuth resources absent.** Creating the API registration, delegated scope and
    Bot OAuth connection are identity grants requiring explicit owner approval.
-5. **No immutable candidate images.** The source is still uncommitted, so there is
-   no `sourceSha` and nothing was published to `korenetsacr`.
+5. **No published candidate images.** The source is now on `main` at
+   `d4eefbee730cdb08dc5c4edcd2068c3fb086b958`, so a reviewed `sourceSha` exists,
+   but no image built from it has been published to `korenetsacr`. Both targets
+   do have a governed build path: `korenet/teams-integration` from the
+   `korenet-ns-teams-integration` matrix entry in [ci.yml](../.github/workflows/ci.yml),
+   and `korenet-msteams` plus `teams-approval-integration` from
+   [go-live-teams-apps.yml](../pipelines/go-live-teams-apps.yml). Until 2026-09-15
+   that second pipeline searched three Dockerfile paths that exist for neither
+   service, so it warned, skipped both builds, reported success and still ran its
+   deploy stage against a tag that was never pushed; it also swallowed
+   `az acr build` failures behind `|| echo`. Both now fail the stage, the built
+   digest is read back from the registry, and the published digests are emitted as
+   a build artifact. Running that pipeline performs a Helm rollout, so it remains a
+   production deployment and stays owner-gated.
 6. **No signed approval.** The rollout requires a fresh RS256 envelope bound to the
    exact parameter object plus the operator confirmation phrase. An agent must not
    self-supply either.
