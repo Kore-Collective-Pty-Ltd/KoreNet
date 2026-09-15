@@ -73,9 +73,17 @@ spec:
           configMap:
             name: fnb-qa-calendar
             optional: true
+        # The driver only syncs `secretObjects` into a k8s Secret while a pod
+        # mounts this volume, so the mount is what makes the credentials exist.
+        - name: kv-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: fnb-qa-harness-spc
       containers:
         - name: fnb-qa-harness
-          image: korenetsacr.azurecr.io/fnb-qa-harness:1.0.0
+          image: korenetsacr.azurecr.io/fnb-qa-harness:1.0.3
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -129,6 +137,9 @@ spec:
           volumeMounts:
             - name: qa-calendar
               mountPath: /etc/fnb
+              readOnly: true
+            - name: kv-secrets
+              mountPath: /mnt/kv
               readOnly: true
           securityContext:
             allowPrivilegeEscalation: false
