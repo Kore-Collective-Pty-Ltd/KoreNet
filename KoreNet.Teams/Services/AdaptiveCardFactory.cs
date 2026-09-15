@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using KoreNet.Shared.Teams.DTOs;
@@ -63,7 +64,7 @@ public sealed partial class AdaptiveCardFactory : IAdaptiveCardFactory
         TeamsApprovalDto approvalDto,
         string cardToken)
     {
-        return CreateApprovalCard(caseDto, approvalDto, cardToken, Guid.NewGuid());
+        return CreateApprovalCard(caseDto, approvalDto, cardToken, approvalDto.CorrelationId);
     }
 
     /// <inheritdoc />
@@ -85,7 +86,28 @@ public sealed partial class AdaptiveCardFactory : IAdaptiveCardFactory
             { "cardToken", cardToken }
         };
 
-        return SubstituteVariables(ApprovalCardTemplate, variables);
+        var cardJson = SubstituteVariables(ApprovalCardTemplate, variables);
+        if (approvalDto.ActionName != R1ActivationBinding.ActionName) return cardJson;
+        var review = JsonSerializer.Deserialize<R1ActivationReview>(approvalDto.ReviewContextJson
+          ?? throw new InvalidOperationException("R1 review context is required"))
+          ?? throw new InvalidOperationException("R1 review context is invalid");
+        if (review.RunbookId != R1ActivationBinding.RunbookId
+          || approvalDto.ActionHash != R1ActivationBinding.ComputeActionHash(caseDto.Id, approvalDto.CorrelationId, review))
+          throw new InvalidOperationException("R1 review context does not match the approval hash");
+        var card = JsonNode.Parse(cardJson)!;
+        var body = card["body"]!.AsArray();
+        body.Insert(3, JsonSerializer.SerializeToNode(new { type = "FactSet", facts = new[]
+        {
+          new { title = "Runbook", value = review.RunbookId },
+          new { title = "Parameters SHA-256", value = review.ParametersSha256 },
+          new { title = "Image", value = review.Image },
+          new { title = "Deployment UID", value = review.ExpectedDeploymentUid },
+          new { title = "Resource version", value = review.ExpectedResourceVersion },
+          new { title = "Binding SHA-256", value = review.BindingSha256 },
+          new { title = "Credential projection SHA-256", value = review.CredentialProjectionSha256 },
+          new { title = "Mode", value = review.Execute ? "Configuration activation" : "Dry-run" }
+        } }));
+        return card.ToJsonString();
     }
 
     /// <inheritdoc />
@@ -296,7 +318,7 @@ public sealed partial class AdaptiveCardFactory : IAdaptiveCardFactory
     {
       "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
       "type": "AdaptiveCard",
-      "version": "1.4",
+      "version": "1.5",
       "body": [
         { "type": "TextBlock", "size": "Medium", "weight": "Bolder", "text": "Approval Required" },
         { "type": "TextBlock", "wrap": true, "text": "Approve or reject the release workflow. Dual-control policy applies." },
@@ -314,12 +336,13 @@ public sealed partial class AdaptiveCardFactory : IAdaptiveCardFactory
           "id": "reason",
           "label": "Reason (optional)",
           "isMultiline": true,
-          "production": "Add justification or rejection reason..."
+          "placeholder": "Add justification or rejection reason..."
         }
       ],
       "actions": [
         {
-          "type": "Action.Submit",
+          "type": "Action.Execute",
+          "verb": "approve",
           "title": "Approve",
           "style": "positive",
           "data": {
@@ -335,7 +358,8 @@ public sealed partial class AdaptiveCardFactory : IAdaptiveCardFactory
           }
         },
         {
-          "type": "Action.Submit",
+          "type": "Action.Execute",
+          "verb": "reject",
           "title": "Reject",
           "style": "destructive",
           "data": {
