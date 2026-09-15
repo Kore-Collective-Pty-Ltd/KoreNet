@@ -18,6 +18,7 @@ public class KoreNetTeamsBot : TeamsActivityHandler
     private readonly PersonaRouter _personaRouter;
     private readonly IConversationalAIService _aiService;
     private readonly NcdCardInvokeHandler? _ncdCardInvokeHandler;
+    private readonly TeamsApprovalInvokeHandler? _approvalInvokeHandler;
 
     public KoreNetTeamsBot(
         ILogger<KoreNetTeamsBot> logger,
@@ -25,7 +26,8 @@ public class KoreNetTeamsBot : TeamsActivityHandler
         ITeamsNotificationService notificationService,
         PersonaRouter personaRouter,
         IConversationalAIService aiService,
-        NcdCardInvokeHandler? ncdCardInvokeHandler = null)
+        NcdCardInvokeHandler? ncdCardInvokeHandler = null,
+        TeamsApprovalInvokeHandler? approvalInvokeHandler = null)
     {
         _logger = logger;
         _configuration = configuration;
@@ -33,6 +35,7 @@ public class KoreNetTeamsBot : TeamsActivityHandler
         _personaRouter = personaRouter;
         _aiService = aiService;
         _ncdCardInvokeHandler = ncdCardInvokeHandler;
+        _approvalInvokeHandler = approvalInvokeHandler;
     }
 
     /// <summary>
@@ -46,6 +49,11 @@ public class KoreNetTeamsBot : TeamsActivityHandler
         ITurnContext<IInvokeActivity> turnContext,
         CancellationToken cancellationToken)
     {
+        if (_approvalInvokeHandler is not null)
+        {
+            var approvalResult = await _approvalInvokeHandler.TryHandleAsync(turnContext, cancellationToken);
+            if (approvalResult is not null) return approvalResult;
+        }
         if (_ncdCardInvokeHandler is not null)
         {
             var handled = await _ncdCardInvokeHandler
