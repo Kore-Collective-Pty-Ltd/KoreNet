@@ -264,7 +264,10 @@ public static class KrptHandlerRegistration
         ArgumentNullException.ThrowIfNull(services);
         services.AddSingleton(sp => new KrptDispatcher(
             sp.GetRequiredService<KrptTriggerRegistry>(),
-            sp.GetServices<IKrptTriggerHandler>(),
+            // A host may wire both the per-family AddKrpt*Triggers and the aggregate above. The same
+            // handler type resolved twice is duplicate wiring; two DIFFERENT types claiming one
+            // trigger is drift, and the dispatcher still throws on that.
+            sp.GetServices<IKrptTriggerHandler>().DistinctBy(handler => handler.GetType()),
             sp.GetService<KrptApprovalPolicy>(),
             sp.GetService<KrptApprovalGate>()));
         return services;

@@ -169,4 +169,86 @@ public sealed class KrptHandlerRegistrationTests
         Assert.Empty(dispatcher.ImplementedTriggerIds);
         Assert.Equal(registry.Count, dispatcher.UnimplementedTriggerIds.Count);
     }
+
+    /// <summary>Invokes every per-family AddKrpt*Triggers extension, the way Program.cs does.</summary>
+    private static void AddEveryFamilyRegistration(IServiceCollection services)
+    {
+        var methods = typeof(KrptDispatcher).Assembly.GetTypes()
+            .Where(t => t is { IsAbstract: true, IsSealed: true })
+            .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static))
+            .Where(m => m.Name.StartsWith("AddKrpt", StringComparison.Ordinal)
+                && m.Name.EndsWith("Triggers", StringComparison.Ordinal)
+                && m.GetParameters() is [{ ParameterType: var p }] && p == typeof(IServiceCollection))
+            .ToArray();
+
+        Assert.NotEmpty(methods);
+        foreach (var method in methods)
+        {
+            method.Invoke(null, [services]);
+        }
+    }
+
+    private static void AddNoopSinksFor(IServiceCollection services)
+    {
+        foreach (var sink in services
+            .Where(d => d.ServiceType == typeof(IKrptTriggerHandler) && d.ImplementationType is not null)
+            .SelectMany(d => d.ImplementationType!.GetConstructors().Single().GetParameters())
+            .Select(p => p.ParameterType)
+            .Where(t => t.IsInterface)
+            .Distinct()
+            .ToArray())
+        {
+            services.AddSingleton(sink, _ => CreateSink(sink));
+        }
+    }
+
+    /// <summary>
+    /// Program.cs wires the 20 per-family registrations; this aggregate registers the same handler
+    /// types again. Resolving the same type twice is duplicate wiring, not two handlers competing
+    /// for one trigger, and it must not take the host down at startup.
+    /// </summary>
+    [Fact]
+    public void The_dispatcher_tolerates_family_and_aggregate_registration_together()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton(KrptConformanceTests.LoadRegistry());
+        AddEveryFamilyRegistration(services);
+        services.AddKrptTriggerHandlers();
+        AddNoopSinksFor(services);
+        services.AddKrptDispatcher();
+
+        using var provider = services.BuildServiceProvider();
+        var dispatcher = provider.GetRequiredService<KrptDispatcher>();
+
+        Assert.Equal(Registered().Count, dispatcher.ImplementedTriggerIds.Count);
+    }
+
+    /// <summary>A second type claiming a trigger is drift, not duplicate wiring.</summary>
+    private sealed class ImposterHandler : IKrptTriggerHandler
+    {
+        public string TriggerId => KrptEmergencyGlobalPauseHandler.Id;
+
+        public Task<KrptDispatchResult> HandleAsync(KrptEnvelope envelope, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+    }
+
+    /// <summary>
+    /// Deduplicating by concrete type must not blunt the real check: if two different handlers
+    /// claim one trigger the host should still fail at startup rather than pick one silently.
+    /// </summary>
+    [Fact]
+    public void Two_different_handlers_for_one_trigger_still_fail_closed()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton(KrptConformanceTests.LoadRegistry());
+        services.AddKrptTriggerHandlers();
+        AddNoopSinksFor(services);
+        services.AddSingleton<IKrptTriggerHandler, ImposterHandler>();
+        services.AddKrptDispatcher();
+
+        using var provider = services.BuildServiceProvider();
+
+        var error = Assert.Throws<KrptRegistryException>(() => provider.GetRequiredService<KrptDispatcher>());
+        Assert.Contains(KrptEmergencyGlobalPauseHandler.Id, error.Message, StringComparison.Ordinal);
+    }
 }
