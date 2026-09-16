@@ -1032,6 +1032,10 @@ def register_auth(
             }
         )
 
+    @auth_bp.route("/ingress", methods=["GET"], provide_automatic_options=False)
+    def ingress_auth():
+        return "", 204, {"Cache-Control": "no-store"}
+
     @auth_bp.route("/status")
     def auth_status():
         return jsonify(
@@ -1083,7 +1087,7 @@ def register_auth(
         path = request.path
 
         # Always allow bypass paths
-        if _is_public_path(path):
+        if path != "/auth/ingress" and _is_public_path(path):
             return None
 
         identity: Optional[Dict] = None
@@ -1093,7 +1097,9 @@ def register_auth(
         cert_dn = request.headers.get("X-SSL-Client-DN")
         if not cert_dn:
             cert_dn = request.headers.get("X-SSL-Client-S-DN")
-        identity = _parse_mtls_identity(cert_dn, cert_verify)
+        identity = (
+            None if path == "/auth/ingress" else _parse_mtls_identity(cert_dn, cert_verify)
+        )
         if identity:
             g._auth_user = identity
             g._auth_method = "mtls"
@@ -1164,13 +1170,14 @@ def register_auth(
             return None
 
         # ── Unauthenticated ───────────────────────────────────────────────────
-        _want_json = path.startswith(
+        _want_json = path == "/auth/ingress" or path.startswith(
             "/api/"
         ) or "application/json" in request.headers.get("Accept", "")
         if _want_json:
             return (
                 jsonify({"error": "unauthorized", "detail": "Authentication required"}),
                 401,
+                {"Cache-Control": "no-store"},
             )
 
         return redirect(f"/auth/login?next={path}")
