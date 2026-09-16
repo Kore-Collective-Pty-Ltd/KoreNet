@@ -2,8 +2,13 @@ name: Portal Build Guard Tests
 
 # The CRM and NCD build-only guards admit a commit that lags main when every
 # path baked into the image is byte-identical. That claim is only as good as the
-# path list, and nothing ran these tests: ci.yml is dispatch-only and every other
-# workflow is scoped to its own service directory.
+# path list, so these tests must not be allowed to rot.
+#
+# ci.yml's bare `pytest -rf` does collect them, and neither is listed in
+# tests/known-failures.txt, so a regression there already fails CI. This
+# workflow exists for speed, not coverage: it returns a targeted signal on the
+# seven paths that can invalidate a guard, rather than waiting on a 45-minute
+# full-suite run carrying 199 tolerated failures.
 
 on:
   pull_request:
