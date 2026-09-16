@@ -152,7 +152,7 @@ public sealed class KrptUetrController(
     {
         ct.ThrowIfCancellationRequested();
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromSeconds(5));
+        timeout.CancelAfter(KrptAuditDelivery.Bound);
         var audit = new KrptUetrAudit("krpt.uetr.failed", HttpContext.TraceIdentifier, HttpContext.TraceIdentifier,
             DateTimeOffset.UtcNow, triggerId, status);
         try

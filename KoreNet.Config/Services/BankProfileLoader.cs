@@ -158,6 +158,11 @@ public class SentinelThresholdsConfig
     public TransactionLimitsConfig TransactionLimits { get; set; } = new();
     public AlertThresholdsConfig AlertThresholds { get; set; } = new();
     public VelocityLimitsConfig VelocityLimits { get; set; } = new();
+
+    /// <summary>
+    /// Declarative compliance annotations only. Deserialised and read by nothing; these are
+    /// not the KRPT escalation triggers, which live in config/krpt/triggers.yaml.
+    /// </summary>
     public List<string> KrptTriggers { get; set; } = new();
 }
 

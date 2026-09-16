@@ -57,6 +57,29 @@ def test_wrong_intent_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
         runbook.load_parameters()
 
 
+def test_other_build_wrappers_cannot_mutate_loaded_engine(monkeypatch):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    runbook = load_runbook()
+    engine = runbook.build
+    parser = engine.load_parameters
+    for name in ("koreoracle", "payment_reconciliation", "teams_approvals", "approval_restore"):
+        path = SCRIPTS / f"rb_{name}_image_build_001.py"
+        spec = importlib.util.spec_from_file_location(f"isolated_test_{name}", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        assert module.build is not engine
+        assert engine.RUNBOOK_ID == runbook.RUNBOOK_ID
+        assert engine.load_parameters is parser
+    monkeypatch.setenv(
+        "KORENET_RUNBOOK_PARAMETERS",
+        '{"sourceSha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",'
+        '"executionIntentObject":{"runbookId":"RB-KOREVAULTS-IMAGE-BUILD-001",'
+        '"requestedAction":"BUILD_KOREVAULTS_MCP_IMAGE",'
+        '"movesMoney":false,"deploymentPerformed":false},"execute":false}',
+    )
+    assert engine.load_parameters()["execute"] is False
+
+
 def test_receipt_accepts_only_exact_immutable_repository() -> None:
     runbook = load_runbook()
     correlation_id = "11111111-1111-4111-8111-111111111111"

@@ -795,16 +795,34 @@ def probe_pipeline(
 
 
 def probe_observability(
-    config: FnbNodeConfig, *, publisher: Any, store: Any
+    config: FnbNodeConfig,
+    *,
+    publisher: Any,
+    store: Any,
+    service_bus: Optional[Check] = None,
 ) -> Tuple[Check, Check]:
-    monitoring_ok = bool(config.service_bus_namespace) and publisher.sdk_available()
+    """Monitoring and audit readiness.
+
+    Monitoring derives from the MEASURED Service Bus verdict, not from config.
+    Deriving it from "a namespace is set and the SDK imported" reported "events
+    routable to Sentinel" while the very same evaluation had serviceBus FAIL on a
+    token exchange — two checks in one report disagreeing about whether the bus
+    works, with the optimistic one shown to the operator.
+    """
+    if service_bus is not None:
+        routable = service_bus.ok
+        reason = service_bus.detail.splitlines()[0][:120]
+    else:
+        routable = bool(config.service_bus_namespace) and publisher.sdk_available()
+        reason = "event routing not configured"
+
     monitoring = Check(
         MONITORING,
-        Verdict.PASS if monitoring_ok else Verdict.PENDING,
+        Verdict.PASS if routable else Verdict.PENDING,
         (
             "metrics exposed and events routable to Sentinel"
-            if monitoring_ok
-            else "metrics exposed but event routing to Sentinel is unavailable"
+            if routable
+            else f"metrics exposed, but events cannot reach Sentinel: {reason}"
         ),
     )
     audit_ok = store.configured()

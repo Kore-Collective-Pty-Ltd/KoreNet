@@ -93,13 +93,15 @@ namespace Fabric.Data.Data.Models
         /// Row-level processing lease held by the orchestrator instance that claimed this transfer.
         /// Null = unclaimed; set to UtcNow + LeaseTimeout on claim; cleared on success/failure.
         /// </summary>
+        [ConcurrencyCheck]
         public DateTime? ProcessingLeaseUntil { get; set; }
 
         /// <summary>
         /// Orchestrator movement status, separate from the top-level Status for finer state tracking.
-        /// Values: PENDING | PROCESSING | DISPATCHED | DLQ
+        /// Values: PENDING | PROCESSING | SUBMITTING | UNKNOWN | DISPATCHED | DLQ
         /// </summary>
         [StringLength(20)]
+        [ConcurrencyCheck]
         public string? MovementStatus { get; set; }
     }
 }

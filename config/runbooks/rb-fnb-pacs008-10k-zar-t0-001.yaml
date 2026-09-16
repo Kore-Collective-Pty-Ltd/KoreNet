@@ -45,7 +45,7 @@ payment:
 channel:
   baseUrlResolver: KoreNet.API/Services/FnbApiCredentialResolver.cs::ResolveBaseUrl
   useSovereignStack: false          # true routes to the dead fnb.edge.korenet.cloud
-  resolvedBaseUrl: https://api.fnb.co.za
+  resolvedBaseUrl: https://api.p.fnb.co.za/apigateway   # per FNB's issued KORE_COLLECTIVE.yaml
   initiatePathEnv: FnbApi__Iso20022InitiatePath
   statusPathEnv: FnbApi__Iso20022StatusPath
   oauthScopeEnv: FnbApi__Iso20022Scope
@@ -62,7 +62,7 @@ preflight:
     note: EnsureOAuthConfigured throws when client id/secret absent — fail closed.
   - name: entitlement_probe
     note: >-
-      FNB credentials have not been exercised against api.fnb.co.za for a
+      FNB credentials have not been exercised against api.p.fnb.co.za for a
       value-bearing message. Confirm ISO 20022 scope entitlement first.
   - name: uetr_mint
     format: RFC4122-v4

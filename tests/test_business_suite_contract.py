@@ -53,7 +53,7 @@ def suite_routes() -> set[str]:
     app = FastAPI()
     count = register_business_suite(app)
     assert count == 12, f"expected 12 business-suite routers, registered {count}"
-    return {r.path for r in app.routes}
+    return set(app.openapi()["paths"])
 
 
 @pytest.mark.parametrize("module", sorted(k for k in SUITE_CONTRACT if k != "pmo"))

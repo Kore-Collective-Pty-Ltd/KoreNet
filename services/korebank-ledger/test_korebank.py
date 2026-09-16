@@ -12,12 +12,67 @@ import sys
 from decimal import Decimal
 
 import pytest
+from unittest.mock import MagicMock
 
 sys.path.insert(0, os.path.dirname(__file__))
 
 import iso20022  # noqa: E402
 from domain import JournalLeg, Ledger, LedgerError, PaymentOrder, PaymentState  # noqa: E402
 from money import Money, MoneyError  # noqa: E402
+from store import EventStore, ConcurrencyError, decode_event
+
+
+def test_production_store_requires_database(monkeypatch):
+    monkeypatch.delenv("KORENET_PG_CONNECTION_STRING", raising=False)
+    with pytest.raises(RuntimeError, match="PostgreSQL configuration is required"):
+        EventStore()
+
+
+def test_persisted_event_round_trip():
+    ledger = Ledger.create(aggregate_id="roundtrip")
+    event = ledger.open_account(account_id="cash", account_type="asset", currency="USD",
+                                holder_kore_id="verified-owner", correlation_id="correlation")
+    restored = decode_event(event.envelope())
+    assert restored == event
+    assert Ledger.rehydrate("roundtrip", [restored]).snapshot() == ledger.snapshot()
+
+
+def test_postgres_restart_loads_persisted_stream(monkeypatch):
+    import psycopg
+    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "postgresql://test-only")
+    connection = MagicMock()
+    connection.__enter__.return_value = connection
+    monkeypatch.setattr(psycopg, "connect", lambda *_: connection)
+    ledger = Ledger.create(aggregate_id="restart")
+    event = ledger.open_account(account_id="cash", account_type="asset", holder_kore_id="test-owner",
+                                currency="USD", correlation_id="correlation")
+    connection.execute.return_value.fetchall.return_value = [(1, event.envelope())]
+    restored = EventStore().load("restart")
+    assert restored == [event]
+    assert any("ORDER BY version" in call.args[0] for call in connection.execute.call_args_list)
+
+
+@pytest.mark.parametrize("failure", ["stale", "commit"])
+def test_postgres_failures_never_publish_memory_success(monkeypatch, failure):
+    import psycopg
+    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "postgresql://test-only")
+    connection = MagicMock()
+    connection.__enter__.return_value = connection
+    monkeypatch.setattr(psycopg, "connect", lambda *_: connection)
+    store = EventStore()
+    connection.execute.reset_mock()
+    connection.execute.return_value.fetchone.side_effect = [(1 if failure == "stale" else 0,), None]
+    if failure == "commit":
+        connection.commit.side_effect = RuntimeError("lost commit response")
+    event = Ledger.create(aggregate_id="failure").open_account(account_id="cash", account_type="asset",
+        holder_kore_id="test-owner", currency="USD", correlation_id="correlation")
+    with pytest.raises(ConcurrencyError if failure == "stale" else RuntimeError):
+        store.append("failure", 0, [event])
+    assert store._streams == {}
+    statements = [call.args[0] for call in connection.execute.call_args_list]
+    assert "pg_advisory_xact_lock" in statements[0]
+    if failure == "stale":
+        assert not any(statement.startswith("INSERT") for statement in statements)
 
 
 # --------------------------------------------------------------------------- money

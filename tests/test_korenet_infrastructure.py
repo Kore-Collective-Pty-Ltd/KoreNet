@@ -4440,7 +4440,7 @@ class TestAPIOnboardingEndpoints:
         from korenet_infrastructure.api.app import create_app
 
         app = create_app(enable_rail_dispatcher=False)
-        routes = [r.path for r in app.routes]
+        routes = list(app.openapi()["paths"])
         assert "/api/v1/onboarding" in routes
         assert "/api/v1/onboarding/{bic}" in routes
         assert "/api/v1/onboarding/sa-banks" in routes
@@ -4450,7 +4450,7 @@ class TestAPIOnboardingEndpoints:
         from korenet_infrastructure.api.app import create_app
 
         app = create_app(enable_rail_dispatcher=False)
-        routes = [r.path for r in app.routes]
+        routes = list(app.openapi()["paths"])
         assert "/api/v1/topology/corridors" in routes
         assert "/api/v1/topology/sadc" in routes
         assert "/api/v1/topology/international" in routes
@@ -4460,7 +4460,7 @@ class TestAPIOnboardingEndpoints:
         from korenet_infrastructure.api.app import create_app
 
         app = create_app(enable_rail_dispatcher=False)
-        routes = [r.path for r in app.routes]
+        routes = list(app.openapi()["paths"])
         assert "/api/v1/swift/trackers" in routes
         assert "/api/v1/swift/trackers/{uetr}" in routes
         assert "/api/v1/swift/health" in routes
@@ -4470,7 +4470,7 @@ class TestAPIOnboardingEndpoints:
         from korenet_infrastructure.api.app import create_app
 
         app = create_app(enable_rail_dispatcher=False)
-        routes = [r.path for r in app.routes]
+        routes = list(app.openapi()["paths"])
         assert "/api/v1/database/statistics" in routes
 
 
@@ -4540,7 +4540,7 @@ class TestAPIDashboardWiring:
         from korenet_infrastructure.api.app import create_app
 
         app = create_app(enable_rail_dispatcher=False)
-        routes = [r.path for r in app.routes]
+        routes = list(app.openapi()["paths"])
         assert "/dashboard/data" in routes
 
 
@@ -176295,7 +176295,7 @@ class TestAutonomousOrchestrator:
         from korenet_infrastructure.api.app import create_app
 
         test_app = create_app(enable_rail_dispatcher=False)
-        routes = [r.path for r in test_app.routes]
+        routes = list(test_app.openapi()["paths"])
         assert "/api/v1/autonomous/execute" in routes
         assert "/api/v1/autonomous/executions" in routes
         assert "/api/v1/autonomous/status" in routes

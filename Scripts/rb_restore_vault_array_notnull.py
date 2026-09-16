@@ -21,6 +21,9 @@ from datetime import datetime, timezone
 
 import psycopg2
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
+
 MIGRATION_ID = "20260914000001_RestoreVaultArrayNotNull"
 PRODUCT_VERSION = "10.0.3"
 
@@ -98,6 +101,7 @@ def main() -> int:
                 }
                 conn.rollback()
             else:
+                require_autonomy(cur, "restore_vault_array_notnull")
                 for col in COLUMNS:
                     cur.execute(
                         f'UPDATE "Vaults" SET "{col}" = ARRAY[]::text[] WHERE "{col}" IS NULL'

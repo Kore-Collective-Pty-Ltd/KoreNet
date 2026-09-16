@@ -4,9 +4,12 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.util
+import io
 import json
 import os
-import subprocess
+import urllib.error
+import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -44,6 +47,7 @@ def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None
                 "timestampUtc": datetime.now(timezone.utc).isoformat(),
                 "runbookId": RUNBOOK_ID,
                 "correlationId": correlation_id,
+                "causationId": correlation_id,
                 "status": status,
                 "reason": reason,
                 "movesMoney": False,
@@ -109,6 +113,97 @@ def validate_package(repo_root: Path, package: dict[str, str]) -> Path:
     return zip_path
 
 
+def _publisher_module():
+    path = Path(__file__).with_name("rb_bob_m365_hub_plugin_publish_001.py")
+    spec = importlib.util.spec_from_file_location("bob_catalog_transport", path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Catalog transport unavailable")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def publish_packages(validated: list[tuple[dict[str, str], Path]]) -> list[str]:
+    payloads = []
+    for package, zip_path in validated:
+        content = zip_path.read_bytes()
+        if hashlib.sha256(content).hexdigest() != package["sha256"]:
+            raise ValueError("Package changed after validation")
+        with ZipFile(io.BytesIO(content)) as archive:
+            manifest = json.loads(archive.read("manifest.json"))
+        if manifest.get("version") != EXPECTED_VERSION or manifest.get("id", "").lower() != package["externalId"]:
+            raise ValueError("Package identity changed after validation")
+        payloads.append((package, content))
+    transport = _publisher_module()
+    with transport.DefaultAzureCredential() as credential:
+        token = transport._get_graph_token(credential)
+    root = "https://graph.microsoft.com/v1.0"
+
+    def request(url, **kwargs):
+        return transport._request_json(url, token=token, **kwargs)[1]
+
+    def collection(url):
+        response = request(url)
+        if response.get("@odata.nextLink") or not isinstance(response.get("value"), list):
+            raise RuntimeError("Ambiguous or incomplete Graph collection")
+        return response["value"]
+
+    query = urllib.parse.urlencode({"$filter": f"displayName eq '{EXPECTED_TEAM_NAME}'", "$select": "id,displayName,resourceProvisioningOptions"})
+    teams = [item for item in collection(f"{root}/groups?{query}") if item.get("displayName") == EXPECTED_TEAM_NAME and "Team" in item.get("resourceProvisioningOptions", [])]
+    if len(teams) != 1 or not teams[0].get("id"):
+        raise RuntimeError("Expected exactly one target Team")
+    team_id = urllib.parse.quote(teams[0]["id"], safe="")
+    installed_url = f"{root}/teams/{team_id}/installedApps?$expand=teamsApp"
+    completed = []
+    for package, content in payloads:
+        query = urllib.parse.urlencode({"$filter": f"externalId eq '{package['externalId']}'", "$expand": "appDefinitions"})
+        catalog_url = f"{root}/appCatalogs/teamsApps?{query}"
+
+        def catalog_app():
+            apps = collection(catalog_url)
+            if len(apps) > 1 or (apps and (apps[0].get("externalId") != package["externalId"] or not apps[0].get("id"))):
+                raise RuntimeError("Ambiguous catalog identity")
+            return apps[0] if apps else None
+
+        def published(app):
+            return app is not None and any(item.get("version") == EXPECTED_VERSION and item.get("publishingState") == "published" for item in app.get("appDefinitions", []))
+
+        app = catalog_app()
+        if app:
+            expected_version = tuple(int(part) for part in EXPECTED_VERSION.split("."))
+            for definition in app.get("appDefinitions", []):
+                if tuple(int(part) for part in definition["version"].split(".")) > expected_version:
+                    raise RuntimeError("Refusing catalog version downgrade")
+        if not published(app):
+            endpoint = f"{root}/appCatalogs/teamsApps"
+            if app:
+                endpoint += "/" + urllib.parse.quote(app["id"], safe="") + "/appDefinitions"
+            try:
+                request(endpoint, method="POST", body=content, content_type="application/zip")
+            except urllib.error.HTTPError as exc:
+                if exc.code != 409:
+                    raise
+            app = catalog_app()
+            if not published(app):
+                raise RuntimeError("Catalog publication is not verified")
+        app_id = app["id"]
+
+        def installed():
+            return any(item.get("teamsApp", {}).get("id") == app_id for item in collection(installed_url))
+
+        if not installed():
+            body = json.dumps({"teamsApp@odata.bind": f"{root}/appCatalogs/teamsApps/{urllib.parse.quote(app_id, safe='')}"}).encode()
+            try:
+                request(f"{root}/teams/{team_id}/installedApps", method="POST", body=body, content_type="application/json")
+            except urllib.error.HTTPError as exc:
+                if exc.code != 409:
+                    raise
+            if not installed():
+                raise RuntimeError("Team installation is not verified")
+        completed.append(package["slug"])
+    return completed
+
+
 def main() -> int:
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
     if os.environ.get("KORENET_RUNBOOK_ID") != RUNBOOK_ID:
@@ -124,54 +219,16 @@ def main() -> int:
         return fail(correlation_id, parameter_error, 5)
 
     repo_root = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parents[1])).resolve()
-    publisher = repo_root / "Scripts" / "Publish-And-Install-Agent.ps1"
-    if not publisher.is_file():
-        return fail(correlation_id, f"Approved publisher missing: {publisher}", 6)
-    refresh_cache = Path(os.environ.get("TEMP", "")) / "fleet-deploy-refresh.dat"
-    if not refresh_cache.is_file():
-        return fail(correlation_id, "Delegated Graph refresh-token cache unavailable", 7)
-
     try:
         validated = [(package, validate_package(repo_root, package)) for package in EXPECTED_PACKAGES]
     except (ValueError, KeyError, json.JSONDecodeError) as exc:
         return fail(correlation_id, str(exc), 8)
 
-    completed: list[str] = []
-    for package, zip_path in validated:
-        proc = subprocess.run(
-            [
-                "pwsh",
-                "-NoProfile",
-                "-NonInteractive",
-                "-File",
-                str(publisher),
-                "-Slug",
-                package["slug"],
-                "-TeamName",
-                EXPECTED_TEAM_NAME,
-                "-PackagePath",
-                str(zip_path),
-                "-ExpectedSha256",
-                package["sha256"],
-            ],
-            cwd=repo_root,
-            text=True,
-            capture_output=True,
-            timeout=600,
-            check=False,
-        )
-        if proc.returncode != 0:
-            emit(
-                "FAILED",
-                correlation_id,
-                f"Catalog publish/install failed for {package['slug']}",
-                completed=completed,
-                exitCode=proc.returncode,
-                stdoutTail=proc.stdout[-4000:],
-                stderrTail=proc.stderr[-3000:],
-            )
-            return 9
-        completed.append(package["slug"])
+    try:
+        completed = publish_packages(validated)
+    except Exception as exc:
+        emit("FAILED", correlation_id, "Catalog publication or installation is not verified", exceptionType=type(exc).__name__)
+        return 9
 
     emit(
         "COMPLETED",

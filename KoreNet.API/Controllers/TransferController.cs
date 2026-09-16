@@ -1945,6 +1945,11 @@ namespace KoreNet.API.Controllers
                     message = "Transfer approval request initiated. Approvers have been notified."
                 });
             }
+            catch (KoreNet.API.Services.ApprovalRuleRequiredException ex)
+            {
+                _logger.LogWarning(ex, "Approval refused: no delegated-authority rule covers this payment.");
+                return UnprocessableEntity(new { success = false, error = "APPROVAL_RULE_REQUIRED" });
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Operation failed.");

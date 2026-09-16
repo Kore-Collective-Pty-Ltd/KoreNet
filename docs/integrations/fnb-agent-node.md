@@ -276,7 +276,70 @@ Resolution reads `public."Vaults"` only. The lowercase `public.vaults` twin is a
 stale abandoned mirror whose balances diverge from canonical by hundreds of
 millions.
 
-## 10. Activation — no source change required
+## 10. Database access — least privilege, enforced
+
+The node connects as `fnb_agent_node`, not as an admin. Provisioned by
+`Scripts/provision_fnb_agent_pg_role.py`; the connection string lives in
+`koreconfigsa/FNB-AGENT-PG-CONNECTION-STRING` and the password was generated,
+written straight to Key Vault, and never printed.
+
+| Object | Grant |
+|---|---|
+| `public."Vaults"`, `"VaultBalances"`, `"ShadowLedgerEntries"` | `SELECT` |
+| `railsync.bank_shadow_ledger` | `SELECT`, `INSERT` |
+| `railsync.bank_shadow_ledger` (4 projection columns only) | `UPDATE` |
+| `railsync.bank_ledger_sync`, `bank_reconciliation`, `bank_node_readiness` | `SELECT`, `INSERT` |
+| `railsync.bank_agent_node` | `SELECT`, `INSERT`, `UPDATE` |
+| `railsync.bank_vault_binding` | `SELECT` |
+
+No `DELETE`, no `TRUNCATE`, no DDL, and no access of any kind to the payment,
+settlement or treasury tables.
+
+The **column-level** `UPDATE` grant is the important part: the role can advance
+`ledger_state`, `reconciliation_state`, `processing_attempts` and
+`servicebus_message_id`, and cannot touch an amount, currency, identifier or
+hash — even if the append-only trigger were dropped. Defence in depth, not
+duplication of the trigger.
+
+The script proves the boundary rather than asserting it, and refuses to write
+the credential to Key Vault if any check disagrees:
+
+| Attempted | Result |
+|---|---|
+| `DELETE FROM bank_shadow_ledger` | denied |
+| `UPDATE bank_shadow_ledger SET amount` | denied |
+| `UPDATE bank_shadow_ledger SET uetr` | denied |
+| `INSERT INTO "Vaults"` | denied |
+| `UPDATE "VaultBalances"` | denied |
+| `INSERT INTO "ShadowLedgerEntries"` | denied |
+| `DELETE FROM bank_vault_binding` | denied |
+| `CREATE TABLE` | denied |
+| `DROP TRIGGER bank_shadow_ledger_no_delete` | denied |
+| read vaults / read shadow ledger / advance projection column | allowed |
+
+It also asserts the role has no `SUPERUSER`, `CREATEDB`, `CREATEROLE` or
+`BYPASSRLS` attribute, so a future edit that escalates it fails the run instead
+of shipping an over-privileged credential.
+
+## 11. Probe depth — why the kubelet probe is shallow
+
+`/health/ready` (kubelet) is **shallow**: configuration only, no dependency I/O.
+`/readiness` is **deep**: it opens the Service Bus AMQP link and queries the
+database.
+
+This is not a style preference. When the datastore was first wired, the deep
+evaluation on every kubelet cycle pushed `/health/ready` past its 10s timeout —
+the deployment could not roll, because pod readiness had become a function of
+Service Bus and PostgreSQL latency. A slow dependency would have taken every
+replica out of service.
+
+Shallow results are labelled `READINESS_ONLY_SHALLOW` and say "not verified",
+and only a deep evaluation may populate the cached report `/metrics` reads —
+otherwise the frequent shallow probe would overwrite a deep result and report
+unverified dependencies as healthy. Shallow never papers over an *absent*
+dependency; it only skips verifying a *present* one.
+
+## 12. Activation — no source change required
 
 When FNB issues production credentials:
 
@@ -297,7 +360,7 @@ No rebuild, no code edit.
 The CI pipeline **fails** if a fresh deployment reports `PRODUCTION_READY`,
 because that would mean the activation gate was bypassed.
 
-## 11. Secrets
+## 13. Secrets
 
 Credential values exist only in Azure Key Vault, projected at runtime. The code
 carries references (object names) and non-reversible 12-char SHA-256 fingerprints
@@ -310,7 +373,7 @@ surface reported the rail as "configured".
 key, recursively. An event is broadcast, archived and often replayed; a secret
 that reaches the bus is a secret that has leaked.
 
-## 12. Failure behaviour
+## 14. Failure behaviour
 
 | Condition | Behaviour |
 |---|---|
@@ -321,7 +384,7 @@ that reaches the bus is a secret that has leaked.
 | Bank restates one identifier with different content | **409**, recorded as `REFERENCE_MISMATCH`, alerted CRITICAL. Never silently absorbed. |
 | Reconciliation mismatch | Reported as its own class. There is no branch that resolves a difference to `MATCHED`, and no tolerance band on amount or currency. |
 
-## 13. Outstanding production dependencies
+## 15. Outstanding production dependencies
 
 These are bank-side or infrastructure items. None is a code change.
 
@@ -331,10 +394,34 @@ These are bank-side or infrastructure items. None is a code change.
 | 2 | FNB production OAuth credentials (current Key Vault values are placeholders — id ≡ secret) | FNB | `CREDENTIAL_PENDING` |
 | 3 | Origin admission for `api.fnb.co.za` (connection closed even from ZA egress) | FNB | production reachability |
 | 4 | FNB inbound callback secret + registered callback URL | FNB | inbound channel stays closed |
-| 5 | Managed identity + federated credential for `serviceaccount:korenet:fnb-agent-node`, with **Azure Service Bus Data Sender** on `korenet-servicebus` | KoreNet infra | `serviceBus` check FAILs |
-| 6 | `FNB-AGENT-PG-CONNECTION-STRING` in `koreconfigsa` | KoreNet infra | ledger / shadow / sync / audit checks |
-| 7 | `api.fnb.co.za` server certificate expires **2026-10-12** | FNB | scheduled outage if unrenewed |
-| 8 | Refreshed FNB QA plan (existing plan expired 2026-09-11) | FNB | `fnb-qa-harness` readiness |
+| 5 | `api.fnb.co.za` server certificate expires **2026-10-12** | FNB | scheduled outage if unrenewed |
+| 6 | Refreshed FNB QA plan (existing plan expired 2026-09-11) | FNB | `fnb-qa-harness` readiness |
+
+**Every remaining item is bank-side.** All KoreNet-side checks pass.
+
+### Closed
+
+- **Workload identity** — `id-fnb-agent-node`
+  (`91c76eab-f657-4478-9848-6113d56e56c4`) federated to
+  `system:serviceaccount:korenet:fnb-agent-node`. Holds **Data Sender** at
+  namespace scope and **Data Receiver** on the `fnb-ledger-sync` subscription
+  only — the worker can read its own queue and nothing else.
+  `serviceBus` and `monitoring` PASS; the sync worker is consuming.
+
+  The ServiceAccount binding lives in `k8s.yaml`, **not** a separate overlay. A
+  second file defining the same ServiceAccount without the annotation strips it
+  depending on apply order, which is how this binding was lost once already:
+  `kubectl apply -f overlay.yaml -f k8s.yaml` silently reverted it and produced
+  `ValueError: Workload identity was selected but no client ID was provided`.
+
+- **PostgreSQL access** — `fnb_agent_node` role provisioned with the
+  least-privilege grant in §10; connection string in
+  `koreconfigsa/FNB-AGENT-PG-CONNECTION-STRING` and projected to the cluster.
+  `vault`, `primaryLedger`, `shadowLedger`, `ledgerSync`, `reconciliation` and
+  `audit` all PASS, and readiness snapshots persist to
+  `railsync.bank_node_readiness`.
+- **Vault binding** — `FNB-ZAR-VAULT-TREASURY-627921` resolves in the canonical
+  store (§9).
 
 **The public egress IP to give FNB for allowlisting is the SA cluster's outbound
 SNAT address.** Do not send the self-minted AP-number document — it claims an

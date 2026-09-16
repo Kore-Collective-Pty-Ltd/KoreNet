@@ -39,6 +39,7 @@
     <Compile Include="..\KoreNet.API\Tests\AbnAmroAccountInformationTests.cs" Link="Tests\AbnAmroAccountInformationTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\AbnAmroAccountInformationCredentialTests.cs" Link="Tests\AbnAmroAccountInformationCredentialTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\BankSovereignStackRoutingTests.cs" Link="Tests\BankSovereignStackRoutingTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\BankSubmissionResponseTests.cs" Link="Tests\BankSubmissionResponseTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\MovementOrchestratorTests.cs" Link="Tests\MovementOrchestratorTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\TreasuryReservationServiceTests.cs" Link="Tests\TreasuryReservationServiceTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\GfoForcedSettlementControllerTests.cs" Link="Tests\GfoForcedSettlementControllerTests.cs" />
