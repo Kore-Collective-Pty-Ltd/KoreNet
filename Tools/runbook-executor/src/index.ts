@@ -513,6 +513,7 @@ const INOTRAH_TRUSTED_BENEFICIARY_ONBOARD_RUNBOOK_ID =
   'RB-INOTRAH-TRUSTED-BENEFICIARY-ONBOARD-001';
 const FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID = 'RB-FORCE-SETTLEMENT-M365-DEPLOY-001';
 const PORTAL_AAD_CALLBACKS_RUNBOOK_ID = 'RB-PORTAL-AAD-CALLBACKS-001';
+const CRYPTO_BROWSER_ROLLOUT_RUNBOOK_ID = 'RB-CRYPTO-BROWSER-ROLLOUT-001';
 const KORETRADEX_OPERATIONAL_ROLLOUT_RUNBOOK_ID = 'RB-KORETRADEX-OPERATIONAL-ROLLOUT-001';
 const APPROVALS_PORTAL_AUTH_REPAIR_RUNBOOK_ID =
   'RB-APPROVALS-PORTAL-AUTH-REPAIR-001';
@@ -3048,6 +3049,25 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Additive-only, exact allow-list for KCM1, Unify, Approvals, both Control Center callbacks, and Trading; preserves the full existing Entra web configuration and restores it on verification failure.',
+  },
+  {
+    runbookId: CRYPTO_BROWSER_ROLLOUT_RUNBOOK_ID,
+    title: 'Three-Host Crypto Browser Authentication Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CRYPTO_BROWSER_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['image', 'rollbackImage', 'expectedSnapshotSha256', 'rollbackOnFailure', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    approvalEnvelopeRequired: true,
+    pnrPreflightRequired: true,
+    movesMoney: false,
+    setsCustomerVisible: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml',
+    note: 'DRY-RUN by default. Exact DEX digest and three default-namespace host roots only. Rejects competing ingress owners, stale snapshots and absent Entra callbacks; requires a ready-container rollback digest and durable recovery journal. Verifies public login bootstrap, not a real user session.',
   },
   {
     runbookId: KORETRADEX_OPERATIONAL_ROLLOUT_RUNBOOK_ID,
@@ -8706,6 +8726,32 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${PORTAL_AAD_CALLBACKS_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review Graph update and rollback evidence.`
+        );
+      }
+    } else if (runbookId === CRYPTO_BROWSER_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_crypto_browser_rollout_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(CRYPTO_BROWSER_ROLLOUT_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${CRYPTO_BROWSER_ROLLOUT_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review crypto ingress and durable rollback evidence.`
         );
       }
     } else if (runbookId === KORETRADEX_OPERATIONAL_ROLLOUT_RUNBOOK_ID) {

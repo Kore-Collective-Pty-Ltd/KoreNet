@@ -249,7 +249,7 @@ jobs:
             dockerfile: services/aile-dashboard/Dockerfile
             image: aile-dashboard
           - service: dex-dashboard
-            context: services/dex-dashboard
+            context: .
             dockerfile: services/dex-dashboard/Dockerfile
             image: dex-dashboard
           - service: irr-dashboard
