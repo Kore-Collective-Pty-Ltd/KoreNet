@@ -52,14 +52,15 @@ jobs:
           python-version: '3.12'
 
       - name: Install dependencies
+        shell: bash
         run: |
+          set -euo pipefail
           python -m pip install --upgrade pip
-          pip install -r requirements.txt || true
-          pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL || true
+          python -m pip install -r requirements.txt
+          python -m pip install pyOpenSSL
 
       - name: Run tests
-        continue-on-error: true
-        run: pytest -q
+        run: python -m pytest -q
 
   # ── Build & Push Container ──────────────────────────────────────
   build:

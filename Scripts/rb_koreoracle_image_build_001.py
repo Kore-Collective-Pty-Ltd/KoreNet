@@ -7,7 +7,9 @@ import re
 from datetime import datetime
 from typing import Any
 
-import rb_globalpipelines_image_build_001 as build
+from rb_globalpipelines_image_build_001 import create_build_engine
+
+build = create_build_engine()
 
 RUNBOOK_ID = "RB-KOREORACLE-IMAGE-BUILD-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"

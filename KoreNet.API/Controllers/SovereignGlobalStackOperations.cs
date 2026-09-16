@@ -53,7 +53,16 @@ public partial class SovereignGlobalStackController
             RemittanceInformation = $"SOVEREIGN:{request.CorrelationId}"
         };
 
-        var approval = await _approvalService.InitiatePaymentApprovalAsync(payment, "sovereign_global_stack");
+        ApprovalRequest approval;
+        try
+        {
+            approval = await _approvalService.InitiatePaymentApprovalAsync(payment, "sovereign_global_stack");
+        }
+        catch (KoreNet.API.Services.ApprovalRuleRequiredException)
+        {
+            return UnprocessableEntity(new { success = false, error = "APPROVAL_RULE_REQUIRED" });
+        }
+
         if (approval.RequiredApprovalCount > 0 && approval.Status != ApprovalStatus.Approved)
         {
             var voters = approval.RequiredApprovers.Length > 0
