@@ -32,7 +32,8 @@ public sealed class KrptValidationController(
     [HttpPost("catalog")]
     public Task<ActionResult<KrptDispatchResult>> Catalog([FromBody] KrptCanonicalCatalogInput input, CancellationToken ct) =>
         Dispatch(KrptSchemaValidationHandler.Id, "SYSTEM", "canonical-catalog", null, [], [],
-            _ => new KrptSchemaValidationHandler(input, audit, loggerFactory.CreateLogger<KrptSchemaValidationHandler>()), ct);
+            envelope => new KrptSchemaValidationHandler(input, audit.BindSchemaEnvelope(envelope),
+                loggerFactory.CreateLogger<KrptSchemaValidationHandler>()), ct);
 
     [HttpPost("config-drift")]
     public Task<ActionResult<KrptDispatchResult>> ConfigDrift([FromBody] KrptConfigDriftEvidence input, CancellationToken ct) =>
@@ -47,11 +48,83 @@ public sealed class KrptValidationController(
     public Task<ActionResult<KrptDispatchResult>> RsaSignature([FromBody] KrptCryptoVerificationEvidence input, CancellationToken ct) =>
         Dispatch(KrptCryptoVerifyHandler.Id, "CRYPTO", input?.EntityId, input?.OrganizationId,
             [input?.EvidenceReference ?? ""], [],
-            envelope => new KrptCryptoVerifyHandler(input! with
+            envelope => new SignatureFailureProducer(this, envelope, input! with
             {
                 TriggerId = envelope.TriggerId, KrptId = envelope.KrptId,
                 CorrelationId = envelope.CorrelationId, CausationId = envelope.CausationId,
-            }, audit, loggerFactory.CreateLogger<KrptCryptoVerifyHandler>()), ct);
+            }, audit.BindCryptoEnvelope(envelope), loggerFactory.CreateLogger<KrptCryptoVerifyHandler>()), ct);
+
+    private sealed class SignatureFailureProducer(
+        KrptValidationController owner, KrptEnvelope producer, KrptCryptoVerificationEvidence evidence,
+        IKrptCryptoVerifyAuditSink sink, ILogger<KrptCryptoVerifyHandler> logger)
+        : IKrptTriggerHandler, IKrptCryptoVerifyAuditSink
+    {
+        private KrptCryptoVerifyAudit? _terminal;
+        public string TriggerId => KrptCryptoVerifyHandler.Id;
+
+        public async Task PublishAsync(KrptCryptoVerifyAudit record, CancellationToken ct)
+        {
+            await sink.PublishAsync(record, ct);
+            ct.ThrowIfCancellationRequested();
+            _terminal = record;
+        }
+
+        public async Task<KrptDispatchResult> HandleAsync(KrptEnvelope envelope, CancellationToken ct = default)
+        {
+            var result = await new KrptCryptoVerifyHandler(evidence, this, logger).HandleAsync(envelope, ct);
+            ct.ThrowIfCancellationRequested();
+            if (_terminal is not { EventType: "krpt.crypto.verify.failed", Status: "INVALID_SIGNATURE" } terminal)
+                return result;
+            var classified = await owner.DispatchSignatureFailure(producer, terminal, ct);
+            return classified.Executed ? result : classified;
+        }
+    }
+
+    private async Task<KrptDispatchResult> DispatchSignatureFailure(
+        KrptEnvelope producer, KrptCryptoVerifyAudit terminal, CancellationToken ct)
+    {
+        const string triggerId = KrptCryptoSignatureFailureHandler.Id;
+        if (!registry.TryGet(triggerId, out var spec) || spec.IsGated || spec.Domain != "CRYPTO" ||
+            spec.Boundary != KrptBoundary.InternalTruth || spec.Authorization != KrptAuthorization.Service ||
+            !ValidFixedContract(spec, KrptExecutionMode.Validate))
+        {
+            await audit.PublishAsync("krpt.validation.refused", producer.CorrelationId, producer.KrptId,
+                triggerId, "CATALOG_CONTRACT_CHANGED", ct);
+            return KrptDispatchResult.Refuse(triggerId, producer.CorrelationId,
+                KrptRefusalReason.NotAuthorized, "Canonical signature failure contract changed.");
+        }
+        var target = producer with
+        {
+            TriggerId = spec.Id, Domain = spec.Domain, Kind = spec.Kind, Risk = spec.Risk,
+            Authorization = spec.Authorization, Boundary = spec.Boundary,
+            AuditClassification = spec.AuditClassification, DataClassification = spec.DataClassification,
+            KrptId = Guid.NewGuid().ToString(), IdempotencyKey = Guid.NewGuid().ToString(),
+            CausationId = producer.KrptId, SourceEventId = producer.KrptId,
+            CreatedAt = terminal.TimestampUtc, ExecutionMode = KrptExecutionMode.Validate,
+        };
+        var handler = new KrptCryptoSignatureFailureHandler(producer, terminal, audit.BindCryptoEnvelope(target),
+            loggerFactory.CreateLogger<KrptCryptoSignatureFailureHandler>());
+        try
+        {
+            return await new KrptDispatcher(registry, [handler]).DispatchAsync(target, ct: ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            try
+            {
+                await audit.BindCryptoEnvelope(target).PublishAsync(new KrptCryptoVerifyAudit(
+                    "krpt.crypto.signature_failure.failed", target.CorrelationId, target.CausationId,
+                    DateTimeOffset.UtcNow, target.TriggerId, target.KrptId, "CANCELLED", "High"), deadline.Token)
+                    .WaitAsync(deadline.Token);
+            }
+            catch (Exception)
+            {
+                throw new OperationCanceledException("Signature failure classification cancelled; cancellation audit delivery failed.", ct);
+            }
+            throw new OperationCanceledException("Signature failure classification cancelled; delivery may be ambiguous.", ct);
+        }
+    }
 
     [HttpPost("slo-breach")]
     public Task<ActionResult<KrptDispatchResult>> SloBreach([FromBody] KrptSloBreachEvidence input, CancellationToken ct) =>
@@ -170,6 +243,13 @@ public sealed class KrptValidationController(
 
     private bool ValidFixedContract(KrptTriggerSpec spec, KrptExecutionMode mode) => spec.Id switch
     {
+        KrptCryptoVerifyHandler.Id or KrptCryptoSignatureFailureHandler.Id => registry.SchemaVersion == "1.0.0" &&
+            spec.Kind == (spec.Id == KrptCryptoVerifyHandler.Id ? KrptKind.Event : KrptKind.Alert) &&
+            spec.Risk == KrptRisk.Critical && spec.AuditClassification == "SECURITY" &&
+            spec.DataClassification == "RESTRICTED" &&
+            spec.RunbookId is null && spec.ApprovalPolicyKey is null && spec.RbacRoles.Count == 0 &&
+            spec.Mode == (spec.Id == KrptCryptoVerifyHandler.Id ? KrptExecutionMode.Validate : KrptExecutionMode.Observe) &&
+            mode == KrptExecutionMode.Validate,
         KrptMetricHandler.Id => registry.SchemaVersion == "1.0.0" &&
             spec.Kind == KrptKind.Event && spec.Risk == KrptRisk.Low &&
             spec.AuditClassification == "OPERATIONAL" && spec.DataClassification == "INTERNAL" &&
@@ -190,6 +270,11 @@ public sealed class KrptValidationController(
             spec.Kind == KrptKind.Reconciliation && spec.Risk == KrptRisk.High &&
             spec.AuditClassification == "OPERATIONAL" && spec.DataClassification == "RESTRICTED" &&
             spec.Mode == KrptExecutionMode.Reconcile && mode == KrptExecutionMode.Reconcile,
+        KrptSchemaValidationHandler.Id => registry.SchemaVersion == "1.0.0" &&
+            spec.Kind == KrptKind.Policy && spec.Risk == KrptRisk.Low &&
+            spec.AuditClassification == "OPERATIONAL" && spec.DataClassification == "INTERNAL" &&
+            spec.RunbookId is null && spec.ApprovalPolicyKey is null && spec.RbacRoles.Count == 0 &&
+            spec.Mode == KrptExecutionMode.Observe && mode == KrptExecutionMode.Validate,
         _ => mode == KrptExecutionMode.Validate,
     };
 }

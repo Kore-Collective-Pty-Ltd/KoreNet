@@ -85,7 +85,18 @@ spec:
           objectName: AGENT-AUTH-KEY
           objectType: secret
           objectAlias: AGENT_AUTH_KEY
+        - |
+          objectName: approvals-record-integrity-key
+          objectType: secret
+          objectAlias: APPROVALS_RECORD_INTEGRITY_KEY
   secretObjects:
+    # Approval records are MAC-protected at rest. Without this key every approval
+    # write throws and every read fails closed, which disables approvals entirely.
+    - secretName: approvals-record-integrity
+      type: Opaque
+      data:
+        - objectName: APPROVALS_RECORD_INTEGRITY_KEY
+          key: Approvals__RecordIntegrityKey
     - secretName: jwt-secret-key
       type: Opaque
       data:

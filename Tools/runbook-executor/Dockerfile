@@ -22,10 +22,21 @@ RUN dotnet publish -c Release -r linux-x64 --self-contained true --no-restore -o
 # layers, so new files are added to whichever stage below has headroom).
 FROM scratch AS runtime-payload
 WORKDIR /payload
+COPY Scripts/rb_pipeline_rollout_001.py Scripts/rb_bob_mcp_agent_catalog_deploy_001.py ./Scripts/
+COPY config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml ./config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
+COPY services/korepipeline/k8s.yaml services/korepipeline/ingress.yaml ./services/korepipeline/
+COPY MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v114.0.0.zip MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v114.0.0.zip MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v114.0.0.zip ./MSTeamsNotification.Module/TeamsAgentManifests/production_zips/
 COPY Tools/runbook-executor/runtime/executor-persistence.sql ./runtime/executor-persistence.sql
+COPY Tools/runbook-executor/ledger-freeze.sql ./ledger-freeze.sql
+COPY config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml ./config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml
 COPY Tools/runbook-executor/public/thorium/ ./public/thorium/
 COPY config/runbooks/rb-fnb-bw-maiden-zar1-eft-trial-001.yaml ./config/runbooks/rb-fnb-bw-maiden-zar1-eft-trial-001.yaml
 COPY config/runbooks/RB-FNB-THORIUM-EFT-001.yaml ./config/runbooks/RB-FNB-THORIUM-EFT-001.yaml
+COPY config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml ./config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml
+COPY config/runbooks/RB-FNB-R1-ACTIVATION-001.yaml ./config/runbooks/RB-FNB-R1-ACTIVATION-001.yaml
+COPY config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml ./config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml
+COPY Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql ./Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql
+COPY deploy/k8s/mcp-runbook-executor/fnb-r1-qa-secretproviderclass.yaml ./deploy/k8s/mcp-runbook-executor/fnb-r1-qa-secretproviderclass.yaml
 COPY KoreOracle.Module/k8s.yaml ./KoreOracle.Module/k8s.yaml
 COPY deploy/k8s/mcp-koreoracle/configmap.yaml ./deploy/k8s/mcp-koreoracle/configmap.yaml
 COPY deploy/k8s/mcp-koreoracle/deployment.yaml ./deploy/k8s/mcp-koreoracle/deployment.yaml
@@ -39,6 +50,7 @@ COPY config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml ./config/runbooks/RB-TY
 COPY Scripts/rb_bank_vault_create_001.py ./Scripts/rb_bank_vault_create_001.py
 COPY config/runbooks/RB-BANK-VAULT-CREATE-001.yaml ./config/runbooks/RB-BANK-VAULT-CREATE-001.yaml
 COPY config/runbooks/RB-KOREOPS-READONLY-ROLLOUT-001.yaml ./config/runbooks/RB-KOREOPS-READONLY-ROLLOUT-001.yaml
+COPY config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml ./config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml
 COPY config/runbooks/RB-KOREOPS-CREDENTIAL-PROVISION-001.yaml ./config/runbooks/RB-KOREOPS-CREDENTIAL-PROVISION-001.yaml
 # Whole directory in one layer: RB-BANK-VAULT-CREATE-001 refuses to create a vault
 # that no declaration here names, so the declarations must ship with the executor.
@@ -106,6 +118,10 @@ COPY config/releases/treasury-regional-pod-template.v1.json ./config/releases/tr
 FROM scratch AS runtime-payload-2
 WORKDIR /payload
 COPY Scripts/rb_vault_ownership_backfill_001.py Scripts/rb_vault_canonical_import_001.py Scripts/rb_admin_controlcentre_deploy_001.py Scripts/rb_kcm_host_swap_001.py Scripts/rb_crm_benjii_search_rollout_001.py Scripts/rb_korepulse_image_build_001.py Scripts/rb_korepulse_rbac_apply_001.py Scripts/rb_korepulse_rollout_001.py ./Scripts/
+COPY Scripts/rb_fnb_r1_binding_rbac_apply_001.py ./Scripts/rb_fnb_r1_binding_rbac_apply_001.py
+COPY Scripts/pnr_preflight_check.py ./Scripts/pnr_preflight_check.py
+COPY config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml ./config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml
+COPY deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml ./deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml
 COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml ./config/runbooks/
 COPY deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml ./deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml
 COPY Infrastructure/helm/korenet-umbrella/charts/korepulse ./Infrastructure/helm/korenet-umbrella/charts/korepulse
@@ -117,6 +133,8 @@ COPY Scripts/rb_korebank_payroll_ingress_consolidate_001.py ./Scripts/rb_koreban
 COPY config/runbooks/RB-KOREBANK-PAYROLL-INGRESS-CONSOLIDATE-001.yaml ./config/runbooks/RB-KOREBANK-PAYROLL-INGRESS-CONSOLIDATE-001.yaml
 COPY Scripts/rb_korebank_payroll_release_rollout_001.py ./Scripts/rb_korebank_payroll_release_rollout_001.py
 COPY Scripts/rb_split_brain_converge_001.py ./Scripts/rb_split_brain_converge_001.py
+COPY Scripts/rb_korebridge_image_readiness_001.py ./Scripts/rb_korebridge_image_readiness_001.py
+COPY config/runbooks/RB-KOREBRIDGE-IMAGE-READINESS-001.yaml ./config/runbooks/RB-KOREBRIDGE-IMAGE-READINESS-001.yaml
 COPY config/runbooks/rb-krn-split-brain-converge-001.yaml ./config/runbooks/rb-krn-split-brain-converge-001.yaml
 COPY config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml ./config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml
 COPY config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml ./config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml
@@ -209,6 +227,8 @@ COPY Scripts/rb_globalpipelines_rollout_001.py Scripts/rb_korevaults_rollout_001
 COPY Scripts/rb_tier_one_trading_image_build_001.py ./Scripts/rb_tier_one_trading_image_build_001.py
 COPY Scripts/rb_tier_one_trading_rollout_001.py ./Scripts/rb_tier_one_trading_rollout_001.py
 COPY Scripts/rb_portal_aad_callbacks_001.py ./Scripts/rb_portal_aad_callbacks_001.py
+COPY Scripts/rb_crypto_browser_rollout_001.py ./Scripts/rb_crypto_browser_rollout_001.py
+COPY config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml ./config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml
 COPY Scripts/rb_koretradex_operational_rollout_001.py ./Scripts/rb_koretradex_operational_rollout_001.py
 COPY Scripts/rb_korenet_cloud_m365_signin_001.py ./Scripts/rb_korenet_cloud_m365_signin_001.py
 COPY Scripts/rb_approvals_portal_auth_repair_001.py ./Scripts/rb_approvals_portal_auth_repair_001.py

@@ -6,6 +6,7 @@ import path from 'node:path';
 import { executeFnbR1Eft, FNB_R1_EFT_RUNBOOK_ID, prepareFnbR1Eft, prepareFnbR1Parameters, prepareFnbR1BindingFromSpec } from './fnbR1EftRunbook';
 import type { ExecutorPersistence } from './executorPersistence';
 import { parse } from 'yaml';
+import { executePersistedFnbR1 } from './fnbR1PersistedExecution';
 
 const now = new Date('2026-09-13T12:00:00Z');
 const binding = {
@@ -30,6 +31,52 @@ const parameters = {
   creationDateTime: now.toISOString(),
   executionIntentObject: { runbookId: FNB_R1_EFT_RUNBOOK_ID, requestedAction: 'FNB_R1_EFT_TRIAL' },
 };
+
+describe('R1-only durable dispatch adapter', () => {
+  const setup = () => {
+    const persistence = { assertReady: jest.fn().mockResolvedValue(undefined),
+      claim: jest.fn().mockResolvedValue(true), finish: jest.fn().mockResolvedValue(undefined),
+      claimOperation: jest.fn(), putArtifact: jest.fn() };
+    const execute = jest.fn().mockResolvedValue({
+      status: 'COMPLETED', runbookId: FNB_R1_EFT_RUNBOOK_ID, correlationId: parameters.causationId,
+      executedAt: now.toISOString(), executionStatus: 'VALIDATED_NOT_SUBMITTED', submissionAttempted: false,
+      movementExecuted: false, beneficiaryCreditConfirmed: false, environment: 'QA', payloadSha256: 'a'.repeat(64),
+    });
+    const options = { parameters, correlationId: parameters.causationId, authorityId: 'test-authority',
+      acceptanceReceipt: { test: true }, persistence, env: { EXECUTOR_TENANT_ID: binding.tenantId } };
+    return { persistence, execute, options };
+  };
+  test('claims before invoking and persists non-submitting result', async () => {
+    const { persistence, execute, options } = setup();
+    const result = await executePersistedFnbR1(options, execute);
+    expect(persistence.claim.mock.invocationCallOrder[0]).toBeLessThan(execute.mock.invocationCallOrder[0]);
+    expect(persistence.finish).toHaveBeenCalledWith(binding.tenantId, options.correlationId, 'COMPLETED',
+      { result, approvalAcceptanceReceipt: options.acceptanceReceipt });
+  });
+  test.each(['tenant', 'storage', 'duplicate'])('does not dispatch after %s rejection', async failure => {
+    const { persistence, execute, options } = setup();
+    if (failure === 'tenant') options.env.EXECUTOR_TENANT_ID = '11111111-1111-4111-8111-111111111111';
+    if (failure === 'storage') persistence.assertReady.mockRejectedValue(new Error('unavailable'));
+    if (failure === 'duplicate') persistence.claim.mockResolvedValue(false);
+    await expect(executePersistedFnbR1(options, execute)).rejects.toThrow();
+    expect(execute).not.toHaveBeenCalled();
+    expect(persistence.finish).not.toHaveBeenCalled();
+  });
+  test('interrupted dispatch records UNKNOWN without retry', async () => {
+    const { persistence, execute, options } = setup();
+    execute.mockRejectedValue(new Error('upstream secret must not escape'));
+    await expect(executePersistedFnbR1(options, execute)).rejects.toThrow('R1 execution interrupted');
+    expect(persistence.finish).toHaveBeenCalledWith(binding.tenantId, options.correlationId, 'UNKNOWN',
+      { errorCode: 'R1_EXECUTION_INTERRUPTED', retryAllowed: false });
+    expect(execute).toHaveBeenCalledTimes(1);
+  });
+  test('unknown bank result stays UNKNOWN in storage', async () => {
+    const { persistence, execute, options } = setup();
+    execute.mockResolvedValue({ executionStatus: 'UNKNOWN' });
+    await executePersistedFnbR1(options, execute);
+    expect(persistence.finish.mock.calls[0][2]).toBe('UNKNOWN');
+  });
+});
 
 describe('protected binding preparation from reviewed records', () => {
   const specification = {

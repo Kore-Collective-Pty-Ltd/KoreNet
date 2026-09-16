@@ -80,11 +80,20 @@ GRANTS: List[str] = [
 def admin_conn_string(db: str = DATABASE) -> str:
     raw = subprocess.run(
         [
-            "kubectl", "--context", "akskoreneet", "-n", "korenet-copilot",
-            "get", "secret", "mcp-postgres-db",
-            "-o", "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
+            "kubectl",
+            "--context",
+            "akskoreneet",
+            "-n",
+            "korenet-copilot",
+            "get",
+            "secret",
+            "mcp-postgres-db",
+            "-o",
+            "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
         ],
-        capture_output=True, text=True, check=True,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.strip()
     conn = base64.b64decode(raw).decode()
     return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{db}\\2", conn, count=1)
@@ -133,75 +142,62 @@ def inspect(cur) -> Dict[str, object]:
         """,
         (ROLE,),
     )
-    out["columnPrivileges"] = [
-        f"{s}.{t}.{c}:{p}" for s, t, c, p in cur.fetchall()
-    ]
+    out["columnPrivileges"] = [f"{s}.{t}.{c}:{p}" for s, t, c, p in cur.fetchall()]
     return out
 
 
 def verify_denials(role_conn: str) -> Tuple[Dict[str, str], bool]:
-    """Prove the role CANNOT do the forbidden things. Rolled back regardless."""
+    """Inspect effective permissions without attempting financial or DDL writes."""
     results: Dict[str, str] = {}
     conn = psycopg2.connect(role_conn)
     conn.autocommit = False
     try:
         cur = conn.cursor()
-
+        cur.execute("SET TRANSACTION READ ONLY")
+        cur.execute("SELECT current_user, rolsuper FROM pg_roles WHERE rolname=current_user")
+        identity = cur.fetchone()
+        if not identity or identity[0] != ROLE or identity[1]:
+            raise RuntimeError("Unexpected or privileged verification identity")
         checks = [
-            ("deleteShadowLedger", "DELETE FROM railsync.bank_shadow_ledger WHERE false"),
-            (
-                "updateShadowAmount",
-                "UPDATE railsync.bank_shadow_ledger SET amount = 1 WHERE false",
-            ),
-            (
-                "updateShadowUetr",
-                "UPDATE railsync.bank_shadow_ledger SET uetr = 'x' WHERE false",
-            ),
-            ("insertVault", 'INSERT INTO public."Vaults" ("Id") VALUES (\'x\')'),
-            (
-                "updateVaultBalance",
-                'UPDATE public."VaultBalances" SET "AvailableBalance" = 1 WHERE false',
-            ),
-            (
-                "insertCanonicalLedger",
-                'INSERT INTO public."ShadowLedgerEntries" ("EntryId") VALUES (\'x\')',
-            ),
-            ("deleteVaultBinding", "DELETE FROM railsync.bank_vault_binding WHERE false"),
-            ("createTable", "CREATE TABLE railsync.should_not_exist (x int)"),
-            ("dropTrigger", "DROP TRIGGER bank_shadow_ledger_no_delete ON railsync.bank_shadow_ledger"),
+            ("deleteShadowLedger", "railsync.bank_shadow_ledger", None, "DELETE", False),
+            ("updateShadowAmount", "railsync.bank_shadow_ledger", "amount", "UPDATE", False),
+            ("updateShadowUetr", "railsync.bank_shadow_ledger", "uetr", "UPDATE", False),
+            ("insertVault", 'public."Vaults"', None, "INSERT", False),
+            ("updateVaultBalance", 'public."VaultBalances"', "AvailableBalance", "UPDATE", False),
+            ("insertCanonicalLedger", 'public."ShadowLedgerEntries"', None, "INSERT", False),
+            ("deleteVaultBinding", "railsync.bank_vault_binding", None, "DELETE", False),
+            ("readVaults", 'public."Vaults"', None, "SELECT", True),
+            ("readShadowLedger", "railsync.bank_shadow_ledger", None, "SELECT", True),
+            ("updateProjectionColumn", "railsync.bank_shadow_ledger", "ledger_state", "UPDATE", True),
+            ("readVaultBinding", "railsync.bank_vault_binding", None, "SELECT", True),
         ]
-        for name, sql in checks:
-            cur.execute("SAVEPOINT sp")
-            try:
-                cur.execute(sql)
-                results[name] = "ALLOWED - PRIVILEGE TOO BROAD"
-            except psycopg2.Error as exc:
-                results[name] = f"denied ({type(exc).__name__})"
-            cur.execute("ROLLBACK TO SAVEPOINT sp")
-
-        # And prove it CAN do what it legitimately needs.
-        allowed = [
-            ("readVaults", 'SELECT count(*) FROM public."Vaults"'),
-            ("readShadowLedger", "SELECT count(*) FROM railsync.bank_shadow_ledger"),
-            (
-                "updateProjectionColumn",
-                "UPDATE railsync.bank_shadow_ledger SET ledger_state = 'SYNCED' WHERE false",
-            ),
-            ("readVaultBinding", "SELECT count(*) FROM railsync.bank_vault_binding"),
-        ]
-        for name, sql in allowed:
-            cur.execute("SAVEPOINT sp2")
-            try:
-                cur.execute(sql)
-                results[name] = "allowed"
-            except psycopg2.Error as exc:
-                results[name] = f"DENIED - TOO RESTRICTIVE ({type(exc).__name__})"
-            cur.execute("ROLLBACK TO SAVEPOINT sp2")
+        for name, relation, column, privilege, expected in checks:
+            if column:
+                cur.execute("SELECT has_column_privilege(current_user,%s,%s,%s)", (relation, column, privilege))
+            elif privilege == "INSERT":
+                cur.execute("SELECT has_any_column_privilege(current_user,%s,%s)", (relation, privilege))
+            else:
+                cur.execute("SELECT has_table_privilege(current_user,%s,%s)", (relation, privilege))
+            observed = cur.fetchone()[0]
+            if observed is not True and observed is not False:
+                raise RuntimeError("Effective privilege result unavailable")
+            results[name] = ("allowed" if expected else "denied (effective privilege)") if observed == expected else (
+                "DENIED - TOO RESTRICTIVE" if expected else "ALLOWED - PRIVILEGE TOO BROAD")
+        cur.execute("SELECT has_schema_privilege(current_user,%s,'CREATE')", ("railsync",))
+        results["createTable"] = "ALLOWED - PRIVILEGE TOO BROAD" if cur.fetchone()[0] else "denied (effective privilege)"
+        cur.execute("SELECT pg_has_role(current_user,relowner,'USAGE') FROM pg_class WHERE oid=%s::regclass",
+                    ("railsync.bank_shadow_ledger",))
+        owner = cur.fetchone()
+        if owner is None:
+            raise RuntimeError("Shadow ledger owner unavailable")
+        results["dropTrigger"] = "ALLOWED - PRIVILEGE TOO BROAD" if owner[0] else "denied (not owner)"
     finally:
         conn.rollback()
         conn.close()
 
-    broken = [k for k, v in results.items() if "TOO BROAD" in v or "TOO RESTRICTIVE" in v]
+    broken = [
+        k for k, v in results.items() if "TOO BROAD" in v or "TOO RESTRICTIVE" in v
+    ]
     return results, not broken
 
 
@@ -248,7 +244,9 @@ def main() -> int:
                 "bypassrls": bypassrls,
             }
             if any(escalated.values()):
-                raise SystemExit(f"refusing to proceed: role has elevated attributes {escalated}")
+                raise SystemExit(
+                    f"refusing to proceed: role has elevated attributes {escalated}"
+                )
             if not canlogin:
                 raise SystemExit("role cannot log in; the node could never connect")
 
@@ -263,26 +261,40 @@ def main() -> int:
     denials, ok = verify_denials(role_conn)
     print("PRIVILEGE VERIFICATION:", json.dumps(denials, indent=2))
     if not ok:
-        print("FAILED: privilege set is wrong; not writing to Key Vault", file=sys.stderr)
+        print(
+            "FAILED: privilege set is wrong; not writing to Key Vault", file=sys.stderr
+        )
         return 1
 
     # Straight to Key Vault. The value never touches stdout, a log or a file.
     result = subprocess.run(
         [
-            "az", "keyvault", "secret", "set",
-            "--vault-name", KEY_VAULT,
-            "--name", KV_SECRET,
-            "--value", role_conn,
-            "--content-type", "application/x-postgresql-connection-string",
-            "--output", "none",
+            "az",
+            "keyvault",
+            "secret",
+            "set",
+            "--vault-name",
+            KEY_VAULT,
+            "--name",
+            KV_SECRET,
+            "--value",
+            role_conn,
+            "--content-type",
+            "application/x-postgresql-connection-string",
+            "--output",
+            "none",
         ],
-        capture_output=True, text=True, shell=(sys.platform == "win32"),
+        capture_output=True,
+        text=True,
+        shell=(sys.platform == "win32"),
     )
     if result.returncode != 0:
         print(f"FAILED writing to Key Vault: {result.stderr[:400]}", file=sys.stderr)
         return 1
 
-    print(f"\nOK: role {ROLE} provisioned; connection string stored as {KEY_VAULT}/{KV_SECRET}")
+    print(
+        f"\nOK: role {ROLE} provisioned; connection string stored as {KEY_VAULT}/{KV_SECRET}"
+    )
     print("The password was never printed and exists only in Key Vault.")
     return 0
 

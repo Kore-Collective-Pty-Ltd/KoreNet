@@ -85,7 +85,8 @@ def evaluate_readiness(
     checks.append(probe.probe_authentication(config, credentials))
 
     # G / H / I / J — fabric bindings.
-    checks.append(probe.probe_service_bus(config, publisher=publisher, deep=deep))
+    service_bus_check = probe.probe_service_bus(config, publisher=publisher, deep=deep)
+    checks.append(service_bus_check)
     checks.append(probe.probe_vault(config, store=store, deep=deep))
     primary, shadow = probe.probe_ledger(config, store=store, deep=deep)
     checks.extend((primary, shadow))
@@ -96,7 +97,7 @@ def evaluate_readiness(
 
     # M / N — observability and audit.
     monitoring, audit = probe.probe_observability(
-        config, publisher=publisher, store=store
+        config, publisher=publisher, store=store, service_bus=service_bus_check
     )
     checks.extend((monitoring, audit))
 

@@ -51,14 +51,25 @@ public sealed class SettlementReleaseGate : ISettlementReleaseGate
         // Run critical banking layers for revalidation (subset focused on settlement finality)
         var criticalBankingLayers = _bankingLayers
             .Where(l => l.Name is "Liquidity" or "ReserveIntegrity" or "FinalSettlementIntegrity" or "ComplianceSanctions")
-            .OrderBy(l => l.Order);
+            .OrderBy(l => l.Order).ToArray();
+        var omegaLayers = _omegaLayers.OrderBy(layer => layer.Order).ToArray();
+        var registrationErrors = new[] { "Liquidity", "ReserveIntegrity", "FinalSettlementIntegrity", "ComplianceSanctions" }
+            .Where(name => criticalBankingLayers.Count(layer => layer.Name == name) != 1)
+            .Concat(new[] { "Reflexive", "SovereignFoundational", "Teleological" }
+                .Where(name => omegaLayers.Count(layer => layer.Name == name) != 1))
+            .Select(name => new LayerEvaluation
+            {
+                LayerName = name, Status = LayerEvaluationStatus.Error, IsBlocking = true,
+                Severity = GovernanceSeverity.Critical, ReasonCode = "RELEASE_LAYER_REGISTRATION_INVALID",
+                ReasonDescription = "Exactly one required layer registration must exist"
+            }).ToArray();
 
         var bankingTasks = criticalBankingLayers
             .Select(async layer =>
             {
                 try
                 {
-                    return await layer.EvaluateAsync(context, cancellationToken);
+                    return ValidateLayerResult(await layer.EvaluateAsync(context, cancellationToken), layer.Name);
                 }
                 catch (Exception ex)
                 {
@@ -79,13 +90,12 @@ public sealed class SettlementReleaseGate : ISettlementReleaseGate
         var bankingResults = await Task.WhenAll(bankingTasks);
 
         // Run all omega layers for revalidation
-        var omegaTasks = _omegaLayers
-            .OrderBy(l => l.Order)
+        var omegaTasks = omegaLayers
             .Select(async layer =>
             {
                 try
                 {
-                    return await layer.EvaluateAsync(context, cancellationToken);
+                    return ValidateLayerResult(await layer.EvaluateAsync(context, cancellationToken), layer.Name);
                 }
                 catch (Exception ex)
                 {
@@ -108,11 +118,11 @@ public sealed class SettlementReleaseGate : ISettlementReleaseGate
         sw.Stop();
 
         // Determine verdict
-        var allResults = bankingResults.Concat(omegaResults).ToArray();
+        var allResults = bankingResults.Concat(omegaResults).Concat(registrationErrors).ToArray();
         var hasBlocking = allResults.Any(r => r.IsBlocking);
         var hasSovereignViolation = allResults.Any(r => r.Severity == GovernanceSeverity.Sovereign);
         var hasCritical = allResults.Any(r => r.Severity == GovernanceSeverity.Critical);
-        var hasConditional = allResults.Any(r => r.Status == LayerEvaluationStatus.ConditionalPass);
+        var hasConditional = allResults.Any(r => r.Status == LayerEvaluationStatus.ConditionalPass || r.Conditions.Count != 0);
         var conditions = allResults.SelectMany(r => r.Conditions).ToArray();
 
         GovernanceDecision decision;
@@ -137,9 +147,9 @@ public sealed class SettlementReleaseGate : ISettlementReleaseGate
         }
         else if (hasConditional)
         {
-            decision = GovernanceDecision.AllowWithConditions;
+            decision = GovernanceDecision.Hold;
             reasonCode = "RELEASE_CONDITIONAL";
-            reasonDescription = "Release approved with conditions";
+            reasonDescription = "Release held pending satisfaction of conditions";
             severity = GovernanceSeverity.Medium;
         }
         else
@@ -153,12 +163,12 @@ public sealed class SettlementReleaseGate : ISettlementReleaseGate
         var verdict = new GovernanceVerdict
         {
             EvaluationId = Guid.NewGuid().ToString("N"),
-            Allowed = decision == GovernanceDecision.Allow || decision == GovernanceDecision.AllowWithConditions,
+            Allowed = decision == GovernanceDecision.Allow,
             Decision = decision,
             ReasonCode = reasonCode,
             ReasonDescription = reasonDescription,
             Severity = severity,
-            BankingLayerResults = bankingResults.ToList(),
+            BankingLayerResults = bankingResults.Concat(registrationErrors).ToList(),
             OmegaLayerResults = omegaResults.ToList(),
             Conditions = conditions.ToList(),
             CorrelationId = context.CorrelationId,
@@ -180,6 +190,7 @@ public sealed class SettlementReleaseGate : ISettlementReleaseGate
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to persist release gate audit record for {TransactionId}", context.TransactionId);
+            throw;
         }
 
         activity?.SetTag("governance.decision", decision.ToString());
@@ -190,6 +201,16 @@ public sealed class SettlementReleaseGate : ISettlementReleaseGate
             context.TransactionId, decision, reasonCode, sw.Elapsed.TotalMilliseconds);
 
         return verdict;
+    }
+
+    private static LayerEvaluation ValidateLayerResult(LayerEvaluation? result, string layerName)
+    {
+        if (result is null || result.LayerName != layerName || result.Conditions is null)
+            throw new InvalidOperationException("Release layer returned an invalid evaluation");
+        if (result.Status is not (LayerEvaluationStatus.Pass or LayerEvaluationStatus.PassWithWarnings
+            or LayerEvaluationStatus.ConditionalPass))
+            result.IsBlocking = true;
+        return result;
     }
 
     private static string ComputePayloadHash(GovernanceVerdict verdict)

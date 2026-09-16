@@ -1,4 +1,5 @@
 using KoreNet.API.Services;
+using Microsoft.Extensions.Configuration;
 using Moq;
 using Xunit;
 
@@ -6,6 +7,16 @@ namespace KoreNet.API.Tests;
 
 public sealed class DelegatedAuthorityApprovalPolicyTests
 {
+    private const string IntegrityKey = "test-approval-integrity-key";
+
+    private static string ProtectedRecord(object request)
+    {
+        var payload = System.Text.Json.JsonSerializer.Serialize(request);
+        using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(IntegrityKey));
+        var mac = Convert.ToHexString(hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(payload)));
+        return System.Text.Json.JsonSerializer.Serialize(new { Payload = payload, Mac = mac });
+    }
+
     [Theory]
     [InlineData("checker@example.test")]
     [InlineData("CHECKER@example.test")]
@@ -22,14 +33,16 @@ public sealed class DelegatedAuthorityApprovalPolicyTests
         };
         var cache = new Moq.Mock<Microsoft.Extensions.Caching.Distributed.IDistributedCache>(Moq.MockBehavior.Strict);
         cache.Setup(value => value.GetAsync("approval:request:duplicate-checker-test", Moq.It.IsAny<CancellationToken>()))
-            .ReturnsAsync(System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(request)));
+            .ReturnsAsync(System.Text.Encoding.UTF8.GetBytes(ProtectedRecord(request)));
         cache.Setup(value => value.GetAsync("approval:index:pending", Moq.It.IsAny<CancellationToken>()))
             .ReturnsAsync(System.Text.Encoding.UTF8.GetBytes("[\"duplicate-checker-test\"]"));
         var audit = new Moq.Mock<global::Common.Fabric.Audit.IAuditTrail>(Moq.MockBehavior.Strict);
         var encryption = new Moq.Mock<global::Common.Fabric.Security.IEncryptionService>(Moq.MockBehavior.Strict);
         var bus = new Moq.Mock<global::Common.Fabric.Messaging.IMessageBus>(Moq.MockBehavior.Strict);
         var service = new ApprovalWorkflowService(audit.Object, encryption.Object, bus.Object, cache.Object,
-            Microsoft.Extensions.Logging.Abstractions.NullLogger<ApprovalWorkflowService>.Instance);
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<ApprovalWorkflowService>.Instance,
+            new Microsoft.Extensions.Configuration.ConfigurationBuilder().AddInMemoryCollection(
+                new Dictionary<string, string?> { ["Approvals:RecordIntegrityKey"] = IntegrityKey }).Build());
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => service.SubmitVoteAsync(
             request.RequestId, new KoreNet.API.Models.ApprovalVoteRequest(), voterId));

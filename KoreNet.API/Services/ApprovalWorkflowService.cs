@@ -5,7 +5,10 @@ using global::Common.Fabric.Security;
 using global::Common.Fabric.Messaging;
 using global::Common.Fabric.Services;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 
 namespace KoreNet.API.Services
@@ -17,6 +20,7 @@ namespace KoreNet.API.Services
         private readonly IMessageBus _messageBus;
         private readonly IDistributedCache _cache;
         private readonly ILogger<ApprovalWorkflowService> _logger;
+        private readonly byte[]? _integrityKey;
 
         private static readonly JsonSerializerOptions _jsonOpts =
             new() { PropertyNameCaseInsensitive = true };
@@ -82,46 +86,35 @@ namespace KoreNet.API.Services
             IEncryptionService encryption,
             IMessageBus messageBus,
             IDistributedCache cache,
-            ILogger<ApprovalWorkflowService> logger)
+            ILogger<ApprovalWorkflowService> logger,
+            IConfiguration configuration)
         {
             _auditTrail = auditTrail;
             _encryption = encryption;
             _messageBus = messageBus;
             _cache = cache;
             _logger = logger;
+
+            var configured = configuration["Approvals:RecordIntegrityKey"] ?? configuration["LICK:HmacKey"];
+            _integrityKey = string.IsNullOrWhiteSpace(configured) ? null : DecodeIntegrityKey(configured);
+            if (_integrityKey is null)
+                _logger.LogError(
+                    "Approval record integrity key is not configured; approval storage and retrieval will fail closed.");
+        }
+
+        private static byte[] DecodeIntegrityKey(string configured)
+        {
+            try { return Convert.FromBase64String(configured); }
+            catch (FormatException) { return Encoding.UTF8.GetBytes(configured); }
         }
 
         public async Task<ApprovalRequest> InitiatePaymentApprovalAsync(PaymentInitiationRequest request, string initiatedBy)
         {
             var rule = await GetApplicableRuleAsync(request);
             if (rule == null)
-            {
-                // No mandatory approval rule applies — auto-approve for system-orchestrated bank transfer
-                var autoApprovedRequest = new ApprovalRequest
-                {
-                    RequestId = Guid.NewGuid().ToString(),
-                    PaymentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    PaymentType = "bank_transfer",
-                    Amount = request.Amount,
-                    Currency = request.Currency,
-                    FromVaultId = request.DebtorAccountId,
-                    ToAddress = request.CreditorAccountId,
-                    InitiatedBy = initiatedBy,
-                    Status = ApprovalStatus.Approved,
-                    RequiredApprovers = Array.Empty<string>(),
-                    RequiredApprovalCount = 0
-                };
-                await SetRequestAsync(autoApprovedRequest);
-                await _auditTrail.LogAsync("PaymentAutoApproved", new
-                {
-                    requestId = autoApprovedRequest.RequestId,
-                    paymentId = autoApprovedRequest.PaymentId,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    initiatedBy
-                });
-                return autoApprovedRequest;
-            }
+                throw new ApprovalRuleRequiredException(
+                    "APPROVAL_RULE_REQUIRED: no delegated-authority rule covers this payment; "
+                    + "an approval cannot be issued without one.");
 
             var approvalRequest = new ApprovalRequest
             {
@@ -648,7 +641,7 @@ namespace KoreNet.API.Services
         private async Task SetRequestAsync(ApprovalRequest request)
         {
             var key = $"approval:request:{request.RequestId}";
-            await _cache.SetStringAsync(key, JsonSerializer.Serialize(request), RequestTtlOptions);
+            await _cache.SetStringAsync(key, Protect(JsonSerializer.Serialize(request)), RequestTtlOptions);
 
             // Payment-keyed index (survives status transitions, unlike the pending index) so the
             // per-payment force-settle gate can find the approval by PaymentId once it is Approved.
@@ -682,7 +675,59 @@ namespace KoreNet.API.Services
         private async Task<ApprovalRequest?> GetRequestAsync(string requestId)
         {
             var json = await _cache.GetStringAsync($"approval:request:{requestId}");
-            return json == null ? null : JsonSerializer.Deserialize<ApprovalRequest>(json, _jsonOpts);
+            if (json == null) return null;
+
+            var verified = Unprotect(json);
+            if (verified == null)
+            {
+                // The stored record is unsigned or does not match its MAC, so it cannot authorize anything.
+                _logger.LogError("Approval record {RequestId} failed integrity verification and was discarded.", requestId);
+                await _auditTrail.LogAsync("ApprovalRecordIntegrityViolation", new
+                {
+                    requestId,
+                    severity = "HIGH",
+                    timestampUtc = DateTime.UtcNow
+                });
+            }
+            return verified;
+        }
+
+        private string Protect(string payload)
+        {
+            if (_integrityKey is null)
+                throw new InvalidOperationException(
+                    "APPROVAL_INTEGRITY_KEY_MISSING: approvals cannot be stored without integrity protection.");
+
+            using var hmac = new HMACSHA256(_integrityKey);
+            var mac = Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes(payload)));
+            return JsonSerializer.Serialize(new ProtectedApprovalRecord { Payload = payload, Mac = mac });
+        }
+
+        private ApprovalRequest? Unprotect(string stored)
+        {
+            if (_integrityKey is null) return null;
+
+            ProtectedApprovalRecord? envelope;
+            try { envelope = JsonSerializer.Deserialize<ProtectedApprovalRecord>(stored, _jsonOpts); }
+            catch (JsonException) { return null; }
+            if (string.IsNullOrEmpty(envelope?.Payload) || string.IsNullOrEmpty(envelope.Mac)) return null;
+
+            byte[] presented;
+            try { presented = Convert.FromHexString(envelope.Mac); }
+            catch (FormatException) { return null; }
+
+            using var hmac = new HMACSHA256(_integrityKey);
+            var expected = hmac.ComputeHash(Encoding.UTF8.GetBytes(envelope.Payload));
+            if (!CryptographicOperations.FixedTimeEquals(expected, presented)) return null;
+
+            try { return JsonSerializer.Deserialize<ApprovalRequest>(envelope.Payload, _jsonOpts); }
+            catch (JsonException) { return null; }
+        }
+
+        private sealed class ProtectedApprovalRecord
+        {
+            public string Payload { get; set; } = string.Empty;
+            public string Mac { get; set; } = string.Empty;
         }
 
         private async Task<List<ApprovalRequest>> GetAllPendingRequestsAsync()

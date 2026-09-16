@@ -145,20 +145,45 @@ def test_environment_must_be_known():
         _build_config(FNB_ENVIRONMENT="staging")
 
 
-def test_qa_host_rejected_on_production_node():
+def test_qa_endpoint_rejected_on_production_node():
     """A QA base URL in a production node would green the production rail off
     sandbox data. That is the exact false-positive this guard exists to stop."""
     with pytest.raises(config_module.ConfigurationError) as exc:
         _build_config(
             FNB_ENVIRONMENT="production",
             FNB_API_BASE="https://api.p.fnb.co.za/apigateway",
+            FNB_ENDPOINT_ENVIRONMENT="qa",
         )
-    assert "QA host" in str(exc.value)
+    assert "refusing to report production readiness" in str(exc.value)
 
 
-def test_production_host_rejected_on_qa_node():
+def test_production_endpoint_rejected_on_qa_node():
     with pytest.raises(config_module.ConfigurationError):
-        _build_config(FNB_ENVIRONMENT="qa", FNB_API_BASE="https://api.fnb.co.za")
+        _build_config(
+            FNB_ENVIRONMENT="qa",
+            FNB_API_BASE="https://api.p.fnb.co.za/apigateway",
+            FNB_ENDPOINT_ENVIRONMENT="production",
+        )
+
+
+def test_endpoint_without_declared_environment_is_refused():
+    """The FNB gateway hostname does not identify the environment, so an
+    undeclared endpoint must fail closed rather than be assumed production."""
+    with pytest.raises(config_module.ConfigurationError) as exc:
+        _build_config(
+            FNB_ENVIRONMENT="production",
+            FNB_API_BASE="https://api.p.fnb.co.za/apigateway",
+        )
+    assert "FNB_ENDPOINT_ENVIRONMENT" in str(exc.value)
+
+
+def test_declared_endpoint_matching_node_environment_is_accepted():
+    cfg = _build_config(
+        FNB_ENVIRONMENT="production",
+        FNB_API_BASE="https://api.p.fnb.co.za/apigateway",
+        FNB_ENDPOINT_ENVIRONMENT="production",
+    )
+    assert cfg.endpoint == "https://api.p.fnb.co.za/apigateway"
 
 
 def test_identical_client_id_and_secret_are_not_distinct():

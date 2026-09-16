@@ -170,7 +170,7 @@ public class FnbRailsPortalController : ControllerBase
             ?? "https://fnb.edge.korenet.cloud";
         var fnbApiBase = _configuration["FnbApi:BaseUrl"]
             ?? _configuration["FnbApi__BaseUrl"]
-            ?? "https://api.fnb.co.za";
+            ?? "https://api.p.fnb.co.za/apigateway";
 
         return new
         {
