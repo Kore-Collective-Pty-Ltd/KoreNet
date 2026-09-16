@@ -20,12 +20,16 @@ public sealed class TeamsApprovalInvokeHandlerTests
     {
         public string? Authorization { get; private set; }
         public string? Body { get; private set; }
+        public HttpStatusCode Status { get; init; } = HttpStatusCode.OK;
+        public string Response { get; init; } =
+            "{\"statusCode\":200,\"type\":\"application/vnd.microsoft.card.adaptive\",\"value\":{\"type\":\"AdaptiveCard\"}}";
+        public Exception? Throws { get; init; }
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Authorization = request.Headers.Authorization?.ToString();
             Body = await request.Content!.ReadAsStringAsync(cancellationToken);
-            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(
-                "{\"statusCode\":200,\"type\":\"application/vnd.microsoft.card.adaptive\",\"value\":{\"type\":\"AdaptiveCard\"}}") };
+            if (Throws is not null) throw Throws;
+            return new HttpResponseMessage(Status) { Content = new StringContent(Response) };
         }
     }
 
@@ -150,5 +154,60 @@ public sealed class TeamsApprovalInvokeHandlerTests
             Assert.Null(capture.Body);
             tokens.VerifyNoOtherCalls();
         }
+    }
+
+    // A decision whose outcome is unknown must not be reported as a clean failure: the
+    // request already left, so the operator has to reconcile rather than simply retry.
+    [Theory]
+    [InlineData(403, "{\"statusCode\":403,\"type\":\"x\"}", false, 403, "Approval service rejected the request")]
+    [InlineData(200, "{\"type\":\"x\"}", false, 502, "Invalid approval service response")]
+    [InlineData(200, "{\"statusCode\":\"200\",\"type\":\"x\"}", false, 502, "Invalid approval service response")]
+    [InlineData(200, "", true, 502, "Approval response is unknown; inspect the stored decision before retrying")]
+    public async Task ReportsDownstreamFailuresWithoutClaimingTheDecisionLanded(
+        int downstreamStatus, string responseBody, bool throws, int expectedStatus, string expectedMessage)
+    {
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Teams:ApprovalBridge:TenantId"] = Tenant,
+            ["Teams:ApprovalBridge:Endpoint"] = "https://example.invalid/api/teams/approval-bridge/invoke",
+            ["Teams:ApprovalBridge:OAuthConnectionName"] = "approval-test",
+            ["Sentinel:CardAuditEnabled"] = "false"
+        }).Build();
+        using var capture = new CaptureHandler
+        {
+            Status = (HttpStatusCode)downstreamStatus,
+            Response = responseBody,
+            Throws = throws ? new HttpRequestException("connection reset") : null
+        };
+        using var http = new HttpClient(capture);
+        var clients = new Mock<IHttpClientFactory>();
+        clients.Setup(factory => factory.CreateClient("TeamsApprovalBridge")).Returns(http);
+        var tokens = new Mock<UserTokenClient>(MockBehavior.Strict);
+        tokens.Setup(client => client.GetUserTokenAsync("teams-user", "approval-test", "msteams", null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TokenResponse { Token = "test-delegated-token" });
+        var state = new TurnContextStateCollection();
+        state.Add(BotAdapter.BotIdentityKey, new ClaimsIdentity([], "BotFramework"));
+        state.Add(tokens.Object);
+        var activity = new Activity { Type = "invoke", Name = "adaptiveCard/action", ChannelId = "msteams",
+            From = new ChannelAccount { Id = "teams-user", AadObjectId = Actor },
+            ChannelData = JObject.FromObject(new { tenant = new { id = Tenant } }),
+            Value = JObject.FromObject(new { action = new { type = "Action.Execute", verb = "approve",
+                data = new { action = "approve", approvalId = Guid.NewGuid().ToString(),
+                    correlationId = Guid.NewGuid().ToString(), cardToken = "test-card" } } }) };
+        var turn = new Mock<ITurnContext<IInvokeActivity>>();
+        turn.SetupGet(context => context.Activity).Returns(activity);
+        turn.SetupGet(context => context.TurnState).Returns(state);
+        await using var audit = new SentinelCardAuditPublisher(config, NullLogger<SentinelCardAuditPublisher>.Instance);
+        var handler = new TeamsApprovalInvokeHandler(config, clients.Object, audit, NullLogger<TeamsApprovalInvokeHandler>.Instance);
+
+        var response = await handler.TryHandleAsync(turn.Object, CancellationToken.None);
+
+        Assert.NotNull(response);
+        Assert.Equal(200, response!.Status);
+        var body = JObject.FromObject(response.Body);
+        Assert.Equal(expectedStatus, body["statusCode"]!.Value<int>());
+        Assert.Equal("application/vnd.microsoft.error", body["type"]!.Value<string>());
+        Assert.Equal(expectedMessage, body["value"]!["message"]!.Value<string>());
+        Assert.NotNull(capture.Body);
     }
 }
