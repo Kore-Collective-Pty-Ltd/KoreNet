@@ -17,13 +17,16 @@ metadata:
   namespace: korenet
   labels:
     app: fnb-agent-node
-# NO azure.workload.identity/use label until a client-id is actually bound.
-# Labelling a pod for Workload Identity without the client-id annotation leaves
-# WI enabled and bound to nothing — the failure already present on the SA
-# fnb-edge ServiceAccount. Until an identity with "Azure Service Bus Data
-# Sender" is federated to this ServiceAccount, the node reports serviceBus as an
-# explicit readiness gap, which is the truthful state. Bind it with
-# k8s-workload-identity.yaml once the identity exists.
+    azure.workload.identity/use: "true"
+  annotations:
+    # id-fnb-agent-node (rg-korenet-banks-southafricanorth), federated to
+    # system:serviceaccount:korenet:fnb-agent-node. Holds Service Bus Data Sender
+    # at namespace scope and Data Receiver on the fnb-ledger-sync subscription only.
+    #
+    # This lives HERE, not in a separate overlay. A second file defining the same
+    # ServiceAccount without the annotation silently strips it depending on apply
+    # order — which is exactly how this binding was lost once already.
+    azure.workload.identity/client-id: "91c76eab-f657-4478-9848-6113d56e56c4"
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -100,6 +103,9 @@ spec:
         app: fnb-agent-node
         version: "1.0.0"
         bank: "fnb"
+        # Required on the POD, not just the ServiceAccount — the webhook only
+        # injects the projected token volume when the pod carries this label.
+        azure.workload.identity/use: "true"
     spec:
       serviceAccountName: fnb-agent-node
       securityContext:
@@ -122,7 +128,7 @@ spec:
             sizeLimit: 16Mi
       containers:
         - name: fnb-agent-node
-          image: korenetsacr.azurecr.io/fnb-agent-node@sha256:89dcb1099cd986d78d1397ba7c9e98a68a5474721c479237b21089900435306c
+          image: korenetsacr.azurecr.io/fnb-agent-node@sha256:7f32d7c1a5a62d4a89afb48684060040170ca0296b8b783d20ec239c3b5e6acd
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

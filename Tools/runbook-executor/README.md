@@ -172,6 +172,27 @@ camt or statement evidence supports a stronger outcome. No automatic retries.
 
 ### Fixed R1 preparation
 
+The approved single-Secret read grant has a dedicated installer:
+`RB-FNB-R1-BINDING-RBAC-APPLY-001`. It takes `sourceSha`, `manifestSha256`,
+`execute` (default false), and `executionIntentObject` containing the same
+`runbookId`, `requestedAction: APPLY_FNB_R1_BINDING_READ_RBAC`, and
+`financialExecution: false`. The signed executor request dispatches
+`.github/workflows/fnb-r1-binding-rbac-apply.yml` under the existing GitHub App.
+The separate OIDC workflow rechecks source/hash and PNR before creating only the
+approved Role/RoleBinding. It refuses conflicting objects and verifies `get` on
+the named binding Secret plus denials for list/create/update and another Secret.
+It neither reads Secret contents nor restarts the executor. `ACCEPTED` means
+workflow dispatched, not permissions installed; inspect its correlated receipt.
+
+Publish the workflow, installer, specification and reviewed RBAC together on main,
+then deploy the executor registration before invocation. This documentation is
+not evidence that those publication or deployment steps have happened. Existing
+OIDC identity permissions and workflow audit configuration must be verified.
+The workflow needs `SERVICE_BUS_NAMESPACE_FQDN` as a repository variable and
+`TEAMS_WEBHOOK_URL` as a repository secret. No new credentials or RBAC for the
+executor to administer itself are introduced. Exact-scope objects created before
+a later failure are retained for reconciliation rather than blindly deleted.
+
 The owner selected QA on 2026-09-14. The prepared deployment therefore uses
 `FNB_QA_*`, not the LIVE credential references described below. Its
 `fnb-r1-qa-secretproviderclass.yaml` projects `fnb-qa-client-id` and
@@ -186,7 +207,7 @@ After building, run `node dist/prepareFnbR1Eft.js --help`. The command reads a
 protected binding file and emits only validated approval parameters to stdout:
 
 ```powershell
-node dist/prepareFnbR1Eft.js --binding $bindingPath --environment LIVE --reference $reference --idempotency-id $idempotencyId --causation-id $causationId --execute false
+node dist/prepareFnbR1Eft.js --binding $bindingPath --environment QA --reference $reference --idempotency-id $idempotencyId --causation-id $causationId --execute false
 ```
 
 The binding must contain the operator-reviewed full source and beneficiary accounts,
@@ -197,18 +218,49 @@ network requests or submits a payment. It hashes the exact file bytes and uses t
 same validator as the runtime. Keep the file outside source control and mount the
 identical bytes read-only at `FNB_R1_BINDING_PATH` in every executor replica.
 
-Before live execution, the governed deployment must supply
+Before execution using the selected QA credentials, the governed deployment must supply
 `RUNBOOK_DISABLE_FNB_R1_EFT=false`, `FNB_R1_ALLOW_SEND=true`, the binding mount,
-and approved secret references for `FNB_R1_CLIENT_ID` and `FNB_R1_CLIENT_SECRET`.
+and approved secret references for `FNB_QA_CLIENT_ID` and `FNB_QA_CLIENT_SECRET`.
 Optional scope/auth-code references remain environment-specific; QA credentials
 are never substituted for LIVE. Neither enablement flag is set by this command.
-The deployment manifest references the proposed dedicated secret
-`runbook-executor-fnb-r1`: required keys `client-id`, `client-secret`, `binding.json`,
-optional keys `scope`, `auth-code`. Provision it through the approved Key Vault
-sync process before applying the manifest. This is a configuration contract, not
+The deployment manifest references `runbook-executor-fnb-r1-qa` for the
+`client-id`, `client-secret` and `account-id` keys, and optional `scope` and
+`auth-code` keys. The separate `runbook-executor-fnb-r1` secret contains only
+`binding.json`. Provision the approved QA CSI projection and protected binding
+before activation. This is a configuration contract, not
 an assertion that the secret or its bank credentials exist. The binding mount is
 read-only and contains only `binding.json`; missing required keys prevent startup.
 Verify the live registry entry, database readiness and historical evidence retention.
+
+`RB-FNB-R1-ACTIVATION-001` connects the activation builder to the governed
+executor. It is source-registered; this does not attest a live deployment. It
+requires a valid binding and QA SecretProviderClass, exact binding
+SHA-256, canonical JSON SHA-256 of `provider.spec`, deployment UID/resource
+version, immutable worker image and `executionIntentObject` containing
+`requestedAction: ACTIVATE_FNB_R1_CONFIGURATION` and `financialExecution: false`.
+The intent's `runbookId` must match. It defaults to read-only preflight.
+With explicit `bootstrapMissing: true`, it can create a missing immutable
+binding Secret from `preparedBindingJson` and the packaged QA projection. Both
+are server-dry-run first and read back before activation. Existing mismatches
+are rejected without overwrite. Successfully created resources are retained
+on later failure for inspection and exact-match retry, not silently deleted.
+
+Use `prepareFnbR1Eft --provisioning-out` to prepare a protected request file;
+`--help` lists its required snapshot, image, binding and projection inputs.
+The output file contains account data: keep it outside source control, restrict
+its filesystem ACL, and submit through the authenticated executor interface
+without printing its contents. File mode 0600 does not replace Windows ACLs.
+The command prints only hashes, never signs or executes. Separate dry-run and
+execution requests require separately bound short-lived approvals.
+
+After separately confirmed execution, a fixed-identity Job patches the executor
+and verifies rollout health. Failure restores the old pod template only while
+the applied template remains unchanged. Job acceptance is not completion.
+Terminal results are logged, published to EventBus and sent to Teams. The Job
+never creates bank credentials or calls a bank endpoint. It strips prepared
+binding bytes from helper Job parameters and result output.
+Preserve current-pod evidence before replacing pods. Do not apply the full dirty
+deployment manifest as a shortcut for this scoped activation.
 
 Prepare a new request with `--execute true` only for the reviewed live instruction.
 Its creation timestamp must remain within five minutes at execution. The dry-run

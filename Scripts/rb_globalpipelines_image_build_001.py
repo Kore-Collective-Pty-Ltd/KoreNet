@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import base64
+import importlib.util
 import json
 import os
 import re
@@ -43,6 +44,16 @@ class RunbookError(RuntimeError):
     def __init__(self, message: str, exit_code: int = 10) -> None:
         super().__init__(message)
         self.exit_code = exit_code
+
+
+def create_build_engine():
+    """Create private configuration state for one specialized build runbook."""
+    spec = importlib.util.spec_from_file_location("_isolated_build_engine", __file__)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Build engine loader is unavailable")
+    engine = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(engine)
+    return engine
 
 
 def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None:

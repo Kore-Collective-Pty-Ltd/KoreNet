@@ -104,8 +104,8 @@
       "Grpc.Tools": {
         "type": "Direct",
         "requested": "[2.*, )",
-        "resolved": "2.83.0",
-        "contentHash": "vK2Go/83W0v2Nn7tTP9fGrX4IjmOa93s3M0SZeFimU1vIIr2wL9yNJlIyK21y85SGm3++JncB8IF751cjoLHuQ=="
+        "resolved": "2.84.0",
+        "contentHash": "SarjdfpQYU/mmdu/fWgSW8kEHQ54jiyG2+I4THu9eubtAud+QJf+1iJdGtoKTJ/ZRaI0qAG+7ttsK2WUTao2OQ=="
       },
       "MailKit": {
         "type": "Direct",
@@ -283,10 +283,10 @@
       "Polly": {
         "type": "Direct",
         "requested": "[8.*, )",
-        "resolved": "8.7.0",
-        "contentHash": "0qR4f0OR8FeCAfLWcfwzAM7w6EmpUgwa22PgxKjcL25dEAto7sKpQQXbtxp38vVvK+V3RFkh/TeI7g/iUdoYIQ==",
+        "resolved": "8.8.0",
+        "contentHash": "1/jm0wQA0hjcY8OcGx2HLzj4Tx33IpmEWWPUcekt07V7VO8suAUmeDRD7VM5wy9614pJMI2M0TB1pwKVflh4CQ==",
         "dependencies": {
-          "Polly.Core": "8.7.0"
+          "Polly.Core": "8.8.0"
         }
       },
       "Polly.Extensions.Http": {
@@ -1573,8 +1573,8 @@
       },
       "Polly.Core": {
         "type": "Transitive",
-        "resolved": "8.7.0",
-        "contentHash": "BS2t+nsBer16PIebCEPNBK5fgMisADQyRCd7K+BgkMWpFmSaiYE+rVVNpFhGRqUkJmNSLmw0uCNzHHWfgml28Q=="
+        "resolved": "8.8.0",
+        "contentHash": "TewV9uNFsoRFggoFbTAGFwsMYPuckA+wTIpQPyhLL9BANRPQRENz2S4bwATrB3HBOakN5oKLFIllPiDnVecmJg=="
       },
       "Polly.Extensions": {
         "type": "Transitive",
@@ -2010,7 +2010,7 @@
           "Grpc.AspNetCore": "[2.67.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.67.0, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
@@ -2067,7 +2067,7 @@
           "KoreChain.Validators": "[1.0.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.11, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
@@ -2262,6 +2262,7 @@
       "korenet.persistence.postgres": {
         "type": "Project",
         "dependencies": {
+          "KoreNet.Common": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[10.0.3, )",
@@ -2375,6 +2376,7 @@
           "Azure.Security.KeyVault.Certificates": "[4.8.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Azure.Storage.Blobs": "[12.21.2, )",
+          "Fabric.Data": "[1.0.0, )",
           "KoreNet.Common": "[7.7.7, )",
           "KoreNet.Config.Teams": "[7.7.7, )",
           "KoreNet.Shared": "[7.7.7, )",
@@ -2555,7 +2557,7 @@
           "Grpc.AspNetCore.Server.Reflection": "[2.67.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.11, )",
           "Nethereum.Contracts": "[4.19.0, )",
           "Nethereum.Web3": "[4.19.0, )",
@@ -2578,7 +2580,7 @@
           "Grpc.Tools": "[2.67.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.11, )",
           "Newtonsoft.Json": "[13.0.3, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",
@@ -2666,7 +2668,7 @@
           "Grpc.AspNetCore.Server.Reflection": "[2.67.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.11, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
@@ -2695,7 +2697,7 @@
           "Microsoft.ApplicationInsights.AspNetCore": "[2.22.0, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.3, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.11, )",
           "Microsoft.Bot.Builder.Integration.AspNet.Core": "[4.22.*, )",
           "Microsoft.Extensions.Caching.StackExchangeRedis": "[9.0.*, )",
@@ -2759,7 +2761,7 @@
           "Grpc.AspNetCore.Server.Reflection": "[2.67.0, )",
           "KoreChain.Validators": "[1.0.0, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.11, )",
           "Microsoft.IdentityModel.Tokens": "[8.19.1, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",
@@ -2774,7 +2776,7 @@
         "dependencies": {
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "KoreNet.Messaging": "[7.7.7, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Design": "[10.0.3, )",
           "Microsoft.OpenApi": "[2.7.5, )",
@@ -2846,7 +2848,7 @@
           "Grpc.AspNetCore.Server.Reflection": "[2.67.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.11, )",
           "Microsoft.IdentityModel.Tokens": "[8.19.1, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",
@@ -2868,7 +2870,7 @@
           "KoreChain.Validators": "[1.0.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.11, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
@@ -2910,7 +2912,7 @@
           "KoreChain.Validators": "[1.0.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.11, )",
           "Microsoft.IdentityModel.Tokens": "[8.19.1, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.15.3, )",

@@ -130,6 +130,9 @@ evidence/
 !deploy/omega10/treasury-os/
 !deploy/omega10/treasury-os/k8s.yaml
 !MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90011.0.0.zip
+!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v114.0.0.zip
+!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v114.0.0.zip
+!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v114.0.0.zip
 !infra/agent-registry/
 !infra/agent-registry/agents.yaml
 !scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py

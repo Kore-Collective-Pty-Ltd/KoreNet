@@ -85,8 +85,20 @@ namespace KoreNet.API.Services
                         Currency = currency
                     };
                     
-                    var approvalRequest = await _approvalWorkflow.InitiatePaymentApprovalAsync(paymentRequest, "system");
-                    var isApproved = await _approvalWorkflow.IsPaymentApprovedAsync(approvalRequest.RequestId);
+                    bool isApproved;
+                    try
+                    {
+                        var approvalRequest = await _approvalWorkflow.InitiatePaymentApprovalAsync(paymentRequest, "system");
+                        isApproved = await _approvalWorkflow.IsPaymentApprovedAsync(approvalRequest.RequestId);
+                    }
+                    catch (ApprovalRuleRequiredException)
+                    {
+                        await _notificationService.NotifyPaymentRejectedAsync(
+                            paymentKoreId, "No delegated-authority rule covers this payment");
+                        OperationsTotal.WithLabels("payment_initiation", "rejected").Inc();
+                        return new PaymentOperationResult { Success = false, PaymentId = paymentKoreId,
+                            Message = "Payment rejected: an approval rule is required" };
+                    }
                     
                     if (!isApproved)
                     {

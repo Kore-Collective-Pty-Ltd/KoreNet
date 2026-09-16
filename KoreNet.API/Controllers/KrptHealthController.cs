@@ -29,8 +29,14 @@ public sealed class KrptHealthController(
     private async Task<ActionResult<KrptDispatchResult>> DispatchCheck(IKrptTriggerHandler selected, CancellationToken ct)
     {
         var correlationId = HttpContext.TraceIdentifier;
+        var tenants = User.Identities.Where(identity => identity.IsAuthenticated)
+            .SelectMany(identity => identity.FindAll("tenant")).Select(claim => claim.Value).ToArray();
+        if (tenants.Length != 1 || string.IsNullOrWhiteSpace(tenants[0]))
+            return Forbid();
         var spec = registry.Get(selected.TriggerId);
-        if (spec.IsGated || spec.Domain != "SYSTEM")
+        // These probes are read-only assertions over an OBSERVE-declared trigger; a drifted catalog
+        // mode must refuse rather than be forced back to Validate here.
+        if (spec.IsGated || spec.Domain != "SYSTEM" || spec.Mode != KrptExecutionMode.Observe)
             return Problem(statusCode: 503, title: "Canonical health-check contract changed.");
         var envelope = new KrptEnvelope
         {
@@ -48,6 +54,7 @@ public sealed class KrptHealthController(
             AuditClassification = spec.AuditClassification,
             DataClassification = spec.DataClassification,
             ExecutionMode = KrptExecutionMode.Validate,
+            OrganizationId = tenants[0],
             CreatedAt = DateTimeOffset.UtcNow,
         };
         var dispatcher = new KrptDispatcher(registry, [selected]);

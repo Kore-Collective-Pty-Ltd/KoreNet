@@ -37,6 +37,15 @@ ecosystem_wiring = importlib.util.module_from_spec(ECOSYSTEM_SPEC)
 ECOSYSTEM_SPEC.loader.exec_module(ecosystem_wiring)
 
 
+@pytest.fixture(autouse=True)
+def crm_auth_module(monkeypatch):
+    spec = importlib.util.spec_from_file_location("korenet_auth", CRM_ROOT / "korenet_auth.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setitem(sys.modules, "korenet_auth", module)
+
+
 def test_korenation_branding_preserves_service_identity():
     from flask import render_template, render_template_string
     import korenet_auth

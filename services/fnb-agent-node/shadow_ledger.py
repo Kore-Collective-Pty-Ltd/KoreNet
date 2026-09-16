@@ -499,8 +499,8 @@ class LedgerStore:
         shadow_id = str(uuid.uuid4())
         with self._connect() as conn, conn.cursor() as cur:
             cur.execute(
-                f"""
-                INSERT INTO {self.SHADOW_TABLE} (
+                """
+                INSERT INTO railsync.bank_shadow_ledger (
                     shadow_id, idempotency_key, bank_id, environment,
                     source_node_id, destination_node_id, bank_transaction_id,
                     uetr, end_to_end_id, account_id, value_date, amount, currency,
@@ -544,8 +544,8 @@ class LedgerStore:
                 return {"shadowId": row[0], "duplicate": False, "conflict": False}
 
             cur.execute(
-                f"SELECT shadow_id, ledger_state, reconciliation_state, canonical_sha256 "
-                f"FROM {self.SHADOW_TABLE} WHERE idempotency_key = %s",
+                "SELECT shadow_id, ledger_state, reconciliation_state, canonical_sha256 "
+                "FROM railsync.bank_shadow_ledger WHERE idempotency_key = %s",
                 (idempotency_key,),
             )
             existing = cur.fetchone()
@@ -588,8 +588,8 @@ class LedgerStore:
         sync_id = str(uuid.uuid4())
         with self._connect() as conn, conn.cursor() as cur:
             cur.execute(
-                f"""
-                INSERT INTO {self.SYNC_TABLE} (
+                """
+                INSERT INTO railsync.bank_ledger_sync (
                     sync_id, shadow_id, idempotency_key, bank_id, attempt, outcome,
                     primary_ledger_ref, failure_code, failure_detail,
                     correlation_id, causation_id, completed_at
@@ -611,8 +611,8 @@ class LedgerStore:
                 ),
             )
             cur.execute(
-                f"UPDATE {self.SHADOW_TABLE} SET ledger_state = %s, processing_attempts = %s "
-                f"WHERE shadow_id = %s",
+                "UPDATE railsync.bank_shadow_ledger SET ledger_state = %s, processing_attempts = %s "
+                "WHERE shadow_id = %s",
                 (
                     {
                         "POSTED": "SYNCED",
@@ -648,8 +648,8 @@ class LedgerStore:
         reconciliation_id = str(uuid.uuid4())
         with self._connect() as conn, conn.cursor() as cur:
             cur.execute(
-                f"""
-                INSERT INTO {self.RECON_TABLE} (
+                """
+                INSERT INTO railsync.bank_reconciliation (
                     reconciliation_id, shadow_id, bank_id, environment, verdict,
                     source_side, primary_side, ull_side, difference, correlation_id
                 ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
@@ -669,7 +669,7 @@ class LedgerStore:
             )
             if shadow_id:
                 cur.execute(
-                    f"UPDATE {self.SHADOW_TABLE} SET reconciliation_state = %s WHERE shadow_id = %s",
+                    "UPDATE railsync.bank_shadow_ledger SET reconciliation_state = %s WHERE shadow_id = %s",
                     (verdict, shadow_id),
                 )
         return {"reconciliationId": reconciliation_id, "verdict": verdict}
@@ -682,8 +682,8 @@ class LedgerStore:
             raise RuntimeError("node registry datastore not configured")
         with self._connect() as conn, conn.cursor() as cur:
             cur.execute(
-                f"""
-                INSERT INTO {self.NODE_TABLE} (
+                """
+                INSERT INTO railsync.bank_agent_node (
                     node_id, bank_id, bank_name, bank_swift, node_side, environment,
                     region, tenant_id, cluster, namespace, protocol, api_version,
                     capabilities, schema_versions, endpoint_host, credential_reference,
@@ -737,8 +737,8 @@ class LedgerStore:
         readiness_id = str(uuid.uuid4())
         with self._connect() as conn, conn.cursor() as cur:
             cur.execute(
-                f"""
-                INSERT INTO {self.READINESS_TABLE} (
+                """
+                INSERT INTO railsync.bank_node_readiness (
                     readiness_id, node_id, bank_id, environment, state,
                     checks, blocking_gaps, correlation_id
                 ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
@@ -755,7 +755,7 @@ class LedgerStore:
                 ),
             )
             cur.execute(
-                f"UPDATE {self.NODE_TABLE} SET last_readiness_at = now() WHERE node_id = %s",
+                "UPDATE railsync.bank_agent_node SET last_readiness_at = now() WHERE node_id = %s",
                 (node_id,),
             )
         return readiness_id
@@ -768,18 +768,22 @@ class LedgerStore:
         with self._connect() as conn, conn.cursor() as cur:
             cur.execute("SET TRANSACTION READ ONLY")
             cur.execute(
-                f"SELECT ledger_state, count(*) FROM {self.SHADOW_TABLE} GROUP BY 1"
+                "SELECT ledger_state, count(*) FROM railsync.bank_shadow_ledger GROUP BY 1"
             )
             out["shadowLedgerEntriesByState"] = {r[0]: r[1] for r in cur.fetchall()}
-            cur.execute(f"SELECT outcome, count(*) FROM {self.SYNC_TABLE} GROUP BY 1")
+            cur.execute(
+                "SELECT outcome, count(*) FROM railsync.bank_ledger_sync GROUP BY 1"
+            )
             out["ledgerSyncByOutcome"] = {r[0]: r[1] for r in cur.fetchall()}
-            cur.execute(f"SELECT verdict, count(*) FROM {self.RECON_TABLE} GROUP BY 1")
+            cur.execute(
+                "SELECT verdict, count(*) FROM railsync.bank_reconciliation GROUP BY 1"
+            )
             out["reconciliationByVerdict"] = {r[0]: r[1] for r in cur.fetchall()}
             cur.execute(
-                f"SELECT max(completed_at) FROM {self.SYNC_TABLE} WHERE outcome IN ('POSTED','ALREADY_POSTED')"
+                "SELECT max(completed_at) FROM railsync.bank_ledger_sync WHERE outcome IN ('POSTED','ALREADY_POSTED')"
             )
             out["lastSuccessfulSync"] = cur.fetchone()[0]
-            cur.execute(f"SELECT max(evaluated_at) FROM {self.RECON_TABLE}")
+            cur.execute("SELECT max(evaluated_at) FROM railsync.bank_reconciliation")
             out["lastReconciliation"] = cur.fetchone()[0]
         return out
 
