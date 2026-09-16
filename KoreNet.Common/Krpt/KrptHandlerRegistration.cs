@@ -199,6 +199,16 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptOracleRestoreHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptOracleStaleHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptOracleSuspendHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptParticipantDueDiligenceHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptParticipantLegalReviewHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptParticipantLiveHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptParticipantOffboardedHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptParticipantPilotHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptParticipantProspectHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptParticipantSandboxHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptParticipantSuspendedHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptParticipantTechnicalReviewHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptParticipantVerificationHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptPaymentCreatedHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptPaymentMirroredHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptPaymentMirrorMismatchHandler>();
