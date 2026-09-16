@@ -261,13 +261,25 @@ Two independent faults still stop an approver from clicking Approve:
    They are exercised only when Teams dispatches an `Action.Execute` invoke to the
    bot, which cannot happen while the card is posted by a non-bot identity. See
    blocker 7.
-5. **No published candidate images.** The source is now on `main` at
-   `d4eefbee730cdb08dc5c4edcd2068c3fb086b958`, so a reviewed `sourceSha` exists,
-   but no image built from it has been published to `korenetsacr`. Both targets
-   do have a governed build path: `korenet/teams-integration` from the
-   `korenet-ns-teams-integration` matrix entry in [ci.yml](../.github/workflows/ci.yml),
-   and `korenet-msteams` plus `teams-approval-integration` from
-   [go-live-teams-apps.yml](../pipelines/go-live-teams-apps.yml). Until 2026-09-15
+5. **No published candidate images, and no route to one that does not also deploy.**
+   The source is on `main` at `d4eefbee730cdb08dc5c4edcd2068c3fb086b958`, so a
+   reviewed `sourceSha` exists, but nothing built from it has been published to
+   `korenetsacr`: as of 2026-09-16 `korenet/teams-integration` still carries only
+   `7.7.7` and `77.7.7`.
+
+   An earlier revision of this section described the `korenet-ns-teams-integration`
+   matrix entry in [ci.yml](../.github/workflows/ci.yml) as an available governed
+   build path. It is not. That entry sits in `build-push-images`, which is gated
+   `if: github.event_name == 'push'`, while `ci.yml` declares no `push` trigger —
+   its auto-triggers are currently disabled altogether for an org-level Actions
+   billing block. The job therefore cannot run, and merging to `main` produces no
+   image. Do not try to force it: `deploy` is `push || workflow_dispatch` whereas
+   `build-push-images` is `push`-only, so dispatching `CI` manually builds nothing
+   and runs `kubectl set image` against production with whatever images already
+   exist.
+
+   That leaves [go-live-teams-apps.yml](../pipelines/go-live-teams-apps.yml) for
+   `korenet-msteams` and `teams-approval-integration`. Until 2026-09-15
    that second pipeline searched three Dockerfile paths that exist for neither
    service, so it warned, skipped both builds, reported success and still ran its
    deploy stage against a tag that was never pushed; it also swallowed
