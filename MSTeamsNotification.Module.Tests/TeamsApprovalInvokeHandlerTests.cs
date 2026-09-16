@@ -89,4 +89,66 @@ public sealed class TeamsApprovalInvokeHandlerTests
             else tokens.VerifyNoOtherCalls();
         }
     }
+
+    // The bridge endpoint is the only thing deciding where a delegated approver token is
+    // sent, so a loose value here would hand it to whatever else answers that host.
+    [Theory]
+    [InlineData("https://example.invalid/api/teams/approval-bridge/invoke", "approval-test", true)]
+    [InlineData("http://example.invalid/api/teams/approval-bridge/invoke", "approval-test", false)]
+    [InlineData("https://example.invalid/api/teams/approval-bridge", "approval-test", false)]
+    [InlineData("https://example.invalid/api/teams/approval-bridge/invoke?to=elsewhere", "approval-test", false)]
+    [InlineData("https://example.invalid/api/teams/approval-bridge/invoke#fragment", "approval-test", false)]
+    [InlineData("https://user:pass@example.invalid/api/teams/approval-bridge/invoke", "approval-test", false)]
+    [InlineData("https://example.invalid/api/teams/approval-bridge/invoke/", "approval-test", false)]
+    [InlineData("/api/teams/approval-bridge/invoke", "approval-test", false)]
+    [InlineData(null, "approval-test", false)]
+    [InlineData("https://example.invalid/api/teams/approval-bridge/invoke", null, false)]
+    public async Task RefusesToSendTheDelegatedTokenAnywhereButTheExactBridgeEndpoint(
+        string? endpoint, string? connection, bool forwarded)
+    {
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Teams:ApprovalBridge:TenantId"] = Tenant,
+            ["Teams:ApprovalBridge:Endpoint"] = endpoint,
+            ["Teams:ApprovalBridge:OAuthConnectionName"] = connection,
+            ["Sentinel:CardAuditEnabled"] = "false"
+        }).Build();
+        using var capture = new CaptureHandler();
+        using var http = new HttpClient(capture);
+        var clients = new Mock<IHttpClientFactory>();
+        clients.Setup(factory => factory.CreateClient("TeamsApprovalBridge")).Returns(http);
+        var tokens = new Mock<UserTokenClient>(MockBehavior.Strict);
+        tokens.Setup(client => client.GetUserTokenAsync("teams-user", "approval-test", "msteams", null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TokenResponse { Token = "test-delegated-token" });
+        var state = new TurnContextStateCollection();
+        state.Add(BotAdapter.BotIdentityKey, new ClaimsIdentity([], "BotFramework"));
+        state.Add(tokens.Object);
+        var activity = new Activity { Type = "invoke", Name = "adaptiveCard/action", ChannelId = "msteams",
+            From = new ChannelAccount { Id = "teams-user", AadObjectId = Actor },
+            ChannelData = JObject.FromObject(new { tenant = new { id = Tenant } }),
+            Value = JObject.FromObject(new { action = new { type = "Action.Execute", verb = "approve",
+                data = new { action = "approve", approvalId = Guid.NewGuid().ToString(),
+                    correlationId = Guid.NewGuid().ToString(), cardToken = "test-card" } } }) };
+        var turn = new Mock<ITurnContext<IInvokeActivity>>();
+        turn.SetupGet(context => context.Activity).Returns(activity);
+        turn.SetupGet(context => context.TurnState).Returns(state);
+        await using var audit = new SentinelCardAuditPublisher(config, NullLogger<SentinelCardAuditPublisher>.Instance);
+        var handler = new TeamsApprovalInvokeHandler(config, clients.Object, audit, NullLogger<TeamsApprovalInvokeHandler>.Instance);
+
+        var response = await handler.TryHandleAsync(turn.Object, CancellationToken.None);
+
+        Assert.NotNull(response);
+        var body = JObject.FromObject(response!.Body);
+        if (forwarded)
+        {
+            Assert.Equal(200, body["statusCode"]!.Value<int>());
+            Assert.Equal("Bearer test-delegated-token", capture.Authorization);
+        }
+        else
+        {
+            Assert.Equal(503, body["statusCode"]!.Value<int>());
+            Assert.Null(capture.Body);
+            tokens.VerifyNoOtherCalls();
+        }
+    }
 }
