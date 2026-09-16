@@ -298,3 +298,278 @@ routes, other projects and runtime routing are not ruled out by literal search.
 These differently named routes have not been reviewed for contracts, side effects
 or authorization and were not called. They are not validated substitutes for the
 shared orchestrators' requested paths.
+
+## Route Contract Review: 2026-09-14
+
+Verdict: NOT VERIFIED FOR EXECUTION. Source-only review of primary migration,
+topology and hydration routes; no endpoint invoked, infrastructure deployed or
+database accessed. The earlier runtime port observation remains historical evidence,
+not a fresh connectivity test. Secondary UV/quantum/Graph/event integrations are
+outside this primary-route review. No full-estate coverage is claimed.
+
+### Caller Contract Matrix
+
+| Caller route | Request | Caller result handling | Server match in inspected source |
+| --- | --- | --- | --- |
+| POST `{endpoint}/migrate-accounts`, `/migrate-currencies`, `/migrate-ledger`, `/validate-migration`; POST `{service}/activate` | Anonymous JSON payloads with operation/scope flags; account migration includes production, decommissioning and bypass flags. LICK headers attached by migration code. | Primary migration methods use HTTP success as evidence; account migration increments migrated/decommissioned counters per endpoint rather than parsing record evidence. | No matching migration path literals located in the inspected API/shared projects; generic `activate` routing was not exhaustively resolved. |
+| POST `/internal/topology/merge` | `region`, `mergeId`, `nodeTypes`, `timestamp` | A successful request increments node and edge counters once, without parsing a graph. | No exact internal-path handler located in the bounded search. |
+| POST `/internal/topology/sync` | `syncId`, `region`, `timestamp` | Counts successful region requests, not verified graph records. | No exact handler located. |
+| POST `/internal/topology/integrate` | `integrationId`, `dependency`, `timestamp` | Increments `wired` even for non-2xx responses if no exception is thrown. | Public `/api/v1/topology/global/*` actions are not equivalent contracts. |
+| POST `/internal/topology/orchestrate/stage` | `orchId`, `stage`, `timestamp` | Records OK/FAIL from HTTP status but returns overall success unconditionally after the loop. | No exact handler located. |
+| POST `/internal/hydration/merge` | `target`, `mergeId`, `timestamp`, `repeat` | Counts HTTP successes as hydrated entities; response body not validated. | No exact handler located. |
+| POST `/internal/hydration/sync` | `syncId`, `timestamp`, sent to each hydration target service | Returns `AllSynced=true` even when requests fail; ledger/account counts represent successful endpoints. | Other destination services' source was not inspected; API literal search found no handler. |
+| POST `/internal/hydration/integrate` | `integrationId`, `dependency` | Increments `wired` without checking HTTP status. | No exact API handler located. |
+| POST `/internal/hydration/orchestrate/stage` | `orchId`, `stage`, `timestamp` | Records failed stages but returns overall success unconditionally after the loop. | No exact API handler located. |
+| GET `/api/v1/topology/search/uetr/{uetr}` and `/api/v1/hydration/search/uetr/{uetr}` | UETR interpolated directly into the path | HTTP status determines Found; returns literal `resolved` / `HYDRATED` fields without parsing evidence. Helpers also POST Graph correlation and events. | No exact API handler located in literal search; these helpers must not be treated as side-effect-free probes. |
+
+Sources: [migration](../../Common.Fabric/Services/MigrationOrchestrator.cs),
+[topology](../../Common.Fabric/Services/GlobalTopologyOrchestrator.cs),
+[hydration](../../Common.Fabric/Services/GlobalHydrationOrchestrator.cs).
+Literal search does not rule out composed routes, rewrites, reflection, other
+projects or different deployed binaries. It establishes that compatibility has
+not been demonstrated, not a measured live 404.
+
+### Transport And Authorization
+
+[Program.cs](../../KoreNet.API/Program.cs) configures `FabricGateway` with
+`FabricGateway:BaseUrl`, then `FABRIC_GATEWAY_BASE_URL`, then the fallback
+`https://api.korenet.cloud`, and a 30-second timeout. The migration endpoint names
+are relative URL path segments under this base, not Kubernetes hostnames. For
+example, the fallback resolves to
+`https://api.korenet.cloud/korenet-accounts/migrate-accounts`.
+Live configured base URL and any gateway forwarding contract were not verified.
+
+The [FabricGatewayController](../../KoreNet.API/Controllers/SovereignGatewayControllers.cs)
+inspected here exposes `GET /api/v1/fabric/query`, with
+`Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")`, not migration forwarding.
+Topology/hydration use separately named HTTP clients and absolute portless URLs.
+No explicit `AddHttpClient` registration for those names was found in the searched
+projects. Their primary calls do not explicitly attach tenant, authorization or
+correlation headers; global handlers might, but were not established by this review.
+
+### Ranked Findings
+
+1. **High: false-positive execution results.** Integration counters ignore non-2xx;
+    both stage loops can return success with failed stages; hydration sync always
+    returns AllSynced true. Call counts are not migrated/hydrated record counts.
+    These findings are directly visible in the caller methods and block readiness.
+2. **High: public candidates do not implement the requested operations.** In
+    [V1UniversalRoutesController](../../KoreNet.API/Controllers/V1UniversalRoutesController.cs),
+    the topology global check/repair/sync/align/bind/orchestrate actions accept
+    `[FromBody] object? request`, do not use it in their shown bodies, and call
+    `BuildTopologyGlobalContextAsync` for discovery and drift analysis. They do not
+    execute the requested per-region or per-stage internal request contract.
+    `TopologyGlobalSync`, for example, reports synced based on observable coverage,
+    not a completed synchronization write. Do not alias internal routes to these.
+3. **High: unsupported financial/status claims.** `EcosystemHydrate` embeds
+    `vaultSync.status=VAULT_SYNCED` and `nostroHydrate.nostroStatus=FUNDED` as literals.
+    [TopologyValidate](../../KoreNet.API/Controllers/SovereigntyFleetGenesisController.cs)
+    returns `success=true`, `TOPOLOGY_VALIDATED` and `nodesValidated=777` without
+    performing topology validation in its shown body. Neither result is proof of
+    funding, repair or completed validation.
+4. **High: authorization mismatch.** The examined V1 global topology/hydration
+    candidate actions declare `[AllowAnonymous]`, contrary to their controller's
+    broad prose claim of LICK authentication. Actual upstream/middleware controls
+    remain unverified; the action attributes do not establish the required
+    tenant-bound, authenticated execution boundary.
+5. **High: unresolved address/path bindings.** The API Service port observation
+    conflicts with the portless callers, and the exact internal server contracts
+    have not been located. Deploying similarly named Services cannot fix those
+    contracts by itself.
+
+The discovery helper invokes
+[TopologyDiscoveryService.DiscoverAsync](../../KoreNet.Topology/Services/TopologyDiscoveryService.cs),
+which opens PostgreSQL and builds an observed graph. Its existence does not prove
+the mutation effects claimed by similarly named response fields. A complete
+side-effect and data-access audit of that service was not performed.
+
+### Required Release Evidence
+
+Before any deployment intended to satisfy these callers: identify the actual owner
+for each route; pin server implementation/image; define typed request and response
+schemas, tenant/auth headers and version/idempotency fields; validate non-2xx and
+malformed responses; propagate cancellation and partial failure; reconcile exact
+record-level outcomes. Exercise route composition through the real ASP.NET endpoint
+table in an isolated test host, including anonymous/foreign-tenant rejection and
+zero-work/failure cases. Verify deployed source/image equivalence separately.
+
+This review makes no code or authorization changes. Existing proposal exclusions
+and signed-runbook gates remain unchanged. Route repair and deployment require a
+separate scoped implementation and verified server contract, not a success alias.
+
+## Local Failure-Handling Implementation: 2026-09-14
+
+Status: PARTIAL / TESTED LOCALLY / NOT DEPLOYED. The source-review findings above
+describe the inspected baseline; the following changes address part of that
+baseline in the working tree, not in a verified deployed image.
+
+- Integration calls reject non-2xx responses and stop before later dependencies.
+- Stage loops stop at a failed HTTP stage and report only previously completed
+    stages. Full workflows stop at failed sync/integration/stage boundaries.
+- Hydration sync no longer reports AllSynced when dependencies fail.
+- Merge/sync cancellation propagates instead of being swallowed or retried as an
+    ordinary failure. HTTP responses and concurrency semaphores are disposed.
+- Event publication and hydration Teams notification require HTTP acknowledgment;
+    rejected delivery and caller cancellation propagate to the caller. Delivery
+    errors are logged, not silently ignored.
+- Health probes propagate caller cancellation. Ordinary transport failures return
+    unhealthy state and log the service key and exception type.
+
+[GlobalOrchestratorFailureTests.cs](../../Common.Fabric.Tests/GlobalOrchestratorFailureTests.cs)
+executes the real orchestrators with mocked HTTP transport, audit and signing
+dependencies. The final focused run passed 30 tests with no failures or skips.
+Coverage includes partial stage progress, full-workflow stop conditions, merge/sync
+cancellation, rejected audit delivery, cancellation during publication, rejected
+Teams delivery and failed/cancelled health probes. No live orchestrator was invoked.
+
+```powershell
+& 'C:/Program Files/dotnet/dotnet.exe' test Common.Fabric.Tests/Common.Fabric.Tests.csproj --no-restore --filter FullyQualifiedName~GlobalOrchestratorFailureTests --nologo -v quiet -tl:off -clp:ErrorsOnly
+```
+
+The initial build emitted an existing Microsoft.AspNetCore.OpenApi assembly-version
+conflict warning (10.0.3 versus 10.0.11). It did not prevent compilation or this
+focused test run; no dependency-version changes were made here.
+
+These fixes do not create the missing server contracts. HTTP acknowledgment still
+does not establish record-level counts, persisted hydration, downstream Teams
+receipt or durable replay. Outbound tenant/authentication/lineage contracts,
+endpoint configuration, migration backing stores, response schemas and idempotent
+write semantics remain unresolved. The existing full-workflow Success=false posture
+is preserved; its broader completion messaging and optional UV/quantum wiring were
+not repaired by this slice. No claim of end-to-end completion is made.
+
+No production deployment, runbook registration, credential change, migration,
+financial execution or authority-boundary change was performed. Before continuing
+into server implementation, establish approved per-route sources, destinations,
+tenant boundaries and typed record-level evidence; do not substitute fabricated
+success responses or silently enable the excluded full migration operations.
+
+### Follow-Up: Full-Workflow Outcome Reporting
+
+The earlier 30-test result is superseded by a focused run of 34 passing tests,
+zero failures and zero skips. The previous paragraph describing unrepaired
+completion messaging is historical: premature full-workflow COMPLETE events and
+the hydration COMPLETE notification have now been removed locally.
+
+Both full workflows retain their existing `Success=false` result. At the end of
+their current flow they audit and publish `TOPOLOGY_FULL_ORCHESTRATION_INCOMPLETE`
+or `HYDRATION_FULL_INCOMPLETE`, with `success=false`, correlation/causation,
+timestamp and severity. Hydration's final Teams notification explicitly says
+INCOMPLETE. Caller cancellation through the optional-work catch propagates rather
+than returning a normal result; cancellation is checked again before the final
+outcome is emitted. No previously disabled success or execution path is enabled.
+
+New tests execute the real full-workflow methods with fake HTTP responses and
+inspect emitted JSON. They verify incomplete results never emit the full COMPLETE
+event, the incomplete payload carries matching correlation/operation IDs, and
+cancellation during optional UV work propagates. These are local mocked-transport
+tests, not evidence of deployed route behavior, cryptographic attestation or
+record-level reconciliation.
+
+The optional UV/quantum/transaction/signing methods themselves remain outside this
+fix; they must not be invoked live under this proposal. The missing typed server
+contracts, source ownership, endpoint/auth configuration and record-level outcomes
+still prevent end-to-end release. No production action or migration was performed.
+
+### Follow-Up: Partial Merge Retry Progress
+
+The latest focused local run passed 38 tests, zero failures and zero skips.
+Four added regressions first failed against whole-batch replay, then passed after
+the retry fix. They cover transient and persistent target rejection in both
+topology and hydration merge operations using mocked HTTP transport.
+
+Merge calls now retain successful target acknowledgments in per-call concurrent
+collections. Later batches contain only unresolved regions/targets. Successful
+acknowledgments accumulate without double-counting; failures/conflicts describe
+the unresolved targets after the final attempted batch. The existing three-attempt
+limit remains unchanged, and cancellation is checked before each retry batch.
+
+This is not durable idempotency: no checkpoint survives a process restart or a
+new invocation. No server response schema or record-level verification was added.
+The legacy node/edge/entity count fields still represent acknowledged requests,
+not verified database records. A non-2xx or transport failure can still follow a
+server-side write; retry safety for those unresolved requests requires a verified
+server idempotency/reconciliation contract. No live merge was executed, no server
+was deployed, and no missing dependency was replaced with a fabricated endpoint.
+
+### Follow-Up: Validated UETR Lookup Results
+
+The latest focused run passed 50 tests with no failures or skips using isolated
+build artifacts, avoiding a shared Common.Fabric DLL lock without stopping other
+build processes. Four lookup regressions first reproduced fabricated matches from
+unavailable/empty responses and then passed with response validation.
+
+Topology and hydration lookups now reject non-success HTTP responses, require
+complete camel-case JSON matching their existing result records, reject duplicate
+and unknown properties, require the exact requested UETR and a non-default
+timestamp, and reject inconsistent Found/state fields. Explicit not-found results
+require empty state/path fields. Valid response values are returned unchanged;
+neither resolved paths nor HYDRATED status are manufactured. Blank identifiers are
+rejected and identifiers are URL-escaped. Graph correlation must acknowledge the
+request before a successful search event is published.
+
+Tests cover valid matches and explicit not-found, escaped identifiers, missing
+fields, wrong UETR, duplicate keys, malformed JSON/HTML, default timestamps,
+contradictory results and Graph correlation rejection. The wire requirements are
+caller-side acceptance rules, not evidence that an authenticated compatible server
+exists. No upstream route, data model, financial execution or runtime permission
+was invented or enabled. Transport/validation exceptions propagate to callers;
+an end-to-end error-routing and server-provenance contract is still required.
+
+The implementation slice is ready for scoped source review, not a claim that the
+global migration -> topology -> hydration campaign is complete or deployable.
+
+## Merged Caller Fixes And Deployment Preparation
+
+The caller-side repair was merged in
+[PR 7332](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/7332) as
+`b2ef8d24247019f5bb1bdcf50e6aa346f9ae211b`. The two orchestrator files and
+regression test matched the isolated, 50-test candidate byte-for-byte after merge.
+This historical proposal was excluded from that commit to preserve conflicting
+upstream documentation.
+
+Deployment preparation on 2026-09-14 found the existing
+[API release run](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/34845773598)
+for that source still executing its Test Suite. No target image digest was
+available from the inspected run. Its push-triggered workflow builds an image;
+the manual deployment job targets Container Apps, not the intended AKS workload.
+No duplicate build or Container Apps deployment was dispatched.
+
+### Verified AKS Candidate Boundary
+
+- Context `akskoreneet`, namespace `default`, deployment/container
+    `korenet-korenet-api`, deployment UID `865d11e1-2c4b-49db-a4f9-68f4edd46236`.
+- Observed generation and observedGeneration both 492; desired/ready replicas 2/2.
+- Services `korenet-api` and `korenet-korenet-api` both select
+    `app.kubernetes.io/instance=korenet,app.kubernetes.io/name=korenet-api` on port 8080.
+- Ready pods `korenet-korenet-api-58df7c49c6-cp598` and
+    `korenet-korenet-api-58df7c49c6-klhvr` attest rollback image
+    `korenetsacr.azurecr.io/korenet-api@sha256:90610167a734813283eb2ac43a5137c7d5bbe8ebe69a1421f171581bdd1a6c50`.
+- The separately named deployment `default/korenet-api` runs another digest and
+    was not selected as this rollout target. Neither is automatically the
+    `korenet/korenet-api` Service used by the global orchestrators' literal URLs.
+
+The live registry reports `RB-DEFAULT-KORENET-API-ROLLOUT-001` executable and
+enabled. The inspected
+[adapter](../../Tools/runbook-executor/src/defaultKoreNetApiRolloutRunbook.ts)
+requires target/rollback digests and execution intent; `execute` defaults to a
+read-only dry run. Its live patch includes FNB account-secret references as well
+as the image. Read-only live inspection confirmed both references already equal
+`korenet-secrets/FNB__TreasuryAccountId` and
+`korenet-secrets/FNB__CorporateAccountId`, respectively. No secret values were read.
+Recheck those bindings before signing; a changed binding expands the mutation scope.
+
+### Remaining Release Gates
+
+Await the build outcome, resolve and independently verify its digest/source
+provenance, validate the candidate image, review the complete API release diff,
+and refresh rollback readiness. Only then prepare the exact dry-run packet for
+the registered adapter. Dry-run and live execution each require a fresh signed
+approval and the corresponding exact runbook confirmation; prior NCD approvals
+do not apply. No target digest or signing packet was fabricated in this pass.
+
+Deploying this API image ships caller repairs only. It does not create missing
+internal server endpoints, fix the `korenet` namespace API port mismatch, establish
+tenant/auth bindings, provide durable idempotency or complete global migration and
+hydration. Those are separate unresolved implementation prerequisites; no global
+orchestrator is approved for activation by this deployment preparation.

@@ -13,9 +13,11 @@ sys.path.insert(0, "/app")
 import probe  # noqa: E402
 
 TARGETS = [
-    ("production", "https://api.fnb.co.za"),
-    ("production-alt", "https://api.fnbconnect.co.za"),
-    ("qa", "https://api.p.fnb.co.za/apigateway"),
+    # api.p.fnb.co.za is the gateway FNB declares in its issued KORE_COLLECTIVE.yaml.
+    # The other two are retained as negative controls: neither serves the API.
+    ("issued-gateway", "https://api.p.fnb.co.za/apigateway"),
+    ("legacy-unverified", "https://api.fnb.co.za"),
+    ("legacy-unverified-alt", "https://api.fnbconnect.co.za"),
 ]
 
 report = {"podLocalIp": None, "targets": []}

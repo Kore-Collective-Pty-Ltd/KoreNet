@@ -45,6 +45,7 @@ public sealed class KrptReconController(KrptTriggerRegistry registry, IKrptRecon
         if (spec.IsGated || spec.Domain != "RECON" || spec.Mode != KrptExecutionMode.Reconcile ||
             spec.Authorization != KrptAuthorization.Service || spec.Boundary != KrptBoundary.InternalTruth ||
             spec.Kind != (expectMatch ? KrptKind.Reconciliation : KrptKind.Alert) ||
+            spec.AuditClassification != "FINANCIAL" || spec.DataClassification != "RESTRICTED" ||
             spec.Risk != (expectMatch ? KrptRisk.High : KrptRisk.Critical))
         {
             await Audit("CATALOG_CONTRACT_CHANGED");
@@ -57,6 +58,7 @@ public sealed class KrptReconController(KrptTriggerRegistry registry, IKrptRecon
             TriggerId = triggerId, KrptId = Guid.NewGuid().ToString(), CorrelationId = correlationId, CausationId = correlationId,
             IdempotencyKey = Guid.NewGuid().ToString(), Domain = spec.Domain, Kind = spec.Kind, Risk = spec.Risk,
             Authorization = spec.Authorization, Boundary = spec.Boundary, Version = registry.SchemaVersion,
+            AuditClassification = spec.AuditClassification, DataClassification = spec.DataClassification,
             ExecutionMode = KrptExecutionMode.Reconcile, OrganizationId = tenants[0], EntityId = evidence.EntityId, CreatedAt = now,
         };
         IKrptTriggerHandler handler;

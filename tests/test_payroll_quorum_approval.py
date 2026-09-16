@@ -28,9 +28,9 @@ def test_build_quorum_approvals():
 
 
 def test_record_payroll_quorum_approvals(tmp_path, monkeypatch):
-    os.environ["LICK_HMAC_KEY"] = "0123456789abcdef0123456789abcdef"
-    monkeypatch.setattr(
-        "korenet_infrastructure.sovereign.payroll_quorum_approval.REPO",
+    monkeypatch.setenv("LICK_HMAC_KEY", "0123456789abcdef0123456789abcdef")
+    monkeypatch.setitem(
+        record_payroll_quorum_approvals.__globals__, "REPO",
         tmp_path,
     )
     report = record_payroll_quorum_approvals(correlation_id="test-quorum", seal_evidence=True)

@@ -231,8 +231,10 @@ def test_dependency_wave_three_projects_canonical_secrets(chart_name: str) -> No
         assert secret_keys[env_name] == "MicrosoftGraph__ClientSecret"
     if chart_name == "approvals":
         assert secret_keys["REDIS_CONNECTION_STRING"] == "REDIS_CONNECTION_STRING"
-        assert secret_keys["ConnectionStrings__Redis"] == "ConnectionStrings__Redis"
-    if chart_name in ("frontend-server", "omegaomega-korenet-portal"):
+        assert secret_keys["ConnectionStrings__Redis"] == "REDIS_CONNECTION_STRING"
+    if chart_name == "frontend-server":
+        assert secret_keys["Azure__Storage__ConnectionString"] == "storage-connection-string"
+    if chart_name == "omegaomega-korenet-portal":
         assert (
             secret_keys["Azure__Storage__ConnectionString"]
             == "Azure__Storage__ConnectionString"

@@ -35,7 +35,7 @@ public class BankSovereignStackRoutingTests
             ("FOURONE7_REQUIRE_SOVEREIGN_STACK", "1"));
 
         Assert.False(FnbApiCredentialResolver.RequiresSovereignStackPath(config));
-        Assert.Equal("https://api.fnb.co.za", FnbApiCredentialResolver.ResolveBaseUrl(config));
+            Assert.Equal("https://api.p.fnb.co.za/apigateway", FnbApiCredentialResolver.ResolveBaseUrl(config));
     }
 
     [Fact]

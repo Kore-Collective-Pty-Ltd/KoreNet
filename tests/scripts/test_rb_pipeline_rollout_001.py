@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -192,6 +193,10 @@ def test_executor_registration_is_executable_and_packaged() -> None:
         encoding="utf-8"
     )
     assert "RB-PIPELINE-ROLLOUT-001" in index
+    registration = re.search(r"runbookId: 'RB-PIPELINE-ROLLOUT-001',.*?\n  },", index, re.S).group()
+    assert "parseBooleanEnv('RUNBOOK_DISABLE_PIPELINE_ROLLOUT_001', true)" in registration
+    assert "eligibleOnlyAfterArming: true" in registration
+    assert "executionIntentRequired: true" in registration
     assert "rb_pipeline_rollout_001.py" in index
     assert "rb_pipeline_rollout_001.py" in dockerfile
     assert "services/korepipeline/k8s.yaml" in dockerfile

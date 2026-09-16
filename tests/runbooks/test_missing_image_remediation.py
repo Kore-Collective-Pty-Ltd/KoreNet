@@ -158,6 +158,11 @@ def test_worker_rolls_back_target_when_rollout_fails(monkeypatch):
     patched: list[str] = []
     restored_templates: list[dict] = []
     monkeypatch.setattr(worker, "preflight", lambda _contract: [observed])
+    monkeypatch.setattr(worker, "deployment", lambda _target: {
+        "spec": {"template": {"spec": {"containers": [
+            {"name": target["container"], "image": target["currentImage"]}
+        ]}}}
+    })
     monkeypatch.setattr(
         worker, "patch_image", lambda _target, image: patched.append(image)
     )
@@ -171,7 +176,7 @@ def test_worker_rolls_back_target_when_rollout_fails(monkeypatch):
         "wait_for_rollout",
         lambda _target: (
             (_ for _ in ()).throw(worker.RemediationError("timeout"))
-            if len(patched) == 1
+            if len(patched) == 1 and not restored_templates
             else None
         ),
     )

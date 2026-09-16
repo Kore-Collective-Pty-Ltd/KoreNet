@@ -4,6 +4,9 @@ import { z } from 'zod';
 export const SHI_BINDING_CANDIDATE_ID = 'RB-SHI-CREDENTIAL-BIND-001';
 
 const sha256 = z.string().regex(/^[a-f0-9]{64}$/);
+const timestamp = z.string().datetime().regex(/T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/);
+const kubernetesSecretKey = z.string().min(1).max(253).regex(/^[A-Za-z0-9._-]+$/)
+  .refine(value => value !== '.' && !value.startsWith('..'), 'Reserved Kubernetes secret key');
 const kubernetesSecretName = z.string().min(1).max(253).regex(
   /^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*$/,
 );
@@ -29,7 +32,7 @@ const requestSchema = z.object({
   credential: z.object({
     secretVersionId: secretId,
     kubernetesSecretName,
-    kubernetesSecretKey: z.string().min(1).max(253).regex(/^[A-Za-z0-9._-]+$/),
+    kubernetesSecretKey,
     renewalOwnerId: z.string().uuid(),
   }).strict(),
   verification: z.object({
@@ -38,10 +41,10 @@ const requestSchema = z.object({
     issuer: z.literal('https://auth.korenet.cloud'),
     audience: z.literal('korenet-fleet'),
     signatureVerified: z.literal(true),
-    issuedAt: z.string().datetime(),
-    notBefore: z.string().datetime(),
-    expiresAt: z.string().datetime(),
-    verifiedAt: z.string().datetime(),
+    issuedAt: timestamp,
+    notBefore: timestamp,
+    expiresAt: timestamp,
+    verifiedAt: timestamp,
     attestationSha256: sha256,
     verifierPublicKeySha256: sha256,
     projectionEvidenceSha256: sha256,
@@ -53,11 +56,11 @@ const observationSchema = z.object({
   deploymentUid: z.string().uuid(),
   resourceVersion: z.string().regex(/^[0-9]+$/),
   specSha256: sha256,
-  observedAt: z.string().datetime(),
+  observedAt: timestamp,
   deleting: z.literal(false),
   projectedSecretVersionId: secretId,
   kubernetesSecretName,
-  kubernetesSecretKey: z.string(),
+  kubernetesSecretKey,
   projectionEvidenceSha256: sha256,
 }).strict();
 
@@ -69,8 +72,8 @@ const reviewAttestationSchema = z.object({
   tenantId: z.literal('c44685be-fd01-4433-a3b6-c46d3e11b82c'),
   correlationId: z.string().uuid(),
   reviewPacketSha256: sha256,
-  issuedAt: z.string().datetime(),
-  expiresAt: z.string().datetime(),
+  issuedAt: timestamp,
+  expiresAt: timestamp,
   signature: z.string().min(1).max(2048).regex(/^[A-Za-z0-9+/]+={0,2}$/),
 }).strict();
 
@@ -81,8 +84,8 @@ const trustedReviewerSchema = z.object({
   purpose: z.literal('SHI_BINDING_REVIEW'),
   publicKeyPem: z.string().min(1).max(8192),
   publicKeySha256: sha256,
-  notBefore: z.string().datetime(),
-  expiresAt: z.string().datetime(),
+  notBefore: timestamp,
+  expiresAt: timestamp,
 }).strict();
 
 export function verifyShiBindingReview(

@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace KoreReconcile.Core.Validation;
 
 public sealed record KrptUetrObservation(
-    string Value, string EvidenceReference, string SourceSystem,
+    string? Value, string EvidenceReference, string SourceSystem,
     string OrganizationId, string EntityId, DateTimeOffset ObservedAtUtc);
 
 public sealed record KrptUetrComparisonEvidence(
@@ -92,7 +92,7 @@ public sealed class KrptUetrMatchedHandler(
                 "Two valid, distinct source observations bound to the same organization and entity are required.");
         }
 
-        var comparison = _validator.Compare(evidence.Canonical.Value, evidence.Observed.Value);
+        var comparison = _validator.Compare(evidence.Canonical.Value!, evidence.Observed.Value!);
         var matched = comparison.CanonicalIsValid && comparison.ObservedIsValid && comparison.IsMatch;
         var assertionSupported = comparison.CanonicalIsValid && comparison.ObservedIsValid && comparison.IsMatch == expectMatch;
         await EmitAsync(envelope, matched && assertionSupported ? "krpt.uetr.completed" : "krpt.uetr.failed",
@@ -145,7 +145,7 @@ public sealed class KrptUetrMatchedHandler(
             DateTimeOffset.UtcNow, envelope.TriggerId, status);
         ct.ThrowIfCancellationRequested();
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromSeconds(5));
+        timeout.CancelAfter(KrptAuditDelivery.Bound);
         var loggingFailed = false;
         try
         {
@@ -160,6 +160,11 @@ public sealed class KrptUetrMatchedHandler(
         {
             await auditSink.PublishAsync(audit, timeout.Token).WaitAsync(timeout.Token);
             timeout.Token.ThrowIfCancellationRequested();
+        }
+        // A bound expiry is a timeout, not the sink refusing; the caller's token is not cancelled.
+        catch (OperationCanceledException) when (KrptAuditDelivery.IsBoundExpiry(timeout.Token, ct))
+        {
+            throw KrptAuditDelivery.Timeout("UETR comparison audit delivery");
         }
         catch (Exception) when (!ct.IsCancellationRequested)
         {

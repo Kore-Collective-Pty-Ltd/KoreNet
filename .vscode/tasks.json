@@ -5,16 +5,36 @@
 			"label": "test-r1-rtgs-acknowledgements",
 			"type": "process",
 			"command": "C:/Program Files/dotnet/dotnet.exe",
-			"args": ["test", "RTGSConnector.Module.Tests/RTGSConnector.Module.Tests.csproj", "--filter", "FullyQualifiedName~Pacs002AcknowledgementTests", "--verbosity", "quiet", "--tl:off"],
-			"options": { "cwd": "${workspaceFolder}" },
+			"args": [
+				"test",
+				"RTGSConnector.Module.Tests/RTGSConnector.Module.Tests.csproj",
+				"--filter",
+				"FullyQualifiedName~Pacs002AcknowledgementTests",
+				"--verbosity",
+				"quiet",
+				"--tl:off"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
 			"problemMatcher": "$msCompile"
 		},
 		{
 			"label": "test-r1-payshap-acknowledgements",
 			"type": "process",
 			"command": "C:/Program Files/dotnet/dotnet.exe",
-			"args": ["test", "KoreNet.API.Tests/KoreNet.API.Tests.csproj", "--filter", "FullyQualifiedName~PayShapCreditAcknowledgementTests", "--verbosity", "quiet", "--tl:off"],
-			"options": { "cwd": "${workspaceFolder}" },
+			"args": [
+				"test",
+				"KoreNet.API.Tests/KoreNet.API.Tests.csproj",
+				"--filter",
+				"FullyQualifiedName~PayShapCreditAcknowledgementTests",
+				"--verbosity",
+				"quiet",
+				"--tl:off"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
 			"problemMatcher": "$msCompile"
 		},
 		{
@@ -4385,6 +4405,14 @@
 				"--no-logs"
 			],
 			"isBackground": false
+		},
+		{
+			"label": "Verify executor PNR DNS repair offline",
+			"type": "shell",
+			"command": "node Tools/runbook-executor/node_modules/jest/bin/jest.js --config Tools/runbook-executor/jest.config.js --runInBand --runTestsByPath Tools/runbook-executor/src/executorPnrDnsRepairRunbook.test.ts Tools/runbook-executor/src/executorPnrDnsRepairPlan.test.ts --silent",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
 		}
 	],
 	"inputs": [

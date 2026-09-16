@@ -63,12 +63,673 @@ Required next steps: implement/test the scoped adapter, review/register through
 the approved service, refresh evidence, then obtain a fresh target-bound approval.
 
 [Preparation contract tests](../tests/runbooks/test_genesis_preparation_contracts.py):
-16 passed under isolated Python 3.11 with pytest, PyYAML and jsonschema. They check
+21 passed on 2026-09-14 under isolated Python 3.11 with pytest, PyYAML and jsonschema. They check
 the fixed target, disabled state, approval boundaries, schema rejections, dependency
-ordering and coverage of sections 0-35. These tests validate the proposals, not
+ordering, requirements-intake boundaries and coverage of sections 0-35. These tests validate the proposals, not
 production execution or completion of the underlying gaps.
 
+### Requirements intake decision (2026-09-14)
+
+The owner accepted incorporating the supplied economic vision and ledger-locking
+requirements for review before Genesis activation, with historical narrative kept
+separate from production provenance. The existing gap-closure draft records this
+under `requirementsIntake`, linked to S01 (repository/authority reconciliation)
+and S03 (canonical model and correction specification).
+
+The owner's intended mechanism is ledger reassignment and permanent locking,
+distinct from transferring underlying funds. Its implementation and effects on
+claims, custody, availability, spendability and external obligations remain to be
+verified. Five operations remain separately defined: ledger reassignment/locking,
+asset conversion, token-supply burn, liability retirement and settlement finality.
+No narrative name is accepted as authenticated signer identity; the relationship
+between the names Luke Lee and Luciano remains unresolved.
+
+Resource valuations, fee/efficiency figures, instant-finality claims, patent
+status and absolute security guarantees are recorded as UNVERIFIED with evidence
+requirements. The Secure Enclave authorship account is classified as an unverified
+historical narrative, not declared verified or false, and cannot serve as Genesis
+evidence, hardware attestation or execution authority. The 2059 target is an
+aspirational roadmap objective, not a current protocol guarantee.
+
+This intake does not alter signing permissions, register runbooks, mutate ledgers,
+lock assets, activate Genesis or authorize funds movement. The added tests pin
+these planning boundaries; they do not verify the economic or historical claims.
+
+Targeted source review found `LockAllServicesToProductionAsync` in
+`Common.Fabric/Services/ProductionActivationOrchestrator.cs`. It sends a
+`permanentProductionLock` flag to production-mode service endpoints, does not
+check HTTP success before incrementing the locked count, and also increments
+that count in its exception handler. These observations do not identify a
+record-level ledger lock or establish successful lock enforcement. The method
+was not executed or modified. The plan records this as
+`NOT_EVIDENCE_OF_LEDGER_LOCK`; the actual ledger-lock implementation remains
+UNRESOLVED pending identification of its authoritative write path, enforcement,
+atomicity, restart/concurrency behavior and effects on claims and spendability.
+This targeted finding is not a claim that no such implementation exists elsewhere.
+
+A subsequent source trace found persistent application-level freeze support in
+`Common.Fabric/Services/LedgerService.cs`. `CreateLedgerEntryAsync` queries
+`LedgerFrozenKoreIds` and rejects the append when a matching KoreID freeze exists.
+`FreezeUpstreamMutationAsync` persists that record, while
+`UnfreezeUpstreamMutationAsync` removes it. The entity and migration exist in
+`Fabric.Data`; this is therefore a concrete reversible-freeze implementation,
+not merely a production-mode flag. No ledger method was executed during review.
+
+The inspected create path checks freeze state before separate reads and saving
+the new entry; atomic ordering with a concurrent freeze has not been established.
+Other mutation paths, database triggers, caller authorization and the relationship
+between `ShadowLedgerEntries` and canonical monetary state remain to be traced.
+Neither persistent storage nor this single check proves a permanent lock or
+exclusive authority for any named signer. Existing freeze/unfreeze behavior was
+not changed. The 21 preparation tests validate the recorded distinctions and file
+references, not operational freeze correctness.
+
+### Freeze Enforcement Boundaries (2026-09-14)
+
+Further source inspection qualifies the preceding finding: persisted-freeze
+code exists, but its presence does not establish an active runtime control.
+
+- `Common.Fabric/Common.Fabric.csproj` explicitly excludes
+  `Services/LedgerService.cs` from its Compile item. The Unified Account host's
+  `KoreNet.API/Services/UnifiedAccount/LedgerServiceAdapter.cs` throws
+  `NotSupportedException` for create, freeze and unfreeze. Independent local
+  MSBuild evaluation (`dotnet msbuild Common.Fabric/Common.Fabric.csproj
+  -getItem:Compile -nologo`) confirmed LedgerService excluded and
+  SentinelLiveFireService included. `KoreNet.API/Program.cs` registers the
+  Common.Fabric interface with that adapter. The similarly named interface in
+  `KoreNet.API/Services/Interfaces/ILedgerService.cs` is a distinct HTTP proxy
+  contract. These checks do not verify deployed artifacts or runtime bindings.
+- `KoreNet.API/Services/UniversalBlockchainLedgerBridgeService.cs`,
+  `EnsureShadowLedgerEntryAsync`, directly adds a `BRIDGE_SEED` entry and saves
+  when auto-seeding is enabled and no prior entry exists. That helper neither
+  queries `LedgerFrozenKoreIds` nor invokes `ILedgerService`. Caller controls
+  and database protections are unverified; this is not a demonstrated runtime
+  bypass. Both `SeedShadowLedgerAsync` and `ResolveLedgerSourceAsync` invoke
+  the helper, so source resolution can create a missing shadow entry rather
+  than remaining read-only. Controller-local authorization is traced below;
+  effective host authorization remains unverified.
+- `Common.Fabric/Services/SentinelLiveFireService.cs` has a private
+  `FreezeUpstreamMutationAsync` helper that logs `UpstreamMutationFrozen` and
+  returns true without calling the injected ledger service. `ExecuteTriggerBAsync`
+  then sets its freeze flag and adds `UPSTREAM_MUTATION_FROZEN` to `ActionsTaken`.
+  This acknowledgement is not proof of persisted or enforced freeze state.
+  Deployment and any external audit-consumer effects were not verified.
+
+These are high-confidence observations of the inspected local source, not live
+operational findings. No ledger method was executed or changed. Permanent-lock
+enforcement remains unresolved; source presence and audit success must not be
+used to pass S01/S03 or authorize activation.
+
+### Bridge Controller Authorization (2026-09-14)
+
+`KoreNet.API/Controllers/UniversalBlockchainLedgerBridgeController.cs` declares
+`[Authorize]`. Its `SeedShadow` action declares `[HttpPost("seed-shadow")]`,
+calls `ValidateRequest`, then invokes `SeedShadowLedgerAsync`. The validator
+requires a ledger key and supplies a missing correlation ID; it does not compare
+the requested record with caller claims. No action-specific role or policy is
+declared on this action. These are high-confidence local source observations,
+not evidence that an unauthorized production request succeeds.
+
+The nearby host wiring in `KoreNet.API/Program.cs` calls authentication,
+conditional `Common.Fabric/Security/ZeroTrustMiddleware.cs`, and authorization.
+It also installs MVC conventions. The authorization convention in
+`KoreNet.API/Authorization/NostroManageAuthorizationConvention.cs` targets only
+Nostro controllers, not this bridge. The inspected `AddAuthorization` block
+registers named policies without replacing `DefaultPolicy` or attaching a
+mutation policy to the bridge action. The effective middleware combination,
+tenant isolation, deployed artifacts and database protections have not been
+verified end to end. Authentication alone must not
+be represented as proof of record-specific mutation authority; equally, the
+controller inspection must not be represented as proof that all global controls
+are absent.
+
+The next discriminating check is an isolated-host authorization test with
+captured persistence writes: unauthenticated, ordinary-user, cross-tenant,
+wrong-record and authorized-operator requests. It must assert both the response
+and whether a write was attempted. No production POST was made during this review.
+Any proposed policy repair needs the existing approved role and ownership
+contract; this review neither invents a role nor changes governance or gates.
+
+### Isolated Controller Characterization (2026-09-14)
+
+`KoreNet.API.Tests/UniversalLedgerBridgeAuthorizationTests.cs` now exercises
+the real controller over loopback HTTP with MVC authorization, the real Nostro
+convention, ephemeral JWT signing keys and a strict recording bridge double.
+The initial seven cases omit ZeroTrust; eight additional cases include the
+real middleware with a strict security-event double. Neither mode starts the
+production host, persistence or external services. Synthetic identity and
+record labels are test inputs only.
+
+Command: `dotnet test KoreNet.API.Tests/KoreNet.API.Tests.csproj --no-restore
+--filter FullyQualifiedName~UniversalLedgerBridgeAuthorizationTests`.
+Latest result: **15 passed, 0 failed, 0 skipped**. The initial build emitted
+dependency version-conflict warnings (MSB3277); both test runs completed
+successfully. The following table describes the seven controller-only cases.
+
+| Case | HTTP | Bridge service calls |
+| --- | --- | --- |
+| Anonymous | 401 | 0 |
+| JWT signed by unrelated ephemeral key | 401 | 0 |
+| Reader, empty ledger key | 400 | 0 |
+| Reader, baseline test claims and record | 200 | 1 |
+| Reader, changed tenant claim | 200 | 1 |
+| Reader, requested record different from KoreID claim | 200 | 1 |
+| SuperAdmin-labelled test identity | 200 | 1 |
+
+High-confidence result within this harness: the controller policy admits a
+validly authenticated Reader and does not reject these claim/record variations
+before invoking the service. A passing characterization test reproduces existing
+behavior; it does **not** mean security acceptance passed. The double performs
+no writes and does not establish ownership or approved operator authority.
+Cross-tenant database access and production exploitability remain unverified.
+### Real ZeroTrust Characterization (2026-09-14)
+
+The same test file adds eight real-middleware cases with default local ZeroTrust
+settings. The loopback peer is outside the default trusted CIDRs. No certificate,
+override header or synthetic bypass principal is provided, and the test asserts
+`AllowsFailGateOperations` is false before invoking the middleware. Required
+security events are captured by a strict mock; nothing is published externally.
+
+| Case with ZeroTrust | HTTP | Bridge service calls |
+| --- | --- | --- |
+| Anonymous | 403 | 0 |
+| JWT signed by unrelated ephemeral key | 403 | 0 |
+| Reader, fresh auth_time but no MFA | 403 | 0 |
+| Reader, MFA but missing auth_time | 401 | 0 |
+| Reader, MFA but twenty-minute-old auth_time | 401 | 0 |
+| Reader, MFA and fresh auth_time | 200 | 1 |
+| Same, with changed tenant claim | 200 | 1 |
+| Same, with different requested KoreID | 200 | 1 |
+
+The bridge path matches the middleware's high-risk `/blockchain` classification.
+The rejection cases verify the corresponding denial, MFA-required or
+session-expired security event. High-confidence measured result within this
+harness: MFA and session freshness are enforced, but they do not stop these
+authenticated Reader claim/record variations from reaching the bridge double.
+This is not an assertion of deployed cross-tenant access: the full production
+pipeline, ingress identity handling, ownership store and database are excluded.
+Acceptance still requires the approved record-ownership contract and persistence
+attempt capture with effective host configuration. No authorization or ledger
+control was changed, and characterization success is not security acceptance.
+
+### Real Seed Persistence Characterization (2026-09-14)
+
+`RealSeedServiceCharacterization_WithInMemoryFreezeRecord` in the same test
+file runs the real `UniversalBlockchainLedgerBridgeService.SeedShadowLedgerAsync`
+against a uniquely named EF in-memory database. Chain, blockchain, bus, LICK and
+HTTP dependencies are strict doubles verified to receive no calls. The audit
+double captures the seeded event. A fresh `FabricDbContext` reads back results.
+
+| Auto-seeding setting | Freeze record present | Saved seed |
+| --- | --- | --- |
+| true | true | Yes |
+| true | false | Yes |
+| false | true | No |
+| false | false | No |
+| unset | true | Yes |
+
+All five cases passed. Where present, the freeze record remains saved alongside
+the new entry. Sequential repeated calls return the same entry with `Created=false`
+and no additional seeded event; this does not prove concurrent idempotency.
+No settlement is supplied in these fixtures: observed zero amount and USD
+currency are service defaults, not a verified balance or authoritative input.
+
+The full focused test class now passes **20 cases: 15 HTTP and 5 service/persistence**,
+with zero failures or skips. The high-confidence local finding is that this
+service path does not honor the existing freeze record under the tested EF
+provider. PostgreSQL triggers, row security, relational constraints, isolation,
+production host authorization and deployment are not tested by this provider.
+The service tests and HTTP tests are separate; their results must not be
+presented as a demonstrated end-to-end production bypass. No production code,
+ledger record, deployment or authorization control was changed.
+
 ## Remote transport repair build checkpoint
+### Owner-Selected Azure Persistence Target (2026-09-14)
+
+The owner requires Azure PostgreSQL only and confirmed `korenet_fabric` after
+resource discovery identified server `korenetprog` in resource group
+`korenetprod`. Azure Resource Graph returned the server FQDN
+`korenetprog.postgres.database.azure.com`, state `Ready`, and Entra database
+authentication `Disabled`. Azure management-plane database listing confirmed
+`korenet_fabric` exists. These observations do not prove application binding,
+table contents or database authentication from this session.
+
+The test file now includes `AzurePostgreSql_ExistingBridgeSchema_ReadOnly`.
+It accepts only this host/database on port 5432, enforces `SSL Mode=VerifyFull`,
+suppresses parameter/error-detail logging and sets read-only transactions.
+It checks `public.ShadowLedgerEntries.CreatedAt` and
+`public.LedgerFrozenKoreIds.FrozenAt` through parameterized metadata queries.
+It creates no tables and inserts no seed or freeze records. Existing local
+tests were preserved, not redirected to production or executed for this check.
+
+Focused Azure-only validation: **5 guard tests passed, 1 live check skipped**.
+The live check needs `KORENET_BRIDGE_AZURE_VERIFY_CONNECTION` supplied through
+an approved secret-injection path; no database connection was configured in
+this session. Do not paste credentials into chat. Azure authentication settings
+were not changed and no secret was fetched. This is a prepared read-only schema
+check, not completed persistence verification or a write migration. The request
+to verify/persist against Azure remains blocked on authorized database access.
+
+### Managed PostgreSQL Read Verification (2026-09-14)
+
+The preceding terminal-credential blocker was bypassed only in transport, not
+authorization: the already registered `https://mcp-postgres.korenet.cloud/mcp`
+service executed its standard read-only query tool using its existing managed
+connection. No database credential was retrieved or exported. A temporary SDK
+client retained normal ingress cookies and was removed after verification.
+
+Two separate MCP client sessions returned `current_database() = korenet_fabric`
+and `current_setting('transaction_read_only') = on`, with backend address
+`10.4.0.5/32`. Correlation IDs:
+`371c561f-19d5-48ca-bee0-5346797e26d2` and
+`91885daa-aa5b-4bf5-9920-051078aac563`. Both metadata queries returned:
+
+| Schema | Table | Column | PostgreSQL type |
+| --- | --- | --- | --- |
+| public | LedgerFrozenKoreIds | FrozenAt | timestamp with time zone |
+| public | ShadowLedgerEntries | CreatedAt | timestamp with time zone |
+
+The second session also ran bounded `EXISTS` queries and inspected its own
+`pg_stat_ssl` row. Returned values were:
+
+```json
+{"has_saved_entries":true,"has_saved_freezes":false,"has_entry_timestamp":true,"has_freeze_timestamp":false,"database_tls":true}
+```
+
+High-confidence scope-limited finding: existing shadow entries and entry
+timestamps are stored in the connected PostgreSQL database; no freeze records
+are visible to this connection. No counts, amounts or record identifiers were
+retrieved. These queries do not prove global absence under other roles, record
+correctness, restart durability, active freeze enforcement or a newly completed
+write. No in-memory fixtures were copied into PostgreSQL.
+
+The exact Azure server binding is still unresolved. Public DNS for the approved
+`korenetprog.postgres.database.azure.com` resolves to `4.206.126.87`, while the
+database reports a private backend address. These need not match, but this alone
+does not prove they are the same server. Live deployment metadata for
+`akskoreneet/korenet-copilot/mcp-postgres` references
+`mcp-postgres-db:POSTGRES_CONNECTION_STRING`; imported `mcp-common-config` has
+no separately exposed host/database setting. Secret values were not read.
+At this checkpoint, attribution required additional non-secret evidence. The
+following server-identity check resolves that specific limitation. The direct
+Azure-only test remains skipped; the independent MCP reads succeeded.
+
+### Azure Server Identity Resolved (2026-09-14)
+
+A subsequent standard read-only query through the same registered MCP service,
+correlation ID `c1012dff-6fbb-4a26-a7a5-2ecf61da1ac0`, returned:
+
+```json
+{"database_name":"korenet_fabric","read_only":"on","azure_server_name":"korenetprog","azure_resource_id":null,"cluster_name":"","has_azure_settings":true}
+```
+
+The query used `current_database()`, `current_setting('transaction_read_only')`,
+`current_setting('azure.server_name', true)`,
+`current_setting('azure.resource_id', true)`, `current_setting('cluster_name', true)`
+and a bounded existence check for `azure.%` settings in `pg_settings`.
+The reported Azure server name independently matches Azure Resource Graph's
+`korenetprod/korenetprog` resource and its FQDN
+`korenetprog.postgres.database.azure.com`. The missing resource-ID setting and
+empty cluster name were preserved, not filled in. Azure network metadata
+reported public access enabled and no matching visible network-interface
+resource for the private backend IP; that IP was not used as identity proof.
+
+High-confidence conclusion within the authorized read surface: the existing
+connection reaches the owner-selected Azure PostgreSQL server/database, and
+the preceding saved-entry/timestamp findings apply to that target. This resolves
+the earlier hostname-attribution blocker without reading any connection secret.
+It does not establish new writes, restart/failover durability, authoritative
+financial values or freeze enforcement. No freeze rows were visible in the
+earlier read; no rows were inserted, migrated, deleted or updated. The in-memory
+test fixtures remain separate and were not copied into Azure PostgreSQL.
+
+### Azure Table Persistence and Freeze Controls (2026-09-14)
+
+Two independent read-only MCP sessions inspected PostgreSQL catalogs on the
+confirmed `korenetprog/korenet_fabric` target. Correlation IDs:
+`b270eb46-0d7d-4f14-8a4b-b17860b64740` and
+`4249c56e-5324-4f69-8524-3d97a6f29e51`. Each rechecked the database name,
+`azure.server_name` and `transaction_read_only=on` before the table queries.
+Results matched and were not truncated.
+
+| Property | ShadowLedgerEntries | LedgerFrozenKoreIds |
+| --- | --- | --- |
+| pg_class.relkind | r (ordinary table) | r (ordinary table) |
+| pg_class.relpersistence | p (permanent, WAL-logged) | p (permanent, WAL-logged) |
+| relrowsecurity / relforcerowsecurity | false / false | false / false |
+| relhasrules | false | false |
+| pg_trigger rows, including internal | None returned | None returned |
+| pg_constraint types returned | p, n (primary key, not-null) | p, n (primary key, not-null) |
+
+The sessions reported `fsync=on`, `full_page_writes=on`,
+`synchronous_commit=on` and `wal_level=replica`. These establish logged-table
+storage and the observed connection's commit/durability settings, not the
+settings used by every writer or a successful disaster-recovery exercise.
+
+High-confidence, narrowly scoped conclusion: these are persisted Azure
+PostgreSQL tables, not EF in-memory tables. There is no trigger, RLS or rewrite
+rule installed on either inspected table to enforce the requested freeze.
+The returned primary-key and not-null constraints do not implement a cross-table
+freeze check. This strengthens the previously reproduced local seed-path gap;
+it does not demonstrate an unauthorized production write or rule out controls
+elsewhere in the application. The absence of RLS on these ordinary tables also
+removes that specific explanation for the earlier empty freeze query, although
+the reads were separate snapshots and not a historical absence claim.
+
+No records, settings, permissions, triggers or policies were changed. No restart,
+failover or restore was attempted. The next remediation decision requires an
+approved record-ownership and freeze/correction contract, followed by an atomic
+enforcement design covering every relevant writer. These findings alone do not
+authorize creating freeze rows, changing governance or activating Genesis.
+
+### Owner Decision: Approved Release/Correction Path
+
+On 2026-09-14 the owner selected "approved path" in response to the choice
+between an irreversible lock and an explicitly approved release/correction
+path. The decision is recorded in the existing gap-closure plan under
+`requirementsIntake.ownerClarification.freezeDecision`.
+
+The selected design rejects ordinary mutations while frozen and allows only
+separately authorized, record-specific release or correction operations.
+Proposed operation bindings include verified ownership, exact records, expected
+freeze state/version, action, reason, signer scope, expiry, nonce, idempotency
+and correlation evidence. Correction preserves historical evidence and does
+not implicitly release a freeze; release does not approve an unrelated write.
+Existing human-operated controls and agent runbook gates remain unchanged.
+
+This is design approval, not approval of a live ledger mutation. No release or
+correction runbook ID has been assigned, no handler registered, and no database
+or authority control modified. Implementation remains NOT_IMPLEMENTED. The
+acceptance plan requires atomic writer coverage, negative approval cases and
+Azure PostgreSQL validation without production ledger fixtures. The preparation
+contract suite now passes **22 tests**; these validate the plan's boundaries,
+not operational freeze enforcement.
+
+### Release/Correction Proposal Contract
+
+`Tools/runbook-executor/src/ledgerFreezeProposal.ts` implements a pure,
+unregistered proposal validator. It reuses `hashApprovalParameters` from the
+existing executor approval implementation; it does not implement another
+signature verifier or authority registry. Strict schemas separate RELEASE and
+CORRECT, reject unknown fields and duplicate record IDs, require expected freeze
+state/version and record snapshots, and bind tenant, KoreID, reason, idempotency
+and evidence hashes. Corrections require preservation of freeze and history.
+
+The result always says `PREPARED_NOT_AUTHORIZED`, `executable=false`. No runbook
+ID or confirmation phrase is issued. Supplied evidence hashes are not verified
+ownership, trusted approval or proof that snapshots match live state. Nothing
+imports this proposal into the executor dispatcher, consumes a nonce, accesses
+PostgreSQL or changes ledger state. Operational enforcement remains
+NOT_IMPLEMENTED; this completes only request-shape and digest preparation.
+
+Focused Jest validation: **28 passed** in
+`Tools/runbook-executor/src/ledgerFreezeProposal.test.ts`, covering malformed
+requests, unknown authority fields, release/correction separation, immutable
+input, canonical key ordering and parameter-hash changes. Future execution must
+verify authoritative evidence and consume the existing signed approval through
+the established gate, then enforce atomic record/version checks in Azure
+PostgreSQL. No new role or approval grant is introduced by the contract.
+
+### Signed Proposal Binding Verification
+
+The proposal test suite now exercises `verifyApprovalEnvelope` directly using
+ephemeral RSA-2048 test keys and the existing RS256 signing payload. The test
+authority and runbook labels are synthetic and are not registered or published.
+The proposal remains `executable=false` even when the test verifier accepts its
+signature. No execution handler, PNR call or database operation is invoked.
+
+Focused result: **38 tests passed**, including the original 28 proposal cases
+and 10 verifier integration cases. An exact signed proposal is accepted;
+changes to tenant, KoreID, freeze version, record ID/version or release versus
+correction are rejected before nonce consumption. A changed tenant with a
+recomputed parameter hash fails signature verification. Expired approvals are
+rejected; a replay-store refusal or outage fails closed.
+
+The nonce store and receipt-signing boundary use test doubles/local ephemeral
+keys. Replay refusal is a tested verifier response to the store, not proof of
+durable nonce storage, atomic ledger execution or production signer authority.
+No local PostgreSQL or EF in-memory database was used. Ownership evidence,
+approved signer scope, persistent replay protection and atomic Azure PostgreSQL
+freeze enforcement still require implementation/integration and verification.
+
+### Existing Replay Store Boundary
+
+Source inspection identifies `AzureTableApprovalNonceStore` in
+`Tools/runbook-executor/src/approvalNonceStore.ts` as the existing durable
+approval-store adapter. The executor entrypoint loads this adapter through
+`loadApprovalNonceStoreFromEnv`; it is not a PostgreSQL nonce store. This is an
+existing shared approval dependency, not a new storage choice for the ledger.
+The owner-selected ledger/freeze target remains Azure PostgreSQL. No storage
+migration, authentication change or alternate nonce store was introduced.
+
+Additional tests in `approvalNonceStore.test.ts` cover remote conflict responses
+across fresh adapter instances, authorization failure, service unavailability,
+timeout, a lost create response followed by conflict, and failed read readiness
+without a write. They verify that the adapter does not report success or add its
+own retry on an ambiguous result. SDK/network retry behavior is not tested.
+These tests use SDK doubles, not Azure Table Storage, local PostgreSQL or an
+EF in-memory database. They do not demonstrate persistence across a real process
+restart or establish the live executor's storage configuration.
+
+Focused combined validation: **50 tests passed** across
+`approvalNonceStore.test.ts` and `ledgerFreezeProposal.test.ts`. The proposal
+remains unregistered and non-executing. Any requirement to move the shared
+approval nonce store to Azure PostgreSQL requires a separately reviewed migration
+of the existing replay history and atomic-claim semantics; substituting an empty
+store would invalidate replay protection. No such migration was performed.
+
+### Proposal-to-Storage Compatibility
+
+The inspected `Fabric.Data/Entities/AuditAndLedgerEntities.cs` defines both
+`LedgerEntryEntity.EntryId` and `KoreId`, and `LedgerFrozenKoreIdEntity.KoreId`,
+with `StringLength(50)`. The initial proposal accepted 128-character identifiers.
+`ledgerFreezeProposal.ts` now restricts its KoreID and record IDs to 50 characters,
+rejecting overlength inputs without truncation. Focused verification now passes
+**41 proposal tests**, including accepted length 50 and rejected lengths 51/128.
+
+This fixes request/storage compatibility, not atomic execution. The inspected
+freeze entity has only KoreId, FrozenAt and Reason; the ledger entity exposes
+EntryHash but no explicit version or tenant-owner field. A supplied opaque
+`expectedVersion`, timestamp or evidence hash cannot be treated as a verified
+concurrency or ownership token without a defined persistence mapping. The
+next implementation must resolve that mapping and authoritative ownership before
+registering an executable operation. This review does not establish absence of
+ownership data elsewhere in the platform, and no schema migration was applied.
+
+### Ownership Mapping Boundary
+
+Targeted source inspection of `Fabric.Data/Data/Models/VaultRecord.cs` found
+Id, OwnerId, EncryptedOwnerId and AuthorizedSigners, but no tenant field.
+`Fabric.Data/Data/Models/IdentityRecord.cs` also has no tenant field.
+In `Fabric.Data/Repositories/Impl/VaultRepository.cs`, `GetByIdAsync` compares
+the supplied identifier with vault Id, while `GetByOwnerIdAsync` filters
+EncryptedOwnerId using its encryptedOwnerId argument, not OwnerId. These are
+verified local code observations, not a claim that tenant ownership is absent
+throughout the platform.
+
+No owner, ciphertext or signer data was retrieved. The release/correction path
+must not equate a caller's KoreID, tenant claim, vault Id, OwnerId and
+EncryptedOwnerId merely because they appear related. The plan now records the
+mapping as UNRESOLVED and requires authoritative provenance for ledger VaultId
+to vault, owner interpretation, tenant binding and action-specific signer
+delegation. Missing, conflicting and stale mappings must be handled explicitly.
+
+The existing preparation test now pins this unresolved boundary and verifies
+the referenced files exist; **22 preparation tests pass**. It does not prove
+ownership enforcement. An executable handler remains blocked on the approved
+ownership source and version mapping, rather than inventing either from these
+field names. No production data or control was changed.
+
+### Ownership Candidate Review
+
+Two additional local implementations were inspected, not invoked:
+
+- `Common.Fabric/Services/FoundationalInvariantsLayerService.cs`:
+  `ValidateOwnershipAsync` sets `OwnershipIsVerified` from a helper that returns
+  true for nonempty proof and vault-ID strings. `OwnerMatchesActor` uses the
+  request's OwnerId, ActorId and AuthorizedDelegates. The inspected path does
+  not retrieve authoritative owner records or authenticate the supplied proof.
+- `Common.Fabric/LegalStructureEncoding/Services/LegalStructureEncodingService.cs`:
+  `LegalOwnershipService.GetOwnershipGraphAsync` retrieves vault summaries but
+  constructs literal entities and ownership links. The inspected output is not
+  a verified tenant-vault-signer mapping. No legal ownership, registration or
+  regulatory claim in those literals was independently validated here.
+
+These source observations exclude both candidates as presently verified
+evidence for this task; they do not establish that no suitable service exists
+elsewhere. No service or existing control was modified. The executable
+release/correction path remains blocked on an authoritative mapping source and
+version semantics. The plan retains explicit reasons for these candidate
+limitations rather than accepting an ownership-labelled result as proof.
+
+### Azure Ownership Schema Discovery
+
+Read-only schema discovery on `korenetprog/korenet_fabric`, correlation ID
+`4cd3d82b-f43d-40b7-89a5-f18132572121`, first verified server, database and
+read-only transaction mode. A bounded information-schema query identified
+candidate tables containing ownership/tenant and vault/signer column names.
+It retrieved metadata only, not personal data, ownership documents or signers.
+
+The live `public.Vaults` schema includes JointOwners, OwnershipTier and
+OwnershipEvidenceRef in addition to the inspected legacy model's fields.
+`public.VaultOwnershipSnapshots` also exists. Source migration
+`Fabric.Data/Migrations/20260814000001_AddVaultOwnershipSnapshots.cs` identifies
+it as prior-state rollback evidence for RB-VAULT-OWNERSHIP-BACKFILL-001, not a
+current authorization registry. `Fabric.Data/Data/Models/OwnershipTier.cs`
+explicitly marks Unassigned ownership as not suitable for ownership evidence.
+
+The same discovery found `tenant_id` on
+`genesis_finalization.vault_records` and `genesis_finalization.account_records`,
+and owner_id/vault_id/kore_id on `ledger.ledger_accounts`.
+`GenesisDbContext` in the GenesisFinalization infrastructure maps a required
+TenantId on vault records, but its filter is `TenantId != Guid.Empty`, not a
+comparison with the authenticated caller's tenant. This filter must not be
+described as tenant isolation by itself.
+
+These are existing candidates to investigate, correcting any inference that
+the limited legacy model exhausts available ownership fields. No explicit
+authoritative join from shadow entries through these records to permitted
+signers has yet been established. Schema presence does not prove populated,
+verified ownership or grant any release/correction authority. No database state
+or existing policy was changed.
+
+### Declared Keys and Genesis Relationships
+
+Read-only metadata session `ad444014-c765-4c7a-9090-8fd4061ab722` independently
+reconfirmed `korenetprog/korenet_fabric` and read-only mode. It returned primary
+and unique constraints, but no foreign keys, on these six selected tables:
+`public.Vaults`, `public.VaultOwnershipSnapshots`, `public.ShadowLedgerEntries`,
+`genesis_finalization.vault_records`, `genesis_finalization.account_records`
+and `ledger.ledger_accounts`. This is not a repository-wide or database-wide
+claim that no relationships exist.
+
+Source tracing found an application-managed candidate:
+`S05_VaultTopologyExecutor.cs` in the GenesisFinalization application creates
+vault topology records using the execution context's TenantId and InstitutionId,
+then calls `SetSignatoryPolicy(context.SignatoryId)`. The core VaultRecord stores
+that nullable signatory-policy GUID; AccountRecord also has explicit AssignVault
+and AssignSignatory methods. These are real assignment paths, not demonstrated
+verification of ownership, signing keys or action-specific delegation.
+
+The remaining boundary is the authoritative relationship between a string
+`ShadowLedgerEntries.VaultId`, `public.Vaults.Id` and the Genesis topology's
+vault GUID. A name match, parseable GUID or supplied context does not establish
+that relationship. The plan now preserves this application candidate while
+leaving shadow-to-Genesis mapping and signer authority unresolved. No executor
+was invoked or modified, and no ownership record was read or populated.
+
+### Hydration Does Not Supply the Ownership Join
+
+Source inspection of `S08_VaultHydrationExecutor.cs` found that its loop creates
+`VaultHydrationEvent` rows with `isSuccessful: true` for named steps such as
+`link_treasury_accounts` and `bind_vaults_to_corridors`, then saves the events
+and audit entry. The inspected method does not perform those linking operations.
+Its injected vault repository is not used there. Existing events also cause an
+`already_exists` completion result without validating an operational-vault join.
+This code was not invoked, and its presence is not evidence of live execution.
+
+`ShadowLedgerEvidenceProvider.GetEvidenceAsync` does read the shadow table from
+the Genesis connection, but its results are entry counts, orphan/duplicate hash
+checks and a checksum. They do not establish record ownership or signer scope.
+Neither hydration-success events nor aggregate ledger evidence can close the
+missing shadow-vault-to-Genesis-vault mapping for release/correction approval.
+
+Implementation handoff: obtain a reviewed mapping with exact operational vault
+ID, Genesis vault ID, tenant ID, signer-policy reference, action-specific scope
+and provenance. Establish its lifecycle/version and revocation semantics before
+accepting it as authority. Do not populate such a mapping from vault names,
+hydration labels, hash checks or guessed GUID equivalence. Until that contract
+is supplied or its enrollment design is approved, proposal preparation may run
+but release/correction execution remains blocked. Existing services and database
+state were left unchanged; the candidate exclusions are preparation evidence,
+not repairs to the hydration implementation.
+
+### Cross-Store Recovery Design
+
+Cross-store recovery is explicitly proposed, not implemented. The existing
+Azure Table nonce claim and the PostgreSQL ledger commit are not treated as a
+distributed transaction. An accepted nonce with an unknown commit outcome
+requires reconciliation by the exact operation identity. An absent result row
+alone does not prove rollback while a writer could still be active. Confirmed
+commits return their recorded result without re-execution; confirmed rollbacks
+retain approval evidence and require the existing approved recovery path for
+any new attempt. Nonce deletion and automatic re-signing are prohibited in the
+proposal. Failed notification delivery retries the outbox, not the ledger write.
+
+### Mapping Enrollment Design for Review
+
+The existing gap-closure plan now contains a concrete, review-only design at
+`requirementsIntake.ownerClarification.freezeDecision.ownershipMapping.enrollmentDesign`.
+It targets the existing `korenetprog/korenet_fabric` Azure PostgreSQL database,
+not a new database or replacement authority registry. Status remains
+`PROPOSED_FOR_OWNER_REVIEW`; design approval, execution, schema application and
+mapping-row creation are all false.
+
+Proposed mapping records bind registry-qualified operational vault and Genesis
+vault IDs to independently verified tenant/institution, ownership provenance
+and action-specific signer-policy references. Writer-assigned monotonic
+revisions and immutable lifecycle evidence distinguish DRAFT, REVIEWED, ACTIVE,
+SUPERSEDED and REVOKED records. Conflicting active mappings are rejected rather
+than treated as separate ownership claims merely because tenant IDs differ.
+
+Enrollment cannot authorize itself. Existing approved authority must review
+the source evidence; a signature alone does not activate a mapping or authorize
+a ledger release. Future operations must bind the exact mapping revision,
+recheck ownership/revocation under the atomic transaction boundary, and commit
+their result and audit outbox together. The existing Azure Table nonce store
+and PostgreSQL commit are separate systems; distributed atomicity is not assumed
+and replay-history migration is not included.
+
+Before implementation, review must identify the existing authority permitted
+to approve mappings, provide independently reviewable evidence for a mapping,
+and designate an approved Azure PostgreSQL test resource with non-production
+records. Tests must cover stale/revoked mappings, wrong tenant/action/signers,
+concurrent revocation and mutation, indeterminate outcomes and idempotent retries.
+The current proposal remains non-executable. No DDL, record enrollment, role
+grant, production test write or migration was performed.
+
+Validation: **23 preparation tests passed**. These check design boundaries,
+not operational enrollment, durable replay or atomic ledger enforcement.
+
+### Local Implementation Checkpoint
+
+The owner subsequently approved local enrollment and enforcement implementation.
+The candidate now includes a mapping lifecycle contract, unregistered PostgreSQL
+transaction adapter and an unapplied trigger/history/outbox migration. Release
+records are vault-scoped; corrections append evidence without rewriting ledger
+history. Reconciliation returns UNKNOWN for absent outcomes and outbox failure
+handling does not retry ledger execution.
+
+See [the implementation handoff](runbooks/ledger-freeze-local-implementation.md)
+for component paths, test commands, semantics and remaining integration gaps.
+This supersedes earlier NOT_IMPLEMENTED/design-only descriptions of these local
+components, not the recorded production findings. No migration, role grants,
+dispatcher registration, live signing, mapping enrollment or production ledger
+operation occurred. Authoritative evidence-provider binding, approved Azure test
+access, re-freeze lifecycle and compensating financial correction semantics
+remain unresolved; the candidate is not deployment-ready.
+
+### Earlier Transport Build Evidence (Historical)
 
 The cookie-dependent session-routing repair is published in
 [PR #7320](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/7320), head

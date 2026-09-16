@@ -81,7 +81,7 @@ public sealed class FnbPortalCredentialsService : IFnbPortalCredentialsService
             stored.Add("FNB-CLIENT-SECRET");
 
             var baseUrl = string.IsNullOrWhiteSpace(request.BaseUrl)
-                ? "https://api.fnb.co.za"
+                ? "https://api.p.fnb.co.za/apigateway"
                 : request.BaseUrl.Trim().TrimEnd('/');
             await client.SetSecretAsync("FNB-API-BASE-URL", baseUrl, cancellationToken);
             stored.Add("FNB-API-BASE-URL");

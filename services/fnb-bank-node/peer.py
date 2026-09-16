@@ -17,7 +17,7 @@ import hashlib
 import os
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit
 
 BANK_ID = "FNB"
 BANK_NAME = "First National Bank (FirstRand Bank Limited)"
@@ -31,6 +31,30 @@ SUPPORTED_SCHEMA_VERSIONS = ("1.0.0",)
 
 class PeerDescriptorIncomplete(RuntimeError):
     """Coordinates the bank has not supplied. Never substituted with a guess."""
+
+
+class UnsafePeerUrlError(RuntimeError):
+    """A configured URL uses a scheme this node will not open."""
+
+
+def validate_http_url(url: str, *, field: str) -> str:
+    """Accept only http/https with a host.
+
+    ``urllib.request.urlopen`` honours ``file://``, so an operator (or anything
+    that can write the environment) could otherwise point this node at a local
+    path and have it read and forward the contents. The node opens only URLs
+    that survive this check.
+    """
+    if not url:
+        return ""
+    parsed = urlsplit(url)
+    if parsed.scheme not in ("http", "https"):
+        raise UnsafePeerUrlError(
+            f"{field} must use http or https, got {parsed.scheme or '(none)'!r}"
+        )
+    if not parsed.hostname:
+        raise UnsafePeerUrlError(f"{field} has no host: {url!r}")
+    return url.rstrip("/")
 
 
 class InboundAuthError(RuntimeError):
@@ -229,10 +253,13 @@ def load_peer_config() -> BankPeerConfig:
         credential_reference=_env("FNB_CREDENTIAL_REFERENCE"),
         certificate_reference=_env("FNB_CERTIFICATE_REFERENCE"),
         key_vault_reference=_env("FNB_KEY_VAULT_REFERENCE", default="koreconfigsa"),
-        agent_node_url=_env(
-            "FNB_AGENT_NODE_URL",
-            default="http://fnb-agent-node.korenet.svc.cluster.local:8080",
-        ).rstrip("/"),
+        agent_node_url=validate_http_url(
+            _env(
+                "FNB_AGENT_NODE_URL",
+                default="http://fnb-agent-node.korenet.svc.cluster.local:8080",
+            ),
+            field="FNB_AGENT_NODE_URL",
+        ),
         timeout_s=float(_env("FNB_TIMEOUT_S", default="30")),
         retry_max_attempts=int(_env("FNB_RETRY_MAX_ATTEMPTS", default="5")),
         circuit_breaker_threshold=int(_env("FNB_CB_FAILURE_THRESHOLD", default="5")),

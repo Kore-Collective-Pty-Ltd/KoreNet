@@ -39,6 +39,7 @@ spec:
         app: fnb-ledger-sync-worker
         version: "1.0.0"
         bank: "fnb"
+        azure.workload.identity/use: "true"
     spec:
       serviceAccountName: fnb-agent-node
       securityContext:
@@ -54,7 +55,7 @@ spec:
             sizeLimit: 16Mi
       containers:
         - name: fnb-ledger-sync-worker
-          image: korenetsacr.azurecr.io/fnb-agent-node@sha256:89dcb1099cd986d78d1397ba7c9e98a68a5474721c479237b21089900435306c
+          image: korenetsacr.azurecr.io/fnb-agent-node@sha256:7f32d7c1a5a62d4a89afb48684060040170ca0296b8b783d20ec239c3b5e6acd
           imagePullPolicy: IfNotPresent
           command: ["python", "sync_worker.py"]
           envFrom:

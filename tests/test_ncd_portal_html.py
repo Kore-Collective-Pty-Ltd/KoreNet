@@ -26,7 +26,144 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 NCD_PORTAL_DIR = os.path.join(REPO_ROOT, "services", "ncd-portal")
 
 
-def test_korenation_brand_assets_are_served_and_packaged():
+def test_korenation_branding_uses_packaged_crest_and_preserves_evidence_boundary():
+    from flask import Flask, send_file
+
+    with open(os.path.join(NCD_PORTAL_DIR, "app.py"), encoding="utf-8-sig") as handle:
+        tree = ast.parse(handle.read())
+    assignment = next(item for item in tree.body if isinstance(item, ast.Assign)
+                      and any(isinstance(target, ast.Name) and target.id == "PORTAL_HTML" for target in item.targets))
+    html = ast.literal_eval(assignment.value)
+    assert "<title>KoreNation | NCD Issuance Portal</title>" in html
+    assert "<h1>KoreNation</h1>" in html
+    assert "KoreNation -- NCD Issuance Portal -- Powered by KoreNet" in html
+    assert "Production Grade -- No Simulations or Placeholders" not in html
+    assert 'alt="KoreNation crest"' in html
+    assert ">100%</div>" not in html
+    assert "Not verified" in html
+    app = Flask(__name__)
+    function = next(item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name == "korenation_brand_crest")
+    namespace = {"app": app, "send_file": send_file,
+                 "CREST_PATH": os.path.join(NCD_PORTAL_DIR, "assets", "korenation_crest.png")}
+    exec(compile(ast.Module(body=[function], type_ignores=[]), "ncd-branding", "exec"), namespace)
+    response = app.test_client().get("/branding/korenation-crest.png")
+    assert response.status_code == 200
+    assert response.mimetype == "image/png"
+    assert response.data.startswith(b"\x89PNG\r\n\x1a\n")
+
+
+@pytest.mark.parametrize("filename", ["app.py", "_portal.js", "_portal_runtime.js"])
+def test_registry_failures_are_unavailable_not_verified_zero(filename):
+        node = shutil.which("node")
+        if not node:
+                pytest.skip("node binary unavailable")
+        with open(os.path.join(NCD_PORTAL_DIR, filename), encoding="utf-8-sig") as handle:
+                source = handle.read()
+        functions = []
+        for name in ("readRegistryResponse", "setRegistryKpiAvailability", "loadRegistry", "updateKPIsOnly"):
+                match = re.search(r"(?:async )?function " + name + r"\([^\n]*\) \{.*?\n\}", source, re.S)
+                if match:
+                        functions.append(match.group())
+        scenario = """
+const assert = require('node:assert/strict');
+const nodes = {};
+for (const id of ['kpi-total','kpi-notional','reg-badge','registry-content','registry-search','kpi-nostro','kpi-vostro']) {
+    nodes[id] = {textContent:'previous value',innerHTML:'',value:'',classList:{add(){},remove(){}}};
+}
+const document = {getElementById:id=>nodes[id]};
+const window = {_showArchive:false};
+let _registryData = [], _registryFiltered = [];
+const escHtml = value => String(value);
+const renderRegistry = () => {};
+const applyRegistryView = () => {};
+const _getCurrencySymbol = () => '$';
+const matchesSearch = () => true;
+let registryResponse;
+const fetch = async url => url === '/api/instruments' ? registryResponse : {ok:false,json:async()=>({reachable:false})};
+(async()=>{
+    for (const refresh of [loadRegistry,updateKPIsOnly]) {
+        for (const response of [
+            {ok:false,status:503,statusText:'Unavailable',json:async()=>({})},
+            {ok:true,json:async()=>({})},
+            {ok:true,json:async()=>({success:false,instruments:[]})},
+            {ok:true,json:async()=>({status:'BLOCKED',instruments:[]})},
+            {ok:true,json:async()=>({instruments:{}})},
+            {ok:true,json:async()=>{throw new SyntaxError('invalid JSON');}}
+        ]) {
+            registryResponse=response;
+            await refresh();
+            for (const id of ['kpi-total','kpi-notional','reg-badge']) assert.equal(nodes[id].textContent,'Unavailable');
+        }
+        registryResponse={ok:true,json:async()=>({instruments:[]})};
+        await refresh();
+        assert.equal(String(nodes['kpi-total'].textContent),'0');
+        assert.equal(String(nodes['reg-badge'].textContent),'0');
+    }
+})().catch(error=>{console.error(error);process.exitCode=1;});
+"""
+        result = subprocess.run([node, "-e", "\n".join(functions) + "\n" + scenario], capture_output=True, text=True)
+        assert result.returncode == 0, result.stderr
+
+
+def test_ncd_workflow_builds_only_confirmed_immutable_source():
+    import yaml
+
+    with open(os.path.join(REPO_ROOT, ".github", "workflows", "deploy-ncd-portal.yml"), encoding="utf-8") as handle:
+        workflow = yaml.load(handle, Loader=yaml.BaseLoader)
+    assert set(workflow["on"]) == {"workflow_dispatch"}
+    inputs = workflow["on"]["workflow_dispatch"]["inputs"]
+    assert inputs["sourceSha"]["required"] == "true"
+    assert inputs["confirmationPhrase"]["required"] == "true"
+    assert set(workflow["jobs"]) == {"build-only"}
+    steps = workflow["jobs"]["build-only"]["steps"]
+    scripts = "\n".join(step.get("run", "") for step in steps)
+    for prohibited in ("kubectl", "az aks", "helm", ":latest", "workflow run", "runbooks_execute"):
+        assert prohibited not in scripts
+    assert workflow["env"]["EXPECTED_CONFIRMATION"] == "CONFIRM BUILD ONLY: NCD-PORTAL"
+    assert workflow["permissions"] == {"contents": "read", "id-token": "write"}
+    assert steps[0]["with"]["ref"] == "${{ inputs.sourceSha }}"
+    guard = steps[1]["run"]
+    assert 'test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"' in guard
+    assert 'CURRENT_MAIN_SHA="$(git rev-parse origin/main)"' in guard
+    assert 'git merge-base --is-ancestor "${SOURCE_SHA}" "${CURRENT_MAIN_SHA}"' in guard
+    assert 'git diff --name-only "${SOURCE_SHA}" "${CURRENT_MAIN_SHA}" -- "${BUILD_INPUT_PATHS[@]}"' in guard
+    assert 'SOURCE_BINDING=IMAGE_IDENTICAL_TO_MAIN' in guard
+    assert 'test "${SOURCE_SHA}" = "$(git rev-parse HEAD)"' in guard
+    assert '--image "${IMAGE}:${SOURCE_SHA}"' in scripts
+    assert '--file services/ncd-portal/Dockerfile' in scripts
+    upload = next(step for step in steps if step.get("uses") == "actions/upload-artifact@v4")
+    assert upload["with"]["if-no-files-found"] == "error"
+
+
+def test_ncd_build_receipt_emitter_binds_digest_and_source(tmp_path, monkeypatch):
+    import json
+    import yaml
+
+    with open(os.path.join(REPO_ROOT, ".github", "workflows", "deploy-ncd-portal.yml"), encoding="utf-8") as handle:
+        workflow = yaml.load(handle, Loader=yaml.BaseLoader)
+    script = next(step["run"] for step in workflow["jobs"]["build-only"]["steps"]
+                  if step["name"] == "Resolve immutable digest and emit receipt")
+    emitter = script.split("python - <<'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
+    receipt_path = tmp_path / "receipt.json"
+    values = {"IMAGE_DIGEST": "sha256:" + "a" * 64, "SOURCE_SHA": "b" * 40,
+              "ACR_LOGIN_SERVER": "registry.example.invalid", "IMAGE": "korenet/ncd-portal",
+              "GITHUB_RUN_ID": "test-run", "RECEIPT_PATH": str(receipt_path),
+              "SOURCE_BINDING": "CURRENT_MAIN", "CURRENT_MAIN_SHA": "b" * 40}
+    for name, value in values.items():
+        monkeypatch.setenv(name, value)
+    exec(compile(emitter, "ncd-build-receipt", "exec"), {})
+    receipt = json.loads(receipt_path.read_text())
+    assert receipt["image"] == "registry.example.invalid/korenet/ncd-portal@" + values["IMAGE_DIGEST"]
+    assert receipt["sourceSha"] == values["SOURCE_SHA"]
+    assert receipt["sourceBinding"] == values["SOURCE_BINDING"]
+    assert receipt["workflowRunId"] == "test-run"
+    assert receipt["correlationId"] == "github-actions:test-run"
+    assert receipt["causationId"] == values["SOURCE_SHA"]
+    assert receipt["deploymentPerformed"] is False
+    assert receipt["movesMoney"] is False
+
+
+def test_korenation_logo_and_seal_are_served_and_packaged():
     from flask import Flask, jsonify, send_file
     from pathlib import Path
 
@@ -41,7 +178,7 @@ def test_korenation_brand_assets_are_served_and_packaged():
     application.add_url_rule("/static/branding/<filename>", view_func=namespace["portal_branding_asset"])
     client = application.test_client()
     dockerfile = Path(NCD_PORTAL_DIR, "Dockerfile").read_text()
-    for filename in ("korenation_crest.png", "korenation_seal.png", "korelation_logo.png"):
+    for filename in ("korenation_seal.png", "korelation_logo.png"):
         response = client.get("/static/branding/" + filename)
         assert response.status_code == 200
         assert response.mimetype == "image/png"
@@ -284,14 +421,16 @@ def test_complete_embedded_portal_script_parses_without_startup(tmp_path):
 
 
 @pytest.fixture(scope="module")
-def ncd_app():
+def ncd_app(tmp_path_factory):
     """Import services/ncd-portal/app.py as a Flask app fixture.
 
     The hyphen in the directory name prevents normal package import, so we
     load it explicitly from the file path. ``/data`` is created on import,
     so make sure it exists and is writable.
     """
-    os.makedirs("/data/packs/cis_uploads", exist_ok=True)
+    data_dir = tmp_path_factory.mktemp("ncd-html-data")
+    os.environ["DATA_DIR"] = str(data_dir)
+    os.makedirs(data_dir / "packs" / "cis_uploads", exist_ok=True)
     # Bypass auth so the test client can hit `/` without an M365 session.
     os.environ.setdefault("AUTH_BYPASS_PATHS", "/,/auth,/static,/api,/health,/ready")
 
@@ -485,3 +624,46 @@ def test_portal_html_exposes_tab_handlers(ncd_app):
         "async function repairInstrument(",
     ):
         assert fn in body, f"missing JS handler in NCD portal: {fn!r}"
+
+
+def test_health_service_name_satisfies_ncd_rollout_verifier(monkeypatch):
+    """/health serviceName is a deployment contract, not a branding surface.
+
+    The NCD rollout verifier requires serviceName to contain "ncd-portal" and
+    rolls back when it does not. register_auth slugifies its display name into
+    that field, so rebranding would silently fail every rollout with a healthy
+    image - the failure CRM took four rollbacks to diagnose.
+    """
+    from flask import Flask
+
+    # Portals ship several korenet_auth copies; a bare import resolves to
+    # whichever a previous test cached, so load NCD's by explicit path.
+    spec = importlib.util.spec_from_file_location(
+        "ncd_pin_korenet_auth", os.path.join(NCD_PORTAL_DIR, "korenet_auth.py")
+    )
+    korenet_auth = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(korenet_auth)
+
+    monkeypatch.setenv("AUTH_SESSION_SECRET", "test-only-shared-secret")
+    app = Flask(__name__)
+    korenet_auth.register_auth(
+        app,
+        service_name="NCD Portal - ncd.korenet.cloud",
+        observability_service="ncd-portal",
+    )
+    payload = app.test_client().get("/health").get_json()
+    service = payload.get("serviceName") or payload.get("service")
+    assert payload["status"] == "healthy"
+    assert isinstance(service, str)
+    assert "ncd-portal" in service.lower(), (
+        f"serviceName {service!r} would fail the NCD rollout verifier"
+    )
+
+    # Without the pin a display rename silently breaks the contract.
+    unpinned = Flask(__name__)
+    korenet_auth.register_auth(unpinned, service_name="KoreNation Sovereign NCD")
+    drifted = unpinned.test_client().get("/health").get_json().get("serviceName", "")
+    assert "ncd-portal" not in drifted.lower()
+
+    with open(os.path.join(NCD_PORTAL_DIR, "app.py"), encoding="utf-8") as handle:
+        assert 'observability_service="ncd-portal"' in handle.read()

@@ -42,7 +42,8 @@ namespace KoreNet.API.Services
             IVaultHandler vaultHandler,
             IULLBroadcastService ullBroadcastService,
             IUniversalLickService universalLickService,
-            IEscrowEngineService escrowEngineService)
+            IEscrowEngineService escrowEngineService,
+            SecretClient? secretClient = null)
         {
             _httpClient = httpClient;
             _configuration = configuration;
@@ -54,7 +55,7 @@ namespace KoreNet.API.Services
             _escrowEngineService = escrowEngineService;
 
             var keyVaultUrl = "https://koreconfigsa.vault.azure.net/";
-            _secretClient = new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
+            _secretClient = secretClient ?? new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
 
             _baseUrl = _configuration["WellsFargoApi:BaseUrl"] ?? "https://api.wellsfargo.com";
         }
@@ -484,12 +485,19 @@ namespace KoreNet.API.Services
         {
             try
             {
+                var sourceVaultId = _configuration["WellsFargoApi:VaultSourceVaultId"];
+                if (string.IsNullOrWhiteSpace(sourceVaultId)
+                    || !string.Equals(sourceVaultId, request.VaultId, StringComparison.Ordinal))
+                    throw new InvalidOperationException("Requested vault is not bound to the Wells Fargo source account");
+                var sourceAccount = await GetVaultSourceAccountAsync();
+                if (string.IsNullOrWhiteSpace(sourceAccount))
+                    throw new InvalidOperationException("Wells Fargo source account is empty");
+
                 _logger.LogInformation(
                     "[WF-ACH] Vault-to-Account transfer: VaultId={VaultId}, Amount={Amount} {Currency}, Beneficiary={Beneficiary}",
                     request.VaultId, request.Amount, request.Currency, request.BeneficiaryName);
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                var uetr = Guid.NewGuid().ToString();
 
                 // Create escrow for the vault-to-account transfer
                 var escrowRequest = new EscrowCreationRequest
@@ -527,7 +535,7 @@ namespace KoreNet.API.Services
                 // Submit ACH direct debit via Wells Fargo API
                 var achResult = await SubmitDirectDebitAsync(new WellsFargoAchDirectDebitRequest
                 {
-                    SourceAccountNumber = await GetVaultSourceAccountAsync(),
+                    SourceAccountNumber = sourceAccount,
                     SourceRoutingNumber = WF_ROUTING,
                     BeneficiaryName = request.BeneficiaryName,
                     BeneficiaryAccountNumber = request.BeneficiaryAccountNumber,
@@ -541,30 +549,26 @@ namespace KoreNet.API.Services
 
                 if (!achResult.Success)
                 {
-                    // Release escrow since ACH payment failed — prevent funds from being locked
-                    try
+                    await _auditTrail.LogAsync("WellsFargoVaultToAccountReconciliationRequired", new
                     {
-                        await _escrowEngineService.ReleaseEscrowAsync(new global::Common.Fabric.Models.EscrowReleaseRequest
-                        {
-                            EscrowId = escrowResult.EscrowId,
-                            Reason = $"ACH payment failed: {achResult.Error}"
-                        });
-                        _logger.LogInformation("[WF-ACH] Released escrow {EscrowId} after ACH payment failure", escrowResult.EscrowId);
-                    }
-                    catch (Exception releaseEx)
-                    {
-                        _logger.LogError(releaseEx, "[WF-ACH] Failed to release escrow {EscrowId} after ACH payment failure", escrowResult.EscrowId);
-                    }
+                        correlationId = operationKoreId,
+                        escrowId = escrowResult.EscrowId,
+                        status = "UNKNOWN",
+                        escrowRetained = true
+                    });
 
                     return new WellsFargoVaultToAccountResult
                     {
                         Success = false,
                         OperationKoreId = operationKoreId,
                         VaultId = request.VaultId,
+                        EscrowId = escrowResult.EscrowId,
+                        Status = "UNKNOWN",
                         Error = achResult.Error
                     };
                 }
 
+                var uetr = achResult.Uetr;
                 await _auditTrail.LogAsync("WellsFargoVaultToAccountCompleted", new
                 {
                     operationKoreId,
