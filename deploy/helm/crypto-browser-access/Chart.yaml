@@ -1,0 +1,5 @@
+apiVersion: v2
+name: crypto-browser-access
+description: M365 browser entrypoints for existing CryptoHost and crypto services
+type: application
+version: 0.1.0
