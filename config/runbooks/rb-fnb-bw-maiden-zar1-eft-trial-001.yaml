@@ -106,7 +106,7 @@ environment:
 submissionContract:
   transport: REST
   operation: POST /paymentExecution/initiate/v1
-  executionDate: "2026-09-14"
+  executionDate: "2026-09-15"
   executionDateSource: OPERATOR_SELECTED_DATE_IN_SIGNED_BINDING
   initiatingPartyBIC: FIRNZAJJ
   creditorBranchId: "250655"

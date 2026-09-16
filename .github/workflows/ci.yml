@@ -68,7 +68,7 @@ jobs:
   test:
     name: Test (Python ${{ matrix.python-version }})
     runs-on: [self-hosted, linux]
-    continue-on-error: true
+    continue-on-error: false
     strategy:
       matrix:
         python-version: [ '3.10', '3.11', '3.12' ]
@@ -132,10 +132,10 @@ jobs:
           fi
 
       - name: Run tests
-        continue-on-error: true
+        continue-on-error: false
         run: |
           pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy || true
-          timeout 20m pytest -q || true
+          timeout 45m pytest -q
 
   # ─── Security scan (Trivy) ────────────────────────────────────────────────
   security-scan:
@@ -200,7 +200,7 @@ jobs:
             dockerfile: services/aile-dashboard/Dockerfile
             image: aile-dashboard
           - service: dex-dashboard
-            context: services/dex-dashboard
+            context: .
             dockerfile: services/dex-dashboard/Dockerfile
             image: dex-dashboard
           - service: irr-dashboard

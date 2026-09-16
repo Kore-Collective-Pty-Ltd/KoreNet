@@ -744,6 +744,13 @@ jobs:
           PREVIOUS_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].image}")"
           test -n "${PREVIOUS_IMAGE}"
+          umask 077
+          DEPLOYMENT_SNAPSHOT="$(mktemp)"
+          trap 'rm -f "${DEPLOYMENT_SNAPSHOT}"' EXIT
+          kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o json \
+            | python -c 'import json,sys; document=json.load(sys.stdin); print(json.dumps([{"op":"test","path":"/metadata/uid","value":document["metadata"]["uid"]},{"op":"replace","path":"/spec/template","value":document["spec"]["template"]}]))' \
+            > "${DEPLOYMENT_SNAPSHOT}"
+          test -s "${DEPLOYMENT_SNAPSHOT}"
           CSI_SNAPSHOT=/tmp/runbook-executor-governance-spc.json
           printf '{"spec":' > "${CSI_SNAPSHOT}"
           kubectl -n "${NAMESPACE}" get secretproviderclass runbook-executor-governance \
@@ -752,17 +759,25 @@ jobs:
           CSI_UPDATED=false
           ROLLOUT_STARTED=false
           rollback() {
+            original_status=$?
+            trap - ERR
+            recovery_status=0
             if [ "${CSI_UPDATED}" = "true" ]; then
               kubectl -n "${NAMESPACE}" patch \
                 secretproviderclass runbook-executor-governance \
-                --type=merge --patch-file "${CSI_SNAPSHOT}"
+                --type=merge --patch-file "${CSI_SNAPSHOT}" || recovery_status=1
             fi
             if [ "${ROLLOUT_STARTED}" = "true" ]; then
-              kubectl -n "${NAMESPACE}" set image \
-                "deployment/${DEPLOYMENT}" "${CONTAINER}=${PREVIOUS_IMAGE}"
+              kubectl -n "${NAMESPACE}" patch "deployment/${DEPLOYMENT}" \
+                --type=json --patch-file "${DEPLOYMENT_SNAPSHOT}" || recovery_status=1
               kubectl -n "${NAMESPACE}" rollout status \
-                "deployment/${DEPLOYMENT}" --timeout=10m
+                "deployment/${DEPLOYMENT}" --timeout=10m || recovery_status=1
             fi
+            if [ "${recovery_status}" != "0" ]; then
+              echo "::error::Executor rollback incomplete; retain workflow evidence and request operator recovery"
+            fi
+            if [ "${original_status}" = "0" ]; then original_status=1; fi
+            exit "${original_status}"
           }
           trap rollback ERR
 
@@ -779,6 +794,7 @@ jobs:
           test -n "$(kubectl -n "${NAMESPACE}" get secret korenet-api-jwt \
             -o jsonpath='{.data.jwt-secret}')"
 
+          ROLLOUT_STARTED=true
           kubectl -n "${NAMESPACE}" patch "deployment/${DEPLOYMENT}" --type=strategic -p "$(cat <<JSON
           {
             "spec": {"revisionHistoryLimit": 0, "template": {"spec": {"containers": [{
@@ -802,7 +818,6 @@ jobs:
           }
           JSON
           )"
-          ROLLOUT_STARTED=true
           kubectl -n "${NAMESPACE}" rollout status \
             "deployment/${DEPLOYMENT}" --timeout=10m
 
@@ -1003,5 +1018,6 @@ jobs:
           curl -fsS --max-time 15 https://mcp-runbook-executor.korenet.cloud/healthz >/tmp/public-health.json
           curl -fsS --max-time 15 https://mcp-runbook-executor.korenet.cloud/readyz >/tmp/public-ready.json
           cleanup
+          rm -f "${DEPLOYMENT_SNAPSHOT}"
           trap - ERR EXIT
           echo "Executor rollout verified: ${ACTUAL_IMAGE}"

@@ -41,7 +41,7 @@ apply_rail_env() {
     BankConnector__BaseUrl="https://payshap.bankservafrica.com/api" \
     PASA_SYNTHETIC_ENABLED="false" \
     Pasa__SyntheticEnabled="false" \
-    FNB_API_BASE="https://api.fnb.co.za" \
+    FNB_API_BASE="https://api.p.fnb.co.za/apigateway" \
     FnbApi__RtcLive="true" \
     FnbApi__RtcBaseUrl="https://api.fnbconnect.co.za"
   if kubectl get secret korenet-secrets -n "${ns}" -o jsonpath='{.data.PAYSHAP_API_SECRET}' 2>/dev/null | grep -q .; then

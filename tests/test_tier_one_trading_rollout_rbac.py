@@ -15,7 +15,34 @@ WORKFLOW = ROOT / ".github" / "workflows" / "runbook-executor-bootstrap-rollout.
 
 def test_role_is_namespaced_and_resource_scoped():
     documents = list(yaml.safe_load_all(RBAC.read_text()))
-    role, binding = documents
+    assert len(documents) == 5
+    role, binding, network_role, network_binding, network_policy = documents
+    assert network_role["kind"] == "Role"
+    assert network_role["metadata"]["namespace"] == "korenet"
+    assert network_role["rules"] == [{
+        "apiGroups": ["networking.k8s.io"],
+        "resources": ["networkpolicies"],
+        "resourceNames": ["allow-tier-one-trading-to-koreoracle"],
+        "verbs": ["get", "update", "patch"],
+    }]
+    assert network_binding["kind"] == "RoleBinding"
+    assert network_binding["metadata"]["namespace"] == "korenet"
+    assert network_binding["subjects"] == binding["subjects"]
+    assert network_binding["roleRef"] == {
+        "apiGroup": "rbac.authorization.k8s.io",
+        "kind": "Role",
+        "name": network_role["metadata"]["name"],
+    }
+    assert network_policy["kind"] == "NetworkPolicy"
+    assert network_policy["metadata"]["namespace"] == "korenet"
+    assert network_policy["metadata"]["name"] == "allow-tier-one-trading-to-koreoracle"
+    assert network_policy["spec"]["ingress"] == [{
+        "from": [{
+            "namespaceSelector": {"matchLabels": {"kubernetes.io/metadata.name": "default"}},
+            "podSelector": {"matchLabels": {"app.kubernetes.io/name": "tier-one-trading"}},
+        }],
+        "ports": [{"protocol": "TCP", "port": 8080}],
+    }]
 
     assert role["kind"] == "Role"
     assert role["metadata"]["namespace"] == "default"

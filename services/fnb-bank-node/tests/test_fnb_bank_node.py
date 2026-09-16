@@ -183,3 +183,47 @@ def test_hmac_signature_changes_when_body_changes():
 def test_hmac_signature_changes_when_secret_changes():
     body = b"{}"
     assert _signature(body, "a") != _signature(body, "b")
+
+
+# ---------------------------------------------------------------- url safety
+@pytest.mark.parametrize(
+    "url",
+    [
+        "file:///etc/passwd",
+        "ftp://example.invalid/x",
+        "data:text/plain,hello",
+        "gopher://example.invalid",
+    ],
+)
+def test_non_http_schemes_are_refused(url):
+    """urlopen honours file:// and friends, so a config value could otherwise make
+    the node read a local path and forward its contents."""
+    with pytest.raises(peer_module.UnsafePeerUrlError):
+        peer_module.validate_http_url(url, field="FNB_AGENT_NODE_URL")
+
+
+def test_url_without_a_host_is_refused():
+    with pytest.raises(peer_module.UnsafePeerUrlError):
+        peer_module.validate_http_url("http:///nohost", field="FNB_AGENT_NODE_URL")
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://fnb-agent-node.korenet.svc.cluster.local:8080",
+        "https://example.internal/api",
+    ],
+)
+def test_http_and_https_are_permitted(url):
+    assert peer_module.validate_http_url(url, field="x") == url.rstrip("/")
+
+
+def test_empty_url_is_passed_through_not_rejected():
+    """An unset URL is an absent-configuration case reported by unmetRequirements,
+    not a scheme violation."""
+    assert peer_module.validate_http_url("", field="x") == ""
+
+
+def test_config_load_refuses_an_unsafe_agent_node_url():
+    with pytest.raises(peer_module.UnsafePeerUrlError):
+        _build(FNB_AGENT_NODE_URL="file:///etc/passwd")

@@ -37,7 +37,9 @@ def _az(args: list) -> str:
 def _kubectl(args: list, stdin: str = None) -> str:
     result = subprocess.run(
         ["kubectl", "--context", CLUSTER, "-n", NAMESPACE, *args],
-        capture_output=True, text=True, input=stdin,
+        capture_output=True,
+        text=True,
+        input=stdin,
     )
     if result.returncode != 0:
         raise RuntimeError(f"kubectl failed: {result.stderr[:300]}")
@@ -54,15 +56,32 @@ def main() -> int:
     args = parser.parse_args()
 
     value = _az(
-        ["keyvault", "secret", "show", "--vault-name", KEY_VAULT,
-         "--name", KV_SECRET, "--query", "value", "-o", "tsv"]
+        [
+            "keyvault",
+            "secret",
+            "show",
+            "--vault-name",
+            KEY_VAULT,
+            "--name",
+            KV_SECRET,
+            "--query",
+            "value",
+            "-o",
+            "tsv",
+        ]
     )
     if not value.startswith("postgresql://"):
-        print("FAILED: Key Vault value is not a PostgreSQL connection string", file=sys.stderr)
+        print(
+            "FAILED: Key Vault value is not a PostgreSQL connection string",
+            file=sys.stderr,
+        )
         return 1
     if "fnb_agent_node" not in value:
         # Guards against projecting an admin string by mistake.
-        print("FAILED: connection string is not for the least-privilege role", file=sys.stderr)
+        print(
+            "FAILED: connection string is not for the least-privilege role",
+            file=sys.stderr,
+        )
         return 1
 
     report = {

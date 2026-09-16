@@ -95,7 +95,12 @@ def load_config() -> FnbEdgeConfig:
         ),
         trusted_topology=_truthy(_env("FNB_TRUSTED_TOPOLOGY", "FnbApi__TrustedTopology")),
         ap_number=_env("KORENET_AP_NUMBER", "KORENET_ASN"),
-        api_base=_env("FNB_API_BASE", default="https://api.fnb.co.za").rstrip("/"),
-        auth_url=_env("FNB_AUTH_URL", default="https://api.fnb.co.za/oauth2/token"),
+        api_base=_env(
+            "FNB_API_BASE", default="https://api.p.fnb.co.za/apigateway"
+        ).rstrip("/"),
+        auth_url=_env(
+            "FNB_AUTH_URL",
+            default="https://api.p.fnb.co.za/apigateway/oauth2/token/v2",
+        ),
         timeout_s=float(_env("FNB_TIMEOUT_S", default="30")),
     )

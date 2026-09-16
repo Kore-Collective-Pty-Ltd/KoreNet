@@ -8,6 +8,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Npgsql;
 
 namespace KoreNet.API.Services
 {
@@ -43,6 +47,41 @@ namespace KoreNet.API.Services
             });
 
             return transfer;
+        }
+
+        public async Task<TreasuryTransfer> CreateBankTransferAsync(TreasuryTransfer transfer, string idempotencyKey)
+        {
+            if (string.IsNullOrWhiteSpace(idempotencyKey) || idempotencyKey.Length > 128
+                || string.IsNullOrWhiteSpace(transfer.InitiatedBy))
+                throw new ArgumentException("A caller-bound idempotency key is required");
+            var identity = JsonSerializer.Serialize(new[] { transfer.InitiatedBy, idempotencyKey });
+            transfer.TransferId = "BANK-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity)))[..45];
+            var existing = await _context.TreasuryTransfers.AsNoTracking().SingleOrDefaultAsync(row => row.TransferId == transfer.TransferId);
+            if (existing == null)
+            {
+                transfer.CreatedAt = DateTime.UtcNow;
+                transfer.Status = TransferStatus.Pending;
+                transfer.MovementStatus = "PENDING";
+                _context.TreasuryTransfers.Add(transfer);
+                try { await _context.SaveChangesAsync(); }
+                catch (DbUpdateException error) when (error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+                {
+                    _context.Entry(transfer).State = EntityState.Detached;
+                    existing = await _context.TreasuryTransfers.AsNoTracking().SingleOrDefaultAsync(row => row.TransferId == transfer.TransferId);
+                    if (existing == null) throw;
+                }
+            }
+            if (existing != null && (existing.FromVaultId != transfer.FromVaultId
+                || existing.ToRecipientCode != transfer.ToRecipientCode || existing.ReservationId != transfer.ReservationId
+                || existing.Amount != transfer.Amount || existing.Currency != transfer.Currency
+                || existing.TransferType != transfer.TransferType || existing.Provider != transfer.Provider
+                || existing.Method != transfer.Method || existing.DestinationDetails != transfer.DestinationDetails
+                || existing.Metadata != transfer.Metadata || existing.WebhookUrl != transfer.WebhookUrl))
+                throw new InvalidOperationException("IDEMPOTENCY_CONFLICT");
+            var result = existing ?? transfer;
+            await _auditTrail.LogAsync("BankTransferQueued", new { transferId = result.TransferId,
+                correlationId = result.TransferId, replay = existing != null, movementStatus = result.MovementStatus });
+            return result;
         }
 
         public async Task<TreasuryTransfer?> GetTransferAsync(string transferId)
@@ -82,17 +121,10 @@ namespace KoreNet.API.Services
         {
             var now = DateTime.UtcNow;
 
-            // Pick up transfers that are:
-            //  (a) PENDING movement status OR stuck with a DEVIN- synthetic reference
-            //  (b) NOT currently leased (lease is null or expired)
-            //  (c) NOT already in terminal state (DISPATCHED or DLQ)
             var candidates = await _context.TreasuryTransfers
                 .Where(t =>
                     (t.MovementStatus == "PENDING" ||
-                     t.MovementStatus == "PROCESSING" ||
-                     (t.ProviderReference != null && t.ProviderReference.StartsWith("DEVIN-"))) &&
-                    t.MovementStatus != "DLQ" &&
-                    t.MovementStatus != "DISPATCHED" &&
+                     t.MovementStatus == "PROCESSING") &&
                     (t.ProcessingLeaseUntil == null || t.ProcessingLeaseUntil < now))
                 .OrderBy(t => t.CreatedAt)
                 .Take(batchSize)
@@ -108,17 +140,43 @@ namespace KoreNet.API.Services
                 t.ProcessingLeaseUntil = leaseUntil;
             }
 
-            await _context.SaveChangesAsync(ct);
-            return candidates;
+            try
+            {
+                await _context.SaveChangesAsync(ct);
+                return candidates;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                foreach (var candidate in candidates)
+                    _context.Entry(candidate).State = EntityState.Detached;
+                await _auditTrail.LogAsync("TransferClaimConflict", new { claimed = false, dispatchAttempted = false });
+                return [];
+            }
         }
 
         public async Task<TreasuryTransfer> MarkDispatchedAsync(string transferId, string uetr, CancellationToken ct = default)
+            => await RecordBankDispatchAsync(transferId, uetr, uetr, "UNKNOWN", "UNKNOWN", ct);
+
+        public async Task<TreasuryTransfer> RecordBankDispatchAsync(string transferId, string uetr,
+            string? providerReference, string provider, string rail, CancellationToken ct = default)
         {
+            if (string.IsNullOrWhiteSpace(uetr))
+                throw new ArgumentException("Bank acknowledgement UETR is required", nameof(uetr));
             var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
                 ?? throw new InvalidOperationException($"Transfer {transferId} not found");
 
+            var reference = string.IsNullOrWhiteSpace(providerReference) ? uetr : providerReference;
+            if (transfer.MovementStatus is "DISPATCHED" or "SETTLED")
+            {
+                if (transfer.Uetr != uetr || transfer.ProviderReference != reference)
+                    throw new InvalidOperationException("BANK_ACKNOWLEDGEMENT_CONFLICT");
+                return transfer;
+            }
+            if (transfer.MovementStatus is not "PROCESSING" and not "SUBMITTING")
+                throw new InvalidOperationException("Transfer is not awaiting bank dispatch acknowledgement");
+
             transfer.Uetr = uetr;
-            transfer.ProviderReference = uetr;
+            transfer.ProviderReference = reference;
             transfer.MovementStatus = "DISPATCHED";
             transfer.Status = TransferStatus.Dispatched;
             transfer.CompletedAt = DateTime.UtcNow;
@@ -131,10 +189,40 @@ namespace KoreNet.API.Services
             {
                 transferId,
                 uetr = LogSanitizer.SanitizeForLog(uetr),
-                provider = "WellsFargo",
-                rail = "SWIFT"
+                provider,
+                rail
             });
 
+            return transfer;
+        }
+
+        public async Task<bool> TryBeginBankDispatchAsync(string transferId, CancellationToken ct = default)
+        {
+            var now = DateTime.UtcNow;
+            var changed = await _context.TreasuryTransfers
+                .Where(transfer => transfer.TransferId == transferId && transfer.MovementStatus == "PROCESSING"
+                    && transfer.ProcessingLeaseUntil != null && transfer.ProcessingLeaseUntil > now)
+                .ExecuteUpdateAsync(update => update.SetProperty(transfer => transfer.MovementStatus, "SUBMITTING"), ct);
+            return changed == 1;
+        }
+
+        public async Task<TreasuryTransfer> MarkDispatchUnknownAsync(string transferId, CancellationToken ct = default)
+        {
+            var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
+                ?? throw new InvalidOperationException($"Transfer {transferId} not found");
+            await _context.Entry(transfer).ReloadAsync(ct);
+            if (_context.Entry(transfer).State == EntityState.Detached)
+                throw new InvalidOperationException("Transfer disappeared during dispatch reconciliation");
+            if (transfer.MovementStatus is "DISPATCHED" or "SETTLED" or "DLQ" or "PENDING_APPROVAL" or "UNKNOWN")
+                return transfer;
+            if (transfer.MovementStatus is not "SUBMITTING")
+                throw new InvalidOperationException("Only an attempted submission may be marked unknown");
+            transfer.MovementStatus = "UNKNOWN";
+            transfer.ProcessingLeaseUntil = null;
+            transfer.LastError = "Bank dispatch outcome requires reconciliation; automatic retry is forbidden.";
+            transfer.ErrorMessage = transfer.LastError;
+            await _context.SaveChangesAsync(ct);
+            await _auditTrail.LogAsync("TransferDispatchUnknown", new { transferId, retryAllowed = false });
             return transfer;
         }
 

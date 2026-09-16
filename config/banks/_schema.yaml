@@ -240,7 +240,17 @@ BankProfile:
         type: array
         items:
           type: string
-        description: "KRPT trigger conditions specific to this bank"
+        description: >-
+          DECLARATIVE ONLY. Compliance risk conditions recorded against this bank
+          (PEP_TRANSACTION, SANCTIONS_NEAR_MATCH, CTR_THRESHOLD and similar).
+          Despite the name these are NOT read by the KRPT escalation engine and no
+          consumer reads them at all: BankProfileLoader and BankProfile deserialise
+          the list and nothing references it. The KRPT registry the Sentinel KRPT
+          service actually loads is config/krpt/triggers.yaml, whose entries are
+          event/action/tier objects describing escalation state transitions
+          (LEDGER.POSTED, ACK.RECEIVED, TIMER.NO_RESPONSE) - a different shape and a
+          different concept. The two vocabularies share no values. Do not wire this
+          list into KRPT on the strength of the name.
 
   # Artefact Wording Configuration
   artefactWording:

@@ -12,6 +12,78 @@ namespace KoreNet.API.Tests;
 
 public sealed class HealthResponseWriterTests
 {
+    [Theory]
+    [InlineData("/api/health", 200, "Healthy")]
+    [InlineData("/api/Health", 200, "Healthy")]
+    [InlineData("/api/health/", 200, "Healthy")]
+    [InlineData("/health", 503, "Unhealthy")]
+    [InlineData("/health/ready", 503, "Unhealthy")]
+    public async Task HealthRoutesSelectExplicitProbesAndPreserveDependencyFailures(string route, int expectedStatus, string expectedHealth)
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.Services.AddHealthChecks().AddCheck("dependency",
+            () => HealthCheckResult.Unhealthy("Synthetic dependency failure"), tags: new[] { "ready" });
+        builder.Services.AddControllers()
+            .AddApplicationPart(typeof(KoreNet.API.Controllers.HealthController).Assembly)
+            .ConfigureApplicationPartManager(manager => manager.FeatureProviders.Add(new HealthControllerOnly()));
+        await using var app = builder.Build();
+        app.UseRouting();
+        app.Use(async (context, next) =>
+        {
+            var action = context.GetEndpoint()?.Metadata
+                .GetMetadata<Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor>();
+            context.Response.Headers["X-Test-Controller"] = action?.ControllerName ?? "none";
+            if (action is not null)
+            {
+                context.Response.StatusCode = 409;
+                return;
+            }
+            await next();
+        });
+        app.MapControllers();
+        app.MapHealthChecks("/api/health", new HealthCheckOptions
+        {
+            Predicate = _ => false,
+            ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse,
+        }).AllowAnonymous();
+        app.MapHealthChecks("/health", new HealthCheckOptions
+        {
+            ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse,
+        }).AllowAnonymous();
+        app.MapHealthChecks("/health/ready", new HealthCheckOptions
+        {
+            Predicate = check => check.Tags.Contains("ready"),
+            ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse,
+        }).AllowAnonymous();
+        await app.StartAsync();
+        try
+        {
+            using var handler = new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false };
+            using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(5) };
+            using var response = await client.GetAsync(app.Urls.Single() + route);
+            Assert.Equal("none", Assert.Single(response.Headers.GetValues("X-Test-Controller")));
+            Assert.Equal(expectedStatus, (int)response.StatusCode);
+            using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            Assert.Equal(expectedHealth, document.RootElement.GetProperty("status").GetString());
+        }
+        finally
+        {
+            await app.StopAsync();
+        }
+    }
+
+    private sealed class HealthControllerOnly : Microsoft.AspNetCore.Mvc.ApplicationParts.IApplicationFeatureProvider<Microsoft.AspNetCore.Mvc.Controllers.ControllerFeature>
+    {
+        public void PopulateFeature(IEnumerable<Microsoft.AspNetCore.Mvc.ApplicationParts.ApplicationPart> parts,
+            Microsoft.AspNetCore.Mvc.Controllers.ControllerFeature feature)
+        {
+            var target = typeof(KoreNet.API.Controllers.HealthController);
+            foreach (var controller in feature.Controllers.Where(controller => controller.AsType() != target).ToArray())
+                feature.Controllers.Remove(controller);
+        }
+    }
+
     [Fact]
     public async Task JsonHealthEndpointReturnsHeadersOverRealHttp()
     {
