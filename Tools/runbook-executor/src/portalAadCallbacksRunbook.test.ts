@@ -36,4 +36,22 @@ describe('portal Entra callbacks runbook registration', () => {
     expect(script).toContain('"https://controlcenter.korenet.cloud/auth/callback"');
     expect(script).toContain('"https://trading.korenet.cloud/auth/callback"');
   });
+
+  it('packages and dispatches the exact crypto browser rollout through existing gates', () => {
+    const root = join(__dirname, '..', '..', '..');
+    const dockerfile = readFileSync(join(root, 'Tools/runbook-executor/Dockerfile'), 'utf8');
+    const spec = readFileSync(join(root, 'config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml'), 'utf8');
+    expect(source).toContain("const CRYPTO_BROWSER_ROLLOUT_RUNBOOK_ID = 'RB-CRYPTO-BROWSER-ROLLOUT-001'");
+    expect(source).toContain("parseBooleanEnv('RUNBOOK_DISABLE_CRYPTO_BROWSER_ROLLOUT', false)");
+    const start = source.indexOf('} else if (runbookId === CRYPTO_BROWSER_ROLLOUT_RUNBOOK_ID)');
+    expect(start).toBeGreaterThan(0);
+    const dispatch = source.slice(start, start + 1600);
+    expect(dispatch).toContain("path.join('Scripts', 'rb_crypto_browser_rollout_001.py')");
+    expect(dispatch).toContain("event: 'RUNBOOK_EXECUTION_FAILED'");
+    expect(dockerfile).toContain('COPY Scripts/rb_crypto_browser_rollout_001.py');
+    expect(dockerfile).toContain('COPY config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml');
+    expect(spec).toContain('approvalEnvelopeRequired: true');
+    expect(spec).toContain('pnrPreflightRequired: true');
+    expect(spec).toContain('CONFIRM RUNBOOK EXECUTION: RB-CRYPTO-BROWSER-ROLLOUT-001');
+  });
 });

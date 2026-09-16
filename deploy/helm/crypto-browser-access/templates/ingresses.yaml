@@ -1,0 +1,73 @@
+{{- if .Values.enabled }}
+{{- $sessionService := required "sessionService must name the upgraded M365 session adapter" .Values.sessionService }}
+{{- if ne .Release.Namespace "default" }}
+{{- fail "Crypto browser ingress ownership is limited to namespace default" }}
+{{- end }}
+{{- $sessionUrl := printf "http://%s.%s.svc.cluster.local:%v/auth/ingress" $sessionService .Release.Namespace .Values.sessionServicePort }}
+{{- range .Values.hosts }}
+{{- $host := . }}
+{{- range $surface := list "browser" "auth" "api" }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $host.ingressName }}{{ if ne $surface "browser" }}-m365-{{ $surface }}{{ end }}
+  namespace: {{ $.Release.Namespace }}
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: {{ if eq $surface "auth" }}"KORENET_AUTH_AFFINITY"{{ else }}"KORENET_AFFINITY"{{ end }}
+    nginx.ingress.kubernetes.io/session-cookie-path: {{ if eq $surface "auth" }}"/auth"{{ else }}"/"{{ end }}
+    nginx.ingress.kubernetes.io/session-cookie-samesite: "Lax"
+    nginx.ingress.kubernetes.io/session-cookie-secure: "true"
+    {{- if ne $surface "auth" }}
+    {{- if or (eq $surface "browser") $host.sessionApi }}
+    nginx.ingress.kubernetes.io/auth-url: {{ $sessionUrl | quote }}
+    {{- else }}
+    nginx.ingress.kubernetes.io/auth-url: {{ $.Values.machineAuthUrl | quote }}
+    nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
+    nginx.ingress.kubernetes.io/auth-snippet: |
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Original-URI $request_uri;
+    {{- end }}
+    {{- if eq $surface "browser" }}
+    nginx.ingress.kubernetes.io/auth-signin: "https://$host/auth/login?next=$escaped_request_uri"
+    {{- end }}
+    {{- else }}
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    {{- end }}
+spec:
+  ingressClassName: {{ $.Values.ingressClassName }}
+  tls:
+    - hosts: [{{ $host.host | quote }}]
+      secretName: {{ $.Values.tlsSecretName }}
+  rules:
+    - host: {{ $host.host | quote }}
+      http:
+        paths:
+          - path: {{ if eq $surface "auth" }}/auth(/|$){{ else if eq $surface "api" }}/api(/|$){{ else }}/{{ end }}
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: {{ if eq $surface "auth" }}{{ $sessionService }}{{ else }}{{ $host.serviceName }}{{ end }}
+                port:
+                  number: {{ if eq $surface "auth" }}{{ $.Values.sessionServicePort }}{{ else }}{{ $host.servicePort }}{{ end }}
+{{- end }}
+{{- end }}
+{{- end }}
