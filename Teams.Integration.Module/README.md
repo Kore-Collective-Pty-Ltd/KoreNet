@@ -201,6 +201,47 @@ Read-only checks of the live tenant, cluster, registry and database server:
   and unrelated APIs expose `api://korenet-api` and `api://korenet-production`.
   Nothing serves the integration service's audience and delegated scope.
 
+### Verified on 2026-09-16
+
+The delegated approval identity now exists in the tenant:
+
+- The bot's app registration `ec240c51-f030-4c33-8691-55d7a9dffb0b`
+  ("KoreNet Teams Integration", behind bot `korenet-teams-bot`) exposed no API at
+  all. It now exposes `api://teams-bot.korenet.cloud/ec240c51-f030-4c33-8691-55d7a9dffb0b`
+  with delegated scope `ApprovalDecision.Execute` (admin consent), pre-authorized
+  to itself so no tenant-wide consent grant is required.
+  `requestedAccessTokenVersion` is `2`. The other fleet bot apps leave it `null`,
+  which issues v1 tokens whose issuer is `sts.windows.net`, while
+  `TeamsApprovalAuthentication` pins the `/v2.0` issuer; left at the fleet default
+  every token would have failed validation.
+- Bot Service OAuth connection `TeamsApprovalBridge` on `korenet-teams-bot`
+  (provider `Aadv2`) carries that scope and tenant. The app's five pre-existing
+  secrets, `requiredResourceAccess`, redirect URIs and `signInAudience` were
+  re-read afterwards and are unchanged.
+- `token.botframework.com` was missing from all 55 Teams manifests, so the
+  OAuthCard sign-in popup could not complete. It is now in the stamper that owns
+  `validDomains`.
+
+Two independent faults still stop an approver from clicking Approve:
+
+- **Card delivery identity.** `default/teams-integration` resolves
+  `Teams__Graph__ClientId` from `korenet-secrets/MicrosoftGraph__ClientId`, which
+  is `806affba...`, the **KoreNet Email Service** application. Cards are posted
+  app-only through Microsoft Graph as channel messages, so they arrive from a
+  non-bot identity and `Action.Execute` has no bot to dispatch to. The chart wires
+  this key from `teams-secrets/client-id`, which in both `default` and `korenet`
+  holds `ec240c51...`, the bot's own app. The live `default` deployment has
+  drifted off that Secret; `korenet/korenet-akskoreneet-teams-teams-integration`
+  still uses it.
+- **Routing.** `teams.korenet.cloud` is won by the older
+  `default/korenet-comms-teams` ingress, which targets the selectorless
+  `teams-integration-bridge` whose hand-pinned endpoints are `10.224.20.148` (a
+  `benjii-dashboard` pod) and `10.224.7.112` (no pod). The
+  `default/teams-integration` pod, `10.224.22.112`, is not in that backend, and no
+  ingress anywhere targets that Service. `Teams:ApprovalBridge:Endpoint` therefore
+  stays unset, so the handler fails closed with 503 rather than posting approval
+  decisions to the dashboard.
+
 ### Open blockers, with the reason each is not self-resolvable
 
 1. **TLS policy mismatch.** The existing projection uses `SSL Mode=Require`, which
@@ -215,8 +256,11 @@ Read-only checks of the live tenant, cluster, registry and database server:
 3. **Restore verification not performed.** A point-in-time restore would duplicate
    production financial data onto a new server while that admin credential remains
    exposed. That is an owner decision, so it was not performed autonomously.
-4. **OAuth resources absent.** Creating the API registration, delegated scope and
-   Bot OAuth connection are identity grants requiring explicit owner approval.
+4. **OAuth resources exist, but nothing can use them yet.** The delegated scope
+   and Bot OAuth connection were provisioned on 2026-09-15 and are recorded above.
+   They are exercised only when Teams dispatches an `Action.Execute` invoke to the
+   bot, which cannot happen while the card is posted by a non-bot identity. See
+   blocker 7.
 5. **No published candidate images.** The source is now on `main` at
    `d4eefbee730cdb08dc5c4edcd2068c3fb086b958`, so a reviewed `sourceSha` exists,
    but no image built from it has been published to `korenetsacr`. Both targets
@@ -234,6 +278,17 @@ Read-only checks of the live tenant, cluster, registry and database server:
 6. **No signed approval.** The rollout requires a fresh RS256 envelope bound to the
    exact parameter object plus the operator confirmation phrase. An agent must not
    self-supply either.
+7. **The approval card is not delivered by a bot.**
+   `ProactiveMessagingService.SendApprovalRequestAsync` posts through
+   `GraphTeamsClient`, an app-only `GraphServiceClient`, while the card itself uses
+   `Action.Execute` (`KoreNet.Teams/Services/AdaptiveCardFactory.cs`). Universal
+   Actions are routed to the bot that owns the card, and the live `default`
+   deployment posts as the KoreNet Email Service application, so there is no such
+   bot. Pointing that deployment at `teams-secrets/client-id` restores the bot's
+   own app id, but whether a Graph-posted message then routes `Action.Execute` to
+   that bot has to be confirmed by an actual click in the tenant. Until it is,
+   treat the interactive approve/reject path as unproven. Changing a live
+   deployment's Secret reference is a rollout and was not performed here.
 
 ### Earlier 2026-09-14 observations
 
