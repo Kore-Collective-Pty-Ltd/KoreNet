@@ -79,6 +79,12 @@ jobs:
       # Every trigger in the canonical catalog must resolve to an explicit outcome. An
       # unimplemented one has to refuse, not silently do nothing, or the catalog starts
       # asserting capability the system does not have.
+      # KrptSchemaMigrationAdapterTests drives the REAL infra/sql/migrate.py, which imports
+      # these at module scope. Without them the runner cannot start and the tests report
+      # INVALID_RUNNER_EVIDENCE - a runner-output failure, not the missing-environment one.
+      - name: Provision the schema-migration runner's Python dependencies
+        run: /usr/bin/python3 -m pip install --quiet psycopg2-binary pglast
+
       - name: KRPT triggers resolve or refuse - none silently succeed
         run: >-
           dotnet test KoreNet.Krpt.Tests/KoreNet.Krpt.Tests.csproj
