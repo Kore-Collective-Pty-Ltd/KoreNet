@@ -65,44 +65,44 @@ public class FnbApiCredentialResolverTests
         Assert.True(FnbApiCredentialResolver.IsTrustedTopologyConfigured(both));
     }
 
-    // The FNB-CLIENT-* and fnb-qa-* Key Vault entries are byte-identical, so a base URL left
-    // on the QA gateway sends what an operator believes are production credentials to the
-    // sandbox. Detection only — see PointsAtQaGateway for why this does not fail closed.
+    // The FNB-CLIENT-* and fnb-qa-* Key Vault entries are byte-identical, so an operator
+    // cannot tell from configuration alone which profile a call will use. Detection only —
+    // see PointsAtIssuedGateway for why this is not a gate.
     [Fact]
-    public void PointsAtQaGateway_IsTrueForTheShippedDefault()
+    public void PointsAtIssuedGateway_IsTrueForTheShippedDefault()
     {
-        Assert.True(FnbApiCredentialResolver.PointsAtQaGateway(ConfigWith()));
+        Assert.True(FnbApiCredentialResolver.PointsAtIssuedGateway(ConfigWith()));
     }
 
     [Fact]
-    public void PointsAtQaGateway_IsFalseWhenAProductionHostIsSupplied()
+    public void PointsAtIssuedGateway_IsFalseWhenAnotherHostIsSupplied()
     {
         var config = ConfigWith(("FnbApi:BaseUrl", "https://api.fnb.co.za/apigateway"));
 
-        Assert.False(FnbApiCredentialResolver.PointsAtQaGateway(config));
+        Assert.False(FnbApiCredentialResolver.PointsAtIssuedGateway(config));
     }
 
     [Fact]
-    public void PointsAtQaGateway_IsFalseOnTheSovereignEdgePath()
+    public void PointsAtIssuedGateway_IsFalseOnTheSovereignEdgePath()
     {
         var config = ConfigWith(("FnbApi:UseSovereignStack", "true"));
 
-        Assert.False(FnbApiCredentialResolver.PointsAtQaGateway(config));
+        Assert.False(FnbApiCredentialResolver.PointsAtIssuedGateway(config));
     }
 
     [Fact]
-    public void PointsAtQaGateway_IgnoresPathAndPortDifferencesOnTheSameHost()
+    public void PointsAtIssuedGateway_IgnoresPathDifferencesOnTheSameHost()
     {
-        var config = ConfigWith(("FnbApi:BaseUrl", $"https://{FnbApiCredentialResolver.QaGatewayHost}/something/else"));
+        var config = ConfigWith(("FnbApi:BaseUrl", $"https://{FnbApiCredentialResolver.IssuedGatewayHost}/something/else"));
 
-        Assert.True(FnbApiCredentialResolver.PointsAtQaGateway(config));
+        Assert.True(FnbApiCredentialResolver.PointsAtIssuedGateway(config));
     }
 
     [Fact]
-    public void ResolveBaseUrl_StillDefaultsToTheOnlyGatewayFnbIssued()
+    public void ResolveBaseUrl_StillDefaultsToTheGatewayFnbIssued()
     {
         Assert.Equal(
-            FnbApiCredentialResolver.QaGatewayBaseUrl,
+            FnbApiCredentialResolver.IssuedGatewayBaseUrl,
             FnbApiCredentialResolver.ResolveBaseUrl(ConfigWith()));
     }
 }

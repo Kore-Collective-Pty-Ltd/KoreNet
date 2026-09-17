@@ -13,14 +13,15 @@ sys.path.insert(0, "/app")
 import probe  # noqa: E402
 
 TARGETS = [
-    # api.p.fnb.co.za is the QA gateway and the only one our credentials work against.
-    # api.fnb.co.za IS live under /apigateway — measured 2026-09-18, it answers
-    # invalid_client to the QA credentials. Probing its ROOT is what produced the earlier
-    # "serves no API" conclusion; the root is dead and /apigateway is not, so probe both
-    # and keep the distinction visible.
+    # api.p.fnb.co.za is the gateway FNB declares in its issued KORE_COLLECTIVE.yaml, and
+    # the only host our credentials authenticate against. api.fnb.co.za IS live under
+    # /apigateway — measured 2026-09-18, it answers invalid_client to those same
+    # credentials. Probing its ROOT is what produced the earlier "serves no API"
+    # conclusion; the root is dead and /apigateway is not, so probe both and keep the
+    # distinction visible. Which host is production is FNB's to confirm.
     ("issued-gateway", "https://api.p.fnb.co.za/apigateway"),
-    ("production-gateway", "https://api.fnb.co.za/apigateway"),
-    ("production-root-known-dead", "https://api.fnb.co.za"),
+    ("alternate-gateway", "https://api.fnb.co.za/apigateway"),
+    ("alternate-root-known-dead", "https://api.fnb.co.za"),
     ("fnbconnect-unverified", "https://api.fnbconnect.co.za/apigateway"),
 ]
 
