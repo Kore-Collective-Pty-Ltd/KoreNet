@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-import importlib.util
 import os
 import sys
 from pathlib import Path
 
 import pytest
+from portal_import import load_portal_app
 
 ROOT = Path(__file__).resolve().parent.parent
 PORTAL_DIR = ROOT / "services" / "ncd-portal"
@@ -18,13 +18,7 @@ def portal_module():
     os.environ["KORENET_NCD_PG_REGISTRY"] = "0"
     if str(PORTAL_DIR) not in sys.path:
         sys.path.insert(0, str(PORTAL_DIR))
-    spec = importlib.util.spec_from_file_location(
-        "ncd_jurisdiction_app", PORTAL_DIR / "app.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    assert spec.loader is not None
-    spec.loader.exec_module(module)
-    return module
+    return load_portal_app(PORTAL_DIR, "ncd_jurisdiction_app")
 
 
 @pytest.mark.parametrize(
