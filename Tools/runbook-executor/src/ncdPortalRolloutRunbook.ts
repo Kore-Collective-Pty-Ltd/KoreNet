@@ -21,8 +21,10 @@ export type NcdPortalHttpRunner = (url: string) => NcdPortalCommandResult;
 const ALLOWED_NAMESPACE = 'default';
 const ALLOWED_STATEFUL_SET = 'ncd-portal';
 const ALLOWED_CONTAINER = 'ncd-portal';
-const IMAGE_PREFIX = 'korenetsacr.azurecr.io/korenet/ncd-portal:';
-const TARGET_IMAGE_PATTERN = /^korenetsacr\.azurecr\.io\/korenet\/ncd-portal:([0-9a-f]{40})$/;
+const IMAGE_PREFIX = 'korenetsacr.azurecr.io/korenet/ncd-portal';
+// Group 1 participates only for the tag form; a digest carries no commit.
+const TARGET_IMAGE_PATTERN =
+  /^korenetsacr\.azurecr\.io\/korenet\/ncd-portal(?::([0-9a-f]{40})|@sha256:[a-f0-9]{64})$/;
 const VERIFICATION_URLS = [
   'https://ncd.korenet.cloud/health',
   'https://ncd.korenet.cloud/ready',
@@ -114,14 +116,19 @@ function validateParameters(parameters: Record<string, unknown>): string | null 
   const image = parameters['image'];
   const imageMatch = typeof image === 'string' ? image.match(TARGET_IMAGE_PATTERN) : null;
   if (!imageMatch) {
-    return `image must match ${IMAGE_PREFIX}<40 lowercase hex commit>`;
+    return `image must be ${IMAGE_PREFIX} at :<40 lowercase hex commit> or @sha256:<64 hex digest>`;
   }
-  if (parameters['sourceCommit'] !== imageMatch[1]) {
+  const sourceCommit = parameters['sourceCommit'];
+  if (typeof sourceCommit !== 'string' || !/^[0-9a-f]{40}$/.test(sourceCommit)) {
+    return 'sourceCommit must be a 40-character lowercase hex commit';
+  }
+  // Only the tag form embeds the commit, so only it can be cross-checked here.
+  if (imageMatch[1] !== undefined && sourceCommit !== imageMatch[1]) {
     return 'sourceCommit must exactly match the 40-character image commit tag';
   }
   const rollbackImage = parameters['rollbackImage'];
   if (typeof rollbackImage !== 'string' || !TARGET_IMAGE_PATTERN.test(rollbackImage) || rollbackImage === image) {
-    return `rollbackImage must be a distinct commit-addressed NCD Portal image`;
+    return `rollbackImage must be a distinct commit-addressed or digest-addressed NCD Portal image`;
   }
   if (parameters['rollbackOnFailure'] !== true) {
     return 'rollbackOnFailure must be true';
