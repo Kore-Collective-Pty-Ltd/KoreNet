@@ -15030,7 +15030,7 @@ def put_beneficiary(ben_id: str):
                    name=$1,account_number=$2,bic=$3,swift_code=$4,bank_name=$5,routing_number=$6,branch_code=$7,
                    country=$8,currency=$9,email=$10,phone=$11,status=$12,
                    contact_person=$13,contact_person_email=$14,website=$15,
-                   vat_number=$16,registration_number=$17,beneficial_holder=$18,updated_at=NOW()
+                   vat_number=$16,registration_number=$17,beneficial_holder=COALESCE($18, beneficial_holder),updated_at=NOW()
                    WHERE id=$19""",
                 data.get("name"),
                 data.get("account_number"),
