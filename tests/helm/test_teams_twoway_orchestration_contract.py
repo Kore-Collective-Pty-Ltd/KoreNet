@@ -6,7 +6,6 @@ from xml.etree import ElementTree
 
 import yaml
 
-
 ROOT = Path(__file__).resolve().parents[2]
 UMBRELLA = ROOT / "Infrastructure" / "helm" / "korenet-umbrella"
 EXPECTED_APPROVALS_DIGEST = (
@@ -48,9 +47,12 @@ def test_orchestration_uses_canonical_graph_and_azure_secret_keys() -> None:
     deployment = next(doc for doc in documents if doc["kind"] == "Deployment")
     env = _env_by_name(deployment)
 
-    assert deployment["spec"]["template"]["metadata"]["labels"][
-        "azure.workload.identity/use"
-    ] == "true"
+    assert (
+        deployment["spec"]["template"]["metadata"]["labels"][
+            "azure.workload.identity/use"
+        ]
+        == "true"
+    )
     assert deployment["spec"]["template"]["spec"]["containers"][0]["image"] == (
         f"korenetsacr.azurecr.io/korenet-api@{EXPECTED_ORCHESTRATION_DIGEST}"
     )
@@ -82,10 +84,15 @@ def test_orchestration_uses_canonical_graph_and_azure_secret_keys() -> None:
     )
 
 
-def test_umbrella_values_pin_verified_approvals_digest_and_disable_msteams_ingress() -> None:
+def test_umbrella_values_pin_verified_approvals_digest_and_disable_msteams_ingress() -> (
+    None
+):
     values = yaml.safe_load((UMBRELLA / "values.yaml").read_text(encoding="utf-8"))
 
-    assert values["teams-approval-integration"]["image"]["digest"] == EXPECTED_APPROVALS_DIGEST
+    assert (
+        values["teams-approval-integration"]["image"]["digest"]
+        == EXPECTED_APPROVALS_DIGEST
+    )
     assert "env" not in values["teams-approval-integration"]
     assert values["korenet-msteams"]["ingress"]["enabled"] is False
 
@@ -174,15 +181,17 @@ def test_omega_engine_supports_validated_workload_identity_fqdn() -> None:
 
     assert "AZURE_SERVICEBUS_NAMESPACE" in authentication
     assert (
-        r"\A[a-z][a-z0-9-]{4,48}[a-z0-9]\.servicebus\.windows\.net\z"
-        in authentication
+        r"\A[a-z][a-z0-9-]{4,48}[a-z0-9]\.servicebus\.windows\.net\z" in authentication
     )
     assert (
         "builder.Services.AddOmegaEngine("
         "serviceBusAuthentication.ConnectionString, "
         "serviceBusAuthentication.NamespaceFqdn)"
     ) in program
-    assert "new ServiceBusClient(serviceBusNamespaceFqdn, new WorkloadIdentityCredential())" in registration
+    assert (
+        "new ServiceBusClient(serviceBusNamespaceFqdn, new WorkloadIdentityCredential())"
+        in registration
+    )
 
 
 def test_api_openapi_versions_match_loaded_validator_module() -> None:
@@ -191,26 +200,34 @@ def test_api_openapi_versions_match_loaded_validator_module() -> None:
         ROOT / "KoreChain.Validators" / "KoreChain.Validators.csproj"
     )
 
-    assert api_packages["Microsoft.AspNetCore.OpenApi"] == validator_packages[
-        "Microsoft.AspNetCore.OpenApi"
-    ] == "10.0.11"
+    assert (
+        api_packages["Microsoft.AspNetCore.OpenApi"]
+        == validator_packages["Microsoft.AspNetCore.OpenApi"]
+        == "10.0.11"
+    )
     assert api_packages["Microsoft.OpenApi"] == "2.7.5"
 
 
 def test_default_comms_routing_releases_teams_host_but_keeps_bridge_service() -> None:
     routing = ROOT / "k8s" / "production-comms-routing.yaml"
-    documents = [doc for doc in yaml.safe_load_all(routing.read_text(encoding="utf-8")) if doc]
+    documents = [
+        doc for doc in yaml.safe_load_all(routing.read_text(encoding="utf-8")) if doc
+    ]
 
     teams_owners = [
         doc
         for doc in documents
         if doc["kind"] == "Ingress"
-        and any(rule.get("host") == "teams.korenet.cloud" for rule in doc["spec"].get("rules", []))
+        and any(
+            rule.get("host") == "teams.korenet.cloud"
+            for rule in doc["spec"].get("rules", [])
+        )
     ]
     bridge_services = [
         doc
         for doc in documents
-        if doc["kind"] == "Service" and doc["metadata"]["name"] == "teams-integration-bridge"
+        if doc["kind"] == "Service"
+        and doc["metadata"]["name"] == "teams-integration-bridge"
     ]
 
     assert teams_owners == []
@@ -239,11 +256,15 @@ def test_effective_ingress_ownership_is_unique_and_targets_teams_integration() -
     teams_owners = [
         doc
         for doc in ingresses
-        if any(rule.get("host") == "teams.korenet.cloud" for rule in doc["spec"]["rules"])
+        if any(
+            rule.get("host") == "teams.korenet.cloud" for rule in doc["spec"]["rules"]
+        )
     ]
 
     assert all(
-        all(rule.get("host") != "msteams.korenet.cloud" for rule in doc["spec"]["rules"])
+        all(
+            rule.get("host") != "msteams.korenet.cloud" for rule in doc["spec"]["rules"]
+        )
         for doc in ingresses
     )
     assert len(teams_owners) == 1
