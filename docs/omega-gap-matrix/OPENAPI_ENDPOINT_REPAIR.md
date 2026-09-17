@@ -1,5 +1,68 @@
 # OpenAPI Endpoint Repair
 
+## Redis Read Grant Installation Verified
+
+[Workflow 35280818194](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/35280818194)
+completed successfully on runner `Bryan-5`. Source/confirmation validation, OIDC,
+PNR-gated installation, correlated result publication, receipt retention and
+authentication cleanup all report success. This supersedes the queued status below.
+
+The downloaded workflow receipt identifies correlation
+`5b4dcc6a-44cf-4832-a258-fc833d5a7403`, source
+`af99df308d1cc4032a2c95269cb455548e4b3cde`, and manifest SHA-256
+`909b02585140dd7d3c871d3fc979d0b427832bc08a3fed7fba0967e066f3b372`.
+It reports `COMPLETED`, `workflowStatus=success`, `clusterIdentity=true` and
+`serviceProxy=true`. Its source timestamp is
+`2026-09-17T22:18:21.490155+00:00`; this is the receipt's timestamp, not an
+independently measured completion time.
+Downloaded receipt SHA-256:
+`00ad9da6dbd57a541539ab8e678cc61115357187758937ff912954dbb6476584`.
+
+Independent Kubernetes readback matched all four objects against the installer's
+exact approved rules, subjects and role references. Both effective permission
+checks returned `yes` for the executor service account. New objects:
+
+- Role `default/api-redis-verification`, UID `59c1da9c-2078-4c00-b935-c108e29095b7`.
+- RoleBinding `default/api-redis-verification`, UID `90c2b791-2005-4435-aef4-323360367842`.
+
+The existing ClusterRole UID `4814d816-c051-4845-9eec-cb42b5e47664` and
+ClusterRoleBinding UID `9ed0dba4-36ce-418f-b058-686837805f41` were retained.
+The receipt lists only the two new namespaced objects as created. Confidence is
+High for this installation and effective-read verification; it does not establish
+Redis credential validity or unrelated permission boundaries.
+
+No Redis Secret contents were read by the installer, no workload rollout occurred,
+and Redis alias reconciliation was not activated or executed. The earlier image
+rollout and this read-grant installation are now complete; canonical-source
+authentication and Redis reconciliation remain separate governed work. The accepted
+approval remains consumed and must not be reused or redispatched.
+
+## Confirmed Redis Read Grants Dispatched
+
+The owner confirmed `RB-API-REDIS-READ-RBAC-APPLY-001`. The executor accepted
+one fresh signed request under correlation
+`5b4dcc6a-44cf-4832-a258-fc833d5a7403` at `2026-09-17T22:12:08.141Z`.
+Parameters bind source `af99df308d1cc4032a2c95269cb455548e4b3cde` and manifest
+SHA-256 `909b02585140dd7d3c871d3fc979d0b427832bc08a3fed7fba0967e066f3b372`;
+canonical parameter SHA-256 is
+`a3be5d8e1a4dba7ebb672f7400cf11803fdb4bc0d9b8fe7e7127fa71f67d135b`.
+The envelope was issued `22:11:23.518Z` and expires `22:16:23.518Z`.
+These are the tool-reported UTC timestamps, irrespective of the chat's local date.
+
+[Workflow 35280818194](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/35280818194)
+was independently found with the same correlation in its title and the same source
+SHA. Last observed: job `105402072158` (`apply`) queued for `self-hosted, linux`,
+no runner assigned, no steps started. The executor returned `ACCEPTED`, explicitly
+`completionVerified=false`; installation and effective permission checks are still
+pending. No Redis activation or workload change is part of this request.
+
+The signed approval has been consumed. Continue observing this existing workflow;
+never reuse the envelope or dispatch again merely because it is queued. Before
+reporting completion, require the workflow result, correlated receipt, exact RBAC
+object readback and both effective reads. If scheduling remains blocked, an
+authorized runner administrator must restore eligible runner capacity; do not
+change runner policy or bypass the approved execution path.
+
 ## Confirmed Compatible Executor Rollout Completed
 
 The owner supplied the exact executor-rollout confirmation for the saved
