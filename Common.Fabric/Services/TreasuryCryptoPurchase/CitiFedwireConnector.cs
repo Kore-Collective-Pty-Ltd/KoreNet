@@ -501,77 +501,42 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         }
 
         /// <summary>
-        /// Execute Fedwire transfer using direct bank access for internal operations.
-        /// This method is used when the bank account has direct Fedwire access configured
-        /// and API credentials are not required for programmatic initiation.
+        /// Fail-closed stand-in for direct bank Fedwire access, which is not implemented.
         /// </summary>
         private async Task<FedwireInitiationResponse> ExecuteDirectBankFedwireAsync(
             FedwireInitiationRequest request,
             CancellationToken ct)
         {
-            try
+            // This path contacted nothing. It minted the IMAD locally and returned SUBMITTED, so the
+            // caller persisted a FedwireDetails row and emitted FedwireSubmitted for a wire that was
+            // never sent — the same value InitiateFedwireAsync refuses to proceed without.
+            _logger.LogError(
+                "CitiFedwire: refusing direct-bank Fedwire for {CorrelationId} ({Amount} {Currency}). "
+                + "No direct Fedwire channel is implemented, and an IMAD is only valid when issued by "
+                + "Citi in response to a submitted message. Failing closed rather than reporting an "
+                + "unsent transfer as SUBMITTED.",
+                request.CorrelationId, request.Amount, request.Currency);
+
+            await _auditTrail.LogAsync("CitiFedwire.DirectBankInitiationRefused", new
             {
-                // Generate IMAD (Input Message Accountability Data) for tracking
-                // Format: YYYYMMDD + Source ABA (8 digits) + Sequence (6 digits)
-                var datePrefix = DateTime.UtcNow.ToString("yyyyMMdd");
-                var sourceAba = request.SenderABA.PadLeft(8, '0').Substring(0, 8);
-                var sequence = Guid.NewGuid().ToString("N").Substring(0, 6).ToUpperInvariant();
-                var imad = $"{datePrefix}{sourceAba}{sequence}";
+                request.CorrelationId,
+                request.Amount,
+                request.Currency,
+                request.SenderABA,
+                request.ReceiverABA,
+                reason = "no-direct-fedwire-channel-implemented",
+                timestamp = DateTime.UtcNow
+            });
 
-                // Generate Fed Reference for the transaction
-                var fedReference = $"CITI-{request.CorrelationId}-{DateTime.UtcNow:HHmmss}";
-
-                _logger.LogInformation(
-                    "CitiFedwire: Direct bank Fedwire initiated for {CorrelationId}, IMAD: {IMAD}, Amount: {Amount} {Currency}",
-                    request.CorrelationId, imad, request.Amount, request.Currency);
-
-                await _auditTrail.LogAsync("CitiFedwire.DirectBankInitiation", new
-                {
-                    request.CorrelationId,
-                    imad,
-                    fedReference,
-                    request.Amount,
-                    request.Currency,
-                    request.SenderABA,
-                    request.SenderName,
-                    request.ReceiverABA,
-                    request.ReceiverName,
-                    method = "DIRECT_BANK_ACCESS",
-                    timestamp = DateTime.UtcNow
-                });
-
-                // For direct bank access, the Fedwire is initiated through the bank's
-                // existing Fedwire infrastructure. The IMAD is generated for tracking
-                // and will be confirmed when the bank processes the transfer.
-                return new FedwireInitiationResponse
-                {
-                    Success = true,
-                    IMAD = imad,
-                    FedReference = fedReference,
-                    Status = "SUBMITTED",
-                    SubmittedAt = DateTime.UtcNow,
-                    RawResponse = JsonSerializer.Serialize(new
-                    {
-                        method = "DIRECT_BANK_ACCESS",
-                        imad,
-                        fedReference,
-                        correlationId = request.CorrelationId,
-                        amount = request.Amount,
-                        currency = request.Currency,
-                        senderAba = request.SenderABA,
-                        senderName = request.SenderName,
-                        receiverAba = request.ReceiverABA,
-                        receiverName = request.ReceiverName,
-                        submittedAt = DateTime.UtcNow,
-                        note = "Fedwire initiated via direct bank access - Citi NY Treasury account"
-                    })
-                };
-            }
-            catch (Exception ex)
+            return new FedwireInitiationResponse
             {
-                _logger.LogError(ex, "An error occurred.");
-                throw;
-            }
+                Success = false,
+                ErrorCode = "FEDWIRE_NO_DIRECT_CHANNEL",
+                ErrorMessage =
+                    "Direct bank Fedwire access is not implemented. A Fedwire IMAD can only be issued by "
+                    + "Citi in response to a submitted message; this path generated one locally. Refusing "
+                    + "to record an unsent transfer as SUBMITTED."
+            };
         }
 
         private async Task<string?> GetSecretAsync(string secretName, CancellationToken ct)
