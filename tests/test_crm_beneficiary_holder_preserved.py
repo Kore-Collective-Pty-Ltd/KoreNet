@@ -68,3 +68,13 @@ def test_edit_form_submits_the_beneficial_holder_input():
     assert "beneficial_holder:v('f-holder')" in save.group(0), (
         "form collects f-holder but the save payload drops it"
     )
+def test_create_form_submits_the_beneficial_holder_input():
+    text = TEMPLATE.read_text(encoding="utf-8")
+
+    create = re.search(
+        r"api\('/beneficiaries',\s*\{method:'POST'.*?\}\)\}\);", text, re.S
+    )
+    assert create is not None, "beneficiary POST payload not found"
+    assert "beneficial_holder:v('f-holder')" in create.group(0), (
+        "create form collects f-holder but the POST payload drops it"
+    )
