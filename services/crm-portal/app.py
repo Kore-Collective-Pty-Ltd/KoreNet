@@ -15695,6 +15695,15 @@ def put_banking_account(acct_id: str):
             await conn.execute(statement, *values)
 
     run_async(_do())
+    _crm_audit_log(
+        event="banking.account.updated",
+        actor=_acting_user_email() or request.remote_addr or "crm-portal",
+        data={
+            "acct_id": acct_id,
+            "fields": [assignment.split("=", 1)[0] for assignment in assignments],
+            "status": data.get("status"),
+        },
+    )
     return jsonify({"ok": True})
 
 
@@ -15811,6 +15820,15 @@ def put_treasury(tid: str):
             await conn.execute(statement, *values)
 
     run_async(_do())
+    _crm_audit_log(
+        event="treasury.updated",
+        actor=_acting_user_email() or request.remote_addr or "crm-portal",
+        data={
+            "tid": tid,
+            "fields": [assignment.split("=", 1)[0] for assignment in assignments],
+            "status": data.get("status"),
+        },
+    )
     return jsonify({"ok": True})
 
 
@@ -15921,6 +15939,15 @@ def put_rail(rail_id: str):
             await conn.execute(statement, *values)
 
     run_async(_do())
+    _crm_audit_log(
+        event="rail.updated",
+        actor=_acting_user_email() or request.remote_addr or "crm-portal",
+        data={
+            "rail_id": rail_id,
+            "fields": [assignment.split("=", 1)[0] for assignment in assignments],
+            "status": data.get("status"),
+        },
+    )
     return jsonify({"ok": True})
 
 
@@ -16119,6 +16146,15 @@ def put_crm_vault(vault_id: str):
             await conn.execute(statement, *values)
 
     run_async(_do())
+    _crm_audit_log(
+        event="vault.updated",
+        actor=_acting_user_email() or request.remote_addr or "crm-portal",
+        data={
+            "vault_id": vault_id,
+            "fields": [assignment.split("=", 1)[0] for assignment in assignments],
+            "status": data.get("status"),
+        },
+    )
     return jsonify({"ok": True})
 
 
@@ -16281,6 +16317,15 @@ def put_wallet(wallet_id: str):
             await conn.execute(statement, *values)
 
     run_async(_do())
+    _crm_audit_log(
+        event="wallet.updated",
+        actor=_acting_user_email() or request.remote_addr or "crm-portal",
+        data={
+            "wallet_id": wallet_id,
+            "fields": [assignment.split("=", 1)[0] for assignment in assignments],
+            "status": data.get("status"),
+        },
+    )
     return jsonify({"ok": True})
 
 
@@ -17739,6 +17784,15 @@ def put_overdraft(od_id: str):
             await conn.execute(statement, *values)
 
     run_async(_do())
+    _crm_audit_log(
+        event="overdraft.updated",
+        actor=_acting_user_email() or request.remote_addr or "crm-portal",
+        data={
+            "od_id": od_id,
+            "fields": [assignment.split("=", 1)[0] for assignment in assignments],
+            "status": data.get("status"),
+        },
+    )
     return jsonify({"ok": True})
 
 
