@@ -23,6 +23,17 @@ CONNECTION_ENVIRONMENT = {
 }
 
 
+def sha256_file(path: Path) -> str:
+    # hashlib.file_digest is 3.11+, but requires-python is >=3.9.
+    with path.open("rb") as stream:
+        if hasattr(hashlib, "file_digest"):
+            return hashlib.file_digest(stream, "sha256").hexdigest()
+        digest = hashlib.sha256()
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+        return digest.hexdigest()
+
+
 def connection_settings(dsn: str, host: str, database: str) -> dict:
     settings = parse_dsn(dsn)
     if settings.get("host") != host or settings.get("dbname") != database:
@@ -103,11 +114,9 @@ class MigrationRuntime:
                                      capture_output=True, timeout=120, check=False)
             if decoded.returncode != 0:
                 raise RuntimeError("Snapshot archive could not be fully decoded")
-            with artifact.open("rb") as stream:
-                digest = hashlib.file_digest(stream, "sha256").hexdigest()
-            with artifact.open("rb") as stream:
-                if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
-                    raise RuntimeError("Snapshot changed during verification")
+            digest = sha256_file(artifact)
+            if sha256_file(artifact) != digest:
+                raise RuntimeError("Snapshot changed during verification")
             receipt = {"verified": True, "database": plan["expectedDatabase"], "host": plan["expectedHost"],
                        "correlationId": correlation_id, "sha256": digest, "artifactUri": artifact.as_uri(),
                        "schemaExisted": bool(schema_exists), "verification": "archive-readable-and-hash-checked"}
