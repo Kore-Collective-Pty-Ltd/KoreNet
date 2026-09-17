@@ -260,6 +260,16 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptSettlementVisibleHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptSystemEmergencyStopHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptSystemFailsafeHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTaxiDisputeHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTaxiDriverRegisterHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTaxiDriverVerifyHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTaxiPaymentHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTaxiRideAcceptHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTaxiRideCompleteHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTaxiRideRequestHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTaxiRideStartHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTaxiSettlementHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTaxiVehicleRegisterHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptTokenBurnAuthorizedHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptTokenBurnExecutedHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptTokenBurnRequestHandler>();
