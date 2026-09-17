@@ -779,6 +779,136 @@ builder.Services.AddKoreVaultMasterServices();
 var hc = builder.Services.AddHealthChecks()
     .AddCheck<KoreNetHealthCheck>("korenet");
 
+KoreNet.Common.Krpt.KrptHealthCheckRegistration.AddKrptSystemHealthCheck(builder.Services);
+builder.Services.AddTransient<KoreNet.API.Messaging.KrptValidationAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptValidationAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>(),
+        services.GetRequiredService<MSTeamsNotification.Module.Services.ITeamsNotificationService>(),
+        services.GetRequiredService<IConfiguration>(),
+        services.GetRequiredService<ILogger<KoreNet.API.Messaging.KrptValidationAuditSink>>()));
+builder.Services.AddTransient<KoreReconcile.Core.Validation.IKrptReconAuditSink>(services =>
+    services.GetRequiredService<KoreNet.API.Messaging.KrptValidationAuditSink>());
+KoreNet.API.Messaging.KrptUetrOutboxRegistration.AddKrptUetrAuditDelivery(
+    builder.Services, builder.Configuration,
+    services => services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>());
+builder.Services.AddTransient<KoreNet.Common.Krpt.KrptSystemHealthCheckHandler>();
+builder.Services.AddSingleton(_ => KoreNet.Common.Krpt.KrptTriggerRegistry.LoadFromFile(
+    Path.Combine(AppContext.BaseDirectory, "config", "krpt", "canonical-trigger-catalog.json")));
+builder.Services.AddSingleton<KoreNet.API.Messaging.ServiceBusEventPublisher>();
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptHealthCheckAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptHealthCheckAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>(),
+        services.GetRequiredService<MSTeamsNotification.Module.Services.ITeamsNotificationService>(),
+        services.GetRequiredService<IConfiguration>()));
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptIdentityAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptIdentityAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptIdentityRegistration.AddKrptIdentityTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptFeatureAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptFeatureAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptTriggerHandler, KoreNet.Common.Krpt.KrptFeatureEnabledHandler>();
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptTriggerHandler, KoreNet.Common.Krpt.KrptFeatureDisabledHandler>();
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptVisibilityAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptVisibilityAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptTriggerHandler, KoreNet.Common.Krpt.KrptVisibilitySweepRunHandler>();
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptTriggerHandler, KoreNet.Common.Krpt.KrptVisibilitySweepFinalHandler>();
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptTriggerHandler, KoreNet.Common.Krpt.KrptVisibilityReportGeneratedHandler>();
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptTriggerHandler, KoreNet.Common.Krpt.KrptVisibilitySovereign12MonthHandler>();
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptSystemFailsafeAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptSystemFailsafeAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptTriggerHandler, KoreNet.Common.Krpt.KrptSystemFailsafeHandler>();
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptSystemEmergencyStopAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptSystemEmergencyStopAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptTriggerHandler, KoreNet.Common.Krpt.KrptSystemEmergencyStopHandler>();
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptChainAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptChainAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptChainRegistration.AddKrptChainTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptGenesisAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptGenesisAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptGenesisRegistration.AddKrptGenesisTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptLedgerHydrationAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptLedgerHydrationAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptLedgerHydrationRegistration.AddKrptLedgerHydrationTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptLedgerMergeAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptLedgerMergeAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptLedgerMergeRegistration.AddKrptLedgerMergeTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptBlock07AuditSink>(services =>
+    new KoreNet.API.Messaging.KrptBlock07AuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptBlock07Registration.AddKrptBlock07Triggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptMonetaryLegacyAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptMonetaryLegacyAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptMonetaryLegacyRegistration.AddKrptMonetaryLegacyTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptTokenAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptTokenAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptTokenRegistration.AddKrptTokenTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptTreasuryAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptTreasuryAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptTreasuryRegistration.AddKrptTreasuryTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptGruAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptGruAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptGruRegistration.AddKrptGruTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptOracleAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptOracleAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptOracleRegistration.AddKrptOracleTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptBridgeAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptBridgeAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptBridgeRegistration.AddKrptBridgeTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptCorridorAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptCorridorAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptCorridorRegistration.AddKrptCorridorTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptParticipantAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptParticipantAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptParticipantRegistration.AddKrptParticipantTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptPaymentAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptPaymentAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptPaymentRegistration.AddKrptPaymentTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptSettlementAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptSettlementAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptSettlementRegistration.AddKrptSettlementTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptBankAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptBankAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptBankRegistration.AddKrptBankTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptComplianceAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptComplianceAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptComplianceRegistration.AddKrptComplianceTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptEmergencyAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptEmergencyAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptEmergencyRegistration.AddKrptEmergencyTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptAcbAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptAcbAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptAcbRegistration.AddKrptAcbTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptSecurityAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptSecurityAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptSecurityRegistration.AddKrptSecurityTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptLiquidityAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptLiquidityAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptLiquidityRegistration.AddKrptLiquidityTriggers(builder.Services);
+
 var dbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(
     builder.Configuration.GetConnectionString("FabricDb"));
 if (!string.IsNullOrWhiteSpace(dbCs))
