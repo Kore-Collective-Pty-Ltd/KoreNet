@@ -21,6 +21,7 @@ import sys
 import tempfile
 
 import pytest
+from portal_import import load_portal_app
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 NCD_PORTAL_DIR = os.path.join(REPO_ROOT, "services", "ncd-portal")
@@ -714,11 +715,7 @@ def ncd_app(tmp_path_factory):
         patch.setenv("AUTH_BYPASS_PATHS", "/,/auth,/static,/api,/health,/ready")
         patch.setenv("KORENET_NCD_PG_REGISTRY", "0")
         patch.syspath_prepend(NCD_PORTAL_DIR)
-        spec = importlib.util.spec_from_file_location(
-            "ncd_portal_app", os.path.join(NCD_PORTAL_DIR, "app.py")
-        )
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        module = load_portal_app(NCD_PORTAL_DIR, "ncd_portal_app")
         yield module.app
 
 

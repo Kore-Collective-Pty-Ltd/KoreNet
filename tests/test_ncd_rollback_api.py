@@ -17,6 +17,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from portal_import import load_portal_app
 
 ROOT = Path(__file__).resolve().parent.parent
 PORTAL_DIR = ROOT / "services" / "ncd-portal"
@@ -1256,13 +1257,7 @@ def portal_module():
     os.environ["KORENET_NCD_PG_REGISTRY"] = "0"
     if str(PORTAL_DIR) not in sys.path:
         sys.path.insert(0, str(PORTAL_DIR))
-    spec = importlib.util.spec_from_file_location(
-        "ncd_rollback_app", PORTAL_DIR / "app.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    assert spec.loader is not None
-    spec.loader.exec_module(module)
-    return module
+    return load_portal_app(PORTAL_DIR, "ncd_rollback_app")
 
 
 def _record(ncd_id: str, kore_id: str, notes: str) -> dict:
