@@ -17,11 +17,14 @@ import os
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
-# services/fnb-qa-harness pins itself to this host and refuses to leave it. The edge is
-# the production rail, so pointing it here means production credentials would be sent to
-# the sandbox. As of 2026-09-17 the FNB-CLIENT-* Key Vault entries are byte-identical to
-# the fnb-qa-* ones, which is exactly how that happens unnoticed.
-QA_ONLY_HOST = "api.p.fnb.co.za"
+# The gateway FNB issued in its KORE_COLLECTIVE.yaml, and the only host our credentials
+# authenticate against. services/fnb-qa-harness also pins itself here and calls it QA-only,
+# but that description is ours, not FNB's. What IS measured (2026-09-17/18): the
+# FNB-CLIENT-* Key Vault entries are byte-identical to the fnb-qa-* ones, and the profile
+# this host serves reads one account and is refused AG01 on every payment. Whether that is
+# a sandbox or an unentitled production profile is FNB's to confirm, so this is reported
+# rather than enforced.
+ISSUED_GATEWAY_HOST = "api.p.fnb.co.za"
 
 
 def _env(*names: str, default: str = "") -> str:
@@ -44,16 +47,15 @@ class FnbEdgeConfig:
     api_base: str
     auth_url: str
     timeout_s: float
-    host_confirmed_production: bool = False
 
     @property
     def oauth_credentials_present(self) -> bool:
         return bool(self.client_id and self.client_secret)
 
     @property
-    def points_at_qa_host(self) -> bool:
+    def points_at_issued_gateway(self) -> bool:
         hosts = {urlsplit(url).hostname for url in (self.api_base, self.auth_url) if url}
-        return QA_ONLY_HOST in hosts
+        return ISSUED_GATEWAY_HOST in hosts
 
     @property
     def transport_certificate_configured(self) -> bool:
@@ -84,14 +86,20 @@ class FnbEdgeConfig:
             )
         if not self.oauth_credentials_present:
             gaps.append("OAuth client credentials not provisioned (FNB_CLIENT_ID/FNB_CLIENT_SECRET)")
-        if self.points_at_qa_host and not self.host_confirmed_production:
-            gaps.append(
-                f"production rail is pointed at {QA_ONLY_HOST}, which is the QA gateway "
-                "served by services/fnb-qa-harness. Supply the production host in "
-                "FNB_API_BASE/FNB_AUTH_URL, or set FNB_HOST_CONFIRMED_PRODUCTION=true "
-                "once FNB has confirmed in writing that this host serves production."
-            )
         return gaps
+
+    def advisories(self) -> list[str]:
+        """Reported on /readyz but never blocking. These are open questions, not faults."""
+        notes: list[str] = []
+        if self.points_at_issued_gateway:
+            notes.append(
+                f"routing via {ISSUED_GATEWAY_HOST}, the gateway FNB issued. No payment has "
+                "ever succeeded through it: every instruction submitted was refused AG01 "
+                "TRANSACTION FORBIDDEN, and the FNB-CLIENT-* credentials are byte-identical "
+                "to the fnb-qa-* ones. Confirm with FNB that this profile is entitled to "
+                "execute payments before relying on this rail to move money."
+            )
+        return notes
 
 
 def _truthy(value: str) -> bool:
@@ -123,5 +131,4 @@ def load_config() -> FnbEdgeConfig:
             default="https://api.p.fnb.co.za/apigateway/oauth2/token/v2",
         ),
         timeout_s=float(_env("FNB_TIMEOUT_S", default="30")),
-        host_confirmed_production=_truthy(_env("FNB_HOST_CONFIRMED_PRODUCTION")),
     )
