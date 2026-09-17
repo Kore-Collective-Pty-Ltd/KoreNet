@@ -1,5 +1,34 @@
 # OpenAPI Endpoint Repair
 
+## Redis Rebuild Rejected For Promotion (2026-09-17)
+
+Do not deploy local candidate
+`sha256:89a93a19d8d5ce3be332ffd9a8133ad323855ba2fb7327b6a860109c9a2e69d7`.
+During the requested deployment checks, offline inspection found its compiled
+entrypoint lacks `RB-FNB-THORIUM-ACTIVATION-001`. Independent inspection of the
+cached, previously observed live baseline
+`korenetsacr.azurecr.io/mcp/runbook-executor@sha256:18ab03de2c061e3fd224e946848e65291f0a9eaf298b3fa2138a2cc332bbf771`
+confirmed both that registration and `dist/fnbThoriumActivation.js` are present.
+Both inspections used network-disabled, read-only containers without starting
+the operational server or executing any runbook. This is a specific compatibility
+rejection, not a complete behavioral comparison.
+
+The fresh Kubernetes baseline request returned `Unauthorized`; current deployment
+identity, image, readiness and evidence storage could not be verified. The
+[parallel executor handoff](../../deploy/helm/crypto-browser-access/README.md)
+also records preserved activation changes and ephemeral evidence at its last
+successful observation. Treat those as historical evidence, not a replacement for
+a current authenticated baseline. No authentication bypass or direct pod exec was
+attempted. Azure authentication troubleshooting guidance was consulted.
+
+Before rollout, restore authorized cluster access, refresh the baseline and current
+evidence-preservation attestations, and prepare a compatible Redis candidate that
+preserves the runtime's existing activation and other reviewed changes. The
+parallel crypto/storage candidates are not automatically approved Redis targets.
+Verify retained capabilities and application-file differences before publication,
+then request a fresh image-bound signed rollout approval. No image was pushed or
+deployed, no grant applied, and no Redis reconciliation executed in this attempt.
+
 ## Merged Redis Executor Candidate Built (2026-09-17)
 
 [PR #7390](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/7390) was merged
