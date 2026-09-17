@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// Per-gate sovereign override signoff attestation (operational only ù does not execute payments).
+/// Per-gate sovereign override signoff attestation (operational only - does not execute payments).
 /// Requires X-KoreNet-Sovereign-Override or armed environment.
 /// </summary>
 [ApiController]
@@ -59,7 +59,7 @@ public class SovereignSignoffOverrideController : ControllerBase
             failGated = true,
             sovereignOverride = overrideStatus.Active,
             gates = matrix,
-            boardNote = "Board column is N/A by design ù no board-resolution gate in welcome pack or vault config",
+            boardNote = "Board column is N/A by design - no board-resolution gate in welcome pack or vault config",
             timestamp = DateTime.UtcNow.ToString("O"),
         });
     }
