@@ -184,6 +184,7 @@ import {
 } from './apiGraphSecretReferenceRepairRunbook';
 import { KORS_PREREQUISITE_REPAIR_RUNBOOK_ID, dispatchKorsPrerequisiteRepairRunbook } from './korsPrerequisiteRepairRunbook';
 import { KORS_ROUTING_REPAIR_RUNBOOK_ID, dispatchKorsRoutingRepairRunbook } from './korsRoutingRepairRunbook';
+import { API_REDIS_ALIAS_RUNBOOK_ID, dispatchApiRedisAliases, apiRedisKube, readCanonicalRedis, verifyCanonicalRedis, verifyPublicRedisHealth } from './apiRedisAliasRunbook';
 import { CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID, dispatchClusterWorkloadRepairRunbook } from './clusterWorkloadRepairRunbook';
 import { QUEST_KOREBRIDGE_REPAIR_RUNBOOK_ID, dispatchQuestKorebridgeRepairRunbook } from './questKorebridgeRepairRunbook';
 import { EXECUTOR_PNR_DNS_REPAIR_ID } from './executorPnrDnsRepairPlan';
@@ -381,6 +382,7 @@ const GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID = 'RB-GLOBALPIPELINES-ROLLOUT-001';
 const TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-IMAGE-BUILD-001';
 const TIER_ONE_TRADING_ROLLOUT_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-ROLLOUT-001';
 const KOREPULSE_IMAGE_BUILD_RUNBOOK_ID = 'RB-KOREPULSE-IMAGE-BUILD-001';
+const API_REDIS_READ_RBAC_RUNBOOK_ID = 'RB-API-REDIS-READ-RBAC-APPLY-001';
 const KOREPULSE_RBAC_APPLY_RUNBOOK_ID = 'RB-KOREPULSE-RBAC-APPLY-001';
 const FNB_R1_BINDING_RBAC_APPLY_RUNBOOK_ID = 'RB-FNB-R1-BINDING-RBAC-APPLY-001';
 const KOREPULSE_ROLLOUT_RUNBOOK_ID = 'RB-KOREPULSE-ROLLOUT-001';
@@ -4193,6 +4195,24 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Dry-run by default. Requires a trusted source checkout and a Synced/Healthy Argo baseline. Exact source delta is quest KoreBridge port 80 to 8008 only; single eastus destination, revision-only CAS and concurrency-safe verified rollback. Shared PNR and signed approval gates apply.',
   },
   {
+    runbookId: API_REDIS_ALIAS_RUNBOOK_ID,
+    title: 'API Canonical Redis Alias Reconciliation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_API_REDIS_ALIAS_RECONCILE', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-fixed-redis-alias-reconciliation',
+    requiredParams: ['tenantId', 'expectedClusterUid', 'expectedDeploymentUid', 'expectedResourceVersion', 'expectedSpecSha256', 'expectedImage', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    risk: 'HIGH',
+    registrationStatus: 'PENDING_IMPLEMENTATION',
+    implementationStatus: 'PENDING',
+    note: 'Disabled by default pending reviewed activation. Compares fixed canonical vault and Kubernetes values without logging them; .NET TLS/PING verifier; alias-only CAS patch, per-pod health and guarded rollback. Never rewrites Secrets. Signed approval, tenant, PNR and audit gates remain required.',
+  },
+  {
     runbookId: CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID,
     title: 'South Africa Fixed-Target Workload Repair',
     registered: true,
@@ -4724,6 +4744,25 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Dispatches the OIDC build-only workflow for the exact current main SHA, requires locked restore/build plus vulnerability gating, and verifies a correlation-bound immutable digest receipt. It cannot deploy resources.',
+  },
+  {
+    runbookId: API_REDIS_READ_RBAC_RUNBOOK_ID,
+    title: 'Install Approved Redis Verification Read Grants',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_API_REDIS_READ_RBAC', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'source-bound-redis-read-grant-workflow',
+    requiredParams: ['sourceSha', 'manifestSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    risk: 'HIGH',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    specPath: 'config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml',
+    note: 'Owner-approved four-object read grant only. Source/hash validation and existing signed approval/PNR gates; a separate OIDC workflow refuses conflicting RBAC and verifies both reads. Dispatch acceptance is not installation. Never activates Redis reconciliation or changes workloads.',
   },
   {
     runbookId: KOREPULSE_RBAC_APPLY_RUNBOOK_ID,
@@ -9945,6 +9984,25 @@ function createMcpServer(): McpServer {
         });
         throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
       }
+    } else if (runbookId === API_REDIS_ALIAS_RUNBOOK_ID) {
+      const dispatched = await dispatchApiRedisAliases(corrId, confirmationPhrase, parameters, process.env['EXECUTOR_TENANT_ID'] ?? '', {
+        kube: apiRedisKube,
+        canonical: readCanonicalRedis,
+        verify: verifyCanonicalRedis,
+        publicHealth: verifyPublicRedisHealth,
+        preflight: async () => {
+          const decision = await checkPnrPreflight({ ...loadPreflightConfigFromEnv(), pnrPreflightDisabled: false });
+          if (!decision.allowed) throw new Error('Redis reconciliation PNR preflight refused');
+        },
+        audit: async (eventType, detail) => {
+          await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+            ...detail, event: eventType, eventType, severity: 'HIGH', runbookId,
+          });
+        },
+      });
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') throw new Error(`[RUNBOOK] ${runbookId}: ${dispatched.stderrTail}`);
     } else if (runbookId === CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID) {
       const dispatched = dispatchClusterWorkloadRepairRunbook(corrId, confirmationPhrase, runbookId, parameters);
       result = {
@@ -10381,6 +10439,31 @@ function createMcpServer(): McpServer {
         ? receipt.status !== 'ACCEPTED' || receipt.completionVerified !== false
         : receipt.status !== 'COMPLETED' || receipt.mode !== 'DRY_RUN') {
         throw new Error('FNB binding RBAC receipt does not match the requested execution mode');
+      }
+      const script = { ...dispatched, status: receipt.status };
+      result = { status: receipt.status, message: buildRunbookExecutionMessage(runbookId, script),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script };
+    } else if (runbookId === API_REDIS_READ_RBAC_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_api_redis_read_rbac_apply_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters, 120_000
+      );
+      if (dispatched.exitCode !== 0) {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+        });
+        throw new Error('Redis read grant dispatch failed; inspect correlated workflow before retrying');
+      }
+      const receipt = z.object({
+        runbookId: z.literal(API_REDIS_READ_RBAC_RUNBOOK_ID), correlationId: z.literal(corrId),
+        status: z.enum(['COMPLETED', 'ACCEPTED']), mode: z.literal('OFFLINE_VALIDATION_ONLY').optional(),
+        completionVerified: z.literal(false).optional(),
+        readsSecretContents: z.literal(false), activatesRedisRunbook: z.literal(false),
+      }).parse(JSON.parse(dispatched.stdoutTail));
+      if (parameters['execute'] === true
+        ? receipt.status !== 'ACCEPTED' || receipt.completionVerified !== false
+        : receipt.status !== 'COMPLETED' || receipt.mode !== 'OFFLINE_VALIDATION_ONLY') {
+        throw new Error('Redis read grant receipt does not match requested execution mode');
       }
       const script = { ...dispatched, status: receipt.status };
       result = { status: receipt.status, message: buildRunbookExecutionMessage(runbookId, script),
