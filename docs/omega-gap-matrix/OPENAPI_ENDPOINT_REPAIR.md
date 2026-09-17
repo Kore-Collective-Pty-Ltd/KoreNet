@@ -1,5 +1,45 @@
 # OpenAPI Endpoint Repair
 
+## Merged Redis Executor Candidate Built (2026-09-17)
+
+[PR #7390](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/7390) was merged
+outside this session as `fe471ccc549f4e1969e63ff56e569422895931bd`. Its final head
+was `16af255ac25db5b83fb7134d9a848996ac76f94d`. Comparison with published candidate
+`0f8394bf738fdb012a1f380a1de2475ce74829cc` found no changes in the Redis planner,
+handler, verifier, installer, dedicated workflow, grant manifest or their tests.
+This comparison does not claim the entire executor entrypoint was unchanged.
+
+[Runbook Executor CI 35272658356](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/35272658356)
+completed successfully for the merge. Its verify job `105375543922` reports
+dependency installation, typecheck, tests, handler-packaging checks and build
+successful. It does not publish a container image. Other merge workflows were
+still queued when inspected; this is not an all-CI-passed claim.
+
+A targeted archive of the exact merge was staged using the repository build-context
+helper. Archive SHA-256: `118c3a1a047616b838ab74131fbd548f9ceabbdfde04b050d61a5d4aafbc9389`.
+The COPY-input validator reported `missing_copy_sources=0`. The complete Linux
+amd64 executor Docker build then succeeded, with `SOURCE_SHA` set to the merge.
+
+- Local tag: `korenet-review/runbook-executor:redis-fe471ccc549f`.
+- Local image ID: `sha256:89a93a19d8d5ce3be332ffd9a8133ad323855ba2fb7327b6a860109c9a2e69d7`.
+- Runtime user: `mcpuser`; command: `node dist/index.js`.
+- Offline smoke: networking disabled, read-only filesystem, dropped capabilities,
+  no-new-privileges. Redis handler import and dispatch references passed; packaged
+  verifier rejected synthetic localhost input with fixed, sanitized failure output.
+- Installer SHA-256: `92b5d519f35aad31823cb22119b921392f897381184a8e61bcdb251a01ed5089`.
+- Contract SHA-256: `c18aa2dc65566a5c583a6c8eb67a039514eb6ec68678d39c1ab783258a7f6fdd`.
+- RBAC manifest SHA-256: `909b02585140dd7d3c871d3fc979d0b427832bc08a3fed7fba0967e066f3b372`.
+
+The three payload hashes were independently compared with the merge's Git blobs
+and matched. The local image ID is not a registry manifest digest. No registry
+push, full operational-server startup, live Redis authentication, vulnerability
+scan, grant installation, runbook activation or rollout occurred in this step.
+Mutable base/dependency resolution in the existing Dockerfile remains a build
+reproducibility limitation. Before promotion, verify current live-executor feature
+compatibility and evidence preservation, publish and attest the immutable registry
+digest, then obtain fresh signed rollout approval. Grant installation and alias
+reconciliation remain separate confirmed operations; do not reuse old envelopes.
+
 ## Dedicated Redis Read Grant Installer
 
 The approved read scope now has a dedicated installation path:
