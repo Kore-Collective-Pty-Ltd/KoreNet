@@ -471,6 +471,8 @@ def _find_soffice_executable() -> Optional[str]:
 
 def render_payslip_html(ctx: Dict[str, Any], funding: Optional[Dict[str, Any]] = None) -> str:
     """Branded HTML payslip (earnings, deductions, net pay sections)."""
+    from html import escape
+
     funding = funding or {}
     earnings = ctx.get("earnings_rows") or []
     earn_html = "".join(
@@ -586,6 +588,9 @@ def render_payslip_html(ctx: Dict[str, Any], funding: Optional[Dict[str, Any]] =
         <tr><td>To</td><td class="amt">{ctx['to_bank'] or '—'} · {ctx['to_account_masked']}</td></tr>
       </tbody>
     </table>
+    <div class="section-title">Enrolled benefits</div>
+    <p>Current CRM enrolment values; not additional payment or proof of insurer cover.</p>
+    <div style="white-space:pre-wrap;overflow-wrap:anywhere">{escape(str(ctx.get('benefits_summary') or 'None'))}</div>
     <p style="font-size:8px;color:#94a3b8;margin-top:6px">
       <i>{"Net pay is the amount paid. Gross = net + statutory tax (tax on top of net). "
       if ctx.get("gross_additive") else
@@ -884,6 +889,14 @@ def _populate_payslip_template_body(doc: Any, ctx: Dict[str, Any]) -> None:
     _docx_add_section_heading(doc, "Payment")
     _docx_add_amounts_table(doc, ("Field", "Value"), pay_rows)
 
+    _docx_add_section_heading(doc, "Enrolled benefits")
+    benefits_note = doc.add_paragraph(
+        "Current CRM enrolment values; not additional payment or proof of insurer cover."
+    )
+    _docx_insert_before_footer(doc, benefits_note._p)
+    benefits_detail = doc.add_paragraph(str(ctx.get("benefits_summary") or "None"))
+    _docx_insert_before_footer(doc, benefits_detail._p)
+
     note = doc.add_paragraph()
     note.paragraph_format.space_before = Pt(2)
     if ctx.get("gross_additive"):
@@ -931,6 +944,12 @@ def _apply_mandate_template_body(doc, ctx: Dict[str, str]) -> None:
     for offset in range(slot_count):
         idx = body_start + offset
         doc.paragraphs[idx].text = body_lines[offset] if offset < len(body_lines) else ""
+
+    doc.add_paragraph("Enrolled benefits")
+    doc.add_paragraph(
+        "Current CRM enrolment values; not additional payment or proof of insurer cover."
+    )
+    doc.add_paragraph(str(ctx.get("benefits_summary") or "None"))
 
 
 def generate_payslip_docx(
@@ -981,6 +1000,8 @@ def generate_payslip_pdf_reportlab(
     sovereign_registration_number: Optional[str] = None,
 ) -> Optional[Path]:
     """PDF fallback when LibreOffice is unavailable."""
+    from html import escape
+
     try:
         from reportlab.lib import colors
         from reportlab.lib.pagesizes import A4
@@ -1066,6 +1087,12 @@ def generate_payslip_pdf_reportlab(
         ded.append(["Total deductions", ctx["total_deductions"]])
         _amt_table("Deductions", ded, bold_last=True)
     _amt_table("Net pay", [["Net pay (paid to employee)", ctx["net_pay"]]], bold_last=True)
+    story.append(Paragraph("<b>Enrolled benefits</b>", title))
+    story.append(Paragraph(
+        "Current CRM enrolment values; not additional payment or proof of insurer cover.", cell
+    ))
+    for benefit_line in str(ctx.get("benefits_summary") or "None").splitlines():
+        story.append(Paragraph(escape(benefit_line), cell))
     doc.build(story)
     return output_path
 
