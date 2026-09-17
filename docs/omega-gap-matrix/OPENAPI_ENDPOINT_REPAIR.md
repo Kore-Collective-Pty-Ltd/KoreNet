@@ -1,5 +1,98 @@
 # OpenAPI Endpoint Repair
 
+## Confirmed Compatible Executor Rollout Completed
+
+The owner supplied the exact executor-rollout confirmation for the saved
+[image-only packet](../../Receipts/redis-compatible-executor-rollout.parameters.json).
+A fresh RS256 approval was bound to correlation
+`d9af0f98-f541-4c1b-aeea-9309dc6896af`, parameters SHA-256
+`f6c60508b3c05c8866a44d78480732824b1b3d204cbf9167a9837526e46f87e2`,
+issued `2026-09-17T21:46:10.747Z`, expiring `21:51:10.747Z`.
+The executor accepted it at `21:46:40.980Z` and returned Job
+`executor-rollout-d9af0f98-f54` at `21:46:45.252Z`. The Job subsequently reached
+`Complete`; dispatch acceptance alone was not used as completion evidence.
+
+Independent cluster verification at `21:49:37.2173534Z` confirmed:
+
+- Deployment UID `c2705960-18cc-400a-bf96-2c920b5c08dc`; generation/observed `730`.
+- Desired, updated, ready and available replicas all `2`.
+- Spec and both actual pod image IDs match the published target
+	`sha256:8f05a67c516e2fa442bdfd2335015809d557bc88abde4136b44d0c4dd7b318dc`.
+- Pod `mcp-runbook-executor-5f777c5fdb-lkvsh`, UID
+	`9a01619e-c798-4312-b3d7-30be288f6593`: ready, zero restarts.
+- Pod `mcp-runbook-executor-5f777c5fdb-tkp5s`, UID
+	`25471a32-4d1c-41a1-b71d-095eead1c078`: ready, zero restarts.
+- Public `/healthz` and `/readyz`: HTTP 200.
+
+The live catalog contains one registered entry for each required runbook:
+`RB-API-REDIS-READ-RBAC-APPLY-001` is ACTIVE and enabled;
+`RB-API-REDIS-ALIAS-RECONCILE-001` remains disabled with pending status;
+`RB-FNB-THORIUM-ACTIVATION-001` remains ACTIVE and enabled. The installer being
+available does not mean its grants were installed. No Redis reconciliation was
+executed and no financial operation was requested.
+
+Evidence storage remains `emptyDir`; this rollout did not migrate or restore it.
+Pre-rollout checks confirmed the prior pods' export coverage and matching recovery
+hash. Retain that export and its verified recovery copy as historical evidence;
+their old pod UIDs do not cover future replacement of the new pods. No fresh
+quiescence, recovery export or storage cutover is implied after this rollout.
+The approval above is consumed and must never be reused. This completes the
+confirmed image rollout only; grant installation and Redis activation remain
+separate governed operations.
+
+## Compatible Redis Candidate Published (2026-09-17)
+
+The compatibility blocker is resolved for the new baseline-preserving candidate,
+not for the rejected plain rebuild below. Published image:
+
+```text
+korenetsacr.azurecr.io/mcp/runbook-executor@sha256:8f05a67c516e2fa442bdfd2335015809d557bc88abde4136b44d0c4dd7b318dc
+```
+
+Tag: `redis-compatible-18ab-dcef0b3031c5`. Push output and independent registry
+manifest inspection agree on the digest. The Linux amd64 child manifest is
+`sha256:f2d5195935cfcf0fe7abbbd25337a86adf172f5409c33d4d42513c2d4ee6d6a5`.
+This candidate inherits the exact `18ab03de...bbf771` baseline image recorded
+below and adds Redis payloads from merge `fe471ccc549f4e1969e63ff56e569422895931bd`.
+It is a pinned-image overlay, not a whole-runtime single-source-commit claim.
+
+The build receipt's complete `/app` comparison covers file contents, modes,
+ownership and symlink targets. No files were removed; only `dist/index.js` changed;
+additions are the Redis modules, verifier, installer and declaration/manifest.
+Removing the three inserted AST blocks reproduces the baseline entrypoint bytes.
+All prior registration identifiers, including Thorium activation, are retained;
+runtime user, command, entrypoint, environment, workdir, probes and ports are
+unchanged. Entrypoint SHA-256:
+`dcef0b3031c514d73fc8e4540e433f2b5525d26d488d4152e8778764ace1795b`.
+
+All 76 Redis/approval/PNR/Teams tests passed against the candidate's compiled
+modules inside a network-disabled, read-only container, with explicit command
+exit-code verification. An actual verifier process rejected synthetic localhost
+input with sanitized output; entrypoint hash and retained activation checks passed.
+The source map remains inherited; a full operational-server startup and fresh
+vulnerability scan were not performed. These tests do not prove live vault access
+or Redis authentication.
+
+At `2026-09-17T21:37:54.7335963Z`, authenticated cluster reads succeeded: executor
+UID `c2705960-18cc-400a-bf96-2c920b5c08dc`, generation/observed `728`, ready/desired
+`2/2`, unchanged baseline image. Current pod UIDs
+`05e8dcb9-7d5b-4379-a95d-cf69ea383b3b` and
+`c7eb7bf2-5e39-4b2e-a40b-a2413ee36877` occur in the verified export. The export
+utility independently verified bundle hash
+`f08e384fb0ce9b8891aa3594282d7da5928fabba219ba52eefb19382bebee19c`
+at `21:38:23.681316Z`. The [recovery handoff](../../deploy/helm/crypto-browser-access/README.md)
+records an authenticated hash-matching SharePoint recovery copy and the owner's
+continued-quiescence confirmation. No new live evidence scan was performed.
+Storage remains `emptyDir`; this image rollout does not migrate or restore it.
+
+The [unsigned rollout parameters](../../Receipts/redis-compatible-executor-rollout.parameters.json)
+propose an executor-image-only update. Intent metadata records the baseline and
+export; it does not itself enforce those preconditions. Refresh them before signing.
+No rollout, grant installation or Redis activation has occurred. Execution requires
+a fresh parameter-bound approval and
+`CONFIRM RUNBOOK EXECUTION: RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03`.
+Do not reuse an earlier envelope or run the underlying rollout script directly.
+
 ## Redis Rebuild Rejected For Promotion (2026-09-17)
 
 Do not deploy local candidate
