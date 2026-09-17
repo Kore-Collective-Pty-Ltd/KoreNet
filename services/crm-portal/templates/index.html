@@ -1446,7 +1446,8 @@ async function editBeneficiary(benId) {
       country:v('f-cc'), currency:v('f-cur'), email:v('f-email'), phone:v('f-phone'),
       status:v('f-status'), contact_person:v('f-cpname'),
       contact_person_email:v('f-cpemail'), website:v('f-web'),
-      vat_number:v('f-vat'), registration_number:v('f-regno')
+      vat_number:v('f-vat'), registration_number:v('f-regno'),
+      beneficial_holder:v('f-holder')
     })});
     toast('Beneficiary updated', 'success');
   });
