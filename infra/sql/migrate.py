@@ -74,14 +74,16 @@ def apply_migrations(
                 cursor.execute("SET LOCAL statement_timeout = '300s'")
                 cursor.execute("SELECT pg_advisory_xact_lock(777777)")
                 cursor.execute("CREATE SCHEMA IF NOT EXISTS migrations")
-                cursor.execute("""
+                cursor.execute(
+                    """
                     CREATE TABLE IF NOT EXISTS migrations.postgres_migration_history (
                         migration_name text PRIMARY KEY,
                         checksum varchar(64) NOT NULL,
                         applied_at timestamptz NOT NULL DEFAULT clock_timestamp(),
                         applied_by text NOT NULL DEFAULT current_user
                     )
-                """)
+                """
+                )
                 for migration in migrations:
                     cursor.execute(
                         "SELECT checksum FROM migrations.postgres_migration_history WHERE migration_name = %s",
