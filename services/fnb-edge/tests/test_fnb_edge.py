@@ -25,7 +25,7 @@ while SERVICE_DIR in sys.path:
 sys.path.insert(0, SERVICE_DIR)
 
 import app as edge_app  # noqa: E402
-from config import FnbEdgeConfig, load_config  # noqa: E402
+from config import QA_ONLY_HOST, FnbEdgeConfig, load_config  # noqa: E402
 from fnb_client import FnbClient, FnbUpstreamError  # noqa: E402
 from fnb_transport import FnbTransportError, materialise_client_certificate  # noqa: E402
 
@@ -161,3 +161,64 @@ def test_load_config_defaults_are_failclosed(monkeypatch):
     cfg = load_config()
     assert cfg.ready is False
     assert cfg.transport_configured is False
+
+
+# -- QA-host guard ---------------------------------------------------------
+# The FNB-CLIENT-* and fnb-qa-* Key Vault entries are byte-identical, so a rail left
+# on the QA host sends what we believe are production credentials to the sandbox.
+def _qa_hosted(**overrides) -> FnbEdgeConfig:
+    base = dict(
+        client_id="id",
+        client_secret="secret",
+        transport_cert_pfx_base64="pfx",
+        api_base=f"https://{QA_ONLY_HOST}/apigateway",
+        auth_url=f"https://{QA_ONLY_HOST}/apigateway/oauth2/token/v2",
+    )
+    base.update(overrides)
+    return _config(**base)
+
+
+def test_fully_provisioned_edge_is_not_ready_while_pointed_at_the_qa_host():
+    cfg = _qa_hosted()
+    assert cfg.transport_configured is True
+    assert cfg.oauth_credentials_present is True
+    assert cfg.points_at_qa_host is True
+    assert cfg.ready is False
+    assert any(QA_ONLY_HOST in gap for gap in cfg.unmet_requirements())
+
+
+def test_written_confirmation_from_fnb_releases_the_qa_host_gate():
+    cfg = _qa_hosted(host_confirmed_production=True)
+    assert cfg.points_at_qa_host is True
+    assert cfg.unmet_requirements() == []
+    assert cfg.ready is True
+
+
+def test_a_non_qa_host_needs_no_confirmation():
+    cfg = _qa_hosted(
+        api_base="https://api.fnb.co.za/apigateway",
+        auth_url="https://api.fnb.co.za/apigateway/oauth2/token/v2",
+    )
+    assert cfg.points_at_qa_host is False
+    assert cfg.ready is True
+
+
+def test_auth_url_left_on_qa_is_caught_even_when_the_api_base_looks_production():
+    cfg = _qa_hosted(api_base="https://api.fnb.co.za/apigateway")
+    assert cfg.points_at_qa_host is True
+    assert cfg.ready is False
+
+
+def test_the_shipped_default_host_trips_the_guard(monkeypatch):
+    for name in ("FNB_API_BASE", "FNB_AUTH_URL", "FNB_HOST_CONFIRMED_PRODUCTION"):
+        monkeypatch.delenv(name, raising=False)
+    cfg = load_config()
+    assert cfg.points_at_qa_host is True
+    assert cfg.host_confirmed_production is False
+
+
+def test_qa_host_gap_names_the_remedy_without_leaking_credentials():
+    gap = next(g for g in _qa_hosted().unmet_requirements() if QA_ONLY_HOST in g)
+    assert "FNB_HOST_CONFIRMED_PRODUCTION" in gap
+    assert "secret" not in gap
+    assert "pfx" not in gap
