@@ -37,10 +37,11 @@ public static class FnbApiCredentialResolver
         "bank-fnb-base-url",
     ];
 
-    /// <summary>The only gateway FNB has issued. It is the QA gateway — see PointsAtQaGateway.</summary>
-    public const string QaGatewayHost = "api.p.fnb.co.za";
+    /// <summary>The gateway FNB issued in its KORE_COLLECTIVE.yaml, and the only one our
+    /// credentials authenticate against. See PointsAtIssuedGateway for what is unresolved.</summary>
+    public const string IssuedGatewayHost = "api.p.fnb.co.za";
 
-    public const string QaGatewayBaseUrl = "https://" + QaGatewayHost + "/apigateway";
+    public const string IssuedGatewayBaseUrl = "https://" + IssuedGatewayHost + "/apigateway";
 
     private static readonly string[] EdgeBaseUrlKeys =
     [
@@ -105,24 +106,24 @@ public static class FnbApiCredentialResolver
                 ?? "https://fnb.edge.korenet.cloud";
         }
 
-        // This is the QA gateway: services/fnb-qa-harness pins itself to it and refuses to
-        // leave. Measured 2026-09-17 — the FNB-CLIENT-* Key Vault entries are byte-identical
-        // to the fnb-qa-* ones, and the single profile it serves can read one account and
-        // cannot pay (five instructions, three beneficiaries, all AG01 TRANSACTION FORBIDDEN).
-        // Production is api.fnb.co.za/apigateway: measured 2026-09-18 it is live and answers
-        // invalid_client to the QA credentials, so it needs its own. The older note that it
-        // "serves no API" tested the ROOT path, which is dead; /apigateway is not.
+        // The gateway FNB issued, and the only host our credentials authenticate against.
+        // What is NOT established is whether its profile is payment-enabled. Measured to
+        // 2026-09-18: reads work, and five instructions - three beneficiaries, ZAR 1 to
+        // 8,750,000 - were each accepted with an instruction id then rejected AG01
+        // TRANSACTION FORBIDDEN. That is equally consistent with a test gateway and with
+        // an issued gateway whose payment entitlement was never provisioned, and only FNB
+        // can say which.
         return FirstNonEmpty(ResolveFromConfiguration(configuration, BaseUrlKeys))
-            ?? QaGatewayBaseUrl;
+            ?? IssuedGatewayBaseUrl;
     }
 
     /// <summary>
-    /// True when FNB calls would leave via the QA gateway. Deliberately does not throw: the
-    /// QA host is the current shipped default, so failing closed here would stop calls that
-    /// work today. Callers decide what to do; see services/fnb-edge/config.py for the
-    /// equivalent gate on the edge, which does fail closed because the edge is dormant.
+    /// True when FNB calls leave via the issued gateway rather than a host an operator
+    /// supplied. Detection only, and deliberately not a gate: this is the shipped default
+    /// and reads through it work today, so refusing here would break working calls on an
+    /// unresolved question.
     /// </summary>
-    public static bool PointsAtQaGateway(IConfiguration configuration)
+    public static bool PointsAtIssuedGateway(IConfiguration configuration)
     {
         if (RequiresSovereignStackPath(configuration))
         {
@@ -130,7 +131,7 @@ public static class FnbApiCredentialResolver
         }
 
         return Uri.TryCreate(ResolveBaseUrl(configuration), UriKind.Absolute, out var uri)
-            && string.Equals(uri.Host, QaGatewayHost, StringComparison.OrdinalIgnoreCase);
+            && string.Equals(uri.Host, IssuedGatewayHost, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
