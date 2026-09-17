@@ -16055,21 +16055,34 @@ def get_crm_vault(vault_id: str):
 def put_crm_vault(vault_id: str):
     data = request.get_json(force=True) or {}
 
+    # Write only the columns supplied: the Lock/Unlock buttons send status
+    # alone, and a full-row UPDATE would blank the rest of the record.
+    coercions = {
+        "name": lambda value: value,
+        "currency": lambda value: value,
+        "balance": lambda value: float(value or 0),
+        "status": lambda value: value,
+        "paired_vault_id": lambda value: value or None,
+        "is_tokenised": lambda value: bool(value),
+    }
+    assignments = []
+    values = []
+    for column, coerce in coercions.items():
+        if column in data:
+            values.append(coerce(data[column]))
+            assignments.append(f"{column}=${len(values)}")
+    if not assignments:
+        return jsonify({"ok": False, "error": "no updatable fields supplied"}), 400
+    values.append(vault_id)
+    statement = (
+        "UPDATE crm_vaults SET "
+        + ",".join(assignments)
+        + f",updated_at=NOW() WHERE id::text=${len(values)} OR vault_id=${len(values)}"
+    )
+
     async def _do():
         async with _pool.acquire() as conn:
-            await conn.execute(
-                """UPDATE crm_vaults SET
-                   name=$1,currency=$2,balance=$3,status=$4,
-                   paired_vault_id=$5,is_tokenised=$6,updated_at=NOW()
-                   WHERE id::text=$7 OR vault_id=$7""",
-                data.get("name"),
-                data.get("currency"),
-                float(data.get("balance", 0)),
-                data.get("status"),
-                data.get("paired_vault_id") or None,
-                bool(data.get("is_tokenised", False)),
-                vault_id,
-            )
+            await conn.execute(statement, *values)
 
     run_async(_do())
     return jsonify({"ok": True})
