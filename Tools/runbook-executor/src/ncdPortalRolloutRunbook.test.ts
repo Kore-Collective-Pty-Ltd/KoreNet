@@ -7,6 +7,7 @@ import {
 
 const commit = '1'.repeat(40);
 const targetImage = `korenetsacr.azurecr.io/korenet/ncd-portal:${commit}`;
+const digestImage = `korenetsacr.azurecr.io/korenet/ncd-portal@sha256:${'a'.repeat(64)}`;
 const rollbackImage =
   'korenetsacr.azurecr.io/korenet/ncd-portal:7473178e36a43a7fda640132d061dc1b762b8615';
 const parameters = {
@@ -90,11 +91,57 @@ test('applies and verifies the exact NCD Portal StatefulSet rollout', () => {
   ]);
 });
 
+test('accepts a digest-addressed target image', () => {
+  const kubectl = successfulKubectl();
+  const result = dispatchNcdPortalRolloutRunbook(
+    'corr-digest',
+    NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
+    { ...parameters, image: digestImage },
+    kubectl.runner,
+    successfulHttp(),
+  );
+
+  expect(result.status).toBe('COMPLETED');
+  expect(kubectl.calls).toContainEqual([
+    '-n', 'default', 'set', 'image', 'statefulset/ncd-portal',
+    `ncd-portal=${digestImage}`,
+  ]);
+});
+
+test('accepts a digest-addressed rollback image', () => {
+  const kubectl = successfulKubectl(digestImage);
+  const result = dispatchNcdPortalRolloutRunbook(
+    'corr-digest-rollback',
+    NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
+    { ...parameters, rollbackImage: digestImage },
+    kubectl.runner,
+    successfulHttp(),
+  );
+
+  expect(result.status).toBe('COMPLETED');
+});
+
+test('still requires a 40-hex sourceCommit when the image is a digest', () => {
+  const result = dispatchNcdPortalRolloutRunbook(
+    'corr-digest-nocommit',
+    NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
+    { ...parameters, image: digestImage, sourceCommit: 'not-a-commit' },
+    () => ({ status: 0, stdout: rollbackImage, stderr: '' }),
+    successfulHttp(),
+  );
+
+  expect(result.status).toBe('FAILED');
+  expect(result.stderrTail).toContain('sourceCommit');
+});
+
 test.each([
   ['namespace', { namespace: 'other' }],
   ['statefulSet', { statefulSet: 'other' }],
   ['container', { container: 'other' }],
   ['image', { image: `korenetsacr.azurecr.io/korenet/ncd-portal:${'A'.repeat(40)}` }],
+  // A hand-cut tag is still refused; widening admitted digests only.
+  ['image', { image: 'korenetsacr.azurecr.io/korenet/ncd-portal:cins-isin-fix-20260913' }],
+  ['image', { image: `korenetsacr.azurecr.io/korenet/ncd-portal@sha256:${'g'.repeat(64)}` }],
   ['sourceCommit', { sourceCommit: '2'.repeat(40) }],
   ['rollbackImage', { rollbackImage: targetImage }],
   ['rollbackImage', { rollbackImage: 'korenetsacr.azurecr.io/korenet/ncd-portal:latest' }],
