@@ -15652,26 +15652,47 @@ def get_banking_account(acct_id: str):
     return jsonify(_serialize_row(r))
 
 
+def _partial_assignments(data, spec):
+    """SET assignments for only the columns present in `data`.
+
+    A full-row UPDATE fed by data.get() defaults turns any partial payload into
+    silent data loss; `balance` defaulting to 0 is the dangerous case.
+    """
+    assignments = []
+    values = []
+    for column, (coerce, cast) in spec.items():
+        if column not in data:
+            continue
+        values.append(coerce(data[column]))
+        assignments.append(f"{column}=${len(values)}{cast}")
+    return assignments, values
+
+
 @app.route("/api/banking/accounts/<acct_id>", methods=["PUT"])
 def put_banking_account(acct_id: str):
     data = request.get_json(force=True) or {}
+    assignments, values = _partial_assignments(data, {
+        "account_number": (lambda value: value, ""),
+        "iban": (lambda value: value, ""),
+        "bank_name": (lambda value: value, ""),
+        "account_type": (lambda value: value, ""),
+        "currency": (lambda value: value, ""),
+        "balance": (lambda value: float(value or 0), ""),
+        "status": (lambda value: value, ""),
+        "purpose": (lambda value: value, ""),
+    })
+    if not assignments:
+        return _err("no updatable fields supplied")
+    values.append(acct_id)
+    statement = (
+        "UPDATE crm_banking_accounts SET "
+        + ",".join(assignments)
+        + f",updated_at=NOW() WHERE id=${len(values)}::uuid"
+    )
 
     async def _do():
         async with _pool.acquire() as conn:
-            await conn.execute(
-                """UPDATE crm_banking_accounts SET
-                   account_number=$1,iban=$2,bank_name=$3,account_type=$4,currency=$5,
-                   balance=$6,status=$7,purpose=$8,updated_at=NOW() WHERE id=$9::uuid""",
-                data.get("account_number"),
-                data.get("iban"),
-                data.get("bank_name"),
-                data.get("account_type"),
-                data.get("currency"),
-                float(data.get("balance", 0)),
-                data.get("status"),
-                data.get("purpose"),
-                acct_id,
-            )
+            await conn.execute(statement, *values)
 
     run_async(_do())
     return jsonify({"ok": True})
@@ -15768,22 +15789,26 @@ def get_treasury(tid: str):
 @app.route("/api/banking/treasuries/<tid>", methods=["PUT"])
 def put_treasury(tid: str):
     data = request.get_json(force=True) or {}
+    assignments, values = _partial_assignments(data, {
+        "name": (lambda value: value, ""),
+        "treasury_type": (lambda value: value, ""),
+        "currency": (lambda value: value, ""),
+        "total_value": (lambda value: float(value or 0), ""),
+        "available_balance": (lambda value: float(value or 0), ""),
+        "status": (lambda value: value, ""),
+    })
+    if not assignments:
+        return _err("no updatable fields supplied")
+    values.append(tid)
+    statement = (
+        "UPDATE crm_treasuries SET "
+        + ",".join(assignments)
+        + f",updated_at=NOW() WHERE id=${len(values)}::uuid OR treasury_id=${len(values)}"
+    )
 
     async def _do():
         async with _pool.acquire() as conn:
-            await conn.execute(
-                """UPDATE crm_treasuries SET
-                   name=$1,treasury_type=$2,currency=$3,total_value=$4,
-                   available_balance=$5,status=$6,updated_at=NOW()
-                   WHERE id=$7::uuid OR treasury_id=$7""",
-                data.get("name"),
-                data.get("treasury_type"),
-                data.get("currency"),
-                float(data.get("total_value", 0)),
-                float(data.get("available_balance", 0)),
-                data.get("status"),
-                tid,
-            )
+            await conn.execute(statement, *values)
 
     run_async(_do())
     return jsonify({"ok": True})
@@ -15871,26 +15896,29 @@ def get_rail(rail_id: str):
 @app.route("/api/banking/rails/<rail_id>", methods=["PUT"])
 def put_rail(rail_id: str):
     data = request.get_json(force=True) or {}
+    assignments, values = _partial_assignments(data, {
+        "name": (lambda value: value, ""),
+        "rail_type": (lambda value: value, ""),
+        "region": (lambda value: value, ""),
+        "settlement_type": (lambda value: value, ""),
+        "supported_currencies": (lambda value: json.dumps(value or []), "::jsonb"),
+        "max_transaction_amount": (lambda value: value, ""),
+        "fee_basis_points": (lambda value: int(value or 0), ""),
+        "is_enabled": (lambda value: bool(value), ""),
+        "is_live": (lambda value: bool(value), ""),
+    })
+    if not assignments:
+        return _err("no updatable fields supplied")
+    values.append(rail_id)
+    statement = (
+        "UPDATE crm_rails SET "
+        + ",".join(assignments)
+        + f",updated_at=NOW() WHERE id=${len(values)}::uuid OR rail_id=${len(values)}"
+    )
 
     async def _do():
         async with _pool.acquire() as conn:
-            await conn.execute(
-                """UPDATE crm_rails SET
-                   name=$1,rail_type=$2,region=$3,settlement_type=$4,
-                   supported_currencies=$5::jsonb,max_transaction_amount=$6,
-                   fee_basis_points=$7,is_enabled=$8,is_live=$9,updated_at=NOW()
-                   WHERE id=$10::uuid OR rail_id=$10""",
-                data.get("name"),
-                data.get("rail_type"),
-                data.get("region"),
-                data.get("settlement_type"),
-                json.dumps(data.get("supported_currencies", [])),
-                data.get("max_transaction_amount"),
-                int(data.get("fee_basis_points", 0)),
-                bool(data.get("is_enabled", True)),
-                bool(data.get("is_live", False)),
-                rail_id,
-            )
+            await conn.execute(statement, *values)
 
     run_async(_do())
     return jsonify({"ok": True})
@@ -16231,21 +16259,26 @@ def get_wallet(wallet_id: str):
 @app.route("/api/wallets/<wallet_id>", methods=["PUT"])
 def put_wallet(wallet_id: str):
     data = request.get_json(force=True) or {}
+    assignments, values = _partial_assignments(data, {
+        "wallet_type": (lambda value: value, ""),
+        "network": (lambda value: value, ""),
+        "currency": (lambda value: value, ""),
+        "balance": (lambda value: float(value or 0), ""),
+        "status": (lambda value: value, ""),
+        "label": (lambda value: value, ""),
+    })
+    if not assignments:
+        return _err("no updatable fields supplied")
+    values.append(wallet_id)
+    statement = (
+        "UPDATE crm_wallets SET "
+        + ",".join(assignments)
+        + f",updated_at=NOW() WHERE id=${len(values)}::uuid"
+    )
 
     async def _do():
         async with _pool.acquire() as conn:
-            await conn.execute(
-                """UPDATE crm_wallets SET
-                   wallet_type=$1,network=$2,currency=$3,balance=$4,
-                   status=$5,label=$6,updated_at=NOW() WHERE id=$7::uuid""",
-                data.get("wallet_type"),
-                data.get("network"),
-                data.get("currency"),
-                float(data.get("balance", 0)),
-                data.get("status"),
-                data.get("label"),
-                wallet_id,
-            )
+            await conn.execute(statement, *values)
 
     run_async(_do())
     return jsonify({"ok": True})
@@ -17679,22 +17712,31 @@ def put_overdraft(od_id: str):
     except ValueError as exc:
         return _err(str(exc))
 
+    # expiry_date is pre-parsed above, so feed the parsed value back in.
+    parsed = dict(data)
+    if "expiry_date" in data:
+        parsed["expiry_date"] = expiry_date
+    assignments, values = _partial_assignments(parsed, {
+        "currency": (lambda value: value, ""),
+        "approved_limit": (lambda value: float(value or 0), ""),
+        "utilized_amount": (lambda value: float(value or 0), ""),
+        "interest_rate": (lambda value: value, ""),
+        "status": (lambda value: value, ""),
+        "expiry_date": (lambda value: value, ""),
+        "notes": (lambda value: value, ""),
+    })
+    if not assignments:
+        return _err("no updatable fields supplied")
+    values.append(od_id)
+    statement = (
+        "UPDATE crm_overdrafts SET "
+        + ",".join(assignments)
+        + f",updated_at=NOW() WHERE overdraft_ref=${len(values)} OR id::text=${len(values)}"
+    )
+
     async def _do():
         async with _pool.acquire() as conn:
-            await conn.execute(
-                """UPDATE crm_overdrafts SET
-                   currency=$1,approved_limit=$2,utilized_amount=$3,
-                   interest_rate=$4,status=$5,expiry_date=$6,notes=$7,updated_at=NOW()
-                   WHERE overdraft_ref=$8 OR id::text=$8""",
-                data.get("currency"),
-                float(data.get("approved_limit", 0)),
-                float(data.get("utilized_amount", 0)),
-                data.get("interest_rate"),
-                data.get("status"),
-                expiry_date,
-                data.get("notes"),
-                od_id,
-            )
+            await conn.execute(statement, *values)
 
     run_async(_do())
     return jsonify({"ok": True})
