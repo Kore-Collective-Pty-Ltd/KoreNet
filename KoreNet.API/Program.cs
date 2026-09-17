@@ -872,6 +872,18 @@ builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptCorridorAuditSink>(servic
     new KoreNet.API.Messaging.KrptCorridorAuditSink(
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
 KoreNet.Common.Krpt.KrptCorridorRegistration.AddKrptCorridorTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptDebtAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptDebtAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptDebtRegistration.AddKrptDebtTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptKoreUpAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptKoreUpAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptKoreUpRegistration.AddKrptKoreUpTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptTaxiAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptTaxiAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptTaxiRegistration.AddKrptTaxiTriggers(builder.Services);
 builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptParticipantAuditSink>(services =>
     new KoreNet.API.Messaging.KrptParticipantAuditSink(
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
