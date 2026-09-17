@@ -884,6 +884,10 @@ builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptTaxiAuditSink>(services =
     new KoreNet.API.Messaging.KrptTaxiAuditSink(
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
 KoreNet.Common.Krpt.KrptTaxiRegistration.AddKrptTaxiTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptRailsAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptRailsAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptRailsRegistration.AddKrptRailsTriggers(builder.Services);
 builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptParticipantAuditSink>(services =>
     new KoreNet.API.Messaging.KrptParticipantAuditSink(
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
