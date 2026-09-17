@@ -270,10 +270,12 @@ Two independent faults still stop an approver from clicking Approve:
    An earlier revision of this section described the `korenet-ns-teams-integration`
    matrix entry in [ci.yml](../.github/workflows/ci.yml) as an available governed
    build path. It is not. That entry sits in `build-push-images`, which is gated
-   `if: github.event_name == 'push'`, while `ci.yml` declares no `push` trigger —
-   its auto-triggers are currently disabled altogether for an org-level Actions
-   billing block. The job therefore cannot run, and merging to `main` produces no
-   image. Do not try to force it: `deploy` is `push || workflow_dispatch` whereas
+   `if: github.event_name == 'push'`, while `ci.yml` declares no `push` trigger. Its
+   `on:` block is `pull_request` plus `workflow_dispatch`; `pull_request` was restored
+   on 2026-09-17 after the org-level Actions billing block, but `push` was
+   deliberately left out because `deploy` would then run on every merge. The job
+   therefore cannot run, and merging to `main` produces no image. Do not try to force
+   it: `deploy` is `push || workflow_dispatch` whereas
    `build-push-images` is `push`-only, so dispatching `CI` manually builds nothing
    and runs `kubectl set image` against production with whatever images already
    exist.
