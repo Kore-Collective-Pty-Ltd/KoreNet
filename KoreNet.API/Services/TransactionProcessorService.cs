@@ -790,33 +790,29 @@ namespace KoreNet.API.Services
             return new BankSubmissionResult { Success = false, ErrorMessage = $"ABSA API error: {result}" };
         }
 
-        private async Task<BankSubmissionResult> SubmitToFnbAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
+        private Task<BankSubmissionResult> SubmitToFnbAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
         {
-            var apiKey = bankConfig.GetValueOrDefault("fnb", "");
-            var client = new HttpClient();
-            client.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
-            
-            var payload = new
+            // Nothing in the previous implementation matched FNB's issued KORE_COLLECTIVE.yaml:
+            // api.fnb.co.za serves no API, /v1/transfers is not one of its routes, and a static
+            // bearer cannot satisfy an OAuth client-credentials gateway.
+            _logger.LogError(
+                "No conformant FNB connector is wired for {TransactionId}. FNB's contract requires an "
+                + "OAuth client-credentials token from {TokenEndpoint} and a pain.001 submission to "
+                + "{PaymentEndpoint} carrying an X-Idempotency-ID header. KoreNet.API implements none "
+                + "of these, so there is no way to submit this payment. Failing closed.",
+                transaction.Id,
+                "https://api.p.fnb.co.za/apigateway/oauth2/token/v2",
+                "https://api.p.fnb.co.za/apigateway/paymentExecution/initiate/v1");
+
+            return Task.FromResult(new BankSubmissionResult
             {
-                transaction_id = transaction.Id,
-                amount = transaction.Amount,
-                currency = transaction.Currency,
-                recipient_account = transaction.BankAccount,
-                reference = $"KORENET-{transaction.Id}",
-                swift_bic = "FIRNZAJJ",
-                payment_type = "EFT"
-            };
-            
-            var response = await client.PostAsJsonAsync("https://api.fnb.co.za/v1/transfers", payload);
-            var result = await response.Content.ReadAsStringAsync();
-            
-            if (response.IsSuccessStatusCode)
-            {
-                var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
-                return InterpretBankResponse("FNB", responseData, "fnb_reference", "transaction_number");
-            }
-            
-            return new BankSubmissionResult { Success = false, ErrorMessage = $"FNB API error: {result}" };
+                Success = false,
+                ErrorMessage =
+                    "No conformant FNB connector is configured. FNB requires an OAuth client-credentials "
+                    + "token and a pain.001 paymentExecution/initiate/v1 submission with an X-Idempotency-ID "
+                    + "header; the endpoint previously called was not an FNB endpoint. Refusing to fabricate "
+                    + "a submission acknowledgment."
+            });
         }
 
         private async Task<BankSubmissionResult> SubmitToCapitecAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
