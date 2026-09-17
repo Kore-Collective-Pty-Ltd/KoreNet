@@ -37,6 +37,11 @@ public static class FnbApiCredentialResolver
         "bank-fnb-base-url",
     ];
 
+    /// <summary>The only gateway FNB has issued. It is the QA gateway — see PointsAtQaGateway.</summary>
+    public const string QaGatewayHost = "api.p.fnb.co.za";
+
+    public const string QaGatewayBaseUrl = "https://" + QaGatewayHost + "/apigateway";
+
     private static readonly string[] EdgeBaseUrlKeys =
     [
         "FnbApi:EdgeBaseUrl",
@@ -100,9 +105,32 @@ public static class FnbApiCredentialResolver
                 ?? "https://fnb.edge.korenet.cloud";
         }
 
-        // Gateway declared by FNB's issued KORE_COLLECTIVE.yaml; api.fnb.co.za serves no API.
+        // This is the QA gateway: services/fnb-qa-harness pins itself to it and refuses to
+        // leave. Measured 2026-09-17 — the FNB-CLIENT-* Key Vault entries are byte-identical
+        // to the fnb-qa-* ones, and the single profile it serves can read one account and
+        // cannot pay (five instructions, three beneficiaries, all AG01 TRANSACTION FORBIDDEN).
+        // Production is api.fnb.co.za/apigateway: measured 2026-09-18 it is live and answers
+        // invalid_client to the QA credentials, so it needs its own. The older note that it
+        // "serves no API" tested the ROOT path, which is dead; /apigateway is not.
         return FirstNonEmpty(ResolveFromConfiguration(configuration, BaseUrlKeys))
-            ?? "https://api.p.fnb.co.za/apigateway";
+            ?? QaGatewayBaseUrl;
+    }
+
+    /// <summary>
+    /// True when FNB calls would leave via the QA gateway. Deliberately does not throw: the
+    /// QA host is the current shipped default, so failing closed here would stop calls that
+    /// work today. Callers decide what to do; see services/fnb-edge/config.py for the
+    /// equivalent gate on the edge, which does fail closed because the edge is dormant.
+    /// </summary>
+    public static bool PointsAtQaGateway(IConfiguration configuration)
+    {
+        if (RequiresSovereignStackPath(configuration))
+        {
+            return false;
+        }
+
+        return Uri.TryCreate(ResolveBaseUrl(configuration), UriKind.Absolute, out var uri)
+            && string.Equals(uri.Host, QaGatewayHost, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
