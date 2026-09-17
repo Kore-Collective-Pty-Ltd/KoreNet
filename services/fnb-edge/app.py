@@ -99,6 +99,7 @@ def readyz() -> JSONResponse:
             ),
             "oauthCredentialsPresent": _config.oauth_credentials_present,
             "unmetRequirements": gaps,
+            "advisories": _config.advisories(),
         },
     )
 
