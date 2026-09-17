@@ -64,4 +64,45 @@ public class FnbApiCredentialResolverTests
         Assert.False(FnbApiCredentialResolver.IsTrustedTopologyConfigured(apOnly));
         Assert.True(FnbApiCredentialResolver.IsTrustedTopologyConfigured(both));
     }
+
+    // The FNB-CLIENT-* and fnb-qa-* Key Vault entries are byte-identical, so a base URL left
+    // on the QA gateway sends what an operator believes are production credentials to the
+    // sandbox. Detection only — see PointsAtQaGateway for why this does not fail closed.
+    [Fact]
+    public void PointsAtQaGateway_IsTrueForTheShippedDefault()
+    {
+        Assert.True(FnbApiCredentialResolver.PointsAtQaGateway(ConfigWith()));
+    }
+
+    [Fact]
+    public void PointsAtQaGateway_IsFalseWhenAProductionHostIsSupplied()
+    {
+        var config = ConfigWith(("FnbApi:BaseUrl", "https://api.fnb.co.za/apigateway"));
+
+        Assert.False(FnbApiCredentialResolver.PointsAtQaGateway(config));
+    }
+
+    [Fact]
+    public void PointsAtQaGateway_IsFalseOnTheSovereignEdgePath()
+    {
+        var config = ConfigWith(("FnbApi:UseSovereignStack", "true"));
+
+        Assert.False(FnbApiCredentialResolver.PointsAtQaGateway(config));
+    }
+
+    [Fact]
+    public void PointsAtQaGateway_IgnoresPathAndPortDifferencesOnTheSameHost()
+    {
+        var config = ConfigWith(("FnbApi:BaseUrl", $"https://{FnbApiCredentialResolver.QaGatewayHost}/something/else"));
+
+        Assert.True(FnbApiCredentialResolver.PointsAtQaGateway(config));
+    }
+
+    [Fact]
+    public void ResolveBaseUrl_StillDefaultsToTheOnlyGatewayFnbIssued()
+    {
+        Assert.Equal(
+            FnbApiCredentialResolver.QaGatewayBaseUrl,
+            FnbApiCredentialResolver.ResolveBaseUrl(ConfigWith()));
+    }
 }
