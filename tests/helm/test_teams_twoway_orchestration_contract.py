@@ -161,9 +161,27 @@ def test_omega_engine_supports_validated_workload_identity_fqdn() -> None:
         / "OmegaEngineServiceCollectionExtensions.cs"
     ).read_text(encoding="utf-8")
 
-    assert "AZURE_SERVICEBUS_NAMESPACE" in program
-    assert '^[a-z0-9-]{6,50}\\\\.servicebus\\\\.windows\\\\.net$' in program
-    assert "builder.Services.AddOmegaEngine(serviceBusCs, serviceBusNamespaceFqdn)" in program
+    # Namespace resolution and FQDN validation moved out of Program.cs into the
+    # dedicated, unit-tested ServiceBusAuthenticationConfiguration in #7289.
+    # Assert the contract where it now lives rather than where it was inlined.
+    authentication = (
+        ROOT
+        / "src"
+        / "KoreNet.Messaging"
+        / "ServiceBus"
+        / "ServiceBusAuthenticationConfiguration.cs"
+    ).read_text(encoding="utf-8")
+
+    assert "AZURE_SERVICEBUS_NAMESPACE" in authentication
+    assert (
+        r"\A[a-z][a-z0-9-]{4,48}[a-z0-9]\.servicebus\.windows\.net\z"
+        in authentication
+    )
+    assert (
+        "builder.Services.AddOmegaEngine("
+        "serviceBusAuthentication.ConnectionString, "
+        "serviceBusAuthentication.NamespaceFqdn)"
+    ) in program
     assert "new ServiceBusClient(serviceBusNamespaceFqdn, new WorkloadIdentityCredential())" in registration
 
 
