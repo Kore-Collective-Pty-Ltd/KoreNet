@@ -285,10 +285,6 @@ env:
         name: korenet-secrets
         key: storage-connection-string
 envFrom: []
-configMaps:
-  sentinel-config:
-    enabled: true
-    mountPath: /app/config/sentinel
 volumeMounts: []
 volumes: []
 livenessProbe: {}
