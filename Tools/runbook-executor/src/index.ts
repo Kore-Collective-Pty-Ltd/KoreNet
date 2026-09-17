@@ -3745,7 +3745,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
       'verificationUrls',
       'executionIntentObject',
     ],
-    optionalParams: ['dryRun', 'dry_run'],
+    optionalParams: ['dryRun', 'dry_run', 'rollbackSourceImage'],
     movesMoney: false,
     setsCustomerVisible: true,
     directExecutionSupported: true,
@@ -3753,7 +3753,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/rb-ncd-portal-statefulset-rollout-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'Bound to src/ncdPortalRolloutRunbook.ts. Restricts mutation to default/ncd-portal and one exact container, accepts only commit-addressed NCD Portal images, verifies rollout plus public health/readiness, and automatically restores the verified live image after any post-mutation failure. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
+    note: 'Exact NCD container image rollout with existing tag/digest targets. Optional signed rollbackSourceImage bridges a legacy source tag to an immutable rollback digest only after stable StatefulSet and owned ready pod digest checks. Bridge recovery verifies restored pod digests. PNR, RS256 approval, confirmation, change-freeze, EventBus and Teams gates remain mandatory.',
   },
   {
     runbookId: INWARD_INGESTOR_ROLLOUT_RUNBOOK_ID,
