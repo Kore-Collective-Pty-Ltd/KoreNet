@@ -9,8 +9,41 @@ namespace KoreNet.Krpt.Tests;
 /// to a real outcome, and an unimplemented one must produce an explicit refusal rather than
 /// silence. Silence is what lets a catalog drift into claiming capability it does not have.
 /// </summary>
-public class KrptConformanceTests
+public class KrptConformanceTests(Xunit.Abstractions.ITestOutputHelper output)
 {
+    [Fact]
+    public void Compiled_handler_inventory_has_unique_canonical_identifiers()
+    {
+        var registry = Registry();
+        var assemblies = new[] { typeof(KrptDispatcher).Assembly, typeof(KoreReconcile.Core.Validation.KrptUetrMatchedHandler).Assembly };
+        var implementations = assemblies.SelectMany(assembly => assembly.GetTypes())
+            .Where(type => !type.IsAbstract && typeof(IKrptTriggerHandler).IsAssignableFrom(type))
+            .Select(type => new
+            {
+                type,
+                handler = type.FullName,
+                triggerId = type.GetField("Id", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.GetValue(null) as string,
+            }).ToArray();
+
+        // A type without its own static Id declares no canonical identity. That is legitimate only
+        // for a non-public composition wrapper delegating to a handler that does declare one; a
+        // public handler missing its Id would otherwise vanish from this inventory unnoticed.
+        Assert.All(implementations.Where(implementation => implementation.triggerId is null),
+            wrapper => Assert.False(wrapper.type.IsVisible, wrapper.handler));
+
+        var handlers = implementations.Where(implementation => implementation.triggerId is not null)
+            .Select(implementation => new { implementation.handler, implementation.triggerId })
+            .OrderBy(handler => handler.triggerId, StringComparer.Ordinal).ToArray();
+        Assert.True(handlers.Length >= 18);
+        Assert.All(handlers, handler => Assert.True(handler.triggerId is not null && registry.TryGet(handler.triggerId, out _), handler.handler));
+        Assert.Equal(handlers.Length, handlers.Select(handler => handler.triggerId).Distinct(StringComparer.Ordinal).Count());
+        output.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
+        {
+            source = "compiled Common and Reconcile assemblies", catalogCount = registry.Count,
+            concreteHandlerCount = handlers.Length, handlers, deploymentVerified = false,
+        }));
+    }
+
     private static string CatalogPath()
     {
         var dir = AppContext.BaseDirectory;
@@ -33,6 +66,183 @@ public class KrptConformanceTests
 
     internal static KrptTriggerRegistry LoadRegistry() => Registry();
 
+    [Fact]
+    public async Task Dispatcher_emits_bounded_identity_metrics_for_unknown_trigger_refusal()
+    {
+        var measurements = new System.Collections.Concurrent.ConcurrentBag<(string Name, string? Trigger)>();
+        using var listener = new System.Diagnostics.Metrics.MeterListener();
+        listener.InstrumentPublished = (instrument, current) =>
+        {
+            if (instrument.Meter.Name == KrptDispatcher.MeterName) current.EnableMeasurementEvents(instrument);
+        };
+        listener.SetMeasurementEventCallback<long>((instrument, value, tags, state) =>
+        {
+            foreach (var tag in tags)
+                if (tag.Key == "trigger.id") measurements.Add((instrument.Name, tag.Value as string));
+        });
+        listener.SetMeasurementEventCallback<double>((instrument, value, tags, state) =>
+        {
+            foreach (var tag in tags)
+                if (tag.Key == "trigger.id") measurements.Add((instrument.Name, tag.Value as string));
+        });
+        listener.Start();
+        var registry = Registry();
+        var envelope = EnvelopeFor(registry.All.First(), KrptExecutionMode.Validate) with
+        {
+            TriggerId = "untrusted-cardinality-value",
+        };
+        var result = await new KrptDispatcher(registry).DispatchAsync(envelope);
+        Assert.False(result.Executed);
+        Assert.Contains(("krpt.trigger.count", "unknown"), measurements);
+        Assert.Contains(("krpt.blocked.count", "unknown"), measurements);
+        Assert.Contains(("krpt.duration", "unknown"), measurements);
+        Assert.DoesNotContain(measurements, measurement => measurement.Trigger == envelope.TriggerId);
+    }
+
+    [Theory]
+    [InlineData("authorization", "999")]
+    [InlineData("authorization", "0")]
+    [InlineData("risk", "-1")]
+    [InlineData("kind", "999")]
+    [InlineData("mode", "7")]
+    [InlineData("boundary", "999")]
+    public void Catalog_rejects_numeric_policy_values(string field, string value)
+    {
+        var catalog = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(CatalogPath()))!;
+        catalog["domains"]![0]!["triggers"]![0]![field] = value;
+
+        Assert.Throws<KrptRegistryException>(() => KrptTriggerRegistry.Load(catalog.ToJsonString()));
+    }
+
+    private static readonly Lazy<KrptTriggerRegistry> CatalogWideRegistry = new(Registry);
+
+    [Theory]
+    [InlineData("authorization", "123")]
+    [InlineData("authorization", "null")]
+    [InlineData("risk", "false")]
+    [InlineData("mode", "[]")]
+    [InlineData("boundary", "{}")]
+    [InlineData("id", "\" \"")]
+    [InlineData("rbacRoles", "\"operator\"")]
+    [InlineData("rbacRoles", "[\"operator\",123]")]
+    [InlineData("rbacRoles", "[\"operator\",\"OPERATOR\"]")]
+    [InlineData("rbacRoles", "[null]")]
+    public void Malformed_trigger_fields_cannot_silently_inherit_defaults(string field, string json)
+    {
+        var catalog = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(CatalogPath()))!;
+        catalog["domains"]![0]!["triggers"]![0]![field] = System.Text.Json.Nodes.JsonNode.Parse(json);
+        Assert.Throws<KrptRegistryException>(() => KrptTriggerRegistry.Load(catalog.ToJsonString()));
+    }
+
+    [Theory]
+    [InlineData("defaults", "null")]
+    [InlineData("defaults", "[]")]
+    [InlineData("requiresExternalAuthority", "\"true\"")]
+    [InlineData("requiresExternalAuthority", "null")]
+    public void Malformed_domain_policy_is_not_a_default(string field, string json)
+    {
+        var catalog = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(CatalogPath()))!;
+        catalog["domains"]![0]![field] = System.Text.Json.Nodes.JsonNode.Parse(json);
+        Assert.Throws<KrptRegistryException>(() => KrptTriggerRegistry.Load(catalog.ToJsonString()));
+    }
+
+    public static IEnumerable<object[]> EveryTriggerChecks()
+    {
+        foreach (var spec in CatalogWideRegistry.Value.All.OrderBy(spec => spec.Id, StringComparer.Ordinal))
+        foreach (var check in new[]
+        {
+            "lookup", "domain", "metadata", "unregistered-validate", "unregistered-live",
+            "unregistered-observe", "registered-observe", "duplicate-registration", "unknown-id", "mismatched-grant",
+        })
+            yield return [spec.Id, check];
+    }
+
+    [Theory]
+    [MemberData(nameof(EveryTriggerChecks))]
+    public async Task Every_trigger_has_explicit_registration_and_refusal_contract(string triggerId, string check)
+    {
+        var registry = CatalogWideRegistry.Value;
+        var spec = registry.Get(triggerId);
+        var handler = new RecordingHandler(triggerId);
+        var dispatcher = new KrptDispatcher(registry);
+        var envelope = EnvelopeFor(spec, KrptExecutionMode.Validate);
+        if (check == "lookup")
+        {
+            Assert.True(registry.TryGet(triggerId, out var found));
+            Assert.Same(spec, found);
+            Assert.False(registry.TryGet(triggerId.ToLowerInvariant(), out _));
+            return;
+        }
+        if (check == "domain")
+        {
+            using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(CatalogPath()));
+            var declaredDomain = Assert.Single(document.RootElement.GetProperty("domains").EnumerateArray()
+                .Where(domain => domain.GetProperty("triggers").EnumerateArray()
+                    .Any(trigger => trigger.GetProperty("id").GetString() == triggerId)));
+            Assert.Equal(declaredDomain.GetProperty("id").GetString(), spec.Domain);
+            Assert.Single(registry.InDomain(spec.Domain).Where(member => member.Id == triggerId));
+            return;
+        }
+        if (check == "metadata")
+        {
+            Assert.True(Enum.IsDefined(spec.Kind));
+            Assert.True(Enum.IsDefined(spec.Risk));
+            Assert.True(Enum.IsDefined(spec.Authorization));
+            Assert.True(Enum.IsDefined(spec.Mode));
+            Assert.True(Enum.IsDefined(spec.Boundary));
+            Assert.False(string.IsNullOrWhiteSpace(spec.AuditClassification));
+            Assert.False(string.IsNullOrWhiteSpace(spec.DataClassification));
+            return;
+        }
+        if (check == "duplicate-registration")
+        {
+            dispatcher.Register(handler);
+            Assert.Throws<KrptRegistryException>(() => dispatcher.Register(new RecordingHandler(triggerId)));
+            Assert.Equal(triggerId, Assert.Single(dispatcher.ImplementedTriggerIds));
+            Assert.DoesNotContain(triggerId, dispatcher.UnimplementedTriggerIds);
+            Assert.False(handler.WasCalled);
+            return;
+        }
+
+        var expected = spec.IsGated ? KrptRefusalReason.NotAuthorized : KrptRefusalReason.NotImplemented;
+        KrptAuthorizationGrant? grant = null;
+        switch (check)
+        {
+            case "unregistered-validate":
+                break;
+            case "unregistered-live":
+                envelope = envelope with { ExecutionMode = KrptExecutionMode.LiveExecution };
+                break;
+            case "unregistered-observe":
+                envelope = envelope with { ExecutionMode = KrptExecutionMode.Observe };
+                break;
+            case "registered-observe":
+                dispatcher.Register(handler);
+                envelope = envelope with { ExecutionMode = KrptExecutionMode.Observe };
+                expected = spec.IsGated ? KrptRefusalReason.NotAuthorized : KrptRefusalReason.ObserveMode;
+                break;
+            case "unknown-id":
+                envelope = envelope with { TriggerId = triggerId + ".UNKNOWN_TEST_ONLY" };
+                Assert.False(registry.TryGet(envelope.TriggerId, out _));
+                expected = KrptRefusalReason.UnknownTrigger;
+                break;
+            case "mismatched-grant":
+                dispatcher.Register(handler);
+                grant = GrantFor(spec, ["fixture-reviewer"]) with { TriggerId = triggerId + ".WRONG" };
+                expected = KrptRefusalReason.NotAuthorized;
+                break;
+            default:
+                throw new InvalidOperationException("Unknown catalog conformance check.");
+        }
+        var result = await dispatcher.DispatchAsync(envelope, grant);
+        Assert.False(result.Executed);
+        Assert.False(handler.WasCalled);
+        Assert.Equal(expected, result.Refusal);
+        Assert.Equal(envelope.TriggerId, result.TriggerId);
+        Assert.Equal(envelope.CorrelationId, result.CorrelationId);
+        Assert.False(string.IsNullOrWhiteSpace(result.Detail));
+    }
+
     internal static KrptEnvelope EnvelopeFor(KrptTriggerSpec spec, KrptExecutionMode mode) => new()
     {
         TriggerId = spec.Id,
@@ -46,6 +256,8 @@ public class KrptConformanceTests
         Risk = spec.Risk,
         Authorization = spec.Authorization,
         Boundary = spec.Boundary,
+        AuditClassification = spec.AuditClassification,
+        DataClassification = spec.DataClassification,
         CreatedAt = DateTimeOffset.UtcNow,
     };
 
@@ -213,7 +425,7 @@ public class KrptConformanceTests
     }
 
     [Fact]
-    public async Task Maker_checker_passes_with_a_distinct_checker()
+    public async Task Distinct_checker_still_requires_a_configured_approval_gate()
     {
         var registry = Registry();
         var spec = registry.All.First(t =>
@@ -226,8 +438,9 @@ public class KrptConformanceTests
         var result = await dispatcher.DispatchAsync(
             EnvelopeFor(spec, KrptExecutionMode.LiveExecution), grant);
 
-        Assert.True(result.Executed, result.Detail);
-        Assert.True(handler.WasCalled);
+        Assert.False(result.Executed);
+        Assert.Contains("No approval gate", result.Detail);
+        Assert.False(handler.WasCalled);
     }
 
     /// <summary>
@@ -275,7 +488,8 @@ public class KrptConformanceTests
             EnvelopeFor(spec, KrptExecutionMode.LiveExecution),
             GrantFor(spec, ["alice", "bob", "carol"]));
 
-        Assert.True(full.Executed, full.Detail);
+        Assert.False(full.Executed);
+        Assert.Contains("No approval gate", full.Detail);
     }
 
     [Fact]
@@ -304,7 +518,8 @@ public class KrptConformanceTests
         var withLegal = await dispatcher.DispatchAsync(
             EnvelopeFor(spec, KrptExecutionMode.LiveExecution), grant);
 
-        Assert.True(withLegal.Executed, withLegal.Detail);
+        Assert.False(withLegal.Executed);
+        Assert.Contains("No approval gate", withLegal.Detail);
     }
 
     /// <summary>An rbacRoles list on a trigger is a requirement, not documentation.</summary>
@@ -330,7 +545,8 @@ public class KrptConformanceTests
             EnvelopeFor(spec, KrptExecutionMode.LiveExecution),
             GrantFor(spec, ["alice"], [spec.RbacRoles[0]]));
 
-        Assert.True(rightRole.Executed, rightRole.Detail);
+        Assert.False(rightRole.Executed);
+        Assert.Contains("No approval gate", rightRole.Detail);
     }
 
     private static KrptAuthorizationGrant GrantFor(
@@ -363,11 +579,11 @@ public class KrptConformanceTests
     public async Task An_ungated_trigger_runs_when_implemented_and_live()
     {
         var registry = Registry();
-        var ungated = registry.All.First(t => !t.IsGated);
+        var ungated = registry.All.First(t => !t.IsGated && t.Mode != KrptExecutionMode.Observe);
         var handler = new RecordingHandler(ungated.Id);
         var dispatcher = new KrptDispatcher(registry, [handler]);
 
-        var result = await dispatcher.DispatchAsync(EnvelopeFor(ungated, KrptExecutionMode.LiveExecution));
+        var result = await dispatcher.DispatchAsync(EnvelopeFor(ungated, ungated.Mode));
 
         Assert.True(result.Executed);
         Assert.True(handler.WasCalled);
@@ -398,6 +614,28 @@ public class KrptConformanceTests
 
         Assert.Throws<KrptRegistryException>(
             () => dispatcher.Register(new RecordingHandler("KRPT.NOT.IN.CATALOG")));
+    }
+
+    [Fact]
+    public async Task Duplicate_handler_registration_throws_and_preserves_the_first_handler()
+    {
+        var registry = Registry();
+        var spec = registry.All.First(t => !t.IsGated && t.Mode != KrptExecutionMode.Observe);
+        var first = new RecordingHandler(spec.Id);
+        var duplicate = new RecordingHandler(spec.Id);
+        var dispatcher = new KrptDispatcher(registry, [first]);
+
+        var exception = Assert.Throws<KrptRegistryException>(() => dispatcher.Register(duplicate));
+
+        Assert.Contains("Duplicate handler", exception.Message);
+        Assert.Equal(spec.Id, Assert.Single(dispatcher.ImplementedTriggerIds));
+
+        var result = await dispatcher.DispatchAsync(EnvelopeFor(spec, spec.Mode))
+            .WaitAsync(KrptTestTimeouts.HarnessGuard);
+
+        Assert.True(result.Executed, result.Detail);
+        Assert.True(first.WasCalled);
+        Assert.False(duplicate.WasCalled);
     }
 
     /// <summary>

@@ -9,10 +9,120 @@ namespace KoreNet.Krpt.Tests;
 /// </summary>
 public class KrptApprovalGateTests
 {
+    [Theory]
+    [InlineData("c", "c", "APPROVAL-1", true)]
+    [InlineData("other", "c", "APPROVAL-1", false)]
+    [InlineData("c", "other", "APPROVAL-1", false)]
+    [InlineData("c", "c", "", false)]
+    public async Task Verified_approval_and_grant_must_bind_to_dispatch(
+        string grantCorrelation, string approvalCorrelation, string reference, bool expected)
+    {
+        var registry = KrptConformanceTests.LoadRegistry();
+        var spec = registry.All.First(trigger => trigger.Authorization == KrptAuthorization.HumanApproval && trigger.RbacRoles.Count == 0);
+        var handler = new BindingHandler(spec.Id);
+        var dispatcher = new KrptDispatcher(registry, [handler], approvalGate: Gate());
+        var grant = new KrptAuthorizationGrant
+        {
+            TriggerId = spec.Id, CorrelationId = grantCorrelation, ApprovalReference = reference,
+            Approvers = [new KrptApprover { Identity = "reviewer" }],
+        };
+        var envelope = KrptConformanceTests.EnvelopeFor(spec, KrptExecutionMode.LiveExecution) with { CorrelationId = "c" };
+        var approval = EnvelopeFor(spec) with { CorrelationId = approvalCorrelation };
+        var result = await dispatcher.DispatchAsync(envelope, grant, approval, "{}");
+        Assert.Equal(expected, result.Executed);
+        Assert.Equal(expected, handler.Called);
+        if (!expected) Assert.Equal(KrptRefusalReason.NotAuthorized, result.Refusal);
+    }
+
+    private sealed class BindingHandler(string triggerId) : IKrptTriggerHandler
+    {
+        public string TriggerId => triggerId;
+        public bool Called { get; private set; }
+        public Task<KrptDispatchResult> HandleAsync(KrptEnvelope envelope, CancellationToken ct = default)
+        {
+            Called = true;
+            return Task.FromResult(KrptDispatchResult.Ran(TriggerId, envelope.CorrelationId));
+        }
+    }
+
+    [Fact]
+    public async Task Correlation_rejection_does_not_consume_nonce_but_success_does()
+    {
+        var registry = KrptConformanceTests.LoadRegistry();
+        var spec = registry.All.First(trigger => trigger.Authorization == KrptAuthorization.HumanApproval && trigger.RbacRoles.Count == 0);
+        var dispatcher = new KrptDispatcher(registry, [new BindingHandler(spec.Id)], approvalGate: Gate());
+        var grant = new KrptAuthorizationGrant
+        {
+            TriggerId = spec.Id, CorrelationId = "other", ApprovalReference = "APPROVAL-1",
+            Approvers = [new KrptApprover { Identity = "reviewer" }],
+        };
+        var envelope = KrptConformanceTests.EnvelopeFor(spec, KrptExecutionMode.LiveExecution) with { CorrelationId = "c" };
+        var approval = EnvelopeFor(spec);
+        Assert.False((await dispatcher.DispatchAsync(envelope, grant, approval, "{}")).Executed);
+        grant = grant with { CorrelationId = "c" };
+        Assert.True((await dispatcher.DispatchAsync(envelope, grant, approval, "{}")).Executed);
+        var replay = await dispatcher.DispatchAsync(envelope, grant, approval, "{}");
+        Assert.False(replay.Executed);
+        Assert.Contains("replay", replay.Detail);
+    }
+
     private static KrptTriggerSpec GatedSpec()
     {
         var registry = KrptConformanceTests.LoadRegistry();
         return registry.All.First(t => t.IsGated && t.RbacRoles.Count == 0);
+    }
+
+    [Theory]
+    [InlineData("observe")]
+    [InlineData("missing-handler")]
+    [InlineData("missing-grant")]
+    [InlineData("invalid-tier")]
+    public async Task Nonexecuting_dispatch_does_not_burn_approval(string condition)
+    {
+        var registry = KrptConformanceTests.LoadRegistry();
+        var spec = registry.All.First(trigger => trigger.Authorization == KrptAuthorization.HumanApproval && trigger.RbacRoles.Count == 0);
+        var handler = new BindingHandler(spec.Id);
+        var dispatcher = new KrptDispatcher(registry, approvalGate: Gate());
+        if (condition != "missing-handler") dispatcher.Register(handler);
+        var grant = new KrptAuthorizationGrant
+        {
+            TriggerId = spec.Id, CorrelationId = "c", ApprovalReference = "approval-1",
+            Approvers = [new KrptApprover { Identity = "reviewer" }],
+        };
+        var envelope = KrptConformanceTests.EnvelopeFor(spec, KrptExecutionMode.LiveExecution) with { CorrelationId = "c" };
+        var approval = EnvelopeFor(spec);
+        var first = await dispatcher.DispatchAsync(
+            condition == "observe" ? envelope with { ExecutionMode = KrptExecutionMode.Observe } : envelope,
+            condition == "missing-grant" ? null : condition == "invalid-tier" ? grant with { Approvers = [] } : grant,
+            approval, "{}");
+        Assert.False(first.Executed);
+        Assert.False(handler.Called);
+        if (condition == "missing-handler") dispatcher.Register(handler);
+        var second = await dispatcher.DispatchAsync(envelope, grant, approval, "{}");
+        Assert.True(second.Executed, second.Detail);
+        var replay = await dispatcher.DispatchAsync(envelope, grant, approval, "{}");
+        Assert.False(replay.Executed);
+        Assert.Contains("replay", replay.Detail);
+    }
+
+    [Fact]
+    public async Task Concurrent_dispatches_consume_one_approval_once()
+    {
+        var registry = KrptConformanceTests.LoadRegistry();
+        var spec = registry.All.First(trigger => trigger.Authorization == KrptAuthorization.HumanApproval && trigger.RbacRoles.Count == 0);
+        var dispatcher = new KrptDispatcher(registry, [new BindingHandler(spec.Id)], approvalGate: Gate());
+        var grant = new KrptAuthorizationGrant
+        {
+            TriggerId = spec.Id, CorrelationId = "c", ApprovalReference = "approval-1",
+            Approvers = [new KrptApprover { Identity = "reviewer" }],
+        };
+        var envelope = KrptConformanceTests.EnvelopeFor(spec, KrptExecutionMode.LiveExecution) with { CorrelationId = "c" };
+        var approval = EnvelopeFor(spec);
+        var attempts = Enumerable.Range(0, 16).Select(attempt => Task.Run(() =>
+            dispatcher.DispatchAsync(envelope, grant, approval, "{}")));
+        var results = await Task.WhenAll(attempts);
+        Assert.Single(results.Where(result => result.Executed));
+        Assert.All(results.Where(result => !result.Executed), result => Assert.Contains("replay", result.Detail));
     }
 
     private static KrptTrustedAuthority Authority(bool enabled = true) => new()
@@ -133,6 +243,51 @@ public class KrptApprovalGateTests
 
         Assert.NotNull(reason);
         Assert.Contains("expired", reason);
+    }
+
+    [Fact]
+    public void An_approval_expiring_exactly_now_is_refused()
+    {
+        var now = new DateTimeOffset(2026, 9, 12, 12, 0, 0, TimeSpan.Zero);
+        var spec = GatedSpec();
+        var envelope = EnvelopeFor(spec, issuedAt: now.AddMinutes(-1), lifetime: TimeSpan.FromMinutes(1));
+        var gate = new KrptApprovalGate([Authority()], new AcceptingVerifier(), timeProvider: new FixedTimeProvider(now));
+
+        var reason = gate.Validate(envelope, spec, "{}");
+
+        Assert.Equal(now, envelope.ExpiresAt);
+        Assert.NotNull(reason);
+        Assert.Contains("expired", reason);
+    }
+
+    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
+    [Theory]
+    [InlineData(-1, false)]
+    [InlineData(0, false)]
+    [InlineData(1, true)]
+    public void Expiry_boundary_has_no_post_expiration_grace(int expiryTicks, bool allowed)
+    {
+        var now = new DateTimeOffset(2026, 9, 12, 12, 0, 0, TimeSpan.Zero);
+        var spec = GatedSpec();
+        var envelope = EnvelopeFor(spec, issuedAt: now.AddMinutes(-1)) with { ExpiresAt = now.AddTicks(expiryTicks) };
+        var gate = new KrptApprovalGate([Authority()], new AcceptingVerifier(), timeProvider: new FixedTimeProvider(now));
+        Assert.Equal(allowed, gate.Validate(envelope, spec, "{}") is null);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Nonpositive_lifetimes_are_refused_even_with_future_issuance_skew(int lifetimeSeconds)
+    {
+        var now = new DateTimeOffset(2026, 9, 12, 12, 0, 0, TimeSpan.Zero);
+        var spec = GatedSpec();
+        var envelope = EnvelopeFor(spec, issuedAt: now.AddSeconds(10), lifetime: TimeSpan.FromSeconds(lifetimeSeconds));
+        var gate = new KrptApprovalGate([Authority()], new AcceptingVerifier(), timeProvider: new FixedTimeProvider(now));
+        Assert.Contains("positive", gate.Validate(envelope, spec, "{}"));
     }
 
     [Fact]
