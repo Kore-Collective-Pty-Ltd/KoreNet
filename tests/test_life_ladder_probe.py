@@ -6,6 +6,7 @@ import json
 from unittest.mock import MagicMock, patch
 
 import pytest
+
 from korenet_infrastructure.sovereign.life_ladder_probe import (
     REQUIRED_CONFIRMATION,
     probe_single_rung,
