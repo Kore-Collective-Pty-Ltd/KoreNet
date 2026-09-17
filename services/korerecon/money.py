@@ -9,7 +9,7 @@ money; any operation that would silently lose precision RAISES (``MoneyError``).
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
+from decimal import Context, Decimal, Inexact, InvalidOperation, MAX_EMAX, MIN_EMIN, Rounded, localcontext
 from typing import Any, Dict
 
 __all__ = ["MoneyError", "Money", "CURRENCY_MINOR_UNITS"]
@@ -63,8 +63,8 @@ class Money:
         object.__setattr__(self, "currency", cur)
         if not isinstance(self.amount, Decimal):
             raise MoneyError("amount must be Decimal (never float)")
-        if self.amount != self.amount:  # NaN
-            raise MoneyError("amount is NaN")
+        if not self.amount.is_finite():
+            raise MoneyError("amount must be finite")
         exponent = -self.amount.as_tuple().exponent
         if exponent > self.minor_units:
             raise MoneyError(
@@ -113,14 +113,25 @@ class Money:
 
     def add(self, other: "Money") -> "Money":
         self._check(other)
-        return Money(self.amount + other.amount, self.currency)
+        with localcontext(self._arithmetic_context(other)):
+            return Money(self.amount + other.amount, self.currency)
 
     def subtract(self, other: "Money") -> "Money":
         self._check(other)
-        return Money(self.amount - other.amount, self.currency)
+        with localcontext(self._arithmetic_context(other)):
+            return Money(self.amount - other.amount, self.currency)
+
+    def _arithmetic_context(self, other: "Money") -> Context:
+        exponent = min(self.amount.as_tuple().exponent, other.amount.as_tuple().exponent)
+        precision = max(
+            len(value.as_tuple().digits) + value.as_tuple().exponent - exponent
+            for value in (self.amount, other.amount)
+        ) + 1
+        return Context(prec=precision, Emin=MIN_EMIN, Emax=MAX_EMAX,
+                       traps=[Inexact, Rounded, InvalidOperation])
 
     def abs(self) -> "Money":
-        return Money(abs(self.amount), self.currency)
+        return Money(self.amount.copy_abs(), self.currency)
 
     def __add__(self, other: "Money") -> "Money":
         return self.add(other)
@@ -145,8 +156,7 @@ class Money:
         return self.amount >= other.amount
 
     def to_string(self) -> str:
-        quantum = Decimal(1).scaleb(-self.minor_units)
-        return str(self.amount.quantize(quantum))
+        return format(self.amount, f".{self.minor_units}f")
 
     def to_dict(self) -> Dict[str, Any]:
         return {"amount": self.to_string(), "currency": self.currency}
