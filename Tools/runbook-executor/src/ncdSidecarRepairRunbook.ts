@@ -9,7 +9,7 @@ const sidecarName = 'african-ai-sidecar';
 const fields = ['command', 'args', 'readinessProbe'] as const;
 const parametersSchema = z.object({
   execute: z.boolean().default(false),
-  expectedApplicationImage: z.string().regex(/^korenetsacr\.azurecr\.io\/korenet\/ncd-portal:[a-f0-9]{40}$/),
+  expectedApplicationImage: z.string().regex(/^korenetsacr\.azurecr\.io\/korenet\/ncd-portal(?::[a-f0-9]{40}|@sha256:[a-f0-9]{64})$/),
   executionIntentObject: z.object({
     runbookId: z.literal(NCD_SIDECAR_REPAIR_RUNBOOK_ID),
     requestedAction: z.literal('REPAIR_NCD_SIDECAR_PORT'),
