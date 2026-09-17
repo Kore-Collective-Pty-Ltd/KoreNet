@@ -16,10 +16,14 @@ def reject_azure_calls(monkeypatch, tmp_path):
     marker = tmp_path / "azure-was-called"
     if os.name == "nt":
         executable = tmp_path / "az.cmd"
-        executable.write_text(f'@echo off\necho unexpected > "{marker}"\nexit /b 99\n', encoding="utf-8")
+        executable.write_text(
+            f'@echo off\necho unexpected > "{marker}"\nexit /b 99\n', encoding="utf-8"
+        )
     else:
         executable = tmp_path / "az"
-        executable.write_text(f"#!/bin/sh\nprintf unexpected > '{marker}'\nexit 99\n", encoding="utf-8")
+        executable.write_text(
+            f"#!/bin/sh\nprintf unexpected > '{marker}'\nexit 99\n", encoding="utf-8"
+        )
         executable.chmod(0o700)
     monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
     yield
@@ -28,30 +32,54 @@ def reject_azure_calls(monkeypatch, tmp_path):
 
 @pytest.mark.parametrize("workflow", ["ci.yml", "korenet-api-deploy.yml"])
 def test_ci_provisions_powershell_before_tests(workflow):
-    document = yaml.safe_load((ROOT / ".github/workflows" / workflow).read_text(encoding="utf-8"))
+    document = yaml.safe_load(
+        (ROOT / ".github/workflows" / workflow).read_text(encoding="utf-8")
+    )
     steps = document["jobs"]["test"]["steps"]
-    setup = next(index for index, step in enumerate(steps) if step.get("run") == "bash Scripts/ensure_ci_powershell.sh")
-    tests = next(index for index, step in enumerate(steps) if step.get("name") == "Run tests")
+    setup = next(
+        index
+        for index, step in enumerate(steps)
+        if step.get("run") == "bash Scripts/ensure_ci_powershell.sh"
+    )
+    tests = next(
+        index for index, step in enumerate(steps) if step.get("name") == "Run tests"
+    )
     assert setup < tests
     assert steps[setup]["shell"] == "bash"
     assert not steps[setup].get("continue-on-error", False)
 
 
 def test_powershell_bootstrap_rejects_corrupt_archive(tmp_path):
-    bash = str(Path(os.environ["ProgramFiles"]) / "Git/bin/bash.exe") if os.name == "nt" else "/bin/bash"
+    bash = (
+        str(Path(os.environ["ProgramFiles"]) / "Git/bin/bash.exe")
+        if os.name == "nt"
+        else "/bin/bash"
+    )
     environment = dict(os.environ)
-    environment.update(RUNNER_TEMP=tmp_path.as_posix(), GITHUB_PATH=(tmp_path / "github-path").as_posix())
-    harness = r'''
+    environment.update(
+        RUNNER_TEMP=tmp_path.as_posix(),
+        GITHUB_PATH=(tmp_path / "github-path").as_posix(),
+    )
+    harness = r"""
 command() { if [[ "$*" == '-v pwsh' ]]; then return 1; fi; builtin command "$@"; }
 uname() { if [[ "$1" == '-s' ]]; then printf Linux; else printf x86_64; fi; }
 curl() { while [[ "$#" -gt 0 ]]; do if [[ "$1" == '--output' ]]; then printf corrupt > "$2"; return 0; fi; shift; done; return 1; }
 tar() { touch "${RUNNER_TEMP}/unexpected-extraction"; return 1; }
 export -f command uname curl tar
 bash "$1"
-'''
+"""
     result = subprocess.run(
-        [bash, "-c", harness, "bootstrap-test", (ROOT / "Scripts/ensure_ci_powershell.sh").as_posix()],
-        env=environment, capture_output=True, text=True, check=False,
+        [
+            bash,
+            "-c",
+            harness,
+            "bootstrap-test",
+            (ROOT / "Scripts/ensure_ci_powershell.sh").as_posix(),
+        ],
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert result.returncode != 0
     assert not (tmp_path / "github-path").exists()

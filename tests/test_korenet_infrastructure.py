@@ -35,7 +35,6 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 import pytest
-
 from korenet_infrastructure.banking_rails.base import (
     BankingRailConnector,
     BankingRailType,
@@ -47,9 +46,7 @@ from korenet_infrastructure.banking_rails.base import (
     PaymentResponse as RailPaymentResponse,
 )
 from korenet_infrastructure.banking_rails.base import PaymentStatus as RailPaymentStatus
-from korenet_infrastructure.banking_rails.base import (
-    SlipCapture,
-)
+from korenet_infrastructure.banking_rails.base import SlipCapture
 from korenet_infrastructure.banking_rails.capitec_connector import (
     CAPITEC_BIC,
     CAPITEC_BRANCH,
@@ -2382,7 +2379,9 @@ class TestRailDispatcher:
         connectors = dispatcher.list_connectors()
         # Count tracks the registry sum (grows as banks are onboarded); assert the
         # floor plus the Citibank PACS-only invariants instead of a hardcoded total.
-        assert len(connectors) >= len(SA_BANK_REGISTRY) + len(INTERNATIONAL_BANK_REGISTRY)
+        assert len(connectors) >= len(SA_BANK_REGISTRY) + len(
+            INTERNATIONAL_BANK_REGISTRY
+        )
         assert connectors["CITIUS33XXX"]["pacs_only"] is True
         assert connectors["CITIUS33XXX"]["mt103_blocked"] is True
 
@@ -2540,9 +2539,8 @@ class TestAPIAppCreation:
 
     def test_payment_request_validation_amount(self):
         """Test PaymentRequest rejects non-positive amounts."""
-        from pydantic import ValidationError
-
         from korenet_infrastructure.api.app import PaymentRequest
+        from pydantic import ValidationError
 
         with pytest.raises(ValidationError):
             PaymentRequest(
@@ -7339,7 +7337,6 @@ class TestVaultManager:
 
     def test_release_funds_fail_closed_without_korechain(self):
         import pytest
-
         from korenet_infrastructure.services.vault_manager import (
             KoreChainAnchorError,
             VaultManager,
@@ -10873,7 +10870,6 @@ class TestWebhookRetryBackoff:
 
     def test_not_found_raises(self):
         import pytest
-
         from korenet_infrastructure.services.webhook_retry_backoff import (
             WebhookRetryBackoffManager,
         )
@@ -10972,7 +10968,6 @@ class TestWSEventPush:
 
     def test_not_found_raises(self):
         import pytest
-
         from korenet_infrastructure.services.ws_event_push import WSEventPushManager
 
         mgr = WSEventPushManager()
@@ -11240,7 +11235,6 @@ class TestPaymentSchedulingEngine:
 
     def test_not_found_raises(self):
         import pytest
-
         from korenet_infrastructure.services.payment_scheduling_engine import (
             PaymentSchedulingEngine,
         )
@@ -11345,7 +11339,6 @@ class TestFXHedging:
 
     def test_not_found_raises(self):
         import pytest
-
         from korenet_infrastructure.services.fx_hedging import FXHedgingManager
 
         mgr = FXHedgingManager()
@@ -11438,7 +11431,6 @@ class TestAuditAnalytics:
 
     def test_acknowledge_anomaly(self):
         import pytest
-
         from korenet_infrastructure.services.audit_analytics import AuditAnalyticsEngine
 
         engine = AuditAnalyticsEngine()
@@ -93103,7 +93095,6 @@ class TestWebhookRetryBackoff:
 
     def test_not_found_raises(self):
         import pytest
-
         from korenet_infrastructure.services.webhook_retry_backoff import (
             WebhookRetryBackoffManager,
         )
@@ -93202,7 +93193,6 @@ class TestWSEventPush:
 
     def test_not_found_raises(self):
         import pytest
-
         from korenet_infrastructure.services.ws_event_push import WSEventPushManager
 
         mgr = WSEventPushManager()
@@ -93470,7 +93460,6 @@ class TestPaymentSchedulingEngine:
 
     def test_not_found_raises(self):
         import pytest
-
         from korenet_infrastructure.services.payment_scheduling_engine import (
             PaymentSchedulingEngine,
         )
@@ -93575,7 +93564,6 @@ class TestFXHedging:
 
     def test_not_found_raises(self):
         import pytest
-
         from korenet_infrastructure.services.fx_hedging import FXHedgingManager
 
         mgr = FXHedgingManager()
@@ -93668,7 +93656,6 @@ class TestAuditAnalytics:
 
     def test_acknowledge_anomaly(self):
         import pytest
-
         from korenet_infrastructure.services.audit_analytics import AuditAnalyticsEngine
 
         engine = AuditAnalyticsEngine()
