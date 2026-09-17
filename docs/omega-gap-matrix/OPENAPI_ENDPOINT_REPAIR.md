@@ -1,5 +1,27 @@
 # OpenAPI Endpoint Repair
 
+## Redis Handler Enablement Approved In Source
+
+On 2026-09-18 the owner explicitly approved enabling
+`RB-API-REDIS-ALIAS-RECONCILE-001`, retaining all existing execution gates.
+The source registration now defaults to enabled and reports ACTIVE/READY;
+`RUNBOOK_DISABLE_API_REDIS_ALIAS_RECONCILE=true` still disables it.
+The handler continues to default to `execute=false`. Signed approvals, exact
+confirmation, tenant validation, PNR checks, canonical-source comparison,
+fixed-target scope, audit routing and guarded rollback are unchanged.
+
+All 76 Redis/approval/PNR/Teams regressions and full executor typechecking passed
+after the change; editor diagnostics are clean. The unrelated NCD registration
+changes in the shared checkout are excluded from this change.
+
+This is source enablement only, not live activation or reconciliation. The
+previous executor rollout and read-grant installation are complete and must not
+be repeated. A compatible deployment must preserve the latest live executor
+changes and current recovery evidence. After deployment, first perform a
+separately confirmed `execute=false` reconciliation request to validate the real
+canonical source and connection before any API alias mutation. The enablement
+approval is recorded and need not be requested again.
+
 ## Redis Read Grant Installation Verified
 
 [Workflow 35280818194](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/35280818194)

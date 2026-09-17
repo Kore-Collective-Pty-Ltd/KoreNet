@@ -190,10 +190,12 @@ test.each(['tenant', 'confirmation', 'extra'])('handler rejects %s before any cl
   expect(mock.events).toEqual(['REDIS_RECONCILIATION_REJECTED']);
 });
 
-test('registration remains disabled and uses shared tenant, audit and PNR gates', () => {
+test('owner-approved registration retains its disable switch and shared execution gates', () => {
   const entrypoint = readFileSync(join(__dirname, 'index.ts'), 'utf8');
   const registration = entrypoint.split('runbookId: API_REDIS_ALIAS_RUNBOOK_ID,')[1]!.split('\n  },')[0]!;
-  expect(registration).toContain("parseBooleanEnv('RUNBOOK_DISABLE_API_REDIS_ALIAS_RECONCILE', true)");
+  expect(registration).toContain("parseBooleanEnv('RUNBOOK_DISABLE_API_REDIS_ALIAS_RECONCILE', false)");
+  expect(registration).toContain("registrationStatus: 'ACTIVE'");
+  expect(registration).toContain("implementationStatus: 'READY'");
   expect(registration).toContain('eligibleOnlyAfterArming: true');
   expect(registration).toContain('executionIntentRequired: true');
   const dispatch = entrypoint.split('} else if (runbookId === API_REDIS_ALIAS_RUNBOOK_ID) {')[1]!.split('} else if')[0]!;
