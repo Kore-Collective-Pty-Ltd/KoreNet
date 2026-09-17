@@ -314,6 +314,14 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptTreasuryMintReconcileHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptTreasuryReserveRegisterHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptTreasuryReserveVerifyHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTreatyApprovalHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTreatyDraftHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTreatyEffectiveHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTreatyRatifyHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTreatyReviewHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTreatySignHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTreatySuspendHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptTreatyTerminateHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptVisibilityReportGeneratedHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptVisibilitySovereign12MonthHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptVisibilitySweepFinalHandler>();
