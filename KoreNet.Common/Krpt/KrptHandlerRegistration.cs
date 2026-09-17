@@ -96,6 +96,16 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptCorridorReconcileHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptCorridorRouteValidateHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptCorridorSuspendHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDebtClassifyHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDebtDischargeHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDebtDisputeHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDebtMatchHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDebtRegisterHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDebtSettlementApproveHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDebtSettlementExecuteHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDebtSettlementProposeHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDebtSettlementReconcileHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDebtVerifyHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptEmergencyBankCorridorPauseHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptEmergencyBridgePauseHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptEmergencyGlobalPauseHandler>();
