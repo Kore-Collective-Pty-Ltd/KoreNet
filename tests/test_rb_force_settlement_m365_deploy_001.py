@@ -40,7 +40,11 @@ RUNBOOK = load_runbook_module()
 
 class FakeResponse:
     def __init__(self, payload: dict[str, object] | bytes) -> None:
-        content = payload if isinstance(payload, bytes) else json.dumps(payload).encode("utf-8")
+        content = (
+            payload
+            if isinstance(payload, bytes)
+            else json.dumps(payload).encode("utf-8")
+        )
         self._stream = io.BytesIO(content)
 
     def read(self, size: int = -1) -> bytes:
@@ -173,13 +177,16 @@ class ForceSettlementM365DeployRunbookTests(unittest.TestCase):
 
     def test_mints_github_installation_token_with_app_jwt(self) -> None:
         installation_token = "ghs_" + ("x" * 36)
-        with patch.object(
-            RUNBOOK, "create_github_app_jwt", return_value="signed-app-jwt"
-        ), patch.object(
-            RUNBOOK.urllib.request,
-            "urlopen",
-            return_value=FakeResponse({"token": installation_token}),
-        ) as urlopen:
+        with (
+            patch.object(
+                RUNBOOK, "create_github_app_jwt", return_value="signed-app-jwt"
+            ),
+            patch.object(
+                RUNBOOK.urllib.request,
+                "urlopen",
+                return_value=FakeResponse({"token": installation_token}),
+            ) as urlopen,
+        ):
             token = RUNBOOK.mint_github_installation_token(
                 "12345", "67890", "private-key"
             )
@@ -201,24 +208,32 @@ class ForceSettlementM365DeployRunbookTests(unittest.TestCase):
             stderr=f"failed with {token}",
         )
         output = io.StringIO()
-        with patch.object(
-            RUNBOOK.subprocess, "run", return_value=completed
-        ), contextlib.redirect_stdout(output):
+        with (
+            patch.object(RUNBOOK.subprocess, "run", return_value=completed),
+            contextlib.redirect_stdout(output),
+        ):
             RUNBOOK.run(["az", "acr", "build", "--git-access-token", token])
         emitted = output.getvalue()
         self.assertNotIn(token, emitted)
         self.assertIn("[REDACTED]", emitted)
 
-    def test_command_logging_preserves_result_without_exposing_unlabelled_values(self) -> None:
+    def test_command_logging_preserves_result_without_exposing_unlabelled_values(
+        self,
+    ) -> None:
         secret = "synthetic-unlabelled-sensitive-value"
         for return_code in (0, 1):
             with self.subTest(return_code=return_code):
                 completed = subprocess.CompletedProcess(
-                    args=["tool", secret], returncode=return_code,
-                    stdout=secret, stderr=secret,
+                    args=["tool", secret],
+                    returncode=return_code,
+                    stdout=secret,
+                    stderr=secret,
                 )
                 output = io.StringIO()
-                with patch.object(RUNBOOK.subprocess, "run", return_value=completed), contextlib.redirect_stdout(output):
+                with (
+                    patch.object(RUNBOOK.subprocess, "run", return_value=completed),
+                    contextlib.redirect_stdout(output),
+                ):
                     result = RUNBOOK.run(["tool", secret])
                 self.assertIs(result, completed)
                 self.assertEqual(result.stdout, secret)
@@ -229,8 +244,16 @@ class ForceSettlementM365DeployRunbookTests(unittest.TestCase):
 
     def test_direct_failure_emission_redacts_output_tails(self) -> None:
         output = io.StringIO()
-        with contextlib.redirect_stdout(output), self.assertRaises(SystemExit) as caught:
-            RUNBOOK.fail("Synthetic command failure", 5, stdoutTail="private-output", stderrTail="private-error")
+        with (
+            contextlib.redirect_stdout(output),
+            self.assertRaises(SystemExit) as caught,
+        ):
+            RUNBOOK.fail(
+                "Synthetic command failure",
+                5,
+                stdoutTail="private-output",
+                stderrTail="private-error",
+            )
         self.assertEqual(caught.exception.code, 5)
         event = json.loads(output.getvalue())
         self.assertEqual(event["stdoutTail"], "[REDACTED]")
@@ -239,9 +262,14 @@ class ForceSettlementM365DeployRunbookTests(unittest.TestCase):
 
     def test_timeout_exception_does_not_expose_arguments_or_output(self) -> None:
         secret = "synthetic-timeout-sensitive-value"
-        failure = subprocess.TimeoutExpired(["tool", secret], 1, output=secret, stderr=secret)
+        failure = subprocess.TimeoutExpired(
+            ["tool", secret], 1, output=secret, stderr=secret
+        )
         output = io.StringIO()
-        with patch.object(RUNBOOK.subprocess, "run", side_effect=failure), contextlib.redirect_stdout(output):
+        with (
+            patch.object(RUNBOOK.subprocess, "run", side_effect=failure),
+            contextlib.redirect_stdout(output),
+        ):
             with self.assertRaises(subprocess.TimeoutExpired) as caught:
                 RUNBOOK.run(["tool", secret], timeout=1)
         self.assertNotIn(secret, str(caught.exception))
@@ -259,17 +287,20 @@ class ForceSettlementM365DeployRunbookTests(unittest.TestCase):
             completed = subprocess.CompletedProcess(
                 args=["az"], returncode=0, stdout="", stderr=""
             )
-            with patch.dict(
-                os.environ,
-                {
-                    "AZURE_CONFIG_DIR": str(config_dir),
-                    "AZURE_CLIENT_ID": "client-id",
-                    "AZURE_TENANT_ID": "tenant-id",
-                    "AZURE_FEDERATED_TOKEN_FILE": str(token_path),
-                    "AZURE_SUBSCRIPTION_ID": "subscription-id",
-                },
-                clear=False,
-            ), patch.object(RUNBOOK, "run", return_value=completed) as run:
+            with (
+                patch.dict(
+                    os.environ,
+                    {
+                        "AZURE_CONFIG_DIR": str(config_dir),
+                        "AZURE_CLIENT_ID": "client-id",
+                        "AZURE_TENANT_ID": "tenant-id",
+                        "AZURE_FEDERATED_TOKEN_FILE": str(token_path),
+                        "AZURE_SUBSCRIPTION_ID": "subscription-id",
+                    },
+                    clear=False,
+                ),
+                patch.object(RUNBOOK, "run", return_value=completed) as run,
+            ):
                 RUNBOOK.initialize_azure_cli()
             self.assertTrue(config_dir.is_dir())
             login_command = run.call_args_list[0].args[0]
@@ -309,7 +340,9 @@ class ForceSettlementM365DeployRunbookTests(unittest.TestCase):
             "urlopen",
             return_value=FakeResponse(archive_buffer.getvalue()),
         ) as urlopen:
-            with RUNBOOK.github_source_context("installation-token", COMMIT) as source_root:
+            with RUNBOOK.github_source_context(
+                "installation-token", COMMIT
+            ) as source_root:
                 self.assertEqual(
                     (Path(source_root) / "KoreNet.API" / "Dockerfile").read_bytes(),
                     b"FROM scratch\n",
@@ -319,7 +352,9 @@ class ForceSettlementM365DeployRunbookTests(unittest.TestCase):
             request.full_url,
             f"https://api.github.com/repos/Kore-Collective-Pty-Ltd/KoreNet/tarball/{COMMIT}",
         )
-        self.assertEqual(request.get_header("Authorization"), "Bearer installation-token")
+        self.assertEqual(
+            request.get_header("Authorization"), "Bearer installation-token"
+        )
 
     def test_dry_run_is_offline_and_has_no_side_effects(self) -> None:
         result = invoke(valid_parameters())
