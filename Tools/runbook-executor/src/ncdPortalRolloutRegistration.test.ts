@@ -44,6 +44,8 @@ describe('NCD Portal StatefulSet rollout runbook registration', () => {
     expect(requiredParamsEnd).toBeGreaterThan(requiredParamsStart);
     const requiredParams = registration.slice(requiredParamsStart, requiredParamsEnd);
     expect(requiredParams).toContain("'executionIntentObject'");
+    expect(registration).toContain("'rollbackSourceImage'");
+    expect(handler).toContain('verifyRollbackDigest(kubectlRunner, current.image, rollbackImage)');
   });
 
   it('dispatches the rollout and routes failures to the infrastructure error topic', () => {
@@ -74,7 +76,7 @@ describe('NCD Portal StatefulSet rollout runbook registration', () => {
     expect(handler).toContain(
       "typeof rollbackImage !== 'string' || !TARGET_IMAGE_PATTERN.test(rollbackImage) || rollbackImage === image"
     );
-    expect(handler).toContain('current.image !== rollbackImage && current.image !== targetImage');
+    expect(handler).toContain('current.image !== rollbackImage && current.image !== rollbackSourceImage && current.image !== targetImage');
     expect(handler).toContain('const restored = setImage(runner, rollbackImage)');
     expect(handler).not.toContain('setAccess');
     expect(handler).not.toContain('AUTH_ALLOW_ALL_M365_USERS');
