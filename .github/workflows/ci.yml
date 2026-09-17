@@ -103,6 +103,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - name: Ensure PowerShell for CLI contract tests
+        shell: bash
+        run: bash Scripts/ensure_ci_powershell.sh
+
       - name: Cache pip
         continue-on-error: true
         uses: actions/cache@v4
