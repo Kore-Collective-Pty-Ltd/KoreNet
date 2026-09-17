@@ -26,6 +26,122 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 NCD_PORTAL_DIR = os.path.join(REPO_ROOT, "services", "ncd-portal")
 
 
+def test_creation_uses_validated_response_and_actionable_errors():
+    with open(os.path.join(NCD_PORTAL_DIR, "app.py"), encoding="utf-8-sig") as handle:
+        tree = ast.parse(handle.read())
+    html = next(item.value for item in ast.walk(tree)
+            if isinstance(item, ast.Constant) and isinstance(item.value, str)
+            and "fetch('/api/generate'" in item.value)
+    handler = next(match.group() for match in re.finditer(
+        r"async function [^\n]*\{.*?\n\}", html, re.S
+    ) if "fetch('/api/generate'" in match.group())
+    assert "await ncdSaveResponse(resp)" in handler
+    assert "ncdSaveError(result)" in handler
+    assert "await resp.json()" not in handler
+
+    def check_submission():
+        node = shutil.which("node")
+        if not node:
+                pytest.skip("node binary unavailable")
+        handler_name = re.search(r"async function (\w+)", handler).group(1)
+        scenario = r"""
+const assert = require('node:assert/strict');
+const values = {amount:'9007199254740993.01',coupon_rate:'5.000000000000000001',period_years:'1.5'};
+const form = {querySelector:()=>null};
+const nodes = {};
+const document = {getElementById:id=> id==='ncdForm' ? form : (nodes[id] ||= {
+    disabled:false,classList:{add(){},remove(){}}
+})};
+class FormData {forEach(callback){for(const [key,value] of Object.entries(values)) callback(value,key);}}
+let submitted;
+const fetch = async (url,options)=>{submitted=JSON.parse(options.body);return {};};
+const ncdSaveResponse = async ()=>({success:false});
+const ncdSaveError = ()=>'Rejected';
+const alert = ()=>{};
+"""
+        scenario += f"""
+(async()=>{{
+    await {handler_name}({{preventDefault(){{}}}});
+    for(const [key,value] of Object.entries(values)) assert.equal(submitted[key],value);
+    assert.equal(nodes.submitBtn.disabled,false);
+}})().catch(error=>{{console.error(error);process.exit(1)}});
+"""
+        result = subprocess.run([node, "-e", handler + "\n" + scenario], capture_output=True, text=True, timeout=30)
+        assert result.returncode == 0, result.stderr
+
+    check_submission()
+
+
+def test_unlock_and_unit_archive_browser_workflows():
+        node = shutil.which("node")
+        if not node:
+                pytest.skip("node binary unavailable")
+        with open(os.path.join(NCD_PORTAL_DIR, "app.py"), encoding="utf-8-sig") as handle:
+                tree = ast.parse(handle.read())
+        assignment = next(item for item in tree.body if isinstance(item, ast.Assign)
+                                            and any(isinstance(target, ast.Name) and target.id == "PORTAL_HTML" for target in item.targets))
+        html = ast.literal_eval(assignment.value)
+        functions = []
+        for name in ("unlockIdentifiers", "archiveUnitValueNcds"):
+                matches = re.findall(r"async function " + name + r"\([^\n]*\) \{.*?\n\}", html, re.S)
+                assert len(matches) == 1
+                functions.append(matches[0])
+        assert html.count("_regOnclick('unlockIdentifiers', eid)") == 1
+        assert 'onclick="archiveUnitValueNcds()"' in html
+        scenario = r"""
+const assert = require('node:assert/strict');
+let answers = [], requests = [], notices = [], refreshes = 0, edits = [];
+let approved = false;
+const prompt = () => answers.shift();
+const confirm = () => approved;
+const alert = message => notices.push(message);
+const loadRegistry = async () => { refreshes++; };
+const openEditModal = value => edits.push(value);
+const fetch = async (url, options) => {
+    requests.push({url, options});
+    if (url.endsWith('/unit-value-archive-candidates')) return {ok:true, json:async()=>({success:true,instruments:[
+        {ncd_id:'NCD-1',currency:'ZAR',amount:'1',blocked:false},
+        {ncd_id:'NCD-2',currency:'USD',amount:'1.00',blocked:true},
+        {ncd_id:'NCD-3',currency:'USD',amount:'1',blocked:false}
+    ]})};
+    if (url.endsWith('/NCD-3/archive')) return {ok:false,json:async()=>({success:false,error:'Value changed'})};
+    return {ok:true,json:async()=>({success:true})};
+};
+(async()=>{
+    answers = [null];
+    await unlockIdentifiers('NCD-1');
+    assert.equal(requests.length, 0);
+    answers = ['Operator correction request','wrong confirmation'];
+    await unlockIdentifiers('NCD-1');
+    assert.equal(requests.length, 0);
+    answers = ['Operator correction request','UNLOCK IDENTIFIERS NCD-1'];
+    await unlockIdentifiers('NCD-1');
+    assert.equal(requests[0].url, '/api/instruments/NCD-1/unlock-identifiers');
+    assert.deepEqual(JSON.parse(requests[0].options.body), {
+        reason:'Operator correction request',confirm:'UNLOCK IDENTIFIERS NCD-1'
+    });
+    assert.deepEqual(edits, ['NCD-1']);
+    requests = [];
+    await archiveUnitValueNcds();
+    assert.equal(requests.length, 1);
+    requests = [];
+    approved = true;
+    await archiveUnitValueNcds();
+    assert.deepEqual(requests.slice(1).map(item=>item.url), [
+        '/api/instruments/NCD-1/archive','/api/instruments/NCD-3/archive'
+    ]);
+    for (const item of requests.slice(1)) assert.deepEqual(JSON.parse(item.options.body), {require_unit_value:true});
+    assert.equal(refreshes, 2);
+    assert.match(notices.at(-1), /Archived: 1/);
+    assert.match(notices.at(-1), /NCD-2: protected/);
+    assert.match(notices.at(-1), /NCD-3: Value changed/);
+})().catch(error=>{console.error(error);process.exit(1)});
+"""
+        result = subprocess.run([node, "-e", "\n".join(functions) + "\n" + scenario],
+                                                        capture_output=True, text=True, timeout=30)
+        assert result.returncode == 0, result.stderr
+
+
 def test_korenation_branding_uses_packaged_crest_and_preserves_evidence_boundary():
     from flask import Flask, send_file
 
@@ -428,21 +544,22 @@ def ncd_app(tmp_path_factory):
     load it explicitly from the file path. ``/data`` is created on import,
     so make sure it exists and is writable.
     """
+    import secrets
+
     data_dir = tmp_path_factory.mktemp("ncd-html-data")
-    os.environ["DATA_DIR"] = str(data_dir)
     os.makedirs(data_dir / "packs" / "cis_uploads", exist_ok=True)
-    # Bypass auth so the test client can hit `/` without an M365 session.
-    os.environ.setdefault("AUTH_BYPASS_PATHS", "/,/auth,/static,/api,/health,/ready")
-
-    if NCD_PORTAL_DIR not in sys.path:
-        sys.path.insert(0, NCD_PORTAL_DIR)
-
-    spec = importlib.util.spec_from_file_location(
-        "ncd_portal_app", os.path.join(NCD_PORTAL_DIR, "app.py")
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.app
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("DATA_DIR", str(data_dir))
+        patch.setenv("AUTH_SESSION_SECRET", secrets.token_urlsafe(32))
+        patch.setenv("AUTH_BYPASS_PATHS", "/,/auth,/static,/api,/health,/ready")
+        patch.setenv("KORENET_NCD_PG_REGISTRY", "0")
+        patch.syspath_prepend(NCD_PORTAL_DIR)
+        spec = importlib.util.spec_from_file_location(
+            "ncd_portal_app", os.path.join(NCD_PORTAL_DIR, "app.py")
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        yield module.app
 
 
 def _rendered_html(ncd_app) -> str:
