@@ -3,6 +3,7 @@
 A passing test suite does not mean a trigger is implemented: the conformance suite is
 satisfied when an unimplemented trigger refuses explicitly. This reports the difference.
 """
+
 from __future__ import annotations
 
 import json
@@ -26,8 +27,19 @@ def declared_ids() -> dict[str, str]:
     rglob — a full walk of this repo takes minutes. `--others` is essential: without it newly
     written, not-yet-committed handlers are invisible and coverage reads far too low."""
     listing = subprocess.run(
-        ["git", "-C", str(ROOT), "ls-files", "--cached", "--others", "--exclude-standard", "*.cs"],
-        capture_output=True, text=True, check=True,
+        [
+            "git",
+            "-C",
+            str(ROOT),
+            "ls-files",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+            "*.cs",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.splitlines()
 
     found: dict[str, str] = {}
@@ -54,15 +66,21 @@ def main() -> int:
     print(f"with a handler Id  : {len(implemented)}")
     print(f"unimplemented      : {len(triggers) - len(implemented)}")
 
-    outside = {t: f for t, f in implemented.items()
-               if not f.startswith(("KoreNet.Common", "KoreNet.API", "KoreReconcile.Core"))}
+    outside = {
+        t: f
+        for t, f in implemented.items()
+        if not f.startswith(("KoreNet.Common", "KoreNet.API", "KoreReconcile.Core"))
+    }
     if outside:
         print(f"\nhandlers outside the KoreNet.* projects ({len(outside)}):")
         for trigger, file in sorted(outside.items()):
             print(f"  {trigger}  <-  {file}")
 
     if INDEX.exists():
-        order = [p["triggerId"] for p in json.loads(INDEX.read_text(encoding="utf-8"))["prompts"]]
+        order = [
+            p["triggerId"]
+            for p in json.loads(INDEX.read_text(encoding="utf-8"))["prompts"]
+        ]
         for label, lo, hi in (("batch 1 (1-20)", 0, 20), ("batch 2 (21-43)", 20, 43)):
             window = order[lo:hi]
             missing = [t for t in window if t not in implemented]
