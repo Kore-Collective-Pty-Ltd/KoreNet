@@ -106,7 +106,7 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
     runbookId: KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID,
     deployment: 'koretradex-platform',
     container: 'koretradex-platform',
-    imagePattern: /^korenetsacr\.azurecr\.io\/koretradex-platform:([0-9a-f]{40})$/,
+      imagePattern: /^korenetsacr\.azurecr\.io\/koretradex-platform(?::([0-9a-f]{40})|@sha256:[a-f0-9]{64})$/,
     imagePrefix: 'korenetsacr.azurecr.io/koretradex-platform:',
     sourceCommitPattern: /^[0-9a-f]{40}$/,
     sourceCommitImageGroup: 1,
@@ -255,13 +255,14 @@ function validateParameters(
   }
   const image = parameters['image'];
   const imageMatch = typeof image === 'string' ? image.match(definition.imagePattern) : null;
-  if (!imageMatch) return `image must match ${definition.imagePrefix}<approved immutable reference>`;
+  if (!imageMatch) return `image must match ${definition.imagePattern.source}`;
   const sourceCommit = parameters['sourceCommit'];
   if (typeof sourceCommit !== 'string' || !definition.sourceCommitPattern.test(sourceCommit)) {
     return 'sourceCommit must be a 40-character lowercase hex commit';
   }
   if (
     definition.sourceCommitImageGroup !== undefined
+    && imageMatch[definition.sourceCommitImageGroup] !== undefined
     && sourceCommit !== imageMatch[definition.sourceCommitImageGroup]
   ) {
     return 'sourceCommit must exactly match the 40-character image commit tag';
