@@ -32,6 +32,7 @@ never 500s the page. No external dependencies.
 from __future__ import annotations
 
 import json
+import importlib.util
 import os
 import re
 import tempfile
@@ -132,6 +133,7 @@ def register_ux(
     changelog: Optional[list] = None,
     search_provider: Optional[Callable[[str, int], list]] = None,
     notification_provider: Optional[Callable[[], list]] = None,
+    enable_benjii_search: bool = True,
 ) -> None:
     """Wire the UX layer into ``app``. Idempotent per app instance.
 
@@ -144,6 +146,16 @@ def register_ux(
         return
     app._kore_ux_registered = True  # type: ignore[attr-defined]
 
+    if enable_benjii_search and "benjii_search_bar" not in app.blueprints:
+        module_path = Path(__file__).with_name("benjii_search_bar.py")
+        spec = importlib.util.spec_from_file_location("kore_ux_benjii_search", module_path)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("Benjii search module could not be loaded")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.register(app, service=service_name)
+        app.extensions["kore_ux_benjii_search"] = module
+
     store_root = Path(data_dir or os.environ.get("KORE_UX_DATA_DIR", "/tmp/kore-ux"))
     store = _JsonStore(store_root)
     help_content = help_articles or _DEFAULT_HELP
@@ -153,12 +165,16 @@ def register_ux(
     @app.route("/static/kore-ux.css")
     @app.route("/benjii-search/widget.css")
     def _kore_ux_css():  # pragma: no cover - static bytes
+        if request.path.startswith("/benjii-search/") and "benjii_search_bar" in app.blueprints:
+            return app.view_functions["benjii_search_bar.widget_css"]()
         return Response(_CSS, mimetype="text/css",
                         headers={"Cache-Control": "public, max-age=3600"})
 
     @app.route("/static/kore-ux.js")
     @app.route("/benjii-search/widget.js")
     def _kore_ux_js():  # pragma: no cover - static bytes
+        if request.path.startswith("/benjii-search/") and "benjii_search_bar" in app.blueprints:
+            return app.view_functions["benjii_search_bar.widget_js"]()
         return Response(_JS, mimetype="application/javascript",
                         headers={"Cache-Control": "public, max-age=3600"})
 
@@ -191,19 +207,25 @@ def register_ux(
 
     # -- graceful JSON API --------------------------------------------------
     @app.route("/api/portal/search")
-    @app.route("/benjii-search/api/query")
+    @app.route("/benjii-search/api/query", methods=["GET", "POST"])
     def _kore_ux_search():
+        if request.method == "POST":
+            if "benjii_search_bar" in app.blueprints:
+                return app.view_functions["benjii_search_bar.query"]()
+            return jsonify({"ok": False, "error": "benjii_search_unavailable"}), 503
         q = (request.args.get("q") or "").strip()
         try:
             limit = int(request.args.get("limit", 8))
         except (TypeError, ValueError):
             limit = 8
+        limit = max(1, min(limit, 50))
         if len(q) < 2 or not search_provider:
-            return jsonify({"results": []})
+            return jsonify({"results": [], "provider_available": search_provider is not None})
         try:
             return jsonify({"results": list(search_provider(q, limit))[:limit]})
         except Exception:
-            return jsonify({"results": []})
+            app.logger.exception("Portal search provider failed")
+            return jsonify({"results": [], "error": "search_unavailable"}), 503
 
     def _notifications() -> list:
         if notification_provider:
@@ -370,6 +392,7 @@ time[data-kux-time]{cursor:help;border-bottom:1px dotted var(--kux-muted);}
 
 _JS = r"""
 (function(){"use strict";
+if(window.__koreUxLoaded)return;window.__koreUxLoaded=true;
 var API="/api/portal";var rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function h(t,a,c){var e=document.createElement(t);if(a)Object.keys(a).forEach(function(k){if(k==="class")e.className=a[k];else if(k==="text")e.textContent=a[k];else if(k==="html")e.innerHTML=a[k];else if(k.slice(0,2)==="on"&&typeof a[k]==="function")e.addEventListener(k.slice(2).toLowerCase(),a[k]);else if(a[k]!=null)e.setAttribute(k,a[k]);});(c||[]).forEach(function(x){if(x==null)return;e.appendChild(typeof x==="string"?document.createTextNode(x):x);});return e;}
 function esc(s){var d=document.createElement("div");d.textContent=s==null?"":String(s);return d.innerHTML;}
@@ -388,10 +411,12 @@ function showOv(){if(overlay)overlay.classList.add("open");}function hideOv(){if
 var pal={},cmds=[];
 function buildCmds(){var nav=document.querySelector("nav")||document.querySelector("header");if(nav)Array.prototype.forEach.call(nav.querySelectorAll("a[href]"),function(a){var l=a.textContent.trim();if(l&&l.length<48)cmds.push({type:"Navigate",title:l,sub:a.getAttribute("href"),href:a.getAttribute("href"),icon:"→"});});cmds.push({type:"Action",title:"Toggle dark / light theme",icon:"◐",run:cycle},{type:"Action",title:"Open notifications",icon:"🔔",run:function(){openD("notifications");}},{type:"Action",title:"Open help",icon:"❓",run:function(){openD("help");}},{type:"Action",title:"Keyboard shortcuts",icon:"⌨",run:openCheat},{type:"Action",title:"Print this page",icon:"🖨",run:function(){window.print();}});}
 function openP(){if(!pal.root)return;openLayer={close:closeP};showOv();pal.root.classList.add("open");pal.input.value="";render(cmds.slice(0,8),"");pal.rel=trap(pal.root);setTimeout(function(){pal.input.focus();},10);}
-function closeP(){if(!pal.root)return;pal.root.classList.remove("open");openLayer=null;hideOv();if(pal.rel)pal.rel();restore();}
-function render(items,q){pal.results.innerHTML="";pal.ai=-1;if(!items.length){pal.results.appendChild(h("div",{class:"kux-empty",text:q?'No matches for "'+q+'"':"Type to search…"}));return;}var g={};items.forEach(function(x){(g[x.type]=g[x.type]||[]).push(x);});var flat=[];Object.keys(g).forEach(function(k){pal.results.appendChild(h("div",{class:"kux-grp",text:k}));g[k].forEach(function(x){var r=h("div",{class:"kux-res",role:"option",onclick:function(){run(x);}},[h("span",{class:"kux-ico",text:x.icon||"•"}),h("div",{},[h("div",{class:"kux-t",html:hl(x.title,q)}),x.sub?h("div",{class:"kux-s",html:hl(x.sub,q)}):null])]);r._i=x;flat.push(r);pal.results.appendChild(r);});});pal.flat=flat;}
+function closeP(){if(!pal.root)return;searchVersion++;if(searchController)searchController.abort();pal.root.classList.remove("open");openLayer=null;hideOv();if(pal.rel)pal.rel();restore();}
+function render(items,q){pal.results.innerHTML="";pal.ai=-1;pal.flat=[];if(!items.length){pal.results.appendChild(h("div",{class:"kux-empty",text:q?'No matches for "'+q+'"':"Type to search…"}));return;}var g={};items.forEach(function(x){(g[x.type]=g[x.type]||[]).push(x);});var flat=[];Object.keys(g).forEach(function(k){pal.results.appendChild(h("div",{class:"kux-grp",text:k}));g[k].forEach(function(x){var r=h("div",{class:"kux-res",role:"option",onclick:function(){run(x);}},[h("span",{class:"kux-ico",text:x.icon||"•"}),h("div",{},[h("div",{class:"kux-t",html:hl(x.title,q)}),x.sub?h("div",{class:"kux-s",html:hl(x.sub,q)}):null])]);r._i=x;flat.push(r);pal.results.appendChild(r);});});pal.flat=flat;}
 function run(x){closeP();if(typeof x.run==="function")x.run();else if(x.href){pstart();window.location.href=x.href;}}
-var search=deb(function(q){var loc=cmds.filter(function(c){return c.title.toLowerCase().indexOf(q.toLowerCase())>=0;});if(!q){render(cmds.slice(0,8),"");return;}api("/search?q="+encodeURIComponent(q)).then(function(d){var recs=(d.results||[]).map(function(r){return{type:r.group||"Records",title:r.title,sub:r.subtitle,href:r.href,icon:r.icon||"▪"};});render(loc.concat(recs),q);}).catch(function(){render(loc,q);});},160);
+var searchVersion=0,searchController=null;
+var searchRemote=deb(function(q,version,loc){if(version!==searchVersion||!q)return;var controller=new AbortController();searchController=controller;var timer=setTimeout(function(){controller.abort();},8000);api("/search?q="+encodeURIComponent(q),{signal:controller.signal}).then(function(d){if(version!==searchVersion)return;if(!Array.isArray(d.results))throw new Error("Invalid search response");var recs=d.results.filter(function(r){return r&&typeof r.title==="string"&&typeof r.href==="string"&&/^\/(?!\/)/.test(r.href);}).map(function(r){return{type:r.group||"Records",title:r.title,sub:r.subtitle,href:r.href,icon:r.icon||"▪"};});render(loc.concat(recs),q);}).catch(function(){if(version!==searchVersion)return;render(loc,q);pal.results.appendChild(h("div",{class:"kux-empty",role:"status",text:"Search unavailable. Page links remain available."}));}).finally(function(){clearTimeout(timer);});},160);
+function search(q){var version=++searchVersion;if(searchController)searchController.abort();var loc=q?cmds.filter(function(c){return c.title.toLowerCase().indexOf(q.toLowerCase())>=0;}):cmds.slice(0,8);render(loc,q);searchRemote(q,version,loc);}
 function palKey(e){if(!pal.flat)return;if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();var d=e.key==="ArrowDown"?1:-1;pal.ai=Math.max(0,Math.min(pal.flat.length-1,pal.ai+d));pal.flat.forEach(function(r,i){r.classList.toggle("active",i===pal.ai);if(i===pal.ai)r.scrollIntoView({block:"nearest"});});}else if(e.key==="Enter"){e.preventDefault();var r=pal.flat[pal.ai]||pal.flat[0];if(r&&r._i)run(r._i);}}
 var dr={};
 function openD(kind){if(!dr.el)return;openLayer={close:closeD};showOv();dr.el.classList.add("open");dr.rel=trap(dr.el);if(kind==="notifications")loadN();else loadH();setTimeout(function(){dr.close.focus();},10);}

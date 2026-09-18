@@ -298,49 +298,6 @@ namespace KoreNet.API.Controllers
         }
 
         // ─────────────────────────────────────────────────────────────────
-        // POST /api/v1/bank/transfer
-        // ─────────────────────────────────────────────────────────────────
-        [HttpPost("bank/transfer")]
-        public IActionResult InitiateBankTransfer([FromBody] JsonElement request)
-        {
-            _logger.LogInformation("[V1-BANK] Transfer request received");
-
-            var sourceAccount = request.TryGetProperty("sourceAccount", out var sa) ? sa.GetString() : null;
-            var beneficiaryAccount = request.TryGetProperty("beneficiaryAccount", out var ba) ? ba.GetString() : null;
-            var amount = request.TryGetProperty("amount", out var am) ? am.GetDecimal() : 0m;
-            var currency = request.TryGetProperty("currency", out var cur) ? cur.GetString() : "ZAR";
-            var bankSwift = request.TryGetProperty("swiftCode", out var sc) ? sc.GetString() : null;
-            var settlementRail = request.TryGetProperty("settlementRail", out var sr) ? sr.GetString() : "PASA";
-
-            // Canonical internal UETR: 36 chars, no hyphens ([A-Za-z0-9]). A single
-            // Guid formatted "N" is only 32 chars, so slicing [..36] threw at runtime;
-            // concatenate two to have >=36 chars of entropy before slicing.
-            var uetr = (Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"))[..36];
-            var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            return Ok(new
-            {
-                success = true,
-                transactionId = Guid.NewGuid().ToString(),
-                koreId = $"KORE-TXN-{DateTime.UtcNow:yyyyMMddHHmmssfff}",
-                uetr,
-                trn,
-                sourceAccount,
-                beneficiaryAccount,
-                amount,
-                currency,
-                bankSwift,
-                settlementRail,
-                status = "POSTED",
-                glPosted = true,
-                apoState = "SPENDABLE",
-                settledAt = DateTime.UtcNow.ToString("O"),
-                service = "V1BankTransfer",
-                timestamp = DateTime.UtcNow
-            });
-        }
-
-        // ─────────────────────────────────────────────────────────────────
         // POST /api/v1/bank/balance
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("bank/balance")]

@@ -29,6 +29,34 @@ def documents(result: subprocess.CompletedProcess[str]) -> list[dict]:
     ]
 
 
+def test_virtual_card_manager_uses_graph_specific_secret_keys() -> None:
+    for overrides in ((), ("--set", "env[0].name=MicrosoftGraph__ClientId", "--set-string", "env[0].value=invalid-override")):
+        items = documents(render("korevirtualcardmanager", "--set", "global.namespace=korenet", *overrides))
+        deployment = next(item for item in items if item.get("kind") == "Deployment")
+        environment = deployment["spec"]["template"]["spec"]["containers"][0]["env"]
+        for name in ("MicrosoftGraph__TenantId", "MicrosoftGraph__ClientId", "MicrosoftGraph__ClientSecret"):
+            matching = [entry for entry in environment if entry["name"] == name]
+            assert matching == [{"name": name, "valueFrom": {
+                "secretKeyRef": {"name": "korenet-secrets", "key": name}
+            }}]
+
+
+def test_orchestrators_use_graph_specific_secret_keys() -> None:
+    for chart in ("accounts-orchestrator", "kore-orch"):
+        items = documents(render(chart, "--set", "global.namespace=korenet"))
+        deployment = next(item for item in items if item.get("kind") == "Deployment")
+        environment = deployment["spec"]["template"]["spec"]["containers"][0]["env"]
+        for name in (
+            "MicrosoftGraph__TenantId",
+            "MicrosoftGraph__ClientId",
+            "MicrosoftGraph__ClientSecret",
+        ):
+            matching = [entry for entry in environment if entry["name"] == name]
+            assert matching == [{"name": name, "valueFrom": {
+                "secretKeyRef": {"name": "korenet-secrets", "key": name}
+            }}], (chart, name)
+
+
 def test_truelayer_external_secret_mode_binds_runtime_configuration() -> None:
     items = documents(
         render(

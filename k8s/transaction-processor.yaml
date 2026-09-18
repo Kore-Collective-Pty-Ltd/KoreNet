@@ -11,7 +11,7 @@ data:
   TRANSACTION_PROCESSOR_MAX_ATTEMPTS: "3"
   
   # Database configuration
-  TRANSACTION_DB_PROVIDER: "SqlServer"
+  TRANSACTION_DB_PROVIDER: "PostgreSQL"
   TRANSACTION_DB_TIMEOUT: "30"
   
   # RabbitMQ topics for transaction events

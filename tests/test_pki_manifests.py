@@ -91,3 +91,61 @@ def test_no_key_material_is_committed(path):
     body = path.read_text(encoding="utf-8")
     assert "PRIVATE KEY" not in body
     assert "BEGIN CERTIFICATE" not in body
+
+
+class UniqueKeyLoader(yaml.SafeLoader):
+    def construct_mapping(self, node, deep=False):
+        seen = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=deep)
+            if key in seen:
+                raise yaml.constructor.ConstructorError(
+                    "while constructing a mapping",
+                    node.start_mark,
+                    f"duplicate key: {key}",
+                    key_node.start_mark,
+                )
+            seen.add(key)
+        return super().construct_mapping(node, deep=deep)
+
+
+def test_mcp_ingresses_have_unique_keys_and_executor_mtls():
+    manifest = REPO_ROOT / "deploy" / "k8s" / "mcp-ingresses.yaml"
+    documents = list(
+        yaml.load_all(manifest.read_text(encoding="utf-8"), Loader=UniqueKeyLoader)
+    )
+    assert documents
+    executors = [
+        document
+        for document in documents
+        if document["metadata"]["name"] == "mcp-runbook-executor"
+    ]
+    assert len(executors) == 1
+    annotations = executors[0]["metadata"]["annotations"]
+    expected = {
+        "auth-tls-secret": "korenet-copilot/korenet-client-mtls",
+        "auth-tls-verify-client": "on",
+        "auth-tls-verify-depth": "2",
+        "auth-tls-pass-certificate-to-upstream": "true",
+    }
+    for suffix, value in expected.items():
+        assert annotations[f"nginx.ingress.kubernetes.io/{suffix}"] == value
+
+
+@pytest.mark.parametrize("repeated_value", ["on", "off"])
+def test_mcp_duplicate_key_loader_rejects_later_document(repeated_value):
+    body = (
+        'kind: Ingress\n---\nmetadata:\n  annotations:\n'
+        '    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"\n'
+        '    nginx.ingress.kubernetes.io/auth-tls-verify-client: '
+        f'"{repeated_value}"\n'
+    )
+    with pytest.raises(yaml.constructor.ConstructorError, match="duplicate key"):
+        list(yaml.load_all(body, Loader=UniqueKeyLoader))
+
+
+def test_mcp_duplicate_key_loader_allows_key_reuse_across_documents():
+    assert list(yaml.load_all("name: first\n---\nname: second\n", Loader=UniqueKeyLoader)) == [
+        {"name": "first"},
+        {"name": "second"},
+    ]

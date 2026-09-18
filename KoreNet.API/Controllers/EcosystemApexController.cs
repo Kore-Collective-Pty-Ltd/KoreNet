@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// Apex sovereign ecosystem orchestration ù M365 passport auth context, omniversal
+/// Apex sovereign ecosystem orchestration \x9d M365 passport auth context, omniversal
 /// registry, live health probes, and cross-integration across the full Kore stack.
 /// </summary>
 [ApiController]

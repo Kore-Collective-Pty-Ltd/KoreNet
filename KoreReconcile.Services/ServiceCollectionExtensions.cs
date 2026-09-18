@@ -1,5 +1,8 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 using KoreReconcile.Core.Models;
 using KoreReconcile.Core.StateMachine;
@@ -95,22 +98,68 @@ namespace KoreReconcile.Services
         {
             var connectorsSection = configuration.GetSection("KoreReconcile:Connectors");
 
-            // PRODUCTION: Configure real bank connectors only
             var bankConfigs = connectorsSection.GetSection("Banks").GetChildren();
+            var enabledConfigs = new List<BankConnectorConfiguration>();
+            var bankCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var bankConfig in bankConfigs)
             {
                 var connectorConfig = new BankConnectorConfiguration();
                 bankConfig.Bind(connectorConfig);
 
-                if (connectorConfig.Enabled)
+                if (!connectorConfig.Enabled)
+                    continue;
+
+                var failures = new List<string>();
+                if (!string.Equals(connectorConfig.AuthType, "None", StringComparison.Ordinal) ||
+                    connectorConfig.ApiKeyHeader is not null || connectorConfig.ApiKeySecretName is not null ||
+                    connectorConfig.BearerTokenSecretName is not null || connectorConfig.ClientIdSecretName is not null ||
+                    connectorConfig.ClientSecretSecretName is not null || connectorConfig.CertificateSecretName is not null)
+                    failures.Add("This connector registration requires explicit AuthType=None; configured provider authentication requires an implemented authentication adapter.");
+                if (string.IsNullOrWhiteSpace(connectorConfig.ConnectorName) || connectorConfig.ConnectorName.Any(char.IsControl))
+                    failures.Add("ConnectorName is required and must not contain control characters.");
+                if (string.IsNullOrWhiteSpace(connectorConfig.BankCode) || connectorConfig.BankCode.Any(char.IsWhiteSpace) || connectorConfig.BankCode.Any(char.IsControl))
+                    failures.Add("BankCode is required and must not contain whitespace or control characters.");
+                if (!Uri.TryCreate(connectorConfig.BaseUrl, UriKind.Absolute, out var baseUri) ||
+                    baseUri.Scheme != Uri.UriSchemeHttps || string.IsNullOrEmpty(baseUri.Host) ||
+                    connectorConfig.BaseUrl.Contains('\\') || connectorConfig.BaseUrl.Any(char.IsControl) ||
+                    connectorConfig.BaseUrl != connectorConfig.BaseUrl.Trim() ||
+                    !string.IsNullOrEmpty(baseUri.UserInfo) || !string.IsNullOrEmpty(baseUri.Fragment) ||
+                    !string.IsNullOrEmpty(baseUri.Query))
                 {
-                    services.AddHttpClient($"BankConnector_{connectorConfig.BankCode}", client =>
-                    {
-                        client.BaseAddress = new Uri(connectorConfig.BaseUrl);
-                        client.Timeout = TimeSpan.FromSeconds(connectorConfig.TimeoutSeconds);
-                    });
+                    failures.Add("BaseUrl must be an absolute HTTPS URL without credentials, query, fragment, or invalid characters.");
                 }
+                if (!bankCodes.Add(connectorConfig.BankCode) || services.Any(descriptor =>
+                    descriptor.ServiceType == typeof(GenericHttpBankConnector) && descriptor.IsKeyedService &&
+                    descriptor.ServiceKey is string existingCode &&
+                    string.Equals(existingCode, connectorConfig.BankCode, StringComparison.OrdinalIgnoreCase)))
+                    failures.Add("Enabled BankCode must be unique.");
+                if (failures.Count > 0)
+                    throw new OptionsValidationException(bankConfig.Path, typeof(BankConnectorConfiguration), failures);
+
+                enabledConfigs.Add(connectorConfig);
             }
+
+            foreach (var connectorConfig in enabledConfigs)
+            {
+                var clientName = $"BankConnector_{connectorConfig.BankCode}";
+                services.AddHttpClient(clientName, client =>
+                {
+                    client.BaseAddress = new Uri(connectorConfig.BaseUrl);
+                    client.Timeout = TimeSpan.FromSeconds(Math.Clamp(connectorConfig.TimeoutSeconds, 1, 300));
+                }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
+                services.AddKeyedScoped<GenericHttpBankConnector>(connectorConfig.BankCode, (provider, _) =>
+                    new GenericHttpBankConnector(
+                        provider.GetRequiredService<IHttpClientFactory>().CreateClient(clientName),
+                        Options.Create(connectorConfig),
+                        provider.GetRequiredService<ILogger<GenericHttpBankConnector>>()));
+            }
+
+            var registeredCodes = services.Where(descriptor =>
+                    descriptor.ServiceType == typeof(GenericHttpBankConnector) && descriptor.IsKeyedService && descriptor.ServiceKey is string)
+                .Select(descriptor => (string)descriptor.ServiceKey!).ToArray();
+            services.Replace(ServiceDescriptor.Scoped<BankConnectorRegistry>(provider =>
+                new BankConnectorRegistry(registeredCodes.Select(bankCode =>
+                    provider.GetRequiredKeyedService<GenericHttpBankConnector>(bankCode)))));
 
             return services;
         }

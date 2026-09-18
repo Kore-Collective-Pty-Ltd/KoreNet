@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="612pt" height="518.4pt" viewBox="0 0 612 518.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-09-08T21:54:46.589711</dc:date>
+    <dc:description>Conceptual illustration / Book IV, chapters 10-12. Source: 04_Bible/AFRA_BIBLE.md. Programme principles, not achieved outcomes or empirical data. Geometry and arrows encode relationships only; no quantities, forecasts or territorial claims.</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>AFRA Global / KoreNation</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 518.4 
+L 612 518.4 
+L 612 0 
+L 0 0 
+z
+" style="fill: #fffdf8"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 110.935627 241.5096 
+Q 158.201669 241.5096 203.79066 241.5096 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #66716b; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 197.39066 238.3096 
+L 203.79066 241.5096 
+L 197.39066 244.7096 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #66716b; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 257.326027 241.5096 
+Q 304.592069 241.5096 350.18106 241.5096 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #66716b; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 343.78106 238.3096 
+L 350.18106 241.5096 
+L 343.78106 244.7096 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #66716b; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 403.716427 241.5096 
+Q 450.982469 241.5096 496.57146 241.5096 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #66716b; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 490.17146 238.3096 
+L 496.57146 241.5096 
+L 490.17146 244.7096 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #66716b; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 86.4144 336.1176 
+L 86.4144 156.3624 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #163f34; stroke-width: 12; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 232.8048 336.1176 
+L 232.8048 156.3624 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #163f34; stroke-width: 12; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 379.1952 336.1176 
+L 379.1952 156.3624 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #163f34; stroke-width: 12; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 525.5856 336.1176 
+L 525.5856 156.3624 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #b85c38; stroke-width: 12; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: middle; fill: #163f34" x="86.4144" y="131.648438" transform="rotate(-0 86.4144 131.648438)">PLAN</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: middle; fill: #163f34" x="232.8048" y="131.617266" transform="rotate(-0 232.8048 131.617266)">APPROVE</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: middle; fill: #163f34" x="379.1952" y="131.614805" transform="rotate(-0 379.1952 131.614805)">EXECUTE</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: middle; fill: #163f34" x="525.5856" y="131.57625" transform="rotate(-0 525.5856 131.57625)">REVIEW</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 13px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #16201c" transform="translate(190.635156 367.976547)">Separate appointment. Separate budget.</text>
+    <text style="font-size: 13px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #16201c" transform="translate(173.746328 386.955912)">Unfiltered reporting. Published disagreement.</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 16px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: middle; fill: #b85c38" x="306" y="80.2581" transform="rotate(-0 306 80.2581)">Separate duties, not a closed loop</text>
+   </g>
+  </g>
+  <g id="text_7">
+   <text style="font-weight: 700; font-size: 16px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #0c2c25" x="24.48" y="22.469562" transform="rotate(-0 24.48 22.469562)">Nobody marks their own work</text>
+  </g>
+  <g id="text_8">
+   <text style="font-size: 8px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #66716b" transform="translate(24.48 476.757859)">Conceptual illustration / Book IV, chapters 10-12. Source: 04_Bible/AFRA_BIBLE.md. Programme principles, not</text>
+   <text style="font-size: 8px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #66716b" transform="translate(24.48 487.658953)">achieved outcomes or empirical data. Geometry and arrows encode relationships only; no quantities, forecasts or</text>
+   <text style="font-size: 8px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #66716b" transform="translate(24.48 499.365047)">territorial claims.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p04d516a7d6">
+   <rect x="24.48" y="57.024" width="563.04" height="378.432"/>
+  </clipPath>
+ </defs>
+</svg>

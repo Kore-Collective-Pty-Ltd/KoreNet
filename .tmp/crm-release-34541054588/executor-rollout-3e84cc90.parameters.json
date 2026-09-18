@@ -1,0 +1,19 @@
+{
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-runbook-executor",
+  "container": "mcp-runbook-executor",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:3e84cc90c8f3f49cabd099a7f871fda11835ba032ab571ccca1974df12648898",
+  "dryRun": false,
+  "executionIntentObject": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "requestedAction": "ROLL_OUT_RUNBOOK_EXECUTOR_IMAGE",
+    "target": "deployment/korenet-copilot/mcp-runbook-executor",
+    "sourceSha": "558d676b7342efa757de7478c0c67d7796fca186",
+    "buildRunId": "34704343816",
+    "observedPreviousImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:b056fd5b568f9f7c7c0ef192d6f2cdbf99cbe73af8228f19eca2903aa24165b8",
+    "movesMoney": false,
+    "financialExecution": false,
+    "preserveSignInPolicy": true,
+    "reason": "Deploy the built CRM public-health convergence retry fix using the existing detached self-rollout Job. Change only the executor image and self-rollout correlation annotation. No RBAC, secrets, environment, CRM deployment, GlobalPipelines deployment or NCD repair. Recheck the observed previous image before execution; the handler captures the live rollback image at dispatch."
+  }
+}

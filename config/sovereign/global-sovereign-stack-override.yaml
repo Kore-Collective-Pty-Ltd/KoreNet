@@ -1,4 +1,4 @@
-# Global Sovereign Stack Override ù fail-closed by default
+# Global Sovereign Stack Override \x9d fail-closed by default
 # Enables mTLS superadmin / universal LICK authority to satisfy integration gates
 # across all banks, corridors, vaults, and onboarding workflows when explicitly armed.
 version: "1.0.0"

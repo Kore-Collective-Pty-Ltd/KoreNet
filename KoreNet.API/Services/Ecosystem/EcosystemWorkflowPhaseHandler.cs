@@ -4,7 +4,7 @@ using KoreNet.API.Services.Vault;
 namespace KoreNet.API.Services.Ecosystem;
 
 /// <summary>
-/// Omega777 Eternal Godmode phase executor — sovereign stack, LIFE ladder, vault, treasury gates.
+/// Omega777 Eternal Godmode phase executor \x97 sovereign stack, LIFE ladder, vault, treasury gates.
 /// </summary>
 public sealed class EcosystemWorkflowPhaseHandler : IEcosystemWorkflowPhaseHandler
 {

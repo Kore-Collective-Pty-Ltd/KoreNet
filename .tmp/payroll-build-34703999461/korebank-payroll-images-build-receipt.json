@@ -1,0 +1,22 @@
+{
+  "eventType": "korebank.payroll.images.built",
+  "runbookId": "RB-KOREBANK-PAYROLL-IMAGES-BUILD-001",
+  "correlationId": "a336d4de-5fe2-4d38-b1e0-310b75ab203e",
+  "causationId": "a336d4de-5fe2-4d38-b1e0-310b75ab203e",
+  "timestampUtc": "2026-09-12T16:42:03.005825+00:00",
+  "sourceSha": "558d676b7342efa757de7478c0c67d7796fca186",
+  "invocationMode": "GOVERNED_AUTOMATION",
+  "dispatchActor": "korenet-mcp-github[bot]",
+  "dispatchActorType": "Bot",
+  "movesMoney": false,
+  "deploymentPerformed": false,
+  "images": {
+    "kcm1": "korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:4bc6ab386673b6d772963d3228948676e0fec5ecbb79a5429bf0322d543fc9dc",
+    "korebank": "korenetsacr.azurecr.io/banking-portal@sha256:aba444f98e1ca4a16d13657dd3347ed8ea3f286706836a4175a93f3d6a3ab65f",
+    "compliance": "korenetsacr.azurecr.io/compliance-dashboard@sha256:dd537801c796a71ca15184c8560b9661fd800fb1f12ac44fa18c51496c0fda26",
+    "treasury": "korenetsacr.azurecr.io/treasury-dashboard@sha256:54190e302c0cf86d79d590bc5194d4b6878cd291c214d0756e9850fcf6306d21",
+    "kma": "korenetsacr.azurecr.io/kma@sha256:c88931b475d44da7ca61591fab9d19e3cc283cf6f41a863fb2a6fd1c6d9d63b1",
+    "settlements": "korenetsacr.azurecr.io/settlements-dashboard@sha256:5cf4c372aba44812cf5b57b618e33f972da0a2b5dd06a7676c2296f58fbfc618",
+    "uma": "korenetsacr.azurecr.io/uma@sha256:94dc1b59a453d03bfde6e8ae325f10f8030d5bc49c01eb5d02fb42bdf6eb7442"
+  }
+}
