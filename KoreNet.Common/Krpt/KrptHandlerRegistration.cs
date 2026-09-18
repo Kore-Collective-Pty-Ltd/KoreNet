@@ -211,6 +211,14 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptKoreUpRegisterHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptKoreUpRestoreHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptKoreUpSuspendHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptLauraEscalationHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptLauraNotificationHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptLauraWorkflowApprovalHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptLauraWorkflowCompleteHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptLauraWorkflowFailedHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptLauraWorkflowStartHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptLauraWorkflowStepHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptLauraWorkflowWaitHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptLedgerHydrationCommitHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptLedgerHydrationCompleteHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptLedgerHydrationFailedHandler>();
