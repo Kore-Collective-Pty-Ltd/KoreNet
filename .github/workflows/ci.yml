@@ -114,6 +114,9 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+    env:
+      KORENET_PG_CONNECTION_STRING: ""
+      SERVICE_BUS_NAMESPACE_FQDN: ""
     defaults:
       run:
         working-directory: services/korebank-ledger
