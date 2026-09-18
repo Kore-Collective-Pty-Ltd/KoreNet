@@ -119,6 +119,7 @@ import { FNB_R1_EFT_RUNBOOK_ID } from './fnbR1EftRunbook';
 import { executePersistedFnbR1 } from './fnbR1PersistedExecution';
 import { executePersistedThoriumEft, FNB_THORIUM_EFT_RUNBOOK_ID } from './fnbThoriumEftRunbook';
 import { dispatchFnbR1ProvisionRunbook, FNB_R1_PROVISION_RUNBOOK_ID } from './fnbR1ProvisionRunbook';
+import { dispatchThoriumActivation, FNB_THORIUM_ACTIVATION_RUNBOOK_ID } from './fnbThoriumActivation';
 import { createExecutorPersistence, type ExecutorPersistence } from './executorPersistence';
 import {
   executeFnbKoreCollectiveR25m,
@@ -189,7 +190,7 @@ import { API_REDIS_ALIAS_RUNBOOK_ID, dispatchApiRedisAliases, apiRedisKube, read
 import { CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID, dispatchClusterWorkloadRepairRunbook } from './clusterWorkloadRepairRunbook';
 import { QUEST_KOREBRIDGE_REPAIR_RUNBOOK_ID, dispatchQuestKorebridgeRepairRunbook } from './questKorebridgeRepairRunbook';
 import { EXECUTOR_PNR_DNS_REPAIR_ID } from './executorPnrDnsRepairPlan';
-import { dispatchExecutorPnrDnsRepair, executorDnsKube, executorDnsPreflight, verifyExecutorDnsHandoff } from './executorPnrDnsRepairRunbook';
+import { dispatchExecutorPnrDnsRepair, executorDnsKube, executorDnsPreflight, verifyExecutorConfigurationHandoff, verifyExecutorDnsHandoff } from './executorPnrDnsRepairRunbook';
 import { EVIDENCE_STORAGE_MIGRATION_RUNBOOK_ID, dispatchEvidenceStorageMigrationRunbook } from './evidenceStorageMigrationRunbook';
 import { KOREID_FOUNDATION_MIGRATE_RUNBOOK_ID, dispatchKoreIdFoundationMigration } from './koreIdFoundationMigrationRunbook';
 import { CARDPORTAL_ORPHAN_HPA_RUNBOOK_ID, dispatchCardportalOrphanHpaRunbook } from './cardportalOrphanHpaRunbook';
@@ -2647,6 +2648,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Dry-run by default. Fixed-target configuration activation with reviewed protected binding, QA projection and snapshot checks. Explicit bootstrap is create-only and requires separately granted permissions; never grants itself access. Separate Job verifies rollout and preserves unrelated state. No bank submission.',
+  },
+  {
+    runbookId: FNB_THORIUM_ACTIVATION_RUNBOOK_ID,
+    title: 'Fixed Thorium Executor Configuration Activation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_THORIUM_ACTIVATION', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'fixed-scope-thorium-activation-job',
+    requiredParams: ['image', 'expectedDeploymentUid', 'expectedResourceVersion', 'expectedClusterUid',
+      'emptyEvidenceBundle', 'exportCorrelationId', 'bundleSha256', 'recoveryCopyVerified', 'executionQuiesced', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Dry-run by default. Changes only Thorium enablement flags on the fixed executor, preserving its approved running image and canonical QA credential references. Requires signed verified-empty evidence matching current pods and recovery/quiescence attestations. Detached worker repeats approval expiry/signature, PNR and snapshot checks. No financial submission, RBAC, credentials, image or storage mutation; guarded flags-only rollback refuses concurrent drift. Each payment still requires its own approval.',
   },
   {
     runbookId: FNB_FOURONE7_R10M_RUNBOOK_ID,
@@ -11236,6 +11259,22 @@ function createMcpServer(): McpServer {
         });
         throw new Error('Thorium result unverified; inspect protected evidence before retrying');
       }
+    } else if (runbookId === FNB_THORIUM_ACTIVATION_RUNBOOK_ID) {
+      const dispatched = await dispatchThoriumActivation(corrId, confirmationPhrase, parameters, approvalEnvelope, {
+        kube: executorDnsKube, preflight: executorDnsPreflight,
+        authorize: () => verifyExecutorConfigurationHandoff(FNB_THORIUM_ACTIVATION_RUNBOOK_ID,
+          approvalEnvelope, parameters, corrId, getTrustedAuthorities()),
+        audit: async (eventType, status) => {
+          log(corrId, 'HIGH', eventType, { status, runbookId, paymentSubmitted: false });
+          await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+            event: eventType, eventType, status, runbookId, causationId: corrId,
+            timestampUtc: new Date().toISOString(), paymentSubmitted: false,
+          });
+        },
+      });
+      result = { status: dispatched.status, message: 'Thorium configuration activation; no payment submitted',
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(),
+        script: { status: dispatched.status, exitCode: 0, stdoutTail: JSON.stringify(dispatched), stderrTail: '' } };
     } else if (runbookId === FNB_R1_PROVISION_RUNBOOK_ID) {
       const dispatched = await dispatchFnbR1ProvisionRunbook(corrId, confirmationPhrase, runbookId, parameters);
       result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
