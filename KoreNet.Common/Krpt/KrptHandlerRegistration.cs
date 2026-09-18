@@ -280,6 +280,12 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptLiquidityPoolSeedHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptLiquidityPoolValidateHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptLiquidityPoolWithdrawHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptMedicalAuthorizationHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptMedicalClaimHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptMedicalCoverageHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptMedicalIdentityHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptMedicalPaymentHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptMedicalReconciliationHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptMonetaryLegacyBurnRecordHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptMonetaryLegacyConvertHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptMonetaryLegacyExtinguishHandler>();
