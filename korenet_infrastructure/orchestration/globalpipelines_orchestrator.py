@@ -122,6 +122,12 @@ MASTER_TREASURY_REGISTRY_PATH = (
     / "treasury-accounts-global.yaml"
 )
 
+# Bank ledger-sync liveness. Routing is by eventType + bankId on one shared
+# topic rather than a topic per bank, so a new rail adds a subscription here
+# rather than new infrastructure.
+LEDGER_SYNC_TOPIC = "ledger-events"
+LEDGER_SYNC_SUBSCRIPTIONS: tuple[str, ...] = ("fnb-ledger-sync",)
+
 _REQUIRED_PIPELINE_PROJECT_OWNERSHIP: dict[str, list[str]] = {
     "Payroll": ["KCM1", "KCM2", "NCD"],
     "Cards": ["CRM"],
@@ -965,6 +971,94 @@ class GlobalPipelinesOrchestrator:
         return result
 
     # ------------------------------------------------------------------ #
+    #  Bank ledger sync — READ-ONLY liveness of the observation pipeline   #
+    # ------------------------------------------------------------------ #
+    async def _cycle_bank_ledger_sync(self) -> CycleResult:
+        """Report whether the bank ledger-sync pipeline is actually carrying data.
+
+        A consumer pod that is Running proves nothing: fnb-ledger-sync sat at
+        Ready 1/1 with zero messages for days while its sibling subscriptions on
+        the same topic held a backlog, because no producer was ever configured.
+        This reads the broker's own counters so an unfed pipeline reports as
+        STALLED instead of staying invisible. It consumes nothing and settles
+        nothing — peek-free runtime properties only.
+        """
+        result = CycleResult("bank_ledger_sync", _correlation_id(), _now_iso())
+        if not self._core._sb_fqdn:
+            result.status = "SKIPPED"
+            result.errors.append(
+                "Service Bus namespace not configured; ledger-sync liveness unknown"
+            )
+            result.seal(self._lick_key)
+            return result
+
+        try:
+            from azure.identity.aio import DefaultAzureCredential
+            from azure.servicebus.aio.management import ServiceBusAdministrationClient
+        except ImportError as exc:
+            result.status = "ERROR"
+            result.errors.append(f"Service Bus management SDK unavailable: {exc}")
+            logger.error("[bank_ledger_sync] %s", exc)
+            result.seal(self._lick_key)
+            return result
+
+        observed: list[tuple[str, int, int]] = []
+        try:
+            cred = DefaultAzureCredential()
+            async with ServiceBusAdministrationClient(
+                self._core._sb_fqdn, cred
+            ) as admin:
+                for subscription in LEDGER_SYNC_SUBSCRIPTIONS:
+                    props = await admin.get_subscription_runtime_properties(
+                        LEDGER_SYNC_TOPIC, subscription
+                    )
+                    observed.append(
+                        (
+                            subscription,
+                            props.active_message_count,
+                            props.dead_letter_message_count,
+                        )
+                    )
+            await cred.close()
+        except Exception as exc:  # noqa: BLE001 - broker/auth faults must surface, not abort the cycle
+            result.status = "ERROR"
+            result.errors.append(f"ledger-sync subscription state unreadable: {exc}")
+            logger.error("[bank_ledger_sync] %s", exc)
+            result.seal(self._lick_key)
+            return result
+
+        result.items_processed = len(observed)
+        dead_lettered = [s for s, _, dead in observed if dead > 0]
+        unfed = [s for s, active, dead in observed if active == 0 and dead == 0]
+
+        for subscription, active, dead in observed:
+            result.errors.append(
+                f"{subscription}: active={active} deadLettered={dead}"
+            )
+
+        if dead_lettered:
+            result.status = "WARN"
+            result.errors.append(
+                "dead-lettered ledger events await operator triage: "
+                + ", ".join(dead_lettered)
+            )
+        elif unfed:
+            # Not an ERROR: the consumer is healthy and correctly idle. The
+            # defect is upstream, and naming it is the point of this cycle.
+            result.status = "STALLED"
+            result.errors.append(
+                "no bank observations have reached "
+                + ", ".join(unfed)
+                + "; the producing agent node is not publishing "
+                + "LedgerTransactionCanonicalized"
+            )
+        else:
+            result.status = "OK"
+
+        result.seal(self._lick_key)
+        return result
+
+    # ------------------------------------------------------------------ #
     #  Run one batch of the additional domains (testable, no perpetual loop)
     # ------------------------------------------------------------------ #
     async def run_extended_cycle_once(self) -> list[CycleResult]:
@@ -979,6 +1073,7 @@ class GlobalPipelinesOrchestrator:
             self._cycle_african_deploy(),
             self._cycle_control_plane(),
             self._cycle_treasury_vault_payroll(),
+            self._cycle_bank_ledger_sync(),
         ]
         results: list[CycleResult] = await asyncio.gather(
             *tasks, return_exceptions=False
