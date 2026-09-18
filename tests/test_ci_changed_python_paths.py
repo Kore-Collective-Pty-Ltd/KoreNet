@@ -115,3 +115,26 @@ def test_sql_runner_dependencies_are_required_before_collection():
     command = "pip install -r infra/sql/requirements.txt"
     assert command in step["run"].splitlines()
     assert step["run"].index(command) < step["run"].index("pytest --collect-only")
+
+
+def test_ledger_ci_runs_both_suites_without_suppressing_failures():
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    job = workflow["jobs"]["korebank-ledger-tests"]
+    assert job["runs-on"] == ["self-hosted", "linux"]
+    assert job["permissions"] == {"contents": "read"}
+    assert job["defaults"]["run"]["working-directory"] == "services/korebank-ledger"
+    assert not job.get("continue-on-error")
+    assert "if" not in job
+    commands = [step["run"] for step in job["steps"] if "run" in step]
+    assert "-m venv" in commands[0]
+    assert (
+        "-m pip install -r requirements.txt pytest==8.3.4 httpx==0.28.1" in commands[0]
+    )
+    assert (
+        "-m pytest -c /dev/null --noconftest test_korebank.py test_api.py -q"
+        in commands[1]
+    )
+    for step in job["steps"]:
+        assert not step.get("continue-on-error")
+        assert "if" not in step
+        assert "|| true" not in step.get("run", "")
