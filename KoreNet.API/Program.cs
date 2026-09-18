@@ -820,6 +820,26 @@ builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptTelemetryAuditSink>(servi
     new KoreNet.API.Messaging.KrptTelemetryAuditSink(
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
 KoreNet.Common.Krpt.KrptTelemetryRegistration.AddKrptTelemetryTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptNotifyAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptNotifyAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptNotifyRegistration.AddKrptNotifyTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptRiskAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptRiskAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptRiskRegistration.AddKrptRiskTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptUvAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptUvAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptUvRegistration.AddKrptUvTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptPartnerAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptPartnerAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptPartnerRegistration.AddKrptPartnerTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptWorkflowAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptWorkflowAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptWorkflowRegistration.AddKrptWorkflowTriggers(builder.Services);
 builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptFeatureAuditSink>(services =>
     new KoreNet.API.Messaging.KrptFeatureAuditSink(
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
