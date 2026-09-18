@@ -278,6 +278,29 @@
                   "limitation": "Unit tests use synthetic snapshots and do not establish actual directory ownership, ACL safety, account approval or native keyring support"
                 },
                 "historicalUnboundRunner": "Bryan-3",
+                "localExecutionAdapterVerification": {
+                  "module": "Tools/runbook-executor/src/fx3RunnerExecutionAdapter.ts",
+                  "moduleSha256": "a49f5b40dc7c64f5cb63279a26fde354e27558093b1be18a43496b45fa49f4ba",
+                  "tests": "Tools/runbook-executor/src/fx3RunnerExecutionAdapter.test.ts",
+                  "testsSha256": "4910ffe7e663ef0aa4c2d28f2b5e3e4a2cddc49cc29cc028358425c09812154a",
+                  "combinedFx3SuiteTestsPassed": 104,
+                  "executorTypecheck": "PASS",
+                  "validationMode": "Synthetic host ports and test-only signing keys; no production authentication or host commands",
+                  "verifiedBehavior": [
+                    "Exact confirmation, bound RS256 approval, durable nonce readiness and replay rejection before lease acquisition",
+                    "PNR, lease, maintenance-window, approval-expiry and exact-state checks before each mutation",
+                    "Durable rollback snapshot before stopping the named service",
+                    "Nonrecursive ownership changes and observed-result verification",
+                    "Ambiguous writes halt for reconciliation without retry, automatic rollback or scheduling resumption",
+                    "Acceptance requires matching UID/GID, native keyring result, unchanged labels and unaffected neighboring services",
+                    "Success leaves the runner drained and does not claim security clearance"
+                  ],
+                  "concreteProductionHostTransportImplemented": false,
+                  "dispatcherRegistered": false,
+                  "executionApprovalCaptured": false,
+                  "hostChangesPerformed": false,
+                  "limitations": "Tests validate orchestration only. Injected host ports are not a deployed transport; actual account/path/lease/audit/rollback persistence and native keyring behavior remain unverified."
+                },
                 "targetRunnerName": "FX-3",
                 "observedServiceUnit": "actions.runner.Kore-Collective-Pty-Ltd.FX-3.service",
                 "observedServiceWorkingDirectory": "/home/Corne/actions-runner-3",

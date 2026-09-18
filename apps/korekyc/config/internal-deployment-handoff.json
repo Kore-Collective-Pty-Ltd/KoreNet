@@ -11,7 +11,8 @@
   "identityChangesAuthorized": false,
   "realCustomerDataAllowed": false,
   "destination": {
-    "origin": "https://kyc.korenet.cloud",
+    "origin": "https://onboarding.korenet.cloud",
+    "originApproved": false,
     "disposition": "PROPOSED_NOT_PROVISIONED",
     "dnsVerified": false,
     "tlsVerified": false,
@@ -20,11 +21,11 @@
   },
   "proposedSettings": {
     "korevaults": {
-      "KOREVAULTS_KYC_ORIGIN": "https://kyc.korenet.cloud"
+      "KOREVAULTS_KYC_ORIGIN": "https://onboarding.korenet.cloud"
     },
     "korekyc": {
-      "KYC_WEB_REDIRECT_URI": "https://kyc.korenet.cloud/auth/callback",
-      "KYC_ALLOWED_ORIGINS": "https://kyc.korenet.cloud,https://localhost"
+      "KYC_WEB_REDIRECT_URI": "https://onboarding.korenet.cloud/auth/callback",
+      "KYC_ALLOWED_ORIGINS": "https://onboarding.korenet.cloud,https://localhost"
     }
   },
   "unresolvedInputs": {
@@ -53,7 +54,8 @@
     "KYC_FANOUT_TOPICS": null
   },
   "acceptanceRequirements": [
-    "BLOCKED HOST: read-only akskoreneet inspection on 2026-09-18 found kyc.korenet.cloud/ assigned to default/omega30-kyc-intelligence. Do not apply the proposed origin, callback or launcher settings; obtain an approved unused origin or reviewed coexistence/migration plan. Evidence: services/vault-dashboard/KYC.md.",
+    "UNAPPROVED PROPOSAL: onboarding.korenet.cloud is recommended for planning only. Obtain destination approval before applying launcher, callback or CORS settings; verify wildcard routing, ownership and restricted access. Observed DNS/TLS reachability and HTTP 405 do not prove KoreKYC readiness.",
+    "PRESERVE EXISTING SERVICE: kyc.korenet.cloud/ is assigned to default/omega30-kyc-intelligence. Do not replace its backend, create a competing ingress or weaken its client-certificate authentication. Evidence: services/vault-dashboard/KYC.md.",
     "Verify DNS, TLS and ingress ownership before applying the proposed origin.",
     "Establish restricted internal access; a hostname or CORS allowlist does not provide it.",
     "Use existing approved delegated identity configuration or obtain approval for registration and role changes.",
