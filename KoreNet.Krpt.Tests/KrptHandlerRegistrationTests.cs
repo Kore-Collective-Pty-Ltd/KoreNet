@@ -21,6 +21,7 @@ public sealed class KrptHandlerRegistrationTests
     {
         ["KrptConfigChangedHandler"] = "takes per-request KrptConfigChangedEvidence",
         ["KrptConfigLoadedHandler"] = "takes per-request KrptConfigLoadedSnapshot",
+        ["KrptCryptoHsmFailureHandler"] = "takes the KrptHsmOperationOutcome its producer observed",
         ["KrptDuplicateEventHandler"] = "takes per-request KrptDuplicateEventEvidence",
         ["KrptMetricHandler"] = "takes per-request KrptMetricEvidence",
         ["KrptSystemStartHandler"] = "takes a KrptSystemStartProducer supplied by the caller",
