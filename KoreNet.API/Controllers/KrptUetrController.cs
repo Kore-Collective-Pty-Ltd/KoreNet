@@ -34,6 +34,90 @@ public sealed class KrptUetrController(
     public Task<ActionResult<KrptDispatchResult>> Invalid([FromBody] KrptUetrObservation evidence, CancellationToken ct) =>
         ValidateField(evidence, false, ct);
 
+    [HttpPost("/api/krpt/uetr/received")]
+    [RequestSizeLimit(16384)]
+    public Task<ActionResult<KrptDispatchResult>> Received([FromBody] KrptUetrObservation evidence, CancellationToken ct) =>
+        ObserveLifecycle(evidence, KrptUetrReceivedHandler.Id, ct);
+
+    [HttpPost("/api/krpt/uetr/status-updated")]
+    [RequestSizeLimit(16384)]
+    public Task<ActionResult<KrptDispatchResult>> StatusUpdated([FromBody] KrptUetrObservation evidence, CancellationToken ct) =>
+        ObserveLifecycle(evidence, KrptUetrStatusUpdatedHandler.Id, ct);
+
+    [HttpPost("/api/krpt/uetr/expired")]
+    [RequestSizeLimit(16384)]
+    public Task<ActionResult<KrptDispatchResult>> Expired([FromBody] KrptUetrObservation evidence, CancellationToken ct) =>
+        ObserveLifecycle(evidence, KrptUetrExpiredHandler.Id, ct);
+
+    [HttpPost("/api/krpt/uetr/disputed")]
+    [RequestSizeLimit(16384)]
+    public Task<ActionResult<KrptDispatchResult>> Disputed([FromBody] KrptUetrObservation evidence, CancellationToken ct) =>
+        ObserveLifecycle(evidence, KrptUetrDisputedHandler.Id, ct);
+
+    [HttpPost("/api/krpt/uetr/reconciliation")]
+    [RequestSizeLimit(16384)]
+    public Task<ActionResult<KrptDispatchResult>> Reconciliation([FromBody] KrptUetrObservation evidence, CancellationToken ct) =>
+        ObserveLifecycle(evidence, KrptUetrReconciliationHandler.Id, ct);
+
+    /// <summary>
+    /// Records a supplied lifecycle observation. The contract is checked against the trigger's own
+    /// catalog entry rather than hardcoded values, because these five differ in kind, risk and
+    /// reachable mode - RECEIVED is declared OBSERVE and would be refused before its handler if
+    /// dispatched under that mode.
+    /// </summary>
+    private async Task<ActionResult<KrptDispatchResult>> ObserveLifecycle(
+        KrptUetrObservation evidence, string triggerId, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        try
+        {
+            var tenants = User.Identities.Where(identity => identity.IsAuthenticated)
+                .SelectMany(identity => identity.FindAll("tenant")).Select(claim => claim.Value).ToArray();
+            if (tenants.Length != 1 || string.IsNullOrWhiteSpace(tenants[0]) || evidence is null ||
+                evidence.OrganizationId != tenants[0])
+            {
+                await PublishAuditAsync(triggerId, "TENANT_BINDING_REJECTED", ct);
+                return Forbid();
+            }
+
+            var mode = KrptUetrLifecycle.ReachableModeFor(triggerId);
+            if (!registry.TryGet(triggerId, out var spec) || registry.SchemaVersion != "1.0.0" ||
+                spec.IsGated || spec.Domain != "UETR" || spec.Kind == KrptKind.Command ||
+                spec.AuditClassification != "FINANCIAL" || spec.DataClassification != "RESTRICTED" ||
+                spec.RunbookId is not null || spec.ApprovalPolicyKey is not null || spec.RbacRoles.Count != 0 ||
+                spec.Boundary != KrptBoundary.InternalTruth || spec.Authorization != KrptAuthorization.Service)
+            {
+                await PublishAuditAsync(triggerId, "CATALOG_CONTRACT_CHANGED", ct);
+                return Problem(statusCode: 503, title: "Canonical UETR lifecycle contract changed.");
+            }
+
+            var correlationId = HttpContext.TraceIdentifier;
+            var envelope = new KrptEnvelope
+            {
+                TriggerId = spec.Id, KrptId = Guid.NewGuid().ToString(), Domain = spec.Domain,
+                Kind = spec.Kind, Risk = spec.Risk, Authorization = spec.Authorization, Boundary = spec.Boundary,
+                AuditClassification = spec.AuditClassification, DataClassification = spec.DataClassification,
+                Version = registry.SchemaVersion, ExecutionMode = mode,
+                CorrelationId = correlationId, CausationId = correlationId, SourceEventId = correlationId,
+                IdempotencyKey = Guid.NewGuid().ToString(), OrganizationId = tenants[0], EntityId = evidence.EntityId,
+                SourceSystem = evidence.SourceSystem, EvidenceReferences = [evidence.EvidenceReference],
+                CreatedAt = DateTimeOffset.UtcNow,
+            };
+            var handler = KrptUetrLifecycle.Create(triggerId, evidence, auditSink, logger);
+            var result = await new KrptDispatcher(registry, [handler]).DispatchAsync(envelope, ct: ct);
+            ct.ThrowIfCancellationRequested();
+            return result.Executed ? Ok(result) : UnprocessableEntity(result);
+        }
+        catch (Exception) when (ct.IsCancellationRequested)
+        {
+            throw new OperationCanceledException("UETR lifecycle observation cancelled.", ct);
+        }
+        catch (Exception)
+        {
+            throw new InvalidOperationException("UETR lifecycle observation or audit delivery failed.");
+        }
+    }
+
     private async Task<ActionResult<KrptDispatchResult>> ValidateField(KrptUetrObservation evidence, bool missing, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
