@@ -323,6 +323,12 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptOracleRestoreHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptOracleStaleHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptOracleSuspendHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPairActivateHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPairCreateHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPairDeprecateHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPairPauseHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPairReconcileHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPairValidateHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptParticipantDueDiligenceHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptParticipantLegalReviewHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptParticipantLiveHandler>();
