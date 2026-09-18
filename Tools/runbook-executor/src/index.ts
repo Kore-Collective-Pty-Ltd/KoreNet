@@ -3189,7 +3189,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
     executable: true,
     executionPath: 'python-script',
-    requiredParams: ['image', 'sourceCommit', 'manifestSha256', 'executionIntentObject'],
+    requiredParams: ['image', 'sourceCommit', 'manifestSha256', 'ingressManifestSha256', 'executionIntentObject'],
     optionalParams: ['execute'],
     movesMoney: false,
     setsCustomerVisible: true,
@@ -3198,7 +3198,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Restricts mutation to korenet/korenet-api-abnamro plus the canonical ABN credential-page ConfigMap, Deployment, Service and abnamro-tenant Ingress. Requires an immutable korenet-api digest, source commit and exact manifest SHA-256; verifies direct and public Account Information health, credential-value non-disclosure, legacy ISO health, credential-page content and anonymous read denial; restores every prior resource on failure.',
+    note: 'DRY-RUN by default. Restricts mutation to korenet/korenet-api-abnamro plus the canonical ABN credential-page ConfigMap, Deployment, Service and abnamro-tenant Ingress. Requires an immutable korenet-api digest, source commit and separate exact page and ingress manifest SHA-256 values; verifies direct and public Account Information health, credential-value non-disclosure, legacy ISO health, credential-page content and anonymous read denial; restores every prior resource on failure.',
   },
   {
     runbookId: STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID,
