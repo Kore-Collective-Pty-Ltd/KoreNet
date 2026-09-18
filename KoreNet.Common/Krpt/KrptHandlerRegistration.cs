@@ -323,6 +323,12 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptOracleRestoreHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptOracleStaleHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptOracleSuspendHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPairActivateHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPairCreateHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPairDeprecateHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPairPauseHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPairReconcileHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPairValidateHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptParticipantDueDiligenceHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptParticipantLegalReviewHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptParticipantLiveHandler>();
@@ -366,6 +372,12 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptRailsReconcileHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptRailsRegisterHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptRailsStatusChangedHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptReconApproveHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptReconCompleteHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptReconExceptionHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptReconResolveHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptReconScanHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptReconStartHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptRiskCriticalHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptRiskHighHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptRiskLowHandler>();
