@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Sudan",
+  "iso2": "SD",
+  "iso3": "SDN",
+  "region": "Africa",
+  "capital": "Khartoum",
+  "centralBank": "Central Bank of Sudan",
+  "currency": "SDG",
+  "configuredFxRate": "601.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "30050000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "012d14d05cb90b1e263714644fb408712f141921dbcb2ba06ba40ac9dbf12bfe",
+      "sizeBytes": 3761
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "0928f247713c69b02d00c4cb30c1841334a68806b58b610aa849bd54711d77a2",
+      "sizeBytes": 4109
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "23f7831fa026f6fad5b772932da9a80a010aab585ebdb43e947c84e02d939120",
+      "sizeBytes": 3822
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "c21a27255d2e6ff61f649b23def772756e23ba32b4a5a320807c60d160336c0d",
+      "sizeBytes": 3919
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "6f859b327a560a9bf6777098365e5387b224ec4b2d3dabef95775d5d9c7851df",
+      "sizeBytes": 3806
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "c2f1a159732401f6de6782fc9041af079abef4fd67358f516ae3de88a1d3bc76",
+      "sizeBytes": 4948
+    }
+  ]
+}

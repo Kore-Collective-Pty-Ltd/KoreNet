@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Coordinate Reference System Standard</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT - proposed technical standard</p><a href="../../../19_GIS/CRS_STANDARD.md">Source manuscript: 19_GIS/CRS_STANDARD.md</a></header><main><h1 id="coordinate-reference-system-standard">Coordinate Reference System Standard</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>AFRA Global CRS and Transformation Standard</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-19-CRS-STANDARD</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - proposed technical standard</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Prevent plausible-looking maps produced with incorrectly interpreted coordinates.</td>
+</tr>
+<tr><td>Scope</td>
+<td>CRS identification, axis order, transformation and measurement; no boundary adjudication.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, Articles 3 and 9.1</td>
+</tr>
+<tr><td>Owner</td>
+<td>Data Director</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Research Lead</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="purpose">PURPOSE</h2>
+<p>ATL-06 specifies WGS 84 (EPSG:4326), unless a required national grid is declared.<br>
+This is an <code>INTERNAL</code> programme standard, not evidence that an incoming file uses<br>
+that CRS. Never assign it merely because coordinates resemble longitude and latitude.</p>
+<h2 id="scope">SCOPE</h2>
+<h3 id="identification-before-transformation">Identification before transformation</h3>
+<p>Preserve the original CRS definition, supplier metadata and source bytes. The<br>
+intake record must identify authority/code, full definition, datum, units,<br>
+coordinate order, dimensionality and any supplied epoch. A missing or contradictory<br>
+definition quarantines the layer. A visual fit to another map does not resolve it.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Decision</th>
+<th scope="col">Required evidence</th>
+<th scope="col">Failure disposition</th>
+</tr>
+</thead>
+<tbody><tr><td>Source CRS known</td>
+<td>Metadata tied to the exact geometry release</td>
+<td>Request supplier clarification; do not guess</td>
+</tr>
+<tr><td>Exchange coordinates</td>
+<td>Format contract states longitude/latitude or latitude/longitude</td>
+<td>Reject ambiguous interface contract</td>
+</tr>
+<tr><td>National-grid exception</td>
+<td>Applicable requirement and reviewer-approved purpose</td>
+<td>Retain original; no undeclared exception</td>
+</tr>
+<tr><td>Transformation available</td>
+<td>Named operation, area of use, grid files and tool version</td>
+<td>Block if required resources or accuracy evidence are missing</td>
+</tr>
+<tr><td>Height or time required</td>
+<td>Vertical datum and epoch supported by the source</td>
+<td>Do not fabricate altitude or epoch</td>
+</tr>
+</tbody>
+</table>
+</div><p>Store the canonical exchange layer in the Charter CRS, with order explicit in its<br>
+format contract. CRS identifier and serialisation order are separate fields. A<br>
+consumer must not assume that a library&#x27;s default axis handling matches its API.<br>
+If a national grid is necessary, label it on the product and retain the documented<br>
+path back to source. A display projection is a presentation choice, not a change<br>
+to the source&#x27;s meaning.</p>
+<h3 id="measurement-and-test-procedure">Measurement and test procedure</h3>
+<ol start="1"><li><p>Validate geometry types, coordinate units and extent against publisher metadata.</p>
+</li>
+<li><p>Select the transformation using the documented area and intended measurement;<br>
+never use an arbitrary national grid inferred from a country name.</p>
+</li>
+<li><p>Record operation definition, grid versions, software versions and axis handling.</p>
+</li>
+<li><p>Compare transformed control features with independent, source-backed control<br>
+coordinates. Record expected accuracy and acceptance tolerance before testing.</p>
+</li>
+<li><p>Check round-trip results as a numerical diagnostic; a round trip alone cannot<br>
+prove that the source CRS was correct.</p>
+</li>
+<li><p>Inspect antimeridian crossings and projection discontinuities where present in<br>
+the supplied geometry. Preserve multipart features and publish split rules.</p>
+</li>
+</ol>
+<p>Do not calculate area or distance by treating angular coordinates as linear units.<br>
+Specify the geodesic or projected measurement method, units and precision suited<br>
+to the source. Record generalisation separately; it must not silently change a<br>
+reported analytical area. No numerical tolerance is invented by this document:<br>
+the responsible analyst derives and records it from source accuracy and use.</p>
+<h3 id="review-and-error-handling">Review and error handling</h3>
+<p>A reviewer signs the transformation record only after seeing the independent<br>
+control comparison and the output manifest. Axis swaps, missing grids, unknown<br>
+units and out-of-area operations are release blockers. Preserve failed outputs<br>
+privately with diagnostic categories, not as public previews. Correction creates<br>
+a new candidate and invalidates dependent map approvals until replay succeeds.</p>
+<h2 id="dependencies">DEPENDENCIES</h2>
+<ul><li><p><a href="GIS_ARCHITECTURE.html">GIS_ARCHITECTURE.md</a>: storage and release separation.</p>
+</li>
+<li><p><a href="../34_Data/SOURCE_LICENSING.html">../34_Data/SOURCE_LICENSING.md</a>: rights for geometry and transformation resources must be checked for intended use.</p>
+</li>
+</ul>
+<h2 id="references">REFERENCES</h2>
+<ul><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, ATL-06 and REP-03: <code>INTERNAL</code> drafting authority.</p>
+</li>
+<li><p><a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a>: declared GIS acceptance tests.</p>
+</li>
+</ul>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Decision</th>
+<th scope="col">Evidence/date</th>
+</tr>
+</thead>
+<tbody><tr><td>Data Director</td>
+<td>PENDING technical acceptance</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>Research Lead</td>
+<td>PENDING independent review</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>The Jurist / Lex</td>
+<td>PENDING external-use review</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>Programme Owner</td>
+<td>PENDING publication approval</td>
+<td>Not recorded in this draft</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Source-first CRS identification, transformation tests and exception record.</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<ul><li><p><a href="GIS_ARCHITECTURE.html">GIS_ARCHITECTURE.md</a>: interface contract and replay.</p>
+</li>
+<li><p><a href="../34_Data/DATA_CATALOGUE.html">../34_Data/DATA_CATALOGUE.md</a>: recorded source discovery, not CRS certification.</p>
+</li>
+</ul>
+<h2 id="appendices">APPENDICES</h2>
+<h3 id="appendix-a---transformation-certificate-form">Appendix A - Transformation certificate form</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Entry requirement</th>
+</tr>
+</thead>
+<tbody><tr><td>Source</td>
+<td>Dataset/release, geometry hash, CRS metadata reference</td>
+</tr>
+<tr><td>Coordinates</td>
+<td>Units, dimensions, axis order, datum and epoch where relevant</td>
+</tr>
+<tr><td>Destination</td>
+<td>CRS definition and reason; national-grid exception evidence</td>
+</tr>
+<tr><td>Operation</td>
+<td>Versioned operation and grid hashes; software version</td>
+</tr>
+<tr><td>Accuracy</td>
+<td>Source accuracy, intended use, predeclared tolerance and test results</td>
+</tr>
+<tr><td>Reviewer</td>
+<td>Identity, independence, decision, date and affected products</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="appendix-b---deliberate-rejection-tests">Appendix B - Deliberate rejection tests</h3>
+<p>Test an omitted CRS, swapped axes, unavailable transformation grid and a candidate<br>
+outside its declared area of use. Each must stop release or demand explicit<br>
+evidence-backed resolution. Successful rendering is not the acceptance test.# CRS Standard</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>Coordinate Reference and Transformation Standard</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-19-CRS-STANDARD</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - proposed technical standard</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Prevent spatial misalignment and invalid measurements through explicit CRS handling.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Source, canonical, analytical and display coordinates; not a national survey certification.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, Articles 3 and 9.1</td>
+</tr>
+<tr><td>Owner</td>
+<td>Data Director</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Research Lead</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="purpose-1">PURPOSE</h2>
+<p>Make coordinate meaning traceable before transforming or measuring geometry.<br>
+Charter ATL-06 specifies WGS 84 (EPSG:4326) unless a national grid is required and<br>
+declared. That is an <code>INTERNAL</code> programme rule, not evidence that an incoming file<br>
+already uses that reference system.</p>
+<h2 id="scope-1">SCOPE</h2>
+<h3 id="coordinate-lifecycle">Coordinate lifecycle</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Stage</th>
+<th scope="col">Required declaration</th>
+<th scope="col">Stop condition</th>
+</tr>
+</thead>
+<tbody><tr><td>Acquisition</td>
+<td>Publisher CRS identifier, full definition, units, axis order, datum and metadata locator</td>
+<td>Missing or contradictory reference metadata</td>
+</tr>
+<tr><td>Canonical exchange</td>
+<td>EPSG:4326; explicit serialization order and dimensionality</td>
+<td>Coordinates relabelled without transformation</td>
+</tr>
+<tr><td>National-grid exception</td>
+<td>Source authority, purpose, definition and reviewer decision</td>
+<td>Grid guessed from country name or apparent coordinate magnitude</td>
+</tr>
+<tr><td>Analysis</td>
+<td>Measurement CRS or geodesic method, units, area of use and distortion rationale</td>
+<td>Degree coordinates treated as metric area or distance</td>
+</tr>
+<tr><td>Display</td>
+<td>Map projection, extent, scale treatment and caveats</td>
+<td>Unlabelled reprojection or misleading comparative area</td>
+</tr>
+</tbody>
+</table>
+</div><p>Preserve source bytes and original CRS metadata. Assigning a CRS states what<br>
+coordinates mean; transforming changes coordinate values. A missing CRS cannot be<br>
+repaired by selecting EPSG:4326 because the points appear near an expected country.<br>
+Ask the steward for publisher evidence and quarantine the file meanwhile.</p>
+<h3 id="transformation-procedure">Transformation procedure</h3>
+<ol start="1"><li><p>Match the source definition to the publisher release. Record coordinate order<br>
+in the file format separately from the CRS authority&#x27;s axis definitions.</p>
+</li>
+<li><p>Select a transformation whose documented area of use covers the actual dataset<br>
+extent. Record operation identifier, software/library versions and any grid<br>
+files with checksum and licence evidence. Record coordinate epoch where supplied<br>
+or required; an unknown required epoch blocks precision-dependent use.</p>
+</li>
+<li><p>Define the permitted positional error from the intended product&#x27;s requirements<br>
+before execution. Record its unit and who accepted it; this standard supplies<br>
+no universal precision claim.</p>
+</li>
+<li><p>Transform into a new version. Preserve vertical coordinates only when their<br>
+datum and units are documented; do not silently mix height and horizontal units.</p>
+</li>
+<li><p>Test independent known control coordinates from the approved source, axis-order<br>
+behavior, valid ranges and before/after feature identities. A round-trip check<br>
+supplements but does not replace controls: the wrong operation can reverse<br>
+consistently.</p>
+</li>
+<li><p>Compare errors with the declared tolerance and inspect extents and edge cases.<br>
+Record reviewer disposition before downstream joins or publication.</p>
+</li>
+</ol>
+<h3 id="global-map-edge-cases">Global-map edge cases</h3>
+<p>Antimeridian crossings, polar coverage and multipart features require explicit<br>
+render tests against source geometry. Do not clip an island or split a disputed<br>
+area merely to make a plate fit. Preserve the unmodified geometry, document any<br>
+display-only split and verify feature identity across the split. Scale bars must<br>
+be valid for the declared projection and extent; omit a misleading global scale<br>
+bar and explain the projection instead.</p>
+<h3 id="error-handling">Error handling</h3>
+<p>Unknown datum, unavailable transformation grids, ambiguous axis order or failed<br>
+control comparisons produce a blocked candidate, not an approximate substitute.<br>
+The incident record carries run and correlation IDs, source checksum, operation,<br>
+error category and steward. Correction must cite the new evidence or corrected<br>
+configuration and rerun the same tests. Review any already-published dependent<br>
+maps through their lineage before declaring recovery.</p>
+<h2 id="dependencies-1">DEPENDENCIES</h2>
+<ul><li><p><a href="GIS_ARCHITECTURE.html">GIS_ARCHITECTURE.md</a>: immutable source and product manifest.</p>
+</li>
+<li><p><a href="../34_Data/SOURCE_LICENSING.html">SOURCE_LICENSING.md</a>: rights review for boundary inputs; transformation resources need their own recorded terms.</p>
+</li>
+</ul>
+<h2 id="references-1">REFERENCES</h2>
+<ul><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, ATL-06 and Article 3: <code>INTERNAL</code> requirements.</p>
+</li>
+<li><p><a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a>: CRS declaration acceptance criterion.</p>
+</li>
+</ul>
+<h2 id="approvals-1">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Required decision</th>
+<th scope="col">Status</th>
+</tr>
+</thead>
+<tbody><tr><td>Data Director</td>
+<td>Technical method and tolerance</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Research Lead</td>
+<td>Independent spatial validation</td>
+<td>PENDING</td>
+</tr>
+<tr><td>The Jurist / Lex</td>
+<td>External-use review</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Programme Owner</td>
+<td>Standard publication</td>
+<td>PENDING</td>
+</tr>
+</tbody>
+</table>
+</div><p>No approval record or approval date is asserted by this draft.</p>
+<h2 id="revision-history-1">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Proposed CRS lifecycle, transformation tests and exception record.</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references-1">CROSS REFERENCES</h2>
+<ul><li><p><a href="BOUNDARY_SOURCE_POLICY.html">BOUNDARY_SOURCE_POLICY.md</a>: geography provenance.</p>
+</li>
+<li><p><a href="GEOSPATIAL_PIPELINE.html">GEOSPATIAL_PIPELINE.md</a>: execution stages.</p>
+</li>
+</ul>
+<h2 id="appendices-1">APPENDICES</h2>
+<h3 id="appendix-a---transformation-record-form">Appendix A - Transformation record form</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Completion instruction</th>
+</tr>
+</thead>
+<tbody><tr><td>Input</td>
+<td>Dataset/release, checksum and publisher metadata locator</td>
+</tr>
+<tr><td>Definitions</td>
+<td>Source and target CRS, axis order, units, datum, epoch and vertical treatment</td>
+</tr>
+<tr><td>Operation</td>
+<td>Identifier, software versions, grid checksums, area-of-use evidence</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Display or measurement; tolerance, unit and approval basis</td>
+</tr>
+<tr><td>Tests</td>
+<td>Control-point source, measured residuals, round-trip and edge-case results</td>
+</tr>
+<tr><td>Output</td>
+<td>Checksum, feature mapping, limitations and independent reviewer</td>
+</tr>
+<tr><td>Decision</td>
+<td>Pass or block; signed record locator and date</td>
+</tr>
+</tbody>
+</table>
+</div></main><footer>Source SHA-256: 30b3289d968e6a52c5122f774493fa66c3d21f4aecec7d4e20bd6c03a80ba48a<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

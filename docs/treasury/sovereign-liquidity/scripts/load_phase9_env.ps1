@@ -85,7 +85,7 @@ if (-not $env:KORENET_EVENTHUB_NAME) {
     Set-Phase9Var -Name "KORENET_EVENTHUB_NAME" -Value "korenet-infrastructure-errors" | Out-Null
 }
 
-# PNR ops auth (phase 5 live arm + phase 8 verify) — same session, no secret echo
+# PNR ops auth (phase 5 live arm + phase 8 verify) \x97 same session, no secret echo
 $pnrLoader = Join-Path $PSScriptRoot "load_pnr_env.ps1"
 if (Test-Path $pnrLoader) {
     & $pnrLoader | Out-Null

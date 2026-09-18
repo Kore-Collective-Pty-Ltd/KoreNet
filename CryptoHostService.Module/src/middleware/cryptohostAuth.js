@@ -16,6 +16,12 @@ class CryptoHostAuth {
       .map(token => token.trim())
       .filter(Boolean);
     this.superadminPasswordHash = process.env.CRYPTOHOST_SUPERADMIN_PASSWORD_HASH || null;
+    this.operatorIdentities = new Set(
+      (process.env.CRYPTOHOST_OPERATOR_IDENTITIES || '')
+        .split(',')
+        .map(identity => identity.trim().toLowerCase())
+        .filter(Boolean)
+    );
   }
 
   _hasConfiguredPasswordAuth() {
@@ -99,6 +105,35 @@ class CryptoHostAuth {
     }
   }
 
+  async getCurrentOperator(req) {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      throw new Error('Operator authentication required');
+    }
+    const verification = verifyTokenSync(authHeader.slice(7));
+    if (!verification.valid || !verification.decoded) {
+      throw new Error('Operator authentication required');
+    }
+    const claims = verification.decoded;
+    const roles = (Array.isArray(claims.roles) ? claims.roles : String(claims.roles || '').split(','))
+      .filter(role => typeof role === 'string')
+      .map(role => role.trim().toLowerCase());
+    const tenantId = typeof claims.tid === 'string' ? claims.tid.toLowerCase() : '';
+    const objectId = typeof claims.oid === 'string' ? claims.oid.toLowerCase() : '';
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+    if (!uuid.test(tenantId) || !uuid.test(objectId)
+      || !this.operatorIdentities.has(`${tenantId}:${objectId}`)
+      || !roles.some(role => ['operator', 'operations', 'cryptohost.operator'].includes(role))) {
+      throw new Error('Principal is not authorized as CryptoHost operator');
+    }
+    return {
+      tenantId,
+      objectId,
+      role: 'operator',
+      authenticated_via: 'jwt_bearer_auth'
+    };
+  }
+
   async getCurrentUser(req, email = null, password = null) {
     const authentication = await this.authenticateSuperadmin(req, email, password);
     if (authentication) {
@@ -126,5 +161,14 @@ const requireCryptohostAuth = async (req, res, next) => {
 
 module.exports = {
   cryptohostAuth,
-  requireCryptohostAuth
+  requireCryptohostAuth,
+  requireCryptohostOperator: async (req, res, next) => {
+    try {
+      req.user = await cryptohostAuth.getCurrentOperator(req);
+      next();
+    } catch (error) {
+      logger.warn('CryptoHost operator authentication rejected');
+      res.status(401).json({ error: 'Operator authentication required' });
+    }
+  }
 };

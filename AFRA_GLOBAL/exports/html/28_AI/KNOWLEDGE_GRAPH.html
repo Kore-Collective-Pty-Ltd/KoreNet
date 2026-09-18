@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Knowledge Graph</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT — pending Owner approval</p><a href="../../../28_AI/KNOWLEDGE_GRAPH.md">Source manuscript: 28_AI/KNOWLEDGE_GRAPH.md</a></header><main><h1 id="knowledge-graph">Knowledge Graph</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td><strong>Title</strong></td>
+<td>Knowledge Graph — Entities, Relations and Provenance</td>
+</tr>
+<tr><td><strong>Document ID</strong></td>
+<td>AFRA-28-KNOWLEDGE-GRAPH</td>
+</tr>
+<tr><td><strong>Version</strong></td>
+<td>1.0.0</td>
+</tr>
+<tr><td><strong>Status</strong></td>
+<td>DRAFT — pending Owner approval</td>
+</tr>
+<tr><td><strong>Purpose</strong></td>
+<td>Document how the programme&#x27;s entities and relationships are modelled, traversed and kept honest about what they assert.</td>
+</tr>
+<tr><td><strong>Scope</strong></td>
+<td>Graph model, provenance and query. Excludes storage architecture (<a href="DATA_PLATFORM.html">DATA_PLATFORM.md</a>).</td>
+</tr>
+<tr><td><strong>Inherits</strong></td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a> — Articles 1, 3, 5.1</td>
+</tr>
+<tr><td><strong>Owner</strong></td>
+<td>Data Director</td>
+</tr>
+<tr><td><strong>Assurance</strong></td>
+<td>Chief Compliance Officer</td>
+</tr>
+<tr><td><strong>Generated</strong></td>
+<td>2026-09-07</td>
+</tr>
+</tbody>
+</table>
+</div><hr><h2 id="1-what-a-graph-edge-asserts">1. WHAT A GRAPH EDGE ASSERTS</h2>
+<p>An edge is a <strong>claim about a relationship</strong>, and inherits the evidence standard<br>
+like any other claim. <code>(NOMFC) —[registered_in]→ (Kingdom of the Philippine Islands)</code> asserts something checkable.</p>
+<p>Graphs make unsourced assertion easy and invisible: an edge looks like structure<br>
+rather than like a statement. Every edge therefore carries provenance, and an edge<br>
+without it is invalid — not merely low quality.</p>
+<hr><h2 id="2-node-types">2. NODE TYPES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Type</th>
+<th scope="col">Examples</th>
+</tr>
+</thead>
+<tbody><tr><td>Institution</td>
+<td>KoreNation, AFRA, UAK, ACB, NOMFC</td>
+</tr>
+<tr><td>Jurisdiction</td>
+<td>Country, province, district</td>
+</tr>
+<tr><td>Person</td>
+<td>Officer, participant (pseudonymised)</td>
+</tr>
+<tr><td>Agent</td>
+<td>Benjii Prime, MASS, fleet agents</td>
+</tr>
+<tr><td>Document</td>
+<td>Any AFRA Global document</td>
+</tr>
+<tr><td>Parameter</td>
+<td><code>INV-01</code>, <code>POP-01</code> and the rest of Article 4</td>
+</tr>
+<tr><td>Obligation</td>
+<td>Licence, treaty, commitment</td>
+</tr>
+<tr><td>Evidence</td>
+<td>Source artefact</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="3-relation-types">3. RELATION TYPES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Relation</th>
+<th scope="col">Semantics</th>
+</tr>
+</thead>
+<tbody><tr><td><code>governs</code></td>
+<td>Authority over</td>
+</tr>
+<tr><td><code>subordinate_to</code></td>
+<td>Constituted under</td>
+</tr>
+<tr><td><code>sister_of</code></td>
+<td>Peer institution</td>
+</tr>
+<tr><td><code>registered_in</code></td>
+<td>Legal jurisdiction</td>
+</tr>
+<tr><td><code>inherits</code></td>
+<td>Document inheritance</td>
+</tr>
+<tr><td><code>supersedes</code></td>
+<td>Replaces a prior version</td>
+</tr>
+<tr><td><code>evidences</code></td>
+<td>Supports a claim</td>
+</tr>
+<tr><td><code>depends_on</code></td>
+<td>Requires</td>
+</tr>
+<tr><td><code>blocks</code></td>
+<td>Prevents progress</td>
+</tr>
+</tbody>
+</table>
+</div><hr><h2 id="4-provenance--mandatory-on-every-edge">4. PROVENANCE — MANDATORY ON EVERY EDGE</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Requirement</th>
+</tr>
+</thead>
+<tbody><tr><td><code>source</code></td>
+<td>The artefact establishing the relation</td>
+</tr>
+<tr><td><code>classification</code></td>
+<td><code>VERIFIED</code> / <code>INTERNAL</code> / <code>ASSUMPTION</code> / <code>DISPUTED</code></td>
+</tr>
+<tr><td><code>confidence</code></td>
+<td>High / Moderate / Low</td>
+</tr>
+<tr><td><code>asserted_by</code></td>
+<td>Who or what created it</td>
+</tr>
+<tr><td><code>asserted_at</code></td>
+<td>Timestamp</td>
+</tr>
+<tr><td><code>correlationId</code></td>
+<td>Trace</td>
+</tr>
+</tbody>
+</table>
+</div><p>Edges lacking provenance are rejected at write.</p>
+<h3 id="41-disputed-relations">4.1 Disputed relations</h3>
+<p>Where sources conflict, both edges are retained and marked <code>DISPUTED</code>. The graph<br>
+does <strong>not</strong> silently pick a winner (Charter Article 3.3). A traversal crossing a<br>
+disputed edge carries that status through to the result.</p>
+<hr><h2 id="5-the-programmes-core-graph">5. THE PROGRAMME&#x27;S CORE GRAPH</h2>
+<pre><code>flowchart TD
+    KN[KoreNation]:::v --&gt;|governs| UAK[United African Kingdom]
+    KSD[Kore Society Sovereign DAO Cooperative]:::v --&gt;|constitutional authority| UAK
+    UAK --&gt;|constitutes| AFRA[AFRA]:::v
+    UAK --&gt;|constitutes| ACB[African Central Bank]:::v
+    AFRA -.-&gt;|sister_of| ACB
+    NOMFC[NOMFC / 4one7 Movement NPO]:::i --&gt;|registered_in| KPI[Kingdom of the Philippine Islands]:::u
+    classDef v stroke:#163f34,stroke-width:2px
+    classDef i stroke:#cda349,stroke-width:2px
+    classDef u stroke:#b85c38,stroke-width:2px,stroke-dasharray:4 3
+</code></pre><div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Style</th>
+<th scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody><tr><td>Solid forest</td>
+<td>Repository-evidenced, consistent</td>
+</tr>
+<tr><td>Gold</td>
+<td><code>INTERNAL</code> — Kore-issued records only</td>
+</tr>
+<tr><td>Dashed copper</td>
+<td>Evidence gap open (E1–E3)</td>
+</tr>
+</tbody>
+</table>
+</div><p>The dashed nodes are the honest part. Charter gaps E1–E3 mean no constituting or<br>
+recognition instrument is present for UAK or the Kingdom of the Philippine<br>
+Islands, and no registration certificate for NOMFC. The graph shows that rather<br>
+than rendering them identically to evidenced nodes.</p>
+<hr><h2 id="6-query-and-traversal">6. QUERY AND TRAVERSAL</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Operation</th>
+<th scope="col">Tool</th>
+<th scope="col">Note</th>
+</tr>
+</thead>
+<tbody><tr><td>Upsert node</td>
+<td><code>kg_upsertNode</code></td>
+<td>Provenance required</td>
+</tr>
+<tr><td>Relate</td>
+<td><code>kg_relate</code></td>
+<td>Provenance required</td>
+</tr>
+<tr><td>Get / query</td>
+<td><code>kg_getNode</code>, <code>kg_query</code></td>
+<td>Read</td>
+</tr>
+<tr><td>Neighbours</td>
+<td><code>kg_neighbors</code></td>
+<td>Read</td>
+</tr>
+<tr><td>Traverse</td>
+<td><code>kg_traverse</code></td>
+<td>Depth-bounded</td>
+</tr>
+<tr><td>Shortest path</td>
+<td><code>kg_findPath</code></td>
+<td>Read</td>
+</tr>
+<tr><td>Archive</td>
+<td><code>kg_archiveNode</code></td>
+<td><strong>Soft delete only</strong></td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Soft delete only.</strong> Nodes are archived, never removed. A superseded relationship<br>
+remains part of the record (Charter DOC-05).</p>
+<h3 id="61-traversal-integrity">6.1 Traversal integrity</h3>
+<p>A path is only as strong as its weakest edge. Results report the <strong>minimum</strong><br>
+classification and confidence across the path — a path crossing one <code>ASSUMPTION</code><br>
+edge is an <code>ASSUMPTION</code> result, however many <code>VERIFIED</code> edges surround it.</p>
+<p>Without this rule, multi-hop traversal launders weak claims into confident ones.</p>
+<hr><h2 id="7-privacy">7. PRIVACY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Rule</th>
+<th scope="col">Basis</th>
+</tr>
+</thead>
+<tbody><tr><td>Participants pseudonymised; no direct identifiers as node keys</td>
+<td>Charter P5</td>
+</tr>
+<tr><td>Personal data minimised to what the relation requires</td>
+<td>Charter P5</td>
+</tr>
+<tr><td>Right to see and correct the record about oneself</td>
+<td>Charter P6</td>
+</tr>
+<tr><td>No cross-border edge export without lawful basis</td>
+<td>Charter S4</td>
+</tr>
+<tr><td>Graph never sold or published with personal data</td>
+<td>Charter P5, MEM-06</td>
+</tr>
+</tbody>
+</table>
+</div><hr><h2 id="dependencies">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Dependency</th>
+<th scope="col">Source</th>
+</tr>
+</thead>
+<tbody><tr><td>Entity definitions</td>
+<td>Charter Article 1</td>
+</tr>
+<tr><td>Evidence classification</td>
+<td>Charter Article 3.3</td>
+</tr>
+<tr><td>Graph service</td>
+<td><code>knowledge-graph-mcp</code></td>
+</tr>
+<tr><td>Storage</td>
+<td><a href="DATA_PLATFORM.html">DATA_PLATFORM.md</a></td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">REFERENCES</h2>
+<ol start="1"><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a></p>
+</li>
+<li><p><a href="../34_Data/DATA_CATALOGUE.html">../34_Data/DATA_CATALOGUE.md</a></p>
+</li>
+<li><p><a href="DATA_PLATFORM.html">Data Platform</a></p>
+</li>
+<li><p><a href="DECISION_ENGINE.html">Decision Engine</a></p>
+</li>
+</ol>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Name</th>
+<th scope="col">Status</th>
+<th scope="col">Date</th>
+</tr>
+</thead>
+<tbody><tr><td>Programme Owner</td>
+<td>Bryan Wayne Maiden</td>
+<td>PENDING</td>
+<td>—</td>
+</tr>
+<tr><td>Data Director</td>
+<td>—</td>
+<td>PENDING</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-07</td>
+<td>Benjii Prime</td>
+<td>Initial draft; core graph reflects Charter Article 1 and gaps E1–E3</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Target</th>
+<th scope="col">Relationship</th>
+</tr>
+</thead>
+<tbody><tr><td><a href="DATA_PLATFORM.html">DATA_PLATFORM.md</a></td>
+<td>Storage and lineage</td>
+</tr>
+<tr><td><a href="DECISION_ENGINE.html">DECISION_ENGINE.md</a></td>
+<td>Consumes relational evidence</td>
+</tr>
+<tr><td><a href="../31_Legal/ENTITY_REGISTER.html">../31_Legal/ENTITY_REGISTER.md</a></td>
+<td>Closes E1–E3</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="appendix-a--classification-propagation">APPENDIX A — CLASSIFICATION PROPAGATION</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Path</th>
+<th scope="col">Result</th>
+</tr>
+</thead>
+<tbody><tr><td><code>VERIFIED</code> → <code>VERIFIED</code></td>
+<td><code>VERIFIED</code></td>
+</tr>
+<tr><td><code>VERIFIED</code> → <code>INTERNAL</code></td>
+<td><code>INTERNAL</code></td>
+</tr>
+<tr><td><code>VERIFIED</code> → <code>ASSUMPTION</code></td>
+<td><code>ASSUMPTION</code></td>
+</tr>
+<tr><td>Any → <code>DISPUTED</code></td>
+<td><code>DISPUTED</code></td>
+</tr>
+<tr><td>Any → <code>UNSET</code></td>
+<td>Path invalid; not returned</td>
+</tr>
+</tbody>
+</table>
+</div><p>Weakest link governs, always. This is the rule that stops a graph becoming a<br>
+machine for manufacturing confidence.</p>
+</main><footer>Source SHA-256: dec1a14fa1e513cd96848498fd4d490899c711d083cd7c6a5e6cdaf73ea7bdc2<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

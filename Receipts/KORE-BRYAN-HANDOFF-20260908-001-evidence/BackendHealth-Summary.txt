@@ -1,0 +1,26 @@
+NCD backend evidence - 2026-09-08T12:45:50Z
+CorrelationId: 06d8ac32-2db2-4e2d-9c57-b9b4a61f238d
+Scope: subscription 5ebb02ce-71f3-409b-91d3-e33bd7352b03; AKS context akskoreneet.
+
+Application Gateway: NOT_DISCOVERED in the visible subscription, independently queried twice through Azure Resource Graph. Results untruncated. No gateway backend health result exists for this scope.
+Actual route: ncd.korenet.cloud -> nginx ingress default/ncd-portal -> service default/ncd-portal:8080.
+
+Backend Name: ncd-portal-0
+Status: Ready in both endpoint snapshots.
+Address: 10.224.31.36:8080
+Health Probe Result: Kubernetes endpoint readiness; individual application probe not executed by this investigation.
+Reason: Present in Endpoints.subsets.addresses.
+
+Backend Name: ncd-portal-1
+Status: Intermittent readiness failure; recovered in the later snapshot.
+Address: 10.224.27.33:8080
+Health Probe Result: Pod events reported /ready requests exceeding the timeout while awaiting headers.
+Reason: Initially in Endpoints.subsets.notReadyAddresses; later in addresses.
+Initial Endpoints resourceVersion: 1196630073; last-change-trigger-time: 2026-09-08T12:44:34Z.
+Later Endpoints resourceVersion: 1196633487; last-change-trigger-time: 2026-09-08T12:45:36Z.
+Confidence: High for the observed transition; cause of timeout UNKNOWN.
+
+Public HTTPS /health: HTTP 200 with client TLS verification enabled.
+Public HTTPS /ready: HTTP 200, migration_ok=true, status=ready.
+Public HTTP /: HTTP 308, Location=https://ncd.korenet.cloud.
+These checks do not establish identifier correctness, per-replica stability, or complete certificate-chain audit coverage.

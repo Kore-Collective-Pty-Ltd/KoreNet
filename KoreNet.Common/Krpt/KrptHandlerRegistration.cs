@@ -142,6 +142,12 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptDiplomaticCredentialVerifyHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptDiplomaticRevokeHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptDiplomaticStatusRequestHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptEducationCredentialHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptEducationEnrollHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptEducationGrantHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptEducationIdentityHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptEducationPaymentHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptEducationVerifyHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptDqsDataCorrectHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptDqsDataDeduplicateHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptDqsDataIngestHandler>();
@@ -372,6 +378,11 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptRailsReconcileHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptRailsRegisterHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptRailsStatusChangedHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptSagaCompensateHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptSagaFailHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptSagaPauseHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptSagaReconcileHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptSagaResumeHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptReconApproveHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptReconCompleteHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptReconExceptionHandler>();

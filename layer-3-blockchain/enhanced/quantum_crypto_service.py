@@ -43,6 +43,9 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
 logger = logging.getLogger(__name__)
 
+# Delimiter joining the classical and post-quantum halves of a hybrid signature.
+HYBRID_SIGNATURE_SEPARATOR = b"||HYBRID||"
+
 
 class PostQuantumAlgorithm(Enum):
     """Post-quantum cryptographic algorithms"""
@@ -401,6 +404,16 @@ class QuantumCryptographyService:
                 return False
 
             # Verify signature based on algorithm
+            if HYBRID_SIGNATURE_SEPARATOR in signature.signature_data:
+                # _create_hybrid_signature concatenates a classical and a PQ
+                # signature; neither single-algorithm verifier can check that blob.
+                logger.error(
+                    f"Signature {signature_id} is hybrid but no hybrid verifier is "
+                    "available; failing closed."
+                )
+                signature.verification_status = False
+                return False
+
             if isinstance(signature.algorithm, PostQuantumAlgorithm):
                 is_valid = await self._verify_pq_signature(
                     signature.signature_data,
@@ -748,59 +761,17 @@ class QuantumCryptographyService:
     async def _generate_pq_key_pair(
         self, algorithm: PostQuantumAlgorithm, security_level: SecurityLevel
     ) -> Tuple[bytes, bytes]:
-        """Generate post-quantum key pair using NIST PQC standards"""
-        try:
-            # Generate post-quantum key pair using algorithm-specific parameters
+        """Generate a post-quantum key pair using a NIST PQC implementation.
 
-            if algorithm in [
-                PostQuantumAlgorithm.KYBER_512,
-                PostQuantumAlgorithm.KYBER_768,
-                PostQuantumAlgorithm.KYBER_1024,
-            ]:
-                # Kyber key encapsulation mechanism
-                key_size = {"KYBER_512": 800, "KYBER_768": 1184, "KYBER_1024": 1568}[
-                    algorithm.value
-                ]
-                public_key = secrets.token_bytes(key_size)
-                private_key = secrets.token_bytes(key_size * 2)
-
-            elif algorithm in [
-                PostQuantumAlgorithm.DILITHIUM_2,
-                PostQuantumAlgorithm.DILITHIUM_3,
-                PostQuantumAlgorithm.DILITHIUM_5,
-            ]:
-                # Dilithium digital signatures
-                key_size = {
-                    "DILITHIUM_2": 1312,
-                    "DILITHIUM_3": 1952,
-                    "DILITHIUM_5": 2592,
-                }[algorithm.value]
-                public_key = secrets.token_bytes(key_size)
-                private_key = secrets.token_bytes(key_size * 3)
-
-            elif algorithm in [
-                PostQuantumAlgorithm.SPHINCS_SHA256_128F,
-                PostQuantumAlgorithm.SPHINCS_SHA256_192F,
-                PostQuantumAlgorithm.SPHINCS_SHA256_256F,
-            ]:
-                # SPHINCS+ hash-based signatures
-                key_size = {
-                    "SPHINCS_SHA256_128F": 32,
-                    "SPHINCS_SHA256_192F": 48,
-                    "SPHINCS_SHA256_256F": 64,
-                }[algorithm.value]
-                public_key = secrets.token_bytes(key_size)
-                private_key = secrets.token_bytes(key_size * 2)
-
-            else:
-                raise ValueError(f"Unsupported post-quantum algorithm: {algorithm}")
-
-            logger.debug(f"Generated {algorithm.value} key pair")
-            return public_key, private_key
-
-        except Exception as e:
-            logger.error(f"Failed to generate PQ key pair: {e}")
-            raise
+        Fails closed: this service has no PQC backend. The previous body returned
+        two independent ``secrets.token_bytes`` blobs labelled Kyber/Dilithium/
+        SPHINCS+ — key material with no algebraic relationship, so no signature
+        over it could ever verify and no encapsulation could ever decapsulate.
+        """
+        raise NotImplementedError(
+            f"{algorithm.value} key generation requires a NIST PQC implementation "
+            "(e.g. liboqs). Refusing to emit random bytes as a post-quantum key pair."
+        )
 
     async def _generate_classical_key_pair(
         self, algorithm: ClassicalAlgorithm, security_level: SecurityLevel
@@ -818,12 +789,12 @@ class QuantumCryptographyService:
                     public_exponent=65537, key_size=key_size, backend=default_backend()
                 )
 
-                public_key_bytes = private_key.public_key().public_key_bytes(
+                public_key_bytes = private_key.public_key().public_bytes(
                     encoding=serialization.Encoding.PEM,
                     format=serialization.PublicFormat.SubjectPublicKeyInfo,
                 )
 
-                private_key_bytes = private_key.private_key_bytes(
+                private_key_bytes = private_key.private_bytes(
                     encoding=serialization.Encoding.PEM,
                     format=serialization.PrivateFormat.PKCS8,
                     encryption_algorithm=serialization.NoEncryption(),
@@ -860,7 +831,7 @@ class QuantumCryptographyService:
             pq_sig = await self._create_pq_signature(message_hash, signing_key)
 
             # Combine signatures
-            hybrid_signature = classical_sig + b"||HYBRID||" + pq_sig
+            hybrid_signature = classical_sig + HYBRID_SIGNATURE_SEPARATOR + pq_sig
 
             logger.debug("Created hybrid signature")
             return hybrid_signature
@@ -872,26 +843,16 @@ class QuantumCryptographyService:
     async def _create_pq_signature(
         self, message_hash: bytes, signing_key: CryptographicKey
     ) -> bytes:
-        """Create post-quantum signature using lattice-based HMAC"""
-        try:
-            algorithm = signing_key.algorithm
+        """Create a post-quantum signature.
 
-            if isinstance(algorithm, PostQuantumAlgorithm):
-                # PQ signature via HMAC with private key material
-                private_key = await self._decrypt_private_key(
-                    signing_key.private_key_encrypted
-                )
-                signature = hmac.new(private_key, message_hash, hashlib.sha256).digest()
-
-                # Add algorithm-specific padding
-                algo_prefix = algorithm.value.encode("utf-8")
-                return algo_prefix + b":" + signature
-            else:
-                raise ValueError(f"Not a post-quantum algorithm: {algorithm}")
-
-        except Exception as e:
-            logger.error(f"Failed to create PQ signature: {e}")
-            raise
+        Fails closed: the previous body emitted ``HMAC(private_key, hash)`` under
+        a Dilithium/SPHINCS+ label. HMAC is symmetric, so anything able to verify
+        it is also able to forge it — that is a MAC, not a signature.
+        """
+        raise NotImplementedError(
+            f"{signing_key.algorithm} signing requires a NIST PQC implementation "
+            "(e.g. liboqs). Refusing to emit an HMAC as a post-quantum signature."
+        )
 
     async def _create_classical_signature(
         self, message_hash: bytes, signing_key: CryptographicKey
@@ -936,26 +897,18 @@ class QuantumCryptographyService:
         public_key: bytes,
         algorithm: PostQuantumAlgorithm,
     ) -> bool:
-        """Verify post-quantum signature using HMAC comparison"""
-        try:
-            # Extract algorithm prefix and signature
-            parts = signature_data.split(b":", 1)
-            if len(parts) != 2:
-                return False
+        """Verify a post-quantum signature.
 
-            algo_prefix, signature = parts
-            if algo_prefix.decode("utf-8") != algorithm.value:
-                return False
-
-            # Verify using HMAC with constant-time comparison
-            expected_signature = hmac.new(
-                public_key, message_hash, hashlib.sha256
-            ).digest()
-            return hmac.compare_digest(signature, expected_signature)
-
-        except Exception as e:
-            logger.error(f"Failed to verify PQ signature: {e}")
-            return False
+        Returns False unconditionally: there is no PQC backend, so no PQ
+        signature can be checked. The previous body recomputed
+        ``HMAC(public_key, hash)`` — which would accept any signature forged by a
+        holder of the public key had the key pair been symmetric.
+        """
+        logger.error(
+            f"Cannot verify {algorithm.value} signature: no NIST PQC implementation "
+            "is available; failing closed."
+        )
+        return False
 
     async def _verify_classical_signature(
         self,
@@ -983,7 +936,7 @@ class QuantumCryptographyService:
                         hashes.SHA256(),
                     )
                     return True
-                except:
+                except Exception:
                     return False
             else:
                 # HMAC verification

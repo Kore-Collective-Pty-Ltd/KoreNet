@@ -1,0 +1,77 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260818171548",
+  "kind": "verification-suite",
+  "correlationId": "21d50b49-9376-436d-9722-3737775df69e",
+  "startedUtc": "2026-08-18T15:15:19.1383603Z",
+  "finishedUtc": "2026-08-18T15:15:48.7718089Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "Verify KoreOrchestrator and OMEGA control-plane production deployment readiness without changing state",
+  "counts": [
+    {
+      "FAIL": 1
+    },
+    {
+      "PASS": 2
+    }
+  ],
+  "results": [
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "query-audit-logger",
+      "tool": "Query Audit Logger",
+      "status": "FAIL",
+      "evidence": {
+        "timeMs": 52.0,
+        "host": "koreaudit.korenet.cloud",
+        "ingress": "korenet/korenet-akskoreneet-koreaudit",
+        "path": "/health",
+        "httpCode": 502,
+        "note": "audit sink reachability (queries should be receipted here)"
+      },
+      "correlationId": "21d50b49-9376-436d-9722-3737775df69e",
+      "atUtc": "2026-08-18T15:15:22.1868906Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "correlation-id-tracker",
+      "tool": "Correlation ID Tracker",
+      "status": "PASS",
+      "evidence": {
+        "correlationId": "21d50b49-9376-436d-9722-3737775df69e",
+        "propagatedToResults": true,
+        "minted": true
+      },
+      "correlationId": "21d50b49-9376-436d-9722-3737775df69e",
+      "atUtc": "2026-08-18T15:15:22.2192835Z"
+    },
+    {
+      "priority": 8,
+      "domain": "Agents",
+      "key": "agent-status-monitor",
+      "tool": "Agent Status Monitor",
+      "status": "PASS",
+      "evidence": {
+        "mcpPods": 173,
+        "fullyReady": 173,
+        "running": 173
+      },
+      "correlationId": "21d50b49-9376-436d-9722-3737775df69e",
+      "atUtc": "2026-08-18T15:15:48.7358930Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

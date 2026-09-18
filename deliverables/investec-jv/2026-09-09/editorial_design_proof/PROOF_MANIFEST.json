@@ -1,0 +1,19 @@
+{
+  "scope": "Four-page design proof only; full binder and original annexures unchanged",
+  "brand_reference": "Scripts\\generate_uganda_grant_docs_korenation_branding.py",
+  "brand_reference_sha256": "4c45ef0f29fbf6435e1a62d3a26c7ed0a0233a21c3d2fe921e184c772af8d605",
+  "crest_source": ".artifacts\\afra-site\\wwwroot\\images\\korenation-crest.png",
+  "crest_sha256": "336366ad10674c50b823e9d781bfe0bceab8e2d53e7ca6a5e15fb86439c99aba",
+  "crest_treatment": "Crop surrounding caption; remove only edge-connected near-white background; original unchanged",
+  "colors": {
+    "navy": "#0B1F3A",
+    "gold": "#C6A15B"
+  },
+  "validation": [
+    "four pages",
+    "no clipped or overlapping text",
+    "exact recipient percentages and amounts",
+    "cash-or-credit caveat retained"
+  ],
+  "pdf_sha256": "5f239602acbeef4a5117d2e519d747575615ce31f37d86e150494a7c260ac44e"
+}

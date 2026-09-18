@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Laos",
+  "iso2": "LA",
+  "iso3": "LAO",
+  "region": "Asia",
+  "capital": "Vientiane",
+  "centralBank": "Bank of the Lao PDR",
+  "currency": "LAK",
+  "configuredFxRate": "20800.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "1040000000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "efc1e9496e2a1373f1242d813cc31b9cad191015dc6e329833327692aa484a19",
+      "sizeBytes": 3763
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "b1a86826dd70e15712fe47fbee3409b46314fd3e411e7699a4d675dc063d0755",
+      "sizeBytes": 4121
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "d6823fa98c0081340a65ac689087973d99ed7f98849dbb000b7fd43d289ae2c5",
+      "sizeBytes": 3830
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "4c408054cff769500f041e0c441fbeaed0751fc3965fbe0f6a19e77803a36de8",
+      "sizeBytes": 3919
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "9722ea46b2a61fced818fde5d2cc4b718b37a2a518e41d9567365c3f7fd9603e",
+      "sizeBytes": 3805
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "b11256a3b180f9ff0f096fa8c6a02c1382ba5a62e8e051a80b8c0130c679c829",
+      "sizeBytes": 4955
+    }
+  ]
+}

@@ -17,7 +17,8 @@ public interface ICardTokenVaultService
     Task<bool> IsTokenActiveAsync(string token);
     Task<TokenStatus> GetTokenStatusAsync(string token);
     
-    // Card Data Retrieval (PCI Compliant)
+    // Card Data Retrieval. This vault stores a one-way hash of the PAN and never the PAN itself,
+    // so GetCardPANAsync can only ever return a masked value. No PCI-DSS assessment is asserted here.
     Task<CardDetails> GetCardDetailsAsync(string token, string accessKey);
     Task<string> GetCardPANAsync(string token, string accessKey, string purpose);
     Task<CardMetadata> GetCardMetadataAsync(string token);
@@ -56,16 +57,16 @@ public interface ICardTokenVaultService
 // Tokenization Types
 public record TokenizeCardRequest(string CardNumber, string ExpiryMonth, string ExpiryYear, string? CVV = null, string? CardholderName = null, string? CustomerId = null, Dictionary<string, object>? Metadata = null);
 public record TokenizeResult(bool Success, string? Token, string? Last4, string? CardBrand, DateTime? ExpiresAt, string? ErrorMessage);
-public record TokenInfo(string Token, string Last4, string CardBrand, string ExpiryMonth, string ExpiryYear, string? CardholderName, string? CustomerId, string Status, DateTime CreatedAt, DateTime? ExpiresAt, Dictionary<string, object> Metadata);
+public record TokenInfo(string Token, string Last4, string CardBrand, string? ExpiryMonth, string? ExpiryYear, string? CardholderName, string? CustomerId, string Status, DateTime CreatedAt, DateTime? ExpiresAt, Dictionary<string, object> Metadata);
 public record TokenUpdateRequest(string? ExpiryMonth = null, string? ExpiryYear = null, string? CardholderName = null, Dictionary<string, object>? Metadata = null);
 
 // Validation Types
 public record ValidationResult(bool IsValid, string Token, string Status, DateTime? ExpiresAt, IEnumerable<string> ValidationErrors);
 public record TokenStatus(string Token, string Status, bool IsActive, bool IsExpired, DateTime? LastUsed, int UsageCount);
 
-// Card Details Types
-public record CardDetails(string Token, string MaskedPAN, string Last4, string CardBrand, string ExpiryMonth, string ExpiryYear, string? CardholderName, string IssuingBank, string Country);
-public record CardMetadata(string Token, string CardBrand, string CardType, string IssuingBank, string Country, string Funding, bool IsDebit, bool IsPrepaid);
+// Card Details Types. Nullable members are those the vault does not persist and therefore cannot report.
+public record CardDetails(string Token, string MaskedPAN, string Last4, string CardBrand, string? ExpiryMonth, string? ExpiryYear, string? CardholderName, string? IssuingBank, string? Country);
+public record CardMetadata(string Token, string CardBrand, string? CardType, string? IssuingBank, string? Country, string? Funding, bool? IsDebit, bool? IsPrepaid);
 
 // Network Token Types
 public record NetworkTokenRequest(string Token, string Network, string? DeviceId = null, string? WalletProvider = null);

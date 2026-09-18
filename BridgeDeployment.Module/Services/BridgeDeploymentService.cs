@@ -40,22 +40,46 @@ public class BridgeDeploymentService : IBridgeDeploymentService, IDisposable
         var response = await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Post, $"{_koreChainEndpoint}/bridge/deploy", payload), ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        var txHash = result?.GetValueOrDefault("transaction_hash")?.ToString() ?? "0x" + GenerateSecureHex(64);
-        var persistPayload = new { entity_type = "bridge", entity_id = bridgeId, data = new { bridge_id = bridgeId, source_chain = request.SourceChain, destination_chain = request.DestinationChain, bridge_type = request.BridgeType, status = "Active", contract_address = "0x" + GenerateSecureHex(40), tx_hash = txHash, deployed_at = DateTime.UtcNow.ToString("O") } };
+        var txHash = NullIfBlank(result?.GetValueOrDefault("transaction_hash")?.ToString());
+        var contractAddress = NullIfBlank(result?.GetValueOrDefault("contract_address")?.ToString());
+
+        // Fail closed: without a transaction hash from KoreChain there is no evidence a bridge
+        // contract was deployed, and a synthesised address or hash would be fabricated.
+        if (txHash is null)
+        {
+            const string reason = "FAIL-CLOSED: KoreChain returned no transaction_hash for the bridge deployment, so no on-chain deployment can be confirmed. No contract address or transaction hash is reported.";
+            await _auditTrail.LogAsync("Bridge.DeployRejected", new { bridgeId, request.SourceChain, request.DestinationChain, request.BridgeType, reason, evidence_basis = "KoreChain bridge/deploy response contained no transaction_hash" });
+            _logger.LogError("Bridge deployment rejected for {BridgeId}: {Reason}", bridgeId, reason);
+            return new BridgeResult(false, bridgeId, null, "DeployUnconfirmed", null, DateTime.UtcNow, reason);
+        }
+
+        var persistPayload = new { entity_type = "bridge", entity_id = bridgeId, data = new { bridge_id = bridgeId, source_chain = request.SourceChain, destination_chain = request.DestinationChain, bridge_type = request.BridgeType, status = "Active", contract_address = contractAddress, tx_hash = txHash, deployed_at = DateTime.UtcNow.ToString("O"), evidence_basis = "contract_address and tx_hash exactly as returned by KoreChain bridge/deploy; null when KoreChain did not supply them" } };
         await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Post, $"{_fabricApiEndpoint}/entities", persistPayload), ct);
-        await _auditTrail.LogAsync("Bridge.Deployed", new { bridgeId, request.SourceChain, request.DestinationChain, request.BridgeType, txHash });
+        await _auditTrail.LogAsync("Bridge.Deployed", new { bridgeId, request.SourceChain, request.DestinationChain, request.BridgeType, txHash, contractAddress });
         return new BridgeResult(true, bridgeId, bridgeId, "Active", txHash, DateTime.UtcNow, null);
     }
 
     public async Task<BridgeResult> ActivateBridgeAsync(string bridgeId, string lickSignature, CancellationToken ct = default)
     {
-        await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Put, $"{_fabricApiEndpoint}/entities/bridge/{bridgeId}", new { updates = new { status = "Active" } }), ct);
+        var response = await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Put, $"{_fabricApiEndpoint}/entities/bridge/{bridgeId}", new { updates = new { status = "Active" } }), ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            var reason = $"FAIL-CLOSED: bridge state store rejected the activation update (HTTP {(int)response.StatusCode}). Bridge status is unchanged and unconfirmed.";
+            await _auditTrail.LogAsync("Bridge.ActivateRejected", new { bridgeId, statusCode = (int)response.StatusCode, evidence_basis = "non-success HTTP status from the bridge entity store" });
+            return new BridgeResult(false, bridgeId, bridgeId, "Unknown", null, DateTime.UtcNow, reason);
+        }
         return new BridgeResult(true, bridgeId, bridgeId, "Active", null, DateTime.UtcNow, null);
     }
 
     public async Task<BridgeResult> DeactivateBridgeAsync(string bridgeId, string reason, string lickSignature, CancellationToken ct = default)
     {
-        await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Put, $"{_fabricApiEndpoint}/entities/bridge/{bridgeId}", new { updates = new { status = "Inactive", reason } }), ct);
+        var response = await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Put, $"{_fabricApiEndpoint}/entities/bridge/{bridgeId}", new { updates = new { status = "Inactive", reason } }), ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            var failure = $"FAIL-CLOSED: bridge state store rejected the deactivation update (HTTP {(int)response.StatusCode}). Bridge status is unchanged and unconfirmed.";
+            await _auditTrail.LogAsync("Bridge.DeactivateRejected", new { bridgeId, statusCode = (int)response.StatusCode, evidence_basis = "non-success HTTP status from the bridge entity store" });
+            return new BridgeResult(false, bridgeId, bridgeId, "Unknown", null, DateTime.UtcNow, failure);
+        }
         return new BridgeResult(true, bridgeId, bridgeId, "Inactive", null, DateTime.UtcNow, null);
     }
 
@@ -66,8 +90,19 @@ public class BridgeDeploymentService : IBridgeDeploymentService, IDisposable
         var response = await _httpClient.SendAsync(BuildLickRequest(HttpMethod.Post, $"{_koreChainEndpoint}/bridge/transfer", payload), ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        await _auditTrail.LogAsync("Bridge.Transfer", new { opId, request.BridgeId, request.Amount, request.Currency });
-        return new BridgeResult(true, opId, request.BridgeId, "Completed", result?.GetValueOrDefault("transaction_hash")?.ToString(), DateTime.UtcNow, null);
+        var txHash = NullIfBlank(result?.GetValueOrDefault("transaction_hash")?.ToString());
+
+        // Fail closed: a transfer with no transaction hash has not been shown to have settled.
+        if (txHash is null)
+        {
+            const string reason = "FAIL-CLOSED: KoreChain returned no transaction_hash for the bridge transfer, so settlement cannot be confirmed.";
+            await _auditTrail.LogAsync("Bridge.TransferUnconfirmed", new { opId, request.BridgeId, request.Amount, request.Currency, reason, evidence_basis = "KoreChain bridge/transfer response contained no transaction_hash" });
+            _logger.LogError("Bridge transfer unconfirmed for {OperationId}: {Reason}", opId, reason);
+            return new BridgeResult(false, opId, request.BridgeId, "Unconfirmed", null, DateTime.UtcNow, reason);
+        }
+
+        await _auditTrail.LogAsync("Bridge.Transfer", new { opId, request.BridgeId, request.Amount, request.Currency, txHash });
+        return new BridgeResult(true, opId, request.BridgeId, "Completed", txHash, DateTime.UtcNow, null);
     }
 
     public async Task<BridgeInfo?> GetBridgeAsync(string bridgeId, CancellationToken ct = default)
@@ -90,6 +125,18 @@ public class BridgeDeploymentService : IBridgeDeploymentService, IDisposable
     public async Task<BridgeResult> DeployAllBridgesAsync(string lickSignature, CancellationToken ct = default)
     {
         _logger.LogInformation("Bridge: Deploying ALL bridges across all chains in parallel");
+
+        // Fail closed: bulk deploy previously supplied a randomly generated deployer address,
+        // which is not a key this platform controls. A configured deployer is now required.
+        var deployerAddress = _configuration["Bridge:DeployerAddress"] ?? Environment.GetEnvironmentVariable("BRIDGE_DEPLOYER_ADDRESS");
+        if (string.IsNullOrWhiteSpace(deployerAddress))
+        {
+            const string reason = "FAIL-CLOSED: no bridge deployer address is configured (Bridge:DeployerAddress / BRIDGE_DEPLOYER_ADDRESS). Bulk bridge deployment will not proceed with a synthesised deployer.";
+            await _auditTrail.LogAsync("Bridge.AllDeployRejected", new { reason, evidence_basis = "no deployer address present in configuration or environment" });
+            _logger.LogError("Bulk bridge deployment rejected: {Reason}", reason);
+            return new BridgeResult(false, GenerateKoreId("ABRG"), null, "DeployerUnconfigured", null, DateTime.UtcNow, reason);
+        }
+
         var deployedBridges = new ConcurrentDictionary<string, string>();
         var bridgePairs = new List<(string src, string dst)>();
         for (int i = 0; i < SupportedChains.Length; i++)
@@ -97,16 +144,23 @@ public class BridgeDeploymentService : IBridgeDeploymentService, IDisposable
                 bridgePairs.Add((SupportedChains[i], SupportedChains[j]));
 
         var tasks = bridgePairs.Select(async pair => {
-            var req = new BridgeDeployRequest(pair.src, pair.dst, "LockAndMint", "0x" + GenerateSecureHex(40), null, lickSignature);
+            var req = new BridgeDeployRequest(pair.src, pair.dst, "LockAndMint", deployerAddress, null, lickSignature);
             var result = await DeployBridgeAsync(req, ct);
             if (result.Success && result.BridgeId != null) deployedBridges[$"{pair.src}-{pair.dst}"] = result.BridgeId;
         });
         await Task.WhenAll(tasks);
-        await _auditTrail.LogAsync("Bridge.AllDeployed", new { bridgeCount = deployedBridges.Count });
-        return new BridgeResult(true, GenerateKoreId("ABRG"), null, "AllDeployed", null, DateTime.UtcNow, null, new Dictionary<string, string>(deployedBridges));
+        var attempted = bridgePairs.Count;
+        await _auditTrail.LogAsync("Bridge.AllDeployed", new { attempted, confirmed = deployedBridges.Count, evidence_basis = "confirmed counts only bridges for which KoreChain returned a transaction_hash" });
+        var status = deployedBridges.Count == attempted ? "AllDeployed" : "PartiallyDeployed";
+        return new BridgeResult(deployedBridges.Count == attempted, GenerateKoreId("ABRG"), null, status, null, DateTime.UtcNow,
+            deployedBridges.Count == attempted ? null : $"{deployedBridges.Count} of {attempted} bridge deployments were confirmed on-chain.",
+            new Dictionary<string, string>(deployedBridges));
     }
 
+    // Health reflects process liveness only; no chain or downstream dependency is probed.
     public Task<bool> GetHealthAsync() => Task.FromResult(true);
+
+    private static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
 
     private string GenerateKoreId(string prefix) => $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{GenerateSecureHex(8)}";
     private static string GenerateSecureHex(int len) { var b = new byte[len / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..len].ToLowerInvariant(); }

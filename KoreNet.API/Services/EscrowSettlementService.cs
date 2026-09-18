@@ -42,6 +42,7 @@ namespace KoreNet.API.Services
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
         private readonly KoreNetDbContext _dbContext;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
         public EscrowSettlementService(
             ILogger<EscrowSettlementService> logger,
@@ -57,7 +58,8 @@ namespace KoreNet.API.Services
             IAtomicSettlementService atomicSettlementService,
             IHttpClientFactory httpClientFactory,
             IConfiguration configuration,
-            KoreNetDbContext dbContext)
+            KoreNetDbContext dbContext,
+            IHttpContextAccessor httpContextAccessor)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -73,6 +75,20 @@ namespace KoreNet.API.Services
             _httpClient = httpClientFactory.CreateClient("KoreOrchestrator");
             _configuration = configuration;
             _dbContext = dbContext;
+            _httpContextAccessor = httpContextAccessor;
+        }
+
+        private string? ResolveCallerToken()
+        {
+            var header = _httpContextAccessor?.HttpContext?.Request?.Headers["Authorization"].ToString();
+            if (string.IsNullOrWhiteSpace(header))
+            {
+                return null;
+            }
+
+            return header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                ? header["Bearer ".Length..].Trim()
+                : header.Trim();
         }
 
         public async Task<EscrowSettlementResult> InitiateEscrowSettlementAsync(
@@ -111,16 +127,6 @@ namespace KoreNet.API.Services
                     "Creating escrow address via KoreOrchestrator and recording contract hash");
 
                 var escrowId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-                
-                // Generate a valid Ethereum address (40 hex chars = 20 bytes) from escrowId hash IMMEDIATELY
-                // This must happen BEFORE any other code to ensure result.EscrowAddress is always valid
-                using var sha256ForAddress = System.Security.Cryptography.SHA256.Create();
-                var escrowIdBytesForAddress = System.Text.Encoding.UTF8.GetBytes(escrowId);
-                var hashBytesForAddress = sha256ForAddress.ComputeHash(escrowIdBytesForAddress);
-                var validEthereumAddress = "0x" + BitConverter.ToString(hashBytesForAddress).Replace("-", "").Substring(0, 40).ToLower();
-                
-                // Set result.EscrowAddress to valid Ethereum address format (NOT KORE-TXN format)
-                result.EscrowAddress = validEthereumAddress;
 
                 var escrowRequest = new CreateEscrowRequest
                 {
@@ -129,6 +135,7 @@ namespace KoreNet.API.Services
                     Beneficiary = request.Beneficiary.AccountNumber,
                     Agent = "korenet-treasury-agent",
                     Amount = request.Amount,
+                    Currency = request.Currency,
                     Purpose = request.Purpose,
                     IsRegulatory = true,
                     Conditions = new List<string>
@@ -144,15 +151,6 @@ namespace KoreNet.API.Services
                 var orchestratorEndpoint = _configuration["KoreOrchestrator:BaseUrl"] 
                     ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreOrchestrator:BaseUrl must be configured."); // Production: operation guard
                 
-                // Generate a valid Ethereum address (40 hex chars = 20 bytes) from escrowId hash
-                using var sha256 = System.Security.Cryptography.SHA256.Create();
-                var escrowIdBytes = System.Text.Encoding.UTF8.GetBytes(escrowId);
-                var hashBytes = sha256.ComputeHash(escrowIdBytes);
-                var escrowContractAddress = "0x" + BitConverter.ToString(hashBytes).Replace("-", "").Substring(0, 40).ToLower();
-                
-                // Update result.EscrowAddress to use the valid Ethereum address for blockchain operations
-                result.EscrowAddress = escrowContractAddress;
-                
                 try
                 {
                     var orchestrationRequest = new
@@ -162,7 +160,6 @@ namespace KoreNet.API.Services
                         level = "Military",
                         enableBlockchainIntegration = true,
                         vaultId = "KoreNet-Treasury-Primary",
-                        escrowContractAddress = escrowContractAddress,
                         requiredPersonas = new[] { "KoreDoctor", "KoreOracle", "KoreGuard" },
                         enableCrossLevelIntegration = true,
                         enableAIEnhancements = false,
@@ -197,7 +194,8 @@ namespace KoreNet.API.Services
                 }
 
                 var escrowCreation = await _escrowService.CreateEscrowAsync(escrowRequest, ct);
-                if (!escrowCreation.Success)
+                if (!escrowCreation.Success || string.IsNullOrWhiteSpace(escrowCreation.ContractAddress)
+                    || string.IsNullOrWhiteSpace(escrowCreation.TransactionHash))
                 {
                     await AddExecutionStep(result, 2, "Generate Escrow Contract", "FAILED", escrowCreation.ErrorMessage);
                     result.Success = false;
@@ -206,6 +204,7 @@ namespace KoreNet.API.Services
                     return result;
                 }
 
+                result.EscrowAddress = escrowCreation.ContractAddress;
                 result.EscrowContractHash = escrowCreation.TransactionHash;
                 await AddExecutionStep(result, 2, "Generate Escrow Contract", "COMPLETED", 
                     $"Escrow created via KoreOrchestrator: {escrowId}, Hash: {escrowCreation.TransactionHash}");
@@ -245,7 +244,7 @@ namespace KoreNet.API.Services
                 string holdId;
                 try
                 {
-                    holdId = await ReserveTreasuryFundsAsync(escrowId, request.Amount, request.Currency, ct);
+                    holdId = await ReserveTreasuryFundsAsync(escrowId, request.Amount, request.Currency, request.SourceVaultId, ct);
                     result.TreasuryHoldId = holdId;
 
                     await AddExecutionStep(result, 4, "Reserve Treasury Funds", "COMPLETED", 
@@ -614,33 +613,62 @@ namespace KoreNet.API.Services
             return (true, string.Empty);
         }
 
+        /// <summary>
+        /// Explicit request vault wins; otherwise the configured master treasury vault for that
+        /// currency. Never falls back to a literal â€” an unmapped currency must fail, not guess.
+        /// </summary>
+        private string ResolveSourceVaultId(string? requestedVaultId, string currency)
+        {
+            if (!string.IsNullOrWhiteSpace(requestedVaultId))
+            {
+                return requestedVaultId.Trim();
+            }
+
+            var code = (currency ?? string.Empty).Trim().ToUpperInvariant();
+            var mapped = _configuration[$"Vaults:Master:{code}"];
+            if (string.IsNullOrWhiteSpace(mapped))
+            {
+                throw new InvalidOperationException(
+                    $"No master treasury vault is configured for {code}. "
+                    + $"Set Vaults:Master:{code} or supply SourceVaultId on the request.");
+            }
+
+            return mapped.Trim();
+        }
+
         private async Task<string> ReserveTreasuryFundsAsync(
-            string escrowId, 
-            decimal amount, 
-            string currency, 
+            string escrowId,
+            decimal amount,
+            string currency,
+            string? requestedVaultId,
             CancellationToken ct)
         {
             var holdId = $"HOLD-{escrowId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var sourceVaultId = ResolveSourceVaultId(requestedVaultId, currency);
 
-            _logger.LogInformation("PRODUCTION: Executing REAL vault debit via KoreVault for {Amount} {Currency}", amount, currency);
-            
-            var koreVaultEndpoint = _configuration["KoreVault:BaseUrl"] ?? "http://korevault.korenet.svc.cluster.local:5021";
+            // korevault exposes no funds API; the orchestrator treasury-hub is the only reserve counterparty.
+            var treasuryEndpoint = _configuration["Treasury:ApiEndpoint"];
+            if (string.IsNullOrWhiteSpace(treasuryEndpoint))
+            {
+                throw new InvalidOperationException(
+                    "PRODUCTION ENFORCEMENT: Treasury:ApiEndpoint must be configured before funds can be reserved.");
+            }
+
+            _logger.LogInformation(
+                "PRODUCTION: Reserving {Amount} {Currency} on vault {VaultId} via treasury-hub",
+                amount, LogSanitizer.Safe(currency, 10), LogSanitizer.Safe(sourceVaultId, 64));
+
             var vaultReserveRequest = new
             {
+                requestId = holdId,
+                treasuryId = sourceVaultId,
+                reserveType = "ESCROW_SETTLEMENT",
                 operation = "reserve",
-                vaultId = "KoreNet-Treasury-Primary",
-                amount = (double)amount,
+                amount = amount,
                 currency = currency,
-                holdId = holdId,
-                status = "Escrow-Pending",
-                purpose = $"Escrow settlement reserve for {escrowId}",
-                metadata = new
-                {
-                    escrowId = escrowId,
-                    orchestrationLevel = "Military",
-                    category = "financial",
-                    timestamp = DateTime.UtcNow
-                }
+                autoApprove = false,
+                justification = $"Escrow settlement reserve for {escrowId}",
+                validateMinimumThresholds = true
             };
 
             bool vaultDebitSucceeded = false;
@@ -648,10 +676,23 @@ namespace KoreNet.API.Services
 
             try
             {
-                var vaultResponse = await _httpClient.PostAsJsonAsync(
-                    $"{koreVaultEndpoint}/api/vault/reserve",
-                    vaultReserveRequest,
-                    ct);
+                var callerToken = ResolveCallerToken();
+                if (string.IsNullOrWhiteSpace(callerToken))
+                {
+                    throw new InvalidOperationException(
+                        "Vault reserve refused: no caller bearer token to propagate.");
+                }
+
+                using var vaultRequest = new HttpRequestMessage(
+                    HttpMethod.Post,
+                    $"{treasuryEndpoint.TrimEnd('/')}/reserve-operation")
+                {
+                    Content = System.Net.Http.Json.JsonContent.Create(vaultReserveRequest)
+                };
+                vaultRequest.Headers.Authorization =
+                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", callerToken);
+
+                using var vaultResponse = await _httpClient.SendAsync(vaultRequest, ct);
 
                 if (vaultResponse.IsSuccessStatusCode)
                 {
@@ -670,18 +711,49 @@ namespace KoreNet.API.Services
                 _logger.LogError(ex, "FAILED: KoreVault service unavailable");
             }
 
+            // The treasury-hub is the authoritative reserve counterparty. A failure there is a real
+            // failure: it is never masked by the secondary path unless fallback is explicitly enabled.
+            var reserveAuthority = vaultDebitSucceeded ? "treasury-hub" : "none";
+
             if (!vaultDebitSucceeded)
             {
+                _logger.LogError(
+                    "AUTHORITATIVE RESERVE FAILED for escrow {EscrowId} on vault {VaultId}: {Error}",
+                    LogSanitizer.Safe(escrowId, 64), LogSanitizer.Safe(sourceVaultId, 64), vaultErrorMessage);
+
+                await _auditTrail.LogAsync("TreasuryReserveAuthoritativeFailure", new
+                {
+                    escrowId,
+                    holdId,
+                    amount,
+                    currency,
+                    vaultId = sourceVaultId,
+                    counterparty = "treasury-hub",
+                    errorMessage = vaultErrorMessage,
+                    timestamp = DateTime.UtcNow
+                });
+
+                var fallbackAllowed = _configuration.GetValue("Treasury:AllowFallbackReserve", false);
+                if (!fallbackAllowed)
+                {
+                    throw new InvalidOperationException(
+                        "FAILED: Authoritative treasury reserve failed and fallback is disabled "
+                        + $"(set Treasury:AllowFallbackReserve to enable) - {vaultErrorMessage}");
+                }
+
                 try
                 {
                     await _settlementService.ReserveVaultFundsAsync(
-                        "KoreNet-Treasury-Primary",
+                        sourceVaultId,
                         (double)amount,
                         currency,
                         holdId);
-                    
+
                     vaultDebitSucceeded = true;
-                    _logger.LogInformation("PRODUCTION: Fallback UniversalSettlementService reserve succeeded");
+                    reserveAuthority = "universal-settlement-fallback";
+                    _logger.LogWarning(
+                        "DEGRADED: reserve for escrow {EscrowId} was confirmed by the fallback path, not the treasury-hub",
+                        LogSanitizer.Safe(escrowId, 64));
                 }
                 catch (Exception ex)
                 {
@@ -698,9 +770,11 @@ namespace KoreNet.API.Services
                 amount,
                 currency,
                 status = "Escrow-Pending",
-                vaultId = "KoreNet-Treasury-Primary",
-                realDebit = vaultDebitSucceeded,
-                vaultDebitSucceeded = vaultDebitSucceeded,
+                vaultId = sourceVaultId,
+                reserveAuthority,
+                authoritativeReserve = reserveAuthority == "treasury-hub",
+                realDebit = reserveAuthority == "treasury-hub",
+                vaultDebitSucceeded,
                 errorMessage = vaultErrorMessage,
                 timestamp = DateTime.UtcNow
             });
@@ -796,7 +870,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
-                _logger.LogDebug(ex, "SWIFT GPI status query failed for UETR {Uetr} — will retry on next poll", uetr);
+                _logger.LogDebug(ex, "SWIFT GPI status query failed for UETR {Uetr} ï¿½ will retry on next poll", uetr);
             }
 
             return new BankCreditConfirmation
@@ -923,10 +997,6 @@ namespace KoreNet.API.Services
                 ct);
             
             return generatedPdfPath;
-
-            _logger.LogInformation("PRODUCTION: Comprehensive PDF generated at {PdfPath}", pdfPath);
-
-            return pdfPath;
         }
 
         private async Task AddExecutionStep(

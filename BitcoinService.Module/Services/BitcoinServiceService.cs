@@ -29,9 +29,9 @@ public class BitcoinServiceService : IBitcoinServiceService
             // Process operation
             var result = new Dictionary<string, object>
             {
-                ["orchestrationLevel"] = "Military",
                 ["category"] = "blockchain",
-                ["timestamp"] = DateTime.UtcNow
+                ["timestamp"] = DateTime.UtcNow,
+                ["evidenceBasis"] = "request was accepted, logged and audited by this module; no Bitcoin node, ledger or downstream provider was contacted and no blockchain state was read or written"
             };
 
             await _auditTrail.LogAsync("BitcoinService.Operation", new { request.Operation, Success = true });
@@ -46,8 +46,11 @@ public class BitcoinServiceService : IBitcoinServiceService
         }
     }
 
+    // Reports this process's own liveness and its real assembly version. It does NOT
+    // probe the Bitcoin node, so IsHealthy must not be read as "Bitcoin RPC is reachable".
     public Task<HealthCheckResult> GetHealthAsync()
     {
-        return Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow));
+        var version = typeof(BitcoinServiceService).Assembly.GetName().Version?.ToString() ?? string.Empty;
+        return Task.FromResult(new HealthCheckResult(true, version, DateTime.UtcNow));
     }
 }

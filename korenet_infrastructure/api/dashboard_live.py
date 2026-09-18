@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import math
 import os
 import re
 from datetime import datetime, timezone
@@ -162,17 +163,51 @@ def _base_overview() -> Dict[str, Any]:
     }
 
 
+def _reported_metric(
+    metrics: Dict[str, Any], key: str, maximum: Optional[float] = None
+) -> Optional[float]:
+    value = metrics.get(key)
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        return None
+    try:
+        number = float(value)
+    except (ValueError, OverflowError):
+        return None
+    if not math.isfinite(number) or number < 0:
+        return None
+    if maximum is not None and number > maximum:
+        return None
+    return number
+
+
 def _base_metrics() -> Dict[str, Any]:
     pm = _pm()
-    metrics = pm.get("metrics") or {}
+    metrics = pm.get("metrics") if isinstance(pm, dict) else None
+    metrics = metrics if isinstance(metrics, dict) else {}
     obs = _obs()
+    uptime = _reported_metric(metrics, "uptime_percent", maximum=100)
     return {
-        "transactionThroughput": float(metrics.get("throughput_per_minute", 0) or 0),
-        "settlementLatencyMs": float(metrics.get("avg_latency_ms", 0) or 0),
-        "errorRate": float(metrics.get("error_rate", 0) or 0),
-        "uptimePercent": float(metrics.get("uptime_percent", 100.0) or 100.0),
+        "transactionThroughput": _reported_metric(metrics, "throughput_per_minute"),
+        "settlementLatencyMs": _reported_metric(metrics, "avg_latency_ms"),
+        "errorRate": _reported_metric(metrics, "error_rate"),
+        "uptimePercent": uptime,
+        "uptimeState": "UNAVAILABLE" if uptime is None else "REPORTED",
         "traceCount": obs.get("total_traces", 0),
         "metricsRegistered": obs.get("total_metrics", 0),
+    }
+
+
+def _sla_overview() -> Dict[str, Any]:
+    uptime = _base_metrics()["uptimePercent"]
+    pm = _pm()
+    alerts = pm.get("alerts") if isinstance(pm, dict) else None
+    alerts = alerts if isinstance(alerts, dict) else {}
+    return {
+        "slaTarget": "99.9%",
+        "slaActual": None if uptime is None else f"{uptime}%",
+        "slaActualState": "UNAVAILABLE" if uptime is None else "REPORTED",
+        "breachesActive": alerts.get("critical", 0),
+        "pendingEscalations": alerts.get("open", 0),
     }
 
 
@@ -522,8 +557,9 @@ _register("treasury-hub", "transfers", lambda **_: {
     "pendingCount": _pm().get("alerts", {}).get("open", 0),
 })
 _register("treasury-hub", "liquidity", lambda **_: {
-    "liquidityRatio": _base_metrics().get("uptimePercent", 100) / 100,
-    "state": "ADEQUATE",
+    "liquidityRatio": None,
+    "state": "UNKNOWN",
+    "reason": "No liquidity coverage source is configured for this route",
 })
 _register("treasury-dashboard", "status", lambda **_: _treasury_status())
 _register("treasury-dashboard", "overview", lambda **_: _treasury_overview())
@@ -585,12 +621,7 @@ _register("ops-dashboard", "alerts", lambda **_: {
     "total": _pm().get("alerts", {}).get("open", 0),
     "criticalCount": _pm().get("alerts", {}).get("critical", 0),
 })
-_register("ops-dashboard", "sla/overview", lambda **_: {
-    "slaTarget": "99.9%",
-    "slaActual": f"{_base_metrics().get('uptimePercent', 100.0):.1f}%",
-    "breachesActive": _pm().get("alerts", {}).get("critical", 0),
-    "pendingEscalations": _pm().get("alerts", {}).get("open", 0),
-})
+_register("ops-dashboard", "sla/overview", lambda **_: _sla_overview())
 _register("ops-dashboard", "corridors", lambda **_: {
     "corridors": [],
     "totalActive": _base_overview().get("corridorsActive", 0),
@@ -706,6 +737,13 @@ def live_payload(domain: str, route: str, **params: Any) -> Dict[str, Any]:
         # nested routes: vaults/{id}, positions/{currency}, corridors/{id}, etc.
         root = path.split("/")[0]
         handler = _ROUTE_HANDLERS.get((domain, root))
+
+    if handler is None and domain == "onekore" and (
+        path == "corridors" or path.startswith("corridors/")
+    ):
+        raise ProductionLiveError(
+            f"No evidence-backed live handler registered for {domain}/{path}"
+        )
 
     if handler is None and "/" in path:
         # parameterized detail routes
