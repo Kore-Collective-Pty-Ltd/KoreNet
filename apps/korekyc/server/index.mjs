@@ -8,6 +8,7 @@ import { ServiceBusClient } from '@azure/service-bus';
 import { Store } from './store.mjs';
 import { createApp, createVerifier } from './app.mjs';
 import { runtimeVerification } from './verification-cases.mjs';
+import { Operations, fanOutTopics } from './operations.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const env = process.env;
@@ -35,43 +36,28 @@ if (config.ready) {
 const log = event => process.stdout.write(`${JSON.stringify(event)}\n`);
 const credential = new DefaultAzureCredential();
 const verificationProvider = runtimeVerification(env, store, credential);
-const app = createApp({ config, store, verifyToken: config.ready ? createVerifier(config) : null, verificationProvider, log });
+const bus = config.busNamespace && store ? new ServiceBusClient(config.busNamespace, credential,
+  { retryOptions: { maxRetries: 3, timeoutInMs: 10000 } }) : null;
+const senders = new Map();
+const operations = new Operations({ store, topics: fanOutTopics(env.KYC_FANOUT_TOPICS), log,
+  publish: bus ? async ({ topic, ...message }) => {
+    if (!senders.has(topic)) senders.set(topic, bus.createSender(topic));
+    await senders.get(topic).sendMessages({ ...message, contentType: 'application/json' });
+  } : null });
+const app = createApp({ config, store, verifyToken: config.ready ? createVerifier(config) : null, verificationProvider, operations, log });
 app.use(express.static(resolve(root, 'dist'), { setHeaders: res => res.set('Cache-Control', 'no-cache') }));
 app.get('/{*path}', (_req, res) => res.sendFile(resolve(root, 'dist/index.html')));
 const server = app.listen(Number(env.KYC_PORT || 5187), env.KYC_HOST || '127.0.0.1', () => log({
   source: 'korekyc', severity: 'LOW', timestamp: new Date().toISOString(), correlationId: randomUUID(),
   eventType: 'server.started', configured: Boolean(config.ready && store), port: Number(env.KYC_PORT || 5187),
 }));
-const bus = config.busNamespace && store ? new ServiceBusClient(config.busNamespace, credential,
-  { retryOptions: { maxRetries: 3, timeoutInMs: 10000 } }) : null;
-const senders = new Map();
-let flushing = false;
-async function flush() {
-  if (!store || flushing) return;
-  flushing = true;
-  try {
-    store.purgeExpired();
-    if (bus) {
-      for (const event of store.pending()) {
-        if (!senders.has(event.topic)) senders.set(event.topic, bus.createSender(event.topic));
-        await senders.get(event.topic).sendMessages({ body: event, messageId: event.id,
-          correlationId: event.correlationId, subject: event.eventType, contentType: 'application/json' });
-        store.acknowledge(event.id);
-      }
-    }
-  } catch {
-    const correlationId = randomUUID();
-    log({ source: 'korekyc', severity: 'HIGH', timestamp: new Date().toISOString(), correlationId,
-      code: 'audit_delivery_or_retention_failed' });
-    try { store.audit('kyc.worker.failed', null, correlationId, null, 'audit_delivery_or_retention_failed'); }
-    catch { log({ source: 'korekyc', severity: 'CRITICAL', timestamp: new Date().toISOString(), correlationId, code: 'audit_persistence_failed' }); }
-  } finally { flushing = false; }
-}
-const timer = setInterval(() => void flush(), 30000);
+const timer = setInterval(() => void operations.runOnce(), 30000);
+void operations.runOnce();
 timer.unref();
 for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => {
   clearInterval(timer);
   server.close(async () => {
+    await operations.runOnce();
     if (bus) await bus.close();
     store?.close();
   });

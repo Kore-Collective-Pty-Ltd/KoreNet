@@ -1,0 +1,186 @@
+# ČSOB Slovakia (CEKOSKBX) — MultiCash host-to-host edge
+#
+# Cluster:   aks-korenet-banks-westeurope  (rg-korenet-banks-westeurope)
+# Channel:   ČSOB MultiCash — payment order files out, camt.053/MT940 statements
+#            and pain.002 status reports in, over SFTP with a pinned host key.
+#
+# Every bank-issued value arrives from Key Vault through the CSI driver. Nothing
+# in this file contains a credential, a host name or a fingerprint. The channel
+# stays closed until CSOB_SK_H2H_ENABLED is set and the secrets below exist.
+#
+# Transmission is NOT performed by anything here. It runs only through
+# RB-CSOB-SK-MULTICASH-SUBMIT-001 on the runbook executor.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bank-cekoskbx
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+    korenet.cloud/bank-bic: cekoskbx
+    korenet.cloud/bank-country: sk
+    korenet.cloud/channel: multicash-sftp
+---
+# Inbound is never required: ČSOB does not call us, we collect from the bank.
+# Egress is restricted to DNS, TLS control-plane traffic and SFTP, with the
+# instance metadata endpoint explicitly excluded so a compromised pod cannot
+# mint tokens from IMDS.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: csob-sk-default-deny-ingress
+  namespace: bank-cekoskbx
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: csob-sk-egress
+  namespace: bank-cekoskbx
+spec:
+  podSelector:
+    matchLabels:
+      korenet.cloud/channel: multicash-sftp
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 169.254.0.0/16
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 22
+        - protocol: TCP
+          port: 443
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: csob-sk-rail
+  namespace: bank-cekoskbx
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+---
+# Operational contract. Bank-issued transport values live in Key Vault, not here;
+# this records only the shape of the channel and its current readiness.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: csob-sk-network-contract
+  namespace: bank-cekoskbx
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+data:
+  bankName: "Ceskoslovenska obchodna banka, a.s."
+  bic: CEKOSKBX
+  country: SK
+  baseCurrency: EUR
+  channel: MULTICASH_SFTP
+  supportedRails: SEPA_SCT,SEPA_INST,TARGET2
+  outboundMessageFormat: pain.001.001.09
+  inboundStatementFormats: camt.053,MT940
+  inboundStatusFormat: pain.002
+  transmissionPath: runbook-executor
+  transmissionRunbookId: RB-CSOB-SK-MULTICASH-SUBMIT-001
+  hostKeyPinRequired: "true"
+  anonymousAuthPermitted: "false"
+  channelState: AWAITING_BANK_ISSUED_CREDENTIALS
+---
+# Values-free Key Vault references. Secrets materialise only while a pod mounts
+# this volume; nothing is written to the cluster ahead of that.
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: csob-sk-multicash
+  namespace: bank-cekoskbx
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: "699d48ff-44da-4950-88ed-7e6071dcd55e"
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    objects: |
+      array:
+        - |
+          objectName: CSOB-SK-SFTP-HOST
+          objectType: secret
+        - |
+          objectName: CSOB-SK-SFTP-PORT
+          objectType: secret
+        - |
+          objectName: CSOB-SK-SFTP-USERNAME
+          objectType: secret
+        - |
+          objectName: CSOB-SK-SFTP-PRIVATE-KEY
+          objectType: secret
+        - |
+          objectName: CSOB-SK-SFTP-PRIVATE-KEY-PASSPHRASE
+          objectType: secret
+        - |
+          objectName: CSOB-SK-SFTP-HOST-KEY-SHA256
+          objectType: secret
+        - |
+          objectName: CSOB-SK-SFTP-OUTBOUND-DIR
+          objectType: secret
+        - |
+          objectName: CSOB-SK-SFTP-INBOUND-DIR
+          objectType: secret
+        - |
+          objectName: CSOB-SK-SFTP-ACK-DIR
+          objectType: secret
+        - |
+          objectName: CSOB-SK-ORIGINATOR-IBAN
+          objectType: secret
+        - |
+          objectName: CSOB-SK-ORIGINATOR-NAME
+          objectType: secret
+  secretObjects:
+    - secretName: csob-sk-multicash
+      type: Opaque
+      data:
+        - objectName: CSOB-SK-SFTP-HOST
+          key: CSOB_SK_SFTP_HOST
+        - objectName: CSOB-SK-SFTP-PORT
+          key: CSOB_SK_SFTP_PORT
+        - objectName: CSOB-SK-SFTP-USERNAME
+          key: CSOB_SK_SFTP_USERNAME
+        - objectName: CSOB-SK-SFTP-PRIVATE-KEY
+          key: CSOB_SK_SFTP_PRIVATE_KEY
+        - objectName: CSOB-SK-SFTP-PRIVATE-KEY-PASSPHRASE
+          key: CSOB_SK_SFTP_PRIVATE_KEY_PASSPHRASE
+        - objectName: CSOB-SK-SFTP-HOST-KEY-SHA256
+          key: CSOB_SK_SFTP_HOST_KEY_SHA256
+        - objectName: CSOB-SK-SFTP-OUTBOUND-DIR
+          key: CSOB_SK_SFTP_OUTBOUND_DIR
+        - objectName: CSOB-SK-SFTP-INBOUND-DIR
+          key: CSOB_SK_SFTP_INBOUND_DIR
+        - objectName: CSOB-SK-SFTP-ACK-DIR
+          key: CSOB_SK_SFTP_ACK_DIR
+        - objectName: CSOB-SK-ORIGINATOR-IBAN
+          key: CSOB_SK_ORIGINATOR_IBAN
+        - objectName: CSOB-SK-ORIGINATOR-NAME
+          key: CSOB_SK_ORIGINATOR_NAME

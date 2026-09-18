@@ -30,6 +30,12 @@ export type RedisRunbookIo = {
   audit(event: string, detail: Record<string, unknown>): Promise<void>;
 };
 
+class RedisProcessError extends Error {
+  constructor(readonly reason: 'PROCESS_START_FAILED' | 'PROCESS_INPUT_FAILED' | 'PROCESS_OUTPUT_LIMIT' | 'PROCESS_EXIT_FAILED') {
+    super(reason);
+  }
+}
+
 async function processResult(command: string, args: string[], input = '', timeout = 25000): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'], timeout, windowsHide: true });
@@ -42,10 +48,11 @@ async function processResult(command: string, args: string[], input = '', timeou
       else chunks.push(chunk);
     });
     child.stderr.resume();
-    child.stdin.on('error', () => { child.kill(); reject(new Error('Redis repair process input failed')); });
-    child.on('error', () => reject(new Error('Redis repair process could not start')));
+    child.stdin.on('error', () => { child.kill(); reject(new RedisProcessError('PROCESS_INPUT_FAILED')); });
+    child.on('error', () => reject(new RedisProcessError('PROCESS_START_FAILED')));
     child.on('close', code => {
-      if (code !== 0 || exceeded) reject(new Error('Redis repair process failed'));
+      if (exceeded) reject(new RedisProcessError('PROCESS_OUTPUT_LIMIT'));
+      else if (code !== 0) reject(new RedisProcessError('PROCESS_EXIT_FAILED'));
       else resolve(Buffer.concat(chunks).toString('utf8'));
     });
     child.stdin.end(input);
@@ -105,7 +112,8 @@ export async function dispatchApiRedisAliases(
   const result = (status: 'COMPLETED' | 'FAILED', detail: Record<string, unknown>) => ({
     status, exitCode: status === 'COMPLETED' ? 0 : 1,
     stdoutTail: JSON.stringify({ correlationId, runbookId: API_REDIS_ALIAS_RUNBOOK_ID, ...detail }),
-    stderrTail: status === 'COMPLETED' ? '' : 'Redis reconciliation failed; inspect correlated stage and rollback outcome',
+    stderrTail: status === 'COMPLETED' ? '' :
+      `Redis reconciliation failed at stage ${String(detail.stage)}; mutationAttempted=${detail.mutationAttempted === true}; rollback=${String(detail.rollback ?? 'NOT_REQUIRED')}${detail.reason ? `; reason=${String(detail.reason)}` : ''}`,
   });
   const emit = (event: string, detail: Record<string, unknown>) => io.audit(event, {
     ...detail, correlationId, causationId: correlationId, timestampUtc: new Date().toISOString(),
@@ -179,9 +187,12 @@ export async function dispatchApiRedisAliases(
   };
   try {
     await io.preflight();
-    stage = 'snapshot';
+    stage = 'snapshot-deployment-read';
     original = await readDeployment();
-    prepared = prepareApiRedisAliases({ ...snapshotRequest, correlationId }, await readCluster(), original);
+    stage = 'snapshot-cluster-read';
+    const clusterUid = await readCluster();
+    stage = 'snapshot-validation';
+    prepared = prepareApiRedisAliases({ ...snapshotRequest, correlationId }, clusterUid, original);
     stage = 'source';
     const source = await io.canonical();
     if (!source.version || Buffer.byteLength(source.value) > 16384 || !source.value) throw new Error('Invalid canonical source');
@@ -229,7 +240,8 @@ export async function dispatchApiRedisAliases(
     if (!prepared.prepareRollback(await readCluster(), await readDeployment()).length) throw new Error('Aliases changed during health verification');
     await emit('REDIS_RECONCILIATION_COMPLETED', { sourceVerified: true, perPodHealthVerified: true });
     return result('COMPLETED', { mode: 'EXECUTE', mutated: true, perPodHealthVerified: true });
-  } catch {
+  } catch (error) {
+    const reason = error instanceof RedisProcessError ? error.reason : undefined;
     if (attempted && prepared) {
       rollback = 'FAILED_OR_REFUSED';
       try {
@@ -242,7 +254,7 @@ export async function dispatchApiRedisAliases(
         rollback = 'VERIFIED';
       } catch { rollback = 'FAILED_OR_REFUSED'; }
     }
-    await emit('REDIS_RECONCILIATION_FAILED', { stage, mutationAttempted: attempted, rollback });
-    return result('FAILED', { stage, mutationAttempted: attempted, rollback });
+    await emit('REDIS_RECONCILIATION_FAILED', { stage, mutationAttempted: attempted, rollback, ...(reason ? { reason } : {}) });
+    return result('FAILED', { stage, mutationAttempted: attempted, rollback, ...(reason ? { reason } : {}) });
   }
 }

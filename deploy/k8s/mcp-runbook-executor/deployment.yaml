@@ -306,6 +306,8 @@ spec:
                   optional: true
             - name: KORENET_SOVEREIGN_EVIDENCE_DIR
               value: "/var/lib/runbook-executor/evidence"
+            - name: RUNBOOK_EVIDENCE_DIR
+              value: "/var/lib/runbook-executor/evidence"
 
           securityContext:
             allowPrivilegeEscalation: false

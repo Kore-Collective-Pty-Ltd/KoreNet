@@ -36,6 +36,7 @@ function setup(overrides = {}) {
     now: () => time,
     audit: overrides.audit ?? (event => events.push(event)),
     credentialSupplier: overrides.credentialSupplier ?? (() => 'test-only-token'),
+    sessionStore: overrides.sessionStore,
     fetch: async (url, options) => {
       const request = JSON.parse(options.body);
       calls.push({ url, options, request });
@@ -360,4 +361,95 @@ test('expiry while awaiting result audit withholds success', async () => {
     audit: event => { if (event.eventType === 'kyc.verification.verified') harness.advance(1000); },
   });
   await rejects(harness.provider.createSession(binding(), context()), 'verification_session_expired');
+});
+
+test('durable checkpoint resumes after restart using poll only and original expiry', async () => {
+  const checkpoints = new Map();
+  const sessionStore = { save: value => checkpoints.set(value.binding.sessionId, structuredClone(value)),
+    load: id => checkpoints.get(id) };
+  const first = setup({ sessionStore });
+  const pending = await first.provider.createSession(binding(), context());
+  const restarted = setup({ sessionStore, fetch: request => jsonResponse(fixture(request, 'verified')) });
+  const result = await restarted.provider.pollSession(pending.binding.sessionId, binding(), context());
+  assert.equal(result.status, 'verified');
+  assert.equal(result.binding.expiresAt, pending.binding.expiresAt);
+  assert.deepEqual(restarted.calls.map(call => call.request.operation), ['poll_session']);
+  assert.equal(restarted.calls[0].request.providerReference, pending.providerReference);
+});
+
+test('checkpoint written before uncertain creation permits restart lookup without redispatch', async () => {
+  let saved;
+  const sessionStore = { save: value => { saved = value; }, load: () => saved };
+  const first = setup({ sessionStore, fetch: () => { throw new Error('uncertain dispatch'); } });
+  await rejects(first.provider.createSession(binding(), context()), 'verification_provider_unavailable');
+  assert.ok(saved.binding.sessionId);
+  assert.equal(saved.providerReference, null);
+  const restarted = setup({ sessionStore });
+  await restarted.provider.pollSession(saved.binding.sessionId, binding(), context());
+  assert.deepEqual(restarted.calls.map(call => call.request.operation), ['poll_session']);
+  assert.equal(restarted.calls[0].request.providerReference, null);
+});
+
+test('checkpoint write failure prevents gateway dispatch', async () => {
+  const harness = setup({ sessionStore: { save: () => { throw new Error('disk unavailable'); }, load: () => null } });
+  await rejects(harness.provider.createSession(binding(), context()), 'verification_checkpoint_unavailable');
+  assert.equal(harness.calls.length, 0);
+});
+
+test('restored checkpoints reject changed evidence, provider, endpoint and expired sessions', async () => {
+  let saved;
+  const sessionStore = { save: value => { saved = value; }, load: () => saved };
+  const initial = setup({ sessionStore });
+  await initial.provider.createSession(binding(), context());
+  const original = structuredClone(saved);
+  for (const mutate of [value => { value.provider = 'other'; }, value => { value.endpoint = 'https://other.example.test/'; },
+    value => { value.binding.evidence[0].sha256 = '0'.repeat(64); }, value => { value.binding.sessionId = randomUUID(); }]) {
+    saved = structuredClone(original);
+    mutate(saved);
+    const restarted = setup({ sessionStore });
+    await rejects(restarted.provider.pollSession(original.binding.sessionId, binding(), context()), 'verification_binding_changed');
+    assert.equal(restarted.calls.length, 0);
+  }
+  saved = original;
+  const expired = setup({ sessionStore });
+  expired.advance(300000);
+  await rejects(expired.provider.pollSession(original.binding.sessionId, binding(), context()), 'verification_session_expired');
+  assert.equal(expired.calls.length, 0);
+});
+
+test('recovery through encrypted SQLite survives closing and reopening the store', async () => {
+  const { Store } = await import('./store.mjs');
+  const { createCase } = await import('./domain.mjs');
+  const { mkdtempSync, rmSync, readFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { randomBytes } = await import('node:crypto');
+  const directory = mkdtempSync(join(tmpdir(), 'kyc-recovery-'));
+  const path = join(directory, 'test.db');
+  const key = randomBytes(32);
+  let store = new Store(path, key, 30);
+  const actor = { tenantId: 'test-tenant', subject: 'test-owner', roles: ['Kyc.Applicant'] };
+  try {
+    const record = createCase(actor, {}, 'test-v1');
+    const trusted = { ...binding(), caseId: record.id };
+    record.status = 'submitted';
+    record.biometric.binding = trusted;
+    store.save(record, 'test.created', actor, randomUUID());
+    const sessionStore = { save: value => store.saveVerificationSession(value), load: id => store.loadVerificationSession(id) };
+    const first = setup({ sessionStore });
+    const pending = await first.provider.createSession(trusted, context());
+    store.close();
+    assert.equal(readFileSync(path).includes(Buffer.from('fixture-only-provider-session')), false);
+    store = new Store(path, key, 30);
+    const checkpoint = store.findVerificationSession(record.id, trusted);
+    assert.equal(checkpoint.binding.sessionId, pending.binding.sessionId);
+    const restarted = setup({ sessionStore, fetch: request => jsonResponse(fixture(request, 'verified')) });
+    const result = await restarted.provider.pollSession(checkpoint.binding.sessionId, trusted, context());
+    assert.equal(result.status, 'verified');
+    assert.deepEqual(restarted.calls.map(call => call.request.operation), ['poll_session']);
+    assert.equal(store.findVerificationSession(record.id, { ...trusted, tenantId: 'other' }), null);
+    const current = store.get(record.id);
+    store.save({ ...current, status: 'withdrawn' }, 'test.withdrawn', actor, randomUUID(), current.revision);
+    assert.equal(store.loadVerificationSession(checkpoint.binding.sessionId), null);
+  } finally { store.close(); rmSync(directory, { recursive: true, force: true }); }
 });

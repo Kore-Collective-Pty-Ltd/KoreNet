@@ -70,6 +70,12 @@ test('applicant captures evidence and an independent reviewer records a document
   await expect(page.locator('.audit-section')).toContainText('kyc.review.approved');
   await checkLayout(page);
   await page.screenshot({ path: `test-results/${info.project.name}-review.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Operations', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Operational status', exact: true })).toBeVisible();
+  await expect(page.getByText('MISSING', { exact: true })).toBeVisible();
+  await expect(page.getByText('teams', { exact: true })).toBeVisible();
+  await checkLayout(page);
+  await page.screenshot({ path: `test-results/${info.project.name}-operations.png`, fullPage: true });
   const cached = await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     return (await Promise.all((await caches.keys()).map(async name =>

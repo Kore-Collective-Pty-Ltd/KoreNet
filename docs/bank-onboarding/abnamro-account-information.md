@@ -63,6 +63,26 @@ filter and requires the exact phrase:
 Values are stored in Azure Key Vault through Workload Identity. Status output
 contains only booleans and secret names, never credential values.
 
+## Rollout Manifest Contract
+
+`RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001` version 2 requires separate
+`manifestSha256` and `ingressManifestSha256` approval parameters, computed from
+the exact reviewed bytes of
+`Infrastructure/k8s/abnamro-credentials-page.yaml` and
+`Infrastructure/k8s/abnamro-ingress.yaml`, respectively. Older parameter sets
+without the ingress hash are rejected before Kubernetes access. New approval
+envelopes must bind both hashes; previous approvals must not be reused.
+
+The page manifest owns only its ConfigMap, Deployment and Service. The ingress
+manifest is the sole definition of `korenet/abnamro-tenant`, with ISO 20022,
+Account Information and credential UI paths on both `abn-amro.korenet.cloud`
+and `abnamro.korenet.cloud`. Both rollout consumers preserve this route contract.
+Apply the page and canonical ingress together through the governed runbook,
+not the page manifest alone. Both inputs receive server-side dry-run validation;
+any apply failure, including a partial apply, triggers restoration of captured
+resources. The existing confirmation, PNR, signed-envelope and kill-switch
+controls remain unchanged. Source tests do not establish live deployment health.
+
 ## Current Live Limitation
 
 The production deployment observed on 12 August 2026 reported both existing

@@ -17,3 +17,10 @@ export type Configuration = {
   maxImageBytes: number;
 };
 export type AuditEvent = { id: string; eventType: string; timestampUtc: string; correlationId: string };
+
+export type OperationsStatus = {
+  mode: string; database: string; delivery: string; authentication: string;
+  outbox: { pending: number; oldestPendingAt: string | null } | null;
+  lastDeliveryAt: string | null; lastFailureAt: string | null; failureCode: string | null;
+  fanOutTopics: string[]; downstreamConsumers: { name: string; state: string }[]; correlationId: string;
+};

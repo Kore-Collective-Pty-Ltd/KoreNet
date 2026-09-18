@@ -1,0 +1,25 @@
+{
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-runbook-executor",
+  "container": "mcp-runbook-executor",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:6feb928386b3aab86df72f29b5224b643566f56a98e8f9a2e20b4562bd69d66a",
+  "dryRun": false,
+  "executionIntentObject": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "requestedAction": "ROLLOUT_RUNBOOK_EXECUTOR",
+    "verificationOnly": false,
+    "purpose": "Install the owner-approved Persona and worker readiness-bootstrap extension while preserving the deployed Sentinel connection fix and all other executor modules",
+    "observedPreviousImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:2a3a349cfa98364cfa2c540d7f96a8bb1b6efc446877219bdd43bcb0fa6a4547",
+    "observedDeploymentUid": "c2705960-18cc-400a-bf96-2c920b5c08dc",
+    "observedResourceVersion": "1242865671",
+    "evidenceClaim": "runbook-executor-evidence",
+    "changesEvidenceStorage": false,
+    "changesEnvironment": false,
+    "changesPermissions": false,
+    "changesSentinelReplicas": false,
+    "suspendsArgo": false,
+    "executesSentinelRecovery": false,
+    "armsSentinel": false,
+    "financialExecution": false
+  }
+}

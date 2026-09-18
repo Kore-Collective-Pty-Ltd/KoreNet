@@ -168,6 +168,25 @@ def _worker(*, primary=None, store=None, publisher=None):
 
 
 # ---------------------------------------------------------------- happy path
+def test_canonicalization_preserves_transaction_correlation_keys():
+    canonical = sl.canonicalize(
+        {**_CANONICAL, "correlationId": "transaction-1", "externalReference": "bank-ref-1"},
+        bank_id="FNB",
+        environment="production",
+        source_node_id="bank",
+        destination_node_id="korenet",
+    )
+    assert canonical["correlationId"] == "transaction-1"
+    assert canonical["externalReference"] == "bank-ref-1"
+    assert sl.canonicalize(
+        _CANONICAL,
+        bank_id="FNB",
+        environment="production",
+        source_node_id="bank",
+        destination_node_id="korenet",
+    )["correlationId"] is None
+
+
 def test_matched_reconciliation_completes_and_emits_reconciled():
     publisher, store = _Publisher(), _Store()
     worker = _worker(
@@ -335,3 +354,332 @@ def test_primary_reader_returns_nothing_without_a_usable_reference():
 
 def test_timestamp_normaliser_is_public_api():
     assert sl.normalise_timestamp("2026-09-12T10:15:00Z").tzinfo is not None
+
+
+class _ReaderCursor:
+    def __init__(self, rows):
+        self.rows = rows
+        self.calls = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def cursor(self):
+        return self
+
+    def execute(self, statement, parameters=None):
+        self.calls.append((statement, parameters))
+
+    def fetchone(self):
+        return "korenet_fabric", 'public."LedgerEntries"'
+
+    def fetchall(self):
+        return self.rows
+
+
+@pytest.mark.parametrize("keys,expected", [
+    ({"uetr": "u-1", "correlationId": "c-1", "externalReference": "e-1"}, "u-1"),
+    ({"correlationId": "c-1", "externalReference": "e-1"}, "c-1"),
+    ({"externalReference": "e-1"}, "e-1"),
+])
+def test_reader_uses_only_strongest_supplied_key(monkeypatch, keys, expected):
+    cursor = _ReaderCursor([])
+    reader = sync_worker.PrimaryLedgerReader("postgresql://test/korenet_fabric")
+    monkeypatch.setattr(reader, "_connect", lambda: cursor)
+    assert reader.find(keys) == (None, 0)
+    assert cursor.calls[-1][1] == (expected,)
+    assert len(cursor.calls) == 3
+    assert "READ ONLY" in cursor.calls[0][0]
+
+
+def test_reader_rejects_shadow_mirror_as_primary():
+    reader = sync_worker.PrimaryLedgerReader(
+        "postgresql://test/korenet_fabric", "public.ShadowLedgerEntries"
+    )
+    with pytest.raises(RuntimeError, match="canonical LedgerEntries"):
+        reader.find({"uetr": "u-1"})
+
+
+def test_identifier_conflict_is_persisted_as_exception_without_posting():
+    store = _Store()
+    entry = {**_PRIMARY_MATCH, "reconciliationException": {
+        "reason": "IDENTIFIER_CONFLICT", "fields": ["correlationId"]
+    }}
+    result = _worker(primary=_Primary(entry, 1), store=store).process(_event())
+    assert result["verdict"] == "REFERENCE_MISMATCH"
+    assert store.reconciliations[0]["difference"]["reason"] == "IDENTIFIER_CONFLICT"
+    assert store.sync_attempts[0]["outcome"] == "REJECTED"
+
+
+def _ledger_row(**changes):
+    values = dict(
+        entry_id="ledger-1", amount="1500.50", currency="ZAR", entry_type="CREDIT",
+        created=sl.normalise_timestamp(_CANONICAL["eventTimestamp"]),
+        uetr=_CANONICAL["uetr"], correlation="transaction-1", external="bank-ref-1",
+        kore_id="owner-1", account_id="account-1", vault_id="vault-1",
+    )
+    values.update(changes)
+    return tuple(values.values())
+
+
+class _QueryCursor(_ReaderCursor):
+    def __init__(self, responses):
+        super().__init__([])
+        self.responses = iter(responses)
+
+    def fetchall(self):
+        return next(self.responses)
+
+
+def _reader_result(monkeypatch, canonical, responses):
+    cursor = _QueryCursor(responses)
+    reader = sync_worker.PrimaryLedgerReader("postgresql://test/korenet_fabric")
+    monkeypatch.setattr(reader, "_connect", lambda: cursor)
+    return reader.find(canonical), cursor
+
+
+def test_canonical_credit_requires_unique_destination_binding(monkeypatch):
+    (entry, count), cursor = _reader_result(
+        monkeypatch, _CANONICAL, [[_ledger_row()], [("account-1",)]]
+    )
+    assert count == 1
+    assert "reconciliationException" not in entry
+    assert entry["koreId"] != entry["targetAccountId"] != entry["destinationVaultId"]
+    assert cursor.calls[-1][1][:5] == (
+        "owner-1", "vault-1", "account-1", "account-1", _CANONICAL["accountId"]
+    )
+
+
+@pytest.mark.parametrize("bindings", [[], [("account-1",), ("account-2",)]])
+def test_absent_or_ambiguous_destination_never_matches(monkeypatch, bindings):
+    (entry, _), _ = _reader_result(monkeypatch, _CANONICAL, [[_ledger_row()], bindings])
+    result = _worker(primary=_Primary(entry, 1)).process(_event())
+    assert result["verdict"] == "REFERENCE_MISMATCH"
+
+
+@pytest.mark.parametrize("candidates", [[], [("other-entry",)], [("ledger-1",), ("other-entry",)]])
+def test_weaker_identifier_must_uniquely_resolve_to_same_entry(monkeypatch, candidates):
+    (entry, _), cursor = _reader_result(
+        monkeypatch, {**_CANONICAL, "correlationId": "transaction-1"},
+        [[_ledger_row()], candidates],
+    )
+    assert entry["reconciliationException"]["reason"] == "IDENTIFIER_CONFLICT"
+    assert len(cursor.calls) == 4
+
+
+@pytest.mark.parametrize("key,column", [("correlationId", "correlation"), ("externalReference", "external")])
+def test_fallback_match_uses_selected_key_not_unrelated_bank_transaction_id(monkeypatch, key, column):
+    canonical = {**_CANONICAL, "uetr": None, key: "ref-1"}
+    (entry, count), _ = _reader_result(
+        monkeypatch, canonical, [[_ledger_row(uetr=None, **{column: "ref-1"})], [("account-1",)]]
+    )
+    canonical["eventTimestamp"] = sl.normalise_timestamp(canonical["eventTimestamp"])
+    assert sl.reconcile(canonical, entry, duplicates=count)[0] == "MATCHED"
+
+
+def test_duplicate_entries_are_not_collapsed_or_destination_filtered(monkeypatch):
+    (entry, count), cursor = _reader_result(
+        monkeypatch, _CANONICAL, [[_ledger_row(), _ledger_row(entry_id="ledger-2")]]
+    )
+    assert count == 2
+    assert len(cursor.calls) == 3
+    assert _worker(primary=_Primary(entry, count)).process(_event())["verdict"] == "DUPLICATE"
+
+
+def test_reader_against_isolated_postgres():
+    port = os.environ.get("FNB_LOCAL_TEST_POSTGRES_PORT")
+    if not port:
+        pytest.skip("Requires disposable loopback PostgreSQL configured for this test")
+    import psycopg2
+
+    connection = psycopg2.connect(
+        host="127.0.0.1", port=int(port), user="postgres", dbname="korenet_fabric"
+    )
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute('''
+                CREATE SCHEMA railsync;
+                CREATE TABLE public."LedgerEntries" (
+                    "Id" text, "Amount" numeric(28,8), "Currency" text,
+                    "EntryType" text, "CreatedAtUtc" timestamptz, "Uetr" text,
+                    "CorrelationId" text, "ExternalReference" text, "KoreId" text,
+                    "TargetAccountId" text, "DestinationVaultId" text,
+                    "IsDeleted" boolean DEFAULT false
+                );
+                CREATE TABLE public.linked_bank_accounts (
+                    id text, kore_id text, vault_id text, account_number text, currency text
+                );
+                CREATE TABLE public."Vaults" ("Id" text, "Currency" text);
+                CREATE TABLE railsync.bank_vault_binding (
+                    vault_id text, bank_id text, environment text, node_id text,
+                    currency text, revoked_at timestamptz, permissions text[]
+                );
+                INSERT INTO public."Vaults" VALUES ('vault-1', 'ZAR');
+                INSERT INTO public.linked_bank_accounts
+                    VALUES ('account-1', 'owner-1', 'vault-1', '62792142095', 'ZAR');
+                INSERT INTO railsync.bank_vault_binding
+                    VALUES ('vault-1', 'FNB', 'production', 'korenet', 'ZAR', NULL, ARRAY['RECONCILE']);
+            ''')
+            cursor.execute('''INSERT INTO public."LedgerEntries"
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,false)''', _ledger_row())
+        connection.commit()
+        reader = sync_worker.PrimaryLedgerReader(connection.dsn)
+        assert reader.verify()[0] is True
+        entry, occurrences = reader.find(_CANONICAL)
+        assert occurrences == 1
+        assert "reconciliationException" not in entry
+        canonical = {**_CANONICAL, "eventTimestamp": sl.normalise_timestamp(_CANONICAL["eventTimestamp"])}
+        assert sl.reconcile(canonical, entry, duplicates=occurrences)[0] == "MATCHED"
+        assert reader.find({**_CANONICAL, "uetr": "unknown", "correlationId": "transaction-1"}) == (None, 0)
+        conflict, _ = reader.find({**_CANONICAL, "externalReference": "conflicting"})
+        assert conflict["reconciliationException"]["reason"] == "IDENTIFIER_CONFLICT"
+        with connection.cursor() as cursor:
+            cursor.execute("UPDATE public.linked_bank_accounts SET kore_id = 'different-owner'")
+        connection.commit()
+        mismatch, _ = reader.find(_CANONICAL)
+        assert mismatch["reconciliationException"]["reason"] == "DESTINATION_UNRESOLVED_OR_AMBIGUOUS"
+    finally:
+        connection.close()
+
+
+@pytest.mark.parametrize("changes,reason", [
+    ({"entry_type": "DEBIT"}, "INBOUND_CREDIT_REQUIRED"),
+    ({"entry_type": "MEMO"}, "INBOUND_CREDIT_REQUIRED"),
+    ({"kore_id": ""}, "DESTINATION_UNRESOLVED"),
+    ({"account_id": ""}, "DESTINATION_UNRESOLVED"),
+    ({"vault_id": None}, "DESTINATION_UNRESOLVED"),
+])
+def test_direction_and_complete_destination_are_required(monkeypatch, changes, reason):
+    (entry, _), cursor = _reader_result(monkeypatch, _CANONICAL, [[_ledger_row(**changes)]])
+    assert entry["reconciliationException"]["reason"] == reason
+    assert len(cursor.calls) == 3
+
+
+def test_account_amount_and_bank_ids_are_not_counterpart_keys(monkeypatch):
+    reader = sync_worker.PrimaryLedgerReader("postgresql://test/korenet_fabric")
+    def unexpected_connection():
+        pytest.fail("non-correlation fields must not start a ledger lookup")
+    monkeypatch.setattr(reader, "_connect", unexpected_connection)
+    assert reader.find({**_CANONICAL, "uetr": None}) == (None, 0)
+
+
+def test_all_supplied_identifiers_agree_before_destination_check(monkeypatch):
+    canonical = {**_CANONICAL, "correlationId": "transaction-1", "externalReference": "bank-ref-1"}
+    (entry, count), cursor = _reader_result(monkeypatch, canonical, [
+        [_ledger_row()], [("ledger-1",)], [("ledger-1",)], [("account-1",)]
+    ])
+    assert count == 1
+    assert "reconciliationException" not in entry
+    assert [call[1] for call in cursor.calls[2:5]] == [
+        (_CANONICAL["uetr"],), ("transaction-1",), ("bank-ref-1",)
+    ]
+
+
+def _sequenced(stream, number, **overrides):
+    event = _event(**overrides)
+    event["streamId"] = stream
+    event["sequenceNumber"] = number
+    return event
+
+
+def test_tracker_admits_anything_without_a_sequence():
+    assert sync_worker.SequenceTracker().inspect(_event())["verdict"] == "unsequenced"
+
+
+def test_tracker_accepts_the_first_sequence_it_sees():
+    assert sync_worker.SequenceTracker().inspect(_sequenced("s", 100))["verdict"] == "ok"
+
+
+def test_tracker_reports_the_missing_numbers_rather_than_accepting_103():
+    tracker = sync_worker.SequenceTracker()
+    for number in (100, 101):
+        tracker.record(_sequenced("s", number))
+    assert tracker.inspect(_sequenced("s", 103)) == {
+        "verdict": "gap", "expected": 102, "received": 103, "missing": [102]
+    }
+
+
+def test_tracker_treats_an_already_seen_sequence_as_replay():
+    tracker = sync_worker.SequenceTracker()
+    tracker.record(_sequenced("s", 100))
+    assert tracker.inspect(_sequenced("s", 100))["verdict"] == "replay"
+
+
+def test_tracker_keeps_streams_independent():
+    tracker = sync_worker.SequenceTracker()
+    tracker.record(_sequenced("a", 500))
+    assert tracker.inspect(_sequenced("b", 1))["verdict"] == "ok"
+
+
+def test_tracker_watermark_only_moves_forward():
+    tracker = sync_worker.SequenceTracker()
+    tracker.record(_sequenced("s", 100))
+    tracker.record(_sequenced("s", 99))
+    assert tracker.highest("s") == 100
+
+
+def test_worker_abandons_a_gap_and_reports_the_missing_sequence():
+    worker = _worker()
+    assert worker.process(_sequenced("s", 7))["action"] == "complete"
+    result = worker.process(_sequenced("s", 9))
+    assert result["action"] == "abandon"
+    assert result["reason"] == "sequence-gap"
+
+
+def test_unsequenced_events_are_unaffected_by_the_gap_check():
+    assert _worker().process(_event())["action"] == "complete"
+
+
+def test_tracker_without_a_resolver_starts_blank():
+    assert sync_worker.SequenceTracker().highest("s") is None
+
+
+def test_tracker_recovers_its_watermark_after_a_restart():
+    tracker = sync_worker.SequenceTracker(resolver=lambda stream: 102 if stream == "s" else None)
+    assert tracker.highest("s") == 102
+    assert tracker.inspect(_sequenced("s", 103))["verdict"] == "ok"
+    assert tracker.inspect(_sequenced("s", 105))["verdict"] == "gap"
+
+
+def test_tracker_resolver_is_consulted_once_per_stream():
+    calls = []
+    def resolver(stream):
+        calls.append(stream)
+        return 5
+    tracker = sync_worker.SequenceTracker(resolver=resolver)
+    tracker.highest("s")
+    tracker.highest("s")
+    assert calls == ["s"]
+
+
+def test_tracker_unknown_stream_stays_a_first_sighting():
+    tracker = sync_worker.SequenceTracker(resolver=lambda stream: None)
+    assert tracker.inspect(_sequenced("new", 40))["verdict"] == "ok"
+
+
+def test_watermark_resolver_delegates_to_the_store():
+    class Highest:
+        def highest_sequence(self, stream_id):
+            return 77 if stream_id == "s" else None
+    resolve = sync_worker.shadow_ledger_watermark(Highest())
+    assert resolve("s") == 77
+    assert resolve("other") is None
+
+
+@pytest.mark.parametrize("sequence", [True, 0, -1, "1"])
+def test_malformed_sequence_is_rejected_before_lookup(sequence):
+    result = _worker().process(_sequenced("s", sequence))
+    assert result["action"] == "deadletter"
+    assert result["reason"] == "schema-violation"
+
+
+def test_supplied_invalid_uetr_does_not_fall_back(monkeypatch):
+    reader = sync_worker.PrimaryLedgerReader("postgresql://test/korenet_fabric")
+    def unexpected_connection():
+        pytest.fail("invalid supplied UETR must not fall back to correlationId")
+    monkeypatch.setattr(reader, "_connect", unexpected_connection)
+    assert reader.find({"uetrAsStated": "invalid", "uetrValid": False,
+                        "correlationId": "transaction-1"}) == (None, 0)

@@ -371,6 +371,7 @@ namespace KoreNet.API.Services
                     return new FnbIso20022InitiationResult
                     {
                         Success = false,
+                        Transmitted = true,
                         Uetr = request.Uetr,
                         Error = $"FNB ISO20022 error ({response.StatusCode}): {responseContent}"
                     };
@@ -379,11 +380,29 @@ namespace KoreNet.API.Services
                 var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
                 var paymentId = result.TryGetProperty("paymentId", out var pid) ? pid.GetString()
                     : result.TryGetProperty("payment_id", out var pid2) ? pid2.GetString()
-                    : $"FNB-PAY-{idempotencyKey}";
+                    : null;
 
+                if (string.IsNullOrWhiteSpace(paymentId))
+                {
+                    _logger.LogError(
+                        "FNB ISO20022 initiate returned 2xx without a bank payment id for UETR {Uetr}",
+                        request.Uetr);
+                    return new FnbIso20022InitiationResult
+                    {
+                        Success = false,
+                        Transmitted = true,
+                        Uetr = request.Uetr,
+                        KoreId = request.KoreId,
+                        Error = "FNB response missing paymentId; submission outcome is UNKNOWN"
+                    };
+                }
+
+                // 2xx means FNB accepted the transmission, not that it accepted the payment:
+                // the rail answers 200 with an instruction id and can still reject on pain.002.
                 return new FnbIso20022InitiationResult
                 {
                     Success = true,
+                    Transmitted = true,
                     FnbPaymentId = paymentId,
                     Uetr = request.Uetr,
                     KoreId = request.KoreId,
@@ -397,6 +416,9 @@ namespace KoreNet.API.Services
                 return new FnbIso20022InitiationResult
                 {
                     Success = false,
+                    // The throw may have come from the POST or from reading the reply, so whether
+                    // FNB saw the instruction is genuinely unknown.
+                    Transmitted = null,
                     Uetr = request.Uetr,
                     Error = ex.Message
                 };
