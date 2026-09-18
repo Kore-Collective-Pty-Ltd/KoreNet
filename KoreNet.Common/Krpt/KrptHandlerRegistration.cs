@@ -306,6 +306,10 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptRailsReconcileHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptRailsRegisterHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptRailsStatusChangedHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptRiskCriticalHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptRiskHighHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptRiskLowHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptRiskMediumHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptSecurityAnomalyHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptSecurityAuthFailureHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptSecurityAuthzFailureHandler>();
