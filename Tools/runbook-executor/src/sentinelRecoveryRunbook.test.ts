@@ -73,6 +73,7 @@ function harness(selected: keyof typeof SENTINEL_RECOVERY_TARGETS = target) {
   };
   const parameters = {
     target: selected, image: `korenetsacr.azurecr.io/${definition.repository}@sha256:${'a'.repeat(64)}`,
+    ...(selected === 'korenet-akskoreneet-sentinel-ledger-finality' ? { recoveryStartup: true } : {}),
     sourceCommit: 'b'.repeat(40), expectedUid: uid, expectedSpecSha256: sentinelSpecSha256(document.spec), rollbackOnFailure: true,
     executionIntentObject: { runbookId: SENTINEL_RECOVERY_RUNBOOK_ID, requestedAction: 'RECOVER_SENTINEL_DEPLOYMENT', verificationOnly: false, financialExecution: false, movesMoney: false },
   };
@@ -148,8 +149,8 @@ describe('Sentinel exact-target recovery', () => {
     });
   });
 
-  test('restores an absent probe on bootstrap rollback', async () => {
-    const fixture = harness('korenet-akskoreneet-sentinel-ledger-finality');
+  test.each(['korenet-akskoreneet-sentinel-persona', 'korenet-akskoreneet-sentinel-worker'] as const)('restores an absent probe on bootstrap rollback for %s', async selected => {
+    const fixture = harness(selected);
     Reflect.deleteProperty(fixture.document.spec.template.spec.containers[0], 'readinessProbe');
     const baseline = structuredClone(fixture.document.spec);
     fixture.failure.rollout = true;
@@ -159,16 +160,51 @@ describe('Sentinel exact-target recovery', () => {
     expect(JSON.parse(result.stdoutTail).rollback).toBe('BASELINE_RESTORED_HEALTH_UNVERIFIED');
   });
 
-  test.each(['korenet-akskoreneet-sentinel-persona', 'korenet-akskoreneet-sentinel-worker', 'sentinel-chat', 'sentinelcli'] as const)('rejects unverified probe bootstrap for %s', async targetName => {
+  test.each(['korenet-akskoreneet-sentinel-persona', 'korenet-akskoreneet-sentinel-worker'] as const)('requires explicit opt-in and uses the fixed dependency probe for %s', async selected => {
+    const fixture = harness(selected);
+    Reflect.deleteProperty(fixture.document.spec.template.spec.containers[0], 'readinessProbe');
+    const baseline = structuredClone(fixture.document.spec);
+    const expectedSpecSha256 = sentinelSpecSha256(baseline);
+    expect((await fixture.run({ expectedSpecSha256 })).status).toBe('FAILED');
+    const dryRun = await fixture.run({ expectedSpecSha256, bootstrapReadiness: true });
+    expect(dryRun.status).toBe('COMPLETED');
+    expect(JSON.parse(dryRun.stdoutTail).mode).toBe('DRY_RUN');
+    expect(fixture.document.spec).toEqual(baseline);
+    const result = await fixture.run({ expectedSpecSha256, bootstrapReadiness: true, execute: true });
+    expect(result.status).toBe('COMPLETED');
+    expect(fixture.document.spec.template.spec.containers[0].readinessProbe).toEqual({
+      httpGet: { path: '/health/ready', port: 8080, scheme: 'HTTP' },
+      initialDelaySeconds: 10, periodSeconds: 5, timeoutSeconds: 7,
+      successThreshold: 1, failureThreshold: 3,
+    });
+    expect(fixture.document.spec.replicas).toBe(baseline.replicas);
+    expect(fixture.document.spec.template.spec.serviceAccountName).toBe(baseline.template.spec.serviceAccountName);
+    expect(fixture.document.spec.template.spec.volumes).toEqual(baseline.template.spec.volumes);
+  });
+
+  test.each(['sentinel-chat', 'sentinelcli'] as const)('rejects unverified probe bootstrap for %s', async targetName => {
     const fixture = harness(targetName);
     Reflect.deleteProperty(fixture.document.spec.template.spec.containers[0], 'readinessProbe');
     expect((await fixture.run({ expectedSpecSha256: sentinelSpecSha256(fixture.document.spec), bootstrapReadiness: true, execute: true })).status).toBe('FAILED');
     expect(fixture.calls.some(call => call.args.includes('patch'))).toBe(false);
   });
 
-  test('never replaces an existing probe through bootstrap', async () => {
-    const fixture = harness('korenet-akskoreneet-sentinel-ledger-finality');
+  test.each(['korenet-akskoreneet-sentinel-ledger-finality', 'korenet-akskoreneet-sentinel-persona', 'korenet-akskoreneet-sentinel-worker'] as const)('never replaces an existing probe through bootstrap for %s', async selected => {
+    const fixture = harness(selected);
     expect((await fixture.run({ bootstrapReadiness: true, execute: true })).status).toBe('FAILED');
+    expect(fixture.calls.some(call => call.args.includes('patch'))).toBe(false);
+  });
+
+  test.each(['korenet-akskoreneet-sentinel-persona', 'korenet-akskoreneet-sentinel-worker'] as const)('bootstrap for %s retains maintenance and credential gates', async selected => {
+    const fixture = harness(selected);
+    Reflect.deleteProperty(fixture.document.spec.template.spec.containers[0], 'readinessProbe');
+    const request = { expectedSpecSha256: sentinelSpecSha256(fixture.document.spec), bootstrapReadiness: true, execute: true };
+    fixture.failure.activeArgo = true;
+    expect((await fixture.run(request)).status).toBe('FAILED');
+    expect(fixture.ports.authenticate).not.toHaveBeenCalled();
+    fixture.failure.activeArgo = false;
+    fixture.ports.authenticate = jest.fn(async () => { throw new Error('fixture-auth-failure'); });
+    expect((await fixture.run(request)).status).toBe('FAILED');
     expect(fixture.calls.some(call => call.args.includes('patch'))).toBe(false);
   });
 
@@ -214,6 +250,113 @@ describe('Sentinel exact-target recovery', () => {
   });
 });
 
+describe('Ledger recovery startup boundary', () => {
+  const ledger = 'korenet-akskoreneet-sentinel-ledger-finality';
+
+  test.each([undefined, false, 'true', null])('rejects missing or invalid recovery intent %s before any call', async recoveryStartup => {
+    const fixture = harness(ledger);
+    expect((await fixture.run({ recoveryStartup, execute: true })).status).toBe('FAILED');
+    expect(fixture.calls).toHaveLength(0);
+  });
+
+  test.each(['korenet-akskoreneet-sentinel-persona', 'korenet-akskoreneet-sentinel-worker', 'sentinel-chat', 'sentinelcli'] as const)('rejects recovery mode for %s', async selected => {
+    const fixture = harness(selected);
+    expect((await fixture.run({ recoveryStartup: true })).status).toBe('FAILED');
+    expect(fixture.calls).toHaveLength(0);
+  });
+
+  test('sets only the recovery flag while preserving existing enforcement flags and workload settings', async () => {
+    const fixture = harness(ledger);
+    const container = fixture.document.spec.template.spec.containers[0];
+    container.env.push({ name: 'LedgerFinality__RecoveryStartup', value: 'false' },
+      { name: 'LedgerFinality__AutoExecutionEnabled', value: 'true' });
+    const baseline = structuredClone(fixture.document.spec);
+    const request = { expectedSpecSha256: sentinelSpecSha256(baseline) };
+    expect((await fixture.run(request)).status).toBe('COMPLETED');
+    expect(fixture.document.spec).toEqual(baseline);
+    expect((await fixture.run({ ...request, execute: true })).status).toBe('COMPLETED');
+    const updated = fixture.document.spec.template.spec.containers[0];
+    expect(updated.env.filter(item => item.name === 'LedgerFinality__RecoveryStartup')).toEqual([
+      { name: 'LedgerFinality__RecoveryStartup', value: 'true' },
+    ]);
+    expect(updated.env).toContainEqual({ name: 'LedgerFinality__AutoExecutionEnabled', value: 'true' });
+    expect(fixture.document.spec.replicas).toBe(baseline.replicas);
+    expect(fixture.document.spec.template.spec.volumes).toEqual(baseline.template.spec.volumes);
+    expect(fixture.document.spec.template.spec.serviceAccountName).toBe(baseline.template.spec.serviceAccountName);
+  });
+
+  test.each(['ledgerfinality__recoverystartup', 'LedgerFinality:RecoveryStartup'])('rejects ambiguous environment alias %s', async name => {
+    const fixture = harness(ledger);
+    fixture.document.spec.template.spec.containers[0].env.push({ name, value: 'false' });
+    expect((await fixture.run({ expectedSpecSha256: sentinelSpecSha256(fixture.document.spec) })).status).toBe('FAILED');
+    expect(fixture.calls.some(call => call.args.includes('patch'))).toBe(false);
+  });
+
+  test.each(['command', 'args'])('rejects unverified %s overrides', async key => {
+    const fixture = harness(ledger);
+    Object.assign(fixture.document.spec.template.spec.containers[0], { [key]: ['--LedgerFinality:RecoveryStartup=false'] });
+    expect((await fixture.run({ expectedSpecSha256: sentinelSpecSha256(fixture.document.spec) })).status).toBe('FAILED');
+    expect(fixture.calls.some(call => call.args.includes('patch'))).toBe(false);
+  });
+
+  test.each(['rollout', 'ambiguous', 'wrongPodImage', 'foreignPodOwner'] as const)('blocks automatic ledger restoration after %s failure', async key => {
+    const fixture = harness(ledger);
+    fixture.failure[key] = true;
+    const result = await fixture.run({ execute: true });
+    expect(result.status).toBe('FAILED');
+    expect(JSON.parse(result.stdoutTail).rollback).toBe('BLOCKED_UNVERIFIED_RECOVERY_BASELINE');
+    expect(fixture.calls.filter(call => call.args.includes('patch') && !call.args.includes('--dry-run=server'))).toHaveLength(1);
+    expect(fixture.document.spec.template.spec.containers[0].env).toContainEqual({ name: 'LedgerFinality__RecoveryStartup', value: 'true' });
+  });
+
+  test('does not treat a baseline recovery flag as proof that its old image supports recovery', async () => {
+    const fixture = harness(ledger);
+    fixture.document.spec.template.spec.containers[0].env.push({ name: 'LedgerFinality__RecoveryStartup', value: 'true' });
+    fixture.failure.rollout = true;
+    const result = await fixture.run({ expectedSpecSha256: sentinelSpecSha256(fixture.document.spec), execute: true });
+    expect(JSON.parse(result.stdoutTail).rollback).toBe('BLOCKED_UNVERIFIED_RECOVERY_BASELINE');
+  });
+
+  test.each(['activeArgo', 'argoPodRemaining', 'dryRun'] as const)('retains ledger pre-apply gate %s', async key => {
+    const fixture = harness(ledger);
+    fixture.failure[key] = true;
+    expect((await fixture.run({ execute: true })).status).toBe('FAILED');
+    expect(fixture.document).toEqual(fixture.baseline);
+    expect(fixture.calls.some(call => call.args.includes('patch') && !call.args.includes('--dry-run=server'))).toBe(false);
+  });
+
+  test('retains ledger credential authentication before patches', async () => {
+    const fixture = harness(ledger);
+    fixture.ports.authenticate = jest.fn(async () => { throw new Error('private-fixture-value'); });
+    const result = await fixture.run({ execute: true });
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toContain('CREDENTIAL_AUTHENTICATION');
+    expect(fixture.calls.some(call => call.args.includes('patch'))).toBe(false);
+    expect(JSON.stringify(result)).not.toContain('private-fixture-value');
+  });
+
+  test('preserves concurrent ledger changes instead of attempting restoration', async () => {
+    const fixture = harness(ledger);
+    fixture.failure.rollout = true;
+    fixture.failure.concurrent = true;
+    const result = await fixture.run({ execute: true });
+    expect(JSON.parse(result.stdoutTail).rollback).toBe('BLOCKED_CONCURRENT_CHANGE');
+    expect(fixture.document.spec.replicas).toBe(2);
+    expect(fixture.calls.filter(call => call.args.includes('patch') && !call.args.includes('--dry-run=server'))).toHaveLength(1);
+  });
+
+  test('reports unchanged baseline after a rejected apply without retrying a mutation', async () => {
+    const fixture = harness(ledger);
+    const original = fixture.ports.kubectl;
+    fixture.ports.kubectl = (args, stdin) => args.includes('patch') && !args.includes('--dry-run=server')
+      ? { status: 1, stdout: '', stderr: '' } : original(args, stdin);
+    const result = await fixture.run({ execute: true });
+    expect(result.status).toBe('FAILED');
+    expect(JSON.parse(result.stdoutTail).rollback).toBe('BASELINE_UNCHANGED');
+    expect(fixture.document).toEqual(fixture.baseline);
+  });
+});
+
 describe('Sentinel worker credential bindings', () => {
   test('renders ledger-finality readiness against its database-backed endpoint', () => {
     const root = path.resolve(__dirname, '../../..');
@@ -233,7 +376,7 @@ describe('Sentinel worker credential bindings', () => {
     const registration = index.slice(index.indexOf('runbookId: SENTINEL_RECOVERY_RUNBOOK_ID,'), index.indexOf('runbookId: SENTINEL_RECOVERY_RUNBOOK_ID,') + 1800);
     expect(registration).toContain('eligibleOnlyAfterArming: true');
     expect(registration).toContain('executionIntentRequired: true');
-    expect(registration).toContain("optionalParams: ['execute', 'timeoutSeconds', 'bootstrapReadiness']");
+    expect(registration).toContain("optionalParams: ['execute', 'timeoutSeconds', 'bootstrapReadiness', 'recoveryStartup']");
     expect(registration).toContain("specPath: 'config/runbooks/RB-SENTINEL-RECOVERY-001.yaml'");
     expect(index).toContain('await dispatchSentinelRecoveryRunbook(corrId, runbookId, parameters)');
     expect(index).toContain("detail.stage === 'CREDENTIAL_AUTHENTICATION' ? 'korenet-vault-errors' : 'korenet-infrastructure-errors'");

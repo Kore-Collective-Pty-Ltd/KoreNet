@@ -5,9 +5,9 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
 
-export const runtimeServerFiles = ['app.mjs', 'domain.mjs', 'index.mjs', 'store.mjs', 'verification.mjs', 'verification-cases.mjs'];
+export const runtimeServerFiles = ['app.mjs', 'domain.mjs', 'index.mjs', 'store.mjs', 'verification.mjs', 'verification-cases.mjs', 'operations.mjs'];
 const rootFiles = ['package.json', 'package-lock.json', 'README.md', '.env.example', '.gitignore',
-  'index.html', 'capacitor.config.ts', 'playwright.config.ts', 'tsconfig.json', 'vite.config.ts'];
+  'index.html', 'capacitor.config.ts', 'playwright.config.ts', 'tsconfig.json', 'vite.config.ts', 'Dockerfile', '.dockerignore'];
 const sourceDirectories = new Set(['src', 'public', 'tests', 'scripts', 'config', 'android', 'server', 'docs']);
 const forbiddenDirectories = new Set(['node_modules', '.git', '.gradle', '.idea', '.vscode', 'build',
   'dist', 'release', 'data', 'private', 'secrets', 'credentials', 'signing', 'coverage',
@@ -36,7 +36,7 @@ export function allowedEntry(kind, name) {
       /^android\/app\/src\/main\/assets\/capacitor.*\.json$/.test(name)) return false;
   if (['package-inventory.json', 'sbom.cdx.json'].includes(name)) return true;
   if (kind === 'runtime') return ['package.json', 'package-lock.json', 'README.md', '.env.example',
-    'scripts/verify-package.mjs', 'docs/release-checklist.md', 'docs/verification-contract.md'].includes(name) ||
+    'scripts/verify-package.mjs', 'docs/release-checklist.md', 'docs/verification-contract.md', 'docs/omega-integration.md'].includes(name) ||
     runtimeServerFiles.some(file => name === `server/${file}`) ||
     (name.startsWith('dist/') && !/(^|\/)(tests?|fixtures?)(\/|\.)|\.map$/i.test(name));
   if (kind === 'web') return !/(^|\/)(server|scripts|tests?|fixtures?)(\/|\.)|\.map$/i.test(name);

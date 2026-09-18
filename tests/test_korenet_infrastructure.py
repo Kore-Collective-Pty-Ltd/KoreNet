@@ -1968,6 +1968,11 @@ class TestCitibankConnector:
     def test_connect_fails_when_mtls_half_configured_via_env(
         self, monkeypatch, tmp_path
     ):
+        monkeypatch.setenv("CITIBANK_MTLS_REQUIRED", "0")
+        monkeypatch.setenv("KORENET_MTLS_SUPERADMIN_OVERRIDE", "0")
+        monkeypatch.setenv("KORENET_SOVEREIGN_STACK_OVERRIDE", "0")
+        monkeypatch.delenv("KORENET_SUPERADMIN_MTLS_CERT", raising=False)
+        monkeypatch.delenv("KORENET_SUPERADMIN_MTLS_KEY", raising=False)
         client_cert = tmp_path / "client.crt"
         client_cert.write_text("-----BEGIN CERTIFICATE-----\n")
         monkeypatch.setenv("CITIBANK_CLIENT_ID", "id")
@@ -1980,6 +1985,11 @@ class TestCitibankConnector:
         assert connector.connectivity_status == "MTLS_MATERIAL_INVALID"
 
     def test_connect_fails_when_mtls_file_missing_via_env(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("CITIBANK_MTLS_REQUIRED", "0")
+        monkeypatch.setenv("KORENET_MTLS_SUPERADMIN_OVERRIDE", "0")
+        monkeypatch.setenv("KORENET_SOVEREIGN_STACK_OVERRIDE", "0")
+        monkeypatch.delenv("KORENET_SUPERADMIN_MTLS_CERT", raising=False)
+        monkeypatch.delenv("KORENET_SUPERADMIN_MTLS_KEY", raising=False)
         monkeypatch.setenv("CITIBANK_CLIENT_ID", "id")
         monkeypatch.setenv("CITIBANK_CLIENT_SECRET", "secret")
         monkeypatch.setenv("CITIBANK_API_KEY", "key")
@@ -1996,6 +2006,11 @@ class TestCitibankConnector:
     def test_connect_picks_up_mtls_paths_from_credentials_dict(
         self, monkeypatch, tmp_path
     ):
+        monkeypatch.setenv("CITIBANK_MTLS_REQUIRED", "0")
+        monkeypatch.setenv("KORENET_MTLS_SUPERADMIN_OVERRIDE", "0")
+        monkeypatch.setenv("KORENET_SOVEREIGN_STACK_OVERRIDE", "0")
+        monkeypatch.delenv("KORENET_SUPERADMIN_MTLS_CERT", raising=False)
+        monkeypatch.delenv("KORENET_SUPERADMIN_MTLS_KEY", raising=False)
         client_cert = tmp_path / "client.crt"
         client_key = tmp_path / "client.key"
         ca_bundle = tmp_path / "ca.pem"

@@ -9,6 +9,7 @@ import { createApp, createVerifier } from './app.mjs';
 import { VerificationProvider } from './verification.mjs';
 import { createCase } from './domain.mjs';
 import { runtimeVerification } from './verification-cases.mjs';
+import { Operations } from './operations.mjs';
 
 const { publicKey, privateKey } = await generateKeyPair('RS256');
 const config = { ready: true, issuer: 'https://identity.example.test', audience: 'test-kyc-api', tenantId: 'test-tenant',
@@ -130,6 +131,30 @@ test('case API binds provider outcomes, rejects browser success and dispatches c
     assert.equal(result.status, 'submitted');
     assert.equal(result.koreId, null);
     assert.ok(store.history(record.id).some(event => event.eventType === 'kyc.verification.verified'));
+    const restarted = createApp({ config, store, verifyToken: verifier,
+      verificationProvider: new VerificationProvider(), log: () => {} });
+    const repeated = (await request(restarted).post(`/api/cases/${record.id}/verify/poll`).set(headers)
+      .set('If-Match', String(result.revision)).send({}).expect(200)).body;
+    assert.deepEqual(repeated, result);
+    assert.equal(calls, 2);
+    assert.equal(store.history(record.id).at(-1).eventType, 'kyc.verification.stored_result_read');
+    await request(restarted).post(`/api/cases/${record.id}/verify/poll`).set(headers)
+      .set('If-Match', String(pending.revision)).send({}).expect(409);
+    await request(restarted).post(`/api/cases/${record.id}/verify/poll`).set(headers)
+      .auth(await token('other-applicant'), { type: 'bearer' })
+      .set('If-Match', String(result.revision)).send({}).expect(404);
+    const failed = store.save({ ...store.get(record.id), biometric: { ...store.get(record.id).biometric,
+      status: 'failed', liveness: false } }, 'test.provider_failed', actor, randomUUID(), result.revision);
+    const failedReplay = (await request(restarted).post(`/api/cases/${record.id}/verify/poll`).set(headers)
+      .set('If-Match', String(failed.revision)).send({}).expect(200)).body;
+    assert.equal(failedReplay.biometric.status, 'failed');
+    assert.equal(failedReplay.biometric.checkedAt, result.biometric.checkedAt);
+    const changed = store.save({ ...failed, profile: { ...failed.profile, address: 'Changed fictional test address' } },
+      'test.profile_changed', actor, randomUUID(), failed.revision);
+    const refused = await request(restarted).post(`/api/cases/${record.id}/verify/poll`).set(headers)
+      .set('If-Match', String(changed.revision)).send({}).expect(409);
+    assert.equal(refused.body.code, 'verification_binding_changed');
+    assert.equal(store.get(record.id).biometric.status, 'failed');
   } finally { store.close(); }
 });
 
@@ -168,5 +193,116 @@ test('HTTP lifecycle supports holds, release, deletion receipts and submitted wi
     assert.equal(withdrawn.consent.withdrawalReason, 'Applicant requests withdrawal');
     const page = (await request(app).get('/api/cases/page?status=withdrawn&limit=1').auth(applicant, { type: 'bearer' }).expect(200)).body;
     assert.equal(page.items[0].id, record.id);
+  } finally { store.close(); }
+});
+
+test('withdrawal during an in-flight provider response prevents verified result persistence', async () => {
+  const store = new Store(':memory:', randomBytes(32), 30);
+  const actor = { subject: 'applicant', tenantId: 'test-tenant', roles: ['Kyc.Applicant'] };
+  let releaseResponse;
+  let markDispatched;
+  const dispatched = new Promise(resolve => { markDispatched = resolve; });
+  const responseReady = new Promise(resolve => { releaseResponse = resolve; });
+  const provider = new VerificationProvider({ config: { endpoint: 'https://gateway.example.test/', provider: 'test-provider' },
+    credentialSupplier: async () => 'isolated-test-token', audit: async () => {},
+    fetch: async (_url, options) => {
+      const payload = JSON.parse(options.body);
+      markDispatched();
+      await responseReady;
+      return new Response(JSON.stringify({ protocol: payload.protocol, provider: payload.provider, binding: payload.binding,
+        providerReference: 'test-withdrawal-reference', status: 'verified', liveness: true, faceMatch: true,
+        evidenceReferences: ['liveness', 'face_match'].map(kind => ({ kind, reference: `test-${kind}`, sha256: 'a'.repeat(64) })),
+      }), { headers: { 'content-type': 'application/json' } });
+    } });
+  const app = createApp({ config, store, verifyToken: verifier, verificationProvider: provider, log: () => {} });
+  let inFlight;
+  try {
+    const draft = createCase(actor, input.profile, config.noticeVersion);
+    draft.consent.biometricAcceptedAt = draft.consent.acceptedAt;
+    draft.status = 'submitted';
+    draft.evidence = ['identity_front', 'selfie'].map(kind => ({ id: randomUUID(), kind, sha256: 'b'.repeat(64) }));
+    const record = store.save(draft, 'test.created', actor, randomUUID());
+    const bearer = await token();
+    inFlight = request(app).post(`/api/cases/${record.id}/verify`).auth(bearer, { type: 'bearer' })
+      .set('Idempotency-Key', randomUUID()).set('If-Match', String(record.revision)).send({}).then(response => response);
+    await dispatched;
+    const pending = store.get(record.id);
+    await request(app).post(`/api/cases/${record.id}/verify`).auth(bearer, { type: 'bearer' })
+      .set('Idempotency-Key', randomUUID()).set('If-Match', String(pending.revision)).send({}).expect(409);
+    const withdrawn = (await request(app).post(`/api/cases/${record.id}/withdraw`).auth(bearer, { type: 'bearer' })
+      .set('Idempotency-Key', randomUUID()).set('If-Match', String(pending.revision))
+      .send({ reason: 'Fictional withdrawal during verification' }).expect(200)).body;
+    releaseResponse();
+    const result = await inFlight;
+    assert.equal(result.status, 409);
+    assert.equal(result.body.code, 'verification_case_changed');
+    assert.equal(store.get(record.id).status, 'withdrawn');
+    assert.equal(store.get(record.id).revision, withdrawn.revision);
+    assert.equal(store.get(record.id).biometric.status, 'not_verified');
+    assert.equal(store.history(record.id).some(event => event.eventType === 'kyc.verification.verified'), false);
+  } finally {
+    releaseResponse();
+    if (inFlight) await inFlight;
+    store.close();
+  }
+});
+
+test('OMEGA_FULL operations are reviewer-only and readiness requires observed delivery and authentication', async () => {
+  const store = new Store(':memory:', randomBytes(32), 30);
+  const operations = new Operations({ store, publish: async () => {} });
+  const app = createApp({ config, store, verifyToken: verifier, operations, log: () => {} });
+  try {
+    await request(app).get('/health/live').expect(200);
+    await request(app).get('/health/ready').expect(503);
+    await operations.runOnce();
+    await request(app).get('/health/ready').expect(503);
+    await request(app).get('/api/operations').auth(await token(), { type: 'bearer' }).expect(403);
+    const response = await request(app).get('/api/operations').auth(await token('reviewer', ['Kyc.Reviewer']), { type: 'bearer' }).expect(200);
+    assert.equal(response.body.mode, 'OMEGA_FULL');
+    assert.equal(response.body.contract.executionMode, 'human-rbac-and-bpm');
+    assert.ok(response.body.downstreamConsumers.every(item => item.state === 'UNKNOWN'));
+    const readiness = await request(app).get('/readyz').expect(200);
+    assert.equal(readiness.body.biometricProviderAcceptance, 'UNKNOWN');
+    assert.equal(readiness.headers['cache-control'], 'no-store');
+  } finally { store.close(); }
+});
+
+test('runtime API recovers a missing case session ID from its encrypted checkpoint using poll only', async () => {
+  const store = new Store(':memory:', randomBytes(32), 30);
+  const actor = { subject: 'applicant', tenantId: 'test-tenant', roles: ['Kyc.Applicant'] };
+  const env = { KYC_VERIFICATION_ENDPOINT: 'https://gateway.example.test/', KYC_VERIFICATION_PROVIDER: 'test-provider',
+    KYC_VERIFICATION_SCOPE: 'api://test-gateway/.default' };
+  const credential = { getToken: async () => ({ token: 'isolated-test-token' }) };
+  const calls = [];
+  const gateway = async (_url, options) => {
+    const payload = JSON.parse(options.body);
+    calls.push(payload.operation);
+    const complete = payload.operation === 'poll_session';
+    return new Response(JSON.stringify({ protocol: payload.protocol, provider: payload.provider, binding: payload.binding,
+      providerReference: 'test-recovery-reference', status: complete ? 'verified' : 'pending',
+      liveness: complete ? true : null, faceMatch: complete ? true : null,
+      evidenceReferences: complete ? ['liveness', 'face_match'].map(kind => ({ kind, reference: `test-${kind}`, sha256: 'a'.repeat(64) })) : [],
+    }), { headers: { 'content-type': 'application/json' } });
+  };
+  try {
+    const draft = createCase(actor, input.profile, config.noticeVersion);
+    draft.status = 'submitted';
+    draft.consent.biometricAcceptedAt = draft.consent.acceptedAt;
+    draft.evidence = ['identity_front', 'selfie'].map(kind => ({ id: randomUUID(), kind, sha256: 'b'.repeat(64) }));
+    let record = store.save(draft, 'test.created', actor, randomUUID());
+    const app = createApp({ config, store, verifyToken: verifier, verificationProvider: runtimeVerification(env, store, credential, gateway), log: () => {} });
+    const bearer = await token();
+    await request(app).post(`/api/cases/${record.id}/verify`).auth(bearer, { type: 'bearer' })
+      .set('Idempotency-Key', randomUUID()).set('If-Match', String(record.revision)).send({}).expect(200);
+    record = store.get(record.id);
+    const originalSession = record.biometric.sessionId;
+    record = store.save({ ...record, biometric: { ...record.biometric, sessionId: null } }, 'test.crash_window', actor, randomUUID(), record.revision);
+    const restarted = createApp({ config, store, verifyToken: verifier, verificationProvider: runtimeVerification(env, store, credential, gateway), log: () => {} });
+    const recovered = (await request(restarted).post(`/api/cases/${record.id}/verify/poll`).auth(bearer, { type: 'bearer' })
+      .set('Idempotency-Key', randomUUID()).set('If-Match', String(record.revision)).send({}).expect(200)).body;
+    assert.equal(recovered.biometric.sessionId, originalSession);
+    assert.equal(recovered.biometric.status, 'verified');
+    assert.deepEqual(calls, ['create_session', 'poll_session']);
+    assert.equal(store.get(record.id).status, 'submitted');
   } finally { store.close(); }
 });

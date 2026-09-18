@@ -1,0 +1,189 @@
+"""Guards for the ČSOB Slovakia MultiCash H2H connector.
+
+These assert the fail-closed posture: no transmission from the connector, no
+unpinned host key, no fabricated bank status, exact EUR arithmetic.
+"""
+
+import pytest
+
+from korenet_infrastructure.banking_rails.base import BankingRailType, PaymentRequest
+from korenet_infrastructure.banking_rails.csob_sk_connector import (
+    CSOB_SK_BIC,
+    CSOB_SK_SUBMIT_RUNBOOK_ID,
+    CsobSkConfigurationError,
+    CsobSkConnector,
+    CsobSkH2HConfig,
+    CsobSkTransmissionBlocked,
+    CsobSkUetrReuseError,
+    iban_is_valid,
+)
+
+ORIGINATOR_IBAN = "SK3112000000198742637541"
+BENEFICIARY_IBAN = "SK8975000000000012345671"
+HOST_KEY_PIN = "SHA256:" + "A" * 43
+
+
+def _config(**overrides) -> CsobSkH2HConfig:
+    base = dict(
+        sftp_host="h2h.example-bank-issued.invalid",
+        sftp_port=22,
+        sftp_username="korenet-svc",
+        host_key_sha256=HOST_KEY_PIN,
+        outbound_dir="/Out",
+        inbound_dir="/In",
+        ack_dir="/In",
+        originator_iban=ORIGINATOR_IBAN,
+        originator_name="Kore Collective Pty Ltd",
+        private_key_present=True,
+        enabled=True,
+    )
+    base.update(overrides)
+    return CsobSkH2HConfig(**base)
+
+
+def _request(**overrides) -> PaymentRequest:
+    base = dict(
+        kore_id="KORE-TXN-CSOBSK-0001",
+        uetr="0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0",
+        beneficiary_name="Beneficiary s.r.o.",
+        beneficiary_account=BENEFICIARY_IBAN,
+        beneficiary_bic="TATRSKBX",
+        amount=1500.25,
+        currency="EUR",
+        payment_reference="INV-2026-0042",
+        rail_type=BankingRailType.SEPA_SCT,
+    )
+    base.update(overrides)
+    return PaymentRequest(**base)
+
+
+def test_bic_is_the_slovak_entity_not_the_czech_one():
+    assert CSOB_SK_BIC == "CEKOSKBX"
+
+
+def test_iban_checksum_rejects_tampered_digit():
+    assert iban_is_valid(ORIGINATOR_IBAN)
+    assert not iban_is_valid(ORIGINATOR_IBAN[:-1] + "2")
+
+
+def test_missing_bank_config_fails_closed_and_reports_names_only():
+    cfg = _config(sftp_host="", private_key_present=False)
+    missing = cfg.missing_fields()
+    assert missing == ["CSOB_SK_SFTP_HOST", "CSOB_SK_SFTP_PRIVATE_KEY"]
+    with pytest.raises(CsobSkConfigurationError):
+        cfg.validate()
+
+
+def test_absent_host_key_pin_is_refused():
+    with pytest.raises(CsobSkConfigurationError, match="HOST_KEY_SHA256"):
+        _config(host_key_sha256="").validate()
+    with pytest.raises(CsobSkConfigurationError, match="HOST_KEY_SHA256"):
+        _config(host_key_sha256="not-a-fingerprint").validate()
+
+
+def test_channel_stays_closed_until_explicitly_enabled():
+    connector = CsobSkConnector(config=_config(enabled=False))
+    assert connector.connect({}) is False
+    assert connector.connectivity_status == "DISABLED_BY_POLICY"
+
+
+def test_enabled_and_complete_config_verifies():
+    connector = CsobSkConnector(config=_config())
+    assert connector.connect({}) is True
+    assert connector.connectivity_status == "CONFIGURATION_VERIFIED"
+
+
+def test_connector_refuses_to_transmit():
+    connector = CsobSkConnector(config=_config())
+    with pytest.raises(CsobSkTransmissionBlocked, match=CSOB_SK_SUBMIT_RUNBOOK_ID):
+        connector.initiate_payment(_request())
+
+
+def test_payment_file_is_deterministic_for_one_uetr():
+    connector = CsobSkConnector(config=_config())
+    first = connector.build_payment_file(_request())
+    second = connector.build_payment_file(_request())
+    assert first.content_sha256 == second.content_sha256
+    assert first.file_name == second.file_name
+    assert first.remote_path == "/Out/" + first.file_name
+
+
+def test_reusing_a_uetr_for_a_different_amount_is_refused():
+    connector = CsobSkConnector(config=_config())
+    connector.build_payment_file(_request())
+    with pytest.raises(CsobSkUetrReuseError, match="new UETR"):
+        connector.build_payment_file(_request(amount=9999.00))
+
+
+def test_reusing_a_uetr_for_a_different_beneficiary_is_refused():
+    connector = CsobSkConnector(config=_config())
+    connector.build_payment_file(_request())
+    with pytest.raises(CsobSkUetrReuseError):
+        connector.build_payment_file(
+            _request(beneficiary_account="SK3112000000198742637541")
+        )
+
+
+def test_payment_file_carries_the_real_debtor_agent_and_amount():
+    prepared = CsobSkConnector(config=_config()).build_payment_file(_request())
+    assert f"<BICFI>{CSOB_SK_BIC}</BICFI>" in prepared.content
+    assert '<InstdAmt Ccy="EUR">1500.25</InstdAmt>' in prepared.content
+    assert ORIGINATOR_IBAN in prepared.content
+    assert BENEFICIARY_IBAN in prepared.content
+
+
+def test_sepa_instant_uses_inst_local_instrument():
+    prepared = CsobSkConnector(
+        rail_type=BankingRailType.SEPA_INST, config=_config()
+    ).build_payment_file(_request(rail_type=BankingRailType.SEPA_INST))
+    assert "<Cd>INST</Cd>" in prepared.content
+
+
+def test_non_eur_is_rejected():
+    connector = CsobSkConnector(config=_config())
+    with pytest.raises(CsobSkConfigurationError, match="EUR"):
+        connector.build_payment_file(_request(currency="USD"))
+
+
+def test_unsupported_rail_is_rejected():
+    with pytest.raises(CsobSkConfigurationError):
+        CsobSkConnector(rail_type=BankingRailType.PAYSHAP, config=_config())
+
+
+def test_sub_cent_amount_is_refused_rather_than_silently_rounded():
+    connector = CsobSkConnector(config=_config())
+    with pytest.raises(CsobSkConfigurationError, match="precision"):
+        connector.build_payment_file(_request(amount="10.005"))
+    for bad in (0, -1):
+        with pytest.raises(CsobSkConfigurationError, match="greater than zero"):
+            connector.build_payment_file(_request(amount=bad))
+
+
+def test_invalid_beneficiary_iban_blocks_file_build():
+    connector = CsobSkConnector(config=_config())
+    with pytest.raises(CsobSkConfigurationError, match="Beneficiary"):
+        connector.build_payment_file(_request(beneficiary_account="SK0000000000000000000000"))
+
+
+def test_status_is_unknown_without_a_bank_status_report():
+    connector = CsobSkConnector(config=_config())
+    prepared = connector.build_payment_file(_request())
+    status = connector.get_payment_status(prepared.message_id)
+    assert status.rail_status == "NO_BANK_STATUS_REPORT"
+    assert status.uetr == prepared.uetr
+
+
+def test_redacted_config_leaks_no_credential_material():
+    redacted = _config().redacted()
+    serialised = repr(redacted)
+    assert HOST_KEY_PIN not in serialised
+    assert ORIGINATOR_IBAN not in serialised
+    assert redacted["hostKeyPinned"] is True
+    assert redacted["privateKeyPresent"] is True
+    assert redacted["originatorIbanSuffix"] == ORIGINATOR_IBAN[-4:]
+
+
+def test_statement_collection_is_not_silently_empty():
+    connector = CsobSkConnector(config=_config())
+    with pytest.raises(NotImplementedError, match="KoreSshDelivery"):
+        connector.fetch_statement(ORIGINATOR_IBAN)

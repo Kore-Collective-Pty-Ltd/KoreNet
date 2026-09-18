@@ -27,10 +27,12 @@ from __future__ import annotations
 import json
 import os
 import sys
+import tempfile
 import time
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Dict, Optional, Tuple
+from pathlib import Path
+from typing import Any, Dict, Mapping, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -50,6 +52,34 @@ VERSION = "1.0.0"
 MAX_DELIVERY_ATTEMPTS = 5
 
 DEPENDENCY_RETRY_S = 30
+READINESS_MAX_AGE_S = 90
+
+
+def _readiness_path() -> Path:
+    return Path(tempfile.gettempdir()) / "fnb-ledger-sync-ready.json"
+
+
+def _set_ready(ready: bool) -> None:
+    marker = _readiness_path()
+    if not ready:
+        marker.unlink(missing_ok=True)
+        return
+    pending = marker.with_suffix(".pending")
+    pending.write_text(json.dumps({"ready": True, "updatedAt": time.time()}), encoding="utf-8")
+    os.replace(pending, marker)
+
+
+def is_ready() -> bool:
+    try:
+        marker = json.loads(_readiness_path().read_text(encoding="utf-8"))
+        updated = marker["updatedAt"]
+        return (
+            marker.get("ready") is True
+            and type(updated) in (int, float)
+            and 0 <= time.time() - updated < READINESS_MAX_AGE_S
+        )
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return False
 
 
 def _log(correlation_id: str, severity: str, message: str, **data: Any) -> None:
@@ -78,14 +108,33 @@ class PrimaryLedgerReader:
     silently succeeding.
     """
 
-    def __init__(self, connection_string: str = "") -> None:
+    def __init__(self, connection_string: str = "", reference: str = "") -> None:
         self._conn_string = (
             connection_string
             or os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
         )
+        self._reference = reference or os.environ.get(
+            "FNB_LEDGER_REFERENCE", 'korenet_fabric:public."LedgerEntries"'
+        ).strip()
 
     def configured(self) -> bool:
         return bool(self._conn_string)
+
+    def verify(self) -> Tuple[bool, str]:
+        try:
+            self.find({"uetr": "__ledger_readiness_probe__"})
+            with self._connect() as conn, conn.cursor() as cur:
+                cur.execute("SET TRANSACTION READ ONLY")
+                cur.execute('''SELECT linked.id, linked.kore_id, linked.vault_id,
+                    linked.account_number, linked.currency, vault."Id", vault."Currency",
+                    binding.bank_id, binding.environment, binding.node_id,
+                    binding.currency, binding.revoked_at, binding.permissions
+                    FROM public.linked_bank_accounts linked
+                    CROSS JOIN public."Vaults" vault
+                    CROSS JOIN railsync.bank_vault_binding binding WHERE false''')
+            return True, "canonical ledger and destination bindings readable"
+        except Exception as exc:
+            return False, f"canonical ledger dependency unavailable: {type(exc).__name__}"
 
     def _connect(self):  # pragma: no cover - requires live Postgres
         import psycopg2
@@ -101,45 +150,179 @@ class PrimaryLedgerReader:
         if not self.configured():
             raise RuntimeError("primary ledger not configured")
 
-        reference = (
-            canonical.get("uetr")
-            or canonical.get("bankTransactionId")
-            or canonical.get("endToEndId")
-        )
-        if not reference:
+        if canonical.get("uetrAsStated") and canonical.get("uetrValid") is False:
             return None, 0
+
+        supplied = [
+            (field, column, canonical[field])
+            for field, column in (
+                ("uetr", "Uetr"),
+                ("correlationId", "CorrelationId"),
+                ("externalReference", "ExternalReference"),
+            )
+            if canonical.get(field)
+        ]
+        if not supplied:
+            return None, 0
+
+        if self._reference not in (
+            'korenet_fabric:public."LedgerEntries"',
+            "korenet_fabric:public.LedgerEntries",
+            'public."LedgerEntries"',
+            "public.LedgerEntries",
+        ):
+            raise RuntimeError("primary ledger reference is not the canonical LedgerEntries relation")
+
+        from psycopg2 import sql
 
         with (
             self._connect() as conn,
             conn.cursor() as cur,
         ):  # pragma: no cover - live DB
-            cur.execute("SET TRANSACTION READ ONLY")
+            cur.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+            cur.execute("SELECT current_database(), to_regclass(%s)", ('public."LedgerEntries"',))
+            database, relation = cur.fetchone()
+            if database != "korenet_fabric" or relation is None:
+                raise RuntimeError("canonical ledger database or relation unavailable")
+            matched_by, column, reference = supplied[0]
             cur.execute(
-                """
-                SELECT "EntryId", "Amount", "Currency", "Direction", "CreatedAt"
-                FROM "ShadowLedgerEntries"
-                WHERE "KoreId" = %s OR "EntryId" = %s
-                ORDER BY "CreatedAt" DESC
-                """,
-                (reference, reference),
+                sql.SQL('''
+                SELECT "Id", "Amount", "Currency", "EntryType", "CreatedAtUtc",
+                       "Uetr", "CorrelationId", "ExternalReference", "KoreId",
+                       "TargetAccountId", "DestinationVaultId"
+                FROM public."LedgerEntries"
+                WHERE {} = %s AND "IsDeleted" = false
+                LIMIT 2
+                ''').format(sql.Identifier(column)),
+                (reference,),
             )
             rows = cur.fetchall()
+            exception = None
+            if len(rows) == 1:
+                selected = rows[0]
+                for field, other_column, value in supplied[1:]:
+                    cur.execute(
+                        sql.SQL('SELECT "Id" FROM public."LedgerEntries" '
+                                'WHERE {} = %s AND "IsDeleted" = false LIMIT 2')
+                        .format(sql.Identifier(other_column)),
+                        (value,),
+                    )
+                    candidates = cur.fetchall()
+                    if len(candidates) != 1 or candidates[0][0] != selected[0]:
+                        exception = {"reason": "IDENTIFIER_CONFLICT", "fields": [field]}
+                        break
+                if exception is None:
+                    exception = self._destination_exception(cur, canonical, selected)
 
         if not rows:
             return None, 0
 
-        entry_id, amount, currency, direction, created_at = rows[0]
+        (entry_id, amount, currency, direction, created_at, uetr,
+         transaction_correlation, external_reference, kore_id,
+         target_account_id, destination_vault_id) = rows[0]
+        entry = {
+            "entryId": str(entry_id),
+            "amount": str(amount),
+            "currency": currency,
+            "direction": direction,
+            "eventTimestamp": created_at.isoformat() if created_at else None,
+            "uetr": uetr,
+            "correlationId": transaction_correlation,
+            "externalReference": external_reference,
+            "koreId": kore_id,
+            "targetAccountId": target_account_id,
+            "destinationVaultId": destination_vault_id,
+            "matchedBy": matched_by,
+        }
+        conflicts = [field for field, _, value in supplied if entry.get(field) != value]
+        if conflicts:
+            entry["reconciliationException"] = {
+                "reason": "IDENTIFIER_CONFLICT", "fields": conflicts
+            }
+        elif exception:
+            entry["reconciliationException"] = exception
         return (
-            {
-                "entryId": entry_id,
-                "amount": amount,
-                "currency": currency,
-                "direction": direction,
-                "eventTimestamp": created_at,
-                "uetr": reference,
-            },
+            entry,
             len(rows),
         )
+
+    @staticmethod
+    def _destination_exception(cur, canonical, entry):
+        _, _, currency, entry_type, _, _, _, _, kore_id, account_id, vault_id = entry
+        if canonical.get("direction") != "CREDIT" or entry_type != "CREDIT":
+            return {"reason": "INBOUND_CREDIT_REQUIRED"}
+        if not all((kore_id, account_id, vault_id, canonical.get("accountId"),
+                    canonical.get("bankId"), canonical.get("environment"),
+                    canonical.get("destinationNodeId"))):
+            return {"reason": "DESTINATION_UNRESOLVED"}
+        cur.execute(
+            '''SELECT linked.id
+               FROM public.linked_bank_accounts linked
+               JOIN public."Vaults" vault ON vault."Id" = linked.vault_id
+               JOIN railsync.bank_vault_binding binding
+                 ON binding.vault_id = linked.vault_id
+               WHERE linked.kore_id = %s AND linked.vault_id = %s
+                 AND (linked.id = %s OR linked.vault_id = %s)
+                 AND linked.account_number = %s AND linked.currency = %s
+                 AND vault."Currency" = linked.currency
+                 AND binding.bank_id = %s AND binding.environment = %s
+                 AND binding.node_id = %s AND binding.currency = linked.currency
+                 AND binding.revoked_at IS NULL
+                 AND 'RECONCILE' = ANY(binding.permissions)
+               LIMIT 2''',
+            (kore_id, vault_id, account_id, account_id, canonical["accountId"],
+             currency, canonical["bankId"], canonical["environment"],
+             canonical["destinationNodeId"]),
+        )
+        if len(cur.fetchall()) != 1:
+            return {"reason": "DESTINATION_UNRESOLVED_OR_AMBIGUOUS"}
+        return None
+
+
+class SequenceTracker:
+    def __init__(self, resolver: Optional[Any] = None) -> None:
+        self._highest: Dict[str, int] = {}
+        self._resolver = resolver
+
+    def highest(self, stream_id: str) -> Optional[int]:
+        if stream_id not in self._highest and self._resolver is not None:
+            recorded = self._resolver(stream_id)
+            if recorded is not None:
+                self._highest[stream_id] = recorded
+        return self._highest.get(stream_id)
+
+    def inspect(self, event: Mapping[str, Any]) -> Dict[str, Any]:
+        stream_id = event.get("streamId")
+        sequence = event.get("sequenceNumber")
+        if sequence is None or not stream_id:
+            return {"verdict": "unsequenced"}
+        seen = self.highest(stream_id)
+        if seen is None:
+            return {"verdict": "ok", "expected": sequence, "received": sequence}
+        expected = seen + 1
+        if sequence == expected:
+            return {"verdict": "ok", "expected": expected, "received": sequence}
+        if sequence <= seen:
+            return {"verdict": "replay", "expected": expected, "received": sequence}
+        return {
+            "verdict": "gap", "expected": expected, "received": sequence,
+            "missing": list(range(expected, sequence)),
+        }
+
+    def record(self, event: Mapping[str, Any]) -> None:
+        stream_id = event.get("streamId")
+        sequence = event.get("sequenceNumber")
+        if sequence is None or not stream_id:
+            return
+        if sequence > self._highest.get(stream_id, 0):
+            self._highest[stream_id] = sequence
+
+
+def shadow_ledger_watermark(store: Any) -> Any:
+    def resolve(stream_id: str) -> Optional[int]:
+        return store.highest_sequence(stream_id)
+
+    return resolve
 
 
 class LedgerSyncWorker:
@@ -150,11 +333,13 @@ class LedgerSyncWorker:
         publisher: EventPublisher,
         store: shadow_ledger.LedgerStore,
         primary: PrimaryLedgerReader,
+        sequences: Optional[SequenceTracker] = None,
     ) -> None:
         self._config = config
         self._publisher = publisher
         self._store = store
         self._primary = primary
+        self._sequences = sequences or SequenceTracker()
 
     # ------------------------------------------------------------- processing
     def process(
@@ -203,6 +388,30 @@ class LedgerSyncWorker:
                 "reason": "incomplete-payload",
                 "detail": "shadowId, idempotencyKey and canonical are all required",
             }
+
+        sequence = self._sequences.inspect(event)
+        if sequence["verdict"] == "gap":
+            self._publisher.publish_error(
+                correlation_id=correlation_id,
+                error_code="FNB_SYNC_SEQUENCE_GAP",
+                message=(
+                    f"stream {event['streamId']} expected sequence "
+                    f"{sequence['expected']}, received {sequence['received']}"
+                ),
+                category="settlement",
+                severity="HIGH",
+                context={
+                    "shadowId": shadow_id, "streamId": event["streamId"],
+                    "expected": sequence["expected"], "received": sequence["received"],
+                    "missing": sequence["missing"],
+                },
+            )
+            return {
+                "action": "abandon", "reason": "sequence-gap",
+                "detail": f"expected {sequence['expected']}, received {sequence['received']}",
+            }
+        if sequence["verdict"] == "replay":
+            return {"action": "complete", "reason": "sequence-replay"}
 
         if delivery_count > MAX_DELIVERY_ATTEMPTS:
             self._publisher.publish_error(
@@ -303,6 +512,7 @@ class LedgerSyncWorker:
         )
 
         self._emit_verdict(event, verdict, difference, correlation_id, shadow_id)
+        self._sequences.record(event)
         _log(
             correlation_id,
             "INFO",
@@ -410,15 +620,23 @@ def _dependency_gaps(
         gaps.append(
             "primary ledger datastore unavailable (KORENET_PG_CONNECTION_STRING)"
         )
+    else:
+        reachable, detail = primary.verify()
+        if not reachable:
+            gaps.append(detail)
     return gaps
 
 
 def run(config: Optional[FnbNodeConfig] = None) -> int:  # pragma: no cover - live Azure
+    _set_ready(False)
     config = config or load_config()
     publisher = EventPublisher(config.service_bus_namespace, source=SERVICE)
     store = shadow_ledger.LedgerStore()
     primary = PrimaryLedgerReader()
-    worker = LedgerSyncWorker(config, publisher=publisher, store=store, primary=primary)
+    worker = LedgerSyncWorker(
+        config, publisher=publisher, store=store, primary=primary,
+        sequences=SequenceTracker(resolver=shadow_ledger_watermark(store)),
+    )
 
     startup = str(uuid.uuid4())
 
@@ -460,6 +678,7 @@ def run(config: Optional[FnbNodeConfig] = None) -> int:  # pragma: no cover - li
         try:
             _consume(config, worker, topic, subscription)
         except Exception as exc:  # noqa: BLE001
+            _set_ready(False)
             _log(
                 startup,
                 "HIGH",
@@ -497,6 +716,7 @@ def _consume(  # pragma: no cover - live Azure
                 messages = receiver.receive_messages(
                     max_message_count=10, max_wait_time=30
                 )
+                _set_ready(True)
                 if not messages:
                     time.sleep(1)
                     continue
@@ -532,7 +752,10 @@ def _consume(  # pragma: no cover - live Azure
                         action=action,
                         reason=result.get("reason"),
                     )
+                    if result.get("reason") in ("ledger-unavailable", "verdict-not-persisted"):
+                        _set_ready(False)
+                        raise RuntimeError("ledger dependency failed during consumption")
 
 
 if __name__ == "__main__":  # pragma: no cover
-    raise SystemExit(run())
+    raise SystemExit((0 if is_ready() else 1) if sys.argv[1:] == ["--check-ready"] else run())

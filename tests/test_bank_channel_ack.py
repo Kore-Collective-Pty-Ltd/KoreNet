@@ -12,15 +12,6 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-import types
-
-_infra = types.ModuleType("korenet_infrastructure")
-_infra.__path__ = [str(REPO / "korenet_infrastructure")]
-_sovereign = types.ModuleType("korenet_infrastructure.sovereign")
-_sovereign.__path__ = [str(REPO / "korenet_infrastructure" / "sovereign")]
-sys.modules.setdefault("korenet_infrastructure", _infra)
-sys.modules["korenet_infrastructure.sovereign"] = _sovereign
-
 from korenet_infrastructure.sovereign.bank_channel_ack import (  # noqa: E402
     CORRIDOR_ACK_FILENAME,
     allow_payroll_synthetic_completion,

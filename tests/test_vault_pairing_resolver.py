@@ -10,15 +10,6 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-import types
-
-_infra = types.ModuleType("korenet_infrastructure")
-_infra.__path__ = [str(REPO / "korenet_infrastructure")]
-_sovereign = types.ModuleType("korenet_infrastructure.sovereign")
-_sovereign.__path__ = [str(REPO / "korenet_infrastructure" / "sovereign")]
-sys.modules.setdefault("korenet_infrastructure", _infra)
-sys.modules["korenet_infrastructure.sovereign"] = _sovereign
-
 from korenet_infrastructure.sovereign.vault_pairing_resolver import (  # noqa: E402
     collect_all_vault_pairing_specs,
     resolve_all_vault_pairings,
@@ -54,9 +45,9 @@ def test_verify_emergency_payroll_pairing_local_passes():
     ]
 
 
-def test_resolve_all_vault_pairings_local_only(tmp_path):
-    os.environ["LICK_HMAC_KEY"] = "0x" + "ab" * 32
-    os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"] = str(tmp_path)
+def test_resolve_all_vault_pairings_local_only(tmp_path, monkeypatch):
+    monkeypatch.setenv("LICK_HMAC_KEY", "0x" + "ab" * 32)
+    monkeypatch.setenv("KORENET_SOVEREIGN_EVIDENCE_DIR", str(tmp_path))
     report = resolve_all_vault_pairings(
         correlation_id="test-vpair",
         env=dict(os.environ),

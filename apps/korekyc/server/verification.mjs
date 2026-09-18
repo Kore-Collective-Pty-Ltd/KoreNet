@@ -22,6 +22,10 @@ const bindingSchema = z.strictObject({
 });
 const sessionBindingSchema = bindingSchema.extend({ sessionId: z.string().uuid(), expiresAt: timestamp });
 const contextSchema = z.strictObject({ correlationId: z.string().uuid() });
+const checkpointSchema = z.strictObject({
+  provider: identifier, endpoint: z.string(), binding: sessionBindingSchema,
+  providerReference: identifier.nullable(),
+});
 const responseSchema = z.strictObject({
   protocol: z.literal(protocol), provider: identifier, binding: sessionBindingSchema,
   providerReference: identifier,
@@ -95,8 +99,9 @@ export class VerificationProvider {
   #audit;
   #now;
   #sessions = new Map();
+  #sessionStore;
 
-  constructor({ config, fetch: fetchImplementation, credentialSupplier, audit, now = Date.now } = {}) {
+  constructor({ config, fetch: fetchImplementation, credentialSupplier, audit, sessionStore, now = Date.now } = {}) {
     this.#audit = audit;
     this.#now = now;
     if (config === undefined || config === null) return;
@@ -115,6 +120,10 @@ export class VerificationProvider {
     }
     this.#fetch = fetchImplementation;
     this.#credential = credentialSupplier;
+    if (sessionStore && (typeof sessionStore.save !== 'function' || typeof sessionStore.load !== 'function')) {
+      throw new VerificationError('verification_invalid_dependencies');
+    }
+    this.#sessionStore = sessionStore;
   }
 
   #time() {
@@ -178,7 +187,29 @@ export class VerificationProvider {
   async pollSession(sessionId, binding, context) {
     return this.#operation(context, async correlationId => {
       const trustedBinding = parse(bindingSchema, binding, 'verification_invalid_binding');
-      const session = this.#sessions.get(sessionId);
+      let session = this.#sessions.get(sessionId);
+      if (!session && this.#sessionStore) {
+        const saved = await bounded(signal => this.#sessionStore.load(sessionId, { signal }),
+          this.#config.timeoutMs, 'verification_checkpoint_unavailable');
+        if (saved) {
+          const checkpoint = parse(checkpointSchema, saved, 'verification_invalid_checkpoint', 503);
+          const { sessionId: storedId, expiresAt, ...storedBinding } = checkpoint.binding;
+          if (storedId !== sessionId || checkpoint.provider !== this.#config.provider || checkpoint.endpoint !== this.#config.endpoint ||
+              !isDeepStrictEqual(storedBinding, trustedBinding)) throw new VerificationError('verification_binding_changed', 409);
+          if (Date.parse(expiresAt) <= this.#time()) throw new VerificationError('verification_session_expired', 410, sessionId);
+          session = this.#sessions.get(sessionId);
+          if (!session) {
+            for (const [existingId, existing] of this.#sessions) {
+              if (Date.parse(existing.binding.expiresAt) <= this.#time()) this.#sessions.delete(existingId);
+            }
+            if (this.#sessions.size >= this.#config.maxSessions) throw new VerificationError('verification_capacity_exceeded', 429);
+            session = { binding: checkpoint.binding, trustedBinding: storedBinding,
+              bindingHash: createHash('sha256').update(JSON.stringify(checkpoint.binding)).digest('hex'),
+              providerReference: checkpoint.providerReference, result: null, busy: false };
+            this.#sessions.set(sessionId, session);
+          }
+        }
+      }
       if (!session || session.trustedBinding.tenantId !== trustedBinding.tenantId ||
           session.trustedBinding.caseId !== trustedBinding.caseId) throw new VerificationError('verification_session_not_found', 404);
       if (!isDeepStrictEqual(session.trustedBinding, trustedBinding)) throw new VerificationError('verification_binding_changed', 409);
@@ -191,6 +222,7 @@ export class VerificationProvider {
 
   async #exchange(operation, session, correlationId) {
     try {
+      await this.#checkpoint(session);
       await this.#emit(`kyc.verification.${operation}.requested`, correlationId, session);
       if (Date.parse(session.binding.expiresAt) <= this.#time()) throw new VerificationError('verification_session_expired', 410);
       const result = session.result && ['verified', 'failed'].includes(session.result.status)
@@ -200,6 +232,8 @@ export class VerificationProvider {
       if (Date.parse(session.binding.expiresAt) <= this.#time()) throw new VerificationError('verification_session_expired', 410);
       session.providerReference = result.providerReference;
       session.result = result;
+      await this.#checkpoint(session);
+      if (Date.parse(session.binding.expiresAt) <= this.#time()) throw new VerificationError('verification_session_expired', 410);
       return structuredClone(result);
     } catch (error) {
       const failure = error instanceof VerificationError ? error : new VerificationError('verification_provider_unavailable');
@@ -208,6 +242,16 @@ export class VerificationProvider {
     } finally {
       session.busy = false;
     }
+  }
+
+  async #checkpoint(session) {
+    if (!this.#sessionStore) return;
+    const checkpoint = { provider: this.#config.provider, endpoint: this.#config.endpoint,
+      binding: session.binding, providerReference: session.providerReference };
+    try {
+      await bounded(signal => this.#sessionStore.save(structuredClone(checkpoint), { signal }),
+        this.#config.timeoutMs, 'verification_checkpoint_unavailable');
+    } catch { throw new VerificationError('verification_checkpoint_unavailable', 503, session.binding.sessionId); }
   }
 
   async #request(operation, session, correlationId) {
