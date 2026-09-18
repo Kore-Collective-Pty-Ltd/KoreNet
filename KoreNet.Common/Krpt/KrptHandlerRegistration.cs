@@ -126,6 +126,14 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptGenesisRollbackHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptGenesisValidateHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptGenesisVerifyHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptGovApproveHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptGovAuditHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptGovDelegateHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptGovEmergencyActionHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptGovProposalHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptGovRejectHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptGovRevokeHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptGovVoteHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptGruArbitrageDetectHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptGruArbitrageExecuteHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptGruArbitrageReconcileHandler>();
