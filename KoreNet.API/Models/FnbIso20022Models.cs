@@ -43,6 +43,10 @@ public class FnbIso20022InitiationContext
 public class FnbIso20022InitiationResult
 {
     public bool Success { get; set; }
+
+    /// <summary>True once the instruction reached FNB, false if it provably did not, null when
+    /// the outcome is unknown. Never evidence that FNB accepted or posted the payment.</summary>
+    public bool? Transmitted { get; set; }
     public string? FnbPaymentId { get; set; }
     public string? Uetr { get; set; }
     public string? KoreId { get; set; }
