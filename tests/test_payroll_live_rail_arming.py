@@ -7,6 +7,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -15,7 +16,8 @@ sys.path.insert(0, str(REPO))
 
 
 def test_load_credit_line_ack_reference():
-    from Scripts.arm_payroll_live_rail_v1 import _load_credit_line_bank_ref
+    with patch.dict(sys.modules):
+        from Scripts.arm_payroll_live_rail_v1 import _load_credit_line_bank_ref
 
     ref = _load_credit_line_bank_ref()
     assert ref.startswith("MT199-ACK-")
@@ -25,7 +27,8 @@ def test_arm_payroll_live_rail_skips_network(monkeypatch, tmp_path):
     os.environ["LICK_HMAC_KEY"] = "0123456789abcdef0123456789abcdef"
     monkeypatch.setenv("LICK_HMAC_KEY", os.environ["LICK_HMAC_KEY"])
 
-    from Scripts import arm_payroll_live_rail_v1 as mod
+    with patch.dict(sys.modules):
+        from Scripts import arm_payroll_live_rail_v1 as mod
 
     monkeypatch.setattr(mod, "_resolve_lick_key", lambda: None)
     monkeypatch.setattr(mod, "_update_dotenv", lambda updates: updates)
@@ -41,7 +44,9 @@ def test_arm_payroll_live_rail_skips_network(monkeypatch, tmp_path):
             "evidencePath": str(tmp_path / "statutory.json"),
         },
     )
-    monkeypatch.setattr(mod, "_run_readiness_probe", lambda: {"exit_code": 0, "result": {}})
+    monkeypatch.setattr(
+        mod, "_run_readiness_probe", lambda: {"exit_code": 0, "result": {}}
+    )
     monkeypatch.setattr(mod, "ARTIFACTS", tmp_path)
 
     report = mod.arm_payroll_live_rail(
