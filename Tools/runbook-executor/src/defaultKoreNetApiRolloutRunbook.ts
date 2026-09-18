@@ -54,6 +54,30 @@ async function probeHttp(url: string): Promise<{
   }
 }
 
+// These endpoints aggregate downstream dependencies, so a single probe fired the moment the
+// rollout converges reports a transient blip as a deploy failure and rolls back a healthy
+// image. Retrying keeps the gate strict: a genuinely broken image fails every attempt.
+function probeEnvInteger(name: string, fallback: number): number {
+  const parsed = Number(process.env[name]);
+  return Number.isInteger(parsed) && parsed >= 0 ? parsed : fallback;
+}
+
+async function probeHttpSettled(url: string) {
+  const attempts = Math.max(1, probeEnvInteger('KORENET_ROLLOUT_HEALTH_PROBE_ATTEMPTS', 5));
+  const delayMs = probeEnvInteger('KORENET_ROLLOUT_HEALTH_PROBE_DELAY_MS', 15_000);
+  let last = await probeHttp(url);
+  for (let attempt = 1; attempt < attempts && last.status !== 'COMPLETED'; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+    last = await probeHttp(url);
+    if (last.status === 'COMPLETED') {
+      return { ...last, stderrTail: `recovered on attempt ${attempt + 1}` };
+    }
+  }
+  return last.status === 'COMPLETED'
+    ? last
+    : { ...last, stderrTail: `${last.stderrTail} (failed ${attempts} attempt(s))` };
+}
+
 export async function dispatchDefaultKoreNetApiRolloutRunbook(
   correlationId: string,
   confirmationPhrase: string,
@@ -180,8 +204,8 @@ export async function dispatchDefaultKoreNetApiRolloutRunbook(
     childEnv,
     1_000_000,
   );
-  const serviceHealth = await probeHttp('http://korenet-api.default.svc.cluster.local:8080/health');
-  const publicHealth = await probeHttp('https://api.korenet.cloud/api/health');
+  const serviceHealth = await probeHttpSettled('http://korenet-api.default.svc.cluster.local:8080/health');
+  const publicHealth = await probeHttpSettled('https://api.korenet.cloud/api/health');
   let liveImage = '';
   let bindingsVerified = false;
   try {
