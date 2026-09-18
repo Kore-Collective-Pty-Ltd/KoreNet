@@ -1,0 +1,122 @@
+name: Kubelogin Security Verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kubelogin-security-verification-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      GOTOOLCHAIN: local
+      SOURCE_COMMIT: a9b10fbf8422f0c5b687eb58f26d7995f2fe206d
+      SOURCE_ARCHIVE_SHA256: bf0a805106910055f9be54baaa3828a30351e8bbde756f7728ba393623b4bf5e
+      GOPROXY: https://proxy.golang.org
+      GOSUMDB: sum.golang.org
+    steps:
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.8'
+          cache: false
+
+      - name: Verify native user keyring support
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          correlation_id="$(cat /proc/sys/kernel/random/uuid)"
+          printf 'CORRELATION_ID=%s\n' "$correlation_id" >> "$GITHUB_ENV"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends keyutils
+          test "$(id -u)" -ne 0
+          key_id="$(printf 'synthetic-keyring-probe' | keyctl padd user "korenet-ci-$correlation_id" @u)"
+          trap 'keyctl unlink "$key_id" @u' EXIT
+          test "$(keyctl pipe "$key_id")" = synthetic-keyring-probe
+          jq -n --arg correlationId "$correlation_id" --arg timestampUtc "$(date -u +%FT%TZ)" \
+            '{correlationId:$correlationId, timestampUtc:$timestampUtc, eventType:"kubelogin.keyring.preflight", status:"PASS", productionAccess:false}' \
+            > evidence/keyring-preflight.json
+
+      - name: Retrieve and verify pinned source
+        run: |
+          set -euo pipefail
+          curl --fail --location --proto '=https' --tlsv1.2 --retry 3 \
+            "https://codeload.github.com/Azure/kubelogin/tar.gz/$SOURCE_COMMIT" -o source.tar.gz
+          printf '%s  source.tar.gz\n' "$SOURCE_ARCHIVE_SHA256" | sha256sum --check -
+          mkdir source
+          tar -xzf source.tar.gz --strip-components=1 -C source
+          cp source/go.mod evidence/go.mod.original
+          cp source/go.sum evidence/go.sum.original
+
+      - name: Resolve exact patched dependencies
+        working-directory: source
+        run: |
+          set -euo pipefail
+          test "$(go env GOVERSION)" = go1.26.8
+          go get golang.org/x/crypto@v0.55.0 golang.org/x/net@v0.57.0 golang.org/x/text@v0.41.0
+          go mod download all
+          go mod verify
+          test "$(go list -m -f '{{.Version}}' golang.org/x/crypto)" = v0.55.0
+          test "$(go list -m -f '{{.Version}}' golang.org/x/net)" = v0.57.0
+          test "$(go list -m -f '{{.Version}}' golang.org/x/text)" = v0.41.0
+          cp go.mod go.sum ../evidence/
+          go list -m -json all > ../evidence/modules.json
+
+      - name: Run complete upstream package tests
+        working-directory: source
+        env:
+          GOPROXY: 'off'
+        run: |
+          set -euo pipefail
+          go test -mod=readonly -count=1 -p 2 -timeout 10m -json ./pkg/... | tee ../evidence/tests.jsonl
+          jq -s -e 'any(.[]; .Action == "pass" and .Package == "github.com/Azure/kubelogin/pkg/internal/pop/cache" and (has("Test") | not))' \
+            ../evidence/tests.jsonl > /dev/null
+
+      - name: Build and verify candidate
+        working-directory: source
+        env:
+          GOPROXY: 'off'
+          CGO_ENABLED: '0'
+          GOOS: linux
+          GOARCH: amd64
+        run: |
+          set -euo pipefail
+          mkdir -p ../artifact
+          go build -mod=readonly -p 2 -trimpath -ldflags '-X main.gitTag=v0.2.19-korenet-security.1' -o ../artifact/kubelogin .
+          ../artifact/kubelogin --version | tee ../evidence/version.txt
+          ../artifact/kubelogin convert-kubeconfig --help > ../evidence/convert-help.txt
+          go version -m ../artifact/kubelogin > ../evidence/build-info.txt
+          cmp go.mod ../evidence/go.mod
+          cmp go.sum ../evidence/go.sum
+          cd ../artifact
+          sha256sum kubelogin > SHA256SUMS
+          jq -n --arg correlationId "$CORRELATION_ID" --arg sourceCommit "$SOURCE_COMMIT" \
+            --arg sourceSha256 "$SOURCE_ARCHIVE_SHA256" --arg binarySha256 "$(sha256sum kubelogin | cut -d ' ' -f 1)" \
+            --arg runId "$GITHUB_RUN_ID" --arg workflowSha "$GITHUB_SHA" \
+            '{correlationId:$correlationId, sourceCommit:$sourceCommit, sourceArchiveSha256:$sourceSha256, binarySha256:$binarySha256, runId:$runId, workflowSha:$workflowSha, tests:"PASS", productionAuthenticationVerified:false, vulnerabilityScanPassed:false, published:false, deployed:false}' \
+            > build-receipt.json
+
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kubelogin-security-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload passing candidate
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kubelogin-security-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifact/
+          if-no-files-found: error
+          retention-days: 14
