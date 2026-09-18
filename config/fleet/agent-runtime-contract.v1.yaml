@@ -58,6 +58,13 @@ operatorBindings:
     controlPlaneOwnership: shared-operations-control-planes
 
 candidateAgents:
+  - slug: csob-sk-rail
+    displayName: CSOB SK Rail Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
   - slug: builder-agent
     displayName: Builder Agent
     lifecycle: candidate

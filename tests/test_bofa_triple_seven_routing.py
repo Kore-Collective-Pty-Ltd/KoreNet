@@ -1,7 +1,18 @@
+import sys
 from pathlib import Path
+from unittest.mock import patch
 
-from Scripts import execute_4one7_infinity_foundation_orchestration as foundation_orchestration
+import korenet_infrastructure.sovereign as sovereign_package
 from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
+
+with patch.dict(sys.modules):
+    from Scripts import (
+        execute_4one7_infinity_foundation_orchestration as foundation_orchestration,
+    )
+
+
+def test_collection_preserves_sovereign_package_identity() -> None:
+    assert sys.modules["korenet_infrastructure.sovereign"] is sovereign_package
 
 
 def test_resolve_connector_bic_maps_bofa_8char_prefix() -> None:
@@ -67,6 +78,4 @@ def test_4one7_bofa_target_propagates_institution_context_and_iban_channel(
     assert row["status"] == "OK"
     assert captured_payload["deliveryChannel"] == "IBAN_AMD"
     assert captured_payload["beneficiaryIban"] == "US64SVBKUS6S3300958879"
-    assert (
-        captured_payload["institutionContext"] == "bofa_triple_seven_capital"
-    )
+    assert captured_payload["institutionContext"] == "bofa_triple_seven_capital"
