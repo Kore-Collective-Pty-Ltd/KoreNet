@@ -1,6 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import { constants, createHash, createPublicKey, verify } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { DefaultAzureCredential } from '@azure/identity';
@@ -45,7 +47,9 @@ function resource(value: unknown): Resource {
 function requireValue(condition: unknown, reason: string): asserts condition {
   if (!condition) throw new Error(reason);
 }
-function bundle(parameters: Parameters) {
+type EvidenceParameters = Pick<Parameters, 'emptyEvidenceBundle' | 'bundleSha256' | 'exportCorrelationId'
+  | 'expectedDeploymentUid' | 'expectedResourceVersion' | 'expectedImage'>;
+function bundle(parameters: EvidenceParameters) {
   requireValue(createHash('sha256').update(parameters.emptyEvidenceBundle).digest('hex') === parameters.bundleSha256, 'Bundle hash mismatch');
   const value = bundleSchema.parse(JSON.parse(parameters.emptyEvidenceBundle));
   requireValue(value.correlationId === parameters.exportCorrelationId &&
@@ -59,7 +63,12 @@ function bundle(parameters: Parameters) {
 
 export function verifyExecutorDnsHandoff(envelope: ApprovalEnvelope, parameters: Record<string, unknown>,
   correlationId: string, authorities: readonly TrustedAuthority[], now = Date.now()): void {
-  requireValue(envelope.version === 1 && envelope.algorithm === 'RS256' && envelope.runbookId === runbookId &&
+  verifyExecutorConfigurationHandoff(runbookId, envelope, parameters, correlationId, authorities, now);
+}
+
+export function verifyExecutorConfigurationHandoff(expectedRunbookId: string, envelope: ApprovalEnvelope,
+  parameters: Record<string, unknown>, correlationId: string, authorities: readonly TrustedAuthority[], now = Date.now()): void {
+  requireValue(envelope.version === 1 && envelope.algorithm === 'RS256' && envelope.runbookId === expectedRunbookId &&
     envelope.correlationId === correlationId && envelope.parametersSha256 === hashApprovalParameters(parameters) &&
     /^[A-Za-z0-9_-]{16,128}$/.test(envelope.nonce), 'Approval binding mismatch');
   const issued = Date.parse(envelope.issuedAt), expires = Date.parse(envelope.expiresAt);
@@ -94,7 +103,7 @@ function evidenceMount(podSpec: Record<string, unknown>): void {
   requireValue(env.length === 1 && env[0]!['value'] === root && !env[0]!['valueFrom'], 'Evidence environment mismatch');
 }
 
-function ownedPods(deployment: Resource, parameters: Parameters, dependencies: DnsRepairDependencies) {
+function ownedPods(deployment: Resource, parameters: EvidenceParameters, dependencies: Pick<DnsRepairDependencies, 'kube'>) {
   const sets = z.object({ items: z.array(z.unknown()) }).parse(JSON.parse(dependencies.kube(['-n', namespace, 'get', 'replicasets', '-o', 'json']))).items;
   const controlled = (metadata: Record<string, unknown>, kind: string, apiVersion: string, uid: string) =>
     records.parse(metadata['ownerReferences'] ?? []).some(owner => owner['controller'] === true && owner['kind'] === kind && owner['apiVersion'] === apiVersion && owner['uid'] === uid);
@@ -122,6 +131,19 @@ function ownedPods(deployment: Resource, parameters: Parameters, dependencies: D
   }).sort((left, right) => left.uid.localeCompare(right.uid));
   requireValue(new Set(result.map(pod => pod.uid)).size === result.length, 'Duplicate pod identity');
   return result;
+}
+
+export function verifyExecutorConfigurationEvidence(deploymentInput: unknown, parameters: EvidenceParameters,
+  kube: DnsRepairDependencies['kube']): void {
+  const deployment = resource(deploymentInput);
+  const evidence = bundle(parameters);
+  requireValue(deployment.metadata['uid'] === parameters.expectedDeploymentUid
+    && deployment.metadata['resourceVersion'] === parameters.expectedResourceVersion, 'Evidence snapshot changed');
+  requireValue(!record.parse(deployment.metadata['annotations'] ?? {})['argocd.argoproj.io/tracking-id']
+    && !record.parse(deployment.metadata['labels'] ?? {})['argocd.argoproj.io/instance'], 'Argo-managed executor refused');
+  evidenceMount(record.parse(record.parse(deployment.spec['template'])['spec']));
+  requireValue(isDeepStrictEqual(ownedPods(deployment, parameters, { kube }),
+    [...evidence.inventory.pods].sort((left, right) => left.uid.localeCompare(right.uid))), 'Export source inventory changed');
 }
 
 export function executorDnsRepairJob(correlationId: string, parameters: Record<string, unknown>,
@@ -284,14 +306,29 @@ export async function dispatchExecutorPnrDnsRepair(correlationId: string, confir
   }
 }
 
+export function withExecutorPatchInput<Result>(args: string[], input: string | undefined,
+  invoke: (commandArgs: string[], stdin: string | undefined) => Result): Result {
+  if (!args.includes('--patch-file=/dev/stdin')) return invoke(args, input);
+  requireValue(typeof input === 'string', 'Patch input missing');
+  const directory = mkdtempSync(join(tmpdir(), 'executor-patch-'));
+  try {
+    const file = join(directory, 'patch.json');
+    writeFileSync(file, input, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+    return invoke(args.map(argument => argument === '--patch-file=/dev/stdin' ? `--patch-file=${file}` : argument), undefined);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
 export function executorDnsKube(args: string[], input?: string): string {
   const inCluster = process.env['KUBERNETES_SERVICE_HOST'];
   requireValue(inCluster && readFileSync('/var/run/secrets/kubernetes.io/serviceaccount/namespace', 'utf8').trim() === namespace,
     'DNS repair requires in-cluster executor identity');
   const env = { ...process.env };
   delete env['KUBECONFIG'];
-  const result = spawnSync('kubectl', ['--kubeconfig=/dev/null', ...args],
-    { input, env, encoding: 'utf8', timeout: 330_000, maxBuffer: 8 * 1024 * 1024 });
+  const result = withExecutorPatchInput(args, input, (commandArgs, stdin) =>
+    spawnSync('kubectl', ['--kubeconfig=/dev/null', ...commandArgs],
+      { input: stdin, env, encoding: 'utf8', timeout: 330_000, maxBuffer: 8 * 1024 * 1024 }));
   requireValue(!result.error && result.status === 0, 'Kubernetes operation failed; raw output withheld');
   return result.stdout;
 }
