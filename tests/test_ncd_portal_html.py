@@ -21,6 +21,7 @@ import sys
 import tempfile
 
 import pytest
+from portal_import import load_portal_app
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 NCD_PORTAL_DIR = os.path.join(REPO_ROOT, "services", "ncd-portal")
@@ -29,12 +30,18 @@ NCD_PORTAL_DIR = os.path.join(REPO_ROOT, "services", "ncd-portal")
 def test_creation_uses_validated_response_and_actionable_errors():
     with open(os.path.join(NCD_PORTAL_DIR, "app.py"), encoding="utf-8-sig") as handle:
         tree = ast.parse(handle.read())
-    html = next(item.value for item in ast.walk(tree)
-            if isinstance(item, ast.Constant) and isinstance(item.value, str)
-            and "fetch('/api/generate'" in item.value)
-    handler = next(match.group() for match in re.finditer(
-        r"async function [^\n]*\{.*?\n\}", html, re.S
-    ) if "fetch('/api/generate'" in match.group())
+    html = next(
+        item.value
+        for item in ast.walk(tree)
+        if isinstance(item, ast.Constant)
+        and isinstance(item.value, str)
+        and "fetch('/api/generate'" in item.value
+    )
+    handler = next(
+        match.group()
+        for match in re.finditer(r"async function [^\n]*\{.*?\n\}", html, re.S)
+        if "fetch('/api/generate'" in match.group()
+    )
     assert "await ncdSaveResponse(resp)" in handler
     assert "ncdSaveError(result)" in handler
     assert "await resp.json()" not in handler
@@ -42,7 +49,7 @@ def test_creation_uses_validated_response_and_actionable_errors():
     def check_submission():
         node = shutil.which("node")
         if not node:
-                pytest.skip("node binary unavailable")
+            pytest.skip("node binary unavailable")
         handler_name = re.search(r"async function (\w+)", handler).group(1)
         scenario = r"""
 const assert = require('node:assert/strict');
@@ -66,29 +73,43 @@ const alert = ()=>{};
     assert.equal(nodes.submitBtn.disabled,false);
 }})().catch(error=>{{console.error(error);process.exit(1)}});
 """
-        result = subprocess.run([node, "-e", handler + "\n" + scenario], capture_output=True, text=True, timeout=30)
+        result = subprocess.run(
+            [node, "-e", handler + "\n" + scenario],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
         assert result.returncode == 0, result.stderr
 
     check_submission()
 
 
 def test_unlock_and_unit_archive_browser_workflows():
-        node = shutil.which("node")
-        if not node:
-                pytest.skip("node binary unavailable")
-        with open(os.path.join(NCD_PORTAL_DIR, "app.py"), encoding="utf-8-sig") as handle:
-                tree = ast.parse(handle.read())
-        assignment = next(item for item in tree.body if isinstance(item, ast.Assign)
-                                            and any(isinstance(target, ast.Name) and target.id == "PORTAL_HTML" for target in item.targets))
-        html = ast.literal_eval(assignment.value)
-        functions = []
-        for name in ("unlockIdentifiers", "archiveUnitValueNcds"):
-                matches = re.findall(r"async function " + name + r"\([^\n]*\) \{.*?\n\}", html, re.S)
-                assert len(matches) == 1
-                functions.append(matches[0])
-        assert html.count("_regOnclick('unlockIdentifiers', eid)") == 1
-        assert 'onclick="archiveUnitValueNcds()"' in html
-        scenario = r"""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node binary unavailable")
+    with open(os.path.join(NCD_PORTAL_DIR, "app.py"), encoding="utf-8-sig") as handle:
+        tree = ast.parse(handle.read())
+    assignment = next(
+        item
+        for item in tree.body
+        if isinstance(item, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "PORTAL_HTML"
+            for target in item.targets
+        )
+    )
+    html = ast.literal_eval(assignment.value)
+    functions = []
+    for name in ("unlockIdentifiers", "archiveUnitValueNcds"):
+        matches = re.findall(
+            r"async function " + name + r"\([^\n]*\) \{.*?\n\}", html, re.S
+        )
+        assert len(matches) == 1
+        functions.append(matches[0])
+    assert html.count("_regOnclick('unlockIdentifiers', eid)") == 1
+    assert 'onclick="archiveUnitValueNcds()"' in html
+    scenario = r"""
 const assert = require('node:assert/strict');
 let answers = [], requests = [], notices = [], refreshes = 0, edits = [];
 let approved = false;
@@ -137,9 +158,13 @@ const fetch = async (url, options) => {
     assert.match(notices.at(-1), /NCD-3: Value changed/);
 })().catch(error=>{console.error(error);process.exit(1)});
 """
-        result = subprocess.run([node, "-e", "\n".join(functions) + "\n" + scenario],
-                                                        capture_output=True, text=True, timeout=30)
-        assert result.returncode == 0, result.stderr
+    result = subprocess.run(
+        [node, "-e", "\n".join(functions) + "\n" + scenario],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def test_korenation_branding_uses_packaged_crest_and_preserves_evidence_boundary():
@@ -147,8 +172,15 @@ def test_korenation_branding_uses_packaged_crest_and_preserves_evidence_boundary
 
     with open(os.path.join(NCD_PORTAL_DIR, "app.py"), encoding="utf-8-sig") as handle:
         tree = ast.parse(handle.read())
-    assignment = next(item for item in tree.body if isinstance(item, ast.Assign)
-                      and any(isinstance(target, ast.Name) and target.id == "PORTAL_HTML" for target in item.targets))
+    assignment = next(
+        item
+        for item in tree.body
+        if isinstance(item, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "PORTAL_HTML"
+            for target in item.targets
+        )
+    )
     html = ast.literal_eval(assignment.value)
     assert "<title>KoreNation | NCD Issuance Portal</title>" in html
     assert "<h1>KoreNation</h1>" in html
@@ -158,10 +190,20 @@ def test_korenation_branding_uses_packaged_crest_and_preserves_evidence_boundary
     assert ">100%</div>" not in html
     assert "Not verified" in html
     app = Flask(__name__)
-    function = next(item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name == "korenation_brand_crest")
-    namespace = {"app": app, "send_file": send_file,
-                 "CREST_PATH": os.path.join(NCD_PORTAL_DIR, "assets", "korenation_crest.png")}
-    exec(compile(ast.Module(body=[function], type_ignores=[]), "ncd-branding", "exec"), namespace)
+    function = next(
+        item
+        for item in tree.body
+        if isinstance(item, ast.FunctionDef) and item.name == "korenation_brand_crest"
+    )
+    namespace = {
+        "app": app,
+        "send_file": send_file,
+        "CREST_PATH": os.path.join(NCD_PORTAL_DIR, "assets", "korenation_crest.png"),
+    }
+    exec(
+        compile(ast.Module(body=[function], type_ignores=[]), "ncd-branding", "exec"),
+        namespace,
+    )
     response = app.test_client().get("/branding/korenation-crest.png")
     assert response.status_code == 200
     assert response.mimetype == "image/png"
@@ -170,17 +212,24 @@ def test_korenation_branding_uses_packaged_crest_and_preserves_evidence_boundary
 
 @pytest.mark.parametrize("filename", ["app.py", "_portal.js", "_portal_runtime.js"])
 def test_registry_failures_are_unavailable_not_verified_zero(filename):
-        node = shutil.which("node")
-        if not node:
-                pytest.skip("node binary unavailable")
-        with open(os.path.join(NCD_PORTAL_DIR, filename), encoding="utf-8-sig") as handle:
-                source = handle.read()
-        functions = []
-        for name in ("readRegistryResponse", "setRegistryKpiAvailability", "loadRegistry", "updateKPIsOnly"):
-                match = re.search(r"(?:async )?function " + name + r"\([^\n]*\) \{.*?\n\}", source, re.S)
-                if match:
-                        functions.append(match.group())
-        scenario = """
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node binary unavailable")
+    with open(os.path.join(NCD_PORTAL_DIR, filename), encoding="utf-8-sig") as handle:
+        source = handle.read()
+    functions = []
+    for name in (
+        "readRegistryResponse",
+        "setRegistryKpiAvailability",
+        "loadRegistry",
+        "updateKPIsOnly",
+    ):
+        match = re.search(
+            r"(?:async )?function " + name + r"\([^\n]*\) \{.*?\n\}", source, re.S
+        )
+        if match:
+            functions.append(match.group())
+    scenario = """
 const assert = require('node:assert/strict');
 const nodes = {};
 for (const id of ['kpi-total','kpi-notional','reg-badge','registry-content','registry-search','kpi-nostro','kpi-vostro']) {
@@ -217,14 +266,21 @@ const fetch = async url => url === '/api/instruments' ? registryResponse : {ok:f
     }
 })().catch(error=>{console.error(error);process.exitCode=1;});
 """
-        result = subprocess.run([node, "-e", "\n".join(functions) + "\n" + scenario], capture_output=True, text=True)
-        assert result.returncode == 0, result.stderr
+    result = subprocess.run(
+        [node, "-e", "\n".join(functions) + "\n" + scenario],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def test_ncd_workflow_builds_only_confirmed_immutable_source():
     import yaml
 
-    with open(os.path.join(REPO_ROOT, ".github", "workflows", "deploy-ncd-portal.yml"), encoding="utf-8") as handle:
+    with open(
+        os.path.join(REPO_ROOT, ".github", "workflows", "deploy-ncd-portal.yml"),
+        encoding="utf-8",
+    ) as handle:
         workflow = yaml.load(handle, Loader=yaml.BaseLoader)
     assert set(workflow["on"]) == {"workflow_dispatch"}
     inputs = workflow["on"]["workflow_dispatch"]["inputs"]
@@ -233,7 +289,14 @@ def test_ncd_workflow_builds_only_confirmed_immutable_source():
     assert set(workflow["jobs"]) == {"build-only"}
     steps = workflow["jobs"]["build-only"]["steps"]
     scripts = "\n".join(step.get("run", "") for step in steps)
-    for prohibited in ("kubectl", "az aks", "helm", ":latest", "workflow run", "runbooks_execute"):
+    for prohibited in (
+        "kubectl",
+        "az aks",
+        "helm",
+        ":latest",
+        "workflow run",
+        "runbooks_execute",
+    ):
         assert prohibited not in scripts
     assert workflow["env"]["EXPECTED_CONFIRMATION"] == "CONFIRM BUILD ONLY: NCD-PORTAL"
     assert workflow["permissions"] == {"contents": "read", "id-token": "write"}
@@ -242,34 +305,55 @@ def test_ncd_workflow_builds_only_confirmed_immutable_source():
     assert 'test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"' in guard
     assert 'CURRENT_MAIN_SHA="$(git rev-parse origin/main)"' in guard
     assert 'git merge-base --is-ancestor "${SOURCE_SHA}" "${CURRENT_MAIN_SHA}"' in guard
-    assert 'git diff --name-only "${SOURCE_SHA}" "${CURRENT_MAIN_SHA}" -- "${BUILD_INPUT_PATHS[@]}"' in guard
-    assert 'SOURCE_BINDING=IMAGE_IDENTICAL_TO_MAIN' in guard
+    assert (
+        'git diff --name-only "${SOURCE_SHA}" "${CURRENT_MAIN_SHA}" -- "${BUILD_INPUT_PATHS[@]}"'
+        in guard
+    )
+    assert "SOURCE_BINDING=IMAGE_IDENTICAL_TO_MAIN" in guard
     assert 'test "${SOURCE_SHA}" = "$(git rev-parse HEAD)"' in guard
     assert '--image "${IMAGE}:${SOURCE_SHA}"' in scripts
-    assert '--file services/ncd-portal/Dockerfile' in scripts
-    upload = next(step for step in steps if step.get("uses") == "actions/upload-artifact@v4")
+    assert "--file services/ncd-portal/Dockerfile" in scripts
+    upload = next(
+        step for step in steps if step.get("uses") == "actions/upload-artifact@v4"
+    )
     assert upload["with"]["if-no-files-found"] == "error"
 
 
 def test_ncd_build_receipt_emitter_binds_digest_and_source(tmp_path, monkeypatch):
     import json
+
     import yaml
 
-    with open(os.path.join(REPO_ROOT, ".github", "workflows", "deploy-ncd-portal.yml"), encoding="utf-8") as handle:
+    with open(
+        os.path.join(REPO_ROOT, ".github", "workflows", "deploy-ncd-portal.yml"),
+        encoding="utf-8",
+    ) as handle:
         workflow = yaml.load(handle, Loader=yaml.BaseLoader)
-    script = next(step["run"] for step in workflow["jobs"]["build-only"]["steps"]
-                  if step["name"] == "Resolve immutable digest and emit receipt")
+    script = next(
+        step["run"]
+        for step in workflow["jobs"]["build-only"]["steps"]
+        if step["name"] == "Resolve immutable digest and emit receipt"
+    )
     emitter = script.split("python - <<'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
     receipt_path = tmp_path / "receipt.json"
-    values = {"IMAGE_DIGEST": "sha256:" + "a" * 64, "SOURCE_SHA": "b" * 40,
-              "ACR_LOGIN_SERVER": "registry.example.invalid", "IMAGE": "korenet/ncd-portal",
-              "GITHUB_RUN_ID": "test-run", "RECEIPT_PATH": str(receipt_path),
-              "SOURCE_BINDING": "CURRENT_MAIN", "CURRENT_MAIN_SHA": "b" * 40}
+    values = {
+        "IMAGE_DIGEST": "sha256:" + "a" * 64,
+        "SOURCE_SHA": "b" * 40,
+        "ACR_LOGIN_SERVER": "registry.example.invalid",
+        "IMAGE": "korenet/ncd-portal",
+        "GITHUB_RUN_ID": "test-run",
+        "RECEIPT_PATH": str(receipt_path),
+        "SOURCE_BINDING": "CURRENT_MAIN",
+        "CURRENT_MAIN_SHA": "b" * 40,
+    }
     for name, value in values.items():
         monkeypatch.setenv(name, value)
     exec(compile(emitter, "ncd-build-receipt", "exec"), {})
     receipt = json.loads(receipt_path.read_text())
-    assert receipt["image"] == "registry.example.invalid/korenet/ncd-portal@" + values["IMAGE_DIGEST"]
+    assert (
+        receipt["image"]
+        == "registry.example.invalid/korenet/ncd-portal@" + values["IMAGE_DIGEST"]
+    )
     assert receipt["sourceSha"] == values["SOURCE_SHA"]
     assert receipt["sourceBinding"] == values["SOURCE_BINDING"]
     assert receipt["workflowRunId"] == "test-run"
@@ -280,27 +364,45 @@ def test_ncd_build_receipt_emitter_binds_digest_and_source(tmp_path, monkeypatch
 
 
 def test_korenation_logo_and_seal_are_served_and_packaged():
-    from flask import Flask, jsonify, send_file
     from pathlib import Path
+
+    from flask import Flask, jsonify, send_file
 
     source = Path(NCD_PORTAL_DIR, "app.py").read_text(encoding="utf-8-sig")
     tree = ast.parse(source)
-    function = next(item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name == "portal_branding_asset")
+    function = next(
+        item
+        for item in tree.body
+        if isinstance(item, ast.FunctionDef) and item.name == "portal_branding_asset"
+    )
     function.decorator_list = []
-    namespace = {"os": os, "_PORTAL_DIR": NCD_PORTAL_DIR, "_REPO_ROOT": REPO_ROOT,
-                 "send_file": send_file, "jsonify": jsonify}
-    exec(compile(ast.Module(body=[function], type_ignores=[]), "branding-route", "exec"), namespace)
+    namespace = {
+        "os": os,
+        "_PORTAL_DIR": NCD_PORTAL_DIR,
+        "_REPO_ROOT": REPO_ROOT,
+        "send_file": send_file,
+        "jsonify": jsonify,
+    }
+    exec(
+        compile(ast.Module(body=[function], type_ignores=[]), "branding-route", "exec"),
+        namespace,
+    )
     application = Flask("branding-test")
-    application.add_url_rule("/static/branding/<filename>", view_func=namespace["portal_branding_asset"])
+    application.add_url_rule(
+        "/static/branding/<filename>", view_func=namespace["portal_branding_asset"]
+    )
     client = application.test_client()
     dockerfile = Path(NCD_PORTAL_DIR, "Dockerfile").read_text()
     for filename in ("korenation_seal.png", "korelation_logo.png"):
         response = client.get("/static/branding/" + filename)
         assert response.status_code == 200
         assert response.mimetype == "image/png"
-        assert response.data == Path(REPO_ROOT, "assets", "branding", filename).read_bytes()
+        assert (
+            response.data
+            == Path(REPO_ROOT, "assets", "branding", filename).read_bytes()
+        )
         assert "assets/branding/" + filename in dockerfile
-        assert '/static/branding/' + filename in source
+        assert "/static/branding/" + filename in source
     assert client.get("/static/branding/app.py").status_code == 404
     assert client.get("/static/branding/..%2Fapp.py").status_code == 404
     namespace["_PORTAL_DIR"] = namespace["_REPO_ROOT"] = "missing-branding-test-root"
@@ -312,17 +414,32 @@ def test_ncd_sidecar_binds_its_own_readiness_port():
 
     with open(os.path.join(NCD_PORTAL_DIR, "k8s.yaml"), encoding="utf-8-sig") as handle:
         resources = list(yaml.safe_load_all(handle))
-    workload = next(resource for resource in resources if resource and resource.get("kind") == "StatefulSet")
-    containers = {container["name"]: container for container in workload["spec"]["template"]["spec"]["containers"]}
+    workload = next(
+        resource
+        for resource in resources
+        if resource and resource.get("kind") == "StatefulSet"
+    )
+    containers = {
+        container["name"]: container
+        for container in workload["spec"]["template"]["spec"]["containers"]
+    }
     sidecar = containers["african-ai-sidecar"]
     assert sidecar["command"] == ["gunicorn"]
     arguments = sidecar["args"]
-    port = next(entry["containerPort"] for entry in sidecar["ports"] if entry["name"] == "african-ai")
+    port = next(
+        entry["containerPort"]
+        for entry in sidecar["ports"]
+        if entry["name"] == "african-ai"
+    )
     assert arguments[arguments.index("--bind") + 1] == f"0.0.0.0:{port}"
     assert arguments[-1] == "app:app"
     assert sidecar["readinessProbe"]["tcpSocket"]["port"] == "african-ai"
-    assert next(entry["value"] for entry in sidecar["env"] if entry["name"] == "PORT") == str(port)
-    assert all(entry["containerPort"] != port for entry in containers["ncd-portal"]["ports"])
+    assert next(
+        entry["value"] for entry in sidecar["env"] if entry["name"] == "PORT"
+    ) == str(port)
+    assert all(
+        entry["containerPort"] != port for entry in containers["ncd-portal"]["ports"]
+    )
 
 
 @pytest.mark.parametrize("filename", ["app.py", "_portal.js", "_portal_runtime.js"])
@@ -334,7 +451,9 @@ def test_save_error_formatter_exposes_requirements_and_correlation(filename):
         source = handle.read()
     match = re.search(r"function ncdSaveError\(result\) \{.*?\n\}", source, re.S)
     assert match
-    parser = re.search(r"async function ncdSaveResponse\(response\) \{.*?\n\}", source, re.S)
+    parser = re.search(
+        r"async function ncdSaveResponse\(response\) \{.*?\n\}", source, re.S
+    )
     assert parser
     scenario = """
 const assert = require('node:assert/strict');
@@ -375,31 +494,44 @@ assert.doesNotMatch(ncdSaveError({missing:[],validationResults:{fundsEvidenceLin
     assert.equal(failure.success,false);
 })().catch(error => {process.stderr.write(String(error));process.exitCode=1;});
 """
-    result = subprocess.run([node, "-e", parser.group(0) + match.group(0) + scenario], capture_output=True, text=True, timeout=30)
+    result = subprocess.run(
+        [node, "-e", parser.group(0) + match.group(0) + scenario],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
     assert result.returncode == 0, result.stderr
     for function in ("saveInstrument", "saveDeposit"):
-        body = re.search(r"async function " + function + r"\(\) \{.*?\n\}", source, re.S)
+        body = re.search(
+            r"async function " + function + r"\(\) \{.*?\n\}", source, re.S
+        )
         assert body and "ncdSaveError(result)" in body.group(0)
         assert "Unknown error" not in body.group(0)
 
 
 @pytest.mark.parametrize("filename", ["app.py", "_portal.js", "_portal_runtime.js"])
 def test_failed_identifier_search_never_submits_save(filename):
-        node = shutil.which("node")
-        if not node:
-                pytest.skip("node binary unavailable")
-        with open(os.path.join(NCD_PORTAL_DIR, filename), encoding="utf-8-sig") as handle:
-                source = handle.read()
-        if filename == "app.py":
-                source = next(item.value for item in ast.walk(ast.parse(source))
-                                            if isinstance(item, ast.Constant) and isinstance(item.value, str)
-                                            and "async function saveInstrument()" in item.value)
-        helpers = []
-        for name in ("ncdSaveResponse", "ncdSaveError", "saveInstrument"):
-                match = re.search(r"(?:async )?function " + name + r"\([^)]*\) \{.*?\n\}", source, re.S)
-                assert match
-                helpers.append(match.group(0))
-        scenario = """
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node binary unavailable")
+    with open(os.path.join(NCD_PORTAL_DIR, filename), encoding="utf-8-sig") as handle:
+        source = handle.read()
+    if filename == "app.py":
+        source = next(
+            item.value
+            for item in ast.walk(ast.parse(source))
+            if isinstance(item, ast.Constant)
+            and isinstance(item.value, str)
+            and "async function saveInstrument()" in item.value
+        )
+    helpers = []
+    for name in ("ncdSaveResponse", "ncdSaveError", "saveInstrument"):
+        match = re.search(
+            r"(?:async )?function " + name + r"\([^)]*\) \{.*?\n\}", source, re.S
+        )
+        assert match
+        helpers.append(match.group(0))
+    scenario = """
 const assert = require('node:assert/strict');
 const _editingNcdId = 'TEST-NCD';
 const _editingInstrument = {isin:'US0378331005',cusip:'037833100',cins:'',instrument_type:'NCD'};
@@ -430,8 +562,13 @@ const fetch = async (url,options)=>{calls.push({url,options});assert(!options,'N
     }
 })().catch(error=>{process.stderr.write(String(error));process.exitCode=1;});
 """
-        result = subprocess.run([node, "-e", "\n".join(helpers) + scenario], capture_output=True, text=True, timeout=30)
-        assert result.returncode == 0, result.stderr
+    result = subprocess.run(
+        [node, "-e", "\n".join(helpers) + scenario],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 @pytest.mark.parametrize("filename", ["app.py", "_portal.js", "_portal_runtime.js"])
@@ -439,11 +576,23 @@ def test_mapping_ui_actions_are_version_bound(filename):
     with open(os.path.join(NCD_PORTAL_DIR, filename), encoding="utf-8-sig") as handle:
         source = handle.read()
     if filename == "app.py":
-        literals = [item.value for item in ast.walk(ast.parse(source)) if isinstance(item, ast.Constant) and isinstance(item.value, str)]
-        source = next(value for value in literals if "function renderEvidenceMapping" in value)
+        literals = [
+            item.value
+            for item in ast.walk(ast.parse(source))
+            if isinstance(item, ast.Constant) and isinstance(item.value, str)
+        ]
+        source = next(
+            value for value in literals if "function renderEvidenceMapping" in value
+        )
     helpers = []
-    for name in ("renderEvidenceMapping", "loadEvidenceMapping", "submitEvidenceMapping"):
-        match = re.search(r"(?:async )?function " + name + r"\([^)]*\) \{.*?\n\}", source, re.S)
+    for name in (
+        "renderEvidenceMapping",
+        "loadEvidenceMapping",
+        "submitEvidenceMapping",
+    ):
+        match = re.search(
+            r"(?:async )?function " + name + r"\([^)]*\) \{.*?\n\}", source, re.S
+        )
         assert match
         helpers.append(match.group(0))
     scenario = """
@@ -513,7 +662,12 @@ assert.equal(_editingInstrument.evidence_mapping.version, 20);
     node = shutil.which("node")
     if not node:
         pytest.skip("node unavailable")
-    result = subprocess.run([node, "-e", "\n".join(helpers) + scenario], capture_output=True, text=True, timeout=30)
+    result = subprocess.run(
+        [node, "-e", "\n".join(helpers) + scenario],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
     assert result.returncode == 0, result.stderr
 
 
@@ -523,16 +677,23 @@ def test_complete_embedded_portal_script_parses_without_startup(tmp_path):
         pytest.skip("node binary unavailable")
     with open(os.path.join(NCD_PORTAL_DIR, "app.py"), encoding="utf-8-sig") as handle:
         tree = ast.parse(handle.read())
-    templates = [item.value for item in ast.walk(tree)
-                 if isinstance(item, ast.Constant) and isinstance(item.value, str)
-                 and "function renderEvidenceMapping" in item.value and "<script>" in item.value]
+    templates = [
+        item.value
+        for item in ast.walk(tree)
+        if isinstance(item, ast.Constant)
+        and isinstance(item.value, str)
+        and "function renderEvidenceMapping" in item.value
+        and "<script>" in item.value
+    ]
     assert len(templates) == 1
     scripts = re.findall(r"<script>(.*?)</script>", templates[0], re.S)
     assert scripts
     for index, body in enumerate(scripts):
         script = tmp_path / f"portal-{index}.js"
         script.write_text(body, encoding="utf-8")
-        result = subprocess.run([node, "--check", str(script)], capture_output=True, text=True, timeout=30)
+        result = subprocess.run(
+            [node, "--check", str(script)], capture_output=True, text=True, timeout=30
+        )
         assert result.returncode == 0, result.stderr
 
 
@@ -554,11 +715,7 @@ def ncd_app(tmp_path_factory):
         patch.setenv("AUTH_BYPASS_PATHS", "/,/auth,/static,/api,/health,/ready")
         patch.setenv("KORENET_NCD_PG_REGISTRY", "0")
         patch.syspath_prepend(NCD_PORTAL_DIR)
-        spec = importlib.util.spec_from_file_location(
-            "ncd_portal_app", os.path.join(NCD_PORTAL_DIR, "app.py")
-        )
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        module = load_portal_app(NCD_PORTAL_DIR, "ncd_portal_app")
         yield module.app
 
 
@@ -637,7 +794,9 @@ def test_portal_html_script_passes_node_syntax_check(ncd_app):
     # `node --check` and `-e` are mutually exclusive — write to a temp file.
     # Use UTF-8 encoding so non-ASCII JS characters (emojis, arrows, etc.) are
     # preserved correctly on all platforms (Windows defaults to cp1252).
-    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tmp:
+    with tempfile.NamedTemporaryFile(
+        "w", suffix=".js", delete=False, encoding="utf-8"
+    ) as tmp:
         tmp.write(body)
         tmp_path = tmp.name
 
@@ -663,9 +822,12 @@ def test_locked_repair_button_uses_existing_guarded_endpoint(ncd_app, locked):
     if not node:
         pytest.skip("node binary unavailable")
     script = _script_body(_rendered_html(ncd_app))
-    match = re.search(r"async function repairIdentifiers\(encodedId\) \{.*?\n\}", script, re.S)
+    match = re.search(
+        r"async function repairIdentifiers\(encodedId\) \{.*?\n\}", script, re.S
+    )
     assert match
-    scenario = """
+    scenario = (
+        """
 const assert = require('node:assert/strict');
 const _registryData = [{ncd_id:'TEST-REPAIR',identifiers_locked:LOCKED,include_euroclear:true}];
 const answers = ['Correct inconsistent identifiers', 'REPAIR IDENTIFIERS TEST-REPAIR'];
@@ -675,7 +837,9 @@ const alert = () => {};
 let submitted;
 const fetch = async (url, options) => { submitted={url, body:JSON.parse(options.body)}; return {json:async()=>({success:true,isin:'TEST'})}; };
 const loadRegistry = () => {};
-""" + match.group(0) + """
+"""
+        + match.group(0)
+        + """
 repairIdentifiers('TEST-REPAIR').then(()=>{
     assert.equal(submitted.url,'/api/instruments/TEST-REPAIR/' + (LOCKED ? 'repair-locked-identifiers' : 'repair-identifiers'));
     if (LOCKED) {
@@ -686,10 +850,13 @@ repairIdentifiers('TEST-REPAIR').then(()=>{
     }
 }).catch(error=>{process.stderr.write(String(error));process.exitCode=1;});
 """
+    )
     scenario = scenario.replace("LOCKED", str(locked).lower())
-    result = subprocess.run([node, "-e", scenario], capture_output=True, text=True, timeout=30)
+    result = subprocess.run(
+        [node, "-e", scenario], capture_output=True, text=True, timeout=30
+    )
     assert result.returncode == 0, result.stderr
-    assert "disabled title=\"Identifiers locked\"" not in script
+    assert 'disabled title="Identifiers locked"' not in script
 
 
 @pytest.mark.parametrize("locked", [True, False])
@@ -703,7 +870,8 @@ def test_repair_visible_in_register_and_edit_dialog(ncd_app, locked):
         match = re.search(r"function " + name + r"\([^\n]*\) \{.*?\n\}", script, re.S)
         assert match, name
         functions.append(match.group(0))
-    scenario = """
+    scenario = (
+        """
 const assert = require('node:assert/strict');
 const wrap = {innerHTML:''};
 const document = {getElementById:()=>wrap};
@@ -713,7 +881,9 @@ const packAgeSeconds = () => 0;
 const enhanceAllGrids = () => {};
 const syncRegistryGlobalFilter = () => {};
 const _editSafeVal = value => value || '';
-""" + "\n".join(functions) + r"""
+"""
+        + "\n".join(functions)
+        + r"""
 const record = {ncd_id:'TEST-REPAIR', identifiers_locked:LOCKED, sovereign_certified:LOCKED};
 renderRegistry([record]);
 assert.match(wrap.innerHTML, /onclick="repairIdentifiers\('TEST-REPAIR'\)"/);
@@ -722,7 +892,13 @@ const button = row.match(/<button[^>]*onclick="editRepairIdentifiers\(\)"[^>]*>/
 assert.ok(button);
 assert.ok(!button[0].includes('disabled'));
 """
-    result = subprocess.run([node, "-e", scenario.replace("LOCKED", str(locked).lower())], capture_output=True, text=True, timeout=30)
+    )
+    result = subprocess.run(
+        [node, "-e", scenario.replace("LOCKED", str(locked).lower())],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
     assert result.returncode == 0, result.stderr
 
 
@@ -772,9 +948,9 @@ def test_health_service_name_satisfies_ncd_rollout_verifier(monkeypatch):
     service = payload.get("serviceName") or payload.get("service")
     assert payload["status"] == "healthy"
     assert isinstance(service, str)
-    assert "ncd-portal" in service.lower(), (
-        f"serviceName {service!r} would fail the NCD rollout verifier"
-    )
+    assert (
+        "ncd-portal" in service.lower()
+    ), f"serviceName {service!r} would fail the NCD rollout verifier"
 
     # Without the pin a display rename silently breaks the contract.
     unpinned = Flask(__name__)
