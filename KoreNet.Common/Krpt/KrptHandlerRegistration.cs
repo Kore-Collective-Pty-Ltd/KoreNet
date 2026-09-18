@@ -253,6 +253,13 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptMonetaryLegacyReconcileHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptMonetaryLegacyRedeemHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptMonetaryLegacyRegisterHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptNotifyDashboardHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptNotifyEmailHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptNotifyEscalationHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptNotifyPushHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptNotifyRegulatoryHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptNotifySmsHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptNotifyWebhookHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptObservabilityAlertHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptObservabilityLogHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptObservabilityRecoveryHandler>();
