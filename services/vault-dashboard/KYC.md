@@ -46,7 +46,7 @@ is inferred from the dashboard's existing configuration.
 | Portal host | [k8s.yaml](k8s.yaml) declares default/vault-dashboard and vault.korenet.cloud | Verify actual ingress owner, current image and authenticated session behavior |
 | Portal image | Manifest uses vault-dashboard:latest | Resolve a reviewed immutable image containing the KYC launcher; do not treat the tag as provenance |
 | Workload identity | Manifest contains a WORKLOAD_IDENTITY_CLIENT_ID placeholder | Verify its actual binding; a service identity is not a delegated browser client |
-| KYC destination | Planning record proposes https://kyc.korenet.cloud | Approve target and internal-access policy, then verify DNS/TLS/ingress; do not set the launcher origin yet |
+| KYC destination | Planning record recommends https://onboarding.korenet.cloud with originApproved=false | Approve target and internal-access policy, then verify DNS/TLS/ingress; do not set the launcher origin yet |
 | Delegated login | [API verifier](../../apps/korekyc/server/app.mjs) requires RS256, configured issuer/audience/tenant, delegated scope and Kyc.Applicant or Kyc.Reviewer | Supply approved client/tenant/audience/JWKS references and test applicant/reviewer identities; do not reuse portal cookies or app-only tokens |
 | API permission | [Runtime configuration](../../apps/korekyc/server/index.mjs) defaults KYC_API_SCOPE to Kyc.Access | Confirm the delegated permission and requested OIDC scope agree; a default string is not an existing permission grant |
 | Persistent data | Minimal KYC image runs as 65532:65532 and uses single-instance SQLite | Select compatible persistent storage, mount permissions, key custody and backup ownership; local Docker-volume tests do not verify a production driver |
@@ -81,13 +81,13 @@ vault-dashboard UID `957f7d45-c220-480f-9223-e4c7ba2d215c`,
 resourceVersion `965713998`. Confidence is high for declared routing in this
 snapshot, not actual controller selection, DNS/TLS validity or service health.
 
-The proposed `https://kyc.korenet.cloud` destination is BLOCKED for a new KoreKYC
+The original `https://kyc.korenet.cloud` proposal is BLOCKED for a new KoreKYC
 deployment: it is already assigned to another service. Do not create another
-ingress for it, replace its backend or apply the proposed launcher/callback
-settings. The proposal is retained as historical intent, not an available host.
+ingress for it, replace its backend or apply the original launcher/callback
+settings. It is retained here as historical intent, not an available host.
 Obtain an approved unused origin or an explicit reviewed coexistence/migration
-plan before preparing executable configuration. No alternative hostname has been
-selected or provisioned.
+plan before preparing executable configuration. The current handoff recommends
+onboarding.korenet.cloud for planning only; no alternative is approved or provisioned.
 
 The earlier reported duplicate vault hostname claim was not reproduced in this
 snapshot: only one exact vault.korenet.cloud rule was returned. This does not
@@ -150,10 +150,12 @@ Confidence is high for the exact-rule comparison in this snapshot; availability
 and end-to-end route ownership remain unknown.
 
 Recommendation for owner review: `https://onboarding.korenet.cloud`, with
-`https://korekyc.korenet.cloud` as an alternative. Neither has been selected,
-reserved, registered as an OIDC callback or provisioned. Preserve the existing
-kyc.korenet.cloud lifecycle-intelligence service. Do not rewrite the planning
-record's origin or proposed settings until a destination is approved.
+`https://korekyc.korenet.cloud` as an alternative. The planning record now uses
+the recommended onboarding origin and aligned launcher/callback/CORS examples,
+with `originApproved: false`. This is a non-executing draft, not an owner approval.
+Neither origin has been reserved, registered as an OIDC callback or provisioned
+by this work. Preserve the existing kyc.korenet.cloud lifecycle-intelligence service.
+Do not apply the draft settings until destination and execution requirements are met.
 
 After selection, verify DNS ownership and TLS, review wildcard/exact-route
 precedence for every required path, establish restricted internal access, and
@@ -187,9 +189,11 @@ probe of korekyc.korenet.cloud is represented by these results.
 This resolves only the candidate's observed DNS resolution and TLS handshake.
 Authoritative DNS ownership, exact routing, internal access, delegated identity,
 callback registration and KoreKYC application acceptance remain unresolved.
-The origin remains a recommendation awaiting selection; no proposal settings or
-live resources were changed. Further deployment preparation requires that decision
-and approved identity references, not additional local storage drills.
+The origin remains a recommendation awaiting approval. A subsequent planning-only
+update aligned the proposal settings to onboarding.korenet.cloud; no live resources
+were changed and none of the acceptance flags were promoted. Executable deployment
+preparation still requires destination approval and approved identity references,
+not additional local storage drills.
 
 ### Launcher Test Command
 
