@@ -30,7 +30,7 @@ spec:
           {{- end }}
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
-              secretKeyRef: { name: korenet-secrets, key: azure-servicebus-connection-string }
+              secretKeyRef: { name: korenet-secrets, key: SERVICEBUS_CONNECTION_STRING }
           - name: AZURE_TENANT_ID
             valueFrom:
               secretKeyRef: { name: korenet-secrets, key: azure-tenant-id }
@@ -42,7 +42,7 @@ spec:
               secretKeyRef: { name: korenet-secrets, key: MicrosoftGraph__ClientSecret }
           - name: ConnectionStrings__ServiceBus
             valueFrom:
-              secretKeyRef: { name: korenet-secrets, key: ConnectionStrings__ServiceBus }
+              secretKeyRef: { name: korenet-secrets, key: SERVICEBUS_CONNECTION_STRING }
           - name: JWT__SecretKey
             valueFrom:
               secretKeyRef: { name: korenet-secrets, key: jwt-secret }
@@ -60,7 +60,7 @@ spec:
               secretKeyRef: { name: korenet-secrets, key: UNIVERSAL_LICK_HMAC_KEY }
           - name: AzureServiceBus__ConnectionString
             valueFrom:
-              secretKeyRef: { name: korenet-secrets, key: azure-servicebus-connection-string }
+              secretKeyRef: { name: korenet-secrets, key: SERVICEBUS_CONNECTION_STRING }
         envFrom:
           - configMapRef: { name: korenet-topology-hydration }
           - configMapRef: { name: korenet-uv-hydration }
