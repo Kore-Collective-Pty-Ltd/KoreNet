@@ -700,6 +700,7 @@ class IdentifierRegistry:
         generate_cins: Callable[[], str],
         exclude_ncd_id: str = "",
         exclude_kore_id: str = "",
+        generate_cins_for_isin: Callable[[str], str] | None = None,
     ) -> dict:
         """
         Resolution priority per identifier type:
@@ -831,7 +832,11 @@ class IdentifierRegistry:
         cins = _resolve_one(
             "cins",
             params.get("cins") or "",
-            generate_cins,
+            (
+                (lambda: generate_cins_for_isin(isin))
+                if generate_cins_for_isin is not None
+                else generate_cins
+            ),
             validate_cins_format,
         )
 
@@ -872,10 +877,29 @@ class IdentifierRegistry:
 # CINS first character is a country/region code (CUSIP International Numbering System).
 # Single source of truth: ncd_update_guard validates against this same table.
 CINS_COUNTRY_LETTERS = {
-    "AT": "A", "BE": "B", "CA": "C", "DE": "D", "ES": "E", "FR": "F",
-    "GB": "G", "CH": "H", "IT": "I", "JP": "J", "DK": "K", "LU": "L",
-    "MX": "M", "NL": "N", "AU": "O", "NZ": "O", "PT": "P", "SE": "Q",
-    "ZA": "S", "FI": "T", "NO": "R", "SG": "Y", "HK": "Y",
+    "AT": "A",
+    "BE": "B",
+    "CA": "C",
+    "DE": "D",
+    "ES": "E",
+    "FR": "F",
+    "GB": "G",
+    "CH": "H",
+    "IT": "I",
+    "JP": "J",
+    "DK": "K",
+    "LU": "L",
+    "MX": "M",
+    "NL": "N",
+    "AU": "O",
+    "NZ": "O",
+    "PT": "P",
+    "SE": "Q",
+    "ZA": "S",
+    "FI": "T",
+    "NO": "R",
+    "SG": "Y",
+    "HK": "Y",
 }
 
 

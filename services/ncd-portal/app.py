@@ -38,22 +38,29 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 _sys.path.insert(
     0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shared")
 )
+import barcode
+from barcode.writer import ImageWriter
 from custody_registration_guard import (  # noqa: E402
     CustodyRegistrationUnverifiedError,
     is_custody_registration_verified,
     require_verified_custody_registration,
 )
-
-import barcode
-from barcode.writer import ImageWriter
 from dateutil.relativedelta import relativedelta
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Inches, Pt, RGBColor
-from flask import Flask, Response, g, jsonify, render_template_string, request, send_file
-from markupsafe import Markup
+from flask import (
+    Flask,
+    Response,
+    g,
+    jsonify,
+    render_template_string,
+    request,
+    send_file,
+)
 from flask_cors import CORS
+from markupsafe import Markup
 from PIL import Image, ImageDraw, ImageFont
 from pypdf import PdfReader as BrandPdfReader
 from pypdf import PdfWriter as BrandPdfWriter
@@ -67,7 +74,7 @@ from reportlab.pdfgen import canvas as rl_canvas
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
-from korenet_auth import register_auth, require_role
+from forensic_pack import generate_forensic_pack  # noqa: E402
 from identifier_registry import (  # noqa: E402
     IdentifierRegistry,
     derive_isin_from_cusip,
@@ -77,6 +84,7 @@ from identifier_registry import (  # noqa: E402
     validate_cusip_format,
     validate_isin_format,
 )
+from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402
 from ncd_update_guard import (  # noqa: E402
     ProtectedAssetBoundaryViolation,
     assess_evidence_mapping,
@@ -89,8 +97,6 @@ from ncd_update_guard import (  # noqa: E402
     validate_instrument_registration,
     validate_single_instrument_transition,
 )
-from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402
-from forensic_pack import generate_forensic_pack  # noqa: E402
 from portal_migration_orchestrator import (  # noqa: E402
     MigrationStep,
     PortalMigrationOrchestrator,
@@ -104,6 +110,8 @@ from portal_sovereign_profile import (  # noqa: E402
     render_sovereign_banner_html,
 )
 from portal_sync_contract import build_sync_summary, sync_http_status  # noqa: E402
+
+from korenet_auth import register_auth, require_role
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
@@ -135,6 +143,7 @@ register_auth(
 # UX enhancement layer (fail-safe)
 try:
     from ux_enhancements import register_ux  # noqa: E402
+
     register_ux(app, service_name="NCD Portal")
 except Exception:
     pass
@@ -185,12 +194,23 @@ def _handle_uncaught_error(exc):
                 "severity": "HIGH",
                 "path": getattr(request, "path", ""),
                 "method": getattr(request, "method", ""),
-                "error": "NCD save failed" if request.endpoint in {"api_update_instrument", "api_override_identifiers", "api_repair_identifiers", "api_generate"} else str(exc),
+                "error": (
+                    "NCD save failed"
+                    if request.endpoint
+                    in {
+                        "api_update_instrument",
+                        "api_override_identifiers",
+                        "api_repair_identifiers",
+                        "api_generate",
+                    }
+                    else str(exc)
+                ),
                 "type": type(exc).__name__,
             }
         )
     )
     return jsonify({"success": False, "error": str(exc)}), 500
+
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -298,9 +318,7 @@ def _sync_holder_contact_fields(record: dict) -> dict:
     """Keep holder contact person/name aliases in sync for edit and PDF output."""
     updated = dict(record)
     person = (
-        updated.get("holder_contact_person")
-        or updated.get("holder_contact_name")
-        or ""
+        updated.get("holder_contact_person") or updated.get("holder_contact_name") or ""
     ).strip()
     if person:
         updated["holder_contact_person"] = person
@@ -328,9 +346,7 @@ def _finalize_instrument_sovereign_stack(
         inst,
         idreg,
         generate_isin=lambda: generate_isin(country),
-        generate_cusip=lambda: generate_cusip(
-            (inst.get("swift_code") or "XXXXXX")[:6]
-        ),
+        generate_cusip=lambda: generate_cusip((inst.get("swift_code") or "XXXXXX")[:6]),
         portal_base_url=_PORTAL_BASE_URL,
         resolve_identifiers=bool(inst.get("isin")),
     )
@@ -841,7 +857,7 @@ _CINS_COUNTRY_LETTERS: dict[str, str] = {
     "ES": "E",  # Spain
     "FR": "F",  # France
     "GB": "G",  # Great Britain
-    "H": "H",   # direct letter H (Switzerland)
+    "H": "H",  # direct letter H (Switzerland)
     "CH": "H",  # Switzerland
     "IT": "I",  # Italy
     "JP": "J",  # Japan
@@ -856,11 +872,11 @@ _CINS_COUNTRY_LETTERS: dict[str, str] = {
     "NO": "R",  # Norway
     "ZA": "S",  # South Africa
     "FI": "T",  # Finland
-    "U": "U",   # direct
+    "U": "U",  # direct
     "V": "V",
     "W": "W",
     "X": "X",
-    "Y": "Y",   # Asia-Pacific catch-all
+    "Y": "Y",  # Asia-Pacific catch-all
     "SG": "Y",
     "HK": "Y",
 }
@@ -988,8 +1004,6 @@ def validate_cusip(cusip: str) -> bool:
     except ValueError:
         return False
 
-
-
     """Compute ISIN check digit using the Luhn double-add-double algorithm."""
     digits = ""
     for ch in country_and_nsin:
@@ -1089,7 +1103,9 @@ def generate_ncd_pack(params):
     crm_owner_id = (params.get("crm_owner_id") or "").strip()
     beneficiary_name = params.get("beneficiary_name", "")
     beneficiary_bank = params.get("beneficiary_bank", "")
-    beneficiary_swift_code = (params.get("beneficiary_swift_code") or "").strip().upper()
+    beneficiary_swift_code = (
+        (params.get("beneficiary_swift_code") or "").strip().upper()
+    )
     beneficiary_routing_code = (params.get("beneficiary_routing_code") or "").strip()
     beneficiary_account_name = params.get("beneficiary_account_name", "")
     beneficiary_account_number = params.get("beneficiary_account_number", "")
@@ -1270,14 +1286,14 @@ def generate_ncd_pack(params):
     amount_words = f"{currency} {float(amount):,.2f}"
 
     # Generate identifiers — search, validate, ANNA checks, resolution pipeline
-    _country = (
-        bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR"
-    )
+    _country = bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR"
     _exclude_ncd = params.get("existing_ncd_id") or params.get("ncd_id") or ""
     _id_flow = (params.get("identifier_flow") or "issue").lower()
-    _skip_resolve = bool(_exclude_ncd) and _coerce_bool(
-        params.get("isin_immutable"), True
-    ) and _coerce_bool(params.get("cusip_immutable"), True)
+    _skip_resolve = (
+        bool(_exclude_ncd)
+        and _coerce_bool(params.get("isin_immutable"), True)
+        and _coerce_bool(params.get("cusip_immutable"), True)
+    )
     _anna_meta: dict = {}
     _resolved: dict = {}
     if _exclude_ncd and _id_flow == "regenerate":
@@ -1304,7 +1320,7 @@ def generate_ncd_pack(params):
             lambda: generate_cusip(swift_code[:6] if swift_code else "XXXXXX"),
         )
         if not cins and _cins_applicable(_country, isin):
-            cins = generate_cins_default(swift_code)
+            cins = generate_cins_default(swift_code, country_code=isin[:2])
         _anna_meta = populate_anna_fields(
             {"isin": isin, "cusip": cusip, "cins": cins},
             portal_base_url=_PORTAL_BASE_URL,
@@ -1327,12 +1343,17 @@ def generate_ncd_pack(params):
             ),
             exclude_ncd_id=_exclude_ncd,
             exclude_kore_id=instrument_kore_id,
+            generate_cins_for_isin=lambda resolved_isin: (
+                generate_cins_default(swift_code, country_code=resolved_isin[:2])
+                if _cins_applicable(_country, resolved_isin)
+                else ""
+            ),
         )
         isin = _resolved["isin"]
         cusip = _resolved["cusip"]
         cins = _resolved.get("cins") or cins
         if not cins and _cins_applicable(_country, isin):
-            cins = generate_cins_default(swift_code)
+            cins = generate_cins_default(swift_code, country_code=isin[:2])
         _anna_meta = populate_anna_fields(
             {
                 "isin": isin,
@@ -1511,7 +1532,9 @@ def generate_ncd_pack(params):
 
     # 5. Enhanced hi-res black screens (locked Final NCD Pack v2.0)
     _dest_bank = beneficiary_bank or bank_name
-    _dest_acct = beneficiary_account_number or f"{swift_code}-BENEFICIARY-{currency}-001"
+    _dest_acct = (
+        beneficiary_account_number or f"{swift_code}-BENEFICIARY-{currency}-001"
+    )
     _dest_name = beneficiary_name or "Kore Collective Pty Ltd"
     _dest_swift = beneficiary_swift_code or ""
     _dest_routing = beneficiary_routing_code or ""
@@ -1830,23 +1853,16 @@ def generate_ncd_pack(params):
         # rendered verbatim from the instrument record (never rounded/mutated).
         try:
             try:
-                from euroclear_report import (
-                    build_euroclear_report_pdf,
-                    report_filename,
-                )
+                from euroclear_report import build_euroclear_report_pdf, report_filename
             except Exception:
                 from korenet_infrastructure.sovereign.euroclear_report import (
                     build_euroclear_report_pdf,
                     report_filename,
                 )
             _ec_inst = dict(manifest)
-            _ec_inst.setdefault(
-                "issuer", bank_name or params.get("issuer_name") or ""
-            )
+            _ec_inst.setdefault("issuer", bank_name or params.get("issuer_name") or "")
             _ec_report_name = report_filename(_ec_inst)
-            with open(
-                os.path.join(output_dir, _ec_report_name), "wb"
-            ) as _ec_fh:
+            with open(os.path.join(output_dir, _ec_report_name), "wb") as _ec_fh:
                 _ec_fh.write(build_euroclear_report_pdf(_ec_inst))
             generated_files.append(_ec_report_name)
             manifest["documents"].append(
@@ -2146,7 +2162,9 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Coupon Rate", f"{coupon_rate}% per annum (fixed)")
         add_key_value(doc, "Maturity Value", f"{currency} {float(maturity_value):,.2f}")
     else:
-        add_key_value(doc, "Redemption Value", f"{currency} {float(maturity_value):,.2f}")
+        add_key_value(
+            doc, "Redemption Value", f"{currency} {float(maturity_value):,.2f}"
+        )
     add_key_value(doc, "Ledger Status", "RECONCILED — CONFIRMED ON BALANCE SHEET")
     add_key_value(doc, "Escrow Reference", escrow_id)
     if originating_account:
@@ -2587,6 +2605,7 @@ def _instrument_deletable(inst: dict) -> tuple[bool, str]:
         )
     return False, f"Cannot delete instrument in {status} status"
 
+
 # Ensure persistent directories exist on startup
 os.makedirs(_DATA_DIR, exist_ok=True)
 os.makedirs(_PACKS_DIR, exist_ok=True)
@@ -2894,7 +2913,11 @@ def _save_registry(instruments: list, *, allow_bulk: bool = False) -> None:
                             euroclear_verifier=require_verified_custody_registration,
                             allow_identifier_change=True,
                         )
-            if not allow_bulk and changed_id in before_by_id and changed_id in after_by_id:
+            if (
+                not allow_bulk
+                and changed_id in before_by_id
+                and changed_id in after_by_id
+            ):
                 _append_local_revision(
                     _new_revision(
                         before_by_id[changed_id],
@@ -2971,9 +2994,7 @@ def _save_single_instrument_update(
                     target_after,
                     expected_instrument=target_before,
                     expected_ncd_id=ncd_id,
-                    expected_kore_id=str(
-                        target_before.get("instrument_kore_id") or ""
-                    ),
+                    expected_kore_id=str(target_before.get("instrument_kore_id") or ""),
                     expected_isin=str(target_before.get("isin") or ""),
                     revision_id=revision["revision_id"],
                     operation=operation,
@@ -2991,7 +3012,11 @@ def _save_single_instrument_update(
                 ) from exc
             if affected != 1:
                 raise ProtectedAssetBoundaryViolation(
-                    {**validation, "affectedRecordCount": affected, "outcome": "BLOCKED"}
+                    {
+                        **validation,
+                        "affectedRecordCount": affected,
+                        "outcome": "BLOCKED",
+                    }
                 )
         else:
             _append_local_revision(revision)
@@ -3043,59 +3068,109 @@ def _save_single_instrument_update(
 
 def _authenticated_actor() -> str:
     identity = getattr(g, "_auth_user", {}) or {}
-    return str(identity.get("email") or identity.get("name") or identity.get("sub") or "authenticated-user")
+    return str(
+        identity.get("email")
+        or identity.get("name")
+        or identity.get("sub")
+        or "authenticated-user"
+    )
 
 
 def _publish_event(event_type: str, instrument: dict) -> dict:
     """Publish with broker acknowledgment; return an explicit delivery outcome."""
     correlation_id = instrument.get("correlationId") or "NCD-" + uuid.uuid4().hex
     metadata = {
-        "eventType": event_type, "correlationId": correlation_id,
+        "eventType": event_type,
+        "correlationId": correlation_id,
         "causationId": instrument.get("causationId") or correlation_id,
         "timestampUtc": datetime.now(timezone.utc).isoformat(),
-        "source": "ncd-portal", "severity": instrument.get("severity", "INFO"),
+        "source": "ncd-portal",
+        "severity": instrument.get("severity", "INFO"),
     }
     try:
         if not _SERVICEBUS_CONN or not _SERVICEBUS_TOPIC:
             raise ValueError("EventBus configuration unavailable")
         from azure.servicebus import ServiceBusClient, ServiceBusMessage
 
-        payload = json.dumps({
-            **metadata,
-            "event_type": event_type,
-            "timestamp": metadata["timestampUtc"],
-            "instrument": {key: value for key, value in instrument.items() if key != "documents"},
-        }, default=str)
+        payload = json.dumps(
+            {
+                **metadata,
+                "event_type": event_type,
+                "timestamp": metadata["timestampUtc"],
+                "instrument": {
+                    key: value
+                    for key, value in instrument.items()
+                    if key != "documents"
+                },
+            },
+            default=str,
+        )
         message_id = uuid.uuid4().hex
-        with ServiceBusClient.from_connection_string(_SERVICEBUS_CONN, retry_total=2) as client:
-            with client.get_topic_sender(topic_name=_SERVICEBUS_TOPIC, socket_timeout=5) as sender:
-                message = ServiceBusMessage(payload, content_type="application/json",
-                    message_id=message_id, correlation_id=correlation_id, subject=event_type)
+        with ServiceBusClient.from_connection_string(
+            _SERVICEBUS_CONN, retry_total=2
+        ) as client:
+            with client.get_topic_sender(
+                topic_name=_SERVICEBUS_TOPIC, socket_timeout=5
+            ) as sender:
+                message = ServiceBusMessage(
+                    payload,
+                    content_type="application/json",
+                    message_id=message_id,
+                    correlation_id=correlation_id,
+                    subject=event_type,
+                )
                 message.application_properties = {
-                    "event_type": event_type, "correlationId": correlation_id,
+                    "event_type": event_type,
+                    "correlationId": correlation_id,
                     "ncd_id": str(instrument.get("ncd_id", "")),
                     "isin": str(instrument.get("isin", "")),
                     "uetr": str(instrument.get("uetr", "")),
                 }
                 sender.send_messages(message, timeout=10)
-        return {"published": True, "correlationId": correlation_id, "messageId": message_id}
+        return {
+            "published": True,
+            "correlationId": correlation_id,
+            "messageId": message_id,
+        }
     except Exception as exc:
-        failure = {**metadata, "eventType": "NCD.EventPublicationFailed", "severity": "HIGH",
-                   "code": "NCD-EVENT-001", "failedEventType": event_type,
-                   "exceptionType": type(exc).__name__}
+        failure = {
+            **metadata,
+            "eventType": "NCD.EventPublicationFailed",
+            "severity": "HIGH",
+            "code": "NCD-EVENT-001",
+            "failedEventType": event_type,
+            "exceptionType": type(exc).__name__,
+        }
         logging.error(json.dumps(failure))
         observer = globals().get("_obs")
         if observer is not None:
             try:
-                observer.logger.error("NCD event publication failed",
-                    operation="NCD.EventPublicationFailed", category="infrastructure",
-                    correlationId=correlation_id, causationId=metadata["causationId"])
+                observer.logger.error(
+                    "NCD event publication failed",
+                    operation="NCD.EventPublicationFailed",
+                    category="infrastructure",
+                    correlationId=correlation_id,
+                    causationId=metadata["causationId"],
+                )
             except Exception as routing_error:
-                logging.error(json.dumps({**failure, "eventType": "NCD.ErrorRoutingFailed",
-                                          "exceptionType": type(routing_error).__name__}))
+                logging.error(
+                    json.dumps(
+                        {
+                            **failure,
+                            "eventType": "NCD.ErrorRoutingFailed",
+                            "exceptionType": type(routing_error).__name__,
+                        }
+                    )
+                )
         else:
-            logging.error(json.dumps({**failure, "eventType": "NCD.ErrorRoutingUnavailable"}))
-        return {"published": False, "correlationId": correlation_id, "code": "NCD-EVENT-001"}
+            logging.error(
+                json.dumps({**failure, "eventType": "NCD.ErrorRoutingUnavailable"})
+            )
+        return {
+            "published": False,
+            "correlationId": correlation_id,
+            "code": "NCD-EVENT-001",
+        }
 
 
 def _append_instrument(manifest: dict) -> None:
@@ -3103,7 +3178,9 @@ def _append_instrument(manifest: dict) -> None:
     manifest = _finalize_instrument_sovereign_stack(manifest)
     kid = (manifest.get("instrument_kore_id") or "").strip()
     if not kid:
-        raise ValueError("instrument_kore_id is required — KoreID is the mandatory primary key")
+        raise ValueError(
+            "instrument_kore_id is required — KoreID is the mandatory primary key"
+        )
     with _registry_lock:
         instruments = _load_registry()
         if any((i.get("instrument_kore_id") or "").strip() == kid for i in instruments):
@@ -3219,11 +3296,7 @@ def _repair_invalid_isin_check_digits() -> dict:
             # already run, which would leave them 13-char and unsearchable. This
             # step runs LAST, so normalise them here too: keep country + first 9
             # NSIN chars and recompute the ISO 6166 check digit.
-            if (
-                len(isin) == 13
-                and isin[:2].isalpha()
-                and isin[2:11].isalnum()
-            ):
+            if len(isin) == 13 and isin[:2].isalpha() and isin[2:11].isalnum():
                 body = isin[:2] + isin[2:11]
                 new_isin = body + _isin_check_digit(body)
                 inst.setdefault("legacy_isin", inst.get("isin"))
@@ -3327,7 +3400,12 @@ def _ensure_global_registry_file() -> dict:
     try:
         os.makedirs(os.path.dirname(target) or _DATA_DIR, exist_ok=True)
     except OSError as exc:
-        return {"ok": False, "action": "mkdir_failed", "error": str(exc), "path": target}
+        return {
+            "ok": False,
+            "action": "mkdir_failed",
+            "error": str(exc),
+            "path": target,
+        }
 
     if os.path.isfile(target):
         return {"ok": True, "action": "skipped", "reason": "exists", "path": target}
@@ -3386,7 +3464,11 @@ def _import_from_isin_registry_file() -> dict:
             apply_exchange_flags_fn=apply_exchange_flags,
         )
         repair_stats = repair_duplicate_ncd_ids(existing)
-        if merge_stats.get("added") or merge_stats.get("enriched") or repair_stats.get("fixed"):
+        if (
+            merge_stats.get("added")
+            or merge_stats.get("enriched")
+            or repair_stats.get("fixed")
+        ):
             _save_registry(existing, allow_bulk=True)
 
     return {
@@ -3553,7 +3635,9 @@ def portal_branding_asset(filename):
     for base in (_PORTAL_DIR, _REPO_ROOT):
         asset = os.path.join(base, "assets", "branding", filename)
         if os.path.isfile(asset):
-            return send_file(asset, mimetype="image/png", max_age=86400, conditional=True)
+            return send_file(
+                asset, mimetype="image/png", max_age=86400, conditional=True
+            )
     return jsonify({"error": "Brand asset unavailable"}), 404
 
 
@@ -6035,7 +6119,9 @@ def _portal_page_context():
     profile = build_sovereign_ui_config(
         "ncd-portal",
         public_url=os.environ.get("NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud"),
-        peer_portal_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        peer_portal_url=os.environ.get(
+            "CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"
+        ),
         korenet_api_url=os.environ.get("KORENET_API_URL", ""),
     )
     grade = str(profile.get("apex_grade", "SOVEREIGN_APEX"))
@@ -6213,7 +6299,9 @@ def _gather_audit_for(ref_values: list) -> list:
                 entries.append(record)
     except Exception as exc:
         failure = _audit_read_failure(exc)
-        raise RuntimeError("Audit trail unavailable. Correlation ID: " + failure["correlationId"]) from None
+        raise RuntimeError(
+            "Audit trail unavailable. Correlation ID: " + failure["correlationId"]
+        ) from None
     return entries
 
 
@@ -6315,10 +6403,23 @@ def api_forensic_report(ncd_id):
             "subject": {
                 k: instrument.get(k)
                 for k in (
-                    "ncd_id", "instrument_kore_id", "isin", "cusip", "uetr",
-                    "bank_name", "issuer_name", "swift_code", "currency", "amount",
-                    "coupon_rate", "issue_date", "maturity_date", "status",
-                    "beneficiary_name", "delivery_method", "sovereign_certified",
+                    "ncd_id",
+                    "instrument_kore_id",
+                    "isin",
+                    "cusip",
+                    "uetr",
+                    "bank_name",
+                    "issuer_name",
+                    "swift_code",
+                    "currency",
+                    "amount",
+                    "coupon_rate",
+                    "issue_date",
+                    "maturity_date",
+                    "status",
+                    "beneficiary_name",
+                    "delivery_method",
+                    "sovereign_certified",
                 )
                 if instrument.get(k) is not None
             },
@@ -6338,13 +6439,21 @@ def api_forensic_report(ncd_id):
         # Chunked processing for banks with large audit trails (ABSA, FNB)
         _LARGE_TRAIL_BANKS = {"absa", "fnb", "first national bank", "firstrand"}
         bank_lower = (instrument.get("bank_name") or "").lower()
-        if any(b in bank_lower for b in _LARGE_TRAIL_BANKS) and len(audit_entries) > 200:
+        if (
+            any(b in bank_lower for b in _LARGE_TRAIL_BANKS)
+            and len(audit_entries) > 200
+        ):
             # Process in chunks to avoid memory/timeout issues
             ctx["chunked"] = True
             ctx["chunk_size"] = 100
-            logging.info("forensic: using chunked processing for %s (%d entries)", bank_lower, len(audit_entries))
+            logging.info(
+                "forensic: using chunked processing for %s (%d entries)",
+                bank_lower,
+                len(audit_entries),
+            )
 
         import concurrent.futures
+
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
             future = executor.submit(generate_forensic_pack, ctx)
             try:
@@ -6393,7 +6502,15 @@ def api_forensic_report(ncd_id):
         )
     except TimeoutError:
         logging.error("forensic report TIMEOUT for %s (>60s)", ncd_id)
-        return jsonify({"success": False, "error": "Forensic report generation timed out. The instrument may have a very large audit trail. Please retry — the system will use chunked processing."}), 504
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": "Forensic report generation timed out. The instrument may have a very large audit trail. Please retry — the system will use chunked processing.",
+                }
+            ),
+            504,
+        )
     except Exception as e:
         logging.exception("forensic report failed for %s", ncd_id)
         return jsonify({"success": False, "error": str(e)}), 500
@@ -6428,18 +6545,44 @@ def api_generate():
     try:
         params = request.get_json(silent=True)
         if not isinstance(params, dict) or not params:
-            return jsonify({"success": False, "error": "Creation requires a non-empty JSON object"}), 400
-        input_errors = save_input_errors({
-            key: value for key, value in params.items() if key in {
-                "bank_name", "swift_code", "amount", "coupon_rate", "period_years",
-                "currency", "beneficiary_swift_code",
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Creation requires a non-empty JSON object",
+                    }
+                ),
+                400,
+            )
+        input_errors = save_input_errors(
+            {
+                key: value
+                for key, value in params.items()
+                if key
+                in {
+                    "bank_name",
+                    "swift_code",
+                    "amount",
+                    "coupon_rate",
+                    "period_years",
+                    "currency",
+                    "beneficiary_swift_code",
+                }
             }
-        })
+        )
         if "amount" not in params:
             input_errors["amount"] = "amount is required"
         if input_errors:
-            return jsonify({"success": False, "error": "Invalid creation parameters",
-                            "missing": list(input_errors.values())}), 400
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Invalid creation parameters",
+                        "missing": list(input_errors.values()),
+                    }
+                ),
+                400,
+            )
         if not params.get("bank_name"):
             return jsonify({"success": False, "error": "Bank name is required"}), 400
         if not params.get("swift_code"):
@@ -6466,15 +6609,20 @@ def api_generate():
         if result and result.get("output_dir"):
             shutil.rmtree(result["output_dir"], ignore_errors=True)
         correlation_id = str(uuid.uuid4())
-        failure = save_failure_contract({
-            "reason": "Protected Asset Boundary Violation",
-            "transaction": "REJECTED",
-            "rollback": "REQUIRED",
-            "validationResults": exc.validation_results,
-        }, correlation_id, 409)
+        failure = save_failure_contract(
+            {
+                "reason": "Protected Asset Boundary Violation",
+                "transaction": "REJECTED",
+                "rollback": "REQUIRED",
+                "validationResults": exc.validation_results,
+            },
+            correlation_id,
+            409,
+        )
         failure["error"] = failure["message"] = (
             "Instrument creation rejected: " + "; ".join(failure["missing"])
-            if failure["missing"] else "Instrument creation rejected by protected-asset validation"
+            if failure["missing"]
+            else "Instrument creation rejected by protected-asset validation"
         )
         _audit_log(
             "NCD_PROTECTED_ASSET_BOUNDARY_VIOLATION",
@@ -6581,9 +6729,7 @@ def _regenerate_pack_for_download(safe_filename):
         params["pack_template_locked"] = True
         result = generate_ncd_pack(params)
     except Exception:
-        app.logger.exception(
-            "self-heal pack regeneration failed for %s", safe_filename
-        )
+        app.logger.exception("self-heal pack regeneration failed for %s", safe_filename)
         return None
     if not result.get("success"):
         return None
@@ -6660,16 +6806,16 @@ def api_euroclear_report(ncd_id):
         )
     # Read-only shallow copy; surface the stored bank as the issuer when unset.
     inst = dict(instrument)
-    inst.setdefault("issuer", instrument.get("bank_name") or instrument.get("issuer_name") or "")
+    inst.setdefault(
+        "issuer", instrument.get("bank_name") or instrument.get("issuer_name") or ""
+    )
     try:
         pdf = build_euroclear_report_pdf(inst)
     except Exception as exc:
         app.logger.exception("euroclear report generation failed for %s", ncd_id)
         return jsonify({"error": f"Report generation failed: {exc}"}), 500
     resp = Response(pdf, mimetype="application/pdf")
-    resp.headers["Content-Disposition"] = (
-        f'inline; filename="{report_filename(inst)}"'
-    )
+    resp.headers["Content-Disposition"] = f'inline; filename="{report_filename(inst)}"'
     resp.headers["Cache-Control"] = "no-store"
     return resp
 
@@ -6683,9 +6829,7 @@ def _internal_migration_authorized() -> bool:
             "PORTAL_MIGRATION_INTERNAL_TOKEN not configured - denying internal migration (fail-closed)"
         )
         return False
-    return (
-        request.headers.get("X-Portal-Migration-Token") == _PORTAL_MIGRATION_TOKEN
-    )
+    return request.headers.get("X-Portal-Migration-Token") == _PORTAL_MIGRATION_TOKEN
 
 
 @app.route("/health")
@@ -6694,7 +6838,9 @@ def health():
         {"status": "healthy", "service": "ncd-portal"},
         "ncd-portal",
         public_url=os.environ.get("NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud"),
-        peer_portal_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        peer_portal_url=os.environ.get(
+            "CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"
+        ),
         korenet_api_url=os.environ.get("KORENET_API_URL", ""),
     )
     return jsonify(payload)
@@ -6705,7 +6851,9 @@ def api_ui_config():
     profile = build_sovereign_ui_config(
         "ncd-portal",
         public_url=os.environ.get("NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud"),
-        peer_portal_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        peer_portal_url=os.environ.get(
+            "CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"
+        ),
         korenet_api_url=os.environ.get("KORENET_API_URL", ""),
     )
     return jsonify(
@@ -6723,7 +6871,9 @@ def api_apex_integration_status():
     profile = build_sovereign_ui_config(
         "ncd-portal",
         public_url=os.environ.get("NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud"),
-        peer_portal_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        peer_portal_url=os.environ.get(
+            "CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"
+        ),
         korenet_api_url=os.environ.get("KORENET_API_URL", ""),
     )
     crm_peer = {}
@@ -6835,10 +6985,15 @@ def api_internal_migration_run():
 
 @app.route("/api/instruments")
 def api_instruments():
-    include_archived = request.args.get("include_archived", "true").lower() in ("1", "true", "yes")
+    include_archived = request.args.get("include_archived", "true").lower() in (
+        "1",
+        "true",
+        "yes",
+    )
     with _registry_lock:
         instruments = _load_registry()
     from datetime import date as _date
+
     today = _date.today().isoformat()
     enriched = []
     for inst in instruments:
@@ -6874,29 +7029,73 @@ def api_archive_instrument(ncd_id):
         if not matches:
             return jsonify({"success": False, "error": "Instrument not found"}), 404
         if len(matches) != 1:
-            return jsonify({"success": False, "error": "Exactly one matching instrument is required"}), 409
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Exactly one matching instrument is required",
+                    }
+                ),
+                409,
+            )
         target = matches[0]
         body = request.get_json(silent=True)
         if body is None:
             body = {}
-        if not isinstance(body, dict) or set(body) - {"require_unit_value"} or (
-            "require_unit_value" in body and body["require_unit_value"] is not True
+        if (
+            not isinstance(body, dict)
+            or set(body) - {"require_unit_value"}
+            or ("require_unit_value" in body and body["require_unit_value"] is not True)
         ):
             return jsonify({"success": False, "error": "Invalid archive request"}), 400
         if body.get("require_unit_value") and not _is_unit_value_ncd(target):
-            return jsonify({"success": False, "error": "Record is no longer a ZAR1 or USD1 NCD; refresh the preview"}), 409
-        if target.get("identifiers_locked") and (target.get("status") or "").upper() == "CERTIFIED":
-            return jsonify({"success": False, "error": "Certified locked instruments cannot be archived"}), 403
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Record is no longer a ZAR1 or USD1 NCD; refresh the preview",
+                    }
+                ),
+                409,
+            )
+        if (
+            target.get("identifiers_locked")
+            and (target.get("status") or "").upper() == "CERTIFIED"
+        ):
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Certified locked instruments cannot be archived",
+                    }
+                ),
+                403,
+            )
         if target.get("is_archived"):
             return jsonify({"success": True, "ncd_id": ncd_id, "is_archived": True})
         before = json.loads(json.dumps(instruments, default=str))
         target_before = next(item for item in before if item.get("ncd_id") == ncd_id)
         target["is_archived"] = True
         try:
-            _save_single_instrument_update(before, instruments, target_before, target,
-                operation="ARCHIVE_INSTRUMENT", actor=_authenticated_actor())
+            _save_single_instrument_update(
+                before,
+                instruments,
+                target_before,
+                target,
+                operation="ARCHIVE_INSTRUMENT",
+                actor=_authenticated_actor(),
+            )
         except ProtectedAssetBoundaryViolation as exc:
-            return jsonify(save_failure_contract({"validationResults": exc.validation_results}, str(uuid.uuid4()), 409)), 409
+            return (
+                jsonify(
+                    save_failure_contract(
+                        {"validationResults": exc.validation_results},
+                        str(uuid.uuid4()),
+                        409,
+                    )
+                ),
+                409,
+            )
     _publish_event("INSTRUMENT_ARCHIVED", {"ncd_id": ncd_id})
     return jsonify({"success": True, "ncd_id": ncd_id, "is_archived": True})
 
@@ -6907,7 +7106,9 @@ def _is_unit_value_ncd(instrument):
     if instrument.get("currency") not in {"ZAR", "USD"}:
         return False
     raw_amount = instrument.get("amount")
-    if isinstance(raw_amount, bool) or not re.fullmatch(r"[+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", str(raw_amount)):
+    if isinstance(raw_amount, bool) or not re.fullmatch(
+        r"[+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", str(raw_amount)
+    ):
         return False
     amount = Decimal(str(raw_amount))
     return amount.is_finite() and amount == Decimal("1")
@@ -6918,11 +7119,24 @@ def _is_unit_value_ncd(instrument):
 def api_unit_value_archive_candidates():
     with _registry_lock:
         instruments = _load_registry()
-    return jsonify({"success": True, "instruments": [
-        {"ncd_id": item["ncd_id"], "amount": str(item["amount"]), "currency": item["currency"],
-         "blocked": bool(item.get("identifiers_locked") and str(item.get("status", "")).upper() == "CERTIFIED")}
-        for item in instruments if not item.get("is_archived") and _is_unit_value_ncd(item)
-    ]})
+    return jsonify(
+        {
+            "success": True,
+            "instruments": [
+                {
+                    "ncd_id": item["ncd_id"],
+                    "amount": str(item["amount"]),
+                    "currency": item["currency"],
+                    "blocked": bool(
+                        item.get("identifiers_locked")
+                        and str(item.get("status", "")).upper() == "CERTIFIED"
+                    ),
+                }
+                for item in instruments
+                if not item.get("is_archived") and _is_unit_value_ncd(item)
+            ],
+        }
+    )
 
 
 @app.route("/api/instruments/<ncd_id>/unarchive", methods=["POST"])
@@ -6958,7 +7172,9 @@ def api_instrument_by_kore_id(kore_id):
     draft.setdefault("isin_immutable", True)
     draft.setdefault("cusip_immutable", True)
     draft.setdefault("cins_immutable", True)
-    return jsonify({"success": True, "instrument": draft, "instrument_kore_id": kore_id})
+    return jsonify(
+        {"success": True, "instrument": draft, "instrument_kore_id": kore_id}
+    )
 
 
 @app.route("/api/instruments/<ncd_id>", methods=["PUT"])
@@ -6970,11 +7186,17 @@ def api_update_instrument(ncd_id):
         return jsonify({"success": False, "error": "No data provided"}), 400
     input_errors = save_input_errors(data)
     if input_errors:
-        return jsonify({
-            "success": False, "message": "Validation failed",
-            "missing": list(input_errors.values()),
-            "validationResults": {field: False for field in input_errors},
-        }), 400
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "message": "Validation failed",
+                    "missing": list(input_errors.values()),
+                    "validationResults": {field: False for field in input_errors},
+                }
+            ),
+            400,
+        )
     try:
         if "amount" in data and Decimal(str(data["amount"])) <= 0:
             raise ValueError("amount must be greater than zero")
@@ -7185,15 +7407,24 @@ def api_update_instrument(ncd_id):
                 warnings = []
                 if instrument.get("isin"):
                     try:
-                        publication = _identifier_registry().publish_public("isin", instrument["isin"], instrument)
-                        if isinstance(publication, dict) and publication.get("ok") is False:
-                            raise RuntimeError("Identifier index synchronization was rejected")
+                        publication = _identifier_registry().publish_public(
+                            "isin", instrument["isin"], instrument
+                        )
+                        if (
+                            isinstance(publication, dict)
+                            and publication.get("ok") is False
+                        ):
+                            raise RuntimeError(
+                                "Identifier index synchronization was rejected"
+                            )
                     except Exception as exc:
                         g.ncd_exception_type = type(exc).__name__
-                        warnings.append({
-                            "code": "NCD-SYNC-001",
-                            "message": "NCD saved, but identifier index synchronization failed. Do not repeat the save; contact support with the correlation ID.",
-                        })
+                        warnings.append(
+                            {
+                                "code": "NCD-SYNC-001",
+                                "message": "NCD saved, but identifier index synchronization failed. Do not repeat the save; contact support with the correlation ID.",
+                            }
+                        )
                 _publish_event("INSTRUMENT_UPDATED", instrument)
                 return jsonify(
                     {
@@ -7212,26 +7443,79 @@ def api_evidence_mapping(ncd_id):
     identity = getattr(g, "_auth_user", {}) or {}
     subject = identity.get("sub")
     tenant = identity.get("tenant")
-    if getattr(g, "_auth_method", "") != "m365" or not subject or tenant != "c44685be-fd01-4433-a3b6-c46d3e11b82c":
-        return jsonify({"success": False, "message": "A tenant-authenticated M365 human session is required for evidence mapping"}), 403
+    if (
+        getattr(g, "_auth_method", "") != "m365"
+        or not subject
+        or tenant != "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    ):
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "message": "A tenant-authenticated M365 human session is required for evidence mapping",
+                }
+            ),
+            403,
+        )
     actor = _hashlib.sha256(f"{tenant}:{subject}".encode()).hexdigest()
-    if request.method == "POST" and request.headers.get("X-Requested-With") != "XMLHttpRequest":
-        return jsonify({"success": False, "message": "A same-site JSON mapping request is required"}), 403
-    if request.method == "POST" and request.headers.get("Origin") and request.headers["Origin"].rstrip("/") != request.host_url.rstrip("/"):
-        return jsonify({"success": False, "message": "Cross-origin mapping requests are not permitted"}), 403
+    if (
+        request.method == "POST"
+        and request.headers.get("X-Requested-With") != "XMLHttpRequest"
+    ):
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "message": "A same-site JSON mapping request is required",
+                }
+            ),
+            403,
+        )
+    if (
+        request.method == "POST"
+        and request.headers.get("Origin")
+        and request.headers["Origin"].rstrip("/") != request.host_url.rstrip("/")
+    ):
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "message": "Cross-origin mapping requests are not permitted",
+                }
+            ),
+            403,
+        )
     body = request.get_json(silent=True) if request.method == "POST" else None
     if request.method == "POST" and not isinstance(body, dict):
-        return jsonify({"success": False, "message": "A mapping object is required"}), 400
+        return (
+            jsonify({"success": False, "message": "A mapping object is required"}),
+            400,
+        )
     with _registry_lock:
         before = _load_registry()
         matches = [item for item in before if item.get("ncd_id") == ncd_id]
         if len(matches) != 1:
-            return jsonify({"success": False, "message": "Exactly one instrument must match"}), 409
+            return (
+                jsonify(
+                    {"success": False, "message": "Exactly one instrument must match"}
+                ),
+                409,
+            )
         original = matches[0]
         if request.method == "GET":
-            return jsonify({"success": True, "mapping": original.get("evidence_mapping"), "assessment": assess_evidence_mapping(original), "instrument_kore_id": original.get("instrument_kore_id"), "message": "Evidence mapping retrieved"})
+            return jsonify(
+                {
+                    "success": True,
+                    "mapping": original.get("evidence_mapping"),
+                    "assessment": assess_evidence_mapping(original),
+                    "instrument_kore_id": original.get("instrument_kore_id"),
+                    "message": "Evidence mapping retrieved",
+                }
+            )
         try:
-            mapping = transition_evidence_mapping(original, body, actor, datetime.now(timezone.utc).isoformat())
+            mapping = transition_evidence_mapping(
+                original, body, actor, datetime.now(timezone.utc).isoformat()
+            )
         except PermissionError as exc:
             return jsonify({"success": False, "message": str(exc)}), 403
         except ValueError as exc:
@@ -7240,11 +7524,29 @@ def api_evidence_mapping(ncd_id):
         candidate = next(item for item in after if item.get("ncd_id") == ncd_id)
         candidate["evidence_mapping"] = mapping
         try:
-            _save_single_instrument_update(before, after, original, candidate,
-                operation="EVIDENCE_MAPPING_" + body["action"].upper(), actor=actor)
+            _save_single_instrument_update(
+                before,
+                after,
+                original,
+                candidate,
+                operation="EVIDENCE_MAPPING_" + body["action"].upper(),
+                actor=actor,
+            )
         except ProtectedAssetBoundaryViolation as exc:
-            return jsonify({"success": False, "validationResults": exc.validation_results}), 409
-    return jsonify({"success": True, "mapping": mapping, "assessment": assess_evidence_mapping(candidate), "message": "Evidence mapping recorded; provider verification remains outstanding"})
+            return (
+                jsonify(
+                    {"success": False, "validationResults": exc.validation_results}
+                ),
+                409,
+            )
+    return jsonify(
+        {
+            "success": True,
+            "mapping": mapping,
+            "assessment": assess_evidence_mapping(candidate),
+            "message": "Evidence mapping recorded; provider verification remains outstanding",
+        }
+    )
 
 
 @app.route("/api/instruments/<ncd_id>/revisions")
@@ -7467,6 +7769,7 @@ def public_registry_lookup(ncd_id):
     with _registry_lock:
         instruments = _load_registry()
     from datetime import date as _date
+
     today = _date.today().isoformat()
     search_key = ncd_id.strip()
     for inst in instruments:
@@ -7488,7 +7791,13 @@ def public_registry_lookup(ncd_id):
             mat = inst.get("maturity_date") or ""
             if inst.get("is_archived") or inst_status == "CANCELLED":
                 return (
-                    jsonify({"found": False, "status": "NOT_FOUND", "message": "Instrument not found in public registry"}),
+                    jsonify(
+                        {
+                            "found": False,
+                            "status": "NOT_FOUND",
+                            "message": "Instrument not found in public registry",
+                        }
+                    ),
                     404,
                 )
             safe = {
@@ -7567,7 +7876,10 @@ def api_identifiers_search():
     id_type = (request.args.get("type") or "all").lower()
     exclude = (request.args.get("exclude_ncd_id") or "").strip()
     if not q:
-        return jsonify({"success": False, "error": "Query parameter 'q' is required"}), 400
+        return (
+            jsonify({"success": False, "error": "Query parameter 'q' is required"}),
+            400,
+        )
     idreg = _identifier_registry()
     exclude_kore = (request.args.get("exclude_kore_id") or "").strip()
     result = idreg.search(
@@ -7594,7 +7906,10 @@ def api_identifiers_validate():
     if isin_probe:
         isin_err = isin_validation_error(isin_probe)
         if isin_err:
-            return jsonify({"success": False, "error": isin_err, "isin_valid": False}), 400
+            return (
+                jsonify({"success": False, "error": isin_err, "isin_valid": False}),
+                400,
+            )
     idreg = _identifier_registry()
     country = (data.get("bank_jurisdiction") or data.get("country_code") or "FR")[
         :2
@@ -7645,7 +7960,12 @@ def api_repair_identifiers(ncd_id):
         instrument = matches[0]
         if instrument.get("identifiers_locked"):
             return (
-                jsonify({"success": False, "error": "Identifiers are locked — cannot repair"}),
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Identifiers are locked — cannot repair",
+                    }
+                ),
                 403,
             )
         body = request.get_json(silent=True) or {}
@@ -7660,7 +7980,9 @@ def api_repair_identifiers(ncd_id):
             country_code=country,
             swift_code=merged.get("swift_code", ""),
             generate_isin=lambda: generate_isin(country),
-            generate_cusip=lambda: generate_cusip((merged.get("swift_code") or "XXXXXX")[:6]),
+            generate_cusip=lambda: generate_cusip(
+                (merged.get("swift_code") or "XXXXXX")[:6]
+            ),
             generate_cins=lambda: (
                 generate_cins_default(merged.get("swift_code", ""))
                 if _cins_applicable(country, merged.get("isin") or "")
@@ -7689,8 +8011,12 @@ def api_repair_identifiers(ncd_id):
                             "anna_fallback": resolved.get("anna_fallback"),
                             "anna_registered": resolved.get("anna_registered", True),
                             "globally_searchable": True,
-                            "registry_published": resolved.get("registry_published", True),
-                            "identifier_resolution_trace": resolved.get("resolution_trace", []),
+                            "registry_published": resolved.get(
+                                "registry_published", True
+                            ),
+                            "identifier_resolution_trace": resolved.get(
+                                "resolution_trace", []
+                            ),
                         }
                     )
                     populate_anna_fields(inst, portal_base_url=_PORTAL_BASE_URL)
@@ -7705,9 +8031,16 @@ def api_repair_identifiers(ncd_id):
                 actor=_authenticated_actor(),
                 allow_identifier_change=True,
             )
-        _publish_event("INSTRUMENT_IDENTIFIERS_REPAIRED", {"ncd_id": ncd_id, **resolved})
+        _publish_event(
+            "INSTRUMENT_IDENTIFIERS_REPAIRED", {"ncd_id": ncd_id, **resolved}
+        )
         return jsonify(
-            {"success": True, "ncd_id": ncd_id, "validationResults": validation, **resolved}
+            {
+                "success": True,
+                "ncd_id": ncd_id,
+                "validationResults": validation,
+                **resolved,
+            }
         )
     except Exception as exc:
         logging.exception(
@@ -7728,24 +8061,81 @@ def api_repair_identifiers(ncd_id):
 def api_unlock_identifiers(ncd_id):
     body = request.get_json(silent=True)
     if not isinstance(body, dict):
-        return jsonify({"success": False, "error": "Unlock request must be an object"}), 400
+        return (
+            jsonify({"success": False, "error": "Unlock request must be an object"}),
+            400,
+        )
     reason = body.get("reason")
-    if (set(body) - {"reason", "confirm"} or not isinstance(reason, str)
-            or len(reason.strip()) < 12 or body.get("confirm") != f"UNLOCK IDENTIFIERS {ncd_id}"):
-        return jsonify({"success": False, "error": "A reason and exact instrument unlock confirmation are required"}), 400
+    if (
+        set(body) - {"reason", "confirm"}
+        or not isinstance(reason, str)
+        or len(reason.strip()) < 12
+        or body.get("confirm") != f"UNLOCK IDENTIFIERS {ncd_id}"
+    ):
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": "A reason and exact instrument unlock confirmation are required",
+                }
+            ),
+            400,
+        )
     with _registry_lock:
         instruments = _load_registry()
         matches = [item for item in instruments if item.get("ncd_id") == ncd_id]
         if len(matches) != 1:
-            return jsonify({"success": False, "error": "Exactly one matching instrument is required"}), 409
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Exactly one matching instrument is required",
+                    }
+                ),
+                409,
+            )
         target = matches[0]
-        if target.get("sovereign_certified") or str(target.get("status") or "").upper() == "CERTIFIED":
-            return jsonify({"success": False, "error": "Certified instruments require a reviewed repair; certification cannot be removed by unlocking"}), 403
-        if target.get("include_euroclear") or target.get("include_clearstream") or any(str(target.get(field) or "").strip() for field in (
-            "pof_euroclear_ref", "pof_clearstream_ref", "pof_custody_ref", "pof_account_ref",
-        )):
-            return jsonify({"success": False, "error": "Withdraw or amend the depository registration before unlocking"}), 409
-        lock_fields = ("identifiers_locked", "isin_immutable", "cusip_immutable", "cins_immutable")
+        if (
+            target.get("sovereign_certified")
+            or str(target.get("status") or "").upper() == "CERTIFIED"
+        ):
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Certified instruments require a reviewed repair; certification cannot be removed by unlocking",
+                    }
+                ),
+                403,
+            )
+        if (
+            target.get("include_euroclear")
+            or target.get("include_clearstream")
+            or any(
+                str(target.get(field) or "").strip()
+                for field in (
+                    "pof_euroclear_ref",
+                    "pof_clearstream_ref",
+                    "pof_custody_ref",
+                    "pof_account_ref",
+                )
+            )
+        ):
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Withdraw or amend the depository registration before unlocking",
+                    }
+                ),
+                409,
+            )
+        lock_fields = (
+            "identifiers_locked",
+            "isin_immutable",
+            "cusip_immutable",
+            "cins_immutable",
+        )
         if not any(target.get(field) for field in lock_fields):
             return jsonify({"success": True, "ncd_id": ncd_id, "unchanged": True})
         before = json.loads(json.dumps(instruments, default=str))
@@ -7757,12 +8147,27 @@ def api_unlock_identifiers(ncd_id):
         target["identifier_unlocked_at"] = datetime.now(timezone.utc).isoformat()
         try:
             validation = _save_single_instrument_update(
-                before, instruments, target_before, target,
-                operation="UNLOCK_IDENTIFIERS", actor=_authenticated_actor(),
+                before,
+                instruments,
+                target_before,
+                target,
+                operation="UNLOCK_IDENTIFIERS",
+                actor=_authenticated_actor(),
             )
         except ProtectedAssetBoundaryViolation as exc:
-            return jsonify(save_failure_contract({"validationResults": exc.validation_results}, str(uuid.uuid4()), 409)), 409
-    _publish_event("INSTRUMENT_IDENTIFIERS_UNLOCKED", {"ncd_id": ncd_id, "reason": reason.strip()})
+            return (
+                jsonify(
+                    save_failure_contract(
+                        {"validationResults": exc.validation_results},
+                        str(uuid.uuid4()),
+                        409,
+                    )
+                ),
+                409,
+            )
+    _publish_event(
+        "INSTRUMENT_IDENTIFIERS_UNLOCKED", {"ncd_id": ncd_id, "reason": reason.strip()}
+    )
     return jsonify({"success": True, "ncd_id": ncd_id, "validationResults": validation})
 
 
@@ -7986,7 +8391,9 @@ def api_override_identifiers(ncd_id):
         country_code=country,
         swift_code=merged.get("swift_code", ""),
         generate_isin=lambda: generate_isin(country),
-        generate_cusip=lambda: generate_cusip((merged.get("swift_code") or "XXXXXX")[:6]),
+        generate_cusip=lambda: generate_cusip(
+            (merged.get("swift_code") or "XXXXXX")[:6]
+        ),
         generate_cins=lambda: (
             generate_cins_default(merged.get("swift_code", ""))
             if _cins_applicable(country, merged.get("isin") or "")
@@ -8013,7 +8420,9 @@ def api_override_identifiers(ncd_id):
                         "cins": resolved.get("cins") or inst.get("cins", ""),
                         "anna_registration": resolved.get("anna_registration"),
                         "anna_fallback": resolved.get("anna_fallback"),
-                        "identifier_resolution_trace": resolved.get("resolution_trace", []),
+                        "identifier_resolution_trace": resolved.get(
+                            "resolution_trace", []
+                        ),
                         "globally_searchable": True,
                         "registry_published": resolved.get("registry_published", True),
                     }
@@ -8089,26 +8498,45 @@ def add_security_headers(response):
 @app.after_request
 def normalize_ncd_save_response(response):
     if request.endpoint not in {
-        "api_update_instrument", "api_override_identifiers", "api_repair_identifiers", "api_generate", "api_evidence_mapping",
-        "api_unlock_identifiers", "api_archive_instrument"
+        "api_update_instrument",
+        "api_override_identifiers",
+        "api_repair_identifiers",
+        "api_generate",
+        "api_evidence_mapping",
+        "api_unlock_identifiers",
+        "api_archive_instrument",
     } or request.method not in {"PUT", "POST", "GET"}:
         return response
-    correlation_id = response.headers.get("X-Correlation-ID") or getattr(g, "request_id", None) or "NCD-" + uuid.uuid4().hex
+    correlation_id = (
+        response.headers.get("X-Correlation-ID")
+        or getattr(g, "request_id", None)
+        or "NCD-" + uuid.uuid4().hex
+    )
     response.headers["X-Correlation-ID"] = correlation_id
     payload = response.get_json(silent=True)
     if not isinstance(payload, dict) and response.status_code < 400:
         return response
     payload = payload if isinstance(payload, dict) else {}
-    failed = response.status_code >= 400 or payload.get("success") is False or payload.get("status") == "BLOCKED"
+    failed = (
+        response.status_code >= 400
+        or payload.get("success") is False
+        or payload.get("status") == "BLOCKED"
+    )
     if failed:
         payload = save_failure_contract(payload, correlation_id, response.status_code)
-        event_type = "NCD.SaveFailed" if response.status_code >= 500 else "NCD.ValidationFailed"
+        event_type = (
+            "NCD.SaveFailed" if response.status_code >= 500 else "NCD.ValidationFailed"
+        )
     else:
         payload.update(status="SUCCESS", correlationId=correlation_id)
         payload.setdefault("message", "NCD saved successfully")
         event_type = "NCD.Saved"
         if request.endpoint == "api_evidence_mapping":
-            event_type = "NCD.EvidenceMappingRead" if request.method == "GET" else "NCD.EvidenceMappingRecorded"
+            event_type = (
+                "NCD.EvidenceMappingRead"
+                if request.method == "GET"
+                else "NCD.EvidenceMappingRecorded"
+            )
     submitted = request.get_json(silent=True)
     submitted = submitted if isinstance(submitted, dict) else {}
     event = {
@@ -8132,27 +8560,46 @@ def normalize_ncd_save_response(response):
         assessment = payload.get("assessment")
         if not failed and isinstance(assessment, dict):
             event["evidenceAssessment"] = {
-                key: assessment[key] for key in (
-                    "schemaVersion", "assessmentType", "mappingVersion", "reviewReadyForVerification",
-                    "blockingChecks", "providerVerification", "registryReadiness",
+                key: assessment[key]
+                for key in (
+                    "schemaVersion",
+                    "assessmentType",
+                    "mappingVersion",
+                    "reviewReadyForVerification",
+                    "blockingChecks",
+                    "providerVerification",
+                    "registryReadiness",
                 )
             }
-    logging.log(logging.ERROR if failed else logging.INFO, json.dumps(event, default=str))
+    logging.log(
+        logging.ERROR if failed else logging.INFO, json.dumps(event, default=str)
+    )
     audit_result = _audit_log(event_type, event["actorHash"], event)
     if isinstance(audit_result, dict) and audit_result.get("persisted") is False:
-        payload.setdefault("warnings", []).append({
-            "code": "NCD-AUDIT-001",
-            "message": "Audit recording failed. Contact support with the correlation ID; do not resubmit a successful update.",
-            "correlationId": correlation_id,
-        })
+        payload.setdefault("warnings", []).append(
+            {
+                "code": "NCD-AUDIT-001",
+                "message": "Audit recording failed. Contact support with the correlation ID; do not resubmit a successful update.",
+                "correlationId": correlation_id,
+            }
+        )
     publication_result = _publish_event(event_type, event)
-    if isinstance(publication_result, dict) and publication_result.get("published") is False:
-        payload.setdefault("warnings", []).append({
-            "code": "NCD-EVENT-001",
-            "message": "Event delivery was not confirmed. Contact support with the correlation ID; do not resubmit a successful update.",
-            "correlationId": correlation_id,
-        })
-    sync_failed = any(item.get("code") == "NCD-SYNC-001" for item in payload.get("warnings", []) if isinstance(item, dict))
+    if (
+        isinstance(publication_result, dict)
+        and publication_result.get("published") is False
+    ):
+        payload.setdefault("warnings", []).append(
+            {
+                "code": "NCD-EVENT-001",
+                "message": "Event delivery was not confirmed. Contact support with the correlation ID; do not resubmit a successful update.",
+                "correlationId": correlation_id,
+            }
+        )
+    sync_failed = any(
+        item.get("code") == "NCD-SYNC-001"
+        for item in payload.get("warnings", [])
+        if isinstance(item, dict)
+    )
     if sync_failed:
         sync_event = {**event, "eventType": "NCD.SyncFailed", "severity": "HIGH"}
         logging.error(json.dumps(sync_event, default=str))
@@ -8162,14 +8609,26 @@ def normalize_ncd_save_response(response):
         observer = globals().get("_obs")
         if observer is not None:
             observer.logger.error(
-                "Identifier index synchronization failed after save" if sync_failed else payload["message"],
+                (
+                    "Identifier index synchronization failed after save"
+                    if sync_failed
+                    else payload["message"]
+                ),
                 operation="NCD.SyncFailed" if sync_failed else event_type,
-                category="infrastructure" if sync_failed or response.status_code >= 500 else "compliance",
-                correlationId=correlation_id, causationId=correlation_id,
-                tenantId=event["tenantId"], ncd_id=event["ncd_id"],
+                category=(
+                    "infrastructure"
+                    if sync_failed or response.status_code >= 500
+                    else "compliance"
+                ),
+                correlationId=correlation_id,
+                causationId=correlation_id,
+                tenantId=event["tenantId"],
+                ncd_id=event["ncd_id"],
             )
         else:
-            logging.error(json.dumps({**event, "eventType": "NCD.ErrorRoutingUnavailable"}))
+            logging.error(
+                json.dumps({**event, "eventType": "NCD.ErrorRoutingUnavailable"})
+            )
     response.set_data(json.dumps(payload, default=str))
     response.content_type = "application/json"
     return response
@@ -8612,7 +9071,9 @@ def _audit_log(event: str, actor: str, data: dict):
             f"{event}:{actor}:{json.dumps(data, sort_keys=True)}".encode()
         ).hexdigest(),
         "framework": "OneKore Sovereign Audit Trail | Quantum Global Audit",
-        "sovereign_tier": build_instrument_sovereign_envelope().get("sovereign_tier_label"),
+        "sovereign_tier": build_instrument_sovereign_envelope().get(
+            "sovereign_tier_label"
+        ),
     }
     try:
         from korenet_infrastructure.persistence import ncd_dashboard_store
@@ -8630,8 +9091,10 @@ def _audit_log(event: str, actor: str, data: dict):
             "correlationId": correlation_id,
             "causationId": data.get("causationId") or correlation_id,
             "timestampUtc": datetime.now(timezone.utc).isoformat(),
-            "source": "ncd-portal", "severity": "HIGH",
-            "code": "NCD-AUDIT-001", "exceptionType": type(exc).__name__,
+            "source": "ncd-portal",
+            "severity": "HIGH",
+            "code": "NCD-AUDIT-001",
+            "exceptionType": type(exc).__name__,
         }
         logging.error(json.dumps(failure))
         _publish_event("NCD.AuditPersistenceFailed", failure)
@@ -8639,15 +9102,26 @@ def _audit_log(event: str, actor: str, data: dict):
         if observer is not None:
             try:
                 observer.logger.error(
-                    "NCD audit recording failed", operation="NCD.AuditPersistenceFailed",
-                    category="infrastructure", correlationId=correlation_id,
+                    "NCD audit recording failed",
+                    operation="NCD.AuditPersistenceFailed",
+                    category="infrastructure",
+                    correlationId=correlation_id,
                     causationId=failure["causationId"],
                 )
             except Exception as routing_error:
-                logging.error(json.dumps({**failure, "eventType": "NCD.ErrorRoutingFailed",
-                                          "exceptionType": type(routing_error).__name__}))
+                logging.error(
+                    json.dumps(
+                        {
+                            **failure,
+                            "eventType": "NCD.ErrorRoutingFailed",
+                            "exceptionType": type(routing_error).__name__,
+                        }
+                    )
+                )
         else:
-            logging.error(json.dumps({**failure, "eventType": "NCD.ErrorRoutingUnavailable"}))
+            logging.error(
+                json.dumps({**failure, "eventType": "NCD.ErrorRoutingUnavailable"})
+            )
         return {**entry, "persisted": False, "correlationId": correlation_id}
     return {**entry, "persisted": True}
 
@@ -8749,7 +9223,9 @@ def _build_enterprise_passport(instrument: dict) -> dict:
         },
         "registries": registries,
         "omega_identity": omega,
-        "sovereign_profile": build_instrument_sovereign_envelope(instrument, omega=omega),
+        "sovereign_profile": build_instrument_sovereign_envelope(
+            instrument, omega=omega
+        ),
         "payment_history": korenet_payments.get(
             "payments", korenet_payments.get("items", [])
         ),
@@ -8911,35 +9387,41 @@ def api_nexus_quantum_sovereign(ncd_id):
     if request.method == "GET":
         existing = m.get("nexus_quantum_sovereign")
         if existing:
-            return jsonify({
+            return jsonify(
+                {
+                    "ncd_id": ncd_id,
+                    "nexus_quantum_sovereign": existing,
+                    "source": "stored",
+                }
+            )
+        return jsonify(
+            {
                 "ncd_id": ncd_id,
-                "nexus_quantum_sovereign": existing,
-                "source": "stored",
-            })
-        return jsonify({
-            "ncd_id": ncd_id,
-            "nexus_quantum_sovereign": None,
-            "source": "not_yet_audited",
-            "hint": "POST to run a fresh audit",
-        })
+                "nexus_quantum_sovereign": None,
+                "source": "not_yet_audited",
+                "hint": "POST to run a fresh audit",
+            }
+        )
 
     # POST — run fresh audit and persist
     audit = nexus_quantum_sovereign_audit(m)
-    m["nexus_quantum_sovereign"]  = audit
-    m["nexus_audit_id"]           = audit["audit_id"]
-    m["nexus_audit_complete"]     = audit["audit_complete"]
-    m["nexus_quantum_anchor"]     = audit["quantum_anchor"]
-    m["nexus_sovereign_tier"]     = audit["sovereign_tier"]
+    m["nexus_quantum_sovereign"] = audit
+    m["nexus_audit_id"] = audit["audit_id"]
+    m["nexus_audit_complete"] = audit["audit_complete"]
+    m["nexus_quantum_anchor"] = audit["quantum_anchor"]
+    m["nexus_sovereign_tier"] = audit["sovereign_tier"]
 
     updated = [m if i.get("ncd_id") == ncd_id else i for i in instruments]
     with _registry_lock:
         _save_registry(updated)
 
-    return jsonify({
-        "ncd_id":                 ncd_id,
-        "nexus_quantum_sovereign": audit,
-        "audit_persisted":        True,
-    })
+    return jsonify(
+        {
+            "ncd_id": ncd_id,
+            "nexus_quantum_sovereign": audit,
+            "audit_persisted": True,
+        }
+    )
 
 
 @app.route("/api/nexus/quantum-sovereign", methods=["POST"])
@@ -8959,38 +9441,47 @@ def api_nexus_quantum_sovereign_bulk():
     for m in instruments:
         if not (m.get("sovereign_certified") and m.get("isin")):
             updated_instruments.append(m)
-            summary.append({"ncd_id": m.get("ncd_id"), "skipped": True,
-                             "reason": "not_certified_or_no_isin"})
+            summary.append(
+                {
+                    "ncd_id": m.get("ncd_id"),
+                    "skipped": True,
+                    "reason": "not_certified_or_no_isin",
+                }
+            )
             continue
         audit = nexus_quantum_sovereign_audit(m)
-        m["nexus_quantum_sovereign"]  = audit
-        m["nexus_audit_id"]           = audit["audit_id"]
-        m["nexus_audit_complete"]     = audit["audit_complete"]
-        m["nexus_quantum_anchor"]     = audit["quantum_anchor"]
-        m["nexus_sovereign_tier"]     = audit["sovereign_tier"]
+        m["nexus_quantum_sovereign"] = audit
+        m["nexus_audit_id"] = audit["audit_id"]
+        m["nexus_audit_complete"] = audit["audit_complete"]
+        m["nexus_quantum_anchor"] = audit["quantum_anchor"]
+        m["nexus_sovereign_tier"] = audit["sovereign_tier"]
         updated_instruments.append(m)
-        summary.append({
-            "ncd_id":          m.get("ncd_id"),
-            "audit_id":        audit["audit_id"],
-            "audit_complete":  audit["audit_complete"],
-            "targets_verified": audit["targets_verified"],
-            "targets_total":   audit["targets_total"],
-            "lick_sealed":     audit["lick_sealed"],
-            "sovereign_tier":  audit["sovereign_tier"],
-        })
+        summary.append(
+            {
+                "ncd_id": m.get("ncd_id"),
+                "audit_id": audit["audit_id"],
+                "audit_complete": audit["audit_complete"],
+                "targets_verified": audit["targets_verified"],
+                "targets_total": audit["targets_total"],
+                "lick_sealed": audit["lick_sealed"],
+                "sovereign_tier": audit["sovereign_tier"],
+            }
+        )
 
     with _registry_lock:
         _save_registry(updated_instruments, allow_bulk=True)
 
-    audited    = sum(1 for s in summary if not s.get("skipped"))
-    complete   = sum(1 for s in summary if s.get("audit_complete"))
-    return jsonify({
-        "nexus_quantum_sovereign_bulk_audit": True,
-        "instruments_audited":  audited,
-        "audits_complete":      complete,
-        "audits_incomplete":    audited - complete,
-        "summary":              summary,
-    })
+    audited = sum(1 for s in summary if not s.get("skipped"))
+    complete = sum(1 for s in summary if s.get("audit_complete"))
+    return jsonify(
+        {
+            "nexus_quantum_sovereign_bulk_audit": True,
+            "instruments_audited": audited,
+            "audits_complete": complete,
+            "audits_incomplete": audited - complete,
+            "summary": summary,
+        }
+    )
 
 
 @app.route("/api/sovereign/certify-all", methods=["POST"])
@@ -9082,7 +9573,9 @@ def _read_audit_entries() -> list:
             entries = [json.loads(line) for line in handle if line.strip()]
     else:
         entries = []
-    if not isinstance(entries, list) or any(not isinstance(entry, dict) for entry in entries):
+    if not isinstance(entries, list) or any(
+        not isinstance(entry, dict) for entry in entries
+    ):
         raise ValueError("Malformed audit records")
     return entries
 
@@ -9090,9 +9583,13 @@ def _read_audit_entries() -> list:
 def _audit_read_failure(exc: Exception) -> dict:
     correlation_id = "NCD-" + uuid.uuid4().hex
     metadata = {
-        "eventType": "NCD.AuditReadFailed", "correlationId": correlation_id,
-        "causationId": correlation_id, "timestampUtc": datetime.now(timezone.utc).isoformat(),
-        "source": "ncd-portal", "severity": "HIGH", "code": "NCD-AUDIT-READ-001",
+        "eventType": "NCD.AuditReadFailed",
+        "correlationId": correlation_id,
+        "causationId": correlation_id,
+        "timestampUtc": datetime.now(timezone.utc).isoformat(),
+        "source": "ncd-portal",
+        "severity": "HIGH",
+        "code": "NCD-AUDIT-READ-001",
         "exceptionType": type(exc).__name__,
     }
     logging.error(json.dumps(metadata))
@@ -9100,27 +9597,51 @@ def _audit_read_failure(exc: Exception) -> dict:
     observer = globals().get("_obs")
     if observer is not None:
         try:
-            observer.logger.error("NCD audit retrieval failed", operation="NCD.AuditReadFailed",
-                                  category="infrastructure", correlationId=correlation_id)
+            observer.logger.error(
+                "NCD audit retrieval failed",
+                operation="NCD.AuditReadFailed",
+                category="infrastructure",
+                correlationId=correlation_id,
+            )
         except Exception as routing_error:
-            logging.error(json.dumps({**metadata, "eventType": "NCD.ErrorRoutingFailed",
-                                      "exceptionType": type(routing_error).__name__}))
+            logging.error(
+                json.dumps(
+                    {
+                        **metadata,
+                        "eventType": "NCD.ErrorRoutingFailed",
+                        "exceptionType": type(routing_error).__name__,
+                    }
+                )
+            )
     else:
-        logging.error(json.dumps({**metadata, "eventType": "NCD.ErrorRoutingUnavailable"}))
-    return {"success": False, "status": "UNAVAILABLE", "code": metadata["code"],
-            "message": "Audit trail unavailable. Contact support with the correlation ID.",
-            "correlationId": correlation_id}
+        logging.error(
+            json.dumps({**metadata, "eventType": "NCD.ErrorRoutingUnavailable"})
+        )
+    return {
+        "success": False,
+        "status": "UNAVAILABLE",
+        "code": metadata["code"],
+        "message": "Audit trail unavailable. Contact support with the correlation ID.",
+        "correlationId": correlation_id,
+    }
 
 
 @app.route("/api/audit/<path:ncd_id>")
 def api_audit_trail(ncd_id):
     """Return the sovereign audit trail for an NCD instrument."""
     try:
-        entries = [entry for entry in _read_audit_entries()
-                   if ncd_id in json.dumps(entry.get("data", {}))]
+        entries = [
+            entry
+            for entry in _read_audit_entries()
+            if ncd_id in json.dumps(entry.get("data", {}))
+        ]
     except Exception as exc:
         failure = _audit_read_failure(exc)
-        return jsonify(failure), 503, {"X-Correlation-ID": failure["correlationId"], "Cache-Control": "no-store"}
+        return (
+            jsonify(failure),
+            503,
+            {"X-Correlation-ID": failure["correlationId"], "Cache-Control": "no-store"},
+        )
     return jsonify(
         {
             "ncd_id": ncd_id,
@@ -9140,7 +9661,15 @@ def api_audit_full():
         if page < 1 or limit < 1:
             raise ValueError("Pagination must be positive")
     except ValueError:
-        return jsonify({"success": False, "message": "page and limit must be positive integers"}), 400
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "message": "page and limit must be positive integers",
+                }
+            ),
+            400,
+        )
     try:
         all_entries = _read_audit_entries()
         total = len(all_entries)
@@ -9148,7 +9677,11 @@ def api_audit_full():
         entries = all_entries[start : start + limit]
     except Exception as exc:
         failure = _audit_read_failure(exc)
-        return jsonify(failure), 503, {"X-Correlation-ID": failure["correlationId"], "Cache-Control": "no-store"}
+        return (
+            jsonify(failure),
+            503,
+            {"X-Correlation-ID": failure["correlationId"], "Cache-Control": "no-store"},
+        )
     return jsonify(
         {
             "total": total,
@@ -9177,7 +9710,8 @@ def api_onekore_sync():
                 failed.append(
                     {
                         "ncd_id": inst.get("ncd_id"),
-                        "error": result.get("error") or "KoreNet API did not acknowledge sync",
+                        "error": result.get("error")
+                        or "KoreNet API did not acknowledge sync",
                     }
                 )
         except Exception as e:
@@ -9497,7 +10031,9 @@ def api_apex_report_pdf():
     cv.save()
     buf.seek(0)
     fname = f"Apex_Sovereign_Report_{report_id}.pdf"
-    return send_file(buf, as_attachment=True, download_name=fname, mimetype="application/pdf")
+    return send_file(
+        buf, as_attachment=True, download_name=fname, mimetype="application/pdf"
+    )
 
 
 @app.route("/api/crm/beneficiary-lookup")
@@ -9604,9 +10140,7 @@ def api_crm_essl():
         path = f"{path}?{qs}"
     data = _korenet_api_get(path)
     if not data.get("records") and ncd_id:
-        data = _korenet_api_get(
-            f"/api/v1/crm/essl?instrument_id={quote(ncd_id)}"
-        )
+        data = _korenet_api_get(f"/api/v1/crm/essl?instrument_id={quote(ncd_id)}")
     return jsonify(
         {
             "ncd_id": ncd_id,
