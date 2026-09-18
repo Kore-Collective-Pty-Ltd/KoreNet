@@ -1,0 +1,75 @@
+{
+  "schema": "korenet.kyc.internal-deployment-handoff/v1",
+  "status": "PREPARATION_ONLY",
+  "basePlatform": "KoreVaults",
+  "workspace": "KoreKYC",
+  "mode": "OMEGA_FULL",
+  "profile": "OMEGAFINAL",
+  "scope": "INTERNAL_ACCEPTANCE_SYNTHETIC_DATA_ONLY",
+  "execute": false,
+  "deploymentPerformed": false,
+  "identityChangesAuthorized": false,
+  "realCustomerDataAllowed": false,
+  "destination": {
+    "origin": "https://kyc.korenet.cloud",
+    "disposition": "PROPOSED_NOT_PROVISIONED",
+    "dnsVerified": false,
+    "tlsVerified": false,
+    "ingressOwnershipVerified": false,
+    "internalAccessVerified": false
+  },
+  "proposedSettings": {
+    "korevaults": {
+      "KOREVAULTS_KYC_ORIGIN": "https://kyc.korenet.cloud"
+    },
+    "korekyc": {
+      "KYC_WEB_REDIRECT_URI": "https://kyc.korenet.cloud/auth/callback",
+      "KYC_ALLOWED_ORIGINS": "https://kyc.korenet.cloud,https://localhost"
+    }
+  },
+  "unresolvedInputs": {
+    "KYC_OIDC_ISSUER": null,
+    "KYC_OIDC_JWKS_URI": null,
+    "KYC_API_AUDIENCE": null,
+    "KYC_TENANT_ID": null,
+    "KYC_PUBLIC_CLIENT_ID": null,
+    "KYC_OIDC_SCOPE": null,
+    "KYC_DATA_DIRECTORY": null,
+    "KYC_DATA_KEY_FILE": null,
+    "KYC_PRIVACY_NOTICE_FILE": null,
+    "KYC_PRIVACY_NOTICE_VERSION": null,
+    "KYC_RETENTION_DAYS": null,
+    "KYC_SERVICEBUS_NAMESPACE": null,
+    "immutableImageDigest": null,
+    "deploymentTarget": null,
+    "internalAccessPolicyReference": null,
+    "rollbackReference": null,
+    "approvedRunbookId": null
+  },
+  "disabledIntegrations": {
+    "KYC_VERIFICATION_ENDPOINT": null,
+    "KYC_VERIFICATION_PROVIDER": null,
+    "KYC_VERIFICATION_SCOPE": null,
+    "KYC_FANOUT_TOPICS": null
+  },
+  "acceptanceRequirements": [
+    "Verify DNS, TLS and ingress ownership before applying the proposed origin.",
+    "Establish restricted internal access; a hostname or CORS allowlist does not provide it.",
+    "Use existing approved delegated identity configuration or obtain approval for registration and role changes.",
+    "Supply encryption through an approved read-only secret mount; never place key bytes in this handoff.",
+    "Provide approved internal-test privacy and retention settings using synthetic data only.",
+    "Verify persistent storage and restore behavior for the single-instance SQLite deployment.",
+    "Keep provider processing and optional downstream fan-out disabled for this scope.",
+    "Verify authenticated KoreVaults launch and independent KoreKYC sign-in without forwarding tokens or personal data.",
+    "Verify canonical audit delivery and distinguish liveness from measured readiness.",
+    "Bind a reviewed immutable image, target and rollback plan to the approved deployment path before execution."
+  ],
+  "sourceReferences": [
+    "apps/korekyc/server/index.mjs",
+    "apps/korekyc/server/app.mjs",
+    "apps/korekyc/server/verification-cases.mjs",
+    "services/vault-dashboard/kyc_workspace.py",
+    "services/vault-dashboard/KYC.md",
+    "apps/korekyc/docs/release-checklist.md"
+  ]
+}
