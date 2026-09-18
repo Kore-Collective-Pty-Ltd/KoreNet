@@ -64,6 +64,13 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptBridgeTransferProposeHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptBridgeTransferReleaseHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptBridgeTransferValidateHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptCertApproveHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptCertExpireHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptCertRejectHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptCertRenewHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptCertRequestHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptCertScoreHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptCertValidateHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptChainBlockAcceptedHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptChainBlockFinalizedHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptChainBlockProposedHandler>();
