@@ -263,7 +263,7 @@
               },
               "requiredAction": "Run the existing verification on an approved non-root native Linux runner with working user keyring, then integrate only a successfully tested patched binary",
               "runnerRemediationPlan": {
-                "status": "HOST_VERIFIED_ACCOUNT_AND_MAINTENANCE_APPROVAL_REQUIRED",
+                "status": "HOST_VERIFIED_ACCOUNT_SELECTED_WINDOW_AND_EXECUTION_PENDING",
                 "execute": false,
                 "localPreflightVerification": {
                   "modules": ["Tools/runbook-executor/src/fx3RunnerMaintenancePlan.ts", "Tools/runbook-executor/src/fx3RunnerMaintenance.ts"],
@@ -283,9 +283,17 @@
                 "observedServiceWorkingDirectory": "/home/Corne/actions-runner-3",
                 "verifiedHostResourceId": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/CorneVM_group/providers/Microsoft.Compute/virtualMachines/RunnersGithub",
                 "proposedDedicatedAccount": "korenet-ci-fx3",
-                "proposedAccountApprovalSource": "Shared FX-3 preparation proposes this name only; no account selection or creation approval recorded",
+                "proposedAccountApprovalSource": "Owner replied ok to the proposed dedicated non-sudo account, followed by continue after account-selection acknowledgement; selection only, not permission to create an account or change the host",
                 "executionRunbookId": null,
-                "approvedNonRootAccount": null,
+                "approvedNonRootAccount": "korenet-ci-fx3",
+                "accountSelectionApprovalScope": {
+                  "runner": "FX-3",
+                  "sudo": false,
+                  "accountExistenceVerified": false,
+                  "uidGidVerified": false,
+                  "accountCreationAuthorized": false,
+                  "hostMutationAuthorized": false
+                },
                 "approvedUid": null,
                 "approvedGid": null,
                 "runnerInstallDirectory": null,
