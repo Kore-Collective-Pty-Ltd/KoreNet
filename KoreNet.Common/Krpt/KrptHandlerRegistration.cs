@@ -104,6 +104,15 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptCorridorReconcileHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptCorridorRouteValidateHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptCorridorSuspendHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptCryptoKeyCreateHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptCryptoKeyRevokeHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptCryptoKeyRotateHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptCryptoSignHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDataAccessRequestHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDataArchiveHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDataLegalHoldHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDataRedactionHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDataRestoreHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptDebtClassifyHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptDebtDischargeHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptDebtDisputeHandler>();
@@ -114,6 +123,11 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptDebtSettlementProposeHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptDebtSettlementReconcileHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptDebtVerifyHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDrBackupHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDrFailbackHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDrFailoverHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDrRestoreHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDrSnapshotHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptEmergencyBankCorridorPauseHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptEmergencyBridgePauseHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptEmergencyGlobalPauseHandler>();
@@ -231,6 +245,10 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptMonetaryLegacyReconcileHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptMonetaryLegacyRedeemHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptMonetaryLegacyRegisterHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptObservabilityAlertHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptObservabilityLogHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptObservabilityRecoveryHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptObservabilityTraceHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptOracleAuthenticateHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptOracleCompromisedHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptOracleDataReceivedHandler>();
