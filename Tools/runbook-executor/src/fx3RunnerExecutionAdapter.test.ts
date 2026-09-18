@@ -103,6 +103,19 @@ test.each(['expiry', 'killSwitch', 'drift', 'leaseLoss'])('rechecks %s after dur
   expect((await test.run()).status).toBe('BLOCKED');
   expect(test.ports.compareAndApply).not.toHaveBeenCalled();
 });
+test('refuses approval expiry during the final awaited state read before mutation', async () => {
+  const test = harness();
+  let intentRecorded = false;
+  jest.mocked(test.ports.audit).mockImplementation(async event => {
+    if (event.eventType === 'runner.maintenance.mutation.intent') intentRecorded = true;
+  });
+  jest.mocked(test.ports.readState).mockImplementation(async () => {
+    if (intentRecorded) test.expire();
+    return structuredClone(test.state);
+  });
+  expect((await test.run()).status).toBe('BLOCKED');
+  expect(test.ports.compareAndApply).not.toHaveBeenCalled();
+});
 test.each(['ambiguousWrite', 'wrongResult', 'acceptance'])('halts %s for supervised reconciliation without retry or rollback', async failure => {
   const test = harness();
   if (failure === 'ambiguousWrite') jest.mocked(test.ports.compareAndApply).mockRejectedValueOnce(new Error('private-error'));
