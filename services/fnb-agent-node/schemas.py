@@ -127,6 +127,24 @@ def _assert_no_secrets(payload: Any, path: str = "payload") -> None:
             _assert_no_secrets(item, f"{path}[{i}]")
 
 
+def _validate_sequence(
+    stream_id: Optional[str], sequence_number: Optional[int]
+) -> None:
+    """A sequence without a stream cannot be ordered against anything."""
+    if sequence_number is None:
+        if stream_id:
+            raise SchemaViolation("streamId supplied without a sequenceNumber")
+        return
+    if isinstance(sequence_number, bool) or not isinstance(sequence_number, int):
+        raise SchemaViolation(
+            f"sequenceNumber must be an integer, got {type(sequence_number).__name__}"
+        )
+    if sequence_number < 1:
+        raise SchemaViolation(f"sequenceNumber must be positive, got {sequence_number}")
+    if not stream_id:
+        raise SchemaViolation("sequenceNumber supplied without a streamId")
+
+
 def build_event(
     *,
     event_type: str,
@@ -139,6 +157,8 @@ def build_event(
     causation_id: Optional[str] = None,
     event_id: Optional[str] = None,
     timestamp: Optional[datetime] = None,
+    stream_id: Optional[str] = None,
+    sequence_number: Optional[int] = None,
 ) -> Dict[str, Any]:
     """Build a canonical event. Raises rather than emitting a malformed envelope."""
     if event_type not in EVENT_TYPES:
@@ -149,6 +169,7 @@ def build_event(
         raise SchemaViolation("correlationId is mandatory on every KoreNet event")
     if not isinstance(payload, dict):
         raise SchemaViolation("payload must be an object")
+    _validate_sequence(stream_id, sequence_number)
     _assert_no_secrets(payload)
 
     return {
@@ -162,6 +183,8 @@ def build_event(
         "nodeId": node_id,
         "correlationId": correlation_id,
         "causationId": causation_id,
+        "streamId": stream_id,
+        "sequenceNumber": sequence_number,
         "payload": payload,
         "payloadHash": payload_hash(payload),
     }
@@ -199,3 +222,5 @@ def verify_event(event: Mapping[str, Any]) -> None:
         raise SchemaViolation(
             "payloadHash does not match payload — the event was altered in transit"
         )
+    # Optional, so events predating stream sequencing stay valid; malformed is not.
+    _validate_sequence(event.get("streamId"), event.get("sequenceNumber"))
