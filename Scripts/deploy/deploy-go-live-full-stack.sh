@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Full go-live deploy: KoreNet.API rollout + gateway ingress sync + health probes.
-# Run locally ù GitHub Actions is not used for deployment.
+# Run locally \x9d GitHub Actions is not used for deployment.
 #
 # Usage:
 #   ./Scripts/deploy/deploy-go-live-full-stack.sh

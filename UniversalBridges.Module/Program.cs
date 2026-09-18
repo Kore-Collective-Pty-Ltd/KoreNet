@@ -38,6 +38,7 @@ app.MapControllers();
 app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
+    evidence_basis = "this process is running and its HTTP listener produced this response; readiness is reported separately by /readyz",
     service = "universal-bridges",
     timestamp = DateTimeOffset.UtcNow
 })).AllowAnonymous();
@@ -132,6 +133,7 @@ app.MapGet("/readyz", async (
         ? Results.Ok(new
         {
             status = "ready",
+            evidence_basis = "required runtime bindings present, Service Bus/Event Hub and Event Grid fan-out current, mainnet catalogue transport validated, and every declared dependency health endpoint returned success",
             service = "universal-bridges",
             dependencies = dependencyEndpoints.Length,
             supersonic = new { enabled = true, profile = supersonicProfile, parallelism = supersonicParallelism, cacheMiB = supersonicCacheMiB }

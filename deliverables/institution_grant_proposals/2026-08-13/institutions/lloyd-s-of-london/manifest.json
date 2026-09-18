@@ -1,0 +1,57 @@
+{
+  "schema": "korenet.institution-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "institution": "Lloyd's of London",
+  "abbreviation": "Lloyds",
+  "registryType": "Insurance",
+  "registryHeadquarters": "London",
+  "currency": "GBP",
+  "configuredFxRate": "0.79",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedCurrencyEquivalent": "39500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Institutional Development Proposal Cover Letter",
+      "sha256": "12f8c760824f973beb563092261d406d1ab50b1c80e27688a467b561a4fecc49",
+      "sizeBytes": 3700
+    },
+    {
+      "filename": "01_Executive_Institution_Proposal.pdf",
+      "title": "Executive Institution Grant Proposal",
+      "sha256": "d72f47bceb20aae260bc93ae49a3f148f01713bdf0b9acaa81040ce7bb97717d",
+      "sizeBytes": 4084
+    },
+    {
+      "filename": "02_Institution_and_Funding_Profile.pdf",
+      "title": "Institution and Funding Profile",
+      "sha256": "39368cbeded6e38a3baf90f512c8b43e5a67e09a04cd1d957b27bcec62f88720",
+      "sizeBytes": 3684
+    },
+    {
+      "filename": "03_Technical_Integration_Overview.pdf",
+      "title": "Technical Integration Overview",
+      "sha256": "720b16e531819f4fa257a45d57ec10782e9975951786612db323cfc3e0f4d384",
+      "sizeBytes": 3867
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "311dd034093d74b3c747996dfd659fa16093d2fb0e0566618540463815608875",
+      "sizeBytes": 3751
+    },
+    {
+      "filename": "05_Implementation_and_Engagement_Plan.pdf",
+      "title": "Implementation and Engagement Plan",
+      "sha256": "22e4fff4c01be0c410fb1d17dd23f79807f952dd4b4987fe43b0326e77f87316",
+      "sizeBytes": 4916
+    }
+  ]
+}

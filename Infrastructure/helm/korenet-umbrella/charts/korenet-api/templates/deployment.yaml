@@ -73,6 +73,12 @@ spec:
               containerPort: {{ .Values.service.http.targetPort | default 8080 }}
               protocol: TCP
           {{- if kindIs "slice" .Values.env }}
+          {{- range .Values.env }}
+          {{- $normalizedName := lower (replace "__" ":" .name) }}
+          {{- if has $normalizedName (list "redis_connection_string" "connectionstrings:redis" "redis:connectionstring") }}
+          {{- fail "Redis configuration aliases are managed by the korenet-api template and must not be supplied in env" }}
+          {{- end }}
+          {{- end }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
             - name: SERVICEBUS_CONNECTION_STRING

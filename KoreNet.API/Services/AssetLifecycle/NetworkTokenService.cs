@@ -450,7 +450,12 @@ namespace KoreNet.API.Services.AssetLifecycle
             var cryptogramConfig = new
             {
                 algorithm = "HMAC-SHA256",
-                keyDerivation = "NIST-SP800-108",
+                // Single HMAC-SHA256 over the transaction payload keyed by the token EvidenceHash.
+                // No NIST SP800-108 counter-mode KDF is applied, and the key is stored non-secret
+                // material rather than card-network key material.
+                keyDerivation = "NONE",
+                keySource = "TOKEN_EVIDENCE_HASH",
+                networkCertificationRef = Environment.GetEnvironmentVariable("NTS_NETWORK_CERTIFICATION_REF"),
                 cryptogramLength = 32,
                 transactionDataIncluded = true,
                 tier,
@@ -469,10 +474,14 @@ namespace KoreNet.API.Services.AssetLifecycle
                 detail = $"{request.TokenType} on {request.Network} tier {tier}"
             };
 
+            // Gate names state exactly what is measured. Supplying a sovereign entity id or a
+            // jurisdiction string is evidence that a value was provided, not that KYC was performed
+            // or that the jurisdiction was cleared by any screening provider.
             var complianceGates = new
             {
-                kycVerified = !string.IsNullOrWhiteSpace(request.SovereignEntityId),
-                jurisdictionCleared = !string.IsNullOrWhiteSpace(request.SovereignJurisdiction),
+                sovereignEntityProvided = !string.IsNullOrWhiteSpace(request.SovereignEntityId),
+                jurisdictionProvided = !string.IsNullOrWhiteSpace(request.SovereignJurisdiction),
+                kycVerified = false,
                 riskAssessed = false,
                 amlScreened = false,
                 sanctionsChecked = false

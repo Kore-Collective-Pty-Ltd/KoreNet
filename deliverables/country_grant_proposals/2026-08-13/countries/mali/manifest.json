@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Mali",
+  "iso2": "ML",
+  "iso3": "MLI",
+  "region": "Africa",
+  "capital": "Bamako",
+  "centralBank": "BCEAO (Mali)",
+  "currency": "XOF",
+  "configuredFxRate": "605.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "30250000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "3e62aba325d2d5a1b6453003b18d8eba32e40b72109d52c9de5ee7162e33355e",
+      "sizeBytes": 3765
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "382e579281b7e186bf78f1e3ddff6721f66b793ca3cb7fff18076b368deb07ff",
+      "sizeBytes": 4109
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "7e128fa9408efb6ad2ee6bb2aca8e583b58b1b3bade0bb8aa5d60d2f38af3a43",
+      "sizeBytes": 3822
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "118a50e7202d4bcec5b5003d4399d8570c6a1cf449322058651fe358f18857ea",
+      "sizeBytes": 3919
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "1b4c595842408fe077c3c87d5e07c8049f183ec69eaec946f7763e1a8792ee5e",
+      "sizeBytes": 3805
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "132b6db1dbc271c1715ef92f138e2f36d7ac19ccf73dcf0a12e8fe89ce20e5df",
+      "sizeBytes": 4950
+    }
+  ]
+}

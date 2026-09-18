@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Namibia",
+  "iso2": "NA",
+  "iso3": "NAM",
+  "region": "Africa",
+  "capital": "Windhoek",
+  "centralBank": "Bank of Namibia",
+  "currency": "NAD",
+  "configuredFxRate": "18.5",
+  "proposedGrantUsd": "100000000000.00",
+  "calculatedLocalEquivalent": "1850000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "f26d909d40c65f6ec678c6da36a78c65ec7d8ea9d421efade6b5257153ba42e6",
+      "sizeBytes": 3754
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "25d6b28de71ca40bbd3567964eaa33977d6c7d9c1b014822aa0a8665ee1e0a65",
+      "sizeBytes": 4111
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "eddffb7c6448f07f5528692adcbdcb84b43853764e661948dae63734ddc828c0",
+      "sizeBytes": 3823
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "139b4beeff8067e2ce354ad503e1c0b402fb817e4ce291700607b53c8861f0f1",
+      "sizeBytes": 3917
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "6bcd8cff1824302068922eeb513164a2a8be3fd3de6059c19a41c2ab34d7d70e",
+      "sizeBytes": 3799
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "c2fd54906076da1e8f3873ff6b370a64d9e0968f4796f78c860dbeb45d9f9cc0",
+      "sizeBytes": 4951
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-# Medi Law Group IOLTA sovereign-rail payout — RB-MLG-IOLTA-SOVEREIGN-PAYOUT-001
+# Medi Law Group IOLTA sovereign-rail payout \x97 RB-MLG-IOLTA-SOVEREIGN-PAYOUT-001
 # PROPOSAL / NOT YET APPROVED. Gated by exact confirmation phrase + PNR preflight.
 # Delivery is DISABLED by default (dryRun: true); no money moves until an
 # authorized human operator executes this runbook through the governed executor.
@@ -57,6 +57,6 @@ parameters:
     - remittanceInfo
     - evidenceTag
 
-# Plumbing entrypoints (validation/gating only — these never settle):
+# Plumbing entrypoints (validation/gating only \x97 these never settle):
 plumbingModule: korenet_infrastructure/banking_rails/sovereign_rail_payout.py
 # scriptPath intentionally omitted: execution wiring is added only after approval.

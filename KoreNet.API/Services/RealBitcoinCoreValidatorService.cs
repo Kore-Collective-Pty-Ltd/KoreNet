@@ -14,10 +14,11 @@ namespace KoreNet.API.Services
         private readonly ILogger<RealBitcoinCoreValidatorService> _logger;
         private readonly IConfiguration _configuration;
         private readonly HttpClient _httpClient;
-        private readonly string _rpcUrl;
-        private readonly string _rpcUser;
-        private readonly string _rpcPassword;
+        private readonly string? _rpcUrl;
+        private readonly string? _rpcUser;
+        private readonly string? _rpcPassword;
         private readonly string _walletName;
+        private readonly bool _broadcastEnabled;
 
         public RealBitcoinCoreValidatorService(
             ILogger<RealBitcoinCoreValidatorService> logger,
@@ -27,24 +28,90 @@ namespace KoreNet.API.Services
             _logger = logger;
             _configuration = configuration;
             _httpClient = httpClientFactory.CreateClient();
-            
-            // PRODUCTION ENFORCEMENT: Bitcoin RPC credentials must be explicitly configured
-            _rpcUrl = _configuration["Bitcoin:RpcUrl"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_URL") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcUrl or BITCOIN_RPC_URL must be configured."); // Production: validation active
-            _rpcUser = _configuration["Bitcoin:RpcUser"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_USER") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcUser or BITCOIN_RPC_USER must be configured."); // Production: validation active
-            _rpcPassword = _configuration["Bitcoin:RpcPassword"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_PASSWORD") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcPassword or BITCOIN_RPC_PASSWORD must be configured."); // Production: validation active
-            _walletName = _configuration["Bitcoin:WalletName"] ?? Environment.GetEnvironmentVariable("BITCOIN_WALLET_NAME") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:WalletName or BITCOIN_WALLET_NAME must be configured."); // Production: validation active
-            
-            var authBytes = Encoding.ASCII.GetBytes($"{_rpcUser}:{_rpcPassword}");
-            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(authBytes));
+
+            // Resolved here but never enforced here: throwing in the constructor takes down the
+            // read-only paths too, and DI surfaces it as an opaque 500 on unrelated endpoints.
+            _rpcUrl = First("Bitcoin:RpcUrl", "BITCOIN_RPC_URL", "BITCOIN_NODE_URL");
+            _rpcUser = First("Bitcoin:RpcUser", "BITCOIN_RPC_USER", "BITCOIN_RPC_USERNAME");
+            _rpcPassword = First("Bitcoin:RpcPassword", "BITCOIN_RPC_PASSWORD");
+            _walletName = First("Bitcoin:WalletName", "BITCOIN_WALLET_NAME") ?? string.Empty;
+
+            // Spending must be turned on deliberately. Reachable RPC is not consent to move funds.
+            _broadcastEnabled = string.Equals(
+                First("Bitcoin:BroadcastEnabled", "BITCOIN_BROADCAST_ENABLED"),
+                "true",
+                StringComparison.OrdinalIgnoreCase);
+
+            if (!string.IsNullOrEmpty(_rpcUser) && !string.IsNullOrEmpty(_rpcPassword))
+            {
+                var authBytes = Encoding.ASCII.GetBytes($"{_rpcUser}:{_rpcPassword}");
+                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(authBytes));
+            }
+
             _httpClient.Timeout = TimeSpan.FromSeconds(60);
+        }
+
+        private string? First(string configKey, params string[] environmentVariables)
+        {
+            var value = _configuration[configKey];
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                return value;
+            }
+
+            foreach (var name in environmentVariables)
+            {
+                value = Environment.GetEnvironmentVariable(name);
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    return value;
+                }
+            }
+
+            return null;
+        }
+
+        private void EnsureRpcConfigured()
+        {
+            if (string.IsNullOrWhiteSpace(_rpcUrl))
+            {
+                throw new InvalidOperationException(
+                    "Bitcoin RPC endpoint is not configured. Set Bitcoin:RpcUrl, BITCOIN_RPC_URL or " +
+                    "BITCOIN_NODE_URL. Refusing to report a result that was never checked against a node.");
+            }
+
+            if (string.IsNullOrWhiteSpace(_rpcUser) || string.IsNullOrWhiteSpace(_rpcPassword))
+            {
+                throw new InvalidOperationException(
+                    "Bitcoin RPC credentials are not configured. Set Bitcoin:RpcUser/RpcPassword, or " +
+                    "BITCOIN_RPC_USERNAME/BITCOIN_RPC_PASSWORD from Key Vault.");
+            }
+        }
+
+        /// <summary>
+        /// Fail-closed gate on every operation that can move funds. Previously the only thing
+        /// preventing a spend was an unset RPC URL, which is an accident rather than a control.
+        /// </summary>
+        private void EnsureBroadcastAllowed(string operation)
+        {
+            EnsureRpcConfigured();
+
+            if (!_broadcastEnabled)
+            {
+                _logger.LogWarning(
+                    "Bitcoin spend operation {Operation} refused: broadcast is not enabled", operation);
+
+                throw new InvalidOperationException(
+                    $"Bitcoin operation '{operation}' moves funds and is disabled. Set " +
+                    "Bitcoin:BroadcastEnabled or BITCOIN_BROADCAST_ENABLED to 'true' to permit it. " +
+                    "A reachable RPC endpoint is not consent to spend.");
+            }
         }
 
         private async Task<JsonDocument> CallRpcAsync(string method, params object[] parameters)
         {
+            EnsureRpcConfigured();
+
             var request = new
             {
                 jsonrpc = "1.0",
@@ -112,6 +179,8 @@ namespace KoreNet.API.Services
 
         public async Task<string> CreateTransactionAsync(string fromAddress, string toAddress, decimal amount)
         {
+            EnsureBroadcastAllowed(nameof(CreateTransactionAsync));
+
             try
             {
                 var result = await CallRpcAsync("sendtoaddress", toAddress, amount);
@@ -129,6 +198,8 @@ namespace KoreNet.API.Services
 
         public async Task<bool> BroadcastTransactionAsync(string signedTransaction)
         {
+            EnsureBroadcastAllowed(nameof(BroadcastTransactionAsync));
+
             try
             {
                 var result = await CallRpcAsync("sendrawtransaction", signedTransaction);
@@ -189,6 +260,8 @@ namespace KoreNet.API.Services
 
         public async Task<BitcoinTransactionResult> CreateBitcoinTransactionWithCustomFeeAsync(string toAddress, double amountBTC, string currency, int feeRate)
         {
+            EnsureBroadcastAllowed(nameof(CreateBitcoinTransactionWithCustomFeeAsync));
+
             try
             {
                 _logger.LogInformation("Creating REAL Bitcoin transaction with custom fee rate {FeeRate} sat/vB", feeRate);
@@ -346,12 +419,15 @@ namespace KoreNet.API.Services
 
         public async Task<BitcoinUtxoConsolidationResult> ConsolidateUtxosAsync(int minUtxoCount)
         {
-            _logger.LogWarning("UTXO consolidation not implemented in production service");
-            return new BitcoinUtxoConsolidationResult
+            EnsureBroadcastAllowed(nameof(ConsolidateUtxosAsync));
+
+            // Consolidation spends: it rebuilds UTXOs into a new signed transaction. That needs a
+            // loaded wallet holding the keys, and this node has none, so there is nothing to sign.
+            return await Task.FromResult(new BitcoinUtxoConsolidationResult
             {
                 Success = false,
-                Error = "Not implemented"
-            };
+                Error = "UTXO consolidation requires a loaded signing wallet on the Bitcoin node; none is present."
+            });
         }
 
         public async Task<BitcoinAddressValidationResult> ValidateBitcoinAddressAsync(string address)

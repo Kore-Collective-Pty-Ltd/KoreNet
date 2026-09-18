@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Kyrgyzstan",
+  "iso2": "KG",
+  "iso3": "KGZ",
+  "region": "Asia",
+  "capital": "Bishkek",
+  "centralBank": "National Bank of the Kyrgyz Republic",
+  "currency": "KGS",
+  "configuredFxRate": "89.5",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "4475000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "c04d75f2933d8c788eb0d231a7d7baebaed30fe0913ba7a0c0c089b05202f61d",
+      "sizeBytes": 3789
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "66ac32506bbbefdbbd2471fdbd069ce9183b5cb7723185c313fc74736a5acb7c",
+      "sizeBytes": 4143
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "d38297aa664af242d2cdd17bd3c4e683f95fae7d9475014e012c120d3e5c82ad",
+      "sizeBytes": 3853
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "859c3bb11f36059490c6bada14ffe792f9251d5795cf449c6d97234917cb7094",
+      "sizeBytes": 3949
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "2c0b093220e0297c4dc9cd232bee8fb05bdb70a5b74d9686300ee78d402f62e0",
+      "sizeBytes": 3842
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "90317b63e1aca6576177f397b98c6956f309065dfd1e9e5b0e3b24f567e9a3ff",
+      "sizeBytes": 4984
+    }
+  ]
+}

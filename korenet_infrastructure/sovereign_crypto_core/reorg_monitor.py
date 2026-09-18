@@ -69,6 +69,17 @@ class ReorgMonitor:
         """Record a block; return a ReorgEvent if it replaces canonical history."""
         with self._lock:
             existing = self._chain.get(block.height)
+            if self._chain:
+                parent = self._chain.get(block.height - 1)
+                if parent is not None:
+                    if block.parent_hash != parent.block_hash:
+                        raise ReorgError("block parent does not match canonical history")
+                elif existing is None or block.parent_hash != existing.parent_hash:
+                    raise ReorgError("block is disconnected from observed history")
+                if existing is not None and existing.block_hash == block.block_hash:
+                    if block.parent_hash != existing.parent_hash:
+                        raise ReorgError("observed block has conflicting parent")
+                    return None
             event: Optional[ReorgEvent] = None
             if existing is not None and existing.block_hash != block.block_hash:
                 # Fork at this height — drop everything at/above it.
@@ -98,7 +109,7 @@ class ReorgMonitor:
 
     def confirmations(self, height: int) -> int:
         with self._lock:
-            if self._head_height < 0 or height > self._head_height:
+            if height not in self._chain:
                 return 0
             return self._head_height - height + 1
 

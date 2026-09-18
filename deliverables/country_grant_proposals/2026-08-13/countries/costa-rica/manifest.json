@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Costa Rica",
+  "iso2": "CR",
+  "iso3": "CRI",
+  "region": "Americas",
+  "capital": "San Jose",
+  "centralBank": "Central Bank of Costa Rica",
+  "currency": "CRC",
+  "configuredFxRate": "530.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "26500000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "2657b4aa2a0c645b5ffaf39b866bfb800c3e0454a64d90b8d19b3a12b934c40d",
+      "sizeBytes": 3773
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "befa849df472b9b9d580bed78d14f4a233bc16eab6ca761c626d48b6212c5422",
+      "sizeBytes": 4123
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "80a783b7a588470aee2ee2f6581c27f371db32f285cf56c2dd80d98d38756cca",
+      "sizeBytes": 3838
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "84d83a89b0092cd05572e6b94f9cab628150ecc955b562dca3fca31e273ac1ee",
+      "sizeBytes": 3924
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "b2dcf79897c8779a0a3123110898be54386fa6257cb59f52e4f3dc370a21abc5",
+      "sizeBytes": 3818
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "50694bd7b98972c7e77f79ce3eb01f690462b103dd94f1f7718284cfb4aea0b2",
+      "sizeBytes": 4968
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Cabo Verde",
+  "iso2": "CV",
+  "iso3": "CPV",
+  "region": "Africa",
+  "capital": "Praia",
+  "centralBank": "Bank of Cabo Verde",
+  "currency": "CVE",
+  "configuredFxRate": "101.5",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "5075000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "49574d3f2b003f2787a0328d035075d334ca0040db58f97262927193b87d61ec",
+      "sizeBytes": 3759
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "5c7048c16e2627960d3288cd06e943d6dbf97b78f0d6f6c469d80e5c7c387552",
+      "sizeBytes": 4112
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "bbbe264ccbb3740d6f458fb1deab5c26251839a4fa3a46eeb0a85c7dbf74b9bd",
+      "sizeBytes": 3823
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "7bfe1a4f64e3827dc01cd599f5231205c66f4fee21a1994d4db5e12554a67367",
+      "sizeBytes": 3917
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "c3bc0d4a4001ee39dc3605707a27303a2b5391e6645e7e947a7e577f1b124242",
+      "sizeBytes": 3807
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "02d98e91651a55e56c41b225bb83a935b9657655d152aabf76f867a77a3c734e",
+      "sizeBytes": 4958
+    }
+  ]
+}

@@ -3,6 +3,7 @@ kind: Runbook
 metadata:
   id: RB-TEAMS-BOT-CALLBACK-INGRESS-REPAIR-001
   title: Teams Bot Framework callback ingress repair
+  version: "1.1.0"
   risk: HIGH
 spec:
   registered: true
@@ -35,6 +36,12 @@ spec:
     namespace: default
     name: korenet-comms-teams-bot
     host: teams-bot.korenet.cloud
+    registeredCallbackAlias:
+      host: msteams.korenet.cloud
+      path: /api/messages
+      pathType: Exact
+      backendService: korenet-korenet-msteams
+      backendPort: 8080
   controls:
     removeOnly:
       - nginx.ingress.kubernetes.io/auth-url
@@ -42,8 +49,10 @@ spec:
       - nginx.ingress.kubernetes.io/auth-response-headers
     preserveTlsAndRateLimits: true
     applicationAuthentication: MSTeamsNotification.Module/Services/MultiBotAuthentication.cs
-    callbackMustNotReturnNginxHtml401: true
-    restoreExactCapturedIngressOnFailure: true
+    callbackGetMustReturn405OnBothHosts: true
+    preserveOtherMsteamsPathsAndAuthentication: true
+    resourceVersionAndUidPreconditions: true
+    restoreCapturedSpecAndAnnotationsUnlessConcurrentChange: true
   dispatcher: Scripts/rb_teams_bot_callback_ingress_repair_001.py
   audit:
     eventType: teams.bot.callback.ingress.repair

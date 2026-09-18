@@ -1,0 +1,11 @@
+{
+  "base": "c110e932b3e593a7bc14991148cf1c0e43230085",
+  "tree": "af7f9e6d37fe17b469e3cca140c375a3b1ecdc81",
+  "dir": "C:\\Users\\BRYANM~1\\AppData\\Local\\Temp\\koreops-connection-XmZMzG",
+  "files": [
+    "Tools/runbook-executor/src/koreopsReadonlyRunbook.ts",
+    "Tools/runbook-executor/src/koreopsReadonlyRunbook.test.ts"
+  ],
+  "branch": "fix/koreops-incluster-connection-20260912",
+  "commit": "2f8275f6514bcdbc24f5519b574602906307f737"
+}

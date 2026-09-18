@@ -1,0 +1,188 @@
+{
+  "correlationId": "4269d15c-1060-420d-ad8e-e65960dbca84",
+  "generatedUtc": "2026-07-25T10:30:06.4386624Z",
+  "source": "ensure-orchestrator",
+  "counts": {
+    "pass": 4,
+    "gap": 2,
+    "advisory": 1,
+    "error": 0
+  },
+  "findings": [
+    {
+      "domain": "agents",
+      "check": "model-uniform:",
+      "status": "PASS",
+      "severity": "LOW",
+      "evidence": {
+        "total": 44
+      },
+      "correlationId": "4269d15c-1060-420d-ad8e-e65960dbca84",
+      "atUtc": "2026-07-25T10:30:05.0388804Z"
+    },
+    {
+      "domain": "agents",
+      "check": "benjii-prime-maximal-grant",
+      "status": "GAP",
+      "severity": "HIGH",
+      "evidence": {
+        "missing": [
+          "enterprise-operations-mcp/*",
+          "vectormesh-mcp/*",
+          "korevaults-mcp/*"
+        ]
+      },
+      "correlationId": "4269d15c-1060-420d-ad8e-e65960dbca84",
+      "atUtc": "2026-07-25T10:30:05.0701817Z"
+    },
+    {
+      "domain": "agents",
+      "check": "bob-curated-no-bank",
+      "status": "PASS",
+      "severity": "LOW",
+      "evidence": {},
+      "correlationId": "4269d15c-1060-420d-ad8e-e65960dbca84",
+      "atUtc": "2026-07-25T10:30:05.0744988Z"
+    },
+    {
+      "domain": "teamsManifests",
+      "check": "version-uniform:",
+      "status": "GAP",
+      "severity": "MEDIUM",
+      "evidence": {
+        "total": 52,
+        "offVersion": [
+          "admiral-togo",
+          "ananzi",
+          "anna",
+          "autonomous-operator",
+          "benjii-prime",
+          "bob-the-builder",
+          "bryan-fury",
+          "bunny",
+          "captain-balto",
+          "captain-benton",
+          "chain-index-agent",
+          "copilot-prime",
+          "corridor-agent",
+          "emperor-satoshi",
+          "eternal-dragon-kingdom",
+          "frontliners",
+          "hachiko",
+          "hardkore-team",
+          "hummingbird",
+          "hydration-agent",
+          "inspector-gadget",
+          "invisible-force",
+          "invisible-hand",
+          "king-kong",
+          "kore-ops-01",
+          "koredoctor",
+          "korehq",
+          "koremesh",
+          "korenet-fleet",
+          "krypto",
+          "lex",
+          "liquidity-agent",
+          "liquidity-oracle-agent",
+          "livinci",
+          "livinci-codex",
+          "lord-vader",
+          "mass",
+          "morrison",
+          "orchestrator",
+          "quantum-satellite-mesh",
+          "sentinel",
+          "settlement-reconciliation-agent",
+          "sniff-sniff",
+          "sovereign-cloud",
+          "the-commander",
+          "the-dominatrix",
+          "the-jurist",
+          "the-oracle",
+          "the-scribe",
+          "the-tart",
+          "tokoloshe",
+          "topology-agent"
+        ]
+      },
+      "correlationId": "4269d15c-1060-420d-ad8e-e65960dbca84",
+      "atUtc": "2026-07-25T10:30:06.3110503Z"
+    },
+    {
+      "domain": "teamsManifests",
+      "check": "staticTab:eventbus-dashboard",
+      "status": "ADVISORY",
+      "severity": "LOW",
+      "evidence": {
+        "missing": 23,
+        "agents": [
+          "autonomous-operator",
+          "benjii-prime",
+          "chain-index-agent",
+          "copilot-prime",
+          "corridor-agent",
+          "emperor-satoshi",
+          "frontliners",
+          "hardkore-team",
+          "hydration-agent",
+          "invisible-force",
+          "invisible-hand",
+          "kore-ops-01",
+          "koredoctor",
+          "korenet-fleet",
+          "liquidity-agent",
+          "liquidity-oracle-agent",
+          "morrison",
+          "orchestrator",
+          "quantum-satellite-mesh",
+          "settlement-reconciliation-agent",
+          "sovereign-cloud",
+          "tokoloshe",
+          "topology-agent"
+        ]
+      },
+      "correlationId": "4269d15c-1060-420d-ad8e-e65960dbca84",
+      "atUtc": "2026-07-25T10:30:06.3125627Z"
+    },
+    {
+      "domain": "mcp",
+      "check": "watchdog-subset-of-hub",
+      "status": "PASS",
+      "severity": "LOW",
+      "evidence": {
+        "hub": 136,
+        "watchdog": 109
+      },
+      "correlationId": "4269d15c-1060-420d-ad8e-e65960dbca84",
+      "atUtc": "2026-07-25T10:30:06.4270851Z"
+    },
+    {
+      "domain": "digitalTwin",
+      "check": "scaffold-present",
+      "status": "PASS",
+      "severity": "LOW",
+      "evidence": {
+        "runbook": true,
+        "isolationTemplate": true,
+        "provisionTemplate": true
+      },
+      "correlationId": "4269d15c-1060-420d-ad8e-e65960dbca84",
+      "atUtc": "2026-07-25T10:30:06.4329676Z"
+    }
+  ],
+  "twinProposal": {
+    "runbookId": "RB-TWIN-ACTIVATE-001",
+    "title": "Activate KoreNet Digital Twin (isolated, synthetic-data)",
+    "state": "PROPOSED",
+    "requiresPhrase": "CONFIRM RUNBOOK EXECUTION: RB-TWIN-ACTIVATE-001",
+    "definition": "orchestration/twin/RB-TWIN-ACTIVATE-001.runbook.yaml",
+    "isolationInvariants": [
+      "no prod credentials",
+      "no prod network peering",
+      "synthetic data only",
+      "no real money rails"
+    ],
+    "note": "The orchestrator does NOT execute this. Live activation is operator-gated."
+  }
+}

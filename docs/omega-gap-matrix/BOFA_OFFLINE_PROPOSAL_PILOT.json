@@ -1,0 +1,47 @@
+{
+  "eventType": "journal.proposal.prepared",
+  "source": "execute_bofa_treasury_100k_usd_mlg_iolta_journal_entry_t0.py",
+  "correlationId": "6fc03f72-1b7b-4c70-be4c-57ff6c53f939",
+  "causationId": "6fc03f72-1b7b-4c70-be4c-57ff6c53f939",
+  "timestampUtc": "2026-09-13T14:45:07.693373+00:00",
+  "severity": "INFO",
+  "status": "DRAFT_REQUIRES_REVIEW",
+  "mode": "OFFLINE_PROPOSAL_ONLY",
+  "executionPerformed": false,
+  "signed": false,
+  "bankVerified": false,
+  "postingReference": null,
+  "proposedInputs": {
+    "journalId": null,
+    "journalType": "INTERNAL_BANK_JOURNAL_ENTRY",
+    "sourceAccount": "************0985",
+    "sourceAccountHolder": "KORE COLLECTIVE PTY LTD",
+    "destinationAccount": "********6634",
+    "destinationAccountHolder": "MEDIA LAW GROUP IOLTA",
+    "amount": "100000.00",
+    "currency": "USD",
+    "purpose": "Legal Fees",
+    "reference": "Kore Collective",
+    "koreId": null,
+    "uetr": null,
+    "trn": null,
+    "settlement": "T+0",
+    "ioltaDesignation": true,
+    "settlementRail": "LOCAL_BOOK"
+  },
+  "inputProvenance": "Existing script configuration; not verified bank records",
+  "amountRepresentation": "Exact decimal string in USD; no arithmetic or rounding",
+  "redaction": "Account values masked except last four characters; source mapping retained in code",
+  "identifierStatus": "No transaction identifiers issued; correlation identifies this draft only",
+  "unresolvedPrerequisites": [
+    "Authorized human review of amount, account mapping and purpose",
+    "Independent verification of account ownership and IOLTA designation",
+    "Bank-confirmed funds and applicable approval evidence",
+    "Separately approved execution route and authentic bank acknowledgement"
+  ],
+  "auditDelivery": {
+    "mode": "LOCAL_ONLY",
+    "eventBusPublished": false,
+    "teamsNotified": false
+  }
+}

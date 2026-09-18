@@ -38,6 +38,28 @@ spec:
             mountPath: /config/sentinel
             readOnly: true
         {{- if .Values.healthCheck.enabled }}
+        startupProbe:
+          httpGet:
+            path: {{ .Values.healthCheck.path | quote }}
+            port: http
+          periodSeconds: {{ .Values.healthCheck.periodSeconds }}
+          timeoutSeconds: {{ .Values.healthCheck.timeoutSeconds }}
+          failureThreshold: {{ .Values.healthCheck.startupFailureThreshold }}
+        livenessProbe:
+          httpGet:
+            path: {{ .Values.healthCheck.path | quote }}
+            port: http
+          initialDelaySeconds: {{ .Values.healthCheck.initialDelaySeconds }}
+          periodSeconds: {{ .Values.healthCheck.periodSeconds }}
+          timeoutSeconds: {{ .Values.healthCheck.timeoutSeconds }}
+          failureThreshold: {{ .Values.healthCheck.failureThreshold }}
+        readinessProbe:
+          httpGet:
+            path: {{ .Values.healthCheck.readinessPath | quote }}
+            port: http
+          periodSeconds: {{ .Values.healthCheck.periodSeconds }}
+          timeoutSeconds: {{ .Values.healthCheck.timeoutSeconds }}
+          failureThreshold: {{ .Values.healthCheck.failureThreshold }}
         {{- end }}
         env:
         {{- range .Values.env }}

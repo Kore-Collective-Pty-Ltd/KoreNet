@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Solomon Islands",
+  "iso2": "SB",
+  "iso3": "SLB",
+  "region": "Oceania",
+  "capital": "Honiara",
+  "centralBank": "Central Bank of Solomon Islands",
+  "currency": "SBD",
+  "configuredFxRate": "8.47",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "423500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "b0ab0ebcd68e3f416e3226d2ffcf7fbfe4d4399eae341643836f2a97b6b142e2",
+      "sizeBytes": 3776
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "e960b63378b54dfa8086fbb9888baa6c09f5e3dce31728d1dcd52d80af4dced9",
+      "sizeBytes": 4129
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "a14d9d523c5c21805e07ba14368e9edce7fa7e805ec07b2925784769517fa9c2",
+      "sizeBytes": 3841
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "fd474aea03a9863d5c318793f8c17a066f3d96c8547f6633620f8e92b9bb2e58",
+      "sizeBytes": 3937
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "377b344814000720c60ee92934999fb969772e82cab309cd0d2107fa9a9a067f",
+      "sizeBytes": 3841
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "97b3ae86cb0b3a311567df35130e8084a9764740a5b0a9f541a5940ad5d91e84",
+      "sizeBytes": 4974
+    }
+  ]
+}

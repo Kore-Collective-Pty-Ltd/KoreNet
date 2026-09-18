@@ -1,0 +1,62 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  annotations:
+    argocd.argoproj.io/tracking-id: korenet-akskoreneet:autoscaling/HorizontalPodAutoscaler:korenet/cardportal
+    meta.helm.sh/release-name: korenet
+    meta.helm.sh/release-namespace: default
+  creationTimestamp: "2026-04-16T01:35:47Z"
+  labels:
+    app: cardportal
+    app.kubernetes.io/instance: korenet-akskoreneet
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: cardportal
+    app.kubernetes.io/version: 7.7.7
+    helm.sh/chart: cardportal-7.7.7
+  name: cardportal
+  namespace: korenet
+  resourceVersion: "1185709785"
+  uid: 0972852b-a936-449c-8203-b9b665d0d9f4
+spec:
+  maxReplicas: 10
+  metrics:
+  - resource:
+      name: cpu
+      target:
+        averageUtilization: 70
+        type: Utilization
+    type: Resource
+  - resource:
+      name: memory
+      target:
+        averageUtilization: 80
+        type: Utilization
+    type: Resource
+  minReplicas: 3
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: cardportal
+status:
+  conditions:
+  - lastTransitionTime: "2026-09-05T22:50:22Z"
+    message: 'the HPA controller was unable to get the target''s current scale: deployments/scale.apps
+      "cardportal" not found'
+    reason: FailedGetScale
+    status: "False"
+    type: AbleToScale
+  - lastTransitionTime: "2026-09-04T21:02:12Z"
+    message: 'pods by selector app=cardportal,app.kubernetes.io/instance=korenet-akskoreneet,app.kubernetes.io/name=cardportal
+      are controlled by multiple HPAs: [korenet/korenet-akskoreneet-cardportal korenet/cardportal]'
+    reason: AmbiguousSelector
+    status: "False"
+    type: ScalingActive
+  - lastTransitionTime: "2026-08-19T21:05:36Z"
+    message: the desired count is within the acceptable range
+    reason: DesiredWithinRange
+    status: "False"
+    type: ScalingLimited
+  currentMetrics: null
+  currentReplicas: 10
+  desiredReplicas: 10
+  lastScaleTime: "2026-06-26T21:21:48Z"

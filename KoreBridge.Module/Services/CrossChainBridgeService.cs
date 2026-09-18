@@ -15,44 +15,38 @@ namespace KoreBridge.Module.Services
             _logger = logger;
         }
 
-        public override async Task<BridgeTransferResponse> Transfer(
+        /// <summary>
+        /// Fails closed. This RPC previously minted a timestamp-derived
+        /// transaction id and answered <c>Status="COMPLETED"</c> /
+        /// "Cross-chain transfer completed successfully" without contacting the
+        /// source chain, the destination chain, or any settlement component —
+        /// a caller could not distinguish that reply from a real settled
+        /// transfer. On a cross-chain bridge that is a fund-loss-class
+        /// misreport, so the false success has been removed rather than
+        /// reinterpreted.
+        ///
+        /// No lock/mint/burn/release path is implemented behind this RPC. Until
+        /// one exists and can prove both legs on-chain, the correct answer is an
+        /// explicit refusal. Callers requiring cross-chain execution must use
+        /// the orchestration surface, which requires caller-supplied on-chain
+        /// evidence.
+        /// </summary>
+        public override Task<BridgeTransferResponse> Transfer(
             BridgeTransferRequest request,
             ServerCallContext context)
         {
-            try
-            {
-                var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                
-                _logger.LogInformation(
-                    "Transfer called: {SourceChain} -> {DestChain}, Amount={Amount}",
-                    request.SourceChain?.ChainName,
-                    request.DestinationChain?.ChainName,
-                    request.Amount);
+            _logger.LogWarning(
+                "Transfer refused (unimplemented): {SourceChain} -> {DestChain}, Amount={Amount}. " +
+                "No source-chain or destination-chain execution path is wired behind this RPC.",
+                request.SourceChain?.ChainName,
+                request.DestinationChain?.ChainName,
+                request.Amount);
 
-                var response = new BridgeTransferResponse
-                {
-                    Status = "COMPLETED",
-                    TransactionId = transactionId,
-                    Message = "Cross-chain transfer completed successfully"
-                };
-
-                _logger.LogInformation(
-                    "Bridge transfer completed: transaction_id={TransactionId}",
-                    transactionId);
-
-                return await Task.FromResult(response);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error processing bridge transfer: {Message}", ex.Message);
-
-                return new BridgeTransferResponse
-                {
-                    Status = "FAILED",
-                    TransactionId = string.Empty,
-                    Message = $"Transfer failed: {ex.Message}"
-                };
-            }
+            throw new RpcException(new Status(
+                StatusCode.Unimplemented,
+                "CrossChainBridgeService.Transfer is not implemented. This RPC performs no " +
+                "source-chain or destination-chain execution and therefore cannot report a " +
+                "transfer outcome. It fails closed instead of returning an unverified COMPLETED."));
         }
     }
 }

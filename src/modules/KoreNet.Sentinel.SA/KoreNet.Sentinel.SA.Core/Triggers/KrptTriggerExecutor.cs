@@ -1,3 +1,6 @@
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.Sentinel.SA.Core.Triggers;
@@ -10,10 +13,17 @@ public interface IKrptTriggerExecutor
 public sealed class KrptTriggerExecutor : IKrptTriggerExecutor
 {
     private readonly ILogger<KrptTriggerExecutor> _logger;
+    private readonly HttpClient? _http;
+    private readonly string? _apiBaseUrl;
 
-    public KrptTriggerExecutor(ILogger<KrptTriggerExecutor> logger)
+    public KrptTriggerExecutor(
+        ILogger<KrptTriggerExecutor> logger,
+        HttpClient? httpClient = null,
+        string? koreNetApiUrl = null)
     {
         _logger = logger;
+        _http = httpClient;
+        _apiBaseUrl = koreNetApiUrl;
     }
 
     public async Task<KrptTriggerResult> ExecuteAsync(KrptTriggerRequest request, CancellationToken ct = default)
@@ -33,12 +43,12 @@ public sealed class KrptTriggerExecutor : IKrptTriggerExecutor
 
         var result = request.TriggerId switch
         {
-            KrptTriggerDefinitions.RunTransaction => await ExecuteRunTransaction(request, correlationId, ct),
-            KrptTriggerDefinitions.RunSweep => await ExecuteRunSweep(request, correlationId, ct),
-            KrptTriggerDefinitions.CaseOpen => await ExecuteCaseOpen(request, correlationId, ct),
-            KrptTriggerDefinitions.CaseEscalateBankPosting => await ExecuteCaseEscalate(request, correlationId, ct),
-            KrptTriggerDefinitions.HoldClassifyCompliance => await ExecuteHoldClassify(request, correlationId, ct),
-            KrptTriggerDefinitions.ChannelRefreshInternal => await ExecuteChannelRefresh(request, correlationId, ct),
+            KrptTriggerDefinitions.RunTransaction => await RunTransactionAsync(request, correlationId, ct),
+            KrptTriggerDefinitions.RunSweep => NotWired(request, correlationId, "/sa/remediation/sweep"),
+            KrptTriggerDefinitions.CaseOpen => NotWired(request, correlationId, "/cases/create"),
+            KrptTriggerDefinitions.CaseEscalateBankPosting => NotWired(request, correlationId, "/cases/{caseId}/escalate/bank-posting"),
+            KrptTriggerDefinitions.HoldClassifyCompliance => NotWired(request, correlationId, "/compliance/holds/classify"),
+            KrptTriggerDefinitions.ChannelRefreshInternal => NotWired(request, correlationId, "/channel/refresh"),
             _ => new KrptTriggerResult
             {
                 TriggerId = request.TriggerId, Success = false,
@@ -53,95 +63,106 @@ public sealed class KrptTriggerExecutor : IKrptTriggerExecutor
         return result;
     }
 
-    private Task<KrptTriggerResult> ExecuteRunTransaction(KrptTriggerRequest req, string correlationId, CancellationToken ct)
+    private const string RemediationRunEndpoint = "/sa/remediation/run";
+
+    private async Task<KrptTriggerResult> RunTransactionAsync(KrptTriggerRequest req, string correlationId, CancellationToken ct)
     {
-        var txnId = req.Parameters.GetValueOrDefault("transactionId", "");
-        return Task.FromResult(new KrptTriggerResult
+        if (_http is null || string.IsNullOrWhiteSpace(_apiBaseUrl))
         {
-            TriggerId = req.TriggerId, Success = true,
-            Status = "DISPATCHED",
-            Details = $"Remediation dispatched for transaction {txnId}",
-            OutputLinks = new Dictionary<string, string>
+            return Refuse(req, correlationId, RemediationRunEndpoint, "NOT_CONFIGURED",
+                "No KoreNet API client configured; remediation was not invoked.");
+        }
+
+        if (!req.Parameters.TryGetValue("transactionId", out var rawTxnId) || !Guid.TryParse(rawTxnId, out var txnId))
+        {
+            return Refuse(req, correlationId, RemediationRunEndpoint, "INVALID_REQUEST",
+                "Parameter 'transactionId' is missing or is not a GUID.");
+        }
+
+        // Endpoint is [Authorize]; forwarding the caller's token keeps the catalog's sa-ops/sa-admin RBAC in force.
+        if (string.IsNullOrWhiteSpace(req.BearerToken))
+        {
+            return Refuse(req, correlationId, RemediationRunEndpoint, "UNAUTHORIZED",
+                "No bearer token supplied; the remediation endpoint requires the caller's authorization.");
+        }
+
+        var payload = JsonSerializer.Serialize(new
+        {
+            transactionId = txnId,
+            actor = req.Actor,
+            reason = req.Reason,
+            correlationId
+        });
+
+        using var message = new HttpRequestMessage(HttpMethod.Post, BuildUri(RemediationRunEndpoint))
+        {
+            Content = new StringContent(payload, Encoding.UTF8, "application/json")
+        };
+        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", req.BearerToken);
+
+        try
+        {
+            using var response = await _http.SendAsync(message, ct);
+            var body = await response.Content.ReadAsStringAsync(ct);
+
+            if (!response.IsSuccessStatusCode)
             {
-                ["api_endpoint"] = $"/sa/remediation/run",
-                ["transaction_id"] = txnId
-            },
-            CorrelationId = correlationId
-        });
-    }
+                return Refuse(req, correlationId, RemediationRunEndpoint, "UPSTREAM_FAILED",
+                    $"Remediation endpoint returned HTTP {(int)response.StatusCode}.");
+            }
 
-    private Task<KrptTriggerResult> ExecuteRunSweep(KrptTriggerRequest req, string correlationId, CancellationToken ct)
-    {
-        var scope = req.Parameters.GetValueOrDefault("scope", "all_time");
-        return Task.FromResult(new KrptTriggerResult
-        {
-            TriggerId = req.TriggerId, Success = true,
-            Status = "DISPATCHED",
-            Details = $"Sweep dispatched with scope={scope}",
-            OutputLinks = new Dictionary<string, string>
+            // EXECUTED, not SUCCEEDED: the pipeline also returns 200 when it finds blockers.
+            return new KrptTriggerResult
             {
-                ["api_endpoint"] = "/sa/remediation/sweep",
-                ["scope"] = scope
-            },
-            CorrelationId = correlationId
-        });
+                TriggerId = req.TriggerId,
+                Success = true,
+                Status = "EXECUTED",
+                Details = $"Remediation pipeline invoked for transaction {txnId}; see response for the outcome.",
+                OutputLinks = new Dictionary<string, string>
+                {
+                    ["endpoint"] = RemediationRunEndpoint,
+                    ["transaction_id"] = txnId.ToString(),
+                    ["response"] = body
+                },
+                CorrelationId = correlationId
+            };
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            _logger.LogError(ex, "Remediation call failed for {TxnId}, correlation {CorrelationId}", txnId, correlationId);
+            return Refuse(req, correlationId, RemediationRunEndpoint, "UPSTREAM_UNREACHABLE",
+                $"Remediation endpoint could not be reached: {ex.Message}");
+        }
     }
 
-    private Task<KrptTriggerResult> ExecuteCaseOpen(KrptTriggerRequest req, string correlationId, CancellationToken ct)
-    {
-        return Task.FromResult(new KrptTriggerResult
-        {
-            TriggerId = req.TriggerId, Success = true,
-            Status = "DISPATCHED",
-            Details = "Case creation dispatched",
-            OutputLinks = new Dictionary<string, string> { ["api_endpoint"] = "/cases/create" },
-            CorrelationId = correlationId
-        });
-    }
+    private Uri BuildUri(string relativePath) =>
+        new(new Uri(_apiBaseUrl!.TrimEnd('/') + "/"), relativePath.TrimStart('/'));
 
-    private Task<KrptTriggerResult> ExecuteCaseEscalate(KrptTriggerRequest req, string correlationId, CancellationToken ct)
-    {
-        var caseId = req.Parameters.GetValueOrDefault("caseId", "");
-        return Task.FromResult(new KrptTriggerResult
-        {
-            TriggerId = req.TriggerId, Success = true,
-            Status = "APPROVAL_REQUIRED",
-            Details = $"Bank posting escalation for case {caseId} requires approval",
-            OutputLinks = new Dictionary<string, string>
-            {
-                ["api_endpoint"] = $"/cases/{caseId}/escalate/bank-posting",
-                ["approval_required"] = "true"
-            },
-            CorrelationId = correlationId
-        });
-    }
+    /// <summary>
+    /// These triggers are not wired to their endpoints. Reporting DISPATCHED here would assert
+    /// remediation that never ran.
+    /// </summary>
+    private static KrptTriggerResult NotWired(KrptTriggerRequest req, string correlationId, string intendedEndpoint) =>
+        Refuse(req, correlationId, intendedEndpoint, "NOT_IMPLEMENTED",
+            $"No work performed. '{req.TriggerId}' is not wired to {intendedEndpoint}.");
 
-    private Task<KrptTriggerResult> ExecuteHoldClassify(KrptTriggerRequest req, string correlationId, CancellationToken ct)
+    private static KrptTriggerResult Refuse(
+        KrptTriggerRequest req, string correlationId, string endpoint, string status, string details)
     {
-        return Task.FromResult(new KrptTriggerResult
+        var links = new Dictionary<string, string> { ["intended_endpoint"] = endpoint };
+        if (req.RequiresApproval)
         {
-            TriggerId = req.TriggerId, Success = true,
-            Status = "DISPATCHED",
-            Details = "Compliance hold classification dispatched",
-            OutputLinks = new Dictionary<string, string> { ["api_endpoint"] = "/compliance/holds/classify" },
-            CorrelationId = correlationId
-        });
-    }
+            links["approval_required"] = "true";
+        }
 
-    private Task<KrptTriggerResult> ExecuteChannelRefresh(KrptTriggerRequest req, string correlationId, CancellationToken ct)
-    {
-        return Task.FromResult(new KrptTriggerResult
+        return new KrptTriggerResult
         {
-            TriggerId = req.TriggerId, Success = true,
-            Status = "APPROVAL_REQUIRED",
-            Details = "Internal channel refresh requires approval (safe internal operation only)",
-            OutputLinks = new Dictionary<string, string>
-            {
-                ["api_endpoint"] = "/channel/refresh",
-                ["approval_required"] = "true",
-                ["note"] = "Internal cache only - no bank mutation"
-            },
+            TriggerId = req.TriggerId,
+            Success = false,
+            Status = status,
+            Details = details,
+            OutputLinks = links,
             CorrelationId = correlationId
-        });
+        };
     }
 }

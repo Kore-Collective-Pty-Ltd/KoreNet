@@ -29,9 +29,9 @@ const BLOCKCHAIN_ENDPOINTS = {
 
 async function fetchServiceHealth(serviceName, endpoint) {
   try {
+    // /health is public; sending a privileged service token to 10 hosts needlessly exposes it.
     const response = await axios.get(`${endpoint}/health`, {
       headers: {
-        'Authorization': getBearerToken(),
         'X-KoreNet-Client': 'cryptohost-dashboard/v7.7.7'
       },
       timeout: 5000,

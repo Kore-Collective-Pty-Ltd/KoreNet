@@ -1,0 +1,134 @@
+{
+  "eventType": "rmb_fnb.proposal.local_build",
+  "correlationId": "768f5231-b6c0-4c35-882a-1efcc22038be",
+  "causationId": "owner-rmb-fnb-jv-proposal-20260910",
+  "timestampUtc": "2026-09-11T13:50:05.582086+00:00",
+  "status": "COMPLETE DISCUSSION DRAFT / TAILORED FROM INVESTEC BINDER, RMB+FNB TRIGGER POINTS SUBSTITUTED",
+  "proposal_pages": 57,
+  "country_entries": 197,
+  "candidate_ncd_entries": 47,
+  "derived_from": "AFRA_GLOBAL/_tooling/build_investec_jv_binder.py (2026-09-09 Investec binder)",
+  "funding_model": {
+    "base": "F (operational amount per bank, per the 27 Aug 2026 RMB/FNB proposals)",
+    "bank_allocation_pct_of_F": 15,
+    "kore_allocation_pct_of_F": 15,
+    "total_initial_funding_pct_of_F": 130,
+    "optional_drawdown_repayment_pct_of_D": 115,
+    "note": "Replaces the Investec binder's 8-way schedule against illustrative B=US$500,000,000; RMB and FNB were never asked to consider that schedule."
+  },
+  "trigger_points": {
+    "fnb": [
+      "Internal account export with named ZAR balances (not bank-confirmed)",
+      "Connector korenet_infrastructure/banking_rails/fnb_connector.py already targeted",
+      "Proposed edge fnb.edge.korenet.cloud and dedicated IP 20.87.27.19 (allowlisting unconfirmed)"
+    ],
+    "rmb": [
+      "No matching internal account record found (clean slate, not a smaller balance)",
+      "No approved connector, API base or OAuth endpoint on file",
+      "Shared FIRNZAJJ BIC with FNB requires an explicitly dedicated logical corridor"
+    ]
+  },
+  "sources": {
+    "U": {
+      "reference": "Owner instructions in this conversation, 10 September 2026, requesting the Investec sovereign JV proposal re-addressed to RMB/FNB; not independently authenticated RMB or FNB correspondence."
+    },
+    "C": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\country_grant_proposals\\2026-08-13\\collection-manifest.json",
+      "sha256": "b19ff1a7a13960014dc9654db6fb4ac4293406d8b39133fb714b9b9923537f94",
+      "bytes": 385928
+    },
+    "A": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\00_Programme_Governance\\CHARTER_OF_ASSUMPTIONS.md",
+      "sha256": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+      "bytes": 42315
+    },
+    "F": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\08_Financial_Models\\MODEL_GOVERNANCE.md",
+      "sha256": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+      "bytes": 11363
+    },
+    "G": {
+      "path": "C:\\Code\\korenetnew\\docs\\Genesis_Block_07_Architecture.md",
+      "sha256": "0917aecf89602d7785c3292f981833df8cc754c99c76de88e444527add375b5a",
+      "bytes": 23971
+    },
+    "L": {
+      "path": "C:\\Code\\korenetnew\\docs\\Genesis_Block_07_LIFE_Sovereign_Monetary_Layer_Top100.md",
+      "sha256": "60aee36d63a4a2d63a4da4718a356ad4cb6c7c7819b108edf7d800acdd19f29f",
+      "bytes": 62553
+    },
+    "N": {
+      "path": "C:\\Code\\korenetnew\\corporate_ncds_pdf_20260524_190529\\corporate_ncds_por_annex_20260524_190529.json",
+      "sha256": "98e6a57a38bc1cbc2e120fa3548df72581a509aa30773426c0968edad6740a7b",
+      "bytes": 25242
+    },
+    "P": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\sa-bank-master-sovereign-proposals\\2026-08-27\\rmb\\KORENATION_RMB_MASTER_SOVEREIGN_PROPOSAL_20260827.md",
+      "sha256": "5590ae4ffb8f0b297c4a8677a969b74a9e6cfb0b611b9e7f812448073bd83719",
+      "bytes": 14531
+    },
+    "H": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\10_Healthcare\\SERVICE_MODEL.md",
+      "sha256": "477a136ee6eb032dc852e5b25840c26ecf9af831d10572b2c5404782b72b6c87",
+      "bytes": 16904
+    },
+    "E": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\11_Education\\EDUCATION_STRATEGY.md",
+      "sha256": "b9ee5ddb2cefe3ae304829e625530be40184f54884954dc85d33dcd82a1010cf",
+      "bytes": 21553
+    },
+    "I": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\12_Economic_Development\\UBI_IMPLEMENTATION.md",
+      "sha256": "3a2fa4f230a76c4d512799efa2a4d9e5d07fedc10abd84c29b83e528cf9bcbbf",
+      "bytes": 28827
+    },
+    "B": {
+      "path": "C:\\Code\\korenetnew\\branding\\kore_collective_branding.py",
+      "sha256": "4d2c91c6d26fbf25f576b94c7f22bf10425bcb2d0872c88778ff1d4f85040c68",
+      "bytes": 1336
+    },
+    "K": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\_tooling\\brand.py",
+      "sha256": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+      "bytes": 12737
+    },
+    "Q": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\sa-bank-master-sovereign-proposals\\2026-08-27\\fnb\\KORENATION_FNB_MASTER_SOVEREIGN_PROPOSAL_20260827.md",
+      "sha256": "d6e037fd3d773c31f07ae6c27772b4fcb5a5b752f115ee644ff5ab5aadde73c7",
+      "bytes": 15326
+    }
+  },
+  "annexures": [
+    {
+      "file": "C:\\Code\\korenetnew\\deliverables\\rmb-fnb-jv\\2026-09-10\\original_annexures\\ACE_A_Mine_Concessions_ORIGINAL.pdf",
+      "title": "26.07.04 ACE Global B.V. Portfolio Registered Mine Concessions.pdf",
+      "pages": 10,
+      "sha256": "bb5f0cdfcfb87a8a8b1000688e41f6a8fc82aa9ca5401f40c39dc473d1b81b49",
+      "bytes": 341709
+    },
+    {
+      "file": "C:\\Code\\korenetnew\\deliverables\\rmb-fnb-jv\\2026-09-10\\original_annexures\\ACE_B_Fixed_Assets_ORIGINAL.pdf",
+      "title": "26.07.04 Addendum F-A2 version 6, 04 July 2026.pdf",
+      "pages": 7,
+      "sha256": "273047109ea5eef228d1934deaa9dcdb2366ce3d957e00a3a93d1f4f320626a4",
+      "bytes": 286105
+    }
+  ],
+  "outputs": {
+    "RMB_FNB_KORE_EXECUTIVE_PROPOSAL.pdf": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\rmb-fnb-jv\\2026-09-10\\RMB_FNB_KORE_EXECUTIVE_PROPOSAL.pdf",
+      "sha256": "c0787234edbc92afffd71a43cb86d124fbe0f7a41036edcf90f67bd3f88f6545",
+      "bytes": 1186872
+    },
+    "RMB_FNB_PROPOSAL_EDITABLE_SOURCE.md": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\rmb-fnb-jv\\2026-09-10\\RMB_FNB_PROPOSAL_EDITABLE_SOURCE.md",
+      "sha256": "681b89a327483470b7ac9b3b6df1b664355702d0d86a3082b97e958c3ea3e35e",
+      "bytes": 47890
+    },
+    "CORPORATE_NCD_CANDIDATE_INVENTORY.csv": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\rmb-fnb-jv\\2026-09-10\\CORPORATE_NCD_CANDIDATE_INVENTORY.csv",
+      "sha256": "cd49db2e4d34bcb713356814388d2df1c37bbbc174c3a6075c83a9fbf6f6ae37",
+      "bytes": 3592
+    }
+  }
+}

@@ -12,6 +12,35 @@ namespace Common.Fabric.Tests;
 
 public sealed class ZeroTrustAgentApiKeyTests
 {
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("forged", false)]
+    [InlineData("forged", true)]
+    public async Task LickHeadersCannotBypassAuthenticationOrSessionAge(string signature, bool staleSession)
+    {
+        var principal = staleSession
+            ? new ClaimsPrincipal(new ClaimsIdentity(new[]
+            {
+                new Claim("auth_time", DateTimeOffset.UtcNow.AddDays(-1).ToUnixTimeSeconds().ToString()),
+                new Claim("mfa_verified", "true")
+            }, "Bearer"))
+            : new ClaimsPrincipal();
+        var context = CreateContext("Bearer", principal);
+        context.Request.Headers["x-lick-ts"] = "123";
+        context.Request.Headers["x-lick-sig"] = signature;
+        var nextCalled = false;
+        var middleware = CreateMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
+        await middleware.InvokeAsync(context);
+
+        Assert.False(nextCalled);
+        Assert.Contains(context.Response.StatusCode, new[] { StatusCodes.Status401Unauthorized, StatusCodes.Status403Forbidden });
+    }
+
     [Fact]
     public async Task ExactReadOnlyAgentPrincipal_OnOptedInEndpoint_IsAccepted()
     {

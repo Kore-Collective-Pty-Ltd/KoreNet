@@ -1,0 +1,503 @@
+{
+  "properties": {
+    "description": "Lands canonical settlement/payment records into KoreNetLakehouse with row-level lineage. The source store is supplied as a parameter and the pipeline fails closed until a canonical store has actually been chosen (G-P0-009). Deployment is owner-gated; this definition is not deployed.",
+    "concurrency": 1,
+    "annotations": [
+      "korenet",
+      "gap:G-P1-009",
+      "blocked-by:G-P0-009",
+      "lineage:row-level",
+      "capacity:pausable",
+      "not-deployed"
+    ],
+    "parameters": {
+      "canonicalStore": {
+        "type": "string",
+        "defaultValue": "UNRESOLVED_PENDING_G-P0-009"
+      },
+      "allowedCanonicalStores": {
+        "type": "array",
+        "defaultValue": [
+          "public.transactions",
+          "public.settlement_transactions",
+          "ledger_finality.transactions",
+          "payments_sa.transactions",
+          "settlement.payment"
+        ]
+      },
+      "canonicalStoreDecisionRef": {
+        "type": "string",
+        "defaultValue": "G-P0-009"
+      },
+      "sourceSystem": {
+        "type": "string",
+        "defaultValue": "korenet-postgres"
+      },
+      "sourceColumnMap": {
+        "type": "object",
+        "defaultValue": {
+          "payment_id": "id",
+          "uetr": "uetr",
+          "kore_id": "kore_id",
+          "rail": "rail",
+          "amount": "amount",
+          "currency": "currency",
+          "payment_state": "current_state",
+          "created_at_utc": "created_at",
+          "updated_at_utc": "updated_at",
+          "sender_institution": "sender_institution",
+          "receiver_institution": "receiver_institution",
+          "instruction_id": "instruction_id",
+          "end_to_end_id": "end_to_end_id",
+          "correlation_id": "correlation_id"
+        }
+      },
+      "watermarkStartUtc": {
+        "type": "string",
+        "defaultValue": "1970-01-01T00:00:00Z"
+      },
+      "watermarkEndUtc": {
+        "type": "string",
+        "defaultValue": "1970-01-01T00:00:00Z"
+      },
+      "landingTable": {
+        "type": "string",
+        "defaultValue": "settlement_canonical_landing"
+      },
+      "lineageManifestTable": {
+        "type": "string",
+        "defaultValue": "settlement_landing_lineage"
+      },
+      "correlationId": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "causationId": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "definitionVersion": {
+        "type": "string",
+        "defaultValue": "1.0.0"
+      }
+    },
+    "variables": {
+      "resolvedWatermarkStartUtc": {
+        "type": "String"
+      }
+    },
+    "activities": [
+      {
+        "name": "AssertCanonicalStoreResolved",
+        "type": "IfCondition",
+        "dependsOn": [],
+        "typeProperties": {
+          "expression": {
+            "value": "@and(not(equals(pipeline().parameters.canonicalStore, 'UNRESOLVED_PENDING_G-P0-009')), contains(pipeline().parameters.allowedCanonicalStores, pipeline().parameters.canonicalStore))",
+            "type": "Expression"
+          },
+          "ifFalseActivities": [
+            {
+              "name": "FailCanonicalStoreUnresolved",
+              "type": "Fail",
+              "dependsOn": [],
+              "typeProperties": {
+                "message": {
+                  "value": "@concat('Canonical payment store is unresolved or not allow-listed (value=', pipeline().parameters.canonicalStore, '). Selecting the canonical store is an open owner decision tracked as ', pipeline().parameters.canonicalStoreDecisionRef, '. Refusing to land settlement data from an unknown source.')",
+                  "type": "Expression"
+                },
+                "errorCode": "KN-FABRIC-CANONICAL-STORE-UNRESOLVED"
+              }
+            }
+          ],
+          "ifTrueActivities": []
+        }
+      },
+      {
+        "name": "ResolveIncrementalWatermark",
+        "type": "Lookup",
+        "dependsOn": [
+          {
+            "activity": "AssertCanonicalStoreResolved",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.00:20:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 60,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "source": {
+            "type": "LakehouseTableSource"
+          },
+          "datasetSettings": {
+            "type": "LakehouseTable",
+            "typeProperties": {
+              "table": {
+                "value": "@pipeline().parameters.lineageManifestTable",
+                "type": "Expression"
+              }
+            },
+            "linkedService": {
+              "name": "KoreNetLakehouse",
+              "properties": {
+                "type": "Lakehouse",
+                "typeProperties": {
+                  "workspaceId": "${FABRIC_WORKSPACE_ID}",
+                  "artifactId": "${FABRIC_LAKEHOUSE_ID}",
+                  "rootFolder": "Tables"
+                }
+              }
+            }
+          },
+          "firstRowOnly": true
+        }
+      },
+      {
+        "name": "SetResolvedWatermarkStart",
+        "type": "SetVariable",
+        "dependsOn": [
+          {
+            "activity": "ResolveIncrementalWatermark",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "variableName": "resolvedWatermarkStartUtc",
+          "value": {
+            "value": "@if(empty(coalesce(activity('ResolveIncrementalWatermark').output.firstRow, '')), pipeline().parameters.watermarkStartUtc, string(activity('ResolveIncrementalWatermark').output.firstRow._lineage_watermark_end_utc))",
+            "type": "Expression"
+          }
+        }
+      },
+      {
+        "name": "CopyCanonicalSettlementToLakehouse",
+        "type": "Copy",
+        "dependsOn": [
+          {
+            "activity": "SetResolvedWatermarkStart",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 120,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "source": {
+            "type": "PostgreSqlV2Source",
+            "queryTimeout": "0.01:00:00",
+            "query": {
+              "value": "@concat('SELECT ', pipeline().parameters.sourceColumnMap.payment_id, ' AS payment_id, ', pipeline().parameters.sourceColumnMap.uetr, ' AS uetr, ', pipeline().parameters.sourceColumnMap.kore_id, ' AS kore_id, ', pipeline().parameters.sourceColumnMap.rail, ' AS rail, ', pipeline().parameters.sourceColumnMap.amount, ' AS amount, ', pipeline().parameters.sourceColumnMap.currency, ' AS currency, ', pipeline().parameters.sourceColumnMap.payment_state, ' AS payment_state, ', pipeline().parameters.sourceColumnMap.created_at_utc, ' AS created_at_utc, ', pipeline().parameters.sourceColumnMap.updated_at_utc, ' AS updated_at_utc, ', pipeline().parameters.sourceColumnMap.sender_institution, ' AS sender_institution, ', pipeline().parameters.sourceColumnMap.receiver_institution, ' AS receiver_institution, ', pipeline().parameters.sourceColumnMap.instruction_id, ' AS instruction_id, ', pipeline().parameters.sourceColumnMap.end_to_end_id, ' AS end_to_end_id, ', pipeline().parameters.sourceColumnMap.correlation_id, ' AS correlation_id FROM ', pipeline().parameters.canonicalStore, ' WHERE ', pipeline().parameters.sourceColumnMap.updated_at_utc, ' > ''', variables('resolvedWatermarkStartUtc'), ''' AND ', pipeline().parameters.sourceColumnMap.updated_at_utc, ' <= ''', pipeline().parameters.watermarkEndUtc, ''' ORDER BY ', pipeline().parameters.sourceColumnMap.updated_at_utc, ' ASC')",
+              "type": "Expression"
+            },
+            "additionalColumns": [
+              {
+                "name": "_lineage_source_system",
+                "value": {
+                  "value": "@pipeline().parameters.sourceSystem",
+                  "type": "Expression"
+                }
+              },
+              {
+                "name": "_lineage_source_store",
+                "value": {
+                  "value": "@pipeline().parameters.canonicalStore",
+                  "type": "Expression"
+                }
+              },
+              {
+                "name": "_lineage_source_store_decision_ref",
+                "value": {
+                  "value": "@pipeline().parameters.canonicalStoreDecisionRef",
+                  "type": "Expression"
+                }
+              },
+              {
+                "name": "_lineage_ingested_at_utc",
+                "value": {
+                  "value": "@utcnow()",
+                  "type": "Expression"
+                }
+              },
+              {
+                "name": "_lineage_watermark_start_utc",
+                "value": {
+                  "value": "@variables('resolvedWatermarkStartUtc')",
+                  "type": "Expression"
+                }
+              },
+              {
+                "name": "_lineage_watermark_end_utc",
+                "value": {
+                  "value": "@pipeline().parameters.watermarkEndUtc",
+                  "type": "Expression"
+                }
+              },
+              {
+                "name": "_lineage_pipeline_name",
+                "value": {
+                  "value": "@pipeline().Pipeline",
+                  "type": "Expression"
+                }
+              },
+              {
+                "name": "_lineage_pipeline_run_id",
+                "value": {
+                  "value": "@pipeline().RunId",
+                  "type": "Expression"
+                }
+              },
+              {
+                "name": "_lineage_trigger_name",
+                "value": {
+                  "value": "@pipeline().TriggerName",
+                  "type": "Expression"
+                }
+              },
+              {
+                "name": "_lineage_correlation_id",
+                "value": {
+                  "value": "@pipeline().parameters.correlationId",
+                  "type": "Expression"
+                }
+              },
+              {
+                "name": "_lineage_causation_id",
+                "value": {
+                  "value": "@pipeline().parameters.causationId",
+                  "type": "Expression"
+                }
+              },
+              {
+                "name": "_lineage_definition_version",
+                "value": {
+                  "value": "@pipeline().parameters.definitionVersion",
+                  "type": "Expression"
+                }
+              }
+            ],
+            "datasetSettings": {
+              "type": "PostgreSqlV2Table",
+              "typeProperties": {},
+              "externalReferences": {
+                "connection": "${SOURCE_POSTGRES_CONNECTION_ID}"
+              },
+              "annotations": [
+                "credential-source:key-vault-via-fabric-connection",
+                "no-inline-secret"
+              ]
+            }
+          },
+          "sink": {
+            "type": "LakehouseTableSink",
+            "tableActionOption": "Append",
+            "datasetSettings": {
+              "type": "LakehouseTable",
+              "typeProperties": {
+                "table": {
+                  "value": "@pipeline().parameters.landingTable",
+                  "type": "Expression"
+                }
+              },
+              "linkedService": {
+                "name": "KoreNetLakehouse",
+                "properties": {
+                  "type": "Lakehouse",
+                  "typeProperties": {
+                    "workspaceId": "${FABRIC_WORKSPACE_ID}",
+                    "artifactId": "${FABRIC_LAKEHOUSE_ID}",
+                    "rootFolder": "Tables"
+                  }
+                }
+              }
+            }
+          },
+          "enableStaging": false,
+          "translator": {
+            "type": "TabularTranslator",
+            "typeConversion": true,
+            "typeConversionSettings": {
+              "allowDataTruncation": false,
+              "treatBooleanAsNumber": false
+            },
+            "mappings": [
+              { "source": { "name": "payment_id" }, "sink": { "name": "payment_id" } },
+              { "source": { "name": "uetr" }, "sink": { "name": "uetr" } },
+              { "source": { "name": "kore_id" }, "sink": { "name": "kore_id" } },
+              { "source": { "name": "rail" }, "sink": { "name": "rail" } },
+              { "source": { "name": "amount" }, "sink": { "name": "amount", "type": "Decimal" } },
+              { "source": { "name": "currency" }, "sink": { "name": "currency" } },
+              { "source": { "name": "payment_state" }, "sink": { "name": "payment_state" } },
+              { "source": { "name": "created_at_utc" }, "sink": { "name": "created_at_utc" } },
+              { "source": { "name": "updated_at_utc" }, "sink": { "name": "updated_at_utc" } },
+              { "source": { "name": "sender_institution" }, "sink": { "name": "sender_institution" } },
+              { "source": { "name": "receiver_institution" }, "sink": { "name": "receiver_institution" } },
+              { "source": { "name": "instruction_id" }, "sink": { "name": "instruction_id" } },
+              { "source": { "name": "end_to_end_id" }, "sink": { "name": "end_to_end_id" } },
+              { "source": { "name": "correlation_id" }, "sink": { "name": "correlation_id" } },
+              { "source": { "name": "_lineage_source_system" }, "sink": { "name": "_lineage_source_system" } },
+              { "source": { "name": "_lineage_source_store" }, "sink": { "name": "_lineage_source_store" } },
+              { "source": { "name": "_lineage_source_store_decision_ref" }, "sink": { "name": "_lineage_source_store_decision_ref" } },
+              { "source": { "name": "_lineage_ingested_at_utc" }, "sink": { "name": "_lineage_ingested_at_utc" } },
+              { "source": { "name": "_lineage_watermark_start_utc" }, "sink": { "name": "_lineage_watermark_start_utc" } },
+              { "source": { "name": "_lineage_watermark_end_utc" }, "sink": { "name": "_lineage_watermark_end_utc" } },
+              { "source": { "name": "_lineage_pipeline_name" }, "sink": { "name": "_lineage_pipeline_name" } },
+              { "source": { "name": "_lineage_pipeline_run_id" }, "sink": { "name": "_lineage_pipeline_run_id" } },
+              { "source": { "name": "_lineage_trigger_name" }, "sink": { "name": "_lineage_trigger_name" } },
+              { "source": { "name": "_lineage_correlation_id" }, "sink": { "name": "_lineage_correlation_id" } },
+              { "source": { "name": "_lineage_causation_id" }, "sink": { "name": "_lineage_causation_id" } },
+              { "source": { "name": "_lineage_definition_version" }, "sink": { "name": "_lineage_definition_version" } }
+            ]
+          }
+        }
+      },
+      {
+        "name": "WriteLineageManifest",
+        "type": "Copy",
+        "dependsOn": [
+          {
+            "activity": "CopyCanonicalSettlementToLakehouse",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.00:20:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 60,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "source": {
+            "type": "PostgreSqlV2Source",
+            "query": {
+              "value": "@concat('SELECT ''', pipeline().RunId, ''' AS _lineage_pipeline_run_id, ''', pipeline().Pipeline, ''' AS _lineage_pipeline_name, ''', pipeline().parameters.sourceSystem, ''' AS _lineage_source_system, ''', pipeline().parameters.canonicalStore, ''' AS _lineage_source_store, ''', pipeline().parameters.canonicalStoreDecisionRef, ''' AS _lineage_source_store_decision_ref, ''', variables('resolvedWatermarkStartUtc'), ''' AS _lineage_watermark_start_utc, ''', pipeline().parameters.watermarkEndUtc, ''' AS _lineage_watermark_end_utc, ''', utcnow(), ''' AS _lineage_ingested_at_utc, ''', pipeline().parameters.correlationId, ''' AS _lineage_correlation_id, ''', pipeline().parameters.causationId, ''' AS _lineage_causation_id, ''', pipeline().parameters.definitionVersion, ''' AS _lineage_definition_version, ', string(activity('CopyCanonicalSettlementToLakehouse').output.rowsCopied), ' AS rows_landed, ''', pipeline().parameters.landingTable, ''' AS landing_table')",
+              "type": "Expression"
+            },
+            "datasetSettings": {
+              "type": "PostgreSqlV2Table",
+              "typeProperties": {},
+              "externalReferences": {
+                "connection": "${SOURCE_POSTGRES_CONNECTION_ID}"
+              }
+            }
+          },
+          "sink": {
+            "type": "LakehouseTableSink",
+            "tableActionOption": "Append",
+            "datasetSettings": {
+              "type": "LakehouseTable",
+              "typeProperties": {
+                "table": {
+                  "value": "@pipeline().parameters.lineageManifestTable",
+                  "type": "Expression"
+                }
+              },
+              "linkedService": {
+                "name": "KoreNetLakehouse",
+                "properties": {
+                  "type": "Lakehouse",
+                  "typeProperties": {
+                    "workspaceId": "${FABRIC_WORKSPACE_ID}",
+                    "artifactId": "${FABRIC_LAKEHOUSE_ID}",
+                    "rootFolder": "Tables"
+                  }
+                }
+              }
+            }
+          },
+          "enableStaging": false
+        }
+      },
+      {
+        "name": "EmitIngestionSucceeded",
+        "type": "WebActivity",
+        "dependsOn": [
+          {
+            "activity": "WriteLineageManifest",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.00:10:00",
+          "retry": 3,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "method": "POST",
+          "url": "${EVENTBUS_INGEST_EVENT_URL}",
+          "authentication": {
+            "type": "MSI",
+            "resource": "${EVENTBUS_MSI_RESOURCE}"
+          },
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "value": "@json(concat('{\"eventType\":\"fabric.settlement.landing.succeeded\",\"topic\":\"settlement-events\",\"severity\":\"LOW\",\"source\":\"fabric/settlement-canonical-landing\",\"timestampUtc\":\"', utcnow(), '\",\"correlationId\":\"', pipeline().parameters.correlationId, '\",\"causationId\":\"', pipeline().parameters.causationId, '\",\"pipelineRunId\":\"', pipeline().RunId, '\",\"sourceStore\":\"', pipeline().parameters.canonicalStore, '\",\"rowsLanded\":', string(activity('CopyCanonicalSettlementToLakehouse').output.rowsCopied), ',\"landingTable\":\"', pipeline().parameters.landingTable, '\"}'))",
+            "type": "Expression"
+          }
+        }
+      },
+      {
+        "name": "EmitIngestionFailure",
+        "type": "WebActivity",
+        "dependsOn": [
+          {
+            "activity": "CopyCanonicalSettlementToLakehouse",
+            "dependencyConditions": [
+              "Failed"
+            ]
+          },
+          {
+            "activity": "WriteLineageManifest",
+            "dependencyConditions": [
+              "Failed"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.00:10:00",
+          "retry": 3,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "method": "POST",
+          "url": "${EVENTBUS_ERROR_EVENT_URL}",
+          "authentication": {
+            "type": "MSI",
+            "resource": "${EVENTBUS_MSI_RESOURCE}"
+          },
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "value": "@json(concat('{\"eventType\":\"fabric.settlement.landing.failed\",\"topic\":\"korenet-settlement-errors\",\"severity\":\"HIGH\",\"source\":\"fabric/settlement-canonical-landing\",\"timestampUtc\":\"', utcnow(), '\",\"correlationId\":\"', pipeline().parameters.correlationId, '\",\"causationId\":\"', pipeline().parameters.causationId, '\",\"pipelineRunId\":\"', pipeline().RunId, '\",\"sourceStore\":\"', pipeline().parameters.canonicalStore, '\",\"error\":{\"code\":\"KN-FABRIC-LANDING-FAILED\",\"message\":\"Canonical settlement landing did not complete; the landing table and the lineage manifest may disagree for this run id.\"}}'))",
+            "type": "Expression"
+          }
+        }
+      }
+    ]
+  }
+}

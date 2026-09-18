@@ -300,25 +300,17 @@ async function main() {
 }
 
 /**
- * Simulate historical transaction discovery for each bank
+ * Load historical transactions for a bank from the settlement ledger.
+ *
+ * Fails closed: the previous body emitted randomly generated ids, amounts,
+ * dates and rail types tagged `status: "HISTORICAL_RECORD"`, which were then
+ * totalled into the regional and master PDF reports.
  */
 async function simulateBankTransactions(bankName, currency) {
-    const baseTransactionCount = Math.floor(Math.random() * 50000) + 10000; // 10K to 60K transactions
-    const transactions = [];
-    
-    for (let i = 0; i < Math.min(baseTransactionCount, 1000); i++) { // Limit to 1000 for demo
-        transactions.push({
-            id: `${bankName}-${Date.now()}-${i}`,
-            bank: bankName,
-            amount: (Math.floor(Math.random() * 10000000) + 1000).toString(), // Random amount
-            currency: currency,
-            date: new Date(Date.now() - Math.random() * 365 * 24 * 60 * 60 * 1000).toISOString(), // Random date in last year
-            type: ["WIRE_TRANSFER", "ACH", "RTGS", "SWIFT", "LOCAL_PAYMENT"][Math.floor(Math.random() * 5)],
-            status: "HISTORICAL_RECORD"
-        });
-    }
-    
-    return transactions;
+    throw new Error(
+        `Refusing to resync ${bankName} (${currency}): no historical transaction ` +
+        `source is wired. Records must be read from the settlement ledger, not generated.`
+    );
 }
 
 /**

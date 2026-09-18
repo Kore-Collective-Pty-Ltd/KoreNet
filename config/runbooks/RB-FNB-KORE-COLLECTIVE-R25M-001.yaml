@@ -1,7 +1,7 @@
 runbookId: RB-FNB-KORE-COLLECTIVE-R25M-001
 version: "1.0.0"
 status: ACTIVE
-title: FNB Treasury to Kore Collective ZAR 25 Million Internal Transfer
+title: Standard Bank Treasury to Kore Collective ZAR 25 Million Internal Transfer
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-KORE-COLLECTIVE-R25M-001"
 contract:
@@ -14,8 +14,8 @@ contract:
   confirmationPhraseRequired: true
   failClosed: true
 scope:
-  sourceVaultId: FNB-ZAR-VAULT-TREASURY-627921
-  treasuryAccountId: "62792142095"
+  sourceVaultId: STANDBANK_ZAR_CORRIDOR
+  treasuryAccountId: "421058796"
   corporateAccountId: "63193789155"
   amount: "25000000.00"
   currency: ZAR

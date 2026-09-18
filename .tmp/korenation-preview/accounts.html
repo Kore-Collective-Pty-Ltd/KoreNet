@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreBank - Accounts</title><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Aptos","Segoe UI",sans-serif;background:#f3f5f0;color:#17332a;min-height:100vh;background-image:repeating-linear-gradient(90deg,transparent 0 79px,rgba(18,55,42,.025) 80px)}
+.topbar{background:#12372a;color:#fff;padding:16px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.topbar .brand{display:flex;align-items:center;gap:12px}
+.topbar .brand-mark{width:48px;height:54px;object-fit:contain;background:#fff;flex-shrink:0}
+.topbar .brand-seal{width:40px;height:46px;object-fit:contain;background:#fff;flex-shrink:0}
+.topbar .brand-copy{display:flex;flex-direction:column;gap:1px;min-width:0;overflow-wrap:anywhere}
+.topbar .brand h1{font:700 20px Georgia,serif;color:#fff;letter-spacing:0}
+.topbar .brand small{font-size:10px;color:#a9c0b3;text-transform:uppercase;letter-spacing:1.4px}
+.topbar .user-area{display:flex;align-items:center;gap:16px;font-size:13px}
+.topbar .user-area .auth-tag{font-size:10px;padding:4px 8px;background:#224b3c;color:#dbe8df;text-transform:uppercase;letter-spacing:1px}
+.topbar .user-area .auth-tag.mtls{background:#1b3a20;color:#26734f}
+.topbar .user-area a{color:#dbe8df;text-decoration:none;font-size:12px}
+.topbar .user-area a:hover{color:#e8c170}
+.primary-nav{display:flex;flex-wrap:wrap;gap:4px;padding:8px 28px;background:#fff;border-bottom:1px solid #dce4dc}
+.primary-nav a,.sidebar a{display:block;padding:12px;color:#28463b;text-decoration:none;font-size:13px;overflow-wrap:anywhere}
+.primary-nav a[aria-current],.sidebar a[aria-current]{background:#edf3ee;box-shadow:inset 0 -3px #d4563c;font-weight:700}
+.primary-nav a:focus-visible,.sidebar a:focus-visible,.module-menu summary:focus-visible{outline:2px solid #276678;outline-offset:2px}
+.module-menu{float:left;width:208px;padding:24px 16px;min-height:calc(100vh - 140px)}
+.module-menu summary{padding:12px;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+.sidebar{display:grid;gap:4px}
+.main{width:calc(100% - 208px);max-width:1280px;margin:0 0 0 208px;padding:38px 32px 60px;min-height:calc(100vh - 110px);min-width:0}
+.topbar .user-area span{overflow-wrap:anywhere;min-width:0}
+.page-title{font:500 34px Georgia,serif;color:#17332a;margin-bottom:5px}
+.page-subtitle{font-size:13px;color:#6d7c74;margin-bottom:24px}
+.card{background:#ffffff;border:1px solid #dce4dc;border-radius:6px;padding:22px;margin-bottom:20px;box-shadow:0 8px 24px rgba(18,55,42,.045)}
+.card-title{font-size:14px;font-weight:700;color:#17332a;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.card-title .badge{font-size:10px;padding:3px 8px;border-radius:12px;font-weight:600}
+.badge-green{background:#1b3a20;color:#26734f}
+.badge-gold{background:#3a2d0a;color:#c59638}
+.badge-blue{background:#0d2244;color:#276678}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:#ffffff;border:1px solid #dce4dc;border-radius:6px;padding:22px;border-top:3px solid #e8c170}
+.stat-card .num{font-size:28px;font-weight:700;margin-bottom:6px;overflow-wrap:anywhere}
+.stat-card{min-width:0;overflow-wrap:anywhere}
+.stat-card .lbl{font-size:11px;color:#6d7c74;text-transform:uppercase;letter-spacing:1px}
+.stat-card .sub{font-size:11px;color:#6d7c74;margin-top:4px}
+.col2{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:20px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:9px 12px;font-size:11px;color:#6d7c74;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #dce4dc}
+td{padding:10px 12px;font-size:13px;border-bottom:1px solid #edf1ed}
+tr:last-child td{border-bottom:none}
+.badge-status{display:inline-block;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:600}
+.s-settled,.s-active,.s-completed{background:#1b3a20;color:#26734f}
+.s-pending{background:#2d2d0a;color:#e3b341}
+.s-processing{background:#0d1f3c;color:#276678}
+.s-failed,.s-rejected{background:#3a1212;color:#f85149}
+.btn{padding:9px 16px;border:none;border-radius:4px;font-size:13px;cursor:pointer;font-weight:700;transition:opacity .2s;text-decoration:none;display:inline-block}
+.btn:hover{opacity:.85}
+.btn-gold{background:linear-gradient(135deg,#c59638,#a07840);color:#0d1117;font-weight:600}
+.btn-blue{background:#276678;color:#0d1117;font-weight:600}
+.btn-outline{background:#fff;border:1px solid #b8c7bd;color:#28463b}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:12px;color:#6d7c74;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;background:#fff;border:1px solid #bdcbc2;border-radius:4px;color:#17332a;font-size:14px;outline:none;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus{border-color:#c59638}
+.form-group select option{background:#ffffff}
+.empty-state{text-align:center;padding:40px;color:#6d7c74}
+.row-key{color:#6d7c74;font-size:13px}
+.row-val{color:#e6edf3;font-weight:500;font-size:13px}
+.divider{border:none;border-top:1px solid #dce4dc;margin:16px 0}
+.fx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.fx-card{background:#f7f9f6;border:1px solid #dce4dc;border-radius:4px;padding:16px;text-align:center}
+.fx-card .pair{font-size:12px;color:#6d7c74;margin-bottom:6px;letter-spacing:1px}
+.fx-card .rate{font-size:20px;font-weight:700;color:#c59638}
+.fx-card .ts{font-size:10px;color:#6d7c74;margin-top:4px}
+.alert{padding:12px 16px;border-radius:6px;margin-bottom:16px;font-size:13px}
+.alert-error{background:#3a1212;border:1px solid #f85149;color:#f85149}
+.alert-ok{background:#1b3a20;border:1px solid #26734f;color:#26734f}
+@media (max-width:720px){
+  .topbar{padding:12px 16px;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .topbar .user-area{width:100%;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .primary-nav{padding:8px 12px;gap:2px}
+  .primary-nav a{padding:10px;font-size:12px}
+  .module-menu{float:none;width:100%;min-height:0;padding:8px 16px;border-bottom:1px solid #dce4dc}
+  .sidebar{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  .main{width:100%;margin:0;padding:24px 16px;min-width:0}
+  .col2{grid-template-columns:minmax(0,1fr)}
+  .stat-grid{grid-template-columns:minmax(0,1fr)}
+  .card{padding:16px;overflow:auto}
+  pre{max-width:100%;overflow:auto}
+}
+</style></head><body>
+<div class="topbar">
+  <div class="brand" aria-label="KoreNation Sovereign - KoreBank"><img class="brand-mark" src="/static/branding/korenation_crest.png" alt="KoreNation crest" width="48" height="54"><span class="brand-copy"><h1>KoreNation</h1><small>Sovereign · KoreBank</small></span><img class="brand-seal" src="/static/branding/korenation_seal.png" alt="KoreNation seal" width="40" height="46"></div>
+  <div class="user-area">
+    <span style="color:#8b949e">bryan@korenet.cloud</span>
+    <span class="auth-tag korenet_jwt">KORENET_JWT</span>
+    <a href="/logout">Sign out</a>
+  </div>
+</div><nav class="primary-nav" aria-label="Primary navigation">
+  
+  <a href="/dashboard" >Dashboard</a>
+  
+  <a href="/accounts" aria-current="true">Accounts</a>
+  
+  <a href="/payments" >Payments</a>
+  
+  <a href="/cards" >Cards</a>
+  
+  <a href="/payroll" >Payroll</a>
+  
+  <a href="/vault" >Vault</a>
+  
+  <a href="/profile" >Profile</a>
+  
+</nav>
+<details class="module-menu" open>
+  <summary>Accounts</summary>
+  <nav class="sidebar" aria-label="Accounts navigation">
+    
+    <a href="/accounts" aria-current="page">Accounts</a>
+    
+    <a href="/transactions" >Transactions</a>
+    
+    <a href="/wallets" >Linked wallets</a>
+    
+  </nav>
+</details>
+<main class="main">
+  <h2 class="page-title">Accounts</h2>
+  <div class="stat-grid">
+  
+    <article class="stat-card">
+      <h3 class="card-title">Everyday account</h3>
+      <div class="num">1250.00</div>
+      <div class="lbl">ZAR</div>
+    </article>
+  
+  </div>
+</main></body></html>
