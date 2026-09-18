@@ -199,12 +199,21 @@ class SequenceTracker:
 
     Streams without a sequenceNumber are unordered by construction and are always
     admitted — sequencing is opt-in so events predating it stay processable.
+
+    The watermark is DERIVED from the append-only shadow ledger rather than held
+    only in memory: a restarted pod that began from zero would treat the next
+    event as a first sighting and wave through every gap before it.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, resolver: Optional[Any] = None) -> None:
         self._highest: Dict[str, int] = {}
+        self._resolver = resolver
 
     def highest(self, stream_id: str) -> Optional[int]:
+        if stream_id not in self._highest and self._resolver is not None:
+            recorded = self._resolver(stream_id)
+            if recorded is not None:
+                self._highest[stream_id] = recorded
         return self._highest.get(stream_id)
 
     def inspect(self, event: Mapping[str, Any]) -> Dict[str, Any]:
@@ -214,7 +223,7 @@ class SequenceTracker:
         if sequence is None or not stream_id:
             return {"verdict": "unsequenced"}
 
-        seen = self._highest.get(stream_id)
+        seen = self.highest(stream_id)
         if seen is None:
             return {"verdict": "ok", "expected": sequence, "received": sequence}
         expected = seen + 1
@@ -237,6 +246,21 @@ class SequenceTracker:
             return
         if sequence > self._highest.get(stream_id, 0):
             self._highest[stream_id] = sequence
+
+
+def shadow_ledger_watermark(store: Any) -> Any:
+    """Resolver reading the highest recorded position per stream.
+
+    Returns None for an unknown stream so a first sighting stays a first sighting.
+    A lookup failure is allowed to raise: process() already treats an unavailable
+    store as transient and abandons, which is safer than silently restarting the
+    watermark at zero and admitting every gap.
+    """
+
+    def resolve(stream_id: str) -> Optional[int]:
+        return store.highest_sequence(stream_id)
+
+    return resolve
 
 
 class LedgerSyncWorker:
@@ -552,7 +576,13 @@ def run(config: Optional[FnbNodeConfig] = None) -> int:  # pragma: no cover - li
     publisher = EventPublisher(config.service_bus_namespace, source=SERVICE)
     store = shadow_ledger.LedgerStore()
     primary = PrimaryLedgerReader(reference=config.ledger_reference)
-    worker = LedgerSyncWorker(config, publisher=publisher, store=store, primary=primary)
+    worker = LedgerSyncWorker(
+        config,
+        publisher=publisher,
+        store=store,
+        primary=primary,
+        sequences=SequenceTracker(resolver=shadow_ledger_watermark(store)),
+    )
 
     startup = str(uuid.uuid4())
 
