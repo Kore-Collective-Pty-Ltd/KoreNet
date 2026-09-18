@@ -39,6 +39,7 @@ import {
 import { dispatchTeamsR1ReviewRelease, TEAMS_R1_REVIEW_RELEASE_RUNBOOK_ID } from './teamsR1ReviewReleaseRunbook';
 import { loadApprovalNonceStoreFromEnv } from './approvalNonceStore';
 import { loadApprovalReceiptSignerFromEnv } from './approvalAcceptanceReceipt';
+import { dispatchFabricDbOrchestrationRunbook, FABRIC_DB_ORCHESTRATION_ID } from './fabricDbOrchestrationRunbook';
 import { executeLedgerFreezeMigrationRunbook, ledgerFreezeOuterApprovalOptions,
   recoverLedgerFreezeMigration, ledgerFreezeRecoverySchema, LEDGER_FREEZE_MIGRATION_ID } from './ledgerFreezeMigrationRunbook';
 import {
@@ -2325,6 +2326,29 @@ function isFnbKoreCollectiveR25mResult(
 }
 
 const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
+  {
+    runbookId: FABRIC_DB_ORCHESTRATION_ID,
+    title: 'FabricDb Migration Plan and History Verification',
+    registered: true,
+    disabledForExecution: false,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: true,
+    executionPath: 'in-process-fabricdb-verification',
+    requiredParams: ['tenantId', 'requiredMigrationIds', 'executionIntentObject'],
+    optionalParams: ['mode'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-FABRICDB-ORCHESTRATION-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Plan by default; verify reads signed migration-ID history on the fixed Azure FabricDb target in a read-only snapshot. No SQL apply, financial probes or automatic ledger-freeze execution. History presence is not schema validation or migration readiness. Shared confirmation, RS256, PNR, kill-switch and audit gates apply.',
+  },
   {
     runbookId: 'RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001',
     title: 'Scoped Azure PostgreSQL Ledger Freeze Schema Migration',
@@ -9948,6 +9972,26 @@ function createMcpServer(): McpServer {
           + gateSummary
         );
       }
+    } else if (runbookId === FABRIC_DB_ORCHESTRATION_ID) {
+      const dispatched = await dispatchFabricDbOrchestrationRunbook(parameters, corrId, {
+        env: process.env,
+        reportFailure: async event => {
+          log(corrId, 'HIGH', 'FabricDb migration verification failed', event);
+          await Promise.all([
+            publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', event),
+            postTeamsAlert(TEAMS_WEBHOOK_URL, { correlationId: corrId, severity: 'HIGH',
+              topic: 'korenet-infrastructure-errors', event: event.eventType,
+              runbookId, status: 'FAILED' }),
+          ]);
+        },
+      });
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED')
+        throw new Error(`[RUNBOOK] ${runbookId}: ${dispatched.stderrTail}`);
     } else if (runbookId === GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID) {
       const dispatched = await dispatchGenesisFinalizationExecuteRunbook(
         corrId,
