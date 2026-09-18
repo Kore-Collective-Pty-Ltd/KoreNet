@@ -960,3 +960,32 @@ def test_health_service_name_satisfies_ncd_rollout_verifier(monkeypatch):
 
     with open(os.path.join(NCD_PORTAL_DIR, "app.py"), encoding="utf-8") as handle:
         assert 'observability_service="ncd-portal"' in handle.read()
+
+
+@pytest.mark.parametrize("filename", ["app.py", "_portal_runtime.js"])
+def test_row_action_handler_survives_an_apostrophe_in_the_ncd_id(filename):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node binary unavailable")
+    with open(os.path.join(NCD_PORTAL_DIR, filename), encoding="utf-8-sig") as handle:
+        source = handle.read()
+    match = re.search(r"function _regOnclick\([^\n]*\) \{.*?\n\}", source, re.S)
+    assert match, f"_regOnclick not found in {filename}"
+    helper = match.group()
+    if filename.endswith(".py"):
+        helper = helper.replace('\\\\"', '\\"')
+    scenario = """
+const assert = require('node:assert/strict');
+const raw = "NCD-O'BRIEN-001";
+const attr = _regOnclick('archiveInstrument', encodeURIComponent(raw));
+// Only the two delimiters may remain, or the id escapes the handler.
+assert.equal((attr.match(/'/g) || []).length, 2, attr);
+assert.ok(!attr.includes("O'BRIEN"), attr);
+// The row must still resolve to the original instrument.
+assert.equal(decodeURIComponent(attr.match(/\\('([^']*)'\\)/)[1]), raw);
+"""
+    result = subprocess.run(
+        [node, "-e", helper + "\n" + scenario], capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr
+
