@@ -488,15 +488,21 @@ def validate_single_instrument_transition(
         target_before.get(field) != target_after.get(field)
         for field in _EUROCLEAR_FIELDS
     )
-    confirmation = (
-        _confirmation(euroclear_verifier, "EUROCLEAR", _clean(target_after.get("isin")))
-        if euroclear_changed and euroclear_requested
-        else None
-    )
     # Evidence is owed when the post-state asserts Euroclear, not when an
     # unevidenced claim is withdrawn; euroclearStateConsistent still blocks
-    # withdrawing a claim that carries a real Euroclear reference.
-    euroclear_asserted = euroclear_changed and euroclear_requested
+    # withdrawing a claim that carries a real Euroclear reference. As on the
+    # registration path, there is nothing to reconcile against until a
+    # confirmation source is wired up, so this arms itself once one exists.
+    euroclear_asserted = (
+        euroclear_changed
+        and euroclear_requested
+        and custody_confirmations_configured()
+    )
+    confirmation = (
+        _confirmation(euroclear_verifier, "EUROCLEAR", _clean(target_after.get("isin")))
+        if euroclear_asserted
+        else None
+    )
     euroclear_verified = not euroclear_asserted or confirmation is not None
     euroclear_reference_matches = not euroclear_asserted or (
         confirmation is not None
