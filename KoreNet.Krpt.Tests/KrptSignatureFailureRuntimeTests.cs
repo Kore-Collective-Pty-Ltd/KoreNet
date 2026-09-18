@@ -273,7 +273,7 @@ public sealed class KrptSignatureFailureRuntimeTests
             await bothStarted.Task.WaitAsync(ct);
         };
         var secondEvidence = Evidence() with { OrganizationId = "tenant-b", EntityId = "entity-b", EvidenceReference = "evidence-b" };
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        using var deadline = new CancellationTokenSource(KrptTestTimeouts.HarnessGuard);
         await Task.WhenAll(first.Controller.RsaSignature(Evidence(), deadline.Token),
             second.Controller.RsaSignature(secondEvidence, deadline.Token));
         var classifications = first.Publisher.Events.Where(entry => IsClassification(entry.Payload)).ToArray();
