@@ -105,7 +105,26 @@ def test_provider_computes_a_real_sha256_over_the_chain() -> None:
     assert "return null;" in source
 
 
+def test_empty_or_malformed_observation_cannot_establish_integrity() -> None:
+    source = _read(CORE / "Interfaces" / "IGenesisLedgerEvidence.cs")
+    assert "EntryCount > 0" in source
+    assert "Checksum is { Length: 64 }" in source
+    assert "Checksum.All(Uri.IsHexDigit)" in source
+    assert "ObservedAtUtc.Kind == DateTimeKind.Utc" in source
+
+
 def test_provider_is_registered() -> None:
     source = _read(INFRA / "DependencyInjection.cs")
     assert "IGenesisLedgerEvidence" in source
     assert "ShadowLedgerEvidenceProvider" in source
+
+
+def test_provider_uses_one_read_only_snapshot_and_async_cancellation() -> None:
+    source = _read(INFRA / "Evidence" / "ShadowLedgerEvidenceProvider.cs")
+    assert "IsolationLevel.RepeatableRead" in source
+    assert "SET TRANSACTION READ ONLY" in source
+    assert "command.Transaction = snapshot" in source
+    assert "ExecuteScalarAsync(ct)" in source
+    assert "ReadAsync(ct)" in source
+    assert "Task.Run" not in source
+    assert "catch (OperationCanceledException) when (ct.IsCancellationRequested)" in source

@@ -39,7 +39,8 @@ import {
 import { dispatchTeamsR1ReviewRelease, TEAMS_R1_REVIEW_RELEASE_RUNBOOK_ID } from './teamsR1ReviewReleaseRunbook';
 import { loadApprovalNonceStoreFromEnv } from './approvalNonceStore';
 import { loadApprovalReceiptSignerFromEnv } from './approvalAcceptanceReceipt';
-import { executeLedgerFreezeMigrationRunbook, ledgerFreezeOuterApprovalOptions } from './ledgerFreezeMigrationRunbook';
+import { executeLedgerFreezeMigrationRunbook, ledgerFreezeOuterApprovalOptions,
+  recoverLedgerFreezeMigration, ledgerFreezeRecoverySchema, LEDGER_FREEZE_MIGRATION_ID } from './ledgerFreezeMigrationRunbook';
 import {
   createCascadeCompletionReceipt,
   hashRunbookExecutionResult,
@@ -7921,6 +7922,63 @@ function createMcpServer(): McpServer {
    }
   }
 );
+
+  const registerLedgerRecovery = mcpServer.tool.bind(mcpServer) as unknown as (
+    name: string, description: string, schema: Record<string, z.ZodTypeAny>,
+    annotations: { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean },
+    handler: (input: { recovery: z.infer<typeof ledgerFreezeRecoverySchema>; approvalEnvelope: ApprovalEnvelope }) => Promise<unknown>,
+  ) => unknown;
+  registerLedgerRecovery(
+    'runbooks_recoverLedgerFreezeMigration',
+    'Reconcile one tenant-scoped migration receipt; optionally retry its audit delivery only. Requires a fresh RS256 recovery authorization. Never executes migration DDL.',
+    { recovery: ledgerFreezeRecoverySchema, approvalEnvelope: runbookExecuteInputSchema.approvalEnvelope },
+    { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    async ({ recovery, approvalEnvelope }) => {
+      const correlationId = recovery.correlationId;
+      try {
+        const result = await recoverLedgerFreezeMigration(recovery, approvalEnvelope, {
+          env: process.env, nonceStore: getApprovalNonceStore(), receiptSigner: getApprovalReceiptSigner(),
+          loadCurrentAuthorities: async () => loadTrustedAuthoritiesFromEnv(),
+          reportFailure: async event => {
+            log(correlationId, 'CRITICAL', 'Ledger migration recovery failed', event);
+            await publishAuditEvent(correlationId, 'CRITICAL', 'korenet-infrastructure-errors', event);
+          },
+          onPoolError: () => {
+            log(correlationId, 'CRITICAL', 'Ledger migration recovery pool failed');
+            void publishAuditEvent(correlationId, 'CRITICAL', 'korenet-infrastructure-errors', {
+              event: 'LEDGER_FREEZE_RECOVERY_POOL_FAILED', retryAllowed: false,
+            }).catch(() => log(correlationId, 'CRITICAL', 'Recovery pool failure audit unavailable'));
+          },
+          deliverAudit: async (destination, event) => {
+            if (destination === 'TEAMS') {
+              await postTeamsAlert(TEAMS_WEBHOOK_URL, { correlationId: event.correlationId, severity: 'HIGH',
+                topic: 'korenet-infrastructure-events', event: `${event.eventType}:${event.eventId}`,
+                runbookId: LEDGER_FREEZE_MIGRATION_ID, status: 'COMMITTED_VISIBLE' });
+              return;
+            }
+            const sender = sbClient.createSender('korenet-infrastructure-events');
+            try {
+              await sender.sendMessages({ messageId: event.eventId, correlationId: event.correlationId,
+                contentType: 'application/json', body: { ...event, severity: 'HIGH', source: 'ledger-freeze-outbox' } });
+            } finally { await sender.close(); }
+          },
+        });
+        await publishAuditEvent(correlationId, 'HIGH', 'korenet-infrastructure-events', {
+          event: 'LEDGER_FREEZE_RECOVERY_OBSERVED', tenantId: recovery.tenantId,
+          migrationCorrelationId: recovery.request.correlationId, status: result.status, auditRetried: result.auditRetried,
+        });
+        return { content: [{ type: 'text', text: JSON.stringify(result) }] };
+      } catch {
+        log(correlationId, 'CRITICAL', 'Ledger recovery unavailable; no execution retry allowed');
+        await publishAuditEvent(correlationId, 'CRITICAL', 'korenet-infrastructure-errors', {
+          event: 'LEDGER_FREEZE_RECOVERY_FAILED', status: 'UNKNOWN', retryAllowed: false,
+        }).catch(() => log(correlationId, 'CRITICAL', 'Ledger recovery failure audit unavailable'));
+        return { isError: true, content: [{ type: 'text', text: JSON.stringify({
+          status: 'UNKNOWN', correlationId, retryAllowed: false,
+        }) }] };
+      }
+    },
+  );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(

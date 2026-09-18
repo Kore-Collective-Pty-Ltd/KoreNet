@@ -32,7 +32,8 @@ function setup(execute = false) {
   const release = jest.fn();
   const connect = jest.fn().mockResolvedValue({ query, release });
   const dependencies: MigrationDependencies = {
-    tenantId: '08b57d65-dd75-4482-876b-0fd35cf51cba', authorities: [],
+    tenantId: '08b57d65-dd75-4482-876b-0fd35cf51cba',
+    loadCurrentAuthorities: jest.fn().mockResolvedValue([{ authorityId: 'test-only', enabled: true }]),
     nonceStore: { consume: jest.fn(), query: jest.fn(), assertReady: jest.fn() },
     receiptSigner: { keyId: 'test-only', signPayload: jest.fn() },
     preflight: { pnrPreflightUrl: 'https://test.invalid' },
@@ -68,12 +69,12 @@ describe('migration dependency validation', () => {
     expect(verifyApprovalEnvelope).not.toHaveBeenCalled();
   });
 
-  test.each(['authorities', 'preflight', 'keyId', 'dependencies'])(
+  test.each(['loadCurrentAuthorities', 'preflight', 'keyId', 'dependencies'])(
     'rejects incomplete %s without connecting or signing', field => {
       const context = setup();
       const dependencies = { ...context.dependencies, receiptSigner: { ...context.dependencies.receiptSigner } };
       if (field === 'keyId') dependencies.receiptSigner.keyId = '   ';
-      if (field === 'authorities') Object.assign(dependencies, { authorities: undefined });
+      if (field === 'loadCurrentAuthorities') Object.assign(dependencies, { loadCurrentAuthorities: undefined });
       if (field === 'preflight') Object.assign(dependencies, { preflight: undefined });
       expect(() => new LedgerFreezeSchemaMigration({ connect: context.connect } as unknown as Pool,
         (field === 'dependencies' ? undefined : dependencies) as unknown as MigrationDependencies)).toThrow();
@@ -238,6 +239,29 @@ describe('read-only migration reconciliation', () => {
 });
 
 describe('migration orchestrator with database/evidence/approval doubles', () => {
+  test.each(['revoked', 'duplicate', 'unavailable', 'malformed'])(
+    'reloads execution authority after locks and rejects %s before nonce or DDL', async failure => {
+      const context = setup(true);
+      const implementation = context.query.getMockImplementation()!;
+      context.query.mockImplementation(async (sql, values) => {
+        if (sql.startsWith('LOCK TABLE')) {
+          const loader = jest.mocked(context.dependencies.loadCurrentAuthorities);
+          if (failure === 'unavailable') loader.mockRejectedValue(new Error('Registry unavailable'));
+          else loader.mockResolvedValue((failure === 'revoked' ? [{ authorityId: 'test-only', enabled: false }]
+            : failure === 'duplicate' ? [{ authorityId: 'test-only', enabled: true }, { authorityId: 'test-only', enabled: true }]
+              : null) as never);
+        }
+        return implementation(sql, values);
+      });
+      await expect(context.adapter.run(context.request, context.approval)).rejects.toThrow('ROLLED_BACK; approval=NOT_ACCEPTED');
+      expect(context.dependencies.loadCurrentAuthorities).toHaveBeenCalledTimes(1);
+      const lockIndex = context.query.mock.calls.findIndex(([sql]) => sql.startsWith('LOCK TABLE'));
+      expect(context.query.mock.invocationCallOrder[lockIndex]).toBeLessThan(
+        jest.mocked(context.dependencies.loadCurrentAuthorities).mock.invocationCallOrder[0]!);
+      expect(verifyApprovalEnvelope).not.toHaveBeenCalled();
+      expect(context.query.mock.calls.some(([sql]) => /^(CREATE|INSERT|COMMIT)/.test(sql))).toBe(false);
+    });
+
   test('dry-run is read-only and never consumes approval or issues DDL', async () => {
     const context = setup();
     await expect(context.adapter.run(context.request)).resolves.toMatchObject({ status: 'VERIFIED_FOR_REVIEW', applied: false });
