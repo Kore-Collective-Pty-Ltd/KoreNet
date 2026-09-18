@@ -156,12 +156,16 @@ def test_creation_generator_accepts_validated_whole_year_terms(term):
     assert namespace["period_years"] == 5
 
 
-def test_creation_pack_policy_requires_external_euroclear_evidence():
+def test_creation_pack_policy_requires_external_euroclear_evidence(monkeypatch):
     sys.path.insert(0, str(PORTAL_DIR))
     from ncd_update_guard import (
         ProtectedAssetBoundaryViolation,
         validate_instrument_registration,
     )
+
+    # Euroclear checks arm only against a confirmation source.
+    monkeypatch.setenv("KORE_CUSTODY_CONFIRMATIONS", "{}")
+    monkeypatch.delenv("KORE_CUSTODY_CONFIRMATIONS_FILE", raising=False)
 
     tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
     policy = next(
@@ -177,17 +181,21 @@ def test_creation_pack_policy_requires_external_euroclear_evidence():
         ),
         namespace,
     )
+    requested = {
+        "ncd_id": "TEST-CREATION",
+        "instrument_kore_id": "TEST-KORE-ID",
+        "isin": "US5949181045",
+        "cusip": "594918104",
+        "cins": "",
+        "amount": "1.00",
+        "currency": "USD",
+        "include_euroclear": False,
+    }
+    declined = namespace["_apply_locked_pack_policy"](requested)
+    assert declined["include_euroclear"] is False
+
     candidate = namespace["_apply_locked_pack_policy"](
-        {
-            "ncd_id": "TEST-CREATION",
-            "instrument_kore_id": "TEST-KORE-ID",
-            "isin": "US5949181045",
-            "cusip": "594918104",
-            "cins": "",
-            "amount": "1.00",
-            "currency": "USD",
-            "include_euroclear": False,
-        }
+        {**requested, "include_euroclear": True}
     )
     assert candidate["include_euroclear"] is True
     with pytest.raises(ProtectedAssetBoundaryViolation) as caught:
