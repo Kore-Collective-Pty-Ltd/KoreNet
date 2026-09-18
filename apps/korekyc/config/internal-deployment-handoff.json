@@ -53,6 +53,7 @@
     "KYC_FANOUT_TOPICS": null
   },
   "acceptanceRequirements": [
+    "BLOCKED HOST: read-only akskoreneet inspection on 2026-09-18 found kyc.korenet.cloud/ assigned to default/omega30-kyc-intelligence. Do not apply the proposed origin, callback or launcher settings; obtain an approved unused origin or reviewed coexistence/migration plan. Evidence: services/vault-dashboard/KYC.md.",
     "Verify DNS, TLS and ingress ownership before applying the proposed origin.",
     "Establish restricted internal access; a hostname or CORS allowlist does not provide it.",
     "Use existing approved delegated identity configuration or obtain approval for registration and role changes.",
