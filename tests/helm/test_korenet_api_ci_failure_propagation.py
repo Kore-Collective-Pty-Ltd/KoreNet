@@ -31,30 +31,21 @@ def test_root_ci_installs_ncd_barcode_dependency():
         (ROOT / "services/ncd-portal/requirements.txt").read_text().splitlines()
     )
     for dependency in ("python-barcode==", "qrcode[pil]=="):
-        requirement = next(
-            line for line in ncd_requirements if line.startswith(dependency)
-        )
+        requirement = next(line for line in ncd_requirements if line.startswith(dependency))
         assert requirement in root_requirements
 
 
 def test_mutating_hooks_are_isolated_from_test_checkout():
-    workflow = yaml.safe_load(
-        (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-    )
+    workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
     test_steps = workflow["jobs"]["test"]["steps"]
     assert not any("pre-commit run" in step.get("run", "") for step in test_steps)
     lint = workflow["jobs"]["format-hooks"]
     assert "self-hosted" in lint["runs-on"]
     assert lint["steps"][0]["uses"] == "actions/checkout@v4"
     assert lint["steps"][0]["with"]["fetch-depth"] == 0
-    hook = next(
-        step for step in lint["steps"] if step.get("name") == "Run pre-commit checks"
-    )
+    hook = next(step for step in lint["steps"] if step.get("name") == "Run pre-commit checks")
     assert 'pre-commit run --from-ref="origin/${BASE_REF}" --to-ref=HEAD' in hook["run"]
     assert "|| true" not in hook["run"]
-    for name, expected in (
-        ("Check formatting (black)", "black --check"),
-        ("Check import order (isort)", "isort --check-only"),
-    ):
+    for name, expected in (("Check formatting (black)", "black --check"), ("Check import order (isort)", "isort --check-only")):
         step = next(step for step in test_steps if step.get("name") == name)
         assert expected in step["run"]

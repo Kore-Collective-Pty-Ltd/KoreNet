@@ -10,14 +10,12 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from korenet_infrastructure.sovereign.emergency_payroll_config import (
-    load_emergency_payroll_config,
-)
 from korenet_infrastructure.sovereign.vault_pairing_resolver import (  # noqa: E402
     collect_all_vault_pairing_specs,
     resolve_all_vault_pairings,
     verify_emergency_payroll_pairing_local,
 )
+from korenet_infrastructure.sovereign.emergency_payroll_config import load_emergency_payroll_config
 
 
 def test_collect_pairing_specs_includes_primary_hub_to_corridor():
@@ -57,6 +55,4 @@ def test_resolve_all_vault_pairings_local_only(tmp_path, monkeypatch):
     )
     assert report.resolved_count >= 1
     assert report.ok
-    assert Path(
-        report.evidence_pack_dir, "vault-pairing-resolution-summary.json"
-    ).is_file()
+    assert Path(report.evidence_pack_dir, "vault-pairing-resolution-summary.json").is_file()

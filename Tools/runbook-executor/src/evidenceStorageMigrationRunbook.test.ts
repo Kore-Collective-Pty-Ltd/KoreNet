@@ -130,6 +130,9 @@ test('production handoff creates detached Job and never patches its own pod temp
     expect(result.status).toBe('ACCEPTED');
     expect(state.applied()).toBe(false);
     const job = evidenceMigrationJob(uid, { ...parameters, execute: true });
+    expect(job).toMatchObject({ spec: { template: { spec: { containers: [
+      { command: ['node', '/app/dist/evidenceStorageMigrationRunbook.js'] },
+    ] } } } });
     expect(JSON.stringify(job)).toContain('evidenceStorageMigrationRunbook.js');
     expect(JSON.stringify(job)).toContain('mcp-runbook-executor-sa');
     expect(JSON.stringify(job)).not.toContain('emptyDir rollback');
@@ -151,6 +154,9 @@ test('registration and packaging include the gated handler and runtime verifier'
   const stager = readFileSync(resolve(root, 'Scripts/deploy/stage-runbook-executor-context.ps1'), 'utf8');
   expect(stager).toContain(`Copy-RepoPath "config/runbooks/${runbookId}.yaml"`);
   expect(stager).toContain('Copy-RepoPath "Scripts/operations/export_executor_evidence.py"');
+  const handler = readFileSync(resolve(__dirname, 'evidenceStorageMigrationRunbook.ts'), 'utf8');
+  expect(handler).toContain("readFileSync('/app/Scripts/operations/export_executor_evidence.py', 'utf8')");
+  expect(handler).not.toContain('/app/Tools/runbook-executor/dist/evidenceStorageMigrationRunbook.js');
 });
 
 test('immediate PNR refusal prevents the actual patch', () => {
