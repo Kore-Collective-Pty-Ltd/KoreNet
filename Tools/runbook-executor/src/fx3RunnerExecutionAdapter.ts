@@ -112,16 +112,20 @@ export async function executeFx3RunnerMaintenance(
       || hashApprovalParameters({ paths: expected.directories }) !== hashApprovalParameters({ paths: plan.ownership.map(item => ({
         path: item.path, realPath: item.path, ...item.before, exclusiveToRunner: true, symlink: false,
       })) })) throw new Error('BASELINE_MISMATCH');
-    const boundary = async () => {
-      await ports.assertLease(lease as string);
-      await pnr();
+    const assertAuthorityWindow = () => {
       const currentTime = ports.now().getTime();
       if (!Number.isFinite(currentTime) || currentTime < Date.parse(envelope.issuedAt)
         || currentTime >= Date.parse(envelope.expiresAt)
         || currentTime < Date.parse(String(input.maintenance.maintenanceStartsAtUtc))
         || currentTime >= Date.parse(String(input.maintenance.maintenanceEndsAtUtc))) throw new Error('AUTHORITY_OR_WINDOW_EXPIRED');
+    };
+    const boundary = async () => {
+      await ports.assertLease(lease as string);
+      await pnr();
+      assertAuthorityWindow();
       const current = stateSchema.parse(await ports.readState());
       if (hashApprovalParameters(current) !== hashApprovalParameters(expected)) throw new Error('CONCURRENT_STATE_CHANGE');
+      assertAuthorityWindow();
     };
     stage = 'ROLLBACK_SNAPSHOT';
     await boundary();
@@ -133,6 +137,7 @@ export async function executeFx3RunnerMaintenance(
       await boundary();
       await ports.audit(event('runner.maintenance.mutation.intent', false, hashApprovalParameters(expected)));
       await boundary();
+      assertAuthorityWindow();
       mutationAttempted = true;
       await ports.compareAndApply({ host: FX3_HOST, unit: FX3_UNIT, lease: lease as string, expectedStateSha256: hashApprovalParameters(expected), action });
       const observed = stateSchema.parse(await ports.readState());
