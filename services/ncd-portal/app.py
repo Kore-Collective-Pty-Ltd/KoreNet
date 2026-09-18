@@ -1304,7 +1304,7 @@ def generate_ncd_pack(params):
             lambda: generate_cusip(swift_code[:6] if swift_code else "XXXXXX"),
         )
         if not cins and _cins_applicable(_country, isin):
-            cins = generate_cins_default(swift_code)
+            cins = generate_cins_default(swift_code, country_code=isin[:2])
         _anna_meta = populate_anna_fields(
             {"isin": isin, "cusip": cusip, "cins": cins},
             portal_base_url=_PORTAL_BASE_URL,
@@ -1327,12 +1327,17 @@ def generate_ncd_pack(params):
             ),
             exclude_ncd_id=_exclude_ncd,
             exclude_kore_id=instrument_kore_id,
+            generate_cins_for_isin=lambda resolved_isin: (
+                generate_cins_default(swift_code, country_code=resolved_isin[:2])
+                if _cins_applicable(_country, resolved_isin)
+                else ""
+            ),
         )
         isin = _resolved["isin"]
         cusip = _resolved["cusip"]
         cins = _resolved.get("cins") or cins
         if not cins and _cins_applicable(_country, isin):
-            cins = generate_cins_default(swift_code)
+            cins = generate_cins_default(swift_code, country_code=isin[:2])
         _anna_meta = populate_anna_fields(
             {
                 "isin": isin,
