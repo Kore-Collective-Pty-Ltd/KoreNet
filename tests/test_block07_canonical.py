@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import secrets
 import subprocess
 import sys
@@ -44,6 +45,10 @@ ADDR = "0x" + "1" * 40
 
 
 def test_canonical_import_requires_only_standard_library():
+    # An empty environment also strips the loader path, and a dynamically linked
+    # interpreter then cannot start at all. Pass through only what starting python
+    # needs: PYTHONPATH and PYTHONHOME stay out, which is what this test is about.
+    passthrough = ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH", "PATH", "SYSTEMROOT")
     result = subprocess.run(
         [
             sys.executable,
@@ -56,7 +61,7 @@ def test_canonical_import_requires_only_standard_library():
         capture_output=True,
         text=True,
         timeout=30,
-        env={},
+        env={name: os.environ[name] for name in passthrough if name in os.environ},
     )
     assert result.returncode == 0, result.stderr
 
