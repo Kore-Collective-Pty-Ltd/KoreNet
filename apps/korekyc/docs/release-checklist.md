@@ -10,6 +10,15 @@ The source package includes `config/internal-deployment-handoff.json`. It propos
 It is a planning record, not an environment file, Kubernetes manifest, approved
 runbook parameter set or execution instruction. The runtime does not load it.
 
+The proposed origin is currently blocked: read-only inspection of `akskoreneet`
+on 2026-09-18 found `kyc.korenet.cloud/` assigned to the existing
+`default/omega30-kyc-intelligence` ingress and service. Do not apply the proposed
+launcher or callback settings, create a competing ingress, or replace that backend.
+An approved unused origin or reviewed coexistence/migration plan is required.
+The existing ingress declares client-certificate authentication; discovery is not
+permission to remove or weaken it. The source evidence is recorded in the
+repository's `services/vault-dashboard/KYC.md`. No live route was changed.
+
 All missing identity, storage, privacy, retention, image, target and rollback inputs
 remain null. DNS, TLS, ingress ownership and internal-access restrictions have not
 been verified. A proposed hostname and CORS allowlist do not restrict access by
