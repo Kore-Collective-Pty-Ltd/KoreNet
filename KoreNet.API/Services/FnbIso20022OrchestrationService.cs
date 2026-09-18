@@ -100,6 +100,7 @@ public class FnbIso20022OrchestrationService : IFnbIso20022OrchestrationService
             return new FnbIso20022InitiationResult
             {
                 Success = false,
+                Transmitted = false,
                 Uetr = request.Uetr,
                 KoreId = request.KoreId,
                 Error = reservationError,
