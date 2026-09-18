@@ -27,6 +27,8 @@ test('prepares only exact nonrecursive changes with preserved rollback metadata'
   expect(plan.startsHostCommands).toBe(false);
   expect(plan.createsAccount).toBe(false);
   expect(plan.serviceChange.after.user).toBe('korenet-ci-fx3');
+  expect(plan.serviceChange.before.effectiveUnitSha256).toBe(snapshot.service.effectiveUnitSha256);
+  expect(plan.serviceChange.after.effectiveUnitSha256).toBeNull();
   expect(plan.ownership).toEqual([{ path: directory.path,
     before: { uid: 0, gid: 0, mode: 0o750, aclSha256: directory.aclSha256 },
     after: { uid: 2001, gid: 2001, mode: 0o750, aclSha256: directory.aclSha256 }, recursive: false }]);
