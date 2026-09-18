@@ -40,6 +40,7 @@ import { dispatchTeamsR1ReviewRelease, TEAMS_R1_REVIEW_RELEASE_RUNBOOK_ID } from
 import { loadApprovalNonceStoreFromEnv } from './approvalNonceStore';
 import { loadApprovalReceiptSignerFromEnv } from './approvalAcceptanceReceipt';
 import { dispatchFabricDbOrchestrationRunbook, FABRIC_DB_ORCHESTRATION_ID } from './fabricDbOrchestrationRunbook';
+import { dispatchLedgerFreezeIssuerKeyRunbook, LEDGER_FREEZE_ISSUER_KEY_ID } from './ledgerFreezeIssuerKeyRunbook';
 import { executeLedgerFreezeMigrationRunbook, ledgerFreezeOuterApprovalOptions,
   recoverLedgerFreezeMigration, ledgerFreezeRecoverySchema, LEDGER_FREEZE_MIGRATION_ID } from './ledgerFreezeMigrationRunbook';
 import {
@@ -2349,6 +2350,19 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Plan by default; verify reads signed migration-ID history on the fixed Azure FabricDb target in a read-only snapshot. No SQL apply, financial probes or automatic ledger-freeze execution. History presence is not schema validation or migration readiness. Shared confirmation, RS256, PNR, kill-switch and audit gates apply.',
+  },
+  {
+    runbookId: LEDGER_FREEZE_ISSUER_KEY_ID,
+    title: 'Dedicated Ledger Freeze Evidence Key Provisioning',
+    registered: true, disabledForExecution: false, eligibleOnlyAfterArming: true,
+    executionIntentRequired: true, executable: true, verificationOnly: false,
+    executionPath: 'in-process-ledger-freeze-issuer-key',
+    requiredParams: ['tenantId', 'issuer', 'provisioningId', 'executionIntentObject'], optionalParams: ['execute'],
+    movesMoney: false, setsCustomerVisible: false, pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true, directExecutionSupported: false, risk: 'HIGH',
+    specPath: 'config/runbooks/RB-LEDGER-FREEZE-ISSUER-KEY-PROVISION-001.yaml',
+    registrationStatus: 'ACTIVE', implementationStatus: 'READY',
+    note: 'Plan by default. Creates one disabled non-exportable RSA3072 evidence key in the fixed vault after durable creation reservation. Uses a dedicated partition in the configured approval nonce table; never modifies approval rows. No registry enrollment, RBAC grants, key activation, signing or financial execution. Lost creation responses require reconciliation. Approved workload identity permissions are required.',
   },
   {
     runbookId: 'RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001',
@@ -9995,6 +10009,20 @@ function createMcpServer(): McpServer {
           + gateSummary
         );
       }
+    } else if (runbookId === LEDGER_FREEZE_ISSUER_KEY_ID) {
+      const dispatched = await dispatchLedgerFreezeIssuerKeyRunbook(parameters, corrId, {
+        env: process.env,
+        reportFailure: async event => {
+          log(corrId, 'HIGH', 'Evidence issuer key provisioning failed', event);
+          await Promise.all([
+            publishAuditEvent(corrId, 'HIGH', 'korenet-vault-errors', event),
+            postTeamsAlert(TEAMS_WEBHOOK_URL, { correlationId: corrId, severity: 'HIGH',
+              topic: 'korenet-vault-errors', event: event.eventType, runbookId, status: 'FAILED' }),
+          ]);
+        },
+      });
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
     } else if (runbookId === FABRIC_DB_ORCHESTRATION_ID) {
       const dispatched = await dispatchFabricDbOrchestrationRunbook(parameters, corrId, {
         env: process.env,
