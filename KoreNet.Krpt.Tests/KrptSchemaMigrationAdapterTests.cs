@@ -252,6 +252,47 @@ public sealed class KrptSchemaMigrationAdapterTests
         Assert.DoesNotContain("PRIVATE_SQL", result.Detail + JsonSerializer.Serialize(sink.Records));
     }
 
+    /// <summary>
+    /// The fixture's precondition proves the configured interpreter can import the runner's
+    /// dependencies, but it probes with the ambient environment; the adapter runs the migrator with
+    /// that environment stripped. This covers the gap - any interpreter that cannot produce
+    /// evidence must be reported as a runner fault rather than as bad runner output.
+    /// </summary>
+    [Fact]
+    public async Task An_interpreter_that_cannot_run_the_runner_is_named_and_leaks_nothing()
+    {
+        using var fixture = new ReviewFixture();
+        File.WriteAllText(fixture.SqlPath, "PRIVATE_SQL_MUST_NOT_ESCAPE ?!?!");
+        // Outside the migration path: anything under it is scanned as migration content.
+        var bare = Path.Combine(Path.GetTempPath(), "krpt-bare-python-" + Guid.NewGuid());
+        try
+        {
+            using (var build = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                fixture.Python, ["-m", "venv", "--without-pip", bare]) { UseShellExecute = false })!)
+            {
+                await build.WaitForExitAsync();
+                Assert.Equal(0, build.ExitCode);
+            }
+
+            var python = Path.GetFullPath(Path.Combine(
+                bare, OperatingSystem.IsWindows() ? "Scripts/python.exe" : "bin/python"));
+            var sink = new Sink();
+            var result = await new KrptSchemaMigrationAdapter(
+                fixture.Envelope, fixture.Input with { PythonExecutable = python },
+                sink, TimeSpan.FromSeconds(30)).HandleAsync(fixture.Envelope);
+
+            // Previously this surfaced only as a JsonException naming the first character of
+            // whatever the interpreter printed instead of evidence.
+            Assert.False(result.Executed);
+            Assert.Equal("PARSER_OR_AUDIT_FAILED", result.Detail);
+            Assert.DoesNotContain("PRIVATE_SQL", JsonSerializer.Serialize(sink.Records), StringComparison.Ordinal);
+        }
+        finally
+        {
+            if (Directory.Exists(bare)) Directory.Delete(bare, recursive: true);
+        }
+    }
+
     [Theory]
     [InlineData(KrptExecutionMode.Observe)]
     [InlineData(KrptExecutionMode.Propose)]
