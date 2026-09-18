@@ -276,7 +276,7 @@ public sealed class UniversalLedgerBridgeAuthorizationTests
             Assert.Equal(recordId, saved.KoreId);
             Assert.Equal(result.EntryId, saved.EntryId);
             Assert.Equal("BRIDGE_SEED", saved.EntryType);
-            Assert.Equal(0d, saved.Amount);
+            Assert.Equal(0m, saved.Amount);
             Assert.Equal("USD", saved.Currency);
             var repeated = await service.SeedShadowLedgerAsync(request);
             Assert.True(repeated.Success);

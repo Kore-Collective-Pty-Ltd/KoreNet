@@ -21,6 +21,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Asset generation failed.' }
     npm run android:sync
     if ($LASTEXITCODE -ne 0) { throw 'Android synchronization failed.' }
+    & ./android/gradlew.bat -p android :app:testDebugUnitTest --no-daemon --console=plain
+    if ($LASTEXITCODE -ne 0) { throw 'Android unit tests failed; APK publication refused.' }
     & ./android/gradlew.bat -p android :app:assembleDebug :app:assembleRelease --no-daemon --console=plain
     if ($LASTEXITCODE -ne 0) { throw 'Android compilation failed.' }
     $version = (Get-Content package.json -Raw | ConvertFrom-Json).version

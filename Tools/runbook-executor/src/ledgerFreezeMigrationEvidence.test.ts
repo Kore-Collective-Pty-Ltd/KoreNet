@@ -60,6 +60,61 @@ function fixture(mutate: (claim: MigrationEvidenceClaim) => void = () => {}) {
 }
 beforeEach(() => jest.clearAllMocks());
 describe('persisted migration attestations with real signatures and database doubles', () => {
+  test('read-only inspection reports all missing attestations in one pass', async () => {
+    const context = fixture(); context.artifacts.clear();
+    const result = await context.adapter.inspectPrerequisites(context.request, artifact, context.client);
+    expect(result.verified).toBe(false);
+    expect(result.executionAuthorized).toBe(false);
+    expect(result.checks).toHaveLength(4);
+    expect(result.checks.every(check => !check.verified)).toBe(true);
+    expect(result.blockers).toHaveLength(4);
+    expect(result.checks.every(check => check.blocker === 'ATTESTATION_MISSING_OR_AMBIGUOUS')).toBe(true);
+    expect(context.query).toHaveBeenCalledTimes(4);
+    expect(context.query.mock.calls.every(([sql]) => sql.trimStart().startsWith('SELECT') && !sql.includes('FOR SHARE'))).toBe(true);
+  });
+  test('inspection preserves valid checks without hiding an invalid report', async () => {
+    const context = fixture(); context.artifacts.delete('ROLE_REVIEW-report');
+    const result = await context.adapter.inspectPrerequisites(context.request, artifact, context.client);
+    expect(result.checks.filter(check => check.verified)).toHaveLength(3);
+    expect(result.blockers).toEqual(['ROLE_REVIEW:REPORT_MISSING_OR_AMBIGUOUS']);
+  });
+  test('inspection rejects cross-report schema conflicts', async () => {
+    const context = fixture(claim => { if (claim.kind === 'QUIESCENCE') claim.afterSchemaSha256 = 'd'.repeat(64); });
+    const result = await context.adapter.inspectPrerequisites(context.request, artifact, context.client);
+    expect(result.verified).toBe(false);
+    expect(result.blockers).toEqual(['INSTALLED_SCHEMA_ATTESTATIONS_DISAGREE']);
+  });
+  test('inspection rejects execute mode without issuing queries', async () => {
+    const context = fixture(); context.request.execute = true;
+    await expect(context.adapter.inspectPrerequisites(context.request, artifact, context.client)).rejects.toThrow('read-only');
+    expect(context.query).not.toHaveBeenCalled();
+  });
+  test.each(['issuer', 'expiry', 'signature'])(
+    'inspection exposes only a stable blocker code for %s', async defect => {
+      const context = fixture(claim => {
+        if (defect === 'expiry') claim.expiresAt = '2026-09-14T18:00:00Z';
+      });
+      if (defect === 'issuer') context.load.mockResolvedValue([{ ...context.authority, enabled: false }]);
+      if (defect === 'signature') {
+        const envelope = JSON.parse(context.artifacts.get('RECOVERY')!.toString());
+        envelope.claim.evidenceReference = 'private-report-name';
+        const bytes = Buffer.from(JSON.stringify(envelope));
+        context.artifacts.set('RECOVERY', bytes); context.request.recoveryEvidenceSha256 = sha(bytes);
+      }
+      const result = await context.adapter.inspectPrerequisites(context.request, artifact, context.client);
+      expect(result.verified).toBe(false);
+      expect(result.checks[0]!.blocker).toBe(defect === 'issuer' ? 'ISSUER_NOT_TRUSTED'
+        : defect === 'expiry' ? 'ATTESTATION_TIME_INVALID' : 'SIGNATURE_INVALID');
+      expect(JSON.stringify(result)).not.toContain('private-report-name');
+      expect(JSON.stringify(result)).not.toContain(context.authority.publicKeyPem);
+    });
+  test('inspection redacts driver errors and never treats them as absent verified data', async () => {
+    const context = fixture(); context.query.mockRejectedValue(new Error('private connection detail'));
+    const result = await context.adapter.inspectPrerequisites(context.request, artifact, context.client);
+    expect(result.verified).toBe(false);
+    expect(result.blockers).toHaveLength(4);
+    expect(JSON.stringify(result)).not.toContain('private connection detail');
+  });
   test.each([false, true])('verifies tenant-scoped artifacts with execution=%s without signing or consuming nonces', async execute => {
     const context = fixture();
     context.request.execute = execute;

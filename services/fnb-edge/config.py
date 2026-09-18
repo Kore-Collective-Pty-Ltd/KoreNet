@@ -15,6 +15,16 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from urllib.parse import urlsplit
+
+# The gateway FNB issued in its KORE_COLLECTIVE.yaml, and the only host our credentials
+# authenticate against. services/fnb-qa-harness also pins itself here and calls it QA-only,
+# but that description is ours, not FNB's. What IS measured (2026-09-17/18): the
+# FNB-CLIENT-* Key Vault entries are byte-identical to the fnb-qa-* ones, and the profile
+# this host serves reads one account and is refused AG01 on every payment. Whether that is
+# a sandbox or an unentitled production profile is FNB's to confirm, so this is reported
+# rather than enforced.
+ISSUED_GATEWAY_HOST = "api.p.fnb.co.za"
 
 
 def _env(*names: str, default: str = "") -> str:
@@ -43,6 +53,11 @@ class FnbEdgeConfig:
         return bool(self.client_id and self.client_secret)
 
     @property
+    def points_at_issued_gateway(self) -> bool:
+        hosts = {urlsplit(url).hostname for url in (self.api_base, self.auth_url) if url}
+        return ISSUED_GATEWAY_HOST in hosts
+
+    @property
     def transport_certificate_configured(self) -> bool:
         return bool(self.transport_cert_pfx_base64)
 
@@ -57,7 +72,7 @@ class FnbEdgeConfig:
 
     @property
     def ready(self) -> bool:
-        return self.transport_configured and self.oauth_credentials_present
+        return not self.unmet_requirements()
 
     def unmet_requirements(self) -> list[str]:
         """Human-readable gaps, for /readyz and refusal responses. No secret values."""
@@ -72,6 +87,19 @@ class FnbEdgeConfig:
         if not self.oauth_credentials_present:
             gaps.append("OAuth client credentials not provisioned (FNB_CLIENT_ID/FNB_CLIENT_SECRET)")
         return gaps
+
+    def advisories(self) -> list[str]:
+        """Reported on /readyz but never blocking. These are open questions, not faults."""
+        notes: list[str] = []
+        if self.points_at_issued_gateway:
+            notes.append(
+                f"routing via {ISSUED_GATEWAY_HOST}, the gateway FNB issued. No payment has "
+                "ever succeeded through it: every instruction submitted was refused AG01 "
+                "TRANSACTION FORBIDDEN, and the FNB-CLIENT-* credentials are byte-identical "
+                "to the fnb-qa-* ones. Confirm with FNB that this profile is entitled to "
+                "execute payments before relying on this rail to move money."
+            )
+        return notes
 
 
 def _truthy(value: str) -> bool:

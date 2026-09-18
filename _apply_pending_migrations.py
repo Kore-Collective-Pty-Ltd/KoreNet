@@ -90,6 +90,12 @@ MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
 # back. Nothing may sit outside both lists: assert_migration_coverage() fails when a
 # script is neither applied nor deferred, so a new migration cannot be silently skipped.
 DEFERRED_MIGRATIONS: dict[str, str] = {
+    "20260906000001_ExtendGenesisAnchorColumns": "ALTERs existing Genesis anchor/audit tables and defaults; requires compatibility and provenance review",
+    "20260910000100_KoreIdDurableEntanglements": "adds entanglement mutation guards; requires writer and lifecycle review",
+    "20260910000200_KoreIdEntanglementOutbox": "backfills outbox rows from existing entanglements; requires replay and delivery review",
+    "20260914000001_AddBankRailAgentNode": "adds bank-rail ledger tables and mutation guards; requires bank writer and role review",
+    "20260914_TeamsApprovalDurability": "adds approval uniqueness constraints, nonce and outbox persistence; requires duplicate and approval lifecycle review",
+    "20260918000002_ShadowLedgerAmountNumeric": "converts monetary column types; requires independently verified precision and writer compatibility evidence",
     "20260105_AddOpsControlPlaneSchema": "writes rows (2 DML)",
     "20260523000001_AddEntitiesSchema": "writes rows (1 DML); also STALE - indexes credit_lines.kore_id, live column is operation_kore_id",
     "20260523000002_AddCitibankNySovereignOverrideBackfill": "writes rows (2 DML) - sovereign override backfill",

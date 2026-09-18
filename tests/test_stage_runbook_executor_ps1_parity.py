@@ -44,6 +44,18 @@ def test_parser_still_finds_copy_sources() -> None:
     assert len(sources) > 20, "COPY parsing broke; the parity guard would be vacuous"
 
 
+def test_crypto_rollout_runtime_is_explicitly_staged() -> None:
+    staged = _staged_paths(STAGER.read_text(encoding="utf-8"))
+    sources = _dockerfile_copy_sources(DOCKERFILE.read_text(encoding="utf-8"))
+    for source in (
+        "Scripts/rb_crypto_browser_rollout_001.py",
+        "config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml",
+    ):
+        assert source in sources
+        assert source in staged
+        assert (REPO_ROOT / source).is_file()
+
+
 def test_every_dockerfile_copy_source_is_staged() -> None:
     staged = _staged_paths(STAGER.read_text(encoding="utf-8"))
     missing = [

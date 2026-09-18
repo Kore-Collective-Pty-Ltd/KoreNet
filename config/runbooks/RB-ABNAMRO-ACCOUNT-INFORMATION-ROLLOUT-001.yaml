@@ -1,5 +1,5 @@
 runbookId: RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001
-version: "1.0.0"
+version: "2.0.0"
 status: ACTIVE
 title: ABN AMRO Business Account Insight API and Route Rollout
 risk: HIGH
@@ -24,11 +24,15 @@ target:
   credentialPageDeployment: abnamro-iso20022-credentials-page
   canonicalIngress: abnamro-tenant
   host: abn-amro.korenet.cloud
+  legacyHost: abnamro.korenet.cloud
+  credentialPageManifest: Infrastructure/k8s/abnamro-credentials-page.yaml
+  ingressManifest: Infrastructure/k8s/abnamro-ingress.yaml
 
 requiredParameters:
   - image
   - sourceCommit
   - manifestSha256
+  - ingressManifestSha256
   - executionIntentObject
 
 optionalParameters:
@@ -47,6 +51,7 @@ allowedMutation:
 
 verification:
   - manifestSha256MatchesReviewedFile
+  - ingressManifestSha256MatchesReviewedFile
   - immutableKorenetApiDigest
   - kubernetesServerSideDryRun
   - apiRolloutHealthy
@@ -54,7 +59,7 @@ verification:
   - directAccountInformationHealth200
   - existingIso20022Health200
   - namesOnlyCredentialStatus200
-  - canonicalIngressContainsThreeABNPaths
+  - bothIngressHostsContainThreeABNPaths
   - publicAccountInformationHealth200
   - credentialPageContainsBusinessAccountInsightSelector
   - anonymousAccountDetailsReturns401Or403

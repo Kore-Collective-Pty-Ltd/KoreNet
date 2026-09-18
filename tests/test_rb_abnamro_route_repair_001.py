@@ -31,6 +31,19 @@ def test_manifest_contract_is_exact():
     runbook.validate_manifest_contract(_manifest())
 
 
+@pytest.mark.parametrize("host_index", [0, 1])
+def test_account_information_route_is_required_on_each_host(host_index):
+    manifest = _manifest()
+    rule = manifest["spec"]["rules"][host_index]
+    rule["http"]["paths"] = [
+        route for route in rule["http"]["paths"]
+        if route["path"] != "/api/v1/abnamro/account-information"
+    ]
+
+    with pytest.raises(runbook.RunbookError, match="fixed contract"):
+        runbook.validate_manifest_contract(manifest)
+
+
 def test_parameters_require_bound_manifest_and_intent():
     runbook.validate_parameters(_parameters())
     with pytest.raises(runbook.RunbookError, match="executionIntentObject"):
