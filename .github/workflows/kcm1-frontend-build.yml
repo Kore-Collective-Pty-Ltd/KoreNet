@@ -56,6 +56,15 @@ jobs:
           fi
           test "$(grep -o '<title>KoreNet VIP Portal</title>' public/index.html | wc -l)" = "1"
 
+      - name: Initialize isolated Azure CLI cache
+        shell: bash
+        run: |
+          AZURE_CONFIG_DIR="${RUNNER_TEMP}/.azure-kcm1-${GITHUB_RUN_ID}"
+          mkdir -p "${AZURE_CONFIG_DIR}"
+          chmod 700 "${AZURE_CONFIG_DIR}"
+          test -w "${AZURE_CONFIG_DIR}"
+          echo "AZURE_CONFIG_DIR=${AZURE_CONFIG_DIR}" >> "${GITHUB_ENV}"
+
       - name: Azure login with OIDC
         uses: azure/login@v2
         with:
