@@ -7,6 +7,7 @@ import {
 
 const commit = '1'.repeat(40);
 const targetImage = `korenetsacr.azurecr.io/korenet/ncd-portal:${commit}`;
+const digestImage = `korenetsacr.azurecr.io/korenet/ncd-portal@sha256:${'a'.repeat(64)}`;
 const rollbackImage =
   'korenetsacr.azurecr.io/korenet/ncd-portal:7473178e36a43a7fda640132d061dc1b762b8615';
 const parameters = {
@@ -90,11 +91,57 @@ test('applies and verifies the exact NCD Portal StatefulSet rollout', () => {
   ]);
 });
 
+test('accepts a digest-addressed target image', () => {
+  const kubectl = successfulKubectl();
+  const result = dispatchNcdPortalRolloutRunbook(
+    'corr-digest',
+    NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
+    { ...parameters, image: digestImage },
+    kubectl.runner,
+    successfulHttp(),
+  );
+
+  expect(result.status).toBe('COMPLETED');
+  expect(kubectl.calls).toContainEqual([
+    '-n', 'default', 'set', 'image', 'statefulset/ncd-portal',
+    `ncd-portal=${digestImage}`,
+  ]);
+});
+
+test('accepts a digest-addressed rollback image', () => {
+  const kubectl = successfulKubectl(digestImage);
+  const result = dispatchNcdPortalRolloutRunbook(
+    'corr-digest-rollback',
+    NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
+    { ...parameters, rollbackImage: digestImage },
+    kubectl.runner,
+    successfulHttp(),
+  );
+
+  expect(result.status).toBe('COMPLETED');
+});
+
+test('still requires a 40-hex sourceCommit when the image is a digest', () => {
+  const result = dispatchNcdPortalRolloutRunbook(
+    'corr-digest-nocommit',
+    NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
+    { ...parameters, image: digestImage, sourceCommit: 'not-a-commit' },
+    () => ({ status: 0, stdout: rollbackImage, stderr: '' }),
+    successfulHttp(),
+  );
+
+  expect(result.status).toBe('FAILED');
+  expect(result.stderrTail).toContain('sourceCommit');
+});
+
 test.each([
   ['namespace', { namespace: 'other' }],
   ['statefulSet', { statefulSet: 'other' }],
   ['container', { container: 'other' }],
   ['image', { image: `korenetsacr.azurecr.io/korenet/ncd-portal:${'A'.repeat(40)}` }],
+  // A hand-cut tag is still refused; widening admitted digests only.
+  ['image', { image: 'korenetsacr.azurecr.io/korenet/ncd-portal:cins-isin-fix-20260913' }],
+  ['image', { image: `korenetsacr.azurecr.io/korenet/ncd-portal@sha256:${'g'.repeat(64)}` }],
   ['sourceCommit', { sourceCommit: '2'.repeat(40) }],
   ['rollbackImage', { rollbackImage: targetImage }],
   ['rollbackImage', { rollbackImage: 'korenetsacr.azurecr.io/korenet/ncd-portal:latest' }],
@@ -164,8 +211,8 @@ test('digest rollback requires observed pod evidence even with the signed source
 });
 
 const legacyImage = 'korenetsacr.azurecr.io/korenet/ncd-portal:legacy-release';
-const digestImage = `korenetsacr.azurecr.io/korenet/ncd-portal@sha256:${'a'.repeat(64)}`;
-const digestParameters = { ...parameters, rollbackImage: digestImage, rollbackSourceImage: legacyImage };
+const bridgeDigestImage = `korenetsacr.azurecr.io/korenet/ncd-portal@sha256:${'a'.repeat(64)}`;
+const digestParameters = { ...parameters, rollbackImage: bridgeDigestImage, rollbackSourceImage: legacyImage };
 
 function digestKubectl(options: {
   initialImage?: string;
@@ -185,7 +232,7 @@ function digestKubectl(options: {
     if (args.includes('get') && args.includes('pods')) {
       if (options.podReadFailure) return { status: 1, stdout: '', stderr: 'unavailable' };
       let rows = ['ncd-portal-0', 'ncd-portal-1'].map(name => [
-        name, 'test-sts-uid', '', 'revision-1', image, `docker-pullable://${digestImage}`, 'true',
+        name, 'test-sts-uid', '', 'revision-1', image, `docker-pullable://${bridgeDigestImage}`, 'true',
       ]);
       rows = options.pods?.(rows, image) ?? rows;
       return { status: 0, stdout: rows.map(row => row.join('\t')).join('\n') + '\n', stderr: '' };
@@ -212,7 +259,7 @@ function digestKubectl(options: {
 
 test.each(['', 'docker-pullable://', 'containerd://'])('digest dry run verifies baseline and pod evidence with prefix %s', prefix => {
   const kubectl = digestKubectl({ pods: rows => rows.map(row => {
-    row[5] = `${prefix}${digestImage}`;
+    row[5] = `${prefix}${bridgeDigestImage}`;
     return row;
   }) });
   const http = jest.fn(successfulHttp());
@@ -226,7 +273,7 @@ test.each(['', 'docker-pullable://', 'containerd://'])('digest dry run verifies 
 });
 
 test('digest baseline permits retry after an already-restored immutable image', () => {
-  const kubectl = digestKubectl({ initialImage: digestImage });
+  const kubectl = digestKubectl({ initialImage: bridgeDigestImage });
   const result = dispatchNcdPortalRolloutRunbook('corr-digest-retry', NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
     { ...digestParameters, dryRun: true }, kubectl.runner, successfulHttp());
   expect(result.status).toBe('COMPLETED');
@@ -263,7 +310,7 @@ test.each(['generation', 'replicas', 'revision', 'source', 'concurrent'])('rejec
 
 test.each(['digest', 'owner', 'missing', 'duplicate', 'deleting', 'revision', 'source', 'ready', 'malformed'])('rejects invalid rollback pod evidence: %s', failure => {
   const kubectl = digestKubectl({ pods: rows => {
-    if (failure === 'digest') rows[0][5] = digestImage.replace('a'.repeat(64), 'b'.repeat(64));
+    if (failure === 'digest') rows[0][5] = bridgeDigestImage.replace('a'.repeat(64), 'b'.repeat(64));
     if (failure === 'owner') rows[0][1] = 'other-sts';
     if (failure === 'missing') rows.pop();
     if (failure === 'duplicate') rows[1][0] = rows[0][0];
@@ -302,12 +349,12 @@ test('failed target restores and verifies the digest, never the legacy tag', () 
     digestParameters, kubectl.runner, successfulHttp());
   expect(result.status).toBe('FAILED');
   expect(result.stderrTail).toContain('rollback succeeded');
-  expect(kubectl.mutations).toEqual([targetImage, digestImage]);
+  expect(kubectl.mutations).toEqual([targetImage, bridgeDigestImage]);
 });
 
 test('recovery does not claim success when restored pods have the wrong digest', () => {
   const kubectl = digestKubectl({ failRollout: true, pods: (rows, image) => {
-    if (image === digestImage) rows[0][5] = 'unknown';
+    if (image === bridgeDigestImage) rows[0][5] = 'unknown';
     return rows;
   } });
   const result = dispatchNcdPortalRolloutRunbook('corr-digest-bad-restore', NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
@@ -326,11 +373,11 @@ test('digest recovery still refuses a concurrent image change', () => {
 });
 
 test.each([
-  { rollbackSourceImage: undefined }, { rollbackSourceImage: targetImage },
+  { rollbackSourceImage: targetImage },
   { rollbackSourceImage: 'other.azurecr.io/korenet/ncd-portal:legacy' },
-  { rollbackImage: `${digestImage.slice(0, -1)}Z` },
-  { rollbackImage: digestImage.replace('/ncd-portal@', '/other@') },
-  { image: digestImage },
+  { rollbackImage: `${bridgeDigestImage.slice(0, -1)}Z` },
+  { rollbackImage: bridgeDigestImage.replace('/ncd-portal@', '/other@') },
+  { image: bridgeDigestImage },
 ])('rejects invalid digest binding before Kubernetes reads: %j', override => {
   const kubectl = digestKubectl();
   const result = dispatchNcdPortalRolloutRunbook('corr-digest-invalid', NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
