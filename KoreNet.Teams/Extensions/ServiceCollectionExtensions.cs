@@ -69,10 +69,26 @@ public static class ServiceCollectionExtensions
     private static void AddApprovalPersistence(IServiceCollection services, IConfiguration configuration)
     {
         services.AddDbContext<TeamsApprovalDbContext>(options => ConfigureApprovalDatabase(options, configuration));
-        AddApprovalNotifications(services);
+        AddApprovalNotifications(services, ApprovalPersistenceIsConfigured(configuration));
     }
 
-    private static void AddApprovalNotifications(IServiceCollection services)
+    // Registration is the switch: approval persistence that was never configured must not gate
+    // readiness for the whole service, while a configured-but-invalid one still must.
+    internal static bool ApprovalPersistenceIsConfigured(IConfiguration configuration)
+    {
+        var connection = ApprovalConnectionString(configuration);
+        return !string.IsNullOrWhiteSpace(connection)
+            && !connection.StartsWith("${", StringComparison.Ordinal)
+            && !connection.StartsWith("#{", StringComparison.Ordinal)
+            && !string.IsNullOrWhiteSpace(configuration["Teams:ApprovalPersistence:ExpectedDatabase"]);
+    }
+
+    private static string? ApprovalConnectionString(IConfiguration configuration)
+        => configuration.GetConnectionString("FabricDb")
+            ?? configuration["FABRIC_DB_CONNECTION_STRING"]
+            ?? configuration["AZURE_POSTGRESQL_CONNECTION_STRING"];
+
+    private static void AddApprovalNotifications(IServiceCollection services, bool persistenceConfigured)
     {
         services.AddSingleton<ITeamsCardNonceStore, PostgresCardNonceStore>();
         services.AddHttpClient("TeamsApprovalNotifications", client => client.Timeout = TimeSpan.FromSeconds(10))
@@ -80,14 +96,13 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITeamsApprovalNotificationSink, TeamsApprovalNotificationSink>();
         services.AddScoped<TeamsApprovalOutboxDispatcher>();
         services.AddHostedService<TeamsApprovalOutboxWorker>();
-        services.AddHealthChecks().AddCheck<TeamsApprovalPersistenceHealthCheck>("teams-approval-persistence", tags: new[] { "ready" });
+        if (persistenceConfigured)
+            services.AddHealthChecks().AddCheck<TeamsApprovalPersistenceHealthCheck>("teams-approval-persistence", tags: new[] { "ready" });
     }
 
     private static void ConfigureApprovalDatabase(DbContextOptionsBuilder options, IConfiguration configuration)
     {
-        var connection = configuration.GetConnectionString("FabricDb")
-            ?? configuration["FABRIC_DB_CONNECTION_STRING"]
-            ?? configuration["AZURE_POSTGRESQL_CONNECTION_STRING"];
+        var connection = ApprovalConnectionString(configuration);
         if (string.IsNullOrWhiteSpace(connection) || connection.StartsWith("${") || connection.StartsWith("#{"))
             throw new InvalidOperationException("Teams approval persistence requires a configured FabricDb PostgreSQL connection");
         TeamsApprovalDatabaseTarget.Validate(connection, configuration["Teams:ApprovalPersistence:ExpectedDatabase"]);
@@ -109,7 +124,8 @@ public static class ServiceCollectionExtensions
         services.Configure<TeamsRbacOptions>(_ => { });
         services.AddDbContext<TeamsApprovalDbContext>((provider, options) =>
             ConfigureApprovalDatabase(options, provider.GetRequiredService<IConfiguration>()));
-        AddApprovalNotifications(services);
+        // This overload carries no configuration to inspect, so keep the stricter gate.
+        AddApprovalNotifications(services, persistenceConfigured: true);
 
         // Register HTTP clients
         services.AddHttpClient("GraphTeams", client =>
