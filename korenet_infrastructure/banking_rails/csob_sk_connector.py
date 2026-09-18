@@ -1,0 +1,653 @@
+"""
+KoreNet ČSOB Slovakia Connector — MultiCash host-to-host (SFTP file exchange).
+
+Counterparty:
+- Bank: Československá obchodná banka, a.s. (ČSOB SK)
+- BIC:  CEKOSKBX
+- Country: SK, base currency EUR
+- Channel: ČSOB MultiCash — payment order files uploaded to the bank outbound
+  directory, statements (camt.053/MT940) and status reports (pain.002) collected
+  from the inbound directory.
+
+This connector PREPARES and VALIDATES files. It never transmits.
+
+Transmission is a Tier-2 state change and runs exclusively through the runbook
+executor (``RB-CSOB-SK-MULTICASH-SUBMIT-001``) after a signed approval envelope,
+the exact confirmation phrase, PNR Armed state and kill-switch checks. The
+actual SFTP leg is performed by ``KoreSshDelivery.Module`` with a pinned
+bank-issued host key. Calling :meth:`initiate_payment` here fails closed.
+
+Every bank-issued value (host, port, username, key, host-key fingerprint,
+directories, originator IBAN) is sourced from Key Vault via the environment.
+Nothing is defaulted, guessed or fabricated — absence fails closed.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import os
+import re
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from typing import Any, Dict, List, Optional
+from xml.sax.saxutils import escape
+
+from .base import (
+    BankingRailConnector,
+    BankingRailType,
+    PaymentRequest,
+    PaymentResponse,
+    PaymentStatus,
+    SlipCapture,
+)
+
+logger = logging.getLogger("KoreNet.BankingRails.CsobSk")
+
+CSOB_SK_BIC = "CEKOSKBX"
+CSOB_SK_BANK_NAME = "Československá obchodná banka, a.s."
+CSOB_SK_COUNTRY = "SK"
+CSOB_SK_CURRENCY = "EUR"
+
+#: Rails ČSOB MultiCash accepts for a Slovak EUR account.
+CSOB_SK_SUPPORTED_RAILS = (
+    BankingRailType.SEPA_SCT,
+    BankingRailType.SEPA_INST,
+    BankingRailType.TARGET2,
+)
+
+#: Runbook that owns the only permitted transmission path.
+CSOB_SK_SUBMIT_RUNBOOK_ID = "RB-CSOB-SK-MULTICASH-SUBMIT-001"
+
+_IBAN_RE = re.compile(r"^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$")
+_SK_IBAN_LENGTH = 24
+_SHA256_B64_RE = re.compile(r"^(SHA256:)?[A-Za-z0-9+/]{43}=?$")
+
+
+class CsobSkConfigurationError(RuntimeError):
+    """Bank-issued MultiCash configuration is absent or incomplete."""
+
+
+class CsobSkTransmissionBlocked(PermissionError):
+    """Transmission was attempted outside the governed runbook path."""
+
+
+class CsobSkUetrReuseError(RuntimeError):
+    """One UETR was re-presented carrying different payment instructions."""
+
+
+def _env(name: str) -> str:
+    return os.environ.get(name, "").strip()
+
+
+def _correlation_id() -> str:
+    return os.environ.get("KORENET_CORRELATION_ID") or str(uuid.uuid4())
+
+
+def _route_error(topic: str, event_type: str, severity: str, detail: Dict[str, Any]) -> None:
+    """Log structured JSON and publish to the mapped Service Bus topic."""
+    correlation_id = _correlation_id()
+    timestamp = datetime.now(timezone.utc).isoformat()
+    payload = {
+        "eventType": event_type,
+        "source": "banking-rails-csob-sk",
+        "severity": severity,
+        "correlationId": correlation_id,
+        "causationId": correlation_id,
+        "timestamp": timestamp,
+        "timestampUtc": timestamp,
+        "bic": CSOB_SK_BIC,
+        **detail,
+    }
+    logger.error(json.dumps(payload))
+    try:
+        from korenet_infrastructure.middleware.event_bus_singleton import _publish
+
+        _publish(topic, payload)
+    except Exception as routing_error:  # never let routing failure mask the original
+        logger.error(
+            json.dumps(
+                {
+                    **payload,
+                    "eventType": "ErrorRoutingFailed",
+                    "exceptionType": type(routing_error).__name__,
+                }
+            )
+        )
+
+
+def iban_is_valid(iban: str) -> bool:
+    """ISO 13616 mod-97 check. Returns False rather than raising."""
+    candidate = (iban or "").replace(" ", "").upper()
+    if not _IBAN_RE.match(candidate):
+        return False
+    rotated = candidate[4:] + candidate[:4]
+    digits = "".join(
+        str(ord(ch) - 55) if ch.isalpha() else ch for ch in rotated
+    )
+    try:
+        return int(digits) % 97 == 1
+    except ValueError:
+        return False
+
+
+@dataclass(frozen=True)
+class CsobSkH2HConfig:
+    """Bank-issued MultiCash connection parameters. All values come from Key Vault."""
+
+    sftp_host: str
+    sftp_port: int
+    sftp_username: str
+    host_key_sha256: str
+    outbound_dir: str
+    inbound_dir: str
+    ack_dir: str
+    originator_iban: str
+    originator_name: str
+    private_key_present: bool
+    enabled: bool
+
+    @classmethod
+    def from_env(cls) -> "CsobSkH2HConfig":
+        raw_port = _env("CSOB_SK_SFTP_PORT") or "22"
+        try:
+            port = int(raw_port)
+        except ValueError as exc:
+            raise CsobSkConfigurationError(
+                f"CSOB_SK_SFTP_PORT must be an integer, got {raw_port!r}"
+            ) from exc
+        inbound = _env("CSOB_SK_SFTP_INBOUND_DIR")
+        return cls(
+            sftp_host=_env("CSOB_SK_SFTP_HOST"),
+            sftp_port=port,
+            sftp_username=_env("CSOB_SK_SFTP_USERNAME"),
+            host_key_sha256=_env("CSOB_SK_SFTP_HOST_KEY_SHA256"),
+            outbound_dir=_env("CSOB_SK_SFTP_OUTBOUND_DIR"),
+            inbound_dir=inbound,
+            ack_dir=_env("CSOB_SK_SFTP_ACK_DIR") or inbound,
+            originator_iban=_env("CSOB_SK_ORIGINATOR_IBAN").replace(" ", "").upper(),
+            originator_name=_env("CSOB_SK_ORIGINATOR_NAME"),
+            private_key_present=bool(_env("CSOB_SK_SFTP_PRIVATE_KEY")),
+            enabled=_env("CSOB_SK_H2H_ENABLED").lower() in {"1", "true", "yes", "on"},
+        )
+
+    def missing_fields(self) -> List[str]:
+        """Names of absent mandatory settings. Never returns a value."""
+        missing: List[str] = []
+        if not self.sftp_host:
+            missing.append("CSOB_SK_SFTP_HOST")
+        if not self.sftp_username:
+            missing.append("CSOB_SK_SFTP_USERNAME")
+        if not self.private_key_present:
+            missing.append("CSOB_SK_SFTP_PRIVATE_KEY")
+        if not self.host_key_sha256:
+            missing.append("CSOB_SK_SFTP_HOST_KEY_SHA256")
+        if not self.outbound_dir:
+            missing.append("CSOB_SK_SFTP_OUTBOUND_DIR")
+        if not self.inbound_dir:
+            missing.append("CSOB_SK_SFTP_INBOUND_DIR")
+        if not self.originator_iban:
+            missing.append("CSOB_SK_ORIGINATOR_IBAN")
+        if not self.originator_name:
+            missing.append("CSOB_SK_ORIGINATOR_NAME")
+        return missing
+
+    def validate(self) -> None:
+        """Fail closed on incomplete or malformed bank configuration."""
+        missing = self.missing_fields()
+        if missing:
+            raise CsobSkConfigurationError(
+                "ČSOB SK MultiCash configuration incomplete; missing: "
+                + ", ".join(missing)
+            )
+        if not _SHA256_B64_RE.match(self.host_key_sha256):
+            raise CsobSkConfigurationError(
+                "CSOB_SK_SFTP_HOST_KEY_SHA256 must be the bank-issued base64 "
+                "SHA-256 host-key fingerprint (optionally 'SHA256:' prefixed)"
+            )
+        if not iban_is_valid(self.originator_iban):
+            raise CsobSkConfigurationError(
+                "CSOB_SK_ORIGINATOR_IBAN failed IBAN checksum validation"
+            )
+        if not self.originator_iban.startswith(CSOB_SK_COUNTRY):
+            raise CsobSkConfigurationError(
+                f"CSOB_SK_ORIGINATOR_IBAN must be a {CSOB_SK_COUNTRY} IBAN"
+            )
+        if len(self.originator_iban) != _SK_IBAN_LENGTH:
+            raise CsobSkConfigurationError(
+                f"Slovak IBAN must be {_SK_IBAN_LENGTH} characters"
+            )
+
+    def redacted(self) -> Dict[str, Any]:
+        """Diagnostics view. Contains no credential material."""
+        return {
+            "sftpHost": self.sftp_host,
+            "sftpPort": self.sftp_port,
+            "sftpUsername": self.sftp_username,
+            "hostKeyPinned": bool(self.host_key_sha256),
+            "privateKeyPresent": self.private_key_present,
+            "outboundDir": self.outbound_dir,
+            "inboundDir": self.inbound_dir,
+            "ackDir": self.ack_dir,
+            "originatorIbanSuffix": self.originator_iban[-4:] if self.originator_iban else "",
+            "h2hEnabled": self.enabled,
+        }
+
+
+@dataclass
+class MultiCashPaymentFile:
+    """A prepared, unsent MultiCash payment order file."""
+
+    file_name: str
+    content: str
+    content_sha256: str
+    message_id: str
+    payment_information_id: str
+    end_to_end_id: str
+    uetr: str
+    kore_id: str
+    currency: str
+    amount: str
+    remote_path: str
+    instruction_fingerprint: str
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "fileName": self.file_name,
+            "contentSha256": self.content_sha256,
+            "messageId": self.message_id,
+            "paymentInformationId": self.payment_information_id,
+            "endToEndId": self.end_to_end_id,
+            "uetr": self.uetr,
+            "koreId": self.kore_id,
+            "currency": self.currency,
+            "amount": self.amount,
+            "remotePath": self.remote_path,
+            "instructionFingerprint": self.instruction_fingerprint,
+            "createdAt": self.created_at,
+            "bic": CSOB_SK_BIC,
+            "channel": "MULTICASH_SFTP",
+        }
+
+
+class CsobSkConnector(BankingRailConnector):
+    """
+    ČSOB Slovakia MultiCash host-to-host connector.
+
+    Responsibilities:
+    - validate bank-issued configuration (fail closed);
+    - validate beneficiaries against IBAN/BIC rules;
+    - build a deterministic pain.001 payment order file plus its SHA-256;
+    - refuse transmission — that is the runbook executor's job.
+    """
+
+    def __init__(
+        self,
+        rail_type: BankingRailType = BankingRailType.SEPA_SCT,
+        config: Optional[CsobSkH2HConfig] = None,
+    ) -> None:
+        super().__init__(
+            bank_name=CSOB_SK_BANK_NAME,
+            bic=CSOB_SK_BIC,
+            rail_type=rail_type,
+        )
+        if rail_type not in CSOB_SK_SUPPORTED_RAILS:
+            raise CsobSkConfigurationError(
+                f"{rail_type.value} is not a ČSOB SK MultiCash rail; supported: "
+                + ", ".join(r.value for r in CSOB_SK_SUPPORTED_RAILS)
+            )
+        self._config = config or CsobSkH2HConfig.from_env()
+        self._connectivity_status = "AUTH_CREDENTIALS_MISSING"
+        self._prepared: Dict[str, MultiCashPaymentFile] = {}
+
+    @property
+    def config(self) -> CsobSkH2HConfig:
+        return self._config
+
+    def connect(self, credentials: Dict[str, Any]) -> bool:
+        """
+        Validate that a real MultiCash channel could be established.
+
+        This checks configuration completeness only. It performs no network call —
+        the SFTP leg belongs to KoreSshDelivery.Module under the governed runbook.
+        """
+        try:
+            self._config.validate()
+        except CsobSkConfigurationError as exc:
+            self._connected = False
+            self._connectivity_status = "AUTH_CREDENTIALS_MISSING"
+            _route_error(
+                "korenet-payment-errors",
+                "CsobSkConfigurationIncomplete",
+                "HIGH",
+                {"error": {"code": "CSOB_SK_CONFIG_INCOMPLETE", "message": str(exc)}},
+            )
+            raise
+
+        if not self._config.enabled:
+            self._connected = False
+            self._connectivity_status = "DISABLED_BY_POLICY"
+            logger.info(
+                json.dumps(
+                    {
+                        "eventType": "CsobSkChannelDisabled",
+                        "source": "banking-rails-csob-sk",
+                        "severity": "LOW",
+                        "correlationId": _correlation_id(),
+                        "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                        "detail": "CSOB_SK_H2H_ENABLED is not set; channel stays closed.",
+                    }
+                )
+            )
+            return False
+
+        self._connected = True
+        self._connectivity_status = "CONFIGURATION_VERIFIED"
+        return True
+
+    def validate_beneficiary(
+        self, account: str, branch: str, account_type: str
+    ) -> Dict[str, Any]:
+        """Validate a SEPA beneficiary. ``account`` is the IBAN, ``branch`` the BIC."""
+        errors: List[str] = []
+        warnings: List[str] = []
+
+        iban = (account or "").replace(" ", "").upper()
+        if not iban:
+            errors.append("Beneficiary IBAN is required")
+        elif not iban_is_valid(iban):
+            errors.append("Beneficiary IBAN failed checksum validation")
+
+        bic = (branch or "").strip().upper()
+        if bic and not re.match(r"^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$", bic):
+            errors.append(f"Beneficiary BIC {bic!r} is not a valid ISO 9362 BIC")
+        elif not bic:
+            warnings.append("Beneficiary BIC omitted; permitted for SEPA IBAN-only routing")
+
+        return {
+            "valid": not errors,
+            "errors": errors,
+            "warnings": warnings,
+            "bank": CSOB_SK_BANK_NAME,
+            "bic": CSOB_SK_BIC,
+            "normalized_iban": iban,
+            "normalized_bic": bic,
+            "account_type": account_type,
+        }
+
+    def build_payment_file(self, request: PaymentRequest) -> MultiCashPaymentFile:
+        """
+        Build the pain.001 payment order for MultiCash upload.
+
+        Deterministic: the same request yields the same content and hash, so a
+        retry can never produce a second distinct instruction for one UETR.
+        """
+        self._config.validate()
+
+        if request.rail_type not in CSOB_SK_SUPPORTED_RAILS:
+            raise CsobSkConfigurationError(
+                f"{request.rail_type.value} cannot be sent over ČSOB SK MultiCash"
+            )
+        if (request.currency or "").upper() != CSOB_SK_CURRENCY:
+            raise CsobSkConfigurationError(
+                f"ČSOB SK MultiCash SEPA orders must be {CSOB_SK_CURRENCY}, "
+                f"got {request.currency!r}"
+            )
+
+        beneficiary = self.validate_beneficiary(
+            request.beneficiary_account,
+            request.beneficiary_bic,
+            request.beneficiary_account_type,
+        )
+        if not beneficiary["valid"]:
+            raise CsobSkConfigurationError(
+                "Beneficiary validation failed: " + "; ".join(beneficiary["errors"])
+            )
+
+        amount = self._normalise_amount(request.amount)
+        if not request.uetr:
+            raise CsobSkConfigurationError("PaymentRequest.uetr is required for idempotency")
+
+        fingerprint = self._instruction_fingerprint(
+            request, amount, beneficiary["normalized_iban"], beneficiary["normalized_bic"]
+        )
+        cached = self._prepared.get(request.uetr)
+        if cached is not None:
+            if cached.instruction_fingerprint != fingerprint:
+                raise CsobSkUetrReuseError(
+                    f"UETR {request.uetr} was already prepared with different payment "
+                    "instructions. Mint a new UETR rather than mutating an existing one."
+                )
+            return cached
+
+        message_id = f"KORE{request.uetr.replace('-', '')[:30]}".upper()
+        payment_information_id = f"PMT{message_id[4:24]}"
+        end_to_end_id = (request.payment_reference or request.kore_id or request.uetr)[:35]
+
+        content = self._render_pain001(
+            message_id=message_id,
+            payment_information_id=payment_information_id,
+            end_to_end_id=end_to_end_id,
+            amount=amount,
+            beneficiary_iban=beneficiary["normalized_iban"],
+            beneficiary_bic=beneficiary["normalized_bic"],
+            beneficiary_name=request.beneficiary_name,
+            remittance_info=request.remittance_info,
+            rail_type=request.rail_type,
+            created_at=request.created_at,
+        )
+        digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+        file_name = f"KORE_CSOBSK_{message_id}.xml"
+        prepared = MultiCashPaymentFile(
+            file_name=file_name,
+            content=content,
+            content_sha256=digest,
+            message_id=message_id,
+            payment_information_id=payment_information_id,
+            end_to_end_id=end_to_end_id,
+            uetr=request.uetr,
+            kore_id=request.kore_id,
+            currency=CSOB_SK_CURRENCY,
+            amount=amount,
+            remote_path=f"{self._config.outbound_dir.rstrip('/')}/{file_name}",
+            instruction_fingerprint=fingerprint,
+        )
+        self._prepared[request.uetr] = prepared
+        return prepared
+
+    def _instruction_fingerprint(
+        self,
+        request: PaymentRequest,
+        amount: str,
+        beneficiary_iban: str,
+        beneficiary_bic: str,
+    ) -> str:
+        """Hash of the economically meaningful fields, excluding wall-clock time."""
+        material = json.dumps(
+            {
+                "uetr": request.uetr,
+                "koreId": request.kore_id,
+                "amount": amount,
+                "currency": CSOB_SK_CURRENCY,
+                "rail": request.rail_type.value,
+                "debtorIban": self._config.originator_iban,
+                "creditorIban": beneficiary_iban,
+                "creditorBic": beneficiary_bic,
+                "creditorName": request.beneficiary_name,
+                "reference": request.payment_reference,
+                "remittance": request.remittance_info,
+            },
+            sort_keys=True,
+            ensure_ascii=False,
+        )
+        return hashlib.sha256(material.encode("utf-8")).hexdigest()
+
+    def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
+        """
+        Refuses. Preparing a file is permitted here; sending it is not.
+
+        Use :meth:`build_payment_file` then execute
+        ``RB-CSOB-SK-MULTICASH-SUBMIT-001`` through the runbook executor.
+        """
+        message = (
+            "ČSOB SK MultiCash transmission is not available from the connector. "
+            f"Prepare the file, then execute {CSOB_SK_SUBMIT_RUNBOOK_ID} via the "
+            "runbook executor with a signed approval envelope and the exact "
+            "confirmation phrase."
+        )
+        _route_error(
+            "korenet-payment-errors",
+            "CsobSkDirectTransmissionRefused",
+            "HIGH",
+            {
+                "error": {"code": "CSOB_SK_TRANSMISSION_UNGATED", "message": message},
+                "context": {"uetr": request.uetr, "koreId": request.kore_id},
+            },
+        )
+        raise CsobSkTransmissionBlocked(message)
+
+    def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
+        """
+        Status comes only from a parsed ČSOB pain.002 status report.
+
+        Until one has been ingested the status is UNKNOWN. It is never inferred
+        from the fact that a file was uploaded.
+        """
+        prepared = next(
+            (p for p in self._prepared.values() if p.message_id == rail_payment_id),
+            None,
+        )
+        response = PaymentResponse(
+            kore_id=prepared.kore_id if prepared else "",
+            uetr=prepared.uetr if prepared else "",
+            rail_payment_id=rail_payment_id,
+            status=PaymentStatus.CREATED,
+            rail_status="NO_BANK_STATUS_REPORT",
+            status_message=(
+                "No ČSOB pain.002 status report ingested for this message. "
+                "Upload evidence alone is not bank acceptance."
+            ),
+            rail_type=self._rail_type,
+        )
+        return response
+
+    def capture_slip(self, rail_payment_id: str) -> SlipCapture:
+        """Build a slip from prepared-file evidence. Not a bank confirmation."""
+        prepared = next(
+            (p for p in self._prepared.values() if p.message_id == rail_payment_id),
+            None,
+        )
+        slip = SlipCapture(
+            kore_id=prepared.kore_id if prepared else "",
+            uetr=prepared.uetr if prepared else "",
+            slip_type="MULTICASH_FILE_PREPARED",
+            bank_name=CSOB_SK_BANK_NAME,
+            reference_number=rail_payment_id,
+            capture_method="API",
+            raw_data=prepared.to_dict() if prepared else {"messageId": rail_payment_id},
+        )
+        slip.compute_hash()
+        return slip
+
+    def fetch_statement(self, account, *, since=None, until=None):
+        """
+        Inbound camt.053/MT940 retrieval.
+
+        FAIL CLOSED: collection runs over the pinned-host-key SFTP session owned
+        by ``KoreSshDelivery.Module``; there is no second inline SFTP client. The
+        ledger puller records this as an explicit skip rather than a silent empty
+        statement.
+        """
+        self._config.validate()
+        raise NotImplementedError(
+            "ČSOB SK statement collection runs through KoreSshDelivery.Module "
+            f"against {self._config.inbound_dir!r}; it is not performed inline."
+        )
+
+    def _normalise_amount(self, amount: Any) -> str:
+        """Exact 2-decimal EUR amount. Rejects non-positive and unrepresentable values."""
+        try:
+            value = Decimal(str(amount))
+        except (InvalidOperation, ValueError) as exc:
+            raise CsobSkConfigurationError(f"Amount {amount!r} is not a number") from exc
+        if value <= 0:
+            raise CsobSkConfigurationError("Amount must be greater than zero")
+        quantised = value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        if quantised != value:
+            raise CsobSkConfigurationError(
+                f"Amount {value} has more precision than EUR permits; "
+                "round explicitly upstream rather than silently here"
+            )
+        return f"{quantised:.2f}"
+
+    def _render_pain001(
+        self,
+        *,
+        message_id: str,
+        payment_information_id: str,
+        end_to_end_id: str,
+        amount: str,
+        beneficiary_iban: str,
+        beneficiary_bic: str,
+        beneficiary_name: str,
+        remittance_info: str,
+        rail_type: BankingRailType,
+        created_at: str,
+    ) -> str:
+        """Render an ISO 20022 pain.001.001.09 customer credit transfer initiation."""
+        cfg = self._config
+        execution_date = created_at[:10]
+        local_instrument = "INST" if rail_type is BankingRailType.SEPA_INST else "SEPA"
+        creditor_agent = (
+            f"        <CdtrAgt><FinInstnId><BICFI>{escape(beneficiary_bic)}</BICFI></FinInstnId></CdtrAgt>\n"
+            if beneficiary_bic
+            else ""
+        )
+        remittance = (
+            f"        <RmtInf><Ustrd>{escape(remittance_info[:140])}</Ustrd></RmtInf>\n"
+            if remittance_info
+            else ""
+        )
+        return (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">\n'
+            "  <CstmrCdtTrfInitn>\n"
+            "    <GrpHdr>\n"
+            f"      <MsgId>{escape(message_id)}</MsgId>\n"
+            f"      <CreDtTm>{escape(created_at)}</CreDtTm>\n"
+            "      <NbOfTxs>1</NbOfTxs>\n"
+            f"      <CtrlSum>{amount}</CtrlSum>\n"
+            f"      <InitgPty><Nm>{escape(cfg.originator_name)}</Nm></InitgPty>\n"
+            "    </GrpHdr>\n"
+            "    <PmtInf>\n"
+            f"      <PmtInfId>{escape(payment_information_id)}</PmtInfId>\n"
+            "      <PmtMtd>TRF</PmtMtd>\n"
+            "      <BtchBookg>false</BtchBookg>\n"
+            "      <NbOfTxs>1</NbOfTxs>\n"
+            f"      <CtrlSum>{amount}</CtrlSum>\n"
+            "      <PmtTpInf>\n"
+            f"        <LclInstrm><Cd>{local_instrument}</Cd></LclInstrm>\n"
+            "      </PmtTpInf>\n"
+            f"      <ReqdExctnDt><Dt>{escape(execution_date)}</Dt></ReqdExctnDt>\n"
+            f"      <Dbtr><Nm>{escape(cfg.originator_name)}</Nm></Dbtr>\n"
+            f"      <DbtrAcct><Id><IBAN>{escape(cfg.originator_iban)}</IBAN></Id></DbtrAcct>\n"
+            f"      <DbtrAgt><FinInstnId><BICFI>{CSOB_SK_BIC}</BICFI></FinInstnId></DbtrAgt>\n"
+            "      <ChrgBr>SLEV</ChrgBr>\n"
+            "      <CdtTrfTxInf>\n"
+            f"        <PmtId><EndToEndId>{escape(end_to_end_id)}</EndToEndId></PmtId>\n"
+            f'        <Amt><InstdAmt Ccy="{CSOB_SK_CURRENCY}">{amount}</InstdAmt></Amt>\n'
+            f"{creditor_agent}"
+            f"        <Cdtr><Nm>{escape(beneficiary_name[:140])}</Nm></Cdtr>\n"
+            f"        <CdtrAcct><Id><IBAN>{escape(beneficiary_iban)}</IBAN></Id></CdtrAcct>\n"
+            f"{remittance}"
+            "      </CdtTrfTxInf>\n"
+            "    </PmtInf>\n"
+            "  </CstmrCdtTrfInitn>\n"
+            "</Document>\n"
+        )

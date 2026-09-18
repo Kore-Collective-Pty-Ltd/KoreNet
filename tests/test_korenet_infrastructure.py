@@ -47,7 +47,9 @@ from korenet_infrastructure.banking_rails.base import (
     PaymentResponse as RailPaymentResponse,
 )
 from korenet_infrastructure.banking_rails.base import PaymentStatus as RailPaymentStatus
-from korenet_infrastructure.banking_rails.base import SlipCapture
+from korenet_infrastructure.banking_rails.base import (
+    SlipCapture,
+)
 from korenet_infrastructure.banking_rails.capitec_connector import (
     CAPITEC_BIC,
     CAPITEC_BRANCH,
@@ -2380,9 +2382,7 @@ class TestRailDispatcher:
         connectors = dispatcher.list_connectors()
         # Count tracks the registry sum (grows as banks are onboarded); assert the
         # floor plus the Citibank PACS-only invariants instead of a hardcoded total.
-        assert len(connectors) >= len(SA_BANK_REGISTRY) + len(
-            INTERNATIONAL_BANK_REGISTRY
-        )
+        assert len(connectors) >= len(SA_BANK_REGISTRY) + len(INTERNATIONAL_BANK_REGISTRY)
         assert connectors["CITIUS33XXX"]["pacs_only"] is True
         assert connectors["CITIUS33XXX"]["mt103_blocked"] is True
 
