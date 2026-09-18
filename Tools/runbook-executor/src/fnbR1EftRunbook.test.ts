@@ -198,7 +198,8 @@ describe('runtime submission with isolated credentials and storage', () => {
     directory = await mkdtemp(path.join(tmpdir(), 'fnb-r1-test-'));
     await writeFile(path.join(directory, 'binding.json'), bindingJson);
     env = { FNB_R1_BINDING_PATH: path.join(directory, 'binding.json'),
-      FNB_R1_ALLOW_SEND: 'true', FNB_QA_CLIENT_ID: 'test-only', FNB_QA_CLIENT_SECRET: 'test-only' };
+      FNB_R1_ALLOW_SEND: 'true', FNB_QA_ALLOW_SEND: 'true',
+      FNB_QA_CLIENT_ID: 'test-only', FNB_QA_CLIENT_SECRET: 'test-only' };
     const references = new Set<string>();
     const identifiers = new Set<string>();
     persistence = {
@@ -322,6 +323,16 @@ describe('runtime submission with isolated credentials and storage', () => {
     await expect(executeFnbR1Eft({ parameters: { ...live, execute: true }, correlationId: parameters.causationId, env, now, request, persistence }))
       .rejects.toThrow('FNB_R1_CLIENT_ID');
     expect(request).not.toHaveBeenCalled();
+  });
+
+  test('the R1 send flag alone cannot authorise a submission that authenticates as QA', async () => {
+    const { FNB_QA_ALLOW_SEND: _omitted, ...withoutProfileGate } = env;
+    const request = jest.fn();
+    await expect(executeFnbR1Eft({ parameters: { ...parameters, execute: true },
+      correlationId: parameters.causationId, env: withoutProfileGate, now, request, persistence }))
+      .rejects.toThrow('FNB_QA_ALLOW_SEND');
+    expect(request).not.toHaveBeenCalled();
+    expect(persistence.claimOperation).not.toHaveBeenCalled();
   });
 
   test('LIVE uses the same endpoint with explicitly bound credentials and reports unknown movement', async () => {

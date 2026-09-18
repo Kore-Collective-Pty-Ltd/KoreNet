@@ -167,6 +167,7 @@ export type FnbEftResult<RunbookId extends string> = {
   movementExecuted: false | null;
   beneficiaryCreditConfirmed: false;
   environment: 'QA' | 'LIVE';
+  credentialProfile?: 'FNB_R1' | 'FNB_QA';
   payloadSha256: string;
   responseSha256?: string;
   upstreamStatus?: number;
@@ -215,10 +216,20 @@ export async function executePreparedFnbEft<RunbookId extends string>(options: O
     environment: prepared.request.environment, payloadSha256: prepared.payloadSha256,
   };
   if (!prepared.request.execute) return result;
-  if (env[sendEnableVariable] !== 'true') throw new Error('FNB submission is disabled');
+  const credentialPrefix = prepared.request.environment === 'LIVE' ? 'FNB_R1' : 'FNB_QA';
+  // Two gates, because the runbook and the credential profile are chosen independently:
+  // a production-named flag must not authorise a submission that authenticates as QA.
+  if (env[sendEnableVariable] !== 'true') {
+    throw new Error(`FNB submission is disabled: ${sendEnableVariable} is not 'true'`);
+  }
+  const profileSendEnableVariable = `${credentialPrefix}_ALLOW_SEND`;
+  if (env[profileSendEnableVariable] !== 'true') {
+    throw new Error(`FNB submission is disabled: ${profileSendEnableVariable} is not 'true' `
+      + `(environment ${prepared.request.environment} authenticates with ${credentialPrefix} credentials)`);
+  }
+  result.credentialProfile = credentialPrefix;
   const persistence = options.persistence;
   if (!persistence) throw new Error('R1 requires shared executor database persistence');
-  const credentialPrefix = prepared.request.environment === 'LIVE' ? 'FNB_R1' : 'FNB_QA';
   const clientId = requiredEnv(env, `${credentialPrefix}_CLIENT_ID`);
   const clientSecret = requiredEnv(env, `${credentialPrefix}_CLIENT_SECRET`);
   const request = options.request ?? fetch;
