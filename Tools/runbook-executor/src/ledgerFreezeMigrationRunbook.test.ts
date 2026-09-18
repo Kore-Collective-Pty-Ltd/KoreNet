@@ -6,9 +6,11 @@ import { approvalSigningPayload, hashApprovalParameters, InMemoryApprovalNonceSt
   type ApprovalEnvelope, type TrustedAuthority } from './approvalEnvelope';
 import { PersistedLedgerFreezeMigrationEvidence } from './ledgerFreezeMigrationEvidence';
 import * as schemaFingerprint from './ledgerFreezeSchemaFingerprint';
+import * as approvalVerification from './approvalEnvelope';
 import { executeLedgerFreezeMigrationRunbook, ledgerFreezeOuterApprovalOptions,
+  recoverLedgerFreezeMigration, deliverMigrationAudit, LEDGER_FREEZE_RECOVERY_ID,
   type LedgerFreezeRuntimeDependencies } from './ledgerFreezeMigrationRunbook';
-import { LEDGER_FREEZE_MIGRATION_ID, LEDGER_FREEZE_MIGRATION_SHA256, LedgerFreezeSchemaMigration } from './ledgerFreezeSchemaMigration';
+import { LEDGER_FREEZE_MIGRATION_ID, LEDGER_FREEZE_MIGRATION_SHA256, LedgerFreezeSchemaMigration, ledgerFreezeMigrationSchema } from './ledgerFreezeSchemaMigration';
 
 jest.mock('pg', () => ({ Pool: jest.fn() }));
 jest.mock('./pnrPreflight', () => ({ ...jest.requireActual('./pnrPreflight'),
@@ -44,6 +46,81 @@ function setup() {
   return { request, dependencies, pool, run, envelope, phrase, correlationId };
 }
 beforeEach(() => jest.clearAllMocks());
+
+describe('governed recovery wiring', () => {
+  test.each(['tenant', 'signature', 'duplicate-authority'])('rejects recovery %s before pool creation', async defect => {
+    const context = setup();
+    context.dependencies.loadCurrentAuthorities = jest.fn().mockResolvedValue(
+      defect === 'duplicate-authority' ? [{ authorityId: 'TEST_ONLY' }, { authorityId: 'TEST_ONLY' }] : [{ authorityId: 'TEST_ONLY' }]);
+    const verify = jest.spyOn(approvalVerification, 'verifyApprovalEnvelope').mockResolvedValue({
+      allowed: false, reason: 'APPROVAL_SIGNATURE_INVALID', detail: 'test',
+    });
+    try {
+      await expect(recoverLedgerFreezeMigration({ tenantId: defect === 'tenant' ? context.correlationId : context.dependencies.env.EXECUTOR_TENANT_ID,
+        correlationId: context.correlationId, request: context.request, retryAuditDelivery: true },
+      { ...context.envelope, authorityId: 'TEST_ONLY' }, { ...context.dependencies, deliverAudit: jest.fn() })).rejects.toThrow();
+      expect(Pool).not.toHaveBeenCalled();
+      expect(context.run).not.toHaveBeenCalled();
+    } finally { verify.mockRestore(); }
+  });
+
+  test('unknown recovery does not redeliver or execute migration; authorization is bound to recovery request', async () => {
+    const context = setup();
+    context.dependencies.loadCurrentAuthorities = jest.fn().mockResolvedValue([{ authorityId: 'TEST_ONLY' }]);
+    const verify = jest.spyOn(approvalVerification, 'verifyApprovalEnvelope').mockResolvedValue({ allowed: true } as never);
+    const reconcile = jest.fn().mockResolvedValue({ status: 'UNKNOWN' });
+    jest.mocked(LedgerFreezeSchemaMigration).mockImplementation(() => ({ reconcile, run: context.run } as unknown as LedgerFreezeSchemaMigration));
+    const deliverAudit = jest.fn();
+    const input = { tenantId: context.dependencies.env.EXECUTOR_TENANT_ID,
+      correlationId: context.correlationId, request: context.request, retryAuditDelivery: true };
+    try {
+      await expect(recoverLedgerFreezeMigration(input, { ...context.envelope, authorityId: 'TEST_ONLY' },
+        { ...context.dependencies, deliverAudit })).resolves.toMatchObject({ status: 'UNKNOWN', auditRetried: false });
+      expect(verify).toHaveBeenCalledWith(expect.anything(), expect.anything(), context.dependencies.nonceStore,
+        { runbookId: LEDGER_FREEZE_RECOVERY_ID, correlationId: context.correlationId, parameters: input },
+        context.dependencies.receiptSigner, { consumeNonce: false });
+      expect(deliverAudit).not.toHaveBeenCalled();
+      expect(context.run).not.toHaveBeenCalled();
+      expect(context.pool.end).toHaveBeenCalledTimes(1);
+    } finally { verify.mockRestore(); }
+  });
+
+  test.each(['success', 'already-delivered', 'delivery-failure', 'commit-unknown', 'wrong-tenant'])(
+    'audit delivery %s never writes ledger state', async outcome => {
+      const context = setup();
+      const tenantId = context.dependencies.env.EXECUTOR_TENANT_ID!;
+      const eventId = 'bc6f580c-649c-4eb4-a5c1-cdb417fe4fba';
+      const query = jest.fn(async (sql: string, _values?: unknown[]) => {
+        if (sql.includes('current_database')) return { rows: [{ database: context.request.database, server: 'korenetprog', tls: true }] };
+        if (sql.includes('SELECT event.*')) return { rows: [{ event_id: eventId, tenant_id: outcome === 'wrong-tenant' ? context.correlationId : tenantId,
+          correlation_id: context.correlationId, causation_id: context.correlationId, event_type: 'ledger.freeze.schema.migrated',
+          timestamp_utc: new Date(), payload: { migrationSha256: context.request.migrationSha256,
+            afterSchemaSha256: 'a'.repeat(64), parametersSha256: hashApprovalParameters(context.request) } }] };
+        if (sql.startsWith('SELECT 1') && outcome === 'already-delivered') return { rows: [{}] };
+        if (sql === 'COMMIT' && outcome === 'commit-unknown') throw new Error('Lost ACK');
+        return { rows: [] };
+      });
+      const release = jest.fn();
+      const pool = { connect: jest.fn().mockResolvedValue({ query, release }) } as unknown as Pool;
+      const deliver = outcome === 'delivery-failure' ? jest.fn().mockRejectedValue(new Error('Unavailable')) : jest.fn().mockResolvedValue(undefined);
+      const action = deliverMigrationAudit(pool, { tenantId, correlationId: context.correlationId, request: ledgerFreezeMigrationSchema.parse(context.request),
+        retryAuditDelivery: true }, deliver);
+      if (['delivery-failure', 'commit-unknown', 'wrong-tenant'].includes(outcome)) await expect(action).rejects.toThrow('delivery incomplete');
+      else await action;
+      const commands = query.mock.calls.map(([sql]) => sql);
+      expect(commands.some(sql => /^(CREATE|ALTER|DELETE|UPDATE|TRUNCATE)/.test(sql))).toBe(false);
+      expect(commands.filter(sql => sql.startsWith('INSERT')).every(sql => sql.startsWith('INSERT INTO ledger_freeze.outbox_delivery'))).toBe(true);
+      expect(query).toHaveBeenCalledWith(expect.stringContaining('WHERE tenant_id=$1 AND correlation_id=$2'),
+        [tenantId, context.correlationId, hashApprovalParameters(context.request)]);
+      if (outcome === 'already-delivered' || outcome === 'wrong-tenant') expect(deliver).not.toHaveBeenCalled();
+      if (outcome === 'success') {
+        expect(deliver).toHaveBeenCalledTimes(2);
+        expect(deliver).toHaveBeenCalledWith('EVENTBUS', expect.objectContaining({ eventId, tenantId }));
+        expect(deliver).toHaveBeenCalledWith('TEAMS', expect.objectContaining({ eventId, tenantId }));
+      }
+      if (outcome === 'commit-unknown') { expect(release).toHaveBeenCalledWith(true); expect(commands).not.toContain('ROLLBACK'); }
+    });
+});
 
 test('only migration defers nonce consumption to its locked runner', () => {
   expect(ledgerFreezeOuterApprovalOptions(LEDGER_FREEZE_MIGRATION_ID)).toEqual({ consumeNonce: false });
