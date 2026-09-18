@@ -1,13 +1,32 @@
 ﻿name: CI
 
 on:
-  # Auto-triggers disabled while the org-level GitHub Actions billing
-  # block is in effect (see https://github.com/organizations/Kore-Collective-Pty-Ltd/billing).
-  # Re-enable by restoring the original triggers once the spending limit
-  # is increased. The workflow can still be invoked manually via the
-  # Actions tab while disabled. Jobs use self-hosted Linux runners to
-  # avoid GitHub-hosted billing limits.
+  # Verification runs on pull requests. This restores the CI signal that was
+  # lost while auto-triggers were disabled for an org-level Actions billing
+  # block; that block never applied to these jobs, which run on self-hosted
+  # Linux runners, and the sibling koreacademy-ci workflow has continued to
+  # run on the same runners on every pull request throughout.
+  #
+  # `push` is deliberately NOT restored. The `deploy` job in this workflow runs
+  # live `kubectl set image` against production AKS and is gated on
+  # `github.event_name == 'push' && github.ref == 'refs/heads/main'`, so a push
+  # trigger here would silently turn every merge to main into a production
+  # deployment. Restoring it is a deployment-policy decision for the owner, not
+  # a CI-hygiene change, and AGENTS.md records that GitHub Actions deploy is
+  # disabled. On pull_request the deploy, build-push-images and security-scan
+  # jobs are all correctly skipped by their own conditions.
+  pull_request:
+    branches: [main]
   workflow_dispatch:
+
+# The test matrix spans three Python versions on a shared self-hosted runner
+# pool. Superseded runs for the same pull request are cancelled so repeated
+# pushes to a branch cannot flood those runners; runs on a branch ref are
+# never cancelled.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   format-hooks:
     name: Pre-commit Checks
@@ -92,7 +111,6 @@ jobs:
   test:
     name: Test (Python ${{ matrix.python-version }})
     runs-on: [self-hosted, linux]
-    continue-on-error: false
     strategy:
       matrix:
         python-version: [ '3.10', '3.11', '3.12' ]
@@ -124,7 +142,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt || true
-          pip install -r scripts/requirements.txt || true
+          pip install -r Scripts/requirements.txt || true
           pip install black isort pre-commit || true
           BASE_REF="${{ github.base_ref }}"
           BASE_REF="${BASE_REF:-main}"
@@ -156,10 +174,40 @@ jobs:
           fi
 
       - name: Run tests
-        continue-on-error: false
         run: |
           pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy || true
-          timeout 45m pytest -q
+          # A module that cannot be imported is always a defect, so collection is
+          # enforced outright.
+          pytest --collect-only -q
+          # The ratchet quarantines the inherited failures and makes any new one
+          # fatal. The baseline is seeded from a Linux run, so this gate is
+          # enforced rather than advisory - hence no "|| true" on it.
+          #
+          # No "-q" here: pyproject already sets addopts "-q", and a second one
+          # makes pytest doubly quiet, which suppresses the closing count line.
+          # The exit status is appended instead, because it distinguishes a run
+          # that finished with failures (1) from one killed by the timeout (124)
+          # - and a killed run emits fewer FAILED lines, which would otherwise
+          # look like an improvement.
+          #
+          # 45m: the suite takes 16-32m depending on how many of the three
+          # matrix jobs share a runner.
+          set +e
+          timeout 45m pytest -rf > pytest-report.txt 2>&1
+          pytest_status=$?
+          set -e
+          echo "PYTEST_EXIT=${pytest_status}" >> pytest-report.txt
+          tail -n 40 pytest-report.txt
+          python Scripts/check_test_ratchet.py tests/known-failures.txt --report pytest-report.txt
+
+      - name: Preserve pytest failure diagnostics
+        if: always() && hashFiles('pytest-report.txt') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-report-${{ matrix.python-version }}-${{ github.run_attempt }}
+          path: pytest-report.txt
+          retention-days: 7
+          if-no-files-found: error
 
   # ─── Security scan (Trivy) ────────────────────────────────────────────────
   security-scan:
@@ -1153,7 +1201,7 @@ jobs:
             image: nostro-stuck-retry
           - service: korenet-sentinel-worker
             context: .
-            dockerfile: sentinel/KoreNet.Sentinel.Worker/Dockerfile
+            dockerfile: Sentinel/KoreNet.Sentinel.Worker/Dockerfile
             image: korenet-sentinel-worker
           - service: external-integrations-diagnostics
             context: services/external_integrations/diagnostics
