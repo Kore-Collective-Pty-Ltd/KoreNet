@@ -339,6 +339,12 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptPartnerPilotHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptPartnerSuspendHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptPartnerTechnicalHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPassportApplicationHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPassportApproveHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPassportIdentityVerifyHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPassportIssueHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPassportRenewHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptPassportRevokeHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptPaymentCreatedHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptPaymentMirroredHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptPaymentMirrorMismatchHandler>();
