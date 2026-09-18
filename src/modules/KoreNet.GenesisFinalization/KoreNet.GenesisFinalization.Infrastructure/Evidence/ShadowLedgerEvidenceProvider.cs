@@ -1,4 +1,5 @@
 using System.Data;
+using System.Data.Common;
 using System.Security.Cryptography;
 using System.Text;
 using KoreNet.GenesisFinalization.Core.Interfaces;
@@ -42,17 +43,26 @@ public sealed class ShadowLedgerEvidenceProvider : IGenesisLedgerEvidence
                 opened = true;
             }
 
-            var entryCount = await ScalarIntAsync(connection, $"SELECT COUNT(*) FROM {TableName};", ct);
+            await using var snapshot = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
+            await using (var readOnly = connection.CreateCommand())
+            {
+                readOnly.Transaction = snapshot;
+                readOnly.CommandText = "SET TRANSACTION READ ONLY";
+                await readOnly.ExecuteNonQueryAsync(ct);
+            }
 
-            var orphans = await ScalarIntAsync(connection,
+            var entryCount = await ScalarIntAsync(connection, snapshot, $"SELECT COUNT(*) FROM {TableName};", ct);
+
+            var orphans = await ScalarIntAsync(connection, snapshot,
                 $"SELECT COUNT(*) FROM {TableName} a WHERE a.\"PreviousEntryHash\" IS NOT NULL " +
                 $"AND NOT EXISTS (SELECT 1 FROM {TableName} b WHERE b.\"EntryHash\" = a.\"PreviousEntryHash\");", ct);
 
-            var duplicates = await ScalarIntAsync(connection,
+            var duplicates = await ScalarIntAsync(connection, snapshot,
                 $"SELECT COALESCE(SUM(c - 1), 0) FROM (SELECT COUNT(*) AS c FROM {TableName} " +
                 "GROUP BY \"EntryHash\" HAVING COUNT(*) > 1) d;", ct);
 
-            var checksum = await ComputeChecksumAsync(connection, ct);
+            var checksum = await ComputeChecksumAsync(connection, snapshot, ct);
+            await snapshot.CommitAsync(ct);
 
             return new LedgerEvidence
             {
@@ -63,6 +73,10 @@ public sealed class ShadowLedgerEvidenceProvider : IGenesisLedgerEvidence
                 Source = TableName,
                 ObservedAtUtc = DateTime.UtcNow
             };
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
         }
         catch (Exception ex)
         {
@@ -78,28 +92,34 @@ public sealed class ShadowLedgerEvidenceProvider : IGenesisLedgerEvidence
         }
     }
 
-    private static async Task<int> ScalarIntAsync(IDbConnection connection, string sql, CancellationToken ct)
+    private static async Task<int> ScalarIntAsync(DbConnection connection, DbTransaction snapshot, string sql, CancellationToken ct)
     {
         using var command = connection.CreateCommand();
+        command.Transaction = snapshot;
         command.CommandText = sql;
-        var result = await Task.Run(() => command.ExecuteScalar(), ct);
-        return result is null or DBNull ? 0 : Convert.ToInt32(result);
+        var result = await command.ExecuteScalarAsync(ct);
+        if (result is null or DBNull) throw new DataException("Ledger count is unavailable");
+        return Convert.ToInt32(result);
     }
 
-    private static async Task<string> ComputeChecksumAsync(IDbConnection connection, CancellationToken ct)
+    private static async Task<string> ComputeChecksumAsync(DbConnection connection, DbTransaction snapshot, CancellationToken ct)
     {
         using var command = connection.CreateCommand();
+        command.Transaction = snapshot;
         command.CommandText =
             $"SELECT \"EntryHash\" FROM {TableName} ORDER BY \"EntryHash\";";
 
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        using var reader = await Task.Run(() => command.ExecuteReader(), ct);
+        using var reader = await command.ExecuteReaderAsync(ct);
 
-        while (reader.Read())
+        while (await reader.ReadAsync(ct))
         {
             ct.ThrowIfCancellationRequested();
-            if (reader.IsDBNull(0)) continue;
-            hash.AppendData(Encoding.UTF8.GetBytes(reader.GetString(0)));
+            if (reader.IsDBNull(0)) throw new DataException("Ledger entry hash is missing");
+            var entryHash = reader.GetString(0);
+            if (entryHash.Length != 64 || !entryHash.All(Uri.IsHexDigit))
+                throw new DataException("Ledger entry hash is not SHA-256 hex");
+            hash.AppendData(Encoding.UTF8.GetBytes(entryHash));
         }
 
         return Convert.ToHexStringLower(hash.GetHashAndReset());
