@@ -30,11 +30,11 @@ while SERVICE_DIR in sys.path:
 sys.path.insert(0, SERVICE_DIR)
 
 import pytest  # noqa: E402
+import schemas  # noqa: E402
 import shadow_ledger as sl  # noqa: E402
 import sync_worker  # noqa: E402
 
 import config as config_module  # noqa: E402
-import schemas  # noqa: E402
 
 
 # ---------------------------------------------------------------- doubles
@@ -316,14 +316,52 @@ def test_worker_never_raises_into_the_receive_loop():
 
 # ---------------------------------------------------------------- read-only
 def test_primary_reader_reports_unconfigured_without_a_connection_string():
-    reader = sync_worker.PrimaryLedgerReader(connection_string="")
+    reader = sync_worker.PrimaryLedgerReader(connection_string="", reference="public.X")
     assert reader.configured() is False
     with pytest.raises(RuntimeError):
         reader.find(dict(_CANONICAL))
 
 
-def test_primary_reader_returns_nothing_without_a_usable_reference():
+def test_primary_reader_reports_unconfigured_without_a_ledger_reference(monkeypatch):
+    monkeypatch.delenv("FNB_LEDGER_REFERENCE", raising=False)
     reader = sync_worker.PrimaryLedgerReader(connection_string="postgresql://x/y")
+    assert reader.configured() is False
+    with pytest.raises(RuntimeError):
+        reader.find(dict(_CANONICAL))
+
+
+@pytest.mark.parametrize(
+    "reference,expected",
+    [
+        ("public.CoreLedger", ("public", "CoreLedger")),
+        ("korenet_fabric:public.CoreLedger", ("public", "CoreLedger")),
+        ("railsync.bank_shadow_ledger", ("railsync", "bank_shadow_ledger")),
+        ("CoreLedger", ("public", "CoreLedger")),
+    ],
+)
+def test_primary_reader_resolves_the_configured_reference(reference, expected):
+    reader = sync_worker.PrimaryLedgerReader(
+        connection_string="postgresql://x/y", reference=reference
+    )
+    assert reader.resolve_table() == expected
+
+
+@pytest.mark.parametrize(
+    "reference",
+    ['public."Core";DROP TABLE x', "a.b.c", "public.Core Ledger", "public.-core"],
+)
+def test_primary_reader_refuses_an_unusable_reference(reference):
+    reader = sync_worker.PrimaryLedgerReader(
+        connection_string="postgresql://x/y", reference=reference
+    )
+    with pytest.raises(sync_worker.LedgerReferenceError):
+        reader.resolve_table()
+
+
+def test_primary_reader_returns_nothing_without_a_usable_reference():
+    reader = sync_worker.PrimaryLedgerReader(
+        connection_string="postgresql://x/y", reference="public.CoreLedger"
+    )
     canonical = {
         **_CANONICAL,
         "uetr": None,
