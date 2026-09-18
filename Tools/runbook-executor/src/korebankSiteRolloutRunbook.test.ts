@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const validParameters = {
-  bankingImage: `korenetsacr.azurecr.io/banking-portal@sha256:${'a'.repeat(64)}`,
+  bankingImage: `korenetsacr.azurecr.io/korebank-portal@sha256:${'a'.repeat(64)}`,
   pipelineMapSha256: 'b'.repeat(64),
   fleetInventorySha256: 'c'.repeat(64),
   operatorIdentity: 'bryan@korenet.cloud',
@@ -24,7 +24,7 @@ describe('KoreBank site rollout adapter', () => {
       'corr',
       `CONFIRM RUNBOOK EXECUTION: ${KOREBANK_SITE_ROLLOUT_RUNBOOK_ID}`,
       KOREBANK_SITE_ROLLOUT_RUNBOOK_ID,
-      { ...validParameters, bankingImage: 'korenetsacr.azurecr.io/banking-portal:latest' },
+      { ...validParameters, bankingImage: 'korenetsacr.azurecr.io/korebank-portal:latest' },
     );
     expect(result.status).toBe('FAILED');
     expect(result.stderrTail).toContain('immutable');
@@ -64,5 +64,38 @@ describe('KoreBank site rollout adapter', () => {
     expect(dockerfile).toContain('COPY Scripts/rb_korebank_site_rollout_001.py');
     expect(dockerfile).toContain('COPY config/pipeline-project-domain-map.yaml');
     expect(dockerfile).toContain('COPY config/fleet/service-inventory.option3.yaml');
+  });
+
+  test('guards the same image repository as the Python rollout', () => {
+    // These were anchored against different repositories, so no input satisfied
+    // both and the runbook could not execute at all. Compared as source text:
+    // a passing dispatch would spawn the real rollout.
+    const adapter = fs.readFileSync(path.join(__dirname, 'korebankSiteRolloutRunbook.ts'), 'utf8');
+    const script = fs.readFileSync(
+      path.resolve(__dirname, '..', '..', '..', 'Scripts', 'rb_korebank_site_rollout_001.py'),
+      'utf8',
+    );
+    const repository = /korenetsacr\\\.azurecr\\\.io\\?\/([A-Za-z0-9._-]+)@sha256:/;
+
+    const inAdapter = adapter.match(repository);
+    const inScript = script.match(repository);
+    expect(inAdapter).not.toBeNull();
+    expect(inScript).not.toBeNull();
+    expect(inAdapter![1]).toBe(inScript![1]);
+    expect(inAdapter![1]).toBe('korebank-portal');
+  });
+
+  test('rejects the retired banking-portal image repository', () => {
+    const result = dispatchKoreBankSiteRolloutRunbook(
+      'corr',
+      `CONFIRM RUNBOOK EXECUTION: ${KOREBANK_SITE_ROLLOUT_RUNBOOK_ID}`,
+      KOREBANK_SITE_ROLLOUT_RUNBOOK_ID,
+      {
+        ...validParameters,
+        bankingImage: `korenetsacr.azurecr.io/banking-portal@sha256:${'a'.repeat(64)}`,
+      },
+    );
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toContain('bankingImage');
   });
 });
