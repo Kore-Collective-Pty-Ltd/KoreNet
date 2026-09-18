@@ -12,16 +12,10 @@ Pure, deterministic, offline (HTTP is stubbed).
 from __future__ import annotations
 
 import json
-import os
-import sys
 
 import pytest
 
-sys.path.insert(
-    0, os.path.join(os.path.dirname(__file__), "..", "korenet_infrastructure")
-)
-
-from banking_rails.custody_confirmation_connector import (  # noqa: E402
+from korenet_infrastructure.banking_rails.custody_confirmation_connector import (
     CustodyConfirmationConnector,
     CustodyConfirmationError,
     build_custody_confirmations,
@@ -175,7 +169,9 @@ def test_build_propagates_failclosed_errors():
 
 
 # ------------------------------------------------------------------------- CLI
-from banking_rails import custody_confirmations_cli as cli  # noqa: E402
+from korenet_infrastructure.banking_rails import (  # noqa: E402
+    custody_confirmations_cli as cli,
+)
 
 
 def test_cli_load_requests_object(tmp_path):
