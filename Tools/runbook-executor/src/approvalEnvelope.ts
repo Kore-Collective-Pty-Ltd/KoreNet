@@ -84,6 +84,7 @@ export type ApprovalVerificationResult =
       authorityRole: string;
       nonceSha256: string;
       acceptanceReceipt: ApprovalAcceptanceReceipt;
+      provenanceClaim: ApprovalProvenanceClaim;
     }
   | { allowed: false; reason: string; detail: string };
 
@@ -239,6 +240,7 @@ export async function verifyApprovalEnvelope(
       authorityRole: envelope.authorityRole,
       nonceSha256: provenanceClaim.nonceSha256,
       acceptanceReceipt,
+      provenanceClaim,
     };
   }
   try {
@@ -258,5 +260,24 @@ export async function verifyApprovalEnvelope(
     authorityRole: envelope.authorityRole,
     nonceSha256: provenanceClaim.nonceSha256,
     acceptanceReceipt,
+    provenanceClaim,
   };
+}
+
+export async function consumeApprovalNonce(
+  nonceStore: ApprovalNonceStore,
+  claim: ApprovalProvenanceClaim,
+): Promise<{ consumed: true } | { consumed: false; reason: string; detail: string }> {
+  try {
+    if (!await nonceStore.consume(claim)) {
+      return { consumed: false, reason: 'APPROVAL_REPLAYED', detail: 'Approval nonce has already been consumed' };
+    }
+  } catch (error: unknown) {
+    return {
+      consumed: false,
+      reason: 'APPROVAL_REPLAY_STORE_UNAVAILABLE',
+      detail: error instanceof Error ? error.message : 'Durable approval replay store is unavailable',
+    };
+  }
+  return { consumed: true };
 }
