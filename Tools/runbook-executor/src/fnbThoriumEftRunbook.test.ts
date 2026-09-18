@@ -132,10 +132,19 @@ test('uses shared claim and evidence persistence and never claims credit from HT
     .mockResolvedValueOnce(new Response('{}'));
   const persistence = { claimOperation: jest.fn().mockResolvedValue(true), putArtifact: jest.fn().mockResolvedValue('a'.repeat(64)) };
   const result = await executeThoriumEft({ parameters: { ...parameters, execute: true }, correlationId: parameters.causationId,
-    env: { ...env, FNB_THORIUM_ALLOW_SEND: 'true', FNB_QA_CLIENT_ID: 'test-only', FNB_QA_CLIENT_SECRET: 'test-only' },
+      env: { ...env, FNB_THORIUM_ALLOW_SEND: 'true', FNB_QA_ALLOW_SEND: 'true',
+        FNB_QA_CLIENT_ID: 'test-only', FNB_QA_CLIENT_SECRET: 'test-only' },
     now, request, persistence });
   expect(persistence.claimOperation).toHaveBeenCalledWith(expect.objectContaining({ runbookId: FNB_THORIUM_EFT_RUNBOOK_ID }));
   expect(request).toHaveBeenCalledTimes(2);
   expect(result).toMatchObject({ executionStatus: 'UNKNOWN', submissionAttempted: true, beneficiaryCreditConfirmed: false });
   expect(JSON.stringify(result)).not.toContain(parameters.destination.accountNumber);
 });
+  test('the Thorium send flag alone cannot authorise a submission that authenticates as QA', async () => {
+    const request = jest.fn();
+    await expect(executeThoriumEft({ parameters: { ...parameters, execute: true },
+      correlationId: parameters.causationId,
+      env: { ...env, FNB_THORIUM_ALLOW_SEND: 'true', FNB_QA_CLIENT_ID: 'test-only', FNB_QA_CLIENT_SECRET: 'test-only' },
+      now, request })).rejects.toThrow('FNB_QA_ALLOW_SEND');
+    expect(request).not.toHaveBeenCalled();
+  });
