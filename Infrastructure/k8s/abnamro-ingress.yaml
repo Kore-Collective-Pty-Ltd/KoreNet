@@ -25,6 +25,13 @@ spec:
                 name: korenet-api-abnamro
                 port:
                   number: 8080
+          - path: /api/v1/abnamro/account-information
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-abnamro
+                port:
+                  number: 8080
           - path: /iso20022-credentials
             pathType: Prefix
             backend:
@@ -36,6 +43,13 @@ spec:
       http:
         paths:
           - path: /api/v1/abnamro/iso20022
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-abnamro
+                port:
+                  number: 8080
+          - path: /api/v1/abnamro/account-information
             pathType: Prefix
             backend:
               service:

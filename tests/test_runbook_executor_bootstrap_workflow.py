@@ -99,5 +99,11 @@ def test_both_executor_modes_preserve_evidence_across_pod_replacement() -> None:
             if item["name"] == "KORENET_SOVEREIGN_EVIDENCE_DIR"
         )
         assert evidence_env["value"] == mount["mountPath"]
+        journal_env = [
+            item for item in container["env"] if item["name"] == "RUNBOOK_EVIDENCE_DIR"
+        ]
+        assert journal_env == [
+            {"name": "RUNBOOK_EVIDENCE_DIR", "value": mount["mountPath"]}
+        ], filename
         assert mount.get("readOnly", False) is False
         assert container["securityContext"]["readOnlyRootFilesystem"] is True

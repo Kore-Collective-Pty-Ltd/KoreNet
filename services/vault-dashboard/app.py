@@ -23,6 +23,7 @@ if _shared not in _sys.path:
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
+from kyc_workspace import register_kyc_workspace  # noqa: E402
 
 app = Flask(__name__)
 
@@ -36,6 +37,7 @@ CORS(app)
 
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="Vault Dashboard · vault.korenet.cloud")
+register_kyc_workspace(app)
 register_ai_chat_popout(app, brand="Vault", service="vault-dashboard")
 
 # ─────────── Sovereign Observability ─────────────────────────────────────────
@@ -394,6 +396,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <a class="kore-eo-card" href="https://kip.korenet.cloud" target="_blank"><b>KIP</b><span>KoreNet index protocol</span></a>
 <div class="kore-eo-sec">Security &amp; Compliance</div>
 <a class="kore-eo-card" href="https://sentinel.korenet.cloud" target="_blank"><b>Sentinel</b><span>Security monitoring</span></a>
+<a class="kore-eo-card" href="/kyc"><b>KYC Workspace</b><span>Identity evidence and review</span></a>
 <a class="kore-eo-card" href="https://compliance-dashboard.korenet.cloud" target="_blank"><b>Compliance</b><span>AML / KYC / Sanctions</span></a>
 <a class="kore-eo-card" href="https://governance-dashboard.korenet.cloud" target="_blank"><b>Governance</b><span>DAO governance</span></a>
 <a class="kore-eo-card" href="https://lick.korenet.cloud" target="_blank"><b>LICK</b><span>Ledger integrity kernel</span></a>

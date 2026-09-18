@@ -164,73 +164,6 @@ from ncd_platform import register_ncd_platform  # noqa: E402
 register_ncd_platform(app)
 
 
-def _is_unit_value_ncd(instrument):
-    if instrument.get("instrument_type", "NCD") not in {"NCD", "CORPORATE_NCD"}:
-        return False
-    if instrument.get("currency") not in {"ZAR", "USD"}:
-        return False
-    raw_amount = instrument.get("amount")
-    if isinstance(raw_amount, bool) or not re.fullmatch(r"[+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", str(raw_amount)):
-        return False
-    amount = Decimal(str(raw_amount))
-    return amount.is_finite() and amount == Decimal("1")
-
-
-@app.route("/api/instruments/unit-value-archive-candidates")
-@require_role("admin", "superadmin", "ncd_admin", "service")
-def api_unit_value_archive_candidates():
-    with _registry_lock:
-        instruments = _load_registry()
-    return jsonify({"success": True, "instruments": [
-        {"ncd_id": item["ncd_id"], "amount": str(item["amount"]), "currency": item["currency"],
-         "blocked": bool(item.get("identifiers_locked") and str(item.get("status", "")).upper() == "CERTIFIED")}
-        for item in instruments if not item.get("is_archived") and _is_unit_value_ncd(item)
-    ]})
-
-
-@app.route("/api/instruments/<ncd_id>/unlock-identifiers", methods=["POST"])
-@require_role("superadmin", "ncd_admin", "service")
-def api_unlock_identifiers(ncd_id):
-    body = request.get_json(silent=True)
-    if not isinstance(body, dict):
-        return jsonify({"success": False, "error": "Unlock request must be an object"}), 400
-    reason = body.get("reason")
-    if (set(body) - {"reason", "confirm"} or not isinstance(reason, str)
-            or len(reason.strip()) < 12 or body.get("confirm") != f"UNLOCK IDENTIFIERS {ncd_id}"):
-        return jsonify({"success": False, "error": "A reason and exact instrument unlock confirmation are required"}), 400
-    with _registry_lock:
-        instruments = _load_registry()
-        matches = [item for item in instruments if item.get("ncd_id") == ncd_id]
-        if len(matches) != 1:
-            return jsonify({"success": False, "error": "Exactly one matching instrument is required"}), 409
-        target = matches[0]
-        if target.get("sovereign_certified") or str(target.get("status") or "").upper() == "CERTIFIED":
-            return jsonify({"success": False, "error": "Certified instruments require a reviewed repair; certification cannot be removed by unlocking"}), 403
-        if target.get("include_euroclear") or target.get("include_clearstream") or any(str(target.get(field) or "").strip() for field in (
-            "pof_euroclear_ref", "pof_clearstream_ref", "pof_custody_ref", "pof_account_ref",
-        )):
-            return jsonify({"success": False, "error": "Withdraw or amend the depository registration before unlocking"}), 409
-        lock_fields = ("identifiers_locked", "isin_immutable", "cusip_immutable", "cins_immutable")
-        if not any(target.get(field) for field in lock_fields):
-            return jsonify({"success": True, "ncd_id": ncd_id, "unchanged": True})
-        before = json.loads(json.dumps(instruments, default=str))
-        target_before = json.loads(json.dumps(target, default=str))
-        for field in lock_fields:
-            target[field] = False
-        target["identifier_unlock_reason"] = reason.strip()
-        target["identifier_unlocked_by"] = _authenticated_actor()
-        target["identifier_unlocked_at"] = datetime.now(timezone.utc).isoformat()
-        try:
-            validation = _save_single_instrument_update(
-                before, instruments, target_before, target,
-                operation="UNLOCK_IDENTIFIERS", actor=_authenticated_actor(),
-            )
-        except ProtectedAssetBoundaryViolation as exc:
-            return jsonify(save_failure_contract({"validationResults": exc.validation_results}, str(uuid.uuid4()), 409)), 409
-    _publish_event("INSTRUMENT_IDENTIFIERS_UNLOCKED", {"ncd_id": ncd_id, "reason": reason.strip()})
-    return jsonify({"success": True, "ncd_id": ncd_id, "validationResults": validation})
-
-
 @app.errorhandler(Exception)
 def _handle_uncaught_error(exc):
     """Surface uncaught errors as structured JSON — never a silent/opaque 500.
@@ -6966,6 +6899,30 @@ def api_archive_instrument(ncd_id):
     return jsonify({"success": True, "ncd_id": ncd_id, "is_archived": True})
 
 
+def _is_unit_value_ncd(instrument):
+    if instrument.get("instrument_type", "NCD") not in {"NCD", "CORPORATE_NCD"}:
+        return False
+    if instrument.get("currency") not in {"ZAR", "USD"}:
+        return False
+    raw_amount = instrument.get("amount")
+    if isinstance(raw_amount, bool) or not re.fullmatch(r"[+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", str(raw_amount)):
+        return False
+    amount = Decimal(str(raw_amount))
+    return amount.is_finite() and amount == Decimal("1")
+
+
+@app.route("/api/instruments/unit-value-archive-candidates")
+@require_role("admin", "superadmin", "ncd_admin", "service")
+def api_unit_value_archive_candidates():
+    with _registry_lock:
+        instruments = _load_registry()
+    return jsonify({"success": True, "instruments": [
+        {"ncd_id": item["ncd_id"], "amount": str(item["amount"]), "currency": item["currency"],
+         "blocked": bool(item.get("identifiers_locked") and str(item.get("status", "")).upper() == "CERTIFIED")}
+        for item in instruments if not item.get("is_archived") and _is_unit_value_ncd(item)
+    ]})
+
+
 @app.route("/api/instruments/<ncd_id>/unarchive", methods=["POST"])
 @require_role("admin", "superadmin", "ncd_admin", "service")
 def api_unarchive_instrument(ncd_id):
@@ -7762,6 +7719,49 @@ def api_repair_identifiers(ncd_id):
             )
         )
         return jsonify({"success": False, "error": str(exc)}), 500
+
+
+@app.route("/api/instruments/<ncd_id>/unlock-identifiers", methods=["POST"])
+@require_role("superadmin", "ncd_admin", "service")
+def api_unlock_identifiers(ncd_id):
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify({"success": False, "error": "Unlock request must be an object"}), 400
+    reason = body.get("reason")
+    if (set(body) - {"reason", "confirm"} or not isinstance(reason, str)
+            or len(reason.strip()) < 12 or body.get("confirm") != f"UNLOCK IDENTIFIERS {ncd_id}"):
+        return jsonify({"success": False, "error": "A reason and exact instrument unlock confirmation are required"}), 400
+    with _registry_lock:
+        instruments = _load_registry()
+        matches = [item for item in instruments if item.get("ncd_id") == ncd_id]
+        if len(matches) != 1:
+            return jsonify({"success": False, "error": "Exactly one matching instrument is required"}), 409
+        target = matches[0]
+        if target.get("sovereign_certified") or str(target.get("status") or "").upper() == "CERTIFIED":
+            return jsonify({"success": False, "error": "Certified instruments require a reviewed repair; certification cannot be removed by unlocking"}), 403
+        if target.get("include_euroclear") or target.get("include_clearstream") or any(str(target.get(field) or "").strip() for field in (
+            "pof_euroclear_ref", "pof_clearstream_ref", "pof_custody_ref", "pof_account_ref",
+        )):
+            return jsonify({"success": False, "error": "Withdraw or amend the depository registration before unlocking"}), 409
+        lock_fields = ("identifiers_locked", "isin_immutable", "cusip_immutable", "cins_immutable")
+        if not any(target.get(field) for field in lock_fields):
+            return jsonify({"success": True, "ncd_id": ncd_id, "unchanged": True})
+        before = json.loads(json.dumps(instruments, default=str))
+        target_before = json.loads(json.dumps(target, default=str))
+        for field in lock_fields:
+            target[field] = False
+        target["identifier_unlock_reason"] = reason.strip()
+        target["identifier_unlocked_by"] = _authenticated_actor()
+        target["identifier_unlocked_at"] = datetime.now(timezone.utc).isoformat()
+        try:
+            validation = _save_single_instrument_update(
+                before, instruments, target_before, target,
+                operation="UNLOCK_IDENTIFIERS", actor=_authenticated_actor(),
+            )
+        except ProtectedAssetBoundaryViolation as exc:
+            return jsonify(save_failure_contract({"validationResults": exc.validation_results}, str(uuid.uuid4()), 409)), 409
+    _publish_event("INSTRUMENT_IDENTIFIERS_UNLOCKED", {"ncd_id": ncd_id, "reason": reason.strip()})
+    return jsonify({"success": True, "ncd_id": ncd_id, "validationResults": validation})
 
 
 @app.route("/api/instruments/<ncd_id>/repair-locked-identifiers", methods=["POST"])
