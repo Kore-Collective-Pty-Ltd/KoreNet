@@ -207,6 +207,20 @@
               "recordedFailedRunId": "35347647254",
               "previousFailedRunId": "35335705766",
               "recordedFailure": "RUNNER_MUST_BE_NON_ROOT",
+              "hostBindingDiagnosticRun": {
+                "runId": "35349178576",
+                "url": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/35349178576",
+                "branch": "fix/kubelogin-host-binding-20260918",
+                "headSha": "7839620edcb5f6cab546b5f81391349252ad3993",
+                "createdAtUtc": "2026-09-18T13:15:39Z",
+                "lastObservedStatus": "queued",
+                "conclusion": null,
+                "artifactsRetrieved": false,
+                "hostResourceBindingVerified": false,
+                "approvedAccountVerified": false,
+                "dispatchedByThisContinuation": false,
+                "nextStep": "Retrieve correlated host-binding and preflight artifacts after completion; corroborate reported resource ID against authorized inventory before planning a host change"
+              },
               "nativeDiagnostics": {
                 "runUrl": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/35347647254",
                 "headSha": "45e5e7dfaedc97aa4cd87bd4be6c48371e3ded1f",

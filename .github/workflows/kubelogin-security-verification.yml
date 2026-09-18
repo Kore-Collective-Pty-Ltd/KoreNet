@@ -75,14 +75,44 @@ jobs:
             account_candidates="$(getent passwd | awk -F: '$3 >= 1000 && $3 < 65534 {print $1 ":" $3 ":" $4}' | \
               jq -Rsc 'split("\n") | map(select(length > 0) | split(":") | {name:.[0], uid:.[1], gid:.[2]})')"
           fi
+          azure_resource_id=''
+          azure_identity_status=UNAVAILABLE
+          if azure_resource_id="$(curl --silent --show-error --fail --noproxy '*' --connect-timeout 2 --max-time 3 \
+            --header Metadata:true 'http://169.254.169.254/metadata/instance/compute/resourceId?api-version=2021-02-01&format=text' 2>/dev/null)"; then
+            if [[ "$azure_resource_id" =~ ^/subscriptions/[a-fA-F0-9-]{36}/resourceGroups/[^/[:space:]]+/providers/Microsoft.Compute/virtualMachines/[^/[:space:]]+$ ]]; then
+              azure_identity_status=PRESENT_UNVERIFIED
+            else
+              azure_identity_status=MALFORMED
+              azure_resource_id=''
+            fi
+          else
+            azure_identity_status="REQUEST_FAILED_$?"
+            azure_resource_id=''
+          fi
+          runner_unit="$(awk -F/ '/actions[.]runner[.].*[.]service$/ {print $NF; exit}' /proc/$$/cgroup)"
+          service_query_status=UNIT_UNAVAILABLE
+          service_properties=''
+          if [[ "$runner_unit" =~ ^actions\.runner\.[A-Za-z0-9_.@-]+\.service$ ]]; then
+            if service_properties="$(timeout 3s systemctl show "$runner_unit" --no-pager \
+              --property=User,Group,WorkingDirectory,FragmentPath 2>/dev/null)"; then
+              service_query_status=PRESENT_UNVERIFIED
+            else
+              service_query_status="REQUEST_FAILED_$?"
+              service_properties=''
+            fi
+          else
+            runner_unit=''
+          fi
           jq -n --arg correlationId "$correlation_id" --arg timestampUtc "$(date -u +%FT%TZ)" \
             --arg runnerName "$RUNNER_NAME" --arg hostname "$(hostname)" --arg kernel "$(uname -r)" \
             --arg uid "$(id -u)" --arg gid "$(id -g)" \
             --arg temporaryDirectoryOwner "$(stat -c '%u:%g' "$RUNNER_TEMP")" \
             --arg processOne "$(cat /proc/1/comm)" --arg cgroup "$(cat /proc/$$/cgroup)" \
             --arg isolation "$(awk '/^(NoNewPrivs|Seccomp|CapEff):/ {print}' /proc/$$/status)" \
+            --arg azureResourceId "$azure_resource_id" --arg azureIdentityStatus "$azure_identity_status" \
+            --arg runnerUnit "$runner_unit" --arg serviceQueryStatus "$service_query_status" --arg serviceProperties "$service_properties" \
             --argjson containerMarker "$container_marker" --argjson accountCandidates "$account_candidates" \
-            '{correlationId:$correlationId, timestampUtc:$timestampUtc, eventType:"kubelogin.runner.diagnostics", runnerName:$runnerName, hostname:$hostname, kernel:$kernel, uid:$uid, gid:$gid, temporaryDirectoryOwner:$temporaryDirectoryOwner, processOne:$processOne, cgroup:$cgroup, isolation:$isolation, containerMarker:$containerMarker, accountCandidates:$accountCandidates, hostIdentityVerified:false, accountSuitabilityVerified:false, hostChangesPerformed:false, productionAuthenticationPerformed:false}' \
+            '{correlationId:$correlationId, timestampUtc:$timestampUtc, eventType:"kubelogin.runner.diagnostics", runnerName:$runnerName, hostname:$hostname, kernel:$kernel, uid:$uid, gid:$gid, temporaryDirectoryOwner:$temporaryDirectoryOwner, processOne:$processOne, cgroup:$cgroup, isolation:$isolation, containerMarker:$containerMarker, accountCandidates:$accountCandidates, azureResourceId:$azureResourceId, azureIdentityStatus:$azureIdentityStatus, runnerUnit:$runnerUnit, serviceQueryStatus:$serviceQueryStatus, serviceProperties:$serviceProperties, hostIdentityVerified:false, accountSuitabilityVerified:false, hostChangesPerformed:false, productionAuthenticationPerformed:false}' \
             > evidence/runner-environment.json
           reason=RUNNER_MUST_BE_NON_ROOT
           runner_uid="$(id -u)"
