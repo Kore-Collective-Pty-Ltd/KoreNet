@@ -170,6 +170,14 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptGenesisRollbackHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptGenesisValidateHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptGenesisVerifyHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptGetbackApproveHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptGetbackClaimHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptGetbackCloseHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptGetbackEvidenceHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptGetbackReconcileHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptGetbackRecoverHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptGetbackReviewHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptGetbackVerifyHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptGovApproveHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptGovAuditHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptGovDelegateHandler>();
