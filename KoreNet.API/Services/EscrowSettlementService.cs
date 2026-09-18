@@ -870,7 +870,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
-                _logger.LogDebug(ex, "SWIFT GPI status query failed for UETR {Uetr} � will retry on next poll", uetr);
+                _logger.LogDebug(ex, "SWIFT GPI status query failed for UETR {Uetr} - will retry on next poll", uetr);
             }
 
             return new BankCreditConfirmation
