@@ -442,6 +442,12 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptTreatySignHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptTreatySuspendHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptTreatyTerminateHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptUbiEligibilityHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptUbiEnrollmentHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptUbiPaymentHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptUbiPaymentReconcileHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptUbiRestoreHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptUbiSuspendHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptUvCrosscheckHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptUvExpireHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptUvQuorumHandler>();
