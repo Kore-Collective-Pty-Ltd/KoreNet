@@ -109,4 +109,4 @@ foreach ($cert in $rogue) {
     }
 }
 
-Write-Host "`nDone ù synced $synced namespaces." -ForegroundColor Cyan
+Write-Host "`nDone [byte 0x9d] synced $synced namespaces." -ForegroundColor Cyan

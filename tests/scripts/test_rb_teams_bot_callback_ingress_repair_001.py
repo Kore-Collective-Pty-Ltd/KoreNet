@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import io
+import urllib.error
 from pathlib import Path
 
 import pytest
+import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "Scripts" / "rb_teams_bot_callback_ingress_repair_001.py"
@@ -19,6 +22,8 @@ def ingress() -> dict:
         "metadata": {
             "name": RUNBOOK.INGRESS,
             "namespace": RUNBOOK.NAMESPACE,
+            "uid": "test-ingress-uid",
+            "resourceVersion": "1",
             "annotations": {
                 "nginx.ingress.kubernetes.io/auth-url": "http://zero-trust/validate",
                 "nginx.ingress.kubernetes.io/auth-snippet": "gate",
@@ -27,15 +32,15 @@ def ingress() -> dict:
                 "nginx.ingress.kubernetes.io/ssl-redirect": "true",
             },
         },
-        "spec": {"rules": [{"host": RUNBOOK.HOST}]},
+        "spec": {"rules": [{"host": RUNBOOK.HOST}], "tls": [{"hosts": [RUNBOOK.HOST], "secretName": "wildcardcloudcert"}]},
     }
 
 
 def test_patch_removes_only_external_auth_annotations() -> None:
     operations = RUNBOOK.repair_patch(ingress())
-    assert len(operations) == 3
-    assert all(item["op"] == "remove" for item in operations)
-    paths = {item["path"] for item in operations}
+    assert [item["op"] for item in operations[:3]] == ["test", "test", "test"]
+    paths = {item["path"] for item in operations if item["op"] == "remove"}
+    assert len(paths) == 3
     assert not any("limit-rps" in path or "ssl-redirect" in path for path in paths)
     assert all("~1" in path for path in paths)
 
@@ -58,19 +63,15 @@ def test_failed_postcondition_restores_exact_ingress(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     original = ingress()
-    calls: list[tuple[list[str], str | None]] = []
+    restores = []
+    repaired = json.loads(json.dumps(original))
+    repaired["spec"] = RUNBOOK.desired_spec(original)
+    for key in RUNBOOK.FORBIDDEN_ANNOTATIONS:
+        repaired["metadata"]["annotations"].pop(key)
     captures = iter(
         [
             (json.dumps(original), original),
-            (
-                json.dumps(
-                    {
-                        **original,
-                        "metadata": {**original["metadata"], "annotations": {}},
-                    }
-                ),
-                {**original, "metadata": {**original["metadata"], "annotations": {}}},
-            ),
+            (json.dumps(repaired), repaired),
         ]
     )
     monkeypatch.setattr(RUNBOOK, "capture_ingress", lambda: next(captures))
@@ -80,18 +81,64 @@ def test_failed_postcondition_restores_exact_ingress(
     )
     monkeypatch.setattr(
         RUNBOOK,
-        "run_kubectl",
-        lambda args, input_text=None: calls.append((args, input_text)) or "",
+        "restore_ingress",
+        lambda raw: restores.append(json.loads(raw)),
     )
 
     assert RUNBOOK.execute_repair("2ca2a190-9059-4b75-9494-746579322789", True) == 10
-    rollback = next(args for args, _ in calls if args[:2] == ["patch", "ingress"])
-    assert rollback[rollback.index("--type=merge") : rollback.index("--type=merge") + 1]
-    restored = json.loads(rollback[rollback.index("--patch") + 1])
-    assert restored["metadata"]["annotations"] == {
-        key: original["metadata"]["annotations"][key]
-        for key in RUNBOOK.FORBIDDEN_ANNOTATIONS
-    }
+    assert restores == [original]
+
+
+def test_alias_plan_is_idempotent_and_does_not_expose_other_paths():
+    original = ingress()
+    desired = RUNBOOK.desired_spec(original)
+    assert desired["rules"][-1] == RUNBOOK.REGISTERED_RULE
+    assert RUNBOOK.desired_spec({**original, "spec": desired}) == desired
+
+
+def test_restore_refuses_concurrent_changes(monkeypatch):
+    original = ingress()
+    changed = json.loads(json.dumps(original))
+    changed["spec"] = RUNBOOK.desired_spec(original)
+    changed["spec"]["ingressClassName"] = "changed-controller"
+    monkeypatch.setattr(RUNBOOK, "capture_ingress", lambda: (json.dumps(changed), changed))
+    monkeypatch.setattr(RUNBOOK, "apply_patch", lambda *args: pytest.fail("must not overwrite concurrent changes"))
+    with pytest.raises(RuntimeError, match="Concurrent"):
+        RUNBOOK.restore_ingress(json.dumps(original))
+
+
+@pytest.mark.parametrize("status, expected", [(405, True), (401, False), (404, False), (500, False), (503, False)])
+def test_callback_probe_requires_method_not_allowed_on_both_hosts(monkeypatch, status, expected):
+    urls = []
+
+    def urlopen(request, timeout):
+        urls.append(request.full_url)
+        assert request.get_method() == "GET"
+        raise urllib.error.HTTPError(request.full_url, status, "test", {"Content-Type": "text/html"}, io.BytesIO(b"nginx"))
+
+    monkeypatch.setattr(RUNBOOK.urllib.request, "urlopen", urlopen)
+    reached, code, _ = RUNBOOK.callback_reaches_application()
+    assert reached is expected
+    assert code == status
+    assert len(urls) == (2 if expected else 1)
+    if expected:
+        assert urls[-1] == "https://msteams.korenet.cloud/api/messages"
+
+
+def test_successful_restore_uses_cas_and_verifies_original_spec(monkeypatch):
+    original = ingress()
+    repaired = json.loads(json.dumps(original))
+    repaired["spec"] = RUNBOOK.desired_spec(original)
+    repaired["metadata"]["resourceVersion"] = "2"
+    for key in RUNBOOK.FORBIDDEN_ANNOTATIONS:
+        repaired["metadata"]["annotations"].pop(key)
+    captures = iter([(json.dumps(repaired), repaired), (json.dumps(original), original)])
+    monkeypatch.setattr(RUNBOOK, "capture_ingress", lambda: next(captures))
+    patches = []
+    monkeypatch.setattr(RUNBOOK, "apply_patch", patches.append)
+    RUNBOOK.restore_ingress(json.dumps(original))
+    assert patches[0][1] == {"op": "test", "path": "/metadata/resourceVersion", "value": "2"}
+    assert patches[0][-1]["value"] == original["spec"]
 
 
 def test_executor_packaging_contract() -> None:
@@ -106,3 +153,12 @@ def test_executor_packaging_contract() -> None:
     assert SCRIPT.name in index
     assert SCRIPT.name in dockerfile
     assert RUNBOOK.EXPECTED_PHRASE in config
+
+
+def test_registered_bot_host_has_exact_callback_route_without_fleet_auth():
+    documents = yaml.safe_load_all((REPO / "k8s/production-comms-routing.yaml").read_text(encoding="utf-8"))
+    callback = next(item for item in documents if item and item.get("kind") == "Ingress" and item["metadata"]["name"] == RUNBOOK.INGRESS)
+    assert not RUNBOOK.FORBIDDEN_ANNOTATIONS.intersection(callback["metadata"].get("annotations", {}))
+    rule = next(item for item in callback["spec"]["rules"] if item["host"] == "msteams.korenet.cloud")
+    assert rule["http"]["paths"] == [{"path": "/api/messages", "pathType": "Exact", "backend": {"service": {"name": "korenet-korenet-msteams", "port": {"number": 8080}}}}]
+    assert "msteams.korenet.cloud" in callback["spec"]["tls"][0]["hosts"]

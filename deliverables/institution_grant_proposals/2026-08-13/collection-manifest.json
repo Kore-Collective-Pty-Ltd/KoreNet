@@ -1,0 +1,1192 @@
+{
+  "schema": "korenet.institution-grant-proposal-collection/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "institutionCount": 25,
+  "completePackCount": 25,
+  "documentsPerInstitution": 6,
+  "totalProposedGrantUsd": "4150000000000.00",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "collectionArchive": "all-institution-grant-proposal-packs-2026-08-13.zip",
+  "packs": [
+    {
+      "institution": "African Development Bank",
+      "abbreviation": "AfDB",
+      "slug": "african-development-bank",
+      "proposedGrantUsd": "100000000000.00",
+      "calculatedCurrencyEquivalent": "100000000000.00",
+      "archive": "archives/african-development-bank-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "af48ba153aa9b2f68047a059ecd9d2c6f28f858e7c635258074277c9f32882c0",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "fc1edf07b83793da849b779fe393a19c2811f0ca341f69626e3592dff07fd801",
+          "sizeBytes": 3702
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "1e2b4361334a7415c5ec9941a178ee09a902096a13082a4fe34639e336bb7913",
+          "sizeBytes": 4100
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "4974dca1f6fa36f79fdb52f8f6f788edbdcace230a43d2ae43778c253c580eba",
+          "sizeBytes": 3694
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "34ac4cb3ad1b056ddc399a21a7affe7a08901eb4a4a241701b0004d94eb6ff01",
+          "sizeBytes": 3894
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "f3f91c40c8f1d4a3250faab3b425bb24a03b860b0a76a44dbbad5ff08215cc9e",
+          "sizeBytes": 3752
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "21e138b88dff8f89a8df30d682799bdb37a41af3c74777e8e6077e01ad990bd4",
+          "sizeBytes": 4937
+        }
+      ]
+    },
+    {
+      "institution": "African Export-Import Bank",
+      "abbreviation": "Afreximbank",
+      "slug": "african-export-import-bank",
+      "proposedGrantUsd": "50000000000.00",
+      "calculatedCurrencyEquivalent": "50000000000.00",
+      "archive": "archives/african-export-import-bank-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "952c53d09c38e7688ee9e5aa6b798721454d0ef2db422e0244ba4a676729fdd2",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "1069b30495889895ffc23d2f4b78b77f356b0f3412d230859a0a9b0c1b1b223d",
+          "sizeBytes": 3721
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "f871bf207005f91db796da57754698f6422f7d69abd66b61b70dcff18598c6b3",
+          "sizeBytes": 4101
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "05143eaea37edf00753fe729b506697a79fe00a5f5e4851701b975ed71776d75",
+          "sizeBytes": 3698
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "aa5e16b19cdeb314c6c6bd39738f3108595f06255ee005c58e5da2d125e475e5",
+          "sizeBytes": 3900
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "6b7e3dbe484c9966ea2f2384b54a316fa6b16f4c5dd394f4300fe17a65747072",
+          "sizeBytes": 3754
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "4b3f9b3de54ab3874b9e568208648818fc5810cc45ade17f3409be60930c6813",
+          "sizeBytes": 4946
+        }
+      ]
+    },
+    {
+      "institution": "African Union",
+      "abbreviation": "AU",
+      "slug": "african-union",
+      "proposedGrantUsd": "200000000000.00",
+      "calculatedCurrencyEquivalent": "200000000000.00",
+      "archive": "archives/african-union-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "90958ba17131f06c33a9e3c7813491639a211c8584991e017e2a3e60d7b4e650",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "692b4ce682877fafd8dc1a730834bf31261e5f23b81646dd75477c0890c4fce9",
+          "sizeBytes": 3698
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "7b660746675b621c7db1aa8bd36afa1294fa868f575f1e52383ddb87e434a81e",
+          "sizeBytes": 4085
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "11a816ac0353a9f9f9ef8a81cdb1f9fdc89cac0e2f0f38aeb1099582d7ea74b7",
+          "sizeBytes": 3679
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "b4eb766723333669fafadbced5a29e6e1d30d3dd68c8ab8e625788850948f3b6",
+          "sizeBytes": 3866
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "59bfbda341ef6ed5ca5588bd13bfaeba5aeb52e83f23691fc10f6c98ca3f7179",
+          "sizeBytes": 3735
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "e7aebca9d6710433a802500f1e09b655fc095c1082292ce2065318bbbea78892",
+          "sizeBytes": 4913
+        }
+      ]
+    },
+    {
+      "institution": "Asian Development Bank",
+      "abbreviation": "ADB",
+      "slug": "asian-development-bank",
+      "proposedGrantUsd": "100000000000.00",
+      "calculatedCurrencyEquivalent": "100000000000.00",
+      "archive": "archives/asian-development-bank-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "b89fe9a9165176ff158ad0ce1c63775343bc19893968fd68bb6f9ba6efd961a3",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "4f59f0aa54fac49f3f93cc42a5d17153c28d0f62d5f6e7c46e7634bda3a0ae57",
+          "sizeBytes": 3698
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "6390f87d507b4863ac0f4eaae1002522c27e876ecaef128c3b49f973df0e4235",
+          "sizeBytes": 4092
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "e15367ac4ae0f545787a125de036d7ede43e29a3d990788a2c5e1f4dc03a4ccf",
+          "sizeBytes": 3688
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "65b11c754926f3bf62ea44d8abd48d56701d8e2fb46a23bf6e97f61cf52ff487",
+          "sizeBytes": 3890
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "525396c159d41a9fc7bec47fc59191212c31141ac9b701eb64397abb4bf8b92a",
+          "sizeBytes": 3746
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "eeb30c2b080b344f77bd71c77283b8ab14ffdcf2c34421b42b072679b4620c56",
+          "sizeBytes": 4929
+        }
+      ]
+    },
+    {
+      "institution": "Asian Infrastructure Investment Bank",
+      "abbreviation": "AIIB",
+      "slug": "asian-infrastructure-investment-bank",
+      "proposedGrantUsd": "100000000000.00",
+      "calculatedCurrencyEquivalent": "100000000000.00",
+      "archive": "archives/asian-infrastructure-investment-bank-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "6eb1b26b44f3b7808b41eb0c0718c1a3e1c38108696b15a481eb76cf80c5fd9d",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "a77bdb350cbe38a97541a438ab60aeff8e149c97382d7c0285bf26117609505a",
+          "sizeBytes": 3727
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "9682f031fbe1de7984d21077533fc871716a53058e21760c4ff7d97e95e6b353",
+          "sizeBytes": 4130
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "29974a4991fa78f6458cb84ae478429d9eeb7b8e8131b3e0a6b871833e6d6311",
+          "sizeBytes": 3726
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "c0526edffccc0e35397f8bb18c2f183a63b5358773922309d4c756cc6003950c",
+          "sizeBytes": 3920
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "eecfbdbdaa6ac4496f30c0409df8e6dc482ea9e0eec6fe3b38d469ff7d77a36b",
+          "sizeBytes": 3774
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "61bd6ac915031a6ccf42e047628ccf5d8dee0e73dca9dfa8fb80a0234750f807",
+          "sizeBytes": 4971
+        }
+      ]
+    },
+    {
+      "institution": "Bank for International Settlements",
+      "abbreviation": "BIS",
+      "slug": "bank-for-international-settlements",
+      "proposedGrantUsd": "500000000000.00",
+      "calculatedCurrencyEquivalent": "455000000000.00",
+      "archive": "archives/bank-for-international-settlements-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "0f4ad36cb42766526f51799ccaf7cc652747b8ff1373e07f44ef4171965d05d5",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "e0e35118c94175bbcdae1b2436137148cf73ccc0560208e594a94b769a98d28e",
+          "sizeBytes": 3742
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "c9773c4fabdb48cdf998aeb1765ac00dcbe0c61d41cb4dc0015b21376af12cd3",
+          "sizeBytes": 4120
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "a751451d00c41f3aac4c1a41b054f514c75364c34c23256f2b2ac5dae8451f97",
+          "sizeBytes": 3720
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "cb897863f81bb0925a0460c4a5d8c4d08263d17db404f5d8c7ab5ae179e5ccc8",
+          "sizeBytes": 3907
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "ff3a34899e7e8e2643f68c40ebd9b50ebe3fb15b1276b1931ab5f009aad5f9e1",
+          "sizeBytes": 3773
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "f428cb4211d7f2b50a3b54c839a26df25942adee3f375c7ed5c0820951468178",
+          "sizeBytes": 4956
+        }
+      ]
+    },
+    {
+      "institution": "Binance",
+      "abbreviation": "Binance",
+      "slug": "binance",
+      "proposedGrantUsd": "50000000000.00",
+      "calculatedCurrencyEquivalent": "50000000000.00",
+      "archive": "archives/binance-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "5e7c0071d255203395fbd55c995aefc76687c5acf0a5b4260e29a6dfd6e05537",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "b382cd37e493f8787066390644bb94b015b06b1d488b8980c70d7a76edf0d7c0",
+          "sizeBytes": 3682
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "75e0f4db91c10c56235eff108dee3ceaa04fdaff31757ca3928b66ad2f0206fb",
+          "sizeBytes": 4066
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "ccf2c485a189058e9e0a006981b48c7d6da6b47952fb1aa242a8a8de482a70cd",
+          "sizeBytes": 3664
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "9dc98c0e434c1274f91ff38e265866605b6a97aa931f5c5f11fdc37e350f9b4e",
+          "sizeBytes": 3850
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "1a5360f48c23a83db3f157f702f237e219dd86786c7ceaa89cfb593922fa95dd",
+          "sizeBytes": 3718
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "69f9d4357fac3b55b17ab8305f2f5dda95726d1bfb8c35d90f107ac250e9138b",
+          "sizeBytes": 4891
+        }
+      ]
+    },
+    {
+      "institution": "CLS Bank",
+      "abbreviation": "CLS",
+      "slug": "cls-bank",
+      "proposedGrantUsd": "50000000000.00",
+      "calculatedCurrencyEquivalent": "50000000000.00",
+      "archive": "archives/cls-bank-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "17170d757d2d64ec536ea93e4e29f7d156c72b23813cc9ce76e1eace95bf0a9e",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "0aa469353bc715675e122688459349b906c3e75fcdfaedafe641bce797af9cab",
+          "sizeBytes": 3681
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "aed27dd8be2b1ce37af94a77b215b66bfce2d9524defb1f7860d810b111e0426",
+          "sizeBytes": 4065
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "a864b6144bf0896f8c0f6d95f15549405f1c2ae788851d88e1ce99db85531a6b",
+          "sizeBytes": 3668
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "76fb469b5602effab57e309ac97b83543bb7efd39f701b6ae72eef8eb488d89d",
+          "sizeBytes": 3846
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "fd940e1f5bc94ce6e325559a7bdcb22103755447f3d43809c85ec5e7e1ee6727",
+          "sizeBytes": 3717
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "a50bb7c7a116674e08da5b90ae8c85146af509c0d1a8888db9746c56d07ad4c2",
+          "sizeBytes": 4893
+        }
+      ]
+    },
+    {
+      "institution": "Clearstream",
+      "abbreviation": "Clearstream",
+      "slug": "clearstream",
+      "proposedGrantUsd": "50000000000.00",
+      "calculatedCurrencyEquivalent": "46500000000.00",
+      "archive": "archives/clearstream-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "15570cae1d0055f25ca910cd2cab9843e6fe2c0bf6b007b56982662c9bcd5911",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "b9249d0f7af39f87e16c31eabc9fe5ee7abd177afe89d13110819a394d25c2bf",
+          "sizeBytes": 3701
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "bcf57121d616e7d3814c41b3097e41c02bf442ced5402e454366fff782550ef2",
+          "sizeBytes": 4081
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "4322a7077ac796619f1a2d8e58785a4b63ed8451e12b50c18b687213a3575258",
+          "sizeBytes": 3685
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "8986e1ad6ce5706bffae483d3506a988a84e39a2b8a5d13131563a533a10917e",
+          "sizeBytes": 3857
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "a2e704dc439ea3c23c0079bc817735633825eca13f56c29688b6cb19c6e49992",
+          "sizeBytes": 3738
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "7960646d4e18b7065e3d5cc137e7ddbb4593220702e414460e739eec6410537e",
+          "sizeBytes": 4898
+        }
+      ]
+    },
+    {
+      "institution": "DTCC",
+      "abbreviation": "DTCC",
+      "slug": "dtcc",
+      "proposedGrantUsd": "50000000000.00",
+      "calculatedCurrencyEquivalent": "50000000000.00",
+      "archive": "archives/dtcc-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "f7595cc5db7fc7495b89bdd964bf645ab742bbb9e64725e068641a58ab534b0c",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "c059dd2092cad0796c681c79f4ab89baf661905a1777313eeae893146ad4feba",
+          "sizeBytes": 3674
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "e1e5ffec335e3d0234201766656b24241fc4fdff0f8966d4b52303b05946bd63",
+          "sizeBytes": 4058
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "3e6be1534245b393014afcb773f8ef339cb206b27440ca225c0c9b238371b161",
+          "sizeBytes": 3659
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "d86abeac55e923ca94537bf5f8a3c64f14b6bbb7517e014737044ef1bacd0cce",
+          "sizeBytes": 3840
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "35342f6cba3a8b463ee7051f44729f2b2d9dd6bcead2d18472584cd8dada6877",
+          "sizeBytes": 3716
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "2c01bc8021ef4b38446e9a79742ffecd41fa7894f4a9f266dd3abae0c5e1ec39",
+          "sizeBytes": 4878
+        }
+      ]
+    },
+    {
+      "institution": "Euroclear",
+      "abbreviation": "Euroclear",
+      "slug": "euroclear",
+      "proposedGrantUsd": "50000000000.00",
+      "calculatedCurrencyEquivalent": "46500000000.00",
+      "archive": "archives/euroclear-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "0062a22d166325d08787ad980f6a09d472782c605094dbb9590f615d820571d8",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "8408d0ad04e2d1962a081acee396e19653f7cdcf10a35a295a08dd7e16c5cbcc",
+          "sizeBytes": 3694
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "961fc2775ef83822c2622a0658a8c42a7807872dfe6b84208fa60b2958066bda",
+          "sizeBytes": 4073
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "e36c6f8af933843c8ca35984d6faddaf976d1a471c0a03921d797ce0afc938b0",
+          "sizeBytes": 3679
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "8115e89e847ee8a8b895f6599a3217318e7e70b347a50491daad2cd8da60ff0f",
+          "sizeBytes": 3854
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "de04b6890efb3d454ab9629f25fb26144bf563a44bfc34d1e23f0a9d5a120a62",
+          "sizeBytes": 3736
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "100abe18248c9c008632f4fbec667a6ec6c0b99481e405b4c207a26635c33f29",
+          "sizeBytes": 4896
+        }
+      ]
+    },
+    {
+      "institution": "European Central Bank",
+      "abbreviation": "ECB",
+      "slug": "european-central-bank",
+      "proposedGrantUsd": "500000000000.00",
+      "calculatedCurrencyEquivalent": "465000000000.00",
+      "archive": "archives/european-central-bank-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "75f3f9b7852aab799bae6863cea98a06770c686ccb92ea3b807679d1a5ef6435",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "23ff727077684fb6f8b779a404b3ba8e98ba394b2761164dcf3b21fd6f360b49",
+          "sizeBytes": 3711
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "2cade94cf725189ae2171700f2512c1510b40b595100dcb961125fb2449d02d1",
+          "sizeBytes": 4092
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "ce784698453bd49cd09093a6dafd0d88c9d41dc5ba2295c1e949f7be70991838",
+          "sizeBytes": 3690
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "779e2336b3f349e5741b26693a2dc66a7bc40f4d6f8a62ce433fd90c0d476690",
+          "sizeBytes": 3879
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "8db2df43f34286ea1225bd73c416a22aa0e810e6c1630ed721643c0962bfae31",
+          "sizeBytes": 3759
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "96d5c363994ed5e2081ed1734c3596e13993bd04c57bba3e08610bd60a6fd686",
+          "sizeBytes": 4921
+        }
+      ]
+    },
+    {
+      "institution": "European Investment Bank",
+      "abbreviation": "EIB",
+      "slug": "european-investment-bank",
+      "proposedGrantUsd": "200000000000.00",
+      "calculatedCurrencyEquivalent": "186000000000.00",
+      "archive": "archives/european-investment-bank-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "0ba5ac3dee44b55b630370d9c8562a5894f006d510a5b4064969a40cf7df91ee",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "221efb565c486b8149c9eac8bde29a86ed0b39687cb03a57c7bb204deccf5655",
+          "sizeBytes": 3726
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "651294df912ce83ec0e661daf57bd06eb5114890755a45f29ba8bd6a1cbe2d69",
+          "sizeBytes": 4113
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "71309138be5664444d549a5c2248b4fd67cfb60a3b05a73af6885eeb90029533",
+          "sizeBytes": 3710
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "d42c9f0d034c8820af388913ec722a2b539b7cec2f2ff5500c27d0e9e02adb2c",
+          "sizeBytes": 3904
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "c5f917d6e005c893293ddbc231a99b03fc6b708dc1aa24189b3730d44265f6c5",
+          "sizeBytes": 3761
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "de2059e565e739b111b51c634355c73afd3ae218af831524b48247b3f2a8c402",
+          "sizeBytes": 4945
+        }
+      ]
+    },
+    {
+      "institution": "Inter-American Development Bank",
+      "abbreviation": "IDB",
+      "slug": "inter-american-development-bank",
+      "proposedGrantUsd": "100000000000.00",
+      "calculatedCurrencyEquivalent": "100000000000.00",
+      "archive": "archives/inter-american-development-bank-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "bdc41d0bf131e4be1a74e9facff251d9f13770fc876486f147dd1a7bea86d19d",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "2d2f4d5bd30bc78bbb1385d35fb9f90cc0cc769bb0714671040954fe386a81a1",
+          "sizeBytes": 3721
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "24e68bc523c3223b52c8507efaf6cbb49bc4629fe71f52820ea4dee849ca59f4",
+          "sizeBytes": 4121
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "d8784172eb13fbcd0cdff7ff08f250c736d0d1922c34eca8aa8cda6449478c47",
+          "sizeBytes": 3720
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "d13a4e424cafbc1fbaf869abc577880512e3388fb42b4276a2b9b3a40bcec23a",
+          "sizeBytes": 3914
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "2b89d6f07d88583344aad204caa9c592b9ca479bd3e09c3542a6f58f42d243ad",
+          "sizeBytes": 3768
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "c5cf401c399628099826a809e5463b7361607611ecab02da8f6ed3a74859d3b5",
+          "sizeBytes": 4967
+        }
+      ]
+    },
+    {
+      "institution": "International Monetary Fund",
+      "abbreviation": "IMF",
+      "slug": "international-monetary-fund",
+      "proposedGrantUsd": "500000000000.00",
+      "calculatedCurrencyEquivalent": "500000000000.00",
+      "archive": "archives/international-monetary-fund-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "dc77f442726ea7325bb732877e3ec6e1562d463e3a2216057ba57e468a6a0e24",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "d5331d4e70e47941ce7b5f5462877b2a7140755f75d702a44e7486636c46d411",
+          "sizeBytes": 3719
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "745656d06c2b0c14062d2543ca9ad5993114c6c08d685789a56624e03a3fe0c5",
+          "sizeBytes": 4111
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "55bc8e9901fe88097e761de52c0a4476a1a5dda800c139d54a7e2c423a4cbbd7",
+          "sizeBytes": 3709
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "cdbe298eec40b1bc2a7946090ad740f2327b1ac17cc2b7ad0cbef9d000826c63",
+          "sizeBytes": 3903
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "82bb786b47e51744f1e8264d6aa59f5ee7e5eee17181a32b451735718363c022",
+          "sizeBytes": 3754
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "b9c56d86abe6a0a3362770b19363d66e632ae4059c41e68b0e5be4bdd929c698",
+          "sizeBytes": 4955
+        }
+      ]
+    },
+    {
+      "institution": "Islamic Development Bank",
+      "abbreviation": "IsDB",
+      "slug": "islamic-development-bank",
+      "proposedGrantUsd": "100000000000.00",
+      "calculatedCurrencyEquivalent": "375000000000.00",
+      "archive": "archives/islamic-development-bank-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "43ba310a17abdd3cbcc83f28da6712f457cf743dde61a74522768937f3e95d67",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "fdeefb6b557e84c09f8c985520f8e19e91a726e0504fffa29e54937578646752",
+          "sizeBytes": 3711
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "a5aa669fd909d4c655c599561a9da33f08ac59cd8be4def0a22559091128a411",
+          "sizeBytes": 4106
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "058a53f34599da4062660c9f61357a735be1f5f615b5ac73958f61bf1ba92da7",
+          "sizeBytes": 3701
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "8ead03266c1f255401220cf7d85065d663528d138dc1fc0009d26a5a4d429d87",
+          "sizeBytes": 3897
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "9f61bef4dd6bde9f083b4a738410f4ab6a27634bc68875c6908378e9790344a5",
+          "sizeBytes": 3762
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "4dce41b0dc877a5831d48d91822fcc59a82d08db42f7e04c8900bd890bf47ed2",
+          "sizeBytes": 4937
+        }
+      ]
+    },
+    {
+      "institution": "Lloyd's of London",
+      "abbreviation": "Lloyds",
+      "slug": "lloyd-s-of-london",
+      "proposedGrantUsd": "50000000000.00",
+      "calculatedCurrencyEquivalent": "39500000000.00",
+      "archive": "archives/lloyd-s-of-london-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "cb2ca4eec4aa7f8a14dc9068e8d06f36720c2b2fc3b9b7e96b41c5065045c8cb",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "12f8c760824f973beb563092261d406d1ab50b1c80e27688a467b561a4fecc49",
+          "sizeBytes": 3700
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "d72f47bceb20aae260bc93ae49a3f148f01713bdf0b9acaa81040ce7bb97717d",
+          "sizeBytes": 4084
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "39368cbeded6e38a3baf90f512c8b43e5a67e09a04cd1d957b27bcec62f88720",
+          "sizeBytes": 3684
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "720b16e531819f4fa257a45d57ec10782e9975951786612db323cfc3e0f4d384",
+          "sizeBytes": 3867
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "311dd034093d74b3c747996dfd659fa16093d2fb0e0566618540463815608875",
+          "sizeBytes": 3751
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "22e4fff4c01be0c410fb1d17dd23f79807f952dd4b4987fe43b0326e77f87316",
+          "sizeBytes": 4916
+        }
+      ]
+    },
+    {
+      "institution": "London Stock Exchange Group",
+      "abbreviation": "LSEG",
+      "slug": "london-stock-exchange-group",
+      "proposedGrantUsd": "50000000000.00",
+      "calculatedCurrencyEquivalent": "39500000000.00",
+      "archive": "archives/london-stock-exchange-group-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "b0592083ecc07167eca254895886c5ba935b4528126612bdb114486f55d81f4d",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "b6d171c2ff7dbb77f294119389bedde4c9438337c4e847fe5569fd16973422b1",
+          "sizeBytes": 3717
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "8dc05464356c9413440130d551ae226143600407f96bb6991d94356ddf02b411",
+          "sizeBytes": 4098
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "53d0ea10425dda741d8426503772fd4a30af3fc306b014c9c3ee49549deb828d",
+          "sizeBytes": 3696
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "adbad6cbb38d6c38c035b743add494bd892b4220bc530bab1923a3e8d2255dc3",
+          "sizeBytes": 3887
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "ea45a35af6dfcdb186471e044526dd4f766ffa7da06872f4d0900e2121073a37",
+          "sizeBytes": 3771
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "e4b79ec9929062281e25ddb6809c64c11e7621e916cce48cb8211b9962e3715a",
+          "sizeBytes": 4941
+        }
+      ]
+    },
+    {
+      "institution": "NASDAQ",
+      "abbreviation": "NASDAQ",
+      "slug": "nasdaq",
+      "proposedGrantUsd": "50000000000.00",
+      "calculatedCurrencyEquivalent": "50000000000.00",
+      "archive": "archives/nasdaq-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "d51c007dc6c37940e048894d55e6536469aceded7ae50d0d9ac267069cbadc9f",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "6a9375b0b5eb83bfb800252f97f781c2ed382ced9ca7908044dbea72d3c90bd9",
+          "sizeBytes": 3674
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "0736229bfd00d3c09bc88b799cea3575e9bbb73fee9d0b3a5f794b88fbc15f1f",
+          "sizeBytes": 4055
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "4b3fbe20c20a678c2d2ed5d15b08ad0448d1f9a2a024eda921dd42239ee1908a",
+          "sizeBytes": 3655
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "9fd3eee6eda6d4d78849db14da85b15a0c49bf99df16b775ea8178b50d185256",
+          "sizeBytes": 3844
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "10d06c7d2a18f5c0791ac3434db24ea21a24662bd874202e4fbdcfbd4420c25a",
+          "sizeBytes": 3718
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "c3983aaff7293c06cd158916e0fe7814922e6f2bdb20bba6c0fb434002c846ed",
+          "sizeBytes": 4883
+        }
+      ]
+    },
+    {
+      "institution": "NYSE",
+      "abbreviation": "NYSE",
+      "slug": "nyse",
+      "proposedGrantUsd": "50000000000.00",
+      "calculatedCurrencyEquivalent": "50000000000.00",
+      "archive": "archives/nyse-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "461d5e08f019362a0d02629a3a9c45d7c0f9518dfff79310b383947b5ea1d60f",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "03090132670904a5a7938460371339557778a2f35223bc71f2ba0effb682634f",
+          "sizeBytes": 3670
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "06870f98fe7401c956e63381105b1e156854b82637bb8fc554379605698bd0ce",
+          "sizeBytes": 4049
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "fa69b34a5aa1e711044d41daad9f9b9d05dd953e7799cce2fa492321e44c6d33",
+          "sizeBytes": 3650
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "af8aa97ac0588224538016df3fac74f758c8305f4155e4cd51b4b0036ce512d3",
+          "sizeBytes": 3840
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "533fc1f1d7bc8175d958845375849a2eacea1d4257087c90f8a766b3273b7e1f",
+          "sizeBytes": 3715
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "eaff2788c277babace86ec348c6c00e57a0f6aa594d10dbfd7676a71c0cbaa6e",
+          "sizeBytes": 4878
+        }
+      ]
+    },
+    {
+      "institution": "New Development Bank",
+      "abbreviation": "NDB",
+      "slug": "new-development-bank",
+      "proposedGrantUsd": "100000000000.00",
+      "calculatedCurrencyEquivalent": "100000000000.00",
+      "archive": "archives/new-development-bank-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "422cacd6a4e6ad3f8395d1d8bb5497ab80e1a85d69e8856762d94b43023fff4a",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "06ad1f64887b0b4b7a873eb7e2e1db87df627a703ac99934b36f4f3f7fe84324",
+          "sizeBytes": 3698
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "bf574bee48791a7a4d7c3ecd6ebd96dc51329a87011e9a8f96188b5364e58da0",
+          "sizeBytes": 4090
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "3fc142795851772afffd30450e8e205381b5d1ea2a646278bcbeb4b922b6fac7",
+          "sizeBytes": 3692
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "96a2b4ca6ad1fa4e2adde2f86317fff8e6dcfafae8078902cf05fc7bf0bf9dba",
+          "sizeBytes": 3888
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "91e1ffd07faee809420074c6567ccaa07953874d6c02a3155d6d7d87c0636444",
+          "sizeBytes": 3749
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "8beb17bd3f0bc5c177d720c107b72ec745f4aaf5f1fcc4c06f94fa3046b5354c",
+          "sizeBytes": 4927
+        }
+      ]
+    },
+    {
+      "institution": "SWIFT",
+      "abbreviation": "SWIFT",
+      "slug": "swift",
+      "proposedGrantUsd": "50000000000.00",
+      "calculatedCurrencyEquivalent": "46500000000.00",
+      "archive": "archives/swift-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "2171fec5dfa6a4c44af6069035ca26dca8d1660cec5311bc0112750769852158",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "aa0bb9b7c48963e87fd57090e604c8ecd825daf4cc61c92262246fdfd39d2575",
+          "sizeBytes": 3686
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "de008a7d75374506b46a87b0c6f59d0c4087556c6c77b8a54d5f43acaf7632ce",
+          "sizeBytes": 4071
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "2e2eaceb0c2f2edabb87489670ece2f36bdd8e2c747619f781e641563b1a1c25",
+          "sizeBytes": 3666
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "e037efb905f382739c817894d59d0941e10c79d7d8bd328c8d8bf6914f06c5e5",
+          "sizeBytes": 3850
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "015f1b1f5b1d467ba7378f1f9666127493f328ae16f6fbffebcb482af71d4c45",
+          "sizeBytes": 3726
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "c2e2918ed242013aa69b41a375ac2c9343560e9b4332dd27df184f24db4338a9",
+          "sizeBytes": 4890
+        }
+      ]
+    },
+    {
+      "institution": "United Nations",
+      "abbreviation": "UN",
+      "slug": "united-nations",
+      "proposedGrantUsd": "500000000000.00",
+      "calculatedCurrencyEquivalent": "500000000000.00",
+      "archive": "archives/united-nations-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "a71d3e11bbdb9bcceeaeaa875e417f3f9cc120040298e79bc172d58be89df8f1",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "d8e20c85783c31e076b0cbe5fa581f7c902a3e65a2bf6d34004fe5ad0b51be7b",
+          "sizeBytes": 3697
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "da3f408632aa863912f32b381f4c2ee09810ed5e86cf18b4698d29d89fb75521",
+          "sizeBytes": 4080
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "f87deb025b32b2e1923c99b581bd20c8fd440ebfcc84a97f383d5306f74ac1e9",
+          "sizeBytes": 3680
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "d327a6d29e6346ceea2b044f53d03c1e5bd9f822f547713ae787e31f4a719d6c",
+          "sizeBytes": 3864
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "f45a39bd19e06e857957358923655bc3188c36aa128482e19ac81b76235efe7c",
+          "sizeBytes": 3733
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "e09a2ce1cb20c109483b14f5d10e4a1224bb09e7d3b015a59a1d8b08f1e063c2",
+          "sizeBytes": 4914
+        }
+      ]
+    },
+    {
+      "institution": "World Bank Group",
+      "abbreviation": "WBG",
+      "slug": "world-bank-group",
+      "proposedGrantUsd": "500000000000.00",
+      "calculatedCurrencyEquivalent": "500000000000.00",
+      "archive": "archives/world-bank-group-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "5d0a748a04fde875e5c56c59f09d48ff36c297f1034bfc95dc6bd6030196f529",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "74d860d5c2aa15a4c61e4a76e719b2a2e2ee0891dbd08053e1f9475254ad4681",
+          "sizeBytes": 3708
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "a77fb272cfebd9fecffb0454d22b47c6d96412f7ab97bb10e2a24d3f56ae0112",
+          "sizeBytes": 4087
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "635dfcfd54f6e215fc7391c3afe0366384fcd74ae5e825ec33be4e79657ce695",
+          "sizeBytes": 3688
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "7e82d5e024045efe2af5adf6732fc2662a37664453b89933a71a1a96e91dc343",
+          "sizeBytes": 3891
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "d7224e9f9d3a143f16a201e127e93667ef3786239d3a93a299f6c5675aad7399",
+          "sizeBytes": 3743
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "fa95869014e5b4f07e8a4e2d03662204efa9caba3776467b445fa0c4321d139f",
+          "sizeBytes": 4926
+        }
+      ]
+    },
+    {
+      "institution": "World Trade Organization",
+      "abbreviation": "WTO",
+      "slug": "world-trade-organization",
+      "proposedGrantUsd": "100000000000.00",
+      "calculatedCurrencyEquivalent": "91000000000.00",
+      "archive": "archives/world-trade-organization-institution-grant-proposal-pack-2026-08-13.zip",
+      "archiveSha256": "e6994bc4635ba864ebe3cf0ee706858598736d73a9e64fcadc39bb18ea37f1bc",
+      "documents": [
+        {
+          "filename": "00_Cover_Letter.pdf",
+          "title": "Institutional Development Proposal Cover Letter",
+          "sha256": "b60f5759008d1e4f1c5a0c1ae5b91feb2c45c40ad423511deebe0e726296a408",
+          "sizeBytes": 3715
+        },
+        {
+          "filename": "01_Executive_Institution_Proposal.pdf",
+          "title": "Executive Institution Grant Proposal",
+          "sha256": "05d42e9b9cf4965e10d1a58021653423495d3571fb1da6a9e98520ca4724b3f1",
+          "sizeBytes": 4096
+        },
+        {
+          "filename": "02_Institution_and_Funding_Profile.pdf",
+          "title": "Institution and Funding Profile",
+          "sha256": "61a457c7f1c0c8af6b0087d26dd5d7915201123d7c2bc7cfd94ea19134848651",
+          "sizeBytes": 3694
+        },
+        {
+          "filename": "03_Technical_Integration_Overview.pdf",
+          "title": "Technical Integration Overview",
+          "sha256": "4f28edb0c3258865dee0a6bba8be298b30eed7ea48f7b690018e02eac4035aee",
+          "sizeBytes": 3890
+        },
+        {
+          "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+          "title": "Governance, Due Diligence and Controls",
+          "sha256": "d04cc01fddffb492ace20e9a1ff818f5f8359d03c9d46889a5e31a62b9a6f744",
+          "sizeBytes": 3761
+        },
+        {
+          "filename": "05_Implementation_and_Engagement_Plan.pdf",
+          "title": "Implementation and Engagement Plan",
+          "sha256": "e86718cc409294c632a7e3606424b3c54382847982cfef2b817cd3fcef88f012",
+          "sizeBytes": 4932
+        }
+      ]
+    }
+  ],
+  "collectionArchiveSha256": "a587ba43fd57cfd2490b33505b77735fb2bc14f1a430c814a3e9b16556bfb39e"
+}

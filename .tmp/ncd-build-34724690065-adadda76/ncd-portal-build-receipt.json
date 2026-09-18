@@ -1,0 +1,12 @@
+{
+  "eventType": "ncd.portal.image.build.completed",
+  "correlationId": "github-actions:34724690065",
+  "causationId": "ce9b5d5f9ac512d8cb9ff22776084cf8fd3af350",
+  "timestampUtc": "2026-09-12T23:28:38.208000+00:00",
+  "sourceSha": "ce9b5d5f9ac512d8cb9ff22776084cf8fd3af350",
+  "image": "korenetsacr.azurecr.io/korenet/ncd-portal@sha256:89800b975a322ee856af1792f2a2f55078cff316c61c1b5db106e33507a208aa",
+  "digest": "sha256:89800b975a322ee856af1792f2a2f55078cff316c61c1b5db106e33507a208aa",
+  "workflowRunId": "34724690065",
+  "movesMoney": false,
+  "deploymentPerformed": false
+}

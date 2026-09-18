@@ -48,21 +48,23 @@ spec:
           {{- if kindIs "slice" .Values.env }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
+            # azure-servicebus-connection-string is truncated (102 chars, no SharedAccessKey value);
+            # SERVICEBUS_CONNECTION_STRING holds the complete credential.
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AZURE_SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AzureServiceBus__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AZURE_TENANT_ID
               valueFrom:
                 secretKeyRef:
@@ -82,7 +84,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: ConnectionStrings__ServiceBus
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:

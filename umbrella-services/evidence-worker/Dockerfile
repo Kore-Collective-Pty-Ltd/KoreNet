@@ -17,14 +17,16 @@ RUN echo '<Project Sdk="Microsoft.NET.Sdk.Web">' > UmbrellaEvidenceWorker.csproj
     echo '  </PropertyGroup>' >> UmbrellaEvidenceWorker.csproj && \
     echo '</Project>' >> UmbrellaEvidenceWorker.csproj
 
-RUN echo 'var builder = WebApplication.CreateBuilder(args);' > Program.cs && \
+RUN echo 'if (args.SequenceEqual(new[] { "--healthcheck" })) { using var handler = new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false }; using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(5) }; try { using var response = await client.GetAsync("http://127.0.0.1:8080/health/live"); Environment.ExitCode = response.IsSuccessStatusCode ? 0 : 1; } catch (Exception error) when (error is HttpRequestException or TaskCanceledException) { Environment.ExitCode = 1; } return; }' > Program.cs && \
+    echo 'var builder = WebApplication.CreateBuilder(args);' >> Program.cs && \
     echo 'builder.Services.AddHealthChecks();' >> Program.cs && \
     echo 'var app = builder.Build();' >> Program.cs && \
     echo 'app.MapHealthChecks("/health/live");' >> Program.cs && \
-    echo 'app.MapHealthChecks("/health/ready");' >> Program.cs && \
-    echo 'app.MapGet("/", () => new { service = "umbrella-evidence-worker", version = "7.7.7", status = "running", mode = "PRODUCTION" });' >> Program.cs && \
-    echo 'app.MapGet("/evidence/ingest", () => new { eventsProcessed = 0, blockerClassifications = new string[] { "CorePostingDelay", "AvailabilityHold", "SpendabilityHold", "VisibilitySuppression", "LedgerImpairment", "CreditDenialDespiteProof", "ReferenceMismatch", "SLAExceeded" } });' >> Program.cs && \
-    echo 'app.MapGet("/evidence/bundles", () => new { signedBundles = 0, pendingSignature = 0 });' >> Program.cs && \
+    echo 'app.MapGet("/health/ready", Unavailable);' >> Program.cs && \
+    echo 'app.MapGet("/", Unavailable);' >> Program.cs && \
+    echo 'app.MapGet("/evidence/ingest", Unavailable);' >> Program.cs && \
+    echo 'app.MapGet("/evidence/bundles", Unavailable);' >> Program.cs && \
+    echo 'IResult Unavailable(HttpContext context) => Results.Json(new { service = "umbrella-evidence-worker", status = "NOT_IMPLEMENTED", error = "Evidence ingestion and bundle signing are not implemented", correlationId = context.TraceIdentifier, executionPerformed = false }, statusCode: 503);' >> Program.cs && \
     echo 'app.Run();' >> Program.cs
 
 RUN dotnet restore
@@ -34,6 +36,8 @@ FROM base AS final
 WORKDIR /app
 COPY --from=build /app/publish .
 
+USER 1654
 ENV ASPNETCORE_URLS=http://+:8080
 
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 CMD ["dotnet", "UmbrellaEvidenceWorker.dll", "--healthcheck"]
 ENTRYPOINT ["dotnet", "UmbrellaEvidenceWorker.dll"]

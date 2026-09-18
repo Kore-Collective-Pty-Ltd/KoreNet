@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Antigua and Barbuda",
+  "iso2": "AG",
+  "iso3": "ATG",
+  "region": "Americas",
+  "capital": "St. John's",
+  "centralBank": "Eastern Caribbean Central Bank",
+  "currency": "XCD",
+  "configuredFxRate": "2.7",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "135000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "847d4e96d49638cee942ee129de4f951b9bd74ee35e59074aaf8233378da5d42",
+      "sizeBytes": 3808
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "c09686790f6c2e2b9978c67a173187dec9877f9fa564de1f8fcee6d2652c0eb7",
+      "sizeBytes": 4152
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "29aebdead1010f7f535b938c313a3b3fb88987ef2f1ba01484f8908cc35cc893",
+      "sizeBytes": 3864
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "e63455f71c87f4432dca763d5c7972f78b0bf97b7bc56a4ee5e4526cf0983600",
+      "sizeBytes": 3961
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "562dbe22238a1b2bf7ed32323a5c57902832e8344e0a08ad862580325bd7a188",
+      "sizeBytes": 3861
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "7664d8570db8c51d815bf6e7b4eaa07bc9d5b9fc4c5157bbc4e352b4274c4f53",
+      "sizeBytes": 5007
+    }
+  ]
+}

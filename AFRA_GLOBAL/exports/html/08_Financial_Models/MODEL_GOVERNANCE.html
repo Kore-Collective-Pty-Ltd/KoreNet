@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Financial Model Governance and Common Contract</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: INTERNAL DRAFT - design only; model runs blocked</p><a href="../../../08_Financial_Models/MODEL_GOVERNANCE.md">Source manuscript: 08_Financial_Models/MODEL_GOVERNANCE.md</a></header><main><h1 id="financial-model-governance-and-common-contract">Financial Model Governance and Common Contract</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>Financial Model Governance and Common Contract</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-08-MODEL-GOVERNANCE</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>INTERNAL DRAFT - design only; model runs blocked</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+<tr><td>Owner</td>
+<td>Finance Director</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Audit Branch; independent validation pending</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>, Articles 3, 4, 6.1, 7 and 8</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="purpose">PURPOSE</h2>
+<p>Define a reproducible input, arithmetic, hierarchy and assurance contract for every financial model. This document inherits the Charter and does not establish a running engine, accounting ledger or execution authority.</p>
+<h2 id="scope">SCOPE</h2>
+<p>All models in this directory consume this versioned contract. <code>INTERNAL</code>: INV-01 is UNSET in the Charter. No populated financial model may run until an approved IPS sets it and other controlling inputs pass. Symbolic design review is possible now; no outputs, returns or balances are supplied. All MD-prefixed fields, methods and conventions below are <code>ASSUMPTION - PROPOSED DESIGN</code>, pending adoption. New Charter assumptions require Owner amendment before numerical use.</p>
+<h2 id="dependencies">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Source authority</th>
+<th scope="col">Requirement</th>
+</tr>
+</thead>
+<tbody><tr><td>FUND-01..05</td>
+<td>Agreements and bank receipts separately classified; pledges are not cash</td>
+</tr>
+<tr><td>INV-01..06</td>
+<td>Approved return, allocation, liquidity, fee, spending and smoothing policies</td>
+</tr>
+<tr><td>INFL-01..03; POP-01..05</td>
+<td>Licensed country-specific series and explicit eligible-population derivation</td>
+</tr>
+<tr><td>CUR-01..06; ACC-01..07</td>
+<td>Local plus USD, exact arithmetic, corpus/yield and restriction segregation</td>
+</tr>
+<tr><td>RISK-01..08; SUS-01..06</td>
+<td>Adopted limits and full-horizon commitment evidence</td>
+</tr>
+<tr><td>Independent reviewer</td>
+<td>Rebuild from source records, not headline model output</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">REFERENCES</h2>
+<ul><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>: inherited rules and Appendix B.</p>
+</li>
+<li><p><a href="SCOPE.html">SCOPE.md</a> and <a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a>: boundaries and acceptance.</p>
+</li>
+<li><p><a href="BENJII_GLOBAL_ENDOWMENT.html">BENJII_GLOBAL_ENDOWMENT.md</a>: sole owner of the corpus/yield waterfall equations.</p>
+</li>
+</ul>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Responsibility</th>
+<th scope="col">Status</th>
+</tr>
+</thead>
+<tbody><tr><td>Finance Director</td>
+<td>Specification and source ownership</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Audit Branch</td>
+<td>Independent rebuild and reconciliation</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Programme Owner</td>
+<td>Adopt design and new assumptions through Charter process</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Legal/accounting reviewer</td>
+<td>Confirm restrictions and accounting basis</td>
+<td>PENDING</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Change</th>
+<th scope="col">Status</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>Common model contract and independent review forms</td>
+<td>Draft</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<p><a href="../00_Programme_Governance/DECISION_LOG.html">DECISION_LOG.md</a> records adoption evidence. <a href="../00_Programme_Governance/AMENDMENT_PROCEDURE.html">AMENDMENT_PROCEDURE.md</a> handles new assumptions. These documents supply no financial authority.</p>
+<h2 id="appendices">APPENDICES</h2>
+<h3 id="a-input-and-run-schema">A. Input and Run Schema</h3>
+<p>Every input requires <code>parameter_id, definition_version, node_id, legal_owner, restriction_id, period_start, period_end, effective_at, value, unit, currency, price_basis, source_ref, source_record, publisher, series, vintage, licence_ref, evidence_class, confidence, limitation, prepared_by, reviewed_by, approved_ref, review_due</code>. Record stock/flow and cash/accrual distinctions. A field genuinely not applicable requires a reason. Money/rates are decimal strings; counts are integers; dates ISO 8601; country/subdivision IDs ISO 3166. Null is allowed only with UNSET and a missing-input reason, never coerced to zero.</p>
+<p>Unique input key: parameter, node, legal owner, restriction, period, scenario and vintage. Retain corrections with explicit supersession. Conflicting records are DISPUTED. <code>VERIFIED</code> requires independent evidence; an adopted forecast remains ASSUMPTION. No verified input entries supplied here.</p>
+<p>Run record: run ID, purpose, model/version, Charter/version, input snapshot hash, hierarchy/version, scenario/version, periods, precision policy, blocking IDs, output classification and independent reviewer disposition. A missing approval or input yields <code>BLOCKED_INPUT</code> with sourcing owner; expired source values are not carried forward. INV-01 gates even downstream budget-model runs. Structural symbolic tests are not financial forecasts.</p>
+<h3 id="b-variable-dictionary-and-exact-formulas">B. Variable Dictionary and Exact Formulas</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Symbol / parameter</th>
+<th scope="col">Meaning and unit</th>
+<th scope="col">Required source</th>
+</tr>
+</thead>
+<tbody><tr><td>t,H / MD-PERIOD, INFL-02</td>
+<td>Period and horizon</td>
+<td>Adopted calendar and day-count</td>
+</tr>
+<tr><td>I(c,t) / INFL-01</td>
+<td>Positive country price index</td>
+<td>Series, publisher and vintage</td>
+</tr>
+<tr><td>f(c,t) / CUR-03</td>
+<td>Positive USD per local currency unit</td>
+<td>FX type and timestamp</td>
+</tr>
+<tr><td>e(p,t) / POP-05, MD-ELIGIBILITY</td>
+<td>Dated individual eligibility boolean</td>
+<td>Rules and CE/PE evidence</td>
+</tr>
+<tr><td>b(p,t) / MD-BENEFIT</td>
+<td>Benefit per person/period in local currency</td>
+<td>Adopted funded-cohort schedule</td>
+</tr>
+<tr><td>q(k,t),u(k,t) / MD-DEMAND, MD-UNIT-COST</td>
+<td>Service quantity and cost per unit</td>
+<td>Licensed demand and sourced costs</td>
+</tr>
+<tr><td>O(n,t) / MD-OWN-COST</td>
+<td>Node-owned direct operating need</td>
+<td>Unique budget/expense records</td>
+</tr>
+<tr><td>A(n,t),w(n,i,t) / MD-ALLOCATION, MD-WEIGHT</td>
+<td>Yield envelope and child shares</td>
+<td>Approved restriction-compatible allocations</td>
+</tr>
+<tr><td>L(n,t) / MD-LIQUIDITY</td>
+<td>Unencumbered yield-origin liquidity</td>
+<td>Cash and reservation evidence</td>
+</tr>
+<tr><td>M,kappa / MD-RESERVE-MONTHS, MD-COST-CAP</td>
+<td>Reserve horizon and operating ratio cap</td>
+<td>SUS-02/03 resolutions; UNSET</td>
+</tr>
+<tr><td>precision / MD-PRECISION</td>
+<td>Decimal scale, rounding mode and residual rule</td>
+<td>Adopted arithmetic policy; UNSET</td>
+</tr>
+</tbody>
+</table>
+</div><p>Exact finite-decimal addition and multiplication are required. Non-terminating division requires adopted precision and a disclosed residual; no binary floating point. Algebraic zero and one are constants, not empirical inputs. Null propagates even through min/max.</p>
+<p><code>pi(c,t)=I(c,t)/I(c,t-1)-1</code>; <code>Vreal(c,t)=Vnominal(c,t)*I(c,base)/I(c,t)</code>. Require matching series and disclose rebasing. Never deflate a global USD total with one country index.</p>
+<p>Approved period nominal net growth factor is <code>(1+r_real(c,t))*(1+pi(c,t))</code>. INV-01 is net of fees and inflation; do not deduct INV-04 twice. Annual-to-period conversion needs approved compounding and precision; annual rate divided by period count is not an assumed conversion. Total return alone cannot supply realised cash yield. The endowment specification owns its separate cash/valuation waterfall and capital floor.</p>
+<p><code>N(n,t)=count_distinct(p where e(p,t) and benefit_owner(p,t)=n)</code>.</p>
+<p><code>NeedOwn(n,t)=sum_p b(p,t)+sum_k q(k,t)*u(k,t)+O(n,t)</code> over uniquely owned local rows. Services and cash benefits are separate measures, not additional people. <code>Gap(n,t)=max(0,NeedOwn(n,t)-Ausable(n,t))</code>. Keep source need and unpaid obligations visible; a gap does not erase liability.</p>
+<p><code>A(i,t)=w(n,i,t)*A(n,t)</code>; <code>Retained(n,t)=A(n,t)-sum_i A(i,t)</code>. Weights are nonnegative, sum at most one and remain UNSET without approval. Parent direct cost consumes retained capacity or an explicit child allocation, never both. Never automatically redistribute a blocked child&#x27;s allocation.</p>
+<h3 id="c-hierarchy-and-elimination">C. Hierarchy and Elimination</h3>
+<p>Proposed reporting tree: global -&gt; region -&gt; country -&gt; province -&gt; city -&gt; district -&gt; community. This taxonomy is not a statement of administrative law. A lawful absent level uses an explicitly typed bypass edge, not an invented government unit. Each node has one dated parent and no cycles. Every country has one primary regional owner; the Middle East/Asia/Africa overlap requires an adopted exclusive mapping. Secondary analytical tags are non-additive.</p>
+<p>Atomic record fields: event ID, source-record ID, fund, restriction, currency, period, legal owner, reporting owner, flow/stock type, internal/external flag and paired transfer ID. Each economic event posts once. Parent subtotals are VIEW_ONLY. Consolidate either unique atomic external rows or independently reconciled child totals, never both. Endowment assets remain at their legal owner; a notional geographic share is not a new asset.</p>
+<p>Internal transfer pairs eliminate only within the declared consolidation perimeter and in matching currency. Timing differences remain in-transit items; external counterparties are not eliminated. Shared invoice allocations carry one source invoice and allocation lineage; exclude the original from additive totals when using its allocations. Parent budgets, child spending and receipts are different stages and never summed as expenditure.</p>
+<p>Translate each local atomic row once using f. Closing stocks use closing rates, flows their approved flow basis; show translation residuals and historical original rates. Do not add translated child totals again. Participant pseudonymous IDs have one benefit-paying owner per period, with effective-dated migration. Unlawful cross-border identity matching is not permitted merely to improve counts; unresolved deduplication blocks a unique-person total.</p>
+<h3 id="d-reconciliation-stress-and-acceptance">D. Reconciliation, Stress and Acceptance</h3>
+<p>Stock bridge: opening + external inflows - external outflows + valuation + translation = closing. Reconcile separately by legal owner, currency and restriction; internal reallocations cancel. Compare budget, accrual cost, cash settlement and unpaid obligations separately. Bank evidence supports receipts, custody statements support positions; neither is replaced by a signed model output.</p>
+<p>Horizon feasibility requires each due commitment to match unique, lawful, liquid yield-origin reservations available before its due date. Aggregate future income is insufficient evidence of current funding. Forecast-only capacity cannot certify UBI-08. Known shortfall pauses intake; unknown source or control blocks reliance. No corpus, borrowing or new contributions fund distributions.</p>
+<p>Sensitivity: vary one approved path; <code>Delta=result_alternative-result_reference</code>. Relative delta divides by absolute reference only if nonzero; otherwise undefined. Joint stress records shock magnitudes, order, duration and recovery assumptions. Reverse stress searches an approved bounded grid for first infeasibility and reports its bracket, not precision beyond the grid. No scenario sizes, probabilities or results are invented.</p>
+<p>Adversarial checks: duplicate source rejects; null return blocks; missing smoothing history blocks; parent/child dual posting rejects; net fee double-deduction rejects; restricted yield crossing purpose rejects; unrealised gains alone cannot finance cash benefits; unmatched transfer blocks; stale eligibility blocks. Independent reconstruction uses original rows and separately written calculations.</p>
+<h3 id="e-review-forms">E. Review Forms</h3>
+<p>Change form: model/version, affected equations, parameter definitions, source changes, old/new treatment, hierarchy impact, reason, independent test, dissent, approval reference and withdrawal plan.</p>
+<p>Run sign-off form: source snapshot, classification, gate results, decimal precision, bank/custody bridges, allocation/elimination bridge, future reservations, base/downside/reverse-stress findings, unresolved differences, preparer/reviewer identities and adoption/publication references. No verified run entries supplied. Retain blocked runs and reasons; approval of this design does not approve outputs or financial actions.</p>
+</main><footer>Source SHA-256: 793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

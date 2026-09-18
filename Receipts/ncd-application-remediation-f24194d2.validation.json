@@ -1,0 +1,64 @@
+{
+  "baseCommit": "f24194d218b21e6ce379511e10ccb47b2bcacd5d",
+  "remoteMainAtVerification": "beab65de6a35782ce8c67a4437794513f0e1f936",
+  "baseIsCurrentMain": false,
+  "patch": "Receipts/ncd-application-remediation-f24194d2.patch",
+  "patchSha256": "7e84b83d32eb9382d8ced8a59c6d8ba35e46c927a86253e73630ddf4b4a9b6fc",
+  "tests": {
+    "tests": 126,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "junitSha256": "b4063facc5e4f3df5089b8ed1d808e4878594a82ad04ac4d96a5249afdc9ade7",
+  "files": [
+    {
+      "path": "services/ncd-portal/app.py",
+      "baseSha256": "d4b3bca013267facc41f3fa29f73bbeab201ba3d625fc3a186aee20ec897f2ec",
+      "candidateSha256": "5b08431a179a58ed522a170f5188ffa7f9aebc331766121e99615a4a98bf7a0a",
+      "testedSha256": "5b08431a179a58ed522a170f5188ffa7f9aebc331766121e99615a4a98bf7a0a"
+    },
+    {
+      "path": "services/ncd-portal/ncd_update_guard.py",
+      "baseSha256": "a11257d73110928e6b7508f5ecba665c880cdbd45b3731d07154a54222b3c7a4",
+      "candidateSha256": "491237addcc690145191efa181a6c243b6d7e4b415f5fc4c14f5292dc007efc2",
+      "testedSha256": "491237addcc690145191efa181a6c243b6d7e4b415f5fc4c14f5292dc007efc2"
+    },
+    {
+      "path": "services/ncd-portal/_portal.js",
+      "baseSha256": "dca789eea9702db1f207b9332ed369e0c6a57d4968d4318faa786b59c51d7de2",
+      "candidateSha256": "ff4ea6b1d67ecec7b313762f4558c8bd9a0f4c730059d24dc69fa1bec38f768f",
+      "testedSha256": "ff4ea6b1d67ecec7b313762f4558c8bd9a0f4c730059d24dc69fa1bec38f768f"
+    },
+    {
+      "path": "services/ncd-portal/_portal_runtime.js",
+      "baseSha256": "18fc5c13576e33f78db5c88e9b3c6ab19c21d11c78289adc38cbe13286dbbf36",
+      "candidateSha256": "66fdfc2a9d85f697051b153762249a751cdfe8f7ccd50d7e2284d32f65f8187b",
+      "testedSha256": "66fdfc2a9d85f697051b153762249a751cdfe8f7ccd50d7e2284d32f65f8187b"
+    },
+    {
+      "path": "tests/test_ncd_single_instrument_isolation.py",
+      "baseSha256": "241b11c0dec5aa80f5e5368243afe5176b5b1c4c3fc91dd25011ef833f3fd9e1",
+      "candidateSha256": "7c9d889429a8c8c76ef5cbde4967e3f7432d8fca564ddf96454c6b874db41158",
+      "testedSha256": "7c9d889429a8c8c76ef5cbde4967e3f7432d8fca564ddf96454c6b874db41158"
+    },
+    {
+      "path": "tests/test_ncd_rollback_api.py",
+      "baseSha256": "0d03a283112936a3ad954c0f4213757550725da337ebd907077cd9e05f683270",
+      "candidateSha256": "1fac484fa998993954bcf81fd85e1b6e033c157865c7d9f807a99d33829db1a3",
+      "testedSha256": "1fac484fa998993954bcf81fd85e1b6e033c157865c7d9f807a99d33829db1a3"
+    },
+    {
+      "path": "tests/test_ncd_portal_html.py",
+      "baseSha256": "53af175055a5312495ae864ecfdabfaf69308d3085626309ed2fbea4451c9f01",
+      "candidateSha256": "87ad6bb9d61299aa1b20433a74c0a90a2ea0f18009dbfc95c357a0aeff64008e",
+      "testedSha256": "87ad6bb9d61299aa1b20433a74c0a90a2ea0f18009dbfc95c357a0aeff64008e"
+    }
+  ],
+  "exactPatchApplicationVerified": true,
+  "sharedHeadAndIndexPreserved": true,
+  "published": false,
+  "deployed": false,
+  "providerVerificationComplete": false,
+  "limitation": "Apply/reconcile against current main and rerun CI before publication. Node subprocesses are not OS-network-sandboxed."
+}

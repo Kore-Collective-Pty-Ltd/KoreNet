@@ -1,0 +1,30 @@
+{
+  "sourceChannel": "HSBC_SECURE_CHANNEL",
+  "packageId": "HSBC-UK-NEM-KORE-C3E312F8693B",
+  "packageSha256": "10c97f89db6f55c08d6095da5a5d1c7e4a125c9d39ddb01a551370d0badf494e",
+  "correlationId": "c45417ef-d33d-49a3-b08e-eb9b34ba5d86",
+  "responses": [
+    {
+      "entityCode": "NEM",
+      "applicationId": "HSBC-UK-NEM-9BDC2452F8C6",
+      "bankApplicationReference": null,
+      "accountIdentifier": null,
+      "officerApprovalReference": null,
+      "apiOnboardingReference": null,
+      "activationEffectiveDate": null,
+      "evidenceFile": null,
+      "evidenceSha256": null
+    },
+    {
+      "entityCode": "KORE",
+      "applicationId": "HSBC-UK-KORE-AC9D4B1BC5F5",
+      "bankApplicationReference": null,
+      "accountIdentifier": null,
+      "officerApprovalReference": null,
+      "apiOnboardingReference": null,
+      "activationEffectiveDate": null,
+      "evidenceFile": null,
+      "evidenceSha256": null
+    }
+  ]
+}

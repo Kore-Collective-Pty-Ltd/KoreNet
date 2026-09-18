@@ -171,14 +171,11 @@ spec:
                 name: inward-confirmation-ingestor
                 port:
                   number: 80
-          # Evidence reads: /evidence, /evidence/statements, /evidence/system-ack.
-          - path: /api/v1/evidence
-            pathType: Prefix
-            backend:
-              service:
-                name: inward-confirmation-ingestor
-                port:
-                  number: 80
+          # /api/v1/evidence* is deliberately NOT routed here. Those handlers take
+          # query params only and perform no authentication, so a public route lets
+          # anyone enumerate captured statement entries by account number. The sole
+          # consumer, payment-confirmation-reconciler, reads it over cluster DNS via
+          # EVIDENCE_SOURCE_URL=http://inward-confirmation-ingestor.default/api/v1/evidence.
   tls:
     - hosts:
         - inward-confirmations.korenet.cloud

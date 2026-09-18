@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Saint Kitts and Nevis",
+  "iso2": "KN",
+  "iso3": "KNA",
+  "region": "Americas",
+  "capital": "Basseterre",
+  "centralBank": "Eastern Caribbean Central Bank",
+  "currency": "XCD",
+  "configuredFxRate": "2.7",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "135000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "4eeeefd091cdaf294d11cf2c6d05fc3fee7b8ea0e84d0451c68431639f742783",
+      "sizeBytes": 3807
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "7fcb61eacbaa1dd13435ed85323bf399480fa2f839ed7571bb461d15d4c47e5d",
+      "sizeBytes": 4158
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "779f2577abcd51b988f9089b4c2a7a5e9ff90f011f3831ff69fad24b10d7d33d",
+      "sizeBytes": 3867
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "d36a42a7a0b766378d63592df8626047fcedfc5b015cba7273822591e3976329",
+      "sizeBytes": 3961
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "063d9dfd78a876651f01be7307f25d588dcdc8fa436788790528514e50ada65c",
+      "sizeBytes": 3862
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "6399f8010b214f46bd370c78150b627b4207528c0b8a125737eeebeb57cbe5ed",
+      "sizeBytes": 5010
+    }
+  ]
+}

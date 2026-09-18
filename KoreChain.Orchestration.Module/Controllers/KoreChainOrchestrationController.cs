@@ -107,6 +107,12 @@ public class KoreChainOrchestrationController : ControllerBase
     public async Task<IActionResult> GetHealthAsync()
     {
         var healthy = await _service.GetHealthAsync();
-        return healthy ? Ok(new { status = "healthy", version = "7.7.7" }) : StatusCode(503);
+        var payload = new
+        {
+            status = healthy ? "healthy" : "unhealthy",
+            version = "7.7.7",
+            evidence_basis = "Live HTTP probe of the configured KoreChain API endpoint"
+        };
+        return healthy ? Ok(payload) : StatusCode(503, payload);
     }
 }

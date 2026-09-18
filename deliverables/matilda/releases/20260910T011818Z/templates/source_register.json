@@ -1,0 +1,50 @@
+{
+  "generatedAt": "20260910T011818Z",
+  "userSources": {
+    "U1": "Sponsor request in conversation 2026-09-10; password omitted",
+    "U2": "Sponsor EUR and token follow-up in conversation 2026-09-10"
+  },
+  "repositorySources": [
+    {
+      "id": "S1",
+      "path": "AGENTS.md",
+      "sha256": "9fa6e8a3805b9ed07489366dc55ea972426eb8fb91bfa68009f39e110a8a61e0"
+    },
+    {
+      "id": "S2",
+      "path": "config/fleet/hybrid-shared-contract.option3.yaml",
+      "sha256": "db754771ee80e02361d1b59abf3d546e95345b365d332399a322ae5ca792eca3"
+    },
+    {
+      "id": "S3",
+      "path": "config/runbooks/RB-BANK-VAULT-CREATE-001.yaml",
+      "sha256": "6215f7a7c4e40c4b770801e2bbb9be24e5440e77de2422bbfeb3f1b4e1a188c6"
+    },
+    {
+      "id": "S4",
+      "path": "config/runbooks/rb-global-vault-pair-mirror-001.yaml",
+      "sha256": "5f5db44ad95e36242298361d7396f8b0c7f057a98035a4325dc59fad9e7140a6"
+    },
+    {
+      "id": "S5",
+      "path": "config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml",
+      "sha256": "4ee0daadf6dcf1a7834e676ee129c609e83a200aa6ed841c7ce83a84f9958e86"
+    },
+    {
+      "id": "S6",
+      "path": "Tools/mcp-sovereign-signing-server/src/crypto-core.ts",
+      "sha256": "b6a99b0de02f30b730fa91e5a8614898e79711be2a0c80a524c9d0b06f4b5607"
+    },
+    {
+      "id": "S7",
+      "path": "Tools/mcp-sovereign-signing-server/src/index.ts",
+      "sha256": "707eac8bc7202c700601a6a8305dfe0d4b29a35e75ff14ebcf0488be1dc78ecc"
+    },
+    {
+      "id": "S8",
+      "path": "generate_bidvest_bca_vault_pdfs.py",
+      "sha256": "c3d0d797be8923d102574b811eb514fcc1e58879b17e3a00c904083ab70f05db"
+    }
+  ],
+  "liveVerification": false
+}

@@ -17,6 +17,10 @@ deployments
 sovereign_evidence
 payroll_payslips
 .tmp
+# Scratch trees that no Dockerfile copies from; .tmp-* also keeps recovery
+# scratch (which can hold secret material) out of the uploaded build context.
+.tmp-*
+kn-purge
 docker-deploy-*
 *-m365-*
 korenet-api-m365-deploy-*
@@ -63,6 +67,7 @@ welcome-packs
 korenet-cli*
 # Large binary/archive files
 *.zip
+!deliverables/matilda/KoreNation_Matilda_Melanie_Welcome_Pack_20260910T011955Z.zip
 !MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90013.0.0.zip
 *.pfx
 *.p12
@@ -125,6 +130,9 @@ evidence/
 !deploy/omega10/treasury-os/
 !deploy/omega10/treasury-os/k8s.yaml
 !MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90011.0.0.zip
+!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v114.0.0.zip
+!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v114.0.0.zip
+!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v114.0.0.zip
 !infra/agent-registry/
 !infra/agent-registry/agents.yaml
 !Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py

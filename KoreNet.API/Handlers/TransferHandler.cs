@@ -1110,7 +1110,7 @@ namespace KoreNet.API.Handlers
                     return new TransferResult { Success = false, Error = riskValidation.ErrorMessage };
                 }
 
-                if (request.Amount >= 150000000m && !request.BypassSignatures && !request.AutoApprove && !request.SuperadminOverride)
+                if (request.Amount >= 150000000m)
                 {
                     var isValid = await ValidateMultiSignatureAsync(request.VaultId, request.Signers, 3);
                     if (!isValid)
@@ -1763,19 +1763,13 @@ namespace KoreNet.API.Handlers
                     request.Currency,
                     request.Signers,
                     excludeInvestec = request.ExcludeInvestec,
-                    vaultSource = request.VaultSource,
-                    autoApprove = request.AutoApprove,
-                    bypassSignatures = request.BypassSignatures
+                    vaultSource = request.VaultSource
                 });
 
-                // Support auto-approval for internal operations
-                if (!request.AutoApprove && !request.BypassSignatures)
+                var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(request.VaultId, request.Signers, 2);
+                if (!isValidSig)
                 {
-                    var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(request.VaultId, request.Signers, 2);
-                    if (!isValidSig)
-                    {
-                        return new TransferResult { Success = false, Error = "Invalid signatures for FNB institutional vault transfer" };
-                    }
+                    return new TransferResult { Success = false, Error = "Invalid signatures for FNB institutional vault transfer" };
                 }
 
                 var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);

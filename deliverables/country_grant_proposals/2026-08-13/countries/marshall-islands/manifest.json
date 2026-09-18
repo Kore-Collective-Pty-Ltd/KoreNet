@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Marshall Islands",
+  "iso2": "MH",
+  "iso3": "MHL",
+  "region": "Oceania",
+  "capital": "Majuro",
+  "centralBank": "Government of the Marshall Islands",
+  "currency": "USD",
+  "configuredFxRate": "1.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "50000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "ae56a2ad1862f8fb922a9cf5fe15bf78bd6e37fca7ed67b6b71bfaccba56672b",
+      "sizeBytes": 3763
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "266f9c27692e3c9037a62d6ec7e9211b8cd9196ce19787ec6770ceb68b7c5a8c",
+      "sizeBytes": 4124
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "ec663d9756c4d32770a870ce9710d6d18a3bd42e28533627c501d1abe6cd73f8",
+      "sizeBytes": 3831
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "0cf726d976e101b41b2c6e93939fae83f28448559b4dd5e464b94498969c1a19",
+      "sizeBytes": 3942
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "b1e89d0d5c0d83b2320678bcf942bc95278b85a5e245a04f2fcc0b3b4c584d1e",
+      "sizeBytes": 3838
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "402106a888470786751161f733156e77b6837ca7031d70fbe6439ed9752dd103",
+      "sizeBytes": 4986
+    }
+  ]
+}

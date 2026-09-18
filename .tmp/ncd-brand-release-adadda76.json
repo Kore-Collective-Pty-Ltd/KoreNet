@@ -1,0 +1,10 @@
+{
+  "base": "c0c4742c07ae9f1943c9aac3882b67fc2f0aba36",
+  "directory": "C:\\Users\\BRYANM~1\\AppData\\Local\\Temp\\ncd-brand-release-4osxEk",
+  "snapshot": "C:\\Users\\BRYANM~1\\AppData\\Local\\Temp\\ncd-brand-release-4osxEk\\snapshot",
+  "files": [
+    "services/ncd-portal/app.py",
+    "services/ncd-portal/Dockerfile",
+    "tests/test_ncd_portal_html.py"
+  ]
+}

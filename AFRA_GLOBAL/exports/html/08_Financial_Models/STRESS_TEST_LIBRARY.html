@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Financial Stress Test Library</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: INTERNAL DRAFT - scenario designs only; runs BLOCKED</p><a href="../../../08_Financial_Models/STRESS_TEST_LIBRARY.md">Source manuscript: 08_Financial_Models/STRESS_TEST_LIBRARY.md</a></header><main><h1 id="financial-stress-test-library">Financial Stress Test Library</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>Financial Stress Test Library</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-08-STRESS-TEST-LIBRARY</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>INTERNAL DRAFT - scenario designs only; runs BLOCKED</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+<tr><td>Owner</td>
+<td>Finance Director</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Audit Branch; review pending</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>, Articles 3, 4.7, 6.1 and 8</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="purpose">PURPOSE</h2>
+<p>Define repeatable downside, control-failure and reverse-stress specifications with adverse outcomes given equal prominence to a reference case. This library inherits the Charter; it contains no calibrated shocks, probabilities, executed tests or investment predictions.</p>
+<h2 id="scope">SCOPE</h2>
+<p>Endowment and geographic model sensitivity/stress design. <code>INTERNAL</code>: INV-01 is UNSET; all populated model runs remain blocked. Every scenario is <code>ASSUMPTION - PROPOSED DESIGN</code>, pending adoption. Numerical shock inputs and reference paths are UNSET, not silently selected illustrative values.</p>
+<h2 id="dependencies">DEPENDENCIES</h2>
+<p><a href="MODEL_GOVERNANCE.html">MODEL_GOVERNANCE.md</a> controls schema, precision and gates. <a href="BENJII_GLOBAL_ENDOWMENT.html">BENJII_GLOBAL_ENDOWMENT.md</a> supplies waterfall variables. <a href="GLOBAL_MODEL.html">GLOBAL_MODEL.md</a> supplies consolidation and hierarchy. Require approved reference input snapshot, sourced scenario basis, timing, duration, limits and independent reviewer before use.</p>
+<h2 id="references">REFERENCES</h2>
+<p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>: RISK-04..08, SUS-04/05, UBI-02/08 and REP-06/07. <a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a>: downside and failure scenarios.</p>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Review</th>
+<th scope="col">Status</th>
+</tr>
+</thead>
+<tbody><tr><td>Finance Director</td>
+<td>Scenario definitions and input ownership</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Audit Branch</td>
+<td>Independent recomputation and failure coverage</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Programme Owner</td>
+<td>Adopt new assumptions and limits</td>
+<td>PENDING</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Change</th>
+<th scope="col">Status</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>Stress definitions, controls and acceptance worksheets</td>
+<td>Draft</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<p><a href="COUNTRY_MODEL_TEMPLATE.html">COUNTRY_MODEL_TEMPLATE.md</a> tests due-date funding. <a href="MIDDLE_EAST_MODEL.html">MIDDLE_EAST_MODEL.md</a> tests mapping invariance and permission loss; these are reusable controls for every region, not assertions of regional risk.</p>
+<h2 id="appendices">APPENDICES</h2>
+<h3 id="a-scenario-input-dictionary">A. Scenario Input Dictionary</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">ID / variable</th>
+<th scope="col">Meaning / unit</th>
+<th scope="col">Validation</th>
+</tr>
+</thead>
+<tbody><tr><td>MD-STRESS-ID</td>
+<td>Immutable scenario identifier/version</td>
+<td>Reference snapshot and affected node set mandatory</td>
+</tr>
+<tr><td>MD-STRESS-RETURN / delta_r</td>
+<td>Change in approved net real return path</td>
+<td>Decimal rate, IPS-consistent basis</td>
+</tr>
+<tr><td>MD-STRESS-INFLATION / delta_pi</td>
+<td>Country-specific inflation shock</td>
+<td>Decimal rate and sourced scenario rationale</td>
+</tr>
+<tr><td>MD-STRESS-FX / delta_f</td>
+<td>Multiplicative local-to-USD FX shock</td>
+<td>Decimal fraction; resulting FX positive</td>
+</tr>
+<tr><td>MD-STRESS-COST / delta_u</td>
+<td>Multiplicative unit-cost shock</td>
+<td>Decimal fraction; resulting costs nonnegative</td>
+</tr>
+<tr><td>MD-STRESS-DELAY / d</td>
+<td>Availability delay</td>
+<td>Nonnegative integer model periods</td>
+</tr>
+<tr><td>MD-STRESS-LIQUIDITY / h</td>
+<td>Inaccessible share of identified yield cash</td>
+<td>Decimal fraction between zero and one</td>
+</tr>
+<tr><td>MD-STRESS-GRID / G</td>
+<td>Ordered tested reverse-stress candidates</td>
+<td>Adopted bounded set and resolution</td>
+</tr>
+</tbody>
+</table>
+</div><p>Scenario record extends common inputs with <code>reference_run_id, shock_source_ref, event_order, start_period, duration, recovery_path, affected_restrictions, affected_countries, assumptions_changed, unchanged_inputs, acceptance_predicates</code>. No verified scenario/run entries supplied. No default recovery or scenario probability is implied.</p>
+<h3 id="b-test-specifications">B. Test Specifications</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Scenario</th>
+<th scope="col">Exact transformation</th>
+<th scope="col">Required output and failure criterion</th>
+</tr>
+</thead>
+<tbody><tr><td>Return pressure</td>
+<td>r&#x27;(c,t)=r(c,t)+delta_r(c,t); recompute approved cash/valuation decomposition</td>
+<td>First preservation, operating or benefit gap; cannot infer cash yield from total return</td>
+</tr>
+<tr><td>Inflation divergence</td>
+<td>pi&#x27;(c,t)=pi(c,t)+delta_pi(c,t) for identified country only</td>
+<td>Real-floor shortfall and local need; no global index substitution</td>
+</tr>
+<tr><td>FX move</td>
+<td>f&#x27;(c,t)=f(c,t)*(1+delta_f(c,t))</td>
+<td>USD translation difference; local cash unchanged unless an evidenced FX obligation changes</td>
+</tr>
+<tr><td>Cost pressure</td>
+<td>u&#x27;(k,t)=u(k,t)*(1+delta_u(k,t))</td>
+<td>Funding gap and unmet service, preserving quantities</td>
+</tr>
+<tr><td>Cash delay</td>
+<td>availability&#x27;(lot)=availability(lot)+d</td>
+<td>Earliest due-date shortfall; original obligations unchanged</td>
+</tr>
+<tr><td>Liquidity restriction</td>
+<td>L&#x27;(lot,t)=L(lot,t)*(1-h(lot,t))</td>
+<td>Cash coverage failure even when total assets remain positive</td>
+</tr>
+<tr><td>Counterparty concentration</td>
+<td>Recompute exposure after approved loss/availability scenario by counterparty ID</td>
+<td>Compare to adopted RISK-08 limit; no invented default probability</td>
+</tr>
+<tr><td>Shared-cost overlap</td>
+<td>Duplicate original invoice and child allocation as invalid input</td>
+<td>Reject before totals; not a financial loss simulation</td>
+</tr>
+<tr><td>Geography collision</td>
+<td>Assign same country two effective primary parents as invalid input</td>
+<td>Reject before regional aggregation</td>
+</tr>
+<tr><td>Evidence/control outage</td>
+<td>Mark required source expired or gate UNKNOWN</td>
+<td>BLOCKED_INPUT, never a passing financial result</td>
+</tr>
+</tbody>
+</table>
+</div><p>Joint stress applies approved return, country inflation, cost and cash-availability changes in recorded order to a cloned snapshot. Capital receipts remain corpus; no scenario finances spending with new participant contributions or borrowing. Do not apply both a full total-return loss and a separately counted cash/valuation loss for the same economic shock.</p>
+<h3 id="c-metrics-and-reverse-stress">C. Metrics and Reverse Stress</h3>
+<p>For each sourced run, report preservation gap, operating gap, benefit gap, minimum yield liquidity, unpaid obligations, unmet service and first failed country/node/period. <code>DeltaMetric=stressed-reference</code>. Relative change is undefined for zero reference; show the absolute change instead. Do not average away a failed local restriction.</p>
+<p>For ordered adverse grid G and feasibility predicate F checking all country, preservation, liquidity and horizon conditions, <code>g_fail=min{g in G : F(g)=false}</code>. If none fail, report only no failure within the tested grid, not universal resilience. If the mildest case fails, report baseline fragility without extrapolating a threshold. Unknown F yields BLOCKED, not false evidence of resilience. Binary search is allowed only after monotonicity is established; otherwise inspect the full adopted grid.</p>
+<h3 id="d-reconciliation-and-independent-review">D. Reconciliation and Independent Review</h3>
+<p>Reference and stressed snapshots differ only in declared fields. Reconcile unchanged event IDs, opening stocks, external receipts, transfer eliminations and total allocation conservation. Mapping-only alternatives must leave global atomic totals invariant. The second reviewer rebuilds at least the binding failure from source records and checks shock attribution, precision, restrictions and any infeasible recovery assumption. All differences must be resolved or disclosed as DISPUTED before release.</p>
+<h3 id="e-stress-approval-form">E. Stress Approval Form</h3>
+<p>Capture scenario/version, affected model versions, proposed shock IDs and basis, missing inputs, event order, reference completeness, binding constraints, independent recalculation, adverse findings, response options and adoption references. Response options are proposed intake pause, cost review or benefit review within Charter limits, never executable fund transfers. No financial scenario results are available while INV-01 remains UNSET.</p>
+</main><footer>Source SHA-256: dc4209d9cf8adae832566c31f20f2b3952caffd7d1d9263cfa0582c3adea4b6a<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

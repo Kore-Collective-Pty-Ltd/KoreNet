@@ -1,0 +1,148 @@
+{
+  "package": "KoreNation Matilda Melanie Welcome Pack",
+  "version": "1.0",
+  "createdAt": "20260910T011818Z",
+  "execute": false,
+  "files": [
+    {
+      "path": "documents/00_START_HERE.pdf",
+      "bytes": 518441,
+      "sha256": "a5c6a5b9c241969ad141366bdec7e65e144752edc797e1ec1f93c16d7406a991"
+    },
+    {
+      "path": "documents/01_ONBOARDING_WIZARD.pdf",
+      "bytes": 533594,
+      "sha256": "e7547a308f1803598a7240b8a6b78641ea67b24aa96ea0f19fc79ac603bacb1e"
+    },
+    {
+      "path": "documents/02_TENANT_HANDBOOK.pdf",
+      "bytes": 517881,
+      "sha256": "ab1e8e71ab609971ddedc321936adc720eaddb7ed64caf68dd2413cdf74bd589"
+    },
+    {
+      "path": "documents/03_VAULT_AND_COMMON_LEDGER.pdf",
+      "bytes": 519966,
+      "sha256": "6c71216a769c2a219d68c55cec6e242a8bf37fa1dd9e4bd136a5d36c8b4910a3"
+    },
+    {
+      "path": "documents/04_TREASURY_OPERATIONS.pdf",
+      "bytes": 517933,
+      "sha256": "7df2927ae372e3dac4bfef1a42d1ed8f8a8472490531b217cfd1457329479ccd"
+    },
+    {
+      "path": "documents/05_RAILS_BANK_WORKLOADS_H2H.pdf",
+      "bytes": 519797,
+      "sha256": "64319c72b79a030faee0e9b0444d2211d9d6c0580c9f7749fc2e37fccfa33d80"
+    },
+    {
+      "path": "documents/06_TECHNICAL_BIBLE.pdf",
+      "bytes": 523352,
+      "sha256": "e0d2d0abe1d832dd7107e71f6e660b8f2b6d5cd8dcc3d3bcfb816dbd51fb048b"
+    },
+    {
+      "path": "documents/07_SECURITY_CREDENTIALS_MTLS_JWT_LICK.pdf",
+      "bytes": 521571,
+      "sha256": "cf69585b0a388ba0942e7bb134da2cd2cdba69e732e11b4cc4b69ab74b57d845"
+    },
+    {
+      "path": "documents/08_TENANT_ORCHESTRATOR.pdf",
+      "bytes": 517940,
+      "sha256": "5b84b6654265945b67c38f386536a7b1a6b6415d842d67a059faa03c3b5acdbf"
+    },
+    {
+      "path": "documents/09_TENANT_RUNBOOKS.pdf",
+      "bytes": 530125,
+      "sha256": "3fa448097430eb0f138ddc1ce10a693ef934ad073512ebc0aee9e4a1bdb565cc"
+    },
+    {
+      "path": "documents/10_OPERATIONAL_PLAYBOOKS.pdf",
+      "bytes": 523387,
+      "sha256": "ebd1c4f93579a5249d988e32a90b3dff94158c13beb9743031108b4da43f833b"
+    },
+    {
+      "path": "documents/11_OPERATIONS_MANUAL.pdf",
+      "bytes": 517651,
+      "sha256": "b2f58acfe931ee5d28e630579685cb18ccc90464fa5e01e47aca96249f3c9381"
+    },
+    {
+      "path": "documents/12_TOOLS_AND_OPERATOR_CONSOLE.pdf",
+      "bytes": 519697,
+      "sha256": "d0c5d43bb0bb30c5cd9cf35a52fa837a69598df8077b77dd30708fe1338bc0fa"
+    },
+    {
+      "path": "documents/13_APPROVAL_AND_HANDOVER_FORMS.pdf",
+      "bytes": 517327,
+      "sha256": "37a58389c95080d71002500ac7087b9e48cbdaf90ff11c9892b6c06ddfabe2ae"
+    },
+    {
+      "path": "documents/14_EVIDENCE_AND_SOURCE_REGISTER.pdf",
+      "bytes": 519911,
+      "sha256": "aa004ded2d2009cc5a2d33975fc00397f52ac15f55ff7f6faea79a327f9f9779"
+    },
+    {
+      "path": "documents/15_RELEASE_VALIDATION.pdf",
+      "bytes": 514185,
+      "sha256": "fb4fb90954cb8bbf2e9fac0dea6b678d3b4158ee2cbd65e5f61ce9d172af5976"
+    },
+    {
+      "path": "templates/approval_register.csv",
+      "bytes": 580,
+      "sha256": "046be9029c32dca0d8afb7826cad8e936226fcddf13cdd86f87ef24287c399ab"
+    },
+    {
+      "path": "templates/bank_intake_31.csv",
+      "bytes": 1470,
+      "sha256": "3e469b4a0385b41d4f3750c3da855fc1787fcfee77f22c7532cd27895aa434e9"
+    },
+    {
+      "path": "templates/credential_references.json",
+      "bytes": 673,
+      "sha256": "032b4551de5055b0ac8b80bbf1439841664dfe82e810f1db7c65cd1d5c0836e2"
+    },
+    {
+      "path": "templates/onboarding_state.json",
+      "bytes": 712,
+      "sha256": "962c4d24356fb0ef7c12bb0d2d8e3e1301d0adb383cce40d8110fb8f949d6ed2"
+    },
+    {
+      "path": "templates/source_register.json",
+      "bytes": 1712,
+      "sha256": "3f23e2ae6b719ae3c4c29837bdfaac80b34bbbfe90d6ad479f0e800680be8887"
+    },
+    {
+      "path": "templates/tenant_request.json",
+      "bytes": 1476,
+      "sha256": "93281435a343795603f0288e642898dcd62efce25bda246d20e40b28a45ab574"
+    },
+    {
+      "path": "templates/token_requests.csv",
+      "bytes": 258,
+      "sha256": "707a4dfc590bb4776d6e2ea87a9ae5b362f22c2ad2dcf02fc2624bb6e7a08521"
+    },
+    {
+      "path": "templates/trusted_topology.json",
+      "bytes": 1057,
+      "sha256": "3b7cbc756018542d57a11eb4c15f2a8f4f56fd7921654ee3ff6ec4fd5145d023"
+    },
+    {
+      "path": "tooling/matilda_console.py",
+      "bytes": 10275,
+      "sha256": "927a9b43fa446ca320d0b834354a196ecae94ef139c63dc4337201d4348d1985"
+    },
+    {
+      "path": "tooling/requirements.txt",
+      "bytes": 22,
+      "sha256": "d6904543c129dfb2a7979e4e54b147f740441eb51a74d071e9f1e011d1a0fa98"
+    },
+    {
+      "path": "tooling/test_matilda.py",
+      "bytes": 2347,
+      "sha256": "4494810102634cdc70762807adc7fdaa70e3843dbcc99370ca3f1a99e70be06a"
+    },
+    {
+      "path": "validation.json",
+      "bytes": 2202,
+      "sha256": "21d4447b908bb4b191dcca6f29ac4d4c2c6198653a00e84eea72001e3b9137cb"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Eritrea",
+  "iso2": "ER",
+  "iso3": "ERI",
+  "region": "Africa",
+  "capital": "Asmara",
+  "centralBank": "Bank of Eritrea",
+  "currency": "ERN",
+  "configuredFxRate": "15.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "750000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "f0308001c9f57a4e934ccbc7f2ee72bed259eb3a3f721703b1f2e405616645e3",
+      "sizeBytes": 3750
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "7e4052cf5e4684524c3be600ddabc016a8eb83c9df4ba0a1250e113ee5f1ca5c",
+      "sizeBytes": 4100
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "38decd6138cdbd0d6ec2db572ad24c13002488755be8ba8b8b9c02ec9a512e62",
+      "sizeBytes": 3813
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "58895da92e56776de4d85d4502e1511cd124396f7796779b6425b63bdb7f24f9",
+      "sizeBytes": 3909
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "b9890fe47388372e93686ef1fb31c8999c798bffe8f21a2812e3d9a617f50b81",
+      "sizeBytes": 3800
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "921db43eecd20a451c9b39f9f042d0d24955ce188f798ce85a461c69cc1bc0f4",
+      "sizeBytes": 4945
+    }
+  ]
+}

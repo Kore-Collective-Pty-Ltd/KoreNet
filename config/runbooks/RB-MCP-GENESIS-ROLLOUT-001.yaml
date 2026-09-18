@@ -1,0 +1,141 @@
+runbookId: RB-MCP-GENESIS-ROLLOUT-001
+title: Genesis MCP Scoped Immutable Image Rollout
+version: "1.0.0"
+status: PROPOSED_NOT_EXECUTABLE
+risk: HIGH
+registration:
+  registered: false
+  executable: false
+  disabledForExecution: true
+  directExecutionSupported: false
+  implementationStatus: PENDING_ADAPTER_AND_REGISTRATION
+  preparationApproved: true
+  executionApproved: false
+  blockedReason: >-
+    Owner approved preparation. The shared rollout adapter has no Genesis
+    definition and the executor has no verified Genesis-only registration.
+    This document neither registers a tool nor authorizes a rollout.
+implementation:
+  proposedAdapter: Tools/runbook-executor/src/omegaFinalRolloutRunbook.ts
+  dispatcher: Tools/runbook-executor/src/index.ts
+  adapterChangesApplied: false
+  dispatcherChangesApplied: false
+target:
+  context: akskoreneet
+  namespace: korenet-copilot
+  deployment: mcp-genesis
+  container: mcp-genesis
+  imageRepository: korenetsacr.azurecr.io/mcp/genesis
+effects:
+  imageOnly: true
+  deploys: true
+  movesMoney: false
+  genesisActivation: false
+  registryMutation: false
+  secretMutation: false
+  rbacMutation: false
+  databaseMutation: false
+  ingressMutation: false
+parametersSchema:
+  type: object
+  additionalProperties: false
+  required: [image, rollbackImage, sourceCommit, expectedSnapshotSha256, buildEvidenceSha256, rollbackEvidenceSha256, correlationId, rollbackOnFailure, execute, executionIntentObject]
+  properties:
+    image:
+      type: string
+      pattern: '^korenetsacr\.azurecr\.io/mcp/genesis@sha256:[a-f0-9]{64}$'
+    rollbackImage:
+      type: string
+      pattern: '^korenetsacr\.azurecr\.io/mcp/genesis@sha256:[a-f0-9]{64}$'
+    sourceCommit:
+      type: string
+      pattern: '^[a-f0-9]{40}$'
+    expectedSnapshotSha256:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+    buildEvidenceSha256:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+    rollbackEvidenceSha256:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+    correlationId:
+      type: string
+      format: uuid
+    rollbackOnFailure:
+      const: true
+    execute:
+      type: boolean
+      default: false
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [requestedAction, movesMoney, genesisActivation]
+      properties:
+        requestedAction:
+          const: ROLLOUT_MCP_GENESIS
+        movesMoney:
+          const: false
+        genesisActivation:
+          const: false
+gate:
+  confirmationPhraseTemplate: "CONFIRM RUNBOOK EXECUTION: RB-MCP-GENESIS-ROLLOUT-001"
+  confirmationPhraseIssued: false
+  rs256ApprovalEnvelopeRequired: true
+  enabledTrustedAuthorityRequired: true
+  nonceAntiReplayRequired: true
+  approvalExpiryEnforced: true
+  approvalBindsExactParameters: true
+  pnrPreflightRequired: true
+  killSwitchBlocks: true
+  authorizedReviewedSourceRequired: true
+  freshTargetSnapshotRequired: true
+  immutableCandidateAndRollbackImagesRequired: true
+  storedEvidenceHashesNotSufficientWithoutVerification: true
+candidateObservation:
+  status: HISTORICAL_BUILD_EVIDENCE_NOT_EXECUTION_PARAMETERS
+  sourceHead: bc4bafaa0a09e9623b7ef848833754c341454c10
+  buildSource: fad6b3280b2bb5a324fe8397d877f2d6492b917d
+  image: korenetsacr.azurecr.io/mcp/genesis@sha256:0926be58fcf3c21eb9761d12bd78695eefdb1dde6a234661fcd7cc8410996a10
+  observedRollbackImage: korenetsacr.azurecr.io/mcp/genesis@sha256:7627e814dbe2d2e60ca881c368673635a7861d57f53ea679fc8661afe9459313
+  githubRun: "34763427136"
+  githubJob: "103740125522"
+  acrRun: df6bb
+  source: docs/Genesis_Block_07_Reconstruction_Report.md
+  refreshBeforeExecution: true
+preflight:
+  - Confirm registered executor implementation and fixed target identity.
+  - Verify approved source lineage and required CI results; do not waive failed checks.
+  - Verify candidate manifest and runtime image contents match reviewed source.
+  - Verify current ready pod imageIDs attest rollback digest from the exact repository.
+  - Bind deployment UID, full spec, owned pods and observation time to the approval snapshot.
+  - Verify the same approved identity and TLS controls on all probes; do not weaken ingress.
+  - Complete image-only server-side dry-run before first mutation.
+verification:
+  - All desired replicas updated, ready and available with exact candidate imageIDs.
+  - Readiness reports status=ready and service=mcp-genesis-server.
+  - Full authenticated MCP initialize, initialized notification, tools/list and read-only tool call succeed.
+  - SDK requests succeed without retained affinity cookies or pod-local session identifiers.
+  - Successful POST results are finite JSON and correlation IDs match.
+  - Verify both replicas with approved routing; GET and DELETE return 405.
+  - Confirm database identity, ingress, secrets, replicas and non-image spec are unchanged.
+  - Confirm EventBus audit and Teams outcome receipts; pod readiness alone is insufficient.
+rollback:
+  onFailure: Restore the exact preflight-attested rollback image and verify pod imageIDs and readiness.
+  rollbackFailure: Emit CRITICAL infrastructure event and Teams alert; stop for human recovery.
+  automaticRetry: false
+  financialCompensation: false
+idempotency:
+  keyInputs: [runbookId, correlationId, expectedSnapshotSha256, image]
+  completedCommandReplay: Return the verified prior receipt without another mutation.
+  unknownOutcome: Reconcile workload and audit receipts before any retry.
+audit:
+  topic: korenet-infrastructure-errors
+  teamsNotificationRequired: true
+  requiredFields: [correlationId, causationId, timestampUtc, eventType, actor, target, previousImage, candidateImage, verification, outcome]
+  secretsInLogsAllowed: false
+outstandingInputs:
+  - Implement and test the proposed exact-target adapter, including failure rollback.
+  - Review and register the definition through the approved registration service.
+  - Refresh build, deployment, rollback and authenticated no-cookie probe evidence.
+  - Bind approved source and parameters to a fresh signed envelope and confirmation.

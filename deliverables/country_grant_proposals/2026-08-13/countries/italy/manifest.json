@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Italy",
+  "iso2": "IT",
+  "iso3": "ITA",
+  "region": "Europe",
+  "capital": "Rome",
+  "centralBank": "Banca d'Italia",
+  "currency": "EUR",
+  "configuredFxRate": "0.93",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "46500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "b8c69a11459f0e032d4d0c2b66634dc7afdebfe7163e521293fdc1fb44b80966",
+      "sizeBytes": 3758
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "6521859b0601b4c941b2758728fe3c230e9f2cda11067a32f5b8518876e1ff1f",
+      "sizeBytes": 4104
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "0c67ce90d3fafba6c22cbf4d94dd9cedfee721bd93adf27b5c9be8fe91627222",
+      "sizeBytes": 3817
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "cda3a6ab240638caffb656d1e8f448a4cc2fb455a42cde3a5d2a316f264fc95c",
+      "sizeBytes": 3911
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "9d7a20c3775086f1d570acab22ab0c2af0b7eb86750dcb148d3247dfa27e30a1",
+      "sizeBytes": 3803
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "4f28d66e09065b03aa3cf4a4c9977795009c2fecb6bf041e398ace27158ae65d",
+      "sizeBytes": 4945
+    }
+  ]
+}

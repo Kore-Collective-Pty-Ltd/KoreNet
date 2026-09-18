@@ -86,7 +86,7 @@ echo "HTTP ${code}"
 head -c 300 /tmp/crm-m365-login.json || true
 echo
 if [[ "$code" == "500" ]]; then
-  echo "WARNING: /auth/login/m365 still returns 500 — check pod logs:" >&2
+  echo "WARNING: /auth/login/m365 still returns 500 [byte 0x97] check pod logs:" >&2
   echo "  kubectl -n ${NAMESPACE} logs deployment/${DEPLOYMENT} --tail=80" >&2
   exit 1
 fi

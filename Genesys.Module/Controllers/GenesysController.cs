@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace Genesys.Module.Controllers;
 
 /// <summary>
-/// KoreOps Genuine Genesys ù omnichannel routing and ecosystem orchestration.
+/// KoreOps Genuine Genesys \x9d omnichannel routing and ecosystem orchestration.
 /// </summary>
 [ApiController]
 [Route("api/v1/genesys")]

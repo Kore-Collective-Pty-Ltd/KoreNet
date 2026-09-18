@@ -21,6 +21,14 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        services.AddSentinelLedgerFinalityDatabase(configuration);
+        return services.AddLedgerFinalityEnforcement(configuration);
+    }
+
+    public static IServiceCollection AddSentinelLedgerFinalityDatabase(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
         // Register database context - Always use Azure PostgreSQL
         var connectionString = configuration.GetConnectionString("LedgerFinalityDb")
             ?? configuration.GetConnectionString("DefaultConnection")
@@ -40,6 +48,13 @@ public static class DependencyInjection
             });
         });
 
+        return services;
+    }
+
+    private static IServiceCollection AddLedgerFinalityEnforcement(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
         // Bind enforcement switch options from configuration section WITH change-token source
         // so IOptionsMonitor<T> fires reload notifications when config changes at runtime
         services.Configure<EnforcementSwitchOptions>(configuration.GetSection(EnforcementSwitchOptions.SectionName));

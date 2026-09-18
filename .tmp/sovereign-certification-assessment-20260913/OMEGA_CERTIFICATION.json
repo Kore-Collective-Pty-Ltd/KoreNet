@@ -1,0 +1,139 @@
+{
+  "schema": "korenet.omega-certification/v1",
+  "releaseId": "UNASSIGNED",
+  "generatedAtUtc": "2026-09-12T22:08:02.546418+00:00",
+  "productionReady": false,
+  "verdict": "NOT_CERTIFIED",
+  "assessmentType": "INTERNAL_EVIDENCE_REVIEW",
+  "externalAccreditationEstablished": false,
+  "checks": [
+    {
+      "name": "BUILD",
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No release build evidence supplied.",
+      "evidence": [],
+      "validationErrors": []
+    },
+    {
+      "name": "UNIT",
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No complete unit-test evidence supplied.",
+      "evidence": [],
+      "validationErrors": []
+    },
+    {
+      "name": "INTEGRATION",
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No integration-test evidence supplied.",
+      "evidence": [],
+      "validationErrors": []
+    },
+    {
+      "name": "SECURITY",
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No security assessment evidence supplied.",
+      "evidence": [],
+      "validationErrors": []
+    },
+    {
+      "name": "CRYPTO",
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No cryptography verification evidence supplied.",
+      "evidence": [],
+      "validationErrors": []
+    },
+    {
+      "name": "POLICY",
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No policy-gate evidence supplied.",
+      "evidence": [],
+      "validationErrors": []
+    },
+    {
+      "name": "AUTHORIZATION",
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No authorization test evidence supplied.",
+      "evidence": [],
+      "validationErrors": []
+    },
+    {
+      "name": "RECONCILIATION",
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No external reconciliation evidence supplied.",
+      "evidence": [],
+      "validationErrors": []
+    },
+    {
+      "name": "FAILURE",
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No failure-path test evidence supplied.",
+      "evidence": [],
+      "validationErrors": []
+    },
+    {
+      "name": "CHAOS",
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No chaos-test evidence supplied.",
+      "evidence": [],
+      "validationErrors": []
+    },
+    {
+      "name": "RECOVERY",
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No recovery-test evidence supplied.",
+      "evidence": [],
+      "validationErrors": []
+    },
+    {
+      "name": "SBOM",
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No release-scoped SBOM supplied.",
+      "evidence": [],
+      "validationErrors": []
+    },
+    {
+      "name": "CONTAINER_SCAN",
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No release image scan supplied.",
+      "evidence": [],
+      "validationErrors": []
+    },
+    {
+      "name": "DEPLOYMENT",
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No deployment receipt supplied.",
+      "evidence": [],
+      "validationErrors": []
+    },
+    {
+      "name": "POST_DEPLOYMENT",
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No post-deployment verification supplied.",
+      "evidence": [],
+      "validationErrors": []
+    },
+    {
+      "name": "AUDIT",
+      "status": "NOT_RUN",
+      "declaredStatus": "NOT_RUN",
+      "detail": "No audit-completeness evidence supplied.",
+      "evidence": [],
+      "validationErrors": []
+    }
+  ]
+}

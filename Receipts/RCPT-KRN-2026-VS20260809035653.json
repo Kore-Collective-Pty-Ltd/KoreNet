@@ -1,0 +1,39 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260809035653",
+  "kind": "verification-suite",
+  "correlationId": "a150524f-d844-477d-9365-c793ac4dfcfd",
+  "startedUtc": "2026-08-09T01:56:53.1026915Z",
+  "finishedUtc": "2026-08-09T01:56:53.2078337Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": false,
+  "query": "Read-only verification receipt only; report UNKNOWN if cluster unavailable.",
+  "counts": {
+    "UNKNOWN": 1
+  },
+  "results": [
+    {
+      "priority": 8,
+      "domain": "Agents",
+      "key": "agent-status-monitor",
+      "tool": "Agent Status Monitor",
+      "status": "UNKNOWN",
+      "evidence": {
+        "note": "cluster not reachable read-only; evidence unavailable"
+      },
+      "correlationId": "a150524f-d844-477d-9365-c793ac4dfcfd",
+      "atUtc": "2026-08-09T01:56:53.1771903Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}
