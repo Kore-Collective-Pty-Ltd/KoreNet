@@ -30,11 +30,11 @@ while SERVICE_DIR in sys.path:
 sys.path.insert(0, SERVICE_DIR)
 
 import pytest  # noqa: E402
+import schemas  # noqa: E402
 import shadow_ledger as sl  # noqa: E402
 import sync_worker  # noqa: E402
 
 import config as config_module  # noqa: E402
-import schemas  # noqa: E402
 
 
 # ---------------------------------------------------------------- doubles
@@ -316,14 +316,52 @@ def test_worker_never_raises_into_the_receive_loop():
 
 # ---------------------------------------------------------------- read-only
 def test_primary_reader_reports_unconfigured_without_a_connection_string():
-    reader = sync_worker.PrimaryLedgerReader(connection_string="")
+    reader = sync_worker.PrimaryLedgerReader(connection_string="", reference="public.X")
     assert reader.configured() is False
     with pytest.raises(RuntimeError):
         reader.find(dict(_CANONICAL))
 
 
-def test_primary_reader_returns_nothing_without_a_usable_reference():
+def test_primary_reader_reports_unconfigured_without_a_ledger_reference(monkeypatch):
+    monkeypatch.delenv("FNB_LEDGER_REFERENCE", raising=False)
     reader = sync_worker.PrimaryLedgerReader(connection_string="postgresql://x/y")
+    assert reader.configured() is False
+    with pytest.raises(RuntimeError):
+        reader.find(dict(_CANONICAL))
+
+
+@pytest.mark.parametrize(
+    "reference,expected",
+    [
+        ("public.CoreLedger", ("public", "CoreLedger")),
+        ("korenet_fabric:public.CoreLedger", ("public", "CoreLedger")),
+        ("railsync.bank_shadow_ledger", ("railsync", "bank_shadow_ledger")),
+        ("CoreLedger", ("public", "CoreLedger")),
+    ],
+)
+def test_primary_reader_resolves_the_configured_reference(reference, expected):
+    reader = sync_worker.PrimaryLedgerReader(
+        connection_string="postgresql://x/y", reference=reference
+    )
+    assert reader.resolve_table() == expected
+
+
+@pytest.mark.parametrize(
+    "reference",
+    ['public."Core";DROP TABLE x', "a.b.c", "public.Core Ledger", "public.-core"],
+)
+def test_primary_reader_refuses_an_unusable_reference(reference):
+    reader = sync_worker.PrimaryLedgerReader(
+        connection_string="postgresql://x/y", reference=reference
+    )
+    with pytest.raises(sync_worker.LedgerReferenceError):
+        reader.resolve_table()
+
+
+def test_primary_reader_returns_nothing_without_a_usable_reference():
+    reader = sync_worker.PrimaryLedgerReader(
+        connection_string="postgresql://x/y", reference="public.CoreLedger"
+    )
     canonical = {
         **_CANONICAL,
         "uetr": None,
@@ -335,3 +373,69 @@ def test_primary_reader_returns_nothing_without_a_usable_reference():
 
 def test_timestamp_normaliser_is_public_api():
     assert sl.normalise_timestamp("2026-09-12T10:15:00Z").tzinfo is not None
+
+
+# ---------------------------------------------------------------- sequencing
+def _sequenced(stream, number, **overrides):
+    event = _event(**overrides)
+    event["streamId"] = stream
+    event["sequenceNumber"] = number
+    return event
+
+
+def test_tracker_admits_anything_without_a_sequence():
+    tracker = sync_worker.SequenceTracker()
+    assert tracker.inspect(_event())["verdict"] == "unsequenced"
+
+
+def test_tracker_accepts_the_first_sequence_it_sees():
+    tracker = sync_worker.SequenceTracker()
+    assert tracker.inspect(_sequenced("s", 100))["verdict"] == "ok"
+
+
+def test_tracker_reports_the_missing_numbers_rather_than_accepting_103():
+    tracker = sync_worker.SequenceTracker()
+    for number in (100, 101):
+        tracker.record(_sequenced("s", number))
+
+    verdict = tracker.inspect(_sequenced("s", 103))
+
+    assert verdict["verdict"] == "gap"
+    assert verdict["expected"] == 102
+    assert verdict["received"] == 103
+    assert verdict["missing"] == [102]
+
+
+def test_tracker_treats_an_already_seen_sequence_as_replay():
+    tracker = sync_worker.SequenceTracker()
+    tracker.record(_sequenced("s", 100))
+    assert tracker.inspect(_sequenced("s", 100))["verdict"] == "replay"
+
+
+def test_tracker_keeps_streams_independent():
+    tracker = sync_worker.SequenceTracker()
+    tracker.record(_sequenced("a", 500))
+    assert tracker.inspect(_sequenced("b", 1))["verdict"] == "ok"
+
+
+def test_tracker_watermark_only_moves_forward():
+    tracker = sync_worker.SequenceTracker()
+    tracker.record(_sequenced("s", 100))
+    tracker.record(_sequenced("s", 99))
+    assert tracker.highest("s") == 100
+
+
+def test_worker_abandons_a_gap_and_reports_the_missing_sequence():
+    worker = _worker()
+    result = worker.process(_sequenced("s", 7))
+
+    assert result["action"] == "complete"  # first sighting establishes the stream
+    gap = worker.process(_sequenced("s", 9))
+
+    assert gap["action"] == "abandon"
+    assert gap["reason"] == "sequence-gap"
+
+
+def test_unsequenced_events_are_unaffected_by_the_gap_check():
+    worker = _worker()
+    assert worker.process(_event())["action"] == "complete"
