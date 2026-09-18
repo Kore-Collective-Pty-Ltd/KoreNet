@@ -29,6 +29,7 @@ from .capital_one_connector import CapitalOneConnector
 from .capitec_connector import CapitecConnector
 from .citibank_connector import CitibankConnector
 from .clearstream_connector import ClearstreamConnector
+from .csob_sk_connector import CsobSkConnector
 from .euroclear_connector import EuroclearConnector
 from .fnb_connector import FNBConnector
 from .goldman_sachs_connector import GoldmanSachsConnector
@@ -67,6 +68,7 @@ __all__ = [
     "ZIGRailConnector",
     "EuroclearConnector",
     "ClearstreamConnector",
+    "CsobSkConnector",
     "InvestecConnector",
     "ABSAConnector",
     "FNBConnector",

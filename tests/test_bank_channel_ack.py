@@ -112,12 +112,8 @@ def test_evidence_pack_corridor_ack():
 
 
 def test_payment_ack_distinct_from_corridor():
-    assert is_payment_bank_ack_satisfied(
-        "ACK-EFT-12345", {"PAYROLL_REQUIRE_PAYMENT_BANK_ACK": "1"}
-    )
-    assert not is_payment_bank_ack_satisfied(
-        "", {"PAYROLL_REQUIRE_PAYMENT_BANK_ACK": "1"}
-    )
+    assert is_payment_bank_ack_satisfied("ACK-EFT-12345", {"PAYROLL_REQUIRE_PAYMENT_BANK_ACK": "1"})
+    assert not is_payment_bank_ack_satisfied("", {"PAYROLL_REQUIRE_PAYMENT_BANK_ACK": "1"})
     assert is_payment_bank_ack_satisfied("", {"PAYROLL_REQUIRE_PAYMENT_BANK_ACK": "0"})
 
 
@@ -137,9 +133,7 @@ def test_preflight_readiness_skips_ack_and_bearer():
         run_emergency_payroll_preflight,
     )
 
-    ok, errors = run_emergency_payroll_preflight(
-        {}, readiness_only=True, probe_health=False
-    )
+    ok, errors = run_emergency_payroll_preflight({}, readiness_only=True, probe_health=False)
     assert ok
     assert errors == []
 
@@ -151,6 +145,4 @@ def test_config_loads_bank_ack_waypoint():
     bank_wp = next(w for w in cfg.waypoints if w.waypoint_id == "WP-BANK-ACK")
     assert bank_wp.api_step == "ack-chain-validate"
     assert cfg.raw_pairing_steps
-    assert any(
-        s.get("require_bank_ack") for s in cfg.raw_pairing_steps if isinstance(s, dict)
-    )
+    assert any(s.get("require_bank_ack") for s in cfg.raw_pairing_steps if isinstance(s, dict))
