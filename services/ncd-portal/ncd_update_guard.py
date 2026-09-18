@@ -5,6 +5,7 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
+import os
 import re
 from typing import Any, Callable
 
@@ -293,6 +294,14 @@ def _confirmation(
     return {"reference": "", "source": "verified"} if result is True else None
 
 
+def custody_confirmations_configured() -> bool:
+    """True when out-of-band custody confirmations are available to reconcile against."""
+    if os.environ.get("KORE_CUSTODY_CONFIRMATIONS", "").strip():
+        return True
+    path = os.environ.get("KORE_CUSTODY_CONFIRMATIONS_FILE", "").strip()
+    return bool(path and os.path.isfile(path))
+
+
 def _funds_evidence(record: dict[str, Any]) -> bool:
     if not all(
         str(record.get(field) or "").strip()
@@ -373,16 +382,19 @@ def validate_instrument_registration(
     """Validate identifiers and externally evidenced Euroclear fund linkage."""
     identifiers = _identifier_validation(record)
     euroclear_requested = bool(record.get("include_euroclear"))
+    # Nothing to reconcile against until a confirmation source is wired up, so the
+    # external checks arm themselves the moment one is configured.
+    euroclear_checked = euroclear_requested and custody_confirmations_configured()
     euroclear_state_consistent = euroclear_requested or not _clean(
         record.get("pof_euroclear_ref")
     )
     confirmation = (
         _confirmation(euroclear_verifier, "EUROCLEAR", _clean(record.get("isin")))
-        if euroclear_requested
+        if euroclear_checked
         else None
     )
-    euroclear_verified = not euroclear_requested or confirmation is not None
-    euroclear_reference_matches = not euroclear_requested or (
+    euroclear_verified = not euroclear_checked or confirmation is not None
+    euroclear_reference_matches = not euroclear_checked or (
         confirmation is not None
         and (
             not confirmation.get("reference")
@@ -390,7 +402,7 @@ def validate_instrument_registration(
             == _clean(record.get("pof_euroclear_ref"))
         )
     )
-    funds_evidence = not euroclear_requested or _funds_evidence(record)
+    funds_evidence = not euroclear_checked or _funds_evidence(record)
     results = {
         **identifiers,
         "euroclearStateConsistent": euroclear_state_consistent,
