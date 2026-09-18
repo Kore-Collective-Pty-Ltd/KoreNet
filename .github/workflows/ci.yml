@@ -153,22 +153,32 @@ jobs:
 
       - name: Check formatting (black)
         continue-on-error: true
+        shell: bash
         run: |
-          CHANGED_PY=$(git diff --name-only --diff-filter=ACMRTUXB "origin/${BASE_REF}"...HEAD | grep -E '\.py$' || true)
-          if [ -n "$CHANGED_PY" ]; then
-            echo "Checking formatting for changed Python files: $CHANGED_PY"
-            black --check $CHANGED_PY
+          set -euo pipefail
+          changed_file_list=$(mktemp)
+          trap 'rm -f "$changed_file_list"' EXIT
+          git diff --name-only --diff-filter=ACMRTUXB -z "origin/${BASE_REF}"...HEAD -- '*.py' > "$changed_file_list"
+          mapfile -d '' -t CHANGED_PY < "$changed_file_list"
+          if [ "${#CHANGED_PY[@]}" -gt 0 ]; then
+            printf 'Checking formatting for %s changed Python file(s)\n' "${#CHANGED_PY[@]}"
+            black --check -- "${CHANGED_PY[@]}"
           else
             echo "No Python files changed, skipping black check"
           fi
 
       - name: Check import order (isort)
         continue-on-error: true
+        shell: bash
         run: |
-          CHANGED_PY=$(git diff --name-only --diff-filter=ACMRTUXB "origin/${BASE_REF}"...HEAD | grep -E '\.py$' || true)
-          if [ -n "$CHANGED_PY" ]; then
-            echo "Checking import order for changed Python files: $CHANGED_PY"
-            isort --check-only --profile black $CHANGED_PY
+          set -euo pipefail
+          changed_file_list=$(mktemp)
+          trap 'rm -f "$changed_file_list"' EXIT
+          git diff --name-only --diff-filter=ACMRTUXB -z "origin/${BASE_REF}"...HEAD -- '*.py' > "$changed_file_list"
+          mapfile -d '' -t CHANGED_PY < "$changed_file_list"
+          if [ "${#CHANGED_PY[@]}" -gt 0 ]; then
+            printf 'Checking import order for %s changed Python file(s)\n' "${#CHANGED_PY[@]}"
+            isort --check-only --profile black -- "${CHANGED_PY[@]}"
           else
             echo "No Python files changed, skipping isort check"
           fi
@@ -176,6 +186,7 @@ jobs:
       - name: Run tests
         run: |
           pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy || true
+          pip install -r infra/sql/requirements.txt
           # A module that cannot be imported is always a defect, so collection is
           # enforced outright.
           pytest --collect-only -q
