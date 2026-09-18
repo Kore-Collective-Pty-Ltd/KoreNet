@@ -32,7 +32,7 @@ export interface LedgerFreezeMigrationEvidence {
 type ApprovalState = 'NOT_ACCEPTED' | 'ACCEPTED' | 'UNKNOWN';
 export type MigrationDependencies = {
   tenantId: string;
-  authorities: readonly TrustedAuthority[];
+  loadCurrentAuthorities(): Promise<readonly TrustedAuthority[]>;
   nonceStore: ApprovalNonceStore;
   receiptSigner: ApprovalReceiptSigner;
   preflight: PreflightConfig;
@@ -71,11 +71,19 @@ export class LedgerFreezeSchemaMigration {
     const callbacks = [pool?.connect, dependencies.evidence?.verifyPrerequisites,
       dependencies.evidence?.verifyInstalled,
       dependencies.reportFailure, dependencies.nonceStore?.consume, dependencies.nonceStore?.query,
-      dependencies.nonceStore?.assertReady, dependencies.receiptSigner?.signPayload];
+      dependencies.nonceStore?.assertReady, dependencies.receiptSigner?.signPayload, dependencies.loadCurrentAuthorities];
     if (callbacks.some(callback => typeof callback !== 'function')) throw new Error('Verified migration adapters are required');
-    if (!Array.isArray(dependencies.authorities) || !dependencies.preflight
+    if (!dependencies.preflight
       || typeof dependencies.receiptSigner.keyId !== 'string' || !dependencies.receiptSigner.keyId.trim())
       throw new Error('Migration approval and preflight configuration is required');
+  }
+
+  private async currentAuthorities(authorityId: string): Promise<readonly TrustedAuthority[]> {
+    const authorities = await this.dependencies.loadCurrentAuthorities();
+    if (!Array.isArray(authorities)) throw new Error('Current authority registry unavailable');
+    const matches = authorities.filter(authority => authority.authorityId === authorityId);
+    if (matches.length !== 1 || !matches[0]?.enabled) throw new Error('Current execution authority unavailable or revoked');
+    return authorities;
   }
 
   async reconcile(input: unknown, authorizeRead: (scope: {
@@ -190,7 +198,8 @@ export class LedgerFreezeSchemaMigration {
         if (await fingerprintLedgerFreezeSchema(client) !== saved.rows[0].receipt.afterSchemaSha256)
           throw new Error('Installed schema differs from migration receipt');
         if (request.execute) {
-          const verified = await verifyApprovalEnvelope(approval!.envelope, this.dependencies.authorities,
+          const authorities = await this.currentAuthorities(approval!.envelope.authorityId);
+          const verified = await verifyApprovalEnvelope(approval!.envelope, authorities,
             this.dependencies.nonceStore, { runbookId: LEDGER_FREEZE_MIGRATION_ID, correlationId: request.correlationId, parameters: request },
             this.dependencies.receiptSigner, { consumeNonce: false });
           if (!verified.allowed) throw new Error('Approval refused migration receipt retrieval');
@@ -206,8 +215,9 @@ export class LedgerFreezeSchemaMigration {
       }
       await this.dependencies.evidence.verifyPrerequisites(request, artifact, client);
       await checkGate();
+      const authorities = await this.currentAuthorities(approval!.envelope.authorityId);
       approvalState = 'UNKNOWN';
-      const verified = await verifyApprovalEnvelope(approval!.envelope, this.dependencies.authorities,
+      const verified = await verifyApprovalEnvelope(approval!.envelope, authorities,
         this.dependencies.nonceStore, { runbookId: LEDGER_FREEZE_MIGRATION_ID, correlationId: request.correlationId, parameters: request },
         this.dependencies.receiptSigner);
       if (!verified.allowed) {
