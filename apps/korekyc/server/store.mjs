@@ -18,7 +18,10 @@ export class Store {
       CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, case_id TEXT, payload BLOB NOT NULL,
         delivered INTEGER NOT NULL DEFAULT 0);
       CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL,
-        expires TEXT NOT NULL, payload BLOB NOT NULL);`);
+        expires TEXT NOT NULL, payload BLOB NOT NULL);
+      CREATE TABLE IF NOT EXISTS verification_sessions (id TEXT PRIMARY KEY, case_id TEXT NOT NULL,
+        binding_hash TEXT NOT NULL, expires TEXT NOT NULL, payload BLOB NOT NULL,
+        UNIQUE(case_id, binding_hash));`);
     this.transaction(() => {
       const columns = this.db.prepare('PRAGMA table_info(cases)').all().map(column => column.name);
       if (!columns.includes('sequence')) this.db.exec('ALTER TABLE cases ADD COLUMN sequence INTEGER');
@@ -211,6 +214,7 @@ export class Store {
       requireEditable(record);
       if (record.revision !== expectedRevision) throw new KycError(409, 'revision_conflict');
       this.db.prepare('DELETE FROM evidence WHERE case_id = ?').run(id);
+      this.db.prepare('DELETE FROM verification_sessions WHERE case_id = ?').run(id);
       this.db.prepare('DELETE FROM cases WHERE id = ?').run(id);
       this.audit('kyc.case.deleted', actor, correlationId, id);
       return { id, revision: record.revision + 1, deleted: true };
@@ -223,6 +227,7 @@ export class Store {
       timestampUtc: new Date().toISOString(), timestamp: new Date().toISOString(),
       source: 'korekyc', severity: code ? 'MEDIUM' : 'LOW', caseId,
       tenantRef: actor ? this.hash(actor.tenantId) : null,
+      tenantId: actor?.tenantId || null,
       actorRef: actor ? this.hash(actor.subject) : null, code,
       ...(verification ? { sessionId: verification.sessionId, bindingHash: verification.bindingHash,
         causationId: verification.causationId } : {}),
@@ -237,6 +242,44 @@ export class Store {
   putEvidence(caseId, id, bytes) {
     this.db.prepare('INSERT INTO evidence(id, case_id, payload) VALUES(?, ?, ?)')
       .run(id, caseId, this.seal(bytes, `${caseId}:${id}`));
+  }
+
+  saveVerificationSession(checkpoint) {
+    return this.transaction(() => {
+      const { sessionId, expiresAt, ...binding } = checkpoint.binding;
+      const record = this.get(binding.caseId);
+      if (record.tenantId !== binding.tenantId || record.status !== 'submitted' || record.legalHold?.active ||
+          JSON.stringify(record.biometric.binding) !== JSON.stringify(binding)) throw new KycError(409, 'verification_binding_changed');
+      const existing = this.db.prepare('SELECT payload FROM verification_sessions WHERE id = ?').get(sessionId);
+      if (existing) {
+        const previous = JSON.parse(this.open(existing.payload, `verification:${sessionId}`).toString());
+        if (JSON.stringify(previous.binding) !== JSON.stringify(checkpoint.binding) || previous.provider !== checkpoint.provider ||
+            previous.endpoint !== checkpoint.endpoint || (previous.providerReference !== null && previous.providerReference !== checkpoint.providerReference)) {
+          throw new KycError(409, 'verification_checkpoint_changed');
+        }
+      }
+      this.db.prepare(`INSERT INTO verification_sessions(id, case_id, binding_hash, expires, payload) VALUES(?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET payload = excluded.payload`)
+        .run(sessionId, binding.caseId, this.hash(JSON.stringify(binding)), expiresAt,
+          this.seal(Buffer.from(JSON.stringify(checkpoint)), `verification:${sessionId}`));
+    });
+  }
+
+  loadVerificationSession(sessionId) {
+    const row = this.db.prepare('SELECT payload, case_id FROM verification_sessions WHERE id = ?').get(sessionId);
+    if (!row) return null;
+    const record = this.get(row.case_id);
+    const checkpoint = JSON.parse(this.open(row.payload, `verification:${sessionId}`).toString());
+    const { sessionId: storedId, expiresAt, ...binding } = checkpoint.binding;
+    if (storedId !== sessionId || record.tenantId !== binding.tenantId || record.status !== 'submitted' ||
+        record.legalHold?.active || JSON.stringify(record.biometric.binding) !== JSON.stringify(binding)) return null;
+    return checkpoint;
+  }
+
+  findVerificationSession(caseId, binding) {
+    const row = this.db.prepare('SELECT id FROM verification_sessions WHERE case_id = ? AND binding_hash = ?')
+      .get(caseId, this.hash(JSON.stringify(binding)));
+    return row ? this.loadVerificationSession(row.id) : null;
   }
 
   getEvidence(caseId, id) {
@@ -258,6 +301,12 @@ export class Store {
   pending() {
     return this.db.prepare('SELECT id, payload FROM events WHERE delivered = 0 ORDER BY rowid LIMIT 50').all()
       .map(row => JSON.parse(this.open(row.payload, row.id).toString()));
+  }
+
+  outboxStatus() {
+    const { pending } = this.db.prepare('SELECT COUNT(*) AS pending FROM events WHERE delivered = 0').get();
+    const row = this.db.prepare('SELECT id, payload FROM events WHERE delivered = 0 ORDER BY rowid LIMIT 1').get();
+    return { pending, oldestPendingAt: row ? JSON.parse(this.open(row.payload, row.id).toString()).timestamp : null };
   }
 
   acknowledge(id) {
@@ -295,6 +344,7 @@ export class Store {
       const expired = this.db.prepare('SELECT id FROM cases WHERE expires <= ? AND legal_hold = 0').all(now);
       for (const row of expired) {
         this.db.prepare('DELETE FROM evidence WHERE case_id = ?').run(row.id);
+        this.db.prepare('DELETE FROM verification_sessions WHERE case_id = ?').run(row.id);
         this.db.prepare('DELETE FROM cases WHERE id = ?').run(row.id);
         this.audit('kyc.retention.expired', null, randomUUID(), row.id);
       }

@@ -28268,13 +28268,13 @@ namespace Fabric.Data.Migrations.EF
                     b.Property<string>("KoreId").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)");
                     b.Property<string>("VaultId").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
                     b.Property<string>("EntryType").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
-                    b.Property<double>("Amount").HasColumnType("double precision");
+                    b.Property<decimal>("Amount").HasColumnType("numeric(28,8)");
                     b.Property<string>("Currency").IsRequired().HasMaxLength(10).HasColumnType("character varying(10)").HasDefaultValue("");
                     b.Property<string>("Direction").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)").HasDefaultValue("");
                     b.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamp with time zone");
                     b.Property<string>("PreviousEntryHash").HasMaxLength(128).HasColumnType("character varying(128)");
                     b.Property<string>("EntryHash").IsRequired().HasMaxLength(128).HasColumnType("character varying(128)");
-                    b.Property<double>("BalanceAfter").HasColumnType("double precision");
+                    b.Property<decimal>("BalanceAfter").HasColumnType("numeric(28,8)");
                     b.HasKey("EntryId");
                     b.HasIndex("KoreId");
                     b.HasIndex("VaultId");

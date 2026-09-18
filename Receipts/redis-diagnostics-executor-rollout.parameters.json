@@ -1,0 +1,21 @@
+{
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-runbook-executor",
+  "container": "mcp-runbook-executor",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:232492c6860509b3e21465af31066ef4138cbb757155baf0440a20eac88e39ac",
+  "dryRun": false,
+  "executionIntentObject": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "requestedAction": "ROLLOUT_RUNBOOK_EXECUTOR",
+    "verificationOnly": false,
+    "diagnosticsOnly": true,
+    "sourceSha256": "5102b5d666bb5931c3e4afba3f079bc4e329457eb370cbdd2aa954c113289a5a",
+    "observedPreviousImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:2a3a349cfa98364cfa2c540d7f96a8bb1b6efc446877219bdd43bcb0fa6a4547",
+    "observedResourceVersion": "1242865671",
+    "evidenceClaim": "runbook-executor-evidence",
+    "changesEvidenceStorage": false,
+    "changesPermissions": false,
+    "executesRedisReconciliation": false,
+    "financialExecution": false
+  }
+}

@@ -37,6 +37,12 @@ public static class FnbApiCredentialResolver
         "bank-fnb-base-url",
     ];
 
+    /// <summary>The gateway FNB issued in its KORE_COLLECTIVE.yaml, and the only one our
+    /// credentials authenticate against. See PointsAtIssuedGateway for what is unresolved.</summary>
+    public const string IssuedGatewayHost = "api.p.fnb.co.za";
+
+    public const string IssuedGatewayBaseUrl = "https://" + IssuedGatewayHost + "/apigateway";
+
     private static readonly string[] EdgeBaseUrlKeys =
     [
         "FnbApi:EdgeBaseUrl",
@@ -100,9 +106,32 @@ public static class FnbApiCredentialResolver
                 ?? "https://fnb.edge.korenet.cloud";
         }
 
-        // Gateway declared by FNB's issued KORE_COLLECTIVE.yaml; api.fnb.co.za serves no API.
+        // The gateway FNB issued, and the only host our credentials authenticate against.
+        // What is NOT established is whether its profile is payment-enabled. Measured to
+        // 2026-09-18: reads work, and five instructions - three beneficiaries, ZAR 1 to
+        // 8,750,000 - were each accepted with an instruction id then rejected AG01
+        // TRANSACTION FORBIDDEN. That is equally consistent with a test gateway and with
+        // an issued gateway whose payment entitlement was never provisioned, and only FNB
+        // can say which.
         return FirstNonEmpty(ResolveFromConfiguration(configuration, BaseUrlKeys))
-            ?? "https://api.p.fnb.co.za/apigateway";
+            ?? IssuedGatewayBaseUrl;
+    }
+
+    /// <summary>
+    /// True when FNB calls leave via the issued gateway rather than a host an operator
+    /// supplied. Detection only, and deliberately not a gate: this is the shipped default
+    /// and reads through it work today, so refusing here would break working calls on an
+    /// unresolved question.
+    /// </summary>
+    public static bool PointsAtIssuedGateway(IConfiguration configuration)
+    {
+        if (RequiresSovereignStackPath(configuration))
+        {
+            return false;
+        }
+
+        return Uri.TryCreate(ResolveBaseUrl(configuration), UriKind.Absolute, out var uri)
+            && string.Equals(uri.Host, IssuedGatewayHost, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

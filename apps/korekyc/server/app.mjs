@@ -8,6 +8,7 @@ import sharp from 'sharp';
 import { z } from 'zod';
 import { VerificationError } from './verification.mjs';
 import { CaseVerification } from './verification-cases.mjs';
+import { Operations, integrationContract, operatingMode } from './operations.mjs';
 import { authorizeCase, caseStates, createCase, evidenceKinds, KycError, requireEditable, requireRole,
   reviewCase, submitCase, withdrawCase } from './domain.mjs';
 
@@ -51,7 +52,7 @@ function view(record, actor) {
     canReview: actor.roles.includes('Kyc.Reviewer') && ownerId !== actor.subject };
 }
 
-export function createApp({ config, store, verifyToken, verificationProvider = null, log = event => process.stdout.write(`${JSON.stringify(event)}\n`) }) {
+export function createApp({ config, store, verifyToken, verificationProvider = null, operations = new Operations({ store }), log = event => process.stdout.write(`${JSON.stringify(event)}\n`) }) {
   const app = express();
   const verification = verificationProvider && store ? new CaseVerification(store, verificationProvider) : null;
   app.disable('x-powered-by');
@@ -71,12 +72,19 @@ export function createApp({ config, store, verifyToken, verificationProvider = n
     allowedHeaders: ['Authorization', 'Content-Type', 'Idempotency-Key', 'If-Match', 'X-Correlation-Id'],
     exposedHeaders: ['X-Correlation-Id'], maxAge: 600 }));
   app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
-  app.get('/health', (_req, res) => res.json({ status: 'live', service: 'korekyc' }));
-  app.get('/readyz', (_req, res) => res.status(config.ready && store && config.busNamespace ? 200 : 503)
-    .json({ configured: Boolean(config.ready && store), auditTransportConfigured: Boolean(config.busNamespace),
-      biometricProviderConfigured: Boolean(verification), dependencyConnectivityVerified: false }));
+  app.get(['/health', '/health/live'], (_req, res) => res.json({ status: 'live', service: 'korekyc', mode: operatingMode }));
+  app.get(['/readyz', '/health/ready'], (req, res) => {
+    const status = operations.status();
+    const ready = Boolean(config.ready && status.database === 'PASS' && status.delivery === 'PASS' && status.authentication === 'PASS');
+    res.set('Cache-Control', 'no-store').status(ready ? 200 : 503).json({
+      ready, scope: 'storage-audit-recent-authentication', mode: operatingMode, correlationId: req.correlationId,
+      configured: Boolean(config.ready && store), checks: { database: status.database, delivery: status.delivery, authentication: status.authentication },
+      biometricProviderConfigured: Boolean(verification), biometricProviderAcceptance: 'UNKNOWN', downstreamDelivery: 'UNKNOWN',
+    });
+  });
   app.get('/api/config', (_req, res) => res.json({
     configured: Boolean(config.ready && store), authority: config.issuer || null,
+    mode: operatingMode, deliveryProfile: 'OMEGAFINAL',
     clientId: config.clientId || null, scope: config.oidcScope || null,
     webRedirectUri: config.webRedirectUri || null, nativeRedirectUri: 'cloud.korenet.korekyc://callback',
     privacyNotice: config.privacyNotice || null, noticeVersion: config.noticeVersion || null,
@@ -92,11 +100,16 @@ export function createApp({ config, store, verifyToken, verificationProvider = n
     const authorization = req.get('Authorization') || '';
     if (!authorization.startsWith('Bearer ')) throw new KycError(401, 'unauthorized');
     req.actor = await verifyToken(authorization.slice(7));
+    operations.observeAuthentication();
     store.purgeExpired();
     next();
   });
   app.use('/api', express.json({ limit: '16kb' }));
   app.get('/api/session', (req, res) => res.json({ roles: req.actor.roles }));
+  app.get('/api/operations', (req, res) => {
+    requireRole(req.actor, 'Kyc.Reviewer');
+    res.json({ ...operations.status(), correlationId: req.correlationId, contract: integrationContract });
+  });
   app.get('/api/cases', (req, res) => {
     const review = req.query.review === 'true';
     if (review) requireRole(req.actor, 'Kyc.Reviewer');

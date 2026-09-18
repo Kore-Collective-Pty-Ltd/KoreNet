@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import os
+from unittest.mock import patch
 
 import pytest
 from fastapi.testclient import TestClient
-from unittest.mock import patch
 
 os.environ.setdefault("KORENET_JWT_SECRET", "test-jwt-secret-ecosystem")
 os.environ.setdefault("KORENET_SIGNING_KEY", "dev-signing-key-0123456789abcdef")
@@ -94,17 +94,38 @@ def test_sovereign_ecosystem_deploy_manifest(client: TestClient):
     assert "vaultManifest" in body
 
 
-def test_korechain_anchor_client_local_fallback():
-    from korenet_infrastructure.services.korechain_anchor_client import anchor_payload
+def test_korechain_anchor_client_local_fallback(monkeypatch):
+    from korenet_infrastructure.services import korechain_anchor_client
 
-    result = anchor_payload(
-        kore_id="KORE-TEST-001",
-        uetr="00000000-0000-0000-0000-000000000001",
-        vault_id="KV-CRY-001",
-        operation="TEST",
+    monkeypatch.delenv("KORECHAIN_ENDPOINT", raising=False)
+    monkeypatch.setattr(
+        korechain_anchor_client, "_DEFAULT_ENDPOINTS", ("https://anchor.invalid",)
     )
+    uetr = "00000000-0000-4000-8000-000000000001"
+    with patch.object(korechain_anchor_client, "_http_post", return_value=None) as post:
+        result = korechain_anchor_client.anchor_payload(
+            kore_id="KORE-TEST-001",
+            uetr=uetr,
+            vault_id="KV-CRY-001",
+            operation="TEST",
+        )
+
+    post.assert_called_once()
     assert "anchorHash" in result
-    assert result.get("mode") in ("KORECHAIN_HTTP", "LOCAL_HASH")
+    assert result["mode"] == "LOCAL_HASH"
+    assert result["network"] == "korechain-local-fallback"
+    assert result["uetr"] == uetr
+
+
+@pytest.mark.parametrize("uetr", ["", "00000000-0000-0000-0000-000000000001"])
+def test_korechain_anchor_rejects_invalid_uetr_before_transport(uetr):
+    from korenet_infrastructure.services import korechain_anchor_client
+
+    with patch.object(korechain_anchor_client, "_http_post") as post:
+        with pytest.raises(ValueError):
+            korechain_anchor_client.anchor_payload(kore_id="KORE-TEST-001", uetr=uetr)
+
+    post.assert_not_called()
 
 
 def test_fleet_health_probe_inventory_load():
@@ -256,7 +277,12 @@ def test_life_ladder_dashboard_api(mock_probe, client: TestClient):
     body = resp.json()
     assert body["allGreen"] is True
     assert body["armedForCutover"] is True
-    assert body["lifeLadder"] == {"L": "GREEN", "I": "GREEN", "F": "GREEN", "E": "GREEN"}
+    assert body["lifeLadder"] == {
+        "L": "GREEN",
+        "I": "GREEN",
+        "F": "GREEN",
+        "E": "GREEN",
+    }
     assert body["omega777"]["gfoCode"] == "777"
 
 

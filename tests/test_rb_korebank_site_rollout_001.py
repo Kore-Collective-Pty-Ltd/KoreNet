@@ -14,9 +14,18 @@ runbook = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(runbook)
 
 
+@pytest.fixture(autouse=True)
+def block_external_transports(monkeypatch):
+    def unexpected_transport(*args, **kwargs):
+        pytest.fail("KoreBank unit tests must not invoke external transports")
+
+    monkeypatch.setattr(runbook, "kubectl", unexpected_transport)
+    monkeypatch.setattr(runbook, "http_json", unexpected_transport)
+
+
 def valid_parameters(*, execute: bool = False):
     return {
-        "bankingImage": "korenetsacr.azurecr.io/banking-portal@sha256:" + "a" * 64,
+        "bankingImage": "korenetsacr.azurecr.io/korebank-portal@sha256:" + "a" * 64,
         "pipelineMapSha256": runbook.file_sha256(runbook.PIPELINE_MAP),
         "fleetInventorySha256": runbook.file_sha256(runbook.FLEET_INVENTORY),
         "operatorIdentity": "bryan@korenet.cloud",
@@ -54,6 +63,16 @@ def test_parameters_and_mapping_are_hash_bound():
         runbook.validate_parameters({**parameters, "bankingImage": "banking:latest"})
     with pytest.raises(runbook.RunbookError, match="packaged source"):
         runbook.validate_parameters({**parameters, "pipelineMapSha256": "0" * 64})
+
+
+def test_rejects_legacy_banking_portal_image():
+    parameters = valid_parameters()
+    parameters["bankingImage"] = (
+        "korenetsacr.azurecr.io/banking-portal@sha256:" + "a" * 64
+    )
+
+    with pytest.raises(runbook.RunbookError, match="immutable korebank-portal"):
+        runbook.validate_parameters(parameters)
 
 
 def test_canonical_ingress_changes_only_host_and_tls():

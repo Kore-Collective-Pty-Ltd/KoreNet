@@ -1,0 +1,12 @@
+{
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "issuer": "sacbliquidityops@korenet.cloud",
+  "provisioningId": "71cedb78-db86-49f5-9526-71ce63bc158d",
+  "execute": true,
+  "executionIntentObject": {
+    "runbookId": "RB-LEDGER-FREEZE-ISSUER-KEY-PROVISION-001",
+    "requestedAction": "PROVISION_DISABLED_EVIDENCE_KEY",
+    "registryMutation": false,
+    "roleGrants": false
+  }
+}

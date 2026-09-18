@@ -1,13 +1,19 @@
 # FNB QA harness
 
-QA-only egress to the FNB API gateway at `https://api.p.fnb.co.za/apigateway`,
-built against the OpenAPI contract FNB issued for KORE_COLLECTIVE.
+Egress to the FNB API gateway at `https://api.p.fnb.co.za/apigateway`, built
+against the OpenAPI contract FNB issued for KORE_COLLECTIVE.
 
-This is **not** the production FNB rail. Production traffic goes through
-`services/fnb-edge`, which fails closed because FNB has provisioned no transport
-credential for it. This harness is **host-pinned in code** — `load_config()`
-raises on any host other than `api.p.fnb.co.za` — so QA credentials can never
-reach, or appear to validate, the production rail.
+`load_config()` raises on any other host. That is a blast-radius limit on this
+service, and nothing more.
+
+> **It does not separate this harness from the production rail.** `services/fnb-edge`
+> defaults to the *same* host, and the `FNB-CLIENT-*` Key Vault entries it uses were
+> measured on 2026-09-17/18 to be byte-identical to the `fnb-qa-*` pair. There is
+> currently one gateway, one credential pair, and no hostname boundary between QA and
+> production. Whether the profile behind them is a sandbox or an unentitled production
+> profile is unconfirmed by FNB — see `services/fnb-edge/config.py`. Do not rely on
+> this file's name, or on the host pin, as evidence that QA traffic cannot reach a
+> production profile.
 
 It is a conduit, never a simulator. Without credentials it refuses, and a refusal
 is always distinguishable from a bank response.

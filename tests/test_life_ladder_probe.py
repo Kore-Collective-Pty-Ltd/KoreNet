@@ -60,7 +60,15 @@ def test_validate_confirmation_phrase_exact():
 @patch("korenet_infrastructure.sovereign.life_ladder_probe._kubectl_text")
 @patch("korenet_infrastructure.sovereign.life_ladder_probe._http_json")
 @patch("korenet_infrastructure.sovereign.life_ladder_probe.StandardBankKipOnboarding")
-def test_life_ladder_all_green(mock_kip_cls, mock_http, mock_kubectl_text, green_env):
+@pytest.mark.parametrize(
+    "bridge_code,bridge_body,expected_green",
+    [(200, {"status": "ok"}, True), (200, {"status": "unhealthy"}, False),
+     (200, {}, False), (503, {"status": "ok"}, False)],
+)
+def test_life_ladder_all_green(
+    mock_kip_cls, mock_http, mock_kubectl_text, green_env,
+    bridge_code, bridge_body, expected_green,
+):
     kip = MagicMock()
     kip.run.return_value = MagicMock(
         success=True,
@@ -71,7 +79,7 @@ def test_life_ladder_all_green(mock_kip_cls, mock_http, mock_kubectl_text, green
     )
     mock_kip_cls.return_value = kip
 
-    mock_http.return_value = (
+    governance_response = (
         200,
         {
             "success": True,
@@ -80,6 +88,19 @@ def test_life_ladder_all_green(mock_kip_cls, mock_http, mock_kubectl_text, green
         },
         "",
     )
+
+    requested = []
+
+    def http_response(url, **kwargs):
+        requested.append(url)
+        if url.endswith("/api/v1/LifeBridge/health"):
+            assert kwargs.get("method", "GET") == "GET"
+            return bridge_code, bridge_body, ""
+        assert url.endswith("/api/v1/fleet/governance/status-check/dry-run")
+        assert kwargs["method"] == "POST"
+        return governance_response
+
+    mock_http.side_effect = http_response
 
     def kubectl_side_effect(args, env):
         joined = " ".join(args)
@@ -99,8 +120,13 @@ def test_life_ladder_all_green(mock_kip_cls, mock_http, mock_kubectl_text, green
         seal_evidence=False,
     )
 
-    assert result.all_green is True
-    assert result.armed_for_cutover is True
+    assert any(url.endswith("/api/v1/LifeBridge/health") for url in requested)
+    assert result.all_green is expected_green
+    assert result.armed_for_cutover is expected_green
+    if not expected_green:
+        assert any("LifeBridge health" in finding for finding in result.blocking_findings)
+        assert next(rung for rung in result.rungs if rung.rung == "F").status == "RED"
+        return
     assert not result.blocking_findings
     assert {r.rung: r.status for r in result.rungs} == {
         "L": "GREEN",

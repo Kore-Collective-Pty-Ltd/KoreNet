@@ -1,8 +1,11 @@
-import { expect, test } from '@jest/globals';
+import { expect, jest, test } from '@jest/globals';
+import childProcess = require('node:child_process');
+import { EventEmitter } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { PassThrough } from 'node:stream';
 import { prepareApiRedisAliases, redisSpecSha256 } from './apiRedisAliasPlan';
-import { API_REDIS_ALIAS_RUNBOOK_ID, dispatchApiRedisAliases, RedisRunbookIo } from './apiRedisAliasRunbook';
+import { API_REDIS_ALIAS_RUNBOOK_ID, apiRedisKube, dispatchApiRedisAliases, RedisRunbookIo } from './apiRedisAliasRunbook';
 
 const uid = '865d11e1-2c4b-49db-a4f9-68f4edd46236';
 const image = `korenetsacr.azurecr.io/korenet-api@sha256:${'a'.repeat(64)}`;
@@ -150,6 +153,40 @@ function harness(fault = '') {
   return { parameters, io, events, patches: () => patches, deployment: () => deployment };
 }
 
+test.each([
+  ['start', 'PROCESS_START_FAILED'], ['input', 'PROCESS_INPUT_FAILED'],
+  ['limit', 'PROCESS_OUTPUT_LIMIT'], ['exit', 'PROCESS_EXIT_FAILED'],
+])('subprocess %s failure exposes only a fixed reason', async (fault, reason) => {
+  const child = Object.assign(new EventEmitter(), {
+    stdin: new PassThrough(), stdout: new PassThrough(), stderr: new PassThrough(), kill: jest.fn(),
+  });
+  const spawn = jest.spyOn(childProcess, 'spawn').mockReturnValue(child as unknown as ReturnType<typeof childProcess.spawn>);
+  try {
+    const mock = harness();
+    mock.parameters.execute = false;
+    mock.io.kube = apiRedisKube;
+    const pending = dispatchApiRedisAliases(uid, `CONFIRM RUNBOOK EXECUTION: ${API_REDIS_ALIAS_RUNBOOK_ID}`,
+      mock.parameters, mock.parameters.tenantId, mock.io);
+    await new Promise<void>(resolve => setImmediate(resolve));
+    child.stderr.write('synthetic-sensitive');
+    if (fault === 'start') child.emit('error', new Error('synthetic-sensitive'));
+    if (fault === 'input') child.stdin.emit('error', new Error('synthetic-sensitive'));
+    if (fault === 'limit') child.stdout.emit('data', Buffer.alloc(4 * 1024 * 1024 + 1));
+    child.emit('close', fault === 'limit' ? 0 : 1);
+    const result = await pending;
+    expect(result.stderrTail).toBe(`Redis reconciliation failed at stage snapshot-deployment-read; mutationAttempted=false; rollback=NOT_REQUIRED; reason=${reason}`);
+    expect(JSON.parse(result.stdoutTail).reason).toBe(reason);
+    expect(result.stdoutTail + result.stderrTail).not.toContain('synthetic-sensitive');
+    expect(mock.patches()).toBe(0);
+    expect(mock.events).toContain('REDIS_RECONCILIATION_FAILED');
+  } finally {
+    spawn.mockRestore();
+    child.stdin.destroy();
+    child.stdout.destroy();
+    child.stderr.destroy();
+  }
+});
+
 test.each(['dry-run', 'execute'])('handler validates source and health before %s', async mode => {
   const mock = harness();
   mock.parameters.execute = mode === 'execute';
@@ -160,14 +197,43 @@ test.each(['dry-run', 'execute'])('handler validates source and health before %s
   expect(result.stdoutTail + result.stderrTail).not.toContain('synthetic-sensitive');
 });
 
-test.each(['mismatch', 'verification', 'source-drift', 'preflight'])('handler refuses mutation on %s', async fault => {
+test.each([
+  ['mismatch', 'source'], ['verification', 'authentication'],
+  ['source-drift', 'before-apply'], ['preflight', 'before-apply'],
+])('handler refuses mutation on %s', async (fault, stage) => {
   const mock = harness(fault);
   const result = await dispatchApiRedisAliases(uid, `CONFIRM RUNBOOK EXECUTION: ${API_REDIS_ALIAS_RUNBOOK_ID}`,
     mock.parameters, mock.parameters.tenantId, mock.io);
   expect(result.status).toBe('FAILED');
   expect(mock.patches()).toBe(0);
   expect(mock.events).toContain('REDIS_RECONCILIATION_FAILED');
+  expect(result.stderrTail).toBe(`Redis reconciliation failed at stage ${stage}; mutationAttempted=false; rollback=NOT_REQUIRED`);
   expect(result.stdoutTail + result.stderrTail).not.toContain('synthetic-sensitive');
+});
+
+test.each(['snapshot-deployment-read', 'snapshot-cluster-read', 'snapshot-validation'])(
+  'dry-run %s failures retain safe diagnostics without reading the source', async stage => {
+  const mock = harness();
+  mock.parameters.execute = false;
+  const originalKube = mock.io.kube;
+  mock.io.kube = async (args, input, timeout) => {
+    if ((stage === 'snapshot-deployment-read' && args.includes('deployment')) ||
+        (stage === 'snapshot-cluster-read' && args.includes('namespace'))) {
+      throw new Error('synthetic-sensitive');
+    }
+    return originalKube(args, input, timeout);
+  };
+  if (stage === 'snapshot-validation') mock.parameters.expectedSpecSha256 = 'b'.repeat(64);
+  const canonical = jest.fn(mock.io.canonical);
+  mock.io.canonical = canonical;
+  const result = await dispatchApiRedisAliases(uid, `CONFIRM RUNBOOK EXECUTION: ${API_REDIS_ALIAS_RUNBOOK_ID}`,
+    mock.parameters, mock.parameters.tenantId, mock.io);
+  expect(result.status).toBe('FAILED');
+  expect(result.stderrTail).toBe(`Redis reconciliation failed at stage ${stage}; mutationAttempted=false; rollback=NOT_REQUIRED`);
+  expect(result.stdoutTail + result.stderrTail).not.toContain('synthetic-sensitive');
+  expect(canonical).not.toHaveBeenCalled();
+  expect(mock.patches()).toBe(0);
+  expect(mock.events).toContain('REDIS_RECONCILIATION_FAILED');
 });
 
 test.each(['uncertain-patch', 'post-health', 'concurrent', 'late-source-drift'])('handler handles %s with guarded recovery', async fault => {
@@ -177,6 +243,8 @@ test.each(['uncertain-patch', 'post-health', 'concurrent', 'late-source-drift'])
   expect(result.status).toBe('FAILED');
   expect(mock.patches()).toBe(fault === 'concurrent' ? 1 : 2);
   expect(JSON.parse(result.stdoutTail).rollback).toBe(fault === 'concurrent' ? 'FAILED_OR_REFUSED' : 'VERIFIED');
+  expect(result.stderrTail).toContain(`mutationAttempted=true; rollback=${fault === 'concurrent' ? 'FAILED_OR_REFUSED' : 'VERIFIED'}`);
+  expect(result.stdoutTail + result.stderrTail).not.toContain('synthetic-sensitive');
   if (fault !== 'concurrent') expect(mock.deployment().spec).toEqual(fixture().spec);
 });
 
@@ -187,6 +255,7 @@ test.each(['tenant', 'confirmation', 'extra'])('handler rejects %s before any cl
     { ...mock.parameters, ...(fault === 'extra' ? { arbitraryTarget: 'other' } : {}) },
     fault === 'tenant' ? 'other' : mock.parameters.tenantId, mock.io);
   expect(JSON.parse(result.stdoutTail).stage).toBe('parameters');
+  expect(result.stderrTail).toBe('Redis reconciliation failed at stage parameters; mutationAttempted=false; rollback=NOT_REQUIRED');
   expect(mock.events).toEqual(['REDIS_RECONCILIATION_REJECTED']);
 });
 

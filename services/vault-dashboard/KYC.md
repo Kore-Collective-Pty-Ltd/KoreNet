@@ -1,0 +1,76 @@
+# KoreVaults-Based KYC Upgrade
+
+KoreVaults is the portal base for the KYC upgrade. The dashboard exposes an authenticated
+`/kyc` workspace launch and a read-only `/api/kyc-workspace` integration descriptor.
+
+## Configuration
+
+Set `KOREVAULTS_KYC_ORIGIN` to the approved HTTPS origin serving KoreKYC. Leave it unset
+until that service is deployed and accepted. There is no guessed production URL.
+Only an origin on the default HTTPS port is accepted; credentials, paths, query
+parameters, fragments, control characters and backslashes fail closed.
+
+The existing shared dashboard authentication runs first. A user session is also required
+by the workspace blueprint. The destination performs its own delegated OIDC login;
+no dashboard cookie, bearer token, applicant data or financial vault identifier is
+forwarded. Matching identity-provider registration can provide SSO but is not configured
+by this source change. Browser referrer transmission and response caching are disabled.
+
+Valid UUID `X-Correlation-ID` request headers are preserved on responses. Missing or
+malformed values receive a generated UUID; blueprint JSON errors and the integration
+descriptor include the same value. Early responses from the shared authentication
+middleware retain their body and receive the trace header. Correlation is not appended
+to the external launch URL, and no cross-origin trace continuity is claimed.
+
+## Ownership Boundary
+
+- KoreVaults owns the entry point and surrounding portal navigation.
+- KoreKYC owns consent, captured evidence, review, retention and verification sessions.
+- Financial vault balances, ledger state, transfers, keys and MCP tool grants are unchanged.
+- No KYC evidence has been migrated into KoreVaults storage by this integration.
+- Deployment, native-device validation and production biometric-provider acceptance
+  are not claimed by a working launch route.
+
+## Verification
+
+### Internal Acceptance Handoff
+
+Repository inspection on 2026-09-18 establishes the following configuration
+requirements, not live deployment state. The planning record remains
+[PREPARATION_ONLY](../../apps/korekyc/config/internal-deployment-handoff.json).
+No identity registration, permission change, hosting target or execution approval
+is inferred from the dashboard's existing configuration.
+
+| Area | Source evidence | Required before live acceptance |
+| --- | --- | --- |
+| Portal host | [k8s.yaml](k8s.yaml) declares default/vault-dashboard and vault.korenet.cloud | Verify actual ingress owner, current image and authenticated session behavior |
+| Portal image | Manifest uses vault-dashboard:latest | Resolve a reviewed immutable image containing the KYC launcher; do not treat the tag as provenance |
+| Workload identity | Manifest contains a WORKLOAD_IDENTITY_CLIENT_ID placeholder | Verify its actual binding; a service identity is not a delegated browser client |
+| KYC destination | Planning record proposes https://kyc.korenet.cloud | Approve target and internal-access policy, then verify DNS/TLS/ingress; do not set the launcher origin yet |
+| Delegated login | [API verifier](../../apps/korekyc/server/app.mjs) requires RS256, configured issuer/audience/tenant, delegated scope and Kyc.Applicant or Kyc.Reviewer | Supply approved client/tenant/audience/JWKS references and test applicant/reviewer identities; do not reuse portal cookies or app-only tokens |
+| API permission | [Runtime configuration](../../apps/korekyc/server/index.mjs) defaults KYC_API_SCOPE to Kyc.Access | Confirm the delegated permission and requested OIDC scope agree; a default string is not an existing permission grant |
+| Persistent data | Minimal KYC image runs as 65532:65532 and uses single-instance SQLite | Select compatible persistent storage, mount permissions, key custody and backup ownership; local Docker-volume tests do not verify a production driver |
+| Update strategy | Dashboard manifest allows maxSurge: 1 with RollingUpdate | Do not copy this to SQLite KYC: prevent overlapping writers during replacement and review downtime/rollback behavior |
+| Privacy and audit | KYC handoff leaves notice, retention and Service Bus inputs null | Obtain approved synthetic-test policy and verify authenticated audit delivery; no real customer capture yet |
+
+The [local verification receipt](../../apps/korekyc/release/container-verification.json)
+and [security review](../../apps/korekyc/release/container-hardening-review.md) are
+engineering evidence only. They do not establish live identity, network, storage
+or vendor readiness. The deployment handoff deliberately leaves the registry
+image digest unresolved: a local Docker image ID is not a published image reference.
+
+Next operator input is the intended internal-acceptance environment and approved
+delegated identity references (identifiers only, never credentials). Read-only
+environment discovery may establish existing bindings; registration, role grants,
+publication and deployment require their respective approval paths. Keep provider
+processing and optional downstream fan-out disabled for this initial scope.
+
+Run the isolated Flask tests:
+
+```powershell
+uv run --isolated --no-project --python 3.11 --with pytest --with flask python -m pytest services/vault-dashboard/tests/test_kyc_workspace.py --noconftest -o addopts= -q
+```
+
+These tests verify authentication, missing configuration, pinned destinations and no
+identity leakage. They do not call a live KYC service. The dashboard Dockerfile's
+`COPY . .` includes the workspace module in its existing image build.

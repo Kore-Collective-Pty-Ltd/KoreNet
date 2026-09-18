@@ -25,7 +25,7 @@ while SERVICE_DIR in sys.path:
 sys.path.insert(0, SERVICE_DIR)
 
 import app as edge_app  # noqa: E402
-from config import FnbEdgeConfig, load_config  # noqa: E402
+from config import ISSUED_GATEWAY_HOST, FnbEdgeConfig, load_config  # noqa: E402
 from fnb_client import FnbClient, FnbUpstreamError  # noqa: E402
 from fnb_transport import FnbTransportError, materialise_client_certificate  # noqa: E402
 
@@ -161,3 +161,65 @@ def test_load_config_defaults_are_failclosed(monkeypatch):
     cfg = load_config()
     assert cfg.ready is False
     assert cfg.transport_configured is False
+
+
+# -- Issued-gateway advisory -----------------------------------------------
+# api.p.fnb.co.za is the gateway FNB issued. Its profile is refused AG01 on every
+# payment, but whether that is a sandbox or an unentitled production profile is FNB's
+# to answer. The edge reports it and keeps serving; it does not decide.
+def _issued_gateway(**overrides) -> FnbEdgeConfig:
+    base = dict(
+        client_id="id",
+        client_secret="secret",
+        transport_cert_pfx_base64="pfx",
+        api_base=f"https://{ISSUED_GATEWAY_HOST}/apigateway",
+        auth_url=f"https://{ISSUED_GATEWAY_HOST}/apigateway/oauth2/token/v2",
+    )
+    base.update(overrides)
+    return _config(**base)
+
+
+def test_a_provisioned_edge_on_the_issued_gateway_is_ready_and_advises():
+    cfg = _issued_gateway()
+    assert cfg.transport_configured is True
+    assert cfg.oauth_credentials_present is True
+    assert cfg.points_at_issued_gateway is True
+    assert cfg.unmet_requirements() == []
+    assert cfg.ready is True
+    assert any(ISSUED_GATEWAY_HOST in note for note in cfg.advisories())
+
+
+def test_a_missing_transport_still_fails_closed_on_the_issued_gateway():
+    cfg = _issued_gateway(transport_cert_pfx_base64="")
+    assert cfg.ready is False
+    assert any("transport" in gap for gap in cfg.unmet_requirements())
+
+
+def test_another_host_carries_no_advisory():
+    cfg = _issued_gateway(
+        api_base="https://api.fnb.co.za/apigateway",
+        auth_url="https://api.fnb.co.za/apigateway/oauth2/token/v2",
+    )
+    assert cfg.points_at_issued_gateway is False
+    assert cfg.advisories() == []
+    assert cfg.ready is True
+
+
+def test_an_auth_url_left_on_the_issued_gateway_is_still_detected():
+    cfg = _issued_gateway(api_base="https://api.fnb.co.za/apigateway")
+    assert cfg.points_at_issued_gateway is True
+    assert cfg.ready is True
+
+
+def test_the_shipped_default_host_is_the_issued_gateway(monkeypatch):
+    for name in ("FNB_API_BASE", "FNB_AUTH_URL"):
+        monkeypatch.delenv(name, raising=False)
+    cfg = load_config()
+    assert cfg.points_at_issued_gateway is True
+
+
+def test_the_advisory_states_the_open_question_without_leaking_credentials():
+    note = next(n for n in _issued_gateway().advisories() if ISSUED_GATEWAY_HOST in n)
+    assert "AG01" in note
+    assert "secret" not in note
+    assert "pfx" not in note
