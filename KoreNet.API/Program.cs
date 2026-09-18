@@ -820,6 +820,10 @@ builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptTelemetryAuditSink>(servi
     new KoreNet.API.Messaging.KrptTelemetryAuditSink(
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
 KoreNet.Common.Krpt.KrptTelemetryRegistration.AddKrptTelemetryTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptUvAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptUvAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptUvRegistration.AddKrptUvTriggers(builder.Services);
 builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptPartnerAuditSink>(services =>
     new KoreNet.API.Messaging.KrptPartnerAuditSink(
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
