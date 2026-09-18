@@ -94,7 +94,46 @@ snapshot: only one exact vault.korenet.cloud rule was returned. This does not
 exclude wildcard routes or prove which ingress controller serves a request.
 No live routes, identities or permissions were changed.
 
-### Local Launcher Tests
+### Existing KYC Service Compatibility (2026-09-18)
+
+Scope: repository source inspection only. The live ingress points to
+omega30-kyc-intelligence, but this inspection does not establish that the deployed
+image matches these source files or that authenticated live requests succeed.
+
+The existing service is complementary lifecycle intelligence, not a drop-in
+replacement for the KoreKYC applicant workspace or biometric gateway:
+
+- [Models](../omega30/kyc-intelligence/kyc/models.py) accept opaque customer
+  references, risk ratings, review-age metadata, document types/expiry and EDD
+  trigger labels. They explicitly exclude document contents and identity images.
+- [Handlers](../omega30/kyc-intelligence/kyc/app.py) analyze snapshots through
+  /api/v1/kyc/analyze, /cases, /reviews and /edd; /report fetches an upstream
+  snapshot. Some handlers persist reports and emit events, so no live request
+  was made merely to test compatibility, including the GET report route.
+- [Report engine](../omega30/kyc-intelligence/kyc/engine.py) computes `clear` as
+  all case assessments having lifecycle status OK. This is not biometric approval,
+  identity verification, documentary authenticity or account activation.
+- [KoreKYC gateway contract](../../apps/korekyc/docs/verification-contract.md)
+  instead requires create_session/poll_session operations, exact tenant/case/revision/
+  evidence/consent binding, explicit liveness and face-match results, and distinct
+  hashed report references. The inspected Omega30 report model does not provide
+  that response shape. Do not configure it as KYC_VERIFICATION_ENDPOINT.
+
+Recommendation (source-backed, not an implemented integration): keep the existing
+service and its protected hostname intact; host the applicant workspace at a
+separately approved origin. A later reviewed adapter could submit minimal lifecycle
+metadata to Omega30, but only with established field provenance, tenant isolation,
+authentication, authorization, retention and audited delivery. Do not derive missing
+risk ratings, EDD results, review dates or document expiry from assumptions, and do
+not send raw profiles, photos, ID numbers or document contents through that adapter.
+An approved migration is an alternative, not implied by the name KoreKYC.
+
+Confidence is high for the inspected field/handler incompatibility; actual deployed
+capabilities remain unverified. No adapter, gateway configuration, hostname change,
+permission grant or live analysis submission was made. The current blocker remains
+an approved workspace origin and delegated identity configuration.
+
+### Local Launcher Verification
 
 Run the isolated Flask tests:
 
