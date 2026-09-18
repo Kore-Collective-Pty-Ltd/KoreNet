@@ -8,7 +8,8 @@ namespace KoreNet.GenesisFinalization.Application.Executors;
 
 /// <summary>
 /// Section 14 — Global Ledger Merge.
-/// Merges ledgers across KoreNet: detect duplicates, normalize naming, reconcile balances, commit merge.
+/// Verifies a complete reconciliation set against measured shadow-ledger evidence.
+/// This evidence adapter does not execute a financial merge.
 /// </summary>
 public sealed class S14_GlobalLedgerMergeExecutor : ISectionExecutor
 {
@@ -57,59 +58,50 @@ public sealed class S14_GlobalLedgerMergeExecutor : ISectionExecutor
             };
         }
 
-        int mergedCount = 0;
-
         var allJobs = await _mergeJobRepo.GetByRunIdAsync(context.RunId, ct);
-        var jobLookup = allJobs.ToDictionary(j => j.Id);
-
-        foreach (var (ledgerKey, jobId) in context.LedgerMergeJobIds)
+        var ledgerTypes = Enum.GetValues<LedgerType>();
+        if (allJobs.Count != ledgerTypes.Length || context.LedgerMergeJobIds.Count != ledgerTypes.Length
+            || allJobs.Select(job => job.Id).Distinct().Count() != allJobs.Count
+            || ledgerTypes.Any(ledgerType => allJobs.Count(job => job.LedgerType == ledgerType
+                && job.TenantId == context.TenantId && job.RunId == context.RunId
+                && job.Status == LedgerMergeStatus.Completed
+                && context.LedgerMergeJobIds.TryGetValue(ledgerType.ToString(), out var expectedId)
+                && expectedId == job.Id) != 1))
         {
-            if (!jobLookup.TryGetValue(jobId, out var job)) continue;
-
-            if (job.Status == LedgerMergeStatus.Completed)
+            _logger.LogError("Section 14: incomplete reconciliation set for {CorrelationId}", context.CorrelationId);
+            await _auditRepo.AddAsync(GenesisAuditEntry.Create(
+                context.TenantId, context.RunId, Section, "GlobalLedgerMergeBlocked",
+                "LedgerMergeJob", null, "reconciliation_set_incomplete_or_conflicting", false,
+                null, context.CorrelationId), ct);
+            await _auditRepo.SaveChangesAsync(ct);
+            return new SectionExecutionResult
             {
-                mergedCount++;
-                continue;
-            }
-
-            // Execute merge steps
-            job.UpdateStatus(LedgerMergeStatus.MergingHierarchies);
-
-            var mergeResult = JsonSerializer.Serialize(new
-            {
-                ledgerType = ledgerKey,
-                evidenceSource = evidence.Source,
-                entryCount = evidence.EntryCount,
-                duplicatesDetected = evidence.DuplicateEntryHashes,
-                orphanChainLinks = evidence.OrphanChainLinks,
-                chainIntact = evidence.ChainIntact,
-                checksum = evidence.Checksum,
-                mergeCommittedAt = DateTime.UtcNow
-            });
-
-            job.Complete(evidence.DuplicateEntryHashes, evidence.DuplicateEntryHashes, 1, evidence.EntryCount, mergeResult);
-            await _mergeJobRepo.UpdateAsync(job, ct);
-            mergedCount++;
+                Section = Section, Status = SectionStatus.Failed, ErrorCount = 1,
+                ErrorJson = JsonSerializer.Serialize(new { error = "reconciliation_set_incomplete_or_conflicting" })
+            };
         }
-
-        await _mergeJobRepo.SaveChangesAsync(ct);
-
+        var detail = JsonSerializer.Serialize(new
+        {
+            recordsVerified = allJobs.Count, evidenceSource = evidence.Source,
+            checksum = evidence.Checksum, observedAt = evidence.ObservedAtUtc,
+            verificationOnly = true, mergeExecuted = false
+        });
         await _auditRepo.AddAsync(GenesisAuditEntry.Create(
             context.TenantId, context.RunId, Section,
-            "GlobalLedgerMergeCompleted", "LedgerMergeJob", null,
-            $"STANLIB_{mergedCount}_ledgers_merged", true,
-            JsonSerializer.Serialize(new { mergedCount }),
+            "LedgerReconciliationSetVerified", "LedgerMergeJob", null,
+            "reconciliation_records_verified_no_merge_executed", true,
+            detail,
             context.CorrelationId), ct);
         await _auditRepo.SaveChangesAsync(ct);
 
-        _logger.LogInformation("Section 14 complete: {Count} ledgers merged", mergedCount);
+        _logger.LogInformation("Section 14 verified {Count} reconciliation records for {CorrelationId}; no merge executed",
+            allJobs.Count, context.CorrelationId);
 
         return new SectionExecutionResult
         {
             Section = Section,
             Status = SectionStatus.Completed,
-            EntitiesUpdated = mergedCount,
-            DetailJson = JsonSerializer.Serialize(new { mergedCount })
+            DetailJson = detail
         };
     }
 }
