@@ -738,6 +738,10 @@ jobs:
             context: .
             dockerfile: Tokenization.Module/Dockerfile
             image: tokenization
+          - service: ubi
+            context: .
+            dockerfile: UBI.Module/Dockerfile
+            image: ubi
           - service: ucc
             context: .
             dockerfile: UCC.Module/Dockerfile
