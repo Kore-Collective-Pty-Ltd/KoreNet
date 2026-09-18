@@ -18,11 +18,12 @@ public interface IKrptMedicalAuditSink
 /// KrptMedicalTriggerHandlers.
 ///
 /// MEDICAL is the only domain in the catalog classified SENSITIVE_HEALTH, and all six of its
-/// triggers carry it. That matters concretely rather than decoratively:
-/// <see cref="KrptPii.IsPiiClassified"/> compares dataClassification to the literal "PII", so the
-/// shared detector does NOT engage here - the strictest class in the catalog is the one the shared
-/// guard is blind to. <see cref="AssertNoRawSubject"/> below is therefore the only thing standing
-/// between a patient identifier and the event stream, and it is written to be exactly that.
+/// triggers carry it. That matters concretely rather than decoratively: the shared
+/// <see cref="KrptPii.AssertNoRawSubject"/> originally tested for the literal "PII" and so did not
+/// engage here at all - the strictest class in the catalog was the one the shared guard was blind
+/// to. It now covers SENSITIVE_HEALTH, so both it and <see cref="AssertNoRawSubject"/> below run.
+/// The family guard is kept because it is the one that states, in this file, that a patient
+/// identifier must never be emitted raw.
 ///
 /// The second rule is particular to health data. An audit trail for a medical payment must not
 /// itself become a medical record: recording which procedure was authorized, or which condition a
@@ -149,11 +150,9 @@ public abstract class KrptMedicalHandlerBase(
     /// Fail-closed: throws when a raw patient identifier survives into a payload. Only the
     /// <see cref="KrptPii.Reference"/> pseudonym may be emitted.
     ///
-    /// This guard is load-bearing rather than belt-and-braces. Every MEDICAL trigger is
-    /// dataClassification SENSITIVE_HEALTH, and <see cref="KrptPii.IsPiiClassified"/> tests for the
-    /// literal "PII", so the shared detector returns without inspecting anything. KoreId is checked
-    /// alongside EntityId and ActorId because in a health record the sovereign identity is the link
-    /// that turns an event into a disclosure.
+    /// This guard runs alongside the shared <see cref="KrptPii.AssertNoRawSubject"/>, which covers
+    /// SENSITIVE_HEALTH as well as PII. KoreId is checked here beside EntityId and ActorId because
+    /// in a health record the sovereign identity is the link that turns an event into a disclosure.
     /// </summary>
     public static void AssertNoRawSubject(string? payload, KrptEnvelope envelope)
     {
