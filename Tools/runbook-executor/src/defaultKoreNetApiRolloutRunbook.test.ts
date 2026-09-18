@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { runAsyncProcess } from './asyncProcess';
 import {
   DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID,
   dispatchDefaultKoreNetApiRolloutRunbook,
@@ -11,7 +12,58 @@ const validIntent = {
   verificationOnly: false,
 };
 
+jest.mock('./asyncProcess', () => ({ runAsyncProcess: jest.fn() }));
+
 describe('default KoreNet API rollout adapter', () => {
+  afterEach(() => {
+    delete process.env['KORENET_ROLLOUT_HEALTH_PROBE_ATTEMPTS'];
+    delete process.env['KORENET_ROLLOUT_HEALTH_PROBE_DELAY_MS'];
+    jest.restoreAllMocks();
+    jest.resetAllMocks();
+  });
+
+  test.each([
+    ['settles after a blip', [503, 200, 200], 'COMPLETED', 6],
+    ['stays down for every attempt', [503, 503, 503, 200], 'FAILED', 8],
+  ])('service health %s', async (_label, statuses, expected, processCalls) => {
+    process.env['KORENET_ROLLOUT_HEALTH_PROBE_ATTEMPTS'] = '3';
+    process.env['KORENET_ROLLOUT_HEALTH_PROBE_DELAY_MS'] = '0';
+    const image = `korenetsacr.azurecr.io/korenet-api@sha256:${'a'.repeat(64)}`;
+    const rollbackImage = `korenetsacr.azurecr.io/korenet-api@sha256:${'b'.repeat(64)}`;
+    const env = ['FNB__TreasuryAccountId', 'FNB__CorporateAccountId'].map((name) => ({
+      name, valueFrom: { secretKeyRef: { name: 'korenet-secrets', key: name } },
+    }));
+    const deployment = (currentImage: string) => ({
+      spec: { template: { spec: { containers: [{ name: 'korenet-korenet-api', image: currentImage, env }] } } },
+    });
+    const completed = (body: unknown = {}) => ({ status: 'COMPLETED' as const, exitCode: 0, stdoutTail: JSON.stringify(body), stderrTail: '' });
+    const proc = jest.mocked(runAsyncProcess);
+    proc.mockResolvedValue(completed());
+    proc.mockResolvedValueOnce(completed({ items: [{ status: {
+      conditions: [{ type: 'Ready', status: 'True' }],
+      containerStatuses: [{ name: 'korenet-korenet-api', ready: true, imageID: rollbackImage }],
+    } }] }))
+      .mockResolvedValueOnce(completed(deployment(rollbackImage)))
+      .mockResolvedValueOnce(completed())
+      .mockResolvedValueOnce(completed())
+      .mockResolvedValueOnce(completed())
+      .mockResolvedValueOnce(completed(deployment(image)));
+    const fetchMock = jest.spyOn(globalThis, 'fetch');
+    for (const status of statuses as number[]) {
+      fetchMock.mockResolvedValueOnce(new Response('{}', { status }));
+    }
+
+    const result = await dispatchDefaultKoreNetApiRolloutRunbook('corr',
+      `CONFIRM RUNBOOK EXECUTION: ${DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID}`,
+      DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID,
+      { image, rollbackImage, executionIntentObject: validIntent, execute: true });
+
+    expect(result.status).toBe(expected);
+    // A rollback costs two extra kubectl calls, so the count proves whether one happened.
+    expect(proc).toHaveBeenCalledTimes(processCalls as number);
+    expect(fetchMock).toHaveBeenCalledTimes((statuses as number[]).length);
+  });
+
   test('rejects floating images before accessing Kubernetes', async () => {
     const result = await dispatchDefaultKoreNetApiRolloutRunbook(
       'corr',
