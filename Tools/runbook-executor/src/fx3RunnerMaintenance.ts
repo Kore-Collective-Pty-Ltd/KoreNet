@@ -67,7 +67,7 @@ export function prepareFx3Maintenance(input: unknown, evidence: unknown, now = D
     correlationId: request.correlationId, hostResourceId: FX3_HOST, runnerName: 'FX-3',
     unit: FX3_UNIT, expectedSnapshotSha256: request.expectedSnapshotSha256,
     serviceChange: { before: snapshot.service, after: { ...snapshot.service,
-      user: accountName, group: String(request.reviewedGid) } },
+      user: accountName, group: String(request.reviewedGid), effectiveUnitSha256: null } },
     ownership, executionAuthorized: false as const, createsAccount: false as const,
     startsHostCommands: false as const,
     rollback: { requiresStoppedAndDrainedRunner: true, requiresCurrentStateHashMatch: true,

@@ -142,9 +142,9 @@ found no exact ingress rules for `onboarding.korenet.cloud` or
 `*.korenet.cloud` with class nginx: / routes to korenet-portal:80, while /api,
 /health and /swagger route to korenet-akskoreneet-korenet-api:8080.
 
-This is a routing inventory, not a hostname-availability assertion. DNS records,
+This was a routing inventory, not a hostname-availability assertion. DNS records,
 external gateways, other clusters, certificate coverage and actual controller
-selection were not checked. A page returned at either candidate could belong to
+selection were not checked in that inventory. A page returned at either candidate could belong to
 the wildcard backend and must not be reported as KoreKYC deployment success.
 Confidence is high for the exact-rule comparison in this snapshot; availability
 and end-to-end route ownership remain unknown.
@@ -161,7 +161,37 @@ resolve delegated identity/redirect references before preparing a rollout.
 Any readiness probe must verify application identity and authenticated behavior,
 not just HTTP 200. No route, DNS record, certificate or permission was changed.
 
-### Local Launcher Tests
+### Candidate Transport Evidence (2026-09-18)
+
+Read-only probes of onboarding.korenet.cloud produced the following observations:
+
+| Source | Observed UTC | Result |
+| --- | --- | --- |
+| Resolve-DnsName A lookup | 2026-09-18T13:46:47.6311291Z | 172.191.98.135 |
+| curl HTTPS HEAD /, no credentials or redirects | Same probe sequence | HTTP 405; remote IP 172.191.98.135; ssl_verify_result=0 |
+| Independent .NET SslStream handshake with default certificate validation | 2026-09-18T13:47:29.8694215Z | TLS 1.3 authenticated; remote endpoint 172.191.98.135:443 |
+
+The HEAD request carried correlationId
+`8e911430-4767-4e0d-90ec-8707d7a48bdc`. The TLS certificate subject was
+`CN=*.korenet.cloud`, issuer `CN=GoDaddy TLS Intermediate CA DV - R1v1, O=GoDaddy.com, C=US`,
+with expiry `2027-02-14T15:40:08.0000000Z`. Neither probe disabled certificate
+validation. Confidence is high for observed transport reachability and certificate
+validation from this machine at those times, not for global DNS consistency.
+
+HTTP 405 is a method rejection, not a KoreKYC health result or proof of an outage.
+The certificate and address are consistent with shared infrastructure, but do not
+identify the selected ingress/backend. No response body, login, secret, customer
+record or state-changing application endpoint was requested. No TLS/application
+probe of korekyc.korenet.cloud is represented by these results.
+
+This resolves only the candidate's observed DNS resolution and TLS handshake.
+Authoritative DNS ownership, exact routing, internal access, delegated identity,
+callback registration and KoreKYC application acceptance remain unresolved.
+The origin remains a recommendation awaiting selection; no proposal settings or
+live resources were changed. Further deployment preparation requires that decision
+and approved identity references, not additional local storage drills.
+
+### Launcher Test Command
 
 Run the isolated Flask tests:
 
