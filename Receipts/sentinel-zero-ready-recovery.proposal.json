@@ -742,6 +742,12 @@
           "pullRequest": 7478,
           "pullRequestUrl": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/7478",
           "draftAtPublication": true,
+          "currentPullRequestState": "MERGED",
+          "currentPullRequestDraft": false,
+          "mergeCommit": "86c7b1ef21bb6a68d5a31e1f6cdd696306c0baaa",
+          "mergedAt": "2026-09-18T13:24:04Z",
+          "mergedByThisSession": false,
+          "mergeDoesNotEstablishCiOrSecurityPass": true,
           "changedFiles": [".github/workflows/kubelogin-security-verification.yml"],
           "actionlintPassed": true,
           "syntheticCasesPassed": 9,
@@ -782,7 +788,7 @@
           "deployed": false
         },
         "verifiedFx3RepairPreparation": {
-          "status": "PREPARATION_ONLY_ACCOUNT_AND_MAINTENANCE_APPROVAL_PENDING",
+          "status": "PREPARATION_VERIFIED_BLOCKED_ACCOUNT_APPROVAL_AND_REGISTERED_MAINTENANCE_PATH",
           "runnerName": "FX-3",
           "runnerId": 37,
           "hostResourceId": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/CorneVM_group/providers/Microsoft.Compute/virtualMachines/RunnersGithub",
@@ -814,6 +820,17 @@
             "Rollback does not clear the non-root verification gate; report failure and keep release blocked"
           ],
           "preparationAuthorizedByLatestContinue": true,
+          "registeredExecutionPathDiscovery": {
+            "sourceTool": "runbooks_listRegistered",
+            "catalogPath": "C:/Users/BryanMaiden/AppData/Roaming/Code - Insiders/User/workspaceStorage/d5dd0f2cf4311215fc0d77311b51f5a0/GitHub.copilot-chat/chat-session-resources/ae5f0a0f-aa4d-4871-9e40-800b6b169785/call_AgSyM5qqXSIeAy8bFVqyQXh9__vscode-1789735652885/content.json",
+            "catalogSha256": "14d8a438a3ea0631a4f91d3b2676973626179e7ec505da4578bb6df3c8eaea2e",
+            "result": "NO_SUITABLE_DECLARED_RUNNER_HOST_MAINTENANCE_CONTRACT_FOUND",
+            "method": "Structured searches of runbook names, titles, script paths, notes and complete metadata; reviewed matching required/optional parameter contracts",
+            "unrelatedRunbooksNotReused": true,
+            "directGuestCommandFallbackUsed": false,
+            "registrationPerformed": false
+          },
+          "nextApprovalScope": "Review the proposed dedicated non-sudo FX-3 account and exact-target maintenance implementation/registration, including drain, path ownership, rollback and preserved UID/keyring gates. Preparation is not approval to create accounts or alter the host.",
           "executionApprovalCaptured": false,
           "executionRunbookId": null,
           "executed": false
