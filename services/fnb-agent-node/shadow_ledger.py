@@ -345,6 +345,27 @@ class LedgerStore:
 
         return psycopg2.connect(self._conn_string, connect_timeout=10)
 
+    def highest_sequence(self, stream_id: str) -> Optional[int]:
+        """Highest recorded position for a stream, or None if the stream is new.
+
+        Derived rather than stored: bank_shadow_ledger is append-only, so max()
+        is the watermark and survives a consumer restart without mutable state.
+        """
+        if not self.configured():
+            raise RuntimeError("shadow ledger not configured")
+        with (
+            self._connect() as conn,
+            conn.cursor() as cur,
+        ):  # pragma: no cover - live DB
+            cur.execute("SET TRANSACTION READ ONLY")
+            cur.execute(
+                "SELECT max(sequence_number) FROM railsync.bank_shadow_ledger "
+                "WHERE stream_id = %s",
+                (stream_id,),
+            )
+            row = cur.fetchone()
+        return row[0] if row and row[0] is not None else None
+
     # ------------------------------------------------------------ verification
     def _table_exists(
         self, qualified: str

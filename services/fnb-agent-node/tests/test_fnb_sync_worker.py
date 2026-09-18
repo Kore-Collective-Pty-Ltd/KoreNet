@@ -439,3 +439,48 @@ def test_worker_abandons_a_gap_and_reports_the_missing_sequence():
 def test_unsequenced_events_are_unaffected_by_the_gap_check():
     worker = _worker()
     assert worker.process(_event())["action"] == "complete"
+
+
+def test_tracker_without_a_resolver_starts_blank():
+    tracker = sync_worker.SequenceTracker()
+    assert tracker.highest("s") is None
+
+
+def test_tracker_recovers_its_watermark_after_a_restart():
+    # A fresh instance, as after a pod restart, must not treat 103 as a first
+    # sighting just because its memory is empty.
+    tracker = sync_worker.SequenceTracker(
+        resolver=lambda stream: 102 if stream == "s" else None
+    )
+
+    assert tracker.highest("s") == 102
+    assert tracker.inspect(_sequenced("s", 103))["verdict"] == "ok"
+    assert tracker.inspect(_sequenced("s", 105))["verdict"] == "gap"
+
+
+def test_tracker_resolver_is_consulted_once_per_stream():
+    calls = []
+
+    def resolver(stream):
+        calls.append(stream)
+        return 5
+
+    tracker = sync_worker.SequenceTracker(resolver=resolver)
+    tracker.highest("s")
+    tracker.highest("s")
+    assert calls == ["s"]
+
+
+def test_tracker_unknown_stream_stays_a_first_sighting():
+    tracker = sync_worker.SequenceTracker(resolver=lambda stream: None)
+    assert tracker.inspect(_sequenced("new", 40))["verdict"] == "ok"
+
+
+def test_watermark_resolver_delegates_to_the_store():
+    class _Highest:
+        def highest_sequence(self, stream_id):
+            return 77 if stream_id == "s" else None
+
+    resolve = sync_worker.shadow_ledger_watermark(_Highest())
+    assert resolve("s") == 77
+    assert resolve("other") is None
