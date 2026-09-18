@@ -51,6 +51,31 @@ def test_validator_is_read_only():
         assert forbidden not in source, f"validator performs I/O via {forbidden}"
 
 
+def test_redis_verifier_project_runs_in_executor_ci():
+    import yaml
+
+    workflow = yaml.safe_load(
+        (REPO_ROOT / ".github/workflows/runbook-executor-ci.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    job = workflow["jobs"]["redis-verifier-tests"]
+    assert job["runs-on"] == ["self-hosted", "linux"]
+    assert not job.get("continue-on-error")
+    assert "if" not in job
+    setup = next(
+        step for step in job["steps"] if step.get("uses") == "actions/setup-dotnet@v4"
+    )
+    assert setup["with"]["dotnet-version"] == "10.0.100"
+    commands = [step["run"] for step in job["steps"] if "run" in step]
+    assert commands == [
+        "dotnet test Tools/runbook-executor/runtime/RedisVerifier.Tests/RedisVerifier.Tests.csproj --configuration Release --nologo"
+    ]
+    assert all(
+        not step.get("continue-on-error") and "if" not in step for step in job["steps"]
+    )
+
+
 def test_no_new_test_project_without_tests(report, validator):
     """A project declaring IsTestProject must compile at least one test."""
     offenders = set(report["withoutTests"]) - validator.WITHOUT_TESTS_BASELINE
@@ -109,12 +134,15 @@ def test_every_discovered_project_is_classified(report):
 
 
 def test_validator_baseline_is_not_an_execution_reference(validator):
-    assert validator._build_reference_index(
-        [
-            "Scripts/validate_test_projects.py",
-            "tests/test_validate_test_projects.py",
-        ]
-    ) == ""
+    assert (
+        validator._build_reference_index(
+            [
+                "Scripts/validate_test_projects.py",
+                "tests/test_validate_test_projects.py",
+            ]
+        )
+        == ""
+    )
 
 
 @pytest.mark.parametrize("output_dir", ["bin", "obj"])
@@ -173,7 +201,9 @@ def test_explicit_compile_keeps_output_and_linked_tests(
 def test_compile_remove_excludes_default_test_source(validator, tmp_path):
     source = tmp_path / "RemovedTests.cs"
     source.write_text("[Fact]\npublic void RemovedTest() {}", encoding="utf-8")
-    text = '<Project><ItemGroup><Compile Remove="RemovedTests.cs" /></ItemGroup></Project>'
+    text = (
+        '<Project><ItemGroup><Compile Remove="RemovedTests.cs" /></ItemGroup></Project>'
+    )
 
     sources = validator._compiled_sources(tmp_path / "Empty.Tests.csproj", text)
 
