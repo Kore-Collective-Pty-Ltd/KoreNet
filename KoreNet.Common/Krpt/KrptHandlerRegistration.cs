@@ -201,6 +201,13 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptIdentityUpdatedHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptIdentityWalletBoundHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptIdentityWalletUnboundHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptIfichBlockHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptIfichCheckHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptIfichEscalateHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptIfichFailHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptIfichPassHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptIfichReleaseHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptIfichRuleLoadHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptKoreUpAccountCreateHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptKoreUpBalanceUpdateHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptKoreUpDisputeHandler>();
