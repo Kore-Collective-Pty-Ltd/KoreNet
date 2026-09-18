@@ -144,7 +144,13 @@ public sealed class KrptSchemaMigrationAdapter : IKrptTriggerHandler
         foreach (var argument in new[] { "-I", _input.RunnerPath, "--migration-path", _input.MigrationPath,
                      "--expected-database", _input.ExpectedDatabase, "--dry-run" })
             start.ArgumentList.Add(argument);
-        var allowedEnvironment = new HashSet<string>(["SystemRoot", "WINDIR", "TEMP", "TMP", "LANG", "LC_ALL"],
+        // Deny-by-default: the migrator inherits nothing it was not given. The POSIX entries are
+        // interpreter bootstrap, not configuration - a relocated CPython (a CI tool cache, or any
+        // --enable-shared build outside the default prefix) cannot find libpython or its stdlib
+        // without them, and prints "Python path configuration:" to stderr instead of evidence.
+        // LD_PRELOAD and PYTHONPATH stay out: both are code-injection vectors into the review.
+        var allowedEnvironment = new HashSet<string>(
+            ["SystemRoot", "WINDIR", "TEMP", "TMP", "LANG", "LC_ALL", "LD_LIBRARY_PATH", "PYTHONHOME"],
             StringComparer.OrdinalIgnoreCase);
         foreach (var name in start.Environment.Keys.Where(name => !allowedEnvironment.Contains(name)).ToArray())
             start.Environment.Remove(name);
@@ -158,9 +164,15 @@ public sealed class KrptSchemaMigrationAdapter : IKrptTriggerHandler
         {
             await Task.WhenAll(output, error, process.WaitForExitAsync(ct));
             ct.ThrowIfCancellationRequested();
+            var standardError = await error;
             if (process.ExitCode == 1 && string.IsNullOrWhiteSpace(await output))
-                throw new RunnerFailure(ReadFailure(await error, _clock.GetUtcNow()));
-            if (process.ExitCode != 0 || !string.IsNullOrWhiteSpace(await error))
+            {
+                if (!IsEvidence(standardError)) throw new InvalidOperationException(RunnerFault);
+                throw new RunnerFailure(ReadFailure(standardError, _clock.GetUtcNow()));
+            }
+            if (!string.IsNullOrWhiteSpace(standardError) && !IsEvidence(standardError))
+                throw new InvalidOperationException(RunnerFault);
+            if (process.ExitCode != 0 || !string.IsNullOrWhiteSpace(standardError))
                 throw new InvalidOperationException("Migration parser failed.");
             var result = ReadResult(await output, _clock.GetUtcNow(), _reviewedScripts);
             MatchScripts(SnapshotScripts(_input.MigrationPath), _reviewedScripts);
@@ -177,6 +189,24 @@ public sealed class KrptSchemaMigrationAdapter : IKrptTriggerHandler
         try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
         catch (InvalidOperationException) { }
     }
+
+    /// <summary>
+    /// The runner reports both success and failure as a JSON object; anything else came from the
+    /// interpreter rather than the review - a traceback, or the "Python path configuration" dump a
+    /// relocated CPython emits when it cannot find its stdlib. Distinguishing the two structurally
+    /// beats matching on message text, which differs by platform and Python version.
+    /// </summary>
+    private static bool IsEvidence(string standardError) =>
+        standardError.AsSpan().TrimStart().StartsWith("{");
+
+    /// <summary>
+    /// Constant text: the runner's output can never reach a message or an audit record, because a
+    /// parse error quotes the SQL under review and that SQL is what this adapter exists to contain.
+    /// Without this the fault surfaced only as a JsonException naming its first character.
+    /// </summary>
+    private const string RunnerFault =
+        "Migration parser failed: the runner produced no evidence. Check that the configured " +
+        "interpreter starts and can import the runner's dependencies.";
 
     private static async Task<string> ReadBoundedAsync(StreamReader reader, Process process, CancellationToken ct)
     {
