@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import time
 import uuid
@@ -34,14 +35,23 @@ from typing import Any, Dict, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+import schemas
 import shadow_ledger
 from eventbus import EventPublisher, PublishError
 
-import schemas
 from config import FnbNodeConfig, load_config
 
 SERVICE = "fnb-ledger-sync-worker"
 VERSION = "1.0.0"
+
+# The ledger reference is interpolated into SQL because Postgres cannot bind an
+# identifier as a parameter, so it is constrained to plain identifiers first.
+_IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+class LedgerReferenceError(RuntimeError):
+    """The configured primary ledger is unusable or absent."""
+
 
 # Poison-message threshold. After this many delivery attempts the message is
 # dead-lettered rather than cycled forever: an event that cannot be processed is
@@ -76,16 +86,47 @@ class PrimaryLedgerReader:
     Read-only is enforced at the transaction level, not merely by convention, so
     a future edit that adds a write here fails against the database rather than
     silently succeeding.
+
+    The table comes from ``FNB_LEDGER_REFERENCE`` (``schema.table``) and is
+    verified to exist before any lookup. It used to be hardcoded to
+    ``public.ShadowLedgerEntries`` while the docstring claimed the primary
+    ledger and config named a different table entirely — a reconciliation that
+    silently compares against the wrong book reports agreement it has not
+    established.
     """
 
-    def __init__(self, connection_string: str = "") -> None:
+    def __init__(self, connection_string: str = "", reference: str = "") -> None:
         self._conn_string = (
             connection_string
             or os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
         )
+        self._reference = (
+            reference or os.environ.get("FNB_LEDGER_REFERENCE", "").strip()
+        )
 
     def configured(self) -> bool:
-        return bool(self._conn_string)
+        return bool(self._conn_string and self._reference)
+
+    def resolve_table(self) -> Tuple[str, str]:
+        """Split the configured reference into (schema, table). Raises if unusable."""
+        reference = self._reference
+        if ":" in reference:
+            reference = reference.split(":", 1)[1]
+        parts = [part for part in reference.split(".") if part]
+        if len(parts) == 1:
+            schema, table = "public", parts[0]
+        elif len(parts) == 2:
+            schema, table = parts
+        else:
+            raise LedgerReferenceError(
+                f"FNB_LEDGER_REFERENCE must be 'schema.table' or 'db:schema.table', "
+                f"got {self._reference!r}"
+            )
+        if not _IDENTIFIER.match(schema) or not _IDENTIFIER.match(table):
+            raise LedgerReferenceError(
+                f"FNB_LEDGER_REFERENCE contains an unusable identifier: {self._reference!r}"
+            )
+        return schema, table
 
     def _connect(self):  # pragma: no cover - requires live Postgres
         import psycopg2
@@ -99,7 +140,12 @@ class PrimaryLedgerReader:
         event more than once — reported as DUPLICATE, never collapsed.
         """
         if not self.configured():
-            raise RuntimeError("primary ledger not configured")
+            raise RuntimeError(
+                "primary ledger not configured "
+                "(KORENET_PG_CONNECTION_STRING and FNB_LEDGER_REFERENCE are both required)"
+            )
+
+        schema, table = self.resolve_table()
 
         reference = (
             canonical.get("uetr")
@@ -114,10 +160,16 @@ class PrimaryLedgerReader:
             conn.cursor() as cur,
         ):  # pragma: no cover - live DB
             cur.execute("SET TRANSACTION READ ONLY")
+            cur.execute("SELECT to_regclass(%s)", (f'"{schema}"."{table}"',))
+            if cur.fetchone()[0] is None:
+                raise LedgerReferenceError(
+                    f"configured primary ledger {schema}.{table} does not exist; "
+                    "refusing to reconcile against a substitute table"
+                )
             cur.execute(
-                """
+                f"""
                 SELECT "EntryId", "Amount", "Currency", "Direction", "CreatedAt"
-                FROM "ShadowLedgerEntries"
+                FROM "{schema}"."{table}"
                 WHERE "KoreId" = %s OR "EntryId" = %s
                 ORDER BY "CreatedAt" DESC
                 """,
@@ -417,7 +469,7 @@ def run(config: Optional[FnbNodeConfig] = None) -> int:  # pragma: no cover - li
     config = config or load_config()
     publisher = EventPublisher(config.service_bus_namespace, source=SERVICE)
     store = shadow_ledger.LedgerStore()
-    primary = PrimaryLedgerReader()
+    primary = PrimaryLedgerReader(reference=config.ledger_reference)
     worker = LedgerSyncWorker(config, publisher=publisher, store=store, primary=primary)
 
     startup = str(uuid.uuid4())
