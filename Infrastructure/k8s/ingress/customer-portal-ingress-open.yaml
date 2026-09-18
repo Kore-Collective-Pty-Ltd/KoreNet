@@ -1,4 +1,4 @@
-# portal.korenet.cloud — public customer portal (no nginx auth-url zero-trust gate).
+# portal.korenet.cloud \x97 public customer portal (no nginx auth-url zero-trust gate).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

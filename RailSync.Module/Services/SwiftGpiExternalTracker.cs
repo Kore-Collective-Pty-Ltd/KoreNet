@@ -14,7 +14,7 @@ namespace RailSync.Module.Services
   }
 
   /// <summary>
-  /// Live SWIFT GPI tracker — no simulated ACSC. Fail-closed when API key missing.
+  /// Live SWIFT GPI tracker [byte 0x97] no simulated ACSC. Fail-closed when API key missing.
   /// </summary>
   public sealed class SwiftGpiExternalTracker : ISwiftGpiExternalTracker
   {
@@ -57,7 +57,7 @@ namespace RailSync.Module.Services
       if (string.IsNullOrWhiteSpace(apiKey))
       {
         _logger.LogWarning(
-          "SWIFT GPI: ApiKey not configured — returning NOT_CONFIGURED (no simulation) for UETR {Uetr}",
+          "SWIFT GPI: ApiKey not configured [byte 0x97] returning NOT_CONFIGURED (no simulation) for UETR {Uetr}",
           uetr);
         result.Status = "NOT_CONFIGURED";
         result.Description =

@@ -189,13 +189,15 @@ namespace Fabric.Data.Services
                     IntermediarySwift = request.IntermediarySwift,
                     Status = "ACTIVE",
                     IsActive = true,
-                    IsReconciled = true,
+                    // Not reconciled at assignment: the flag is earned by agreeing against a bank
+                    // statement, via INostroRepository.MarkReconciledAsync.
+                    IsReconciled = false,
                     EnableAutoReconciliation = request.EnableAutoReconciliation,
                     EnableRealTimeSettlement = request.EnableRealTimeSettlement,
                     AuthorizedSigners = string.Join(",", request.AuthorizedSigners),
                     PendingTransactions = 0,
                     PendingAmount = 0,
-                    LastReconciliationDate = DateTime.UtcNow,
+                    LastReconciliationDate = null,
                     LastTransactionDate = null,
                     CreatedBy = "system"
                 };

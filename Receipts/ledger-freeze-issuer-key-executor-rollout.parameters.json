@@ -1,0 +1,21 @@
+{
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-runbook-executor",
+  "container": "mcp-runbook-executor",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:27f8450f2cabd69c8d75279431c4fd17c64ee9820e267395730997ca295d64a6",
+  "dryRun": false,
+  "executionIntentObject": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "requestedAction": "ROLLOUT_RUNBOOK_EXECUTOR",
+    "verificationOnly": false,
+    "purpose": "Install the dedicated disabled evidence-key provisioning handler only; do not invoke it.",
+    "observedPreviousImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:38cd1e3ae16000b2cc2390e2992733c5879736b6dd31f59559cfa29b0b410c35",
+    "changesEnvironment": false,
+    "changesEvidenceStorage": false,
+    "changesPermissions": false,
+    "createsSigningKey": false,
+    "enrollsIssuer": false,
+    "executesMigration": false,
+    "financialExecution": false
+  }
+}

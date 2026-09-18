@@ -68,8 +68,23 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapGrpcReflectionService();
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreChainOrchestration", version = "7.7.7" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreChainOrchestration", version = "7.7.7" }));
-app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreChainOrchestration", version = "7.7.7" }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreChainOrchestration", version = "7.7.7", evidence_basis = "Process liveness only: this endpoint answers if the host is up. It asserts nothing about chain or upstream availability" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreChainOrchestration", version = "7.7.7", evidence_basis = "Process liveness only" }));
+
+// Readiness must depend on the upstream this module cannot work without, otherwise it reports
+// ready while every orchestration call would fail.
+app.MapGet("/health/ready", async (IKoreChainOrchestrationService service) =>
+{
+    var upstreamReachable = await service.GetHealthAsync();
+    var payload = new
+    {
+        status = upstreamReachable ? "ready" : "not-ready",
+        module = "KoreChainOrchestration",
+        version = "7.7.7",
+        upstreamReachable,
+        evidence_basis = "Live HTTP probe of the configured KoreChain API endpoint"
+    };
+    return upstreamReachable ? Results.Ok(payload) : Results.Json(payload, statusCode: StatusCodes.Status503ServiceUnavailable);
+});
 
 app.Run();

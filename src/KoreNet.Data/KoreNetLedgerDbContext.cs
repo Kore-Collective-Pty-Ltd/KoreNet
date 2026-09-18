@@ -72,6 +72,23 @@ namespace KoreNet.Data
             modelBuilder.ApplyConfiguration(new ForensicEventConfiguration());
             modelBuilder.ApplyConfiguration(new EvidenceBundleConfiguration());
             modelBuilder.ApplyConfiguration(new GlobalBankStructureConfiguration());
+
+            ConfigurePostgresConcurrency<LedgerAccountEntity>(modelBuilder);
+            ConfigurePostgresConcurrency<LedgerEntryEntity>(modelBuilder);
+            ConfigurePostgresConcurrency<AccountBalanceEntity>(modelBuilder);
+            ConfigurePostgresConcurrency<LiquidityStateEntity>(modelBuilder);
+            ConfigurePostgresConcurrency<EvidenceBundleEntity>(modelBuilder);
+        }
+
+        private static void ConfigurePostgresConcurrency<TEntity>(ModelBuilder modelBuilder) where TEntity : class
+        {
+            modelBuilder.Entity<TEntity>().Property<byte[]>("RowVersion")
+                .HasColumnType("bytea")
+                .ValueGeneratedNever()
+                .IsConcurrencyToken(false);
+            modelBuilder.Entity<TEntity>().Property<uint>("PostgresVersion")
+                .HasColumnName("xmin")
+                .IsRowVersion();
         }
 
         /// <summary>

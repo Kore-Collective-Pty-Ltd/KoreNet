@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.RegularExpressions;
 
 namespace Fabric.Data.Entities
 {
@@ -96,6 +97,113 @@ namespace Fabric.Data.Entities
         /// <summary>Unified account role (e.g. "Nostro", "Treasury", "TrustedBeneficiary"). Defaults to "Nostro".</summary>
         [Column("account_role")]
         public string AccountRole { get; set; } = "Nostro";
+    }
+
+    /// <summary>Raised when a nostro account write would persist a placeholder or an unearned reconciliation flag.</summary>
+    public class NostroAccountIntegrityException : InvalidOperationException
+    {
+        public NostroAccountIntegrityException(string message) : base(message) { }
+    }
+
+    /// <summary>
+    /// Write-time integrity rules for <see cref="NostroAccountEntity"/>.
+    /// A correspondent account number is a bank-issued digit string. Identifiers that encode their
+    /// own balance (WF-SPV-40B-USD-001) are seeded placeholders, and <c>is_reconciled</c> asserts a
+    /// bank statement agreed with the ledger — neither may originate from an insert.
+    /// </summary>
+    public static class NostroAccountIntegrity
+    {
+        /// <summary>Placeholder identifiers whose own text encodes the balance the row carries.</summary>
+        public static readonly Regex BalanceEncodingAccountNumber = new Regex(
+            @"^[A-Z]{2,6}-SPV-\d+[BMK]-[A-Z]{3}-\d+$",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+        /// <summary>A bank-issued account number is digits only; 34 is the IBAN ceiling.</summary>
+        public static readonly Regex BankIssuedAccountNumber = new Regex(
+            @"^\d{4,34}$",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+        public static void ValidateAccountNumber(string? accountNumber)
+        {
+            if (string.IsNullOrWhiteSpace(accountNumber))
+            {
+                throw new NostroAccountIntegrityException(
+                    "Nostro account_number is required and must be a bank-issued numeric account number.");
+            }
+
+            var candidate = accountNumber.Trim();
+
+            if (BalanceEncodingAccountNumber.IsMatch(candidate))
+            {
+                throw new NostroAccountIntegrityException(
+                    $"Nostro account_number '{candidate}' is a balance-encoding placeholder, not a bank account number. " +
+                    "Supply the account number issued by the correspondent bank.");
+            }
+
+            if (!BankIssuedAccountNumber.IsMatch(candidate))
+            {
+                throw new NostroAccountIntegrityException(
+                    $"Nostro account_number '{candidate}' is not a bank-issued account number. " +
+                    "A correspondent account number is 4-34 digits with no letters, spaces or separators.");
+            }
+        }
+
+        /// <summary>
+        /// <c>is_reconciled</c> may only be raised by a reconciliation routine that names the bank
+        /// statement it agreed against. There is no insert path that can earn the flag.
+        /// </summary>
+        public static void ValidateReconciliationFlag(bool isReconciled, string? bankStatementReference)
+        {
+            if (!isReconciled)
+            {
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(bankStatementReference))
+            {
+                throw new NostroAccountIntegrityException(
+                    "Nostro is_reconciled cannot be set true without a bank-statement reference. " +
+                    "Reconcile against a bank-originated statement line and record its reference.");
+            }
+        }
+
+        public static void ValidateForInsert(NostroAccountEntity account)
+        {
+            if (account == null)
+            {
+                throw new NostroAccountIntegrityException("Nostro account is required.");
+            }
+
+            ValidateAccountNumber(account.AccountNumber);
+
+            if (account.IsReconciled)
+            {
+                throw new NostroAccountIntegrityException(
+                    $"Nostro account '{account.NostroAccountId}' cannot be inserted with is_reconciled=true. " +
+                    "The flag is set only by reconciliation against a bank statement, never at insert.");
+            }
+
+            if (account.LastReconciliationDate.HasValue)
+            {
+                throw new NostroAccountIntegrityException(
+                    $"Nostro account '{account.NostroAccountId}' cannot be inserted with a last_reconciliation_date. " +
+                    "No reconciliation has taken place at insert time.");
+            }
+        }
+
+        /// <summary>
+        /// The general update path may not carry the reconciliation flag at all; only
+        /// <c>MarkReconciledAsync</c>, which requires a bank-statement reference, may set it.
+        /// </summary>
+        public static void ValidateForUpdate(NostroAccountEntity account)
+        {
+            if (account == null)
+            {
+                throw new NostroAccountIntegrityException("Nostro account is required.");
+            }
+
+            ValidateAccountNumber(account.AccountNumber);
+        }
     }
 
     [Table("nostro_payment_authorizations")]

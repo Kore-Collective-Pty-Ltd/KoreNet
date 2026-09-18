@@ -28,10 +28,10 @@ Routes:
   - GET  /benjii-search/api/health  — connectivity probe
   - POST /benjii-search/api/query   — one Benjii turn (forwards to upstream)
 
-Upstream contract is identical to ``ai_chat_popout``:
-  primary  = ${AFRICAN_AI_URL}/chat
-  fallback = ${KORE_AI_URL}/chat
-  payload  = {prompt, persona, history, kore_id, scope, correlation_id}
+Upstream contract is shared with ``ai_chat_popout``:
+  endpoint = ${KORENET_API_URL}/api/v1/agent/chat
+  payload  = {message, agentId, agentName, history, correlationId}
+The canonical API owns model fallback and receives the portal's authentication.
 
 The bar is production-grade: no stubs, no fabricated answers. When Benjii is
 unreachable the operator is told plainly ("Benjii is temporarily offline")
@@ -51,23 +51,20 @@ from typing import Any, Dict, Optional
 
 import requests
 from flask import Blueprint, Response, jsonify, request
+from ai_chat_popout import _agent_chat_url, _service_headers
 
 log = logging.getLogger("korenet.benjii-search")
 
 bp = Blueprint("benjii_search_bar", __name__, url_prefix="/benjii-search")
 
-# ─── Upstream config (shared with ai_chat_popout) ───────────────────────────
-AFRICAN_AI_URL = os.getenv(
-    "AFRICAN_AI_URL", "http://african-ai-engine.default.svc.cluster.local"
-)
-KORE_AI_URL = os.getenv("KORE_AI_URL", "http://kore-ai.default.svc.cluster.local")
+# ─── Widget config (upstream/auth are shared with ai_chat_popout) ───────────
 PORTAL_BRAND = os.getenv("PORTAL_BRAND", "KoreNet")
 PORTAL_SERVICE = os.getenv("PORTAL_SERVICE", "korenet-portal")
 QUERY_TIMEOUT = float(os.getenv("BENJII_SEARCH_TIMEOUT", os.getenv("AI_CHAT_TIMEOUT", "20")))
 
 # Benjii persona (matches ai_chat_popout registry entry).
 _BENJII_PERSONA: Dict[str, str] = {
-    "id": "benjii",
+    "id": "benjii-prime",
     "name": "Benjii",
     "role": "Strategic AI orchestrator · QUEST command + quantum architecture",
     "scope": "strategy",
@@ -84,13 +81,12 @@ def _post(url: str, body: Dict[str, Any], corr: str) -> Dict[str, Any]:
         r = requests.post(
             url,
             json=body,
-            headers={
-                "X-Correlation-ID": corr,
-                "X-Source": PORTAL_SERVICE,
-                "Content-Type": "application/json",
-            },
+            headers=_service_headers(corr),
             timeout=QUERY_TIMEOUT,
+            allow_redirects=False,
         )
+        if 300 <= r.status_code < 400:
+            return {"ok": False, "status": r.status_code, "error": "upstream_redirect"}
         if r.status_code >= 500:
             return {"ok": False, "status": r.status_code, "error": "upstream_5xx"}
         if r.status_code >= 400:
@@ -103,7 +99,7 @@ def _post(url: str, body: Dict[str, Any], corr: str) -> Dict[str, Any]:
         try:
             return {"ok": True, "status": r.status_code, "data": r.json()}
         except ValueError:
-            return {"ok": True, "status": r.status_code, "data": {"text": r.text}}
+            return {"ok": False, "status": r.status_code, "error": "invalid_upstream_response"}
     except requests.exceptions.RequestException as exc:
         return {"ok": False, "status": 0, "error": "network", "detail": str(exc)[:200]}
 
@@ -113,6 +109,8 @@ def _extract_answer(env: Dict[str, Any]) -> str:
     data = (env or {}).get("data") or {}
     if isinstance(data, str):
         return data
+    if not isinstance(data, dict) or data.get("success") is False or data.get("ok") is False:
+        return ""
     for key in ("answer", "text", "response", "message", "content", "reply", "output"):
         val = data.get(key)
         if isinstance(val, str) and val.strip():
@@ -138,7 +136,8 @@ def health() -> Response:
             "widget": "benjii-search-bar",
             "service": PORTAL_SERVICE,
             "persona": _BENJII_PERSONA["id"],
-            "upstreams": {"african_ai": AFRICAN_AI_URL, "kore_ai": KORE_AI_URL},
+            "upstreams": {"korenet_agent_chat": _agent_chat_url()},
+            "connectivity_verified": False,
             "correlation_id": corr,
         }
     )
@@ -152,7 +151,12 @@ def query() -> Response:
     """
     corr = _correlation_id()
     body = request.get_json(silent=True) or {}
-    q = (body.get("q") or body.get("prompt") or "").strip()
+    if not isinstance(body, dict):
+        return jsonify({"ok": False, "error": "invalid_query", "correlation_id": corr}), 400
+    raw_query = body.get("q") or body.get("prompt") or ""
+    if not isinstance(raw_query, str):
+        return jsonify({"ok": False, "error": "invalid_query", "correlation_id": corr}), 400
+    q = raw_query.strip()
     if not q:
         return (
             jsonify({"ok": False, "error": "query_required", "correlation_id": corr}),
@@ -162,29 +166,22 @@ def query() -> Response:
         q = q[:4000]
 
     forward = {
-        "prompt": q,
-        "persona": _BENJII_PERSONA,
+        "message": q,
+        "agentId": _BENJII_PERSONA["id"],
+        "agentName": _BENJII_PERSONA["name"],
         "history": body.get("history", []),
-        "kore_id": body.get("kore_id", ""),
-        "scope": body.get("scope") or f"{PORTAL_SERVICE}:benjii-search",
-        "correlation_id": corr,
+        "correlationId": corr,
     }
 
-    primary = _post(f"{AFRICAN_AI_URL}/chat", forward, corr)
-    secondary: Optional[Dict[str, Any]] = None
-    if not primary.get("ok"):
-        secondary = _post(f"{KORE_AI_URL}/chat", forward, corr)
-
-    winner = primary if primary.get("ok") else (secondary or primary)
-    answer = _extract_answer(winner) if winner.get("ok") else ""
-    ok = bool(winner.get("ok"))
+    primary = _post(_agent_chat_url(), forward, corr)
+    answer = _extract_answer(primary) if primary.get("ok") else ""
+    ok = bool(primary.get("ok") and answer)
 
     if not ok:
         log.warning(
-            "benjii-search upstream unavailable corr=%s primary=%s secondary=%s",
+            "benjii-search upstream unavailable corr=%s primary=%s",
             corr,
             primary.get("error"),
-            (secondary or {}).get("error"),
         )
 
     return jsonify(
@@ -193,10 +190,10 @@ def query() -> Response:
             "query": q,
             "answer": answer,
             "persona": _BENJII_PERSONA,
-            "source": "african_ai" if primary.get("ok") else ("kore_ai" if secondary and secondary.get("ok") else None),
+            "source": "korenet_agent_chat" if ok else None,
             "correlation_id": corr,
         }
-    )
+    ), (200 if ok else 502)
 
 
 # ─── Widget assets ────────────────────────────────────────────────────────────
@@ -285,16 +282,23 @@ def _widget_js(brand: str, service: str) -> str:
     }}
 
     function ask(q) {{
-      if (!q) return;
+      if (!q || send.disabled) return;
       send.disabled = true;
+      var controller = new AbortController();
+      var timeout = setTimeout(function() {{ controller.abort(); }}, 30000);
       openPanel('<div class="kn-q">' + esc(q) + '</div>' +
         '<div class="kn-a"><span id="kn-benjii-spin"></span> Benjii is thinking\u2026</div>');
       fetch('/benjii-search/api/query', {{
         method: 'POST',
+        credentials: 'same-origin',
+        signal: controller.signal,
         headers: {{'Content-Type':'application/json'}},
         body: JSON.stringify({{q: q, scope: SERVICE + ':benjii-search'}})
       }})
-      .then(function(r) {{ return r.json(); }})
+      .then(function(r) {{
+        if (r.status === 401 || r.status === 403 || r.redirected) throw new Error('Sign in again to use Benjii search.');
+        return r.json();
+      }})
       .then(function(d) {{
         var foot = '<div class="kn-foot"><span>persona: Benjii' +
           (d.source ? ' \u00b7 ' + esc(d.source) : '') + '</span>' +
@@ -314,16 +318,15 @@ def _widget_js(brand: str, service: str) -> str:
         var c = document.getElementById('kn-benjii-close');
         if (c) c.onclick = closePanel;
       }})
-      .catch(function() {{
+      .catch(function(error) {{
         openPanel('<div class="kn-q">' + esc(q) + '</div>' +
-          '<div class="kn-a kn-err">Benjii is temporarily offline (network). ' +
-          'Nothing was executed.</div>' +
+          '<div class="kn-a kn-err">' + esc(error.name === 'AbortError' ? 'Search timed out. Please retry.' : (error.message === 'Sign in again to use Benjii search.' ? error.message : 'Search is unavailable. Please retry.')) + '</div>' +
           '<div class="kn-foot"><span>persona: Benjii</span>' +
           '<span class="kn-close" id="kn-benjii-close">Close</span></div>');
         var c = document.getElementById('kn-benjii-close');
         if (c) c.onclick = closePanel;
       }})
-      .finally(function() {{ send.disabled = false; }});
+      .finally(function() {{ clearTimeout(timeout); send.disabled = false; }});
     }}
 
     form.addEventListener('submit', function(ev) {{
@@ -334,6 +337,7 @@ def _widget_js(brand: str, service: str) -> str:
       if (ev.key === 'Escape') closePanel();
       // Ctrl/Cmd+K focuses the Benjii bar.
       if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'k' || ev.key === 'K')) {{
+        if (document.querySelector('.kux-palette')) return;
         ev.preventDefault(); input.focus();
       }}
     }});

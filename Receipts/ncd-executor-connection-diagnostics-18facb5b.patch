@@ -1,0 +1,141 @@
+diff --git a/Tools/runbook-executor/src/index.ts b/Tools/runbook-executor/src/index.ts
+index 4521b6f..e19555a 100644
+--- a/Tools/runbook-executor/src/index.ts
++++ b/Tools/runbook-executor/src/index.ts
+@@ -9042,7 +9042,7 @@ function createMcpServer(): McpServer {
+         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
+         });
+-        throw new Error(`[RUNBOOK] ${NCD_SIDECAR_REPAIR_RUNBOOK_ID} failed. Review sidecar repair and recovery diagnostics.`);
++        throw new Error(`[RUNBOOK] ${NCD_SIDECAR_REPAIR_RUNBOOK_ID} failed: ${dispatched.stderrTail}`);
+       }
+     } else if (runbookId === NCD_PORTAL_ROLLOUT_RUNBOOK_ID) {
+       const dispatched = dispatchNcdPortalRolloutRunbook(corrId, runbookId, parameters);
+diff --git a/Tools/runbook-executor/src/ncdSidecarRepairRunbook.test.ts b/Tools/runbook-executor/src/ncdSidecarRepairRunbook.test.ts
+index e34d16a..d62caa0 100644
+--- a/Tools/runbook-executor/src/ncdSidecarRepairRunbook.test.ts
++++ b/Tools/runbook-executor/src/ncdSidecarRepairRunbook.test.ts
+@@ -1,4 +1,4 @@
+-import { dispatchNcdSidecarRepairRunbook, NCD_SIDECAR_REPAIR_RUNBOOK_ID as runbookId } from './ncdSidecarRepairRunbook';
++import { dispatchNcdSidecarRepairRunbook, ncdSidecarConnectionArgs, NCD_SIDECAR_REPAIR_RUNBOOK_ID as runbookId } from './ncdSidecarRepairRunbook';
+ import type { NcdPortalKubectlRunner } from './ncdPortalRolloutRunbook';
+ import { readFileSync } from 'node:fs';
+ import { resolve } from 'node:path';
+@@ -51,6 +51,28 @@ function fixture(failure: 'none' | 'rollout' | 'concurrent' | 'apply' = 'none')
+   };
+   return { document, original, runner, calls };
+ }
++test('uses the named context locally and isolated service-account configuration in the executor', () => {
++  expect(ncdSidecarConnectionArgs({}, () => { throw new Error('must not read'); })).toEqual(['--context', 'akskoreneet']);
++  expect(ncdSidecarConnectionArgs({ KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443', KUBECONFIG: '/untrusted/config' }, () => 'korenet-copilot\n')).toEqual(['--kubeconfig=/dev/null']);
++  expect(() => ncdSidecarConnectionArgs({ KUBERNETES_SERVICE_HOST: '10.0.0.1' }, () => 'korenet-copilot')).toThrow();
++  expect(() => ncdSidecarConnectionArgs({ KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443' }, () => 'other')).toThrow();
++});
++
++test.each([
++  ['error: context "akskoreneet" does not exist; private token', 'KUBE_CONTEXT_MISSING'],
++  ['Error from server (Forbidden): private identity', 'KUBE_ACCESS_DENIED'],
++  ['Unauthorized private token', 'KUBE_AUTHENTICATION_FAILED'],
++  ['Unable to connect to the server: private endpoint', 'KUBE_CONNECTION_FAILED'],
++  ['private diagnostic', 'KUBE_COMMAND_FAILED'],
++])('returns a safe command failure classification', (stderr, code) => {
++  const result = dispatchNcdSidecarRepairRunbook(correlationId, confirmation, runbookId, parameters,
++    () => ({ status: 1, stdout: '', stderr }));
++  expect(result.status).toBe('FAILED');
++  expect(result.stderrTail).toContain(code);
++  expect(result.stderrTail).toContain('no mutation attempted');
++  expect(JSON.stringify(result)).not.toContain('private');
++});
++
+ test('defaults to server dry-run without mutation', () => {
+   const state = fixture();
+   const result = dispatchNcdSidecarRepairRunbook(correlationId, confirmation, runbookId, parameters, state.runner);
+@@ -164,7 +186,21 @@ test('registers through existing gated dispatch, build packaging and scoped RBAC
+   expect(dispatch).toContain('dispatchNcdSidecarRepairRunbook(corrId, confirmationPhrase, runbookId, parameters)');
+   expect(dispatch).toContain("'korenet-infrastructure-errors'");
+   expect(dispatch).toContain("event: 'RUNBOOK_EXECUTION_FAILED'");
++  expect(dispatch).toContain('${dispatched.stderrTail}');
+   expect(readFileSync(resolve(root, 'Tools/runbook-executor/Dockerfile'), 'utf8')).toContain('COPY Tools/runbook-executor/src/ ./src/');
++  const dockerfile = readFileSync(resolve(root, 'Tools/runbook-executor/Dockerfile'), 'utf8');
++  const stager = readFileSync(resolve(root, 'Scripts/deploy/stage-runbook-executor-context.ps1'), 'utf8');
++  for (const contract of ['rb-ncd-sidecar-port-repair-001.yaml', 'rb-ncd-portal-statefulset-rollout-001.yaml']) {
++    expect(dockerfile).toContain(`COPY config/runbooks/${contract} ./config/runbooks/${contract}`);
++    expect(stager).toContain(`Copy-RepoPath "config/runbooks/${contract}"`);
++    expect(dockerfile).toContain(`test -s config/runbooks/${contract}`);
++  }
++  expect(stager).toContain('Copy-RepoPath "Tools/runbook-executor/src" -Recurse');
++  expect(dockerfile).toContain('COPY --from=builder /app/dist ./dist');
++  expect(dockerfile).toContain('test -s dist/ncdSidecarRepairRunbook.js');
++  expect(dockerfile).toContain('test -s dist/ncdPortalRolloutRunbook.js');
++  expect(dockerfile).toContain("require('./dist/ncdSidecarRepairRunbook')");
++  expect(dockerfile).toContain("require('./dist/ncdPortalRolloutRunbook')");
+   const rbac = readFileSync(resolve(root, 'deploy/k8s/mcp-runbook-executor/rbac-omegafinal-product-fabric-consumers.yaml'), 'utf8');
+   expect(rbac).toContain('resourceNames: ["ncd-portal"]');
+   expect(rbac).toContain('verbs: ["get", "patch", "watch"]');
+diff --git a/Tools/runbook-executor/src/ncdSidecarRepairRunbook.ts b/Tools/runbook-executor/src/ncdSidecarRepairRunbook.ts
+index 392e9ba..ce63ee9 100644
+--- a/Tools/runbook-executor/src/ncdSidecarRepairRunbook.ts
++++ b/Tools/runbook-executor/src/ncdSidecarRepairRunbook.ts
+@@ -1,4 +1,5 @@
+ import { spawnSync } from 'node:child_process';
++import { readFileSync } from 'node:fs';
+ import { isDeepStrictEqual } from 'node:util';
+ import { z } from 'zod';
+ import type { NcdPortalKubectlRunner, NcdPortalRolloutResult } from './ncdPortalRolloutRunbook';
+@@ -40,8 +41,23 @@ const desiredFields = {
+   readinessProbe: { tcpSocket: { port: 'african-ai' }, initialDelaySeconds: 10, periodSeconds: 10, timeoutSeconds: 2, successThreshold: 1, failureThreshold: 3 },
+ };
+ 
++export function ncdSidecarConnectionArgs(
++  environment: NodeJS.ProcessEnv = process.env,
++  readNamespace: () => string = () => readFileSync('/var/run/secrets/kubernetes.io/serviceaccount/namespace', 'utf8'),
++): string[] {
++  if (!environment['KUBERNETES_SERVICE_HOST'] && !environment['KUBERNETES_SERVICE_PORT'])
++    return ['--context', 'akskoreneet'];
++  if (!environment['KUBERNETES_SERVICE_HOST'] || !environment['KUBERNETES_SERVICE_PORT'] ||
++      readNamespace().trim() !== 'korenet-copilot') throw new Error('Invalid executor pod environment');
++  return ['--kubeconfig=/dev/null'];
++}
++
++class NcdRepairCommandError extends Error {
++  constructor(readonly code: string) { super(code); }
++}
++
+ const defaultRunner: NcdPortalKubectlRunner = (args) => {
+-  const result = spawnSync('kubectl', args, {
++  const result = spawnSync('kubectl', [...ncdSidecarConnectionArgs(), ...args.slice(2)], {
+     encoding: 'utf8', timeout: args.includes('rollout') ? 660_000 : 60_000,
+     maxBuffer: 4 * 1024 * 1024,
+   });
+@@ -63,7 +79,15 @@ export function dispatchNcdSidecarRepairRunbook(
+   if (confirmationPhrase !== `CONFIRM RUNBOOK EXECUTION: ${runbookId}`) return outcome(false, 'Confirmation mismatch');
+   const run = (args: string[]): string => {
+     const result = runner(['--context', 'akskoreneet', '-n', 'default', ...args]);
+-    if (result.status !== 0) throw new Error(`kubectl ${args[0]} failed`);
++    if (result.status !== 0) {
++      const detail = result.stderr;
++      const code = /context.*(?:does not exist|not found)|no context exists/i.test(detail) ? 'KUBE_CONTEXT_MISSING'
++        : /forbidden/i.test(detail) ? 'KUBE_ACCESS_DENIED'
++        : /unauthorized|must be logged in/i.test(detail) ? 'KUBE_AUTHENTICATION_FAILED'
++        : /unable to connect|connection refused|i\/o timeout|deadline exceeded/i.test(detail) ? 'KUBE_CONNECTION_FAILED'
++        : 'KUBE_COMMAND_FAILED';
++      throw new NcdRepairCommandError(code);
++    }
+     return result.stdout;
+   };
+   const read = (): Workload => workloadSchema.parse(JSON.parse(run(['get', 'statefulset', 'ncd-portal', '-o', 'json'])));
+@@ -127,8 +151,12 @@ export function dispatchNcdSidecarRepairRunbook(
+       throw new Error('Post-repair verification failed');
+     }
+     return outcome(true, 'APPLIED: unchanged application and images; two updated ready replicas');
+-  } catch {
+-    if (!attempted || !previous || !proposed) return outcome(false, `Repair failed during ${stage}; no mutation attempted`);
++  } catch (error: unknown) {
++    const code = error instanceof NcdRepairCommandError ? error.code
++      : error instanceof z.ZodError ? 'WORKLOAD_SCHEMA_INVALID'
++      : error instanceof SyntaxError ? 'WORKLOAD_JSON_INVALID'
++      : 'REPAIR_STEP_FAILED';
++    if (!attempted || !previous || !proposed) return outcome(false, `Repair failed during ${stage}; ${code}; no mutation attempted`);
+     try {
+       const current = read();
+       if (current.metadata.uid !== previous.metadata.uid) return outcome(false, 'Repair failed; rollback refused: workload replaced');

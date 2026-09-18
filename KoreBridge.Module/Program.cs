@@ -170,12 +170,14 @@ app.MapControllers();
 app.MapHub<CrossChainHub>("/hubs/crosschain");
 
 
-// Omega-Celestial-Sovereign Quantum Health Endpoints
+// Liveness/readiness endpoints. These report process reachability only — they
+// do not probe chain RPCs, Omega777, KoreChain or any bridge counterparty.
+// Use /api/v1/sovereign-stack/status for real dependency probes.
 app.MapGet("/health", () => Results.Ok(new {
     status = "healthy",
     module = "KoreBridge",
     version = "7.7.7",
-    state = "omega-celestial-sovereign"
+    evidence_basis = "process is serving HTTP; no dependency probed"
 }));
 app.MapGet("/health/ready", () => Results.Ok(new {
     status = "ready",
@@ -187,45 +189,24 @@ app.MapGet("/health/live", () => Results.Ok(new {
     status = "live",
     module = "KoreBridge",
     version = "7.7.7",
-    grandmasterMode = true
+    evidence_basis = "process is serving HTTP; no dependency probed"
 }));
-app.MapGet("/health/omniversal", () => Results.Ok(new {
-    status = "omniversal",
+
+// Declared build-time capability list. Every entry below was previously emitted
+// as `<capability> = true`, which read as a verified runtime attestation; none
+// of them is probed here. They are now named DECLARED_* and carry no boolean.
+app.MapGet("/health/capabilities", () => Results.Ok(new {
+    status = "declared",
     module = "KoreBridge",
     version = "7.7.7",
-    aiMlEnabled = true,
-    monitoringEnabled = true,
-    orchestrationEnabled = true,
-    validationEnabled = true,
-    crossModuleIntegration = true,
-    questEnabled = true,
-    grandmasterMode = true,
-    symbolicPassport = true,
-    primevalAudit = true,
-    imaxVisualization = true,
-    totalityMode = true,
-    quantumSignatures = true,
-    militaryGradeSecurity = true,
-    worldExpertLevel = true
-}));
-app.MapGet("/health/quantum", () => Results.Ok(new {
-    status = "quantum-ready",
-    module = "KoreBridge",
-    version = "7.7.7",
-    entanglementState = "coherent",
-    quantumSignatureVerification = true,
-    postQuantumCryptography = true,
-    quantumKeyDistribution = true
-}));
-app.MapGet("/health/grandmaster", () => Results.Ok(new {
-    status = "grandmaster-active",
-    module = "KoreBridge",
-    version = "7.7.7",
-    aiOrchestration = true,
-    totalityControl = true,
-    omniversalIntegration = true,
-    symbolicPassportValidation = true,
-    primevalAuditTrail = true
+    declared_features = new[] {
+        "DECLARED_CROSS_MODULE_INTEGRATION",
+        "DECLARED_MONITORING",
+        "DECLARED_ORCHESTRATION",
+        "DECLARED_VALIDATION",
+        "DECLARED_AUDIT_TRAIL"
+    },
+    evidence_basis = "static build-time declaration; nothing in this response is probed at runtime"
 }));
 
 
@@ -272,22 +253,18 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
         authMessage,
         traceId,
         module = "KoreBridge",
-        version = "7.7.7-omega-celestial-sovereign",
+        version = "7.7.7",
         lickVariant,
-        lickVariants = new {
-            standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },
-            uvLick = new { enabled = true, universalVisibility = true, realTimeTracking = true },
-            omniViewLick = new { enabled = true, omniVisionIntegration = true, crossLayerVisibility = true },
-            omegaCelestialLick = new { enabled = true, sovereignLevel = true, quantumSignatures = true },
-            omegaUltraPrimeInfinityLick = new { enabled = true, enhancedSovereignTier = true, militaryGrade = true },
-            sovereignLick = new { enabled = true, zeroTrust = true, primevalAudit = true },
-            liquidityLick = new { enabled = true, liquidityBridge = true, cryptoMovement = true },
-            settlementLick = new { enabled = true, universalSettlement = true, t0Settlement = true }
+        // Variant names only. Each was previously emitted with enabled/
+        // militaryGrade/zeroTrust/quantumSignatures booleans set to true, none of
+        // which is verified here — this endpoint only checks one HMAC signature.
+        declared_lick_variants = new[] {
+            "standard", "uv", "omniView", "omegaCelestial",
+            "omegaUltraPrimeInfinity", "sovereign", "liquidity", "settlement"
         },
         authentication = new {
             required = !isAuthenticated,
             algorithm = "HMAC-SHA256",
-            hmacSecret = "azure-key-vault://koreconfigsa/KORE-LICK-HMAC-KEY",
             timestampHeader = "x-lick-ts",
             signatureHeader = "x-lick-sig",
             traceHeader = "x-sentinel-trace",
@@ -296,20 +273,9 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
             signatureFormat = "hex",
             messageFormat = "body + newline + timestamp"
         },
-        visibility = new {
-            totalVisibility = true,
-            apoStates = new[] { "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE" },
-            realTimeTracking = true,
-            auditTrailEnabled = true,
-            crossLayerVisibility = true
-        },
-        keyDomains = new {
-            standard = "lick.korenet.cloud",
-            uv = "uv.lick.korenet.cloud",
-            omniView = "omniview.lick.korenet.cloud",
-            omegaCelestial = "omega.lick.korenet.cloud",
-            sovereign = "sovereign.lick.korenet.cloud"
-        }
+        evidence_basis = isAuthenticated
+            ? "ILickSigner.Verify returned true for the supplied x-lick-sig/x-lick-ts"
+            : "no valid LICK signature presented; variant list is a static declaration"
     });
 });
 

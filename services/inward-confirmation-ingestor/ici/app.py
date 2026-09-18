@@ -58,6 +58,7 @@ from .events import emit_error
 from .gpi_tracker import GpiTrackerClient
 from .models import AckSource
 from .parsers import ParseError
+from .provenance import ProvenanceError
 from .security import SecurityError, verify_webhook_signature
 from .service import (
     capture_gpi,
@@ -222,7 +223,7 @@ async def _ingest_statement(
             raw=raw.decode("utf-8", errors="replace"),
             correlation_id=cid,
         )
-    except ParseError as exc:
+    except (ParseError, ProvenanceError) as exc:
         return JSONResponse({"error": str(exc), "correlationId": cid}, status_code=422)
     return JSONResponse({"correlationId": cid, **result.to_dict()}, status_code=201)
 

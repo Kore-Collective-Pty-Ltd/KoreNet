@@ -1,0 +1,135 @@
+{
+  "correlationId": "cd0686d3-d65b-46eb-a450-d599ef459059",
+  "generatedUtc": "2026-07-25T10:32:47.4579834Z",
+  "source": "ensure-orchestrator",
+  "counts": {
+    "pass": 6,
+    "gap": 0,
+    "advisory": 1,
+    "error": 0
+  },
+  "findings": [
+    {
+      "domain": "agents",
+      "check": "model-uniform:claude-opus-4-8",
+      "status": "PASS",
+      "severity": "LOW",
+      "evidence": {
+        "total": 44
+      },
+      "correlationId": "cd0686d3-d65b-46eb-a450-d599ef459059",
+      "atUtc": "2026-07-25T10:32:47.3123928Z"
+    },
+    {
+      "domain": "agents",
+      "check": "benjii-prime-maximal-grant",
+      "status": "PASS",
+      "severity": "LOW",
+      "evidence": {
+        "markers": [
+          "bank-mcp/*",
+          "runbook-mcp/*",
+          "control-plane-mcp/*",
+          "settlement-mcp/*"
+        ]
+      },
+      "correlationId": "cd0686d3-d65b-46eb-a450-d599ef459059",
+      "atUtc": "2026-07-25T10:32:47.3259412Z"
+    },
+    {
+      "domain": "agents",
+      "check": "bob-curated-no-bank",
+      "status": "PASS",
+      "severity": "LOW",
+      "evidence": {},
+      "correlationId": "cd0686d3-d65b-46eb-a450-d599ef459059",
+      "atUtc": "2026-07-25T10:32:47.3294320Z"
+    },
+    {
+      "domain": "teamsManifests",
+      "check": "version-uniform:777777.0.0",
+      "status": "PASS",
+      "severity": "LOW",
+      "evidence": {
+        "total": 52
+      },
+      "correlationId": "cd0686d3-d65b-46eb-a450-d599ef459059",
+      "atUtc": "2026-07-25T10:32:47.4161812Z"
+    },
+    {
+      "domain": "teamsManifests",
+      "check": "staticTab:eventbus-dashboard",
+      "status": "ADVISORY",
+      "severity": "LOW",
+      "evidence": {
+        "agents": [
+          "autonomous-operator",
+          "benjii-prime",
+          "chain-index-agent",
+          "copilot-prime",
+          "corridor-agent",
+          "emperor-satoshi",
+          "frontliners",
+          "hardkore-team",
+          "hydration-agent",
+          "invisible-force",
+          "invisible-hand",
+          "kore-ops-01",
+          "koredoctor",
+          "korenet-fleet",
+          "liquidity-agent",
+          "liquidity-oracle-agent",
+          "morrison",
+          "orchestrator",
+          "quantum-satellite-mesh",
+          "settlement-reconciliation-agent",
+          "sovereign-cloud",
+          "tokoloshe",
+          "topology-agent"
+        ],
+        "missing": 23
+      },
+      "correlationId": "cd0686d3-d65b-46eb-a450-d599ef459059",
+      "atUtc": "2026-07-25T10:32:47.4174773Z"
+    },
+    {
+      "domain": "mcp",
+      "check": "watchdog-subset-of-hub",
+      "status": "PASS",
+      "severity": "LOW",
+      "evidence": {
+        "watchdog": 109,
+        "hub": 136
+      },
+      "correlationId": "cd0686d3-d65b-46eb-a450-d599ef459059",
+      "atUtc": "2026-07-25T10:32:47.4490592Z"
+    },
+    {
+      "domain": "digitalTwin",
+      "check": "scaffold-present",
+      "status": "PASS",
+      "severity": "LOW",
+      "evidence": {
+        "isolationTemplate": true,
+        "runbook": true,
+        "provisionTemplate": true
+      },
+      "correlationId": "cd0686d3-d65b-46eb-a450-d599ef459059",
+      "atUtc": "2026-07-25T10:32:47.4531787Z"
+    }
+  ],
+  "twinProposal": {
+    "runbookId": "RB-TWIN-ACTIVATE-001",
+    "title": "Activate KoreNet Digital Twin (isolated, synthetic-data)",
+    "state": "PROPOSED",
+    "requiresPhrase": "CONFIRM RUNBOOK EXECUTION: RB-TWIN-ACTIVATE-001",
+    "definition": "orchestration/twin/RB-TWIN-ACTIVATE-001.runbook.yaml",
+    "isolationInvariants": [
+      "no prod credentials",
+      "no prod network peering",
+      "synthetic data only",
+      "no real money rails"
+    ],
+    "note": "The orchestrator does NOT execute this. Live activation is operator-gated."
+  }
+}

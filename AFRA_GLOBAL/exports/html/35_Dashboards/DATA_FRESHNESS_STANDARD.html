@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Data Freshness Standard</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT - proposed timing/quality contract; no numerical service target adopted</p><a href="../../../35_Dashboards/DATA_FRESHNESS_STANDARD.md">Source manuscript: 35_Dashboards/DATA_FRESHNESS_STANDARD.md</a></header><main><h1 id="data-freshness-standard">Data Freshness Standard</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>AFRA Global - Data Freshness and Completeness Standard</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-35-DATA-FRESHNESS-STANDARD</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - proposed timing/quality contract; no numerical service target adopted</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Distinguish source age, retrieval age, reporting completeness and fitness for a decision.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Source/result freshness, missingness, late corrections, alerts and verification; excludes live monitoring claims.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>, Articles 3, 4.8, RISK-07 and ATL-08</td>
+</tr>
+<tr><td>Accountable role</td>
+<td>Data Director; named source owners required</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Audit Branch independent of source preparation</td>
+</tr>
+<tr><td>Classification</td>
+<td>INTERNAL evidence requirements; ASSUMPTION proposed freshness rules</td>
+</tr>
+<tr><td>Review</td>
+<td>Before adoption/source onboarding; calendar, source cadence, decision horizon or incident change</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="dependencies">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Input</th>
+<th scope="col">Required evidence</th>
+<th scope="col">Unknown response</th>
+</tr>
+</thead>
+<tbody><tr><td>Source clock/calendar</td>
+<td>Source event/publication semantics, time zone, expected schedule and validity</td>
+<td>No fresh/stale verdict from guessed timing</td>
+</tr>
+<tr><td>Adopted freshness budget</td>
+<td>Owner, decision-use basis, threshold parameter, review date and approval</td>
+<td>UNKNOWN_POLICY, not green</td>
+</tr>
+<tr><td>Expected reporting frame</td>
+<td>Required units/periods from approved source contract</td>
+<td>Completeness unknown</td>
+</tr>
+<tr><td>Watermark and collection evidence</td>
+<td>Last complete source position, successful receipt, failures and correction history</td>
+<td>Fresh retrieval cannot imply fresh records</td>
+</tr>
+<tr><td>Response ownership</td>
+<td>Verified incident contacts and service agreement</td>
+<td>Record notification uncertainty, not implied continuous cover</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">REFERENCES</h2>
+<ul><li><p><a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a>: freshness and completeness on the dashboard itself.</p>
+</li>
+<li><p><a href="../29_Operations/OPERATIONS_MANUAL.html">Operations manual</a>: source-time reporting and independently checked releases.</p>
+</li>
+<li><p><a href="../29_Operations/SERVICE_LEVELS.html">Service levels</a>: agreed timing and breach method ownership.</p>
+</li>
+<li><p><a href="../34_Data/DATA_CATALOGUE.html">Data catalogue</a>: non-null-only extraction caveat.</p>
+</li>
+<li><p><a href="../18_Atlas/ATLAS_DATA_STANDARD.html">Atlas data standard</a>: observation-year visibility and missing data.</p>
+</li>
+</ul>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Review/decision</th>
+<th scope="col">Proposed role</th>
+<th scope="col">Status</th>
+<th scope="col">Required record</th>
+</tr>
+</thead>
+<tbody><tr><td>Source timing contracts</td>
+<td>Data Director and source owners</td>
+<td>PENDING</td>
+<td>Calendar, watermark and decision-use basis</td>
+</tr>
+<tr><td>Independent quality review</td>
+<td>Audit Branch</td>
+<td>PENDING</td>
+<td>Boundary and failure-path test findings</td>
+</tr>
+<tr><td>Adoption</td>
+<td>Programme Owner</td>
+<td>PENDING</td>
+<td>Version-specific decision</td>
+</tr>
+<tr><td>Numeric freshness/alert parameters</td>
+<td>Applicable authorised process</td>
+<td>UNSET here</td>
+<td>Explicit basis, owner, review date and approval</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Proposed freshness/completeness states, source contract and test instrument</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<ul><li><p><a href="DASHBOARD_ARCHITECTURE.html">DASHBOARD_ARCHITECTURE.md</a>: manifests and separate quality dimensions.</p>
+</li>
+<li><p><a href="METRIC_DICTIONARY.html">METRIC_DICTIONARY.md</a>: DATA-COVERAGE and DATA-FRESH.</p>
+</li>
+<li><p><a href="EXECUTIVE_DASHBOARD.html">EXECUTIVE_DASHBOARD.md</a>: degraded and decision-hold displays.</p>
+</li>
+<li><p><a href="PUBLIC_TRANSPARENCY_DASHBOARD.html">PUBLIC_TRANSPARENCY_DASHBOARD.md</a>: public as-of dates and correction notices.</p>
+</li>
+</ul>
+<h2 id="appendices">APPENDICES</h2>
+<h3 id="a-source-timing-form">A. Source Timing Form</h3>
+<p>All timing design choices are proposed ASSUMPTION for adoption review. No numeric budget or local calendar is inferred. Report cadence under REP-01 is not automatically the source freshness budget.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Contract</th>
+</tr>
+</thead>
+<tbody><tr><td>source_id/version, owner</td>
+<td>Authoritative source contract and named accountable human</td>
+</tr>
+<tr><td>decision_use</td>
+<td>Exact operational, financial, statistical or public decision and permitted historical use</td>
+</tr>
+<tr><td>observation_time</td>
+<td>Actual event/reference period and source time zone</td>
+</tr>
+<tr><td>publication_time</td>
+<td>Publisher-issued release/correction time, distinct from observation date</td>
+</tr>
+<tr><td>watermark</td>
+<td>Last complete source position/period and proof of completeness; latest event time alone is insufficient</td>
+</tr>
+<tr><td>retrieved_at, validated_at, released_at</td>
+<td>Separate UTC instants; preserve source zone and conversion method</td>
+</tr>
+<tr><td>expected_schedule</td>
+<td>Source calendar, holidays/cutoffs where evidenced, period closure and expected release rule</td>
+</tr>
+<tr><td>budget_ref</td>
+<td>Adopted lag/age allowance, basis, owner, review date and parameter approval; no default value</td>
+</tr>
+<tr><td>expected_frame</td>
+<td>Required sites/records/periods and inclusion rule/version</td>
+</tr>
+<tr><td>late_data_policy</td>
+<td>Source-supported correction window and finality status; provisional versus closed period</td>
+</tr>
+<tr><td>failure_route</td>
+<td>Verified owner/contact, service agreement and acknowledgement requirement</td>
+</tr>
+<tr><td>audit</td>
+<td>correlationId, causationId, timestampUtc, eventType, source/result versions and evidence</td>
+</tr>
+</tbody>
+</table>
+</div><p>Historical statistics may be the most recently published release yet refer to an older observation year. Display both facts. “Latest available” never means “current year,” and a newly downloaded old file has fresh retrieval but old observations.</p>
+<h3 id="b-deterministic-freshness-and-completeness-method">B. Deterministic Freshness and Completeness Method</h3>
+<ol start="1"><li><p>Validate timestamps, time zones, source semantics and adopted budget. A malformed timestamp or future watermark beyond an approved clock tolerance is INVALID; without a tolerance/basis, refer for review, not automatic correction.</p>
+</li>
+<li><p>For an event-fed source, calculate age as as-of time minus last complete watermark time. Compare it with the adopted maximum lag. Without completeness proof, watermark or policy, freshness is UNKNOWN.</p>
+</li>
+<li><p>For scheduled releases, derive the expected publication deadline from the approved calendar and allowance. Before that deadline, identify whether the last required release is present. After it, a missing required release is OVERDUE. Do not compare annual statistics with a minute-based operational budget.</p>
+</li>
+<li><p>Compute retrieval age separately as as-of minus last successful receipt. Track failed attempts without resetting successful-retrieval or source-freshness timestamps.</p>
+</li>
+<li><p>Compute completeness as valid observed required units (numerator) divided by all expected required units (denominator), using matching scope/period. Reject duplicates from the numerator; identify missing, invalid and disputed units separately. A zero or unknown denominator yields NOT_CALCULABLE completeness, not full coverage.</p>
+</li>
+<li><p>Independently validate timing and coverage from source manifests. Record the calculation in reproducible SQL/Python for actual releases, with a separate rebuild. No measured ages or ratios are supplied here.</p>
+</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Dimension/state</th>
+<th scope="col">Meaning</th>
+<th scope="col">Display/decision behaviour</th>
+</tr>
+</thead>
+<tbody><tr><td>FRESH_FOR_CONTRACT</td>
+<td>Required source position/release is within adopted policy</td>
+<td>Display source period and exact policy scope; not universal real-time status</td>
+</tr>
+<tr><td>STALE / OVERDUE</td>
+<td>Evidenced source age/deadline exceeds policy</td>
+<td>Show last valid snapshot with explicit warning; block decisions requiring current evidence</td>
+</tr>
+<tr><td>UNKNOWN_POLICY / UNKNOWN_WATERMARK</td>
+<td>Required timing basis/evidence missing</td>
+<td>Show unknown and evidence request; no compliant verdict</td>
+</tr>
+<tr><td>UNAVAILABLE</td>
+<td>Source cannot currently be retrieved</td>
+<td>Preserve prior as-of state with outage indicator; never zero-fill</td>
+</tr>
+<tr><td>INVALID / DISPUTED</td>
+<td>Timestamp/schema invalid or source records conflict</td>
+<td>Quarantine affected result and hold claim</td>
+</tr>
+<tr><td>COMPLETE / INCOMPLETE / UNKNOWN completeness</td>
+<td>Required frame fully covered, partially covered, or not determinable</td>
+<td>Display separately from freshness and value</td>
+</tr>
+</tbody>
+</table>
+</div><p>A value can be OBSERVED_ZERO and STALE at once. A fresh source can be incomplete. Privacy SUPPRESSED is separate from both; it does not mean stale or no observations.</p>
+<h3 id="c-monitoring-alert-and-correction-workflow">C. Monitoring, Alert and Correction Workflow</h3>
+<p>At source onboarding, owner and Data steward agree timing semantics, frame, decision-use requirements and failure routes. At each extract, validate source progress, coverage and errors before publishing metric results. Join dependent sources by compatible cutoffs; never use the newest timestamp among inputs to label the whole result fresh.</p>
+<p>For a derived result, retain per-input quality and expose any required-input failure. Withhold the affected numerical claim if inputs cannot support its meaning; a deliberately partial sum requires a separately defined partial-scope result with coverage, never a full total label. Record the last independently validated result as historical, not current.</p>
+<p>On stale/unavailable/invalid status, open one deduplicated issue per source/version/failure episode, record correlation and impact, notify the verified owner and retain acknowledgement. Repeated failed notifications escalate through the adopted incident arrangement. No arbitrary alert threshold, staffing coverage or successful message delivery is assumed.</p>
+<p>Late records or source corrections produce a new extract and dependent results. Record prior/new values or states, affected period, source reason, computation versions and independent validation. Notify consuming reports and public publisher. A successful transport retry does not close an evidence defect; closure requires validated progress/completeness or a reasoned change to the affected scope through its authority.</p>
+<h3 id="d-exceptions-and-verification-form">D. Exceptions and Verification Form</h3>
+<p>Exception record: source/contract; failure type; detected_at; last complete watermark; last successful retrieval; expected deadline/frame; affected metric/release IDs; safe display; owner; actual notifications; corrective source/version; independent checks; closure and next review. Source clock correction retains original timestamps and method; do not silently rewrite history.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Test case</th>
+<th scope="col">Expected result</th>
+</tr>
+</thead>
+<tbody><tr><td>Fresh download of old records</td>
+<td>Retrieval age changes; observation/watermark age does not</td>
+</tr>
+<tr><td>Empty non-null-only query</td>
+<td>No completeness or zero-population inference</td>
+</tr>
+<tr><td>Unknown freshness budget</td>
+<td>UNKNOWN_POLICY, not FRESH_FOR_CONTRACT</td>
+</tr>
+<tr><td>One source fresh, another required input stale</td>
+<td>Derived result exposes dependency failure; no newest-time shortcut</td>
+</tr>
+<tr><td>Deadline boundary and source-zone conversion</td>
+<td>Deterministic contract-based result with preserved original zone</td>
+</tr>
+<tr><td>Missing scheduled probe/return</td>
+<td>Incomplete/unknown, not confirmed failure or success</td>
+</tr>
+<tr><td>Late correction of closed period</td>
+<td>Versioned restatement and independent recalculation</td>
+</tr>
+<tr><td>Restart after outage without source progress</td>
+<td>No false recovery based solely on HTTP success</td>
+</tr>
+</tbody>
+</table>
+</div><p>Verification form: source/metric versions; approved timing/frame basis; isolated fixture or authorised source snapshot; expected/observed states and ages; independent calculation reference; reviewer; defects and retest. Fixtures never enter live reporting. Actual source schedules, timing budgets, coverage and operational readiness cannot be determined from these documents alone. Human decision authority and existing AI governance remain unchanged.</p>
+</main><footer>Source SHA-256: eaf6971a6059765c84385a26ba644d8a192756a83077a9b768d9e9450d0254ac<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

@@ -1,0 +1,70 @@
+03_how_funding_connects_to_benefits
+===================================
+AFRA-AID
+KoreNation
+03 / INCOME, CARE AND LEARNING SUSTAINABILITY
+A promise needs a funding basis.
+A proposed US$500 benefit is a design choice. Sustaining income alongside healthcare, education and operating
+costs requires a separate, evidenced funding decision.
+HOW THE PARTS CONNECT
+PROTECT CORPUS
+Keep capital distinct
+Do not relabel it as yield
+VERIFY YIELD
+Identify eligible realised income
+Check restrictions and costs
+TEST COMMITMENTS
+Assess the full funded horizon
+Include services and delivery costs
+RECONCILE
+Match approval to source evidence
+Re-test before the next period
+This is a funding-control diagram, not a claim that an endowment, return, balance or approved budget has been verified.
+The arithmetic citizens can inspect
+At the proposed amount, twelve months would be US$500 x 12 =
+US$6,000 per eligible person. That is an illustration, not a
+promised year of payments. It excludes service costs and does
+not establish a programme budget, beneficiary count or required
+capital.
+What the Charter requires
+The Charter requires UBI to come from investment yield, not
+corpus, borrowing or new participant contributions. If yield is
+insufficient, payments reduce or pause under its stated rule. This
+risk must remain visible alongside the proposed headline
+amount, not hidden in financial documentation.
+A complete commitment costs more than cash
+Planning must account for covered healthcare, education,
+accessibility, verification, safeguarding, administration and
+continuity. Allocations cannot be counted twice across services.
+Restricted funds remain restricted; a pledge, asset valuation or
+internal balance does not by itself establish spendable resources.
+The missing decisions are material
+Model governance leaves controlling investment inputs subject to
+an approved policy and source evidence. This campaign
+introduces no return assumption, target corpus or populated
+financial forecast. Before a cohort is enrolled, the stated
+commitment horizon requires an affordability review and
+independent verification.
+THE PRACTICAL DISTINCTIONS
+Do not confuse
+Required distinction
+US$6,000 illustration / commitment
+Simple multiplication is not proof that twelve payments are funded.
+Pledge / available cash
+Use source records, restrictions and reconciliation, not fundraising intent.
+Payment sent / person credited
+Provider acceptance and individual receipt are different evidence states.
+SOURCE BASIS / programme design, not independently verified operating results
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md | I: 12_Economic_Development/UBI_IMPLEMENTATION.md | F: 08_Financial_Models/MODEL_GOVERNANCE.md
+PROPOSED CITIZEN BENEFITS PACKAGE
+Subject to funding, local approvals, eligibility and service availability.
+Design edition 01 / 09 SEP 2026 | Sources: U C I F (see source notes)
+
+DIAGRAM DESCRIPTION
+PROPOSED PROGRAMME. This is a funding-control diagram, not a claim that an endowment, return, balance or approved budget has been verified. Source U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+
+SOURCES
+U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md
+I: 12_Economic_Development/UBI_IMPLEMENTATION.md
+F: 08_Financial_Models/MODEL_GOVERNANCE.md

@@ -9,7 +9,7 @@ namespace RTGSConnector.Module.Models;
 /// AVAILABLE   — rail reported clearance.
 /// SPENDABLE   — PASA node desk crossed (funds usable).
 /// </summary>
-public enum ApoState { VISIBLE, DEPENDABLE, AVAILABLE, SPENDABLE, FAILED }
+public enum ApoState { VISIBLE, DEPENDABLE, AVAILABLE, SPENDABLE, FAILED, UNKNOWN }
 
 /// <summary>Settlement rail family.</summary>
 public enum SettlementRail { SARB_RTGS_SAMOS, PASA_UNIVERSAL }

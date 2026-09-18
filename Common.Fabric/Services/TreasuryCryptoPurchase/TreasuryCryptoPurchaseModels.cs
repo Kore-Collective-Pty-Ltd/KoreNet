@@ -19,16 +19,6 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         public DateTime DeadlineUtc { get; set; }
         public string? Memo { get; set; }
         public string? IdempotencyKey { get; set; }
-        /// <summary>
-        /// Internal flag to bypass whitelist check for server-side auto-execute operations.
-        /// Only set to true for internal cluster operations via /treasury/crypto/internal/auto-execute
-        /// </summary>
-        public bool BypassWhitelistCheck { get; set; } = false;
-        /// <summary>
-        /// Internal flag to bypass compliance/KYC check for server-side auto-execute operations.
-        /// Only set to true for internal cluster operations via /treasury/crypto/internal/auto-execute
-        /// </summary>
-        public bool BypassComplianceCheck { get; set; } = false;
     }
 
     public class CreateTreasuryCryptoIntentResponse
@@ -49,11 +39,6 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         public string LickSignature { get; set; } = string.Empty;
         public long LickTimestamp { get; set; }
         public string? ApprovalComment { get; set; }
-        /// <summary>
-        /// Internal flag to bypass LICK signature validation for server-side auto-execute operations.
-        /// Only set to true for internal cluster operations via /treasury/crypto/internal/auto-execute
-        /// </summary>
-        public bool BypassLickValidation { get; set; } = false;
     }
 
     public class ApproveTreasuryCryptoIntentResponse
@@ -74,19 +59,6 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         public string ExecutorKoreId { get; set; } = string.Empty;
         public string LickSignature { get; set; } = string.Empty;
         public long LickTimestamp { get; set; }
-        public bool ForceExecution { get; set; } = false;
-        /// <summary>
-        /// Internal flag to use direct bank Fedwire access for server-side auto-execute operations.
-        /// When true, bypasses API credential check and uses bank's direct Fedwire access.
-        /// Only set to true for internal cluster operations via /treasury/crypto/internal/auto-execute
-        /// </summary>
-        public bool UseDirectBankAccess { get; set; } = false;
-        /// <summary>
-        /// Internal flag to use direct liquidity operations for server-side auto-execute operations.
-        /// When true, bypasses external liquidity service calls and uses internal liquidity bridge.
-        /// Only set to true for internal cluster operations via /treasury/crypto/internal/auto-execute
-        /// </summary>
-        public bool UseDirectLiquidityAccess { get; set; } = false;
     }
 
     public class ExecuteTreasuryCryptoIntentResponse

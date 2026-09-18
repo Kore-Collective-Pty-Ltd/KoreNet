@@ -70,8 +70,19 @@ spec:
   tls:
     - hosts:
         - teams-bot.korenet.cloud
+        - msteams.korenet.cloud
       secretName: wildcardcloudcert
   rules:
+    - host: msteams.korenet.cloud
+      http:
+        paths:
+          - path: /api/messages
+            pathType: Exact
+            backend:
+              service:
+                name: korenet-korenet-msteams
+                port:
+                  number: 8080
     - host: teams-bot.korenet.cloud
       http:
         paths:

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "generatedAtUtc": "2026-09-12T22:00:12.2761954+00:00",
+  "scope": "Sentinel local brand asset restore",
+  "productionDeployed": false,
+  "sovereignCertification": "NOT_ASSESSED",
+  "omegaFullAsset": "NOT_IDENTIFIED",
+  "build": "PASS",
+  "browserChecks": {
+    "desktop": 10,
+    "mobile": 10,
+    "scope": "three header images and horizontal bounds only"
+  },
+  "restoreRehearsal": "ISOLATED_BYTE_COPY_HASH_MATCH",
+  "files": [
+    {
+      "path": "1440.png",
+      "sha256": "0f2ba3f4cc1e1e8201d941177e706156d6077308793dbb6b2fbd392de5a13f9c",
+      "bytes": 451643
+    },
+    {
+      "path": "390.png",
+      "sha256": "77d012cf70e0a32beba52d0189dc3148e255cdbeb18138abcffea42102e0f70b",
+      "bytes": 145731
+    },
+    {
+      "path": "README.md",
+      "sha256": "0f7f26b24cc958399d8cecece3f965c68ead39ca21e92609213de545df536c26",
+      "bytes": 3027
+    },
+    {
+      "path": "after/SentinelWebApp/SentinelWebApp.csproj",
+      "sha256": "c8bb1608639b75f40d1f79961597b0bb32466d6a22a3972d950220bec00ae545",
+      "bytes": 1980
+    },
+    {
+      "path": "after/SentinelWebApp/Shared/MainLayout.razor",
+      "sha256": "fce1448a07387d1dec1b00895ea1ac389d0e8854ce6b7eb7d0d064f473efb564",
+      "bytes": 850
+    },
+    {
+      "path": "after/SentinelWebApp/wwwroot/branding/korelation_logo.png",
+      "sha256": "bf2321783e3befd58f6e672ff82e81c44eb3730bd79afa5be64454d95d021a02",
+      "bytes": 112698
+    },
+    {
+      "path": "after/SentinelWebApp/wwwroot/branding/korenation_crest.png",
+      "sha256": "7a842a296d859eea43a46df17076bc146a499fb519e5e26b56c5973aa014f64a",
+      "bytes": 356934
+    },
+    {
+      "path": "after/SentinelWebApp/wwwroot/branding/korenation_seal.png",
+      "sha256": "cb1f9291bafc9dd8f56796c80873435dc33c6b028e293ef8ae91c7c5ffe99f4e",
+      "bytes": 281042
+    },
+    {
+      "path": "after/SentinelWebApp/wwwroot/css/app.css",
+      "sha256": "4f461a27d8da996761e8d4007c1d029499f9aada73bf2e79cd6ba1ce9547e0ad",
+      "bytes": 2736
+    },
+    {
+      "path": "before/SentinelWebApp/SentinelWebApp.csproj",
+      "sha256": "c8bb1608639b75f40d1f79961597b0bb32466d6a22a3972d950220bec00ae545",
+      "bytes": 1980
+    },
+    {
+      "path": "before/SentinelWebApp/Shared/MainLayout.razor",
+      "sha256": "d4888c64993e2946cdfefad9cae2a91660ef21466ab9fc505af9502e2a0b2473",
+      "bytes": 357
+    },
+    {
+      "path": "before/SentinelWebApp/wwwroot/css/app.css",
+      "sha256": "1ae4e0a4a189c4726bc8e10a291e276e7186471f5842b57d1395a182acb7d485",
+      "bytes": 2090
+    }
+  ]
+}

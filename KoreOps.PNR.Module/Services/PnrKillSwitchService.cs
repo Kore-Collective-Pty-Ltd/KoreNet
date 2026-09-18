@@ -84,7 +84,7 @@ public sealed class PnrKillSwitchService : IPnrKillSwitchService
         });
 
         _logger.LogCritical(
-            "PNR KILL-SWITCH ARMED by {ArmedBy} — executions HALT, intake continues. correlationId={CorrelationId}",
+            "PNR KILL-SWITCH ARMED by {ArmedBy} [byte 0x97] executions HALT, intake continues. correlationId={CorrelationId}",
             request.ArmedBy, correlationId);
 
         return new PnrKillSwitchResult

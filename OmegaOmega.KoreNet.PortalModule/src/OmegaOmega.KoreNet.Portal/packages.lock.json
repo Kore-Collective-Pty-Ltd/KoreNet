@@ -644,7 +644,7 @@
         "type": "Project",
         "dependencies": {
           "KoreNet.Common": "[7.7.7, )",
-          "KoreNet.Config": "[7.7.7, )",
+          "KoreNet.Config.Teams": "[7.7.7, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.3, )",
           "Microsoft.IdentityModel.Tokens": "[8.19.1, )",
           "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
@@ -653,7 +653,7 @@
       "korenet.common": {
         "type": "Project"
       },
-      "korenet.config": {
+      "KoreNet.Config.Teams": {
         "type": "Project",
         "dependencies": {
           "Azure.Identity": "[1.14.1, )",
@@ -682,7 +682,7 @@
           "Grpc.Net.Client": "[2.76.0, )",
           "KoreNet.Auth": "[7.7.7, )",
           "KoreNet.Common": "[7.7.7, )",
-          "KoreNet.Config": "[7.7.7, )",
+          "KoreNet.Config.Teams": "[7.7.7, )",
           "KoreNet.Shared": "[7.7.7, )",
           "Microsoft.AspNetCore.SignalR.Client": "[10.0.3, )",
           "OmegaOmega.KoreNet.Core": "[1.0.0, )"

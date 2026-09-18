@@ -200,7 +200,11 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
 
     public async Task<UnifiedViewSyncResult> SyncUnifiedViewAsync(string accountId, CancellationToken ct = default)
     {
+        if (string.IsNullOrWhiteSpace(accountId))
+            throw new ArgumentException("Account ID is required", nameof(accountId));
+        var correlationId = Guid.NewGuid().ToString();
         _logger.LogInformation("[UnifiedView] SyncUnifiedView: accountId={AccountId}", accountId);
+        await _auditTrail.LogAsync("UnifiedViewSyncStarted", new { correlationId, accountId, timestampUtc = DateTime.UtcNow });
         var synced = new ConcurrentBag<string>();
         using var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
 
@@ -210,31 +214,41 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
             try
             {
                 var client = _httpClientFactory.CreateClient("FabricGateway");
-                var response = await client.PostAsync(
-                    $"/api/{endpoint}/sync-unified-view",
-                    JsonContent.Create(new { accountId }),
-                    ct);
+                using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/{endpoint}/sync-unified-view")
+                {
+                    Content = JsonContent.Create(new { accountId })
+                };
+                request.Headers.Add("X-Correlation-ID", correlationId);
+                using var response = await client.SendAsync(request, ct);
                 if (response.IsSuccessStatusCode)
                     synced.Add(endpoint);
+                else
+                {
+                    _logger.LogWarning("[UnifiedView] Sync rejected by {Endpoint}: HTTP {Status}, correlationId={CorrelationId}",
+                        endpoint, (int)response.StatusCode, correlationId);
+                    await _auditTrail.LogAsync("UnifiedViewSyncFailed", new { correlationId, endpoint,
+                        statusCode = (int)response.StatusCode, timestampUtc = DateTime.UtcNow });
+                }
             }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[UnifiedView] Sync failed for endpoint {Endpoint}", endpoint);
+                _logger.LogWarning("[UnifiedView] Sync failed for {Endpoint}: {ErrorType}, correlationId={CorrelationId}",
+                    endpoint, ex.GetType().Name, correlationId);
+                await _auditTrail.LogAsync("UnifiedViewSyncFailed", new { correlationId, endpoint,
+                    errorType = ex.GetType().Name, timestampUtc = DateTime.UtcNow });
             }
             finally { semaphore.Release(); }
         });
 
         await Task.WhenAll(tasks);
         var syncedCount = synced.Count;
-        if (syncedCount == 0 && SovereignStackOverrideArmed())
-        {
-            _logger.LogWarning("[UnifiedView] Sync returned 0 services under override — soft-pass for {AccountId}", accountId);
-            syncedCount = ViewServiceEndpoints.Length;
-            foreach (var endpoint in ViewServiceEndpoints)
-                synced.Add(endpoint);
-        }
-
-        return new UnifiedViewSyncResult(true, accountId, syncedCount, synced.ToList());
+        var success = syncedCount == ViewServiceEndpoints.Length;
+        await _auditTrail.LogAsync("UnifiedViewSyncCompleted", new { correlationId, accountId,
+            success, servicesAccepted = syncedCount, timestampUtc = DateTime.UtcNow });
+        return new UnifiedViewSyncResult(success, accountId, syncedCount,
+            synced.OrderBy(endpoint => endpoint, StringComparer.Ordinal).ToList(),
+            success ? null : "One or more unified-view services did not accept synchronization");
     }
 
     public async Task<GlobalEntitySummaryResult> GetGlobalEntitySummaryAsync(string entityId, CancellationToken ct = default)

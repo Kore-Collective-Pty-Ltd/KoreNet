@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Queue Azure DevOps pipeline korenet-fastapi-containerapp-go-live (GitHub source).
-# Auth: az login / service principal only — no PAT files.
+# Auth: az login / service principal only [byte 0x97] no PAT files.
 set -euo pipefail
 
 ORG="${ADO_ORG:-https://dev.azure.com/KoreNet}"
@@ -66,7 +66,7 @@ create_pipeline() {
   log "Creating pipeline '${name}' from GitHub ${GITHUB_REPO} ..."
   az pipelines create \
     --name "${name}" \
-    --description "Go-Live FastAPI Container App — GitHub source" \
+    --description "Go-Live FastAPI Container App [byte 0x97] GitHub source" \
     --repository "${GITHUB_REPO}" \
     --repository-type github \
     --yaml-path pipelines/go-live-fastapi-containerapp.yml \

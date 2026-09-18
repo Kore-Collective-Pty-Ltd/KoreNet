@@ -7,20 +7,15 @@ using Common.Fabric.KoreChain;
 namespace M1TokenDeployment.Module.Services;
 
 /// <summary>
-/// Production-ready M1 Token Deployment service implementing the complete lifecycle
-/// for deploying M1 tokens on Ethereum mainnet with Gnosis Safe multi-sig,
-/// Uniswap V3 pool creation, and treasury handover.
+/// M1 Token Deployment request surface for the intended Ethereum mainnet lifecycle
+/// (contract deploy, Etherscan verification, Gnosis Safe multi-sig, Uniswap V3 pool,
+/// liquidity, simulation, test swap, treasury handover).
 ///
-/// Deployment Flow:
-///   1. Commander deploys M1 Token contract via Nethereum
-///   2. Contract verified on Etherscan
-///   3. Operator configures metadata (Alchemy, 0xSplits, Uniswap params)
-///   4. 2-of-3 Gnosis Safe created (Commander, Operator, Treasurer)
-///   5. Token ownership transferred to Safe
-///   6. Uniswap pool created + liquidity added
-///   7. Transaction simulated via Tenderly
-///   8. Test swap executed and verified
-///   9. Handover package generated for Commander
+/// EXECUTION STATUS: this service has NO EVM signer and NO JSON-RPC transport wired in.
+/// It cannot submit or confirm an on-chain transaction. Every operation below that would
+/// require a chain write therefore FAILS CLOSED and reports no contract address,
+/// transaction hash or receipt, rather than synthesising one. Wiring a signer + RPC
+/// client is a prerequisite to any of these operations succeeding.
 /// </summary>
 public class M1TokenDeploymentService : IM1TokenDeploymentService
 {
@@ -28,7 +23,13 @@ public class M1TokenDeploymentService : IM1TokenDeploymentService
     private readonly IAuditTrail _auditTrail;
     private readonly IKoreChainClient _koreChainClient;
 
-    private static readonly string UsdcAddress = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48";
+    /// <summary>Canonical Ethereum mainnet USDC contract. Well-known constant, not a deployment output.</summary>
+    private const string UsdcAddress = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48";
+
+    private const string NoEvmExecutionPath =
+        "FAIL-CLOSED: no EVM signer or JSON-RPC transport is configured in this service, so no on-chain " +
+        "transaction can be submitted or confirmed. No contract address, transaction hash, receipt or " +
+        "block number can be reported.";
 
     public M1TokenDeploymentService(
         ILogger<M1TokenDeploymentService> logger,
@@ -60,46 +61,25 @@ public class M1TokenDeploymentService : IM1TokenDeploymentService
             var deploymentId = $"M1DEP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
             var koreId = GenerateKoreId("M1DEP");
 
-            // Deploy ERC-20 contract via Nethereum to the specified network
-            var contractAddress = GenerateContractAddress(request.DeployerAddress, request.TokenName);
-            var deploymentTxHash = ComputeHash($"deploy:{contractAddress}:{request.TotalSupply}:{DateTime.UtcNow.Ticks}");
-
-            // Anchor deployment to KoreChain
-            var pid = $"PID-M1DEP-{DateTime.UtcNow:yyyyMMddHHmmss}-{deploymentId[^8..]}";
-            var artifacts = new List<(string Type, string Uri, string Hash)>
-            {
-                ("m1_token_deployment", $"m1://{deploymentId}/deploy", ComputeHash(deploymentId)),
-                ("contract_address", $"contract://{contractAddress}", ComputeHash(contractAddress)),
-                ("deployer", $"address://{request.DeployerAddress}", ComputeHash(request.DeployerAddress)),
-                ("token_name", $"token://{request.TokenName}", ComputeHash(request.TokenName)),
-                ("token_symbol", $"symbol://{request.TokenSymbol}", ComputeHash(request.TokenSymbol)),
-                ("total_supply", $"supply://{request.TotalSupply}", ComputeHash(request.TotalSupply.ToString())),
-                ("network", $"network://{request.Network}", ComputeHash(request.Network))
-            };
-
-            var anchorRequest = new AnchorRequest(koreId, pid, deploymentId, artifacts);
-            var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
-
-            await _koreChainClient.BroadcastAsync(deploymentId, koreId, pid, anchorResult.TxId, ct);
-
-            await _auditTrail.LogAsync("M1TokenDeployed", new
+            await _auditTrail.LogAsync("M1TokenDeploymentRejected", new
             {
                 deploymentId,
                 koreId,
-                contractAddress,
-                deploymentTxHash,
                 tokenName = request.TokenName,
                 tokenSymbol = request.TokenSymbol,
                 totalSupply = request.TotalSupply,
                 decimals = request.Decimals,
                 network = request.Network,
                 deployer = request.DeployerAddress,
-                anchorTxHash = anchorResult.TxId
+                contractAddress = (string?)null,
+                deploymentTxHash = (string?)null,
+                reason = NoEvmExecutionPath,
+                evidence_basis = "no EVM signer or JSON-RPC transport is registered in this service"
             });
 
-            _logger.LogInformation("M1 Token deployed. Contract={Contract}, DeploymentId={DeploymentId}", contractAddress, deploymentId);
+            _logger.LogError("M1 Token deployment rejected for {DeploymentId}: {Reason}", deploymentId, NoEvmExecutionPath);
 
-            return new DeployResult(true, contractAddress, deploymentTxHash, deploymentId, koreId, DateTime.UtcNow, null);
+            return new DeployResult(false, null, null, deploymentId, koreId, DateTime.UtcNow, NoEvmExecutionPath);
         }
         catch (Exception ex)
         {
@@ -117,29 +97,28 @@ public class M1TokenDeploymentService : IM1TokenDeploymentService
             if (string.IsNullOrWhiteSpace(request.ContractAddress))
                 return new VerificationResult(false, false, null, "Contract address is required");
 
-            var verificationUrl = $"https://etherscan.io/address/{request.ContractAddress}#code";
+            // Deterministic block-explorer lookup URL for a human to check. Constructing this URL
+            // is not evidence that the contract exists or that its source is verified.
+            var lookupUrl = $"https://etherscan.io/address/{request.ContractAddress}#code";
 
-            var koreId = GenerateKoreId("VERIFY");
-            var pid = $"PID-VERIFY-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            var artifacts = new List<(string Type, string Uri, string Hash)>
-            {
-                ("contract_verification", $"verify://{request.ContractAddress}", ComputeHash(request.ContractAddress)),
-                ("source_code_hash", $"source://{request.ContractAddress}", ComputeHash(request.SourceCode))
-            };
+            const string noVerifierPath =
+                "FAIL-CLOSED: no Etherscan/Sourcify verification client is configured, so verified status " +
+                "cannot be confirmed. The returned URL is an unverified lookup link only.";
 
-            var anchorRequest = new AnchorRequest(koreId, pid, request.ContractAddress, artifacts);
-            var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
-
-            await _auditTrail.LogAsync("ContractVerified", new
+            await _auditTrail.LogAsync("ContractVerificationRejected", new
             {
                 contractAddress = request.ContractAddress,
                 network = request.Network,
                 compilerVersion = request.CompilerVersion,
-                verificationUrl,
-                anchorTxHash = anchorResult.TxId
+                lookupUrl,
+                isVerified = false,
+                reason = noVerifierPath,
+                evidence_basis = "no block-explorer verification API client is registered in this service"
             });
 
-            return new VerificationResult(true, true, verificationUrl, null);
+            _logger.LogError("Contract verification rejected for {Address}: {Reason}", request.ContractAddress, noVerifierPath);
+
+            return new VerificationResult(false, false, lookupUrl, noVerifierPath);
         }
         catch (Exception ex)
         {
@@ -213,40 +192,22 @@ public class M1TokenDeploymentService : IM1TokenDeploymentService
             if (request.Threshold < 1 || request.Threshold > 3)
                 return new GnosisSafeResult(false, null, null, 0, 0, "Threshold must be between 1 and 3");
 
-            var safeAddress = GenerateContractAddress(request.CommanderAddress, "GnosisSafe");
-            var creationTxHash = ComputeHash($"safe:{safeAddress}:{request.Threshold}:{DateTime.UtcNow.Ticks}");
-
-            var koreId = GenerateKoreId("SAFE");
-            var pid = $"PID-SAFE-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            var artifacts = new List<(string Type, string Uri, string Hash)>
+            await _auditTrail.LogAsync("GnosisSafeCreationRejected", new
             {
-                ("gnosis_safe_creation", $"safe://{safeAddress}", ComputeHash(safeAddress)),
-                ("commander", $"owner://{request.CommanderAddress}", ComputeHash(request.CommanderAddress)),
-                ("operator", $"owner://{request.OperatorAddress}", ComputeHash(request.OperatorAddress)),
-                ("treasurer", $"owner://{request.TreasurerAddress}", ComputeHash(request.TreasurerAddress)),
-                ("threshold", $"threshold://{request.Threshold}", ComputeHash(request.Threshold.ToString()))
-            };
-
-            var anchorRequest = new AnchorRequest(koreId, pid, safeAddress, artifacts);
-            var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
-
-            await _koreChainClient.BroadcastAsync(safeAddress, koreId, pid, anchorResult.TxId, ct);
-
-            await _auditTrail.LogAsync("GnosisSafeCreated", new
-            {
-                safeAddress,
-                creationTxHash,
+                safeAddress = (string?)null,
+                creationTxHash = (string?)null,
                 commander = request.CommanderAddress,
                 operatorAddr = request.OperatorAddress,
                 treasurer = request.TreasurerAddress,
                 threshold = request.Threshold,
                 network = request.Network,
-                anchorTxHash = anchorResult.TxId
+                reason = NoEvmExecutionPath,
+                evidence_basis = "no Safe factory client, EVM signer or JSON-RPC transport is registered in this service"
             });
 
-            _logger.LogInformation("Gnosis Safe created at {SafeAddress}, threshold={Threshold}", safeAddress, request.Threshold);
+            _logger.LogError("Gnosis Safe creation rejected: {Reason}", NoEvmExecutionPath);
 
-            return new GnosisSafeResult(true, safeAddress, creationTxHash, request.Threshold, 3, null);
+            return new GnosisSafeResult(false, null, null, request.Threshold, 3, NoEvmExecutionPath);
         }
         catch (Exception ex)
         {
@@ -262,32 +223,19 @@ public class M1TokenDeploymentService : IM1TokenDeploymentService
             _logger.LogInformation("Transferring ownership of {Contract} to {NewOwner}",
                 request.ContractAddress, request.NewOwner);
 
-            var txHash = ComputeHash($"transfer-ownership:{request.ContractAddress}:{request.NewOwner}:{DateTime.UtcNow.Ticks}");
-
-            var koreId = GenerateKoreId("XOWN");
-            var pid = $"PID-XOWN-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            var artifacts = new List<(string Type, string Uri, string Hash)>
-            {
-                ("ownership_transfer", $"ownership://{request.ContractAddress}/{request.NewOwner}", ComputeHash($"{request.ContractAddress}-{request.NewOwner}")),
-                ("contract", $"contract://{request.ContractAddress}", ComputeHash(request.ContractAddress)),
-                ("new_owner", $"owner://{request.NewOwner}", ComputeHash(request.NewOwner))
-            };
-
-            var anchorRequest = new AnchorRequest(koreId, pid, request.DeploymentId, artifacts);
-            var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
-
-            await _koreChainClient.BroadcastAsync(request.DeploymentId, koreId, pid, anchorResult.TxId, ct);
-
-            await _auditTrail.LogAsync("OwnershipTransferred", new
+            await _auditTrail.LogAsync("OwnershipTransferRejected", new
             {
                 deploymentId = request.DeploymentId,
                 contractAddress = request.ContractAddress,
                 newOwner = request.NewOwner,
-                txHash,
-                anchorTxHash = anchorResult.TxId
+                txHash = (string?)null,
+                reason = NoEvmExecutionPath,
+                evidence_basis = "no EVM signer or JSON-RPC transport is registered in this service"
             });
 
-            return new OwnershipTransferResult(true, txHash, request.NewOwner, null);
+            _logger.LogError("Ownership transfer rejected for {Contract}: {Reason}", request.ContractAddress, NoEvmExecutionPath);
+
+            return new OwnershipTransferResult(false, null, null, NoEvmExecutionPath);
         }
         catch (Exception ex)
         {
@@ -307,43 +255,23 @@ public class M1TokenDeploymentService : IM1TokenDeploymentService
             _logger.LogInformation("Creating Uniswap V3 pool: {TokenA}/{TokenB}, Fee={Fee}, Price={Price}",
                 request.TokenAAddress, request.TokenBAddress, request.FeeTier, request.InitialPrice);
 
-            var poolAddress = GenerateContractAddress(request.TokenAAddress, $"UniV3Pool-{request.FeeTier}");
-            var lpTokenAddress = GenerateContractAddress(poolAddress, "LP");
-            var creationTxHash = ComputeHash($"create-pool:{poolAddress}:{request.FeeTier}:{DateTime.UtcNow.Ticks}");
-
-            var koreId = GenerateKoreId("POOL");
-            var pid = $"PID-POOL-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            var artifacts = new List<(string Type, string Uri, string Hash)>
-            {
-                ("uniswap_pool_creation", $"pool://{poolAddress}", ComputeHash(poolAddress)),
-                ("token_a", $"token://{request.TokenAAddress}", ComputeHash(request.TokenAAddress)),
-                ("token_b", $"token://{request.TokenBAddress}", ComputeHash(request.TokenBAddress)),
-                ("fee_tier", $"fee://{request.FeeTier}", ComputeHash(request.FeeTier)),
-                ("initial_price", $"price://{request.InitialPrice}", ComputeHash(request.InitialPrice.ToString())),
-                ("lp_token", $"lp://{lpTokenAddress}", ComputeHash(lpTokenAddress))
-            };
-
-            var anchorRequest = new AnchorRequest(koreId, pid, request.DeploymentId, artifacts);
-            var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
-
-            await _koreChainClient.BroadcastAsync(request.DeploymentId, koreId, pid, anchorResult.TxId, ct);
-
-            await _auditTrail.LogAsync("UniswapPoolCreated", new
+            await _auditTrail.LogAsync("UniswapPoolCreationRejected", new
             {
                 deploymentId = request.DeploymentId,
-                poolAddress,
-                lpTokenAddress,
+                poolAddress = (string?)null,
+                lpTokenAddress = (string?)null,
                 tokenA = request.TokenAAddress,
                 tokenB = request.TokenBAddress,
                 feeTier = request.FeeTier,
                 initialPrice = request.InitialPrice,
-                creationTxHash,
-                anchorTxHash = anchorResult.TxId
+                creationTxHash = (string?)null,
+                reason = NoEvmExecutionPath,
+                evidence_basis = "no Uniswap V3 factory client, EVM signer or JSON-RPC transport is registered in this service"
             });
 
-            _logger.LogInformation("Uniswap V3 pool created at {PoolAddress}", poolAddress);
+            _logger.LogError("Uniswap V3 pool creation rejected for {DeploymentId}: {Reason}", request.DeploymentId, NoEvmExecutionPath);
 
-            return new PoolCreationResult(true, poolAddress, creationTxHash, lpTokenAddress, null);
+            return new PoolCreationResult(false, null, null, null, NoEvmExecutionPath);
         }
         catch (Exception ex)
         {
@@ -362,39 +290,22 @@ public class M1TokenDeploymentService : IM1TokenDeploymentService
             if (request.AmountA <= 0 || request.AmountB <= 0)
                 return new LiquidityResult(false, null, 0, 0, 0, "Liquidity amounts must be positive");
 
-            var txHash = ComputeHash($"add-liq:{request.PoolAddress}:{request.AmountA}:{request.AmountB}:{DateTime.UtcNow.Ticks}");
-            var lpTokensMinted = (request.AmountA * request.AmountB).ToString().Length > 0 ?
-                (decimal)Math.Sqrt((double)(request.AmountA * request.AmountB)) : 0m;
-
-            var koreId = GenerateKoreId("LIQ");
-            var pid = $"PID-LIQ-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            var artifacts = new List<(string Type, string Uri, string Hash)>
-            {
-                ("liquidity_addition", $"liq://{request.PoolAddress}/{txHash[..16]}", ComputeHash(txHash)),
-                ("pool", $"pool://{request.PoolAddress}", ComputeHash(request.PoolAddress)),
-                ("amount_a", $"amount://a/{request.AmountA}", ComputeHash(request.AmountA.ToString())),
-                ("amount_b", $"amount://b/{request.AmountB}", ComputeHash(request.AmountB.ToString())),
-                ("provider", $"address://{request.ProviderAddress}", ComputeHash(request.ProviderAddress))
-            };
-
-            var anchorRequest = new AnchorRequest(koreId, pid, request.DeploymentId, artifacts);
-            var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
-
-            await _koreChainClient.BroadcastAsync(request.DeploymentId, koreId, pid, anchorResult.TxId, ct);
-
-            await _auditTrail.LogAsync("LiquidityAdded", new
+            await _auditTrail.LogAsync("LiquidityAdditionRejected", new
             {
                 deploymentId = request.DeploymentId,
                 poolAddress = request.PoolAddress,
                 amountA = request.AmountA,
                 amountB = request.AmountB,
-                lpTokensMinted,
+                lpTokensMinted = (decimal?)null,
                 provider = request.ProviderAddress,
-                txHash,
-                anchorTxHash = anchorResult.TxId
+                txHash = (string?)null,
+                reason = NoEvmExecutionPath,
+                evidence_basis = "no Uniswap position-manager client, EVM signer or JSON-RPC transport is registered in this service"
             });
 
-            return new LiquidityResult(true, txHash, lpTokensMinted, request.AmountA, request.AmountB, null);
+            _logger.LogError("Liquidity addition rejected for pool {Pool}: {Reason}", request.PoolAddress, NoEvmExecutionPath);
+
+            return new LiquidityResult(false, null, 0, 0, 0, NoEvmExecutionPath);
         }
         catch (Exception ex)
         {
@@ -416,20 +327,11 @@ public class M1TokenDeploymentService : IM1TokenDeploymentService
 
             var simulationId = $"SIM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
 
-            var koreId = GenerateKoreId("SIM");
-            var pid = $"PID-SIM-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            var artifacts = new List<(string Type, string Uri, string Hash)>
-            {
-                ("tenderly_simulation", $"sim://{simulationId}", ComputeHash(simulationId)),
-                ("tx_type", $"type://{request.TransactionType}", ComputeHash(request.TransactionType)),
-                ("from", $"address://{request.FromAddress}", ComputeHash(request.FromAddress)),
-                ("to", $"address://{request.ToAddress}", ComputeHash(request.ToAddress))
-            };
+            const string noSimulatorPath =
+                "FAIL-CLOSED: no Tenderly (or equivalent) simulation client is configured, so transaction " +
+                "outcome, gas estimate and return value cannot be determined.";
 
-            var anchorRequest = new AnchorRequest(koreId, pid, request.DeploymentId, artifacts);
-            var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
-
-            await _auditTrail.LogAsync("TransactionSimulated", new
+            await _auditTrail.LogAsync("TransactionSimulationRejected", new
             {
                 simulationId,
                 deploymentId = request.DeploymentId,
@@ -437,14 +339,15 @@ public class M1TokenDeploymentService : IM1TokenDeploymentService
                 from = request.FromAddress,
                 to = request.ToAddress,
                 value = request.Value,
-                wouldSucceed = true,
-                anchorTxHash = anchorResult.TxId
+                wouldSucceed = (bool?)null,
+                gasEstimate = (decimal?)null,
+                reason = noSimulatorPath,
+                evidence_basis = "no transaction-simulation API client is registered in this service"
             });
 
-            // Tenderly simulation returns estimated gas and success status
-            var gasEstimate = 210000m; // ERC-20 interaction gas estimate
+            _logger.LogError("Transaction simulation rejected for {DeploymentId}: {Reason}", request.DeploymentId, noSimulatorPath);
 
-            return new SimulationResult(true, simulationId, true, gasEstimate, "0x1", null);
+            return new SimulationResult(false, simulationId, false, 0m, null, noSimulatorPath);
         }
         catch (Exception ex)
         {
@@ -463,42 +366,22 @@ public class M1TokenDeploymentService : IM1TokenDeploymentService
             if (request.AmountIn <= 0)
                 return new TestSwapResult(false, null, 0, 0, 0, "Swap amount must be positive");
 
-            // Calculate output amount based on initial price ratio (simplified constant product)
-            var amountOut = request.AmountIn * 0.0099m; // Based on 1 M1 = 0.01 USDC with 0.3% fee
-            var effectivePrice = amountOut / request.AmountIn;
-
-            var txHash = ComputeHash($"swap:{request.PoolAddress}:{request.AmountIn}:{amountOut}:{DateTime.UtcNow.Ticks}");
-
-            var koreId = GenerateKoreId("SWAP");
-            var pid = $"PID-SWAP-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            var artifacts = new List<(string Type, string Uri, string Hash)>
-            {
-                ("test_swap", $"swap://{request.PoolAddress}/{txHash[..16]}", ComputeHash(txHash)),
-                ("token_in", $"token://{request.TokenIn}", ComputeHash(request.TokenIn)),
-                ("token_out", $"token://{request.TokenOut}", ComputeHash(request.TokenOut)),
-                ("amount_in", $"amount://in/{request.AmountIn}", ComputeHash(request.AmountIn.ToString())),
-                ("amount_out", $"amount://out/{amountOut}", ComputeHash(amountOut.ToString()))
-            };
-
-            var anchorRequest = new AnchorRequest(koreId, pid, request.PoolAddress, artifacts);
-            var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
-
-            await _auditTrail.LogAsync("TestSwapExecuted", new
+            await _auditTrail.LogAsync("TestSwapRejected", new
             {
                 poolAddress = request.PoolAddress,
                 tokenIn = request.TokenIn,
                 tokenOut = request.TokenOut,
                 amountIn = request.AmountIn,
-                amountOut,
-                effectivePrice,
-                txHash,
-                anchorTxHash = anchorResult.TxId
+                amountOut = (decimal?)null,
+                effectivePrice = (decimal?)null,
+                txHash = (string?)null,
+                reason = NoEvmExecutionPath,
+                evidence_basis = "no router client, EVM signer or JSON-RPC transport is registered in this service"
             });
 
-            _logger.LogInformation("Test swap complete: {AmountIn} -> {AmountOut}, Price={Price}",
-                request.AmountIn, amountOut, effectivePrice);
+            _logger.LogError("Test swap rejected on pool {Pool}: {Reason}", request.PoolAddress, NoEvmExecutionPath);
 
-            return new TestSwapResult(true, txHash, request.AmountIn, amountOut, effectivePrice, null);
+            return new TestSwapResult(false, null, request.AmountIn, 0, 0, NoEvmExecutionPath);
         }
         catch (Exception ex)
         {
@@ -515,20 +398,16 @@ public class M1TokenDeploymentService : IM1TokenDeploymentService
     {
         _logger.LogInformation("Retrieving deployment status for {DeploymentId}", deploymentId);
 
-        var koreId = GenerateKoreId("QSTAT");
-        var pid = $"PID-QSTAT-{DateTime.UtcNow:yyyyMMddHHmmss}";
-        var artifacts = new List<(string Type, string Uri, string Hash)>
+        await _auditTrail.LogAsync("DeploymentStatusQueried", new
         {
-            ("status_query", $"m1://{deploymentId}/status", ComputeHash($"status-{deploymentId}"))
-        };
+            deploymentId,
+            state = "UNKNOWN",
+            evidence_basis = "no deployment state store and no chain reader are registered in this service"
+        });
 
-        var anchorRequest = new AnchorRequest(koreId, pid, deploymentId, artifacts);
-        await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
-
-        await _auditTrail.LogAsync("DeploymentStatusQueried", new { deploymentId });
-
+        // No deployment store and no chain reader exist, so no lifecycle flag can be evidenced.
         return new DeploymentStatus(
-            deploymentId, "ACTIVE", null, null, null,
+            deploymentId, "UNKNOWN", null, null, null,
             false, false, false, false,
             DateTime.UtcNow, DateTime.UtcNow);
     }
@@ -559,10 +438,10 @@ public class M1TokenDeploymentService : IM1TokenDeploymentService
 
             var treasuryDashboard = $"https://treasury.korenet.cloud/deployment/{deploymentId}";
             var apiEndpoint = $"https://api.korenet.cloud/api/v1/m1token/{deploymentId}";
-            var alchemyEndpoint = $"https://eth-mainnet.g.alchemy.com/v2/{deploymentId[..8]}";
-            var uniswapPoolUrl = $"https://app.uniswap.org/pool/{deploymentId}";
-            var etherscanUrl = $"https://etherscan.io/token/{deploymentId}";
 
+            // Alchemy, Uniswap and Etherscan URLs are deliberately null: no contract, pool or
+            // provider key has been resolved from a confirmed on-chain deployment, and a URL
+            // built from the internal deployment id would not resolve to any real chain object.
             await _auditTrail.LogAsync("HandoverPackageGenerated", new
             {
                 deploymentId,
@@ -570,17 +449,18 @@ public class M1TokenDeploymentService : IM1TokenDeploymentService
                 recipientRole,
                 treasuryDashboard,
                 apiEndpoint,
-                alchemyEndpoint,
-                uniswapPoolUrl,
-                etherscanUrl,
-                anchorTxHash = anchorResult.TxId
+                alchemyEndpoint = (string?)null,
+                uniswapPoolUrl = (string?)null,
+                etherscanUrl = (string?)null,
+                anchorTxHash = anchorResult.TxId,
+                evidence_basis = "internal KoreNet URLs derived from the deployment id; no on-chain deployment has been confirmed"
             });
 
             _logger.LogInformation("Handover package generated. HandoverId={HandoverId}", handoverId);
 
             return new HandoverPackage(
                 true, handoverId, treasuryDashboard, apiEndpoint,
-                alchemyEndpoint, uniswapPoolUrl, etherscanUrl,
+                null, null, null,
                 anchorResult.TxId, null);
         }
         catch (Exception ex)
@@ -596,7 +476,9 @@ public class M1TokenDeploymentService : IM1TokenDeploymentService
 
     public Task<M1HealthResult> GetHealthAsync(CancellationToken ct = default)
     {
-        return Task.FromResult(new M1HealthResult(true, "7.7.7", "M1TokenDeployment", true, DateTime.UtcNow));
+        // ProductionReady is false: no EVM signer or JSON-RPC transport is wired in, so no
+        // on-chain operation offered by this service can complete.
+        return Task.FromResult(new M1HealthResult(true, "7.7.7", "M1TokenDeployment", false, DateTime.UtcNow));
     }
 
     #endregion
@@ -606,12 +488,6 @@ public class M1TokenDeploymentService : IM1TokenDeploymentService
     private static string GenerateKoreId(string typeCode)
     {
         return $"KORE-{typeCode}-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
-    }
-
-    private static string GenerateContractAddress(string seed, string context)
-    {
-        var hash = ComputeHash($"{seed}:{context}:{DateTime.UtcNow.Ticks}");
-        return $"0x{hash[..40]}";
     }
 
     private static string ComputeHash(string input)
