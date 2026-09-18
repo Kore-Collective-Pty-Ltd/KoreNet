@@ -9,6 +9,7 @@ namespace KoreNet.API.Services
     public interface ITreasuryTransferService
     {
         Task<TreasuryTransfer> CreateTransferAsync(TreasuryTransfer transfer);
+        Task<TreasuryTransfer> CreateBankTransferAsync(TreasuryTransfer transfer, string idempotencyKey);
         Task<TreasuryTransfer?> GetTransferAsync(string transferId);
         Task<TreasuryTransfer> UpdateTransferStatusAsync(string transferId, string status, string? providerReference = null, string? errorMessage = null);
 
@@ -21,6 +22,12 @@ namespace KoreNet.API.Services
 
         /// <summary>Marks a transfer as successfully dispatched to the SWIFT/ACH rail.</summary>
         Task<TreasuryTransfer> MarkDispatchedAsync(string transferId, string uetr, CancellationToken ct = default);
+
+        Task<TreasuryTransfer> RecordBankDispatchAsync(string transferId, string uetr,
+            string? providerReference, string provider, string rail, CancellationToken ct = default);
+
+        Task<TreasuryTransfer> MarkDispatchUnknownAsync(string transferId, CancellationToken ct = default);
+        Task<bool> TryBeginBankDispatchAsync(string transferId, CancellationToken ct = default);
 
         /// <summary>Holds a matched transfer outside the dispatch queue until its runbook is approved.</summary>
         Task<TreasuryTransfer> MarkPendingApprovalAsync(string transferId, string approvalReference, CancellationToken ct = default);

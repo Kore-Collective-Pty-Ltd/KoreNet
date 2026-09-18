@@ -25,6 +25,7 @@ from .models import (
     StatementEntry,
     SystemAck,
 )
+from .provenance import require_genuine_statement_source
 
 logger = logging.getLogger("ici.store")
 
@@ -51,6 +52,7 @@ class InMemoryStore:
         return self._by_uetr.get((uetr or "").strip().lower())
 
     def upsert_statement(self, stmt: InwardStatement) -> bool:
+        require_genuine_statement_source(stmt.source)
         key = (
             stmt.source.value,
             stmt.account,
@@ -175,6 +177,9 @@ class PostgresStore:
         A statement without its lines is worse than no statement at all, so the
         header and the entries commit together or not at all.
         """
+        # Last gate before the row exists: only a bank-originated statement
+        # message may reach settlement.inward_statements.
+        require_genuine_statement_source(stmt.source)
         header_sql = (
             "INSERT INTO settlement.inward_statements "
             "(statement_reference, account, source, statement_number, sequence_number, "

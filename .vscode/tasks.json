@@ -2,6 +2,85 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
+			"label": "verify-redis-crypto-compatible-candidate",
+			"type": "process",
+			"command": "docker",
+			"args": [
+				"run",
+				"--rm",
+				"--pull=never",
+				"--network",
+				"none",
+				"--read-only",
+				"--cap-drop",
+				"ALL",
+				"--security-opt",
+				"no-new-privileges",
+				"--tmpfs",
+				"/tmp:rw,noexec,nosuid,size=256m",
+				"-e",
+				"NODE_PATH=/test-deps",
+				"--mount",
+				"type=bind,source=C:/Users/BRYANM~1/AppData/Local/Temp/redis-enable-10b0544-63c67b2940af4f45af7b0a14c657d9e7/Tools/runbook-executor,target=/tests,readonly",
+				"--mount",
+				"type=bind,source=${workspaceFolder}/Tools/runbook-executor/node_modules,target=/test-deps,readonly",
+				"--mount",
+				"type=bind,source=${workspaceFolder}/.tmp/redis-image-jest.cjs,target=/test-config.cjs,readonly",
+				"--entrypoint",
+				"node",
+				"sha256:2a3a349cfa98364cfa2c540d7f96a8bb1b6efc446877219bdd43bcb0fa6a4547",
+				"/test-deps/jest/bin/jest.js",
+				"--config",
+				"/test-config.cjs",
+				"--runInBand",
+				"--runTestsByPath",
+				"/tests/src/apiRedisAliasPlan.test.ts",
+				"/tests/src/approvalEnvelope.test.ts",
+				"/tests/src/pnrPreflight.test.ts",
+				"/tests/src/teamsAlert.test.ts"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "test-r1-rtgs-acknowledgements",
+			"type": "process",
+			"command": "C:/Program Files/dotnet/dotnet.exe",
+			"args": [
+				"test",
+				"RTGSConnector.Module.Tests/RTGSConnector.Module.Tests.csproj",
+				"--filter",
+				"FullyQualifiedName~Pacs002AcknowledgementTests",
+				"--verbosity",
+				"quiet",
+				"--tl:off"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": "$msCompile"
+		},
+		{
+			"label": "test-r1-payshap-acknowledgements",
+			"type": "process",
+			"command": "C:/Program Files/dotnet/dotnet.exe",
+			"args": [
+				"test",
+				"KoreNet.API.Tests/KoreNet.API.Tests.csproj",
+				"--filter",
+				"FullyQualifiedName~PayShapCreditAcknowledgementTests",
+				"--verbosity",
+				"quiet",
+				"--tl:off"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": "$msCompile"
+		},
+		{
 			"label": "Start KoreNet MCP Servers",
 			"type": "shell",
 			"command": "powershell",
@@ -4369,6 +4448,21 @@
 				"--no-logs"
 			],
 			"isBackground": false
+		},
+		{
+			"label": "Verify executor PNR DNS repair offline",
+			"type": "shell",
+			"command": "node Tools/runbook-executor/node_modules/jest/bin/jest.js --config Tools/runbook-executor/jest.config.js --runInBand --runTestsByPath Tools/runbook-executor/src/executorPnrDnsRepairRunbook.test.ts Tools/runbook-executor/src/executorPnrDnsRepairPlan.test.ts --silent",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Reconcile issuer key image build 35334668218",
+			"type": "shell",
+			"command": "& { $ErrorActionPreference='Stop'; Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'gh.exe' -and $_.CommandLine -match 'run\\s+watch\\s+35334668218(?:\\s|$)' } | ForEach-Object { Stop-Process -Id $_.ProcessId -ErrorAction Stop }; Write-Output 'Local watcher stopped; remote workflow unchanged' }",
+			"isBackground": false,
+			"problemMatcher": []
 		}
 	],
 	"inputs": [

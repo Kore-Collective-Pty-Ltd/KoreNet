@@ -57,6 +57,42 @@ def test_complete_product_fabric_validates() -> None:
     }
 
 
+@pytest.mark.parametrize("mode", [None, "omega_full", "unknown", "", 1, {}, []])
+def test_unsupported_product_fabric_mode_is_rejected(mode) -> None:
+    document = _contract()
+    document["mode"] = mode
+    with pytest.raises(ValueError, match="unsupported product-fabric mode"):
+        verifier.validate(REPO_ROOT, document)
+
+
+def test_structural_validity_does_not_claim_equipment_readiness() -> None:
+    legacy = verifier.validate(REPO_ROOT)
+    result = verifier.validate(REPO_ROOT, include_readiness=True)
+    assert result == {
+        **legacy,
+        "validationScope": "STRUCTURAL_ONLY",
+        "structuralValid": True,
+        "equipmentReady": False,
+        "equipmentBlockingReasons": ["MISSING_AUTHORITATIVE_SOURCE"],
+    }
+
+
+def test_cli_reports_equipment_unavailable(monkeypatch, capsys) -> None:
+    monkeypatch.setattr("sys.argv", [str(VERIFY_PATH), "--repo-root", str(REPO_ROOT)])
+    assert verifier.main() == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result == verifier.validate(REPO_ROOT, include_readiness=True)
+    assert result["valid"] is True
+    assert result["equipmentReady"] is False
+
+
+def test_missing_product_fabric_mode_is_rejected() -> None:
+    document = _contract()
+    del document["mode"]
+    with pytest.raises(ValueError, match="unsupported product-fabric mode"):
+        verifier.validate(REPO_ROOT, document)
+
+
 def test_release_scope_ingress_ownership_is_exclusive() -> None:
     owners = verifier._validate_release_ingress_exclusivity(
         [

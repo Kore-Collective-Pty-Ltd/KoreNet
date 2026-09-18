@@ -4,7 +4,7 @@
   Execute RB-ETH-KKUSD-TRANSFER-100K-001 on Ethereum mainnet (gated live run).
 
 .PARAMETER DryRun
-  Preflight only — parameters.dryRun=true, no on-chain broadcast.
+  Preflight only [byte 0x97] parameters.dryRun=true, no on-chain broadcast.
 
 .PARAMETER ConfirmationPhrase
   Must be exactly: CONFIRM RUNBOOK EXECUTION: RB-ETH-KKUSD-TRANSFER-100K-001

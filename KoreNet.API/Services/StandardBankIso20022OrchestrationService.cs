@@ -5,10 +5,14 @@ namespace KoreNet.API.Services;
 
 public class StandardBankIso20022OrchestrationService : IStandardBankIso20022OrchestrationService
 {
+    private const string ReservationPurpose = "STANDARD_BANK_ISO20022_PAYMENT";
+
     private readonly IStandardBankApiService _standardBankApi;
     private readonly IStandardBankIso20022AckStore _ackStore;
     private readonly IISO20022OrchestratorService _isoOrchestrator;
     private readonly StandardBank.IStandardBankBankAckPersister _ackPersister;
+    private readonly ITreasuryReservationService _reservations;
+    private readonly IConfiguration _configuration;
     private readonly ILogger<StandardBankIso20022OrchestrationService> _logger;
 
     public StandardBankIso20022OrchestrationService(
@@ -16,13 +20,40 @@ public class StandardBankIso20022OrchestrationService : IStandardBankIso20022Orc
         IStandardBankIso20022AckStore ackStore,
         IISO20022OrchestratorService isoOrchestrator,
         StandardBank.IStandardBankBankAckPersister ackPersister,
+        ITreasuryReservationService reservations,
+        IConfiguration configuration,
         ILogger<StandardBankIso20022OrchestrationService> logger)
     {
         _standardBankApi = standardBankApi;
         _ackStore = ackStore;
         _isoOrchestrator = isoOrchestrator;
         _ackPersister = ackPersister;
+        _reservations = reservations;
+        _configuration = configuration;
         _logger = logger;
+    }
+
+    private bool ReservationRequired =>
+        !string.Equals(
+            Environment.GetEnvironmentVariable("STANDARD_BANK_RESERVATION_REQUIRED")
+                ?? _configuration["StandardBankApi:RequireReservation"],
+            "false",
+            StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The reservation service default is 15 minutes, which would expire while a bank
+    /// acknowledgement is still outstanding and silently return the funds to available.
+    /// </summary>
+    private TimeSpan ReservationTtl
+    {
+        get
+        {
+            var raw = Environment.GetEnvironmentVariable("STANDARD_BANK_RESERVATION_TTL_HOURS")
+                ?? _configuration["StandardBankApi:ReservationTtlHours"];
+            return double.TryParse(raw, out var hours) && hours > 0
+                ? TimeSpan.FromHours(hours)
+                : TimeSpan.FromHours(72);
+        }
     }
 
     public async Task<StandardBankIso20022InitiationResult> SubmitPain001Async(
@@ -63,10 +94,36 @@ public class StandardBankIso20022OrchestrationService : IStandardBankIso20022Orc
                 request.Pain001Xml.Length);
         }
 
-        var result = await _standardBankApi.SubmitH2HPain001Async(request, StandardBankRail.H2H, ct);
+        var (reserved, reservationId, reservationError) = await ReserveAsync(request, ct);
+        if (!reserved)
+        {
+            return new StandardBankIso20022InitiationResult
+            {
+                Success = false,
+                Uetr = request.Uetr,
+                KoreId = request.KoreId,
+                Error = reservationError,
+            };
+        }
+
+        StandardBankIso20022InitiationResult result;
+        try
+        {
+            result = await _standardBankApi.SubmitH2HPain001Async(request, StandardBankRail.H2H, ct);
+        }
+        catch
+        {
+            await ReleaseAsync(reservationId, request.Uetr, ct);
+            throw;
+        }
+
         if (result.Success)
         {
-            _ackStore.RegisterInitiation(request.Uetr, request.RunbookId, result.StandardBankPaymentId);
+            _ackStore.RegisterInitiation(request.Uetr, request.RunbookId, result.StandardBankPaymentId, reservationId);
+        }
+        else
+        {
+            await ReleaseAsync(reservationId, request.Uetr, ct);
         }
         return result;
     }
@@ -92,7 +149,10 @@ public class StandardBankIso20022OrchestrationService : IStandardBankIso20022Orc
             RunbookId = request.RunbookId,
             TransactionId = request.TransactionId,
             CorrelationId = request.CorrelationId,
-            IdempotencyKey = $"4ONE7-SB-{request.RunbookId}"
+            IdempotencyKey = $"4ONE7-SB-{request.RunbookId}",
+            SourceVaultId = request.SourceVaultId,
+            Amount = request.Amount,
+            Currency = string.IsNullOrWhiteSpace(request.Currency) ? "ZAR" : request.Currency,
         }, ct);
 
         if (!initiation.Success)
@@ -215,6 +275,7 @@ public class StandardBankIso20022OrchestrationService : IStandardBankIso20022Orc
                 IdempotencyKey = $"{request.RunbookId}-LEG{leg.Sequence}",
                 OrderingAccountId = request.SourceAccount,
                 SenderAccount = request.SourceAccount,
+                SourceVaultId = request.SourceVaultId,
                 BeneficiaryAccount = leg.AccountNumber,
                 BeneficiaryName = leg.BeneficiaryName,
                 BeneficiaryBic = "SBZAZAJJ",
@@ -291,6 +352,7 @@ public class StandardBankIso20022OrchestrationService : IStandardBankIso20022Orc
             await _ackPersister.PersistAsync(polled, ct);
         }
 
+        await ResolveReservationAsync(uetr, ct);
         return _ackStore.TryGet(uetr, out var state) ? state : null;
     }
 
@@ -340,6 +402,7 @@ public class StandardBankIso20022OrchestrationService : IStandardBankIso20022Orc
             {
                 if (state.IsComplete || state.IsRejected)
                 {
+                    await ResolveReservationAsync(uetr, ct);
                     return state;
                 }
             }
@@ -349,5 +412,105 @@ public class StandardBankIso20022OrchestrationService : IStandardBankIso20022Orc
 
         _ackStore.TryGet(uetr, out var finalState);
         return finalState;
+    }
+
+    public async Task ResolveReservationAsync(string uetr, CancellationToken ct = default)
+    {
+        if (!_ackStore.TryGet(uetr, out var state)
+            || state?.ReservationId is not { } reservationId
+            || string.IsNullOrWhiteSpace(reservationId))
+        {
+            return;
+        }
+
+        try
+        {
+            if (state.IsRejected)
+            {
+                await _reservations.ReleaseReservationAsync(reservationId, uetr, ct);
+            }
+            else if (state.IsComplete)
+            {
+                await _reservations.CommitReservationAsync(reservationId, uetr, ct);
+            }
+        }
+        catch (Exception ex)
+        {
+            // Never fail the acknowledgement path; the TTL sweep is the backstop.
+            _logger.LogError(
+                ex,
+                "HIGH Standard Bank reservation {ReservationId} unresolved for UETR {Uetr} errorTopic={ErrorTopic}",
+                reservationId, uetr, "korenet-settlement-errors");
+        }
+    }
+
+    private async Task<(bool Reserved, string? ReservationId, string? Error)> ReserveAsync(
+        StandardBankIso20022InitiationRequest request,
+        CancellationToken ct)
+    {
+        var vaultId = request.SourceVaultId?.Trim();
+        var amount = request.Amount.GetValueOrDefault();
+
+        if (string.IsNullOrWhiteSpace(vaultId) || amount <= 0m)
+        {
+            if (!ReservationRequired)
+            {
+                _logger.LogWarning(
+                    "Standard Bank dispatch for UETR {Uetr} is not reserving funds: sourceVaultId or amount absent",
+                    request.Uetr);
+                return (true, null, null);
+            }
+
+            _logger.LogError(
+                "HIGH Standard Bank dispatch rejected for UETR {Uetr}: sourceVaultId and amount are required "
+                + "to reserve funds before transmission errorTopic={ErrorTopic}",
+                request.Uetr, "korenet-settlement-errors");
+            return (false, null,
+                "sourceVaultId and a positive amount are required to reserve funds before dispatch");
+        }
+
+        try
+        {
+            var prepared = await _reservations.PrepareReservationAsync(
+                new PrepareReservationCommand(
+                    VaultId: vaultId!,
+                    Currency: string.IsNullOrWhiteSpace(request.Currency) ? "ZAR" : request.Currency,
+                    Amount: amount,
+                    IdempotencyKey: $"standardbank-iso20022:{request.Uetr}",
+                    Ttl: ReservationTtl,
+                    CorrelationId: request.CorrelationId,
+                    Purpose: ReservationPurpose,
+                    InitiatedBy: request.RunbookId),
+                ct);
+
+            return (true, prepared.Reservation.ReservationId, null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "HIGH Standard Bank dispatch rejected for UETR {Uetr}: could not reserve {Amount} from vault "
+                + "errorTopic={ErrorTopic}",
+                request.Uetr, amount, "korenet-settlement-errors");
+            return (false, null, $"Funds could not be reserved: {ex.Message}");
+        }
+    }
+
+    private async Task ReleaseAsync(string? reservationId, string uetr, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(reservationId)) return;
+
+        try
+        {
+            await _reservations.ReleaseReservationAsync(reservationId, uetr, ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "HIGH Standard Bank reservation {ReservationId} not released after failed dispatch for UETR "
+                + "{Uetr} errorTopic={ErrorTopic}",
+                reservationId, uetr, "korenet-settlement-errors");
+        }
     }
 }

@@ -1,0 +1,63 @@
+{
+  "receiptId": "RCPT-KRN-2026-Q20260725204846",
+  "kind": "quorum-registration-verification",
+  "correlationId": "b2058d91-1293-4cc8-ac8d-9b30d0d5184f",
+  "startedUtc": "2026-07-25T20:48:46.193095+00:00",
+  "finishedUtc": "2026-07-25T20:48:46.193095+00:00",
+  "readOnly": true,
+  "query": "Register signed quorum requests for RB-KRN-JWT-SECRET-ROTATION-001 and RB-KRN-SENTINEL-FABRIC-READS-001; emit receipt.",
+  "verdict": "NOT_REGISTERED",
+  "counts": {
+    "REGISTRATION_BLOCKED": 2
+  },
+  "results": [
+    {
+      "requestId": "QUORUM-RB-KRN-JWT-SECRET-ROTATION-001",
+      "runbookId": "RB-KRN-JWT-SECRET-ROTATION-001",
+      "status": "REGISTRATION_BLOCKED",
+      "evidence": {
+        "signaturesPresent": 4,
+        "signersPresent": [
+          "bryan-maiden",
+          "buddy",
+          "guy",
+          "millicent"
+        ],
+        "distinctVerifiedSigners": 0,
+        "signaturesRequired": 3,
+        "quorumObtained": false,
+        "verifierExitCode": 2,
+        "reason": "Signatures present but NONE verified against this request's canonical payload. The blobs match QUORUM_REQUEST_RB-SENTINEL-ARM-001 (signed over a different requestId/runbookId), so they are cryptographically invalid here. Each signer must re-sign THIS request's canonical JSON (requestId, runbookId, quorumPolicy, authorizedSigners) with their own Ed25519 private key."
+      },
+      "atUtc": "2026-07-25T20:48:46.193095+00:00"
+    },
+    {
+      "requestId": "QUORUM-RB-KRN-SENTINEL-FABRIC-READS-001",
+      "runbookId": "RB-KRN-SENTINEL-FABRIC-READS-001",
+      "status": "REGISTRATION_BLOCKED",
+      "evidence": {
+        "signaturesPresent": 4,
+        "signersPresent": [
+          "bryan-maiden",
+          "buddy",
+          "guy",
+          "millicent"
+        ],
+        "distinctVerifiedSigners": 0,
+        "signaturesRequired": 3,
+        "quorumObtained": false,
+        "verifierExitCode": 2,
+        "reason": "Signatures present but NONE verified against this request's canonical payload. The blobs match QUORUM_REQUEST_RB-SENTINEL-ARM-001 (signed over a different requestId/runbookId), so they are cryptographically invalid here. Each signer must re-sign THIS request's canonical JSON (requestId, runbookId, quorumPolicy, authorizedSigners) with their own Ed25519 private key."
+      },
+      "atUtc": "2026-07-25T20:48:46.193095+00:00"
+    }
+  ],
+  "conclusion": "Quorum NOT obtained for either runbook (0 verified signatures each). No registration performed. No signatures fabricated or altered. Runbooks remain gated and unexecutable until valid distinct Ed25519 signatures >= quorumSize are supplied over each request's own canonical payload.",
+  "operatingRules": [
+    "evidence-before-representation",
+    "no-fabricated-verification",
+    "agent-holds-no-keys",
+    "fail-closed",
+    "continue-from-existing-chain"
+  ]
+}

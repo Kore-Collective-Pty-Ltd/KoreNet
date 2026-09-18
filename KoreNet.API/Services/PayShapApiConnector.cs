@@ -106,6 +106,15 @@ public sealed class BankservAfricaPayShapConnector : IPayShapApiConnector
 
         var root = JsonSerializer.Deserialize<JsonElement>(body, _json);
 
+        var bankTxnId = RequiredAcknowledgementString(root, "txnId");
+        var bankUetr = RequiredAcknowledgementString(root, "uetr");
+        var bankStatus = RequiredAcknowledgementString(root, "status");
+        if (!Guid.TryParse(bankUetr, out var acknowledgedUetr)
+            || acknowledgedUetr != Guid.Parse(uetr))
+        {
+            throw new InvalidOperationException("PayShap acknowledgement UETR mismatch; outcome UNKNOWN; do not retry.");
+        }
+
         await _audit.LogAsync("PAYSHAP_CONNECTOR_CREDIT_PUSH", new
         {
             txnId,
@@ -115,16 +124,28 @@ public sealed class BankservAfricaPayShapConnector : IPayShapApiConnector
 
         return new PayShapPaymentResult
         {
-            TxnId            = root.TryGetProperty("txnId",            out var v) ? v.GetString() ?? txnId        : txnId,
-            Uetr             = root.TryGetProperty("uetr",             out v)     ? v.GetString() ?? uetr         : uetr,
-            Status           = root.TryGetProperty("status",           out v)     ? v.GetString() ?? "SUBMITTED"  : "SUBMITTED",
-            SettlementStatus = root.TryGetProperty("settlementStatus", out v)     ? v.GetString() ?? "PENDING"    : "PENDING",
+            TxnId            = bankTxnId,
+            Uetr             = bankUetr,
+            Status           = bankStatus,
+            SettlementStatus = root.TryGetProperty("settlementStatus", out var v) ? v.GetString() ?? string.Empty : string.Empty,
             Amount           = request.Amount,
             Currency         = "ZAR",
             SettlementTimeMs = root.TryGetProperty("settlementTimeMs", out v)     ? (int)v.GetInt64()             : 0,
             SealHash         = root.TryGetProperty("sealHash",         out v)     ? v.GetString() ?? string.Empty : string.Empty,
             Timestamp        = DateTime.UtcNow
         };
+    }
+
+    private static string RequiredAcknowledgementString(JsonElement root, string name)
+    {
+        if (root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty(name, out var value)
+            || value.ValueKind != JsonValueKind.String
+            || string.IsNullOrWhiteSpace(value.GetString()))
+        {
+            throw new InvalidOperationException($"PayShap acknowledgement missing {name}; outcome UNKNOWN; do not retry.");
+        }
+        return value.GetString()!;
     }
 
     // ── SubmitRequestToPayAsync ────────────────────────────────────────────────

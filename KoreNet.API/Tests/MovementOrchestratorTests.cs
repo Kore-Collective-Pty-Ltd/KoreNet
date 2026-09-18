@@ -19,6 +19,7 @@ public sealed class MovementOrchestratorTests : IDisposable
 {
     private readonly FabricDbContext _context;
     private readonly TreasuryTransferService _sut;
+    private readonly DbContextOptions<FabricDbContext> _options;
 
     public MovementOrchestratorTests()
     {
@@ -26,6 +27,7 @@ public sealed class MovementOrchestratorTests : IDisposable
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
 
+        _options = options;
         _context = new FabricDbContext(options);
         var audit = new Mock<IAuditTrail>();
         _sut = new TreasuryTransferService(_context, audit.Object);
@@ -108,6 +110,96 @@ public sealed class MovementOrchestratorTests : IDisposable
         SeedTransfer("DLQ");
         var result = await _sut.ClaimPendingTransfersAsync(10, TimeSpan.FromMinutes(2));
         Assert.Empty(result);
+    }
+
+    [Theory]
+    [InlineData("SUBMITTING")]
+    [InlineData("UNKNOWN")]
+    [InlineData("SETTLED")]
+    [InlineData("PENDING_APPROVAL")]
+    [InlineData("CANCELLED")]
+    [InlineData("UNRECOGNIZED")]
+    public async Task UncertainOrInFlightSubmissionIsNeverReclaimed(string status)
+    {
+        SeedTransfer(status, providerRef: "DEVIN-old-reference", leaseUntil: DateTime.UtcNow.AddMinutes(-5));
+        Assert.Empty(await _sut.ClaimPendingTransfersAsync(10, TimeSpan.FromMinutes(2)));
+    }
+
+    [Fact]
+    public async Task UnknownOutcomePersistsAndIsExcludedFromDispatch()
+    {
+        var transfer = SeedTransfer("SUBMITTING");
+        await _sut.MarkDispatchUnknownAsync(transfer.TransferId);
+        Assert.Equal("UNKNOWN", (await _sut.GetTransferAsync(transfer.TransferId))!.MovementStatus);
+        Assert.Empty(await _sut.ClaimPendingTransfersAsync(10, TimeSpan.FromMinutes(2)));
+        Assert.Equal(0, transfer.AttemptCount);
+    }
+
+    [Fact]
+    public async Task BankReferenceIsStoredSeparatelyFromUetr()
+    {
+        var transfer = SeedTransfer("SUBMITTING");
+        var result = await _sut.RecordBankDispatchAsync(transfer.TransferId, "BANK-UETR", "BANK-PAYMENT-ID", "TEST-BANK", "SWIFT");
+        Assert.Equal("BANK-UETR", result.Uetr);
+        Assert.Equal("BANK-PAYMENT-ID", result.ProviderReference);
+    }
+
+    [Fact]
+    public async Task BankQueueRetriesUseOnePersistedTransferAndConflictsFail()
+    {
+        TreasuryTransfer Request(decimal amount = 12.34m) => new()
+        {
+            FromVaultId = "TEST-VAULT", ToRecipientCode = "TEST-RECIPIENT", Amount = amount,
+            Currency = "USD", TransferType = "standard", Provider = "WellsFargo", Method = "SWIFT", InitiatedBy = "TEST-USER"
+        };
+        var first = await _sut.CreateBankTransferAsync(Request(), "TEST-KEY");
+        var replay = await _sut.CreateBankTransferAsync(Request(), "TEST-KEY");
+        Assert.Equal(first.TransferId, replay.TransferId);
+        Assert.Equal("PENDING", first.MovementStatus);
+        Assert.Equal(1, await _context.TreasuryTransfers.CountAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _sut.CreateBankTransferAsync(Request(99m), "TEST-KEY"));
+        Assert.Equal(1, await _context.TreasuryTransfers.CountAsync());
+    }
+
+    [Fact]
+    public async Task StaleClaimCannotOverwriteBankSubmissionFence()
+    {
+        var transfer = SeedTransfer("PROCESSING", leaseUntil: DateTime.UtcNow.AddMinutes(-5));
+        await using var competingContext = new FabricDbContext(_options);
+        var current = await competingContext.TreasuryTransfers.FindAsync(transfer.TransferId);
+        current!.MovementStatus = "SUBMITTING";
+        await competingContext.SaveChangesAsync();
+        transfer.ProcessingLeaseUntil = DateTime.UtcNow.AddMinutes(2);
+        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => _context.SaveChangesAsync());
+        await competingContext.Entry(current).ReloadAsync();
+        Assert.Equal("SUBMITTING", current.MovementStatus);
+    }
+
+    [Fact]
+    public async Task AcknowledgementReplayPreservesOriginalBankReferences()
+    {
+        var transfer = SeedTransfer("SUBMITTING");
+        var original = await _sut.RecordBankDispatchAsync(transfer.TransferId, "BANK-UETR", "BANK-ID", "TEST-BANK", "ACH");
+        var completedAt = original.CompletedAt;
+        await _sut.RecordBankDispatchAsync(transfer.TransferId, "BANK-UETR", "BANK-ID", "TEST-BANK", "ACH");
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _sut.RecordBankDispatchAsync(transfer.TransferId, "OTHER-UETR", "OTHER-ID", "TEST-BANK", "ACH"));
+        Assert.Equal("BANK-UETR", original.Uetr);
+        Assert.Equal("BANK-ID", original.ProviderReference);
+        Assert.Equal(completedAt, original.CompletedAt);
+    }
+
+    [Fact]
+    public async Task StaleRecoveryCannotDowngradePersistedDispatch()
+    {
+        var transfer = SeedTransfer("SUBMITTING");
+        await using var other = new FabricDbContext(_options);
+        var writer = new TreasuryTransferService(other, Mock.Of<IAuditTrail>());
+        await writer.RecordBankDispatchAsync(transfer.TransferId, "BANK-UETR", "BANK-ID", "TEST-BANK", "ACH");
+        var result = await _sut.MarkDispatchUnknownAsync(transfer.TransferId);
+        Assert.Equal("DISPATCHED", result.MovementStatus);
+        Assert.Equal("BANK-ID", result.ProviderReference);
+        Assert.Equal("BANK-UETR", result.Uetr);
     }
 
     [Fact]

@@ -91,4 +91,17 @@ public record BridgeEvent(string EventId, string BridgeId, string EventType, str
 public record EventQuery(string? EventType = null, DateTime? From = null, DateTime? To = null, int Limit = 100);
 public record BridgeAlert(string AlertId, string BridgeId, string Type, string Severity, string Message, DateTime CreatedAt, bool IsAcknowledged);
 
-public record HealthCheckResult(bool IsHealthy, string Version, DateTime Timestamp, int ActiveBridges, int PendingTransfers);
+/// <summary>
+/// <paramref name="ActiveBridges"/> and <paramref name="PendingTransfers"/> are
+/// null unless actually counted. <paramref name="IsHealthy"/> reflects upstream
+/// endpoint configuration, not a reachability probe.
+/// </summary>
+public record HealthCheckResult(
+    bool IsHealthy,
+    string Version,
+    DateTime Timestamp,
+    int? ActiveBridges,
+    int? PendingTransfers,
+    string FabricDataState,
+    string BridgeValidatorState,
+    string EvidenceBasis);

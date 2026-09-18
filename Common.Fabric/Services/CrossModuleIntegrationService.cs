@@ -72,10 +72,15 @@ namespace Common.Fabric.Services
             var status = new CrossModuleHealthStatus
             {
                 ModuleName = moduleName,
-                IsHealthy = true,
+                IsHealthy = false,
                 LastChecked = DateTime.UtcNow,
                 Version = "7.7.7",
-                ActiveIntegrations = GetModuleIntegrations(moduleName)
+                ActiveIntegrations = new List<string>(),
+                Metadata = new Dictionary<string, object>
+                {
+                    ["status"] = "NOT_VERIFIED",
+                    ["reason"] = "No module health probe is configured by this service."
+                }
             };
 
             await _auditTrail.LogAsync("ModuleHealthCheck", new

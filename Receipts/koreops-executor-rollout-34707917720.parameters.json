@@ -1,0 +1,19 @@
+{
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-runbook-executor",
+  "container": "mcp-runbook-executor",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:81bd3f72e6410a7171063286799b23eb3654b2cb35578b96d0e3dd38462fdfd0",
+  "dryRun": false,
+  "executionIntentObject": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "requestedAction": "DEPLOY_EXECUTOR_WITH_KOREOPS_HANDLERS",
+    "sourceSha": "766456eae66ee9f94fcdaf60162291475a29d5f8",
+    "buildRunId": "34707917720",
+    "buildCorrelationId": "d0231c84-0622-4e17-b0d1-43a1fc9b59f6",
+    "observedPreviousImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:45f2d730458fec6e13d70f9a78ea5924aa1cd99a721a2c8bab81b9e742e69af6",
+    "movesMoney": false,
+    "financialExecution": false,
+    "credentialIssuancePerformed": false,
+    "reason": "Deploy only the verified executor image containing the merged KoreOps credential provisioning and internal rollout handlers. Recheck live baseline before execution; observedPreviousImage is evidence, not an enforced handler parameter. Do not deploy GlobalPipelines or KoreOps application images or invoke credential provisioning in this operation."
+  }
+}

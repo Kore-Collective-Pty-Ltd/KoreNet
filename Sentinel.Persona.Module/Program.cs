@@ -33,6 +33,13 @@ builder.Services.AddSwaggerGen(c =>
 // Add module services
 builder.Services.AddHttpClient("sentinel-persona")
     .ConfigureHttpClient(c => c.Timeout = TimeSpan.FromSeconds(30));
+builder.Services.AddHttpClient("sentinel-persona-readiness", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(3);
+    client.MaxResponseContentBufferSize = 16384;
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddHealthChecks().AddCheck<PersonaReadinessCheck>(
+    "persona-fabric", tags: new[] { "persona-ready" });
 builder.Services.AddScoped<ISentinelPersonaService, Sentinel.Persona.Module.Services.SentinelPersonaService>();
 
 // Add OpenTelemetry
@@ -90,12 +97,10 @@ app.MapGet("/health", () => Results.Ok(new {
     version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
-app.MapGet("/health/ready", () => Results.Ok(new {
-    status = "ready",
-    module = "Sentinel.Persona",
-    version = "7.7.7",
-    quantumState = "entangled"
-}));
+app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = registration => registration.Tags.Contains("persona-ready"),
+});
 app.MapGet("/health/live", () => Results.Ok(new {
     status = "live",
     module = "Sentinel.Persona",

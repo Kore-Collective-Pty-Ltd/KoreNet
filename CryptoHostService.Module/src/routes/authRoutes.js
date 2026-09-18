@@ -1,8 +1,12 @@
 const express = require('express');
-const { cryptohostAuth, requireCryptohostAuth } = require('../middleware/cryptohostAuth');
+const { cryptohostAuth, requireCryptohostAuth, requireCryptohostOperator } = require('../middleware/cryptohostAuth');
 const logger = require('../utils/logger');
 
 const router = express.Router();
+
+router.get('/operator-status', requireCryptohostOperator, (req, res) => {
+  res.json({ authenticated: true, user: req.user });
+});
 
 router.get('/auth-status', requireCryptohostAuth, async (req, res) => {
   try {

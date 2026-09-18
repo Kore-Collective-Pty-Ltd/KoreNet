@@ -114,21 +114,28 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
         }
 
         string? pasaRef = null;
+        string? acknowledgementStatus = null;
         try
         {
             var body = await resp.Content.ReadAsStringAsync(ct);
-            var xml  = XDocument.Parse(body);
-            var ns   = xml.Root?.GetDefaultNamespace() ?? XNamespace.None;
-            pasaRef  = xml.Descendants(ns + "OrgnlTxId").FirstOrDefault()?.Value
-                    ?? xml.Descendants(ns + "AcctSvcrRef").FirstOrDefault()?.Value
-                    ?? messageId;
+            var acknowledgement = Pacs002Acknowledgement.Parse(body, req.Uetr);
+            pasaRef = acknowledgement.BankReference;
+            acknowledgementStatus = acknowledgement.Status;
         }
-        catch
+        catch (Exception ex)
         {
-            pasaRef = messageId; // rails may ACK as JSON or minimal XML — submit succeeded, keep canonical ref
+            _log.LogError("PASA acknowledgement invalid for {CorrelationId}; outcome UNKNOWN", req.Uetr);
+            await _ledger.UpdateStateAsync(req.Uetr, ApoState.UNKNOWN);
+            await _events.PublishAsync("korenet-settlement-errors", "pasa.acknowledgement.unknown", new
+            {
+                correlationId = req.Uetr, causationId = req.Uetr, timestampUtc = DateTime.UtcNow,
+                eventType = "pasa.acknowledgement.unknown", severity = "HIGH",
+                source = "rtgs-connector", outcome = "UNKNOWN", retryAllowed = false
+            });
+            throw new InvalidOperationException("PASA acknowledgement invalid; outcome UNKNOWN; do not retry.", ex);
         }
 
-        if (!resp.IsSuccessStatusCode)
+        if (!resp.IsSuccessStatusCode || acknowledgementStatus == "RJCT")
         {
             await _ledger.UpdateStateAsync(req.Uetr, ApoState.FAILED, pasaRef);
             return new PasaSettlementResponse(req.Uetr, pasaRef!, ApoState.FAILED, false, DateTime.UtcNow,

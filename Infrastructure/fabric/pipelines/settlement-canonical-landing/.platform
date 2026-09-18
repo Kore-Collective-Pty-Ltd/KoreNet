@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "settlement-canonical-landing",
+    "description": "Lands canonical settlement/payment records from the KoreNet canonical payment store into KoreNetLakehouse with full row-level lineage. Source store is a pipeline parameter, not a hardcoded table, because the canonical store selection is an open owner decision (G-P0-009). NOT DEPLOYED."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "00000000-0000-0000-0000-000000000000"
+  }
+}

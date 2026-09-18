@@ -125,54 +125,34 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     };
                 }
 
-                // Bypass whitelist check for internal auto-execute operations
-                if (!request.BypassWhitelistCheck)
+                var isWhitelisted = await _whitelistService.IsAddressWhitelistedAsync(
+                    addressValidation.NormalizedAddress!, "ERC20", ct);
+                if (!isWhitelisted)
                 {
-                    var isWhitelisted = await _whitelistService.IsAddressWhitelistedAsync(
-                        addressValidation.NormalizedAddress!, "ERC20", ct);
-                    if (!isWhitelisted)
+                    return new CreateTreasuryCryptoIntentResponse
                     {
-                        return new CreateTreasuryCryptoIntentResponse
-                        {
-                            Success = false,
-                            Message = "Destination address is not whitelisted",
-                            ErrorCode = "ADDRESS_NOT_WHITELISTED"
-                        };
-                    }
-                }
-                else
-                {
-                    _logger.LogInformation(
-                        "TreasuryCryptoPurchase: Whitelist check bypassed for internal auto-execute operation {CorrelationId}",
-                        correlationId);
+                        Success = false,
+                        Message = "Destination address is not whitelisted",
+                        ErrorCode = "ADDRESS_NOT_WHITELISTED"
+                    };
                 }
 
-                // Bypass compliance check for internal auto-execute operations
-                if (!request.BypassComplianceCheck)
+                var complianceCheck = await _complianceService.CheckComplianceAsync(new ComplianceCheckRequest
                 {
-                    var complianceCheck = await _complianceService.CheckComplianceAsync(new ComplianceCheckRequest
-                    {
-                        KoreId = request.RequestedByKoreId,
-                        WalletAddress = addressValidation.NormalizedAddress!,
-                        AmountUsd = request.AmountUsd,
-                        Memo = request.Memo
-                    }, ct);
+                    KoreId = request.RequestedByKoreId,
+                    WalletAddress = addressValidation.NormalizedAddress!,
+                    AmountUsd = request.AmountUsd,
+                    Memo = request.Memo
+                }, ct);
 
-                    if (!complianceCheck.Passed)
-                    {
-                        return new CreateTreasuryCryptoIntentResponse
-                        {
-                            Success = false,
-                            Message = $"Compliance check failed: {complianceCheck.FailureReason}",
-                            ErrorCode = complianceCheck.FailureCode ?? "COMPLIANCE_FAILED"
-                        };
-                    }
-                }
-                else
+                if (!complianceCheck.Passed)
                 {
-                    _logger.LogInformation(
-                        "TreasuryCryptoPurchase: Compliance check bypassed for internal auto-execute operation {CorrelationId}",
-                        correlationId);
+                    return new CreateTreasuryCryptoIntentResponse
+                    {
+                        Success = false,
+                        Message = $"Compliance check failed: {complianceCheck.FailureReason}",
+                        ErrorCode = complianceCheck.FailureCode ?? "COMPLIANCE_FAILED"
+                    };
                 }
 
                 var intent = new TreasuryPaymentIntentModel
@@ -316,32 +296,22 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     approverKoreId = request.ApproverKoreId
                 }, new JsonSerializerOptions { WriteIndented = false });
 
-                // Bypass LICK validation for internal auto-execute operations
-                if (!request.BypassLickValidation)
-                {
-                    var lickValidation = await _lickService.ValidateLickSignatureAsync(
-                        payloadToSign, request.LickSignature, request.ApproverKoreId, ct);
+                var lickValidation = await _lickService.ValidateLickSignatureAsync(
+                    payloadToSign, request.LickSignature, request.ApproverKoreId, ct);
 
-                    if (!lickValidation.IsValid)
-                    {
-                        _logger.LogWarning(
-                            "TreasuryCryptoPurchase: LICK signature validation failed for {CorrelationId}",
-                            request.CorrelationId);
-
-                        return new ApproveTreasuryCryptoIntentResponse
-                        {
-                            Success = false,
-                            CorrelationId = request.CorrelationId,
-                            Message = $"LICK signature validation failed: {lickValidation.ErrorMessage}",
-                            ErrorCode = "LICK_VALIDATION_FAILED"
-                        };
-                    }
-                }
-                else
+                if (!lickValidation.IsValid)
                 {
-                    _logger.LogInformation(
-                        "TreasuryCryptoPurchase: LICK validation bypassed for internal auto-execute operation {CorrelationId}",
+                    _logger.LogWarning(
+                        "TreasuryCryptoPurchase: LICK signature validation failed for {CorrelationId}",
                         request.CorrelationId);
+
+                    return new ApproveTreasuryCryptoIntentResponse
+                    {
+                        Success = false,
+                        CorrelationId = request.CorrelationId,
+                        Message = $"LICK signature validation failed: {lickValidation.ErrorMessage}",
+                        ErrorCode = "LICK_VALIDATION_FAILED"
+                    };
                 }
 
                 var approval = new TreasuryApprovalRecordModel
@@ -436,7 +406,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     };
                 }
 
-                if (intent.Status != TreasuryPaymentIntentStatus.APPROVED && !request.ForceExecution)
+                if (intent.Status != TreasuryPaymentIntentStatus.APPROVED)
                 {
                     return new ExecuteTreasuryCryptoIntentResponse
                     {
@@ -476,8 +446,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     Reference = $"KORE-{request.CorrelationId}",
                     Memo = intent.Memo,
                     CorrelationId = request.CorrelationId,
-                    IdempotencyKey = $"FDW-{intent.IdempotencyKey}",
-                    UseDirectBankAccess = request.UseDirectBankAccess
+                    IdempotencyKey = $"FDW-{intent.IdempotencyKey}"
                 }, ct);
 
                 if (!fedwireResult.Success)
@@ -519,11 +488,11 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 }, ct);
 
                 _logger.LogInformation(
-                    "TreasuryCryptoPurchase: Step 2 - Waiting for Fedwire ACK for {CorrelationId}, IMAD: {IMAD}, DirectBankAccess: {DirectBankAccess}",
-                    request.CorrelationId, fedwireResult.IMAD, request.UseDirectBankAccess);
+                    "TreasuryCryptoPurchase: Step 2 - Waiting for Fedwire ACK for {CorrelationId}, IMAD: {IMAD}",
+                    request.CorrelationId, fedwireResult.IMAD);
 
                 var fedwireAck = await _fedwireConnector.WaitForAcknowledgementAsync(
-                    fedwireResult.IMAD!, TimeSpan.FromMinutes(30), request.UseDirectBankAccess, ct);
+                    fedwireResult.IMAD!, TimeSpan.FromMinutes(30), false, ct);
 
                 if (!fedwireAck.Success)
                 {
@@ -560,11 +529,11 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 }, ct);
 
                 _logger.LogInformation(
-                    "TreasuryCryptoPurchase: Step 3 - Waiting for settlement for {CorrelationId}, DirectBankAccess: {DirectBankAccess}",
-                    request.CorrelationId, request.UseDirectBankAccess);
+                    "TreasuryCryptoPurchase: Step 3 - Waiting for settlement for {CorrelationId}",
+                    request.CorrelationId);
 
                 var settlementResult = await _fedwireConnector.WaitForSettlementAsync(
-                    fedwireResult.IMAD!, TimeSpan.FromMinutes(60), request.UseDirectBankAccess, ct);
+                    fedwireResult.IMAD!, TimeSpan.FromMinutes(60), false, ct);
 
                 if (!settlementResult.Success)
                 {
@@ -613,21 +582,8 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
                 await _repository.SaveLiquidityCreditAsync(liquidityCredit, ct);
 
-                // Use direct liquidity access for internal auto-execute operations
-                LiquidityCreditResult creditResult;
-                if (request.UseDirectLiquidityAccess)
-                {
-                    _logger.LogInformation(
-                        "TreasuryCryptoPurchase: Using direct liquidity access for {CorrelationId}",
-                        request.CorrelationId);
-                    creditResult = await _exchangeAdapter.DirectCreditLiquidityPoolAsync(
-                        "USD", intent.AmountUsd, request.CorrelationId, ct);
-                }
-                else
-                {
-                    creditResult = await _exchangeAdapter.CreditLiquidityPoolAsync(
-                        "USD", intent.AmountUsd, request.CorrelationId, ct);
-                }
+                LiquidityCreditResult creditResult = await _exchangeAdapter.CreditLiquidityPoolAsync(
+                    "USD", intent.AmountUsd, request.CorrelationId, ct);
 
                 if (!creditResult.Success)
                 {
@@ -690,17 +646,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     IdempotencyKey = $"MKT-{intent.IdempotencyKey}"
                 };
 
-                if (request.UseDirectLiquidityAccess)
-                {
-                    _logger.LogInformation(
-                        "TreasuryCryptoPurchase: Using direct market buy via liquidity bridge for {CorrelationId}",
-                        request.CorrelationId);
-                    marketBuyResult = await _exchangeAdapter.DirectExecuteMarketBuyAsync(marketBuyRequest, ct);
-                }
-                else
-                {
-                    marketBuyResult = await _exchangeAdapter.ExecuteMarketBuyAsync(marketBuyRequest, ct);
-                }
+                marketBuyResult = await _exchangeAdapter.ExecuteMarketBuyAsync(marketBuyRequest, ct);
 
                 if (!marketBuyResult.Success)
                 {
@@ -773,17 +719,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     IdempotencyKey = $"WDR-{intent.IdempotencyKey}"
                 };
 
-                if (request.UseDirectLiquidityAccess)
-                {
-                    _logger.LogInformation(
-                        "TreasuryCryptoPurchase: Using direct ERC20 withdrawal via liquidity bridge for {CorrelationId}",
-                        request.CorrelationId);
-                    withdrawalResult = await _erc20WithdrawalService.DirectExecuteWithdrawalAsync(withdrawalRequest, ct);
-                }
-                else
-                {
-                    withdrawalResult = await _erc20WithdrawalService.ExecuteWithdrawalAsync(withdrawalRequest, ct);
-                }
+                withdrawalResult = await _erc20WithdrawalService.ExecuteWithdrawalAsync(withdrawalRequest, ct);
 
                 if (!withdrawalResult.Success)
                 {
@@ -847,48 +783,32 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     amount = withdrawal.Amount
                 }, ct);
 
-                // For direct liquidity access, the withdrawal is already confirmed
-                // Skip the confirmation wait for internal auto-execute operations
-                if (request.UseDirectLiquidityAccess)
-                {
-                    _logger.LogInformation(
-                        "TreasuryCryptoPurchase: Step 7 - Direct withdrawal already confirmed for {CorrelationId}, TxId: {TxId}",
-                        request.CorrelationId, withdrawalResult.TxId);
+                _logger.LogInformation(
+                    "TreasuryCryptoPurchase: Step 7 - Waiting for on-chain confirmations for {CorrelationId}, TxId: {TxId}",
+                    request.CorrelationId, withdrawalResult.TxId);
 
-                    withdrawal.CurrentConfirmations = withdrawalResult.Confirmations;
-                    withdrawal.ConfirmedAt = withdrawalResult.ConfirmedAt;
+                var confirmationResult = await _erc20WithdrawalService.WaitForConfirmationsAsync(
+                    withdrawalResult.TxId!, 12, TimeSpan.FromMinutes(30), ct);
+
+                if (!confirmationResult.Success)
+                {
+                    _logger.LogWarning(
+                        "TreasuryCryptoPurchase: Confirmation wait timed out for {CorrelationId}. TxId: {TxId}",
+                        request.CorrelationId, withdrawalResult.TxId);
+                }
+
+                withdrawal.CurrentConfirmations = confirmationResult.Confirmations;
+                withdrawal.ConfirmedAt = confirmationResult.ConfirmedAt;
+                withdrawal.ActualGasUsd = confirmationResult.ActualGasUsd ?? withdrawal.ActualGasUsd;
+
+                if (confirmationResult.Confirmations >= 12)
+                {
                     withdrawal.Status = CryptoWithdrawalStatus.COMPLETE;
                     withdrawal.CompletedAt = DateTime.UtcNow;
                 }
                 else
                 {
-                    _logger.LogInformation(
-                        "TreasuryCryptoPurchase: Step 7 - Waiting for on-chain confirmations for {CorrelationId}, TxId: {TxId}",
-                        request.CorrelationId, withdrawalResult.TxId);
-
-                    var confirmationResult = await _erc20WithdrawalService.WaitForConfirmationsAsync(
-                        withdrawalResult.TxId!, 12, TimeSpan.FromMinutes(30), ct);
-
-                    if (!confirmationResult.Success)
-                    {
-                        _logger.LogWarning(
-                            "TreasuryCryptoPurchase: Confirmation wait timed out for {CorrelationId}. TxId: {TxId}",
-                            request.CorrelationId, withdrawalResult.TxId);
-                    }
-
-                    withdrawal.CurrentConfirmations = confirmationResult.Confirmations;
-                    withdrawal.ConfirmedAt = confirmationResult.ConfirmedAt;
-                    withdrawal.ActualGasUsd = confirmationResult.ActualGasUsd ?? withdrawal.ActualGasUsd;
-
-                    if (confirmationResult.Confirmations >= 12)
-                    {
-                        withdrawal.Status = CryptoWithdrawalStatus.COMPLETE;
-                        withdrawal.CompletedAt = DateTime.UtcNow;
-                    }
-                    else
-                    {
-                        withdrawal.Status = CryptoWithdrawalStatus.CONFIRMED_ONCHAIN;
-                    }
+                    withdrawal.Status = CryptoWithdrawalStatus.CONFIRMED_ONCHAIN;
                 }
 
                 await _repository.UpdateWithdrawalAsync(withdrawal, ct);

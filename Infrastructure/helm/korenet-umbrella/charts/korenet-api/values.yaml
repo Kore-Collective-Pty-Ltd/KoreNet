@@ -379,9 +379,9 @@ env:
   # .NET IConfiguration.GetConnectionString("Redis") binds to ConnectionStrings__Redis;
   # Redis__ConnectionString is mirrored for call sites that read that specific key;
   # REDIS_CONNECTION_STRING is mirrored for raw env-var consumers.
-  # All three source the same value from koreconfigsa/REDIS_CONNECTION_STRING — the same
-  # secret key used by kores2siban (for its ConnectionStrings__Redis env) and
-  # blockchain-monitor (for its REDIS_CONNECTION_STRING env).
+  # The deployment template owns all three aliases and binds them to the Kubernetes
+  # Secret korenet-secrets/REDIS_CONNECTION_STRING. Do not add these aliases to env.
+  # This reference does not establish the live secret's upstream vault provenance.
   - name: JWT__Issuer
     value: korenet.cloud
   # Comma-separated audience allow-list (accept-either). Honours per-agent bundle JWTs

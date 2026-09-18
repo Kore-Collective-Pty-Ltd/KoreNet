@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Ingresses that reference wildcardcloudcert must NOT carry cert-manager.io/cluster-issuer
-    annotations — cert-manager will issue a single-host cert into the shared secret name,
+    annotations [byte 0x97] cert-manager will issue a single-host cert into the shared secret name,
     breaking TLS for every other host in that namespace.
 
     This script removes cert-manager annotations from all ingresses whose TLS secretName
@@ -47,4 +47,4 @@ foreach ($ing in $items) {
     $patched++
 }
 
-Write-Host "`nDone — updated $patched ingresses." -ForegroundColor Cyan
+Write-Host "`nDone [byte 0x97] updated $patched ingresses." -ForegroundColor Cyan

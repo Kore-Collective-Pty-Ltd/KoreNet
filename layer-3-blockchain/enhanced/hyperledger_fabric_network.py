@@ -19,6 +19,7 @@ Features:
 import asyncio
 import json
 import logging
+import re
 from datetime import datetime, timezone, timedelta
 from typing import Dict, Any, Optional, List, Tuple, Union
 from dataclasses import dataclass, asdict
@@ -474,6 +475,13 @@ class HyperledgerFabricNetworkManager:
             # Execute chaincode invocation
             result = await self._execute_peer_command(network, peer_cmd)
 
+            if not result.get("success"):
+                return {
+                    "success": False,
+                    "error": result.get("error") or result.get("stderr", "peer invoke failed"),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+
             return {
                 "success": True,
                 "transaction_id": result.get("transaction_id"),
@@ -532,6 +540,13 @@ class HyperledgerFabricNetworkManager:
 
             # Execute chaincode query
             result = await self._execute_peer_command(network, peer_cmd)
+
+            if not result.get("success"):
+                return {
+                    "success": False,
+                    "error": result.get("error") or result.get("stderr", "peer query failed"),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
 
             return {
                 "success": True,
@@ -1171,23 +1186,29 @@ class HyperledgerFabricNetworkManager:
         return f"FABRIC-NET-{timestamp}-{uuid.uuid4().hex[:8].upper()}"
 
     def _build_crypto_config(self, network: FabricNetwork) -> Dict[str, Any]:
-        """Build crypto-config.yaml content"""
-        # Implementation for building crypto configuration
-        # This would generate the full crypto-config.yaml structure
-        return {"OrdererOrgs": [], "PeerOrgs": []}
+        """Build crypto-config.yaml content.
+
+        Fails closed: an empty skeleton would be written to crypto-config.yaml and
+        fed to ``cryptogen``, producing a network with no MSP material that still
+        reports as deployed.
+        """
+        raise NotImplementedError(
+            "crypto-config.yaml generation is not implemented. Supply a "
+            "pre-built crypto-config.yaml and run cryptogen out of band; "
+            "refusing to emit an empty configuration."
+        )
 
     def _build_configtx(self, network: FabricNetwork) -> Dict[str, Any]:
-        """Build configtx.yaml content"""
-        # Implementation for building configtx configuration
-        # This would generate the full configtx.yaml structure
-        return {
-            "Organizations": [],
-            "Capabilities": {},
-            "Application": {},
-            "Orderer": {},
-            "Channel": {},
-            "Profiles": {},
-        }
+        """Build configtx.yaml content.
+
+        Fails closed: an empty skeleton would be handed to ``configtxgen`` and
+        yield a genesis block with no organizations or policies.
+        """
+        raise NotImplementedError(
+            "configtx.yaml generation is not implemented. Supply a pre-built "
+            "configtx.yaml and run configtxgen out of band; refusing to emit "
+            "an empty configuration."
+        )
 
     async def _run_command(self, cmd: List[str], env: Dict[str, str] = None) -> Any:
         """Run shell command asynchronously"""
@@ -1232,15 +1253,88 @@ class HyperledgerFabricNetworkManager:
     async def _execute_peer_command(
         self, network: FabricNetwork, cmd: List[str], env: Dict[str, str] = None
     ) -> Dict[str, Any]:
-        """Execute peer command with proper environment"""
-        # Implementation for executing peer commands
-        # This would set up the proper peer environment and execute commands
-        return {"success": True}
+        """Execute a peer CLI command and report its real outcome."""
+        peer_env = os.environ.copy()
+        peer_env["FABRIC_CFG_PATH"] = str(self.network_path)
+        if env:
+            peer_env.update(env)
+
+        try:
+            result = await self._run_command(cmd, env=peer_env)
+        except Exception as e:
+            logger.error(f"Peer command failed to start: {e}")
+            return {"success": False, "error": str(e)}
+
+        succeeded = result.returncode == 0
+        if not succeeded:
+            logger.error(
+                f"Peer command exited {result.returncode}: {result.stderr.strip()}"
+            )
+
+        return {
+            "success": succeeded,
+            "returncode": result.returncode,
+            "stdout": result.stdout,
+            "stderr": result.stderr,
+            "transaction_id": self._parse_peer_transaction_id(result) if succeeded else None,
+            "payload": self._parse_peer_payload(result) if succeeded else None,
+        }
+
+    @staticmethod
+    def _parse_peer_transaction_id(result: Any) -> Optional[str]:
+        """Extract the txid the peer CLI reports, or None when it reports none."""
+        match = re.search(r"txid\s*\[?([0-9a-fA-F]{64})\]?", f"{result.stdout}\n{result.stderr}")
+        return match.group(1) if match else None
+
+    @staticmethod
+    def _parse_peer_payload(result: Any) -> Optional[str]:
+        """Extract the chaincode response payload, or None when absent."""
+        match = re.search(r'payload:"(.*)"', f"{result.stdout}\n{result.stderr}", re.DOTALL)
+        if match:
+            return match.group(1)
+        stdout = result.stdout.strip()
+        return stdout or None
 
     async def _package_chaincode(self, chaincode_config: ChaincodeConfig) -> str:
-        """Package chaincode"""
-        # Implementation for packaging chaincode
-        return f"package_{chaincode_config.chaincode_id}_{chaincode_config.version}"
+        """Package chaincode and return the package ID the peer computed.
+
+        The package ID is label:sha256 derived by the peer from the archive; it
+        cannot be constructed locally without producing an identifier no peer
+        will recognise.
+        """
+        label = f"{chaincode_config.chaincode_id}_{chaincode_config.version}"
+        archive = self.chaincode_path / f"{label}.tar.gz"
+
+        package_result = await self._run_command(
+            [
+                "peer",
+                "lifecycle",
+                "chaincode",
+                "package",
+                str(archive),
+                "--path",
+                chaincode_config.source_path,
+                "--lang",
+                chaincode_config.language,
+                "--label",
+                label,
+            ]
+        )
+        if package_result.returncode != 0:
+            raise Exception(f"Chaincode packaging failed: {package_result.stderr}")
+
+        id_result = await self._run_command(
+            ["peer", "lifecycle", "chaincode", "calculatepackageid", str(archive)]
+        )
+        if id_result.returncode != 0:
+            raise Exception(
+                f"Failed to calculate chaincode package id: {id_result.stderr}"
+            )
+
+        package_id = id_result.stdout.strip()
+        if not package_id:
+            raise Exception("peer returned an empty chaincode package id")
+        return package_id
 
     async def _install_chaincode_on_peers(
         self, network: FabricNetwork, package_id: str, channel_id: str
@@ -1348,7 +1442,15 @@ class HyperledgerFabricNetworkManager:
                 "eth_bridge_contract": eth_bridge_contract,
             }
             
-            await self._store_bridge_record(bridge_record)
+            if not await self._store_bridge_record(bridge_record):
+                return {
+                    "status": "failed",
+                    "network": "Ethereum",
+                    "error": "Asset locked but bridge record was not committed to the ledger",
+                    "asset_id": asset_id,
+                    "amount": amount,
+                    "lock_tx_id": lock_result.get("tx_id"),
+                }
             
             return {
                 "status": "success",
@@ -1413,7 +1515,15 @@ class HyperledgerFabricNetworkManager:
                 "created_at": datetime.now(timezone.utc).isoformat(),
             }
             
-            await self._store_bridge_record(bridge_record)
+            if not await self._store_bridge_record(bridge_record):
+                return {
+                    "status": "failed",
+                    "network": "Bitcoin",
+                    "error": "Asset locked but bridge record was not committed to the ledger",
+                    "asset_id": asset_id,
+                    "amount": amount,
+                    "lock_tx_id": lock_result.get("tx_id"),
+                }
             
             return {
                 "status": "success",
@@ -1477,7 +1587,15 @@ class HyperledgerFabricNetworkManager:
                 "tron_bridge_contract": tron_bridge_contract,
             }
             
-            await self._store_bridge_record(bridge_record)
+            if not await self._store_bridge_record(bridge_record):
+                return {
+                    "status": "failed",
+                    "network": "TRON",
+                    "error": "Asset locked but bridge record was not committed to the ledger",
+                    "asset_id": asset_id,
+                    "amount": amount,
+                    "lock_tx_id": lock_result.get("tx_id"),
+                }
             
             return {
                 "status": "success",
@@ -1539,7 +1657,15 @@ class HyperledgerFabricNetworkManager:
                 "created_at": datetime.now(timezone.utc).isoformat(),
             }
             
-            await self._store_bridge_record(bridge_record)
+            if not await self._store_bridge_record(bridge_record):
+                return {
+                    "status": "failed",
+                    "network": "Hyperledger Fabric",
+                    "error": "Asset locked but bridge record was not committed to the ledger",
+                    "asset_id": asset_id,
+                    "amount": amount,
+                    "lock_tx_id": lock_result.get("tx_id"),
+                }
             
             return {
                 "status": "success",
@@ -1563,76 +1689,195 @@ class HyperledgerFabricNetworkManager:
             }
 
     async def _lock_asset_on_fabric(self, asset_id: str, amount: float, secret_hash: str) -> dict:
-        """Lock asset on Fabric network for cross-chain bridge"""
-        import uuid
-        from datetime import datetime, timezone
-        
-        try:
-            tx_id = str(uuid.uuid4())
-            lock_data = {
+        """Lock asset on Fabric network for cross-chain bridge.
+
+        Requires BRIDGE_NETWORK_ID / BRIDGE_CHANNEL_ID / BRIDGE_CHAINCODE_ID so the
+        lock is a real endorsed chaincode invocation. Never mints a local
+        identifier: an unresolvable lock_tx_id would look like a settled lock.
+        """
+        network_id = os.getenv("BRIDGE_NETWORK_ID")
+        channel_id = os.getenv("BRIDGE_CHANNEL_ID")
+        chaincode_id = os.getenv("BRIDGE_CHAINCODE_ID")
+
+        if not (network_id and channel_id and chaincode_id):
+            return {
+                "success": False,
+                "error": (
+                    "Bridge lock not configured: BRIDGE_NETWORK_ID, BRIDGE_CHANNEL_ID "
+                    "and BRIDGE_CHAINCODE_ID are required to lock an asset on-chain."
+                ),
+            }
+
+        result = await self.invoke_chaincode(
+            network_id=network_id,
+            channel_id=channel_id,
+            chaincode_id=chaincode_id,
+            function_name="LockAsset",
+            args=[asset_id, str(amount), secret_hash],
+        )
+
+        tx_id = result.get("transaction_id")
+        if not result.get("success") or not tx_id:
+            return {
+                "success": False,
+                "error": result.get("error", "LockAsset returned no transaction id"),
+            }
+
+        return {
+            "success": True,
+            "tx_id": tx_id,
+            "lock_data": {
                 "asset_id": asset_id,
                 "amount": amount,
                 "secret_hash": secret_hash,
                 "lock_time": datetime.now(timezone.utc).isoformat(),
                 "expiry_blocks": 144,
-            }
-            
-            return {
-                "success": True,
-                "tx_id": tx_id,
-                "lock_data": lock_data,
-            }
-        except Exception as e:
-            return {
-                "success": False,
-                "error": str(e),
-            }
+            },
+        }
 
     async def _store_bridge_record(self, bridge_record: dict) -> bool:
-        """Store bridge record in Fabric ledger"""
-        try:
-            return True
-        except Exception:
+        """Persist the bridge record to the Fabric ledger. Returns False if not written."""
+        network_id = os.getenv("BRIDGE_NETWORK_ID")
+        channel_id = os.getenv("BRIDGE_CHANNEL_ID")
+        chaincode_id = os.getenv("BRIDGE_CHAINCODE_ID")
+
+        if not (network_id and channel_id and chaincode_id):
+            logger.error(
+                "Bridge record not stored: BRIDGE_NETWORK_ID/BRIDGE_CHANNEL_ID/"
+                "BRIDGE_CHAINCODE_ID not configured"
+            )
             return False
 
+        result = await self.invoke_chaincode(
+            network_id=network_id,
+            channel_id=channel_id,
+            chaincode_id=chaincode_id,
+            function_name="PutBridgeRecord",
+            args=[json.dumps(bridge_record, sort_keys=True)],
+        )
+
+        if not result.get("success"):
+            logger.error(f"Failed to store bridge record: {result.get('error')}")
+            return False
+        return True
+
     def _generate_bitcoin_htlc_script(self, secret_hash: str, recipient: str) -> str:
-        """Generate Bitcoin HTLC script for atomic swap"""
-        return f"OP_IF OP_SHA256 {secret_hash} OP_EQUALVERIFY OP_DUP OP_HASH160 {recipient} OP_ELSE 144 OP_CHECKSEQUENCEVERIFY OP_DROP OP_DUP OP_HASH160 REFUND_PUBKEY_HASH OP_ENDIF OP_EQUALVERIFY OP_CHECKSIG"
+        """Build the Bitcoin HTLC redeem script for the swap.
+
+        Fails closed: the previous template embedded a literal REFUND_PUBKEY_HASH
+        and an unbalanced opcode sequence, so funding it would have produced an
+        unspendable output.
+        """
+        raise NotImplementedError(
+            "Bitcoin HTLC script construction is not implemented. Build and "
+            "validate the redeem script with a Bitcoin script library before "
+            "funding any output."
+        )
 
     async def _generate_relay_proof(self, tx_id: str, secret_hash: str) -> str:
-        """Generate relay proof for cross-Fabric bridge"""
-        import hashlib
-        proof_data = f"{tx_id}:{secret_hash}"
-        return hashlib.sha256(proof_data.encode()).hexdigest()
+        """Produce the inclusion proof a target Fabric network can verify.
+
+        Fails closed: a SHA-256 over "tx_id:secret_hash" is a digest of inputs the
+        caller already holds, not evidence that the lock was committed.
+        """
+        raise NotImplementedError(
+            "Relay proof generation is not implemented. A verifiable proof must "
+            "carry the block header and read/write-set inclusion path from the "
+            "source channel."
+        )
 
     async def _initialize_chaincode(
         self, network: FabricNetwork, chaincode_config: ChaincodeConfig, channel_id: str
     ) -> None:
-        """Initialize chaincode"""
-        # Implementation for chaincode initialization
-        pass
+        """Invoke the chaincode Init function for definitions that require it."""
+        result = await self.invoke_chaincode(
+            network_id=network.network_id,
+            channel_id=channel_id,
+            chaincode_id=chaincode_config.chaincode_id,
+            function_name="Init",
+            args=[],
+        )
+        if not result.get("success"):
+            raise Exception(
+                f"Chaincode init failed for {chaincode_config.chaincode_id}: "
+                f"{result.get('error')}"
+            )
 
     async def _stop_container(self, container_name: str) -> None:
         """Stop Docker container"""
-        # Implementation for stopping containers
-        pass
+        result = await self._run_command(["docker", "stop", container_name])
+        if result.returncode != 0:
+            raise Exception(
+                f"Failed to stop container {container_name}: {result.stderr.strip()}"
+            )
 
     async def _cleanup_network_resources(self, network_id: str) -> None:
-        """Clean up network resources"""
-        # Implementation for cleaning up network resources
-        pass
+        """Remove containers, volumes and the network created for this Fabric network."""
+        result = await self._run_command(
+            ["docker", "network", "rm", f"{network_id}_fabric"]
+        )
+        if result.returncode != 0:
+            logger.warning(
+                f"Docker network cleanup for {network_id} returned "
+                f"{result.returncode}: {result.stderr.strip()}"
+            )
 
     async def _check_container_health(self, container_name: str) -> bool:
-        """Check container health"""
-        # Implementation for checking container health
-        return True
+        """Report the container's real health. Unknown state is treated as unhealthy."""
+        try:
+            result = await self._run_command(
+                [
+                    "docker",
+                    "inspect",
+                    "-f",
+                    "{{.State.Running}}|{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}",
+                    container_name,
+                ]
+            )
+        except Exception as e:
+            logger.error(f"Container health check failed for {container_name}: {e}")
+            return False
+
+        if result.returncode != 0:
+            logger.warning(
+                f"docker inspect failed for {container_name}: {result.stderr.strip()}"
+            )
+            return False
+
+        running, _, health = result.stdout.strip().partition("|")
+        if running.lower() != "true":
+            return False
+        # "none" means the image declares no HEALTHCHECK; running is the strongest
+        # signal available in that case.
+        return health in ("healthy", "none")
 
     def _get_peer_environment(
         self, network: FabricNetwork, org: OrganizationConfig, peer_index: int
     ) -> Dict[str, str]:
-        """Get environment variables for peer commands"""
-        # Implementation for setting up peer environment
-        return {}
+        """Build the CORE_PEER_* environment a peer CLI command needs."""
+        peer_domain = f"peer{peer_index}.{org.domain}"
+        peer_org_path = self.crypto_path / "peerOrganizations" / org.domain
+        port = (
+            org.peer_ports[peer_index]
+            if org.peer_ports and peer_index < len(org.peer_ports)
+            else 7051
+        )
+
+        return {
+            "CORE_PEER_LOCALMSPID": org.msp_id,
+            "CORE_PEER_ADDRESS": f"{peer_domain}:{port}",
+            "CORE_PEER_TLS_ENABLED": "true",
+            "CORE_PEER_TLS_ROOTCERT_FILE": str(
+                peer_org_path / "peers" / peer_domain / "tls" / "ca.crt"
+            ),
+            "CORE_PEER_MSPCONFIGPATH": str(
+                peer_org_path
+                / "users"
+                / f"Admin@{org.domain}"
+                / "msp"
+            ),
+            "FABRIC_CFG_PATH": str(self.network_path),
+        }
 
 
 # Example usage and testing
