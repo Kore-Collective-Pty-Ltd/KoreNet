@@ -21,45 +21,12 @@ export type NcdPortalHttpRunner = (url: string) => NcdPortalCommandResult;
 const ALLOWED_NAMESPACE = 'default';
 const ALLOWED_STATEFUL_SET = 'ncd-portal';
 const ALLOWED_CONTAINER = 'ncd-portal';
-const IMAGE_PREFIX = 'korenetsacr.azurecr.io/korenet/ncd-portal';
-// Group 1 participates only for the tag form; a digest carries no commit.
-const TARGET_IMAGE_PATTERN =
-  /^korenetsacr\.azurecr\.io\/korenet\/ncd-portal(?::([0-9a-f]{40})|@sha256:[a-f0-9]{64})$/;
+const IMAGE_PREFIX = 'korenetsacr.azurecr.io/korenet/ncd-portal:';
+const TARGET_IMAGE_PATTERN = /^korenetsacr\.azurecr\.io\/korenet\/ncd-portal:([0-9a-f]{40})$/;
 const ROLLBACK_DIGEST_PATTERN = /^korenetsacr\.azurecr\.io\/korenet\/ncd-portal@sha256:[0-9a-f]{64}$/;
 const SOURCE_IMAGE_PATTERN = /^korenetsacr\.azurecr\.io\/korenet\/ncd-portal:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$/;
 const BASELINE_JSON_PATH = 'jsonpath={.metadata.uid}{"\\t"}{.metadata.generation}{"\\t"}{.status.observedGeneration}{"\\t"}{.spec.replicas}{"\\t"}{.status.readyReplicas}{"\\t"}{.status.updatedReplicas}{"\\t"}{.status.currentRevision}{"\\t"}{.status.updateRevision}{"\\t"}{.spec.template.spec.containers[?(@.name=="ncd-portal")].image}';
 const POD_DIGEST_JSON_PATH = 'jsonpath={range .items[*]}{.metadata.name}{"\\t"}{.metadata.ownerReferences[?(@.controller==true)].uid}{"\\t"}{.metadata.deletionTimestamp}{"\\t"}{.metadata.labels.controller-revision-hash}{"\\t"}{.spec.containers[?(@.name=="ncd-portal")].image}{"\\t"}{.status.containerStatuses[?(@.name=="ncd-portal")].imageID}{"\\t"}{.status.containerStatuses[?(@.name=="ncd-portal")].ready}{"\\n"}{end}';
-function verifyRollbackDigest(
-  runner: NcdPortalKubectlRunner, sourceImage: string, digestImage: string,
-): string | null {
-  const args = ['-n', ALLOWED_NAMESPACE, 'get', 'statefulset', ALLOWED_STATEFUL_SET, '-o', BASELINE_JSON_PATH];
-  const baseline = runner(args);
-  const fields = baseline.stdout.trim().split('\t');
-  const [uid, generation, observed, desired, ready, updated, revision, updateRevision, image] = fields;
-  if (baseline.status !== 0 || fields.length !== 9 || !uid || !revision
-    || !/^\d+$/.test(generation) || generation !== observed
-    || !/^[1-9]\d*$/.test(desired) || desired !== ready || desired !== updated
-    || revision !== updateRevision || image !== sourceImage) {
-    return 'rollback baseline must be a stable, fully ready StatefulSet matching the bound source image';
-  }
-  const pods = runner(['-n', ALLOWED_NAMESPACE, 'get', 'pods', '-l', 'app=ncd-portal', '-o', POD_DIGEST_JSON_PATH]);
-  if (pods.status !== 0) return 'rollback baseline pod evidence is unavailable';
-  const rows = pods.stdout.trim().split('\n').filter(Boolean).map(line => line.replace(/\r$/, '').split('\t'));
-  if (rows.some(row => row.length !== 7)) return 'rollback baseline pod evidence is malformed';
-  const owned = rows.filter(row => row[1] === uid);
-  if (owned.length !== Number(desired) || new Set(owned.map(row => row[0])).size !== owned.length
-    || owned.some(([name, , deleting, podRevision, podImage, imageId, podReady]) => (
-      !name || deleting !== '' || podRevision !== revision || podImage !== sourceImage || podReady !== 'true'
-      || imageId.replace(/^(docker-pullable|containerd):\/\//, '') !== digestImage
-    ))) {
-    return 'rollback baseline requires every owned NCD pod to be ready on the approved digest';
-  }
-  const after = runner(args);
-  if (after.status !== 0 || after.stdout.trim() !== baseline.stdout.trim()) {
-    return 'rollback baseline changed during digest verification';
-  }
-  return null;
-}
 const VERIFICATION_URLS = [
   'https://ncd.korenet.cloud/health',
   'https://ncd.korenet.cloud/ready',
@@ -151,27 +118,26 @@ function validateParameters(parameters: Record<string, unknown>): string | null 
   const image = parameters['image'];
   const imageMatch = typeof image === 'string' ? image.match(TARGET_IMAGE_PATTERN) : null;
   if (!imageMatch) {
-    return `image must be ${IMAGE_PREFIX} at :<40 lowercase hex commit> or @sha256:<64 hex digest>`;
+    return `image must match ${IMAGE_PREFIX}<40 lowercase hex commit>`;
   }
-  const sourceCommit = parameters['sourceCommit'];
-  if (typeof sourceCommit !== 'string' || !/^[0-9a-f]{40}$/.test(sourceCommit)) {
-    return 'sourceCommit must be a 40-character lowercase hex commit';
-  }
-  // Only the tag form embeds the commit, so only it can be cross-checked here.
-  if (imageMatch[1] !== undefined && sourceCommit !== imageMatch[1]) {
+  if (parameters['sourceCommit'] !== imageMatch[1]) {
     return 'sourceCommit must exactly match the 40-character image commit tag';
   }
   const rollbackImage = parameters['rollbackImage'];
-  if (typeof rollbackImage !== 'string' || !TARGET_IMAGE_PATTERN.test(rollbackImage) || rollbackImage === image) {
-    return `rollbackImage must be a distinct commit-addressed or digest-addressed NCD Portal image`;
+  if (typeof rollbackImage !== 'string'
+    || (!TARGET_IMAGE_PATTERN.test(rollbackImage) && !ROLLBACK_DIGEST_PATTERN.test(rollbackImage))
+    || rollbackImage === image) {
+    return 'rollbackImage must be a distinct commit-addressed or SHA-256 digest NCD Portal image';
   }
   const rollbackSourceImage = parameters['rollbackSourceImage'];
-  if (rollbackSourceImage !== undefined && (
-    !ROLLBACK_DIGEST_PATTERN.test(rollbackImage)
-    || typeof rollbackSourceImage !== 'string'
-    || !SOURCE_IMAGE_PATTERN.test(rollbackSourceImage)
-    || rollbackSourceImage === image
-  )) return 'rollbackSourceImage requires a distinct NCD source tag and digest rollback';
+  if (ROLLBACK_DIGEST_PATTERN.test(rollbackImage)) {
+    if (typeof rollbackSourceImage !== 'string' || !SOURCE_IMAGE_PATTERN.test(rollbackSourceImage)
+      || rollbackSourceImage === image) {
+      return 'rollbackSourceImage must bind the current NCD Portal tag for digest rollback';
+    }
+  } else if (rollbackSourceImage !== undefined) {
+    return 'rollbackSourceImage is permitted only for digest rollback';
+  }
   if (parameters['rollbackOnFailure'] !== true) {
     return 'rollbackOnFailure must be true';
   }
@@ -195,6 +161,38 @@ function readCurrentImage(runner: NcdPortalKubectlRunner): {
     IMAGE_JSON_PATH,
   ]);
   return { image: result.stdout.trim(), result };
+}
+
+function verifyRollbackDigest(
+  runner: NcdPortalKubectlRunner, sourceImage: string, digestImage: string,
+): string | null {
+  const args = ['-n', ALLOWED_NAMESPACE, 'get', 'statefulset', ALLOWED_STATEFUL_SET, '-o', BASELINE_JSON_PATH];
+  const baseline = runner(args);
+  const fields = baseline.stdout.trim().split('\t');
+  const [uid, generation, observed, desired, ready, updated, revision, updateRevision, image] = fields;
+  if (baseline.status !== 0 || fields.length !== 9 || !uid || !revision
+    || !/^\d+$/.test(generation) || generation !== observed
+    || !/^[1-9]\d*$/.test(desired) || desired !== ready || desired !== updated
+    || revision !== updateRevision || image !== sourceImage) {
+    return 'rollback baseline must be a stable, fully ready StatefulSet matching the bound source image';
+  }
+  const pods = runner(['-n', ALLOWED_NAMESPACE, 'get', 'pods', '-l', 'app=ncd-portal', '-o', POD_DIGEST_JSON_PATH]);
+  if (pods.status !== 0) return 'rollback baseline pod evidence is unavailable';
+  const rows = pods.stdout.trim().split('\n').filter(Boolean).map(line => line.replace(/\r$/, '').split('\t'));
+  if (rows.some(row => row.length !== 7)) return 'rollback baseline pod evidence is malformed';
+  const owned = rows.filter(row => row[1] === uid);
+  if (owned.length !== Number(desired) || new Set(owned.map(row => row[0])).size !== owned.length
+    || owned.some(([name, , deleting, podRevision, podImage, imageId, podReady]) => (
+      !name || deleting !== '' || podRevision !== revision || podImage !== sourceImage || podReady !== 'true'
+      || imageId.replace(/^(docker-pullable|containerd):\/\//, '') !== digestImage
+    ))) {
+    return 'rollback baseline requires every owned NCD pod to be ready on the approved digest';
+  }
+  const after = runner(args);
+  if (after.status !== 0 || after.stdout.trim() !== baseline.stdout.trim()) {
+    return 'rollback baseline changed during digest verification';
+  }
+  return null;
 }
 
 function setImage(runner: NcdPortalKubectlRunner, image: string): NcdPortalCommandResult {
@@ -274,7 +272,7 @@ function verifyPublicSurface(http: NcdPortalHttpRunner): { ok: boolean; detail: 
   return { ok: true, detail: 'health and readiness verified' };
 }
 
-function rollback(runner: NcdPortalKubectlRunner, rollbackImage: string, targetImage: string, verifyDigest: boolean): { ok: boolean; detail: string; output: string } {
+function rollback(runner: NcdPortalKubectlRunner, rollbackImage: string, targetImage: string): { ok: boolean; detail: string; output: string } {
   const before = readCurrentImage(runner);
   if (before.result.status !== 0 || before.image !== targetImage) {
     return { ok: false, detail: 'rollback refused: current image is unreadable or changed concurrently', output: '' };
@@ -303,7 +301,7 @@ function rollback(runner: NcdPortalKubectlRunner, rollbackImage: string, targetI
       output: [restored.stdout, rollout.stdout, current.result.stdout].filter(Boolean).join('\n'),
     };
   }
-  if (verifyDigest) {
+  if (ROLLBACK_DIGEST_PATTERN.test(rollbackImage)) {
     const invalid = verifyRollbackDigest(runner, rollbackImage, rollbackImage);
     if (invalid) return { ok: false, detail: `rollback digest verification failed: ${invalid}`, output: '' };
   }
@@ -321,9 +319,8 @@ function failAfterMutation(
   output: string,
   rollbackImage: string,
   targetImage: string,
-  verifyDigest: boolean,
 ): NcdPortalRolloutResult {
-  const restored = rollback(runner, rollbackImage, targetImage, verifyDigest);
+  const restored = rollback(runner, rollbackImage, targetImage);
   return failed(
     correlationId,
     `${detail}; ${restored.detail}`,
@@ -346,8 +343,8 @@ export function dispatchNcdPortalRolloutRunbook(
 
   const targetImage = parameters['image'] as string;
   const rollbackImage = parameters['rollbackImage'] as string;
-  const digestBridge = parameters['rollbackSourceImage'] !== undefined;
-  const rollbackSourceImage = digestBridge ? parameters['rollbackSourceImage'] as string : rollbackImage;
+  const digestRollback = ROLLBACK_DIGEST_PATTERN.test(rollbackImage);
+  const rollbackSourceImage = digestRollback ? parameters['rollbackSourceImage'] as string : rollbackImage;
   const current = readCurrentImage(kubectlRunner);
   if (current.result.status !== 0) {
     return failed(
@@ -358,8 +355,7 @@ export function dispatchNcdPortalRolloutRunbook(
   if (current.image !== rollbackImage && current.image !== rollbackSourceImage && current.image !== targetImage) {
     return failed(correlationId, `refusing unexpected current image ${current.image}`);
   }
-
-  if (digestBridge && current.image !== targetImage) {
+  if (digestRollback && current.image !== targetImage) {
     const invalidBaseline = verifyRollbackDigest(kubectlRunner, current.image, rollbackImage);
     if (invalidBaseline) return failed(correlationId, invalidBaseline);
   }
@@ -407,7 +403,6 @@ export function dispatchNcdPortalRolloutRunbook(
       applyOutput,
       rollbackImage,
       targetImage,
-      digestBridge,
     );
   }
 
@@ -420,7 +415,6 @@ export function dispatchNcdPortalRolloutRunbook(
       [applyOutput, verifiedImage.result.stdout].filter(Boolean).join('\n'),
       rollbackImage,
       targetImage,
-      digestBridge,
     );
   }
 
@@ -433,7 +427,6 @@ export function dispatchNcdPortalRolloutRunbook(
       [applyOutput, verifiedImage.result.stdout].filter(Boolean).join('\n'),
       rollbackImage,
       targetImage,
-      digestBridge,
     );
   }
 
