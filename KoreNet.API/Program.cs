@@ -836,14 +836,14 @@ builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptMedicalAuditSink>(service
     new KoreNet.API.Messaging.KrptMedicalAuditSink(
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
 KoreNet.Common.Krpt.KrptMedicalRegistration.AddKrptMedicalTriggers(builder.Services);
-builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptPassportAuditSink>(services =>
-    new KoreNet.API.Messaging.KrptPassportAuditSink(
-        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
-KoreNet.Common.Krpt.KrptPassportRegistration.AddKrptPassportTriggers(builder.Services);
 builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptUbiAuditSink>(services =>
     new KoreNet.API.Messaging.KrptUbiAuditSink(
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
 KoreNet.Common.Krpt.KrptUbiRegistration.AddKrptUbiTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptPassportAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptPassportAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptPassportRegistration.AddKrptPassportTriggers(builder.Services);
 builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptDqsAuditSink>(services =>
     new KoreNet.API.Messaging.KrptDqsAuditSink(
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
@@ -1012,6 +1012,10 @@ builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptLiquidityAuditSink>(servi
     new KoreNet.API.Messaging.KrptLiquidityAuditSink(
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
 KoreNet.Common.Krpt.KrptLiquidityRegistration.AddKrptLiquidityTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptDiplomaticAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptDiplomaticAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptDiplomaticRegistration.AddKrptDiplomaticTriggers(builder.Services);
 
 var dbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(
     builder.Configuration.GetConnectionString("FabricDb"));
