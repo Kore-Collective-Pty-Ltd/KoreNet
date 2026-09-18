@@ -265,6 +265,18 @@
               "runnerRemediationPlan": {
                 "status": "HOST_VERIFIED_ACCOUNT_AND_MAINTENANCE_APPROVAL_REQUIRED",
                 "execute": false,
+                "localPreflightVerification": {
+                  "modules": ["Tools/runbook-executor/src/fx3RunnerMaintenancePlan.ts", "Tools/runbook-executor/src/fx3RunnerMaintenance.ts"],
+                  "testsPassed": 72,
+                  "typecheck": "PASS",
+                  "directoryModeCorrection": "Reject group/world writable directory modes for maintenance preparation and rollback-state validation; preserve accepted mode values",
+                  "directoryPathCorrection": "Reject trailing-slash installation-root and child aliases in evidence, reviewed paths and rollback state",
+                  "dispatcherRegistered": false,
+                  "startsHostCommands": false,
+                  "productionEvidenceConsumed": false,
+                  "executionAuthorized": false,
+                  "limitation": "Unit tests use synthetic snapshots and do not establish actual directory ownership, ACL safety, account approval or native keyring support"
+                },
                 "historicalUnboundRunner": "Bryan-3",
                 "targetRunnerName": "FX-3",
                 "observedServiceUnit": "actions.runner.Kore-Collective-Pty-Ltd.FX-3.service",
