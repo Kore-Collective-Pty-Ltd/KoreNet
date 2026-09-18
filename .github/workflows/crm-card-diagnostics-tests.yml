@@ -1,0 +1,69 @@
+name: CRM Diagnostics and Payslip Tests
+
+on:
+  pull_request:
+    paths:
+      - 'services/crm-portal/app.py'
+      - 'services/crm-portal/kore_collective_payslip.py'
+      - 'services/crm-portal/payroll_sovereign_policy.py'
+      - 'services/crm-portal/assets/templates/**'
+      - 'korenet_infrastructure/sovereign/payroll_letter_fx.py'
+      - 'korenet_infrastructure/sovereign/payroll_compliance_settlement.py'
+      - 'tests/test_payslip_compliance_deductions.py'
+      - 'tests/test_payslip_zar_amounts.py'
+      - 'services/crm-portal/ecosystem_wiring.py'
+      - 'services/crm-portal/korenet_auth.py'
+      - 'tests/test_crm_ecosystem_wiring.py'
+      - '.github/workflows/crm-card-diagnostics-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'services/crm-portal/app.py'
+      - 'services/crm-portal/kore_collective_payslip.py'
+      - 'services/crm-portal/payroll_sovereign_policy.py'
+      - 'services/crm-portal/assets/templates/**'
+      - 'korenet_infrastructure/sovereign/payroll_letter_fx.py'
+      - 'korenet_infrastructure/sovereign/payroll_compliance_settlement.py'
+      - 'tests/test_payslip_compliance_deductions.py'
+      - 'tests/test_payslip_zar_amounts.py'
+      - 'services/crm-portal/ecosystem_wiring.py'
+      - 'services/crm-portal/korenet_auth.py'
+      - 'tests/test_crm_ecosystem_wiring.py'
+      - '.github/workflows/crm-card-diagnostics-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  payslips:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest reportlab==4.2.0 python-docx==1.1.2 'pypdf>=3.0'
+      - run: python -m pytest tests/test_payslip_compliance_deductions.py tests/test_payslip_zar_amounts.py --noconftest -o addopts= -q --junitxml=TestResults/crm-payslips.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crm-payslip-results
+          path: TestResults/crm-payslips.xml
+          if-no-files-found: error
+
+  diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest flask==3.0.0 msal==1.29.0 requests==2.31.0
+      - run: python -m pytest tests/test_crm_ecosystem_wiring.py --noconftest -q --junitxml=TestResults/crm-card-diagnostics.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crm-card-diagnostics-results
+          path: TestResults/crm-card-diagnostics.xml

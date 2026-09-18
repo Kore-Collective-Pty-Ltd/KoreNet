@@ -52,7 +52,7 @@ export function evidenceMigrationJob(correlationId: string, parameters: Record<s
       spec: { serviceAccountName: 'mcp-runbook-executor-sa', automountServiceAccountToken: true, restartPolicy: 'Never',
         securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000, seccompProfile: { type: 'RuntimeDefault' } },
         containers: [{ name: 'migration', image: plan.helperImage, imagePullPolicy: 'IfNotPresent',
-          command: ['node', '/app/Tools/runbook-executor/dist/evidenceStorageMigrationRunbook.js'],
+          command: ['node', '/app/dist/evidenceStorageMigrationRunbook.js'],
           env: [
             { name: 'EVIDENCE_MIGRATION_CORRELATION_ID', value: correlationId },
             { name: 'EVIDENCE_MIGRATION_PARAMETERS', value: JSON.stringify(plan) },
@@ -113,7 +113,7 @@ const defaultDependencies: MigrationDependencies = {
     const result = spawnSync(process.execPath, ['-e', code], { encoding: 'utf8', timeout: 15_000, maxBuffer: 1024 });
     requireCondition(!result.error && result.status === 0, 'Immediate pre-mutation PNR check refused');
   },
-  verifier: () => readFileSync(resolve(__dirname, '../../../Scripts/operations/export_executor_evidence.py'), 'utf8'),
+  verifier: () => readFileSync('/app/Scripts/operations/export_executor_evidence.py', 'utf8'),
   kube: (args, input) => {
     const host = process.env['KUBERNETES_SERVICE_HOST'];
     const port = process.env['KUBERNETES_SERVICE_PORT'];

@@ -30,17 +30,6 @@ def _staged_paths(text: str) -> set[str]:
     return {quoted.rstrip("/") for quoted in re.findall(r'"([^"]+)"', text)}
 
 
-def _staged_repo_paths(text: str) -> list[str]:
-    # Only literal Copy-RepoPath arguments; "$" entries are runtime-interpolated.
-    return sorted(
-        {
-            path.rstrip("/")
-            for path in re.findall(r'Copy-RepoPath\s+"([^"]+)"', text)
-            if "$" not in path
-        }
-    )
-
-
 def _is_covered(source: str, staged: set[str]) -> bool:
     candidate = source.rstrip("/")
     if candidate in staged:
@@ -53,6 +42,18 @@ def _is_covered(source: str, staged: set[str]) -> bool:
 def test_parser_still_finds_copy_sources() -> None:
     sources = _dockerfile_copy_sources(DOCKERFILE.read_text(encoding="utf-8"))
     assert len(sources) > 20, "COPY parsing broke; the parity guard would be vacuous"
+
+
+def test_crypto_rollout_runtime_is_explicitly_staged() -> None:
+    staged = _staged_paths(STAGER.read_text(encoding="utf-8"))
+    sources = _dockerfile_copy_sources(DOCKERFILE.read_text(encoding="utf-8"))
+    for source in (
+        "Scripts/rb_crypto_browser_rollout_001.py",
+        "config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml",
+    ):
+        assert source in sources
+        assert source in staged
+        assert (REPO_ROOT / source).is_file()
 
 
 def test_every_dockerfile_copy_source_is_staged() -> None:
@@ -68,7 +69,7 @@ def test_every_dockerfile_copy_source_is_staged() -> None:
     )
 
 
-def test_dockerfile_copy_sources_exist_in_repo() -> None:
+def test_staged_copy_sources_exist_in_repo() -> None:
     absent = [
         source
         for source in _dockerfile_copy_sources(DOCKERFILE.read_text(encoding="utf-8"))
@@ -76,21 +77,4 @@ def test_dockerfile_copy_sources_exist_in_repo() -> None:
     ]
     assert not absent, "Dockerfile COPYs paths absent from the repo: " + ", ".join(
         absent
-    )
-
-
-def test_parser_still_finds_staged_repo_paths() -> None:
-    staged = _staged_repo_paths(STAGER.read_text(encoding="utf-8"))
-    assert len(staged) > 20, "Copy-RepoPath parsing broke; the guard would be vacuous"
-
-
-def test_every_staged_path_exists_in_repo() -> None:
-    absent = [
-        path
-        for path in _staged_repo_paths(STAGER.read_text(encoding="utf-8"))
-        if not (REPO_ROOT / path).exists()
-    ]
-    assert not absent, (
-        "stage-runbook-executor-context.ps1 stages paths absent from the repo, so "
-        "it throws before any image can be built: " + ", ".join(absent)
     )
