@@ -499,6 +499,30 @@ def test_euroclear_update_is_scoped_and_verified() -> None:
     assert result["euroclearVerification"] is True
 
 
+def test_euroclear_edits_are_not_blocked_without_a_confirmation_source(
+    monkeypatch,
+) -> None:
+    monkeypatch.delenv("KORE_CUSTODY_CONFIRMATIONS", raising=False)
+    monkeypatch.delenv("KORE_CUSTODY_CONFIRMATIONS_FILE", raising=False)
+    before = _euroclear_record()
+
+    allowed = validate_single_instrument_transition(
+        [before], [{**before, "amount": "1000001.00"}], "NCD-1",
+        euroclear_verifier=lambda *_: False,
+    )
+    assert allowed["outcome"] == "ALLOW"
+    assert allowed["affectedRecordCount"] == 1
+    assert allowed["failedChecks"] == []
+
+    # Withdrawing a claim that carries a real reference stays blocked.
+    with pytest.raises(ProtectedAssetBoundaryViolation) as caught:
+        validate_single_instrument_transition(
+            [before], [{**before, "include_euroclear": False}], "NCD-1",
+            euroclear_verifier=lambda *_: False,
+        )
+    assert caught.value.validation_results["euroclearStateConsistent"] is False
+
+
 @pytest.mark.parametrize("value", ["Infinity", "-Infinity", "NaN", "sNaN"])
 def test_nonfinite_funding_never_counts_as_evidence(value):
     record = {**_euroclear_record(), "amount": value, "deposit_amount": value}
