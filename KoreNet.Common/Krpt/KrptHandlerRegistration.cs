@@ -138,6 +138,10 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptDebtSettlementProposeHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptDebtSettlementReconcileHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptDebtVerifyHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDiplomaticAccreditHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDiplomaticCredentialVerifyHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDiplomaticRevokeHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptDiplomaticStatusRequestHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptDqsDataCorrectHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptDqsDataDeduplicateHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptDqsDataIngestHandler>();
