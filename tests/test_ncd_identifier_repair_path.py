@@ -71,7 +71,10 @@ def test_withdrawing_unevidenced_euroclear_claim_permits_identifier_repair():
     assert results["affectedRecordCount"] == 1
 
 
-def test_asserting_euroclear_still_requires_evidence():
+def test_asserting_euroclear_still_requires_evidence(monkeypatch):
+    # The evidence demand arms only once a custody confirmation source exists.
+    monkeypatch.setenv("KORE_CUSTODY_CONFIRMATIONS", "{}")
+    monkeypatch.delenv("KORE_CUSTODY_CONFIRMATIONS_FILE", raising=False)
     before = [_record(), _other()]
     after = [_record(isin="USCHASUS6814"), _other()]
 
