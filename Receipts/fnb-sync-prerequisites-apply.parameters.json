@@ -1,0 +1,12 @@
+{
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "correlationId": "c80b3fa7-d0d3-45e6-9c44-7b985cb8f2a1",
+  "execute": true,
+  "statementsSha256": "e247a557fa89143118cbced4387951fce9843fa8a17d79e5c25a2f5bbf44f9c5",
+  "executionIntentObject": {
+    "runbookId": "RB-FNB-SYNC-PREREQUISITES-001",
+    "requestedAction": "APPLY_FNB_SYNC_PREREQUISITES",
+    "movesMoney": false,
+    "enablesPaymentRails": false
+  }
+}

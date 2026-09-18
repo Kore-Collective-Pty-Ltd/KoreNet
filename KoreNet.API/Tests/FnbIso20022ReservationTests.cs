@@ -129,6 +129,61 @@ public sealed class FnbIso20022ReservationTests
         reservations.VerifyNoOtherCalls();
     }
 
+    [Fact]
+    public async Task Dispatch_RejectedBeforeTransmission_ReportsNotTransmitted()
+    {
+        var fnb = new Mock<IFnbApiService>(MockBehavior.Strict);
+        var reservations = new Mock<ITreasuryReservationService>(MockBehavior.Strict);
+
+        var result = await Build(fnb, reservations).SubmitPain001Async(Request(vault: null));
+
+        Assert.False(result.Success);
+        Assert.Equal(false, result.Transmitted);
+    }
+
+    [Fact]
+    public async Task TransmissionSuccess_IsNotEvidenceOfABankPosting()
+    {
+        var fnb = new Mock<IFnbApiService>();
+        var reservations = new Mock<ITreasuryReservationService>();
+        reservations
+            .Setup(r => r.PrepareReservationAsync(It.IsAny<PrepareReservationCommand>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Prepared());
+        fnb
+            .Setup(f => f.SubmitCrossBorderPain001Async(It.IsAny<FnbIso20022InitiationRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new FnbIso20022InitiationResult
+            {
+                Success = true,
+                Transmitted = true,
+                FnbPaymentId = "FNB-1",
+                Status = "SUBMITTED",
+            });
+
+        var result = await Build(fnb, reservations).SubmitPain001Async(Request());
+
+        // FNB answers 2xx with an instruction id and can still reject on pain.002,
+        // so nothing here may be read as accepted, posted, settled or available.
+        Assert.Equal(true, result.Transmitted);
+        Assert.DoesNotContain(
+            result.Status,
+            new[] { "ACCP", "ACCC", "POSTED", "SETTLED", "AVAILABLE", "SPENDABLE" },
+            StringComparer.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void AckState_IsNotCompleteUntilBothAcksAreAccepted()
+    {
+        var acked = new FnbIso20022AckState
+        {
+            Uetr = Uetr,
+            Pain002 = new FnbIso20022AckRecord { GroupStatus = "ACCP" },
+        };
+
+        // One acknowledgement is not confirmation; pacs.002 ACCC is still outstanding.
+        Assert.False(acked.IsComplete);
+        Assert.False(acked.IsRejected);
+    }
+
     private static PrepareReservationResult Prepared() =>
         new(new TreasuryReservation
         {

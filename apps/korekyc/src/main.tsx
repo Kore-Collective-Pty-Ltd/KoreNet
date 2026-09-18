@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Capacitor } from '@capacitor/core';
 import { ArrowLeft, ArrowRight, Check, ClipboardCheck, Download, FileCheck2, Fingerprint, History,
-  LogIn, LogOut, Plus, RefreshCw, Settings2, ShieldCheck, Trash2, UserRound, WifiOff, X } from 'lucide-react';
+  Activity, LogIn, LogOut, Plus, RefreshCw, Settings2, ShieldCheck, Trash2, UserRound, WifiOff, X } from 'lucide-react';
 import '@fontsource/manrope/400.css';
 import '@fontsource/manrope/600.css';
 import '@fontsource/manrope/700.css';
@@ -11,7 +11,7 @@ import { registerSW } from 'virtual:pwa-register';
 import { api, apiBase, ApiError, clearPendingRequests, getSessionGeneration, hasAccessToken, kyc, saveApiOrigin, setAccessToken } from './client';
 import { initializeAuth, nativeSignIn, signIn, signOut } from './auth';
 import { Capture } from './Capture';
-import type { AuditEvent, CaseRecord, Configuration, EvidenceKind, Profile } from './types';
+import type { AuditEvent, CaseRecord, Configuration, EvidenceKind, OperationsStatus, Profile } from './types';
 import './style.css';
 
 const emptyProfile: Profile = { fullName: '', dateOfBirth: '', country: '', address: '', documentType: 'passport' };
@@ -23,7 +23,8 @@ function KoreKYC() {
   const [config, setConfig] = useState<Configuration | null>(null);
   const [signedIn, setSignedIn] = useState(false);
   const [roles, setRoles] = useState<string[]>([]);
-  const [tab, setTab] = useState<'application' | 'cases' | 'review'>('application');
+  const [tab, setTab] = useState<'application' | 'cases' | 'review' | 'operations'>('application');
+  const [operationsStatus, setOperationsStatus] = useState<OperationsStatus | null>(null);
   const [step, setStep] = useState(0);
   const [record, setRecord] = useState<CaseRecord | null>(null);
   const [profile, setProfile] = useState<Profile>({ ...emptyProfile });
@@ -88,7 +89,8 @@ function KoreKYC() {
     if (next === tab || !mayLeave()) return;
     setTab(next); setShowHistory(false); setEvents([]); setError(null); setNotice('');
     if (next === 'review' || tab === 'review') { setRecord(null); setProfile({ ...emptyProfile }); setStep(0); }
-    if (next !== 'application') { setCases([]); setNextCursor(null); setLoadedCases(false); setStatusFilter(''); void loadCases(next === 'review', '', ''); }
+    if (next === 'operations') { setOperationsStatus(null); void loadOperations(); }
+    else if (next !== 'application') { setCases([]); setNextCursor(null); setLoadedCases(false); setStatusFilter(''); void loadCases(next === 'review', '', ''); }
   }
   function moveStep(next: number) { if (mayLeave()) setStep(next); }
   function trackPhotoClick(event: React.MouseEvent, kind: EvidenceKind) {
@@ -105,6 +107,7 @@ function KoreKYC() {
       setStep(0); setTab('application'); setReason(''); setAcknowledged(false); setDecision('changes_requested');
       setWithdrawOpen(false); setWithdrawReason(''); setNextCursor(null); setStatusFilter(''); setLoadedCases(false);
       setHoldReason('');
+      setOperationsStatus(null);
       pendingPhotos.current.clear(); setCaptureVersion(value => value + 1); busyAction.current = false; setBusy(false);
       setNotice(''); setError(hasAccessToken() ? null : { text: 'Your session ended. Sign in again to continue. Displayed personal data has been cleared.' });
       clearPendingRequests();
@@ -165,6 +168,12 @@ function KoreKYC() {
       setNextCursor(result.nextCursor); setLoadedCases(true);
     });
   }
+  async function loadOperations() {
+    await act(async current => {
+      const result = await api<OperationsStatus>('/api/operations');
+      if (current()) setOperationsStatus(result);
+    });
+  }
   function openCase(value: CaseRecord, review = false) {
     if (!mayLeave()) return;
     setRecord(value); setProfile({ ...value.profile }); setConsent(true); setBiometricConsent(true);
@@ -217,8 +226,9 @@ function KoreKYC() {
           <button className={tab === 'application' ? 'nav-item active' : 'nav-item'} aria-current={tab === 'application' ? 'page' : undefined} disabled={busy} onClick={() => navigate('application')}><UserRound size={19} />Onboarding</button>
           <button className={tab === 'cases' ? 'nav-item active' : 'nav-item'} aria-current={tab === 'cases' ? 'page' : undefined} disabled={!signedIn || busy} onClick={() => navigate('cases')}><FileCheck2 size={19} />My applications</button>
           {roles.includes('Kyc.Reviewer') && <button className={tab === 'review' ? 'nav-item active' : 'nav-item'} aria-current={tab === 'review' ? 'page' : undefined} disabled={busy} onClick={() => navigate('review')}><ClipboardCheck size={19} />Review queue</button>}
+          {roles.includes('Kyc.Reviewer') && <button className={tab === 'operations' ? 'nav-item active' : 'nav-item'} aria-current={tab === 'operations' ? 'page' : undefined} disabled={busy} onClick={() => navigate('operations')}><Activity size={19} />Operations</button>}
         </nav>
-        <div className="sidebar-bottom"><ShieldCheck size={23} /><strong>Identity. With evidence.</strong><span>KoreNation Sovereign Grade</span><small>KoreKYC / 0.2.0</small></div>
+        <div className="sidebar-bottom"><ShieldCheck size={23} /><strong>Identity. With evidence.</strong><span>KoreNation Sovereign Grade</span><small>KoreKYC / 0.3.0</small></div>
       </aside>
       <main id="workspace-main" tabIndex={-1} aria-busy={busy}>
         {!online && <div className="banner warning" role="status"><WifiOff size={18} />Offline. New photos are unsent and remain in memory until this screen closes.</div>}
@@ -231,9 +241,20 @@ function KoreKYC() {
           if (!mayLeave()) return;
           void act(async () => { await updateServiceWorker.current?.(true); });
         }}><RefreshCw size={17} />Reload update</button></div>}
-        <div className="page-heading"><div><p className="eyebrow">KOREKYC / {tab === 'review' ? 'REVIEW' : 'ONBOARDING'}</p><h1 ref={mainHeading} tabIndex={-1}>{tab === 'review' ? 'Review applications' : tab === 'cases' ? 'My applications' : 'Your identity, on record.'}</h1></div>
+        <div className="page-heading"><div><p className="eyebrow">KOREKYC / OMEGA_FULL</p><h1 ref={mainHeading} tabIndex={-1}>{tab === 'operations' ? 'Operational status' : tab === 'review' ? 'Review applications' : tab === 'cases' ? 'My applications' : 'Your identity, on record.'}</h1></div>
           {signedIn && applicant && <button className="secondary" disabled={busy} onClick={newCase}><Plus size={17} />New application</button>}
         </div>
+        {tab === 'operations' && roles.includes('Kyc.Reviewer') && <section className="form-section" aria-label="Operational status">
+          <div className="section-heading"><h2>Service signals</h2><button className="icon-button" title="Refresh operations" aria-label="Refresh operations" disabled={busy || !allowed} onClick={() => void loadOperations()}><RefreshCw size={18} /></button></div>
+          {!operationsStatus ? <p role="status">{busy ? 'Loading signals' : 'Signals unavailable'}</p> : <>
+            <dl className="summary-grid"><div><dt>Database</dt><dd>{operationsStatus.database}</dd></div><div><dt>Audit delivery</dt><dd>{operationsStatus.delivery}</dd></div>
+              <div><dt>Recent authentication</dt><dd>{operationsStatus.authentication}</dd></div><div><dt>Pending audit events</dt><dd>{operationsStatus.outbox?.pending ?? 'Unknown'}</dd></div>
+              <div><dt>Last delivery</dt><dd>{operationsStatus.lastDeliveryAt ? new Date(operationsStatus.lastDeliveryAt).toLocaleString() : 'Not observed'}</dd></div>
+              <div><dt>Failure</dt><dd>{operationsStatus.failureCode || 'None recorded'}</dd></div></dl>
+            <h2>Downstream integrations</h2><dl className="verification-state">{operationsStatus.downstreamConsumers.map(consumer => <div key={consumer.name}><dt>{consumer.name}</dt><dd>{consumer.state}</dd></div>)}</dl>
+            <div className="record-footer"><span className="meta">{operationsStatus.fanOutTopics.length ? operationsStatus.fanOutTopics.join(', ') : 'No optional fan-out configured'}</span></div>
+          </>}
+        </section>}
         {signedIn && (tab === 'cases' || tab === 'review') && <section className="case-list" aria-label="Application search">
           <div className="section-heading"><h2>{tab === 'review' ? 'Case register' : 'Saved applications'}</h2><button className="icon-button" aria-label="Refresh applications" title="Refresh applications" disabled={busy || !allowed} onClick={() => void loadCases()}><RefreshCw size={18} /></button></div>
           <form className="case-search" onSubmit={event => { event.preventDefault(); if (!mayLeave()) return; setCases([]); setNextCursor(null); setLoadedCases(false); void loadCases(); }}>
@@ -287,9 +308,9 @@ function KoreKYC() {
             {record?.status === 'submitted' && tab === 'application' && applicant && config?.biometricVerification === 'configured_unverified' && <div className="form-footer">
               <span className="meta">{statusLabel(record.biometric.status)}</span>
               <button className="secondary" disabled={!allowed || busy || record.legalHold?.active || ['verified', 'failed'].includes(record.biometric.status)} onClick={() => void act(async current => {
-                const result = await kyc.verify(record, Boolean(record.biometric.sessionId));
+                const result = await kyc.verify(record, Boolean(record.biometric.sessionId) || ['pending', 'unavailable'].includes(record.biometric.status));
                 if (current()) { setRecord(result); setNotice(`Verification status: ${statusLabel(result.biometric.status)}`); }
-              })}><Fingerprint size={17} />{record.biometric.sessionId ? 'Check verification' : 'Request verification'}</button>
+              })}><Fingerprint size={17} />{record.biometric.sessionId || ['pending', 'unavailable'].includes(record.biometric.status) ? 'Check verification' : 'Request verification'}</button>
             </div>}
             {editable && tab === 'application' && <div className="form-footer"><button className="secondary" onClick={() => moveStep(1)} disabled={busy}><ArrowLeft size={17} />Back</button><button className="primary" disabled={!allowed || busy || !evidenceReady('selfie')} onClick={() => moveStep(3)}>Continue<ArrowRight size={17} /></button></div>}
           </section>}

@@ -1,0 +1,17 @@
+{
+  "expectedClusterUid": "ceec36d9-8979-4aa5-8949-a3670c9004fd",
+  "expectedDeploymentUid": "c2705960-18cc-400a-bf96-2c920b5c08dc",
+  "expectedResourceVersion": "1241966598",
+  "exportCorrelationId": "e8260f1f-5ff8-4776-980a-103d1c6424cc",
+  "bundleSha256": "c2cb75e149e406a3bcf377fb18f45ed2e12663da668c59f6c76e06344159978b",
+  "helperImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:a5b40cf15136baa477e6440245eedc7335f8d5480555f0bfa862e5e1dd87c51f",
+  "executionQuiesced": true,
+  "recoveryCopyVerified": true,
+  "executionIntentObject": {
+    "runbookId": "RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001",
+    "requestedAction": "MIGRATE_EXECUTOR_EVIDENCE_VOLUME",
+    "movesMoney": false,
+    "verificationOnly": false
+  },
+  "execute": false
+}

@@ -31,6 +31,9 @@ EXPECTED = {
 
 
 def emit(severity: str, message: str, **data: Any) -> None:
+    for field in ("stdoutTail", "stderrTail"):
+        if data.get(field):
+            data[field] = "[REDACTED]"
     print(json.dumps({
         "timestampUtc": datetime.now(timezone.utc).isoformat(),
         "source": "force-settlement-m365-deploy-runbook",
@@ -52,14 +55,18 @@ def run(command: list[str], timeout: int = 600) -> subprocess.CompletedProcess[s
     if executable == "az":
         executable = shutil.which("az") or shutil.which("az.cmd") or "az"
     resolved_command = [executable, *command[1:]]
-    result = subprocess.run(resolved_command, text=True, capture_output=True, timeout=timeout, check=False)
+    try:
+        result = subprocess.run(resolved_command, text=True, capture_output=True, timeout=timeout, check=False)
+    except subprocess.TimeoutExpired:
+        emit("HIGH", "Command timed out", command=[os.path.basename(command[0]), "[REDACTED]"], timeoutSeconds=timeout)
+        raise subprocess.TimeoutExpired([os.path.basename(command[0]), "[REDACTED]"], timeout) from None
     emit(
         "LOW" if result.returncode == 0 else "HIGH",
         "Command completed",
-        command=command[:4],
+        command=[os.path.basename(command[0]), "[REDACTED]"] if len(command) > 1 else [os.path.basename(command[0])],
         returnCode=result.returncode,
-        stdoutTail=result.stdout[-1500:],
-        stderrTail=result.stderr[-1500:],
+        stdoutTail="[REDACTED]" if result.stdout else "",
+        stderrTail="[REDACTED]" if result.stderr else "",
     )
     return result
 

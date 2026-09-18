@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "proposalType": "LEDGER_FREEZE_EVIDENCE_ISSUER_ENROLLMENT",
+  "status": "KEY_PROVISIONING_IMAGES_PUBLISHED_VERIFIED_PENDING_GOVERNED_DEPLOYMENT",
+  "correlationId": "65caa227-13be-4b12-bfb1-4b9568460551",
+  "purpose": "Resolve the evidence-issuer binding required before ledger-freeze migration prerequisites can be verified.",
+  "migrationRunbookId": "RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001",
+  "intendedIssuer": {
+    "displayName": "ACB Liquidity Ops",
+    "recordedContact": "acbliquidityops@korenet.cloud",
+    "ownerSuppliedIssuer": "sacbliquidityops@korenet.cloud",
+    "ownerSuppliedIssuerIsSameAsRecordedContact": null,
+    "contactIsAuthorityProof": false,
+    "authorityId": null,
+    "authorityRole": null,
+    "publicKeyReference": null,
+    "publicKeyFingerprintSha256": null,
+    "sourceChannel": "korenet-treasury",
+    "sourceChannelAuthorizationVerified": false,
+    "identityBindingVerified": false
+  },
+  "proposedScopeForReview": {
+    "evidenceKinds": ["RECOVERY", "AZURE_ACCEPTANCE", "ROLE_REVIEW", "QUIESCENCE"],
+    "purpose": "Attest independently verified prerequisite reports for the fixed-target ledger-freeze schema migration only.",
+    "executionSigningAuthorized": false,
+    "ownershipMappingEnrollmentAuthorized": false,
+    "financialExecutionAuthorized": false,
+    "newAuthorityGrantApproved": false
+  },
+  "sourceEvidence": [
+    {
+      "path": "config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml",
+      "finding": "Records the intended evidence issuer and source channel, but authority ID, role and public-key reference remain unresolved."
+    },
+    {
+      "path": "docs/runbooks/registration/signer/trusted-authorities.json",
+      "finding": "Inspected repository artifact contains bryan-maiden, role sovereign-signer, channel sovereign-quorum-approvals; it is not proof of current live registry contents or ACB issuer authority."
+    },
+    {
+      "path": "config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml",
+      "finding": "Contract limits changes to Bryan's publicKeyPem and preserves identity, roles and channels; it is not an issuer-enrollment path."
+    },
+    {
+      "tool": "runbooks_getAuthorityProvenance",
+      "correlationId": "8a715f54-692c-47ad-aaeb-7855cf84886f",
+      "observedAtUtc": "2026-09-18T07:03:16.943Z",
+      "authorityIdQueried": "acbliquidityops@korenet.cloud",
+      "recordsReturned": 0,
+      "limitation": "No accepted approvals under that identifier does not prove absence from the trusted registry or under another alias."
+    }
+  ],
+  "ownerKeyProvisioningAuthorization": {
+    "source": "Owner VS Code conversation on 2026-09-18",
+    "authorizationText": "authorised to provision a new signing key",
+    "enrollmentRequestText": "enroll sacbliquidityops@korenet.cloud",
+    "runbookId": "RB-LEDGER-FREEZE-ISSUER-KEY-PROVISION-001",
+    "parametersPath": "Receipts/ledger-freeze-issuer-key-provision.parameters.json",
+    "provisioningId": "71cedb78-db86-49f5-9526-71ce63bc158d",
+    "proposedVaultUrl": "https://koreconfigsa.vault.azure.net",
+    "proposedKeyName": "lf-evidence-sacbliquidityops",
+    "enabledOnCreation": false,
+    "exportable": false,
+    "keyCreated": false,
+    "handlerDeployed": false,
+    "candidateBuild": {
+      "classification": "LOCAL_CANDIDATE_NOT_DEPLOYED",
+      "sourceBase": "8222b01b96e9b34fb8142458fc0e293a80b81a41",
+      "sourceDirectory": "C:/Code/ledger-freeze-key-review-71cedb78-v3",
+      "sourceManifest": "C:/Code/ledger-freeze-key-review-71cedb78-v3/candidate-source.json",
+      "image": "korenet-review/runbook-executor:ledger-freeze-key-71cedb78-v3",
+      "localImageId": "sha256:6a2c5c3e5b4f11a9f0148dc9959508ce419162173b53498e052beea94524df7c",
+      "localImageIdIsPublishedAcrDigest": false,
+      "isolatedTestsPassed": 60,
+      "containerBuildPassed": true,
+      "missingCopySources": 0,
+      "compiledContainerSmoke": {
+        "status": "PASS",
+        "observedAtUtc": "2026-09-18T10:02:29.907Z",
+        "nonRoot": true,
+        "network": "none",
+        "readOnlyRoot": true,
+        "compiledPlanVerified": true,
+        "wrongIssuerRejected": true,
+        "contractSha256": "92edef774f22457293b2133580f201cc3389a1357ec872ab734733613ecd832e"
+      },
+      "securityScanPerformed": false,
+      "sourceCommitted": true,
+      "sourcePublication": {
+        "commit": "e493a1d285ab9fcba68c927d7747cbedf39eb77f",
+        "parent": "02083503fda784d252da824e2e9a7c8278ca70d6",
+        "branch": "feat/ledger-freeze-issuer-key-20260918",
+        "pullRequest": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/7461",
+        "pullRequestNumber": 7461,
+        "state": "MERGED",
+        "headAtMerge": "3c4ebe07c426202eafdd78c498d3506c30acc240",
+        "mergeCommit": "d471b4b8132b5cebf8f9ca7e8f4b68c9fe9dd4d7",
+        "mergedAtUtc": "2026-09-18T10:17:32Z",
+        "mergedBy": "Bryankore",
+        "mergedHandlerTestsAndContractByteVerified": true,
+        "remoteHeadVerified": true,
+        "changedFilesVerified": 6,
+        "sharedHeadOrIndexModified": false,
+        "remoteCiPassed": false,
+        "remoteCiStatus": "UPDATED_HEAD_EXECUTOR_CI_PASSED_OTHER_CHECKS_NOT_ATTESTED",
+        "updatedHeadExecutorCiPassed": true,
+        "updatedHeadExecutorCiRunId": "35333939107",
+        "originalHeadExecutorCiPassed": true,
+        "merged": true,
+        "correlationId": "71cedb78-db86-49f5-9526-71ce63bc158d"
+      },
+      "imageBuildHandoff": {
+        "workflow": ".github/workflows/globalpipelines-image-build.yml",
+        "runbookId": "RB-GLOBALPIPELINES-IMAGE-BUILD-001",
+        "sourceSha": "d471b4b8132b5cebf8f9ca7e8f4b68c9fe9dd4d7",
+        "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-GLOBALPIPELINES-IMAGE-BUILD-001",
+        "confirmationReceived": true,
+        "dispatched": true,
+        "workflowRunId": "35334668218",
+        "workflowRunUrl": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/35334668218",
+        "completionVerified": true,
+        "conclusion": "success",
+        "receiptPath": "Receipts/issuer-key-build-35334668218/globalpipelines-image-build-receipt.json",
+        "receiptSha256": "71225a7b6816db27fe81e783b3ce1e5f9fae958a868abed861dfa7dc570ea613",
+        "receiptTimestampUtc": "2026-09-18T10:40:04.786272+00:00",
+        "registryVerification": {
+          "subscriptionId": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
+          "registry": "korenetsacr",
+          "immutableDigestsVerified": true,
+          "sourceTagsVerified": true,
+          "globalpipelinesObservedAtUtc": "2026-09-18T11:39:10.9831146Z",
+          "executorObservedAtUtc": "2026-09-18T11:39:31.9486149Z",
+          "images": {
+            "globalpipelines": "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:adad3e697345249348b35f20674aeca020bf4c998eeb31705b34b49675871349",
+            "runbookExecutor": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:27f8450f2cabd69c8d75279431c4fd17c64ee9820e267395730997ca295d64a6"
+          },
+          "publishedImageRuntimeTested": true,
+          "publishedImageRuntimeTestScope": "Offline handler plan and wrong-issuer rejection only; not full service startup or Azure data-plane access.",
+          "publishedImageSmoke": {
+            "status": "PASS",
+            "observedAtUtc": "2026-09-18T12:39:38.903Z",
+            "nonRoot": true,
+            "network": "none",
+            "readOnlyRoot": true,
+            "planVerified": true,
+            "wrongIssuerRejected": true,
+            "contractSha256": "92edef774f22457293b2133580f201cc3389a1357ec872ab734733613ecd832e"
+          },
+          "publishedImageSecurityScanned": false
+        },
+        "scope": "Build and publish executor and GlobalPipelines images from the exact merged source; no rollout, signing or key creation.",
+        "updatedSourceCiCompletionPending": false,
+        "sourceFreshnessCheckedBeforeDispatch": true,
+        "commitsBehindMainAtDispatch": 1
+      },
+      "imagePublished": true,
+      "deployed": false,
+      "keyCreated": false
+    },
+    "rolloutPreparation": {
+      "status": "DRAFT_NOT_EXECUTION_READY",
+      "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+      "correlationId": "f7d70cee-3b40-4a52-afd9-f8451d04095d",
+      "parametersPath": "Receipts/ledger-freeze-issuer-key-executor-rollout.parameters.json",
+      "liveRolloutRegistrationVerified": true,
+      "issuerKeyRunbookPresentInLiveCatalog": false,
+      "context": "akskoreneet",
+      "baseline": {
+        "observedAtUtc": "2026-09-18T12:37:44.7371686Z",
+        "deploymentUid": "c2705960-18cc-400a-bf96-2c920b5c08dc",
+        "resourceVersion": "1244674632",
+        "generation": 747,
+        "observedGeneration": 747,
+        "desiredReplicas": 2,
+        "readyReplicas": 2,
+        "updatedReplicas": 2,
+        "availableReplicas": 2,
+        "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:38cd1e3ae16000b2cc2390e2992733c5879736b6dd31f59559cfa29b0b410c35"
+      },
+      "baselineRecheckRequiredBeforeSubmission": true,
+      "observedPreviousImageIsServerEnforcedPrecondition": false,
+      "freshParameterBoundApprovalRequired": true,
+      "exactConfirmationReceived": false,
+      "pnrReadinessVerified": false,
+      "fullImageCompatibilityVerified": false,
+      "publishedImageSecurityScanned": false,
+      "submitted": false,
+      "deploymentPerformed": false,
+      "keyCreationIncluded": false
+    },
+    "reservationStorage": {
+      "mode": "EXISTING_APPROVAL_NONCE_TABLE_DEDICATED_PARTITION",
+      "endpoint": "https://koreconfigsa.table.core.windows.net",
+      "tableName": "RunbookApprovalNonces",
+      "partitionKey": "ledger-freeze-issuer-key-v1",
+      "deploymentConfigurationVerified": true,
+      "observedAtUtc": "2026-09-18T09:53:32.2970415Z",
+      "deploymentResourceVersion": "1244085447",
+      "dataPlaneAccessVerified": false,
+      "newTableRequired": false,
+      "approvalRowsModified": false
+    },
+    "scope": "Provision a dedicated key only; no registry mutation, RBAC grants, key activation, signing or financial execution."
+  },
+  "requiredOwnerDecisions": [
+    "Identify the verified principal represented by ACB Liquidity Ops and the approved authorityId and authorityRole; do not derive these from the mailbox or display name.",
+    "Verify the resulting versioned public-key reference and principal ownership after the authorized dedicated-key provisioning; do not provide private keys or credentials.",
+    "Confirm that the principal may attest the four specified evidence kinds on korenet-treasury, with no implicit execution or ownership-enrollment grant.",
+    "Identify the existing independent authority and reviewed mechanism permitted to enroll this issuer; the proposed issuer must not authorize its own enrollment."
+  ],
+  "requiredTechnicalChecks": [
+    "Inspect current registry metadata through an authorized non-secret projection and reconcile aliases and duplicate IDs.",
+    "Verify the existing authority model can restrict the issuer to evidence attestation; matching a role/channel string alone is not proof of least privilege.",
+    "Verify an enabled RSA key of at least 2048 bits and its RS256 verification provenance without exporting private material.",
+    "Bind any registry change to an approved source snapshot, exact target version and reviewed rollback procedure, preserving other authorities and gates.",
+    "Reject forged signatures, wrong tenant/target/source commit/migration hash, expired or revoked issuers, wrong evidence kind/channel and conflicting schema fingerprints.",
+    "Verify each underlying report independently before attesting PASS; produce short-lived attestations only when the approved execution window is ready."
+  ],
+  "supportingLocalRehearsal": {
+    "classification": "LOCAL_SYNTHETIC_ONLY_NOT_A_MIGRATION_ATTESTATION",
+    "receiptPath": ".tmp/ledger-freeze-local-rehearsal-result.json",
+    "receiptSha256": "a4673efe08491513f6dca0ca5a53586c223a9e7b1f139ed653e8b04a4c2b78c1",
+    "correlationId": "41e4c75b-1749-40fd-9526-58882902b08a",
+    "observedAtUtc": "2026-09-18T07:09:31.394Z",
+    "migrationSha256": "a11740817b765d6300665b17ee43858503c26e7a914558b4e1a9ceab58e38b19",
+    "serverVersion": "16.15",
+    "reportedChecksPassed": 11,
+    "satisfiesRequiredAttestations": false,
+    "signed": false,
+    "externalArchiveVerified": false,
+    "limitation": "The receipt remains in local temporary storage. Local SQL checks do not establish Azure identity, production role separation, concurrency, restart recovery, writer quiescence or issuer trust."
+  },
+  "supportingLocalConcurrencyRehearsal": {
+    "classification": "LOCAL_SYNTHETIC_ONLY_NOT_A_MIGRATION_ATTESTATION",
+    "receiptPath": ".tmp/ledger-freeze-local-concurrency-result.json",
+    "receiptSha256": "c2519776800d30c71c811fb3b3ebcfa73694165f475083f5965cb34df14164b8",
+    "correlationId": "1d6d16ce-038c-4446-9825-f0729b55a0ac",
+    "observedAtUtc": "2026-09-18T09:06:52.346Z",
+    "reportedChecksPassed": 13,
+    "localFreezeWriterConcurrencyVerified": true,
+    "scope": "Observed blocking between distinct PostgreSQL sessions; freeze commit rejects the waiting writer with SQLSTATE 55000, and freeze rollback permits its insert. Persisted outcomes checked.",
+    "satisfiesRequiredAttestations": false,
+    "signed": false,
+    "externalArchiveVerified": false,
+    "limitation": "Local PostgreSQL 16.15 only. No Azure identity, production concurrency, restart recovery, receipt-wrapper, production roles, quiescence or issuer trust verified."
+  },
+  "prerequisiteReview": [
+    {
+      "kind": "RECOVERY",
+      "status": "UNVERIFIED",
+      "requiredEvidence": "Reviewed recovery procedure and a verified recovery test for the exact migration and schema fingerprint; a local transaction rollback is not a recovery rehearsal."
+    },
+    {
+      "kind": "AZURE_ACCEPTANCE",
+      "status": "UNVERIFIED",
+      "requiredEvidence": "Approved non-production Azure target, authorized test identity and acceptance report bound to the exact migration hash and source commit; do not reuse bank-dispatcher tests as freeze acceptance."
+    },
+    {
+      "kind": "ROLE_REVIEW",
+      "status": "UNVERIFIED",
+      "requiredEvidence": "Reviewed production owner/writer separation, effective permissions and supported writer compatibility; a synthetic restricted role does not establish production permissions."
+    },
+    {
+      "kind": "QUIESCENCE",
+      "status": "UNVERIFIED",
+      "requiredEvidence": "Authoritative writer-quiescence evidence for the approved execution window; do not infer quiescence from absent artifacts or a quiet log."
+    }
+  ],
+  "subsequentMigrationPrerequisites": {
+    "reportContentsVerified": false,
+    "reportArtifactReferences": null,
+    "executorEvidenceReferencesConfigured": false,
+    "runtimeConfigurationReverifiedForThisProposal": false,
+    "freshParameterBoundApprovalRequired": true,
+    "exactConfirmationRequired": true,
+    "pnrAndKillSwitchRequired": true
+  },
+  "execution": {
+    "executable": false,
+    "registryMutationPerformed": false,
+    "keysCreatedOrRead": false,
+    "attestationsSigned": false,
+    "migrationExecuted": false,
+    "deploymentPerformed": false
+  }
+}

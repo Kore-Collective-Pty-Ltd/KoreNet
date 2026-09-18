@@ -146,3 +146,6 @@ kn-purge/
 
 # Office lock files (`~$name.docx`) left behind by an open Word document.
 ~$*
+
+# Local environment and operational state; never commit.
+.env
