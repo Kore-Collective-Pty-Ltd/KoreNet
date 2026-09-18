@@ -1,10 +1,54 @@
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse } from 'yaml';
 import { ApprovalEnvelope, approvalSigningPayload, hashApprovalParameters, TrustedAuthority } from './approvalEnvelope';
 import { ABSOLUTE_PNR_URL, ORIGINAL_PNR_URL, EXECUTOR_PNR_DNS_REPAIR_ID as runbookId, executorSpecSha256 } from './executorPnrDnsRepairPlan';
-import { dispatchExecutorPnrDnsRepair as dispatch, executorDnsRepairJob, verifyExecutorDnsHandoff } from './executorPnrDnsRepairRunbook';
+import { dispatchExecutorPnrDnsRepair as dispatch, executorDnsRepairJob, verifyExecutorDnsHandoff,
+  withExecutorPatchInput } from './executorPnrDnsRepairRunbook';
+
+test.each([false, true])('patch input uses a private file and cleans up after failure=%s', failure => {
+  let file = '';
+  const input = '[{"op":"test","path":"/metadata/uid","value":"test-only"}]';
+  const invoke = () => withExecutorPatchInput(['patch', '--patch-file=/dev/stdin', '--dry-run=server'], input,
+    (args, stdin) => {
+      file = args.find(argument => argument.startsWith('--patch-file='))!.slice('--patch-file='.length);
+      expect(stdin).toBeUndefined();
+      expect(readFileSync(file, 'utf8')).toBe(input);
+      expect(args).not.toContain(input);
+      expect(args).toContain('--dry-run=server');
+      if (process.platform !== 'win32') expect(statSync(file).mode & 0o777).toBe(0o600);
+      if (failure) throw new Error('synthetic failure');
+      return 'ok';
+    });
+  if (failure) expect(invoke).toThrow('synthetic failure'); else expect(invoke()).toBe('ok');
+  expect(existsSync(file)).toBe(false);
+});
+
+test('a real subprocess can reopen the private patch file without stdin', () => {
+  const input = '[{"op":"test","path":"/metadata/name","value":"test-only"}]';
+  let file = '';
+  const result = withExecutorPatchInput(['--patch-file=/dev/stdin'], input, (args, stdin) => {
+    file = args[0].slice('--patch-file='.length);
+    return spawnSync(process.execPath, ['-e',
+      'process.stdout.write(require("node:fs").readFileSync(process.argv[1], "utf8"))', file],
+    { input: stdin, encoding: 'utf8', timeout: 10000 });
+  });
+  expect(result.error).toBeUndefined();
+  expect(result.status).toBe(0);
+  expect(result.stdout).toBe(input);
+  expect(existsSync(file)).toBe(false);
+});
+
+test('non-patch stdin remains unchanged and missing patch input is refused', () => {
+  const invoke = jest.fn(() => 'ok');
+  expect(withExecutorPatchInput(['create', '-f', '-'], '{}', invoke)).toBe('ok');
+  expect(invoke).toHaveBeenCalledWith(['create', '-f', '-'], '{}');
+  invoke.mockClear();
+  expect(() => withExecutorPatchInput(['--patch-file=/dev/stdin'], undefined, invoke)).toThrow('Patch input missing');
+  expect(invoke).not.toHaveBeenCalled();
+});
 
 const uid = '11111111-1111-4111-8111-111111111111';
 const podUid = '22222222-2222-4222-8222-222222222222';
