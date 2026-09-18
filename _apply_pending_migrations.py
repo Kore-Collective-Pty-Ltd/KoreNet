@@ -364,7 +364,8 @@ def main():
     mid1 = "20260508000010_AddMovementOrchestratorFieldsToTransfers"
     if mid1 not in already_applied:
         print(f"\n=== Applying {mid1} ===")
-        cur.execute("""
+        cur.execute(
+            """
             ALTER TABLE "TreasuryTransfers"
                 ADD COLUMN IF NOT EXISTS "Uetr"                character varying(36),
                 ADD COLUMN IF NOT EXISTS "FailedAt"             timestamp with time zone,
@@ -372,23 +373,28 @@ def main():
                 ADD COLUMN IF NOT EXISTS "AttemptCount"         integer NOT NULL DEFAULT 0,
                 ADD COLUMN IF NOT EXISTS "ProcessingLeaseUntil" timestamp with time zone,
                 ADD COLUMN IF NOT EXISTS "MovementStatus"       character varying(20)
-            """)
+            """
+        )
         print("  Columns confirmed (IF NOT EXISTS)")
-        cur.execute("""
+        cur.execute(
+            """
             UPDATE "TreasuryTransfers"
                SET "MovementStatus" = 'PENDING',
                    "AttemptCount"   = 0
              WHERE "MovementStatus" IS NULL
                AND ("ProviderReference" IS NULL OR "ProviderReference" LIKE 'DEVIN-%%')
-            """)
+            """
+        )
         print(f"  Seeded PENDING rows: {cur.rowcount}")
-        cur.execute("""
+        cur.execute(
+            """
             UPDATE "TreasuryTransfers"
                SET "MovementStatus" = 'DISPATCHED'
              WHERE "MovementStatus" IS NULL
                AND "ProviderReference" IS NOT NULL
                AND "ProviderReference" NOT LIKE 'DEVIN-%%'
-            """)
+            """
+        )
         print(f"  Seeded DISPATCHED rows: {cur.rowcount}")
         record_migration(cur, mid1)
         print("  Recorded in __EFMigrationsHistory")
