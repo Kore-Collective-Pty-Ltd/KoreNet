@@ -6,22 +6,27 @@ The five workstreams are below. Tests use fictional inputs and isolated identiti
 ## Internal Deployment Handoff
 
 The source package includes `config/internal-deployment-handoff.json`. It proposes
-`https://kyc.korenet.cloud` for internal acceptance through the KoreVaults launcher.
+`https://onboarding.korenet.cloud` for internal acceptance through the KoreVaults launcher.
 It is a planning record, not an environment file, Kubernetes manifest, approved
 runbook parameter set or execution instruction. The runtime does not load it.
 
-The proposed origin is currently blocked: read-only inspection of `akskoreneet`
+The recommended origin is explicitly unapproved (`originApproved: false`) and
+unprovisioned for KoreKYC. Its launcher, callback and CORS values are examples
+for review only; do not apply them as live settings. The earlier proposal was
+discarded because read-only inspection of `akskoreneet`
 on 2026-09-18 found `kyc.korenet.cloud/` assigned to the existing
-`default/omega30-kyc-intelligence` ingress and service. Do not apply the proposed
-launcher or callback settings, create a competing ingress, or replace that backend.
-An approved unused origin or reviewed coexistence/migration plan is required.
+`default/omega30-kyc-intelligence` ingress and service. Do not create a competing
+ingress at that host or replace its backend.
 The existing ingress declares client-certificate authentication; discovery is not
 permission to remove or weaken it. The source evidence is recorded in the
 repository's `services/vault-dashboard/KYC.md`. No live route was changed.
 
 All missing identity, storage, privacy, retention, image, target and rollback inputs
-remain null. DNS, TLS, ingress ownership and internal-access restrictions have not
-been verified. A proposed hostname and CORS allowlist do not restrict access by
+remain null. Prior onboarding-host probes observed DNS resolution and valid TLS,
+but HTTP HEAD returned 405 and did not establish application identity. A wildcard
+ingress exists. DNS ownership, route ownership and internal-access restrictions
+remain unresolved; all destination acceptance flags stay false until reviewed.
+A proposed hostname and CORS allowlist do not restrict access by
 themselves. Real customer data, provider processing and optional event fan-out remain
 out of scope for this proposal. No identity or permission changes are authorized.
 
