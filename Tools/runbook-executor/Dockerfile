@@ -34,6 +34,7 @@ COPY config/runbooks/RB-FNB-R1-ACTIVATION-001.yaml ./config/runbooks/RB-FNB-R1-A
 COPY deploy/k8s/mcp-runbook-executor/fnb-r1-qa-secretproviderclass.yaml ./deploy/k8s/mcp-runbook-executor/fnb-r1-qa-secretproviderclass.yaml
 COPY Tools/runbook-executor/ledger-freeze.sql ./ledger-freeze.sql
 COPY config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml ./config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml
+COPY config/runbooks/RB-FABRICDB-ORCHESTRATION-001.yaml ./config/runbooks/RB-FABRICDB-ORCHESTRATION-001.yaml
 COPY KoreOracle.Module/k8s.yaml ./KoreOracle.Module/k8s.yaml
 COPY deploy/k8s/mcp-koreoracle/configmap.yaml ./deploy/k8s/mcp-koreoracle/configmap.yaml
 COPY deploy/k8s/mcp-koreoracle/deployment.yaml ./deploy/k8s/mcp-koreoracle/deployment.yaml
