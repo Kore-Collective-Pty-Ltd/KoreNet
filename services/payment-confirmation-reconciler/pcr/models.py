@@ -27,6 +27,7 @@ class ConfirmationStatus(str, Enum):
     """Honest outcome of a lookup. Nothing is ever fabricated."""
 
     CONFIRMED = "CONFIRMED"  # real captured evidence exists
+    SELF_ASSERTED = "SELF_ASSERTED"  # only our own reference; no bank ever confirmed it
     PENDING = "PENDING"  # dispatched, awaiting bank ACK, within window
     UNCONFIRMED = "UNCONFIRMED"  # no evidence and past the escalation window
     NOT_FOUND = "NOT_FOUND"  # no such transaction known to us
@@ -35,6 +36,7 @@ class ConfirmationStatus(str, Enum):
 
 # Statuses that mean "we could not prove it" — never returned as success.
 NON_SUCCESS = {
+    ConfirmationStatus.SELF_ASSERTED,
     ConfirmationStatus.PENDING,
     ConfirmationStatus.UNCONFIRMED,
     ConfirmationStatus.NOT_FOUND,
@@ -50,6 +52,7 @@ class PendingPayment:
     trn: Optional[str] = None
     kore_id: Optional[str] = None
     beneficiary_bic: Optional[str] = None
+    sender_bic: Optional[str] = None
     amount: Optional[str] = None  # string to preserve exact decimal representation
     currency: Optional[str] = None
     dispatched_at: Optional[str] = None
@@ -66,6 +69,9 @@ class ConfirmationEvidence:
     source: str  # e.g. gpi:ACCC, MT910, camt.054, statement, ENV_ACK
     captured_at: str = field(default_factory=_utcnow)
     evidence_ref: Optional[str] = None  # pointer to the stored evidence artifact
+    # False when the reference came from our own records rather than from a bank,
+    # which is not a confirmation however well-formed it looks.
+    bank_sourced: bool = True
 
 
 @dataclass(frozen=True)
@@ -114,6 +120,7 @@ class ReconcileResult:
 
     scanned: int = 0
     confirmed: int = 0
+    self_asserted: int = 0
     pending: int = 0
     escalated: int = 0
     transmitted: int = 0
@@ -125,6 +132,7 @@ class ReconcileResult:
         return {
             "scanned": self.scanned,
             "confirmed": self.confirmed,
+            "selfAsserted": self.self_asserted,
             "pending": self.pending,
             "escalated": self.escalated,
             "transmitted": self.transmitted,

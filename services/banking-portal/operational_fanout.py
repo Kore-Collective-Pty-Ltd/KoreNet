@@ -89,12 +89,21 @@ def route_incident(
                 sender.send_messages(event)
     except Exception as exc:  # noqa: BLE001
         failures.append(f"EventBus publish failed for {topic}")
-        logger.error(json.dumps({
-            "source": "banking-portal", "eventType": "incident.delivery.failed",
-            "correlationId": correlation_id, "causationId": causation_id,
-            "timestampUtc": timestamp, "severity": "HIGH", "topic": topic,
-            "destination": "EventBus", "errorType": type(exc).__name__,
-        }))
+        logger.error(
+            json.dumps(
+                {
+                    "source": "banking-portal",
+                    "eventType": "incident.delivery.failed",
+                    "correlationId": correlation_id,
+                    "causationId": causation_id,
+                    "timestampUtc": timestamp,
+                    "severity": "HIGH",
+                    "topic": topic,
+                    "destination": "EventBus",
+                    "errorType": type(exc).__name__,
+                }
+            )
+        )
 
     card = {
         "type": "message",
@@ -130,12 +139,21 @@ def route_incident(
         response.raise_for_status()
     except requests.RequestException as exc:
         failures.append("Teams alert delivery failed")
-        logger.error(json.dumps({
-            "source": "banking-portal", "eventType": "incident.delivery.failed",
-            "correlationId": correlation_id, "causationId": causation_id,
-            "timestampUtc": timestamp, "severity": "HIGH", "topic": topic,
-            "destination": "Teams", "errorType": type(exc).__name__,
-        }))
+        logger.error(
+            json.dumps(
+                {
+                    "source": "banking-portal",
+                    "eventType": "incident.delivery.failed",
+                    "correlationId": correlation_id,
+                    "causationId": causation_id,
+                    "timestampUtc": timestamp,
+                    "severity": "HIGH",
+                    "topic": topic,
+                    "destination": "Teams",
+                    "errorType": type(exc).__name__,
+                }
+            )
+        )
 
     if failures:
         raise IncidentRoutingError("; ".join(failures))

@@ -143,14 +143,12 @@ test('source package includes the container recipe and isolated verifier', async
   assert.equal(ignore.split(/\r?\n/)[0], '**');
   assert.ok(!ignore.includes('!.env'));
   const dockerfile = files.get('Dockerfile').toString();
-  assert.match(dockerfile, /USER 65532:65532/);
+  assert.match(dockerfile, /USER node/);
   assert.match(dockerfile, /npm ci --omit=dev/);
   assert.ok(!dockerfile.includes('COPY . .'));
   const bases = [...dockerfile.matchAll(/^FROM (\S+) AS (\w+)$/gm)];
   assert.equal(bases.length, 3);
-  assert.equal(bases[0][1], bases[1][1]);
-  for (const match of bases.slice(0, 2)) assert.match(match[1], /^node:[\w.-]+@sha256:[a-f0-9]{64}$/);
-  assert.match(bases[2][1], /^gcr\.io\/distroless\/cc-debian12:nonroot@sha256:[a-f0-9]{64}$/);
-  assert.ok(!dockerfile.split(' AS runtime')[1].includes('\nRUN '));
+  assert.equal(new Set(bases.map(match => match[1])).size, 1);
+  for (const match of bases) assert.match(match[1], /^node:[\w.-]+@sha256:[a-f0-9]{64}$/);
   assert.ok(!dockerfile.includes('ARG NODE_IMAGE'));
 });

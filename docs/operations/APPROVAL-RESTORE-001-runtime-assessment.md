@@ -1,8 +1,4 @@
-# KoreNation Sovereign Grade - Candidate Runtime Assessment
-
-Incident: APPROVAL-RESTORE-001
-
-Brand designation: KoreNation Sovereign Grade. This designation does not assert certification, security assurance or production readiness; the recorded evidence and release decision remain authoritative.
+# APPROVAL-RESTORE-001: Candidate Runtime Assessment
 
 Decision: **NO_GO unchanged. Candidate build verified; runtime promotion not approved.**
 
@@ -52,27 +48,6 @@ Only after the runtime boundary, required configuration, image provenance and re
 
 ## Isolated Refusal Test Result
 
-### Live Graph Identity Verification
-
-Read-only checks on 2026-09-12 against context `akskoreneet` established:
-
-- The selected `korenet-akskoreneet-kore-orch` pods use `korenet-deploy`, lack `azure.workload.identity/use`, and report no projected service-account token audiences. The chart already contains the opt-in label, but these running pod templates do not.
-- Service account `korenet/korenet-deploy` declares client ID `806affba-91cf-427b-b5bd-2442e24b4961`. Its service principal `19dc8c12-c0f4-4c8c-ba62-8e8f14e0d0f1` is an enabled Application.
-- `az ad app federated-credential list` filtered to exact subject `system:serviceaccount:korenet:korenet-deploy` returned an empty array for that application. This establishes the missing exact-subject record; it does not claim there are no federation records for other workloads or other trust mechanisms.
-- The cluster's public OIDC metadata returned issuer `https://eastus.oic.prod-aks.azure.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/8bed9bfc-568e-4ab7-b0f1-566e87288a6d/`.
-- Microsoft Graph role metadata resolves `Mail.Send` to `b633e1c5-b582-4048-a93e-9f11b44c7e96`. The application-role assignment read contains that ID for Graph resource `5ae7f01a-c7ea-4bd9-8de5-c1fdf41483e1`, with no next page. No additional Mail.Send grant is proposed. This is grant metadata, not proof of token exchange or mailbox authorization.
-- The three existing Graph factory tests passed using `--no-build --no-restore` against the available test binary. An earlier attempt to rebuild the full test project was interrupted; this run is not a fresh full-source compilation.
-
-These observations support an identity-delivery defect: no pod injection and no exact Entra federation subject for the annotated application. Rotating a client secret is not an established fix for that Workload Identity path. No secrets or projected tokens were read, and no Graph mail was sent.
-
-### Proposed Graph Repair Boundary
-
-The proposed trust would bind the application above to the exact cluster issuer, subject `system:serviceaccount:korenet:korenet-deploy`, and audience `api://AzureADTokenExchange`. **This is a proposal only, not an applied or approved federation grant.** Before creating it, review every eligible workload using this shared service account: the trust binds a service-account subject, not a single deployment. A dedicated service account is an alternative requiring its own explicit identity/RBAC scope decision.
-
-Use a reviewed, additive, exact-target runbook with a fresh signed approval and the existing confirmation/PNR gates. Preserve all existing federation records and role assignments; do not rotate shared credentials or add Graph roles. Verify the resulting issuer/subject/audience, then separately roll out the corrected image and approved identity injection through the GitOps owner. Check that the factory's effective client/tenant match the federated identity, since explicit MicrosoftGraph configuration can take precedence over injected environment IDs. Verify token exchange and a permitted non-mutating Graph call without returning token contents. Worker isolation and readiness must still be established before production startup.
-
-The inspected live catalog exposed Graph secret recovery and API secret-reference repair runbooks, but their fixed scopes do not cover this federation change. No suitable exact-target federation handler was established by that inspection. Implementation/registration of that repair and its execution remain outstanding. The original financial reconciliation, reserves, dual-control signatures and release evidence remain outstanding too; identity repair alone cannot mark those gates passed.
-
 ### Namespace-Only Defect and Local Fix
 
 The diagnostic rerun at `2026-09-12T19:21:44.5438777+00:00` classified the original image's refusal as `SERVICEBUS_CONFIGURATION_REQUIRED` with `System.InvalidOperationException`, exit 139 and no listener marker. A second network-isolated probe at `2026-09-12T19:24:02.3200650+00:00` supplied only the synthetic `ServiceBus__NamespaceFqdn=approval-refusal-test.servicebus.windows.net` and produced the same refusal. No Azure authentication or connection was attempted successfully by this test.
@@ -83,22 +58,7 @@ A local fix now uses [ServiceBusAuthenticationConfiguration](../../src/KoreNet.M
 
 Validation: all 48 tests in [KoreNet.API.Messaging.Tests](../../KoreNet.API.Messaging.Tests/KoreNet.API.Messaging.Tests.csproj) passed, including 23 resolver/constructor tests. Environment-mutating tests are serialized and restore tracked aliases. The API build succeeded with zero errors and 23 warnings. Constructor tests make no network calls and do not prove credential validity, role grants, message delivery or worker isolation. The existing `IsConnected`/health API still reflects client construction, not independently verified connectivity; it must not be used as restoration evidence.
 
-The fix was subsequently published in PR #7289 and merged as `f24194d218b21e6ce379511e10ccb47b2bcacd5d`. It does not change worker defaults, production configuration, credential grants or execution gates. The original digest above still contains the old code; the corrected-image verification below supersedes the earlier local-only delivery status. Exit 139 remains a recorded observation, not a diagnosed native crash or a repaired shutdown behavior.
-
-### Corrected Image Verification
-
-Build `34715989627` completed successfully for source `f24194d218b21e6ce379511e10ccb47b2bcacd5d`, correlation `faee52a1-d31d-4309-8513-cb147826e319`. Its source/host/correlation-bound receipt validated and identified `korenetsacr.azurecr.io/korenet/approval-restore-api@sha256:2f2d4327ead7bd7bffd313ae5cb1ae07fc203d4b62bcd941a4c0e0c9a64ee435`.
-
-The harness now asserts the expected blocker rather than treating any refusal as a passing regression check. Both corrected-image checks passed with network disabled, no injected production credentials, no host mounts and no published ports:
-
-| Test | Timestamp UTC | Observed and expected blocker |
-|---|---|---|
-| `-CorrectedCandidate -NamespaceOnly` | `2026-09-12T21:12:18.7178927+00:00` | `GRAPH_CONFIGURATION_REQUIRED` |
-| `-CorrectedCandidate` | `2026-09-12T21:12:21.6604630+00:00` | `SERVICEBUS_CONFIGURATION_REQUIRED` |
-
-Both returned exit 139, `OOMKilled=false`, `System.InvalidOperationException`, and no listener log marker. Compared with the original namespace-only result, this confirms the corrected container proceeds past the early Service Bus configuration guard while preserving missing-configuration rejection. It does not prove token acquisition, Service Bus connectivity, a clean shutdown, worker isolation or overall readiness.
-
-The next observed refusal is expected for a test that supplies no Graph identity. The [Graph credential factory](../../KoreNet.API/Services/MicrosoftGraphCredentialFactory.cs) supports federated-token configuration or client-secret configuration; its [existing tests](../../KoreNet.API/Tests/MicrosoftGraphCredentialFactoryTests.cs) describe both credential-construction branches and missing-credential rejection. Those tests were inspected, not rerun as part of this container verification. No new Graph code defect is established. Real target federation, credential projection and permissions still need approved verification; do not bypass the guard or inject production credentials into this isolated test.
+The fix is local and uncommitted. It does not change worker defaults, production configuration, credential grants or execution gates. The built digest above still contains the old code. Review, publication, a separately approved rebuild and isolated testing of the new digest are required before any rollout proposal can rely on the corrected path. Exit 139 remains a recorded observation, not a diagnosed native crash or a repaired shutdown behavior.
 
 The [fixed-digest refusal harness](../../Scripts/Test-ApprovalRestoreCandidateRefusal.ps1) completed at `2026-09-12T19:18:25.1137828+00:00`. Its result was `PASS` for its narrow refusal criterion: a configuration-refusal marker was observed, no `Now listening on:` marker was observed, the process exited nonzero (`139`), and Docker reported `OOMKilled=false`. Exit 139 is not evidence of a clean application shutdown; its cause is not established by this test. Absence of the listener log marker is not an independent socket probe.
 

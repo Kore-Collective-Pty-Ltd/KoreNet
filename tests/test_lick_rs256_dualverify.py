@@ -81,4 +81,6 @@ def test_hmac_still_validates_with_flag_on(monkeypatch):
     assert _validate_lick_signature(body, expected, ts, key) is True
 
     # tampered signature is rejected
-    assert _validate_lick_signature(body, expected[:-1] + "0", ts, key) is False
+    tampered = expected[:-1] + ("1" if expected[-1] == "0" else "0")
+    assert tampered != expected
+    assert _validate_lick_signature(body, tampered, ts, key) is False

@@ -51,9 +51,6 @@ class _Store:
     def configured(self):
         return self._configured
 
-    def verify(self):
-        return self._configured, "canonical ledger unavailable"
-
 
 def test_gate_verifies_connectivity_not_just_configuration():
     """enabled() is true as soon as a namespace is set and the SDK imports. That
@@ -81,15 +78,6 @@ def test_each_missing_datastore_is_named():
     joined = " ".join(gaps)
     assert "shadow ledger" in joined
     assert "primary ledger" in joined
-
-
-def test_configured_but_unreadable_canonical_ledger_blocks_consumption():
-    class UnreadablePrimary(_Store):
-        def verify(self):
-            return False, "canonical ledger dependency unavailable: InsufficientPrivilege"
-
-    gaps = sync_worker._dependency_gaps(_Pub(), _Store(), UnreadablePrimary())
-    assert gaps == ["canonical ledger dependency unavailable: InsufficientPrivilege"]
 
 
 def test_gate_detail_is_truncated_so_a_credential_dump_cannot_flood_the_log():

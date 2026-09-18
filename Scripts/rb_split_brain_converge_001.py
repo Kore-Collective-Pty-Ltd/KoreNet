@@ -12,9 +12,8 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
 
-import yaml
-
 import rb_korebank_payroll_release_rollout_001 as payroll
+import yaml
 
 FLEET_ID = "RB-KRN-SPLIT-BRAIN-CONVERGE-001"
 UMA_ID = "RB-UMA-SPLIT-BRAIN-CONVERGE-001"
@@ -147,9 +146,7 @@ def target_for(item: dict) -> payroll.Target:
     )
 
 
-def snapshot(
-    runner, item: dict, *, require_readiness: bool = True
-) -> tuple[dict, dict]:
+def snapshot(runner, item: dict, *, require_readiness: bool = True) -> tuple[dict, dict]:
     target = target_for(item)
     document = payroll.deployment(runner, target)
     desired = payroll.require_fully_ready(document, target)
@@ -160,9 +157,7 @@ def snapshot(
     selected = [
         container for container in containers if container["name"] == item["container"]
     ]
-    if len(selected) != 1 or (
-        require_readiness and not selected[0].get("readinessProbe")
-    ):
+    if len(selected) != 1 or (require_readiness and not selected[0].get("readinessProbe")):
         raise RunbookError("unique target container with readiness probe required")
     if document["spec"].get("paused"):
         raise RunbookError("paused deployment cannot converge")

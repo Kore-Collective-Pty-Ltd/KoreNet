@@ -56,11 +56,6 @@ does not change that mode's existing governance configuration.
 
 ## Operator procedure
 
-For the standalone export and independent recovery-copy checklist, see
-[Executor Evidence Export](../../../docs/runbooks/executor-evidence-export.md).
-The separate [PNR DNS repair handoff](../../../docs/runbooks/executor-pnr-dns-repair.md)
-is a proposed procedure, not an executable runbook registration.
-
 Runbook: `RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001`. Preparation approval does not
 execute it, grant live RBAC, or authorize a bypass of the executor. The export
 commands below are for the human operator, not an agent to run against production.

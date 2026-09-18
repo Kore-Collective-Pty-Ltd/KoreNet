@@ -20,7 +20,7 @@ run_sync() {
 export KORENET_SECRET_NAMESPACES="${KORENET_SECRET_NAMESPACES:-default,korenet}"
 export NAMESPACES="${NAMESPACES:-default korenet}"
 
-run_sync "${REPO_ROOT}/scripts/sync_korenet_managed_service_secrets.sh"
+run_sync "${REPO_ROOT}/Scripts/sync_korenet_managed_service_secrets.sh"
 run_sync "${REPO_ROOT}/Scripts/deploy/sync-redis-secrets-from-kv.sh"
 run_sync "${REPO_ROOT}/Scripts/deploy/sync-citibank-secrets-from-kv.sh"
 

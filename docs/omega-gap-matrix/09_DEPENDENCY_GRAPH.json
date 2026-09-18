@@ -1,5 +1,5 @@
 {
-  "generated": "2026-09-13T02:35:05Z",
+  "generated": "2026-09-07T01:58:39Z",
   "note": "Two graphs. remediation: gap -> gap ordering constraints. family: families that share at least one component and therefore cannot be changed independently.",
   "remediationEdges": [
     {
@@ -126,17 +126,17 @@
       "layer": "family"
     },
     {
-      "from": "F02",
-      "to": "F91",
+      "from": "F64",
+      "to": "F89",
       "type": "SHARED_COMPONENT",
       "weight": 5,
       "layer": "family"
     },
     {
-      "from": "F64",
-      "to": "F89",
+      "from": "F02",
+      "to": "F91",
       "type": "SHARED_COMPONENT",
-      "weight": 5,
+      "weight": 4,
       "layer": "family"
     },
     {

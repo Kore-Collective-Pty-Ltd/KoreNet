@@ -133,12 +133,13 @@ jobs:
           FIN_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.FIN_WORKLOAD_IDENTITY_CLIENT_ID }}
         run: |
           rendered_manifest="${RUNNER_TEMP}/omega20-fin-k8s.yaml"
-          bash scripts/ci/render-k8s-manifest.sh \
+          bash Scripts/ci/render-k8s-manifest.sh \
             deploy/omega20/finops-intelligence/k8s.yaml "$rendered_manifest" \
             KEYVAULT_NAME AZURE_TENANT_ID FIN_WORKLOAD_IDENTITY_CLIENT_ID
           kubectl apply --dry-run=server -f "$rendered_manifest"
           kubectl apply -f "$rendered_manifest"
       - name: Roll out new images
+        id: apply
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"
           kubectl set image deployment/omega20-finops-intelligence \
@@ -150,7 +151,7 @@ jobs:
           kubectl rollout status deployment/omega20-finops-intelligence -n default --timeout=180s
           kubectl rollout status deployment/mcp-finops-intelligence -n default --timeout=180s
       - name: Rollback on failure
-        if: failure()
+        if: failure() && steps.apply.outcome == 'success'
         run: |
           kubectl rollout undo deployment/omega20-finops-intelligence -n default || true
           kubectl rollout undo deployment/mcp-finops-intelligence -n default || true

@@ -118,6 +118,12 @@ spec:
               value: "/data"
             - name: NCD_GLOBAL_REGISTRY_PATH
               value: "/data/global_isin_registry.json"
+            # Custody confirmations are supplied out-of-band by a custodian and
+            # mounted read-only. The secret is optional, so an absent file leaves
+            # require_verified_custody_registration fail-closed rather than
+            # letting an unevidenced registration assert itself.
+            - name: KORE_CUSTODY_CONFIRMATIONS_FILE
+              value: "/etc/korenet/custody/confirmations.json"
             # --- Shared dashboard Postgres (single DB for NCD + CRM pods) ---
             # KORENET_PG_CONNECTION_STRING is injected via the korenet-secrets
             # envFrom above. KORENET_DASHBOARD_DB overrides the connection
@@ -198,9 +204,16 @@ spec:
               mountPath: /etc/korenet/product-fabric/omegafinal_product_fabric.v1.json
               subPath: omegafinal_product_fabric.v1.json
               readOnly: true
+            - name: custody-confirmations
+              mountPath: /etc/korenet/custody
+              readOnly: true
       volumes:
         - name: tmp-dir
           emptyDir: {}
+        - name: custody-confirmations
+          secret:
+            secretName: ncd-custody-confirmations
+            optional: true
         - name: omegafinal-product-fabric
           configMap:
             name: omegafinal-product-fabric-v1

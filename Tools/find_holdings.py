@@ -74,7 +74,7 @@ def pick_candidates(vaults: List[Dict[str, Any]]):
 
 def main():
     if len(sys.argv) < 2:
-        print("usage: python tools/find_holdings.py /path/to/vault_all.json")
+        print("usage: python Tools/find_holdings.py /path/to/vault_all.json")
         sys.exit(2)
     p = sys.argv[1]
     with open(p, "r") as f:

@@ -2,7 +2,7 @@
 
 Layer 3 connectivity, the API surface and the platform core
 
-**Generated:** 2026-09-13T02:35:05Z  
+**Generated:** 2026-09-07T01:58:39Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -50,7 +50,6 @@ source with nothing detecting it.
 | G-P2-002 — Three components carry a build manifest with no source (was 52; the rest was packaging) | **P2** | PARTIAL | 3 | DEPRECATE | ENGINEERING |
 | G-P2-003 — Only 94 of 730 components carry a README | **P2** | OPEN | 4 | EXTEND | ENGINEERING |
 | G-P2-005 — Common.Fabric sources are not valid UTF-8, and several files carry corrupted line endings | **P2** | OPEN | 5 | REPAIR | ENGINEERING |
-| G-P3-003 — Dead Helm values that contradict the template caused a P0 to be misdiagnosed | **P3** | CLOSED | 0 | REPAIR | ENGINEERING |
 | G-P3-001 — Repository root holds thousands of one-off execution scripts and artifacts | **P3** | OPEN | 6 | MIGRATE | HUMAN |
 
 ## Detail
@@ -361,37 +360,6 @@ source with nothing detecting it.
 
 - Zero non-UTF-8 bytes in tracked C# sources
 - Line endings normalised per file to match the committed blob
-
-### G-P3-003 — Dead Helm values that contradict the template caused a P0 to be misdiagnosed
-
-| | |
-|---|---|
-| Severity | **P3** |
-| State | CLOSED |
-| Families | F21 KRPT, F100 PROGRAMME GOVERNANCE, F89 DEVELOPER PLATFORM |
-| Brownfield mode | REPAIR |
-| Wave | 0 |
-| Blocked by | nothing |
-| Tier cap while open | TIER 14 OMEGA FINAL |
-| Complexity | LOW |
-| Closable by | ENGINEERING |
-
-**Claim.** charts/sentinel-krpt-api/values.yaml declared a configMaps block mounting sentinel-config at /app/config/sentinel. No template in the entire Helm tree reads .Values.configMaps, so the block was inert — while the deployment template actually mounts at /config/sentinel and the chart sets SENTINEL_CONFIG_PATH=/config/sentinel. A reader checking values.yaml would conclude the mount path and the env var disagreed, which is exactly the incorrect diagnosis recorded against G-P0-020. The live korenet-namespace deployment was separately recorded as carrying SENTINEL_CONFIG_PATH=/app/config/sentinel — byte-identical to the dead block — so this block is the probable origin of the live drift, not merely of the misreading. Removed 2026-09-13 after confirming zero consumers repo-wide and that helm template output is byte-identical.
-
-**Evidence.**
-
-- Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml — block removed
-- Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml — mounts are hardcoded to /config/krpt and /config/sentinel and never consult .Values.configMaps
-- Repo-wide search for .Values.configMaps across Infrastructure/helm returned zero matches
-
-**Impact.** Inert configuration that contradicts real behaviour is worse than no configuration: it reads as authoritative. This single block is the most likely origin of a P0 whose stated root cause was false, and acting on that diagnosis would have consumed engineering time finding nothing wrong. Isolated to this one chart of the fourteen sentinel charts checked.
-
-**Remediation risk.** None. The block had no consumer, so removal cannot change rendered output. Verified by searching every template and helper in the Helm tree before deleting.
-
-**Done when.**
-
-- No values key declares a mount path that the template does not honour
-- helm template output for the chart is byte-identical before and after the removal
 
 ### G-P3-001 — Repository root holds thousands of one-off execution scripts and artifacts
 

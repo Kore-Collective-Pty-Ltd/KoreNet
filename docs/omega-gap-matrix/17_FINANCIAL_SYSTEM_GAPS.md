@@ -2,7 +2,7 @@
 
 Ledger integrity, settlement state, reserves, treasury and liquidity
 
-**Generated:** 2026-09-13T02:35:05Z  
+**Generated:** 2026-09-07T01:58:39Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -59,20 +59,20 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 
 | Gap | Severity | State | Wave | Mode | Closable by |
 |---|---|---|---|---|---|
-| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | OPEN | 0 | EXTEND | ENGINEERING |
-| G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | **P0** | PARTIAL | 0 | REPAIR | ENGINEERING |
+| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | OPEN | 0 | BUILD | ENGINEERING |
+| G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | **P0** | OPEN | 0 | REPAIR | ENGINEERING |
 | G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository | **P0** | PARTIAL | 0 | REPAIR | HUMAN |
 | G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written | **P0** | PARTIAL | 2 | EXTEND | ENGINEERING |
 | G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
 | G-P0-007 — The bank-statement store exists and is well modelled, but no bank channel has ever fed it | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
 | G-P0-008 — Vault balances (USD 3.77 quadrillion) are internal, stored twice, and the two copies disagree | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
 | G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores) | **P0** | PARTIAL | 2 | REFACTOR | HUMAN |
-| G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | **P0** | OPEN | 3 | REUSE | EXTERNAL |
+| G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | **P0** | OPEN | 3 | EXTERNAL_DEPENDENCY | EXTERNAL |
 | G-P1-016 — Six unremediated forced-acknowledgement scripts remain | **P1** | OPEN | 0 | REPAIR | HUMAN |
 | G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers | **P1** | PARTIAL | 2 | INTEGRATE | ENGINEERING |
 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | **P1** | OPEN | 4 | REPAIR | OPERATOR |
-| G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | **P1** | PARTIAL | 4 | CREATE | ENGINEERING |
-| G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | **P1** | PARTIAL | 6 | CREATE | ENGINEERING |
+| G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | **P1** | OPEN | 4 | CREATE | ENGINEERING |
+| G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | **P1** | OPEN | 6 | CREATE | ENGINEERING |
 | G-P2-006 — PayShap is limited to ZAR 3,000 per transaction and per day | **P2** | OPEN | 3 | REUSE | ENGINEERING |
 
 ## Detail
@@ -84,7 +84,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Severity | **P0** |
 | State | OPEN |
 | Families | F59 BANK INTEGRATION, F60 PAYMENT RAILS, F64 SETTLEMENT, F92 EVENT PLATFORM |
-| Brownfield mode | EXTEND |
+| Brownfield mode | BUILD |
 | Wave | 0 |
 | Blocked by | G-P0-003 |
 | Tier cap while open | TIER 2 CORE |
@@ -118,7 +118,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | | |
 |---|---|
 | Severity | **P0** |
-| State | PARTIAL |
+| State | OPEN |
 | Families | F94 ADMINISTRATION, F10 KOREPAY, F58 UV VERIFICATION |
 | Brownfield mode | REPAIR |
 | Wave | 0 |
@@ -127,14 +127,13 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Complexity | MEDIUM |
 | Closable by | ENGINEERING |
 
-**Claim.** Earlier audits found fabricated financial success responses. Verification-portal persona, transaction orchestration and validation routes now refuse unsupported actions rather than assert compliance, signatures or finality. Local regression tests pass; estate-wide audit coverage and deployed behavior reconciliation remain unverified.
+**Claim.** An AST-based audit found 8 handlers returning success-shaped payloads with no downstream call. The worst mints a plausible EVM transaction hash and a fake escrow contract address inside a verification portal.
 
 **Evidence.**
 
 - Scripts/audit_fabricated_write_endpoints.py (read-only, AST-based; verified present 2026-09-05)
 - services/superadmin-dashboard/app.py — /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade
-- services/verification-portal/app.py — unsupported orchestration and verification actions refuse success
-- tests/test_no_fabricated_write_endpoints.py — isolated handler regression tests
+- services/verification-portal/app.py:3112 — /api/transfer/crypto mints 0x<uuid4> as a tx hash
 
 **Impact.** A verification portal fabricating transaction hashes is the most direct contradiction of the estate's purpose.
 
@@ -351,7 +350,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Severity | **P0** |
 | State | OPEN |
 | Families | F59 BANK INTEGRATION, F60 PAYMENT RAILS, F86 BANKING PARTNERS |
-| Brownfield mode | REUSE |
+| Brownfield mode | EXTERNAL_DEPENDENCY |
 | Wave | 3 |
 | Blocked by | nothing |
 | Tier cap while open | TIER 3 INTEGRATED |
@@ -473,7 +472,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | | |
 |---|---|
 | Severity | **P1** |
-| State | PARTIAL |
+| State | OPEN |
 | Families | F78 DISASTER RECOVERY, F91 DATA PLATFORM, F64 SETTLEMENT |
 | Brownfield mode | CREATE |
 | Wave | 4 |
@@ -482,13 +481,12 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** An offline restore-drill evaluator now rejects unratified objectives and invalid elapsed measurements. Local tests validate that behavior; owner-approved recovery objectives, production-store restore evidence and regional failover evidence remain unverified.
+**Claim.** No RPO/RTO declaration, no exercised restore and no failover evidence was located for the settlement, ledger or vault data stores.
 
 **Evidence.**
 
 - Scripts/omega_gap_matrix/discovery.json — F78 has no owning component directory
 - Capability probe: disaster-recovery keywords appear in source but no owning component exists
-- Scripts/dr/restore_drill.py; tests/test_dr_restore_drill.py
 
 **Impact.** OMEGA FINAL explicitly requires verified restore and verified failover. Neither can be asserted.
 
@@ -505,7 +503,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | | |
 |---|---|
 | Severity | **P1** |
-| State | PARTIAL |
+| State | OPEN |
 | Families | F92 EVENT PLATFORM, F64 SETTLEMENT, F65 RECONCILIATION |
 | Brownfield mode | CREATE |
 | Wave | 6 |
@@ -514,13 +512,12 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** A deterministic offline replay harness now binds duplicate identity to both request hash and lifecycle operation, refusing conflicting reuse without a second effect. Synthetic regressions pass; replay of an approved captured production window and live consumer idempotency remain unverified.
+**Claim.** Peek-lock discipline is documented in AGENTS.md, but no replay harness or idempotency proof was located for the settlement event flow.
 
 **Evidence.**
 
 - AGENTS.md — Peek-Lock Receive Discipline section
 - ControlPlaneEvents/ (verified present as a component directory)
-- Scripts/settlement_replay_harness.py; tests/test_settlement_replay_harness.py
 
 **Impact.** OMEGA ULTRA PRIME INFINITY requires event replay and deterministic recovery.
 

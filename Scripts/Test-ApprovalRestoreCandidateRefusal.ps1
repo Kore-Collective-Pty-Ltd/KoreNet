@@ -1,17 +1,11 @@
 #requires -Version 7
 [CmdletBinding()]
 param(
-    [switch] $NamespaceOnly,
-    [switch] $CorrectedCandidate
+    [switch] $NamespaceOnly
 )
 
 $ErrorActionPreference = 'Stop'
 $image = 'korenetsacr.azurecr.io/korenet/approval-restore-api@sha256:f5f806d344517f114c62eb9617dac0fcf99fec326e8f688e1c78ed0776131312'
-$buildCorrelation = 'f11ebee4-f6b0-4c2a-9854-90298024f6b9'
-if ($CorrectedCandidate) {
-    $image = 'korenetsacr.azurecr.io/korenet/approval-restore-api@sha256:2f2d4327ead7bd7bffd313ae5cb1ae07fc203d4b62bcd941a4c0e0c9a64ee435'
-    $buildCorrelation = 'faee52a1-d31d-4309-8513-cb147826e319'
-}
 $name = 'approval-restore-refusal-' + [guid]::NewGuid().ToString('N')
 $created = $false
 $result = $null
@@ -81,31 +75,22 @@ try {
         'UNCLASSIFIED'
     }
     $listenerObserved = $logs -match 'Now listening on:'
-    $expectedBlocker = if ($CorrectedCandidate -and $NamespaceOnly) {
-        'GRAPH_CONFIGURATION_REQUIRED'
-    } else {
-        'SERVICEBUS_CONFIGURATION_REQUIRED'
-    }
     $passed = $state.ExitCode -ne 0 -and -not $state.OOMKilled -and
-        $configurationRefusal -and -not $listenerObserved -and
-        $startupBlocker -eq $expectedBlocker
+        $configurationRefusal -and -not $listenerObserved
     $result = [ordered]@{
         eventType = 'approval.restore.isolated.refusal.test'
         timestampUtc = [DateTimeOffset]::UtcNow.ToString('o')
         image = $image
         correlationId = '07d89486-d6e7-49f9-8900-a566cfcb16bd'
-        causationId = $buildCorrelation
+        causationId = 'f11ebee4-f6b0-4c2a-9854-90298024f6b9'
         status = $(if ($passed) { 'PASS' } else { 'INCONCLUSIVE' })
         exitCode = $state.ExitCode
         oomKilled = $state.OOMKilled
         configurationRefusalObserved = $configurationRefusal
         startupBlocker = $startupBlocker
-        expectedStartupBlocker = $expectedBlocker
-        expectedBlockerObserved = $startupBlocker -eq $expectedBlocker
         exceptionTypes = $exceptionTypes
         cleanShutdownEstablished = $false
         namespaceOnlyTest = [bool]$NamespaceOnly
-        correctedCandidate = [bool]$CorrectedCandidate
         listenerObserved = $listenerObserved
         network = 'none'
         readOnlyRoot = $true

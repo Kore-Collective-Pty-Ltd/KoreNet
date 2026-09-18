@@ -212,8 +212,6 @@ def canonicalize(
         "uetr": uetr if uetr_valid else None,
         "uetrAsStated": uetr,
         "uetrValid": uetr_valid,
-        "correlationId": str(raw.get("correlationId") or "").strip() or None,
-        "externalReference": str(raw.get("externalReference") or "").strip() or None,
         "endToEndId": str(raw.get("endToEndId") or "").strip() or None,
         "accountId": str(raw.get("accountId") or "").strip() or None,
         "valueDate": _normalise_date(raw.get("valueDate")),
@@ -254,8 +252,6 @@ def reconcile(
         return "DUPLICATE", {"observedCount": duplicates}
     if primary is None:
         return "MISSING", {"reason": "no corresponding entry in the primary ledger"}
-    if primary.get("reconciliationException"):
-        return "REFERENCE_MISMATCH", dict(primary["reconciliationException"])
 
     difference: Dict[str, Any] = {}
 
@@ -276,22 +272,14 @@ def reconcile(
 
     bank_ref = (
         canonical.get("uetr")
-        or canonical.get("correlationId")
-        or canonical.get("externalReference")
         or canonical.get("bankTransactionId")
         or canonical.get("endToEndId")
     )
     primary_ref = (
         primary.get("uetr")
-        or primary.get("correlationId")
-        or primary.get("externalReference")
         or primary.get("bankTransactionId")
         or primary.get("endToEndId")
     )
-    matched_by = primary.get("matchedBy")
-    if matched_by in ("uetr", "correlationId", "externalReference"):
-        bank_ref = canonical.get(matched_by)
-        primary_ref = primary.get(matched_by)
     if bank_ref and primary_ref and str(bank_ref).lower() != str(primary_ref).lower():
         difference["reference"] = {"bank": bank_ref, "primary": primary_ref}
         return "REFERENCE_MISMATCH", difference
@@ -357,11 +345,18 @@ class LedgerStore:
 
         return psycopg2.connect(self._conn_string, connect_timeout=10)
 
-    # ------------------------------------------------------------ verification
     def highest_sequence(self, stream_id: str) -> Optional[int]:
+        """Highest recorded position for a stream, or None if the stream is new.
+
+        Derived rather than stored: bank_shadow_ledger is append-only, so max()
+        is the watermark and survives a consumer restart without mutable state.
+        """
         if not self.configured():
             raise RuntimeError("shadow ledger not configured")
-        with self._connect() as conn, conn.cursor() as cur:
+        with (
+            self._connect() as conn,
+            conn.cursor() as cur,
+        ):  # pragma: no cover - live DB
             cur.execute("SET TRANSACTION READ ONLY")
             cur.execute(
                 "SELECT max(sequence_number) FROM railsync.bank_shadow_ledger "
@@ -371,6 +366,7 @@ class LedgerStore:
             row = cur.fetchone()
         return row[0] if row and row[0] is not None else None
 
+    # ------------------------------------------------------------ verification
     def _table_exists(
         self, qualified: str
     ) -> Tuple[bool, str]:  # pragma: no cover - live DB
@@ -384,9 +380,24 @@ class LedgerStore:
     def verify_primary(self) -> Tuple[bool, str]:
         if not self.configured():
             return False, "ledger datastore not configured"
-        from sync_worker import PrimaryLedgerReader
-
-        return PrimaryLedgerReader(self._conn_string).verify()
+        try:  # pragma: no cover - live DB
+            with self._connect() as conn, conn.cursor() as cur:
+                cur.execute("SET TRANSACTION READ ONLY")
+                cur.execute(
+                    "SELECT to_regclass(%s) IS NOT NULL",
+                    ('public."ShadowLedgerEntries"',),
+                )
+                canonical_present = bool(cur.fetchone()[0])
+            return (
+                canonical_present,
+                (
+                    "canonical ledger reachable"
+                    if canonical_present
+                    else "canonical ledger tables not found in this database"
+                ),
+            )
+        except Exception as exc:  # noqa: BLE001
+            return False, f"primary ledger unreachable: {type(exc).__name__}: {exc}"
 
     def verify_shadow(self) -> Tuple[bool, str]:
         if not self.configured():

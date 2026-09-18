@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { parseServiceBusConnectionString, ServiceBusAdministrationClient } from '@azure/service-bus';
 import { z } from 'zod';
+import { argoConnectionArgs } from './argoReconciliationRunbook';
 
 export const SENTINEL_RECOVERY_RUNBOOK_ID = 'RB-SENTINEL-RECOVERY-001';
 export const SENTINEL_RECOVERY_TARGETS = {
@@ -14,8 +15,6 @@ export const SENTINEL_RECOVERY_TARGETS = {
 
 const GRAPH_KEYS = ['MicrosoftGraph__TenantId', 'MicrosoftGraph__ClientId', 'MicrosoftGraph__ClientSecret'] as const;
 const BUS_SETTINGS = ['SERVICEBUS_CONNECTION_STRING', 'AZURE_SERVICEBUS_CONNECTION_STRING', 'AzureServiceBus__ConnectionString', 'ConnectionStrings__ServiceBus', 'ServiceBus__ConnectionString', 'Escalation__ServiceBus__ConnectionString'];
-const LEDGER_TARGET = 'korenet-akskoreneet-sentinel-ledger-finality';
-const RECOVERY_SETTING = 'LedgerFinality__RecoveryStartup';
 const parametersSchema = z.object({
   target: z.enum(['korenet-akskoreneet-sentinel-ledger-finality', 'korenet-akskoreneet-sentinel-persona', 'korenet-akskoreneet-sentinel-worker', 'sentinel-chat', 'sentinelcli']),
   image: z.string(),
@@ -25,7 +24,6 @@ const parametersSchema = z.object({
   timeoutSeconds: z.number().int().min(60).max(600).default(300),
   rollbackOnFailure: z.literal(true),
   bootstrapReadiness: z.boolean().default(false),
-  recoveryStartup: z.literal(true).optional(),
   execute: z.boolean().default(false),
   executionIntentObject: z.object({
     runbookId: z.literal(SENTINEL_RECOVERY_RUNBOOK_ID),
@@ -34,9 +32,7 @@ const parametersSchema = z.object({
     financialExecution: z.literal(false),
     verificationOnly: z.literal(false),
   }).strict(),
-}).strict().refine(input => input.target === LEDGER_TARGET
-  ? input.recoveryStartup === true : input.recoveryStartup === undefined,
-{ message: 'Recovery startup must be explicitly enabled for ledger-finality only' });
+}).strict();
 
 const containerSchema = z.object({
   name: z.string(), image: z.string(),
@@ -69,8 +65,15 @@ export function sentinelSpecSha256(value: unknown): string {
   return createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
 }
 
+export function sentinelConnectionArgs(
+  args: string[], environment: NodeJS.ProcessEnv = process.env, readNamespace?: () => string,
+): string[] {
+  if (args[0] !== '--context' || args[1] !== 'akskoreneet') throw new Error('Sentinel context mismatch');
+  return [...argoConnectionArgs(environment, readNamespace), ...args.slice(2)];
+}
+
 const runKubectl: SentinelCommand = (args, stdin) => {
-  const result = spawnSync('kubectl', args, { input: stdin, encoding: 'utf8', timeout: args.includes('rollout') ? 630_000 : 30_000, maxBuffer: 4 * 1024 * 1024 });
+  const result = spawnSync('kubectl', sentinelConnectionArgs(args), { input: stdin, encoding: 'utf8', timeout: args.includes('rollout') ? 630_000 : 30_000, maxBuffer: 4 * 1024 * 1024 });
   return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
 };
 
@@ -188,29 +191,19 @@ export async function dispatchSentinelRecoveryRunbook(
     if (containers.length !== 1) throw new Error('target container ambiguous');
     const container = containers[0];
     if (input.bootstrapReadiness) {
-      const ledgerFinality = input.target === 'korenet-akskoreneet-sentinel-ledger-finality';
-      if (!ledgerFinality && input.target !== 'korenet-akskoreneet-sentinel-persona'
-        && input.target !== 'korenet-akskoreneet-sentinel-worker') throw new Error('readiness bootstrap not verified for target');
+      if (input.target !== 'korenet-akskoreneet-sentinel-ledger-finality') throw new Error('readiness bootstrap not verified for target');
       if (container.readinessProbe && Object.keys(container.readinessProbe).length > 0) throw new Error('existing readiness must not be overwritten');
       container.readinessProbe = {
-        httpGet: { path: ledgerFinality ? '/health' : '/health/ready', port: 8080, scheme: 'HTTP' },
-        initialDelaySeconds: 10, periodSeconds: 5, timeoutSeconds: ledgerFinality ? 3 : 7,
+        httpGet: { path: '/health', port: 8080, scheme: 'HTTP' },
+        initialDelaySeconds: 10, periodSeconds: 5, timeoutSeconds: 3,
         successThreshold: 1, failureThreshold: 3,
       };
     }
     if (!container.readinessProbe || Object.keys(container.readinessProbe).length === 0) throw new Error('target container readiness absent');
     const env = container.env ?? [];
     if (new Set(env.map(item => item.name)).size !== env.length) throw new Error('duplicate environment settings');
-    if (input.target === LEDGER_TARGET) {
-      if (env.some(item => item.name !== RECOVERY_SETTING
-        && item.name.replace(/__/g, ':').toLowerCase() === 'ledgerfinality:recoverystartup')) throw new Error('ambiguous recovery setting');
-      if (container.command !== undefined || container.args !== undefined) throw new Error('ledger entrypoint overrides are not verified for recovery');
-    }
     const refs = [...GRAPH_KEYS.map(key => ({ name: key, key })), ...BUS_SETTINGS.map(name => ({ name, key: 'SERVICEBUS_CONNECTION_STRING' }))];
     container.env = [...env.filter(item => !refs.some(ref => ref.name === item.name)), ...refs.map(ref => ({ name: ref.name, valueFrom: { secretKeyRef: { name: 'korenet-secrets', key: ref.key, optional: false } } }))];
-    if (input.target === LEDGER_TARGET) {
-      container.env = [...container.env.filter(item => item.name !== RECOVERY_SETTING), { name: RECOVERY_SETTING, value: 'true' }];
-    }
     container.image = input.image;
     stage = 'ARGO_MAINTENANCE';
     maintenance(ports.kubectl);
@@ -240,9 +233,6 @@ export async function dispatchSentinelRecoveryRunbook(
         const current = read();
         const currentHash = sentinelSpecSha256(current.spec);
         if (currentHash === input.expectedSpecSha256) rollback = 'BASELINE_UNCHANGED';
-        else if (currentHash === sentinelSpecSha256(candidate) && input.target === LEDGER_TARGET) {
-          rollback = 'BLOCKED_UNVERIFIED_RECOVERY_BASELINE';
-        }
         else if (currentHash === sentinelSpecSha256(candidate)) {
           if (patch(current, baseline.spec).status !== 0) throw new Error('rollback patch failed');
           rollback = sentinelSpecSha256(read().spec) === input.expectedSpecSha256 ? 'BASELINE_RESTORED_HEALTH_UNVERIFIED' : 'FAILED';

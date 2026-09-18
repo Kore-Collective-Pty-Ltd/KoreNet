@@ -1,4 +1,4 @@
-name: KoreNation Sovereign Grade - Approval Recovery Build Only
+name: Approval Restore API Image - Build Only
 run-name: Approval restore build ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
 
 on:

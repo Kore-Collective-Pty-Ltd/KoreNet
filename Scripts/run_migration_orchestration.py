@@ -15,6 +15,7 @@ Usage:
     python Scripts/run_migration_orchestration.py --plan
   python Scripts/run_migration_orchestration.py --probe-orchestrate --swift SBZAZAJJ
 """
+
 from __future__ import annotations
 
 import argparse
@@ -29,6 +30,7 @@ from typing import Any, Dict, List
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "Scripts"))
+
 
 def migration_registry():
     spec = importlib.util.spec_from_file_location(
@@ -70,11 +72,17 @@ def migration_plan() -> Dict[str, Any]:
                 "artifact": "Tools/runbook-executor/ledger-freeze.sql",
                 "includedInApply": False,
                 "readiness": "NOT_EVALUATED",
-                "requiredEvidence": ["RECOVERY", "AZURE_ACCEPTANCE", "ROLE_REVIEW", "QUIESCENCE"],
+                "requiredEvidence": [
+                    "RECOVERY",
+                    "AZURE_ACCEPTANCE",
+                    "ROLE_REVIEW",
+                    "QUIESCENCE",
+                ],
                 "executionPath": "approved-runbook-executor",
             }
         ],
     }
+
 
 VERIFY_CHECKS: List[Dict[str, str]] = [
     {
@@ -95,7 +103,7 @@ VERIFY_CHECKS: List[Dict[str, str]] = [
     },
     {
         "migration": "20260508000002_SeedVzUsdVault",
-        "sql": "SELECT EXISTS (SELECT 1 FROM \"Vaults\" WHERE \"Id\" = 'VZ-USD-VAULT')",
+        "sql": 'SELECT EXISTS (SELECT 1 FROM "Vaults" WHERE "Id" = \'VZ-USD-VAULT\')',
     },
     {
         "migration": "20260521000001_AddGenesisAnchors",
@@ -107,11 +115,11 @@ VERIFY_CHECKS: List[Dict[str, str]] = [
     },
     {
         "migration": "20260521000001_SeedKrakenVaultDataPlane",
-        "sql": "SELECT EXISTS (SELECT 1 FROM \"Vaults\" WHERE \"Id\" = 'KRAKEN-TREASURY-VAULT-20B')",
+        "sql": 'SELECT EXISTS (SELECT 1 FROM "Vaults" WHERE "Id" = \'KRAKEN-TREASURY-VAULT-20B\')',
     },
     {
         "migration": "20260521000002_SeedDeutscheVaultDataPlane",
-        "sql": "SELECT EXISTS (SELECT 1 FROM \"Vaults\" WHERE \"Id\" = 'DEUTSCHE-TREASURY-VAULT-40B')",
+        "sql": 'SELECT EXISTS (SELECT 1 FROM "Vaults" WHERE "Id" = \'DEUTSCHE-TREASURY-VAULT-40B\')',
     },
     {
         "migration": "20260524000001_SeedBankingPortalLinkedAccounts",
@@ -204,7 +212,9 @@ def phase_verify() -> Dict[str, Any]:
     migration_ids = list(registry.MIGRATION_IDS)
     conn = _connect()
     results: Dict[str, Any] = {
-        "ok": True, "migrations": {}, "checks": [],
+        "ok": True,
+        "migrations": {},
+        "checks": [],
         "scope": "registered_fabric_migrations_only",
         "deferredMigrations": dict(registry.DEFERRED_MIGRATIONS),
         "ledgerFreezeReadiness": "NOT_EVALUATED",
@@ -228,7 +238,11 @@ def phase_verify() -> Dict[str, Any]:
                     continue
                 cur.execute(check["sql"])
                 exists = bool(cur.fetchone()[0])
-                entry = {"migration": check["migration"], "ok": exists, "sql": check["sql"]}
+                entry = {
+                    "migration": check["migration"],
+                    "ok": exists,
+                    "sql": check["sql"],
+                }
                 results["checks"].append(entry)
                 if not exists:
                     results["ok"] = False
@@ -248,22 +262,47 @@ def phase_probe_orchestrate(swift: str, correlation_id: str | None) -> Dict[str,
         body = json.loads(proc.stdout)
     except Exception:
         body = {"raw": proc.stdout[-2000:]}
-    return {"ok": proc.returncode == 0, "returncode": proc.returncode, "result": body, "stderr": proc.stderr[-1000:]}
+    return {
+        "ok": proc.returncode == 0,
+        "returncode": proc.returncode,
+        "result": body,
+        "stderr": proc.stderr[-1000:],
+    }
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="KoreNet FabricDb migration orchestration")
-    parser.add_argument("--plan", action="store_true", help="List registry and governed handoffs without loading credentials or connecting")
-    parser.add_argument("--verify-only", action="store_true", help="Skip apply; verify history + schema only")
-    parser.add_argument("--skip-verify", action="store_true", help="Apply only; skip post-verify")
-    parser.add_argument("--probe-orchestrate", action="store_true", help="Probe sovereign stack orchestrate-all after migrations")
-    parser.add_argument("--swift", default="SBZAZAJJ", help="SWIFT for orchestrate-all probe")
+    parser = argparse.ArgumentParser(
+        description="KoreNet FabricDb migration orchestration"
+    )
+    parser.add_argument(
+        "--plan",
+        action="store_true",
+        help="List registry and governed handoffs without loading credentials or connecting",
+    )
+    parser.add_argument(
+        "--verify-only",
+        action="store_true",
+        help="Skip apply; verify history + schema only",
+    )
+    parser.add_argument(
+        "--skip-verify", action="store_true", help="Apply only; skip post-verify"
+    )
+    parser.add_argument(
+        "--probe-orchestrate",
+        action="store_true",
+        help="Probe sovereign stack orchestrate-all after migrations",
+    )
+    parser.add_argument(
+        "--swift", default="SBZAZAJJ", help="SWIFT for orchestrate-all probe"
+    )
     parser.add_argument("--correlation-id", default=None)
     args = parser.parse_args()
 
     if args.plan:
         if args.probe_orchestrate or args.skip_verify or args.verify_only:
-            parser.error("--plan cannot be combined with execution or verification modes")
+            parser.error(
+                "--plan cannot be combined with execution or verification modes"
+            )
         print(json.dumps(migration_plan(), indent=2))
         return 0
 

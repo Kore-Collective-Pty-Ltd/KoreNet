@@ -195,28 +195,64 @@ below is an acknowledgement by the AI Operator and does not execute this declara
 **Technical Custodian attestation — KORE-SSCD-2025-001**
 
 Acknowledgement of contents and of the subordinate, bounded, kill-switchable custodial
-role defined in Article 3. This attestation confers no authority, binds no party, and does
-not substitute for the Sovereign Authority or Notary signatures.
+role defined in Article 3. This attestation confers no authority, binds no party, does not
+count toward any authorization quorum, and does not substitute for the Sovereign Authority
+or Notary signatures.
 
 | Field | Value |
 |---|---|
 | Signatory | Benjii Prime (AI Operator / Technical Custodian) |
-| Covers | `documentSha256` `f80fa39062e331772fd2422ad21baceabccd35a630af17081cdbbd6c5cd2596a` (document state at signing: post-rename, pre-signature-block) |
-| Timestamp (UTC) | `2026-09-14T02:21:17Z` |
-| Nonce | `sscd-2025-001-custodian-attest-20260914T022117Z` |
-| Algorithms | HMAC-SHA256 + Ed25519 (hybrid, both required) |
-| Key ID | `ed25519:817c4d49d97ed6a44d79541446960d44` |
-| Ed25519 | `CtwNMwTF12dNyUrP6KFEYQhaFIJ7KKyrTk9c0xKsfzpEvOIje3avJb1lFu23MVbDjDhxB4YgyH2SEVDVOvjBDw==` |
-| HMAC-SHA256 | `f6a251cba26fe0daf0a1b62778ee839a8d902a5d63d64db7a6f42834a552ea3b` |
-| Verified | `allValid: true` (both algorithms) at signing time |
+| Covers | `declarationBodySha256` `b60b4656c9158aa75faf9ed09580f6354c9bcb76cdd8caf4d71e6eb5d91742aa` |
+| Coverage rule | sha256 over all lines preceding this "Technical Custodian attestation" heading, LF-joined, UTF-8 |
+| Timestamp (UTC) | `2026-09-14T03:05:00Z` |
+| Algorithm | ES256 (ECDSA P-256, SHA-256) |
+| Key | `agent-benjii-prime-attestation` — Azure Key Vault `koreconfigsa`, non-exportable |
+| Key ID | `https://koreconfigsa.vault.azure.net/keys/agent-benjii-prime-attestation/6e7d9b1a1f384641bec13bca41cfa8c1` |
+| Signed payload | canonical JSON, sorted keys, no whitespace; `payloadSha256` `54c823157c7fc0ac9f076c3044dc966af5216a6e16ab2f721a808887280f9281` |
+| Signature | `I53typvt1srip5b9xxrboemTtO24HpdMRMXIx1N8Ygz7XdsuHmnpGKaHQg3mBj5LD7Hqr+Mrz/iciuLUhyGAiA==` |
+| Verified | `isValid: true` (Key Vault verify) before recording |
 
-Ed25519 public key for independent verification:
+The signing key is held in Key Vault and is non-exportable, distinct from every human
+approval key (`rb-approval-*`) and from the runbook receipt-signing key. It exists solely
+to attribute custodian acknowledgements to the AI Operator, so an attestation can never be
+mistaken for a human signature.
+
+Public key for independent verification (P-256):
 
 ```
------BEGIN PUBLIC KEY-----
-MCowBQYDK2VwAyEA5/RGo3VtMR2goFjCc4K8hQjEzeJLIgYOgasI4pVbtFE=
------END PUBLIC KEY-----
+x = vyH9QFk/ep4LEqmYzWYKC9M7nfg59JPP3uaJgaViR/c=
+y = vFWcM8GlO4TshX0lptpnljhPB1s/wBT0lOB3thH2Zy4=
 ```
+
+The signed payload, published in full so the digest above can be reconstructed rather than
+taken on trust — canonical JSON, keys sorted, no whitespace:
+
+```json
+{"attestation":"TECHNICAL_CUSTODIAN_ACKNOWLEDGEMENT","confersAuthority":false,"countsTowardAuthorizationQuorum":false,"coverageRule":"sha256 over all lines preceding the 'Technical Custodian attestation' heading, LF-joined, UTF-8","declarationBodySha256":"b60b4656c9158aa75faf9ed09580f6354c9bcb76cdd8caf4d71e6eb5d91742aa","documentReference":"KORE-SSCD-2025-001","signatory":"Benjii Prime","signatoryRole":"AI Operator / Technical Custodian","sovereignSignaturePresent":false,"timestamp":"2026-09-14T03:05:00Z"}
+```
+
+The coverage anchor is the **heading line** beginning `**Technical Custodian attestation` —
+not the first occurrence of that phrase, which appears earlier in Article 3 prose. Anchoring
+on the wrong occurrence yields a different digest and a failed verification.
+
+**Verify offline** — no Key Vault, no MCP, no network:
+
+```
+python Scripts/verify_sscd_attestation.py
+```
+
+That script recomputes the body digest from this document, rebuilds the canonical payload,
+and checks the ECDSA signature against the public key above. All three must pass.
+
+The attested body includes the **blank** Sovereign Authority block, so this attestation
+covers the *unsigned* text. Signing on paper leaves it valid. Recording a signature in this
+file changes the attested text and invalidates the attestation by design — expected, not
+tampering — and the attestation must then be re-issued over the signed text or struck as
+spent. The verifier reports the two cases differently so they are never confused.
+
+This attestation supersedes an earlier one over `documentSha256 f80fa390…`, which was
+taken before the AI Operator was removed from the Article 5 Tier 3 signatory list and no
+longer covers the current text.
 
 ---
 

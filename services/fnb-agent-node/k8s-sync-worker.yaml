@@ -58,12 +58,6 @@ spec:
           image: korenetsacr.azurecr.io/fnb-agent-node@sha256:7f32d7c1a5a62d4a89afb48684060040170ca0296b8b783d20ec239c3b5e6acd
           imagePullPolicy: IfNotPresent
           command: ["python", "sync_worker.py"]
-          readinessProbe:
-            exec:
-              command: ["python", "sync_worker.py", "--check-ready"]
-            periodSeconds: 10
-            timeoutSeconds: 5
-            failureThreshold: 1
           envFrom:
             - configMapRef:
                 name: fnb-agent-node-config

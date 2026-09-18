@@ -132,6 +132,7 @@ jobs:
             < deploy/omega40/corridor-intelligence/k8s.yaml | kubectl apply -f -
           kubectl apply -f deploy/omega40/corridor-intelligence/ingress.yaml
       - name: Roll out new images
+        id: apply
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"
           kubectl set image deployment/omega40-corridor-intelligence \
@@ -143,7 +144,7 @@ jobs:
           kubectl rollout status deployment/omega40-corridor-intelligence -n default --timeout=180s
           kubectl rollout status deployment/mcp-corridor-intelligence -n default --timeout=180s
       - name: Rollback on failure
-        if: failure()
+        if: failure() && steps.apply.outcome == 'success'
         run: |
           kubectl rollout undo deployment/omega40-corridor-intelligence -n default || true
           kubectl rollout undo deployment/mcp-corridor-intelligence -n default || true

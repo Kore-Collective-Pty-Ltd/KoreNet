@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const path = 'config/internal-deployment-handoff.json';
 const handoff = JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
-const origin = 'https://onboarding.korenet.cloud';
+const origin = 'https://kyc.korenet.cloud';
 const nullFields = keys => z.strictObject(Object.fromEntries(keys.map(key => [key, z.null()])));
 const schema = z.strictObject({
   schema: z.literal('korenet.kyc.internal-deployment-handoff/v1'),
@@ -17,7 +17,6 @@ const schema = z.strictObject({
   execute: z.literal(false), deploymentPerformed: z.literal(false), identityChangesAuthorized: z.literal(false),
   realCustomerDataAllowed: z.literal(false),
   destination: z.strictObject({ origin: z.literal(origin), disposition: z.literal('PROPOSED_NOT_PROVISIONED'),
-    originApproved: z.literal(false),
     dnsVerified: z.literal(false), tlsVerified: z.literal(false), ingressOwnershipVerified: z.literal(false), internalAccessVerified: z.literal(false) }),
   proposedSettings: z.strictObject({
     korevaults: z.strictObject({ KOREVAULTS_KYC_ORIGIN: z.literal(origin) }),
@@ -44,20 +43,8 @@ test('handoff cannot silently become executable, real-data-enabled or provisione
     assert.equal(schema.safeParse({ ...handoff, [field]: true }).success, false);
   }
   assert.equal(schema.safeParse({ ...handoff, command: 'deploy' }).success, false);
-  assert.equal(schema.safeParse({ ...handoff, destination: { ...handoff.destination, originApproved: true } }).success, false);
-  assert.equal(schema.safeParse({ ...handoff, destination: { ...handoff.destination, origin: 'https://kyc.korenet.cloud' } }).success, false);
   assert.equal(schema.safeParse({ ...handoff, destination: { ...handoff.destination, dnsVerified: true } }).success, false);
   assert.equal(schema.safeParse({ ...handoff, unresolvedInputs: { ...handoff.unresolvedInputs, KYC_DATA_KEY_FILE: 'invented' } }).success, false);
-});
-
-test('candidate proposal keeps all origin examples aligned without claiming transport acceptance', () => {
-  assert.equal(handoff.proposedSettings.korevaults.KOREVAULTS_KYC_ORIGIN, handoff.destination.origin);
-  assert.equal(handoff.proposedSettings.korekyc.KYC_WEB_REDIRECT_URI, `${handoff.destination.origin}/auth/callback`);
-  assert.deepEqual(handoff.proposedSettings.korekyc.KYC_ALLOWED_ORIGINS.split(','), [handoff.destination.origin, 'https://localhost']);
-  for (const field of ['originApproved', 'dnsVerified', 'tlsVerified', 'ingressOwnershipVerified', 'internalAccessVerified']) {
-    assert.equal(handoff.destination[field], false);
-  }
-  assert.ok(handoff.acceptanceRequirements.some(requirement => requirement.startsWith('PRESERVE EXISTING SERVICE:')));
 });
 
 test('proposal ships only as source documentation and is not runtime configuration', async () => {

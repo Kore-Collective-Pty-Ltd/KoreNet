@@ -6,27 +6,13 @@ The five workstreams are below. Tests use fictional inputs and isolated identiti
 ## Internal Deployment Handoff
 
 The source package includes `config/internal-deployment-handoff.json`. It proposes
-`https://onboarding.korenet.cloud` for internal acceptance through the KoreVaults launcher.
+`https://kyc.korenet.cloud` for internal acceptance through the KoreVaults launcher.
 It is a planning record, not an environment file, Kubernetes manifest, approved
 runbook parameter set or execution instruction. The runtime does not load it.
 
-The recommended origin is explicitly unapproved (`originApproved: false`) and
-unprovisioned for KoreKYC. Its launcher, callback and CORS values are examples
-for review only; do not apply them as live settings. The earlier proposal was
-discarded because read-only inspection of `akskoreneet`
-on 2026-09-18 found `kyc.korenet.cloud/` assigned to the existing
-`default/omega30-kyc-intelligence` ingress and service. Do not create a competing
-ingress at that host or replace its backend.
-The existing ingress declares client-certificate authentication; discovery is not
-permission to remove or weaken it. The source evidence is recorded in the
-repository's `services/vault-dashboard/KYC.md`. No live route was changed.
-
 All missing identity, storage, privacy, retention, image, target and rollback inputs
-remain null. Prior onboarding-host probes observed DNS resolution and valid TLS,
-but HTTP HEAD returned 405 and did not establish application identity. A wildcard
-ingress exists. DNS ownership, route ownership and internal-access restrictions
-remain unresolved; all destination acceptance flags stay false until reviewed.
-A proposed hostname and CORS allowlist do not restrict access by
+remain null. DNS, TLS, ingress ownership and internal-access restrictions have not
+been verified. A proposed hostname and CORS allowlist do not restrict access by
 themselves. Real customer data, provider processing and optional event fan-out remain
 out of scope for this proposal. No identity or permission changes are authorized.
 
@@ -56,34 +42,6 @@ values from assumptions or treat these proposal tests as runtime readiness evide
   `release/container-verification.json`. A local image ID is not a published registry
   digest. The base-image digest is pinned in all stages. Vulnerability review, registry publication,
   configured-storage testing and signed provenance remain separate release requirements.
-
-The final runtime is distroless Debian 12, with Node copied from the pinned build
-base. Perl, shells and package managers are not runtime dependencies and are not
-shipped. The smoke check asserts their absence and checks native image decoding,
-synthetic encrypted SQLite close/reopen, CA bundle parsing and identity-library
-import. These are local compatibility checks, not live authentication or TLS proof.
-The runtime uses UID/GID 65532:65532; provision writable persistent data volumes for
-that identity. Debug through logs or a separate approved diagnostic environment,
-not an interactive shell inside this image. Rebuild images for updates.
-
-The container verifier creates uniquely named local Docker volumes and runs
-separate containers to write synthetic encrypted evidence/audit, recover,
-reject a wrong key, and recover again with the correct key. It then uses the
-Node SQLite backup API while the source database is open, hashes the backup,
-and restores only that file into a fresh volume. Integrity checks, wrong-key
-rejection and correct-key recovery run on the restored database. The final
-recovery container has no source volume mounted. It verifies runtime UID 65532
-ownership and removes both test volumes before issuing a passing receipt.
-Ephemeral test keys are supplied over stdin, never command arguments or files.
-The final phase also terminates a bounded child writer with SIGKILL, bypassing
-SQLite close and application cleanup. It observes remaining WAL frames, recovers
-a committed encrypted record, confirms an unfinished transaction is absent, and
-checks database integrity. This tests process termination, not host power loss,
-disk failure, Docker daemon failure or a killed container's restart orchestration.
-Production volume drivers, network-filesystem locking, offsite retention,
-production restore procedures, key rotation and concurrent writers remain untested.
-No real customer data is used. It is validation tooling,
-not an application backup endpoint or scheduled production backup service.
 
 Do not enter real personal data into the debug APK or isolated test provider.
 Do not label provider configuration as verified connectivity. Documentary approval

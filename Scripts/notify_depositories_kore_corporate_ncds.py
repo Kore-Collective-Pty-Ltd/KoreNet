@@ -27,7 +27,7 @@ Usage
 -----
     KORE_LICK_HMAC_KEY=... KORENET_PROD_TOKEN=... \\
     Azure_Service_Principal='{"tenantId":"...","clientId":"...","clientSecret":"..."}' \\
-    python3 scripts/notify_depositories_kore_corporate_ncds.py
+    python3 Scripts/notify_depositories_kore_corporate_ncds.py
 
 Environment
 -----------
@@ -76,6 +76,8 @@ from kore_notice_lib import (  # noqa: E402
     KORE_SENDER_BIC,
     KORE_SENDER_NAME,
     KORE_SENDER_REGISTRATION,
+    bic_attribution,
+    bic_may_originate_fin,
     graph_access_token,
     lick_sign,
     load_lick_key,
@@ -154,7 +156,7 @@ def _mt199_narrative(ncd: Dict[str, Any], depository: Dict[str, Any]) -> List[st
         f"FROM: {KORE_SENDER_NAME}",
         f"REGISTRATION: {KORE_SENDER_REGISTRATION}",
         f"ADDRESS: {KORE_SENDER_ADDRESS}",
-        f"SWIFT: {KORE_SENDER_BIC}",
+        f"SWIFT: {bic_attribution()}",
         "",
         "SUBJECT: ISIN REGISTRATION NOTICE -- NEGOTIABLE CERTIFICATE OF DEPOSIT",
         "",
@@ -230,7 +232,7 @@ def _email_html(ncd: Dict[str, Any], depository: Dict[str, Any]) -> str:
     return f"""<html><body style='font-family:Segoe UI,Arial,sans-serif;color:#222;'>
 <h2 style='color:#0b3d91;margin:0 0 8px;'>ISIN Registration Notice -- Negotiable Certificate of Deposit</h2>
 <p>To: {depository['name']} (SWIFT {depository['code']})<br/>
-From: {KORE_SENDER_NAME} (Reg {KORE_SENDER_REGISTRATION}, SWIFT {KORE_SENDER_BIC})</p>
+From: {KORE_SENDER_NAME} (Reg {KORE_SENDER_REGISTRATION}); BIC {bic_attribution()}</p>
 <p>Please register the ISIN below in {depository['short']} and confirm it is
 resolvable via your securities lookup services. A formal MT199 has been
 dispatched alongside this notice and an internal KoreNet event-bus entry has
@@ -287,6 +289,17 @@ def _send_mt199(
         json.dumps(payload, indent=2) + "\n"
     )
     (artefact_dir / "mt199_canonical.json").write_text(canonical + "\n")
+
+    if not bic_may_originate_fin():
+        # Registered but not FIN-connected: the artefact stays on disk for
+        # operator replay, but nothing goes onto a rail we are not on.
+        return {
+            "channel": "mt199",
+            "delivered": False,
+            "reason": "sender_bic_not_fin_connected",
+            "message_id": message_id,
+            "artefact_dir": str(artefact_dir),
+        }
 
     if not signature:
         return {

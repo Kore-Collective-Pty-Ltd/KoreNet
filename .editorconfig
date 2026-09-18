@@ -3,6 +3,8 @@ root = true
 # All files
 [*]
 charset = utf-8
+# Git normalises to LF (.gitattributes); state it so Windows editors agree.
+end_of_line = lf
 insert_final_newline = true
 trim_trailing_whitespace = true
 

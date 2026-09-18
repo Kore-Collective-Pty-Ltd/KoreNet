@@ -38,7 +38,7 @@ COPY korenet_infrastructure/ /app/korenet_infrastructure/
 ENV PYTHONPATH=/app
 RUN mkdir -p /app/assets
 COPY assets/korenation_crest.png assets/korenation_seal.png /app/assets/
-COPY assets/branding/korenation_crest.png assets/branding/korenation_seal.png assets/branding/korelation_logo.png /app/assets/branding/
+COPY assets/branding/korenation_seal.png assets/branding/korelation_logo.png /app/assets/branding/
 # Reference data is BAKED INTO the image (NCD_REPO_ROOT=/app/repo). There is no
 # runtime volume mount at /app/repo, so these COPYs are required, not optional.
 # .dockerignore restricts Tools/ to Tools/runbook-executor, so the tools copy is small.

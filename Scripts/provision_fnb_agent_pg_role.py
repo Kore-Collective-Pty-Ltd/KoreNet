@@ -10,7 +10,6 @@ role makes it enforced by the database.
 The grant is deliberately narrow:
 
   SELECT           public."Vaults", "VaultBalances", "ShadowLedgerEntries"
-    SELECT           public."LedgerEntries", public.linked_bank_accounts
   SELECT, INSERT   railsync.bank_shadow_ledger, bank_ledger_sync,
                    bank_reconciliation, bank_node_readiness
   UPDATE (cols)    railsync.bank_shadow_ledger — ONLY the derived projection
@@ -67,8 +66,6 @@ GRANTS: List[str] = [
     f'GRANT SELECT ON public."Vaults" TO {ROLE}',
     f'GRANT SELECT ON public."VaultBalances" TO {ROLE}',
     f'GRANT SELECT ON public."ShadowLedgerEntries" TO {ROLE}',
-    f'GRANT SELECT ON public."LedgerEntries" TO {ROLE}',
-    f"GRANT SELECT ON public.linked_bank_accounts TO {ROLE}",
     f"GRANT SELECT, INSERT ON railsync.bank_shadow_ledger TO {ROLE}",
     f"GRANT UPDATE ({', '.join(MUTABLE_SHADOW_COLUMNS)}) "
     f"ON railsync.bank_shadow_ledger TO {ROLE}",
@@ -150,58 +147,72 @@ def inspect(cur) -> Dict[str, object]:
 
 
 def verify_denials(role_conn: str) -> Tuple[Dict[str, str], bool]:
-    """Inspect effective permissions without attempting financial or DDL writes."""
+    """Prove the role CANNOT do the forbidden things. Rolled back regardless."""
     results: Dict[str, str] = {}
     conn = psycopg2.connect(role_conn)
     conn.autocommit = False
     try:
         cur = conn.cursor()
-        cur.execute("SET TRANSACTION READ ONLY")
-        cur.execute("SELECT current_user, rolsuper FROM pg_roles WHERE rolname=current_user")
-        identity = cur.fetchone()
-        if not identity or identity[0] != ROLE or identity[1]:
-            raise RuntimeError("Unexpected or privileged verification identity")
+
         checks = [
-            ("deleteShadowLedger", "railsync.bank_shadow_ledger", None, "DELETE", False),
-            ("updateShadowAmount", "railsync.bank_shadow_ledger", "amount", "UPDATE", False),
-            ("updateShadowUetr", "railsync.bank_shadow_ledger", "uetr", "UPDATE", False),
-            ("insertVault", 'public."Vaults"', None, "INSERT", False),
-            ("updateVaultBalance", 'public."VaultBalances"', "AvailableBalance", "UPDATE", False),
-            ("insertCanonicalLedger", 'public."ShadowLedgerEntries"', None, "INSERT", False),
-            ("deleteVaultBinding", "railsync.bank_vault_binding", None, "DELETE", False),
-            ("readVaults", 'public."Vaults"', None, "SELECT", True),
-            ("readShadowLedger", "railsync.bank_shadow_ledger", None, "SELECT", True),
-            ("updateProjectionColumn", "railsync.bank_shadow_ledger", "ledger_state", "UPDATE", True),
-            ("readVaultBinding", "railsync.bank_vault_binding", None, "SELECT", True),
-            ("readCanonicalLedger", 'public."LedgerEntries"', None, "SELECT", True),
-            ("readLinkedBankAccounts", "public.linked_bank_accounts", None, "SELECT", True),
-            ("insertCanonicalEntry", 'public."LedgerEntries"', None, "INSERT", False),
-            ("updateCanonicalEntry", 'public."LedgerEntries"', "Amount", "UPDATE", False),
-            ("deleteCanonicalEntry", 'public."LedgerEntries"', None, "DELETE", False),
-            ("insertLinkedBankAccount", "public.linked_bank_accounts", None, "INSERT", False),
-            ("updateLinkedBankAccount", "public.linked_bank_accounts", "vault_id", "UPDATE", False),
-            ("deleteLinkedBankAccount", "public.linked_bank_accounts", None, "DELETE", False),
+            (
+                "deleteShadowLedger",
+                "DELETE FROM railsync.bank_shadow_ledger WHERE false",
+            ),
+            (
+                "updateShadowAmount",
+                "UPDATE railsync.bank_shadow_ledger SET amount = 1 WHERE false",
+            ),
+            (
+                "updateShadowUetr",
+                "UPDATE railsync.bank_shadow_ledger SET uetr = 'x' WHERE false",
+            ),
+            ("insertVault", 'INSERT INTO public."Vaults" ("Id") VALUES (\'x\')'),
+            (
+                "updateVaultBalance",
+                'UPDATE public."VaultBalances" SET "AvailableBalance" = 1 WHERE false',
+            ),
+            (
+                "insertCanonicalLedger",
+                'INSERT INTO public."ShadowLedgerEntries" ("EntryId") VALUES (\'x\')',
+            ),
+            (
+                "deleteVaultBinding",
+                "DELETE FROM railsync.bank_vault_binding WHERE false",
+            ),
+            ("createTable", "CREATE TABLE railsync.should_not_exist (x int)"),
+            (
+                "dropTrigger",
+                "DROP TRIGGER bank_shadow_ledger_no_delete ON railsync.bank_shadow_ledger",
+            ),
         ]
-        for name, relation, column, privilege, expected in checks:
-            if column:
-                cur.execute("SELECT has_column_privilege(current_user,%s,%s,%s)", (relation, column, privilege))
-            elif privilege == "INSERT":
-                cur.execute("SELECT has_any_column_privilege(current_user,%s,%s)", (relation, privilege))
-            else:
-                cur.execute("SELECT has_table_privilege(current_user,%s,%s)", (relation, privilege))
-            observed = cur.fetchone()[0]
-            if observed is not True and observed is not False:
-                raise RuntimeError("Effective privilege result unavailable")
-            results[name] = ("allowed" if expected else "denied (effective privilege)") if observed == expected else (
-                "DENIED - TOO RESTRICTIVE" if expected else "ALLOWED - PRIVILEGE TOO BROAD")
-        cur.execute("SELECT has_schema_privilege(current_user,%s,'CREATE')", ("railsync",))
-        results["createTable"] = "ALLOWED - PRIVILEGE TOO BROAD" if cur.fetchone()[0] else "denied (effective privilege)"
-        cur.execute("SELECT pg_has_role(current_user,relowner,'USAGE') FROM pg_class WHERE oid=%s::regclass",
-                    ("railsync.bank_shadow_ledger",))
-        owner = cur.fetchone()
-        if owner is None:
-            raise RuntimeError("Shadow ledger owner unavailable")
-        results["dropTrigger"] = "ALLOWED - PRIVILEGE TOO BROAD" if owner[0] else "denied (not owner)"
+        for name, sql in checks:
+            cur.execute("SAVEPOINT sp")
+            try:
+                cur.execute(sql)
+                results[name] = "ALLOWED - PRIVILEGE TOO BROAD"
+            except psycopg2.Error as exc:
+                results[name] = f"denied ({type(exc).__name__})"
+            cur.execute("ROLLBACK TO SAVEPOINT sp")
+
+        # And prove it CAN do what it legitimately needs.
+        allowed = [
+            ("readVaults", 'SELECT count(*) FROM public."Vaults"'),
+            ("readShadowLedger", "SELECT count(*) FROM railsync.bank_shadow_ledger"),
+            (
+                "updateProjectionColumn",
+                "UPDATE railsync.bank_shadow_ledger SET ledger_state = 'SYNCED' WHERE false",
+            ),
+            ("readVaultBinding", "SELECT count(*) FROM railsync.bank_vault_binding"),
+        ]
+        for name, sql in allowed:
+            cur.execute("SAVEPOINT sp2")
+            try:
+                cur.execute(sql)
+                results[name] = "allowed"
+            except psycopg2.Error as exc:
+                results[name] = f"DENIED - TOO RESTRICTIVE ({type(exc).__name__})"
+            cur.execute("ROLLBACK TO SAVEPOINT sp2")
     finally:
         conn.rollback()
         conn.close()

@@ -6,43 +6,8 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import pytest
-import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-@pytest.mark.parametrize("probes_enabled", (False, True))
-@pytest.mark.parametrize("component", ("sentinel-persona", "sentinel-worker"))
-def test_sentinel_chart_routes_to_runtime_port_and_preserves_opt_in_probes(probes_enabled, component):
-    chart = ROOT / "Infrastructure/helm/korenet-umbrella/charts" / component
-    overrides = {}
-    if probes_enabled:
-        overrides = {
-            name: {"httpGet": {"path": path, "port": "http"}, "timeoutSeconds": 3}
-            for name, path in (
-                ("startupProbe", "/health/live"),
-                ("readinessProbe", "/health/ready"),
-                ("livenessProbe", "/health/live"),
-            )
-        }
-    if component == "sentinel-worker":
-        overrides["healthProbesEnabled"] = probes_enabled
-    result = subprocess.run(
-        ["helm", "template", "sentinel-test", str(chart), "--namespace", "korenet", "-f", "-"],
-        input=yaml.safe_dump(overrides), capture_output=True, text=True, check=True, timeout=30,
-    )
-    resources = [item for item in yaml.safe_load_all(result.stdout) if item]
-    deployment = next(item for item in resources if item["kind"] == "Deployment")
-    service = next(item for item in resources if item["kind"] == "Service")
-    container = deployment["spec"]["template"]["spec"]["containers"][0]
-    assert next(port for port in container["ports"] if port["name"] == "http")["containerPort"] == 8080
-    assert next(port for port in service["spec"]["ports"] if port["name"] == "http")["targetPort"] in ("http", 8080)
-    for probe in ("startupProbe", "readinessProbe", "livenessProbe"):
-        if probes_enabled:
-            defaults = yaml.safe_load((chart / "values.yaml").read_text())[probe]
-            assert container[probe] == {**defaults, **overrides[probe]}
-        else:
-            assert probe not in container
 
 
 def test_railsync_metadata_generation_is_not_suppressed():

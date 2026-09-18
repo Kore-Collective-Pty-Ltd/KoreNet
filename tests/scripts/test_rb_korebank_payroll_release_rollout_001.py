@@ -64,7 +64,10 @@ def fake_runner_factory(rollback: dict[str, str]):
                 args,
                 json.dumps(
                     {
-                        "metadata": {"uid": f"deployment-{target.key}", "generation": 1},
+                        "metadata": {
+                            "uid": f"deployment-{target.key}",
+                            "generation": 1,
+                        },
                         "spec": {
                             "replicas": 1,
                             "selector": {"matchLabels": {"app": target.deployment}},
@@ -79,9 +82,13 @@ def fake_runner_factory(rollback: dict[str, str]):
                                 }
                             },
                         },
-                        "status": {"replicas": 1, "updatedReplicas": 1,
-                                   "readyReplicas": 1, "availableReplicas": 1,
-                                   "observedGeneration": 1},
+                        "status": {
+                            "replicas": 1,
+                            "updatedReplicas": 1,
+                            "readyReplicas": 1,
+                            "availableReplicas": 1,
+                            "observedGeneration": 1,
+                        },
                     }
                 ),
             )
@@ -98,8 +105,14 @@ def fake_runner_factory(rollback: dict[str, str]):
                             {
                                 "metadata": {
                                     "uid": f"pod-{target.key}",
-                                    "ownerReferences": [{"apiVersion": "apps/v1", "kind": "ReplicaSet", "controller": True,
-                                                         "uid": f"replicaset-{target.key}"}],
+                                    "ownerReferences": [
+                                        {
+                                            "apiVersion": "apps/v1",
+                                            "kind": "ReplicaSet",
+                                            "controller": True,
+                                            "uid": f"replicaset-{target.key}",
+                                        }
+                                    ],
                                 },
                                 "status": {
                                     "phase": "Running",
@@ -111,18 +124,36 @@ def fake_runner_factory(rollback: dict[str, str]):
                                             "imageID": f"docker-pullable://{rollback[target.key]}",
                                         }
                                     ],
-                                }
+                                },
                             }
                         ]
                     }
                 ),
             )
         if "replicasets" in args:
-            return completed(args, json.dumps({"items": [
-                {"metadata": {"uid": f"replicaset-{target.key}", "ownerReferences": [
-                    {"apiVersion": "apps/v1", "kind": "Deployment", "controller": True, "uid": f"deployment-{target.key}"}
-                ]}} for target in module.TARGETS
-            ]}))
+            return completed(
+                args,
+                json.dumps(
+                    {
+                        "items": [
+                            {
+                                "metadata": {
+                                    "uid": f"replicaset-{target.key}",
+                                    "ownerReferences": [
+                                        {
+                                            "apiVersion": "apps/v1",
+                                            "kind": "Deployment",
+                                            "controller": True,
+                                            "uid": f"deployment-{target.key}",
+                                        }
+                                    ],
+                                }
+                            }
+                            for target in module.TARGETS
+                        ]
+                    }
+                ),
+            )
         return completed(args, "deployment.apps/validated")
 
     return fake_runner
@@ -206,7 +237,12 @@ def test_complete_uma_replica_set_attestation(case: str) -> None:
         if "deployment" in args and "uma" in args and case != "extra":
             document = json.loads(result.stdout)
             document["spec"]["replicas"] = 2
-            for field in ("replicas", "updatedReplicas", "readyReplicas", "availableReplicas"):
+            for field in (
+                "replicas",
+                "updatedReplicas",
+                "readyReplicas",
+                "availableReplicas",
+            ):
                 document["status"][field] = 2
             return completed(args, json.dumps(document))
         if "pods" in args and "app=uma" in args:
@@ -224,11 +260,16 @@ def test_complete_uma_replica_set_attestation(case: str) -> None:
 
     if case != "consistent":
         with pytest.raises(module.RunbookError, match="attested"):
-            module.rollout(images, rollback, execute=True, runner=runner, probe=lambda _: 200)
+            module.rollout(
+                images, rollback, execute=True, runner=runner, probe=lambda _: 200
+            )
     else:
-        assert module.rollout(
-            images, rollback, execute=False, runner=runner, probe=lambda _: 200
-        )["mode"] == "DRY_RUN"
+        assert (
+            module.rollout(
+                images, rollback, execute=False, runner=runner, probe=lambda _: 200
+            )["mode"]
+            == "DRY_RUN"
+        )
     assert mutations == []
 
 
@@ -245,7 +286,9 @@ def test_replicaset_read_failure_prevents_mutation() -> None:
         return baseline(args)
 
     with pytest.raises(module.RunbookError):
-        module.rollout(images, rollback, execute=True, runner=runner, probe=lambda _: 200)
+        module.rollout(
+            images, rollback, execute=True, runner=runner, probe=lambda _: 200
+        )
     assert mutations == []
 
 
@@ -267,11 +310,21 @@ def test_replicaset_read_failure_prevents_mutation() -> None:
         ("pods", ("items", 0, "status", "containerStatuses"), []),
         ("pods", ("items", 0, "status", "containerStatuses", 0, "ready"), False),
         ("pods", ("items",), []),
-        ("replicasets", ("items", 0, "metadata", "ownerReferences", 0, "uid"), "foreign-deployment"),
-        ("replicasets", ("items", 0, "metadata", "ownerReferences", 0, "controller"), False),
+        (
+            "replicasets",
+            ("items", 0, "metadata", "ownerReferences", 0, "uid"),
+            "foreign-deployment",
+        ),
+        (
+            "replicasets",
+            ("items", 0, "metadata", "ownerReferences", 0, "controller"),
+            False,
+        ),
     ],
 )
-def test_incomplete_or_unowned_evidence_prevents_mutation(resource, path, value) -> None:
+def test_incomplete_or_unowned_evidence_prevents_mutation(
+    resource, path, value
+) -> None:
     images, rollback = module.validate_parameters(parameters())
     baseline = fake_runner_factory(rollback)
     mutations = []
@@ -290,7 +343,9 @@ def test_incomplete_or_unowned_evidence_prevents_mutation(resource, path, value)
         return result
 
     with pytest.raises(module.RunbookError, match="attested|fully ready"):
-        module.rollout(images, rollback, execute=True, runner=runner, probe=lambda _: 200)
+        module.rollout(
+            images, rollback, execute=True, runner=runner, probe=lambda _: 200
+        )
     assert mutations == []
 
 
@@ -393,13 +448,27 @@ def test_execute_rolls_back_changed_targets_in_reverse_order(recovery_failure) -
         nonlocal recovering
         if "get" in args:
             result = fake_runner_factory(current)(args)
-            if recovering and recovery_failure == "digest" and "pods" in args and "app=banking-portal" in args:
+            if (
+                recovering
+                and recovery_failure == "digest"
+                and "pods" in args
+                and "app=banking-portal" in args
+            ):
                 document = json.loads(result.stdout)
-                document["items"][0]["status"]["containerStatuses"][0]["imageID"] = images["korebank"]
+                document["items"][0]["status"]["containerStatuses"][0]["imageID"] = (
+                    images["korebank"]
+                )
                 return completed(args, json.dumps(document))
             return result
-        if recovering and recovery_failure == "wait" and "rollout" in args and "deployment/banking-portal" in args:
-            return subprocess.CompletedProcess(args, 1, stdout="", stderr="rollback wait failed")
+        if (
+            recovering
+            and recovery_failure == "wait"
+            and "rollout" in args
+            and "deployment/banking-portal" in args
+        ):
+            return subprocess.CompletedProcess(
+                args, 1, stdout="", stderr="rollback wait failed"
+            )
         if "set" in args and "image" in args:
             deployment_name = next(
                 part.split("/", 1)[1] for part in args if part.startswith("deployment/")
@@ -416,7 +485,9 @@ def test_execute_rolls_back_changed_targets_in_reverse_order(recovery_failure) -
                 if image == rollback[target.key]:
                     recovering = True
                     if recovery_failure == "set" and target.key == "korebank":
-                        return subprocess.CompletedProcess(args, 1, stdout="", stderr="rollback set failed")
+                        return subprocess.CompletedProcess(
+                            args, 1, stdout="", stderr="rollback set failed"
+                        )
                 current[target.key] = image
             return completed(args, "deployment.apps/validated")
         return completed(args, "deployment.apps/validated")
@@ -426,7 +497,11 @@ def test_execute_rolls_back_changed_targets_in_reverse_order(recovery_failure) -
     def fail_second_rollout_probe(host: str) -> int:
         nonlocal probes
         probes += 1
-        if recovering and recovery_failure == "http" and host == "korebank.korenet.cloud":
+        if (
+            recovering
+            and recovery_failure == "http"
+            and host == "korebank.korenet.cloud"
+        ):
             return 500
         return 500 if probes == len(module.TARGETS) + 2 else 200
 

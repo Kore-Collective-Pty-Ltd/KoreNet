@@ -1,5 +1,5 @@
-import sys
 import json
+import sys
 
 
 def build_payload(vault_id: str, amount_usd: float):
@@ -15,7 +15,7 @@ def build_payload(vault_id: str, amount_usd: float):
 def main():
     if len(sys.argv) < 4:
         print(
-            "usage: python tools/forex_payload_prepare.py <USD_vaultId> <amount_usd> <out.json>"
+            "usage: python Tools/forex_payload_prepare.py <USD_vaultId> <amount_usd> <out.json>"
         )
         sys.exit(2)
     vault_id = sys.argv[1]

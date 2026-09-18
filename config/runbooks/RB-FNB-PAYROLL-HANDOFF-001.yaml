@@ -1,0 +1,60 @@
+runbookId: RB-FNB-PAYROLL-HANDOFF-001
+version: "1.0.0"
+status: ACTIVE
+title: Build and Validate the FNB Payroll Handoff Pack
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-PAYROLL-HANDOFF-001"
+contract:
+  # Produces and validates a submission file. Submission and payment are separate.
+  movesMoney: false
+  createsNonZeroBalance: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+requiredParameters: [executionIntentObject]
+optionalParameters: [execute, expectedHeadcount]
+executionIntent:
+  runbookId: RB-FNB-PAYROLL-HANDOFF-001
+  requestedAction: BUILD_FNB_PAYROLL_HANDOFF_PACK
+script: Scripts/rb_fnb_payroll_handoff_001.py
+basedOn: Scripts/build_payroll_final.py
+source:
+  table: public.crm_payroll_employees
+  filter: status = 'ACTIVE'
+  access: READ ONLY transaction
+duplicatePolicy:
+  # Matches build_payroll_final.py: a duplicate is one account number plus one
+  # normalised name, so two people sharing an account remain separate lines.
+  key: [account_number, normalised_full_name]
+  sharedAccountsPreserved: true
+outputs:
+  directory: artifacts/fnb_payroll_handoff
+  files:
+    - FNB_HANDOFF_ZAR_domestic_eft.csv
+    - FNB_HANDOFF_ZAR_other_domestic.csv
+    - FNB_HANDOFF_international_swift.csv
+    - FNB_HANDOFF_removed_duplicates.csv
+validation:
+  # Every check is blocking. Nothing is written unless the pack is clean.
+  - Active headcount equals expectedHeadcount when supplied.
+  - Every SWIFT BIC satisfies ISO 9362.
+  - Every employee has an account number.
+  - Every ZAR line resolves to a branch code.
+  - Every amount is greater than zero.
+dependsOn:
+  runbookId: RB-CRM-PAYROLL-BIC-NORMALISE-001
+  reason: >-
+    Seven CRM BICs are currently malformed, including FIRNZJJ and
+    'IVESZAJJ XXX'. This runbook fails closed on them, so the BIC repair must
+    run first or the pack cannot be built.
+postConditions:
+  - The pack is written only when zero blocking problems remain.
+  - Re-running against unchanged CRM data produces identical files.
+  - No payment is initiated and no ledger or vault state changes.
+boundary:
+  - >-
+    This runbook builds a file. Handing it to FNB, and executing the resulting
+    payment run, are separate actions under their own approval.

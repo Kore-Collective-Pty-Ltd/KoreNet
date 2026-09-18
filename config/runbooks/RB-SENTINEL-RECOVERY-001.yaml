@@ -1,6 +1,6 @@
 runbookId: RB-SENTINEL-RECOVERY-001
 title: Sentinel Exact-Target Recovery
-version: "1.3.0"
+version: "1.1.0"
 status: ACTIVE
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SENTINEL-RECOVERY-001"
@@ -17,7 +17,7 @@ contract:
   modifiesRbac: false
   modifiesReplicas: false
   modifiesArgo: false
-  modifiesOnly: [targetContainerImage, canonicalCredentialReferences, explicitlyRequestedAllowListedReadinessBootstrap, ledgerRecoveryStartupEnablement]
+  modifiesOnly: [targetContainerImage, canonicalCredentialReferences, explicitlyRequestedLedgerFinalityReadinessBootstrap]
 
 scope:
   context: akskoreneet
@@ -40,17 +40,7 @@ requiredParameters:
   - expectedSpecSha256
   - rollbackOnFailure
   - executionIntentObject
-optionalParameters: [execute, timeoutSeconds, bootstrapReadiness, recoveryStartup]
-recoveryStartup:
-  target: korenet-akskoreneet-sentinel-ledger-finality
-  requiredForTarget: true
-  allowedValue: true
-  rejectedForOtherTargets: true
-  environment: {name: LedgerFinality__RecoveryStartup, value: "true"}
-  disableAllowed: false
-  rejectEnvironmentAliases: true
-  rejectCommandOrArgsOverrides: true
-  baselineRecoveryAttestationAvailable: false
+optionalParameters: [execute, timeoutSeconds, bootstrapReadiness]
 readinessBootstrap:
   default: false
   target: korenet-akskoreneet-sentinel-ledger-finality
@@ -63,25 +53,6 @@ readinessBootstrap:
   failureThreshold: 3
   source: Sentinel.LedgerFinality/Program.cs
   dependencyCheck: LedgerFinalityDbContext
-  additionalTargets:
-    korenet-akskoreneet-sentinel-persona:
-      httpGet: {path: /health/ready, port: 8080, scheme: HTTP}
-      initialDelaySeconds: 10
-      periodSeconds: 5
-      timeoutSeconds: 7
-      successThreshold: 1
-      failureThreshold: 3
-      source: Sentinel.Persona.Module/Services/PersonaReadinessCheck.cs
-      dependencyCheck: SignedReadOnlyFabricReadiness
-    korenet-akskoreneet-sentinel-worker:
-      httpGet: {path: /health/ready, port: 8080, scheme: HTTP}
-      initialDelaySeconds: 10
-      periodSeconds: 5
-      timeoutSeconds: 7
-      successThreshold: 1
-      failureThreshold: 3
-      source: Sentinel/KoreNet.Sentinel.Worker/Services/ReceiverReadinessCheck.cs
-      dependencyCheck: RunningReceiverAndNonDestructiveSubscriptionPeek
 executionIntent:
   requestedAction: RECOVER_SENTINEL_DEPLOYMENT
   verificationOnly: false
@@ -90,7 +61,7 @@ executionIntent:
 
 preflight:
   - Exact deployment UID and canonical full-spec SHA256 match signed parameters.
-  - Target container has an existing readiness probe and no duplicate environment names, or bootstrapReadiness explicitly requests the fixed allow-listed probe where none exists.
+  - Target container has an existing readiness probe and no duplicate environment names, or bootstrapReadiness explicitly requests the fixed ledger-finality database health probe where none exists.
   - Argo ApplicationSet and application controllers are attested scaled to zero by a separate approved maintenance operation.
   - No Argo controller pods remain, including terminating pods.
   - Canonical Graph credentials match the fixed tenant and application and authenticate without redirect.
@@ -104,19 +75,13 @@ verification:
   - Every target container uses and attests the approved immutable image digest.
 rollback:
   restore: exactBaselinePodTemplate
-  automaticRestoreTargets: [korenet-akskoreneet-sentinel-persona, korenet-akskoreneet-sentinel-worker, sentinel-chat, sentinelcli]
-  ledgerFinality: refuseAutomaticRestorationWithoutRecoveryAttestation
-  ledgerBlockedReport: BLOCKED_UNVERIFIED_RECOVERY_BASELINE
   concurrencyGuard: deploymentUidAndResourceVersionAndFullSpec
   neverOverwriteConcurrentChange: true
   healthyRecoveryClaim: false
-  report: BASELINE_RESTORED_HEALTH_UNVERIFIED or BASELINE_UNCHANGED or BLOCKED_CONCURRENT_CHANGE or BLOCKED_UNVERIFIED_RECOVERY_BASELINE or FAILED
+  report: BASELINE_RESTORED_HEALTH_UNVERIFIED or BASELINE_UNCHANGED or BLOCKED_CONCURRENT_CHANGE or FAILED
 
 limitations:
-  - Ledger recovery requires recoveryStartup true; independently verify the candidate image implements the startup mode before signing.
-  - Ledger rollback is blocked because no baseline image recovery attestation is available; a flag alone is not proof. Failed candidates require supervised remediation with Argo still suspended.
-  - Readiness bootstrap is limited to ledger-finality, persona and worker with independently reviewed images implementing their exact health endpoint; chat and CLI cannot use it.
-  - Persona readiness covers its Fabric readiness dependency; worker readiness covers its running receiver and a non-destructive peek, not all worker workflows.
+  - Readiness bootstrap is verified only for ledger-finality; worker, persona, chat and CLI cannot use it.
   - Source commit and image provenance require independent review before signing approval.
   - Pod readiness is not an attestation of application functionality or downstream financial effects.
   - Service Bus namespace-properties authentication requires management-read permission; insufficient permission blocks recovery.

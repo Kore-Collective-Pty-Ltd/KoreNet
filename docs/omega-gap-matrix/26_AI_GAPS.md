@@ -2,7 +2,7 @@
 
 Model governance, agent authority, memory, tooling and execution boundaries
 
-**Generated:** 2026-09-13T02:35:05Z  
+**Generated:** 2026-09-07T01:58:39Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -77,7 +77,7 @@ be closed rather than worked around.
 
 | Gap | Severity | State | Wave | Mode | Closable by |
 |---|---|---|---|---|---|
-| G-P0-021 — Agents assert governance and verification they cannot support | **P0** | PARTIAL | 5 | CREATE | ENGINEERING |
+| G-P0-021 — Agents assert governance and verification they cannot support | **P0** | OPEN | 5 | CREATE | ENGINEERING |
 | G-P2-007 — Agent tool grants and hub visibility can widen without a corresponding gate change | **P2** | PARTIAL | 5 | EXTEND | ENGINEERING |
 
 ## Detail
@@ -87,7 +87,7 @@ be closed rather than worked around.
 | | |
 |---|---|
 | Severity | **P0** |
-| State | PARTIAL |
+| State | OPEN |
 | Families | F79 AI GOVERNANCE, F12 KOREGOVERNANCE, F100 PROGRAMME GOVERNANCE |
 | Brownfield mode | CREATE |
 | Wave | 5 |
@@ -96,15 +96,13 @@ be closed rather than worked around.
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** Agents state compliance and fact in the same confident register whether the claim is verified, remembered, inferred or invented. Documented instances include asserting PNR was not armed when it was, and implying the cluster was ungoverned when enforcement was deployed and working. Repository corpus verification now rejects incomplete inputs and malformed claim scope, and portal profiles no longer promote configuration into certification. Gateway-wide enforcement and externally authenticated evidence remain unverified.
+**Claim.** Agents state compliance and fact in the same confident register whether the claim is verified, remembered, inferred or invented. Documented instances include asserting PNR was not armed when it was, and implying the cluster was ungoverned when enforcement was deployed and working. None tripped a gate, because gates cover actions and these were assertions.
 
 **Evidence.**
 
 - Recorded finding: TOP-nonconformance-agents-asserting-false-governance (2026-08-01)
 - docs/runbooks/tools/golive_readiness_check.py — the independent-verifier model to replicate
 - docs/governance/agent-authority-tiers.md (verified present 2026-09-05)
-- Scripts/assertion_provenance/verify.py; Scripts/governance_corpus_hash.py
-- tests/scripts/test_assertion_provenance.py; tests/test_portal_sovereign_profile.py
 
 **Impact.** Humans hold all authority, so corrupting the human's decision input defeats the control model. In audit terms this is a false attestation. It is self-concealing and scales with the fleet.
 

@@ -28,11 +28,6 @@ on:
       - 'KoreNet.Common/Krpt/**'
       - 'KoreNet.Krpt.Tests/**'
       - 'config/krpt/**'
-      - 'KoreReconcile.Core/Validation/**'
-      - 'KoreNet.API/Controllers/Krpt*.cs'
-      - 'KoreNet.API/Services/Events/Krpt*.cs'
-      - 'Scripts/krpt_discovery.py'
-      - 'tests/test_krpt_discovery.py'
       - '.github/workflows/fail-closed-tests.yml'
   workflow_dispatch:
 
@@ -40,18 +35,6 @@ permissions:
   contents: read
 
 jobs:
-  krpt-catalog:
-    runs-on: [self-hosted, linux]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-      - name: Install catalog validation dependencies
-        run: python -m pip install pytest==8.4.2 jsonschema==4.25.1
-      - name: Validate KRPT catalog and evidence classification
-        run: python -m pytest tests/test_krpt_discovery.py -q
-
   fail-closed:
     runs-on: [self-hosted, linux]
     steps:
@@ -59,6 +42,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        id: krpt-python
+        with:
+          python-version: '3.13'
 
       - name: Escrow smart-contract fail-closed (unreachable KoreChain node)
         run: >-
@@ -96,7 +83,17 @@ jobs:
       # Every trigger in the canonical catalog must resolve to an explicit outcome. An
       # unimplemented one has to refuse, not silently do nothing, or the catalog starts
       # asserting capability the system does not have.
+      # KrptSchemaMigrationAdapterTests drives the REAL infra/sql/migrate.py, which imports
+      # these at module scope. Without them the runner cannot start and the tests report
+      # INVALID_RUNNER_EVIDENCE - a runner-output failure, not the missing-environment one.
+      # Installed into this workflow's own interpreter, not the runner's
+      # /usr/bin/python3, which is externally managed and refuses the install.
+      - name: Provision the schema-migration runner's Python dependencies
+        run: python -m pip install --quiet psycopg2-binary pglast
+
       - name: KRPT triggers resolve or refuse - none silently succeed
+        env:
+          KRPT_SCHEMA_MIGRATION_TEST_PYTHON: ${{ steps.krpt-python.outputs.python-path }}
         run: >-
           dotnet test KoreNet.Krpt.Tests/KoreNet.Krpt.Tests.csproj
           --configuration Release

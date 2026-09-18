@@ -25,6 +25,7 @@ Migrations applied (idempotent, dependency order):
   20260521000002_SeedDeutscheVaultDataPlane
   20260524000001_SeedBankingPortalLinkedAccounts
 """
+
 from __future__ import annotations
 
 import os
@@ -90,6 +91,7 @@ MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
 # back. Nothing may sit outside both lists: assert_migration_coverage() fails when a
 # script is neither applied nor deferred, so a new migration cannot be silently skipped.
 DEFERRED_MIGRATIONS: dict[str, str] = {
+    "20260918000001_AddBankRailSequenceOrdering": "adds bank shadow-ledger ordering constraints and uniqueness; requires base-schema, duplicate and writer compatibility review",
     "20260906000001_ExtendGenesisAnchorColumns": "ALTERs existing Genesis anchor/audit tables and defaults; requires compatibility and provenance review",
     "20260910000100_KoreIdDurableEntanglements": "adds entanglement mutation guards; requires writer and lifecycle review",
     "20260910000200_KoreIdEntanglementOutbox": "backfills outbox rows from existing entanglements; requires replay and delivery review",
@@ -219,7 +221,9 @@ def _execute_sql_script(cur, sql: str) -> int:
         # rollback-on-failure and escapes savepoint-based trial runs.
         head = stmt.lstrip().split(None, 1)[0].upper() if stmt.strip() else ""
         if head in {"COMMIT", "ROLLBACK", "BEGIN", "START", "SAVEPOINT"}:
-            raise RuntimeError(f"migration contains transaction-control statement: {head}")
+            raise RuntimeError(
+                f"migration contains transaction-control statement: {head}"
+            )
         cur.execute(stmt)
     return len(statements)
 
@@ -233,7 +237,9 @@ def apply_sql_file(cur, migration_id: str) -> None:
     print(f"  Executed SQL file: {path.name} ({count} statements)")
 
 
-def apply_or_skip(cur, migration_id: str, already_applied: set[str], *, apply_fn) -> None:
+def apply_or_skip(
+    cur, migration_id: str, already_applied: set[str], *, apply_fn
+) -> None:
     if migration_id in already_applied:
         print(f"\n  {migration_id}: already applied, skipping")
         return
@@ -311,7 +317,12 @@ def main():
             record_migration(cur, mid_rail)
             print("  Recorded in __EFMigrationsHistory")
         else:
-            apply_or_skip(cur, mid_rail, already_applied, apply_fn=lambda: apply_sql_file(cur, mid_rail))
+            apply_or_skip(
+                cur,
+                mid_rail,
+                already_applied,
+                apply_fn=lambda: apply_sql_file(cur, mid_rail),
+            )
     else:
         print(f"\n  {mid_rail}: already applied, skipping")
 
@@ -336,7 +347,9 @@ def main():
         cur,
         "20260508000001_AddAllInMemoryToEFPersistence",
         already_applied,
-        apply_fn=lambda: apply_sql_file(cur, "20260508000001_AddAllInMemoryToEFPersistence"),
+        apply_fn=lambda: apply_sql_file(
+            cur, "20260508000001_AddAllInMemoryToEFPersistence"
+        ),
     )
 
     # ── SeedVzUsdVault ────────────────────────────────────────────────────────

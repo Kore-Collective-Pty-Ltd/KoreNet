@@ -339,7 +339,7 @@ def load_config() -> FnbNodeConfig:
             "FNB_SERVICE_BUS_SUBSCRIPTION", default="fnb-ledger-sync"
         ),
         ledger_reference=_env(
-            "FNB_LEDGER_REFERENCE", default="korenet_fabric:public.LedgerEntries"
+            "FNB_LEDGER_REFERENCE", default="korenet_fabric:CoreLedger"
         ),
         shadow_ledger_reference=_env(
             "FNB_SHADOW_LEDGER_REFERENCE",

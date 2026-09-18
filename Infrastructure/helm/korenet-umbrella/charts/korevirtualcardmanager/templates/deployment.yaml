@@ -25,11 +25,8 @@ spec:
           containerPort: 50051
           protocol: TCP
         env:
-          {{- $graphEnv := dict "MicrosoftGraph__TenantId" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true }}
-          {{- range $item := .Values.env }}
-          {{- if not (hasKey $graphEnv $item.name) }}
-          {{- toYaml (list $item) | nindent 10 }}
-          {{- end }}
+          {{- with .Values.env }}
+          {{- toYaml . | nindent 10 }}
           {{- end }}
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
@@ -41,15 +38,6 @@ spec:
             valueFrom:
               secretKeyRef: { name: korenet-secrets, key: azure-client-id }
           - name: AZURE_CLIENT_SECRET
-            valueFrom:
-              secretKeyRef: { name: korenet-secrets, key: MicrosoftGraph__ClientSecret }
-          - name: MicrosoftGraph__TenantId
-            valueFrom:
-              secretKeyRef: { name: korenet-secrets, key: MicrosoftGraph__TenantId }
-          - name: MicrosoftGraph__ClientId
-            valueFrom:
-              secretKeyRef: { name: korenet-secrets, key: MicrosoftGraph__ClientId }
-          - name: MicrosoftGraph__ClientSecret
             valueFrom:
               secretKeyRef: { name: korenet-secrets, key: MicrosoftGraph__ClientSecret }
           - name: ConnectionStrings__ServiceBus

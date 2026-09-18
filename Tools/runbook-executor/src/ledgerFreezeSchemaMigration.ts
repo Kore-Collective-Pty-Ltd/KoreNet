@@ -26,10 +26,6 @@ export const ledgerFreezeMigrationSchema = z.object({
 }).strict();
 export type LedgerFreezeMigrationRequest = z.infer<typeof ledgerFreezeMigrationSchema>;
 export interface LedgerFreezeMigrationEvidence {
-  inspectPrerequisites?(request: LedgerFreezeMigrationRequest, artifact: Buffer, client: PoolClient): Promise<{
-    verified: boolean; checks: Array<{ kind: string; verified: boolean; blocker: string | null }>;
-    blockers: string[]; executionAuthorized: false;
-  }>;
   verifyPrerequisites(request: LedgerFreezeMigrationRequest, artifact: Buffer, client: PoolClient): Promise<void>;
   verifyInstalled(request: LedgerFreezeMigrationRequest, client: PoolClient): Promise<void>;
 }
@@ -185,16 +181,6 @@ export class LedgerFreezeSchemaMigration {
       const target = identity.rows[0];
       if (target?.database !== request.database || target?.server !== 'korenetprog' || target?.tls !== true)
         throw new Error('Approved Azure migration identity or TLS mismatch');
-      if (!request.execute && this.dependencies.evidence.inspectPrerequisites) {
-        const inspection = await this.dependencies.evidence.inspectPrerequisites(request, artifact, client);
-        if (!inspection.verified) {
-          await client.query('ROLLBACK'); began = false;
-          await this.dependencies.reportFailure({ correlationId: request.correlationId, tenantId: this.dependencies.tenantId,
-            timestampUtc: new Date().toISOString(), source: 'ledger-freeze-schema-migration', severity: 'CRITICAL',
-            eventType: 'ledger.freeze.prerequisites.blocked', outcome: 'NOT_STARTED', approvalState });
-          return { status: 'NOT_READY' as const, applied: false, parametersSha256, inspection };
-        }
-      }
       await this.dependencies.evidence.verifyPrerequisites(request, artifact, client);
       if (request.execute) {
         await client.query('SET LOCAL synchronous_commit = on');

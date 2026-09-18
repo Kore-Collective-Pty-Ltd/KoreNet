@@ -18,7 +18,6 @@ import os
 import re
 import sys
 from datetime import datetime, timezone
-from pathlib import Path
 
 import psycopg2
 
@@ -74,14 +73,7 @@ def connect_postgres(raw: str):
 
 
 def validate(parameters: dict) -> dict:
-    issue_owner = parameters.get("issueOwnerIdentity", False)
-    if not isinstance(issue_owner, bool):
-        fail("issueOwnerIdentity must be a boolean")
-    if issue_owner and parameters.get("koreId") is not None:
-        fail("koreId must not be supplied when issuing an owner identity")
     for key in REQUIRED_PARAMS:
-        if key == "koreId" and issue_owner:
-            continue
         value = parameters.get(key)
         if not isinstance(value, str) or not value.strip():
             fail(f"{key} is required and must be a non-empty string")
@@ -116,79 +108,7 @@ def validate(parameters: dict) -> dict:
     if parameters.get("routingNumber", "") != "" or parameters.get("iban", "") != "":
         fail("routingNumber and iban must remain empty until bank-issued values are supplied")
 
-    custodian = parameters.get("custodian", CUSTODIAN)
-    if not isinstance(custodian, str) or not custodian.strip() or len(custodian) > 200:
-        fail("custodian must be a non-empty string of at most 200 characters")
-
-    return {"accountNumber": account_number, "currency": currency, "swiftCode": swift,
-            "role": role, "custodian": custodian.strip()}
-
-
-def resolve_owner_koreid(parameters: dict, service, load_persisted) -> str:
-    owner_id = parameters["ownerId"]
-    owner_name = parameters["accountHolder"]
-    identities = service.list_identities().get("identities", [])
-    matches = [record for record in identities
-               if (record.get("claims") or {}).get("ownerId") == owner_id
-               or (record.get("claims") or {}).get("koreSlug") == owner_id]
-    if len(matches) > 1:
-        fail("multiple identities match ownerId; manual reconciliation required")
-    if matches:
-        record = matches[0]
-        if (record.get("subject") != owner_name
-                or record.get("identity_class") != "LEGAL_ENTITY"
-                or record.get("status") != "ACTIVE"):
-            fail("existing owner identity conflicts with the requested entity")
-        kore_id = record["identity_id"]
-    else:
-        if any(record.get("subject", "").casefold() == owner_name.casefold()
-               for record in identities):
-            fail("entity name already exists under a different ownerId")
-        issued = service.issue_identity(owner_name, "LEGAL_ENTITY", {
-            "ownerId": owner_id,
-            "koreSlug": owner_id,
-            "kind": "legal-entity",
-            "verificationStatus": "OPERATOR_SUPPLIED",
-            "bankAuthorityGranted": False,
-            "correlationId": os.environ.get("KORENET_CORRELATION_ID", ""),
-        })
-        kore_id = issued.identity_id
-    persisted = load_persisted(kore_id)
-    if (not persisted or persisted.get("identity_id") != kore_id
-            or persisted.get("subject") != owner_name
-            or persisted.get("identity_class") != "LEGAL_ENTITY"
-            or persisted.get("status") != "ACTIVE"
-            or (persisted.get("claims") or {}).get("ownerId") != owner_id
-            or not persisted.get("canonical_sha256")
-            or not persisted.get("lick_signature_hex")):
-        fail("owner identity durable readback failed; vault creation refused")
-    return kore_id
-
-
-def issue_persisted_owner(parameters: dict) -> str:
-    if any(os.environ.get(name, "").lower() in {"1", "true", "yes", "on"}
-           for name in ("KORENET_DEV_VOLATILE", "KOREID_ALLOW_DEV_KEY")):
-        fail("development identity issuance is forbidden for onboarding")
-    if not os.environ.get("KORENET_PG_CONNECTION_STRING"):
-        fail("durable PostgreSQL configuration is required for owner issuance")
-    signing_key = next((os.environ[name] for name in
-                        ("KORE_LICK_HMAC_KEY", "KORENET_SIGNING_KEY", "LICK_HMAC_KEY")
-                        if os.environ.get(name)), None)
-    if not signing_key:
-        fail("production LICK signing configuration is required for owner issuance")
-    evidence_root = os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "").strip()
-    if not evidence_root or not Path(evidence_root).is_dir():
-        fail("configured evidence directory is required for owner issuance")
-    repo_root = str(Path(__file__).resolve().parents[1])
-    if repo_root not in sys.path:
-        sys.path.insert(0, repo_root)
-    from korenet_infrastructure.sovereign.koreid_service import (
-        KoreIDService,
-        _IDENTITY_STORE,
-    )
-
-    service = KoreIDService(hmac_key=signing_key, evidence_root=Path(evidence_root))
-    return resolve_owner_koreid(parameters, service, _IDENTITY_STORE.get)
+    return {"accountNumber": account_number, "currency": currency, "swiftCode": swift, "role": role}
 
 
 def main() -> None:
@@ -220,7 +140,6 @@ def main() -> None:
             "currency": currency,
             "role": role,
             "openingBalance": "0",
-            "wouldIssueOwnerIdentity": parameters.get("issueOwnerIdentity", False),
         }, separators=(",", ":")))
         return
 
@@ -271,9 +190,6 @@ def main() -> None:
             if cursor.fetchone():
                 fail("pairingId or linkId is already in use")
 
-            kore_id = (issue_persisted_owner(parameters)
-                       if parameters.get("issueOwnerIdentity") is True else parameters["koreId"])
-
             cursor.execute(
                 '''INSERT INTO public."Vaults"
                    ("Id","Balance","VaultType","IsPayLockXVault","MultiSigThreshold",
@@ -281,12 +197,11 @@ def main() -> None:
                     "RegulatoryComplianceLevel","CreatedAt","LastModified","IsLocked",
                     "Currency","VaultName","OwnerId","OrganizationType",
                     "EnableInfinityFeatures","EnableDrawdownManagement",
-                          "EnableImmediateSettlement","Custodian","OwnershipTier","OwnershipEvidenceRef",
-                          "PairedWallets","IssuedCards","IntegrationTags")
+                    "EnableImmediateSettlement","Custodian","OwnershipTier","OwnershipEvidenceRef")
                    VALUES (%s,0,%s,false,%s,'{}',0,0,0,%s,%s,%s,false,%s,%s,%s,0,
-                              false,false,false,%s,0,'','{}','{}','{}')''',
+                           false,false,false,%s,0,'')''',
                 (vault_id, VAULT_TYPE, MULTISIG_THRESHOLD, COMPLIANCE_LEVEL,
-                  now, now, currency, parameters["vaultName"], parameters["ownerId"], clean["custodian"]),
+                 now, now, currency, parameters["vaultName"], parameters["ownerId"], CUSTODIAN),
             )
 
             cursor.execute(
@@ -310,7 +225,7 @@ def main() -> None:
                     currency,jurisdiction,available_balance,pending_balance,is_reconciled,
                     linked_at,linked_by)
                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,0,0,false,%s,%s)''',
-                (link_id, vault_id, kore_id, role, parameters["accountHolder"],
+                (link_id, vault_id, parameters["koreId"], role, parameters["accountHolder"],
                  parameters["bankName"], swift_code, account_number, currency,
                  parameters["jurisdiction"], now,
                  parameters.get("linkedBy", "bryan@korenet.cloud")),
@@ -326,13 +241,6 @@ def main() -> None:
                 fail("created vault must be zero balance, unlocked, and the approved currency")
             if any(float(limit) != 0.0 for limit in vault[3:6]):
                 fail("created vault must carry zero movement limits")
-
-            cursor.execute(
-                'SELECT "OwnerId","Custodian" FROM public."Vaults" WHERE "Id" = %s',
-                (vault_id,),
-            )
-            if cursor.fetchone() != (parameters["ownerId"], clean["custodian"]):
-                fail("vault owner and custodian post-write verification failed")
 
             cursor.execute(
                 'SELECT "VaultId","SwiftCode",right("AccountNumber",4),"IsActive",'
@@ -351,7 +259,7 @@ def main() -> None:
                 (link_id,),
             )
             link = cursor.fetchone()
-            if not link or link[:5] != (vault_id, kore_id, swift_code,
+            if not link or link[:5] != (vault_id, parameters["koreId"], swift_code,
                                         account_number[-4:], currency):
                 fail("link post-write verification failed")
             if link[5] != "0" or link[6] != "0" or link[7] is not False:
@@ -372,8 +280,6 @@ def main() -> None:
         "vaultId": vault_id,
         "pairingId": pairing_id,
         "linkedAccountId": link_id,
-        "ownerId": parameters["ownerId"],
-        "koreId": kore_id,
         "accountEnding": account_number[-4:],
         "currency": currency,
         "role": role,

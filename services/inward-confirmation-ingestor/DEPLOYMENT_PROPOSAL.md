@@ -93,27 +93,6 @@ Unsigned empty POST verification checks missing-signature rejection for pacs002,
 camt052, camt053, camt054 and mt940. No signing secret is read and no evidence is
 submitted. Configuration readiness does not prove bank, database or bus connectivity.
 
-## Connection Repair Follow-Up
-
-The approved dry-run retry with correlation `982f15df-0394-43f1-a310-143be593a452`
-passed authorization and reached the handler but failed. Its exact failed stage
-was not returned to the caller; do not attribute that failure conclusively to
-one cause without the detailed audit record.
-
-The deployed handler forces a named local kubeconfig context while the executor
-Deployment has no explicit kubeconfig mount or setting. A local repair now uses
-the existing in-cluster ServiceAccount pattern in korenet-copilot and retains the
-named akskoreneet context outside a pod. Signed Deployment UID/spec checks remain
-unchanged. The repair is not deployed. Verification: 27 handler tests and executor
-typecheck passed. Sanitized Kubernetes failure codes are included in the result.
-
-Read-only impersonated authorization checks on 2026-09-12 show that
-`system:serviceaccount:korenet-copilot:mcp-runbook-executor-sa` can list pods and
-ReplicaSets in default, but cannot get, watch or patch the specific Deployment
-`inward-confirmation-ingestor`. Publishing the connection repair alone will not
-resolve this permission blocker. A separately approved, resource-name-scoped
-Role/RoleBinding is required; no RBAC was changed by this investigation.
-
 ## Outstanding Release Inputs
 
 - Governed executor release containing the implemented and tested registration.

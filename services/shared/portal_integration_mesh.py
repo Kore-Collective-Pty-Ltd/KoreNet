@@ -137,7 +137,11 @@ def probe_portal(
         "reachable": payload is not None,
         "healthy": healthy,
         "httpStatus": http_status,
-        "error": None if healthy else (payload or {}).get("error") or reported_status or "unreachable",
+        "error": (
+            None
+            if healthy
+            else (payload or {}).get("error") or reported_status or "unreachable"
+        ),
         "payload": payload or {},
     }
 
@@ -187,7 +191,9 @@ def build_integration_status(
             peers[peer] = probe
 
     api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
-    api_health = _http_get(f"{api_url}/health") or _http_get(f"{api_url}/api/v1/suite/health")
+    api_health = _http_get(f"{api_url}/health") or _http_get(
+        f"{api_url}/api/v1/suite/health"
+    )
     peers["korenet_api"] = {
         "url": api_url,
         "reachable": api_health is not None,
@@ -232,5 +238,7 @@ def probe_all_portals(*, integration: bool = True) -> list[dict[str, Any]]:
     return results
 
 
-def merge_portal_health(base: dict[str, Any], portal_key: str, **url_kwargs: str) -> dict[str, Any]:
+def merge_portal_health(
+    base: dict[str, Any], portal_key: str, **url_kwargs: str
+) -> dict[str, Any]:
     return merge_health_payload(base, portal_key, **url_kwargs)

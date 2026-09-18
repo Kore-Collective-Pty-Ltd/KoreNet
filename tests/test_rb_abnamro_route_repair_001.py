@@ -36,7 +36,8 @@ def test_account_information_route_is_required_on_each_host(host_index):
     manifest = _manifest()
     rule = manifest["spec"]["rules"][host_index]
     rule["http"]["paths"] = [
-        route for route in rule["http"]["paths"]
+        route
+        for route in rule["http"]["paths"]
         if route["path"] != "/api/v1/abnamro/account-information"
     ]
 

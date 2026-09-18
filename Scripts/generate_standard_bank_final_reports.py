@@ -10,7 +10,7 @@ KoreNet evidence (no live API calls, no fabricated values):
      embedded in a PDF.
 
 Source data:
-  * scripts/_sb_report_collector.py  -> SB transactions across the 47 committed
+  * Scripts/_sb_report_collector.py  -> SB transactions across the 47 committed
     standard_bank_* / stdbank_* evidence directories.
   * SA_Master_Vault_Proof_of_Funds_20260326.json -> country master-vault dataset
     (vaults, nostro accounts, bank ledgers, credit lines, liquidity providers).
@@ -45,7 +45,7 @@ from reportlab.platypus import (
 )
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "Scripts"))
 from _sb_report_collector import collect_transactions  # noqa: E402
 
 TS = datetime.now(timezone.utc)

@@ -38,10 +38,6 @@ const referencesSchema = z.object({
 }).strict();
 export type MigrationEvidenceReferences = z.infer<typeof referencesSchema>;
 
-class MigrationEvidenceBlocker extends Error {
-  constructor(readonly code: string, message: string) { super(message); }
-}
-
 export function migrationEvidenceSigningPayload(claim: MigrationEvidenceClaim): Buffer {
   return Buffer.from(`korenet.ledger-freeze.migration-evidence.v1\u0000${hashApprovalParameters(claimSchema.parse(claim))}`, 'utf8');
 }
@@ -56,50 +52,49 @@ export class PersistedLedgerFreezeMigrationEvidence implements LedgerFreezeMigra
     if (typeof loadCurrentAuthorities !== 'function') throw new Error('Current trusted authority resolver required');
   }
 
-  private async attestations(request: LedgerFreezeMigrationRequest, client: PoolClient,
-    selectedKinds: readonly MigrationEvidenceKind[] = kinds) {
+  private async attestations(request: LedgerFreezeMigrationRequest, client: PoolClient) {
     const authorities = await this.loadCurrentAuthorities();
     const verified: MigrationEvidenceClaim[] = [];
-    for (const kind of selectedKinds) {
+    for (const kind of kinds) {
       const reference = this.references[kind];
       const result = await client.query(`SELECT content, content_sha256 FROM executor_persistence.artifacts
         WHERE tenant_id=$1 AND correlation_id=$2 AND name=$3${request.execute ? ' FOR SHARE' : ''}`,
       [this.tenantId, reference.correlationId, reference.name]);
-      if (result.rows.length !== 1) throw new MigrationEvidenceBlocker('ATTESTATION_MISSING_OR_AMBIGUOUS', 'Required attestation missing or ambiguous');
+      if (result.rows.length !== 1) throw new Error('Required attestation missing or ambiguous');
       const { content, content_sha256: storedDigest } = result.rows[0];
       if (!Buffer.isBuffer(content) || content.length > 1024 * 1024
         || createHash('sha256').update(content).digest('hex') !== storedDigest
-        || storedDigest !== request[fields[kind]]) throw new MigrationEvidenceBlocker('ATTESTATION_INTEGRITY_MISMATCH', 'Attestation artifact integrity mismatch');
+        || storedDigest !== request[fields[kind]]) throw new Error('Attestation artifact integrity mismatch');
       const envelope = signedSchema.parse(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(content)));
       const claim = envelope.claim;
       if (claim.sourceChannel !== MIGRATION_EVIDENCE_SOURCE_CHANNEL)
-        throw new MigrationEvidenceBlocker('SOURCE_CHANNEL_MISMATCH', 'Attestation must use the owner-approved source channel');
+        throw new Error('Attestation must use the owner-approved source channel');
       if (claim.kind !== kind || claim.tenantId !== this.tenantId || claim.host !== request.host
         || claim.database !== request.database || claim.sourceCommit !== request.sourceCommit
         || claim.migrationSha256 !== request.migrationSha256 || claim.beforeSchemaSha256 !== request.expectedSchemaSha256)
-        throw new MigrationEvidenceBlocker('ATTESTATION_SCOPE_MISMATCH', 'Attestation scope does not match migration');
+        throw new Error('Attestation scope does not match migration');
       const matches = authorities.filter(authority => authority.authorityId === claim.authorityId);
       const authority = matches[0];
       if (matches.length !== 1 || !authority?.enabled || !reference.allowedIssuerIds.includes(claim.authorityId)
         || !authority.roles.includes(claim.authorityRole) || !authority.sourceChannels.includes(claim.sourceChannel)
         || !authority.algorithms.includes('RS256') || claim.sourceChannel.toLowerCase() === 'pandora')
-        throw new MigrationEvidenceBlocker('ISSUER_NOT_TRUSTED', 'Attestation issuer not trusted for this evidence kind');
+        throw new Error('Attestation issuer not trusted for this evidence kind');
       const key = createPublicKey(authority.publicKeyPem);
       if (key.asymmetricKeyType !== 'rsa' || (key.asymmetricKeyDetails?.modulusLength ?? 0) < 2048
         || !verify('sha256', migrationEvidenceSigningPayload(claim), { key, padding: constants.RSA_PKCS1_PADDING },
-          Buffer.from(envelope.signature, 'base64'))) throw new MigrationEvidenceBlocker('SIGNATURE_INVALID', 'Attestation signature invalid');
+          Buffer.from(envelope.signature, 'base64'))) throw new Error('Attestation signature invalid');
       if (claim.evidenceReference !== reference.report.name)
-        throw new MigrationEvidenceBlocker('REPORT_REFERENCE_MISMATCH', 'Attested report reference differs from configured artifact');
+        throw new Error('Attested report reference differs from configured artifact');
       const report = await client.query(`SELECT content, content_sha256 FROM executor_persistence.artifacts
         WHERE tenant_id=$1 AND correlation_id=$2 AND name=$3${request.execute ? ' FOR SHARE' : ''}`,
       [this.tenantId, reference.report.correlationId, reference.report.name]);
-      if (report.rows.length !== 1) throw new MigrationEvidenceBlocker('REPORT_MISSING_OR_AMBIGUOUS', 'Required report missing or ambiguous');
+      if (report.rows.length !== 1) throw new Error('Required report missing or ambiguous');
       const reportRow = report.rows[0];
       if (!Buffer.isBuffer(reportRow.content) || reportRow.content.length === 0
         || reportRow.content.length > 4 * 1024 * 1024
         || createHash('sha256').update(reportRow.content).digest('hex') !== reportRow.content_sha256
         || reportRow.content_sha256 !== claim.evidenceContentSha256)
-        throw new MigrationEvidenceBlocker('REPORT_INTEGRITY_MISMATCH', 'Attested report content integrity mismatch');
+        throw new Error('Attested report content integrity mismatch');
       verified.push(claim);
     }
     const now = this.now().getTime();
@@ -107,32 +102,11 @@ export class PersistedLedgerFreezeMigrationEvidence implements LedgerFreezeMigra
       const issued = Date.parse(claim.issuedAt); const expires = Date.parse(claim.expiresAt);
       if (!Number.isFinite(now) || !Number.isFinite(issued) || !Number.isFinite(expires)
         || issued > now || expires <= now || expires <= issued || expires - issued > 300000)
-        throw new MigrationEvidenceBlocker('ATTESTATION_TIME_INVALID', 'Attestation is future-dated, expired or exceeds five minutes');
+        throw new Error('Attestation is future-dated, expired or exceeds five minutes');
     }
     if (new Set(verified.map(claim => claim.afterSchemaSha256)).size !== 1)
       throw new Error('Attestations disagree on installed schema');
     return verified;
-  }
-
-  async inspectPrerequisites(request: LedgerFreezeMigrationRequest, artifact: Buffer, client: PoolClient) {
-    if (request.execute) throw new Error('Prerequisite inspection is read-only only');
-    ledgerFreezeMigrationBody(artifact, request.migrationSha256);
-    const checks: Array<{ kind: MigrationEvidenceKind; verified: boolean; blocker: string | null }> = [];
-    const claims: MigrationEvidenceClaim[] = [];
-    for (const kind of kinds) {
-      try {
-        claims.push(...await this.attestations(request, client, [kind]));
-        checks.push({ kind, verified: true, blocker: null });
-      } catch (error) {
-        checks.push({ kind, verified: false, blocker: error instanceof MigrationEvidenceBlocker
-          ? error.code : 'ATTESTATION_OR_REPORT_UNVERIFIED' });
-      }
-    }
-    const consistentSchema = claims.length === kinds.length
-      && new Set(claims.map(claim => claim.afterSchemaSha256)).size === 1;
-    const blockers = checks.filter(check => !check.verified).map(check => `${check.kind}:${check.blocker}`);
-    if (claims.length === kinds.length && !consistentSchema) blockers.push('INSTALLED_SCHEMA_ATTESTATIONS_DISAGREE');
-    return { verified: blockers.length === 0 && consistentSchema, checks, blockers, executionAuthorized: false as const };
   }
 
   async verifyPrerequisites(request: LedgerFreezeMigrationRequest, artifact: Buffer, client: PoolClient): Promise<void> {

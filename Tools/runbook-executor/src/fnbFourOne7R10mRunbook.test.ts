@@ -69,6 +69,10 @@ describe('executeFnbFourOne7R10m', () => {
     const payload = JSON.parse(String(calls[1].init.body)) as Record<string, unknown>;
     expect(payload['idempotencyKey']).toBe(parameters.uetr);
     expect(payload['orderingAccountId']).toBe(FNB_FOURONE7_NOSTRO_ACCOUNT_ID);
+    // The API cannot reserve the funds without knowing the vault.
+    expect(payload['sourceVaultId']).toBe(FNB_FOURONE7_SOURCE_VAULT_ID);
+    expect(payload['amount']).toBe(FNB_FOURONE7_AMOUNT);
+    expect(payload['currency']).toBe('ZAR');
     expect(result.bankInstructionSent).toBe(true);
     expect(result.bankPaymentId).toBe('FNB-123');
   });

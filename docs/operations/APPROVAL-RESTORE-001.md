@@ -1,8 +1,4 @@
-# KoreNation Sovereign Grade - Approval Restoration
-
-APPROVAL-RESTORE-001: Recovery Evidence and Proposal
-
-Brand designation: KoreNation Sovereign Grade. This designation does not assert certification, security assurance or production readiness; the evidence and release decision below remain authoritative.
+# APPROVAL-RESTORE-001: Recovery Evidence and Proposal
 
 ## Scope and Data Examined
 

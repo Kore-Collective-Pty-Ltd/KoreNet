@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { executePreparedFnbEft, type FnbEftResult, type PreparedFnbEft } from './fnbR1EftRunbook';
+import { executePersistedFnbEft } from './fnbR1PersistedExecution';
 
 export const FNB_THORIUM_EFT_RUNBOOK_ID = 'RB-FNB-THORIUM-EFT-001';
 const tenantId = 'c44685be-fd01-4433-a3b6-c46d3e11b82c';
@@ -75,4 +76,9 @@ export type FnbThoriumEftResult = FnbEftResult<typeof FNB_THORIUM_EFT_RUNBOOK_ID
 export async function executeThoriumEft(options: Parameters<typeof executePreparedFnbEft>[0]): Promise<FnbThoriumEftResult> {
   const prepared = prepareThoriumEft(options.parameters, options.env ?? process.env, options.now);
   return executePreparedFnbEft(options, prepared, FNB_THORIUM_EFT_RUNBOOK_ID, 'FNB_THORIUM_ALLOW_SEND');
+}
+
+export async function executePersistedThoriumEft(options: Parameters<typeof executePersistedFnbEft>[0],
+  execute: typeof executeThoriumEft = executeThoriumEft): Promise<FnbThoriumEftResult> {
+  return executePersistedFnbEft(options, FNB_THORIUM_EFT_RUNBOOK_ID, execute);
 }

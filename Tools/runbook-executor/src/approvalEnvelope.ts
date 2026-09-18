@@ -84,7 +84,6 @@ export type ApprovalVerificationResult =
       authorityRole: string;
       nonceSha256: string;
       acceptanceReceipt: ApprovalAcceptanceReceipt;
-      provenanceClaim: ApprovalProvenanceClaim;
     }
   | { allowed: false; reason: string; detail: string };
 
@@ -144,9 +143,6 @@ export function approvalSigningPayload(envelope: Omit<ApprovalEnvelope, 'signatu
 }
 
 export type ApprovalVerificationOptions = {
-  // Dual approval must validate both envelopes before spending either nonce,
-  // or a malformed checker approval burns the maker's and blocks the correct
-  // pair from ever being presented.
   consumeNonce?: boolean;
 };
 
@@ -243,7 +239,6 @@ export async function verifyApprovalEnvelope(
       authorityRole: envelope.authorityRole,
       nonceSha256: provenanceClaim.nonceSha256,
       acceptanceReceipt,
-      provenanceClaim,
     };
   }
   try {
@@ -263,26 +258,5 @@ export async function verifyApprovalEnvelope(
     authorityRole: envelope.authorityRole,
     nonceSha256: provenanceClaim.nonceSha256,
     acceptanceReceipt,
-    provenanceClaim,
   };
-}
-
-// Spends a nonce validated earlier with consumeNonce:false. Returns the same
-// refusal reasons as inline consumption so the caller cannot tell them apart.
-export async function consumeApprovalNonce(
-  nonceStore: ApprovalNonceStore,
-  claim: ApprovalProvenanceClaim,
-): Promise<{ consumed: true } | { consumed: false; reason: string; detail: string }> {
-  try {
-    if (!await nonceStore.consume(claim)) {
-      return { consumed: false, reason: 'APPROVAL_REPLAYED', detail: 'Approval nonce has already been consumed' };
-    }
-  } catch (error: unknown) {
-    return {
-      consumed: false,
-      reason: 'APPROVAL_REPLAY_STORE_UNAVAILABLE',
-      detail: error instanceof Error ? error.message : 'Durable approval replay store is unavailable',
-    };
-  }
-  return { consumed: true };
 }

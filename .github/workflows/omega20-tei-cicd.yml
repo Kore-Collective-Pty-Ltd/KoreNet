@@ -129,12 +129,13 @@ jobs:
           TEI_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.TEI_WORKLOAD_IDENTITY_CLIENT_ID }}
         run: |
           rendered_manifest="${RUNNER_TEMP}/omega20-tei-k8s.yaml"
-          bash scripts/ci/render-k8s-manifest.sh \
+          bash Scripts/ci/render-k8s-manifest.sh \
             deploy/omega20/treasury-efficiency-intelligence/k8s.yaml "$rendered_manifest" \
             KEYVAULT_NAME AZURE_TENANT_ID TEI_WORKLOAD_IDENTITY_CLIENT_ID
           kubectl apply --dry-run=server -f "$rendered_manifest"
           kubectl apply -f "$rendered_manifest"
       - name: Roll out new images
+        id: apply
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"
           kubectl set image deployment/omega20-treasury-efficiency-intelligence \
@@ -146,7 +147,7 @@ jobs:
           kubectl rollout status deployment/omega20-treasury-efficiency-intelligence -n default --timeout=180s
           kubectl rollout status deployment/mcp-treasury-efficiency-intelligence -n default --timeout=180s
       - name: Rollback on failure
-        if: failure()
+        if: failure() && steps.apply.outcome == 'success'
         run: |
           kubectl rollout undo deployment/omega20-treasury-efficiency-intelligence -n default || true
           kubectl rollout undo deployment/mcp-treasury-efficiency-intelligence -n default || true

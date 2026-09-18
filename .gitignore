@@ -114,8 +114,6 @@ Tools/runbook-executor/tmp/*.json
 *.pem.b64
 # Decoded Kubernetes rollback snapshots - carry plaintext env values (e.g. AUTH_SESSION_SECRET)
 _rollback/
-/Receipts/*.backup.yaml
-/Receipts/*.backup.yml
 
 # Transient agent/session workspaces created at the repo root (multi-GB, never source of truth)
 .tmp-*/
@@ -133,19 +131,3 @@ deliverables/unified-account-view/
 # See tests/test_no_rendered_secrets_committed.py
 Infrastructure/helm/korenet-umbrella/helm-rendered.txt
 Infrastructure/helm/korenet-umbrella/apply-output.txt
-
-# Agent scratch space: probe scripts, scan output, captured logs. The sibling
-# `.tmp-*/` rule above already covered the suffixed variants but not these.
-.tmp/
-.tmp_*
-**/.tmp_*
-
-# Bare mirrors created by history-rewrite tooling. Same rationale as the
-# LogicAppsNew/ rule above - a git directory nested inside the worktree.
-kn-purge/
-
-# Office lock files (`~$name.docx`) left behind by an open Word document.
-~$*
-
-# Local environment and operational state; never commit.
-.env

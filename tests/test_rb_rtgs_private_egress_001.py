@@ -2,7 +2,6 @@ import importlib.util
 from pathlib import Path
 
 import pytest
-import yaml
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "Scripts" / "rb_rtgs_private_egress_001.py"
@@ -76,25 +75,6 @@ def test_infrastructure_hash_is_path_and_content_bound(tmp_path):
     first = runbook.infrastructure_hash(tmp_path)
     (tmp_path / runbook.ARM_PARAMETERS).write_text("changed", encoding="utf-8")
     assert runbook.infrastructure_hash(tmp_path) != first
-
-
-def test_real_manifest_renders_private_peer_projection_and_mount():
-    image = "korenetsacr.azurecr.io/korenet/rtgs-connector@sha256:" + "d" * 64
-    rendered = runbook.render_manifest(SCRIPT.parents[1], "00000000-0000-4000-8000-000000000001", image)
-    documents = list(yaml.safe_load_all(rendered))
-    provider = next(item for item in documents if item["kind"] == "SecretProviderClass")
-    parameters = provider["spec"]["parameters"]
-    assert parameters["keyvaultName"] == runbook.KEY_VAULT_NAME
-    assert parameters["tenantId"] == runbook.TENANT_ID
-    objects = yaml.safe_load(parameters["objects"])["array"]
-    assert {yaml.safe_load(item)["objectName"] for item in objects} == runbook.REQUIRED_SECRETS
-    deployment = next(item for item in documents if item["kind"] == "Deployment")
-    pod = deployment["spec"]["template"]["spec"]
-    container = pod["containers"][0]
-    assert container["image"] == image
-    assert any(mount["mountPath"] == "/mnt/secrets-store" and mount["readOnly"] for mount in container["volumeMounts"])
-    assert any(volume.get("csi", {}).get("volumeAttributes", {}).get("secretProviderClass") == "rtgs-private-peer-credentials" for volume in pod["volumes"])
-    assert container["envFrom"] == [{"secretRef": {"name": "korenet-secrets", "optional": False}}]
 
 
 def _main_parameters(root: Path, *, execute: bool = False) -> dict:

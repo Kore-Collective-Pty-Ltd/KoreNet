@@ -124,12 +124,19 @@ def test_obsolete_ingress_cannot_include_unreviewed_routes(extra):
         if args[0] in ("delete", "patch", "apply", "replace"):
             mutations.append(args)
         result = fake_runner(args)
-        if args[:3] == ["get", "ingress", "kma"] and args[args.index("-n") + 1] == "default":
+        if (
+            args[:3] == ["get", "ingress", "kma"]
+            and args[args.index("-n") + 1] == "default"
+        ):
             document = json.loads(result.stdout)
             if extra == "default-backend":
-                document["spec"]["defaultBackend"] = {"service": {"name": "unrelated", "port": {"number": 80}}}
+                document["spec"]["defaultBackend"] = {
+                    "service": {"name": "unrelated", "port": {"number": 80}}
+                }
             else:
-                rule = json.loads(resource("unrelated.example", "unrelated"))["spec"]["rules"][0]
+                rule = json.loads(resource("unrelated.example", "unrelated"))["spec"][
+                    "rules"
+                ][0]
                 if extra == "catch-all":
                     rule.pop("host")
                 document["spec"]["rules"].append(rule)

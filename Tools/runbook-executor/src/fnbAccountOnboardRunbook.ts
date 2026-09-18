@@ -33,15 +33,7 @@ export function dispatchFnbAccountOnboardRunbook(
     return reject('runbookId mismatch');
   }
 
-  const issueOwner = parameters['issueOwnerIdentity'] ?? false;
-  if (typeof issueOwner !== 'boolean') {
-    return reject('issueOwnerIdentity must be a boolean');
-  }
-  if (issueOwner && parameters['koreId'] != null) {
-    return reject('koreId must not be supplied when issuing an owner identity');
-  }
   for (const key of REQUIRED_STRING_PARAMS) {
-    if (key === 'koreId' && issueOwner) continue;
     const value = parameters[key];
     if (typeof value !== 'string' || value.trim() === '') {
       return reject(`${key} is required and must be a non-empty string`);

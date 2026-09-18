@@ -40,6 +40,7 @@ namespace KoreNet.API.Controllers
 
     {
 
+
         // A return/reversal is money movement and must not be asserted without a
         // real rail handler. Same doctrine as api/v1/transfers/{ach,swift,fedwire}.
         private IActionResult ProductionEndpointUnavailable(string operation) =>
@@ -1146,6 +1147,13 @@ namespace KoreNet.API.Controllers
 
     {
 
+
+        // Money-movement rails MUST NOT fabricate a routed result, and a status
+        // rail MUST NOT assert finality. Same doctrine already applied to the
+        // sibling api/v1/transfers/{ach,swift,fedwire} routes.
+        private IActionResult ProductionEndpointUnavailable(string operation) =>
+            KoreNet.API.Helpers.ProductionEndpointHelper.Resolve(this, operation);
+
         private readonly ILogger<AchTransactionController> _logger;
 
 
@@ -1157,12 +1165,6 @@ namespace KoreNet.API.Controllers
             _logger = logger;
 
         }
-
-        // Money-movement rails MUST NOT fabricate a routed result, and a status
-        // rail MUST NOT assert finality. Same doctrine already applied to the
-        // sibling api/v1/transfers/{ach,swift,fedwire} routes.
-        private IActionResult ProductionEndpointUnavailable(string operation) =>
-            KoreNet.API.Helpers.ProductionEndpointHelper.Resolve(this, operation);
 
         /// <summary>
 

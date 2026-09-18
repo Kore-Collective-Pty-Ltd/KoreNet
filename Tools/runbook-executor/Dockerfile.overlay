@@ -54,7 +54,6 @@ COPY koreops-deployment.yaml koreops-service.yaml koreops-configmap.yaml ./
 
 # Replace only the compiled application code; all else inherited from prod.
 COPY --from=builder /app/dist ./dist
-COPY config/runbooks/RB-CARD-MANAGER-GRAPH-REPAIR-001.yaml ./config/runbooks/RB-CARD-MANAGER-GRAPH-REPAIR-001.yaml
 COPY config/runbooks/RB-KOREOPS-READONLY-ROLLOUT-001.yaml ./config/runbooks/RB-KOREOPS-READONLY-ROLLOUT-001.yaml
 COPY config/runbooks/RB-KOREOPS-CREDENTIAL-PROVISION-001.yaml ./config/runbooks/RB-KOREOPS-CREDENTIAL-PROVISION-001.yaml
 

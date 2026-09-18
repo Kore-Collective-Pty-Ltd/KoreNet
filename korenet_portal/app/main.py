@@ -349,7 +349,7 @@ def _require_pack_session(request: Request, tenant_id: str) -> Tenant:
 def pack_download(request: Request, tenant_id: str):
     t = _require_pack_session(request, tenant_id)
     # Packs are baked into the container at build time — see
-    # scripts/build_welcome_packs.py invoked from the Dockerfile. If a
+    # Scripts/build_welcome_packs.py invoked from the Dockerfile. If a
     # pack is missing we 404 honestly rather than redirecting to a CDN
     # URL that has been seen to 401 in production.
     zpath = PACKS_DIR / t.pack_zip
@@ -358,7 +358,7 @@ def pack_download(request: Request, tenant_id: str):
         # working on a developer's box where the build step hasn't run
         # without dragging in the docker build pipeline.
         try:
-            from scripts.build_welcome_packs import build_one  # local import
+            from Scripts.build_welcome_packs import build_one  # local import
 
             built = build_one(tenant_id, PACKS_DIR)
             if not built or not built.exists():

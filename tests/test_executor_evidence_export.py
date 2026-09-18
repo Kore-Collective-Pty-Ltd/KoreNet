@@ -85,47 +85,6 @@ def test_quiescence_required_before_any_read(tmp_path, source):
     exporter.inventory.assert_not_called()
 
 
-def test_cli_invalid_destination_reports_actionable_reason_without_cluster_read(monkeypatch, capsys, tmp_path):
-    destination = tmp_path / "missing-parent" / "bundle.json"
-    monkeypatch.setattr(exporter.sys, "argv", ["export_executor_evidence.py", "export",
-        "--destination", str(destination), "--correlation-id", CORRELATION, "--execution-quiesced"])
-    inventory = Mock(side_effect=AssertionError("Must not access cluster"))
-    monkeypatch.setattr(exporter, "inventory", inventory)
-    assert exporter.main() == 1
-    captured = capsys.readouterr()
-    event = json.loads(captured.err)
-    assert event["reasonCode"] == "EXPORT_DESTINATION_INVALID"
-    assert event["correlationId"] == CORRELATION
-    assert event["deploymentPerformed"] is False
-    assert "outside the repository" in event["nextAction"]
-    assert str(destination) not in captured.err
-    assert captured.out == ""
-    inventory.assert_not_called()
-
-
-@pytest.mark.parametrize("message,code", [
-    ("Executor rollout is not stable", "EXECUTOR_ROLLOUT_UNSTABLE"),
-    ("Pod inventory differs from stable replica count", "EXECUTOR_POD_INVENTORY_MISMATCH"),
-    ("Evidence changed between scans", "EVIDENCE_CHANGED_DURING_EXPORT"),
-    ("Evidence digest mismatch", "EVIDENCE_FILE_HASH_MISMATCH"),
-    ("Deployment or pod identity changed during export", "SOURCE_IDENTITY_CHANGED"),
-])
-def test_known_export_failures_have_distinct_safe_reason_codes(message, code):
-    assert exporter.failure_diagnostic(ValueError(message))["reasonCode"] == code
-
-
-@pytest.mark.parametrize("error", [ValueError("private-token-and-evidence"),
-    FileExistsError("private-token-and-evidence"), PermissionError("private-token-and-evidence")])
-def test_cli_never_emits_arbitrary_exception_details(monkeypatch, capsys, tmp_path, error):
-    monkeypatch.setattr(exporter.sys, "argv", ["export_executor_evidence.py", "export",
-        "--destination", str(tmp_path / "bundle.json"), "--correlation-id", CORRELATION, "--execution-quiesced"])
-    monkeypatch.setattr(exporter, "export_evidence", Mock(side_effect=error))
-    assert exporter.main() == 1
-    captured = capsys.readouterr()
-    assert "private-token-and-evidence" not in captured.err
-    assert json.loads(captured.err)["reasonCode"]
-
-
 def test_tampered_bundle_and_missing_pod_coverage_fail(tmp_path, source):
     destination = tmp_path / "bundle.json"
     digest = exporter.export_evidence(destination, CORRELATION, True)

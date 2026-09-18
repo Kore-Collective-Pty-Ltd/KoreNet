@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parse } from 'yaml';
-import { executeThoriumEft, prepareThoriumEft, FNB_THORIUM_EFT_RUNBOOK_ID } from './fnbThoriumEftRunbook';
+import { executeThoriumEft, executePersistedThoriumEft, prepareThoriumEft, FNB_THORIUM_EFT_RUNBOOK_ID } from './fnbThoriumEftRunbook';
 
 const now = new Date('2026-09-14T10:00:00Z');
 const env = { FNB_QA_ACCOUNT_ID: '11119385' };
@@ -18,19 +18,59 @@ test('entry point is registered, dispatched and packaged separately from the R1 
   const index = readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
   expect(index).toContain('runbookId: FNB_THORIUM_EFT_RUNBOOK_ID,');
   expect(index).toContain("disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_THORIUM_EFT', true)");
-  expect(index).toContain('result = await executeThoriumEft({ parameters, correlationId: corrId, persistence: executionStore });');
+  expect(index).toContain('const outcome = await executePersistedThoriumEft({ parameters, correlationId: corrId,');
+  expect(index).toContain("event: 'FNB_THORIUM_EXECUTION_UNVERIFIED'");
   const specification = parse(readFileSync(path.join(root, 'config/runbooks/RB-FNB-THORIUM-EFT-001.yaml'), 'utf8'));
   expect(specification.runbookId).toBe(FNB_THORIUM_EFT_RUNBOOK_ID);
   expect(specification.contract.r1TrialApprovalReusable).toBe(false);
-  const deployment = parse(readFileSync(path.join(root, 'deploy/k8s/mcp-runbook-executor/deployment.yaml'), 'utf8'));
-  const container = deployment.spec.template.spec.containers.find((entry: { name: string }) => entry.name === 'mcp-runbook-executor');
-  expect(container.env).toEqual(expect.arrayContaining([
-    { name: 'RUNBOOK_DISABLE_FNB_THORIUM_EFT', value: 'false' },
-    { name: 'FNB_THORIUM_ALLOW_SEND', value: 'true' },
-  ]));
-  for (const dockerfile of ['Dockerfile', 'Dockerfile.r1-schema-overlay']) {
-    expect(readFileSync(path.resolve(__dirname, '..', dockerfile), 'utf8')).toContain('COPY config/runbooks/RB-FNB-THORIUM-EFT-001.yaml');
+  expect(readFileSync(path.resolve(__dirname, '../Dockerfile'), 'utf8'))
+    .toContain('COPY config/runbooks/RB-FNB-THORIUM-EFT-001.yaml');
+});
+
+describe('durable general Thorium dispatch', () => {
+  function setup() {
+    const persistence = { assertReady: jest.fn().mockResolvedValue(undefined),
+      claim: jest.fn().mockResolvedValue(true), finish: jest.fn().mockResolvedValue(undefined),
+      claimOperation: jest.fn(), putArtifact: jest.fn() };
+    const execute = jest.fn().mockResolvedValue({ status: 'COMPLETED', executionStatus: 'VALIDATED_NOT_SUBMITTED' });
+    const options = { parameters, correlationId: parameters.causationId, authorityId: 'test-authority',
+      acceptanceReceipt: { test: true }, persistence, env: { EXECUTOR_TENANT_ID: parameters.tenantId } };
+    return { persistence, execute, options };
   }
+
+  test('claims the general runbook identity before dispatch and preserves the request hash', async () => {
+    const { persistence, execute, options } = setup();
+    await executePersistedThoriumEft(options, execute);
+    expect(persistence.claim).toHaveBeenCalledWith(expect.objectContaining({ runbookId: FNB_THORIUM_EFT_RUNBOOK_ID,
+      tenantId: parameters.tenantId, correlationId: parameters.causationId }));
+    expect(persistence.claim.mock.invocationCallOrder[0]).toBeLessThan(execute.mock.invocationCallOrder[0]);
+    expect(persistence.finish.mock.calls[0][2]).toBe('COMPLETED');
+  });
+
+  test.each(['tenant', 'storage', 'duplicate'])('rejects %s before general dispatch', async failure => {
+    const { persistence, execute, options } = setup();
+    if (failure === 'tenant') options.env.EXECUTOR_TENANT_ID = '11111111-1111-4111-8111-111111111111';
+    if (failure === 'storage') persistence.assertReady.mockRejectedValue(new Error('storage unavailable'));
+    if (failure === 'duplicate') persistence.claim.mockResolvedValue(false);
+    await expect(executePersistedThoriumEft(options, execute)).rejects.toThrow();
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  test('keeps an uncertain bank response UNKNOWN without retry', async () => {
+    const { persistence, execute, options } = setup();
+    execute.mockResolvedValue({ status: 'FAILED', executionStatus: 'UNKNOWN' });
+    await executePersistedThoriumEft(options, execute);
+    expect(persistence.finish.mock.calls[0][2]).toBe('UNKNOWN');
+    expect(execute).toHaveBeenCalledTimes(1);
+  });
+
+  test('records an interrupted general dispatch as UNKNOWN without leaking the error', async () => {
+    const { persistence, execute, options } = setup();
+    execute.mockRejectedValue(new Error('protected upstream detail'));
+    await expect(executePersistedThoriumEft(options, execute)).rejects.toThrow('inspect protected evidence');
+    expect(persistence.finish.mock.calls[0][2]).toBe('UNKNOWN');
+    expect(execute).toHaveBeenCalledTimes(1);
+  });
 });
 
 test.each(['0.01', '1.00', '12.34', '10000000.00'])('accepts variable exact ZAR amount %s and destination', amount => {
@@ -92,10 +132,19 @@ test('uses shared claim and evidence persistence and never claims credit from HT
     .mockResolvedValueOnce(new Response('{}'));
   const persistence = { claimOperation: jest.fn().mockResolvedValue(true), putArtifact: jest.fn().mockResolvedValue('a'.repeat(64)) };
   const result = await executeThoriumEft({ parameters: { ...parameters, execute: true }, correlationId: parameters.causationId,
-    env: { ...env, FNB_THORIUM_ALLOW_SEND: 'true', FNB_QA_CLIENT_ID: 'test-only', FNB_QA_CLIENT_SECRET: 'test-only' },
+      env: { ...env, FNB_THORIUM_ALLOW_SEND: 'true', FNB_QA_ALLOW_SEND: 'true',
+        FNB_QA_CLIENT_ID: 'test-only', FNB_QA_CLIENT_SECRET: 'test-only' },
     now, request, persistence });
   expect(persistence.claimOperation).toHaveBeenCalledWith(expect.objectContaining({ runbookId: FNB_THORIUM_EFT_RUNBOOK_ID }));
   expect(request).toHaveBeenCalledTimes(2);
   expect(result).toMatchObject({ executionStatus: 'UNKNOWN', submissionAttempted: true, beneficiaryCreditConfirmed: false });
   expect(JSON.stringify(result)).not.toContain(parameters.destination.accountNumber);
 });
+  test('the Thorium send flag alone cannot authorise a submission that authenticates as QA', async () => {
+    const request = jest.fn();
+    await expect(executeThoriumEft({ parameters: { ...parameters, execute: true },
+      correlationId: parameters.causationId,
+      env: { ...env, FNB_THORIUM_ALLOW_SEND: 'true', FNB_QA_CLIENT_ID: 'test-only', FNB_QA_CLIENT_SECRET: 'test-only' },
+      now, request })).rejects.toThrow('FNB_QA_ALLOW_SEND');
+    expect(request).not.toHaveBeenCalled();
+  });

@@ -110,7 +110,9 @@ def test_rejected_noop_does_not_install_recovery_image():
         module.converge(parameters, module.UMA_ID, runner)
     assert rejected
     assert mutations == []
-    assert current["spec"]["template"]["spec"]["containers"][0]["image"] == item["image"]
+    assert (
+        current["spec"]["template"]["spec"]["containers"][0]["image"] == item["image"]
+    )
 
 
 @pytest.mark.parametrize(
@@ -321,7 +323,9 @@ def test_multi_target_recovery_continues_after_failure():
 
 
 def test_both_registrations_are_packaged_and_use_signed_dispatch():
-    workflow = module.yaml.safe_load((ROOT / ".github/workflows/runbook-executor-ci.yml").read_text("utf-8"))
+    workflow = module.yaml.safe_load(
+        (ROOT / ".github/workflows/runbook-executor-ci.yml").read_text("utf-8")
+    )
     triggers = workflow.get("on", workflow.get(True))
     for trigger in ("push", "pull_request"):
         for path in (
@@ -336,7 +340,8 @@ def test_both_registrations_are_packaged_and_use_signed_dispatch():
             assert path in triggers[trigger]["paths"]
     steps = workflow["jobs"]["verify"]["steps"]
     assert any(
-        step.get("run") == "python -m pytest tests/scripts/test_rb_split_brain_converge_001.py tests/scripts/test_rb_korebank_payroll_release_rollout_001.py --noconftest -o addopts='' -q"
+        step.get("run")
+        == "python -m pytest tests/scripts/test_rb_split_brain_converge_001.py tests/scripts/test_rb_korebank_payroll_release_rollout_001.py --noconftest -o addopts='' -q"
         and step.get("working-directory") == "${{ github.workspace }}"
         and not step.get("continue-on-error", False)
         for step in steps

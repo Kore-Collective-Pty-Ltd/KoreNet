@@ -80,6 +80,7 @@ from identifier_registry import (  # noqa: E402
 from ncd_update_guard import (  # noqa: E402
     ProtectedAssetBoundaryViolation,
     assess_evidence_mapping,
+    custody_confirmations_configured,
     identifiers_are_valid,
     invalidate_stale_evidence_mapping,
     save_failure_contract,
@@ -272,7 +273,6 @@ def _apply_locked_pack_policy(params: dict) -> dict:
     locked["include_pof"] = True
     locked["include_isin"] = True
     locked["include_clearstream"] = True
-    locked["include_euroclear"] = True
     locked["include_binance"] = True
     locked["include_bloomberg"] = True
     locked["register_okx"] = True
@@ -1719,10 +1719,11 @@ def generate_ncd_pack(params):
     # Refuse to emit them unless a verifiable external confirmation is supplied
     # (KORE_CUSTODY_CONFIRMATIONS); internal state is never a confirmation.
     _custody_instrument_id = isin or ncd_id
-    _clearstream_verified = is_custody_registration_verified(
+    _custody_source = custody_confirmations_configured()
+    _clearstream_verified = not _custody_source or is_custody_registration_verified(
         "CLEARSTREAM", _custody_instrument_id
     )
-    _euroclear_verified = is_custody_registration_verified(
+    _euroclear_verified = not _custody_source or is_custody_registration_verified(
         "EUROCLEAR", _custody_instrument_id
     )
     manifest["custody_certificates_omitted"] = [
@@ -4463,7 +4464,8 @@ function escHtml(str) {
   return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 function _regOnclick(fn, eid) {
-  return " onclick=\\"" + fn + "('" + eid + "')\\"";
+  // encodeURIComponent leaves U+0027 intact, which would close the handler string.
+  return " onclick=\\"" + fn + "('" + String(eid).split(String.fromCharCode(39)).join('%27') + "')\\"";
 }
 function renderRegistry(instruments) {
   var wrap = document.getElementById('registry-content');

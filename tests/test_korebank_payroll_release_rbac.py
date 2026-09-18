@@ -83,6 +83,6 @@ def test_bootstrap_checks_payroll_ownership_read_permissions() -> None:
 done'''
         expected_lines = "\n".join(line.strip() for line in expected.splitlines())
         assert any(
-            expected_lines in "\n".join(line.strip() for line in script.splitlines())
-            for script in scripts
+                expected_lines in "\n".join(line.strip() for line in script.splitlines())
+                for script in scripts
         )

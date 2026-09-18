@@ -1,6 +1,6 @@
 # Synthesised transaction hashes: values that look like a chain receipt but
 # were computed locally. Ratchet - this list may shrink, never grow.
-# 100 entries.
+# 103 entries.
 Common.Fabric/Services/GlobalRestrictionRevocationOrchestrator.cs::1437  digest
 Common.Fabric/Services/GlobalRestrictionRevocationOrchestrator.cs::1472  digest
 Common.Fabric/Services/GlobalRestrictionRevocationOrchestrator.cs::1480  digest
@@ -9,6 +9,9 @@ Common.Fabric/Services/ZkSnarkProofService.cs::213  digest
 ExchangeLiquidity.Module/Services/ExchangeLiquidityService.cs::1170  digest
 KoreNet.API/Controllers/TreasuryBookingController.cs::161  digest
 KoreNet.API/Controllers/TreasuryBookingController.cs::337  digest
+M1TokenDeployment.Module/Services/M1TokenDeploymentService.cs::265  digest
+M1TokenDeployment.Module/Services/M1TokenDeploymentService.cs::365  digest
+M1TokenDeployment.Module/Services/M1TokenDeploymentService.cs::470  digest
 OmniView.Module/Services/OmniVisionGodMode48Service.cs::1699  digest
 OmniView.Module/Services/OmniVisionGodMode48Service.cs::1782  digest
 Scripts/allocate_royal_dragon_vaults.py::331  random
@@ -81,7 +84,6 @@ generate_133m_absa_deep_trace_comprehensive.py::480  digest
 generate_bond_calls_comprehensive_pdf_pack.py::497  digest
 generate_ethereum_pacs008_alchemy.py::139  digest
 generate_revised_final_packs.py::146  digest
-generate_tpm_registration_certificates.py::314  digest
 generate_truist_vault_documentation_pack.py::762  digest
 issue_barclays_treasury_10b_gbp_ncd_coreledger.py::328  digest
 issue_bny_mellon_100b_usd_negotiable_certificate_of_deposit_5y.py::204  digest

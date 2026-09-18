@@ -83,7 +83,9 @@ def _readiness_issues(settings: Settings) -> List[str]:
         issues.append("PCR_CONSUMER_ENABLED requires SERVICE_BUS_NAMESPACE_FQDN")
     if settings.is_active:
         if not settings.transmit_configured:
-            issues.append("ACTIVE mode requires SWIFT_GATEWAY_URL and KORE_SENDER_BIC")
+            issues.append("ACTIVE mode requires SWIFT_GATEWAY_URL")
+        if settings.sender_bic_is_banned:
+            issues.append("KORE_SENDER_BIC is a retired/fabricated BIC")
         if not settings.lick_key:
             issues.append("ACTIVE mode requires PCR_LICK_KEY")
         if settings.ack_message_format not in {"mt199", "pacs028", "auto"}:

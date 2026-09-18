@@ -1,0 +1,64 @@
+# Media Law Group Inc. - IOLTA attorney trust vaults (Bank of America, Wells Fargo)
+#
+# IOLTA balances are client funds held in trust by the firm. These vaults are
+# segregated: they are not settlement corridors, they carry no credit facility
+# or overdraft, and they are never a funding source for firm or sovereign
+# settlement. Account identity is taken from the client's 2025 Company
+# Information Sheet and 2025 trust-account letter.
+version: "1.0.0"
+pairingId: MLG-IOLTA-TRUST-001
+mode: FAIL_CLOSED
+tag: CLIENT_TRUST_SEGREGATED
+
+entity:
+  legal_name: Media Law Group Inc.
+  registration: "604 445 169"
+  incorporated: Seattle, WA, United States
+  jurisdiction: US-WA
+  responsible_attorney: Laura Ann Lavi, Esq.
+  account_type: IOLTA_ATTORNEY_TRUST
+
+policy:
+  segregated: true
+  commingling_permitted: false
+  overdraft_permitted: false
+  credit_facility_permitted: false
+  pledgeable_as_collateral: false
+  settlement_corridor_eligible: false
+  regulator: Washington State Bar Association
+
+vaults:
+  - vault_id: BOFAUS3N_MLG_IOLTA_TRUST
+    currency: USD
+    role: client_trust
+    state: ACTIVE
+    swift_bic: BOFAUS3N
+    bank_name: Bank of America, N.A.
+    account_name: Media Law Group Inc IOLTA Attorney Trust Account
+    account_ref: "138135116634"
+    wire_routing: "026009593"
+    ach_routing: "125000024"
+    edge_node_id: edge-bank-of-america-eastus
+    sub_accounts:
+      - "13813511663401"
+      - "13813511663402"
+    rails:
+      - FEDWIRE
+      - SWIFT
+      - FedACH
+
+  - vault_id: WFBIUS6S_MLG_IOLTA_TRUST
+    currency: USD
+    role: client_trust
+    state: ACTIVE
+    swift_bic: WFBIUS6S
+    bank_name: Wells Fargo Bank, N.A.
+    account_name: Media Law Group Inc IOLTA Attorney Trust Account
+    account_ref: "2861998850"
+    wire_routing: "121000248"
+    ach_routing: "125008547"
+    edge_node_id: edge-wells-fargo-eastus
+    rails:
+      - FEDWIRE
+      - SWIFT
+      - FedACH

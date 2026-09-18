@@ -1,7 +1,7 @@
 runbookId: RB-APPROVAL-RESTORE-IMAGE-BUILD-001
 version: "1.0.0"
 status: ACTIVE
-title: KoreNation Sovereign Grade - Approval Recovery Build Only
+title: Approval Restore API Candidate Image Build Only
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-APPROVAL-RESTORE-IMAGE-BUILD-001"
 

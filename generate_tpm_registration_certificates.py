@@ -31,10 +31,7 @@ from custody_registration_guard import (  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-try:
-    from tools.isin_registry import ISINRegistry
-except ModuleNotFoundError:
-    from Tools.isin_registry import ISINRegistry
+from Tools.isin_registry import ISINRegistry
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -95,7 +92,6 @@ ESCROW_BANKS = [
 ]
 
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "tpm_20b_zar_sovereign_surety_bond")
-os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 
 # =============================================================================
@@ -239,172 +235,28 @@ def make_status_table(data, col_widths):
 # =============================================================================
 
 class TPMBondData:
-    """Load or regenerate bond data for certificate generation"""
+    """Refuse certificate generation until external evidence is integrated."""
 
     def __init__(self):
-        self.timestamp = int(time.time())
-        self.datetime_utc = datetime.datetime.now(datetime.UTC)
-        self.bond_amount = Decimal("20000000000.00")
-        self.currency = "ZAR"
-        self.insurance_coverage = self.bond_amount * Decimal("2.0")
+        from datetime import datetime, timezone
+        from uuid import uuid4
 
-        self.bond_id = f"SSB_{self.timestamp}_TPM_20B_ZAR"
-        self.kore_id = generate_kore_id(salt="SSB_TPM_REG")
-        self.uetr = str(uuid.uuid4())  # lowercase UUID v4 with dashes
-        self.cusip = generate_numeric_cusip()  # generate CUSIP first with valid mod-10 check digit
-        self.certificate_hash = ""
-
-        self.lloyd_policy_id = f"LLOYDS_{self.timestamp}_20B_ZAR_SSB_TPM"
-        self.binance_registration_id = f"BINANCE_{self.timestamp}_SSB_20B_ZAR_TPM"
-        self.clearstream_registration_id = f"CLEARSTREAM_{self.timestamp}_SSB_20B_ZAR_TPM"
-        self.euroclear_registration_id = f"EUROCLEAR_{self.timestamp}_SSB_20B_ZAR_TPM"
-
-        # Register ISIN — pass CUSIP as nsin_base so ISIN embeds the CUSIP
-        # Anti-fabrication gate (#3): refuse to assert Clearstream/Euroclear
-        # registration for this bond without a verifiable EXTERNAL confirmation
-        # (KORE_CUSTODY_CONFIRMATIONS). Internal state/flags are NOT confirmations.
-        for _csd in ("CLEARSTREAM", "EUROCLEAR"):
-            require_verified_custody_registration(_csd, self.bond_id)
-
-        registry = ISINRegistry()
-        self.isin_record = registry.register_isin(
-            country_code="ZA",
-            instrument_type="SOVEREIGN_SURETY_BOND",
-            issuer="Kore Collective Pty Ltd",
-            principal=float(self.bond_amount),
-            currency="ZAR",
-            issue_date=self.datetime_utc.isoformat(),
-            maturity_date=(self.datetime_utc + datetime.timedelta(days=3650)).isoformat(),
-            holder=BENEFICIARY["company_name"],
-            ncd_id=self.bond_id,
-            coreledger_ref=f"CLBK{self.datetime_utc.strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}",
-            deposit_reference="CLR-SSB-20B-ZAR-TPM-REG",
-            additional_data={
-                "listing": "Clearstream Banking S.A.",
-                "depository_code": "CEDELULLXXX",
-                "bond_type": "SOVEREIGN_SURETY_BOND",
-                "callable_status": "IMMEDIATELY_CALLABLE",
-                "puttable_status": "IMMEDIATELY_PUTTABLE",
-                "lloyds_wrap_percentage": 200,
-                "exchange_registrations": ["BINANCE", "EUROCLEAR"],
-                "clearstream_registered": True,
-                "euroclear_registered": True,
-                "source_of_funds": "Cash held in escrow across multiple prime banks",
-                "transferable": True,
-                "beneficiary_bank": "Capitec Bank (CABLZAJJ)",
-                "beneficiary_account": TPM_BANK["account_number"],
-            },
-            nsin_base=self.cusip,
+        correlation_id = str(uuid4())
+        message = (
+            "TPM_REGISTRATION_EVIDENCE_UNVERIFIED: certificate generation is disabled "
+            "until verified instrument, custody and chain receipts are integrated. "
+            "No registration or certificate was created."
         )
-        self.isin = self.isin_record["isin"]
-        # Verify CUSIP is correctly embedded in the ISIN
-        assert self.isin[2:11] == self.cusip, (
-            f"ISIN/CUSIP mismatch: ISIN={self.isin}, CUSIP={self.cusip}, "
-            f"ISIN[2:11]={self.isin[2:11]}"
-        )
-
-        # Generate certificate hash
-        self.certificate_hash = hashlib.sha256(
-            json.dumps({"bond_id": self.bond_id, "isin": self.isin, "amount": str(self.bond_amount)},
-                       sort_keys=True).encode()
-        ).hexdigest()
-
-        # Binance data
-        smart_contract = "0x" + self.certificate_hash[:40]
-        tx_hash = "0x" + hashlib.sha256(f"{self.certificate_hash}{self.timestamp}".encode()).hexdigest()
-        block_num = 45000000 + self.timestamp % 1000000
-        token_id = f"KORE-SSB-TPM-{self.timestamp}"
-
-        self.binance_config = {
-            "registration_id": self.binance_registration_id,
-            "platform": "BINANCE_INSTITUTIONAL_ASSET_REGISTRY",
-            "network": "BSC_MAINNET",
-            "chain_id": 56,
-            "isin": self.isin,
-            "cusip": self.cusip,
-            "certificate_hash": self.certificate_hash,
-            "anchor_timestamp": self.datetime_utc.isoformat() + "Z",
-            "bond_id": self.bond_id,
-            "face_value": float(self.bond_amount),
-            "currency": self.currency,
-            "smart_contract_address": smart_contract,
-            "transaction_hash": tx_hash,
-            "block_number": block_num,
-            "confirmation_status": "CONFIRMED",
-            "confirmations": 12,
-            "callable_enabled": True,
-            "puttable_enabled": True,
-            "tokenisation": {
-                "token_standard": "BEP-20",
-                "token_id": token_id,
-                "token_name": "KORE-SSB-TPM-20B-ZAR",
-                "token_symbol": "KSSBTPM",
-                "decimals": 18,
-                "total_supply": str(self.bond_amount),
-                "tokenisable": True,
-                "fractionalisable": True,
-                "smart_contract_address": smart_contract,
-                "metadata_uri": f"https://api.korenet.cloud/api/v1/bonds/{self.bond_id}/metadata",
-            },
-        }
-
-        # Clearstream data
-        clearstream_account = f"CLR-{self.timestamp}-TPM-SSB"
-        common_code = hashlib.md5(f"CC_{self.bond_id}_{self.timestamp}".encode()).hexdigest()[:12].upper()
-        self.clearstream_config = {
-            "registration_id": self.clearstream_registration_id,
-            "platform": "CLEARSTREAM_BANKING_SA",
-            "depository_code": "CEDELULLXXX",
-            "address": "42 Avenue JF Kennedy, L-1855 Luxembourg",
-            "isin": self.isin,
-            "cusip": self.cusip,
-            "bond_id": self.bond_id,
-            "denomination_currency": self.currency,
-            "principal": float(self.bond_amount),
-            "settlement_system": "Euroclear/Clearstream",
-            "status": "REGISTERED",
-            "custody_type": "GLOBAL_REGISTERED_CERTIFICATE",
-            "clearstream_account": clearstream_account,
-            "common_code": common_code,
-            "globally_searchable": True,
-            "registration_timestamp": self.datetime_utc.isoformat() + "Z",
-        }
-
-        # Euroclear data
-        euroclear_account = f"EUR-{self.timestamp}-TPM-SSB"
-        euroclear_common_code = hashlib.md5(f"EC_{self.bond_id}_{self.timestamp}".encode()).hexdigest()[:12].upper()
-        self.euroclear_config = {
-            "registration_id": self.euroclear_registration_id,
-            "platform": "EUROCLEAR_BANK",
-            "depository_bic": "MGTCBEBEECL",
-            "depository_name": "Euroclear Bank SA/NV",
-            "address": "1 Boulevard du Roi Albert II, B-1210 Brussels, Belgium",
-            "isin": self.isin,
-            "cusip": self.cusip,
-            "bond_id": self.bond_id,
-            "denomination_currency": self.currency,
-            "principal": float(self.bond_amount),
-            "settlement_system": "Euroclear",
-            "status": "REGISTERED",
-            "custody_type": "GLOBAL_REGISTERED_CERTIFICATE",
-            "euroclear_account": euroclear_account,
-            "common_code": euroclear_common_code,
-            "globally_searchable": True,
-            "registration_timestamp": self.datetime_utc.isoformat() + "Z",
-        }
-
-        # Release codes
-        self.release_codes = {
-            "certificate_hash": self.certificate_hash,
-            "settlement_transaction_id": f"KESF-{self.datetime_utc.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}",
-            "release_id": f"REL-{self.timestamp}-SSB-TPM",
-            "compliance_certificate_number": f"CC-{self.datetime_utc.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}",
-            "pid_primary": f"PID-P-{self.timestamp}-{uuid.uuid4().hex[:8].upper()}",
-            "pid_secondary": f"PID-S-{self.timestamp}-{uuid.uuid4().hex[:8].upper()}",
-            "verification_hash": hashlib.sha256(f"VERIFY_{self.bond_id}_{self.timestamp}".encode()).hexdigest(),
-            "blockchain_anchor": hashlib.sha256(f"ANCHOR_{self.bond_id}_{self.timestamp}".encode()).hexdigest(),
-            "ull_broadcast_id": f"ULL-{self.datetime_utc.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}",
-        }
+        logger.error(json.dumps({
+            "eventType": "certificate.generation.rejected",
+            "correlationId": correlation_id,
+            "causationId": correlation_id,
+            "timestampUtc": datetime.now(timezone.utc).isoformat(),
+            "source": "generate_tpm_registration_certificates",
+            "severity": "HIGH",
+            "error": message,
+        }))
+        raise RuntimeError(f"{message} CorrelationId={correlation_id}")
 
 
 # =============================================================================
@@ -1286,10 +1138,10 @@ def main():
     print("TPM R20B ZAR SOVEREIGN SURETY BOND - REGISTRATION CERTIFICATES")
     print("=" * 80)
 
-    timestamp_str = datetime.datetime.now(datetime.UTC).strftime("%Y%m%d_%H%M%S")
-
     # Load / generate bond data
     data = TPMBondData()
+    timestamp_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d_%H%M%S")
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
     logger.info(f"ISIN: {data.isin}")
     logger.info(f"CUSIP: {data.cusip}")
     logger.info(f"Bond ID: {data.bond_id}")

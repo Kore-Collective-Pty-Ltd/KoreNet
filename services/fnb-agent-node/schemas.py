@@ -130,6 +130,7 @@ def _assert_no_secrets(payload: Any, path: str = "payload") -> None:
 def _validate_sequence(
     stream_id: Optional[str], sequence_number: Optional[int]
 ) -> None:
+    """A sequence without a stream cannot be ordered against anything."""
     if sequence_number is None:
         if stream_id:
             raise SchemaViolation("streamId supplied without a sequenceNumber")
@@ -221,4 +222,5 @@ def verify_event(event: Mapping[str, Any]) -> None:
         raise SchemaViolation(
             "payloadHash does not match payload — the event was altered in transit"
         )
+    # Optional, so events predating stream sequencing stay valid; malformed is not.
     _validate_sequence(event.get("streamId"), event.get("sequenceNumber"))

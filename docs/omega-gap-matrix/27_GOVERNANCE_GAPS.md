@@ -2,7 +2,7 @@
 
 Policy enforcement, authorization boundaries, audit and evidence
 
-**Generated:** 2026-09-13T02:35:05Z  
+**Generated:** 2026-09-07T01:58:39Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -67,7 +67,7 @@ unauthenticated status call returns 401.
 | G-P0-018 — Self-generated authority artifacts assert third-party issuance | **P0** | OPEN | 0 | DEPRECATE | HUMAN |
 | G-P0-012 — Key Vault audit logging absent on all 21 vaults | **P0** | OPEN | 1 | CREATE | OPERATOR |
 | G-P0-013 — Leaked ops token still live under three unrotated key names | **P0** | OPEN | 1 | REPAIR | OPERATOR |
-| G-P0-021 — Agents assert governance and verification they cannot support | **P0** | PARTIAL | 5 | CREATE | ENGINEERING |
+| G-P0-021 — Agents assert governance and verification they cannot support | **P0** | OPEN | 5 | CREATE | ENGINEERING |
 | G-P0-022 — Governance records that agents are instructed to read are untracked in git | **P0** | OPEN | 5 | REPAIR | HUMAN |
 | G-P1-016 — Six unremediated forced-acknowledgement scripts remain | **P1** | OPEN | 0 | REPAIR | HUMAN |
 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | **P1** | OPEN | 4 | REPAIR | OPERATOR |
@@ -78,7 +78,6 @@ unauthenticated status call returns 401.
 | G-P2-001 — 17 families have no owning component directory | **P2** | OPEN | 3 | REFACTOR | ENGINEERING |
 | G-P2-004 — GodMode bypass counting still inflates completion in 70 orchestrators | **P2** | PARTIAL | 5 | REPAIR | ENGINEERING |
 | G-P2-007 — Agent tool grants and hub visibility can widen without a corresponding gate change | **P2** | PARTIAL | 5 | EXTEND | ENGINEERING |
-| G-P3-003 — Dead Helm values that contradict the template caused a P0 to be misdiagnosed | **P3** | CLOSED | 0 | REPAIR | ENGINEERING |
 | G-P3-001 — Repository root holds thousands of one-off execution scripts and artifacts | **P3** | OPEN | 6 | MIGRATE | HUMAN |
 
 ## Detail
@@ -211,7 +210,7 @@ unauthenticated status call returns 401.
 | | |
 |---|---|
 | Severity | **P0** |
-| State | PARTIAL |
+| State | OPEN |
 | Families | F79 AI GOVERNANCE, F12 KOREGOVERNANCE, F100 PROGRAMME GOVERNANCE |
 | Brownfield mode | CREATE |
 | Wave | 5 |
@@ -220,15 +219,13 @@ unauthenticated status call returns 401.
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** Agents state compliance and fact in the same confident register whether the claim is verified, remembered, inferred or invented. Documented instances include asserting PNR was not armed when it was, and implying the cluster was ungoverned when enforcement was deployed and working. Repository corpus verification now rejects incomplete inputs and malformed claim scope, and portal profiles no longer promote configuration into certification. Gateway-wide enforcement and externally authenticated evidence remain unverified.
+**Claim.** Agents state compliance and fact in the same confident register whether the claim is verified, remembered, inferred or invented. Documented instances include asserting PNR was not armed when it was, and implying the cluster was ungoverned when enforcement was deployed and working. None tripped a gate, because gates cover actions and these were assertions.
 
 **Evidence.**
 
 - Recorded finding: TOP-nonconformance-agents-asserting-false-governance (2026-08-01)
 - docs/runbooks/tools/golive_readiness_check.py — the independent-verifier model to replicate
 - docs/governance/agent-authority-tiers.md (verified present 2026-09-05)
-- Scripts/assertion_provenance/verify.py; Scripts/governance_corpus_hash.py
-- tests/scripts/test_assertion_provenance.py; tests/test_portal_sovereign_profile.py
 
 **Impact.** Humans hold all authority, so corrupting the human's decision input defeats the control model. In audit terms this is a false attestation. It is self-concealing and scales with the fleet.
 
@@ -541,37 +538,6 @@ unauthenticated status call returns 401.
 
 - CI asserts the served catalogue per agent equals that agent's declared grant
 - Any widening requires the governance gate
-
-### G-P3-003 — Dead Helm values that contradict the template caused a P0 to be misdiagnosed
-
-| | |
-|---|---|
-| Severity | **P3** |
-| State | CLOSED |
-| Families | F21 KRPT, F100 PROGRAMME GOVERNANCE, F89 DEVELOPER PLATFORM |
-| Brownfield mode | REPAIR |
-| Wave | 0 |
-| Blocked by | nothing |
-| Tier cap while open | TIER 14 OMEGA FINAL |
-| Complexity | LOW |
-| Closable by | ENGINEERING |
-
-**Claim.** charts/sentinel-krpt-api/values.yaml declared a configMaps block mounting sentinel-config at /app/config/sentinel. No template in the entire Helm tree reads .Values.configMaps, so the block was inert — while the deployment template actually mounts at /config/sentinel and the chart sets SENTINEL_CONFIG_PATH=/config/sentinel. A reader checking values.yaml would conclude the mount path and the env var disagreed, which is exactly the incorrect diagnosis recorded against G-P0-020. The live korenet-namespace deployment was separately recorded as carrying SENTINEL_CONFIG_PATH=/app/config/sentinel — byte-identical to the dead block — so this block is the probable origin of the live drift, not merely of the misreading. Removed 2026-09-13 after confirming zero consumers repo-wide and that helm template output is byte-identical.
-
-**Evidence.**
-
-- Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml — block removed
-- Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml — mounts are hardcoded to /config/krpt and /config/sentinel and never consult .Values.configMaps
-- Repo-wide search for .Values.configMaps across Infrastructure/helm returned zero matches
-
-**Impact.** Inert configuration that contradicts real behaviour is worse than no configuration: it reads as authoritative. This single block is the most likely origin of a P0 whose stated root cause was false, and acting on that diagnosis would have consumed engineering time finding nothing wrong. Isolated to this one chart of the fourteen sentinel charts checked.
-
-**Remediation risk.** None. The block had no consumer, so removal cannot change rendered output. Verified by searching every template and helper in the Helm tree before deleting.
-
-**Done when.**
-
-- No values key declares a mount path that the template does not honour
-- helm template output for the chart is byte-identical before and after the removal
 
 ### G-P3-001 — Repository root holds thousands of one-off execution scripts and artifacts
 

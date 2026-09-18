@@ -18,15 +18,21 @@ _package = types.ModuleType(_PACKAGE_NAME)
 _package.__path__ = [str(ROOT / "services" / "shared")]
 with pytest.MonkeyPatch.context() as _imports:
     _imports.setitem(sys.modules, _PACKAGE_NAME, _package)
-    orchestrator = importlib.import_module(f"{_PACKAGE_NAME}.portal_ecosystem_orchestrator")
-    integration_mesh = importlib.import_module(f"{_PACKAGE_NAME}.portal_integration_mesh")
+    orchestrator = importlib.import_module(
+        f"{_PACKAGE_NAME}.portal_ecosystem_orchestrator"
+    )
+    integration_mesh = importlib.import_module(
+        f"{_PACKAGE_NAME}.portal_integration_mesh"
+    )
     profile = importlib.import_module(f"{_PACKAGE_NAME}.portal_sovereign_profile")
 
 cross_integrate = orchestrator.cross_integrate
 deploy = orchestrator.deploy
 enhance = orchestrator.enhance
 monitor = orchestrator.monitor
-orchestrate_triple_validate_monitor_deploy = orchestrator.orchestrate_triple_validate_monitor_deploy
+orchestrate_triple_validate_monitor_deploy = (
+    orchestrator.orchestrate_triple_validate_monitor_deploy
+)
 validate = orchestrator.validate
 build_integration_status = integration_mesh.build_integration_status
 probe_portal = integration_mesh.probe_portal
@@ -84,7 +90,14 @@ else:
     assert 'services' not in sys.modules
 """
     result = subprocess.run(
-        [sys.executable, "-c", script, str(Path(__file__).resolve()), str(tmp_path), conflict_mode],
+        [
+            sys.executable,
+            "-c",
+            script,
+            str(Path(__file__).resolve()),
+            str(tmp_path),
+            conflict_mode,
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -156,7 +169,9 @@ def test_validate_fail_open_offline():
 
 
 def test_cross_integrate_targets():
-    result = cross_integrate(correlation_id="test-corr-xi", targets=["OneKore", "Passport"])
+    result = cross_integrate(
+        correlation_id="test-corr-xi", targets=["OneKore", "Passport"]
+    )
     assert result["operation"] == "CROSS_INTEGRATE"
     assert result["targetsTotal"] == 2
     assert len(result["results"]) == 2
@@ -222,7 +237,9 @@ def test_validate_fail_closed_rejects_one_unhealthy_portal(monkeypatch):
     healthy = {"key": "one", "reachable": True, "healthy": True}
     unhealthy = {"key": "crm", "reachable": True, "healthy": False}
     calls = iter([[healthy, unhealthy], [healthy, unhealthy]])
-    monkeypatch.setattr(orchestrator, "probe_all_portals", lambda **_kwargs: next(calls))
+    monkeypatch.setattr(
+        orchestrator, "probe_all_portals", lambda **_kwargs: next(calls)
+    )
     monkeypatch.setattr(
         orchestrator,
         "build_integration_status",

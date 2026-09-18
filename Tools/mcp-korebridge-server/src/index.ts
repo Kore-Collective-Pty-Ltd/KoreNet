@@ -15,7 +15,6 @@ import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
-import { parseBackendResponse } from './backendResponse.js';
 import cfg from './tools.json';
 import branding from './branding.json';
 
@@ -74,7 +73,8 @@ async function httpGet(path: string, correlationId: string): Promise<{ status: n
       throw new Error(`Backend returned HTTP ${res.status}`);
     }
     const text = await res.text();
-    const body = parseBackendResponse(text, res.headers.get('content-type'));
+    let body: unknown = text;
+    try { body = text ? JSON.parse(text) : null; } catch { /* keep raw */ }
     return { status: res.status, body };
   } finally {
     clearTimeout(timer);

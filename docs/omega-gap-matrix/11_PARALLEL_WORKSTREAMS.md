@@ -2,7 +2,7 @@
 
 Which gaps can be worked simultaneously, and which must not be
 
-**Generated:** 2026-09-13T02:35:05Z  
+**Generated:** 2026-09-07T01:58:39Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -37,7 +37,7 @@ Stop the system asserting things that are not true. Nothing here waits on anythi
 | Gap | Sev | Mode | Complexity | Blocked by | Blocks | Closable by |
 |---|---|---|---|---|---|---|
 | G-P0-003 — 50 live workloads serve a fabricated HTTP 200 health response on every path | P0 | REPAIR | HIGH | - | G-P0-004, G-P1-003, G-P1-013 | ENGINEERING |
-| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | P0 | EXTEND | MEDIUM | G-P0-003 | - | ENGINEERING |
+| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | P0 | BUILD | MEDIUM | G-P0-003 | - | ENGINEERING |
 | G-P0-014 — Tenant welcome packs with credentials were downloadable without authentication | P0 | REPAIR | MEDIUM | - | - | HUMAN |
 | G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | P0 | REPAIR | MEDIUM | - | - | ENGINEERING |
 | G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository | P0 | REPAIR | MEDIUM | - | G-P3-001 | HUMAN |
@@ -56,7 +56,7 @@ Close the credential and authorization surface. Runs fully in parallel with Wave
 | G-P0-012 — Key Vault audit logging absent on all 21 vaults | P0 | CREATE | LOW | - | G-P1-017 | OPERATOR |
 | G-P0-013 — Leaked ops token still live under three unrotated key names | P0 | REPAIR | LOW | - | - | OPERATOR |
 | G-P0-015 — Committed private keys and credential material remain compromised in pushed history | P0 | REPAIR | HIGH | G-P0-011 | - | HUMAN |
-| G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted | P0 | REPAIR | LOW | - | - | ENGINEERING |
+| G-P0-020 — KRPT trigger registry is empty in production — zero triggers active | P0 | REPAIR | LOW | - | - | ENGINEERING |
 | G-P1-017 — Kubernetes secret projection rides an over-privileged shared identity | P1 | REPAIR | MEDIUM | G-P0-012 | - | OPERATOR |
 
 ## WAVE 2 — LEDGER AND SOURCE OF TRUTH
@@ -78,7 +78,7 @@ Everything requiring an external party or a structural ownership decision. Start
 
 | Gap | Sev | Mode | Complexity | Blocked by | Blocks | Closable by |
 |---|---|---|---|---|---|---|
-| G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | P0 | REUSE | LOW | - | - | EXTERNAL |
+| G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | P0 | EXTERNAL_DEPENDENCY | LOW | - | - | EXTERNAL |
 | G-P1-008 — Genesis chain cannot run end to end and has produced zero runs | P1 | EXTEND | HIGH | G-P0-007 | - | ENGINEERING |
 | G-P1-010 — HSM signing path is provisioned as IaC but never applied or wired | P1 | EXTEND | HIGH | G-P0-011 | - | OPERATOR |
 | G-P1-013 — Three services have zero implementation behind live public hostnames | P1 | DEPRECATE | MEDIUM | G-P0-003 | - | HUMAN |
@@ -125,7 +125,7 @@ Continuous validation and drift detection. Requires a stable baseline from Waves
 | Gap | Sev | Mode | Complexity | Blocked by | Blocks | Closable by |
 |---|---|---|---|---|---|---|
 | G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | P1 | CREATE | HIGH | G-P0-009 | - | ENGINEERING |
-| G-P2-008 — Drift detectors implemented; continuous operation remains unverified | P2 | CREATE | HIGH | G-P1-011 | - | ENGINEERING |
+| G-P2-008 — Continuous drift detection (architecture, security, data, operations) does not exist | P2 | CREATE | HIGH | G-P1-011 | - | ENGINEERING |
 | G-P3-001 — Repository root holds thousands of one-off execution scripts and artifacts | P3 | MIGRATE | MEDIUM | G-P0-017 | - | HUMAN |
 | G-P3-002 — Stranded capacity-bound workloads and stale image tags recur | P3 | REPAIR | LOW | - | - | OPERATOR |
 | G-P4-001 — Fabric capacity billed hourly should be paused between uses | P4 | REUSE | LOW | - | - | OPERATOR |

@@ -154,9 +154,7 @@ GAPS: list[dict] = [
                   "route to receive it. Callbacks that do arrive over gRPC are retained for 30 days and then removed, "
                   "so the evidence of what the bank told us expires well inside any financial retention obligation.",
         "tierCap": 2,
-        # The callback-receiving capability exists over gRPC; the HTTP binding and durable
-        # persistence are the incomplete parts, which makes this EXTEND rather than CREATE.
-        "mode": "EXTEND",
+        "mode": "BUILD",
         "wave": 0,
         "blockedBy": ["G-P0-003"],
         "complexity": "MEDIUM",
@@ -387,9 +385,7 @@ GAPS: list[dict] = [
         "impact": "No FNB or Capitec rail can authenticate. Presence of a secret name in Key Vault is not evidence "
                   "of a usable rail. Wiring the placeholders in would turn an honest 503 into a false green.",
         "tierCap": 3,
-        # REUSE, not REPAIR: the connectors are correct and already fail closed. The blocker is a
-        # third-party credential issuance, carried by owner=EXTERNAL and EXT-001/EXT-002.
-        "mode": "REUSE",
+        "mode": "EXTERNAL_DEPENDENCY",
         "wave": 3,
         "blockedBy": [],
         "complexity": "LOW",
@@ -556,16 +552,14 @@ GAPS: list[dict] = [
         "title": "Fabricated write endpoints assert financial outcomes while performing no work",
         "families": ["F94", "F10", "F58"],
         "severity": "P0",
-        "state": "PARTIAL",
-        "claim": "Earlier audits found fabricated financial success responses. Verification-portal persona, "
-             "transaction orchestration and validation routes now refuse unsupported actions rather than "
-             "assert compliance, signatures or finality. Local regression tests pass; estate-wide audit "
-             "coverage and deployed behavior reconciliation remain unverified.",
+        "state": "OPEN",
+        "claim": "An AST-based audit found 8 handlers returning success-shaped payloads with no downstream call. "
+                 "The worst mints a plausible EVM transaction hash and a fake escrow contract address inside a "
+                 "verification portal.",
         "evidence": [
             "Scripts/audit_fabricated_write_endpoints.py (read-only, AST-based; verified present 2026-09-05)",
             "services/superadmin-dashboard/app.py — /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade",
-            "services/verification-portal/app.py — unsupported orchestration and verification actions refuse success",
-            "tests/test_no_fabricated_write_endpoints.py — isolated handler regression tests",
+            "services/verification-portal/app.py:3112 — /api/transfer/crypto mints 0x<uuid4> as a tx hash",
         ],
         "impact": "A verification portal fabricating transaction hashes is the most direct contradiction of the "
                   "estate's purpose.",
@@ -673,48 +667,31 @@ GAPS: list[dict] = [
     },
     {
         "id": "G-P0-020",
-        "title": "KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted",
+        "title": "KRPT trigger registry is empty in production — zero triggers active",
         "families": ["F21", "F20", "F98"],
         "severity": "P0",
         "state": "OPEN",
-        "claim": "The live status endpoint reports tiersConfigured:0, triggersConfigured:0, and krpt_triggers holds "
-                 "0 rows with no sync path from any YAML registry. The recorded cause — that the mount path and "
-                 "SENTINEL_CONFIG_PATH disagree — is NOT true of this repository and was re-verified as false on "
-                 "2026-09-13. Every repo-side path is consistent: the Helm chart mounts korenet-krpt-yaml at "
-                 "/config/krpt and korenet-sentinel-yaml at /config/sentinel, sets SENTINEL_CONFIG_PATH=/config/"
-                 "sentinel, and the loader derives Path.Combine(GetDirectoryName('/config/sentinel'), 'krpt', "
-                 "'triggers.yaml') = /config/krpt/triggers.yaml, which is exactly where the volume is mounted. The "
-                 "raw manifest in services/sentinel-krpt-api/k8s.yaml agrees. Deploying this repository as-is would "
-                 "load the triggers. The defect is therefore live-cluster drift from the repository, not a "
-                 "repository defect — so the remediation is a governed redeploy, not a code change.",
+        "claim": "The live status endpoint reports tiersConfigured:0, triggersConfigured:0. The krpt_triggers table "
+                 "exists with 0 rows and no sync path from any YAML registry. ConfigMaps are correct and present; "
+                 "the mount path and SENTINEL_CONFIG_PATH disagree, so both read paths are empty.",
         "evidence": [
-            "Recorded finding: krpt-triggers-inventory-and-activation-defect (live symptom, 2026-09-05)",
-            "config/krpt/triggers.yaml — 8 escalation triggers, flat format",
-            "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml — volumeMounts "
-            "/config/krpt + /config/sentinel; volumes bind korenet-krpt-yaml and korenet-sentinel-yaml",
-            "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml — SENTINEL_CONFIG_PATH=/config/sentinel",
-            "services/sentinel-krpt-api/k8s.yaml — same env value and the same two mounts",
-            "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs — the KRPT path is "
-            "derived from the sentinel config path's parent, so /config/sentinel resolves to /config/krpt",
+            "Recorded finding: krpt-triggers-inventory-and-activation-defect (verified live 2026-09-05)",
+            "config/krpt/triggers.yaml — 8 escalation triggers, flat format (verified present 2026-09-05)",
+            "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs — derives the "
+            "KRPT path from the sentinel config path's parent",
+            "Sentinel.Escalation.Module/Config/SentinelConfigLoader.cs — second copy of the same loader",
             "config/banks/*.yaml — 13 distinct krptTriggers across 39 files with no runtime consumer",
         ],
         "impact": "The risk and escalation control plane is declaratively configured but has never fired. "
-                  "Per-bank AML/velocity/sanctions triggers are documentation, not controls. The corrected "
-                  "diagnosis changes the remediation entirely: there is no one-line fix to make, and an engineer "
-                  "sent to 'fix the config path' would find nothing wrong and could conclude the symptom was "
-                  "imaginary. The live workload must be reconciled with the repository instead.",
+                  "Per-bank AML/velocity/sanctions triggers are documentation, not controls.",
         "tierCap": 3,
         "mode": "REPAIR",
         "wave": 1,
         "blockedBy": [],
         "complexity": "LOW",
-        "risk": "Two traps. The live deployment must be diffed against the repository manifest before anything is "
-                "changed — the drift may be a hand-patched spec, a stale image, or a stray Helm release of the "
-                "kind catalogued in G-P1-003, and each has a different fix. Separately, registering Omega-family "
-                "triggers would match and then fail in the state machine, which accepts only ENTER_TIER, "
-                "CLOSE_CASE, PREP_TIER5_REGULATORY_PACK and MARK_READY_FOR_SUBMISSION.",
+        "risk": "Registering Omega-family triggers would match and then fail in the state machine, which accepts "
+                "only ENTER_TIER, CLOSE_CASE, PREP_TIER5_REGULATORY_PACK and MARK_READY_FOR_SUBMISSION.",
         "validation": [
-            "Live pod spec diffed against the repository manifest, with the drift identified and recorded",
             "triggersConfigured > 0 on the live status endpoint",
             "A synthetic event traverses trigger -> state machine -> audited outcome",
             "Per-bank krptTriggers either wired to a consumer or explicitly marked declarative",
@@ -726,19 +703,15 @@ GAPS: list[dict] = [
         "title": "Agents assert governance and verification they cannot support",
         "families": ["F79", "F12", "F100"],
         "severity": "P0",
-        "state": "PARTIAL",
+        "state": "OPEN",
         "claim": "Agents state compliance and fact in the same confident register whether the claim is verified, "
                  "remembered, inferred or invented. Documented instances include asserting PNR was not armed when "
                  "it was, and implying the cluster was ungoverned when enforcement was deployed and working. "
-                 "Repository corpus verification now rejects incomplete inputs and malformed claim scope, "
-                 "and portal profiles no longer promote configuration into certification. Gateway-wide "
-                 "enforcement and externally authenticated evidence remain unverified.",
+                 "None tripped a gate, because gates cover actions and these were assertions.",
         "evidence": [
             "Recorded finding: TOP-nonconformance-agents-asserting-false-governance (2026-08-01)",
             "docs/runbooks/tools/golive_readiness_check.py — the independent-verifier model to replicate",
             "docs/governance/agent-authority-tiers.md (verified present 2026-09-05)",
-            "Scripts/assertion_provenance/verify.py; Scripts/governance_corpus_hash.py",
-            "tests/scripts/test_assertion_provenance.py; tests/test_portal_sovereign_profile.py",
         ],
         "impact": "Humans hold all authority, so corrupting the human's decision input defeats the control model. "
                   "In audit terms this is a false attestation. It is self-concealing and scales with the fleet.",
@@ -1172,14 +1145,12 @@ GAPS: list[dict] = [
         "title": "Disaster recovery is undeclared and untested for critical financial systems",
         "families": ["F78", "F91", "F64"],
         "severity": "P1",
-        "state": "PARTIAL",
-        "claim": "An offline restore-drill evaluator now rejects unratified objectives and invalid elapsed "
-             "measurements. Local tests validate that behavior; owner-approved recovery objectives, "
-             "production-store restore evidence and regional failover evidence remain unverified.",
+        "state": "OPEN",
+        "claim": "No RPO/RTO declaration, no exercised restore and no failover evidence was located for the "
+                 "settlement, ledger or vault data stores.",
         "evidence": [
             "Scripts/omega_gap_matrix/discovery.json — F78 has no owning component directory",
             "Capability probe: disaster-recovery keywords appear in source but no owning component exists",
-            "Scripts/dr/restore_drill.py; tests/test_dr_restore_drill.py",
         ],
         "impact": "OMEGA FINAL explicitly requires verified restore and verified failover. Neither can be asserted.",
         "tierCap": 4,
@@ -1200,15 +1171,12 @@ GAPS: list[dict] = [
         "title": "Event replay and idempotency are not demonstrated on the settlement event path",
         "families": ["F92", "F64", "F65"],
         "severity": "P1",
-        "state": "PARTIAL",
-        "claim": "A deterministic offline replay harness now binds duplicate identity to both request hash "
-             "and lifecycle operation, refusing conflicting reuse without a second effect. Synthetic "
-             "regressions pass; replay of an approved captured production window and live consumer "
-             "idempotency remain unverified.",
+        "state": "OPEN",
+        "claim": "Peek-lock discipline is documented in AGENTS.md, but no replay harness or idempotency proof was "
+                 "located for the settlement event flow.",
         "evidence": [
             "AGENTS.md — Peek-Lock Receive Discipline section",
             "ControlPlaneEvents/ (verified present as a component directory)",
-            "Scripts/settlement_replay_harness.py; tests/test_settlement_replay_harness.py",
         ],
         "impact": "OMEGA ULTRA PRIME INFINITY requires event replay and deterministic recovery.",
         "tierCap": 6,
@@ -1348,44 +1316,6 @@ GAPS: list[dict] = [
         "owner": "ENGINEERING",
     },
     {
-        "id": "G-P3-003",
-        "title": "Dead Helm values that contradict the template caused a P0 to be misdiagnosed",
-        "families": ["F21", "F100", "F89"],
-        "severity": "P3",
-        "state": "CLOSED",
-        "claim": "charts/sentinel-krpt-api/values.yaml declared a configMaps block mounting sentinel-config at "
-                 "/app/config/sentinel. No template in the entire Helm tree reads .Values.configMaps, so the block "
-                 "was inert — while the deployment template actually mounts at /config/sentinel and the chart sets "
-                 "SENTINEL_CONFIG_PATH=/config/sentinel. A reader checking values.yaml would conclude the mount "
-                 "path and the env var disagreed, which is exactly the incorrect diagnosis recorded against "
-                 "G-P0-020. The live korenet-namespace deployment was separately recorded as carrying "
-                 "SENTINEL_CONFIG_PATH=/app/config/sentinel — byte-identical to the dead block — so this block is "
-                 "the probable origin of the live drift, not merely of the misreading. Removed 2026-09-13 after "
-                 "confirming zero consumers repo-wide and that helm template output is byte-identical.",
-        "evidence": [
-            "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml — block removed",
-            "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml — mounts are "
-            "hardcoded to /config/krpt and /config/sentinel and never consult .Values.configMaps",
-            "Repo-wide search for .Values.configMaps across Infrastructure/helm returned zero matches",
-        ],
-        "impact": "Inert configuration that contradicts real behaviour is worse than no configuration: it reads as "
-                  "authoritative. This single block is the most likely origin of a P0 whose stated root cause was "
-                  "false, and acting on that diagnosis would have consumed engineering time finding nothing wrong. "
-                  "Isolated to this one chart of the fourteen sentinel charts checked.",
-        "tierCap": 14,
-        "mode": "REPAIR",
-        "wave": 0,
-        "blockedBy": [],
-        "complexity": "LOW",
-        "risk": "None. The block had no consumer, so removal cannot change rendered output. Verified by searching "
-                "every template and helper in the Helm tree before deleting.",
-        "validation": [
-            "No values key declares a mount path that the template does not honour",
-            "helm template output for the chart is byte-identical before and after the removal",
-        ],
-        "owner": "ENGINEERING",
-    },
-    {
         "id": "G-P2-003",
         "title": "Only 94 of 730 components carry a README",
         "families": ["F89", "F02"],
@@ -1496,22 +1426,19 @@ GAPS: list[dict] = [
     },
     {
         "id": "G-P2-008",
-        "title": "Drift detectors implemented; continuous operation remains unverified",
+        "title": "Continuous drift detection (architecture, security, data, operations) does not exist",
         "families": ["F76", "F70", "F91", "F77"],
         "severity": "P2",
-        "state": "PARTIAL",
-        "claim": "Architecture, security, data and operations detectors now have repository implementations, "
-                 "regression tests and initial debt baselines. Baseline creation does not remediate findings. "
-                 "Scheduled execution, operational evidence delivery and runtime verification remain unverified.",
+        "state": "OPEN",
+        "claim": "No automated architecture-drift, security-drift, data-drift or operational-drift detector was "
+                 "located. Drift is currently found by ad-hoc investigation.",
         "evidence": [
-            "Scripts/drift/run_all.py; Scripts/drift/common.py",
-            "Scripts/drift/architecture_drift.py; Scripts/drift/security_drift.py; "
-            "Scripts/drift/data_drift.py; Scripts/drift/operations_drift.py",
-            "Scripts/drift/baselines/ — initial observed debt, not evidence of remediation",
-            "tests/test_drift_detectors.py — planted findings and baseline ratchet checks",
+            "Scripts/omega_gap_matrix/discovery.json — no owning component for drift detection",
+            "Precedents that could be generalised: _scan_health_spoof.py, "
+            "Scripts/audit_fabricated_write_endpoints.py, docs/runbooks/tools/golive_readiness_check.py",
         ],
-        "impact": "OMEGA ULTRA PRIME INFINITY+++ requires all four operating continuously; local detectors "
-                  "alone do not demonstrate ongoing detection or remediation.",
+        "impact": "OMEGA ULTRA PRIME INFINITY+++ requires all four. Every drift finding in this assessment was "
+                  "discovered manually, which does not scale.",
         "tierCap": 12,
         "mode": "CREATE",
         "wave": 6,

@@ -1,7 +1,7 @@
 import os
 import sys
 import json
-from scripts.release_manager import resync_kip_visibility_payload, force_post_to_core
+from Scripts.release_manager import resync_kip_visibility_payload, force_post_to_core
 
 
 from datetime import datetime, timezone
