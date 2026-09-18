@@ -15,6 +15,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "services" / "ncd-portal"))
 
+
+@pytest.fixture(autouse=True)
+def _custody_confirmations_available(monkeypatch):
+    """Euroclear checks only arm when a confirmation source exists to reconcile against."""
+    monkeypatch.setenv("KORE_CUSTODY_CONFIRMATIONS", "{}")
+    monkeypatch.delenv("KORE_CUSTODY_CONFIRMATIONS_FILE", raising=False)
+
 from ncd_update_guard import (  # noqa: E402
     ProtectedAssetBoundaryViolation,
     assess_evidence_mapping,
