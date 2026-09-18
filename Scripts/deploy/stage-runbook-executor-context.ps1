@@ -51,6 +51,7 @@ Copy-RepoPath "Tools/runbook-executor/Dockerfile"
 Copy-RepoPath "Tools/runbook-executor/src" -Recurse
 Copy-RepoPath "Tools/runbook-executor/ledger-freeze.sql"
 Copy-RepoPath "config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml"
+Copy-RepoPath "config/runbooks/RB-FABRICDB-ORCHESTRATION-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml"
 Copy-RepoPath "Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql"
 Copy-RepoPath "Tools/runbook-executor/runtime" -Recurse
