@@ -12,7 +12,6 @@ KoreNet.API/Controllers/TransferExecutionController.cs::249
 KoreNet.API/Controllers/TransferExecutionController.cs::256
 KoreNet.API/Controllers/TransferExecutionController.cs::278
 KoreNet.API/Controllers/TransferExecutionController.cs::326
-KoreNet.API/Controllers/V1CompatibilityController.Treasury.cs::335
 KoreNet.API/Controllers/V1CompatibilityController.Treasury.cs::73
 PaymentFinality.Module/Services/PaymentFinalityService.cs::239
 RailSync.Module/Services/UetrSyncService.cs::112
