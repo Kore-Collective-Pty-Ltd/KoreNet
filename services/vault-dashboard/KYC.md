@@ -65,6 +65,37 @@ environment discovery may establish existing bindings; registration, role grants
 publication and deployment require their respective approval paths. Keep provider
 processing and optional downstream fan-out disabled for this initial scope.
 
+### Host Ownership Check (2026-09-18)
+
+Read-only ingress metadata from context `akskoreneet`, retrieved at
+`2026-09-18T13:19:53.0181251Z`, shows:
+
+| Host/path | Namespace/ingress | Class | Backend |
+| --- | --- | --- | --- |
+| kyc.korenet.cloud / | default/omega30-kyc-intelligence | nginx | omega30-kyc-intelligence:80 |
+| vault.korenet.cloud / | default/vault-dashboard | nginx | vault-dashboard:80 |
+
+Source ingress identities: omega30-kyc-intelligence UID
+`7b5fae0b-0931-4259-b4d3-7531fdae881d`, resourceVersion `980315289`;
+vault-dashboard UID `957f7d45-c220-480f-9223-e4c7ba2d215c`,
+resourceVersion `965713998`. Confidence is high for declared routing in this
+snapshot, not actual controller selection, DNS/TLS validity or service health.
+
+The proposed `https://kyc.korenet.cloud` destination is BLOCKED for a new KoreKYC
+deployment: it is already assigned to another service. Do not create another
+ingress for it, replace its backend or apply the proposed launcher/callback
+settings. The proposal is retained as historical intent, not an available host.
+Obtain an approved unused origin or an explicit reviewed coexistence/migration
+plan before preparing executable configuration. No alternative hostname has been
+selected or provisioned.
+
+The earlier reported duplicate vault hostname claim was not reproduced in this
+snapshot: only one exact vault.korenet.cloud rule was returned. This does not
+exclude wildcard routes or prove which ingress controller serves a request.
+No live routes, identities or permissions were changed.
+
+### Local Launcher Tests
+
 Run the isolated Flask tests:
 
 ```powershell
