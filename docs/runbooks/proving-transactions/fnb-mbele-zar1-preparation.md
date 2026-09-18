@@ -4,6 +4,56 @@ Status: THORIUM_ACTIVATED_BOTH_R11_SUBMITTED_BANK_REJECTED_AG01
 
 ## Latest Sequence And Execution Evidence
 
+### Separate R25 Million Approval Preparation Blocked: 2026-09-17
+
+Follow-up source tracing located the recipient-not-found path in
+`MovementOrchestratorWorker.DispatchOneAsync`, which looks up TreasuryRecipients
+by RecipientCode. This is separate from the direct two-leg treasury orchestrator.
+`FNBTreasuryFlowOrchestrator` creates a pending transfer before making its direct
+bank calls; the reviewed `TreasuryTransferService.ClaimPendingTransfersAsync`
+selects PENDING/PROCESSING movement rows without excluding that transfer type.
+This is a potential competing-dispatch path, not proof that duplicate bank
+submission occurred. Adding a missing recipient alone is not a verified remedy.
+The worker's historical failure cannot establish the direct bank-call outcome.
+
+Read-only service selection identified the serving API pod
+`korenet-korenet-api-766bd4cff7-6qzs9`, image
+`korenetsacr.azurecr.io/korenet-api@sha256:2e1bc15535fa891419c386066ef7d98dcadd88efaf788444d67c665d08b310b0`.
+Its database connection settings reference `korenet-korenet-api-db-connstrings`.
+No credentials were read; actual database identity and reviewed-source parity
+with that binary remain unverified. No recipient, runbook or financial state
+was changed, and no new envelope was prepared during this follow-up.
+
+Read-only investigation correlation `f7f987c9-61be-4380-8f07-67e3f9ded160`.
+The operator selected the unchanged `RB-FNB-KORE-COLLECTIVE-R25M-001` flow:
+FNB treasury suffix 2095 to corporate suffix 9155, ZAR 25,000,000.00. No new
+signature or execution was performed during this investigation.
+
+The authority-provenance response at `2026-09-17T19:17:29.203Z` returned three
+integrity-valid accepted approvals dated 2026-09-03. Parameterized reads in
+`korenet_fabric.public.TreasuryTransfers` found matching records for correlations
+`8345f73b-c7fd-4c1b-ae4e-e76c181fbfcc` and
+`bc88693c-2eca-4a6e-ab8c-882b43f91fa8`, both marked `FAILED` with recipient
+suffix 9155 not found, null provider reference and null completion time.
+The third accepted approval, `23a7463a-6d0d-4e33-a175-03a8f87b50cb`, has no
+outcome established by these reads. Acceptance alone is not proof of execution.
+No rows for this runbook were returned from `executor_persistence.runs`; that
+absence does not resolve historical bank outcomes or prove no funds moved.
+
+The current `korenet_fabric.public.TreasuryRecipients` query returned no match
+for the exact destination account as RecipientCode or AccountIdentifier, or for
+a Kore Collective name. This is a bounded database finding, not an estate-wide
+claim or proof of the current API database configuration. Linked-account
+onboarding does not establish presence in this separate recipient store.
+
+Source review of `FNBTreasuryFlowOrchestrator.ExecuteBoundVaultToTreasuryToCorporateAsync`
+shows it forces `DryRun=false`; the bound POST must not be used as a readiness
+probe. Its two-leg path and best-effort reversal require independent outcome
+verification. Current downstream bank readiness and available funds remain
+unverified. Resolve recipient registration in the actual serving API store and
+historical execution outcomes before preparing a fresh approval. The runbook,
+its account bindings, and financial records were left unchanged.
+
 ### Both R11 Instructions Rejected By FNB: 2026-09-16
 
 Read-only report inquiry correlation `943b6690-fbe0-447d-be66-3c45c511f039`

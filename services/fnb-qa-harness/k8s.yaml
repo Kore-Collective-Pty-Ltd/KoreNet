@@ -1,10 +1,11 @@
-# FNB QA harness — QA-only egress to the FNB API gateway at api.p.fnb.co.za.
+# FNB QA harness — egress to the FNB API gateway at api.p.fnb.co.za.
 #
-# This is NOT the production FNB rail. Production traffic goes through
-# services/fnb-edge, which fails closed because FNB has provisioned no transport
-# credential for it. The harness is host-pinned in code: it refuses to start
-# against any host other than api.p.fnb.co.za, so QA credentials can never green
-# the production rail.
+# The harness is host-pinned in code: it refuses to start against any other host.
+# That is a blast-radius limit on this service and NOT a boundary against the
+# production rail — services/fnb-edge defaults to the SAME host, and the
+# FNB-CLIENT-* credentials it uses were measured byte-identical to the fnb-qa-*
+# pair on 2026-09-17/18. One gateway, one credential pair, no hostname boundary.
+# See services/fnb-qa-harness/README.md.
 #
 # Payment submission needs BOTH the deployment-level FNB_QA_ALLOW_SEND below and
 # an explicit send flag on the request. It is off here by default.

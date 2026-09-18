@@ -33,7 +33,7 @@ async function fixturePackage(files, kind = 'web', mutate = () => {}) {
 }
 
 test('entry policy separates complete source from runtime fixtures and private inputs', () => {
-  for (const name of ['src/App.tsx', 'tests/fixture.mjs', 'server/app.test.mjs', 'scripts/assets.mjs',
+  for (const name of ['Dockerfile', '.dockerignore', 'src/App.tsx', 'tests/fixture.mjs', 'server/app.test.mjs', 'scripts/assets.mjs',
     'config/example.json', 'android/app/src/main/java/cloud/korenet/MainActivity.java',
     'android/gradle/wrapper/gradle-wrapper.jar']) assert.equal(allowedEntry('source', name), true, name);
   for (const kind of ['source', 'runtime', 'web']) {
@@ -131,4 +131,26 @@ test('runtime selection includes all relative server imports and README links', 
   for (const match of files.get('README.md').toString().matchAll(/\]\((docs\/[^)]+)\)/g)) {
     assert.ok(files.has(match[1]), `Missing runtime documentation ${match[1]}`);
   }
+});
+
+test('source package includes the container recipe and isolated verifier', async () => {
+  const { fileURLToPath } = await import('node:url');
+  const files = await collectPackageFiles(fileURLToPath(new URL('..', import.meta.url)), 'source');
+  for (const name of ['Dockerfile', '.dockerignore', 'scripts/container-smoke.mjs', 'scripts/verify-container.mjs']) {
+    assert.ok(files.has(name), `Missing container source: ${name}`);
+  }
+  const ignore = files.get('.dockerignore').toString();
+  assert.equal(ignore.split(/\r?\n/)[0], '**');
+  assert.ok(!ignore.includes('!.env'));
+  const dockerfile = files.get('Dockerfile').toString();
+  assert.match(dockerfile, /USER 65532:65532/);
+  assert.match(dockerfile, /npm ci --omit=dev/);
+  assert.ok(!dockerfile.includes('COPY . .'));
+  const bases = [...dockerfile.matchAll(/^FROM (\S+) AS (\w+)$/gm)];
+  assert.equal(bases.length, 3);
+  assert.equal(bases[0][1], bases[1][1]);
+  for (const match of bases.slice(0, 2)) assert.match(match[1], /^node:[\w.-]+@sha256:[a-f0-9]{64}$/);
+  assert.match(bases[2][1], /^gcr\.io\/distroless\/cc-debian12:nonroot@sha256:[a-f0-9]{64}$/);
+  assert.ok(!dockerfile.split(' AS runtime')[1].includes('\nRUN '));
+  assert.ok(!dockerfile.includes('ARG NODE_IMAGE'));
 });

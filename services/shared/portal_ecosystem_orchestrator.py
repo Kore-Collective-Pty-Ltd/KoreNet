@@ -10,18 +10,32 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from portal_integration_mesh import (
-    _load_registry,
-    build_integration_status,
-    probe_all_portals,
-    probe_portal,
-)
-from portal_sovereign_profile import (
-    CANONICAL_PASSPORT_TIER,
-    CANONICAL_TIER_LABEL,
-    get_omega777_frameworks,
-    sovereign_activation_flags,
-)
+if __package__:
+    from .portal_integration_mesh import (
+        _load_registry,
+        build_integration_status,
+        probe_all_portals,
+        probe_portal,
+    )
+    from .portal_sovereign_profile import (
+        CANONICAL_PASSPORT_TIER,
+        CANONICAL_TIER_LABEL,
+        get_omega777_frameworks,
+        sovereign_activation_flags,
+    )
+else:
+    from portal_integration_mesh import (
+        _load_registry,
+        build_integration_status,
+        probe_all_portals,
+        probe_portal,
+    )
+    from portal_sovereign_profile import (
+        CANONICAL_PASSPORT_TIER,
+        CANONICAL_TIER_LABEL,
+        get_omega777_frameworks,
+        sovereign_activation_flags,
+    )
 
 _REPO_ROOT = Path(__file__).resolve().parent
 try:

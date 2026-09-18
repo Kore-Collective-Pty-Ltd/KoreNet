@@ -41,7 +41,7 @@ export async function collectPackageFiles(directory, kind) {
   else {
     await collect(resolve(directory, 'dist'), 'dist');
     for (const name of ['package.json', 'package-lock.json', 'README.md', '.env.example',
-      'scripts/verify-package.mjs', 'docs/release-checklist.md', 'docs/verification-contract.md', ...runtimeServerFiles.map(file => `server/${file}`)])
+      'scripts/verify-package.mjs', 'docs/release-checklist.md', 'docs/verification-contract.md', 'docs/omega-integration.md', ...runtimeServerFiles.map(file => `server/${file}`)])
       await collect(resolve(directory, name), name);
   }
   return new Map([...files].sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0));

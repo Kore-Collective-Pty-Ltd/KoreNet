@@ -50,7 +50,7 @@ data:
   FNB_SERVICE_BUS_TOPIC: "rail-events"
   FNB_SERVICE_BUS_SUBSCRIPTION: "fnb-ledger-sync"
 
-  FNB_LEDGER_REFERENCE: "korenet_fabric:CoreLedger"
+  FNB_LEDGER_REFERENCE: "korenet_fabric:public.LedgerEntries"
   FNB_SHADOW_LEDGER_REFERENCE: "korenet_fabric:railsync.bank_shadow_ledger"
   FNB_TENANT_REFERENCE: "kore-collective"
 

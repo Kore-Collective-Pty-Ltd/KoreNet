@@ -95,12 +95,20 @@ public sealed class S17_ReadinessValidationExecutor : ISectionExecutor
 
         // Ledger merge completed
         var mergeJobs = await _mergeJobRepo.GetByRunIdAsync(context.RunId, ct);
-        checks["ledger_merge_completed"] = mergeJobs.All(j => j.Status == LedgerMergeStatus.Completed);
+        var ledgerTypes = Enum.GetValues<LedgerType>();
+        checks["ledger_merge_completed"] = mergeJobs.Count == ledgerTypes.Length
+            && ledgerTypes.All(ledgerType => mergeJobs.Count(job => job.LedgerType == ledgerType
+                && job.TenantId == context.TenantId && job.RunId == context.RunId
+                && job.Status == LedgerMergeStatus.Completed) == 1);
         details["merge_jobs"] = mergeJobs.Count;
 
         // Ledger sync confirmed
         var syncEvents = await _syncRepo.GetByRunIdAsync(context.RunId, ct);
-        checks["ledger_sync_confirmed"] = syncEvents.All(s => s.Status == LedgerSyncStatus.Completed);
+        checks["ledger_sync_confirmed"] = syncEvents.Count == ledgerTypes.Length
+            && ledgerTypes.All(ledgerType => syncEvents.Count(sync => sync.LedgerType == ledgerType
+                && sync.TenantId == context.TenantId && sync.RunId == context.RunId
+                && sync.Status == LedgerSyncStatus.Completed && sync.CrossNodeParityConfirmed
+                && !string.IsNullOrWhiteSpace(sync.ChecksumValue)) == 1);
         details["sync_events"] = syncEvents.Count;
 
         var allPassed = checks.Values.All(v => v);

@@ -14,6 +14,8 @@ export function runtimeVerification(env, store, credential, fetchImplementation 
   return new VerificationProvider({ config: { endpoint: settings[0], provider: settings[1] },
     fetch: fetchImplementation,
     credentialSupplier: async ({ signal }) => (await credential.getToken(settings[2], { abortSignal: signal }))?.token,
+    sessionStore: { save: (checkpoint, { signal }) => { signal.throwIfAborted(); store.saveVerificationSession(checkpoint); },
+      load: (sessionId, { signal }) => { signal.throwIfAborted(); return store.loadVerificationSession(sessionId); } },
     audit: async event => { store.audit(event.eventType, null, event.correlationId, null, event.code || null, event); },
   });
 }
@@ -36,8 +38,17 @@ export class CaseVerification {
     if (record.revision !== expectedRevision) throw new KycError(409, 'revision_conflict');
     if (!record.consent.biometricAcceptedAt) throw new KycError(403, 'biometric_consent_required');
     if (!poll && record.biometric.binding) throw new KycError(409, 'verification_already_requested');
-    if (poll && (!record.biometric.sessionId || !record.biometric.binding)) throw new KycError(409, 'verification_session_unavailable');
+    if (poll && !record.biometric.binding) throw new KycError(409, 'verification_session_unavailable');
     if (poll && record.biometric.binding.revisionHash !== contentHash(record)) throw new KycError(409, 'verification_binding_changed');
+    if (poll && ['verified', 'failed'].includes(record.biometric.status)) {
+      this.#store.audit('kyc.verification.stored_result_read', actor, correlationId, id);
+      return record;
+    }
+    if (poll && !record.biometric.sessionId) {
+      const checkpoint = this.#store.findVerificationSession(id, record.biometric.binding);
+      if (!checkpoint) throw new KycError(409, 'verification_session_unavailable');
+      record = { ...record, biometric: { ...record.biometric, sessionId: checkpoint.binding.sessionId } };
+    }
     const evidence = ['identity_front', 'selfie'].map(kind => {
       const item = record.evidence.find(value => value.kind === kind);
       if (!item) throw new KycError(422, 'required_evidence_missing');

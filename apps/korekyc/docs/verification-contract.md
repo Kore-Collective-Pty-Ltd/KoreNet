@@ -13,7 +13,7 @@ adapter synthesizes a production pass or changes the application's case state.
 - `VerificationError extends Error`: `code`, HTTP `status`, `outcome: 'unavailable'`,
   and optional `sessionId`. Messages contain only stable codes, never provider bodies
   or credentials. The outcome means unusable verification, not a biometric failure.
-- `VerificationProvider`: constructor `{ config, fetch, credentialSupplier, audit,
+- `VerificationProvider`: constructor `{ config, fetch, credentialSupplier, audit, sessionStore,
   now = Date.now }`; async `createSession(binding, { correlationId })` and
   `pollSession(sessionId, currentBinding, { correlationId })`.
 
@@ -63,9 +63,15 @@ Cross-tenant/case sessions appear not found. Changed revision, consent or eviden
 is refused. Terminal verified/failed results are cached until expiry; unavailable
 and pending results may be polled. Returned objects cannot mutate retained state.
 Expired sessions are reclaimed on creation; capacity is bounded and rejects overflow.
-Sessions are process-local, not durable or shared. Restarts lose them. Never restore
-them from browser JSON. Use one trusted owning instance with sticky routing for this
-module; durable/multi-instance storage needs separate implementation and validation.
+The runtime supplies `sessionStore.save(checkpoint, { signal })` and
+`sessionStore.load(sessionId, { signal })` backed by encrypted SQLite. A checkpoint
+holds the provider, pinned endpoint, original session binding and provider reference,
+never credentials. It is saved before gateway dispatch and after accepting a response.
+The adapter restores only after checking current binding, provider, endpoint, session ID
+and original expiry; it then issues `poll_session` only. Without sessionStore callbacks,
+the adapter remains process-local. Never restore checkpoints from browser JSON.
+The current SQLite runtime is single-instance; multi-instance storage and leases still
+require a shared-store implementation and validation.
 
 ## Gateway Wire Protocol
 
@@ -175,9 +181,23 @@ state without contacting the gateway again. A new key cannot replace an existing
 session. Polling always reconstructs access from the current case; browser bindings
 and outcome flags are not accepted. Concurrent case mutation withholds the result.
 
-Request intent and outcomes survive restart; the adapter's active sessions do not.
-After restart or a crash between dispatch and saving the session ID, the case remains
-unavailable/pending rather than silently dispatching again. Operator reconciliation
-with the gateway is required. There is no automatic recovery bypass or production
-durable session adapter in this release. A returned-for-changes case can replace its
-evidence, invalidating the prior binding, then resubmit for a new verification.
+Request intent, checkpoints and outcomes survive runtime restart when using the
+configured encrypted SQLite store.
+Completed `verified` and `failed` outcomes are historical records: repeat polls return
+the stored outcome and original `checkedAt` without reaching the provider or incrementing
+the case revision. Ownership, current revision, submitted state, hold and consent checks,
+and the evidence/profile/consent hash comparison still run first. Each such read records
+`kyc.verification.stored_result_read`; this does not claim a new provider check or extend
+the validity of the original result. Re-verification requires a separately reviewed flow.
+
+For incomplete sessions, the case coordinator locates a missing session ID from the
+checkpoint using the case ID and exact binding hash. Polling rechecks case ownership,
+submitted status, consent and legal holds before recovery. It never repeats creation.
+The checkpoint is deleted with case deletion or non-held retention expiry. Withdrawn
+or changed cases cannot load it. Checkpoint expiry is never extended by restart.
+
+A crash before the checkpoint exists, an expired checkpoint, or a gateway that cannot
+resolve an uncertain session still requires operator reconciliation. Gateway acceptance
+of poll-only lookup is a production prerequisite, not proven by local tests. A
+returned-for-changes case can replace its evidence, invalidating the prior binding,
+then resubmit for a new verification.

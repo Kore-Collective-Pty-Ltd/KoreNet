@@ -118,6 +118,38 @@ BANKS: Dict[str, BankSpec] = {
             CredentialSpec("FNB_CLIENT_SECRET", ("FNB-CLIENT-SECRET",)),
         ],
     ),
+    # ČSOB Slovakia MultiCash host-to-host (SFTP file exchange).
+    # Every value is bank-issued; none has a default. The host-key fingerprint is
+    # mandatory because an unpinned SSH channel is a man-in-the-middle exposure.
+    "csob_sk": BankSpec(
+        key="csob_sk",
+        display="CSOB Slovakia (CEKOSKBX) - MultiCash H2H",
+        connector_module="korenet_infrastructure.banking_rails.csob_sk_connector",
+        connector_class="CsobSkConnector",
+        credentials=[
+            CredentialSpec("CSOB_SK_SFTP_HOST", ("CSOB-SK-SFTP-HOST",)),
+            CredentialSpec("CSOB_SK_SFTP_PORT", ("CSOB-SK-SFTP-PORT",), required=False),
+            CredentialSpec("CSOB_SK_SFTP_USERNAME", ("CSOB-SK-SFTP-USERNAME",)),
+            CredentialSpec("CSOB_SK_SFTP_PRIVATE_KEY", ("CSOB-SK-SFTP-PRIVATE-KEY",)),
+            CredentialSpec(
+                "CSOB_SK_SFTP_PRIVATE_KEY_PASSPHRASE",
+                ("CSOB-SK-SFTP-PRIVATE-KEY-PASSPHRASE",),
+                required=False,
+            ),
+            CredentialSpec(
+                "CSOB_SK_SFTP_HOST_KEY_SHA256", ("CSOB-SK-SFTP-HOST-KEY-SHA256",)
+            ),
+            CredentialSpec(
+                "CSOB_SK_SFTP_OUTBOUND_DIR", ("CSOB-SK-SFTP-OUTBOUND-DIR",)
+            ),
+            CredentialSpec("CSOB_SK_SFTP_INBOUND_DIR", ("CSOB-SK-SFTP-INBOUND-DIR",)),
+            CredentialSpec(
+                "CSOB_SK_SFTP_ACK_DIR", ("CSOB-SK-SFTP-ACK-DIR",), required=False
+            ),
+            CredentialSpec("CSOB_SK_ORIGINATOR_IBAN", ("CSOB-SK-ORIGINATOR-IBAN",)),
+            CredentialSpec("CSOB_SK_ORIGINATOR_NAME", ("CSOB-SK-ORIGINATOR-NAME",)),
+        ],
+    ),
 }
 
 

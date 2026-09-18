@@ -1,0 +1,154 @@
+# ČSOB Slovakia — inbound statement / status-report collection pipeline.
+#
+# SUSPENDED BY DESIGN. It is unsuspended only after the Key Vault secrets in
+# csob-sk-edge.yaml exist and the bank has confirmed the host-key fingerprint.
+# Until then the connector's fetch_statement raises NotImplementedError and the
+# puller records an explicit skip — it never reports an empty statement as a
+# successful pull.
+#
+# Image is the existing, real bank-ledger-puller. No placeholder images.
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: csob-sk-statement-collector
+  namespace: bank-cekoskbx
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+    korenet.cloud/bank-bic: cekoskbx
+spec:
+  suspend: true
+  schedule: "17 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  startingDeadlineSeconds: 600
+  jobTemplate:
+    spec:
+      backoffLimit: 0 # never silently retry a bank file operation
+      template:
+        metadata:
+          labels:
+            korenet.cloud/channel: multicash-sftp
+        spec:
+          restartPolicy: Never
+          serviceAccountName: csob-sk-rail
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: collector
+              image: korenetsacr.azurecr.io/bank-ledger-puller:7.7.12
+              imagePullPolicy: IfNotPresent
+              args: ["--bank", "csob_sk", "--mode", "statements"]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              envFrom:
+                - secretRef:
+                    name: csob-sk-multicash
+                    optional: false
+              env:
+                - name: KORENET_PRODUCTION
+                  value: "true"
+                - name: CSOB_SK_H2H_ENABLED
+                  valueFrom:
+                    configMapKeyRef:
+                      name: csob-sk-network-contract
+                      key: hostKeyPinRequired
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+              volumeMounts:
+                - name: kv-secrets
+                  mountPath: /mnt/kv-secrets
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: kv-secrets
+              csi:
+                driver: secrets-store.csi.k8s.io
+                readOnly: true
+                volumeAttributes:
+                  secretProviderClass: csob-sk-multicash
+            - name: tmp
+              emptyDir: {}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: csob-sk-ack-poller
+  namespace: bank-cekoskbx
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+    korenet.cloud/bank-bic: cekoskbx
+spec:
+  suspend: true
+  schedule: "*/10 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            korenet.cloud/channel: multicash-sftp
+        spec:
+          restartPolicy: Never
+          serviceAccountName: csob-sk-rail
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: ack-poller
+              image: korenetsacr.azurecr.io/bank-ledger-puller:7.7.12
+              imagePullPolicy: IfNotPresent
+              args: ["--bank", "csob_sk", "--mode", "acknowledgements"]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              envFrom:
+                - secretRef:
+                    name: csob-sk-multicash
+                    optional: false
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+              volumeMounts:
+                - name: kv-secrets
+                  mountPath: /mnt/kv-secrets
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: kv-secrets
+              csi:
+                driver: secrets-store.csi.k8s.io
+                readOnly: true
+                volumeAttributes:
+                  secretProviderClass: csob-sk-multicash
+            - name: tmp
+              emptyDir: {}

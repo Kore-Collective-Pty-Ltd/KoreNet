@@ -1,7 +1,7 @@
 # KoreKYC
 
 Standalone identity-evidence onboarding, delivered as an installable web app and
-Android application. Version 0.2.0 is a **preview/candidate**, not a production
+Android application. Version 0.3.0 is an **OMEGA_FULL / OmegaFinal preview candidate**, not a production
 identity-verification service or compliance certification.
 
 ## Included
@@ -15,6 +15,10 @@ identity-verification service or compliance certification.
   purging, but do not prevent withdrawal or extend access to expired evidence.
 - Session expiry aborts pending requests and clears displayed personal data. Delayed
   responses from a previous login cannot populate a new session.
+- Encrypted verification checkpoints support poll-only restart recovery without
+  repeating gateway creation. Original consent, evidence binding and expiry remain enforced.
+- Reviewer operations panel reports measured database/authentication/audit-delivery
+  signals and explicitly unknown downstream consumers.
 - Separate applicant/reviewer roles; a maker cannot review their own application.
 - OIDC authorization code + PKCE. Tokens stay in memory; only transient PKCE state
   is stored in session storage. Android uses the system browser and a custom callback.
@@ -49,11 +53,11 @@ camera frames, not real identity evidence or production Entra credentials.
 
 Run the build and package commands below. Generated files are in `release/`:
 
-- `KoreKYC-0.2.0-preview.apk`: installable **debug-signed** Android preview.
-- `KoreKYC-0.2.0-release-unsigned.apk`: release candidate requiring owner-controlled signing.
-- `KoreKYC-0.2.0-web.zip`: built static PWA assets; requires the matching API.
-- `KoreKYC-0.2.0-module.zip`: built PWA, API source, dependency lock and this guide.
-- `KoreKYC-0.2.0-source.zip`: buildable source, tests, native project and lockfile.
+- `KoreKYC-0.3.0-preview.apk`: installable **debug-signed** Android preview.
+- `KoreKYC-0.3.0-release-unsigned.apk`: release candidate requiring owner-controlled signing.
+- `KoreKYC-0.3.0-web.zip`: built static PWA assets; requires the matching API.
+- `KoreKYC-0.3.0-module.zip`: built PWA, API source, dependency lock and this guide.
+- `KoreKYC-0.3.0-source.zip`: buildable source, tests, native project and lockfile.
 - `checksums.json`: SHA-256 hashes and artifact sizes, not a signing attestation.
 
 ZIPs carry entry-level inventories and CycloneDX lockfile SBOMs, and are independently
@@ -106,6 +110,7 @@ Never place the encryption key, tokens or personal information in Vite variables
 | `KYC_PRIVACY_NOTICE_VERSION` | Approved version; changed notices reject stale submissions |
 | `KYC_RETENTION_DAYS` | Explicit policy, integer 1 through 3650; no silent default |
 | `KYC_SERVICEBUS_NAMESPACE` | Fully qualified namespace; authenticated via `DefaultAzureCredential` |
+| `KYC_FANOUT_TOPICS` | Optional comma-separated `control-plane-events` and/or `global-mesh-events` |
 | `KYC_VERIFICATION_ENDPOINT` | Optional exact HTTPS gateway endpoint, never a browser URL |
 | `KYC_VERIFICATION_PROVIDER` | Approved gateway/provider identifier |
 | `KYC_VERIFICATION_SCOPE` | Gateway `api://.../.default` or `https://.../.default` token scope |
@@ -142,20 +147,57 @@ production. Expiry deletes active data; it does not assert erasure from external
 ## Audit and Readiness
 
 Each case mutation and its audit event commit atomically. EventBus delivery retries
-from the encrypted outbox using managed/workload identity. Topics are
-`korenet-kyc-events`, `korenet-infrastructure-errors` and `korenet-vault-errors`.
+from the encrypted outbox using managed/workload identity. Internal `korenet-kyc-events`
+records are adapted to the canonical `operations-events` topic. Errors route to
+`korenet-infrastructure-errors`, `korenet-compliance-errors` and `korenet-vault-errors`.
+Optional fan-out uses the same canonical envelope on approved control-plane/mesh topics.
 Downstream Teams routing uses the platform's existing topic subscriptions; no Teams
 channel or subscription is provisioned here, and end-to-end alert delivery is unverified.
 An unavailable bus leaves audit events pending instead of discarding them.
-Consumers must deduplicate by event `id` because send/ack is at least once.
+Consumers must deduplicate by `data.eventId` and destination because send/ack is at
+least once. Broker message IDs are stable `eventId:topic` pairs. No case profiles,
+images, actor IDs or verification bindings are included in published envelopes.
 
-`/health` reports only process liveness. `/readyz` reports configuration availability,
-not a verified live identity/provider/bus probe, and explicitly marks dependency
-connectivity unverified. The biometric provider remains not configured.
+`/health` and `/health/live` report only process liveness. `/readyz` and `/health/ready`
+require database access, a completed full-destination delivery within 120 seconds and
+a successfully validated authenticated request within 120 seconds, plus application
+configuration. This is readiness for storage/audit/recent-authentication, not provider
+or downstream acceptance. Before observations exist, readiness is 503. The worker emits
+an audit-only heartbeat when its outbox is empty. `/api/operations` is reviewer-only.
 
 The UI uses `/api/cases/page` with encrypted, expiring, scope-bound cursors and status
 filters. Each page contains at most 100 cases (the UI requests 25). The legacy
 `/api/cases` endpoint remains capped at 100. Text search and bulk export are not included.
+
+## Local Container Candidate
+
+The source ZIP includes a multi-stage `Dockerfile`, deny-by-default `.dockerignore`,
+and isolated container verifier. From the module directory:
+
+```powershell
+docker build -t korenet-local/korekyc:0.3.0-internal .
+node scripts/verify-container.mjs korenet-local/korekyc:0.3.0-internal
+```
+
+The final image runs as `node` (UID 1000) and includes the compiled PWA, production
+dependencies and explicitly listed server modules, not test fixtures or local secrets.
+Its healthcheck is liveness-only. The verifier disables external networking, drops
+Linux capabilities, enables no-new-privileges and uses a read-only root filesystem.
+It checks startup, native image decoding, public assets, graceful shutdown, server
+source hashes, and refusal of unconfigured KYC collection/readiness.
+
+`release/container-verification.json` records the exact **local** image ID and runtime
+source hashes. This is not proof of registry publication, production signing, provider
+access, configured storage or deployment. Frontend provenance is build-output smoke
+coverage only. All three build stages pin the same Node 22.22.0 Debian Bookworm base
+by its immutable image-index digest. Vulnerability/provenance review and production
+approval of that base remain release requirements; pinning is not a security attestation.
+The internal deployment handoff's immutable registry image remains unresolved.
+
+For a configured service, `/data` needs an approved writable persistent mount owned
+by UID 1000 and key/privacy inputs need approved read-only mounts. Do not put keys in
+build arguments or the image. This unconfigured smoke test does not validate mounted
+storage durability, backup restoration, live SSO or audit delivery.
 
 ## Android Build
 
@@ -167,8 +209,11 @@ The build may download the required Android 35 platform through Gradle.
 ```
 
 Override `-JavaHome` and `-AndroidHome` for other installations. This script generates
-icons, builds the web bundle, synchronizes Capacitor, builds debug and unsigned release
-APKs, and verifies the debug APK's signature with `apksigner`. It does not sign a
+icons, builds the web bundle, synchronizes Capacitor, requires Android JVM tests to
+pass, builds debug and unsigned release APKs, and verifies the debug APK's signature
+with `apksigner`. Native cleanup accepts a missing first-use image directory while
+refusing an existing directory that cannot be inspected. It preserves pre-existing
+photos and removes only matching files created during the capture interval. It does not sign a
 production release, publish an app or change infrastructure.
 
 ## Verification and Packaging
@@ -191,6 +236,8 @@ consent validation, encrypted-at-rest records, tamper detection, durable reopeni
 retention, idempotency and optimistic concurrency.
 
 See [release acceptance checklist](docs/release-checklist.md) for remaining gates.
+See [OmegaFinal integration guide](docs/omega-integration.md) for the shared contract,
+trunks, consumer boundaries and ten-pass validation procedure.
 
 ## Integration References
 

@@ -38,6 +38,7 @@ public sealed class KrptSchemaMigrationAdapterTests
             Python = Environment.GetEnvironmentVariable("KRPT_SCHEMA_MIGRATION_TEST_PYTHON") ??
                 (OperatingSystem.IsWindows() ? "C:/Python313/python.exe" : "/usr/bin/python3");
             Assert.True(File.Exists(Python), "Set KRPT_SCHEMA_MIGRATION_TEST_PYTHON to Python with psycopg2 and pglast installed.");
+            AssertRunnerImportsResolve(Python);
             var root = new DirectoryInfo(AppContext.BaseDirectory);
             while (root is not null && !File.Exists(Path.Combine(root.FullName, "infra", "sql", "migrate.py")))
                 root = root.Parent;
@@ -56,6 +57,26 @@ public sealed class KrptSchemaMigrationAdapterTests
 
         public KrptSchemaMigrationAdapter Adapter(Sink sink, KrptEnvelope? envelope = null) =>
             new(envelope ?? Envelope, Input, sink, TimeSpan.FromSeconds(30));
+
+        /// <summary>
+        /// migrate.py imports psycopg2 and pglast at module scope, so a runner missing them exits
+        /// before producing evidence and the adapter reports INVALID_RUNNER_EVIDENCE - which reads
+        /// as the runner emitting bad output rather than as an unprovisioned machine.
+        /// </summary>
+        private static void AssertRunnerImportsResolve(string python)
+        {
+            using var probe = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(python)
+            {
+                ArgumentList = { "-c", "import psycopg2, pglast" },
+                RedirectStandardError = true,
+                UseShellExecute = false,
+            });
+            Assert.NotNull(probe);
+            var error = probe!.StandardError.ReadToEnd();
+            probe.WaitForExit();
+            Assert.True(probe.ExitCode == 0,
+                $"The schema-migration runner needs psycopg2 and pglast on '{python}': {error.Trim()}");
+        }
 
         public void Dispose() => Directory.Delete(DirectoryPath, recursive: true);
     }
@@ -229,6 +250,47 @@ public sealed class KrptSchemaMigrationAdapterTests
         Assert.False(failure.DataParityVerified);
         Assert.Equal("krpt.schema.migration.failed", sink.Records[^1].EventType);
         Assert.DoesNotContain("PRIVATE_SQL", result.Detail + JsonSerializer.Serialize(sink.Records));
+    }
+
+    /// <summary>
+    /// The fixture's precondition proves the configured interpreter can import the runner's
+    /// dependencies, but it probes with the ambient environment; the adapter runs the migrator with
+    /// that environment stripped. This covers the gap - any interpreter that cannot produce
+    /// evidence must be reported as a runner fault rather than as bad runner output.
+    /// </summary>
+    [Fact]
+    public async Task An_interpreter_that_cannot_run_the_runner_is_named_and_leaks_nothing()
+    {
+        using var fixture = new ReviewFixture();
+        File.WriteAllText(fixture.SqlPath, "PRIVATE_SQL_MUST_NOT_ESCAPE ?!?!");
+        // Outside the migration path: anything under it is scanned as migration content.
+        var bare = Path.Combine(Path.GetTempPath(), "krpt-bare-python-" + Guid.NewGuid());
+        try
+        {
+            using (var build = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                fixture.Python, ["-m", "venv", "--without-pip", bare]) { UseShellExecute = false })!)
+            {
+                await build.WaitForExitAsync();
+                Assert.Equal(0, build.ExitCode);
+            }
+
+            var python = Path.GetFullPath(Path.Combine(
+                bare, OperatingSystem.IsWindows() ? "Scripts/python.exe" : "bin/python"));
+            var sink = new Sink();
+            var result = await new KrptSchemaMigrationAdapter(
+                fixture.Envelope, fixture.Input with { PythonExecutable = python },
+                sink, TimeSpan.FromSeconds(30)).HandleAsync(fixture.Envelope);
+
+            // Previously this surfaced only as a JsonException naming the first character of
+            // whatever the interpreter printed instead of evidence.
+            Assert.False(result.Executed);
+            Assert.Equal("PARSER_OR_AUDIT_FAILED", result.Detail);
+            Assert.DoesNotContain("PRIVATE_SQL", JsonSerializer.Serialize(sink.Records), StringComparison.Ordinal);
+        }
+        finally
+        {
+            if (Directory.Exists(bare)) Directory.Delete(bare, recursive: true);
+        }
     }
 
     [Theory]

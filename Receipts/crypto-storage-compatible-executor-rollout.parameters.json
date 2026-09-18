@@ -1,0 +1,25 @@
+{
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-runbook-executor",
+  "container": "mcp-runbook-executor",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:660f3aed570a6d2258e3f6ee58951e7b008039750128d0a7d43f7aa848bce63e",
+  "dryRun": false,
+  "executionIntentObject": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "requestedAction": "ROLLOUT_RUNBOOK_EXECUTOR",
+    "verificationOnly": false,
+    "purpose": "Install the reviewed crypto dispatcher and persistent journal path fallback while retaining Redis, Thorium and storage migration modules",
+    "observedPreviousImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:a5b40cf15136baa477e6440245eedc7335f8d5480555f0bfa862e5e1dd87c51f",
+    "observedDeploymentUid": "c2705960-18cc-400a-bf96-2c920b5c08dc",
+    "observedResourceVersion": "1242372553",
+    "evidenceStorageMigrationCorrelationId": "07ee52ae-4291-44e4-9810-27dd506a1efa",
+    "evidenceClaim": "runbook-executor-evidence",
+    "changesEvidenceStorage": false,
+    "changesEnvironment": false,
+    "changesPermissions": false,
+    "activatesRedisReconciliation": false,
+    "changesCryptoIngress": false,
+    "changesEntraCallbacks": false,
+    "financialExecution": false
+  }
+}
