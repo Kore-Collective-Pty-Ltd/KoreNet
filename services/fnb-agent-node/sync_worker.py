@@ -31,7 +31,7 @@ import sys
 import time
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Mapping, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -194,6 +194,51 @@ class PrimaryLedgerReader:
         )
 
 
+class SequenceTracker:
+    """Per-stream ordering. Reports gaps; never invents the missing event.
+
+    Streams without a sequenceNumber are unordered by construction and are always
+    admitted — sequencing is opt-in so events predating it stay processable.
+    """
+
+    def __init__(self) -> None:
+        self._highest: Dict[str, int] = {}
+
+    def highest(self, stream_id: str) -> Optional[int]:
+        return self._highest.get(stream_id)
+
+    def inspect(self, event: Mapping[str, Any]) -> Dict[str, Any]:
+        """Classify without recording: ``unsequenced``, ``ok``, ``gap`` or ``replay``."""
+        stream_id = event.get("streamId")
+        sequence = event.get("sequenceNumber")
+        if sequence is None or not stream_id:
+            return {"verdict": "unsequenced"}
+
+        seen = self._highest.get(stream_id)
+        if seen is None:
+            return {"verdict": "ok", "expected": sequence, "received": sequence}
+        expected = seen + 1
+        if sequence == expected:
+            return {"verdict": "ok", "expected": expected, "received": sequence}
+        if sequence <= seen:
+            return {"verdict": "replay", "expected": expected, "received": sequence}
+        return {
+            "verdict": "gap",
+            "expected": expected,
+            "received": sequence,
+            "missing": list(range(expected, sequence)),
+        }
+
+    def record(self, event: Mapping[str, Any]) -> None:
+        """Advance the watermark. Only ever forwards."""
+        stream_id = event.get("streamId")
+        sequence = event.get("sequenceNumber")
+        if sequence is None or not stream_id:
+            return
+        if sequence > self._highest.get(stream_id, 0):
+            self._highest[stream_id] = sequence
+
+
 class LedgerSyncWorker:
     def __init__(
         self,
@@ -202,11 +247,13 @@ class LedgerSyncWorker:
         publisher: EventPublisher,
         store: shadow_ledger.LedgerStore,
         primary: PrimaryLedgerReader,
+        sequences: Optional[SequenceTracker] = None,
     ) -> None:
         self._config = config
         self._publisher = publisher
         self._store = store
         self._primary = primary
+        self._sequences = sequences or SequenceTracker()
 
     # ------------------------------------------------------------- processing
     def process(
@@ -255,6 +302,38 @@ class LedgerSyncWorker:
                 "reason": "incomplete-payload",
                 "detail": "shadowId, idempotencyKey and canonical are all required",
             }
+
+        sequence = self._sequences.inspect(event)
+        if sequence["verdict"] == "gap":
+            # Abandon rather than apply: a later entry is not evidence that the
+            # entries before it happened. Redelivery lets the gap close; a gap that
+            # never closes dead-letters on the poison path above.
+            self._publisher.publish_error(
+                correlation_id=correlation_id,
+                error_code="FNB_SYNC_SEQUENCE_GAP",
+                message=(
+                    f"stream {event['streamId']} expected sequence "
+                    f"{sequence['expected']}, received {sequence['received']}"
+                ),
+                category="settlement",
+                severity="HIGH",
+                context={
+                    "shadowId": shadow_id,
+                    "streamId": event["streamId"],
+                    "expected": sequence["expected"],
+                    "received": sequence["received"],
+                    "missing": sequence["missing"],
+                },
+            )
+            return {
+                "action": "abandon",
+                "reason": "sequence-gap",
+                "detail": (
+                    f"expected {sequence['expected']}, received {sequence['received']}"
+                ),
+            }
+        if sequence["verdict"] == "replay":
+            return {"action": "complete", "reason": "sequence-replay"}
 
         if delivery_count > MAX_DELIVERY_ATTEMPTS:
             self._publisher.publish_error(
@@ -355,6 +434,9 @@ class LedgerSyncWorker:
         )
 
         self._emit_verdict(event, verdict, difference, correlation_id, shadow_id)
+        # Advance only here: a watermark moved on an event we failed to process
+        # would make the next one look contiguous and hide the hole.
+        self._sequences.record(event)
         _log(
             correlation_id,
             "INFO",
