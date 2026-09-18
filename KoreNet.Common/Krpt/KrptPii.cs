@@ -4,17 +4,32 @@ using System.Text;
 namespace KoreNet.Common.Krpt;
 
 /// <summary>
-/// PII protection for PII-classified triggers (the IDENTITY domain declares
-/// dataClassification PII / auditClassification REGULATED).
+/// Subject protection for triggers whose data classification makes the subject disclosing.
 ///
 /// The primary control is NON-EMISSION, enforced by <see cref="AssertNoRawSubject"/>:
 /// a raw subject identifier must never reach an audit payload, log line or bus event.
 /// <see cref="Reference"/> exists so an audit can still be correlated to its subject
 /// without disclosing it.
+///
+/// The guard engages for PII and for the two classifications the catalog treats as stricter
+/// than PII - SENSITIVE_HEALTH and CONFIDENTIAL. It previously tested for the literal "PII"
+/// alone, which left MEDICAL (SENSITIVE_HEALTH) and VISIBILITY (CONFIDENTIAL) uncovered:
+/// the most sensitive data in the catalog was the data the shared detector ignored.
 /// </summary>
 public static class KrptPii
 {
     public const string Classification = "PII";
+
+    /// <summary>
+    /// Classifications whose subject identifier must never be emitted raw: PII plus the two the
+    /// catalog places above it. A stricter class cannot be less protected than PII.
+    /// </summary>
+    private static readonly HashSet<string> SubjectProtected = new(StringComparer.Ordinal)
+    {
+        Classification,
+        "SENSITIVE_HEALTH",
+        "CONFIDENTIAL",
+    };
 
     /// <summary>Shortest value worth scanning for; below this, a match is noise rather than disclosure.</summary>
     internal const int MinimumSubjectLength = 8;
@@ -42,7 +57,7 @@ public static class KrptPii
     }
 
     /// <summary>
-    /// Fail-closed guard: throws when a raw subject identifier from a PII-classified
+    /// Fail-closed guard: throws when a raw subject identifier from a subject-protected
     /// envelope survives into <paramref name="payload"/>.
     ///
     /// This is a detector rather than a convention because a convention is silently
@@ -62,16 +77,23 @@ public static class KrptPii
                 payload.Contains(subject, StringComparison.Ordinal))
             {
                 throw new InvalidOperationException(
-                    $"Refusing to emit a PII-classified audit for '{envelope.TriggerId}': the payload " +
-                    $"contains the raw value of '{field}'. Publish KrptPii.Reference({field}) instead.");
+                    $"Refusing to emit a {envelope.DataClassification}-classified audit for " +
+                    $"'{envelope.TriggerId}': the payload contains the raw value of '{field}'. " +
+                    $"Publish KrptPii.Reference({field}) instead.");
             }
         }
     }
 
+    /// <summary>
+    /// True when the envelope's classification requires the subject to be pseudonymised.
+    /// Named for PII, but covers every classification at least as strict - see
+    /// <see cref="SubjectProtected"/>.
+    /// </summary>
     public static bool IsPiiClassified(KrptEnvelope envelope)
     {
         ArgumentNullException.ThrowIfNull(envelope);
-        return string.Equals(envelope.DataClassification, Classification, StringComparison.Ordinal);
+        return envelope.DataClassification is { } classification
+            && SubjectProtected.Contains(classification);
     }
 
     private static IEnumerable<(string Field, string? Value)> Subjects(KrptEnvelope envelope)
