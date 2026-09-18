@@ -133,7 +133,35 @@ capabilities remain unverified. No adapter, gateway configuration, hostname chan
 permission grant or live analysis submission was made. The current blocker remains
 an approved workspace origin and delegated identity configuration.
 
-### Local Launcher Verification
+### Candidate Origins: Decision Pending (2026-09-18)
+
+Read-only context `akskoreneet` inspection at
+`2026-09-18T13:36:51.1665483Z`, followed by independent exact-field matching,
+found no exact ingress rules for `onboarding.korenet.cloud` or
+`korekyc.korenet.cloud`. However, `korenet/korenet-cloud-wildcard` declares
+`*.korenet.cloud` with class nginx: / routes to korenet-portal:80, while /api,
+/health and /swagger route to korenet-akskoreneet-korenet-api:8080.
+
+This is a routing inventory, not a hostname-availability assertion. DNS records,
+external gateways, other clusters, certificate coverage and actual controller
+selection were not checked. A page returned at either candidate could belong to
+the wildcard backend and must not be reported as KoreKYC deployment success.
+Confidence is high for the exact-rule comparison in this snapshot; availability
+and end-to-end route ownership remain unknown.
+
+Recommendation for owner review: `https://onboarding.korenet.cloud`, with
+`https://korekyc.korenet.cloud` as an alternative. Neither has been selected,
+reserved, registered as an OIDC callback or provisioned. Preserve the existing
+kyc.korenet.cloud lifecycle-intelligence service. Do not rewrite the planning
+record's origin or proposed settings until a destination is approved.
+
+After selection, verify DNS ownership and TLS, review wildcard/exact-route
+precedence for every required path, establish restricted internal access, and
+resolve delegated identity/redirect references before preparing a rollout.
+Any readiness probe must verify application identity and authenticated behavior,
+not just HTTP 200. No route, DNS record, certificate or permission was changed.
+
+### Local Launcher Tests
 
 Run the isolated Flask tests:
 
