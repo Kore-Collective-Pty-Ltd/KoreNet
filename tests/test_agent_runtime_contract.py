@@ -26,9 +26,9 @@ def test_runtime_contract_covers_every_manifest_without_fabricated_identity() ->
     }
 
     assert runtime["productionCount"] == 53
-    assert runtime["candidateCount"] == 3
+    assert runtime["candidateCount"] == 4
     assert set(records) == manifests
-    for slug in {"builder-agent", "deployer-agent", "worker-swarm"}:
+    for slug in {"builder-agent", "deployer-agent", "worker-swarm", "csob-sk-rail"}:
         assert records[slug]["lifecycle"] == "candidate"
         assert records[slug]["identityRegistered"] is False
         assert records[slug]["governanceEmbedded"] is True
@@ -42,6 +42,8 @@ def test_module_and_control_plane_ownership_follows_shared_runtime_model() -> No
 
     assert records["builder-agent"]["moduleOwnership"] == "none"
     assert records["builder-agent"]["controlPlaneOwnership"] == "none"
+    assert records["csob-sk-rail"]["moduleOwnership"] == "none"
+    assert records["csob-sk-rail"]["controlPlaneOwnership"] == "none"
     assert records["deployer-agent"]["moduleOwnership"] == "governed-deployment-adapter"
     assert (
         records["deployer-agent"]["controlPlaneOwnership"]
