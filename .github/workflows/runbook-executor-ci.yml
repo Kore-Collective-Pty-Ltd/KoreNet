@@ -9,6 +9,7 @@ on:
   pull_request:
     paths:
       - 'config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml'
+      - 'config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml'
       - 'Tools/runbook-executor/**'
       - 'config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml'
       - 'Scripts/rb_split_brain_converge_001.py'
@@ -49,6 +50,7 @@ on:
     branches: [main]
     paths:
       - 'config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml'
+      - 'config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml'
       - 'Tools/runbook-executor/**'
       - 'config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml'
       - 'Scripts/rb_split_brain_converge_001.py'
