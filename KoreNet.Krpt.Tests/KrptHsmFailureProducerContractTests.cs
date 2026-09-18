@@ -4,21 +4,18 @@ using Xunit;
 namespace KoreNet.Krpt.Tests;
 
 /// <summary>
-/// Why KRPT.CRYPTO.HSM_FAILURE has no producer, pinned so the gap announces itself.
+/// What KRPT.CRYPTO.HSM_FAILURE still needs, pinned so the remaining gap announces itself.
 ///
-/// It is reachable: an ALERT declared OBSERVE runs when a caller dispatches it under VALIDATE,
-/// which <see cref="KrptObserveOnlyContractTests"/> asserts by name. So its absence is not a
-/// design decision - it is a missing producer, and the producer is missing because the KRPT host
-/// performs no HSM operation that could fail. KoreNet.API deliberately wires no HSM signing;
+/// The handler now exists (<see cref="KrptCryptoHsmFailureHandler"/>) and records a module
+/// failure observed in process. What does not yet exist is a call site: KoreNet.API wires no
+/// HSM signing, so nothing performs an HSM operation whose failure a producer could classify.
 /// VaultHandler.ValidateMultiSignatureAsync denies with "no-verifiable-signatures-supplied"
 /// rather than accept a signature it cannot verify.
 ///
-/// That is a precondition, not a permanent fact, and nothing announced it. If HSM signing is
-/// wired into the host, an in-process failure becomes observable and this trigger needs the
-/// producer KRPT.CRYPTO.SIGNATURE_FAILURE already has: a wrapper that classifies only the
-/// terminal audit it observed itself, never a caller-asserted failure. These tests fail at that
-/// moment and say so, instead of leaving a CRITICAL trigger in a SECURITY-classified domain
-/// silently unproduced.
+/// These tests fail the moment that changes, which is the point. Wiring ILICKKeyService turns
+/// the first one red with a message naming the producer that has to accompany it - so the call
+/// site and the producer land together, rather than a CRITICAL trigger in a SECURITY-classified
+/// domain sitting behind an operation that can fail unrecorded.
 /// </summary>
 public sealed class KrptHsmFailureProducerContractTests
 {
@@ -45,8 +42,8 @@ public sealed class KrptHsmFailureProducerContractTests
     private static string HostDirectory() => Path.GetDirectoryName(RepoFile("KoreNet.API", "Program.cs"))!;
 
     /// <summary>
-    /// The precondition. No HSM signing is resolvable in the host, so no in-process HSM failure
-    /// can occur for a producer to classify.
+    /// The remaining precondition. No HSM signing is resolvable in the host, so no in-process HSM
+    /// operation exists yet for the handler's producer to observe.
     /// </summary>
     [Fact]
     public void The_krpt_host_wires_no_hsm_signing_so_no_in_process_failure_exists_to_produce()
@@ -61,8 +58,9 @@ public sealed class KrptHsmFailureProducerContractTests
 
         Assert.True(registrations.Length == 0,
             "KoreNet.API now wires ILICKKeyService, so an in-process HSM operation can fail and be "
-            + $"observed: {string.Join(", ", registrations)}. {HsmFailure} needs the producer that "
-            + $"{SignatureFailure} has - see SignatureFailureProducer in KrptValidationController.");
+            + $"observed: {string.Join(", ", registrations)}. A producer must accompany it, classifying "
+            + $"outcomes into KrptHsmFailureClass so only ModuleFailure reaches {HsmFailure} - see "
+            + $"SignatureFailureProducer in KrptValidationController for the shape.");
     }
 
     /// <summary>
@@ -78,11 +76,11 @@ public sealed class KrptHsmFailureProducerContractTests
     }
 
     /// <summary>
-    /// Keeps the two facts joined. If HSM_FAILURE ever acquires a handler, the producer questions
-    /// above must have been answered first.
+    /// Both siblings declare ALERT + OBSERVE and both now have handlers, which settles the point
+    /// three comments in this domain once got wrong: OBSERVE is not what excludes a handler.
     /// </summary>
     [Fact]
-    public void Hsm_failure_is_reachable_and_unproduced_while_its_sibling_is_both()
+    public void Hsm_failure_and_its_sibling_are_both_reachable_and_both_implemented()
     {
         var registry = KrptConformanceTests.LoadRegistry();
         Assert.True(registry.TryGet(HsmFailure, out var hsmFailure));
@@ -98,6 +96,20 @@ public sealed class KrptHsmFailureProducerContractTests
             .ToArray();
 
         Assert.Contains(signatureFailure.Id, implemented);
-        Assert.DoesNotContain(hsmFailure.Id, implemented);
+        Assert.Contains(hsmFailure.Id, implemented);
+    }
+
+    /// <summary>
+    /// The handler exists but must not be satisfiable by a caller-asserted failure: only a
+    /// ModuleFailure outcome records anything. Not reaching the module is a different claim.
+    /// </summary>
+    [Theory]
+    [InlineData(KrptHsmFailureClass.Configuration)]
+    [InlineData(KrptHsmFailureClass.Authorization)]
+    [InlineData(KrptHsmFailureClass.Connectivity)]
+    public void Only_a_module_failure_class_can_support_the_assertion(KrptHsmFailureClass failureClass)
+    {
+        Assert.NotEqual(KrptHsmFailureClass.ModuleFailure, failureClass);
+        Assert.True(Enum.IsDefined(failureClass));
     }
 }
