@@ -44,15 +44,37 @@ jobs:
           mkdir -p evidence
           correlation_id="$(cat /proc/sys/kernel/random/uuid)"
           printf 'CORRELATION_ID=%s\n' "$correlation_id" >> "$GITHUB_ENV"
+          reason=PREREQUISITES_UNAVAILABLE
+          key_id=''
+          runner_uid=unknown
+          finish_preflight() {
+            exit_code=$?
+            trap - EXIT
+            if [ -n "$key_id" ]; then
+              if ! keyctl unlink "$key_id" @u; then
+                reason=KEYRING_CLEANUP_FAILED
+                exit_code=1
+              fi
+            fi
+            status=FAIL
+            if [ "$exit_code" -eq 0 ]; then status=PASS; fi
+            printf '{"correlationId":"%s","timestampUtc":"%s","eventType":"kubelogin.keyring.preflight","status":"%s","reason":"%s","runnerUid":"%s","exitCode":%s,"productionAccess":false}\n' \
+              "$correlation_id" "$(date -u +%FT%TZ)" "$status" "$reason" "$runner_uid" "$exit_code" \
+              > evidence/keyring-preflight.json
+            cat evidence/keyring-preflight.json
+            exit "$exit_code"
+          }
+          trap finish_preflight EXIT
           command -v keyctl
           command -v jq
-          test "$(id -u)" -ne 0
+          reason=RUNNER_MUST_BE_NON_ROOT
+          runner_uid="$(id -u)"
+          test "$runner_uid" -ne 0
+          reason=KEYRING_ADD_FAILED
           key_id="$(printf 'synthetic-keyring-probe' | keyctl padd user "korenet-ci-$correlation_id" @u)"
-          trap 'keyctl unlink "$key_id" @u' EXIT
+          reason=KEYRING_READBACK_FAILED
           test "$(keyctl pipe "$key_id")" = synthetic-keyring-probe
-          jq -n --arg correlationId "$correlation_id" --arg timestampUtc "$(date -u +%FT%TZ)" \
-            '{correlationId:$correlationId, timestampUtc:$timestampUtc, eventType:"kubelogin.keyring.preflight", status:"PASS", productionAccess:false}' \
-            > evidence/keyring-preflight.json
+          reason=VERIFIED
 
       - name: Retrieve and verify pinned source
         working-directory: ${{ runner.temp }}/kubelogin-security-${{ github.run_id }}-${{ github.run_attempt }}
