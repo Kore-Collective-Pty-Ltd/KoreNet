@@ -3866,7 +3866,9 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 // ZeroTrustMiddleware validates this request exactly like any other (HMAC, Bearer, mTLS, CIDR).
 // nginx sends original request headers here via auth-url; 200 → allow, 4xx → block.
 // This endpoint MUST NOT be added to any bypass list in ZeroTrustMiddleware.
-app.MapGet("/api/v1/fleet/zero-trust/validate", (HttpContext ctx) =>
+// nginx auth_request replays the caller's method, so a POST to a gated host probes
+// this endpoint with POST; GET-only would answer 405 and nginx reads that as a denial.
+app.MapMethods("/api/v1/fleet/zero-trust/validate", new[] { HttpMethods.Get, HttpMethods.Post }, (HttpContext ctx) =>
     Results.Ok(new
     {
         validated = true,
