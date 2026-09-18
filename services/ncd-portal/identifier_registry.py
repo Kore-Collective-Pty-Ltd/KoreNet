@@ -700,6 +700,7 @@ class IdentifierRegistry:
         generate_cins: Callable[[], str],
         exclude_ncd_id: str = "",
         exclude_kore_id: str = "",
+        generate_cins_for_isin: Callable[[str], str] | None = None,
     ) -> dict:
         """
         Resolution priority per identifier type:
@@ -831,7 +832,9 @@ class IdentifierRegistry:
         cins = _resolve_one(
             "cins",
             params.get("cins") or "",
-            generate_cins,
+            (lambda: generate_cins_for_isin(isin))
+            if generate_cins_for_isin is not None
+            else generate_cins,
             validate_cins_format,
         )
 
