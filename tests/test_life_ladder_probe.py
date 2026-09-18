@@ -62,21 +62,12 @@ def test_validate_confirmation_phrase_exact():
 @patch("korenet_infrastructure.sovereign.life_ladder_probe.StandardBankKipOnboarding")
 @pytest.mark.parametrize(
     "bridge_code,bridge_body,expected_green",
-    [
-        (200, {"status": "ok"}, True),
-        (200, {"status": "unhealthy"}, False),
-        (200, {}, False),
-        (503, {"status": "ok"}, False),
-    ],
+    [(200, {"status": "ok"}, True), (200, {"status": "unhealthy"}, False),
+     (200, {}, False), (503, {"status": "ok"}, False)],
 )
 def test_life_ladder_all_green(
-    mock_kip_cls,
-    mock_http,
-    mock_kubectl_text,
-    green_env,
-    bridge_code,
-    bridge_body,
-    expected_green,
+    mock_kip_cls, mock_http, mock_kubectl_text, green_env,
+    bridge_code, bridge_body, expected_green,
 ):
     kip = MagicMock()
     kip.run.return_value = MagicMock(
@@ -115,10 +106,7 @@ def test_life_ladder_all_green(
         joined = " ".join(args)
         if "get deploy" in joined and "jsonpath" in joined:
             return "true"
-        if (
-            "get secret" in joined
-            and "azure-servicebus-bond-connection-string" in joined
-        ):
+        if "get secret" in joined and "azure-servicebus-bond-connection-string" in joined:
             return "Zm9v"  # base64-ish placeholder
         if "get sa" in joined and "workload\\.identity/use" in joined:
             return "true"
@@ -136,9 +124,7 @@ def test_life_ladder_all_green(
     assert result.all_green is expected_green
     assert result.armed_for_cutover is expected_green
     if not expected_green:
-        assert any(
-            "LifeBridge health" in finding for finding in result.blocking_findings
-        )
+        assert any("LifeBridge health" in finding for finding in result.blocking_findings)
         assert next(rung for rung in result.rungs if rung.rung == "F").status == "RED"
         return
     assert not result.blocking_findings
@@ -153,9 +139,7 @@ def test_life_ladder_all_green(
 @patch("korenet_infrastructure.sovereign.life_ladder_probe._kubectl_text")
 @patch("korenet_infrastructure.sovereign.life_ladder_probe._http_json")
 @patch("korenet_infrastructure.sovereign.life_ladder_probe.StandardBankKipOnboarding")
-def test_life_ladder_blocks_on_red_liquidity(
-    mock_kip_cls, mock_http, mock_kubectl_text, green_env
-):
+def test_life_ladder_blocks_on_red_liquidity(mock_kip_cls, mock_http, mock_kubectl_text, green_env):
     kip = MagicMock()
     kip.run.return_value = MagicMock(
         success=False,
@@ -165,16 +149,10 @@ def test_life_ladder_blocks_on_red_liquidity(
         kip_session_id="KIP-FAIL",
     )
     mock_kip_cls.return_value = kip
-    mock_http.return_value = (
-        200,
-        {"success": True, "health": {"overallStatus": "HEALTHY"}, "agentSummary": []},
-        "",
-    )
+    mock_http.return_value = (200, {"success": True, "health": {"overallStatus": "HEALTHY"}, "agentSummary": []}, "")
     mock_kubectl_text.return_value = "true"
 
-    result = run_life_ladder_probe(
-        correlation_id="LIFE-RED-L", env=green_env, seal_evidence=False
-    )
+    result = run_life_ladder_probe(correlation_id="LIFE-RED-L", env=green_env, seal_evidence=False)
 
     assert result.all_green is False
     assert result.armed_for_cutover is False
@@ -194,13 +172,8 @@ def test_probe_single_rung_l(mock_l, green_env):
 
 @patch("korenet_infrastructure.sovereign.sovereign_cutover_v1.run_life_ladder_probe")
 def test_cutover_blocked_when_life_not_green(mock_life, green_env):
-    from korenet_infrastructure.sovereign.life_ladder_probe import (
-        LifeLadderProbeResult,
-        LifeRungResult,
-    )
-    from korenet_infrastructure.sovereign.sovereign_cutover_v1 import (
-        execute_sovereign_cutover_v1,
-    )
+    from korenet_infrastructure.sovereign.life_ladder_probe import LifeLadderProbeResult, LifeRungResult
+    from korenet_infrastructure.sovereign.sovereign_cutover_v1 import execute_sovereign_cutover_v1
 
     mock_life.return_value = LifeLadderProbeResult(
         correlation_id="x",

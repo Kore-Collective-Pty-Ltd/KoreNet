@@ -647,14 +647,67 @@ public class SshDeliveryService : ISshDeliveryService
     private SshClient CreateSshClient(SshConnectionConfig config)
     {
         var connectionInfo = BuildConnectionInfo(config);
-        return new SshClient(connectionInfo);
+        var client = new SshClient(connectionInfo);
+        AttachHostKeyPin(client, config);
+        return client;
     }
 
     private SftpClient CreateSftpClient(SshConnectionConfig config)
     {
         var connectionInfo = BuildConnectionInfo(config);
-        return new SftpClient(connectionInfo);
+        var client = new SftpClient(connectionInfo);
+        AttachHostKeyPin(client, config);
+        return client;
     }
+
+    /// <summary>
+    /// Metadata key carrying the bank-issued SSH host-key fingerprint, e.g. "SHA256:abc...".
+    /// </summary>
+    private const string HostKeyPinMetadataKey = "expectedHostKeySha256";
+
+    /// <summary>
+    /// Refuses the connection unless the server host key matches the bank-issued pin.
+    /// Without this SSH.NET trusts any host key, which would expose bank file transfer
+    /// to an active man-in-the-middle.
+    /// </summary>
+    private void AttachHostKeyPin(BaseClient client, SshConnectionConfig config)
+    {
+        if (config.Metadata is null
+            || !config.Metadata.TryGetValue(HostKeyPinMetadataKey, out var configuredPin)
+            || string.IsNullOrWhiteSpace(configuredPin))
+        {
+            throw new InvalidOperationException(
+                $"SSH host-key pin '{HostKeyPinMetadataKey}' is required for {config.Host}:{config.Port}. " +
+                "Supply the bank-issued SHA-256 fingerprint; connections are refused without it.");
+        }
+
+        var expected = NormalizeHostKeyFingerprint(configuredPin);
+
+        client.HostKeyReceived += (_, e) =>
+        {
+            var presented = ComputeHostKeyFingerprint(e.HostKey);
+            e.CanTrust = FingerprintsMatch(expected, presented);
+            if (!e.CanTrust)
+            {
+                _logger.LogError(
+                    "SSH host-key pin mismatch for {Host}:{Port} — presented SHA256:{Presented}",
+                    config.Host, config.Port, presented);
+            }
+        };
+    }
+
+    private static string NormalizeHostKeyFingerprint(string fingerprint)
+        => fingerprint.Trim()
+            .Replace("SHA256:", string.Empty, StringComparison.OrdinalIgnoreCase)
+            .TrimEnd('=');
+
+    private static string ComputeHostKeyFingerprint(byte[] hostKey)
+        => Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(hostKey)).TrimEnd('=');
+
+    private static bool FingerprintsMatch(string expected, string presented)
+        => System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+            System.Text.Encoding.UTF8.GetBytes(expected),
+            System.Text.Encoding.UTF8.GetBytes(presented));
 
     private Renci.SshNet.ConnectionInfo BuildConnectionInfo(SshConnectionConfig config)
     {
@@ -687,7 +740,9 @@ public class SshDeliveryService : ISshDeliveryService
 
         if (authMethods.Count == 0)
         {
-            authMethods.Add(new NoneAuthenticationMethod(config.Username));
+            throw new InvalidOperationException(
+                $"No usable SSH credential for {config.Username}@{config.Host}:{effectivePort} " +
+                $"(authMethod '{config.AuthMethod}'). Anonymous authentication is not permitted.");
         }
 
         var connInfo = new Renci.SshNet.ConnectionInfo(config.Host, effectivePort, config.Username, authMethods.ToArray())
