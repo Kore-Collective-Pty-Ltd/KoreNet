@@ -48,9 +48,7 @@ from korenet_infrastructure.banking_rails.base import (
     PaymentResponse as RailPaymentResponse,
 )
 from korenet_infrastructure.banking_rails.base import PaymentStatus as RailPaymentStatus
-from korenet_infrastructure.banking_rails.base import (
-    SlipCapture,
-)
+from korenet_infrastructure.banking_rails.base import SlipCapture
 from korenet_infrastructure.banking_rails.capitec_connector import (
     CAPITEC_BIC,
     CAPITEC_BRANCH,
