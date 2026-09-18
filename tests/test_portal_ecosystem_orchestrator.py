@@ -2,17 +2,18 @@
 
 from __future__ import annotations
 
+import subprocess
 import sys
 import urllib.error
 from pathlib import Path
 
 import pytest
 
-_SHARED = Path(__file__).resolve().parents[1] / "services" / "shared"
-if str(_SHARED) not in sys.path:
-    sys.path.insert(0, str(_SHARED))
+ROOT = Path(__file__).resolve().parents[1]
 
-from portal_ecosystem_orchestrator import (  # noqa: E402
+from services.shared import portal_ecosystem_orchestrator as orchestrator  # noqa: E402
+from services.shared import portal_integration_mesh as integration_mesh  # noqa: E402
+from services.shared.portal_ecosystem_orchestrator import (  # noqa: E402
     cross_integrate,
     deploy,
     enhance,
@@ -20,19 +21,66 @@ from portal_ecosystem_orchestrator import (  # noqa: E402
     orchestrate_triple_validate_monitor_deploy,
     validate,
 )
-import portal_ecosystem_orchestrator as orchestrator  # noqa: E402
-import portal_integration_mesh as integration_mesh  # noqa: E402
-from portal_integration_mesh import build_integration_status, probe_portal  # noqa: E402
-from portal_sovereign_profile import (  # noqa: E402
+from services.shared.portal_integration_mesh import (  # noqa: E402
+    build_integration_status,
+    probe_portal,
+)
+from services.shared.portal_sovereign_profile import (  # noqa: E402
     CANONICAL_PASSPORT_TIER,
     get_omega777_frameworks,
 )
+
+
+@pytest.fixture(autouse=True)
+def offline_portal_transport(monkeypatch):
+    def unavailable(*args, **kwargs):
+        raise urllib.error.URLError("offline test transport")
+
+    monkeypatch.setattr(integration_mesh.urllib.request, "urlopen", unavailable)
 
 
 def test_sovereign_frameworks_include_portal_mesh():
     frameworks = get_omega777_frameworks()
     assert any("Portal Ecosystem" in f for f in frameworks)
     assert any("OneKore" in f for f in frameworks)
+
+
+@pytest.mark.parametrize("mode", ["package", "standalone"])
+def test_shared_imports_resolve_matching_dependencies(mode):
+    script = """
+import importlib
+import pathlib
+import sys
+import types
+
+mode = sys.argv[1]
+names = ('portal_sovereign_profile', 'portal_integration_mesh', 'portal_ecosystem_orchestrator')
+conflicts = {}
+if mode == 'package':
+    for name in names:
+        conflicts[name] = types.ModuleType(name)
+        sys.modules[name] = conflicts[name]
+    prefix = 'services.shared.'
+else:
+    sys.path.insert(0, str(pathlib.Path.cwd() / 'services' / 'shared'))
+    prefix = ''
+orchestrator = importlib.import_module(prefix + 'portal_ecosystem_orchestrator')
+mesh = importlib.import_module(prefix + 'portal_integration_mesh')
+profile = importlib.import_module(prefix + 'portal_sovereign_profile')
+assert orchestrator.get_omega777_frameworks is profile.get_omega777_frameworks
+assert orchestrator.build_integration_status is mesh.build_integration_status
+assert mesh.build_sovereign_ui_config is profile.build_sovereign_ui_config
+assert any('Portal Ecosystem' in name for name in profile.get_omega777_frameworks())
+assert all(sys.modules[name] is module for name, module in conflicts.items())
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", script, mode],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_build_integration_status_structure():
@@ -60,7 +108,9 @@ def test_validate_fail_open_offline():
 
 
 def test_cross_integrate_targets():
-    result = cross_integrate(correlation_id="test-corr-xi", targets=["OneKore", "Passport"])
+    result = cross_integrate(
+        correlation_id="test-corr-xi", targets=["OneKore", "Passport"]
+    )
     assert result["operation"] == "CROSS_INTEGRATE"
     assert result["targetsTotal"] == 2
     assert len(result["results"]) == 2
@@ -126,7 +176,9 @@ def test_validate_fail_closed_rejects_one_unhealthy_portal(monkeypatch):
     healthy = {"key": "one", "reachable": True, "healthy": True}
     unhealthy = {"key": "crm", "reachable": True, "healthy": False}
     calls = iter([[healthy, unhealthy], [healthy, unhealthy]])
-    monkeypatch.setattr(orchestrator, "probe_all_portals", lambda **_kwargs: next(calls))
+    monkeypatch.setattr(
+        orchestrator, "probe_all_portals", lambda **_kwargs: next(calls)
+    )
     monkeypatch.setattr(
         orchestrator,
         "build_integration_status",
