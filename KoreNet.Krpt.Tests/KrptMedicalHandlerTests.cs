@@ -114,24 +114,25 @@ public sealed class KrptMedicalHandlerTests
     }
 
     /// <summary>
-    /// The finding this family is written around: SENSITIVE_HEALTH is the strictest classification
-    /// in the catalog, and KrptPii.IsPiiClassified tests for the literal "PII", so the SHARED
-    /// detector is inert for exactly the data that needs it most. The family-local guard is
-    /// therefore the only thing protecting a patient identifier here - this test states that
-    /// dependency out loud so it cannot be refactored away by someone assuming KrptPii covers it.
+    /// SENSITIVE_HEALTH is the strictest classification in the catalog. KrptPii.IsPiiClassified
+    /// used to test for the literal "PII", which left this domain - the data that needs it most -
+    /// outside the shared detector; the family-local guard was the only thing protecting a patient
+    /// identifier. The shared helper now covers SENSITIVE_HEALTH and CONFIDENTIAL too, so both
+    /// guards engage here and this test pins that, rather than the gap it originally recorded.
     /// </summary>
     [Fact]
-    public void The_shared_pii_detector_does_not_engage_so_the_family_guard_is_load_bearing()
+    public void Both_the_shared_detector_and_the_family_guard_protect_the_patient_reference()
     {
         var registry = Registry();
         Assert.True(registry.TryGet(KrptMedicalClaimHandler.Id, out var spec));
         var envelope = Envelope(spec);
 
         Assert.Equal("SENSITIVE_HEALTH", spec.DataClassification);
-        Assert.False(KrptPii.IsPiiClassified(envelope));
+        Assert.True(KrptPii.IsPiiClassified(envelope));
 
         var leak = "{\"member\":\"" + Subject + "\"}";
-        KrptPii.AssertNoRawSubject(leak, envelope);
+        Assert.Throws<InvalidOperationException>(() =>
+            KrptPii.AssertNoRawSubject(leak, envelope));
         Assert.Throws<InvalidOperationException>(() =>
             KrptMedicalHandlerBase.AssertNoRawSubject(leak, envelope));
     }
