@@ -28,6 +28,14 @@ public static class KrptHandlerRegistration
         services.AddSingleton<IKrptTriggerHandler, KrptAcbReconciliationHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptAcbSettlementHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptAcbSuspendHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptAfraAssetRegisterHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptAfraAssetValueHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptAfraAssetVerifyHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptAfraCertificateHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptAfraDisputeHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptAfraReconcileHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptAfraReserveHandler>();
+        services.AddSingleton<IKrptTriggerHandler, KrptAfraTransferHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptBankContactedHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptBankDiscoveredHandler>();
         services.AddSingleton<IKrptTriggerHandler, KrptBankDueDiligenceHandler>();
