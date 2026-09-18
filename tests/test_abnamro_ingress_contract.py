@@ -43,6 +43,7 @@ def test_each_host_routes_api_and_credentials_ui_to_real_services():
     ingress = _documents(INGRESS_MANIFEST)[0]
     expected = {
         "/api/v1/abnamro/iso20022": ("korenet-api-abnamro", 8080),
+        "/api/v1/abnamro/account-information": ("korenet-api-abnamro", 8080),
         "/iso20022-credentials": ("abnamro-iso20022-credentials-page", 80),
     }
 
