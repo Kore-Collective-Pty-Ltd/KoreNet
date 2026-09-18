@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, x64, korenet, benjii-prime, production, fabric-approved]
     timeout-minutes: 30
     defaults:
       run:
@@ -24,19 +24,28 @@ jobs:
       GOPROXY: https://proxy.golang.org
       GOSUMDB: sum.golang.org
     steps:
+      - name: Prepare isolated working directory
+        working-directory: ${{ runner.temp }}
+        env:
+          JOB_DIRECTORY: ${{ runner.temp }}/kubelogin-security-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          mkdir "$JOB_DIRECTORY"
+
       - uses: actions/setup-go@v5
         with:
           go-version: '1.26.8'
           cache: false
 
       - name: Verify native user keyring support
+        working-directory: ${{ runner.temp }}/kubelogin-security-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           set -euo pipefail
           mkdir -p evidence
           correlation_id="$(cat /proc/sys/kernel/random/uuid)"
           printf 'CORRELATION_ID=%s\n' "$correlation_id" >> "$GITHUB_ENV"
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends keyutils
+          command -v keyctl
+          command -v jq
           test "$(id -u)" -ne 0
           key_id="$(printf 'synthetic-keyring-probe' | keyctl padd user "korenet-ci-$correlation_id" @u)"
           trap 'keyctl unlink "$key_id" @u' EXIT
@@ -46,6 +55,7 @@ jobs:
             > evidence/keyring-preflight.json
 
       - name: Retrieve and verify pinned source
+        working-directory: ${{ runner.temp }}/kubelogin-security-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           set -euo pipefail
           curl --fail --location --proto '=https' --tlsv1.2 --retry 3 \
@@ -57,7 +67,7 @@ jobs:
           cp source/go.sum evidence/go.sum.original
 
       - name: Resolve exact patched dependencies
-        working-directory: source
+        working-directory: ${{ runner.temp }}/kubelogin-security-${{ github.run_id }}-${{ github.run_attempt }}/source
         run: |
           set -euo pipefail
           test "$(go env GOVERSION)" = go1.26.8
@@ -71,7 +81,7 @@ jobs:
           go list -m -json all > ../evidence/modules.json
 
       - name: Run complete upstream package tests
-        working-directory: source
+        working-directory: ${{ runner.temp }}/kubelogin-security-${{ github.run_id }}-${{ github.run_attempt }}/source
         env:
           GOPROXY: 'off'
         run: |
@@ -81,7 +91,7 @@ jobs:
             ../evidence/tests.jsonl > /dev/null
 
       - name: Build and verify candidate
-        working-directory: source
+        working-directory: ${{ runner.temp }}/kubelogin-security-${{ github.run_id }}-${{ github.run_attempt }}/source
         env:
           GOPROXY: 'off'
           CGO_ENABLED: '0'
@@ -109,7 +119,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: kubelogin-security-evidence-${{ github.run_id }}-${{ github.run_attempt }}
-          path: evidence/
+          path: ${{ runner.temp }}/kubelogin-security-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
           if-no-files-found: error
           retention-days: 14
 
@@ -117,6 +127,6 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: kubelogin-security-candidate-${{ github.run_id }}-${{ github.run_attempt }}
-          path: artifact/
+          path: ${{ runner.temp }}/kubelogin-security-${{ github.run_id }}-${{ github.run_attempt }}/artifact/
           if-no-files-found: error
           retention-days: 14
