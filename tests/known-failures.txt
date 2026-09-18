@@ -12,7 +12,7 @@
 # Windows disagrees with the Linux runners about which tests fail, which is why
 # this had to come from CI rather than a developer machine.
 #
-# 89 entries.
+# 71 entries.
 tests/scripts/test_render_absa_zambia_route_options_pdf.py::test_render_is_deterministic
 tests/scripts/test_render_absa_zambia_route_options_pdf.py::test_source_and_pdf_lock_three_distinct_options
 tests/test_bofa_treasury_journal_api.py::test_treasury_journal_entry_alias_posts
@@ -44,7 +44,6 @@ tests/test_multi_vault_currency_allocation_runbook.py::test_evidence_intake_matc
 tests/test_multi_vault_currency_allocation_runbook.py::test_evidence_intake_schema_rejects_execution_and_completion_claims
 tests/test_multi_vault_currency_allocation_runbook.py::test_registration_is_unsigned_and_catalog_entry_remains_non_executable
 tests/test_omegafinal_manifest_reconciliation.py::test_omegafinal_manifests_have_no_identity_or_digest_placeholders
-tests/test_pipeline_project_domain_map.py::test_payroll_readiness_dashboard_only_lists_kcm1_and_kcm2_sites
 tests/test_portal_m365_auth_config.py::test_patch_all_portals_auth_uses_full_admin_list_and_secret_ref
 tests/test_quest_sovereign_live.py::test_quest_engine_in_process_activation
 tests/test_quest_sovereign_live.py::test_quest_quantum_init_live
