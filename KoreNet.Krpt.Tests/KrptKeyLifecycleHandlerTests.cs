@@ -11,9 +11,9 @@ public sealed class KrptKeyLifecycleHandlerTests
     private const string KeyRef = "kore-signing-" + "fixture";
 
     /// <summary>
-    /// VERIFY and SIGNATURE_FAILURE are implemented elsewhere. HSM_FAILURE declares OBSERVE and
-    /// deliberately has no handler anywhere: the dispatcher refuses OBSERVE before a handler is
-    /// reached, so registering one would add code that can never run.
+    /// VERIFY and SIGNATURE_FAILURE are implemented elsewhere. HSM_FAILURE is implemented nowhere,
+    /// but not because OBSERVE blocks it: SIGNATURE_FAILURE is ALERT + OBSERVE too and still has a
+    /// handler. HSM_FAILURE simply has no producer and no declared evidence contract.
     /// </summary>
     private static readonly string[] NotInThisFamily =
         ["KRPT.CRYPTO.VERIFY", "KRPT.CRYPTO.SIGNATURE_FAILURE", "KRPT.CRYPTO.HSM_FAILURE"];
@@ -92,11 +92,11 @@ public sealed class KrptKeyLifecycleHandlerTests
     }
 
     /// <summary>
-    /// Guards the exclusion above. HSM_FAILURE in particular must stay OBSERVE: if the catalog
-    /// ever promoted it, this test fails rather than leaving a trigger silently unhandled.
+    /// Guards the exclusion above. HSM_FAILURE must stay OBSERVE: if the catalog ever promoted it,
+    /// this fails rather than leaving a trigger silently unhandled.
     /// </summary>
     [Fact]
-    public void Hsm_failure_is_observe_and_therefore_has_no_handler()
+    public void Hsm_failure_is_observe_and_has_no_key_lifecycle_handler()
     {
         var registry = Registry();
         Assert.True(registry.TryGet("KRPT.CRYPTO.HSM_FAILURE", out var spec));
@@ -105,6 +105,37 @@ public sealed class KrptKeyLifecycleHandlerTests
         Assert.DoesNotContain(typeof(KrptDispatcher).Assembly.GetTypes()
             .Where(type => !type.IsAbstract && typeof(KrptKeyLifecycleHandlerBase).IsAssignableFrom(type))
             .Select(type => (string?)type.GetField("Id")?.GetValue(null)), id => id == spec.Id);
+    }
+
+    /// <summary>
+    /// Why HSM_FAILURE has no handler, pinned so the reason cannot drift back to the wrong one.
+    ///
+    /// Three comments here once said OBSERVE made it unreachable, so a handler "can never run".
+    /// That is false, and the counterexample is in this same domain: SIGNATURE_FAILURE declares
+    /// the identical kind and mode and is implemented. OBSERVE excludes a handler only for a
+    /// COMMAND, which the dispatcher refuses whatever mode the caller selects. For an ALERT it
+    /// does not, so HSM_FAILURE is reachable under VALIDATE and its absence is a producer and
+    /// evidence gap - a backlog item, not a design decision.
+    /// </summary>
+    [Fact]
+    public void Observe_alone_is_not_what_excludes_hsm_failure_because_signature_failure_matches_it()
+    {
+        var registry = Registry();
+        Assert.True(registry.TryGet("KRPT.CRYPTO.HSM_FAILURE", out var hsmFailure));
+        Assert.True(registry.TryGet("KRPT.CRYPTO.SIGNATURE_FAILURE", out var signatureFailure));
+
+        Assert.Equal(signatureFailure.Kind, hsmFailure.Kind);
+        Assert.Equal(signatureFailure.Mode, hsmFailure.Mode);
+        Assert.Equal(KrptExecutionMode.Observe, hsmFailure.Mode);
+        Assert.NotEqual(KrptKind.Command, hsmFailure.Kind);
+
+        var implementedElsewhere = typeof(KrptDispatcher).Assembly.GetTypes()
+            .Where(type => !type.IsAbstract && typeof(IKrptTriggerHandler).IsAssignableFrom(type))
+            .Select(type => (string?)type.GetField("Id")?.GetValue(null))
+            .ToArray();
+
+        Assert.Contains(signatureFailure.Id, implementedElsewhere);
+        Assert.DoesNotContain(hsmFailure.Id, implementedElsewhere);
     }
 
     [Theory]
