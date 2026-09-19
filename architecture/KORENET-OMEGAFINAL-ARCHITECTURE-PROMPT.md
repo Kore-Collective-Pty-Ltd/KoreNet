@@ -5,6 +5,12 @@
 > established fact and do not re-derive it. Everything from Section 1 onward is the
 > architecture specification.
 
+> **BINDING AMENDMENT — 2026-09-20.** `architecture/OMEGAFINAL-AMENDMENT-20260920.md`
+> is **authoritative over any conflicting sequencing or completion language in this
+> document**. It fixes the execution order, the truth-and-evidence rules, the
+> first-real-payment gate, the DLT authority boundary and the reporting contract.
+> Read it before acting on §3A, §16, §18D, §18E or §20.
+
 ---
 
 # 0. VERIFIED GROUND TRUTH — 2026-09-19
@@ -284,6 +290,24 @@ Item 6 is not optional sequencing. Whether participation is **direct or sponsore
 addressing, settlement account structure and safeguarding layout. Build the Layer 1 schema
 before that answer exists and it gets built twice.
 
+## 3A.1 EXECUTION STEPS — AS AMENDED 2026-09-20
+
+The seven layers above are the dependency model. They are executed as **six steps**, because
+Layers 3 and 4 are one step: attestation computed over an evidence path that does not yet
+emit events attests nothing.
+
+| step | layers | implementation session |
+|---|---|---|
+| **0** Preconditions | Layer 0 | Phase 0 |
+| **1** Accounting and data foundation | Layer 1 | Phase 1 |
+| **2** One bank end-to-end | Layer 2 | Phase 2 |
+| **3** Event/integration **and** control over real evidence | Layers 3 + 4 | Phase 3 |
+| **4** Scale-out | Layer 5 | Phase 4 |
+| **5** Analytics / DLT / documentation | Layer 6 | Phase 5 |
+
+Step 2 terminates at the **first-real-payment gate** (§18D.1). Step 4 does not begin until
+that gate is passed with genuine external evidence.
+
 ---
 
 # 3B. DATA FOUNDATION — PRIMARY PLANE
@@ -377,6 +401,45 @@ Do not migrate the estate wholesale. Disposition is per-class:
 `KoreNetProd` with a fresh `created_at` and an attestation ID would have their synthetic
 origin erased — and the attestation machinery (§17) would then **certify** them. That
 reconstitutes the §0.12 failure at higher formality, with a signature attached.
+
+---
+
+# 3C. MODULE BOUNDARIES AND INTERNAL TRANSPORT — BINDING
+
+Strict module boundaries, enforced at compile time and in CI. A boundary that is a naming
+convention is not a boundary.
+
+| module | owns | may reference |
+|---|---|---|
+| **`KoreNet.Common`** | primitives, `Money`, identifiers (§7.1), result types, clock abstraction | nothing in this table |
+| **`KoreNet.Config`** | typed configuration, validation-at-startup, fail-closed binding | `Common` |
+| **`KoreNet.Auth`** | authentication, token validation, principal resolution | `Common`, `Config` |
+| **`KoreNet.Security`** | signing, LICK, key access via Key Vault, crypto agility | `Common`, `Config`, `Auth` |
+| **`KoreNet.Data`** | persistence, journal, migrations — **the single DDL author** (§3B.5) | `Common`, `Config`, `Security` |
+| domain modules | payments, settlement, vault, bank, agent, edge | the five above, never each other's internals |
+
+Rules:
+
+- **Acyclic.** Enforce with an architecture test that fails the build on a cycle, not a
+  review convention.
+- **No domain module references another domain module's persistence.** Cross-domain reads go
+  through a published contract or an event, never a shared `DbContext`.
+- **`KoreNet.Common` has no Azure, no EF, no HTTP dependency.** If it needs one, the type
+  belongs in a different module.
+- **`Money` lives in `Common` and is unavoidable** — amount plus ISO 4217 currency, integer
+  minor units, no implicit conversion, no float constructor (§5.0.2).
+
+## 3C.1 INTERNAL TRANSPORT
+
+| traffic | transport |
+|---|---|
+| **Internal Fabric service-to-service** | **gRPC**, `.proto` contracts version-controlled, backward-compatible field numbering, mTLS, deadline on every call |
+| External / partner APIs | REST over HTTPS through the gateway fabric (§10) |
+| Asynchronous domain facts | Service Bus (§8) via the transactional outbox — never a direct call |
+
+gRPC contracts are the **published boundary** between modules deployed separately. Breaking
+a `.proto` is a versioned change with a migration path, not an edit. Every internal call
+carries `CorrelationId`, and payment-path calls additionally carry `UETR` (§7.1).
 
 ---
 
@@ -623,10 +686,30 @@ backup, regional replication.
 
 ```
 KoreID → Azure SQL ID → BankId → AccountReference → VaultId → TargetAccountId
-→ DestinationVaultId → CorrelationId → ExternalReference → UETR → ProviderReference
-→ HyperledgerTransactionId → KoreChainTransactionId → DeploymentId → EvidenceId
-→ AttestationId → Region → Jurisdiction → Version → Hash
+→ DestinationVaultId → CorrelationId → ExternalReference → BankReference
+→ UETR → ProviderReference → HyperledgerTransactionId → KoreChainTransactionId
+→ DeploymentId → EvidenceId → AttestationId → Region → Jurisdiction → Version → Hash
 ```
+
+## 7.1 DETERMINISTIC CORRELATION — THE SIX MANDATORY IDENTIFIERS
+
+Six identifiers are mandatory on every payment-path record and every emitted event. They
+are **not interchangeable**, and collapsing any two of them destroys the ability to prove
+where a fact came from:
+
+| identifier | scope | assigned by |
+|---|---|---|
+| **`KoreID`** | platform-wide subject identity | KoreNet |
+| **`UETR`** | one end-to-end payment, UUIDv4, immutable | originator, propagated unchanged |
+| **`CorrelationId`** | one logical operation across services and events | KoreNet, at the boundary |
+| **`ExternalReference`** | the counterparty-visible reference we emitted | KoreNet |
+| **`BankReference`** | the reference **the bank** returned — acknowledgement, statement entry | **the bank** |
+| **`ProviderReference`** | the reference a rail, scheme or PSP returned | **the provider** |
+
+`BankReference` and `ProviderReference` are **externally assigned**. A record carrying a
+KoreNet-generated value in either field is a fabricated correlation, not a correlation —
+they are the fields that make §16's evidence rules enforceable. Both are nullable until the
+external party supplies them, and **never** back-filled from an internal value.
 
 *No existing implementation found — this is net-new.*
 
@@ -757,29 +840,57 @@ IaC and diagrams must be reconcilable against it.
 
 # 15. DIAGRAMS + PDF
 
-Coffee-table-grade diagrams:
-01 Master KoreNet · 02 All Fabrics · 03 Database Architecture · 04 Sovereign Control ·
-05 Bank Workload · 06 Security · 07 Data · 08 Event.
+Coffee-table-grade diagrams, **generated from §14 and CI-verified to match it**. A
+hand-drawn diagram diverges from the system and then misrepresents it.
+
+```
+01 Master KoreNet          02 Logical Architecture     03 Physical Architecture
+04 All Fabrics             05 Network Topology         06 Database Architecture
+07 Data Architecture       08 Event Architecture       09 Bank Workload
+10 Agent Fleet             11 Gateway Fabric           12 Edge Fabric
+13 Sovereign Control       14 Security Architecture    15 CI/CD Pipeline
+16 DR / Resilience         17 Attestation + Certification
+18 Cutover Sequence
+```
 
 `KoreNet_Master_Sovereign_Architecture_Descriptive_PDF.pdf` must correspond to the actual
-repository architecture.
+repository architecture. Any view that cannot be generated from the topology file is
+`CODE_DEFINED` at most — never evidence of a provisioned estate.
 
 ---
 
 # 16. SOURCE-OF-TRUTH RULE
 
-| layer | authority |
-|---|---|
-| External Bank Ledger | authoritative external posting |
-| KoreNet Operational Ledger | internal application state |
-| Bank Shadow Ledger | expected/observed external reconciliation state |
-| KoreChain | blockchain state |
-| Hyperledger | permissioned proof/transaction state |
-| Azure SQL | operational persistence |
-| Cosmos | distributed projections/state |
-| Microsoft Fabric | analytics/historical/reconciliation plane |
+| layer | authority | **does not** prove |
+|---|---|---|
+| External Bank Ledger | **authoritative external posting** | — |
+| Double-Entry Journal (§5.0) | **authoritative internal accounting balances** | external posting |
+| KoreNet Operational Ledger | internal application state | external posting |
+| Bank Shadow Ledger | expected/observed external reconciliation state | external posting |
+| Universal Settlement | internal settlement state | external posting |
+| KoreChain (Besu) | chain state only | settlement, posting, or balances |
+| Azure SQL | operational persistence | — |
+| Cosmos | distributed projections/state | — |
+| Microsoft Fabric | analytics/historical/reconciliation plane | — |
 
-**No diagram or implementation may contradict this.**
+**Hyperledger Fabric is deliberately absent from this table.** It is not deployed (§0.3).
+It is added only once it carries real endorsed transactions, and then only as authority for
+*that a fact was agreed, by whom and when* — never for balances (§18E.1). Listing an
+authority layer that does not exist is the pattern that produced the current estate.
+
+## 16.1 EVIDENCE RULES — BINDING
+
+1. **Internal ledger, shadow ledger, Universal Settlement, blockchain/DLT state, generated
+   messages and generated certificates do not prove external bank posting.**
+2. **No external bank posting is asserted without external bank evidence** — an ingested
+   `camt.053` / `camt.054`, a `pacs.002` acknowledgement, or an equivalent artifact
+   originating from the bank and carrying a `BankReference` the bank assigned (§7.1).
+3. **Uncorroborated records retain their provenance** (§5.0.6) and may not contribute to a
+   reported balance, a regulatory total, a settlement proof, or a certification.
+4. `SELECT count(*)` is authoritative for population. `pg_stat_*` is not (§0.1).
+5. IaC existence is `CODE_DEFINED`, never `RESOURCE_PROVISIONED` (§20).
+
+**No diagram, implementation, report or certification may contradict this.**
 
 ---
 
@@ -980,6 +1091,29 @@ Rules:
   reported 99.81% Passed while unable to settle anything
 - Gate state is versioned and expires; certification is not permanent
 
+## 18D.1 FIRST-REAL-PAYMENT GATE — BLOCKS SCALE-OUT
+
+**Do not generalise bank deployment** until **one** bank demonstrates a genuine path through
+the full lifecycle under that rail's **actual finality rules**:
+
+```
+INITIATED → SCREENED → RELEASED → ACK_RECEIVED → RECONCILED → SETTLED
+```
+
+| requirement | evidence |
+|---|---|
+| `SETTLED` is **unreachable** without the required external acknowledgement **and** reconciliation evidence | a **negative test**, demonstrated — not an assertion |
+| The acknowledgement is **genuine** | ingested from the bank, carrying a `BankReference` the bank assigned (§7.1) |
+| Finality is **defined for that rail** | written, versioned, referenced by the state machine (§18A.2) |
+
+**A synthetic bank acknowledgement cannot satisfy this gate.** If no genuine file is
+available, the correct state is `BLOCKED_BY_EXTERNAL_DEPENDENCY` with a named owner — never
+a fabricated input that lets the pipeline appear to complete.
+
+This gate sits between execution step 2 and execution step 4 (§3A.1). Everything in Layer 5
+is blocked on it. One bank working beats N banks generic; generalising bank onboarding
+before one bank onboarding exists is what produced `bank_deployments` at 30.6M rows.
+
 ---
 
 # 18E. PLANE 12 — DISTRIBUTED LEDGER FABRIC
@@ -1003,10 +1137,18 @@ currently anchor the 1,084 settlements or 822 vaults.
 
 **The chain is downstream of the double-entry journal (§5.0), never a substitute for it.**
 
+**Hyperledger Fabric is not an accounting balance authority.** If deployed, it records
+agreed facts and attestations, and requires a **genuine independent counterparty
+endorsement** to carry any assurance at all (§18E.4).
+
 | layer | authority |
 |---|---|
 | **Journal** | authoritative for **what the balances are** |
+| **External bank ledger** | authoritative for **external posting** |
 | **Chain** | authoritative for **that a fact was agreed, by whom, and when** |
+
+**Existing Besu block production is not settlement evidence.** 889,903 blocks carrying 477
+transactions are empty blocks on a timer — a heartbeat, not a ledger.
 
 Chaincode **must not hold balances**. It holds attestations, agreed state transitions and
 proofs. A balance that exists on-chain but has no originating journal entry is the §0.4
@@ -1098,9 +1240,10 @@ migrating an unused chain is pure cost on the critical path.
 | Tokenisation is required | **Keep Besu** for the token; Fabric for multi-party attestation. Two chains, distinct purposes, both documented in §16. |
 | Tokenisation is not required | **Retire Besu** once Fabric carries the anchoring use case. Do not run two chains out of inertia. |
 
-Whichever holds, **delete Hyperledger Fabric from §16's source-of-truth table until it is
-deployed and carrying real endorsed transactions.** Listing an authority layer that does not
-exist is the pattern that produced the current estate.
+**Hyperledger Fabric has been removed from the §16 source-of-truth table.** Do not re-add it
+until it is deployed and carrying transactions endorsed by a counterparty organisation
+(§18E.8). Listing an authority layer that does not exist is the pattern that produced the
+current estate.
 
 ## 18E.8 EXIT CRITERIA
 
@@ -1137,14 +1280,40 @@ diagrams + PDF are implemented or explicitly blocked by a verified external depe
 
 **Do not claim Azure resources are provisioned merely because Terraform/Bicep exists.**
 
-Report separately:
+## 20.1 REPORTING CONTRACT — SIX STATES, NOT COLLAPSIBLE
+
+Every material item is reported as **exactly one** of:
 
 ```
-CODE_DEFINED
-RESOURCE_DISCOVERED
-RESOURCE_PROVISIONED
-RESOURCE_HEALTHY
-RESOURCE_CERTIFIED
+CODE_DEFINED                      artifact exists in the repository
+RESOURCE_DISCOVERED               found in the estate, configuration not asserted
+RESOURCE_PROVISIONED              exists in Azure/AKS, health not asserted
+RESOURCE_HEALTHY                  provisioned and passing its own probes
+RESOURCE_CERTIFIED                healthy and certified from evidence (§17)
+BLOCKED_BY_EXTERNAL_DEPENDENCY    cannot proceed; the dependency is named, with an owner
 ```
+
+Collapsing these is the reporting failure that produced §0.12. `CODE_DEFINED` is not
+`RESOURCE_PROVISIONED`. `RESOURCE_HEALTHY` is not `RESOURCE_CERTIFIED`. `UNKNOWN` is
+none of them and never resolves upward.
+
+## 20.2 PER-SESSION EVIDENCE RECORD
+
+Every implementation session ends with three lists — not a summary:
+
+1. **Demonstrated** — the command, its output, and the evidence it produced.
+2. **Not demonstrated** — attempted or specified but unproven.
+3. **Blocked** — the dependency, and **on whom**.
+
+## 20.3 THE EXTERNAL DEPENDENCY REGISTER IS NOT A DoD LIST
+
+The External Dependency Register
+(`architecture/DEVIN-PHASED-IMPLEMENTATION-PROMPTS.md`) is a register of **gates with named
+owners**. It is deliberately **not** part of this Definition of Done.
+
+A Definition-of-Done item that no agent can meet will eventually be declared met. Keep the
+two separate: the DoD covers what implementation can complete; the register covers what only
+an external party can unblock, and those items remain `BLOCKED_BY_EXTERNAL_DEPENDENCY`
+until their evidence exists.
 
 # END PROMPT

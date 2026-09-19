@@ -10,7 +10,11 @@
 > that invalidated three conclusions during the 2026-09-19 investigation.
 >
 > Canonical architecture: `architecture/KORENET-OMEGAFINAL-ARCHITECTURE-PROMPT.md`
+> **Binding amendment (authoritative on sequencing and completion):**
+> `architecture/OMEGAFINAL-AMENDMENT-20260920.md`
 > Review informing this decomposition: `architecture/reviews/BRYAN-FURY-ARCHITECTURE-REVIEW-20260919.md`
+>
+> The six phases below are the six execution steps of the amendment §1, in order.
 
 ---
 
@@ -21,9 +25,13 @@ You are implementing part of the KoreNet cross-border payments platform.
 
 READ FIRST, IN FULL:
   architecture/KORENET-OMEGAFINAL-ARCHITECTURE-PROMPT.md
+  architecture/OMEGAFINAL-AMENDMENT-20260920.md
 
-Section 0 of that document is VERIFIED MEASURED GROUND TRUTH from 2026-09-19.
+Section 0 of the first document is VERIFIED MEASURED GROUND TRUTH from 2026-09-19.
 Treat it as established fact. Do not re-derive it.
+
+The amendment is AUTHORITATIVE wherever it conflicts with sequencing or
+completion language in the canonical prompt.
 
 ## NON-NEGOTIABLE RULES
 
@@ -40,10 +48,18 @@ Treat it as established fact. Do not re-derive it.
 3. NEVER claim a resource is provisioned because IaC exists for it.
 
 4. NEVER claim an external bank ledger has posted without external bank evidence.
+   Internal ledger, shadow ledger, Universal Settlement, blockchain/DLT state,
+   generated messages and generated certificates DO NOT prove external posting.
+   Besu block production is not settlement evidence.
+
+4a. UNCORROBORATED RECORDS RETAIN THEIR PROVENANCE. A record without external
+   corroboration may exist, but may not contribute to a balance, a total, a
+   settlement proof or a certification.
 
 5. NEVER fabricate bank connectivity, balances, settlements, certificates or
    approvals. If something cannot be verified, report it as BLOCKED with the
-   specific external dependency named.
+   specific external dependency named. A synthetic input that lets a pipeline
+   appear to complete is worse than a blocked pipeline.
 
 6. The repository is a SHARED WORKTREE with concurrent agents.
    Never `git add -A`. Never reset, stash or force-push. Stage explicit paths only.
@@ -312,14 +328,21 @@ If no real ČSOB file is available, report BLOCKED_BY_EXTERNAL_DEPENDENCY and
 name who must provide it. Do not synthesise one. Do not proceed to 2.3 with
 fabricated input.
 
-## 2.3 SETTLEMENT GATED ON ACKNOWLEDGEMENT
+## 2.3 SETTLEMENT GATED ON ACKNOWLEDGEMENT   ← THE FIRST-REAL-PAYMENT GATE
 
-State machine: INITIATED → SCREENED → RELEASED → ACK_RECEIVED → RECONCILED
+State machine, per §18D.1:
 
-SETTLED must be UNREACHABLE without an ingested bank acknowledgement.
+  INITIATED → SCREENED → RELEASED → ACK_RECEIVED → RECONCILED → SETTLED
+
+SETTLED must be UNREACHABLE without an ingested bank acknowledgement AND
+reconciliation evidence, under the rail's ACTUAL finality rules.
+
+A SYNTHETIC BANK ACKNOWLEDGEMENT CANNOT SATISFY THIS GATE.
 
 DEMONSTRATE with a negative test: attempt to reach SETTLED with no acknowledgement
 present, show it is refused.
+
+This gate blocks Phase 4 entirely. Do not generalise bank deployment until it passes.
 
 ## 2.4 SANCTIONS SCREENING — IN PATH, BLOCKING
 
@@ -372,15 +395,36 @@ Per §7. Bidirectional lookup. Belongs here, with real identifiers flowing throu
 
 ---
 
-# PHASE 3 — CONTROL PLANE OVER REAL EVIDENCE
+# PHASE 3 — EVENT FABRIC AND CONTROL PLANE OVER REAL EVIDENCE
 
 ```
-Implement Layer 4. Phases 0–2 must be complete.
+Implement Layers 3 AND 4. Phases 0–2 must be complete.
+
+These are ONE phase. Attestation computed over an evidence path that does not
+emit events attests nothing — it signs a snapshot it cannot explain.
 
 The control plane is built FOURTH, not first. Its product is trustworthy
 verdicts. Building a larger attestation apparatus before evidence semantics are
 fixed does not fix the problem — it SIGNS it. A cryptographically attested false
 PASS is worse than an unsigned one, because it is harder to challenge.
+
+## 3.0 EVENT FABRIC WITH REAL CONSUMERS          §8
+
+All payment and settlement Service Bus topics are currently 0 bytes. An event
+fabric with no producer is not integration; a topic with no consumer is a
+silent drop.
+
+  · Every Phase 2 state transition emits a domain event THROUGH the §2.7
+    transactional outbox. No direct publish from application code.
+  · Every topic has at least one identified consumer and a dead-letter path
+    that is monitored, not merely configured.
+  · Every event carries CorrelationId, and payment-path events carry UETR,
+    BankReference and ProviderReference where assigned (§7.1).
+  · Gateways (§10) route to real consumers. Do not stand up a gateway class
+    whose downstream does not exist.
+
+DEMONSTRATE: a state change and its event commit atomically; kill the publisher
+between the two and show no phantom event and no lost event.
 
 ## 3.1 SOVEREIGN REGISTRY          §12 — resources, workloads, releases, evidence
 ## 3.2 TOPOLOGY CONTROLLER         drift detection → KRPT events
@@ -401,6 +445,8 @@ halt or complete? A lapsed licence mid-flight is a real scenario. Define it.
 
 ## EXIT CRITERIA
 
+[ ] State change and event commit atomically under publisher failure (demonstrated)
+[ ] Every payment/settlement topic has an identified consumer and monitored DLQ
 [ ] Certification computed from evidence; UNKNOWN never resolves upward (tested)
 [ ] Four dimensions compute independently
 [ ] LAUNCH_AUTHORISED returns false AND NAMES the specific unevidenced gate
@@ -413,7 +459,8 @@ halt or complete? A lapsed licence mid-flight is a real scenario. Define it.
 # PHASE 4 — SCALE-OUT
 
 ```
-Implement Layer 5. Phase 2 must have produced ONE working bank.
+Implement Layer 5. Phase 2 must have produced ONE working bank that passed the
+first-real-payment gate (§18D.1) on genuine external evidence.
 
 Only now generalise. Planes 03 (regional), 04 (bank workload), 05 (edge).
 
