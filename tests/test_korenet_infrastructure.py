@@ -33,6 +33,7 @@ import shutil
 import tempfile
 import uuid
 from datetime import datetime, timedelta, timezone
+from unittest.mock import Mock
 
 import pytest
 
@@ -47,9 +48,7 @@ from korenet_infrastructure.banking_rails.base import (
     PaymentResponse as RailPaymentResponse,
 )
 from korenet_infrastructure.banking_rails.base import PaymentStatus as RailPaymentStatus
-from korenet_infrastructure.banking_rails.base import (
-    SlipCapture,
-)
+from korenet_infrastructure.banking_rails.base import SlipCapture
 from korenet_infrastructure.banking_rails.capitec_connector import (
     CAPITEC_BIC,
     CAPITEC_BRANCH,
@@ -1981,8 +1980,12 @@ class TestCitibankConnector:
         monkeypatch.setenv("CITIBANK_MTLS_CLIENT_CERT_PATH", str(client_cert))
         monkeypatch.delenv("CITIBANK_MTLS_CLIENT_KEY_PATH", raising=False)
         connector = CitibankConnector()
+        monkeypatch.setattr(connector, "_bootstrap_superadmin_mtls", lambda: None)
+        authenticate = Mock(side_effect=AssertionError("OAuth must not be called"))
+        monkeypatch.setattr(connector, "_authenticate", authenticate)
         assert connector.connect({}) is False
         assert connector.connectivity_status == "MTLS_MATERIAL_INVALID"
+        authenticate.assert_not_called()
 
     def test_connect_fails_when_mtls_file_missing_via_env(self, monkeypatch, tmp_path):
         monkeypatch.setenv("CITIBANK_MTLS_REQUIRED", "0")
@@ -2000,8 +2003,12 @@ class TestCitibankConnector:
             "CITIBANK_MTLS_CLIENT_KEY_PATH", str(tmp_path / "missing.key")
         )
         connector = CitibankConnector()
+        monkeypatch.setattr(connector, "_bootstrap_superadmin_mtls", lambda: None)
+        authenticate = Mock(side_effect=AssertionError("OAuth must not be called"))
+        monkeypatch.setattr(connector, "_authenticate", authenticate)
         assert connector.connect({}) is False
         assert connector.connectivity_status == "MTLS_MATERIAL_INVALID"
+        authenticate.assert_not_called()
 
     def test_connect_picks_up_mtls_paths_from_credentials_dict(
         self, monkeypatch, tmp_path
@@ -2021,6 +2028,7 @@ class TestCitibankConnector:
         monkeypatch.delenv("CITIBANK_TLS_CA_BUNDLE", raising=False)
 
         connector = CitibankConnector()
+        monkeypatch.setattr(connector, "_bootstrap_superadmin_mtls", lambda: None)
         # Stub the OAuth token call so connect() doesn't need a real network.
         monkeypatch.setattr(
             connector,
@@ -2382,7 +2390,9 @@ class TestRailDispatcher:
         connectors = dispatcher.list_connectors()
         # Count tracks the registry sum (grows as banks are onboarded); assert the
         # floor plus the Citibank PACS-only invariants instead of a hardcoded total.
-        assert len(connectors) >= len(SA_BANK_REGISTRY) + len(INTERNATIONAL_BANK_REGISTRY)
+        assert len(connectors) >= len(SA_BANK_REGISTRY) + len(
+            INTERNATIONAL_BANK_REGISTRY
+        )
         assert connectors["CITIUS33XXX"]["pacs_only"] is True
         assert connectors["CITIUS33XXX"]["mt103_blocked"] is True
 

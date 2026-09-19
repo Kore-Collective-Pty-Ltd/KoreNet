@@ -98,9 +98,78 @@ def test_isin_cusip_cins_format():
 def test_generated_cins_has_alpha_prefix_hex_body_and_valid_checksum():
     cins = generate_cins_default("BARCGB22")
 
-    assert cins[0] == "B"
+    assert cins[0] == "G"
     assert len(cins) == 9
     assert all(char in "0123456789ABCDEF" for char in cins[1:8])
     assert cins[8].isdigit()
     assert validate_portal_cins_format(cins)
     assert validate_persistence_cins_format(cins)
+
+
+@pytest.mark.parametrize("supplied", [False, True])
+def test_generated_cins_uses_resolved_isin_country(registry, monkeypatch, supplied):
+    from ncd_update_guard import _identifier_validation
+
+    resolved_isin = "GB0002634946"
+    supplied_cins = generate_cins_default("FIRNZAJJ") if supplied else ""
+    calls = []
+    monkeypatch.setattr(registry, "search", lambda *args, **kwargs: {"found": True})
+    monkeypatch.setattr(registry, "is_unique", lambda *args, **kwargs: True)
+    monkeypatch.setattr(registry, "check_anna", lambda *args, **kwargs: {"ok": True})
+    monkeypatch.setattr(registry, "publish_public", lambda *args, **kwargs: {"ok": True})
+
+    def generate_for_isin(isin):
+        calls.append(isin)
+        return generate_cins_default("FIRNZAJJ", country_code=isin[:2])
+
+    def unexpected_generator():
+        pytest.fail("Existing identifiers and the legacy callback must not be regenerated")
+
+    result = registry.resolve_identifiers(
+        {"isin": resolved_isin, "cusip": "037833100", "cins": supplied_cins},
+        "issue",
+        country_code="ZA",
+        swift_code="FIRNZAJJ",
+        generate_isin=unexpected_generator,
+        generate_cusip=unexpected_generator,
+        generate_cins=unexpected_generator,
+        generate_cins_for_isin=generate_for_isin,
+    )
+
+    assert result["isin"] == resolved_isin
+    assert result["cusip"] == "037833100"
+    if supplied:
+        assert result["cins"] == supplied_cins
+        assert calls == []
+        assert _identifier_validation(result)["cinsMatchesIsinCountry"] is False
+    else:
+        assert calls == [resolved_isin]
+        assert result["cins"].startswith("G")
+        assert _identifier_validation(result)["cinsMatchesIsinCountry"] is True
+        assert validate_portal_cins_format(result["cins"])
+
+
+def test_legacy_cins_callback_remains_supported(registry, monkeypatch):
+    generated = generate_cins_default("BARCGB22")
+    calls = []
+    monkeypatch.setattr(registry, "search", lambda *args, **kwargs: {"found": True})
+    monkeypatch.setattr(registry, "is_unique", lambda *args, **kwargs: True)
+    monkeypatch.setattr(registry, "check_anna", lambda *args, **kwargs: {"ok": True})
+    monkeypatch.setattr(registry, "publish_public", lambda *args, **kwargs: {"ok": True})
+
+    def legacy_generator():
+        calls.append("legacy")
+        return generated
+
+    result = registry.resolve_identifiers(
+        {"isin": "GB0002634946", "cusip": "037833100"},
+        "issue",
+        country_code="GB",
+        swift_code="BARCGB22",
+        generate_isin=lambda: pytest.fail("ISIN must be preserved"),
+        generate_cusip=lambda: pytest.fail("CUSIP must be preserved"),
+        generate_cins=legacy_generator,
+    )
+
+    assert result["cins"] == generated
+    assert calls == ["legacy"]
