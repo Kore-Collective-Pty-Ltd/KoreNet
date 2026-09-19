@@ -274,27 +274,34 @@ def reconcile(
         difference["amount"] = {"bank": canonical["amount"], "primary": primary_amount}
         return "AMOUNT_MISMATCH", difference
 
-    bank_ref = (
-        canonical.get("uetr")
-        or canonical.get("correlationId")
-        or canonical.get("externalReference")
-        or canonical.get("bankTransactionId")
-        or canonical.get("endToEndId")
+    identity_fields = ("uetr", "correlationId", "externalReference")
+    matched_by = primary.get("matchedBy") or next(
+        (field for field in identity_fields if canonical.get(field)), None
     )
-    primary_ref = (
-        primary.get("uetr")
-        or primary.get("correlationId")
-        or primary.get("externalReference")
-        or primary.get("bankTransactionId")
-        or primary.get("endToEndId")
-    )
-    matched_by = primary.get("matchedBy")
-    if matched_by in ("uetr", "correlationId", "externalReference"):
-        bank_ref = canonical.get(matched_by)
-        primary_ref = primary.get(matched_by)
-    if bank_ref and primary_ref and str(bank_ref).lower() != str(primary_ref).lower():
-        difference["reference"] = {"bank": bank_ref, "primary": primary_ref}
-        return "REFERENCE_MISMATCH", difference
+    if (
+        matched_by not in identity_fields
+        or not canonical.get(matched_by)
+        or not primary.get(matched_by)
+    ):
+        return "REFERENCE_MISMATCH", {"reason": "TRANSACTION_IDENTITY_UNRESOLVED"}
+    for field in identity_fields:
+        bank_ref = canonical.get(field)
+        primary_ref = primary.get(field)
+        if not bank_ref:
+            continue
+        if field == "uetr":
+            if not is_valid_uetr(bank_ref):
+                return "REFERENCE_MISMATCH", {"reason": "INVALID_UETR"}
+        if not primary_ref and identity_fields.index(field) < identity_fields.index(matched_by):
+            continue
+        if field == "uetr":
+            if not is_valid_uetr(primary_ref):
+                return "REFERENCE_MISMATCH", {"reason": "INVALID_UETR"}
+            bank_ref, primary_ref = bank_ref.lower(), primary_ref.lower()
+        if bank_ref != primary_ref:
+            return "REFERENCE_MISMATCH", {
+                "reason": "IDENTIFIER_CONFLICT", "fields": [field]
+            }
 
     if str(primary.get("direction", "")).upper() != canonical["direction"]:
         difference["direction"] = {

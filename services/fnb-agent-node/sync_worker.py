@@ -100,6 +100,16 @@ def _log(correlation_id: str, severity: str, message: str, **data: Any) -> None:
     sys.stdout.flush()
 
 
+class LedgerReferenceError(RuntimeError):
+    """The configured primary-ledger reference is not the canonical relation.
+
+    Separate from a transient outage: redelivery cannot repair configuration, so
+    treating it as "the ledger may come back" burns the delivery budget and then
+    dead-letters under a reason that sends the operator looking at the database
+    instead of at the ConfigMap.
+    """
+
+
 class PrimaryLedgerReader:
     """Read-only lookup of the canonical KoreNet ledger.
 
@@ -120,21 +130,28 @@ class PrimaryLedgerReader:
     def configured(self) -> bool:
         return bool(self._conn_string)
 
+    @property
+    def reference(self) -> str:
+        return self._reference
+
     def verify(self) -> Tuple[bool, str]:
+        dependency = 'public."LedgerEntries"'
         try:
             self.find({"uetr": "__ledger_readiness_probe__"})
             with self._connect() as conn, conn.cursor() as cur:
                 cur.execute("SET TRANSACTION READ ONLY")
-                cur.execute('''SELECT linked.id, linked.kore_id, linked.vault_id,
-                    linked.account_number, linked.currency, vault."Id", vault."Currency",
-                    binding.bank_id, binding.environment, binding.node_id,
-                    binding.currency, binding.revoked_at, binding.permissions
-                    FROM public.linked_bank_accounts linked
-                    CROSS JOIN public."Vaults" vault
-                    CROSS JOIN railsync.bank_vault_binding binding WHERE false''')
+                for dependency, statement in (
+                    ("public.linked_bank_accounts", '''SELECT id, kore_id, vault_id,
+                        account_number, currency FROM public.linked_bank_accounts WHERE false'''),
+                    ('public."Vaults"', 'SELECT "Id", "Currency" FROM public."Vaults" WHERE false'),
+                    ("railsync.bank_vault_binding", '''SELECT vault_id, bank_id, environment,
+                        node_id, currency, revoked_at, permissions
+                        FROM railsync.bank_vault_binding WHERE false'''),
+                ):
+                    cur.execute(statement)
             return True, "canonical ledger and destination bindings readable"
         except Exception as exc:
-            return False, f"canonical ledger dependency unavailable: {type(exc).__name__}"
+            return False, f"canonical ledger dependency {dependency} unavailable: {type(exc).__name__}"
 
     def _connect(self):  # pragma: no cover - requires live Postgres
         import psycopg2
@@ -171,7 +188,9 @@ class PrimaryLedgerReader:
             'public."LedgerEntries"',
             "public.LedgerEntries",
         ):
-            raise RuntimeError("primary ledger reference is not the canonical LedgerEntries relation")
+            raise LedgerReferenceError(
+                "primary ledger reference is not the canonical LedgerEntries relation"
+            )
 
         from psycopg2 import sql
 
@@ -184,23 +203,33 @@ class PrimaryLedgerReader:
             database, relation = cur.fetchone()
             if database != "korenet_fabric" or relation is None:
                 raise RuntimeError("canonical ledger database or relation unavailable")
-            matched_by, column, reference = supplied[0]
-            cur.execute(
-                sql.SQL('''
-                SELECT "Id", "Amount", "Currency", "EntryType", "CreatedAtUtc",
-                       "Uetr", "CorrelationId", "ExternalReference", "KoreId",
-                       "TargetAccountId", "DestinationVaultId"
-                FROM public."LedgerEntries"
-                WHERE {} = %s AND "IsDeleted" = false
-                LIMIT 2
-                ''').format(sql.Identifier(column)),
-                (reference,),
-            )
-            rows = cur.fetchall()
+            rows = []
+            unresolved_fields = set()
+            for matched_by, column, reference in supplied:
+                cur.execute(
+                    sql.SQL('''
+                    SELECT "Id", "Amount", "Currency", "EntryType", "CreatedAtUtc",
+                           "Uetr", "CorrelationId", "ExternalReference", "KoreId",
+                           "TargetAccountId", "DestinationVaultId"
+                    FROM public."LedgerEntries"
+                    WHERE {} = %s AND "IsDeleted" = false
+                    LIMIT 2
+                    ''').format(sql.Identifier(column)),
+                    (reference,),
+                )
+                rows = cur.fetchall()
+                if rows:
+                    break
+                unresolved_fields.add(matched_by)
             exception = None
             if len(rows) == 1:
                 selected = rows[0]
-                for field, other_column, value in supplied[1:]:
+                identifier_positions = {"uetr": 5, "correlationId": 6, "externalReference": 7}
+                for field, other_column, value in supplied:
+                    if field == matched_by:
+                        continue
+                    if field in unresolved_fields and not selected[identifier_positions[field]]:
+                        continue
                     cur.execute(
                         sql.SQL('SELECT "Id" FROM public."LedgerEntries" '
                                 'WHERE {} = %s AND "IsDeleted" = false LIMIT 2')
@@ -234,7 +263,11 @@ class PrimaryLedgerReader:
             "destinationVaultId": destination_vault_id,
             "matchedBy": matched_by,
         }
-        conflicts = [field for field, _, value in supplied if entry.get(field) != value]
+        conflicts = [
+            field for field, _, value in supplied
+            if entry.get(field) != value
+            and not (field in unresolved_fields and not entry.get(field))
+        ]
         if conflicts:
             entry["reconciliationException"] = {
                 "reason": "IDENTIFIER_CONFLICT", "fields": conflicts
@@ -262,7 +295,7 @@ class PrimaryLedgerReader:
                JOIN railsync.bank_vault_binding binding
                  ON binding.vault_id = linked.vault_id
                WHERE linked.kore_id = %s AND linked.vault_id = %s
-                 AND (linked.id = %s OR linked.vault_id = %s)
+                                 AND linked.id = %s
                  AND linked.account_number = %s AND linked.currency = %s
                  AND vault."Currency" = linked.currency
                  AND binding.bank_id = %s AND binding.environment = %s
@@ -270,7 +303,7 @@ class PrimaryLedgerReader:
                  AND binding.revoked_at IS NULL
                  AND 'RECONCILE' = ANY(binding.permissions)
                LIMIT 2''',
-            (kore_id, vault_id, account_id, account_id, canonical["accountId"],
+            (kore_id, vault_id, account_id, canonical["accountId"],
              currency, canonical["bankId"], canonical["environment"],
              canonical["destinationNodeId"]),
         )
@@ -389,6 +422,21 @@ class LedgerSyncWorker:
                 "detail": "shadowId, idempotencyKey and canonical are all required",
             }
 
+        if (
+            event.get("environment") != self._config.environment
+            or canonical.get("environment") != self._config.environment
+            or canonical.get("bankId") != self._config.bank_id
+        ):
+            self._publisher.publish_error(
+                correlation_id=correlation_id,
+                error_code="BANK_EVENT_SCOPE_MISMATCH",
+                message="bank observation does not match the configured bank and environment",
+                category="settlement",
+                severity="HIGH",
+                context={"eventId": event.get("eventId"), "shadowId": shadow_id},
+            )
+            return {"action": "deadletter", "reason": "bank-event-scope-mismatch"}
+
         sequence = self._sequences.inspect(event)
         if sequence["verdict"] == "gap":
             self._publisher.publish_error(
@@ -445,6 +493,25 @@ class LedgerSyncWorker:
 
         try:
             primary_entry, occurrences = self._primary.find(canonical)
+        except LedgerReferenceError as exc:
+            _log(correlation_id, "HIGH", "primary ledger reference misconfigured", error=str(exc))
+            self._publisher.publish_error(
+                correlation_id=correlation_id,
+                error_code="FNB_SYNC_LEDGER_REFERENCE_INVALID",
+                message=f"{type(exc).__name__}: {exc}",
+                category="settlement",
+                severity="HIGH",
+                context={"shadowId": shadow_id, "configuredReference": self._primary.reference},
+            )
+            self._record_failure(
+                shadow_id,
+                idempotency_key,
+                delivery_count,
+                correlation_id,
+                "LEDGER_REFERENCE_INVALID",
+                str(exc),
+            )
+            return {"action": "deadletter", "reason": "ledger-reference-misconfigured"}
         except Exception as exc:  # noqa: BLE001
             # Transient: the ledger may come back. Abandon so it is redelivered
             # rather than dead-lettered on an infrastructure blip.
@@ -496,20 +563,19 @@ class LedgerSyncWorker:
 
         # MATCHED means the bank's statement and our book agree. It does NOT mean
         # a posting occurred — no posting is performed by this worker.
-        self._store.record_sync_attempt(
-            shadow_id=shadow_id,
-            idempotency_key=idempotency_key,
-            bank_id=self._config.bank_id,
-            attempt=delivery_count,
-            outcome="ALREADY_POSTED" if verdict == "MATCHED" else "REJECTED",
-            correlation_id=correlation_id,
-            primary_ledger_ref=(primary_entry or {}).get("entryId"),
-            failure_code=None if verdict == "MATCHED" else verdict,
-            failure_detail=(
-                None if verdict == "MATCHED" else json.dumps(difference, default=str)
-            ),
-            causation_id=event.get("eventId"),
-        )
+        if verdict != "MATCHED":
+            self._store.record_sync_attempt(
+                shadow_id=shadow_id,
+                idempotency_key=idempotency_key,
+                bank_id=self._config.bank_id,
+                attempt=delivery_count,
+                outcome="REJECTED",
+                correlation_id=correlation_id,
+                primary_ledger_ref=(primary_entry or {}).get("entryId"),
+                failure_code=verdict,
+                failure_detail=json.dumps(difference, default=str),
+                causation_id=event.get("eventId"),
+            )
 
         self._emit_verdict(event, verdict, difference, correlation_id, shadow_id)
         self._sequences.record(event)
@@ -579,7 +645,9 @@ class LedgerSyncWorker:
                 bank_id=self._config.bank_id,
                 attempt=attempt,
                 outcome=(
-                    "DEAD_LETTERED" if code == "POISON_MESSAGE" else "RETRYABLE_FAILURE"
+                    "DEAD_LETTERED"
+                    if code in ("POISON_MESSAGE", "LEDGER_REFERENCE_INVALID")
+                    else "RETRYABLE_FAILURE"
                 ),
                 correlation_id=correlation_id,
                 failure_code=code,
