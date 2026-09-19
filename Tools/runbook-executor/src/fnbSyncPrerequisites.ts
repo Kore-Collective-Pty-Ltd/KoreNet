@@ -132,6 +132,25 @@ export async function verifyFnbSyncPrerequisites(client: PoolClient): Promise<vo
     if (result.rows[0]?.readable !== true || result.rows[0]?.writable !== false)
       throw new Error('Canonical role is missing reads or has excess privileges');
   }
+  for (const [schema, relation, requiredColumns] of [
+    ['public', 'public."Vaults"', ['Id', 'Currency']],
+    ['railsync', 'railsync.bank_vault_binding',
+      ['vault_id', 'bank_id', 'environment', 'node_id', 'currency', 'revoked_at', 'permissions']],
+  ] as const) {
+    const result = await client.query(`SELECT required.name,
+      COALESCE(has_schema_privilege($1,to_regnamespace($4),'USAGE'),false)
+      AND CASE WHEN attribute.attnum IS NULL THEN false
+        ELSE has_column_privilege($1,to_regclass($2),attribute.attnum,'SELECT') END AS readable
+      FROM unnest($3::text[]) AS required(name)
+      LEFT JOIN pg_attribute attribute ON attribute.attrelid=to_regclass($2)
+        AND attribute.attname=required.name AND attribute.attnum>0 AND NOT attribute.attisdropped`,
+    ['fnb_agent_node', relation, requiredColumns, schema]);
+    for (const column of requiredColumns) {
+      const matches = result.rows.filter(row => row.name === column);
+      if (matches.length !== 1 || matches[0].readable !== true)
+        throw new Error(`FNB read prerequisite unavailable: ${relation}.${column}`);
+    }
+  }
 }
 
 export class FnbSyncPrerequisites {
