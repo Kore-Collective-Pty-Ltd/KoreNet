@@ -334,6 +334,134 @@ two different signatures compare equal.
 **Never represent Azure SQL or KoreNet ledger state as proof that the external bank ledger
 has posted.** See §0.7 — this is the single most important control gap in the platform today.
 
+## 5.0 DOUBLE-ENTRY JOURNAL — THE FOUNDATION
+
+**This is the single largest omission in the original specification and must be built before
+any other ledger work.** `public."Vaults"` currently holds **$3.85 quadrillion across 822 rows**
+with a $750tn maximum. No double-entry system can produce that, because every credit requires
+an identified offsetting debit. Those balances exist because they were **written**, not **posted**.
+
+### 5.0.1 IMMUTABLE JOURNAL
+
+Two tables. Append-only. No exceptions.
+
+**`journal_entry`** (header — one per balanced transaction)
+
+| column | rule |
+|---|---|
+| `entry_id` | immutable surrogate key |
+| `entry_no` | gapless monotonic sequence per book |
+| `business_date` | derived from instant per §18A.2 calendar rules — **not** the UTC date |
+| `value_date` | settlement value date |
+| `posted_at_utc` | instant of posting, UTC, never local |
+| `description` | mandatory, non-empty |
+| `source_system` | originating system |
+| `provenance` | **`OBSERVED` / `COMPUTED` / `SEEDED`** — mandatory, see §5.0.6 |
+| `correlation_id`, `uetr`, `external_reference` | links to the Entanglement Registry (§7) |
+| `idempotency_key` | **UNIQUE constraint** — the durable duplicate guard |
+| `posted_by` | operator or service principal |
+| `reverses_entry_id` | populated only on reversal entries |
+
+**`journal_line`** (detail — two or more per entry)
+
+| column | rule |
+|---|---|
+| `line_id`, `entry_id`, `line_no` | |
+| `account_id` | FK to chart of accounts |
+| `direction` | **`DR` or `CR`** — no other value |
+| `amount_minor` | **`bigint`, minor units, always positive** — sign is carried by `direction`, never by the amount |
+| `currency` | ISO 4217, inseparable from the amount (§4.2) |
+
+### 5.0.2 NON-NEGOTIABLE INVARIANTS
+
+Enforce in the database, not in application code:
+
+1. **Every entry balances**: `SUM(DR.amount_minor) = SUM(CR.amount_minor)` **per currency, per entry**.
+   A multi-currency entry must balance within each currency independently; cross-currency
+   movement requires an explicit FX conversion pair through a conversion account carrying
+   rate, source and timestamp.
+2. **Minimum two lines** per entry, touching **at least two distinct accounts**.
+3. **No `UPDATE`, no `DELETE`** on `journal_entry` or `journal_line` once posted.
+   Revoke the privileges; do not rely on convention. Corrections are made **only** by posting
+   a reversal entry followed by a corrected entry.
+4. **`amount_minor > 0`** always. A negative amount is a modelling error, not a credit.
+5. **Trial balance holds continuously**: across the whole book, per currency,
+   `SUM(DR) = SUM(CR)`. Assert it as a scheduled check that **fails loudly**, not a report.
+6. **Balances are derived, never authoritative.** A stored balance is a cache. It must be
+   reconcilable to the journal at any instant, and a mismatch is a **P1 incident**, not a
+   variance to investigate later.
+
+### 5.0.3 CHART OF ACCOUNTS
+
+| column | rule |
+|---|---|
+| `account_id`, `account_code`, `account_name` | |
+| `account_type` | `ASSET` / `LIABILITY` / `EQUITY` / `INCOME` / `EXPENSE` |
+| `normal_balance` | `DR` for asset and expense; `CR` for liability, equity and income |
+| `account_purpose` | **`SAFEGUARDING` / `OPERATIONAL` / `SETTLEMENT` / `NOSTRO` / `SUSPENSE` / `FEE`** — non-nullable (§5.1) |
+| `currency` | single-currency accounts; multi-currency is modelled as one account per currency |
+| `book` | which ledger (§5) this account belongs to |
+| `is_postable` | false for summary/roll-up accounts |
+| `opened_at`, `closed_at` | accounts are closed, never deleted |
+
+### 5.0.4 FOUR-COLUMN LEDGER ACCOUNT
+
+The account view over the journal, in classic four-amount-column form:
+
+| Date | Reference | Particulars | **Debit** | **Credit** | **Balance DR** | **Balance CR** |
+|---|---|---|---|---|---|---|
+
+Rules:
+
+- Running balance appears in **`Balance DR` or `Balance CR` according to the account's
+  `normal_balance`** — never as a signed single column. A liability account carrying a debit
+  balance is a visible anomaly, and the four-column form surfaces it on sight.
+- Opening balance, period movements and closing balance reconcile arithmetically:
+  `opening ± movements = closing`.
+- **Derived from `journal_line`, never stored as the source of truth** — implement as a view
+  or a continuously-reconciled projection.
+- Ordered by `entry_no`, giving a deterministic, replayable running balance.
+
+### 5.0.5 SAFEGUARDING ENFORCEMENT VIA THE JOURNAL
+
+Without the journal, §5.1 segregation is unenforceable — you cannot prove funds did not move
+between purposes without an immutable record of movements.
+
+- Any entry with a `DR` on a `SAFEGUARDING` account and a `CR` on an `OPERATIONAL` account
+  (or the reverse) must be **rejected by constraint** unless it carries an explicitly
+  authorised entry type with maker-checker evidence.
+- **Daily safeguarding reconciliation**: total client liability vs total safeguarded asset
+  balance, both derived from the journal. Any shortfall is a **reportable event** (§18B.2),
+  not a queue item.
+
+### 5.0.6 PROVENANCE — RECORD IT AT WRITE
+
+Every entry declares its origin:
+
+| value | meaning |
+|---|---|
+| **`OBSERVED`** | derived from external evidence — an ingested `camt.053`, a bank acknowledgement |
+| **`COMPUTED`** | derived internally from other posted entries (fees, accruals, FX) |
+| **`SEEDED`** | migrated or manually created without external corroboration |
+
+**Governing rule:** `SEEDED` entries may exist, but may **never** contribute to a reported
+balance, a regulatory total, or a certification (§17).
+
+This is nearly free on day one and impossible to retrofit — the Tier A/B/C classification in
+§0.5 had to be reconstructed forensically precisely because provenance was never recorded.
+
+### 5.0.7 MIGRATION OF THE EXISTING ESTATE
+
+- `public."Vaults"` — **migrate identities only, zero the balances.** Rebuild every balance
+  from posted journal entries. A balance with no originating entry is not a balance.
+- Settlement **Tier A** (552, of which 109 bank-reconciled) — post as opening entries.
+  The 109 corroborated become `OBSERVED`; the remaining 443 become **`SEEDED`**
+  (uncorroborated, **not** invalid — see §0.7).
+- Settlement **Tier B** (417 duplicates) and **Tier C** (115 implausible) — **never post.**
+  Quarantine outside the journal and feed the break lifecycle (§18A.2).
+
+---
+
 ## 5.1 SAFEGUARDING — ARCHITECTURAL, NOT POLICY
 
 If KoreNet holds third-party funds, PSD2 Art. 10 / EMD2 Art. 7 require segregation. This is
@@ -726,6 +854,140 @@ Rules:
   state** — this is the control that prevents the §0.12 failure mode, where the platform
   reported 99.81% Passed while unable to settle anything
 - Gate state is versioned and expires; certification is not permanent
+
+---
+
+# 18E. PLANE 12 — DISTRIBUTED LEDGER FABRIC
+
+## 18E.0 DECIDE WHAT THE CHAIN IS FOR — GATE, NOT ASSUMPTION
+
+Record the answer explicitly in the Sovereign Registry before building. The three purposes
+lead to different technology and cannot be satisfied by one design by accident:
+
+| purpose | best fit | note |
+|---|---|---|
+| **Anchoring / notarisation** — proving a record existed at a time | either; a hash chain in Postgres also satisfies it | lowest differentiation |
+| **Tokenised settlement asset** — issuing something representing value | **Besu / EVM** — ERC standards, mature tooling | |
+| **Multi-party shared ledger with counterparties** | **Hyperledger Fabric** | requires counterparties to run peers |
+
+**Current state to be honest about (§0.3):** Besu has produced **889,903 blocks carrying 477
+transactions** — empty blocks on a timer. That is a heartbeat, not a ledger. It does not
+currently anchor the 1,084 settlements or 822 vaults.
+
+## 18E.1 ARCHITECTURAL POSITION — READ THIS BEFORE BUILDING
+
+**The chain is downstream of the double-entry journal (§5.0), never a substitute for it.**
+
+| layer | authority |
+|---|---|
+| **Journal** | authoritative for **what the balances are** |
+| **Chain** | authoritative for **that a fact was agreed, by whom, and when** |
+
+Chaincode **must not hold balances**. It holds attestations, agreed state transitions and
+proofs. A balance that exists on-chain but has no originating journal entry is the §0.4
+defect reproduced on more expensive infrastructure.
+
+**Neither chain connects to banks.** Bank connectivity is SWIFT, host-to-host (the ČSOB SK
+MultiCash rail), bank APIs and scheme rails. No production bank accepts payment instructions
+over a Fabric network you operate. Fabric's value here is **multi-party agreement**, not
+connectivity — do not let it displace §18.3 bank feed ingestion on the critical path.
+
+## 18E.2 "FABRIC FIRST" — RESOLVE THE NAME
+
+The term currently resolves to three unrelated systems. The architecture must state which is
+meant at every use site:
+
+| term | system |
+|---|---|
+| **KoreNet Fabric** | service mesh / API fabric (`common.fabric.korenet.cloud`, `data.fabric.korenet.cloud`) |
+| **Microsoft Fabric** | analytics — OneLake, Lakehouse (`korenetfabric01`, F2) |
+| **Hyperledger Fabric** | permissioned DLT — **this plane** |
+
+`fabric-first-integration` currently exists as two Azure Container Apps with **no source in
+this repository**. Establish which Fabric it integrates before extending it.
+
+## 18E.3 NETWORK TOPOLOGY
+
+| component | specification |
+|---|---|
+| **Organisations (MSPs)** | `KoreNetMSP` as founding org; **one MSP per counterparty** — each bank is its own org with its own CA and peers |
+| **Peers** | ≥2 per org (endorsing + committing) for availability; anchor peers per org for cross-org gossip |
+| **Ordering service** | **Raft (etcdraft)**, 3 or 5 nodes, spread across availability zones. Never a single orderer. |
+| **Channels** | privacy boundary. One channel per corridor or per counterparty relationship — **not** one global channel |
+| **Private Data Collections** | for amounts and PII that must not reach every peer on a channel; only the hash goes to the shared ledger |
+| **Identity** | **X.509 via Fabric CA**, or issue from existing PKI. Maps to bank identity models far better than Ethereum accounts |
+| **State database** | **CouchDB** where rich queries are needed; LevelDB where throughput matters |
+| **Client access** | **Fabric Gateway API** (v2.4+) — do not hand-roll SDK connection management |
+
+## 18E.4 ENDORSEMENT POLICY — THIS IS THE ENTIRE POINT
+
+**A single-organisation Fabric network is a slow database with a consensus layer doing nothing.**
+Its value is that parties who do not trust each other must both sign before state changes.
+
+```
+AND('KoreNetMSP.peer', 'BankMSP.peer')
+```
+
+That policy means a settlement fact cannot be recorded unless **the bank's own peer endorses it**.
+That is a materially stronger claim than anything in the current estate — and it is the only
+reason to choose Fabric over Besu.
+
+**Consequence to accept up front:** until at least one counterparty runs a peer, this plane
+delivers no assurance the journal does not already provide. Getting a bank to commit to
+running a peer is a **commercial** milestone, not an engineering one — track it in §18C
+alongside scheme access.
+
+Build the network so a counterparty org can be added by configuration (channel config update),
+never by redeployment.
+
+## 18E.5 CHAINCODE
+
+- **Language**: Go — most mature, best performance, strongest tooling.
+- **Strictly deterministic**: no wall-clock reads, no randomness, no external network calls,
+  no map iteration without sorted keys. Non-determinism fails endorsement and is
+  time-consuming to diagnose.
+- **Scope**: settlement attestation, instrument lifecycle, reconciliation agreement,
+  evidence anchoring. **Not** balances, not pricing, not screening.
+- **Idempotent** by construction — keyed on the §5.0.1 idempotency key.
+- **Versioned** with a documented upgrade and rollback path per channel.
+- Emit **chaincode events** consumed into the Event Fabric (§8) via a block listener.
+
+## 18E.6 DEPLOYMENT ON AKS
+
+- Fabric Operator or maintained Helm charts; pin the Fabric version explicitly.
+- **StatefulSets with persistent volumes** for peers and orderers — ledger data is not
+  ephemeral. Note §0.10: orphaned volumes have already cost this platform once.
+- Zone-spread orderers; PodDisruptionBudgets on peers.
+- Fabric CA keys in **Key Vault / HSM** (§20), never in cluster secrets.
+- Genesis block and channel artifacts version-controlled and attested (§17).
+- **Backup and restore of peer ledgers tested** before any production use — see §3.1, the
+  Local-redundancy conflict applies here too.
+
+## 18E.7 BESU COEXISTENCE
+
+Do not migrate Besu to Fabric as a first act — it currently carries 477 transactions and
+migrating an unused chain is pure cost on the critical path.
+
+| decision | action |
+|---|---|
+| Tokenisation is required | **Keep Besu** for the token; Fabric for multi-party attestation. Two chains, distinct purposes, both documented in §16. |
+| Tokenisation is not required | **Retire Besu** once Fabric carries the anchoring use case. Do not run two chains out of inertia. |
+
+Whichever holds, **delete Hyperledger Fabric from §16's source-of-truth table until it is
+deployed and carrying real endorsed transactions.** Listing an authority layer that does not
+exist is the pattern that produced the current estate.
+
+## 18E.8 EXIT CRITERIA
+
+This plane is complete only when:
+
+1. A counterparty organisation — not a second KoreNet org — runs a peer and endorses.
+2. A settlement fact is recorded under `AND('KoreNetMSP.peer','BankMSP.peer')` and the
+   transaction is **rejected** when the counterparty peer declines.
+3. Chaincode determinism is proven by replaying a block range on a fresh peer to identical state.
+4. Peer ledger backup and restore is demonstrated, not assumed.
+5. Every on-chain settlement fact traces to a journal entry (§5.0) — and the reverse
+   orphan check runs continuously.
 
 ---
 
