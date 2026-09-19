@@ -1024,6 +1024,10 @@ builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptEducationAuditSink>(servi
     new KoreNet.API.Messaging.KrptEducationAuditSink(
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
 KoreNet.Common.Krpt.KrptEducationRegistration.AddKrptEducationTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptReconLifecycleAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptReconLifecycleAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptReconLifecycleRegistration.AddKrptReconLifecycleTriggers(builder.Services);
 
 var dbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(
     builder.Configuration.GetConnectionString("FabricDb"));

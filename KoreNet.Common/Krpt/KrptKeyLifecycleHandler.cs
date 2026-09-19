@@ -19,8 +19,15 @@ public interface IKrptKeyLifecycleAuditSink
 /// All four are CRITICAL. KEY_CREATE declares APPROVAL_REQUIRED under MAKER_CHECKER; KEY_ROTATE,
 /// KEY_REVOKE and SIGN declare CONTROLLED_EXECUTION. None declares VALIDATE, so every one of them
 /// refuses the mode it declares. KRPT.CRYPTO.VERIFY and KRPT.CRYPTO.SIGNATURE_FAILURE are handled
-/// separately; KRPT.CRYPTO.HSM_FAILURE declares OBSERVE and deliberately has no handler at all,
-/// because the dispatcher refuses OBSERVE before a handler is ever reached.
+/// separately, and so is KRPT.CRYPTO.HSM_FAILURE - which has no handler anywhere.
+///
+/// That absence is an evidence gap, not an unreachability fact. HSM_FAILURE is an ALERT, and the
+/// dispatcher refuses OBSERVE only when the envelope carries it, so a handler would be reached
+/// under a caller-selected VALIDATE. KRPT.CRYPTO.SIGNATURE_FAILURE is ALERT + OBSERVE in this
+/// same domain and does have one. What HSM_FAILURE lacks is a producer: nothing emits it, and the
+/// catalog gives it no event source and no required evidence, where SIGNATURE_FAILURE specifies
+/// both and refuses any terminal audit it did not observe itself. Until a producer exists, the
+/// only caller a handler could serve is one asserting a failure it cannot evidence.
 ///
 /// Two hazards are specific to this domain. The first is a cryptographic claim: a record saying a
 /// key was rotated, revoked, or that a payload was signed, is what a later reader would treat as
