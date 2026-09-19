@@ -2,6 +2,7 @@
 
 import ast
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -58,3 +59,47 @@ def test_regeneration_entrypoints_select_preserving_flow():
                    and target.slice.value == "identifier_flow" and isinstance(node.value, ast.Constant)
                    and node.value.value == "regenerate"
                    for node in assignments for target in node.targets), name
+
+
+@pytest.mark.parametrize("flow", ["issue", "resolved-fallback", "locked"])
+@pytest.mark.parametrize("isin", ["GB0002634946", "US0378331005", "CA0679011084"])
+def test_creation_cins_generation_uses_final_isin_country(flow, isin):
+    calls = []
+    params = {"isin": isin, "cusip": "037833100"}
+    if flow == "locked":
+        params["existing_ncd_id"] = "TEST-EXISTING"
+
+    def cins_generator(swift_code, *, country_code):
+        calls.append((swift_code, country_code))
+        return "TEST-CINS"
+
+    def resolve(_params, _flow, **kwargs):
+        cins = kwargs["generate_cins_for_isin"](isin) if flow == "issue" else ""
+        return {"isin": isin, "cusip": "037833100", "cins": cins}
+
+    def unexpected_generator(*args, **kwargs):
+        pytest.fail("Existing ISIN or CUSIP must not be regenerated")
+
+    namespace = {
+        "params": params, "bank_jurisdiction": "ZA", "swift_code": "FIRNZAJJ",
+        "instrument_kore_id": "TEST-KORE-ID", "cins": "",
+        "_PORTAL_BASE_URL": "https://example.invalid",
+        "_coerce_bool": lambda value, default: default if value is None else bool(value),
+        "_identifier_registry": lambda: SimpleNamespace(resolve_identifiers=resolve),
+        "generate_isin": unexpected_generator, "generate_cusip": unexpected_generator,
+        "generate_cins_default": cins_generator,
+        "_resolve_locked_identifier": lambda values, key, *args: values[key],
+        "validate_isin_format": lambda value: value == isin,
+        "_cins_applicable": lambda country, identifier: identifier[:2] not in {"US", "CA"},
+        "populate_anna_fields": lambda *args, **kwargs: {},
+    }
+    exec(identifier_slice(), namespace)
+
+    assert namespace["isin"] == isin
+    assert namespace["cusip"] == "037833100"
+    if isin.startswith("GB"):
+        assert calls == [("FIRNZAJJ", "GB")]
+        assert namespace["cins"] == "TEST-CINS"
+    else:
+        assert calls == []
+        assert namespace["cins"] == ""
