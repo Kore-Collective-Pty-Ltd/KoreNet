@@ -14,6 +14,7 @@ export const SENTINEL_RECOVERY_TARGETS = {
 
 const GRAPH_KEYS = ['MicrosoftGraph__TenantId', 'MicrosoftGraph__ClientId', 'MicrosoftGraph__ClientSecret'] as const;
 const BUS_SETTINGS = ['SERVICEBUS_CONNECTION_STRING', 'AZURE_SERVICEBUS_CONNECTION_STRING', 'AzureServiceBus__ConnectionString', 'ConnectionStrings__ServiceBus', 'ServiceBus__ConnectionString', 'Escalation__ServiceBus__ConnectionString'];
+const WORKER_ESCALATION_SETTINGS = ['Escalation__Bank__ConnectionString', 'Escalation__Gbcc__ConnectionString', 'Escalation__Kors__ConnectionString'];
 const LEDGER_TARGET = 'korenet-akskoreneet-sentinel-ledger-finality';
 const RECOVERY_SETTING = 'LedgerFinality__RecoveryStartup';
 const parametersSchema = z.object({
@@ -206,7 +207,9 @@ export async function dispatchSentinelRecoveryRunbook(
         && item.name.replace(/__/g, ':').toLowerCase() === 'ledgerfinality:recoverystartup')) throw new Error('ambiguous recovery setting');
       if (container.command !== undefined || container.args !== undefined) throw new Error('ledger entrypoint overrides are not verified for recovery');
     }
-    const refs = [...GRAPH_KEYS.map(key => ({ name: key, key })), ...BUS_SETTINGS.map(name => ({ name, key: 'SERVICEBUS_CONNECTION_STRING' }))];
+    const busSettings = input.target === 'korenet-akskoreneet-sentinel-worker'
+      ? [...BUS_SETTINGS, ...WORKER_ESCALATION_SETTINGS] : BUS_SETTINGS;
+    const refs = [...GRAPH_KEYS.map(key => ({ name: key, key })), ...busSettings.map(name => ({ name, key: 'SERVICEBUS_CONNECTION_STRING' }))];
     container.env = [...env.filter(item => !refs.some(ref => ref.name === item.name)), ...refs.map(ref => ({ name: ref.name, valueFrom: { secretKeyRef: { name: 'korenet-secrets', key: ref.key, optional: false } } }))];
     if (input.target === LEDGER_TARGET) {
       container.env = [...container.env.filter(item => item.name !== RECOVERY_SETTING), { name: RECOVERY_SETTING, value: 'true' }];
