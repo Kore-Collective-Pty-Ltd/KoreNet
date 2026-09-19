@@ -42,9 +42,38 @@ Three wrong conclusions were drawn from this before it was caught:
 | Entra auth on PG | **Disabled** (`activeDirectoryAuth: Disabled`) |
 | AKS context | `akskoreneet` (~90 other regional contexts exist) |
 | ACR | `korenetsacr.azurecr.io` |
-| .NET SDK | **10.0.100 pinned in global.json but NOT installed** — only 6.0/8.0 present |
+| .NET SDK | **10.0.112 / 10.0.204 / 10.0.303 installed** at `C:\Program Files\dotnet`. `global.json` pins 10.0.100 `latestFeature` → resolves to **10.0.303**. See §0.2.1. |
 | Python | `C:/Python313/python.exe` (psycopg2, pypdf, pyodbc installed) |
 | Git branch | `feat/platform-ubi-integration-20260918` @ `f4a54e0220`, clean, **not pushed** |
+
+### 0.2.1 CORRECTION — 2026-09-20: THE SDK WAS NEVER MISSING
+
+This section previously recorded *".NET SDK 10.0.100 pinned in global.json but NOT installed
+— only 6.0/8.0 present"*, and §3A Layer 0 derived *"the solution does not build"* from it.
+**Both were wrong.** They were measured against the wrong `dotnet`.
+
+The Azure Logic Apps VS Code extension prepends its bundled SDK directory to the **process**
+PATH of every terminal it spawns:
+
+```
+PATH dotnet : C:\Users\<user>\.azurelogicapps\dependencies\DotNetSDK\dotnet.exe   (6.0.428, 8.0.424 only)
+real dotnet : C:\Program Files\dotnet\dotnet.exe                                 (9.0.312, 10.0.112, 10.0.204, 10.0.303)
+```
+
+The **persistent** User PATH is already correct — only the injected process PATH is wrong, so
+the defect is invisible to a PATH audit and reappears in every new terminal.
+
+**Measured 2026-09-20:** `KoreNet.Solution.sln`, 125 projects —
+**Build succeeded, 0 warnings, 0 errors, 1m55s.**
+
+This is a worked example of the §0.1 failure mode in a different subsystem: *a query that
+cannot return a positive is not evidence of absence.* `dotnet --list-sdks` run against an SDK
+shim can never report .NET 10, so its silence proved nothing.
+
+**Resolution:** `build.ps1` now resolves the SDK explicitly from `global.json` rather than
+trusting PATH, sets `DOTNET_ROOT` so child processes (msbuild, `dotnet-ef`, test hosts)
+inherit it, and **fails non-zero** instead of printing success unconditionally.
+Use `./build.ps1`, not a bare `dotnet` call.
 
 ## 0.3 THE THREE FABRICS — DO NOT CONFLATE
 
@@ -283,7 +312,8 @@ LAYER 6  ANALYTICS + DLT      Microsoft Fabric, Hyperledger Fabric
 2. Duplicate fleet reconciliation to one canonical namespace (§18.4)
 3. Data tiering and quarantine of the synthetic estate (§3B.7)
 4. Security remediation — `koresql0001` firewall, `bitcoin-core` credential (§0.11)
-5. Build restoration — .NET 10 SDK absent, solution does not build (§0.2)
+5. ~~Build restoration~~ — **CLOSED 2026-09-20.** The SDK was installed all along; the defect
+   was PATH shadowing. Solution builds clean via `./build.ps1` (§0.2.1).
 6. Scheme/licence/participation discovery (§18C) — non-code, but **schema-shaping**
 
 Item 6 is not optional sequencing. Whether participation is **direct or sponsored** determines
