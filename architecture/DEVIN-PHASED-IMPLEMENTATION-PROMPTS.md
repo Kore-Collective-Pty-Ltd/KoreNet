@@ -159,8 +159,12 @@ a) Azure SQL server `koresql0001` firewall rule `development` (0.0.0.0/0)
    — CLOSED 2026-09-20. Rule deleted after proving 0 connections in 30 days,
    0 failed connections, and 0 of 1,491 cluster secrets referencing it (control
    search returned 506 hits, so the negative is meaningful). See §0.11.1.
-   RESIDUAL, still open: publicNetworkAccess=Enabled, SQL admin with no Entra
-   admin, four unused Online databases. Owner decision.
+   Public network access ALSO disabled 2026-09-20; no private endpoints or VNet
+   rules exist, so the server is unreachable. Proven by login probe returning
+   "Deny Public Network Access is set to Yes" (refused before auth), with a
+   control probe against another server returning a login-layer error instead.
+   RESIDUAL, still open: SQL admin with no Entra admin, four unused Online
+   databases still billable. Decommissioning is an owner decision.
 
 b) DO NOT "relocate the bitcoin-core credential". MEASURED 2026-09-20: that
    secret exists in 16 NAMESPACES, 7 of them holding the identical value, and
