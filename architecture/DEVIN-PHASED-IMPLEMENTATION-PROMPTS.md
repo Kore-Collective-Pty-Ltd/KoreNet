@@ -1,0 +1,549 @@
+# KORENET — DEVIN PHASED IMPLEMENTATION PROMPTS
+
+> Six sequential prompts. **Run one phase per Devin session.** Do not combine.
+>
+> Each phase has exit criteria that are **demonstrable** — a passing test, a query result,
+> a non-zero exit code. Not an assertion that work was done.
+>
+> **Every phase prompt must be prefixed with the PREAMBLE below.** Devin does not carry
+> context between sessions, and without the preamble it will repeat the `pg_stat` error
+> that invalidated three conclusions during the 2026-09-19 investigation.
+>
+> Canonical architecture: `architecture/KORENET-OMEGAFINAL-ARCHITECTURE-PROMPT.md`
+> Review informing this decomposition: `architecture/reviews/BRYAN-FURY-ARCHITECTURE-REVIEW-20260919.md`
+
+---
+
+# PREAMBLE — PREPEND TO EVERY PHASE
+
+```
+You are implementing part of the KoreNet cross-border payments platform.
+
+READ FIRST, IN FULL:
+  architecture/KORENET-OMEGAFINAL-ARCHITECTURE-PROMPT.md
+
+Section 0 of that document is VERIFIED MEASURED GROUND TRUTH from 2026-09-19.
+Treat it as established fact. Do not re-derive it.
+
+## NON-NEGOTIABLE RULES
+
+1. pg_stat_user_tables IS UNRELIABLE in this estate. n_live_tup, n_tup_ins and
+   n_tup_del are NOT populated — the July 2026 migration was a physical restore,
+   which carries data files but not statistics. stats_reset is NULL, which makes
+   the counters look trustworthy. THEY ARE NOT.
+   Only SELECT count(*) is authoritative. This error previously produced three
+   wrong conclusions: "instrument_registry is empty" (1,077 rows), "Vaults has
+   1 row" (822 rows), "no payments were ever written" (~3,300 exist).
+
+2. NEVER convert UNKNOWN into PASS, READY or CERTIFIED.
+
+3. NEVER claim a resource is provisioned because IaC exists for it.
+
+4. NEVER claim an external bank ledger has posted without external bank evidence.
+
+5. NEVER fabricate bank connectivity, balances, settlements, certificates or
+   approvals. If something cannot be verified, report it as BLOCKED with the
+   specific external dependency named.
+
+6. The repository is a SHARED WORKTREE with concurrent agents.
+   Never `git add -A`. Never reset, stash or force-push. Stage explicit paths only.
+
+7. Do not create stubs where real implementation is possible. Do not create a
+   second implementation of something that already exists — reconcile instead.
+
+## THREE SYSTEMS NAMED "FABRIC" — DO NOT CONFLATE
+
+  Fabric.Data         .NET Entity Framework project — transactional OLTP
+  Microsoft Fabric    SaaS analytics — OneLake, Lakehouse (korenetfabric01, F2 SKU)
+  Hyperledger Fabric  permissioned DLT — NOT CURRENTLY DEPLOYED
+
+The platform runs Hyperledger BESU (889,903 blocks carrying only 477 transactions
+— empty blocks on a timer). There are no Fabric peers, orderers, CA or chaincode.
+
+## ENVIRONMENT
+
+  PostgreSQL 18.6      korenetprog.postgres.database.azure.com, 51 databases
+  Working credential   k8s secret bitcoin-core/korenet-secrets:postgresConnectionString
+                       (mcp-postgres-db and mcp-postgres-crm-db are STALE)
+  AKS context          akskoreneet
+  ACR                  korenetsacr.azurecr.io
+  .NET SDK             10.0.100 pinned in global.json, NOT INSTALLED — install first
+  Python               C:/Python313/python.exe
+  Branch               feat/platform-ubi-integration-20260918 (not pushed)
+  New Azure SQL        korenet-sql-san-prod / KoreNetProd, southafricanorth,
+                       CI collation, Local backup redundancy, Entra-only auth,
+                       no firewall rules, NO SCHEMA YET
+
+## REPORTING
+
+Report every item in exactly one state. Do not collapse these:
+
+  CODE_DEFINED · RESOURCE_DISCOVERED · RESOURCE_PROVISIONED
+  RESOURCE_HEALTHY · RESOURCE_CERTIFIED · BLOCKED_BY_EXTERNAL_DEPENDENCY
+
+End every session with: what was demonstrated (with the command and its output),
+what was not, and what is blocked and on whom.
+```
+
+---
+
+# PHASE 0 — MAKE THE PLATFORM MEASURABLE AND SAFE
+
+**No new architecture. Nothing downstream is verifiable until this completes.**
+
+```
+Implement Layer 0 of architecture/KORENET-OMEGAFINAL-ARCHITECTURE-PROMPT.md §3A.
+
+## 0.1 READINESS CHECKS MUST FAIL ON EMPTY   ← HIGHEST PRIORITY
+
+33.2M readiness checks currently report 99.81% "Passed", including
+`ledger_state_consistent_treasury` and `account_to_ledger_mappings_liquidity`,
+against schemas containing ZERO rows. The checks assert that a query executed,
+not that data is coherent.
+
+Locate the readiness check implementation. For every check whose name asserts a
+data property, add a row-count or integrity assertion that FAILS when the
+underlying data is absent or incoherent.
+
+DEMONSTRATE: create a deliberately empty table that a check covers, run the
+check, show it returns FAIL. Paste the command and output.
+
+Until this is done, no verdict this platform produces can be trusted — including
+a verdict that your own work succeeded.
+
+## 0.2 RESOLVE DUPLICATE FLEETS
+
+The same services run in namespace `default` (no DB config) and namespace
+`korenet` (fully configured): koresettle, koresettlement,
+korenet-settlement-authority, korenet-settlement-clearing, korevault-ledger,
+ledger-truth, korepaymentmirror and others.
+
+Attestation is meaningless while a service exists twice with different config —
+the control plane attests whichever instance it happens to query.
+
+Determine which namespace is canonical. Produce a written record of the decision
+and the evidence for it. Scale down or remove the non-canonical fleet.
+
+DEMONSTRATE: `kubectl get deploy -A` showing one instance per service.
+
+## 0.3 TIER AND QUARANTINE THE SYNTHETIC ESTATE
+
+Apply §3B.7 disposition. Do NOT delete anything yet — set read-only and tag.
+Produce a written inventory with row counts obtained via count(*), never pg_stat.
+
+## 0.4 SECURITY REMEDIATION
+
+a) Azure SQL server `koresql0001` (RG KoreNet) has firewall rule `development`
+   permitting 0.0.0.0–255.255.255.255. Remove it. Verify no production
+   dependency first — no credentials for it exist anywhere in the cluster.
+
+b) The working production PostgreSQL credential lives in k8s secret
+   `bitcoin-core/korenet-secrets`. Relocate to an appropriately named secret
+   with least-privilege RBAC. Update consumers. Do not print secret values.
+
+## 0.5 RESTORE THE BUILD
+
+global.json pins .NET SDK 10.0.100; only 6.0 and 8.0 are installed. The solution
+does not build and `dotnet ef` is unavailable.
+
+Install the SDK, or re-pin global.json with justification.
+
+DEMONSTRATE: `dotnet build` succeeding on KoreNet.Solution.sln.
+
+## 0.6 PUSH THE BRANCH
+
+feat/platform-ubi-integration-20260918 has 16 unpushed commits. Push it.
+Do not merge. Do not force-push.
+
+## EXIT CRITERIA — ALL MUST BE DEMONSTRATED
+
+[ ] An empty table causes a readiness check to return FAIL (shown, not claimed)
+[ ] One instance per service across all namespaces
+[ ] Synthetic estate tiered, read-only, inventoried with count(*)
+[ ] koresql0001 firewall no longer permits 0.0.0.0/0
+[ ] Production credential no longer in bitcoin-core namespace
+[ ] dotnet build succeeds
+[ ] Branch pushed
+```
+
+---
+
+# PHASE 1 — DATA FOUNDATION
+
+**Primary plane. Everything else depends on it.**
+
+```
+Implement Layer 1 — §3B separations and §5.0 double-entry journal.
+Phase 0 must be complete. Verify it before starting.
+
+## 1.1 DOUBLE-ENTRY JOURNAL   ← THE FOUNDATION
+
+Implement §5.0 in KoreNetProd exactly as specified: journal_entry and
+journal_line, append-only, with these invariants enforced IN THE DATABASE —
+constraints and triggers, not application code:
+
+  · every entry balances per currency: SUM(DR) = SUM(CR)
+  · minimum two lines, at least two distinct accounts
+  · no UPDATE, no DELETE on posted entries — REVOKE the privileges
+  · amount_minor is bigint, minor units, ALWAYS POSITIVE (direction carries sign)
+  · corrections only by reversal entry, never by mutation
+
+This is why public."Vaults" holds $3.85 quadrillion across 822 rows: those
+balances were written, not posted. No double-entry system can produce that.
+
+## 1.2 CHART OF ACCOUNTS
+
+Per §5.0.3, with `account_purpose` NON-NULLABLE and `book` NON-NULLABLE.
+
+## 1.3 FOUR-COLUMN LEDGER
+
+Per §5.0.4 — Date, Reference, Particulars, Debit, Credit, Balance DR, Balance CR.
+Running balance on the account's normal side. Derived from journal_line, never
+stored as source of truth.
+
+## 1.4 SAFEGUARDING SEGREGATION
+
+Per §5.0.5. A DR on SAFEGUARDING with a CR on OPERATIONAL (or reverse) must be
+REJECTED BY CONSTRAINT unless carrying an authorised entry type.
+
+DEMONSTRATE: attempt the transfer, show the database rejects it.
+
+## 1.5 MONEY AS A TYPE
+
+Amount and ISO 4217 currency inseparable. Minor units as integers. Never float.
+Cross-currency arithmetic impossible without an explicit conversion record
+carrying rate, source and timestamp.
+
+Note: crm_card_loads.amount_usd currently mixes ZAR and USD. Fix the general
+case, not just that column.
+
+## 1.6 PROVENANCE AT WRITE
+
+Per §5.0.6 — OBSERVED / COMPUTED / SEEDED, mandatory.
+Enforce in the balance projection that SEEDED never contributes to a reported
+balance or total.
+
+## 1.7 ONE DDL AUTHOR + CI GATE
+
+Per §3B.5. Add CI checks that FAIL the build on:
+  · a hand-stamped __EFMigrationsHistory row (no 14-digit timestamp prefix)
+    — 10 currently exist
+  · raw-SQL DDL against an EF-owned object
+  · a hash, signature or address column without an explicit CS or binary COLLATE
+    — the database default is CI, so omission silently produces the wrong type
+
+## 1.8 FAIL-CLOSED PERSISTENCE
+
+53 of 208 core services run with NO connection string; the documented fallback
+is a volatile in-memory store.
+
+Four controls, all required — code removal alone would have converted 53 silent
+failures into 53 crash-loops discovered in production:
+
+  a) DELETE the in-memory code path. Not a flag — remove the type.
+     Start with Common.Fabric/Services/OmegaUltraKrptService.cs:56
+  b) Fail at STARTUP: missing or unreachable connection string ⇒ process does
+     not start. Not "starts unhealthy" — does not start.
+  c) Readiness proves a WRITE round-trip against a probe row, not SELECT 1.
+     SELECT 1 succeeds against a read replica and against the wrong database.
+  d) Admission control (Gatekeeper/Kyverno) rejecting any Deployment labelled
+     as requiring persistence without a connection-string secret reference.
+     This catches it at the manifest level, where the failure actually occurred.
+
+## 1.9 MIGRATE THE ESTATE
+
+Per §5.0.7. Vaults: identities only, balances ZEROED. Tier A: 109 corroborated
+as OBSERVED, 443 as SEEDED. Tier B and C: quarantine, never post.
+
+## EXIT CRITERIA
+
+[ ] Unbalanced entry rejected by the database (demonstrated)
+[ ] UPDATE on a posted entry fails on privilege (demonstrated)
+[ ] SAFEGUARDING→OPERATIONAL transfer rejected by constraint (demonstrated)
+[ ] Two signatures differing only in case do not collide, on a CI-collation database
+[ ] Service with no connection string exits non-zero (demonstrated)
+[ ] CI rejects a hand-stamped migration history row (demonstrated)
+[ ] Trial balance holds: SUM(DR) = SUM(CR) per currency across the book
+[ ] Vault balances derived from journal entries, not written
+```
+
+---
+
+# PHASE 2 — ONE BANK, END TO END, REAL
+
+**This is where the platform becomes real. One bank working beats N banks generic.**
+
+```
+Implement Layer 2. Phases 0 and 1 must be complete.
+
+Build for ČSOB Slovakia only — the one real rail. Do NOT generalise to N banks.
+Generalising bank onboarding before one bank onboarding exists is what produced
+bank_deployments at 30.6M rows and 197 GB.
+
+## 2.1 ISO 20022 CANONICAL MODEL
+
+CBPR+ MT/MX coexistence ended November 2025. Per §18A.1:
+
+  pacs.008 ← MT103     pacs.009 ← MT202     camt.053 ← MT940/950
+  camt.054 ← MT900/910 pacs.002 (status)    pain.001 / pain.002
+  camt.056 / camt.029 (recall, resolution)
+
+The canonical internal model is MX-NATIVE. MT exists only in a quarantined
+legacy-inbound adapter, never outbound.
+
+This is NOT format translation. The schema must hold structured party data,
+Purp purpose codes, structured RmtInf and LEI. Truncating MX into MT-shaped
+columns defeats the migration and fails scheme validation. Truncation is a
+HARD FAILURE, never silent.
+
+DELETE FROM SCOPE: mt910-force-api. MT910 is a bank's credit advice TO you.
+A service that "forces" one manufactures the exact evidence §5 forbids.
+
+## 2.2 BANK FEED INGESTION   ← THE KEYSTONE
+
+ops.bank_feed_cursor = 0. No bank statement has EVER been ingested. The platform
+has no external truth to reconcile against, which is why 90% of settlement
+transactions are unreconciled and why 772 records reached SETTLED unchallenged.
+
+Build camt.053 / camt.054 ingestion into bank_feed_cursor over the existing
+ČSOB MultiCash rail.
+
+If no real ČSOB file is available, report BLOCKED_BY_EXTERNAL_DEPENDENCY and
+name who must provide it. Do not synthesise one. Do not proceed to 2.3 with
+fabricated input.
+
+## 2.3 SETTLEMENT GATED ON ACKNOWLEDGEMENT
+
+State machine: INITIATED → SCREENED → RELEASED → ACK_RECEIVED → RECONCILED
+
+SETTLED must be UNREACHABLE without an ingested bank acknowledgement.
+
+DEMONSTRATE with a negative test: attempt to reach SETTLED with no acknowledgement
+present, show it is refused.
+
+## 2.4 SANCTIONS SCREENING — IN PATH, BLOCKING
+
+Per §18A.3. Synchronous, before release, fail-closed. All parties including
+free-text fields. List version recorded against every decision for replay.
+
+DEMONSTRATE: screening unavailable ⇒ payment does not release.
+
+## 2.5 PAYMENT CORRECTNESS PRIMITIVES
+
+Per §18A.2: settlement finality definition, cut-off times, value dating,
+business calendars, charge bearer (OUR/SHA/BEN), limits framework,
+maker-checker IN THE PAYMENT PATH (not just runbooks), FX rate sourcing with
+timestamp and tolerance, returns and recalls.
+
+Business date is DERIVED from instant per calendar rules — it is NOT the UTC date.
+
+## 2.6 RECONCILIATION
+
+Write the MATCHING SPECIFICATION first: amount tolerance, date window,
+reference-matching hierarchy, partial and many-to-one matching, FX tolerance.
+Reconciliation without a written matching rule is a per-implementer judgement call.
+
+Break lifecycle: OPEN → INVESTIGATING → RESOLVED → WRITTEN_OFF, with aging and
+escalation. Load the 975 currently-unreconciled items into it.
+
+## 2.7 IDEMPOTENCY AND OUTBOX
+
+  · Idempotency as a UNIQUE DATABASE CONSTRAINT on the client key, distinct from
+    UETR. Broker dedupe has a time window and does not survive redelivery outside
+    it. Tier B is 417 realised duplicates — this is not hypothetical.
+  · Transactional outbox so a state change and its event are atomic. Without it,
+    a phantom "released" event is money moved with no record.
+
+## 2.8 ENTANGLEMENT REGISTRY
+
+Per §7. Bidirectional lookup. Belongs here, with real identifiers flowing through it.
+
+## EXIT CRITERIA
+
+[ ] A genuine ČSOB camt.053 ingested; ops.bank_feed_cursor non-zero
+[ ] One payment traverses INITIATED → ... → RECONCILED end to end
+[ ] SETTLED unreachable without acknowledgement (negative test demonstrated)
+[ ] Screening unavailable blocks release (demonstrated)
+[ ] Maker-checker enforced in the payment path
+[ ] Duplicate idempotency key rejected by database constraint (demonstrated)
+[ ] 975 unreconciled items loaded into the break lifecycle with aging
+[ ] Zero outbound MT generation remains in the codebase
+```
+
+---
+
+# PHASE 3 — CONTROL PLANE OVER REAL EVIDENCE
+
+```
+Implement Layer 4. Phases 0–2 must be complete.
+
+The control plane is built FOURTH, not first. Its product is trustworthy
+verdicts. Building a larger attestation apparatus before evidence semantics are
+fixed does not fix the problem — it SIGNS it. A cryptographically attested false
+PASS is worse than an unsigned one, because it is harder to challenge.
+
+## 3.1 SOVEREIGN REGISTRY          §12 — resources, workloads, releases, evidence
+## 3.2 TOPOLOGY CONTROLLER         drift detection → KRPT events
+## 3.3 ATTESTATION                 §17, every field, evidence-referenced
+## 3.4 CERTIFICATION               computed FROM evidence, never asserted
+## 3.5 FOUR GO-LIVE DIMENSIONS     §18D
+
+  TECHNICALLY_READY · OPERATIONALLY_READY · COMPLIANT · LAUNCH_AUTHORISED
+
+A single unevidenced compliance gate blocks LAUNCH_AUTHORISED regardless of
+technical state.
+
+## 3.6 DEFINE EXPIRY SEMANTICS
+
+Currently undefined: what happens when a gate expires WHILE the platform is
+authorised and processing. Does authorisation auto-revoke? Do in-flight payments
+halt or complete? A lapsed licence mid-flight is a real scenario. Define it.
+
+## EXIT CRITERIA
+
+[ ] Certification computed from evidence; UNKNOWN never resolves upward (tested)
+[ ] Four dimensions compute independently
+[ ] LAUNCH_AUTHORISED returns false AND NAMES the specific unevidenced gate
+[ ] Registry reconciliation fails certification when a deployment drifts
+[ ] Expiry-during-operation behaviour defined and tested
+```
+
+---
+
+# PHASE 4 — SCALE-OUT
+
+```
+Implement Layer 5. Phase 2 must have produced ONE working bank.
+
+Only now generalise. Planes 03 (regional), 04 (bank workload), 05 (edge).
+
+## 4.1 SECOND BANK BY CONFIGURATION ONLY — no code change
+## 4.2 PER-BANK ISOLATION
+
+Be honest about what isolation you have. Namespace isolation is NOT failure-domain
+isolation. While every bank shares one AKS cluster, per-bank isolation is LOGICAL
+ONLY. Either provision a separate cluster for the payment-critical path, or state
+the limitation explicitly in the topology.
+
+## 4.3 SPONSOR DEPENDENCY
+
+If participation is indirect via a sponsoring bank, certification state IS SHARED
+for every bank routed through that sponsor. Model the sponsor-dependency edge
+explicitly; certification must INHERIT from sponsor state, not compute independently.
+
+## 4.4 ADDRESS THE SPOFs
+
+Per the Fury review §6. At minimum: KoreNetProd Local backup redundancy versus the
+DORA testing obligation (region loss currently destroys data AND backups — this
+needs an owner decision, not silence), ACR geo-replication, Service Bus geo-DR,
+AZ spread and PodDisruptionBudgets.
+
+## EXIT CRITERIA
+
+[ ] Second bank onboarded by configuration and evidence only
+[ ] Fault-injected bank failure does not contaminate the first (demonstrated)
+[ ] Sponsor dependency modelled where participation is indirect
+[ ] RTO/RPO stated numerically per service tier AND exercised
+```
+
+---
+
+# PHASE 5 — ANALYTICS, DLT AND DOCUMENTATION
+
+```
+Implement Layer 6. All prior phases complete.
+
+## 5.1 MICROSOFT FABRIC / ONELAKE
+
+Fed ONLY from KoreNetProd. Never from the legacy estate — ingesting the synthetic
+data propagates it into analytics and makes real and fabricated harder to separate.
+
+korenetfabric01 is an F2 (2 capacity units). Either size against a measured
+throughput number or document the constraint WITH that number.
+
+## 5.2 HYPERLEDGER FABRIC — §18E
+
+Decide the purpose first (§18E.0) and record it in the Sovereign Registry.
+
+Build multi-org from the start. Endorsement policy is the entire point:
+
+    AND('KoreNetMSP.peer', 'BankMSP.peer')
+
+A single-org Fabric network is a slow database with a consensus layer doing
+nothing. Until a counterparty runs a peer, this plane adds no assurance the
+journal does not already provide.
+
+Chaincode holds ATTESTATIONS, never balances. The journal is authoritative for
+what balances are; the chain is authoritative for what was agreed, by whom, when.
+
+Besu: keep for tokenisation if required, retire otherwise. Do not run two chains
+out of inertia. Do not migrate Besu first — it carries 477 transactions.
+
+## 5.3 TOPOLOGY, DIAGRAMS, PDF
+
+architecture/topology/korenet-topology.yaml as the single source.
+
+Diagrams and the PDF must be GENERATED FROM it and CI-verified to match.
+Hand-drawn diagrams diverge and then lie.
+
+## EXIT CRITERIA
+
+[ ] OneLake fed only from the authoritative store
+[ ] A counterparty org — not a second KoreNet org — endorses a transaction
+[ ] Transaction REJECTED when the counterparty peer declines (demonstrated)
+[ ] Every on-chain fact traces to a journal entry; orphan check runs continuously
+[ ] Diagrams generated from topology; CI fails on divergence
+```
+
+---
+
+# EXTERNAL DEPENDENCY REGISTER
+
+**These cannot be implemented by any agent.** They are not Definition-of-Done items;
+they are gates with named owners. A DoD that cannot be met will be declared met.
+
+| dependency | blocks | owner |
+|---|---|---|
+| PI / EMI authorisation (NBS or passported) | all client-fund movement | — |
+| SEPA scheme adherence (EPC SCT / SCT Inst) | all EUR SEPA traffic | — |
+| Sponsor bank agreement, if indirect | addressing, settlement, safeguarding layout | — |
+| Safeguarding accounts opened and designated | §5.1 | — |
+| Real ČSOB camt.053 files | Phase 2.2 — **the keystone** | — |
+| Sanctions list subscription | Phase 2.4 | — |
+| Counterparty running a Fabric peer | Phase 5.2 — the entire value of Fabric | — |
+| SWIFT CSP / CSCF attestation | if SWIFT-connected | — |
+| TLPT (DORA, significant entities) | DORA compliance | — |
+| HSM key ceremony with custodians | §20 | — |
+| DORA Register of Information | DORA compliance | — |
+| Decision: Local backup redundancy vs tested DR | RTO/RPO, DORA testing | — |
+
+Assign an owner and a date to every row before Phase 2 completes.
+
+---
+
+# THE CRITICAL PATH
+
+Engineering is not on it:
+
+```
+licence / participation decision  (NBS, or sponsor bank)
+  └─> participation model: direct vs sponsored
+        └─> payment schema: addressing, settlement account, safeguarding
+              └─> ISO 20022 canonical model
+                    └─> camt.053 ingestion against a REAL ČSOB file
+                          └─> settlement gated on real acknowledgement
+                                └─> reconciliation under a written matching rule
+                                      └─> defensible ledger
+                                            └─> evidence-based certification
+                                                  └─> LAUNCH_AUTHORISED
+```
+
+Edge fabric, per-bank VNets, 18 gateway classes, Cosmos projections, OneLake,
+the diagrams and the PDF are parallel or downstream. **None of them shortens this
+chain.** Engineering that runs ahead of the participation decision will be rebuilt,
+because that decision shapes the schema.
+
+**The honest position:** the entire factual basis of the estate is **109
+externally-corroborated settlement transactions**. Everything else is unproven or
+synthetic. The platform is not near production — it is at the beginning of building
+its first real payment.
