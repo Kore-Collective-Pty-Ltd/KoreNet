@@ -95,7 +95,8 @@ DEFERRED_MIGRATIONS: dict[str, str] = {
     "20260910000200_KoreIdEntanglementOutbox": "backfills outbox rows from existing entanglements; requires replay and delivery review",
     "20260914000001_AddBankRailAgentNode": "adds bank-rail ledger tables and mutation guards; requires bank writer and role review",
     "20260914_TeamsApprovalDurability": "adds approval uniqueness constraints, nonce and outbox persistence; requires duplicate and approval lifecycle review",
-    "20260918000002_ShadowLedgerAmountNumeric": "converts monetary column types; requires independently verified precision and writer compatibility evidence",
+    "20260918000001_AddBankRailSequenceOrdering": "adds shadow-ledger sequence columns, pairing constraint and unique stream positions; requires existing-row and producer compatibility review; reconcile governed prerequisite receipts before any replay",
+    "20260918000002_ShadowLedgerAmountNumeric": "converts monetary column types; the script now proves losslessness in-transaction, but the .NET writer and reader still round through double and require compatibility evidence",
     "20260105_AddOpsControlPlaneSchema": "writes rows (2 DML)",
     "20260523000001_AddEntitiesSchema": "writes rows (1 DML); also STALE - indexes credit_lines.kore_id, live column is operation_kore_id",
     "20260523000002_AddCitibankNySovereignOverrideBackfill": "writes rows (2 DML) - sovereign override backfill",
@@ -132,6 +133,13 @@ def assert_migration_coverage() -> None:
         raise RuntimeError(
             "Migration file gap - these STRUCTURAL_BACKFILL entries have no SQL file: "
             + ", ".join(missing_structural_files)
+        )
+
+    missing_deferred_files = sorted(set(DEFERRED_MIGRATIONS) - on_disk)
+    if missing_deferred_files:
+        raise RuntimeError(
+            "Migration file gap - these DEFERRED_MIGRATIONS entries have no SQL file: "
+            + ", ".join(missing_deferred_files)
         )
 
 
