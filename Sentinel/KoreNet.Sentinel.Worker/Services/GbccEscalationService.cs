@@ -9,11 +9,11 @@ namespace KoreNet.Sentinel.Worker.Services;
 /// GBCC (Global Bank Compliance & Control) escalation channel.
 /// Publishes escalation events to a dedicated Service Bus topic consumed by
 /// the GBCC Per-Bank Automation Service for automated compliance decisions.
-/// 
+///
 /// GBCC uses the bank code and escalation level to determine per-bank
 /// automation actions: force-withdrawal prep, route downgrade, regulator
 /// pack generation, etc., based on the bank's risk class and SLA profile.
-/// 
+///
 /// Messages are partitioned by bank code so GBCC can process per-bank
 /// escalation timelines independently.
 /// </summary>
@@ -25,7 +25,7 @@ public class GbccEscalationService : IGbccEscalationService, IAsyncDisposable
     private ServiceBusSender? _sender;
 
     public string ChannelName => "GBCC";
-    public bool IsConfigured => !string.IsNullOrEmpty(_options.ConnectionString);
+    public bool IsConfigured => _sender is not null;
 
     public GbccEscalationService(
         IOptions<GbccEscalationOptions> options,
@@ -34,11 +34,8 @@ public class GbccEscalationService : IGbccEscalationService, IAsyncDisposable
         _options = options.Value;
         _logger = logger;
 
-        if (IsConfigured)
-        {
-            _client = new ServiceBusClient(_options.ConnectionString);
-            _sender = _client.CreateSender(_options.TopicName);
-        }
+        (_client, _sender) = ServiceBusChannelFactory.TryCreateSender(
+            _options.ConnectionString, _options.TopicName, ChannelName, logger);
     }
 
     public async Task<ChannelResult> SendEscalationAsync(EscalationPayload payload)
