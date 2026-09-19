@@ -10,11 +10,15 @@ from korenet_infrastructure.banking_rails.base import BankingRailType, PaymentRe
 from korenet_infrastructure.banking_rails.csob_sk_connector import (
     CSOB_SK_BIC,
     CSOB_SK_SUBMIT_RUNBOOK_ID,
+    CsobSkChannel,
     CsobSkConfigurationError,
     CsobSkConnector,
+    CsobSkEbicsConfig,
+    CsobSkFtpsConfig,
     CsobSkH2HConfig,
     CsobSkTransmissionBlocked,
     CsobSkUetrReuseError,
+    _split_sftp_target,
     iban_is_valid,
 )
 
@@ -61,6 +65,17 @@ def test_bic_is_the_slovak_entity_not_the_czech_one():
     assert CSOB_SK_BIC == "CEKOSKBX"
 
 
+def test_host_accepts_both_a_bare_name_and_a_full_sftp_uri():
+    assert _split_sftp_target("sftp://devil@212.89.250.135:50000") == (
+        "212.89.250.135",
+        50000,
+        "devil",
+    )
+    assert _split_sftp_target("sftp.example.sk") == ("sftp.example.sk", None, "")
+    with pytest.raises(CsobSkConfigurationError, match="not an SFTP target"):
+        _split_sftp_target("https://example.sk/upload")
+
+
 def test_iban_checksum_rejects_tampered_digit():
     assert iban_is_valid(ORIGINATOR_IBAN)
     assert not iban_is_valid(ORIGINATOR_IBAN[:-1] + "2")
@@ -69,9 +84,24 @@ def test_iban_checksum_rejects_tampered_digit():
 def test_missing_bank_config_fails_closed_and_reports_names_only():
     cfg = _config(sftp_host="", private_key_present=False)
     missing = cfg.missing_fields()
-    assert missing == ["CSOB_SK_SFTP_HOST", "CSOB_SK_SFTP_PRIVATE_KEY"]
+    assert missing == [
+        "CSOB_SK_SFTP_HOST",
+        "CSOB_SK_SFTP_PRIVATE_KEY|CSOB_SK_SFTP_PASSWORD",
+    ]
     with pytest.raises(CsobSkConfigurationError):
         cfg.validate()
+
+
+def test_sftp_accepts_password_when_server_offers_no_publickey():
+    # The measured endpoint advertises authMethods=['password'] only.
+    cfg = _config(private_key_present=False, password_present=True)
+    assert cfg.missing_fields() == []
+    cfg.validate()
+
+
+def test_sftp_with_neither_credential_is_refused():
+    cfg = _config(private_key_present=False, password_present=False)
+    assert "CSOB_SK_SFTP_PRIVATE_KEY|CSOB_SK_SFTP_PASSWORD" in cfg.missing_fields()
 
 
 def test_absent_host_key_pin_is_refused():
@@ -162,7 +192,9 @@ def test_sub_cent_amount_is_refused_rather_than_silently_rounded():
 def test_invalid_beneficiary_iban_blocks_file_build():
     connector = CsobSkConnector(config=_config())
     with pytest.raises(CsobSkConfigurationError, match="Beneficiary"):
-        connector.build_payment_file(_request(beneficiary_account="SK0000000000000000000000"))
+        connector.build_payment_file(
+            _request(beneficiary_account="SK0000000000000000000000")
+        )
 
 
 def test_status_is_unknown_without_a_bank_status_report():
@@ -186,4 +218,133 @@ def test_redacted_config_leaks_no_credential_material():
 def test_statement_collection_is_not_silently_empty():
     connector = CsobSkConnector(config=_config())
     with pytest.raises(NotImplementedError, match="KoreSshDelivery"):
+        connector.fetch_statement(ORIGINATOR_IBAN)
+
+
+# ---------------------------------------------------------------- FTPS rail
+
+CERT_PIN = "a" * 64
+
+
+def _ftps(**overrides) -> CsobSkFtpsConfig:
+    base = dict(
+        host="ftps.example-bank-issued.invalid",
+        port=21,
+        username="korenet-svc",
+        password_present=True,
+        tls_mode="explicit",
+        cert_sha256=CERT_PIN,
+        outbound_dir="/Out",
+        inbound_dir="/In",
+        ack_dir="/In",
+        originator_iban=ORIGINATOR_IBAN,
+        originator_name="Kore Collective Pty Ltd",
+        enabled=True,
+    )
+    base.update(overrides)
+    return CsobSkFtpsConfig(**base)
+
+
+def test_ftps_requires_explicit_tls():
+    _ftps().validate()
+    for mode in ("implicit", "none", "plain"):
+        with pytest.raises(CsobSkConfigurationError, match="explicit"):
+            _ftps(tls_mode=mode).validate()
+
+
+def test_ftps_requires_a_pinned_server_certificate():
+    with pytest.raises(CsobSkConfigurationError):
+        _ftps(cert_sha256="").validate()
+    with pytest.raises(CsobSkConfigurationError, match="CERT_SHA256"):
+        _ftps(cert_sha256="not-a-fingerprint").validate()
+
+
+def test_ftps_builds_the_same_pain001_and_still_refuses_to_send():
+    connector = CsobSkConnector(config=_ftps())
+    assert connector.channel is CsobSkChannel.MULTICASH_FTPS
+    prepared = connector.build_payment_file(_request())
+    assert prepared.channel == "MULTICASH_FTPS"
+    assert prepared.remote_path == "/Out/" + prepared.file_name
+    with pytest.raises(CsobSkTransmissionBlocked):
+        connector.initiate_payment(_request())
+
+
+# --------------------------------------------------------------- EBICS rail
+
+
+def _ebics(**overrides) -> CsobSkEbicsConfig:
+    base = dict(
+        url="https://ebics.example-bank-issued.invalid/ebics",
+        host_id="CSOBSK",
+        partner_id="PARTNER1",
+        user_id="USER1",
+        ebics_version="H005",
+        keystore_present=True,
+        keystore_passphrase_present=True,
+        bank_key_hash=CERT_PIN,
+        upload_order_type="BTU",
+        download_order_type="BTD",
+        originator_iban=ORIGINATOR_IBAN,
+        originator_name="Kore Collective Pty Ltd",
+        enabled=True,
+    )
+    base.update(overrides)
+    return CsobSkEbicsConfig(**base)
+
+
+def test_ebics_requires_https():
+    _ebics().validate()
+    with pytest.raises(CsobSkConfigurationError, match="HTTPS"):
+        _ebics(url="http://ebics.example-bank-issued.invalid/ebics").validate()
+
+
+def test_ebics_requires_the_subscriber_triple_and_keystore():
+    for field, env in (
+        ("host_id", "CSOB_SK_EBICS_HOST_ID"),
+        ("partner_id", "CSOB_SK_EBICS_PARTNER_ID"),
+        ("user_id", "CSOB_SK_EBICS_USER_ID"),
+    ):
+        assert env in _ebics(**{field: ""}).missing_fields()
+    assert (
+        "CSOB_SK_EBICS_KEYSTORE_P12" in _ebics(keystore_present=False).missing_fields()
+    )
+    assert (
+        "CSOB_SK_EBICS_KEYSTORE_PASSWORD"
+        in _ebics(keystore_passphrase_present=False).missing_fields()
+    )
+
+
+def test_ebics_without_bank_key_hash_is_refused():
+    # Unverified HPB bank keys mean an unauthenticated counterparty.
+    assert "CSOB_SK_EBICS_BANK_KEY_HASH" in _ebics(bank_key_hash="").missing_fields()
+    with pytest.raises(CsobSkConfigurationError, match="BANK_KEY_HASH"):
+        _ebics(bank_key_hash="nonsense").validate()
+
+
+def test_ebics_rejects_unknown_protocol_version():
+    with pytest.raises(CsobSkConfigurationError, match="H004"):
+        _ebics(ebics_version="H003").validate()
+
+
+def test_ebics_destination_is_an_order_type_not_a_path():
+    connector = CsobSkConnector(config=_ebics())
+    assert connector.channel is CsobSkChannel.MULTICASH_EBICS
+    prepared = connector.build_payment_file(_request())
+    assert prepared.remote_path == "ebics:BTU"
+    assert prepared.channel == "MULTICASH_EBICS"
+
+
+def test_all_three_channels_produce_identical_payment_content():
+    # The instruction is the same; only the transport differs.
+    request = _request()
+    digests = {
+        CsobSkConnector(config=cfg).build_payment_file(request).content_sha256
+        for cfg in (_config(), _ftps(), _ebics())
+    }
+    assert len(digests) == 1
+
+
+def test_ebics_statement_collection_names_the_order_type():
+    connector = CsobSkConnector(config=_ebics())
+    with pytest.raises(NotImplementedError, match="BTD"):
         connector.fetch_statement(ORIGINATOR_IBAN)
