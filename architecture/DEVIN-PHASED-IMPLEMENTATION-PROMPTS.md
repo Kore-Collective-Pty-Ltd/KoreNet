@@ -155,13 +155,22 @@ Produce a written inventory with row counts obtained via count(*), never pg_stat
 
 ## 0.4 SECURITY REMEDIATION
 
-a) Azure SQL server `koresql0001` (RG KoreNet) has firewall rule `development`
-   permitting 0.0.0.0–255.255.255.255. Remove it. Verify no production
-   dependency first — no credentials for it exist anywhere in the cluster.
+a) Azure SQL server `koresql0001` firewall rule `development` (0.0.0.0/0)
+   — CLOSED 2026-09-20. Rule deleted after proving 0 connections in 30 days,
+   0 failed connections, and 0 of 1,491 cluster secrets referencing it (control
+   search returned 506 hits, so the negative is meaningful). See §0.11.1.
+   RESIDUAL, still open: publicNetworkAccess=Enabled, SQL admin with no Entra
+   admin, four unused Online databases. Owner decision.
 
-b) The working production PostgreSQL credential lives in k8s secret
-   `bitcoin-core/korenet-secrets`. Relocate to an appropriately named secret
-   with least-privilege RBAC. Update consumers. Do not print secret values.
+b) DO NOT "relocate the bitcoin-core credential". MEASURED 2026-09-20: that
+   secret exists in 16 NAMESPACES, 7 of them holding the identical value, and
+   955 workloads consume it (394 bulk envFrom + 10,796 secretKeyRef). Moving
+   the bitcoin-core copy reduces exposure by ZERO and risks 955 workloads.
+   Argo owns the ns/korenet copy, so a kubectl patch is reverted on next sync.
+
+   The real remediation is ROTATE → CONSOLIDATE → REPOINT REFERENCES via the
+   chart, references removed BEFORE keys. See §0.11.2. This is a governed
+   runbook and an owner decision, not an agent action. Report it BLOCKED.
 
 ## 0.5 RESTORE THE BUILD   — CLOSED 2026-09-20, DO NOT REDO
 
@@ -186,8 +195,8 @@ Do not merge. Do not force-push.
 [ ] An empty table causes a readiness check to return FAIL (shown, not claimed)
 [ ] One instance per service across all namespaces
 [ ] Synthetic estate tiered, read-only, inventoried with count(*)
-[ ] koresql0001 firewall no longer permits 0.0.0.0/0
-[ ] Production credential no longer in bitcoin-core namespace
+[x] koresql0001 firewall no longer permits 0.0.0.0/0  — DONE 2026-09-20
+[ ] Credential consolidation: BLOCKED, owner decision (§0.11.2) — not agent-actionable
 [x] ./build.ps1 succeeds  — DONE 2026-09-20, 125 projects, 0 errors
 [ ] Branch pushed
 ```

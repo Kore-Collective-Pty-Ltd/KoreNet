@@ -213,18 +213,67 @@ The other 7 volumes were empty or template-only.
 
 ## 0.11 SECURITY FINDINGS — OPEN
 
-1. **`koresql0001`** (legacy Azure SQL, RG `KoreNet`) has firewall rule `development` =
-   **0.0.0.0–255.255.255.255**. No Entra admin. Databases `KoreNet`, `KoreNetLedgerDb`,
-   `KoreData`, `SentinelDb` — all Online, no storage metrics in 30 days, **no credentials
-   anywhere in the cluster**.
+1. ~~**`koresql0001`** firewall rule `development` = 0.0.0.0–255.255.255.255~~
+   **CLOSED 2026-09-20 — rule deleted.** See §0.11.1.
 2. **Production DB admin credential stored in namespace `bitcoin-core`** while the
-   purpose-named secrets hold stale values.
+   purpose-named secrets hold stale values. **This framing is incomplete and its implied
+   remediation does not work — see §0.11.2 before acting on it.**
 3. **PCI — partially remediated 2026-09-19.** `crm_card_loads` held 571 unmasked PANs and
    **568 CVVs**. All 568 CVVs were on synthetic rows; those 925 rows were archived to
    `crm_card_loads_archive_20260919` (CVV deliberately not retained, PAN masked) and deleted.
    `card_cvv` **column dropped**. 3 remaining PANs tokenised (`card_token` + `card_last4`).
    Columns added: `cardholder_name`, `issuer`, `card_token`, `card_last4`.
    **Residual:** `amount_usd` mixes ZAR and USD — real currency bug.
+
+### 0.11.1 `koresql0001` — CLOSED 2026-09-20
+
+Evidence gathered before removal:
+
+| check | result |
+|---|---|
+| Successful connections, 30 days, all 4 databases | **0** |
+| Failed connections, 30 days (probing signal) | **0** |
+| Cluster secrets referencing `koresql0001` | **0 of 1,491** — method validated by a control search returning **506** hits for `korenetprog` |
+| Repository references | Terraform/Bicep **defaults** and `docs/deploy.md` only — no live connection string |
+
+Rule deleted. Rollback if ever needed:
+`az sql server firewall-rule create -g KoreNet -s koresql0001 -n development --start-ip-address 0.0.0.0 --end-ip-address 255.255.255.255`
+
+**Residual, not remediated:** `publicNetworkAccess` is still `Enabled`, one `/32` rule
+remains (`52.184.162.159`, auto-added from the portal 2025-06-16), SQL admin `sqladmin`
+exists with **no Entra admin**, and four databases are Online and unused. Disabling public
+network access entirely is the stronger fix and is an owner decision.
+
+### 0.11.2 THE CREDENTIAL FINDING IS ESTATE-WIDE — MEASURED 2026-09-20
+
+`korenet-secrets` is **not** a misplaced secret in one namespace. Measured:
+
+| measurement | value |
+|---|---|
+| Namespaces carrying `korenet-secrets` | **16** |
+| Distinct PostgreSQL connection strings across them | **8** |
+| Namespaces holding the *working* value | **7** — `bitcoin-core`, `bitcoin-supersonic`, `default`, `koreid-deals`, `korenet-bridges`, `korenet`, `koresafe-wallets` |
+| Workloads consuming `korenet-secrets` | **955** |
+| Bulk `envFrom` container references | **394** |
+| Individual `secretKeyRef` entries | **10,796** |
+
+The `bitcoin-core` copy is a **64-key catch-all**, not a database secret: Entra and Graph
+client secrets, seven JWT key aliases, LICK and universal HMAC keys, Service Bus, Redis,
+`encryption-key`, `paylockx-api-key`, **Kraken API key/secret/deposit address**, and
+**JPM account name, number, routing and SWIFT**.
+
+**Consequence:** relocating or deleting the `bitcoin-core` copy reduces exposure by **zero**
+— six other namespaces hold the same value — while risking up to 955 workloads. `korenet`'s
+copy is additionally owned by Argo (`argocd-controller/Apply` on all 196 keys), so a
+`kubectl patch` is reverted on the next sync.
+
+The only remediation that changes the security position is **rotate, consolidate, and
+repoint references through the chart**, in that order, with the reference removal preceding
+key removal (a `secretKeyRef` fails a pod only when the key is *absent*, so deleting a key
+breaks every `optional: false` consumer on next restart).
+
+That is a credential-rotation programme with a 955-workload blast radius. It is an owner
+decision and a governed runbook, **not** an agent action.
 
 ## 0.12 READINESS LAYER IS NOT TRUSTWORTHY
 
