@@ -31,6 +31,7 @@
     <ProjectReference Include="..\Sentinel.Module\Sentinel.Module.csproj" />
     <Compile Include="..\Sentinel.Persona.Module\Services\PersonaReadinessCheck.cs" Link="PersonaReadinessCheck.cs" />
     <Compile Include="..\Sentinel\KoreNet.Sentinel.Worker\Services\ReceiverReadinessCheck.cs" Link="ReceiverReadinessCheck.cs" />
+    <Compile Include="..\Sentinel\KoreNet.Sentinel.Worker\Services\ServiceBusChannelFactory.cs" Link="ServiceBusChannelFactory.cs" />
   </ItemGroup>
 
 </Project>
