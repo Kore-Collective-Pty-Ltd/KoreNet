@@ -1,14 +1,36 @@
 import { expect, jest, test } from '@jest/globals';
 import childProcess = require('node:child_process');
+import fileSystem = require('node:fs/promises');
 import { EventEmitter } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { prepareApiRedisAliases, redisSpecSha256 } from './apiRedisAliasPlan';
-import { API_REDIS_ALIAS_RUNBOOK_ID, apiRedisKube, dispatchApiRedisAliases, RedisRunbookIo } from './apiRedisAliasRunbook';
+import { API_REDIS_ALIAS_RUNBOOK_ID, apiRedisKube, dispatchApiRedisAliases, redisKubeConfiguration, RedisRunbookIo } from './apiRedisAliasRunbook';
 
 const uid = '865d11e1-2c4b-49db-a4f9-68f4edd46236';
 const image = `korenetsacr.azurecr.io/korenet-api@sha256:${'a'.repeat(64)}`;
+test('Redis in-cluster configuration pins HTTPS, mounted identity and certificate verification', () => {
+  const configuration = redisKubeConfiguration({ KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443',
+    KUBECONFIG: '/untrusted/config' }, 'korenet-copilot\n');
+  expect(configuration.clusters[0]!.cluster).toEqual({ server: 'https://10.0.0.1:443',
+    'certificate-authority': '/var/run/secrets/kubernetes.io/serviceaccount/ca.crt' });
+  expect(configuration.users[0]!.user).toEqual({ tokenFile: '/var/run/secrets/kubernetes.io/serviceaccount/token' });
+  expect(configuration['current-context']).toBe('executor');
+  expect(JSON.stringify(configuration)).not.toContain('insecure-skip-tls-verify');
+  expect(redisKubeConfiguration({ KUBERNETES_SERVICE_HOST: 'fd00::1', KUBERNETES_SERVICE_PORT: '443' },
+    'korenet-copilot').clusters[0]!.cluster.server).toBe('https://[fd00::1]:443');
+});
+
+test.each([
+  ['', '443', 'korenet-copilot'], ['10.0.0.1', '', 'korenet-copilot'],
+  ['https://other', '443', 'korenet-copilot'], ['10.0.0.1', '0', 'korenet-copilot'],
+  ['10.0.0.1', '65536', 'korenet-copilot'], ['10.0.0.1', '443/path', 'korenet-copilot'],
+  ['10.0.0.1', '443', 'other'],
+])('Redis client refuses invalid runtime identity %s %s %s', (host, port, namespace) => {
+  expect(() => redisKubeConfiguration({ KUBERNETES_SERVICE_HOST: host, KUBERNETES_SERVICE_PORT: port }, namespace)).toThrow();
+});
+
 const reference = (name: string, secret: string, key: string) => ({
   name, valueFrom: { secretKeyRef: { name: secret, key } },
 });
@@ -181,6 +203,45 @@ test.each([
     expect(mock.events).toContain('REDIS_RECONCILIATION_FAILED');
   } finally {
     spawn.mockRestore();
+    child.stdin.destroy();
+    child.stdout.destroy();
+    child.stderr.destroy();
+  }
+});
+
+test.each([0, 1])('in-cluster kubectl pins config and cleans up after exit %s', async exitCode => {
+  const environment = jest.replaceProperty(process, 'env', { ...process.env,
+    KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443', KUBECONFIG: '/untrusted/config' });
+  const namespaceRead = jest.spyOn(fileSystem, 'readFile').mockResolvedValue('korenet-copilot\n');
+  const temporaryDirectory = jest.spyOn(fileSystem, 'mkdtemp').mockResolvedValue('/tmp/redis-kube-synthetic');
+  const configWrite = jest.spyOn(fileSystem, 'writeFile').mockResolvedValue(undefined);
+  const cleanup = jest.spyOn(fileSystem, 'rm').mockResolvedValue(undefined);
+  const child = Object.assign(new EventEmitter(), {
+    stdin: new PassThrough(), stdout: new PassThrough(), stderr: new PassThrough(), kill: jest.fn(),
+  });
+  const spawn = jest.spyOn(childProcess, 'spawn').mockReturnValue(child as unknown as ReturnType<typeof childProcess.spawn>);
+  try {
+    const pending = apiRedisKube(['get', 'namespace', 'kube-system', '-o', 'json']);
+    const outcome = pending.then(value => ({ value, failed: false }), () => ({ value: '', failed: true }));
+    await new Promise<void>(resolve => setImmediate(resolve));
+    const filename = join('/tmp/redis-kube-synthetic', 'config.json');
+    expect(spawn).toHaveBeenCalledWith('kubectl', ['--kubeconfig', filename, '--request-timeout=20s',
+      'get', 'namespace', 'kube-system', '-o', 'json'], expect.any(Object));
+    expect(namespaceRead).toHaveBeenCalledTimes(1);
+    expect(namespaceRead).toHaveBeenCalledWith('/var/run/secrets/kubernetes.io/serviceaccount/namespace', 'utf8');
+    expect(configWrite).toHaveBeenCalledWith(filename,
+      JSON.stringify(redisKubeConfiguration(process.env, 'korenet-copilot')), { mode: 0o600, flag: 'wx' });
+    child.stdout.write('{}');
+    child.emit('close', exitCode);
+    expect((await outcome).failed).toBe(exitCode !== 0);
+    expect(cleanup).toHaveBeenCalledWith('/tmp/redis-kube-synthetic', { recursive: true, force: true });
+  } finally {
+    spawn.mockRestore();
+    cleanup.mockRestore();
+    configWrite.mockRestore();
+    temporaryDirectory.mockRestore();
+    namespaceRead.mockRestore();
+    environment.restore();
     child.stdin.destroy();
     child.stdout.destroy();
     child.stderr.destroy();
