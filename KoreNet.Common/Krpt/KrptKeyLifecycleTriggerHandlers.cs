@@ -5,8 +5,9 @@ namespace KoreNet.Common.Krpt;
 /// <see cref="KrptKeyLifecycleHandlerBase"/>; the shared base carries the behaviour so that no
 /// single trigger can quietly acquire its own semantics.
 ///
-/// KRPT.CRYPTO.VERIFY and KRPT.CRYPTO.SIGNATURE_FAILURE are handled elsewhere, and
-/// KRPT.CRYPTO.HSM_FAILURE declares OBSERVE and deliberately has no handler anywhere.
+/// KRPT.CRYPTO.VERIFY and KRPT.CRYPTO.SIGNATURE_FAILURE are handled elsewhere.
+/// KRPT.CRYPTO.HSM_FAILURE has no handler anywhere because nothing produces it, not because
+/// OBSERVE puts it out of reach - see <see cref="KrptKeyLifecycleHandlerBase"/>.
 /// </summary>
 public sealed class KrptCryptoKeyCreateHandler(
     KrptTriggerRegistry registry, IKrptKeyLifecycleAuditSink auditSink)
