@@ -1554,7 +1554,7 @@ sentinel-worker:
   sentinel:
     serviceBus:
       namespace: "korenet-servicebus.servicebus.windows.net"
-      topicName: "korenet-events"
+      topicName: "sentinel-events"
       subscriptionName: "sentinel-worker"
     fabricGrpc:
       # Consolidated onto the standalone fabric-data release (fabric-data.korenet.svc,
