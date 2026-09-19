@@ -83,7 +83,13 @@ The platform runs Hyperledger BESU (889,903 blocks carrying only 477 transaction
                        (mcp-postgres-db and mcp-postgres-crm-db are STALE)
   AKS context          akskoreneet
   ACR                  korenetsacr.azurecr.io
-  .NET SDK             10.0.100 pinned in global.json, NOT INSTALLED — install first
+  .NET SDK             INSTALLED at C:\Program Files\dotnet (10.0.112/204/303).
+                       DO NOT trust PATH: the Azure Logic Apps VS Code extension
+                       injects its own 6.0/8.0 SDK into every terminal it spawns,
+                       which is why this was previously recorded as "not installed".
+                       ALWAYS build via ./build.ps1 — it resolves the SDK from
+                       global.json, sets DOTNET_ROOT for child processes, and
+                       fails non-zero. Verified 2026-09-20: 125 projects, 0 errors.
   Python               C:/Python313/python.exe
   Branch               feat/platform-ubi-integration-20260918 (not pushed)
   New Azure SQL        korenet-sql-san-prod / KoreNetProd, southafricanorth,
@@ -157,14 +163,18 @@ b) The working production PostgreSQL credential lives in k8s secret
    `bitcoin-core/korenet-secrets`. Relocate to an appropriately named secret
    with least-privilege RBAC. Update consumers. Do not print secret values.
 
-## 0.5 RESTORE THE BUILD
+## 0.5 RESTORE THE BUILD   — CLOSED 2026-09-20, DO NOT REDO
 
-global.json pins .NET SDK 10.0.100; only 6.0 and 8.0 are installed. The solution
-does not build and `dotnet ef` is unavailable.
+This item previously read "global.json pins .NET SDK 10.0.100; only 6.0 and 8.0
+are installed. The solution does not build." THAT WAS WRONG — it was measured
+against the SDK shim the Azure Logic Apps extension injects into the terminal
+PATH. The real SDK was installed the whole time.
 
-Install the SDK, or re-pin global.json with justification.
+Verified 2026-09-20: KoreNet.Solution.sln, 125 projects, 0 warnings, 0 errors.
 
-DEMONSTRATE: `dotnet build` succeeding on KoreNet.Solution.sln.
+Build via ./build.ps1. Do not call bare `dotnet`. Do not re-pin global.json.
+If you see only 6.0/8.0 SDKs, you are looking at the shim — check
+(Get-Command dotnet).Source before concluding anything.
 
 ## 0.6 PUSH THE BRANCH
 
@@ -178,7 +188,7 @@ Do not merge. Do not force-push.
 [ ] Synthetic estate tiered, read-only, inventoried with count(*)
 [ ] koresql0001 firewall no longer permits 0.0.0.0/0
 [ ] Production credential no longer in bitcoin-core namespace
-[ ] dotnet build succeeds
+[x] ./build.ps1 succeeds  — DONE 2026-09-20, 125 projects, 0 errors
 [ ] Branch pushed
 ```
 
