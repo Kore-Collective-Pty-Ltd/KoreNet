@@ -453,6 +453,7 @@ never agent-liftable. Granted to:
 - Sovereign Cloud, Copilot Prime — apex agents.
 - The Commander — sovereign ops tactical orchestration.
 - Benjii Prime — merged PRIME identity (strategic orchestration + Q.U.E.S.T. arming authority).
+- Bob The Builder — infrastructure / DevOps architect; rollout readiness + propose-only.
 - Autonomous Operator — autonomous engineering operator (Tier-0/1 autonomous, Tier-2 propose-only).
 
 Any other agent that needs the `golive.*` tools must add them to its own
