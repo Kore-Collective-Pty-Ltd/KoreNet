@@ -172,6 +172,9 @@ hardcoded in manifests, code, or env values.
 | Captain Benton | `.github/agents/captain-benton.agent.md` | Tactical ops — real-time transaction monitoring, anomaly detection, rapid response |
 | Chain Index Agent | `.github/agents/chain-index-agent.agent.md` | Read-only blockchain indexing, finality, gas, and settlement provenance |
 | Corridor Agent | `.github/agents/corridor-agent.agent.md` | Read-only corridor scoring and route-decision evidence |
+| CSOB SK Bank Agent | `.github/agents/csob-sk-bank.agent.md` | Read-only ČSOB Slovakia (CEKOSKBX) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| CSOB SK Edge Agent | `.github/agents/csob-sk-edge.agent.md` | Read-only ČSOB Slovakia edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| CSOB SK Rail Agent | `.github/agents/csob-sk-rail.agent.md` | Read-only ČSOB Slovakia MultiCash rail (SFTP/FTPS/EBICS) — channel readiness, prepared-file evidence, pain.002 status |
 | Eternal Dragon Kingdom | `.github/agents/eternal-dragon-kingdom.agent.md` | Sovereign dominion — Royal Treasury, Dragon Vaults, cross-kingdom settlement |
 | Emperor Satoshi | `.github/agents/emperor-satoshi.agent.md` | Sovereign Bitcoin and digital-asset settlement authority — BTC treasury, UTXO management, cross-chain bridge settlement |
 | Frontliners | `.github/agents/frontliners.agent.md` | First-response squad — support triage, bank-side escalations, counterparty playbooks |
@@ -453,6 +456,7 @@ never agent-liftable. Granted to:
 - Sovereign Cloud, Copilot Prime — apex agents.
 - The Commander — sovereign ops tactical orchestration.
 - Benjii Prime — merged PRIME identity (strategic orchestration + Q.U.E.S.T. arming authority).
+- Bob The Builder — infrastructure / DevOps architect; rollout readiness + propose-only.
 - Autonomous Operator — autonomous engineering operator (Tier-0/1 autonomous, Tier-2 propose-only).
 
 Any other agent that needs the `golive.*` tools must add them to its own
