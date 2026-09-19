@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync, mkdtempSync, rmSync, statSync, c
 import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { createHash, randomBytes, X509Certificate } from 'node:crypto';
+import { gzipSync, gunzipSync, deflateSync, inflateSync, deflateRawSync, inflateRawSync } from 'node:zlib';
 
 assert.notEqual(process.getuid(), 0, 'Container must not run as root');
 if (process.argv[2] === 'persistent-storage') {
@@ -97,6 +98,34 @@ for (const path of ['/app/.env', '/app/data', '/app/tests', '/app/server/app.tes
   assert.equal(existsSync(path), false, `Private or test input shipped: ${path}`);
 }
 const require = createRequire('/app/package.json');
+const zlibProvenance = JSON.parse(readFileSync('/usr/share/korekyc/zlib-provenance.json', 'utf8'));
+assert.equal(zlibProvenance.patchCommit, 'df84af25dc1942490e1d1c899a07619152a46148');
+assert.equal(zlibProvenance.sourceSha256, 'bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16');
+assert.equal(zlibProvenance.patchSha256, '110ff14375733173d8aa54574473424fbd7dfe4b81f1ca34a759c6fe14b15b14');
+assert.equal(zlibProvenance.nodeSourceSha256, 'bbe768df8d5815d7fa76124052985332452e0a4742d39f32027550d1aab8f6fb');
+assert.equal(process.config.variables.node_shared_zlib, true);
+assert.equal(process.versions.zlib, '1.3.2');
+for (const [path, expected] of [[zlibProvenance.libraryPath, zlibProvenance.librarySha256],
+  [process.execPath, zlibProvenance.nodeSha256], ['/usr/local/bin/korekyc-zlib-check', zlibProvenance.regressionSha256]]) {
+  assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), expected);
+}
+assert.ok(readFileSync('/proc/self/maps', 'utf8').includes(zlibProvenance.libraryPath), 'Node must map the patched shared library');
+const zlibCheck = spawnSync('/usr/local/bin/korekyc-zlib-check', [], { encoding: 'utf8', timeout: 10000 });
+assert.equal(zlibCheck.error, undefined);
+assert.equal(zlibCheck.status, 0);
+const zlibRegression = JSON.parse(zlibCheck.stdout.trim());
+assert.equal(zlibRegression.status, 'PASS');
+assert.equal(zlibRegression.negativeCrcLength, 'REJECTED');
+assert.equal(zlibRegression.stalledWrite, 'RESET');
+const nodeLicense = readFileSync('/usr/share/korekyc/node-LICENSE', 'utf8');
+assert.ok(nodeLicense.includes('Permission is hereby granted'));
+assert.ok(nodeLicense.includes('OpenSSL'));
+for (const input of [Buffer.alloc(0), Buffer.from('synthetic compression round trip'), randomBytes(65536)]) {
+  for (const [compress, decompress] of [[gzipSync, gunzipSync], [deflateSync, inflateSync], [deflateRawSync, inflateRawSync]]) {
+    assert.deepEqual(decompress(compress(input)), input);
+  }
+}
+assert.throws(() => gunzipSync(Buffer.from('not a gzip stream')));
 assert.equal(statSync('/data').uid, process.getuid(), 'Data directory must belong to runtime user');
 const certificates = readFileSync('/etc/ssl/certs/ca-certificates.crt', 'utf8')
   .match(/-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----/g);
@@ -156,6 +185,7 @@ try {
   assert.equal((await request('/icon-192.png')).status, 200);
   assert.equal((await request('/health/live')).status, 200);
   assert.equal((await request('/health/ready')).status, 503);
+  assert.equal((await request('/health/traffic')).status, 503);
   const config = await (await request('/api/config')).json();
   assert.equal(config.configured, false);
   assert.equal(config.mode, 'OMEGA_FULL');
@@ -165,6 +195,13 @@ try {
     'verification.mjs', 'verification-cases.mjs', 'operations.mjs'].map(name => `server/${name}`)]
     .map(path => [path, createHash('sha256').update(readFileSync(`/app/${path}`)).digest('hex')]));
   process.stdout.write(`${JSON.stringify({ status: 'PASS', uid: process.getuid(), imageDecoder: 'PASS', runtimeHashes,
+    zlibRemediation: { provenance: zlibProvenance, regression: zlibRegression, nodeSharedLibraryVerified: true,
+      nodeCompressionRoundTrips: 'PASS', malformedGzipRejected: true,
+      nodeLicenseSha256: createHash('sha256').update(nodeLicense).digest('hex') },
+    nativeRuntime: { node: process.version, nodeZlib: process.versions.zlib,
+      nodeUsesSharedZlib: process.config.variables.node_shared_zlib,
+      nodeOpenSsl: process.versions.openssl, sharp: sharp.versions,
+      vulnerabilityAssessment: 'NOT_PERFORMED_FOR_BUNDLED_LIBRARIES' },
     packageManagers: 'ABSENT', perlAndShells: 'ABSENT', encryptedStorageReopen: 'PASS',
     systemTrustBundle: 'PARSED', identityLibrary: 'IMPORTED_NOT_AUTHENTICATED',
     publicAssets: 'PASS', unconfiguredCollection: 'BLOCKED', readiness: 'NOT_READY', productionExecuted: false })}\n`);

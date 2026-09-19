@@ -23,6 +23,13 @@ const schema = z.strictObject({
     korevaults: z.strictObject({ KOREVAULTS_KYC_ORIGIN: z.literal(origin) }),
     korekyc: z.strictObject({ KYC_WEB_REDIRECT_URI: z.literal(`${origin}/auth/callback`), KYC_ALLOWED_ORIGINS: z.literal(`${origin},https://localhost`) }),
   }),
+  runtimeConstraints: z.strictObject({ enforcement: z.literal('NOT_DEPLOYED'), replicas: z.literal(1),
+    autoscalingEnabled: z.literal(false), updateStrategy: z.literal('Recreate'), stopPreviousWriterBeforeStart: z.literal(true),
+    storageSingleWriterVerified: z.literal(false), storageDriverAccepted: z.literal(false),
+    runAsUser: z.literal(65532), runAsGroup: z.literal(65532), readOnlyRootFilesystem: z.literal(true), dataMountPath: z.literal('/data'),
+    probes: z.strictObject({ port: z.literal(5187), startup: z.literal('/health/live'), liveness: z.literal('/health/live'),
+      readiness: z.literal('/health/traffic'), operatorAcceptance: z.literal('/readyz') }),
+  }),
   unresolvedInputs: nullFields(['KYC_OIDC_ISSUER', 'KYC_OIDC_JWKS_URI', 'KYC_API_AUDIENCE', 'KYC_TENANT_ID',
     'KYC_PUBLIC_CLIENT_ID', 'KYC_OIDC_SCOPE', 'KYC_DATA_DIRECTORY', 'KYC_DATA_KEY_FILE', 'KYC_PRIVACY_NOTICE_FILE',
     'KYC_PRIVACY_NOTICE_VERSION', 'KYC_RETENTION_DAYS', 'KYC_SERVICEBUS_NAMESPACE', 'immutableImageDigest',
@@ -58,6 +65,24 @@ test('candidate proposal keeps all origin examples aligned without claiming tran
     assert.equal(handoff.destination[field], false);
   }
   assert.ok(handoff.acceptanceRequirements.some(requirement => requirement.startsWith('PRESERVE EXISTING SERVICE:')));
+});
+
+test('single-writer rollout proposal rejects overlapping-writer settings and false storage acceptance', () => {
+  for (const mutation of [{ replicas: 2 }, { autoscalingEnabled: true }, { updateStrategy: 'RollingUpdate' },
+    { stopPreviousWriterBeforeStart: false }, { storageSingleWriterVerified: true }, { storageDriverAccepted: true },
+    { runAsUser: 0 }, { runAsGroup: 0 }, { readOnlyRootFilesystem: false }, { enforcement: 'DEPLOYED' }]) {
+    assert.equal(schema.safeParse({ ...handoff, runtimeConstraints: { ...handoff.runtimeConstraints, ...mutation } }).success, false);
+  }
+  const wrongProbe = { ...handoff.runtimeConstraints.probes, readiness: '/readyz' };
+  assert.equal(schema.safeParse({ ...handoff, runtimeConstraints: { ...handoff.runtimeConstraints, probes: wrongProbe } }).success, false);
+  const dockerfile = readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8');
+  assert.ok(dockerfile.includes(`USER ${handoff.runtimeConstraints.runAsUser}:${handoff.runtimeConstraints.runAsGroup}`));
+  assert.ok(dockerfile.includes(`KYC_DATA_DIRECTORY=${handoff.runtimeConstraints.dataMountPath}`));
+  assert.ok(dockerfile.includes(`EXPOSE ${handoff.runtimeConstraints.probes.port}`));
+  const app = readFileSync(new URL('../server/app.mjs', import.meta.url), 'utf8');
+  for (const route of Object.values(handoff.runtimeConstraints.probes).filter(value => typeof value === 'string')) {
+    assert.ok(app.includes(`'${route}'`), `Missing probe implementation: ${route}`);
+  }
 });
 
 test('proposal ships only as source documentation and is not runtime configuration', async () => {
