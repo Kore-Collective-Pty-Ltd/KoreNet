@@ -9,7 +9,7 @@ namespace KoreNet.Sentinel.Worker.Services;
 /// KORS (KoreNet Orchestration & Readiness System) escalation channel.
 /// Publishes escalation events to a dedicated Service Bus topic consumed by
 /// the KORS Go-Live pipeline for ops visibility and corridor health monitoring.
-/// 
+///
 /// Escalations at Tier 1-2 are informational (ops monitoring).
 /// Escalations at Tier 3+ trigger corridor health re-evaluation and may
 /// cause KORS to pause or block affected corridors.
