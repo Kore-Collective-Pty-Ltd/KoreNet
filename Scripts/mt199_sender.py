@@ -15,17 +15,18 @@ Notes:
 """
 
 import argparse
-import json
 import base64
 import datetime
-from datetime import timezone
+import json
 import os
-import requests
-from OpenSSL import crypto
+import tempfile
 import time
 import traceback
-import tempfile
-from typing import Tuple, Optional
+from datetime import timezone
+from typing import Optional, Tuple
+
+import requests
+from OpenSSL import crypto
 
 # Optional Azure imports guarded at runtime
 try:
@@ -38,7 +39,7 @@ except Exception:
 
 # === CONFIGURATION (defaults can be overridden by environment variables or CLI args) ===
 PFX_PATH = os.environ.get("PFX_PATH", "korenet_superadmin.pfx")
-PFX_PASSWORD = os.environ['PFX_PASSWORD']
+PFX_PASSWORD = os.environ.get("PFX_PASSWORD")
 TX_FOLDER = os.environ.get("TX_FOLDER", "./transactions")
 SIGNED_FOLDER = os.environ.get("SIGNED_FOLDER", "./signed_transactions")
 MT199_OUTPUT = os.environ.get("MT199_OUTPUT", "./mt199_ready")
@@ -51,10 +52,6 @@ MAX_RETRIES = int(os.environ.get("MAX_RETRIES", "3"))
 RETRY_DELAY = int(
     os.environ.get("RETRY_DELAY", "5")
 )  # seconds base delay between retries
-
-os.makedirs(SIGNED_FOLDER, exist_ok=True)
-os.makedirs(MT199_OUTPUT, exist_ok=True)
-os.makedirs(LOG_FOLDER, exist_ok=True)
 
 
 # === AZURE KEY VAULT HELPERS ===
@@ -94,10 +91,10 @@ def extract_pfx_to_pems_from_bytes(
     except AttributeError:
         # fallback using cryptography
         try:
+            from cryptography.hazmat.primitives import serialization
             from cryptography.hazmat.primitives.serialization import (
                 pkcs12 as pkcs12_loader,
             )
-            from cryptography.hazmat.primitives import serialization
         except Exception as e:
             raise RuntimeError(
                 "Neither pyOpenSSL PKCS12 nor cryptography PKCS12 loader available: %s"
@@ -418,7 +415,14 @@ def _parse_args():
         action="store_true",
         help="Extract client cert/key from PFX and use TLS client auth for requests",
     )
-    return p.parse_args()
+    args = p.parse_args()
+    if args.pfx_password is None and not (
+        args.keyvault_name and args.pfx_password_secret
+    ):
+        p.error(
+            "PFX_PASSWORD, --pfx-password, or a Key Vault password secret is required"
+        )
+    return args
 
 
 if __name__ == "__main__":
