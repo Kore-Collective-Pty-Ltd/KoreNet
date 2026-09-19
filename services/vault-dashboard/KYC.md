@@ -195,7 +195,78 @@ were changed and none of the acceptance flags were promoted. Executable deployme
 preparation still requires destination approval and approved identity references,
 not additional local storage drills.
 
-### Launcher Test Command
+### Identity Reuse Assessment (2026-09-18)
+
+Read-only metadata from `akskoreneet`, deployment `default/vault-dashboard`, at
+`2026-09-18T14:41:47.4924848Z` identified UID
+`e8f86cb3-4a21-4092-ac42-ec96b7151025`, resourceVersion `1132384111`.
+The named vault-dashboard container references `korenet-portal-auth` keys
+AZURE_CLIENT_ID, AZURE_TENANT_ID and AZURE_CLIENT_SECRET. Only reference names
+were retrieved; no values or secret contents were read. The deployment's explicit
+serviceAccountName field was empty in this projection. This does not establish
+the pod's effective identity, any registration permissions or successful sign-in.
+
+In the repository [portal auth implementation](korenet_auth.py),
+_build_msal_app constructs a ConfidentialClientApplication with a client credential;
+_get_m365_scopes requests Microsoft Graph User.Read. In contrast,
+[KoreKYC browser authentication](../../apps/korekyc/src/auth.ts) uses its separately
+configured public client, and the [KoreKYC API](../../apps/korekyc/server/app.mjs)
+requires the configured API audience, tenant, delegated scope and allowed roles.
+The inspected portal references do not prove that these KoreKYC requirements exist.
+Confidence is high for the source and reference metadata, not live identity validity
+or source/image parity. No reuse or new identity registration is authorized here.
+
+Required non-secret evidence from the identity owner or authorized registration
+inspection: tenant and issuer/JWKS metadata; public-client application ID; API
+audience and exposed delegated scope; allowed SPA/native redirect URIs; consent
+and role-assignment evidence for applicant and independent reviewer test accounts.
+Distinguish server Workload Identity used for audit/provider access from browser
+delegated sign-in. Never copy a client secret into the PWA/APK or infer a public
+client from a service principal or a successful redirect.
+
+All KYC identity values remain null in the preparation-only handoff. No Graph
+User.Read token, portal cookie or application-only token should be substituted
+for a delegated KoreKYC API token. Live discovery is incomplete until appropriate
+registration metadata is available; secret extraction is not the next step.
+
+### Registration Discovery Follow-up (2026-09-18)
+
+An existing cached delegated Graph sign-in was restored without requesting new
+scopes. The session tenant was pinned to
+`c44685be-fd01-4433-a3b6-c46d3e11b82c`. No credentials were displayed or read.
+
+At `2026-09-18T14:46:41.0995211Z`, GET /v1.0/applications with display-name
+prefixes KoreKYC, Kore KYC, KYC and KoreVaults returned no matching registrations.
+A separate metadata enumeration completed pagination at
+`2026-09-18T14:47:16.8203610Z` and found no tenant-owned application matching any
+of the following criteria:
+
+- Display name containing KYC, case-insensitive.
+- Exposed delegated scope exactly Kyc.Access.
+- Role value exactly Kyc.Applicant or Kyc.Reviewer.
+- SPA, native or web redirect URI exactly
+  https://onboarding.korenet.cloud/auth/callback,
+  cloud.korenet.korekyc://callback or https://kyc.korenet.cloud/auth/callback.
+
+The selected Graph fields were id, appId, displayName, identifierUris, spa,
+publicClient, web, api and appRoles. Password/key credentials, user records,
+consent grants and role assignments were not queried. Only matching metadata
+was returned to the transcript, not unrelated tenant applications.
+
+Verified finding: no matching tenant-owned registration was discovered by these
+queries. Confidence is high for this scoped snapshot, not for a global claim
+that no usable identity exists. Enterprise service principals for externally
+owned applications, different callback/scope naming and later changes are outside
+this finding. A live successful sign-in was not attempted.
+
+Next step is an identity-owner decision: supply a specific existing public-client
+and API registration for review, or approve preparation of new registration
+requirements. Creating applications, exposing permissions, changing callbacks,
+granting consent and assigning applicant/reviewer roles remain unperformed.
+The discovered tenant is evidence, not automatic approval to populate the KYC
+configuration. No handoff identity input or live resource was changed.
+
+### Local Launcher Command
 
 Run the isolated Flask tests:
 
