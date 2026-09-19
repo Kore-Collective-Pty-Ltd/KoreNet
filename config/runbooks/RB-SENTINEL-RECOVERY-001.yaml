@@ -1,6 +1,6 @@
 runbookId: RB-SENTINEL-RECOVERY-001
 title: Sentinel Exact-Target Recovery
-version: "1.3.0"
+version: "1.3.1"
 status: ACTIVE
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SENTINEL-RECOVERY-001"
@@ -41,6 +41,15 @@ requiredParameters:
   - rollbackOnFailure
   - executionIntentObject
 optionalParameters: [execute, timeoutSeconds, bootstrapReadiness, recoveryStartup]
+workerEscalationBindings:
+  target: korenet-akskoreneet-sentinel-worker
+  secretName: korenet-secrets
+  secretKey: SERVICEBUS_CONNECTION_STRING
+  settings: [Escalation__Bank__ConnectionString, Escalation__Gbcc__ConnectionString, Escalation__Kors__ConnectionString]
+  replacesLegacyReferences: true
+  preservesTopics: true
+  appliesToOtherTargets: false
+  credentialAuthenticationRequired: true
 recoveryStartup:
   target: korenet-akskoreneet-sentinel-ledger-finality
   requiredForTarget: true

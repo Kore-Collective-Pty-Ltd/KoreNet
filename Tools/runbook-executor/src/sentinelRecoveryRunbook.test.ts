@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { parse as parseYaml, parseAllDocuments } from 'yaml';
 import { ServiceBusAdministrationClient } from '@azure/service-bus';
 import { authenticateSentinelCredentials, dispatchSentinelRecoveryRunbook, SENTINEL_RECOVERY_RUNBOOK_ID, SENTINEL_RECOVERY_TARGETS, sentinelSpecSha256, SentinelRecoveryPorts, SentinelCommand } from './sentinelRecoveryRunbook';
 
@@ -82,6 +83,33 @@ function harness(selected: keyof typeof SENTINEL_RECOVERY_TARGETS = target) {
 }
 
 describe('Sentinel exact-target recovery', () => {
+  test.each([target, 'sentinel-chat'] as const)('repairs escalation connections only for worker: %s', async selected => {
+    const fixture = harness(selected);
+    const settings = ['Escalation__Bank__ConnectionString', 'Escalation__Gbcc__ConnectionString', 'Escalation__Kors__ConnectionString'];
+    const legacy = settings.map(name => ({ name, valueFrom: { secretKeyRef: { name: 'korenet-secrets', key: 'azure-servicebus-connection-string' } } }));
+    Object.assign(fixture.document.spec.template.spec.containers[0], { env: [
+      ...fixture.document.spec.template.spec.containers[0].env, ...legacy,
+      { name: 'Escalation__Bank__TopicName', value: 'existing-bank-topic' },
+    ] });
+    fixture.parameters.expectedSpecSha256 = sentinelSpecSha256(fixture.document.spec);
+    const before = structuredClone(fixture.document);
+    const result = await fixture.run();
+    expect(result.status).toBe('COMPLETED');
+    const patch = fixture.calls.find(call => call.args.includes('patch'))!;
+    const template = JSON.parse(patch.stdin!)[3].value;
+    const environment = template.spec.containers[0].env;
+    for (const name of settings) {
+      expect(environment.filter((item: { name: string }) => item.name === name)).toHaveLength(1);
+      expect(environment).toContainEqual(selected === target
+        ? { name, valueFrom: { secretKeyRef: { name: 'korenet-secrets', key: 'SERVICEBUS_CONNECTION_STRING', optional: false } } }
+        : legacy.find(item => item.name === name));
+    }
+    expect(environment).toContainEqual({ name: 'Escalation__Bank__TopicName', value: 'existing-bank-topic' });
+    expect(environment).toContainEqual({ name: 'UNCHANGED', value: 'private-fixture-value' });
+    expect(fixture.document).toEqual(before);
+    expect(patch.args).toContain('--dry-run=server');
+  });
+
   test('canonical baseline hash is independent of object key ordering', () => {
     expect(sentinelSpecSha256({ beta: 2, alpha: [1, 2] })).toBe(sentinelSpecSha256({ alpha: [1, 2], beta: 2 }));
   });
@@ -358,6 +386,66 @@ describe('Ledger recovery startup boundary', () => {
 });
 
 describe('Sentinel worker credential bindings', () => {
+  test.each(['sentinel', 'sentinel-ledger-finality', 'sentinel-persona', 'sentinelcli'])(
+    'ownership overlay removes only HTTP ingress declarations for %s', component => {
+      const root = path.resolve(__dirname, '../../..');
+      const overlay = parseYaml(fs.readFileSync(path.join(root, 'deploy/helm/sentinel-ingress-ownership/duplicate-owner-values.yaml'), 'utf8'));
+      expect(Object.keys(overlay).sort()).toEqual(['sentinel', 'sentinel-ledger-finality', 'sentinel-persona', 'sentinelcli']);
+      expect(overlay[component]).toEqual({ ingress: { enabled: false } });
+      const chart = path.join(root, 'Infrastructure/helm/korenet-umbrella/charts', component);
+      const render = (values: object) => {
+        const result = spawnSync('helm', ['template', 'korenet-akskoreneet', chart, '--namespace', 'korenet', '-f', '-'],
+          { encoding: 'utf8', input: JSON.stringify(values), maxBuffer: 4 * 1024 * 1024 });
+        expect(result.status).toBe(0);
+        return parseAllDocuments(result.stdout, { uniqueKeys: false }).map(document => document.toJSON()).filter(Boolean);
+      };
+      const before = render({ ingress: { enabled: true } });
+      const after = render(overlay[component]);
+      const identity = (item: { apiVersion: string; kind: string; metadata: { name: string } }) =>
+        `${item.apiVersion}/${item.kind}/${item.metadata.name}`;
+      const retained = new Map(after.map(item => [identity(item), item]));
+      const removed = before.filter(item => !retained.has(identity(item)));
+      expect(removed.length).toBeGreaterThan(0);
+      expect(removed.every(item => item.kind === 'Ingress' && !item.metadata.name.endsWith('-grpc'))).toBe(true);
+      for (const item of after) expect(before.find(original => identity(original) === identity(item))).toEqual(item);
+      if (component === 'sentinel') {
+        const grpc = after.find(item => item.kind === 'Ingress' && item.metadata.name.endsWith('-grpc'));
+        expect(grpc).toBeDefined();
+        expect(grpc).toEqual(before.find(item => identity(item) === identity(grpc)));
+      }
+    });
+
+  test.each(['GRPC', 'HTTP'])('separates ledger health from %s transport without changing TLS or auth', protocol => {
+    const chart = path.resolve(__dirname, '../../../Infrastructure/helm/korenet-umbrella/charts/sentinel-ledger-finality');
+    const values = { ingress: { enabled: true, annotations: {
+      'nginx.ingress.kubernetes.io/backend-protocol': protocol,
+      'nginx.ingress.kubernetes.io/auth-url': 'http://auth.test/validate',
+    } } };
+    const result = spawnSync('helm', ['template', 'ledger-test', chart, '--namespace', 'korenet',
+      '--show-only', 'templates/ingress.yaml', '-f', '-'], { encoding: 'utf8', input: JSON.stringify(values) });
+    expect(result.status).toBe(0);
+    const documents = parseAllDocuments(result.stdout);
+    expect(documents.flatMap(document => document.errors)).toEqual([]);
+    const ingresses = documents.map(document => document.toJSON());
+    expect(ingresses).toHaveLength(protocol === 'GRPC' ? 2 : 1);
+    const primary = ingresses.find(ingress => !ingress.metadata.name.endsWith('-health'));
+    expect(primary.spec.rules[0].http.paths[0].backend.service.port.number).toBe(protocol === 'GRPC' ? 50051 : 8080);
+    if (protocol === 'GRPC') {
+      const health = ingresses.find(ingress => ingress.metadata.name.endsWith('-health'));
+      expect(health.metadata.annotations['nginx.ingress.kubernetes.io/backend-protocol']).toBe('HTTP');
+      expect(health.metadata.annotations['nginx.ingress.kubernetes.io/auth-url']).toBe('http://auth.test/validate');
+      expect(health.spec.tls).toEqual(primary.spec.tls);
+      expect(health.spec.ingressClassName).toEqual(primary.spec.ingressClassName);
+      expect(health.spec.rules[0].host).toBe(primary.spec.rules[0].host);
+      expect(health.spec.rules[0].http.paths.map((entry: { path: string }) => entry.path)).toEqual(['/health', '/health/ready', '/health/live']);
+      for (const entry of health.spec.rules[0].http.paths) {
+        expect(entry.pathType).toBe('Exact');
+        expect(entry.backend.service.port.number).toBe(8080);
+        expect(entry.backend.service.name).toBe(primary.spec.rules[0].http.paths[0].backend.service.name);
+      }
+    }
+  });
+
   test('renders ledger-finality readiness against its database-backed endpoint', () => {
     const root = path.resolve(__dirname, '../../..');
     const chart = path.join(root, 'Infrastructure/helm/korenet-umbrella/charts/sentinel-ledger-finality');
@@ -394,13 +482,31 @@ describe('Sentinel worker credential bindings', () => {
     const chart = path.resolve(__dirname, '../../../Infrastructure/helm/korenet-umbrella/charts/sentinel-worker');
     const result = spawnSync('helm', ['template', 'sentinel-worker', chart, '--namespace', 'korenet', '--show-only', 'templates/deployment.yaml'], { encoding: 'utf8' });
     expect(result.status).toBe(0);
-    for (const name of ['SERVICEBUS_CONNECTION_STRING', 'AZURE_SERVICEBUS_CONNECTION_STRING', 'AzureServiceBus__ConnectionString', 'ConnectionStrings__ServiceBus', 'ServiceBus__ConnectionString', 'Escalation__ServiceBus__ConnectionString']) {
+    for (const name of ['SERVICEBUS_CONNECTION_STRING', 'AZURE_SERVICEBUS_CONNECTION_STRING', 'AzureServiceBus__ConnectionString', 'ConnectionStrings__ServiceBus', 'ServiceBus__ConnectionString', 'Escalation__ServiceBus__ConnectionString', 'Escalation__Bank__ConnectionString', 'Escalation__Gbcc__ConnectionString', 'Escalation__Kors__ConnectionString']) {
       expect(result.stdout).toMatch(new RegExp(`- name: ${name}\\s+valueFrom:\\s+secretKeyRef:\\s+name: korenet-secrets\\s+key: SERVICEBUS_CONNECTION_STRING`));
     }
     expect(result.stdout).not.toMatch(/key: (azure-servicebus-connection-string|servicebus-connection-string|ConnectionStrings__ServiceBus)\s/);
     for (const name of ['MicrosoftGraph__TenantId', 'MicrosoftGraph__ClientId']) {
       expect(result.stdout).toMatch(new RegExp(`- name: ${name}\\s+valueFrom:\\s+secretKeyRef:\\s+key: ${name}\\s+name: korenet-secrets`));
     }
+  });
+
+  test('replaces legacy escalation overrides exactly once and preserves topics in the rendered chart', () => {
+    const chart = path.resolve(__dirname, '../../../Infrastructure/helm/korenet-umbrella/charts/sentinel-worker');
+    const names = ['Escalation__Bank__ConnectionString', 'Escalation__Gbcc__ConnectionString', 'Escalation__Kors__ConnectionString'];
+    const env = [...names.map(name => ({ name, valueFrom: { secretKeyRef: { name: 'korenet-secrets', key: 'azure-servicebus-connection-string' } } })),
+      { name: 'Escalation__Bank__TopicName', value: 'existing-bank-topic' }, { name: 'UNRELATED', value: 'preserved' }];
+    const rendered = spawnSync('helm', ['template', 'sentinel-worker', chart, '--namespace', 'korenet',
+      '--show-only', 'templates/deployment.yaml', '--set-json', `env=${JSON.stringify(env)}`], { encoding: 'utf8' });
+    expect(rendered.status).toBe(0);
+    const deployment = parseYaml(rendered.stdout);
+    const settings: Array<{ name: string; value?: string; valueFrom?: unknown }> = deployment.spec.template.spec.containers[0].env;
+    for (const name of names) expect(settings.filter(item => item.name === name)).toEqual([
+      { name, valueFrom: { secretKeyRef: { name: 'korenet-secrets', key: 'SERVICEBUS_CONNECTION_STRING', optional: false } } },
+    ]);
+    expect(settings).toContainEqual({ name: 'Escalation__Bank__TopicName', value: 'existing-bank-topic' });
+    expect(settings).toContainEqual({ name: 'UNRELATED', value: 'preserved' });
+    expect(deployment.spec.replicas).toBe(1);
   });
 });
 
