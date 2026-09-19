@@ -50,7 +50,20 @@ spec:
           {{- end }}
           {{- if kindIs "slice" .Values.env }}
           env:
-            {{- toYaml .Values.env | nindent 12 }}
+            {{- $escalationSettings := list "Escalation__Bank__ConnectionString" "Escalation__Gbcc__ConnectionString" "Escalation__Kors__ConnectionString" }}
+            {{- range .Values.env }}
+            {{- if not (has .name $escalationSettings) }}
+            {{- toYaml (list .) | nindent 12 }}
+            {{- end }}
+            {{- end }}
+            {{- range $escalationSettings }}
+            - name: {{ . }}
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SERVICEBUS_CONNECTION_STRING
+                  optional: false
+            {{- end }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -159,30 +172,22 @@ spec:
             - name: tmp
               mountPath: /tmp
             - name: sentinel-config
-              mountPath: /app/config
+              mountPath: /config/sentinel
+              readOnly: true
+            - name: krpt-config
+              mountPath: /config/krpt
               readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
         - name: sentinel-config
           configMap:
-            name: korenet-sentinel-config
+            name: sentinel-escalation-files
             optional: true
-            items:
-              - key: sentinel-core-yaml
-                path: sentinel/sentinel.core.yaml
-              - key: sentinel-sla-overrides-yaml
-                path: sentinel/sla_overrides.yaml
-              - key: sentinel-escalation-policy-yaml
-                path: sentinel/escalation_policy.yaml
-              - key: sentinel-documents-yaml
-                path: sentinel/documents.yaml
-              - key: sentinel-templates-yaml
-                path: sentinel/templates.yaml
-              - key: sentinel-dashboard-schema-json
-                path: sentinel/dashboard.schema.json
-              - key: krpt-triggers-yaml
-                path: krpt/triggers.yaml
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
+            optional: true
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
