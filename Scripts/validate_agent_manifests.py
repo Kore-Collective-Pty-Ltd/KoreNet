@@ -24,6 +24,7 @@ GOLIVE_AUTHORISED = {
     "copilot-prime",
     "the-commander",
     "benjii-prime",
+    "bob-the-builder",
     "autonomous-operator",
 }
 
