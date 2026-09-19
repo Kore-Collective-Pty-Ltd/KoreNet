@@ -78,6 +78,25 @@ def test_fabric_verify_closes_failed_connection(monkeypatch):
     connection.close.assert_called_once()
 
 
+def test_bank_rail_sequence_migration_is_present_and_deferred():
+    module = _load_module("fabric_sequence_test", REPO_ROOT / "Scripts/run_migration_orchestration.py")
+    migration_id = "20260918000001_AddBankRailSequenceOrdering"
+    plan = module.migration_plan()
+    assert (REPO_ROOT / "Fabric.Data/Migrations" / f"{migration_id}.sql").is_file()
+    assert migration_id in plan["deferredMigrations"]
+    assert migration_id not in plan["migrations"]
+
+
+def test_fabric_coverage_rejects_missing_deferred_sql(monkeypatch, tmp_path):
+    module = _load_module("fabric_missing_deferred_test", REPO_ROOT / "_apply_pending_migrations.py")
+    monkeypatch.setattr(module, "MIGRATIONS_DIR", tmp_path)
+    monkeypatch.setattr(module, "MIGRATION_IDS", [])
+    monkeypatch.setattr(module, "STRUCTURAL_BACKFILL", [])
+    monkeypatch.setattr(module, "DEFERRED_MIGRATIONS", {"missing-reviewed-script": "review required"})
+    with pytest.raises(RuntimeError, match="DEFERRED_MIGRATIONS.*missing-reviewed-script"):
+        module.assert_migration_coverage()
+
+
 @pytest.mark.parametrize("flag", ["--verify-only", "--skip-verify", "--probe-orchestrate"])
 def test_fabric_plan_rejects_combined_modes(monkeypatch, flag):
     module = _load_module("fabric_modes_test", REPO_ROOT / "Scripts/run_migration_orchestration.py")
