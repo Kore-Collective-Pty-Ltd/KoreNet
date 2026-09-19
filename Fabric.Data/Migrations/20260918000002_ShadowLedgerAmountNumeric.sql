@@ -10,14 +10,36 @@
 -- numeric(28,8) matches the sibling column public."LedgerEntries"."Amount", so the two
 -- ledger tables now agree rather than each picking a precision.
 --
--- Conversion is verified lossless against the current contents: every row satisfies
---   "Amount"::numeric(38,18)::double precision = "Amount"
--- for both columns (196 of 196 rows, checked 2026-09-18), so USING preserves values
--- exactly rather than re-rounding them.
+-- Conversion is verified lossless against the current contents: every row round-trips
+-- through the target type itself, "Amount"::numeric(28,8)::double precision = "Amount",
+-- for both columns (196 of 196 rows, re-checked 2026-09-19). The earlier note recorded a
+-- numeric(38,18) round-trip, which is a weaker claim: it cannot detect a value carrying
+-- more than 8 decimal places, and that is precisely what this migration would re-round.
+--
+-- The check below re-runs that proof inside the same transaction, so the guarantee holds
+-- against the data present when this is applied rather than when it was written.
 --
 -- Structural only: no rows inserted, deleted or revalued, and no balance asserted.
 
 BEGIN;
+
+DO $$
+DECLARE
+    imprecise bigint;
+BEGIN
+    SELECT count(*) INTO imprecise
+    FROM public."ShadowLedgerEntries"
+    WHERE ("Amount" IS NOT NULL
+           AND "Amount"::numeric(28,8)::double precision IS DISTINCT FROM "Amount")
+       OR ("BalanceAfter" IS NOT NULL
+           AND "BalanceAfter"::numeric(28,8)::double precision IS DISTINCT FROM "BalanceAfter");
+
+    IF imprecise > 0 THEN
+        RAISE EXCEPTION
+            'Refusing to convert: % ledger row(s) hold a value numeric(28,8) cannot represent exactly',
+            imprecise USING ERRCODE = '55000';
+    END IF;
+END $$;
 
 ALTER TABLE public."ShadowLedgerEntries"
     ALTER COLUMN "Amount" TYPE numeric(28,8) USING "Amount"::numeric(28,8);
