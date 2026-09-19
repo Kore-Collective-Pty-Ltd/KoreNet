@@ -43,7 +43,7 @@ affinity: {}
 sentinel:
   serviceBus:
     namespace: korenet-servicebus.servicebus.windows.net
-    topicName: korenet-events
+    topicName: sentinel-events
     subscriptionName: sentinel-worker
   fabricGrpc:
     endpoint: "http://korenet-akskoreneet-fabric-data.korenet.svc.cluster.local:50051"
@@ -67,9 +67,11 @@ env:
   - name: ServiceBus__Namespace
     value: korenet-servicebus.servicebus.windows.net
   - name: ServiceBus__TopicName
-    value: korenet-events
+    value: sentinel-events
   - name: ServiceBus__SubscriptionName
     value: sentinel-worker
+  - name: Krpt__TriggersPath
+    value: /config/krpt/triggers.yaml
   - name: FabricGrpc__Endpoint
     value: "http://korenet-akskoreneet-fabric-data.korenet.svc.cluster.local:50051"
   - name: Sentinel__SlaTimerIntervalSeconds
