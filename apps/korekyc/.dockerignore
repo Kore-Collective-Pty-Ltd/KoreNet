@@ -19,3 +19,6 @@
 !server/verification.mjs
 !server/verification-cases.mjs
 !server/operations.mjs
+!scripts/
+!scripts/build-zlib-runtime.sh
+!scripts/zlib-regression.c
