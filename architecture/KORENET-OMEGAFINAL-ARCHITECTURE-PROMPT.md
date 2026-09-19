@@ -1,0 +1,582 @@
+# KORENET OMEGAFINAL — VS CODE ARCHITECTURE / AZURE RESOURCE CREATION / SOVEREIGN CONTROL PLANE
+
+> **Handoff prompt.** Paste into a new VS Code chat window in `c:\Code\korenetnew`.
+> Section 0 is verified ground truth from the 2026-09-19 investigation. Treat it as
+> established fact and do not re-derive it. Everything from Section 1 onward is the
+> architecture specification.
+
+---
+
+# 0. VERIFIED GROUND TRUTH — 2026-09-19
+
+## 0.1 CRITICAL — POSTGRESQL STATISTICS ARE UNRELIABLE
+
+`pg_stat_user_tables` counters (`n_live_tup`, `n_tup_ins`, `n_tup_del`) are **NOT populated**
+in `korenet_fabric`. `stats_reset` is NULL, which makes them appear trustworthy. They are not —
+the July 2026 migration was a physical restore, which carries data files but not statistics.
+
+**Never infer row counts, insert history or deletion history from `pg_stat_*`.**
+**Only `SELECT count(*)` is authoritative.**
+
+Three wrong conclusions were drawn from this before it was caught:
+
+| claimed from pg_stat | actual via count(*) |
+|---|---|
+| `instrument_registry` = 0 rows | **1,077** |
+| `public."Vaults"` = 1 row | **822** |
+| "no payments were ever written" | **~3,300 transaction records exist** |
+
+## 0.2 ENVIRONMENT FACTS
+
+| item | value |
+|---|---|
+| PostgreSQL | 18.6, `korenetprog.postgres.database.azure.com`, 51 databases |
+| Working PG credential | k8s secret `bitcoin-core/korenet-secrets:postgresConnectionString` |
+| Stale PG credentials | `mcp-postgres-db`, `mcp-postgres-crm-db` (both rejected) |
+| Entra auth on PG | **Disabled** (`activeDirectoryAuth: Disabled`) |
+| AKS context | `akskoreneet` (~90 other regional contexts exist) |
+| ACR | `korenetsacr.azurecr.io` |
+| .NET SDK | **10.0.100 pinned in global.json but NOT installed** — only 6.0/8.0 present |
+| Python | `C:/Python313/python.exe` (psycopg2, pypdf, pyodbc installed) |
+| Git branch | `feat/platform-ubi-integration-20260918` @ `f4a54e0220`, clean, **not pushed** |
+
+## 0.3 THE THREE FABRICS — DO NOT CONFLATE
+
+| name | what it is | status |
+|---|---|---|
+| **`Fabric.Data`** | .NET EF Core project — transactional OLTP persistence | in repo, active |
+| **Microsoft Fabric** | SaaS analytics — OneLake/Lakehouse/Warehouse | `korenetfabric01`, **F2 SKU**, southafricanorth, Active |
+| **Hyperledger Fabric** | permissioned blockchain | **NOT DEPLOYED — does not exist** |
+
+What actually runs on-chain is **Hyperledger Besu** (`korechain-besu-0`) — an Ethereum client.
+~95 blockchain pods, no peers/orderers/CA/chaincode anywhere.
+
+`fabric-first` exists only as two Azure Container Apps (`korenet-eastus2`,
+`korenet-southafricanorth`). **No source in this repository.**
+"Entangled KoreID" — no matching code found.
+
+## 0.4 DATA REALITY
+
+**`korenet_fabric`** — 381 GB, 40 schemas, 481+ tables in `public` alone.
+
+Populated:
+
+| table | rows | note |
+|---|---|---|
+| `public.bank_deployments` | 30.6M inserts, **197 GB** | synthetic — template names ("Alpine Trust 177"), randomly generated BICs |
+| `readiness_core.readiness_check_results` | 33.2M, 77 GB | **99.81% "Passed"** |
+| `readiness_audit.readiness_audit_entries` | 33.1M, 86 GB | |
+| `public.bic_directory` | 47,995 rows | **83M updates, 0 inserts** — runaway loop |
+| `public.settlement_transactions` | **1,084** | see 0.5 |
+| `public."Vaults"` | **822** (733 with balance) | total **$3.85 quadrillion**, max $750tn |
+| `public.instrument_registry` | **1,077** | |
+| `public.ncd_issuances` | **225** | |
+| `public.transactions` / `ledger_finality.transactions` | 851 / 845 | |
+| `payments_sa.transactions` / `nostro_transactions` | 234 / 203 | |
+| `public.TreasuryTransfers` | 129 | |
+
+Verified empty (real `count(*)`): all 14 `ops` tables except `sentinel_rule` (6),
+`bank_profile` (4), `txn_state` (1), `txn_state_history` (1); `settlement.payment`,
+`settlement.bank_ack`, `settlement.settlement_confirmation`, `agreement_signatures`,
+`SigningMandates`, `network_agreements`, `asset_capability_contracts`.
+
+**Other databases:** 42 of 51 are empty shells at ~8 MB (including `korenet_payments`,
+`korenet_ledger`, `korenet_clearing`, `korenet_treasury`, `korenet_swift`).
+`korenet_crm` (61 MB) and `koreops` (190 MB — 358 tables, **18 rows total**) are the
+only other populated ones.
+
+## 0.5 SETTLEMENT DATA — TWO SEPARABLE POPULATIONS
+
+Classified in `Downloads\korenet-recovery-20260919\settlement-statement-20260919.csv`:
+
+| tier | txns | bank-reconciled |
+|---|---|---|
+| **A — defensible** | **552** | **109** |
+| B — duplicated / not GL-posted | 417 | 0 |
+| **C — implausible** | **115** | **0** |
+
+Tier A: ZAR 257 (R2.12bn), USD 114 ($279.8m), EUR 53 (€98.7m), GBP 44 (£28.1m),
+GHS 29, KES 24, NGN 22, CAD 8 — across 19–33 distinct banks, all amounts distinct.
+
+Tier C maxima are **exact round trillions** (R1.5tn, £3tn, €7.544tn, $1.49tn) with
+heavy duplication (133 distinct values across 252 USD rows).
+
+**Reconciliation correlates perfectly with plausibility: all 109 reconciled are Tier A,
+zero in Tier C.**
+
+## 0.6 PERSISTENCE GAP
+
+Of 208 core services: **96** have a PG env var, **59** inherit via `envFrom`,
+**53 have no database configuration at all** — and the documented fallback is a
+**volatile in-memory store** (`AGENTS.md:799`; `Common.Fabric/Services/OmegaUltraKrptService.cs:56`
+— *"In-memory store for KRPT records (production would use database)"*).
+
+Unconfigured and running: `koresettle` (2/2), `koresettlement`, `korenet-settlement-authority`,
+`korenet-settlement-clearing`, `korenet-atomic-settlement-service`, `koreledger`,
+`korevault-ledger`, `balkc-ledger`, `ledger-truth`, `koretreasury-foundation` (2/2),
+`korepaymentmirror`, `omega777-api` (2/2).
+
+**Duplicate fleets exist.** The same services run in `default` (no DB config) and
+`korenet` (fully configured). Reconcile before changing anything. Canonical
+`settlement`, `settlement-authority`, `payments`, `paymentreconciliation` are scaled to **0**.
+
+## 0.7 BANK ACKNOWLEDGEMENT GAP
+
+`ops.bank_feed_cursor` = **0**. No bank statement has ever been ingested.
+`settlement.bank_ack`, `settlement.settlement_confirmation`,
+`settlement_authority.settlement_authority_bank_acks` all **0**.
+975 of 1,084 settlement transactions (90%) are unreconciled.
+
+`public.bankserv_settlement_confirmations` has 234 rows but they were written by
+internal processes (`sa-historical-ingestion` 215, `gbcc-directive-executor` 19), not by BankServ.
+
+**Caveat:** the ingestor reportedly was not functioning until ~August 2026. Absence of
+records may reflect a broken capture path rather than absence of acknowledgements.
+Do not treat empty ack tables as proof no acknowledgements were issued.
+
+## 0.8 SCHEMA DEFECT — `ops` SCHEMA
+
+14 `ops` tables were created by hand-written SQL (`Fabric.Data/Migrations/20260105_AddOpsControlPlaneSchema.sql`,
+Devin AI, 2026-01-05) using `CREATE TABLE IF NOT EXISTS ops.event_dedupe` — **unquoted table name**
+(folds to lowercase) with **quoted PascalCase columns** (`"Id"`, `"EventId"`).
+
+EF entities expect snake_case. Result: table resolves, columns don't → `42703: column e.id does not exist`.
+
+The EF migration `20260107201526_CardIssuanceSchema` defines all 14 correctly (19 snake_case
+columns for `event_dedupe` vs 12 PascalCase live) but **its DDL never executed** — the history
+row was recorded anyway.
+
+**Root cause:** two incompatible idempotency models. EF guards on the history ledger
+(`IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" ...)` — 1,465 such guards, with plain
+`CREATE TABLE` inside). Raw SQL guards on object existence. Neither detects the other.
+
+`__EFMigrationsHistory` contains **10 hand-stamped rows** with no timestamp prefix
+(`CreateVaultForcedCreditsTable`, `CreateBeneficiariesTable`, …). The ops SQL script is
+absent from history entirely.
+
+All 32 tables in that migration's footprint have **0 rows** — safe to drop and recreate.
+
+## 0.9 ALREADY PROVISIONED — DO NOT RECREATE
+
+| resource | detail |
+|---|---|
+| `korenet-sql-san-prod.database.windows.net` | southafricanorth, **Entra-only auth**, TLS 1.2, no firewall rules (deliberately unreachable) |
+| `KoreNetProd` database | **`SQL_Latin1_General_CP1_CI_AS`**, GP_Gen5_2, **Local** backup redundancy (residency) |
+
+No schema created yet — it awaits this architecture.
+
+## 0.10 RECOVERED ARTIFACTS — RETAIN
+
+8 PostgreSQL volumes were snapshotted and orphaned **2026-07-09 00:50–00:59 UTC** during the
+move to flexible server. All restored to disks named `recover-*` in
+`mc_korenetprod_akskoreneet_eastus`, mounted in namespace `pg-recovery`. Original snapshots untouched.
+
+Only `postgres-0` held substantial data (PG 16, 1.3 GB, last written 2025-11-09):
+`korenet` db — `ULLSnapshots` 8,956,912 rows (4 columns: `Id, Timestamp, UllValue, Aggregated`),
+`transfers` **62 rows**, `CardRecords` 2. Superuser role is `korenet_superadmin` (not `postgres`).
+The other 7 volumes were empty or template-only.
+
+## 0.11 SECURITY FINDINGS — OPEN
+
+1. **`koresql0001`** (legacy Azure SQL, RG `KoreNet`) has firewall rule `development` =
+   **0.0.0.0–255.255.255.255**. No Entra admin. Databases `KoreNet`, `KoreNetLedgerDb`,
+   `KoreData`, `SentinelDb` — all Online, no storage metrics in 30 days, **no credentials
+   anywhere in the cluster**.
+2. **Production DB admin credential stored in namespace `bitcoin-core`** while the
+   purpose-named secrets hold stale values.
+3. **PCI — partially remediated 2026-09-19.** `crm_card_loads` held 571 unmasked PANs and
+   **568 CVVs**. All 568 CVVs were on synthetic rows; those 925 rows were archived to
+   `crm_card_loads_archive_20260919` (CVV deliberately not retained, PAN masked) and deleted.
+   `card_cvv` **column dropped**. 3 remaining PANs tokenised (`card_token` + `card_last4`).
+   Columns added: `cardholder_name`, `issuer`, `card_token`, `card_last4`.
+   **Residual:** `amount_usd` mixes ZAR and USD — real currency bug.
+
+## 0.12 READINESS LAYER IS NOT TRUSTWORTHY
+
+33.2M readiness checks report **99.81% Passed**, including `ledger_state_consistent_treasury`,
+`account_to_ledger_mappings_liquidity` and `corridor_to_ledger_mappings_reconciliation` —
+against schemas containing **zero rows**. 89,955 sampled passes are flagged `is_genesis_blocker`.
+
+**The checks assert query success, not data integrity.** Until they fail on empty, no
+verdict this platform emits can be trusted — including a verdict that this architecture
+was implemented correctly.
+
+**Fix this first.** It is the prerequisite for validating everything else.
+
+---
+
+# 1. ROLE
+
+You are the principal architecture and infrastructure implementation agent operating inside
+the KoreNet repository through VS Code.
+
+Inspect the existing repository and implement/reconcile the complete KoreNet target
+architecture: infrastructure-as-code, Azure resource topology, databases, fabrics,
+networking, security, deployment topology, Sovereign Control Plane, bank workloads, edge
+workloads, attestation and certification framework.
+
+This is NOT a conceptual exercise. Create the actual repository artifacts.
+
+Do not create fake resources, fake bank connectivity, fake settlement, fake balances or
+fake certification.
+
+Do not overwrite working architecture blindly.
+
+**DISCOVER → RECONCILE → IMPLEMENT → VALIDATE.**
+
+---
+
+# 2. PRIMARY OBJECTIVE
+
+One canonical KoreNet architecture spanning:
+
+```
+GLOBAL → SOVEREIGN CONTROL PLANE → GLOBAL FABRIC → REGIONAL FABRICS
+→ BANK WORKLOADS → EDGE WORKLOADS → AGENTS/NODES → GATEWAYS
+→ SERVICES/MODULES → DATA/LEDGER/EVENT FABRICS
+→ EXTERNAL BANK/PAYMENT/BLOCKCHAIN NETWORKS → EVIDENCE/ATTESTATION/CERTIFICATION
+```
+
+Represented simultaneously as: executable IaC, application architecture, deployment
+topology, machine-readable topology, diagrams, documentation, certification/evidence model.
+
+---
+
+# 3. REPOSITORY DISCOVERY
+
+Before editing, inspect the entire repository and build an architecture inventory:
+`.sln`, `.csproj`, Dockerfiles, Helm, Kubernetes, Terraform, Bicep, GitHub Actions,
+scripts, migrations, appsettings, configuration, Azure SDK usage, SQL contexts, Cosmos
+integrations, Service Bus, Logic Apps, Microsoft Fabric references, Hyperledger, KoreChain,
+agents, gateways, Sentinel, OmniVision, KRPT, tests, documentation.
+
+Do not create a second implementation of an existing component unless the existing one is
+demonstrably incomplete or incorrect.
+
+---
+
+# 4. CANONICAL ARCHITECTURE — PLANES
+
+## PLANE 01 — SOVEREIGN CONTROL
+KoreOrchestrator, Sovereign Control Plane, Sovereign Registry, Sovereign Policy Engine,
+deployment / topology / attestation / certification / cutover / rollback / fleet
+controllers, emergency controls.
+
+*Internal platform-control architecture. Does not imply legal or governmental sovereignty.*
+
+## PLANE 02 — GLOBAL FABRIC
+Global service registry, topology registry, policy, identity, orchestration, evidence,
+attestation, observability. Azure resources only where required.
+
+## PLANE 03 — REGIONAL FABRICS
+Per region: control, compute, data, eventing, security, observability, integration.
+Each carries: RegionId, jurisdiction, residency policy, allowed workloads, security
+classification, deployment state, certification state.
+
+## PLANE 04 — BANK WORKLOAD FABRIC
+Each bank is an independent workload:
+
+`BankId, LegalEntity, Region, Jurisdiction, ResourceGroup, VNet, Subnet, BankNode,
+BankAgent, EdgeNodes, Gateways, PaymentRails, SettlementRails, DataStores, ShadowLedger,
+Reconciliation, Observability, Security, Certification, Evidence, Rollback`
+
+Banks may deploy in parallel. They must NOT share certification state. A failed bank
+workload must not contaminate healthy workloads unless policy requires it.
+
+## PLANE 05 — EDGE FABRIC
+`edge.node`, `agent.node`, bank agent, secure registration, identity, attestation,
+heartbeat, capabilities, local event buffering, synchronization, configuration, telemetry,
+rollback, quarantine. All under Sovereign Control Plane policy.
+
+## PLANE 06 — KORENET APPLICATION FABRIC
+APIs, services, gRPC, gateways, contracts, messaging, orchestration, agents.
+Reconcile existing domains (`common.fabric.korenet.cloud`, `shared.fabric.korenet.cloud`,
+`data.fabric.korenet.cloud`) rather than duplicating.
+
+**See §0.3 — keep KoreNet Fabric, Microsoft Fabric and Hyperledger Fabric strictly distinct.**
+
+## PLANE 07 — MICROSOFT FABRIC / ONELAKE
+Workspace, OneLake, Lakehouse, Warehouse, Eventhouse, KQL, semantic/reporting layer,
+reconciliation / historical / observability analytics.
+
+`Azure SQL → ingestion → OneLake → Lakehouse/Warehouse/Eventhouse → KQL/analytics`
+
+**Microsoft Fabric is NOT the transactional accounting database.** Existing capacity is
+F2 (2 CU) — size appropriately or document the constraint.
+
+## PLANE 08 — DATABASE FABRIC
+
+Azure SQL is the primary operational relational database. Implement/reconcile: logical
+server, databases, schemas, private endpoints, Private DNS, encryption, auditing, backup,
+DR, managed identity, monitoring.
+
+Logical domains: Identity, Core, Vault, Payments, Settlement, Ledger, ShadowLedger,
+Reconciliation, Topology, KRPT, Evidence, Certification, Attestation, Operations.
+
+**Prefer schema separation** unless there is genuine reason for separate databases.
+
+Collation: identifiers **case-insensitive** (`SQL_Latin1_General_CP1_CI_AS`, already set).
+Columns holding hashes, LICK/HMAC signatures, UETRs, Base58/EIP-55 addresses must be
+**case-sensitive** (`COLLATE SQL_Latin1_General_CP1_CS_AS`) or binary — under CI collation
+two different signatures compare equal.
+
+---
+
+# 5. LEDGER SEPARATION
+
+| ledger | meaning |
+|---|---|
+| **KoreNet Operational Ledger** | internal application accounting/workflow state |
+| **Bank Shadow Ledger** | expected and observed bank-side state |
+| **External Bank Ledger** | external and authoritative |
+
+**Never represent Azure SQL or KoreNet ledger state as proof that the external bank ledger
+has posted.** See §0.7 — this is the single most important control gap in the platform today.
+
+---
+
+# 6. COSMOS DB
+
+Only where it provides material value: globally distributed projections, topology read
+models, agent state, distributed state, high-scale projections, read models.
+
+Do not silently replace Azure SQL as the operational accounting store.
+Implement partition keys, consistency, indexing, private networking, RBAC, encryption,
+backup, regional replication.
+
+*Current state: 8 Cosmos accounts exist, all with no data usage; `korenetcosmos` is Gremlin API.*
+
+---
+
+# 7. ENTANGLEMENT REGISTRY
+
+`KoreEntanglementRegistry` — bidirectional lookup across:
+
+```
+KoreID → Azure SQL ID → BankId → AccountReference → VaultId → TargetAccountId
+→ DestinationVaultId → CorrelationId → ExternalReference → UETR → ProviderReference
+→ HyperledgerTransactionId → KoreChainTransactionId → DeploymentId → EvidenceId
+→ AttestationId → Region → Jurisdiction → Version → Hash
+```
+
+*No existing implementation found — this is net-new.*
+
+---
+
+# 8. EVENT FABRIC
+
+**Service Bus** — commands, domain events, KRPT, payment, settlement, reconciliation, bank
+integration, agent communication. Topics, subscriptions, queues, retry, dead-letter,
+duplicate detection, idempotency, correlation, ordering where required.
+
+**Event Grid** — Azure/resource event-driven integrations.
+**Event Hubs** — high-volume streaming.
+
+Do not duplicate messaging responsibilities.
+
+*Current: 10 SB namespaces. `korenet-servicebus` largest topics are
+`korenet-infrastructure-errors` (3.46 GB), `sentinel-events` (2.06 GB, 21 subscriptions),
+`korenet-infrastructure-events` (1.90 GB). **All payment/settlement topics are 0 bytes.**
+19 of 21 `sentinel-events` subscriptions carry a `no-agent-heartbeat` rule.*
+
+---
+
+# 9. COMPUTE / CONTAINER / NETWORK / IDENTITY / SECURITY
+
+**AKS** — node pools, workload identity, autoscaling, network policy, ingress, health
+probes, observability, secret integration, image verification, rollback.
+
+**ACR** — private endpoint, managed identity, image provenance, SBOM, vulnerability
+scanning, signing, retention, lifecycle. Production uses verified artifacts only.
+
+**Network** — hub/spoke, regional VNets, subnets, NSGs, route tables, Azure Firewall,
+private endpoints, Private DNS, WAF, Front Door, controlled egress.
+`GLOBAL → REGION → BANK → EDGE` must be reflected in network topology.
+
+**Identity** — Entra ID, managed identities, workload identity, RBAC, least privilege,
+certificate-based identity where appropriate. **Never commit credentials.**
+
+**Security** — Key Vault, HSM where required, certificate management, secret references,
+key/certificate rotation, PQC readiness, cryptographic agility, Defender for Cloud.
+**Remediate §0.11 items 1 and 2.**
+
+---
+
+# 10. GATEWAY FABRIC
+
+APIM, Front Door, WAF, ingress, internal and external APIs.
+
+Gateway classes: API, KoreID, Bank, Payment, Settlement, Vault, Blockchain, Hyperledger,
+Oracle, Router, Agent, Edge, Data, Event, Security, Operations, Support, GBCC, GBA.
+
+Each requires: authentication, authorization, rate limiting, idempotency, correlation,
+telemetry, audit, versioning, health, rollback.
+
+---
+
+# 11. LOGIC APPS / OBSERVABILITY / POLICY
+
+**Logic Apps** — bank onboarding, connectivity, payment, settlement, reconciliation, UETR
+matching, shadow ledger, vault-bank pairing, evidence, certification, certificate expiry,
+incident response, deployment validation, DR validation, post-cutover validation.
+
+**Observability** — Azure Monitor, Log Analytics, App Insights, OpenTelemetry, dashboards,
+workbooks, alerts, action groups. Correlate: `KoreID, CorrelationId, UETR,
+ExternalReference, BankId, Region, Jurisdiction, AgentId, NodeId, KRPT, ReleaseId,
+DeploymentId, EvidenceId`. **Never log secrets.**
+
+**Policy** — approved regions, encryption, managed identities, private networking,
+diagnostics, approved SKUs, tags, public endpoint restrictions, backups, DR, security
+baseline. Validate before enforcing.
+
+---
+
+# 12. SOVEREIGN CONTROL PLANE
+
+**Registry** — resources, nodes, agents, banks, regions, workloads, releases, evidence,
+attestations, certifications.
+
+**Policy Engine** — jurisdiction, residency, deployment, capabilities, bank workloads,
+agents, financial limits, security, release gates.
+
+**Orchestrator** — topology, deployment, bank fan-out, edge fan-out, validation, cutover,
+rollback.
+
+**Attestation** — identity, source, build, artifact, deployment, configuration, security,
+connectivity, operational readiness.
+
+**Certification** — calculated from evidence.
+
+**Cutover** — `FREEZE → SNAPSHOT → VERIFY → APPROVE → ACTIVATE → TEST → RECONCILE →
+ATTEST → CERTIFY → SEAL`.
+
+---
+
+# 13. AZURE RESOURCE CREATION
+
+Terraform or Bicep per repository standard. Reusable modules for: resource groups, VNets,
+subnets, NSGs, routes, firewall, private DNS, private endpoints, AKS, ACR, Azure SQL,
+Cosmos, Service Bus, Event Grid, Event Hubs, Storage, Key Vault, APIM, Front Door, WAF,
+Log Analytics, App Insights, Monitor, managed identities, Logic Apps, policies, Fabric
+dependencies.
+
+`DISCOVER → CLASSIFY → PLAN → VALIDATE → APPLY → VERIFY → ATTEST`
+
+**Never blindly recreate existing infrastructure.** See §0.9.
+
+Structure (preserve better existing structure if present):
+
+```
+infra/{global,regional,bank,edge,networking,security,data,messaging,compute,observability,sovereign,policies}/
+```
+
+Environments: DEV, TEST, STAGING, PRODUCTION (optional DR, SANDBOX).
+Every resource tagged: Environment, Region, Jurisdiction, Owner, System,
+DataClassification, ManagedBy, ReleaseId.
+
+---
+
+# 14. MACHINE-READABLE TOPOLOGY
+
+`architecture/topology/korenet-topology.yaml` containing global, regions, jurisdictions,
+banks, workloads, nodes, agents, gateways, services, databases, fabrics, dependencies,
+network boundaries, trust boundaries, certification, evidence.
+
+IaC and diagrams must be reconcilable against it.
+
+---
+
+# 15. DIAGRAMS + PDF
+
+Coffee-table-grade diagrams:
+01 Master KoreNet · 02 All Fabrics · 03 Database Architecture · 04 Sovereign Control ·
+05 Bank Workload · 06 Security · 07 Data · 08 Event.
+
+`KoreNet_Master_Sovereign_Architecture_Descriptive_PDF.pdf` must correspond to the actual
+repository architecture.
+
+---
+
+# 16. SOURCE-OF-TRUTH RULE
+
+| layer | authority |
+|---|---|
+| External Bank Ledger | authoritative external posting |
+| KoreNet Operational Ledger | internal application state |
+| Bank Shadow Ledger | expected/observed external reconciliation state |
+| KoreChain | blockchain state |
+| Hyperledger | permissioned proof/transaction state |
+| Azure SQL | operational persistence |
+| Cosmos | distributed projections/state |
+| Microsoft Fabric | analytics/historical/reconciliation plane |
+
+**No diagram or implementation may contradict this.**
+
+---
+
+# 17. ATTESTATION + CERTIFICATION
+
+Every critical Azure resource: `ResourceId, ResourceType, Subscription, ResourceGroup,
+Region, Jurisdiction, ConfigurationHash, ReleaseId, SourceCommit, DeploymentId,
+SecurityState, PolicyState, HealthState, EvidenceId, AttestationId, Timestamp, Signer,
+Signature, Status`.
+
+Certification: `NOT_EVALUATED | PENDING | PASS | FAIL | EXPIRED | REVOKED`
+Health: `UNKNOWN | PLANNED | PROVISIONING | READY | DEGRADED | FAILED | QUARANTINED |
+DRAINING | DECOMMISSIONED`
+
+**Never translate UNKNOWN into READY or PASS.**
+
+---
+
+# 18. MANDATORY REMEDIATIONS — FROM §0
+
+Fold these into the architecture; they are defects, not preferences.
+
+1. **Readiness checks must fail on empty** (§0.12). Assert row counts, not query success.
+   **Do this first** — it is the prerequisite for trusting any validation.
+2. **Eliminate in-memory fallback** (§0.6). Remove at code level so it cannot silently
+   reappear. Service without a connection string must **fail closed**, not run volatile.
+3. **Bank feed ingestion** (§0.7). MT940/MT950 into `bank_feed_cursor`; settlement gated on
+   ingested acknowledgement; `SETTLED` unreachable without one.
+4. **Reconcile duplicate fleets** (§0.6) — `default` vs `korenet` namespaces.
+5. **One DDL author per object** (§0.8). EF owns schema, or raw SQL does — never both.
+   No hand-stamped `__EFMigrationsHistory` rows. Add CI check rejecting them.
+6. **Close `koresql0001` firewall**; relocate the `bitcoin-core` credential (§0.11).
+7. **Tier settlement data** (§0.5). Certification must not treat Tier C as settled.
+8. **Fix `amount_usd`** mixing ZAR and USD in `crm_card_loads` (§0.11).
+
+---
+
+# 19. VALIDATION
+
+Run: Terraform/Bicep validation, dependency, network, identity, security, database,
+Service Bus, AKS, ACR, Logic App, Microsoft Fabric, topology, bank workload, edge,
+observability, attestation, certification validation.
+
+Fix what is locally fixable. Clearly identify external prerequisites.
+
+**Use `count(*)` for every data assertion — never `pg_stat_*` (§0.1).**
+
+---
+
+# 20. DEFINITION OF DONE
+
+Complete only when architecture + resource definitions + databases + all fabrics + network
++ identity + security + compute + eventing + bank workloads + edge + agents + gateways +
+Sovereign Control Plane + attestation + certification + observability + documentation +
+diagrams + PDF are implemented or explicitly blocked by a verified external dependency.
+
+**Do not claim Azure resources are provisioned merely because Terraform/Bicep exists.**
+
+Report separately:
+
+```
+CODE_DEFINED
+RESOURCE_DISCOVERED
+RESOURCE_PROVISIONED
+RESOURCE_HEALTHY
+RESOURCE_CERTIFIED
+```
+
+# END PROMPT
