@@ -2,6 +2,10 @@ import { DefaultAzureCredential } from '@azure/identity';
 import { SecretClient } from '@azure/keyvault-secrets';
 import { spawn } from 'node:child_process';
 import { timingSafeEqual } from 'node:crypto';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { isIP } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { prepareApiRedisAliases, RedisAliasPatch } from './apiRedisAliasPlan';
@@ -59,8 +63,39 @@ async function processResult(command: string, args: string[], input = '', timeou
   });
 }
 
-export const apiRedisKube: RedisRunbookIo['kube'] = (args, input, timeout) =>
-  processResult('kubectl', ['--request-timeout=20s', ...args], input, timeout);
+export function redisKubeConfiguration(environment: NodeJS.ProcessEnv, namespace: string) {
+  const host = environment['KUBERNETES_SERVICE_HOST'];
+  const port = environment['KUBERNETES_SERVICE_PORT'];
+  if (!host || !isIP(host) || !port || !/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535 ||
+      namespace.trim() !== 'korenet-copilot') throw new Error('Invalid Redis executor Kubernetes identity');
+  const root = '/var/run/secrets/kubernetes.io/serviceaccount';
+  return {
+    apiVersion: 'v1', kind: 'Config',
+    clusters: [{ name: 'executor', cluster: {
+      server: `https://${isIP(host) === 6 ? `[${host}]` : host}:${port}`,
+      'certificate-authority': `${root}/ca.crt`,
+    } }],
+    users: [{ name: 'executor', user: { tokenFile: `${root}/token` } }],
+    contexts: [{ name: 'executor', context: { cluster: 'executor', user: 'executor', namespace: 'korenet-copilot' } }],
+    'current-context': 'executor',
+  };
+}
+
+export const apiRedisKube: RedisRunbookIo['kube'] = async (args, input, timeout) => {
+  if (!process.env['KUBERNETES_SERVICE_HOST'] && !process.env['KUBERNETES_SERVICE_PORT']) {
+    return processResult('kubectl', ['--context', 'akskoreneet', '--request-timeout=20s', ...args], input, timeout);
+  }
+  const configuration = redisKubeConfiguration(process.env,
+    await readFile('/var/run/secrets/kubernetes.io/serviceaccount/namespace', 'utf8'));
+  const directory = await mkdtemp(join(tmpdir(), 'redis-kube-'));
+  try {
+    const filename = join(directory, 'config.json');
+    await writeFile(filename, JSON.stringify(configuration), { mode: 0o600, flag: 'wx' });
+    return await processResult('kubectl', ['--kubeconfig', filename, '--request-timeout=20s', ...args], input, timeout);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+};
 
 export async function readCanonicalRedis(): Promise<{ value: string; version: string }> {
   const client = new SecretClient('https://koreconfigsa.vault.azure.net', new DefaultAzureCredential(),
