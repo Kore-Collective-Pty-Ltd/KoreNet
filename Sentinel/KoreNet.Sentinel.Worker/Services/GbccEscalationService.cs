@@ -9,11 +9,11 @@ namespace KoreNet.Sentinel.Worker.Services;
 /// GBCC (Global Bank Compliance & Control) escalation channel.
 /// Publishes escalation events to a dedicated Service Bus topic consumed by
 /// the GBCC Per-Bank Automation Service for automated compliance decisions.
-/// 
+///
 /// GBCC uses the bank code and escalation level to determine per-bank
 /// automation actions: force-withdrawal prep, route downgrade, regulator
 /// pack generation, etc., based on the bank's risk class and SLA profile.
-/// 
+///
 /// Messages are partitioned by bank code so GBCC can process per-bank
 /// escalation timelines independently.
 /// </summary>
