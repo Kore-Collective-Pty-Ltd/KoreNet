@@ -326,12 +326,28 @@ two different signatures compare equal.
 
 | ledger | meaning |
 |---|---|
+| **Safeguarded Client Funds** | client money held under PSD2 Art. 10 — legally distinct, never commingled |
 | **KoreNet Operational Ledger** | internal application accounting/workflow state |
 | **Bank Shadow Ledger** | expected and observed bank-side state |
 | **External Bank Ledger** | external and authoritative |
 
 **Never represent Azure SQL or KoreNet ledger state as proof that the external bank ledger
 has posted.** See §0.7 — this is the single most important control gap in the platform today.
+
+## 5.1 SAFEGUARDING — ARCHITECTURAL, NOT POLICY
+
+If KoreNet holds third-party funds, PSD2 Art. 10 / EMD2 Art. 7 require segregation. This is
+a schema and control requirement, not a document:
+
+- Client funds in **designated safeguarding accounts**, never in operational accounts
+- **No commingling** — enforced by schema constraint and by reconciliation, not convention
+- **Daily safeguarding reconciliation**: client liability total vs safeguarded balance,
+  with a hard break-escalation path
+- Safeguarding shortfall is a **reportable event**, not a queue item
+- Operational cash flows must be provably incapable of drawing on safeguarded balances
+
+Model `AccountPurpose` as a first-class, non-nullable discriminator:
+`SAFEGUARDING | OPERATIONAL | SETTLEMENT | NOSTRO | SUSPENSE | FEE`.
 
 ---
 
@@ -545,6 +561,171 @@ Fold these into the architecture; they are defects, not preferences.
 6. **Close `koresql0001` firewall**; relocate the `bitcoin-core` credential (§0.11).
 7. **Tier settlement data** (§0.5). Certification must not treat Tier C as settled.
 8. **Fix `amount_usd`** mixing ZAR and USD in `crm_card_loads` (§0.11).
+9. **Migrate MT → ISO 20022 MX** (§18A.1). MT is retired for cross-border; the canonical
+   internal model must be MX-native with a schema that holds structured party and
+   remittance data.
+10. **Model safeguarding accounts** (§5.1) as a non-nullable `AccountPurpose` discriminator
+    with enforced segregation and daily reconciliation.
+11. **Sanctions screening in-path, blocking, fail-closed** (§18A.3).
+12. **DORA artifacts** (§18B) — ICT register, incident classification and reporting clock,
+    resilience testing programme, exit strategies.
+13. **Scheme-access gates** (§18C) modelled as evidenced states that block
+    `LAUNCH_AUTHORISED`.
+
+---
+
+# 18A. PLANE 09 — PAYMENTS DOMAIN FABRIC
+
+The platform-level spec above is strong; the payments domain is largely absent. These are
+correctness requirements, not preferences.
+
+## 18A.1 ISO 20022 — MT IS BEING RETIRED
+
+**CBPR+ MT/MX coexistence ended November 2025.** The repository currently emits and parses
+MT103, MT202, MT199, MT940, MT910 and related types. **Migrate to ISO 20022 MX and remove MT
+from all new paths.**
+
+| retire | replace with |
+|---|---|
+| MT103 (customer credit transfer) | **`pacs.008.001`** |
+| MT202 / MT202COV (FI transfer) | **`pacs.009.001`** |
+| MT199 / MT299 (free format) | **`camt.998`** or a typed message — never free text in a payment path |
+| MT940 / MT950 (statement) | **`camt.053.001`** |
+| MT942 (interim) | **`camt.052.001`** |
+| MT900 / MT910 (debit/credit advice) | **`camt.054.001`** |
+| acknowledgement / status | **`pacs.002.001`** |
+| initiation | **`pain.001.001`** |
+| initiation status | **`pain.002.001`** (already used on the ČSOB rail — extend this pattern) |
+| cancellation request | **`camt.056.001`** |
+| resolution of investigation | **`camt.029.001`** |
+
+This is **not** a format-translation exercise. ISO 20022 carries structured party data,
+`Purp` purpose codes, `RmtInf` structured remittance, `LEI`, and regulatory reporting
+elements. **The persistence schema must hold them** — truncating MX into MT-shaped columns
+defeats the migration and will fail scheme validation.
+
+Requirements:
+- Canonical internal payment model is **MX-native**; MT exists only in a quarantined
+  legacy-inbound adapter, never outbound
+- Full XSD validation against the relevant scheme rulebook version, with version pinning
+- `UETR` (UUIDv4) mandatory and propagated end-to-end
+- Character-set enforcement (SWIFT `x` / SEPA-permitted set) at the boundary
+- Truncation is a **hard failure**, never silent
+
+## 18A.2 PAYMENT CORRECTNESS — CURRENTLY UNMODELLED
+
+| requirement | note |
+|---|---|
+| **Settlement finality** | Define precisely when a payment becomes irrevocable, per rail. Legally significant and currently undefined. |
+| **Cut-off times, value dating, business calendars** | Per currency, per rail, per holiday calendar. Payments are time-bound. |
+| **Charge bearer** | `OUR / SHA / BEN` — present in existing messages, modelled nowhere. |
+| **Limits framework** | Per-transaction, daily, counterparty, corridor — enforced pre-release. |
+| **Maker-checker on payments** | Runbook gates exist; dual authorisation in the payment path does not. |
+| **Reconciliation break lifecycle** | Open → investigating → resolved → written-off, with aging and escalation. 975 unreconciled items currently have nowhere to go. |
+| **FX rate sourcing** | Which rate, from whom, at what timestamp, within what tolerance. 9 currencies are live. |
+| **Returns / recalls / rejects** | `pacs.004`, `camt.056`, `camt.029`. Payments fail; there is no unhappy path. |
+| **Duplicate detection** | End-to-end idempotency key distinct from `UETR`, enforced at persistence. |
+
+## 18A.3 SANCTIONS SCREENING — IN-PATH, BLOCKING
+
+Screening must be **synchronous and blocking before release**, not observational after.
+
+- All parties screened: debtor, creditor, agents, ultimate parties, and free-text fields
+- List version recorded against every decision (auditable replay)
+- Every hit and every clear-down individually audited with operator identity
+- Fail-closed: screening unavailable ⇒ payment does not release
+- Screening outcome is part of the settlement gate, alongside the bank acknowledgement (§0.7)
+
+---
+
+# 18B. PLANE 10 — REGULATORY & OPERATIONAL RESILIENCE (DORA)
+
+**DORA (EU 2022/2554) has applied since 17 January 2025.** Slovakia is in scope. These are
+legal obligations with deadlines, not maturity goals.
+
+## 18B.1 ICT RISK MANAGEMENT FRAMEWORK
+Documented, board-approved, reviewed at least annually. Asset inventory, dependency mapping,
+and classification of ICT assets supporting critical or important functions.
+
+## 18B.2 INCIDENT MANAGEMENT AND REPORTING
+- Classification per DORA criteria: clients affected, duration, geographic spread, data
+  losses, criticality of services, economic impact
+- **Major ICT incidents reported to the competent authority within regulatory deadlines**
+  (initial, intermediate, final) — the reporting clock is part of the incident workflow
+- Root-cause analysis retained and auditable
+
+Implement as a first-class workflow, not a Teams thread. The Sovereign Control Plane is the
+natural home; incident classification must be computed from telemetry, not asserted.
+
+## 18B.3 RESILIENCE TESTING
+- Annual testing programme: vulnerability assessment, scenario testing, performance testing
+- **TLPT (threat-led penetration testing)** every 3 years for significant entities
+- Test findings tracked to closure with evidence
+
+## 18B.4 ICT THIRD-PARTY RISK
+- **Register of Information** on all ICT third-party providers, in the prescribed format —
+  Azure, SWIFT, ČSOB, Lloyds, any processor
+- Contractual requirements: audit rights, sub-outsourcing limits, exit provisions
+- **Concentration risk assessment** — the platform is single-cloud on Azure; this must be
+  stated and assessed, not left implicit
+- **Documented, tested exit strategy** for each critical provider
+
+## 18B.5 OTHER MANDATORY REGIMES
+
+| regime | requirement |
+|---|---|
+| **PCI-DSS 4.0** | Mandatory since March 2025. PANs are stored (§0.11). Define scope, SAQ type, and whether tokenisation removes systems from scope. |
+| **SWIFT CSP** | Annual CSCF attestation if SWIFT-connected. Architecture must satisfy the mandatory controls. |
+| **GDPR vs record-keeping** | Erasure rights conflict with AML/payment retention obligations. Resolve explicitly per data class with a documented lawful basis. |
+| **RTO / RPO** | State numeric objectives per service tier and **test them**. "DR" without objectives is not DR. |
+| **Key ceremony** | HSM custodian model, dual control, escrow, witnessed ceremony, documented rotation. |
+
+---
+
+# 18C. PLANE 11 — SCHEME ACCESS AND AUTHORISATION
+
+**Rails are not reach.** ČSOB Slovakia connectivity exists in code; it does not confer the
+ability to move client money lawfully.
+
+| gate | status to establish | blocks |
+|---|---|---|
+| **Authorisation** — PI or EMI licence (NBS, or passported into SK) | must be evidenced | all client-fund movement |
+| **SEPA scheme adherence** — EPC SCT / SCT Inst | direct or via sponsor | all EUR SEPA traffic |
+| **Participation model** | direct vs **indirect via sponsoring bank** | addressing, BIC, settlement account, liquidity |
+| **Reachable BIC** | own or sponsor's | inbound routing |
+| **Safeguarding accounts** | opened and designated | see §5.1 |
+| **Scheme testing / certification** | rulebook conformance | production access |
+
+**These are not implementable in code.** The architecture must:
+
+1. **Model them as explicit gates** with states `NOT_STARTED | IN_PROGRESS | EVIDENCED |
+   VERIFIED | EXPIRED` — the same discipline as resource certification (§17)
+2. **Refuse to report LAUNCH_AUTHORISED** while any gate is unevidenced
+3. Support **indirect participation** as a first-class topology (sponsor BIC, sponsor
+   settlement account, on-behalf-of addressing) — it changes routing and reconciliation
+4. Record the **licence reference, scope, jurisdiction and expiry** in the Sovereign Registry
+
+---
+
+# 18D. GO-LIVE GATES
+
+Separate four independent dimensions. A platform may be fully green on the first and
+unlawful to operate.
+
+```
+TECHNICALLY_READY     code builds, tests pass, infra provisioned and healthy
+OPERATIONALLY_READY   DR tested to stated RTO/RPO, runbooks, on-call, SLOs, incident process
+COMPLIANT             licence, scheme adherence, safeguarding, DORA, PCI-DSS 4.0, SWIFT CSP
+LAUNCH_AUTHORISED     all three evidenced and signed by the accountable owner
+```
+
+Rules:
+- Each dimension computed **from evidence**, never asserted
+- `UNKNOWN` never resolves to ready, compliant or authorised (§17)
+- **A single unevidenced compliance gate blocks `LAUNCH_AUTHORISED` regardless of technical
+  state** — this is the control that prevents the §0.12 failure mode, where the platform
+  reported 99.81% Passed while unable to settle anything
+- Gate state is versioned and expires; certification is not permanent
 
 ---
 
