@@ -13,10 +13,24 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 RUN mkdir /runtime-data && chown 65532:65532 /runtime-data
 
-FROM gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f AS runtime
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:54df941ed0d06a1bd95ef5e0ce391fd8d9f94b64782dc9a60062727849ee3f97 AS runtime-base
+
+FROM node:22-bookworm-slim@sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3ebafdd95eaf7767a7e5 AS native-build
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential python3 ca-certificates xz-utils patch && rm -rf /var/lib/apt/lists/*
+WORKDIR /native
+ADD --checksum=sha256:bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16 https://zlib.net/fossils/zlib-1.3.2.tar.gz /native/zlib.tar.gz
+ADD --checksum=sha256:110ff14375733173d8aa54574473424fbd7dfe4b81f1ca34a759c6fe14b15b14 https://github.com/madler/zlib/commit/df84af25dc1942490e1d1c899a07619152a46148.patch /native/gzwrite-fix.patch
+ADD --checksum=sha256:bbe768df8d5815d7fa76124052985332452e0a4742d39f32027550d1aab8f6fb https://nodejs.org/dist/v22.23.2/node-v22.23.2.tar.xz /native/node.tar.xz
+COPY --from=runtime-base / /runtime-root/
+COPY scripts/build-zlib-runtime.sh scripts/zlib-regression.c /checks/
+ARG TARGETARCH
+RUN --mount=type=cache,id=korekyc-node-22.23.2-zlib-1.3.2-df84af25-${TARGETARCH},target=/native/node-v22.23.2/out,sharing=locked sh /checks/build-zlib-runtime.sh
+
+FROM scratch AS runtime
+COPY --from=native-build /runtime-root/ /
+COPY --from=native-build /native/node-v22.23.2/LICENSE /usr/share/korekyc/node-LICENSE
 ENV NODE_ENV=production KYC_HOST=0.0.0.0 KYC_PORT=5187 KYC_DATA_DIRECTORY=/data
 WORKDIR /app
-COPY --from=dependencies /usr/local/bin/node /usr/local/bin/node
 COPY --from=dependencies --chown=65532:65532 /runtime-data /data
 COPY --from=dependencies /dependencies/node_modules ./node_modules
 COPY package.json ./
