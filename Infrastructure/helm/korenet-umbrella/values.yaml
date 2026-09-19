@@ -1547,7 +1547,7 @@ sentinel-worker:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/sentinel-worker
-    tag: 77.7.7
+    tag: 4e785e7e2fcb5ef93c8ea37efbed9765c458f58b
   service:
     type: ClusterIP
     httpPort: 8080
