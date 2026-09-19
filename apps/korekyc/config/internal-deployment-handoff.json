@@ -28,6 +28,26 @@
       "KYC_ALLOWED_ORIGINS": "https://onboarding.korenet.cloud,https://localhost"
     }
   },
+  "runtimeConstraints": {
+    "enforcement": "NOT_DEPLOYED",
+    "replicas": 1,
+    "autoscalingEnabled": false,
+    "updateStrategy": "Recreate",
+    "stopPreviousWriterBeforeStart": true,
+    "storageSingleWriterVerified": false,
+    "storageDriverAccepted": false,
+    "runAsUser": 65532,
+    "runAsGroup": 65532,
+    "readOnlyRootFilesystem": true,
+    "dataMountPath": "/data",
+    "probes": {
+      "port": 5187,
+      "startup": "/health/live",
+      "liveness": "/health/live",
+      "readiness": "/health/traffic",
+      "operatorAcceptance": "/readyz"
+    }
+  },
   "unresolvedInputs": {
     "KYC_OIDC_ISSUER": null,
     "KYC_OIDC_JWKS_URI": null,
@@ -62,6 +82,8 @@
     "Supply encryption through an approved read-only secret mount; never place key bytes in this handoff.",
     "Provide approved internal-test privacy and retention settings using synthetic data only.",
     "Verify persistent storage and restore behavior for the single-instance SQLite deployment.",
+    "Enforce the runtimeConstraints in the reviewed target manifest; verify storage-level single-writer exclusion, stop the previous writer before replacement, and do not enable autoscaling. Recreate and one replica alone do not prove exclusion during manual replacement or node failure. Accept update downtime explicitly.",
+    "Review rollback against database/schema and encryption-key compatibility; preserve data and require a reviewed restore plan rather than assuming an image rollback restores storage.",
     "Keep provider processing and optional downstream fan-out disabled for this scope.",
     "Verify authenticated KoreVaults launch and independent KoreKYC sign-in without forwarding tokens or personal data.",
     "Verify canonical audit delivery and distinguish liveness from measured readiness.",

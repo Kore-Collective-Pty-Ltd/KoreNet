@@ -73,6 +73,17 @@ export function createApp({ config, store, verifyToken, verificationProvider = n
     exposedHeaders: ['X-Correlation-Id'], maxAge: 600 }));
   app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   app.get(['/health', '/health/live'], (_req, res) => res.json({ status: 'live', service: 'korekyc', mode: operatingMode }));
+  app.get('/health/traffic', (req, res) => {
+    const status = operations.status();
+    const configured = Boolean(config.ready && store && typeof verifyToken === 'function');
+    const ready = configured && status.database === 'PASS' && status.delivery === 'PASS';
+    res.set('Cache-Control', 'no-store').status(ready ? 200 : 503).json({
+      ready, service: 'korekyc', scope: 'traffic-storage-audit', mode: operatingMode,
+      correlationId: req.correlationId, configured,
+      checks: { database: status.database, delivery: status.delivery },
+      authenticationAcceptance: 'NOT_EVALUATED', productionAcceptance: 'NOT_EVALUATED',
+    });
+  });
   app.get(['/readyz', '/health/ready'], (req, res) => {
     const status = operations.status();
     const ready = Boolean(config.ready && status.database === 'PASS' && status.delivery === 'PASS' && status.authentication === 'PASS');
