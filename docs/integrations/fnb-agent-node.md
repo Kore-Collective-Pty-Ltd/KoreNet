@@ -6,7 +6,7 @@ Service Bus backbone, and a readiness state that is **measured, never asserted**
 
 - **Environment:** production
 - **Cluster:** `aks-korenet-banks-southafricanorth`, namespace `korenet`
-- **Current state:** `ENDPOINT_PENDING` (see [Readiness](#readiness))
+- **Historical readiness snapshot:** `ENDPOINT_PENDING`; not a current bank-authentication measurement. See section 16 for the 2026-09-19 implementation verification.
 
 ---
 
@@ -354,8 +354,10 @@ When FNB issues production credentials:
 3. Run `/readiness` and confirm the state advances on measured evidence.
 4. Flip `FNB_PRODUCTION_ENABLED=true` in the `fnb-agent-node-config` ConfigMap.
 
-Step 4 is the only change needed to move from readiness to production operation.
-No rebuild, no code edit.
+Step 4 cannot establish bank posting, settlement, availability, or spendability.
+It only permits the readiness evaluator to report production readiness when all
+required checks actually pass. Candidate code, deployment prerequisites and
+bank-side evidence must be verified separately; see section 16.
 
 The CI pipeline **fails** if a fresh deployment reports `PRODUCTION_READY`,
 because that would mean the activation gate was bypassed.
@@ -384,9 +386,11 @@ that reaches the bus is a secret that has leaked.
 | Bank restates one identifier with different content | **409**, recorded as `REFERENCE_MISMATCH`, alerted CRITICAL. Never silently absorbed. |
 | Reconciliation mismatch | Reported as its own class. There is no branch that resolves a difference to `MATCHED`, and no tolerance band on amount or currency. |
 
-## 15. Outstanding production dependencies
+## 15. Historical production dependencies
 
-These are bank-side or infrastructure items. None is a code change.
+These are the earlier bank-side and infrastructure findings, not refreshed
+credential or endpoint measurements. Section 16 records current verification
+limits and the remaining implementation work.
 
 | # | Dependency | Owner | Blocks |
 |---|---|---|---|
@@ -397,7 +401,9 @@ These are bank-side or infrastructure items. None is a code change.
 | 5 | `api.fnb.co.za` server certificate expires **2026-10-12** | FNB | scheduled outage if unrenewed |
 | 6 | Refreshed FNB QA plan (existing plan expired 2026-09-11) | FNB | `fnb-qa-harness` readiness |
 
-**Every remaining item is bank-side.** All KoreNet-side checks pass.
+These historical checks do not establish that every KoreNet-side requirement
+passes today. In particular, they do not prove canonical account resolution,
+current worker deployment, four-column reconciliation, or bank settlement.
 
 ### Closed
 
@@ -427,3 +433,401 @@ These are bank-side or infrastructure items. None is a code change.
 SNAT address.** Do not send the self-minted AP-number document — it claims an
 ASN and prefix that RDAP shows belong to a Ugandan university, and a bank
 verifies that in about thirty seconds.
+
+## 16. OMEGAFINAL implementation checkpoint (2026-09-19)
+
+### Scope and data examined
+
+This is a bounded brownfield reconciliation improvement, not completion of the
+full OMEGAFINAL lifecycle. Sources inspected include the existing
+[reader and worker](../../services/fnb-agent-node/sync_worker.py),
+[shadow reconciliation](../../services/fnb-agent-node/shadow_ledger.py),
+[canonical ledger model](../../KoreNet.Ledger.Core/Domain/LedgerEntry.cs),
+[linked-account model](../../Fabric.Data/Entities/LinkedBankAccountEntity.cs),
+[Fabric account store](../../Fabric.Data/Repositories/Impl/LinkedBankAccountStore.cs)
+and [rail-sync migration](../../Fabric.Data/Migrations/20260914000001_AddBankRailAgentNode.sql).
+
+The follow-up also traced the existing internal
+[ledger account entity](../../src/KoreNet.Data/Entities/LedgerAccountEntity.cs)
+and [account configuration](../../src/KoreNet.Data/Configuration/LedgerAccountConfiguration.cs).
+Its `Id` and `AccountId` are distinct keys. No inspected contract establishes
+which key a canonical `TargetAccountId` references or links that internal
+account to an external bank link and tenant. The external-link check below
+must not be described as resolved KoreAccount or tenant ownership.
+
+Read-only production metadata verification (correlation
+`6d8602a9-bd5b-4b1d-adad-f6b610c3a4d9`) confirmed the queried database was
+`korenet_fabric`. Both `information_schema.columns` and a separate
+`to_regclass`/`pg_constraint` check were used; the column result was not truncated.
+The exact relations `ledger."LedgerAccounts"`, `public."LedgerAccounts"` and
+`public."KoreAccounts"` did not resolve in that database. The existing
+`LedgerEntries`, `linked_bank_accounts` and `BankAccountPairings` resolved,
+but their declared foreign keys did not establish the internal-account/tenant
+mapping. This is not an estate-wide claim: another database or service may own
+the internal registry. No financial rows, balances or credentials were returned,
+and no database state changed.
+
+A separate direct TLS-validated connection then confirmed
+`current_database() = korenet_ledger` and `transaction_read_only = on`.
+`ledger."LedgerAccounts"`, `public."LedgerAccounts"` and
+`ledger."LedgerEntries"` did not resolve there either; its visible
+`public."LedgerEntries"` is the distinct ledger-core relation. This check used
+only metadata, rolled back, and closed the connection. It does not establish
+absence in any database other than these two inspected databases.
+
+### Data limitations and quality issues
+
+No production balances, bank statements, credentials, opening positions or
+Genesis attestations were retrieved. The existing canonical model documents
+`TargetAccountId` as an account/vault ID and does not expose dedicated
+`KoreAccountId` or `TenantId` fields. A linked-bank-account ID is not evidence of
+a separate KoreAccount relationship. No historical financial rows were rewritten.
+
+### Verified findings
+
+The existing reconciliation function could return `MATCHED` with missing or
+conflicting identity; three regression cases reproduced that behavior before
+the repair. The candidate now:
+
+- Resolves UETR, then CorrelationId, then ExternalReference. Zero matches permit
+  fallback; multiple matches stop resolution. A stronger identifier absent from
+  the selected row is distinct from a contradictory populated identifier.
+- Requires shared canonical identity and rejects identifier conflicts. Amount,
+  currency, bank transaction ID and date cannot substitute for that identity.
+- Requires the selected target account to equal `linked_bank_accounts.id`, with
+  owner and destination vault checked independently. The previous vault-ID
+  shortcut is removed. Measured blast radius of that tightening is **zero**:
+  see the population counts below.
+- Rejects envelope/payload bank and environment mismatches before ledger lookup.
+- Records matched observations in `bank_reconciliation` without generating a
+  `POSTED` or `ALREADY_POSTED` sync outcome. Reconciliation events retain
+  `posted=false`; no canonical ledger mutation or bank instruction is added.
+  Suppressing that sync attempt had made the existing posting-authority guard
+  vacuous, because `all(...)` over an empty attempt list passes while asserting
+  nothing. The guard now pins the expected attempt count and outcome per verdict.
+  Injecting a `POSTED` outcome on the matched path fails all four of its cases,
+  so it is evidence rather than a test that merely cannot fail.
+- Checks every destination query dependency, including `binding.vault_id`, in
+  the read-only readiness probe. Failures identify the relation and exception
+  type without exposing raw database errors. The
+  [executor prerequisite verifier](../../Tools/runbook-executor/src/fnbSyncPrerequisites.ts)
+  also checks schema/column read access for the vault and binding relations.
+  The approved mutation batch, grants and its SHA-256 remain unchanged.
+
+Confidence is high for these source/test results, limited to this worker.
+This does not validate every ledger, tenant boundary, adapter or runtime path.
+
+### Event routing and declared-filter drift
+
+Read-only enumeration of the live `korenet-servicebus` namespace
+(resource group `korenetprod`) recorded these subscriptions:
+
+| Topic | Subscriptions relevant here |
+|---|---|
+| `sentinel-events` | includes `reconciliation-router`, `sentinel-worker` |
+| `korenet-settlement-events` | no `reconciliation-router`, no `sentinel-worker` |
+| `korenet-settlement-errors` | includes `sentinel-consumer`, `sentinel-monitor` |
+| `ledger-events` | includes this worker's own `fnb-ledger-sync` |
+
+Two separate findings follow, and the second corrects a plausible but wrong
+reading of the repository configuration.
+
+**1. Declared filters are not the live filters, and are inert.** The
+[eventing ConfigMap](../../Infrastructure/helm/korenet-umbrella/templates/korenet-eventing-config.yaml)
+declares `eventType IN (...)` filters for `sentinel-worker` and
+`reconciliation-router`. The live rules are permissive instead:
+`sentinel-worker` carries `$Default` `1=1`, and `reconciliation-router` carries
+a single rule `sys.Label IS NULL OR sys.Label <> 'agent.heartbeat'`. Reading the
+ConfigMap alone would wrongly suggest non-canonical event types are filtered out
+of those subscriptions; in the live namespace they are not.
+
+Severity is **misleading documentation, not broken routing**. The ConfigMap does
+exist in-cluster, but no Deployment, StatefulSet, DaemonSet or CronJob in
+namespace `korenet` mounts or otherwise references it, and a ConfigMap can only
+be mounted from its own namespace. Nothing reads it at runtime, so it filters
+nothing and cannot be the cause of a delivery gap. Bare Pods and one-off Jobs
+were not enumerated. Treat it as declared taxonomy, never as enforced routing.
+
+**2. Reconciliation verdicts are separated by topic, not by filter.** This
+worker publishes `LedgerTransactionReconciled` to `korenet-settlement-events`
+and `LedgerReconciliationMismatch` to `korenet-settlement-errors`. Because
+`reconciliation-router` and `sentinel-worker` subscribe to `sentinel-events`,
+a successful FNB match is **not** delivered to either, while mismatches do reach
+Sentinel-named subscriptions on the errors topic. The canonical envelope's
+closed `eventType` enum also excludes every type this worker emits.
+
+Whether that asymmetry is intended separation — this worker is an inbound
+evidence pipeline, whereas the Sentinel state machine models an outbound
+transaction lifecycle that requires an internal posting this worker never
+performs — is an architecture decision, not something to settle by renaming
+event types. Renaming or re-topicking would change a published contract for the
+other consumers already bound to these topics, so no event type, topic mapping
+or subscription was altered here.
+
+### Measured population state (read-only, `korenet_fabric`)
+
+Counts only; no amounts, names or account numbers were selected.
+
+| Relation | Rows |
+|---|---:|
+| `public."LedgerEntries"` (canonical primary) | **0** |
+| `public."ShadowLedgerEntries"` (bridge-written) | 196 |
+| `railsync.bank_shadow_ledger` | 0 |
+| `railsync.bank_reconciliation` | 0 |
+| `railsync.bank_ledger_sync` | 0 |
+| `public.linked_bank_accounts` | 21 (11 ZAR) |
+| `public."Vaults"` | 822 |
+| `railsync.bank_agent_node` / `bank_node_readiness` | 2 / 13 |
+| active `RECONCILE` bindings | 1 |
+
+The same query returned 21, 822 and 1 for sibling relations, so the zeros are
+measured emptiness and not a filter that could never match.
+
+Two consequences follow, and the first corrects a caveat written earlier in this
+section's history.
+
+**Tightening the target-account check carries no migration cost.** Because
+`LedgerEntries` holds no rows at all, there are no legacy vault-valued
+`TargetAccountId` values to be reclassified as exceptions. Whatever account
+contract is eventually chosen, there is nothing in this relation to backfill or
+review. That lowers the stakes of the outstanding account decision; it does not
+resolve it.
+
+**No bank observation can reconcile as `MATCHED` today.** The canonical
+counterpart relation is empty, so every observation resolves to `MISSING`. That
+is correct fail-closed behaviour, and registration plainly worked — two agent
+nodes and thirteen readiness snapshots are recorded — but the ingestion path has
+never carried a bank event end to end. The identity, fallback and pairing fixes
+above prevent false matches; they cannot manufacture true ones while the primary
+ledger is unpopulated. Treat any future green reconciliation metric as suspect
+until this relation actually holds entries.
+
+### Live ledger-reference mismatch (pre-existing, now fail-fast)
+
+The live ConfigMap `fnb-agent-node-config` in
+`aks-korenet-banks-southafricanorth/korenet` sets:
+
+```text
+FNB_LEDGER_REFERENCE=korenet_fabric:CoreLedger
+```
+
+The reader accepts only the canonical `LedgerEntries` spellings, so that value
+raises. The allowlist is **pre-existing in `HEAD`**, not introduced here; the
+diff for this session does not touch it.
+
+The ConfigMap is the incorrect side, and that was verified rather than assumed.
+No relation named `CoreLedger` exists in `korenet_fabric`: a catalogue search
+returns nothing for `%coreledger%`, and `to_regclass('public."CoreLedger"')`
+does not resolve. The same search returns 2 rows for `%ledgerentries%` and 26
+for `%ledger%`, so the empty result is measured absence rather than a pattern
+that could never match. Widening the allowlist to admit `CoreLedger` would
+therefore be wrong twice over: it would weaken the guard, and the subsequent
+`to_regclass` check would reject the relation anyway.
+
+The consequence was a misclassification. The raise was caught by the broad
+handler commented *"the ledger may come back"*, reported as
+`FNB_SYNC_LEDGER_UNAVAILABLE`, recorded as `RETRYABLE_FAILURE` and **abandoned**
+for redelivery. A permanent configuration error therefore consumed the entire
+five-delivery budget before being dead-lettered under a reason that directs an
+operator to the database rather than to the ConfigMap.
+
+The reference check now raises a distinct `LedgerReferenceError`, which is
+caught ahead of the transient handler and dead-lettered immediately as
+`FNB_SYNC_LEDGER_REFERENCE_INVALID` / `LEDGER_REFERENCE_INVALID`, with the
+configured reference included in the error context. Genuine outages still
+abandon and redeliver, and a test asserts that split in both directions.
+
+This is a code-side classification fix only. The live ConfigMap value is
+**unchanged** — correcting it is a production configuration change and belongs
+to the approved deployment path, not to this candidate.
+
+No repository change is required for that correction. The source manifest
+[`services/fnb-agent-node/k8s.yaml`](../../services/fnb-agent-node/k8s.yaml)
+already defines the same ConfigMap — `fnb-agent-node-config` in namespace
+`korenet` — with the correct `korenet_fabric:public.LedgerEntries`. The cluster
+has drifted from it, and the drift was *applied* rather than hand-patched: the
+live `kubectl.kubernetes.io/last-applied-configuration` annotation also records
+`korenet_fabric:CoreLedger`, so an older or divergent manifest reached the
+cluster. Remediation is re-applying the existing manifest through the approved
+path; there is nothing to author or review in the repository first.
+
+The defect is **latent, not yet triggered**. The `fnb-ledger-sync` subscription
+on `ledger-events` reports 0 active, 0 dead-lettered, 0 scheduled and 0
+transferred messages, which matches the empty `bank_shadow_ledger` and
+`bank_ledger_sync` relations: no bank event has ever reached the worker. The
+first genuine observation would have hit this path. Before the fix that event
+would have been retried five times and then dead-lettered as a database outage;
+it now fails immediately, naming the configured reference.
+
+The same read confirms live what a unit test already asserted: the subscription's
+`maxDeliveryCount` is 5, matching the worker's poison threshold, and its lock
+duration is `PT1M`. Had the broker's limit been lower, it would have
+dead-lettered before the worker's own poison handling could run.
+
+### Calculated results
+
+The follow-up local pytest run reported **237 passed, zero skipped**, including
+the real PostgreSQL counterpart lookup, fallback/account-vault rejection and
+dependency readiness checks. The executor prerequisite suite reported **41 passed**,
+including real PostgreSQL missing-table, missing-column and denied-access cases;
+the executor TypeScript check passed. PostgreSQL was disposable and loopback-only;
+test data was not bank evidence.
+
+The complete migrator project passed against disposable PostgreSQL 18: **39 of
+39 tests, zero failed and zero skipped**, so the added shared-fixture test does
+not disturb its neighbours. The added regression executes the existing
+baseline's generated idempotent SQL twice, then invokes EF migration as a no-op. It verifies an existing exact
+`public."LedgerEntries"` relation retains both its schema and recorded row,
+while the newly provisioned `ledger."LedgerAccounts"` and
+`ledger."LedgerEntries"` remain empty. Neighboring checks cover refusal to adopt
+an incompatible existing registry, transaction rollback and stale-writer
+rejection. No tests populate or infer production account mappings.
+
+The exact final image scan reported **0 CRITICAL and 44 HIGH package/advisory
+occurrences**, representing eight distinct severe advisory IDs. Python and
+PowerShell independently checked severity counts and report hashes. The scan
+lists no fixed versions for these findings; that is not proof that no upstream
+fix exists. The pinned vulnerability database was updated on 2026-09-18 and was
+not refreshed for the final scan. `securityPass` remains false.
+
+### Patterns and anomalies
+
+Read-only Kubernetes inspection of
+`aks-korenet-banks-southafricanorth/korenet/fnb-ledger-sync-worker` returned
+generation/observedGeneration 10, desired/updated/ready/available replicas 1,
+UID `98398ca2-7fb4-445f-bdb2-8aa48d83c40b`, resourceVersion `65360814`, and image
+`korenetsacr.azurecr.io/fnb-agent-node@sha256:7f32d7c1a5a62d4a89afb48684060040170ca0296b8b783d20ec239c3b5e6acd`.
+The deployment has no readiness probe. Kubernetes availability is therefore not
+evidence that the new reconciliation candidate is deployed or functional.
+
+### Inferences
+
+No bank-side settlement, availability or spendability inference is supported.
+No inference about actual production credential presence is made from historical
+notes or configuration references.
+
+### Unknowns and additional data required
+
+| Required status | Evidence-backed result |
+|---|---|
+| OMEGAFINAL_STATUS | PARTIAL_IMPLEMENTATION; NOT_LIVE_VERIFIED |
+| GENESIS_07_STATUS | NOT_VERIFIED; no finalisation or checkpoint executed |
+| LEDGER_STATUS | Canonical reader tested locally; production integrity and four-column positions not verified |
+| KOREACCOUNT_STATUS | Existing registry model/baseline located; exact registry relation absent in both inspected databases; baseline prepared locally; target key, external-link and tenant contract unresolved |
+| KOREVAULT_STATUS | Existing linked-owner/vault checks tested; production financial state not examined |
+| BANK_PAIRING_STATUS | Strict linked-account match tested; legacy target mapping requires review |
+| UNIVERSAL_SETTLEMENT_STATUS | Not modified or end-to-end verified |
+| AGENT_NODE_STATUS | Local candidate built and tested; older worker image remains deployed |
+| SERVICE_BUS_STATUS | Existing publisher/consumer reused; live AMQP flow not measured in this checkpoint |
+| EDGE_NODE_STATUS | Existing bank-edge boundary unchanged; runtime not verified |
+| BANK_INTEGRATION_STATUS | PENDING_EXTERNAL_BANK_INTEGRATION_VERIFICATION; no bank call made |
+| BANK_SHADOW_LEDGER_STATUS | Existing railsync store reused; no production migration or observation ingested |
+| RECONCILIATION_STATUS | Local inbound identity/pairing tests pass; not proof of production reconciliation |
+| SENTINEL_STATUS | Existing event routes retained; continuous control/stop behavior not verified |
+| AUTONOMOUS_ARMING_STATUS | NOT_PERFORMED; no authority or arming state changed |
+| DEPLOYMENT_STATUS | LOCAL_IMAGE_ONLY; unpublished, undeployed; final scan has 0 CRITICAL and 44 HIGH findings, securityPass=false |
+| TEST_STATUS | 237 Agent.Node, 41 prerequisite and 39 of 39 migrator tests passed using disposable PostgreSQL; TypeScript and packaged offline checks passed |
+| EXCEPTIONS | Identity conflicts, ambiguity and destination/scope mismatches fail closed; production exception queue not queried |
+| BLOCKERS | Account/tenant contract, remaining lifecycle implementation, release prerequisites, bank evidence and execution approvals |
+| REQUIRED_EXTERNAL_CREDENTIALS | Current provisioned set cannot be determined; approved endpoint/auth/certificate/callback configuration must be verified without disclosure |
+| REQUIRED_BANK_ACTIONS | Verify approved account/channel authority and obtain genuine controlled-transaction evidence; exact outstanding bank onboarding actions cannot be determined here |
+
+Remaining implementation and validation, not silently waived:
+
+- Complete the explicit KoreId/KoreAccount/linked-bank-account/vault contract and
+  tenant isolation through the existing Fabric/Data ownership boundary. The
+  inherited Python reader still directly reads canonical tables; no new
+  cross-module database writer was introduced.
+- Validate transaction/legal/settlement status, value dates, bank-account pairing
+  lifecycle and all required transaction identifiers. Current matching alone
+  does not establish those properties.
+- Integrate four-column positions, restrictions, reservations and compensating
+  reversals through their existing authoritative services.
+- Complete outbound Universal Settlement/Agent.Node/Edge.Node correlation and
+  authenticated bank adapters, with durable retry/outbox and replay verification.
+- Validate Genesis, checkpoint, UAL/ULL, Sentinel, global orchestration, KRPT,
+  Logic Apps and dashboard integration. No full-estate completion is claimed.
+- Review release-security results, the legacy-target compatibility impact and
+  the existing [worker rollout proposal](../../Receipts/fnb-ledger-sync-worker-rollout.proposal.json).
+  That proposal records pending governed runner/bootstrap and release prerequisites;
+  it was not changed or executed by this checkpoint.
+- Deployment, production financial migrations, Genesis finalisation, bank
+  submissions and arming require their applicable existing approval paths.
+  No confirmation phrase or signed execution approval was supplied for this candidate.
+
+### Methodology and calculations
+
+Reproduce the service tests with
+`python -m pytest services/fnb-agent-node/tests -o addopts= -q`.
+The database test requires a fresh disposable loopback PostgreSQL database named
+`korenet_fabric`, configured by `FNB_LOCAL_TEST_POSTGRES_PORT`; otherwise pytest
+skips that test. Never point this destructive test setup at production.
+
+The existing Dockerfile built local tag
+`korenet-review/fnb-agent-node:final-0e2f1a7c-9b4d-4e61-8a35-3f7c2d9e5b04`.
+The image index digest is
+`sha256:ee50c6bca3e5bc38a140cb0edb4bff76160633de5ea5b12057e3bb2365dcdc4d`;
+its runtime config digest is
+`sha256:135e324f52ada7c006d4618ca06de5dcf2030caaac09c6edbfc643c4f9511063`.
+This candidate uses the patched Trixie base and removes unused Python packaging
+tools after dependency installation. A network-disabled,
+read-only container running as UID 1000 imported the application and compared
+SHA-256 hashes of all ten packaged Python modules with the workspace source.
+It also proved an unconfigured store and absent receive-readiness marker cannot
+report readiness, and that the exact live `FNB_LEDGER_REFERENCE` value fails
+fast inside the image rather than being retried as an outage. Editor
+diagnostics were clean. No image publication or production security clearance
+follows from those checks.
+
+An earlier image, `final-6b37b02e-4f35-468e-b92c-c4f2f3b9d4c0`, predates the
+ledger-reference fix and **must not be deployed**: its `sync_worker.py` is
+`825d29b3…`, whereas the tested source is `b5227a48…`. It is superseded by the
+tag above.
+
+Binding the scan to the image needs care. The scanner reports the **config**
+digest, while `docker image inspect .Id` returns the OCI index digest under
+containerd storage; comparing those two does not prove anything. The report is
+bound here by the config blob extracted from the saved tar, corroborated by all
+ten layer DiffIDs matching the image `RootFS`.
+
+Local evidence is retained in
+[the build inputs](../../.tmp/fnb-final-0e2f1a7c-9b4d-4e61-8a35-3f7c2d9e5b04/build-inputs.json)
+and [scan report](../../.tmp/fnb-final-0e2f1a7c-9b4d-4e61-8a35-3f7c2d9e5b04/trivy.json).
+The scan report SHA-256 is
+`0acc5dc5ee9e5957362b2fa5f5bb4264446c678e606fa82dfabfc04f6336915c`.
+Findings are identical to the previous scan — 0 critical, 44 high, 151
+occurrences across 8 severe advisory IDs, with no package/advisory pair
+introduced or resolved — so the application change added no vulnerability.
+These are local artifacts, not a published release or immutable remote archive.
+Supported vendor package remediation or individually reviewed applicability
+evidence is still required; no finding was suppressed or waived.
+
+### Existing registry migration preparation
+
+Reuse the existing
+[PostgreSQL baseline](../../src/KoreNet.Data/Migrations/PostgreSql/20260910015252_PostgreSqlLedgerBaseline.cs)
+and existing orchestration entry `efcore-korenetledgerdbcontext`; no second
+account registry or new production migration was introduced. The full migration
+runner iterates multiple projects, so it must not be invoked as a shortcut for
+this one baseline. Append-only enforcement remains a separate existing step.
+
+EF 10.0.3 generated the
+[offline idempotent SQL preview](../../.tmp/fnb-account-registry-preparation-20260919/ledger-registry-baseline.sql)
+with a non-connectable loopback design-time configuration. SHA-256:
+`2744dc333a8a8b37eb7f61901fee85683cf6fef962564d793d9356603024d917`.
+The [full-suite TRX result](../../.tmp/fnb-account-registry-preparation-20260919/full-migrator-suite.trx)
+independently records 39 passed, zero failed and zero skipped tests from
+[the existing integration suite](../../KoreNet.Data.Migrator.Tests/PostgresMigrationIntegrationTests.cs).
+
+This is preparation only. The baseline creates `ledger`-schema structures, not
+an authoritative mapping from existing public-ledger targets to internal
+accounts. Runtime service ownership, explicit tenant-owned bank-link/vault
+relationships and reviewed legacy mappings must be established separately.
+No production baseline, append-only script, backfill or grant was executed.
+
+### Concise conclusion
+
+The inbound reconciliation candidate is tested locally and preserves the bank
+evidence boundary. The full OMEGAFINAL specification remains incomplete and is
+not approved for production financial execution. No funds moved, no bank success
+was manufactured, and no live arming or deployment occurred.
