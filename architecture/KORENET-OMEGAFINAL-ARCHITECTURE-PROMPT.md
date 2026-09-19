@@ -239,10 +239,23 @@ Evidence gathered before removal:
 Rule deleted. Rollback if ever needed:
 `az sql server firewall-rule create -g KoreNet -s koresql0001 -n development --start-ip-address 0.0.0.0 --end-ip-address 255.255.255.255`
 
-**Residual, not remediated:** `publicNetworkAccess` is still `Enabled`, one `/32` rule
-remains (`52.184.162.159`, auto-added from the portal 2025-06-16), SQL admin `sqladmin`
-exists with **no Entra admin**, and four databases are Online and unused. Disabling public
-network access entirely is the stronger fix and is an owner decision.
+**Public network access disabled 2026-09-20** (`az sql server update -n koresql0001 -g KoreNet --enable-public-network false`).
+There are **no private endpoints and no VNet rules**, so the server is now unreachable by any
+route. Verified three ways, not one:
+
+| signal | result |
+|---|---|
+| ARM read-back, independent of the write | `publicNetworkAccess: Disabled` |
+| TCP to `:1433` | **still succeeds** — the regional gateway is shared Azure infrastructure. This is expected and is *not* evidence either way. |
+| `sqlcmd` login probe | `Connection was denied because Deny Public Network Access is set to Yes` — refused **before authentication** |
+| Control probe against `korenet-sql-san-prod` | `Azure Active Directory only authentication is enabled` — a *login-layer* error, proving the probe discriminates and the koresql0001 denial is specific |
+
+Rollback: `az sql server update -n koresql0001 -g KoreNet --enable-public-network true`.
+
+**Residual, not remediated:** SQL admin `sqladmin` still exists with **no Entra admin**, and
+four databases remain Online and billable (`KoreNet`, `KoreNetLedgerDb`, `KoreData` GP_Gen5_4,
+`SentinelDb`) with zero recorded use. Decommissioning them is an owner decision; the server
+being unreachable is not the same as the data being disposed of.
 
 ### 0.11.2 THE CREDENTIAL FINDING IS ESTATE-WIDE — MEASURED 2026-09-20
 
