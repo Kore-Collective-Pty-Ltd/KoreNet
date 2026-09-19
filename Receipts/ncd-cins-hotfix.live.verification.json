@@ -1,0 +1,63 @@
+{
+  "runbookId": "RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001",
+  "correlationId": "38456456-171e-4431-9c6d-7351000c18a5",
+  "status": "LIVE_ROLLOUT_VERIFIED",
+  "verificationWindowUtc": "2026-09-18T19:53Z",
+  "approval": {
+    "acceptedAt": "2026-09-18T19:49:50.772Z",
+    "parametersSha256": "d6c40c168d0e1b691d86ce300d4a7217131038ecf3a1b241e511b1b00377137c",
+    "recordSha256": "435bc9b5f1cf26f82f462f7f2a22a9abab3d82169212d64c7dbbc28523da1c59",
+    "integrityValid": true,
+    "source": "runbooks_getAuthorityProvenance",
+    "queryCorrelationId": "091ab514-6b92-47a1-990f-7b2e99e69139"
+  },
+  "workload": {
+    "context": "akskoreneet",
+    "namespace": "default",
+    "statefulSet": "ncd-portal",
+    "uid": "8414eb71-0cbc-4d16-8efc-ce583701a51b",
+    "generation": 211,
+    "observedGeneration": 211,
+    "readyReplicas": 2,
+    "desiredReplicas": 2,
+    "image": "korenetsacr.azurecr.io/korenet/ncd-portal:04631e18aaacf88fa5ceba8d58a380de1618bcce",
+    "podRevision": "ncd-portal-5476f747c6",
+    "verifiedPods": ["ncd-portal-0", "ncd-portal-1"],
+    "bothPodsReady": true,
+    "bothPodImageIds": "korenetsacr.azurecr.io/korenet/ncd-portal@sha256:1b9da99d05b64bcf4328d2084eef8304cfda91b829f302c248c93b1b15641e90"
+  },
+  "publicChecks": {
+    "health": {"httpStatus": 200, "status": "healthy", "serviceName": "ncd-portal"},
+    "ready": {"httpStatus": 200, "status": "ready", "migration_ok": true, "registry_instruments": 526}
+  },
+  "postRolloutStability": {
+    "podCheckUtc": "2026-09-18T19:56:00.6974064Z",
+    "readyReplicas": 2,
+    "bothPodsOnVerifiedDigest": true,
+    "restartCounts": {"ncd-portal-0": 0, "ncd-portal-1": 0},
+    "publicHealthHttpStatus": 200,
+    "publicReadinessHttpStatus": 200,
+    "migrationOk": true,
+    "logWindowStartUtc": "2026-09-18T19:51:49Z",
+    "logCheckedUtc": "2026-09-18T19:59:40.143274Z",
+    "maximumLogLinesPerPod": 5000,
+    "logResults": [
+      {"pod": "ncd-portal-0", "returnedLines": 353, "matchingCinsRejectionLines": 0, "creationHttpStatuses": []},
+      {"pod": "ncd-portal-1", "returnedLines": 319, "matchingCinsRejectionLines": 0, "creationHttpStatuses": []}
+    ],
+    "logCheckLimitation": "No matching messages in this bounded snapshot; this does not prove an instrument creation was attempted or succeeded."
+  },
+  "rootCause": "The original generator used the SWIFT bank-code first letter for CINS. Country selection could also diverge from the resolved ISIN. The hotfix uses the existing country mapping and final ISIN country for automatic creation.",
+  "hardeningRecommendation": "Retain the country-map parity, cross-country creation, supplied-identifier preservation and regeneration regression tests for future NCD builds.",
+  "deploymentPerformed": true,
+  "readOnlyVerification": true,
+  "executionRetried": false,
+  "executorCompletionReceiptRetrieved": false,
+  "instrumentSubmittedForVerification": false,
+  "endToEndInstrumentCreationVerified": false,
+  "limitations": [
+    "Approval acceptance and live state verified independently; full executor completion response was not available in this continuation.",
+    "No instrument was created, changed or regenerated during verification.",
+    "Original rejected input values were redacted; other validation failures remain possible."
+  ]
+}
