@@ -2,6 +2,13 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
+			"label": "sentinel-scan-gpgv-cleanup",
+			"type": "process",
+			"command": "C:/Program Files/nodejs/node.exe",
+			"args": ["C:/Users/BryanMaiden/AppData/Local/Temp/scan-sentinel-scriptfix.cjs", "--gpgv-clean"],
+			"problemMatcher": []
+		},
+		{
 			"label": "verify-redis-crypto-compatible-candidate",
 			"type": "process",
 			"command": "docker",

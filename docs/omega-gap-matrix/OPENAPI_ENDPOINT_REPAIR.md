@@ -1,5 +1,124 @@
 # OpenAPI Endpoint Repair
 
+## Exact Client-Fix Scan Completed With Findings
+
+The [image-bound security receipt](../../Receipts/redis-client-fix-security-scan.json)
+records the completed scan of published client-fix digest `4cfec809...e9549`.
+The first scan timed out during analysis and produced no report. The bounded
+retry completed at `2026-09-18T18:13:05.419465901Z`, exit code 0, without OOM,
+using Trivy 0.69.3, networking disabled and a private cache. Its database was
+updated at `2026-09-17T19:08:59.467565357Z`; no live database update was used.
+
+Independent OCI index, platform and configuration hash checks matched the
+published image, and the report ImageID and DiffIDs matched the archive's
+configuration and layer identities. Report SHA-256:
+`725b936184d88f46017bfaa149c9109664b6a2c53b66cc10a54f6354171aa0c2`.
+
+Node and independent Python calculations agree: 19 Critical, 209 High,
+315 Medium, 188 Low and 5 Unknown package occurrences, representing 374 unique
+vulnerability identifiers. Each report Vulnerabilities entry is counted once;
+the same identifier can affect multiple packages. Of the High/Critical entries,
+101 have scanner-reported fixes and 127 do not. Affected High/Critical components
+include Debian packages, Node.js packages, Helm, kubelogin and Terraform.
+
+These are scanner findings, not proven runtime exploitability. No fixes were
+installed by the scan, no findings were suppressed, and no security waiver was
+granted. The functional fix remains verified by 93 tests and the synthetic HTTPS
+reproduction, but the candidate is not cleared for deployment. Remediation or
+human security applicability review is required in addition to the existing
+fresh confirmation, signed approval and PNR gates. No rollout or Redis
+reconciliation was performed. Earlier no-fresh-scan notes below are historical.
+
+## Explicit Client Fix Candidate Published
+
+Live baseline inspection found generation/observed 747, resourceVersion
+`1244989369`, unchanged executor UID and two desired/updated/ready/available
+replicas on image
+`38cd1e3ae16000b2cc2390e2992733c5879736b6dd31f59559cfa29b0b410c35`.
+Evidence PVC `runbook-executor-evidence` remains mounted. This baseline had
+the older generic Redis diagnostics; the candidate restores the previously
+tested diagnostics alongside the explicit Kubernetes configuration fix.
+
+The candidate changes only `dist/apiRedisAliasRunbook.js`. Full application
+inventory comparison passed with no added/removed files, preserved modes,
+ownership and symlinks, and identical container runtime configuration. An
+initial COPY mode mismatch was detected and corrected before publication;
+the published module retains the baseline's `0644`, UID/GID `0:0` metadata.
+Source SHA-256:
+`298b378a6280d0ffda799bb4228eefc1919e7bb7b2c506bd6afd54daccd2e379`.
+Compiled module SHA-256:
+`6d1c0f3a30d789c54934c55148605644c05db324cbb330dbfbdc3b2b402ab8c5`.
+
+All 93 tests in four suites passed against the exact packaged candidate.
+The real-client synthetic HTTPS test also passed on that image: the original
+arguments reproduced localhost fallback, while the explicit-config wrapper
+read version and deployment data, authenticated through the token file,
+rejected an untrusted certificate and missing token, and removed temporary
+configuration. No production credentials or production API calls were used.
+
+Published tag: `redis-client-fix-38cd-6d1c0f3a30d7` in
+`korenetsacr.azurecr.io/mcp/runbook-executor`. Push and independent registry
+readback agree on OCI digest
+`4cfec809a5ed75e474957be1038d5e226cece9725fa5690d044fb600a29e9549`,
+linux/amd64 child
+`8c01d9ae4f2b4d4f23efca0a694da80a81ca2a37389de996b625c5cf34a187a5`.
+
+The [unsigned client-fix rollout packet](../../Receipts/redis-client-fix-executor-rollout.parameters.json)
+passed identity, baseline, source-hash and scope checks. Canonical parameters
+SHA-256: `5a3cf2c8daf23a9379952b4a372a55d5a6cdb356cfd02043ac12776ff84d2f2c`.
+Its intent is image-only client repair, not Redis reconciliation, Secret
+rotation, storage mutation or RBAC changes. Observed baseline fields are
+intent metadata, not server-side CAS guarantees; refresh before submission.
+
+No rollout or signing occurred. The image inherits existing OS/CLI packages;
+no fresh vulnerability scan, security waiver or full operational server startup
+is claimed. Parallel hardening findings remain outside this one-module fix and
+are not waived by test success. Production verification still requires a
+governed rollout and a separately confirmed, signed Redis dry run. Prior
+approvals remain consumed. The earlier source-only status below is historical.
+
+## Localhost Fallback Reproduced And Fixed Locally
+
+The operator's sanitized request trace reports `kubectl` requesting
+`localhost:8080/version` and receiving `404 Not Found`, rather than contacting
+the configured Kubernetes API service `10.0.0.1:443`. Separately, operator
+Node HTTPS probes with the mounted CA and token returned HTTP 200 and
+`gitVersion: v1.32.6` through both that service and its observed backend.
+This identifies incorrect client endpoint selection, not a missing deployment
+or failed Redis authentication. The explicit-SNI and HTTP/1.1 kubectl probes
+did not correct the failure. Client/server version skew remains a separate
+verified compatibility issue; it is not established as the mechanism causing
+the endpoint fallback.
+
+An isolated reproduction used the packaged client from diagnostic image
+`232492c6860509b3e21465af31066ef4138cbb757155baf0440a20eac88e39ac`,
+a loopback synthetic HTTPS API, synthetic CA/token projection, UID 1000,
+read-only root filesystem and no external network. With Kubernetes service
+environment variables set and KUBECONFIG unset, the original command arguments
+failed and its diagnostic trace showed localhost fallback. In the same test,
+the compiled fixed wrapper successfully read version and deployment metadata.
+
+The local [Redis wrapper](../../Tools/runbook-executor/src/apiRedisAliasRunbook.ts)
+now creates a private temporary kubeconfig with an explicit HTTPS service
+endpoint, mounted CA reference, token-file reference and selected context.
+It never reads or copies token bytes into that file or command arguments.
+Incomplete service environment, invalid IP/port or unexpected executor namespace
+is rejected. Local non-cluster calls use the named `akskoreneet` context.
+Temporary configuration is removed in a finally block; existing runbook gates,
+target restrictions and Redis mutation behavior are unchanged.
+
+Verification: 50 focused tests passed; focused TypeScript compilation passed;
+93 compiled-module Redis/approval/PNR/Teams tests passed. The synthetic real-client
+test also verified token-file authentication, rejection of an untrusted
+certificate and missing token, and cleanup after success/failure. No production
+credentials or pod execution were used by these local tests. Test probe:
+[local HTTPS reproduction](../../.tmp/verify-redis-explicit-client.cjs).
+
+The fix is source-only and has not been published or deployed. Production
+resolution still requires a current-baseline-preserving image, governed rollout
+and separately approved dry-run verification. Prior accepted approvals remain
+consumed. Historical unresolved-cause notes below predate this evidence.
+
 ## Diagnostic Dry Run: Deployment Read Failed
 
 The separately confirmed `execute: false` retry was submitted once under
