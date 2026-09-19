@@ -191,7 +191,8 @@ public class EventProcessor : IEventProcessor
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error processing event {EventId} for KoreId {KoreId}");
+            _logger.LogError(ex, "Error processing event {EventId} for KoreId {KoreId}",
+                eventEnvelope.EventId, eventEnvelope.KoreId);
             throw;
         }
     }
