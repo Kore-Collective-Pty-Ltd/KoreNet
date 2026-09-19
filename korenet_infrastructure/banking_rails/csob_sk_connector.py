@@ -33,7 +33,9 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
-from typing import Any, Dict, List, Optional
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple, Union
+from urllib.parse import urlparse
 from xml.sax.saxutils import escape
 
 from .base import (
@@ -62,9 +64,22 @@ CSOB_SK_SUPPORTED_RAILS = (
 #: Runbook that owns the only permitted transmission path.
 CSOB_SK_SUBMIT_RUNBOOK_ID = "RB-CSOB-SK-MULTICASH-SUBMIT-001"
 
+
+class CsobSkChannel(Enum):
+    """MultiCash delivery channels. Three distinct protocols, not variants."""
+
+    #: SSH File Transfer Protocol. Pinned SSH host key.
+    MULTICASH_SFTP = "MULTICASH_SFTP"
+    #: FTP with mandatory explicit TLS (AUTH TLS). Pinned server certificate.
+    MULTICASH_FTPS = "MULTICASH_FTPS"
+    #: EBICS — XML over HTTPS with bank-issued subscriber keys. Not file transfer.
+    MULTICASH_EBICS = "MULTICASH_EBICS"
+
+
 _IBAN_RE = re.compile(r"^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$")
 _SK_IBAN_LENGTH = 24
 _SHA256_B64_RE = re.compile(r"^(SHA256:)?[A-Za-z0-9+/]{43}=?$")
+_SHA256_HEX_OR_B64_RE = re.compile(r"^(SHA256:)?([A-Fa-f0-9]{64}|[A-Za-z0-9+/]{43}=?)$")
 
 
 class CsobSkConfigurationError(RuntimeError):
@@ -87,7 +102,9 @@ def _correlation_id() -> str:
     return os.environ.get("KORENET_CORRELATION_ID") or str(uuid.uuid4())
 
 
-def _route_error(topic: str, event_type: str, severity: str, detail: Dict[str, Any]) -> None:
+def _route_error(
+    topic: str, event_type: str, severity: str, detail: Dict[str, Any]
+) -> None:
     """Log structured JSON and publish to the mapped Service Bus topic."""
     correlation_id = _correlation_id()
     timestamp = datetime.now(timezone.utc).isoformat()
@@ -125,18 +142,47 @@ def iban_is_valid(iban: str) -> bool:
     if not _IBAN_RE.match(candidate):
         return False
     rotated = candidate[4:] + candidate[:4]
-    digits = "".join(
-        str(ord(ch) - 55) if ch.isalpha() else ch for ch in rotated
-    )
+    digits = "".join(str(ord(ch) - 55) if ch.isalpha() else ch for ch in rotated)
     try:
         return int(digits) % 97 == 1
     except ValueError:
         return False
 
 
+def _split_sftp_target(value: str) -> Tuple[str, Optional[int], str]:
+    """Split a bare hostname or an ``sftp://[user@]host[:port]`` URI."""
+    raw = (value or "").strip()
+    if "://" not in raw:
+        return raw, None, ""
+    parsed = urlparse(raw)
+    if parsed.scheme.lower() not in {"sftp", "ssh"}:
+        raise CsobSkConfigurationError(
+            f"CSOB_SK_SFTP_HOST scheme {parsed.scheme!r} is not an SFTP target"
+        )
+    return (parsed.hostname or ""), parsed.port, (parsed.username or "")
+
+
+def _validate_originator(iban: str, name: str) -> None:
+    """Shared originator checks for every channel."""
+    if not iban_is_valid(iban):
+        raise CsobSkConfigurationError(
+            "CSOB_SK_ORIGINATOR_IBAN failed IBAN checksum validation"
+        )
+    if not iban.startswith(CSOB_SK_COUNTRY):
+        raise CsobSkConfigurationError(
+            f"CSOB_SK_ORIGINATOR_IBAN must be a {CSOB_SK_COUNTRY} IBAN"
+        )
+    if len(iban) != _SK_IBAN_LENGTH:
+        raise CsobSkConfigurationError(
+            f"Slovak IBAN must be {_SK_IBAN_LENGTH} characters"
+        )
+    if not name:
+        raise CsobSkConfigurationError("CSOB_SK_ORIGINATOR_NAME is required")
+
+
 @dataclass(frozen=True)
 class CsobSkH2HConfig:
-    """Bank-issued MultiCash connection parameters. All values come from Key Vault."""
+    """Bank-issued MultiCash SFTP parameters. All values come from Key Vault."""
 
     sftp_host: str
     sftp_port: int
@@ -149,10 +195,16 @@ class CsobSkH2HConfig:
     originator_name: str
     private_key_present: bool
     enabled: bool
+    password_present: bool = False
+
+    channel = CsobSkChannel.MULTICASH_SFTP
 
     @classmethod
     def from_env(cls) -> "CsobSkH2HConfig":
-        raw_port = _env("CSOB_SK_SFTP_PORT") or "22"
+        # The host may be stored as a bare hostname or as a full
+        # sftp://[user@]host[:port] URI; the URI's parts win where present.
+        host, uri_port, uri_user = _split_sftp_target(_env("CSOB_SK_SFTP_HOST"))
+        raw_port = _env("CSOB_SK_SFTP_PORT") or (str(uri_port) if uri_port else "22")
         try:
             port = int(raw_port)
         except ValueError as exc:
@@ -161,9 +213,9 @@ class CsobSkH2HConfig:
             ) from exc
         inbound = _env("CSOB_SK_SFTP_INBOUND_DIR")
         return cls(
-            sftp_host=_env("CSOB_SK_SFTP_HOST"),
+            sftp_host=host,
             sftp_port=port,
-            sftp_username=_env("CSOB_SK_SFTP_USERNAME"),
+            sftp_username=_env("CSOB_SK_SFTP_USERNAME") or uri_user,
             host_key_sha256=_env("CSOB_SK_SFTP_HOST_KEY_SHA256"),
             outbound_dir=_env("CSOB_SK_SFTP_OUTBOUND_DIR"),
             inbound_dir=inbound,
@@ -171,6 +223,7 @@ class CsobSkH2HConfig:
             originator_iban=_env("CSOB_SK_ORIGINATOR_IBAN").replace(" ", "").upper(),
             originator_name=_env("CSOB_SK_ORIGINATOR_NAME"),
             private_key_present=bool(_env("CSOB_SK_SFTP_PRIVATE_KEY")),
+            password_present=bool(_env("CSOB_SK_SFTP_PASSWORD")),
             enabled=_env("CSOB_SK_H2H_ENABLED").lower() in {"1", "true", "yes", "on"},
         )
 
@@ -181,8 +234,9 @@ class CsobSkH2HConfig:
             missing.append("CSOB_SK_SFTP_HOST")
         if not self.sftp_username:
             missing.append("CSOB_SK_SFTP_USERNAME")
-        if not self.private_key_present:
-            missing.append("CSOB_SK_SFTP_PRIVATE_KEY")
+        # Either credential satisfies the server; it advertises which it accepts.
+        if not (self.private_key_present or self.password_present):
+            missing.append("CSOB_SK_SFTP_PRIVATE_KEY|CSOB_SK_SFTP_PASSWORD")
         if not self.host_key_sha256:
             missing.append("CSOB_SK_SFTP_HOST_KEY_SHA256")
         if not self.outbound_dir:
@@ -200,7 +254,7 @@ class CsobSkH2HConfig:
         missing = self.missing_fields()
         if missing:
             raise CsobSkConfigurationError(
-                "ČSOB SK MultiCash configuration incomplete; missing: "
+                "CSOB SK MultiCash SFTP configuration incomplete; missing: "
                 + ", ".join(missing)
             )
         if not _SHA256_B64_RE.match(self.host_key_sha256):
@@ -208,33 +262,262 @@ class CsobSkH2HConfig:
                 "CSOB_SK_SFTP_HOST_KEY_SHA256 must be the bank-issued base64 "
                 "SHA-256 host-key fingerprint (optionally 'SHA256:' prefixed)"
             )
-        if not iban_is_valid(self.originator_iban):
-            raise CsobSkConfigurationError(
-                "CSOB_SK_ORIGINATOR_IBAN failed IBAN checksum validation"
-            )
-        if not self.originator_iban.startswith(CSOB_SK_COUNTRY):
-            raise CsobSkConfigurationError(
-                f"CSOB_SK_ORIGINATOR_IBAN must be a {CSOB_SK_COUNTRY} IBAN"
-            )
-        if len(self.originator_iban) != _SK_IBAN_LENGTH:
-            raise CsobSkConfigurationError(
-                f"Slovak IBAN must be {_SK_IBAN_LENGTH} characters"
-            )
+        _validate_originator(self.originator_iban, self.originator_name)
 
     def redacted(self) -> Dict[str, Any]:
         """Diagnostics view. Contains no credential material."""
         return {
+            "channel": self.channel.value,
             "sftpHost": self.sftp_host,
             "sftpPort": self.sftp_port,
             "sftpUsername": self.sftp_username,
             "hostKeyPinned": bool(self.host_key_sha256),
             "privateKeyPresent": self.private_key_present,
+            "passwordPresent": self.password_present,
             "outboundDir": self.outbound_dir,
             "inboundDir": self.inbound_dir,
             "ackDir": self.ack_dir,
-            "originatorIbanSuffix": self.originator_iban[-4:] if self.originator_iban else "",
+            "originatorIbanSuffix": (
+                self.originator_iban[-4:] if self.originator_iban else ""
+            ),
             "h2hEnabled": self.enabled,
         }
+
+
+@dataclass(frozen=True)
+class CsobSkFtpsConfig:
+    """
+    MultiCash over FTP with mandatory explicit TLS (AUTH TLS).
+
+    Implicit FTPS and plaintext FTP are both refused: a payment file must never
+    traverse an unencrypted control or data channel. The server certificate is
+    pinned because FTPS gives no host-key equivalent.
+    """
+
+    host: str
+    port: int
+    username: str
+    password_present: bool
+    tls_mode: str
+    cert_sha256: str
+    outbound_dir: str
+    inbound_dir: str
+    ack_dir: str
+    originator_iban: str
+    originator_name: str
+    enabled: bool
+
+    channel = CsobSkChannel.MULTICASH_FTPS
+
+    @classmethod
+    def from_env(cls) -> "CsobSkFtpsConfig":
+        raw_port = _env("CSOB_SK_FTPS_PORT") or "21"
+        try:
+            port = int(raw_port)
+        except ValueError as exc:
+            raise CsobSkConfigurationError(
+                f"CSOB_SK_FTPS_PORT must be an integer, got {raw_port!r}"
+            ) from exc
+        inbound = _env("CSOB_SK_FTPS_INBOUND_DIR")
+        return cls(
+            host=_env("CSOB_SK_FTPS_HOST"),
+            port=port,
+            username=_env("CSOB_SK_FTPS_USERNAME"),
+            password_present=bool(_env("CSOB_SK_FTPS_PASSWORD")),
+            tls_mode=(_env("CSOB_SK_FTPS_TLS_MODE") or "explicit").lower(),
+            cert_sha256=_env("CSOB_SK_FTPS_CERT_SHA256"),
+            outbound_dir=_env("CSOB_SK_FTPS_OUTBOUND_DIR"),
+            inbound_dir=inbound,
+            ack_dir=_env("CSOB_SK_FTPS_ACK_DIR") or inbound,
+            originator_iban=_env("CSOB_SK_ORIGINATOR_IBAN").replace(" ", "").upper(),
+            originator_name=_env("CSOB_SK_ORIGINATOR_NAME"),
+            enabled=_env("CSOB_SK_FTPS_ENABLED").lower() in {"1", "true", "yes", "on"},
+        )
+
+    def missing_fields(self) -> List[str]:
+        missing: List[str] = []
+        if not self.host:
+            missing.append("CSOB_SK_FTPS_HOST")
+        if not self.username:
+            missing.append("CSOB_SK_FTPS_USERNAME")
+        if not self.password_present:
+            missing.append("CSOB_SK_FTPS_PASSWORD")
+        if not self.cert_sha256:
+            missing.append("CSOB_SK_FTPS_CERT_SHA256")
+        if not self.outbound_dir:
+            missing.append("CSOB_SK_FTPS_OUTBOUND_DIR")
+        if not self.inbound_dir:
+            missing.append("CSOB_SK_FTPS_INBOUND_DIR")
+        if not self.originator_iban:
+            missing.append("CSOB_SK_ORIGINATOR_IBAN")
+        if not self.originator_name:
+            missing.append("CSOB_SK_ORIGINATOR_NAME")
+        return missing
+
+    def validate(self) -> None:
+        missing = self.missing_fields()
+        if missing:
+            raise CsobSkConfigurationError(
+                "CSOB SK MultiCash FTPS configuration incomplete; missing: "
+                + ", ".join(missing)
+            )
+        if self.tls_mode != "explicit":
+            raise CsobSkConfigurationError(
+                f"CSOB_SK_FTPS_TLS_MODE must be 'explicit' (AUTH TLS); got "
+                f"{self.tls_mode!r}. Plaintext and implicit FTPS are refused."
+            )
+        if not _SHA256_HEX_OR_B64_RE.match(self.cert_sha256.replace(":", "")):
+            raise CsobSkConfigurationError(
+                "CSOB_SK_FTPS_CERT_SHA256 must be the server certificate SHA-256 "
+                "fingerprint (hex or base64)"
+            )
+        _validate_originator(self.originator_iban, self.originator_name)
+
+    def redacted(self) -> Dict[str, Any]:
+        return {
+            "channel": self.channel.value,
+            "host": self.host,
+            "port": self.port,
+            "username": self.username,
+            "tlsMode": self.tls_mode,
+            "certPinned": bool(self.cert_sha256),
+            "passwordPresent": self.password_present,
+            "outboundDir": self.outbound_dir,
+            "inboundDir": self.inbound_dir,
+            "ackDir": self.ack_dir,
+            "originatorIbanSuffix": (
+                self.originator_iban[-4:] if self.originator_iban else ""
+            ),
+            "ftpsEnabled": self.enabled,
+        }
+
+
+@dataclass(frozen=True)
+class CsobSkEbicsConfig:
+    """
+    MultiCash over EBICS — XML over HTTPS, not file transfer.
+
+    Identity is the HostID/PartnerID/UserID triple. Security rests on three
+    subscriber RSA key pairs (A006 signature, X002 authentication, E002
+    encryption) held in a keystore, plus the bank's own public keys retrieved by
+    HPB and verified against a hash confirmed out of band. Without that hash the
+    bank keys are unauthenticated, so the channel stays closed.
+    """
+
+    url: str
+    host_id: str
+    partner_id: str
+    user_id: str
+    ebics_version: str
+    keystore_present: bool
+    keystore_passphrase_present: bool
+    bank_key_hash: str
+    upload_order_type: str
+    download_order_type: str
+    originator_iban: str
+    originator_name: str
+    enabled: bool
+
+    channel = CsobSkChannel.MULTICASH_EBICS
+
+    @classmethod
+    def from_env(cls) -> "CsobSkEbicsConfig":
+        version = (_env("CSOB_SK_EBICS_VERSION") or "H005").upper()
+        # H005 is EBICS 3.0 (BTU/BTD); H004 is EBICS 2.5 (FUL/FDL).
+        default_up, default_down = (
+            ("BTU", "BTD") if version == "H005" else ("FUL", "FDL")
+        )
+        return cls(
+            url=_env("CSOB_SK_EBICS_URL"),
+            host_id=_env("CSOB_SK_EBICS_HOST_ID"),
+            partner_id=_env("CSOB_SK_EBICS_PARTNER_ID"),
+            user_id=_env("CSOB_SK_EBICS_USER_ID"),
+            ebics_version=version,
+            keystore_present=bool(_env("CSOB_SK_EBICS_KEYSTORE_P12")),
+            keystore_passphrase_present=bool(_env("CSOB_SK_EBICS_KEYSTORE_PASSWORD")),
+            bank_key_hash=_env("CSOB_SK_EBICS_BANK_KEY_HASH"),
+            upload_order_type=_env("CSOB_SK_EBICS_UPLOAD_ORDER_TYPE") or default_up,
+            download_order_type=_env("CSOB_SK_EBICS_DOWNLOAD_ORDER_TYPE")
+            or default_down,
+            originator_iban=_env("CSOB_SK_ORIGINATOR_IBAN").replace(" ", "").upper(),
+            originator_name=_env("CSOB_SK_ORIGINATOR_NAME"),
+            enabled=_env("CSOB_SK_EBICS_ENABLED").lower() in {"1", "true", "yes", "on"},
+        )
+
+    def missing_fields(self) -> List[str]:
+        missing: List[str] = []
+        if not self.url:
+            missing.append("CSOB_SK_EBICS_URL")
+        if not self.host_id:
+            missing.append("CSOB_SK_EBICS_HOST_ID")
+        if not self.partner_id:
+            missing.append("CSOB_SK_EBICS_PARTNER_ID")
+        if not self.user_id:
+            missing.append("CSOB_SK_EBICS_USER_ID")
+        if not self.keystore_present:
+            missing.append("CSOB_SK_EBICS_KEYSTORE_P12")
+        if not self.keystore_passphrase_present:
+            missing.append("CSOB_SK_EBICS_KEYSTORE_PASSWORD")
+        if not self.bank_key_hash:
+            missing.append("CSOB_SK_EBICS_BANK_KEY_HASH")
+        if not self.originator_iban:
+            missing.append("CSOB_SK_ORIGINATOR_IBAN")
+        if not self.originator_name:
+            missing.append("CSOB_SK_ORIGINATOR_NAME")
+        return missing
+
+    def validate(self) -> None:
+        missing = self.missing_fields()
+        if missing:
+            raise CsobSkConfigurationError(
+                "CSOB SK MultiCash EBICS configuration incomplete; missing: "
+                + ", ".join(missing)
+            )
+        if not self.url.lower().startswith("https://"):
+            raise CsobSkConfigurationError(
+                f"CSOB_SK_EBICS_URL must be HTTPS; got {self.url!r}"
+            )
+        if self.ebics_version not in {"H004", "H005"}:
+            raise CsobSkConfigurationError(
+                f"CSOB_SK_EBICS_VERSION must be H004 (2.5) or H005 (3.0); "
+                f"got {self.ebics_version!r}"
+            )
+        if not _SHA256_HEX_OR_B64_RE.match(self.bank_key_hash.replace(":", "")):
+            raise CsobSkConfigurationError(
+                "CSOB_SK_EBICS_BANK_KEY_HASH must be the SHA-256 hash of the bank "
+                "public keys as printed on the ČSOB HPB letter"
+            )
+        _validate_originator(self.originator_iban, self.originator_name)
+
+    def redacted(self) -> Dict[str, Any]:
+        return {
+            "channel": self.channel.value,
+            "url": self.url,
+            "hostId": self.host_id,
+            "partnerId": self.partner_id,
+            "userId": self.user_id,
+            "ebicsVersion": self.ebics_version,
+            "keystorePresent": self.keystore_present,
+            "keystorePassphrasePresent": self.keystore_passphrase_present,
+            "bankKeyHashPinned": bool(self.bank_key_hash),
+            "uploadOrderType": self.upload_order_type,
+            "downloadOrderType": self.download_order_type,
+            "originatorIbanSuffix": (
+                self.originator_iban[-4:] if self.originator_iban else ""
+            ),
+            "ebicsEnabled": self.enabled,
+        }
+
+
+CsobSkTransportConfig = Union[CsobSkH2HConfig, CsobSkFtpsConfig, CsobSkEbicsConfig]
+
+
+def _config_for(channel: CsobSkChannel) -> CsobSkTransportConfig:
+    if channel is CsobSkChannel.MULTICASH_SFTP:
+        return CsobSkH2HConfig.from_env()
+    if channel is CsobSkChannel.MULTICASH_FTPS:
+        return CsobSkFtpsConfig.from_env()
+    return CsobSkEbicsConfig.from_env()
 
 
 @dataclass
@@ -256,6 +539,7 @@ class MultiCashPaymentFile:
     created_at: str = field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
+    channel: str = CsobSkChannel.MULTICASH_SFTP.value
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -272,7 +556,7 @@ class MultiCashPaymentFile:
             "instructionFingerprint": self.instruction_fingerprint,
             "createdAt": self.created_at,
             "bic": CSOB_SK_BIC,
-            "channel": "MULTICASH_SFTP",
+            "channel": self.channel,
         }
 
 
@@ -290,7 +574,8 @@ class CsobSkConnector(BankingRailConnector):
     def __init__(
         self,
         rail_type: BankingRailType = BankingRailType.SEPA_SCT,
-        config: Optional[CsobSkH2HConfig] = None,
+        config: Optional[CsobSkTransportConfig] = None,
+        channel: CsobSkChannel = CsobSkChannel.MULTICASH_SFTP,
     ) -> None:
         super().__init__(
             bank_name=CSOB_SK_BANK_NAME,
@@ -299,16 +584,28 @@ class CsobSkConnector(BankingRailConnector):
         )
         if rail_type not in CSOB_SK_SUPPORTED_RAILS:
             raise CsobSkConfigurationError(
-                f"{rail_type.value} is not a ČSOB SK MultiCash rail; supported: "
+                f"{rail_type.value} is not a CSOB SK MultiCash rail; supported: "
                 + ", ".join(r.value for r in CSOB_SK_SUPPORTED_RAILS)
             )
-        self._config = config or CsobSkH2HConfig.from_env()
+        self._config = config if config is not None else _config_for(channel)
+        self._channel: CsobSkChannel = self._config.channel
         self._connectivity_status = "AUTH_CREDENTIALS_MISSING"
         self._prepared: Dict[str, MultiCashPaymentFile] = {}
 
     @property
-    def config(self) -> CsobSkH2HConfig:
+    def config(self) -> CsobSkTransportConfig:
         return self._config
+
+    @property
+    def channel(self) -> CsobSkChannel:
+        return self._channel
+
+    def _destination(self, file_name: str) -> str:
+        """Where the prepared file goes: a remote path, or an EBICS order type."""
+        if self._channel is CsobSkChannel.MULTICASH_EBICS:
+            return f"ebics:{self._config.upload_order_type}"
+        directory = getattr(self._config, "outbound_dir", "")
+        return f"{directory.rstrip('/')}/{file_name}"
 
     def connect(self, credentials: Dict[str, Any]) -> bool:
         """
@@ -368,7 +665,9 @@ class CsobSkConnector(BankingRailConnector):
         if bic and not re.match(r"^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$", bic):
             errors.append(f"Beneficiary BIC {bic!r} is not a valid ISO 9362 BIC")
         elif not bic:
-            warnings.append("Beneficiary BIC omitted; permitted for SEPA IBAN-only routing")
+            warnings.append(
+                "Beneficiary BIC omitted; permitted for SEPA IBAN-only routing"
+            )
 
         return {
             "valid": not errors,
@@ -412,10 +711,15 @@ class CsobSkConnector(BankingRailConnector):
 
         amount = self._normalise_amount(request.amount)
         if not request.uetr:
-            raise CsobSkConfigurationError("PaymentRequest.uetr is required for idempotency")
+            raise CsobSkConfigurationError(
+                "PaymentRequest.uetr is required for idempotency"
+            )
 
         fingerprint = self._instruction_fingerprint(
-            request, amount, beneficiary["normalized_iban"], beneficiary["normalized_bic"]
+            request,
+            amount,
+            beneficiary["normalized_iban"],
+            beneficiary["normalized_bic"],
         )
         cached = self._prepared.get(request.uetr)
         if cached is not None:
@@ -428,7 +732,9 @@ class CsobSkConnector(BankingRailConnector):
 
         message_id = f"KORE{request.uetr.replace('-', '')[:30]}".upper()
         payment_information_id = f"PMT{message_id[4:24]}"
-        end_to_end_id = (request.payment_reference or request.kore_id or request.uetr)[:35]
+        end_to_end_id = (request.payment_reference or request.kore_id or request.uetr)[
+            :35
+        ]
 
         content = self._render_pain001(
             message_id=message_id,
@@ -455,8 +761,9 @@ class CsobSkConnector(BankingRailConnector):
             kore_id=request.kore_id,
             currency=CSOB_SK_CURRENCY,
             amount=amount,
-            remote_path=f"{self._config.outbound_dir.rstrip('/')}/{file_name}",
+            remote_path=self._destination(file_name),
             instruction_fingerprint=fingerprint,
+            channel=self._channel.value,
         )
         self._prepared[request.uetr] = prepared
         return prepared
@@ -559,15 +866,19 @@ class CsobSkConnector(BankingRailConnector):
         """
         Inbound camt.053/MT940 retrieval.
 
-        FAIL CLOSED: collection runs over the pinned-host-key SFTP session owned
-        by ``KoreSshDelivery.Module``; there is no second inline SFTP client. The
-        ledger puller records this as an explicit skip rather than a silent empty
-        statement.
+        FAIL CLOSED: collection runs over the pinned transport owned by
+        ``KoreSshDelivery.Module`` (SFTP/FTPS) or the EBICS download order; there
+        is no second inline client here. The ledger puller records this as an
+        explicit skip rather than a silent empty statement.
         """
         self._config.validate()
+        if self._channel is CsobSkChannel.MULTICASH_EBICS:
+            source = f"EBICS order type {self._config.download_order_type}"
+        else:
+            source = repr(getattr(self._config, "inbound_dir", ""))
         raise NotImplementedError(
-            "ČSOB SK statement collection runs through KoreSshDelivery.Module "
-            f"against {self._config.inbound_dir!r}; it is not performed inline."
+            f"CSOB SK statement collection for {self._channel.value} runs through "
+            f"KoreSshDelivery.Module against {source}; it is not performed inline."
         )
 
     def _normalise_amount(self, amount: Any) -> str:
@@ -575,7 +886,9 @@ class CsobSkConnector(BankingRailConnector):
         try:
             value = Decimal(str(amount))
         except (InvalidOperation, ValueError) as exc:
-            raise CsobSkConfigurationError(f"Amount {amount!r} is not a number") from exc
+            raise CsobSkConfigurationError(
+                f"Amount {amount!r} is not a number"
+            ) from exc
         if value <= 0:
             raise CsobSkConfigurationError("Amount must be greater than zero")
         quantised = value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
