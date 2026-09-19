@@ -136,6 +136,13 @@ def assert_migration_coverage() -> None:
             + ", ".join(missing_structural_files)
         )
 
+    missing_deferred_files = sorted(set(DEFERRED_MIGRATIONS) - on_disk)
+    if missing_deferred_files:
+        raise RuntimeError(
+            "Migration file gap - these DEFERRED_MIGRATIONS entries have no SQL file: "
+            + ", ".join(missing_deferred_files)
+        )
+
 
 def parse_conn(raw: str) -> dict:
     d = {}
