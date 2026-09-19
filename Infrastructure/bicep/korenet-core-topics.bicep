@@ -356,6 +356,19 @@ resource sentinelEvents_mass 'Microsoft.ServiceBus/namespaces/topics/subscriptio
   }
 }
 
+// The Sentinel worker's own trigger feed. Every KRPT/ledger/ACK publisher writes here, so
+// without this subscription the worker's state machine and SLA tiers receive nothing.
+resource sentinelEvents_worker 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {
+  parent: sentinelEventsTopic
+  name: 'sentinel-worker'
+  properties: {
+    maxDeliveryCount: 10
+    lockDuration: 'PT5M'
+    defaultMessageTimeToLive: 'P7D'
+    deadLetteringOnMessageExpiration: true
+  }
+}
+
 // --- Graph Events subscriptions ---
 resource graphEvents_sentinel 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {
   parent: graphEventsTopic
