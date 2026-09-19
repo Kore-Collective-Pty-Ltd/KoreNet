@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 
 namespace KoreNet.Sentinel.Worker.Services;
 
@@ -105,7 +105,7 @@ public class EventProcessor : IEventProcessor
             {
                 _logger.LogWarning("No valid transition from state {CurrentState} for event {EventType}",
                     currentState, eventEnvelope.EventType);
-                
+
                 // Record the event even if no transition
                 await _opsClient.RecordEventAsync(
                     eventEnvelope.EventId,
