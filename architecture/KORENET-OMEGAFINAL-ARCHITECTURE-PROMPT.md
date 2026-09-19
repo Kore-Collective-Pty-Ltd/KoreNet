@@ -255,6 +255,131 @@ demonstrably incomplete or incorrect.
 
 ---
 
+# 3A. BUILD ORDER — BINDING
+
+**The plane numbers in §4 are a taxonomy, not a build sequence.** Build in the order below.
+An agent working top-down through §4 would build the control plane before the data it
+attests over, and would reach the mandatory remediations (§18) last — exactly inverted.
+
+```
+LAYER 0  PRECONDITIONS        nothing downstream is verifiable until these hold
+LAYER 1  DATA FOUNDATION      ← PRIMARY. §3B separations + §5.0 journal
+LAYER 2  PAYMENTS CORRECTNESS ISO 20022, bank feed, screening, reconciliation
+LAYER 3  EVENT + INTEGRATION  outbox, event fabric, gateways with real consumers
+LAYER 4  CONTROL + ATTESTATION now has genuine evidence to compute from
+LAYER 5  SCALE-OUT            regional, bank, edge — only after ONE bank works
+LAYER 6  ANALYTICS + DLT      Microsoft Fabric, Hyperledger Fabric
+```
+
+**Layer 0 must complete first**, in full:
+
+1. Readiness checks fail on empty (§18.1) — without this nothing else can be validated
+2. Duplicate fleet reconciliation to one canonical namespace (§18.4)
+3. Data tiering and quarantine of the synthetic estate (§3B.7)
+4. Security remediation — `koresql0001` firewall, `bitcoin-core` credential (§0.11)
+5. Build restoration — .NET 10 SDK absent, solution does not build (§0.2)
+6. Scheme/licence/participation discovery (§18C) — non-code, but **schema-shaping**
+
+Item 6 is not optional sequencing. Whether participation is **direct or sponsored** determines
+addressing, settlement account structure and safeguarding layout. Build the Layer 1 schema
+before that answer exists and it gets built twice.
+
+---
+
+# 3B. DATA FOUNDATION — PRIMARY PLANE
+
+**This is the first thing built and the thing everything else depends on.** Seven distinct
+separations must hold simultaneously. Each is independently enforceable; none may be implied
+by convention.
+
+## 3B.1 LEDGER SEPARATION — by book
+
+Four books, never merged, never netted across (§5):
+
+| book | authority | may be written by |
+|---|---|---|
+| **Safeguarded Client Funds** | client money under PSD2 Art. 10 | journal entries only, with purpose constraint |
+| **KoreNet Operational Ledger** | internal application state | journal entries only |
+| **Bank Shadow Ledger** | expected vs observed bank-side state | ingested bank data + computed expectation |
+| **External Bank Ledger** | **authoritative** — outside the platform | nothing; read-only observation |
+
+Enforce `book` as a non-nullable column on every account (§5.0.3). A journal entry may not
+span books without an explicit inter-book transfer entry type.
+
+## 3B.2 PURPOSE SEPARATION — by account
+
+`account_purpose` non-nullable: `SAFEGUARDING | OPERATIONAL | SETTLEMENT | NOSTRO | SUSPENSE | FEE`.
+
+Cross-purpose movement between `SAFEGUARDING` and `OPERATIONAL` is **rejected by database
+constraint** unless carrying an authorised entry type with maker-checker evidence (§5.0.5).
+
+## 3B.3 PROVENANCE SEPARATION — by origin
+
+`OBSERVED | COMPUTED | SEEDED` on every entry (§5.0.6).
+
+**Governing rule: `SEEDED` rows may never contribute to a reported balance, a regulatory
+total, or a certification.** Enforce in the balance projection, not in reporting code.
+
+## 3B.4 STORE SEPARATION — by workload
+
+| store | owns | must never |
+|---|---|---|
+| **Azure SQL** (`KoreNetProd`) | journal, accounts, payments, settlement, reconciliation, evidence, topology | be bypassed for transactional writes |
+| **Cosmos DB** | projections, topology read models, agent state | hold authoritative accounting state |
+| **Microsoft Fabric / OneLake** | analytics, historical, reconciliation reporting | be the transactional accounting database |
+| **Hyperledger Fabric** | multi-party attestation, agreed state | hold balances (§18E.1) |
+| **Besu / KoreChain** | tokenisation or anchoring, per §18E.0 | be cited as settlement proof |
+| **Redis** | cache, working state | be the only copy of anything |
+
+Every one of these currently exists in some form. The separation is the deliverable, not the
+provisioning.
+
+## 3B.5 SCHEMA SEPARATION — within Azure SQL
+
+Prefer schemas over database proliferation. Fourteen logical domains:
+
+```
+identity · core · vault · payments · settlement · ledger · shadow_ledger
+reconciliation · topology · krpt · evidence · certification · attestation · operations
+```
+
+**Exactly one DDL author per object.** EF Core owns a schema, or raw SQL does — never both.
+§0.8 documents precisely what happens otherwise. CI must reject raw-SQL DDL against
+EF-owned objects and reject hand-stamped `__EFMigrationsHistory` rows.
+
+## 3B.6 ENVIRONMENT SEPARATION — by subscription and cluster
+
+Current state is **one AKS cluster with `default` and `korenet` namespaces running
+near-identical fleets** (§0.6). That is a split-brain, not an environment boundary.
+
+For a regulated payments workload, environments separate by **subscription and cluster**.
+
+**Explicitly forbidden:** retrofitting the `default`/`korenet` split into a pseudo-environment
+boundary. It is the path of least resistance and would permanently entrench the defect.
+Resolve to one canonical namespace first (Layer 0, item 2), then build real environments.
+
+## 3B.7 TIER SEPARATION — the existing estate
+
+Do not migrate the estate wholesale. Disposition is per-class:
+
+| data | rows / size | disposition |
+|---|---|---|
+| `bank_deployments` | 30.6M / **197 GB** | **Abandon.** Forensic export, drop. Template names, random BICs, no counterparty. |
+| `readiness_check_results` + `readiness_audit_entries` | 66.3M / **163 GB** | **Abandon**, retain a sample. 33.2M rows asserting 99.81% Passed against empty schemas is a **liability in an examination**, not an asset. |
+| `bic_directory` | 47,995 | **Re-source** from the authoritative SWIFT directory. 83M updates / 0 inserts = unknown provenance. |
+| Settlement **Tier A** | 552 (109 reconciled) | **Migrate.** The 109 corroborated → `OBSERVED`; the 443 unreconciled → **`SEEDED`** (uncorroborated, *not* invalid — §0.7). |
+| Settlement **Tier B** | 417 duplicates | **Quarantine**, status `UNRESOLVED`, feed the break lifecycle. Do not delete — a duplicate may be a real double-posting. |
+| Settlement **Tier C** | 115 implausible | **Quarantine. Never post to the journal.** Exclude from every aggregate. |
+| `public."Vaults"` | 822 / $3.85 quadrillion | **Identities only. Zero the balances.** Rebuild from posted entries. |
+| 42 empty shell databases | ~8 MB each | **Drop.** They create ambiguity about where truth lives. |
+
+**The risk this prevents:** migration is a provenance reset. Tier C rows landing in
+`KoreNetProd` with a fresh `created_at` and an attestation ID would have their synthetic
+origin erased — and the attestation machinery (§17) would then **certify** them. That
+reconstitutes the §0.12 failure at higher formality, with a signature attached.
+
+---
+
 # 4. CANONICAL ARCHITECTURE — PLANES
 
 ## PLANE 01 — SOVEREIGN CONTROL
