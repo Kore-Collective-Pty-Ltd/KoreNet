@@ -684,6 +684,46 @@ def test_reconcile_reports_duplicate():
     assert sl.reconcile(_canon(), _primary(), duplicates=2)[0] == "DUPLICATE"
 
 
+@pytest.mark.parametrize("primary", [{"uetr": None}, {"uetr": None, "matchedBy": "uetr"}])
+def test_reconcile_requires_shared_transaction_identity(primary):
+    verdict, difference = sl.reconcile(_canon(), _primary(**primary))
+    assert verdict == "REFERENCE_MISMATCH"
+    assert difference["reason"] == "TRANSACTION_IDENTITY_UNRESOLVED"
+
+
+def test_reconcile_rejects_conflicting_secondary_identifier():
+    verdict, difference = sl.reconcile(
+        _canon(correlationId="bank-correlation"),
+        _primary(correlationId="other-correlation", matchedBy="uetr"),
+    )
+    assert verdict == "REFERENCE_MISMATCH"
+    assert difference["reason"] == "IDENTIFIER_CONFLICT"
+
+
+@pytest.mark.parametrize("field", ["correlationId", "externalReference"])
+def test_reconcile_accepts_explicit_fallback_identity(field):
+    canonical = _canon(uetr="", **{field: "reference-1"})
+    primary = _primary(uetr=None, matchedBy=field, **{field: "reference-1"})
+    assert sl.reconcile(canonical, primary)[0] == "MATCHED"
+
+
+@pytest.mark.parametrize("field", ["correlationId", "externalReference"])
+def test_non_uetr_references_are_case_sensitive(field):
+    canonical = _canon(uetr="", **{field: "Reference-1"})
+    primary = _primary(uetr=None, matchedBy=field, **{field: "reference-1"})
+    assert sl.reconcile(canonical, primary)[0] == "REFERENCE_MISMATCH"
+
+
+def test_amount_and_bank_transaction_id_do_not_replace_canonical_identity():
+    canonical = _canon(uetr="", correlationId=None, externalReference=None)
+    primary = _primary(uetr=None, bankTransactionId=canonical["bankTransactionId"])
+    assert sl.reconcile(canonical, primary)[0] == "REFERENCE_MISMATCH"
+
+
+def test_uetr_uuid_case_does_not_change_identity():
+    assert sl.reconcile(_canon(), _primary(uetr=_RAW["uetr"].upper()))[0] == "MATCHED"
+
+
 @pytest.mark.parametrize(
     "override,expected",
     [
