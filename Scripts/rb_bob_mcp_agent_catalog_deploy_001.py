@@ -131,7 +131,10 @@ def publish_packages(validated: list[tuple[dict[str, str], Path]]) -> list[str]:
             raise ValueError("Package changed after validation")
         with ZipFile(io.BytesIO(content)) as archive:
             manifest = json.loads(archive.read("manifest.json"))
-        if manifest.get("version") != EXPECTED_VERSION or manifest.get("id", "").lower() != package["externalId"]:
+        if (
+            manifest.get("version") != EXPECTED_VERSION
+            or manifest.get("id", "").lower() != package["externalId"]
+        ):
             raise ValueError("Package identity changed after validation")
         payloads.append((package, content))
     transport = _publisher_module()
@@ -144,42 +147,79 @@ def publish_packages(validated: list[tuple[dict[str, str], Path]]) -> list[str]:
 
     def collection(url):
         response = request(url)
-        if response.get("@odata.nextLink") or not isinstance(response.get("value"), list):
+        if response.get("@odata.nextLink") or not isinstance(
+            response.get("value"), list
+        ):
             raise RuntimeError("Ambiguous or incomplete Graph collection")
         return response["value"]
 
-    query = urllib.parse.urlencode({"$filter": f"displayName eq '{EXPECTED_TEAM_NAME}'", "$select": "id,displayName,resourceProvisioningOptions"})
-    teams = [item for item in collection(f"{root}/groups?{query}") if item.get("displayName") == EXPECTED_TEAM_NAME and "Team" in item.get("resourceProvisioningOptions", [])]
+    query = urllib.parse.urlencode(
+        {
+            "$filter": f"displayName eq '{EXPECTED_TEAM_NAME}'",
+            "$select": "id,displayName,resourceProvisioningOptions",
+        }
+    )
+    teams = [
+        item
+        for item in collection(f"{root}/groups?{query}")
+        if item.get("displayName") == EXPECTED_TEAM_NAME
+        and "Team" in item.get("resourceProvisioningOptions", [])
+    ]
     if len(teams) != 1 or not teams[0].get("id"):
         raise RuntimeError("Expected exactly one target Team")
     team_id = urllib.parse.quote(teams[0]["id"], safe="")
     installed_url = f"{root}/teams/{team_id}/installedApps?$expand=teamsApp"
     completed = []
     for package, content in payloads:
-        query = urllib.parse.urlencode({"$filter": f"externalId eq '{package['externalId']}'", "$expand": "appDefinitions"})
+        query = urllib.parse.urlencode(
+            {
+                "$filter": f"externalId eq '{package['externalId']}'",
+                "$expand": "appDefinitions",
+            }
+        )
         catalog_url = f"{root}/appCatalogs/teamsApps?{query}"
 
         def catalog_app():
             apps = collection(catalog_url)
-            if len(apps) > 1 or (apps and (apps[0].get("externalId") != package["externalId"] or not apps[0].get("id"))):
+            if len(apps) > 1 or (
+                apps
+                and (
+                    apps[0].get("externalId") != package["externalId"]
+                    or not apps[0].get("id")
+                )
+            ):
                 raise RuntimeError("Ambiguous catalog identity")
             return apps[0] if apps else None
 
         def published(app):
-            return app is not None and any(item.get("version") == EXPECTED_VERSION and item.get("publishingState") == "published" for item in app.get("appDefinitions", []))
+            return app is not None and any(
+                item.get("version") == EXPECTED_VERSION
+                and item.get("publishingState") == "published"
+                for item in app.get("appDefinitions", [])
+            )
 
         app = catalog_app()
         if app:
             expected_version = tuple(int(part) for part in EXPECTED_VERSION.split("."))
             for definition in app.get("appDefinitions", []):
-                if tuple(int(part) for part in definition["version"].split(".")) > expected_version:
+                if (
+                    tuple(int(part) for part in definition["version"].split("."))
+                    > expected_version
+                ):
                     raise RuntimeError("Refusing catalog version downgrade")
         if not published(app):
             endpoint = f"{root}/appCatalogs/teamsApps"
             if app:
-                endpoint += "/" + urllib.parse.quote(app["id"], safe="") + "/appDefinitions"
+                endpoint += (
+                    "/" + urllib.parse.quote(app["id"], safe="") + "/appDefinitions"
+                )
             try:
-                request(endpoint, method="POST", body=content, content_type="application/zip")
+                request(
+                    endpoint,
+                    method="POST",
+                    body=content,
+                    content_type="application/zip",
+                )
             except urllib.error.HTTPError as exc:
                 if exc.code != 409:
                     raise
@@ -189,12 +229,24 @@ def publish_packages(validated: list[tuple[dict[str, str], Path]]) -> list[str]:
         app_id = app["id"]
 
         def installed():
-            return any(item.get("teamsApp", {}).get("id") == app_id for item in collection(installed_url))
+            return any(
+                item.get("teamsApp", {}).get("id") == app_id
+                for item in collection(installed_url)
+            )
 
         if not installed():
-            body = json.dumps({"teamsApp@odata.bind": f"{root}/appCatalogs/teamsApps/{urllib.parse.quote(app_id, safe='')}"}).encode()
+            body = json.dumps(
+                {
+                    "teamsApp@odata.bind": f"{root}/appCatalogs/teamsApps/{urllib.parse.quote(app_id, safe='')}"
+                }
+            ).encode()
             try:
-                request(f"{root}/teams/{team_id}/installedApps", method="POST", body=body, content_type="application/json")
+                request(
+                    f"{root}/teams/{team_id}/installedApps",
+                    method="POST",
+                    body=body,
+                    content_type="application/json",
+                )
             except urllib.error.HTTPError as exc:
                 if exc.code != 409:
                     raise
@@ -218,16 +270,26 @@ def main() -> int:
     if parameter_error:
         return fail(correlation_id, parameter_error, 5)
 
-    repo_root = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parents[1])).resolve()
+    repo_root = Path(
+        os.environ.get("REPO_ROOT", Path(__file__).resolve().parents[1])
+    ).resolve()
     try:
-        validated = [(package, validate_package(repo_root, package)) for package in EXPECTED_PACKAGES]
+        validated = [
+            (package, validate_package(repo_root, package))
+            for package in EXPECTED_PACKAGES
+        ]
     except (ValueError, KeyError, json.JSONDecodeError) as exc:
         return fail(correlation_id, str(exc), 8)
 
     try:
         completed = publish_packages(validated)
     except Exception as exc:
-        emit("FAILED", correlation_id, "Catalog publication or installation is not verified", exceptionType=type(exc).__name__)
+        emit(
+            "FAILED",
+            correlation_id,
+            "Catalog publication or installation is not verified",
+            exceptionType=type(exc).__name__,
+        )
         return 9
 
     emit(
@@ -237,7 +299,9 @@ def main() -> int:
         version=EXPECTED_VERSION,
         teamName=EXPECTED_TEAM_NAME,
         agents=completed,
-        packageDigests={package["slug"]: package["sha256"] for package in EXPECTED_PACKAGES},
+        packageDigests={
+            package["slug"]: package["sha256"] for package in EXPECTED_PACKAGES
+        },
     )
     return 0
 
