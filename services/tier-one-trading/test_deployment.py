@@ -183,9 +183,16 @@ def test_market_upstream_is_exact_allowlisted_koreoracle_contract():
         item["name"]: item
         for item in deployment["spec"]["template"]["spec"]["containers"][0]["env"]
     }
-    assert environment["TIER_ONE_UPSTREAM_CLIENT_ID"]["valueFrom"]["fieldRef"] == {
-        "fieldPath": "metadata.annotations['azure.workload.identity/client-id']"
-    }
+    # The client ID must come from the workload-identity webhook. A downward-API
+    # fieldRef cannot read it: the annotation lives on the ServiceAccount and the
+    # webhook never copies it onto the Pod, so the var silently resolved to "".
+    assert "TIER_ONE_UPSTREAM_CLIENT_ID" not in environment
+    assert (
+        deployment["spec"]["template"]["metadata"]["labels"][
+            "azure.workload.identity/use"
+        ]
+        == "true"
+    )
 
     policy = next(
         document
