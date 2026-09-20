@@ -33,6 +33,7 @@ from .csob_sk_camt053 import Camt053ParseError, parse_camt053
 from .csob_sk_collector import CollectedFile, CsobSkSftpCollector
 from .csob_sk_connector import CsobSkConnector
 from .csob_sk_ledger_sync import CsobSkLedgerSync, LedgerSyncResult
+from .csob_sk_pain002 import Pain002ParseError, Pain002Report, parse_pain002
 from .euroclear_connector import EuroclearConnector
 from .fnb_connector import FNBConnector
 from .goldman_sachs_connector import GoldmanSachsConnector
@@ -76,6 +77,9 @@ __all__ = [
     "CsobSkSftpCollector",
     "parse_camt053",
     "Camt053ParseError",
+    "parse_pain002",
+    "Pain002Report",
+    "Pain002ParseError",
     "CollectedFile",
     "LedgerSyncResult",
     "InvestecConnector",
