@@ -144,18 +144,53 @@ Do not quote an aggregate readiness figure until they are converted.
 
 ## 0.2 RESOLVE DUPLICATE FLEETS
 
-The same services run in namespace `default` (no DB config) and namespace
-`korenet` (fully configured): koresettle, koresettlement,
-korenet-settlement-authority, korenet-settlement-clearing, korevault-ledger,
-ledger-truth, korepaymentmirror and others.
+Measured 2026-09-20 against context `akskoreneet`. Re-measure before acting; the
+earlier two-namespace description of this problem is no longer accurate.
+
+There are now THREE overlapping namespaces, not two: `default` (562 deployments),
+`korenet` (531) and `korenetprod` (248). Of 1,073 distinct service names across
+them, 229 appear in two or more:
+
+  default+korenet              130
+  default+korenetprod           52
+  all three                     39
+  korenet+korenetprod            8
+
+The seven settlement services previously named are NOT a simple duplication, and
+treating them as one will cause an outage:
+
+  koresettle, koresettlement, korenet-settlement-clearing, korevault-ledger,
+  ledger-truth, korepaymentmirror   -> exist ONLY in `default`, running,
+                                       and carry NO database configuration.
+                                       There is no configured counterpart to
+                                       promote. Scaling `default` down removes
+                                       the only instance.
+
+  korenet-settlement-authority      -> `default` 1/1 without DB config;
+                                       `korenetprod` WITH DB config but scaled
+                                       to 0/0. The configured instance is not
+                                       serving.
+
+So for six of the seven the task is to CONFIGURE them, not to deduplicate them.
+This is the same defect as 0.1 and the in-memory fallback: services serving
+traffic with no durable store. Do not scale anything down to "resolve" it.
 
 Attestation is meaningless while a service exists twice with different config —
-the control plane attests whichever instance it happens to query.
+the control plane attests whichever instance it happens to query. It is equally
+meaningless when the serving instance has no store at all.
 
-Determine which namespace is canonical. Produce a written record of the decision
-and the evidence for it. Scale down or remove the non-canonical fleet.
+Produce a written inventory of the 229 overlapping names classified as: genuine
+split-brain, intentional per-tenant deployment, or dead. Note that a repeated
+name is not automatically a duplicate — korepulse appears in bitcoin-core,
+bitcoin-supersonic and koresafe-wallets, which are distinct purposes.
 
-DEMONSTRATE: `kubectl get deploy -A` showing one instance per service.
+For each genuine split-brain pair, determine which namespace is canonical,
+record the decision and its evidence, then scale down the non-canonical one.
+Where only an unconfigured instance exists, configure it; do not delete it.
+
+DEMONSTRATE: the classified inventory, and `kubectl get deploy -A` showing one
+serving instance per genuinely duplicated service. State explicitly how many
+services were configured rather than deduplicated.
 
 ## 0.3 TIER AND QUARANTINE THE SYNTHETIC ESTATE
 
@@ -207,7 +242,9 @@ Do not merge. Do not force-push.
 
 [~] An empty table causes a readiness check to return FAIL (shown, not claimed)
     — DONE for LedgerIntegrity 2026-09-20; 20 validators still constant-pass
-[ ] One instance per service across all namespaces
+[ ] Overlapping names classified: split-brain, per-tenant, or dead
+[ ] One serving instance per genuinely duplicated service
+[ ] Services that had no store are configured, not deleted
 [ ] Synthetic estate tiered, read-only, inventoried with count(*)
 [x] koresql0001 firewall no longer permits 0.0.0.0/0  — DONE 2026-09-20
 [ ] Credential consolidation: BLOCKED, owner decision (§0.11.2) — not agent-actionable
