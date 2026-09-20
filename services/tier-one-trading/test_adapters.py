@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import adapters
 import pytest
 import requests
 from adapters import AdapterError, TierOneUpstreamAdapter
@@ -102,6 +103,60 @@ def test_market_panel_uses_workload_identity_and_koreoracle_summary(monkeypatch)
     }
     assert credential.scopes == ["api://korenet-production/.default"]
     assert result.status == "AVAILABLE"
+
+
+def _market_upstream(monkeypatch):
+    monkeypatch.setenv(
+        "TIER_ONE_MARKET_DATA_URL",
+        "http://koreoracle.korenet.svc.cluster.local:8080",
+    )
+    monkeypatch.setenv(
+        "TIER_ONE_ALLOWED_UPSTREAM_HOSTS",
+        "koreoracle.korenet.svc.cluster.local",
+    )
+    monkeypatch.setenv(
+        "TIER_ONE_UPSTREAM_TOKEN_SCOPE", "api://korenet-production/.default"
+    )
+    monkeypatch.delenv("TIER_ONE_UPSTREAM_CLIENT_ID", raising=False)
+
+
+def test_webhook_injected_client_id_satisfies_workload_identity(monkeypatch):
+    _market_upstream(monkeypatch)
+    monkeypatch.setenv("AZURE_CLIENT_ID", "5d840fb2-3819-45ca-b8ca-4448f49942b1")
+    monkeypatch.setenv("AZURE_TENANT_ID", "c44685be-fd01-4433-a3b6-c46d3e11b82c")
+    monkeypatch.setenv("AZURE_FEDERATED_TOKEN_FILE", "/var/run/secrets/azure/token")
+    built = {}
+
+    def fake_credential(**kwargs):
+        built.update(kwargs)
+        return Credential()
+
+    monkeypatch.setattr(adapters, "WorkloadIdentityCredential", fake_credential)
+    session = Session(get_response=Response({"markets": []}))
+
+    result = TierOneUpstreamAdapter(session=session).read_panel("markets", "corr-wi")
+
+    assert built == {
+        "client_id": "5d840fb2-3819-45ca-b8ca-4448f49942b1",
+        "tenant_id": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+        "token_file_path": "/var/run/secrets/azure/token",
+    }
+    assert result.status == "AVAILABLE"
+    assert session.calls[0][2]["headers"]["Authorization"] == (
+        "Bearer federated-access-token"
+    )
+
+
+def test_absent_workload_identity_stays_explicitly_unavailable(monkeypatch):
+    _market_upstream(monkeypatch)
+    monkeypatch.delenv("AZURE_CLIENT_ID", raising=False)
+    monkeypatch.delenv("AZURE_TENANT_ID", raising=False)
+    monkeypatch.delenv("AZURE_FEDERATED_TOKEN_FILE", raising=False)
+
+    result = TierOneUpstreamAdapter(Session()).read_panel("markets", "corr-no-wi")
+
+    assert result.status == "UNAVAILABLE"
+    assert result.reason == "UPSTREAM_WORKLOAD_IDENTITY_NOT_CONFIGURED"
 
 
 def test_source_panel_selects_one_record_from_project_inventory(monkeypatch):
