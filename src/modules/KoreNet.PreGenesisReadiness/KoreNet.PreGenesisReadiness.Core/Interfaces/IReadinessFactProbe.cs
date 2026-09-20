@@ -16,6 +16,23 @@ public sealed record TableFact(string Schema, string Table, bool Exists, long Ro
 public sealed record SchemaFact(string Schema, bool Exists, int TableCount);
 
 /// <summary>
+/// A structural condition a probe can evaluate over a single column. Deliberately a closed set:
+/// callers cannot supply SQL, so a column name is the only caller-controlled identifier and it is
+/// validated and quoted by the implementation.
+/// </summary>
+public enum ColumnCondition
+{
+    /// <summary>Text column that is NULL or contains only whitespace.</summary>
+    NullOrBlank,
+
+    /// <summary>Array column that is NULL or has no elements.</summary>
+    NullOrEmptyArray,
+
+    /// <summary>Numeric column holding a value other than zero.</summary>
+    NonZero,
+}
+
+/// <summary>
 /// Reads observable facts from the operational store so a readiness check can assert a data
 /// property rather than assert itself.
 /// </summary>
@@ -30,6 +47,14 @@ public interface IReadinessFactProbe
     Task<TableFact> InspectTableAsync(string schema, string table, CancellationToken ct = default);
 
     Task<SchemaFact> InspectSchemaAsync(string schema, CancellationToken ct = default);
+
+    /// <summary>Rows where <paramref name="column"/> satisfies <paramref name="condition"/>.</summary>
+    Task<long> CountWhereAsync(
+        string schema, string table, string column, ColumnCondition condition, CancellationToken ct = default);
+
+    /// <summary>Rows where <paramref name="column"/> equals <paramref name="value"/>.</summary>
+    Task<long> CountMatchingAsync(
+        string schema, string table, string column, string value, CancellationToken ct = default);
 
     /// <summary>Round-trips a trivial query. Throws if the server cannot be reached.</summary>
     Task PingAsync(CancellationToken ct = default);
