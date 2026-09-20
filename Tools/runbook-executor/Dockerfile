@@ -25,7 +25,7 @@ WORKDIR /payload
 COPY Scripts/rb_pipeline_rollout_001.py Scripts/rb_bob_mcp_agent_catalog_deploy_001.py ./Scripts/
 COPY config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml ./config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
 COPY services/korepipeline/k8s.yaml services/korepipeline/ingress.yaml ./services/korepipeline/
-COPY MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v114.0.0.zip MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v114.0.0.zip MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v114.0.0.zip ./MSTeamsNotification.Module/TeamsAgentManifests/production_zips/
+COPY MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v90014.0.0.zip MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v90014.0.0.zip MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v90014.0.0.zip ./MSTeamsNotification.Module/TeamsAgentManifests/production_zips/
 COPY Tools/runbook-executor/runtime/executor-persistence.sql ./runtime/executor-persistence.sql
 COPY Tools/runbook-executor/ledger-freeze.sql ./ledger-freeze.sql
 COPY config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml ./config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml
@@ -346,7 +346,7 @@ COPY deploy/k8s/standardbank-edge.yaml ./deploy/k8s/standardbank-edge.yaml
 COPY config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml ./config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml
 COPY Infrastructure/apim/korenet-api-gateway/generated/main.json ./Infrastructure/apim/korenet-api-gateway/generated/main.json
 COPY Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json ./Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json
-COPY MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90013.0.0.zip ./MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90013.0.0.zip
+COPY MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90014.0.0.zip ./MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90014.0.0.zip
 COPY config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml ./config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml
 COPY docs/runbooks/registration/QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json ./docs/runbooks/registration/QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json
 COPY Infrastructure/edge-nodes/helm/korenet-edge ./Infrastructure/edge-nodes/helm/korenet-edge
