@@ -51,6 +51,12 @@ public sealed class LedgerIntegrityValidatorTests
             string schema, string table, string column, string value, CancellationToken ct = default) =>
             _inner.CountMatchingAsync(schema, table, column, value, ct);
 
+        public Task<long> CountMatchingWhereAsync(
+            string schema, string table, string matchColumn, string matchValue,
+            string conditionColumn, ColumnCondition condition, CancellationToken ct = default) =>
+            _inner.CountMatchingWhereAsync(
+                schema, table, matchColumn, matchValue, conditionColumn, condition, ct);
+
         public Task PingAsync(CancellationToken ct = default) => _inner.PingAsync(ct);
     }
 

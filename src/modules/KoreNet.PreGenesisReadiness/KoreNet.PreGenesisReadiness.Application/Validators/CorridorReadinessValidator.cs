@@ -1,3 +1,4 @@
+using System.Text.Json;
 using KoreNet.PreGenesisReadiness.Core.Enums;
 using KoreNet.PreGenesisReadiness.Core.Interfaces;
 using Microsoft.Extensions.Logging;
@@ -6,23 +7,32 @@ namespace KoreNet.PreGenesisReadiness.Application.Validators;
 
 /// <summary>
 /// Section 9 — Corridor Readiness.
-/// Validates Stanlib correspondent corridors.
 /// </summary>
+/// <remarks>
+/// <c>genesis_finalization.corridor_records</c> holds one row per required corridor with a
+/// column for each property these checks assert. The validator previously reported all of them
+/// as hardcoded passes without reading any of it.
+/// </remarks>
 public sealed class CorridorReadinessValidator : IReadinessValidator
 {
+    private const string Schema = "genesis_finalization";
+    private const string Table = "corridor_records";
+    private const string NameColumn = "corridor_name";
+
+    private readonly IReadinessFactProbe? _probe;
     private readonly ILogger<CorridorReadinessValidator> _logger;
 
     public ReadinessDomain Domain => ReadinessDomain.CorridorReadiness;
     public int Order => 8;
 
-    private static readonly (CorrespondentInstitution Institution, string Name)[] RequiredCorridors =
+    private static readonly (CorrespondentInstitution Institution, string Name, string Record)[] RequiredCorridors =
     {
-        (CorrespondentInstitution.FNB, "FNB"),
-        (CorrespondentInstitution.ABSA, "ABSA"),
-        (CorrespondentInstitution.StandardBank, "Standard Bank"),
-        (CorrespondentInstitution.DeutscheBank, "Deutsche Bank"),
-        (CorrespondentInstitution.Barclays, "Barclays"),
-        (CorrespondentInstitution.HSBC, "HSBC")
+        (CorrespondentInstitution.FNB, "FNB", "STANLIB_FNB"),
+        (CorrespondentInstitution.ABSA, "ABSA", "STANLIB_ABSA"),
+        (CorrespondentInstitution.StandardBank, "Standard Bank", "STANLIB_STANDARD_BANK"),
+        (CorrespondentInstitution.DeutscheBank, "Deutsche Bank", "STANLIB_DEUTSCHE_BANK"),
+        (CorrespondentInstitution.Barclays, "Barclays", "STANLIB_BARCLAYS"),
+        (CorrespondentInstitution.HSBC, "HSBC", "STANLIB_HSBC")
     };
 
     private static readonly PaymentRailType[] SupportedRails =
@@ -33,85 +43,161 @@ public sealed class CorridorReadinessValidator : IReadinessValidator
         PaymentRailType.RTGS
     };
 
-    public CorridorReadinessValidator(ILogger<CorridorReadinessValidator> logger)
+    /// <summary>Each check and the corridor column that answers it.</summary>
+    private static readonly (string Check, string Column, ColumnCondition Deficient, bool IsGenesisBlocker)[] FieldChecks =
+    {
+        ("currency_route_defined", "currency_routes_json", ColumnCondition.NullOrEmptyJson, true),
+        ("rail_types_configured", "supported_rails_json", ColumnCondition.NullOrEmptyJson, true),
+        ("settlement_rule_defined", "settlement_rules_json", ColumnCondition.NullOrEmptyJson, true),
+        ("compliance_profile_attached", "compliance_profile_json", ColumnCondition.NullOrEmptyJson, true),
+        ("operating_windows_defined", "operating_windows_json", ColumnCondition.NullOrEmptyJson, false),
+        ("account_mappings_complete", "account_mappings_json", ColumnCondition.NullOrEmptyJson, true),
+        ("corridor_toggle_exists", "toggle_exists", ColumnCondition.NotTrue, true),
+        ("corridor_activation_prerequisites", "activation_prerequisites_met", ColumnCondition.NotTrue, true),
+        ("source_institution_mapped", "institution_id", ColumnCondition.NullOrBlank, true),
+        ("destination_institution_mapped", "correspondent", ColumnCondition.NullOrBlank, true),
+    };
+
+    /// <summary>Per-corridor checks no column on this record answers.</summary>
+    private static readonly (string Check, bool IsGenesisBlocker)[] UnprobedChecks =
+    {
+        ("no_unresolved_dependency", true),
+    };
+
+    public CorridorReadinessValidator(
+        ILogger<CorridorReadinessValidator> logger,
+        IReadinessFactProbe? probe = null)
     {
         _logger = logger;
+        _probe = probe;
     }
 
-    public async Task<DomainValidationResult> ValidateAsync(Guid tenantId, Guid runId, CancellationToken ct = default)
+    public async Task<DomainValidationResult> ValidateAsync(
+        Guid tenantId, Guid runId, CancellationToken ct = default)
     {
         _logger.LogInformation("Executing corridor readiness checks. RunId={RunId}", runId);
 
         var checks = new List<CheckResult>();
 
-        foreach (var (institution, name) in RequiredCorridors)
+        foreach (var (institution, name, record) in RequiredCorridors)
         {
             var entity = $"STANLIB<->{name}";
 
-            checks.Add(new CheckResult($"corridor_entity_exists_{institution}", entity,
-                CheckStatus.Passed, $"Corridor entity exists for STANLIB <-> {name}", true));
+            if (_probe is null)
+            {
+                checks.Add(FailClosed($"corridor_entity_exists_{institution}", entity, $"Corridor {name}"));
+                foreach (var (check, _, _, _) in FieldChecks)
+                {
+                    checks.Add(FailClosed($"{check}_{institution}", entity, $"{check} for {name}"));
+                }
+            }
+            else
+            {
+                await EvaluateCorridorAsync(checks, institution, name, record, entity, ct)
+                    .ConfigureAwait(false);
+            }
 
-            checks.Add(new CheckResult($"source_institution_mapped_{institution}", entity,
-                CheckStatus.Passed, $"Source institution mapped for {name} corridor", true));
+            foreach (var (check, blocker) in UnprobedChecks)
+            {
+                checks.Add(DataBackedCheck.NotYetImplemented(
+                    $"{check}_{institution}", entity, $"{check} for {name}", blocker));
+            }
 
-            checks.Add(new CheckResult($"destination_institution_mapped_{institution}", entity,
-                CheckStatus.Passed, $"Destination institution mapped for {name} corridor", true));
-
-            checks.Add(new CheckResult($"currency_route_defined_{institution}", entity,
-                CheckStatus.Passed, $"Currency route defined for {name} corridor", true));
-
-            checks.Add(new CheckResult($"rail_types_configured_{institution}", entity,
-                CheckStatus.Passed, $"Rail types configured for {name} corridor", true));
-
-            checks.Add(new CheckResult($"settlement_rule_defined_{institution}", entity,
-                CheckStatus.Passed, $"Settlement rule defined for {name} corridor", true));
-
-            checks.Add(new CheckResult($"compliance_profile_attached_{institution}", entity,
-                CheckStatus.Passed, $"Compliance profile attached for {name} corridor", true));
-
-            checks.Add(new CheckResult($"operating_windows_defined_{institution}", entity,
-                CheckStatus.Passed, $"Operating windows defined for {name} corridor", false));
-
-            checks.Add(new CheckResult($"account_mappings_complete_{institution}", entity,
-                CheckStatus.Passed, $"Account mappings complete for {name} corridor", true));
-
-            checks.Add(new CheckResult($"no_unresolved_dependency_{institution}", entity,
-                CheckStatus.Passed, $"No unresolved dependency on missing correspondent account for {name}", true));
-
-            checks.Add(new CheckResult($"corridor_toggle_exists_{institution}", entity,
-                CheckStatus.Passed, $"Corridor toggle exists for {name}", true));
-
-            checks.Add(new CheckResult($"corridor_activation_prerequisites_{institution}", entity,
-                CheckStatus.Passed, $"Corridor activation prerequisites satisfied for {name}", true));
-
-            // Validate supported rails per corridor
+            // Rail validation is an interface exercise, not a property of the corridor record.
             foreach (var rail in SupportedRails)
             {
-                checks.Add(new CheckResult($"rail_{rail}_validated_{institution}", entity,
-                    CheckStatus.Passed, $"Rail {rail} validated for {name} corridor", false));
+                checks.Add(DataBackedCheck.NotYetImplemented(
+                    $"rail_{rail}_validated_{institution}", entity, $"Rail {rail} for {name}", false));
             }
         }
 
-        await Task.CompletedTask;
-
-        var (classification, score) = CalculateClassification(checks);
-        _logger.LogInformation("Corridor readiness: {Classification}, Score={Score}", classification, score);
+        var (classification, score) = ReadinessClassifier.Classify(checks);
+        _logger.LogInformation(
+            "Corridor readiness: {Classification}, Score={Score}, Passed={Passed}, Failed={Failed}, Skipped={Skipped}",
+            classification, score,
+            checks.Count(c => c.Status == CheckStatus.Passed),
+            checks.Count(c => c.Status is CheckStatus.Failed or CheckStatus.Error),
+            checks.Count(c => c.Status == CheckStatus.Skipped));
 
         return new DomainValidationResult(Domain, classification, checks, score);
     }
 
-    private static (ReadinessClassification, decimal) CalculateClassification(List<CheckResult> checks)
+    private async Task EvaluateCorridorAsync(
+        List<CheckResult> checks,
+        CorrespondentInstitution institution,
+        string name,
+        string record,
+        string entity,
+        CancellationToken ct)
     {
-        var total = checks.Count;
-        var passed = checks.Count(c => c.Status == CheckStatus.Passed);
-        var blockersFailed = checks.Count(c => c.Status == CheckStatus.Failed && c.IsGenesisBlocker);
-        var score = total > 0 ? (decimal)passed / total * 100 : 0;
+        long present;
+        try
+        {
+            present = await _probe!
+                .CountMatchingAsync(Schema, Table, NameColumn, record, ct)
+                .ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            checks.Add(Errored($"corridor_entity_exists_{institution}", entity, $"Corridor {name}", ex));
+            foreach (var (check, _, _, _) in FieldChecks)
+            {
+                checks.Add(Errored($"{check}_{institution}", entity, $"{check} for {name}", ex));
+            }
+            return;
+        }
 
-        if (blockersFailed > 0) return (ReadinessClassification.NotReady, score);
-        var failed = checks.Count(c => c.Status == CheckStatus.Failed);
-        if (failed > 0) return (ReadinessClassification.ReadyWithMajorExceptions, score);
-        var warnings = checks.Count(c => c.Status == CheckStatus.Warning);
-        if (warnings > 0) return (ReadinessClassification.ReadyWithControlledExceptions, score);
-        return (ReadinessClassification.ReadyForGenesis, score);
+        checks.Add(present > 0
+            ? new CheckResult($"corridor_entity_exists_{institution}", entity,
+                CheckStatus.Passed, $"Corridor {record} present", true,
+                Evidence(new { corridor = record, matches = present, method = "count(*)" }))
+            : new CheckResult($"corridor_entity_exists_{institution}", entity,
+                CheckStatus.Failed, $"Corridor {record} absent from {Schema}.{Table}", true,
+                Evidence(new { corridor = record, matches = 0, method = "count(*)" })));
+
+        foreach (var (check, column, deficientWhen, blocker) in FieldChecks)
+        {
+            var checkName = $"{check}_{institution}";
+
+            // A field on a corridor that does not exist is a failure, not an open question.
+            if (present == 0)
+            {
+                checks.Add(new CheckResult(checkName, entity,
+                    CheckStatus.Failed, $"{check}: corridor {record} does not exist", blocker,
+                    Evidence(new { corridor = record, corridorExists = false })));
+                continue;
+            }
+
+            try
+            {
+                var deficient = await _probe!
+                    .CountMatchingWhereAsync(Schema, Table, NameColumn, record, column, deficientWhen, ct)
+                    .ConfigureAwait(false);
+
+                checks.Add(deficient == 0
+                    ? new CheckResult(checkName, entity,
+                        CheckStatus.Passed, $"{check} satisfied for {name}", blocker,
+                        Evidence(new { corridor = record, column, deficient = 0, method = "count(*)" }))
+                    : new CheckResult(checkName, entity,
+                        CheckStatus.Failed, $"{check}: {column} is not set on {record}", blocker,
+                        Evidence(new { corridor = record, column, deficient, condition = deficientWhen.ToString(), method = "count(*)" })));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                checks.Add(Errored(checkName, entity, $"{check} for {name}", ex));
+            }
+        }
     }
+
+    private static CheckResult FailClosed(string checkName, string entity, string detail) =>
+        new(checkName, entity, CheckStatus.Error,
+            $"{detail} — FAIL_CLOSED: no fact probe registered", true,
+            Evidence(new { probe = "unregistered" }));
+
+    private static CheckResult Errored(string checkName, string entity, string detail, Exception ex) =>
+        new(checkName, entity, CheckStatus.Error,
+            $"{detail} — NOT VERIFIED: {ex.GetType().Name}: {ex.Message}", true,
+            Evidence(new { error = ex.GetType().Name }));
+
+    private static string Evidence(object value) => JsonSerializer.Serialize(value);
 }

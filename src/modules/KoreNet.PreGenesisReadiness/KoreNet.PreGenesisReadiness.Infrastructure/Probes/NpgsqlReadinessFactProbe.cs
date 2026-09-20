@@ -88,22 +88,55 @@ public sealed partial class NpgsqlReadinessFactProbe : IReadinessFactProbe, IMig
         var safeTable = RequireIdentifier(table, nameof(table));
         var safeColumn = RequireIdentifier(column, nameof(column));
 
-        var quoted = Quote(safeColumn);
-        var predicate = condition switch
-        {
-            ColumnCondition.NullOrBlank => $"{quoted} IS NULL OR btrim({quoted}) = ''",
-            ColumnCondition.NullOrEmptyArray => $"{quoted} IS NULL OR cardinality({quoted}) = 0",
-            ColumnCondition.NonZero => $"{quoted} <> 0",
-            _ => throw new ArgumentOutOfRangeException(nameof(condition), condition, "Unsupported column condition."),
-        };
-
         await using var lease = await OpenAsync(ct).ConfigureAwait(false);
 
         // Identifiers are validated and quoted; the predicate comes from a closed enum.
         await using var command = new NpgsqlCommand(
-            $"SELECT count(*) FROM {Quote(safeSchema)}.{Quote(safeTable)} WHERE {predicate}", lease.Connection);
+            $"SELECT count(*) FROM {Quote(safeSchema)}.{Quote(safeTable)} "
+            + $"WHERE {Predicate(safeColumn, condition)}", lease.Connection);
 
         return Convert.ToInt64(await command.ExecuteScalarAsync(ct).ConfigureAwait(false));
+    }
+
+    public async Task<long> CountMatchingWhereAsync(
+        string schema,
+        string table,
+        string matchColumn,
+        string matchValue,
+        string conditionColumn,
+        ColumnCondition condition,
+        CancellationToken ct = default)
+    {
+        var safeSchema = RequireIdentifier(schema, nameof(schema));
+        var safeTable = RequireIdentifier(table, nameof(table));
+        var safeMatchColumn = RequireIdentifier(matchColumn, nameof(matchColumn));
+        var safeConditionColumn = RequireIdentifier(conditionColumn, nameof(conditionColumn));
+
+        await using var lease = await OpenAsync(ct).ConfigureAwait(false);
+
+        await using var command = new NpgsqlCommand(
+            $"SELECT count(*) FROM {Quote(safeSchema)}.{Quote(safeTable)} "
+            + $"WHERE {Quote(safeMatchColumn)} = @value "
+            + $"AND ({Predicate(safeConditionColumn, condition)})", lease.Connection);
+        command.Parameters.AddWithValue("value", matchValue);
+
+        return Convert.ToInt64(await command.ExecuteScalarAsync(ct).ConfigureAwait(false));
+    }
+
+    private static string Predicate(string validatedColumn, ColumnCondition condition)
+    {
+        var quoted = Quote(validatedColumn);
+        return condition switch
+        {
+            ColumnCondition.NullOrBlank => $"{quoted} IS NULL OR btrim({quoted}) = ''",
+            ColumnCondition.NullOrEmptyArray => $"{quoted} IS NULL OR cardinality({quoted}) = 0",
+            ColumnCondition.NonZero => $"{quoted} <> 0",
+            ColumnCondition.NullOrEmptyJson =>
+                $"{quoted} IS NULL OR btrim({quoted}::text) IN ('null', '{{}}', '[]', '')",
+            ColumnCondition.NotTrue => $"{quoted} IS NOT TRUE",
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(condition), condition, "Unsupported column condition."),
+        };
     }
 
     public async Task<long> CountMatchingAsync(
