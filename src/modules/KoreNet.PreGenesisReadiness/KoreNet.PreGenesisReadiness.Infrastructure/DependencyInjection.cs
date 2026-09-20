@@ -43,7 +43,9 @@ public static class DependencyInjection
         services.AddScoped<IReadinessExceptionRepository, ReadinessExceptionRepository>();
         services.AddScoped<IReadinessReportRepository, ReadinessReportRepository>();
 
-        services.AddScoped<IReadinessFactProbe, NpgsqlReadinessFactProbe>();
+        services.AddScoped<NpgsqlReadinessFactProbe>();
+        services.AddScoped<IReadinessFactProbe>(sp => sp.GetRequiredService<NpgsqlReadinessFactProbe>());
+        services.AddScoped<IMigrationIntegrityProbe>(sp => sp.GetRequiredService<NpgsqlReadinessFactProbe>());
 
         return services;
     }

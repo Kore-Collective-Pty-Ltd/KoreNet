@@ -46,6 +46,20 @@ public sealed class LedgerIntegrityValidatorTests
                 ? new TableFact(schema, table, Exists: true, RowCount: count)
                 : new TableFact(schema, table, Exists: false, RowCount: 0));
         }
+
+        public Task<SchemaFact> InspectSchemaAsync(string schema, CancellationToken ct = default)
+        {
+            if (_throws is not null)
+            {
+                throw _throws;
+            }
+
+            var tables = _counts.Keys.Count(k => k.StartsWith($"{schema}.", StringComparison.Ordinal));
+            return Task.FromResult(new SchemaFact(schema, tables > 0, tables));
+        }
+
+        public Task PingAsync(CancellationToken ct = default) =>
+            _throws is null ? Task.CompletedTask : throw _throws;
     }
 
     private static LedgerIntegrityValidator Validator(IReadinessFactProbe probe) =>
