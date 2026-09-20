@@ -9,12 +9,18 @@ namespace KoreNet.PreGenesisReadiness.Application.Validators;
 /// Section 7 — Vault Readiness.
 /// </summary>
 /// <remarks>
-/// Previously reported 50 hardcoded passes, including <c>vault_exists_*</c> for five STANLIB
-/// vaults that match zero rows in <c>public."Vaults"</c>. Checks the probe cannot answer are
-/// reported as <see cref="CheckStatus.Skipped"/>.
+/// Previously reported 50 hardcoded passes. Two registers exist and they disagree:
+/// <c>genesis_finalization.vault_records</c> is the genesis register and holds all five STANLIB
+/// vaults; <c>public."Vaults"</c> is the operational register and holds none of them among its
+/// 822 rows. Existence is judged against the genesis register, and operational materialisation
+/// is a separate check rather than being confused for absence.
 /// </remarks>
 public sealed class VaultTopologyValidator : IReadinessValidator
 {
+    private const string GenesisSchema = "genesis_finalization";
+    private const string GenesisTable = "vault_records";
+    private const string GenesisNameColumn = "vault_name";
+
     private const string VaultSchema = "public";
     private const string VaultTable = "Vaults";
 
@@ -33,16 +39,23 @@ public sealed class VaultTopologyValidator : IReadinessValidator
         (StanlibVault.EscrowVault, "STANLIB_ESCROW_VAULT")
     };
 
-    /// <summary>Per-vault checks no column probe can answer, and whether each blocks genesis.</summary>
+    /// <summary>Each per-vault check and the genesis register column that answers it.</summary>
+    private static readonly (string Check, string Column, ColumnCondition Deficient, bool IsGenesisBlocker)[] FieldChecks =
+    {
+        ("vault_type_valid", "vault_type", ColumnCondition.NullOrBlank, true),
+        ("currency_buckets_configured", "currency_buckets_json", ColumnCondition.NullOrEmptyJson, true),
+        ("account_pairing_configured", "account_pairing_json", ColumnCondition.NullOrEmptyJson, true),
+        ("treasury_binding_configured", "treasury_binding_id", ColumnCondition.Null, true),
+        ("signatory_policy_linked", "signatory_policy_id", ColumnCondition.Null, true),
+        ("activation_state_recorded", "is_active", ColumnCondition.NotTrue, false),
+        ("routing_rules_defined", "routing_rules_json", ColumnCondition.NullOrEmptyJson, false),
+        ("liquidity_thresholds_defined", "liquidity_thresholds_json", ColumnCondition.NullOrEmptyJson, false),
+        ("reserve_buffers_defined", "reserve_buffers_json", ColumnCondition.NullOrEmptyJson, false),
+    };
+
+    /// <summary>Per-vault checks no column on the genesis register answers.</summary>
     private static readonly (string Name, bool IsGenesisBlocker)[] UnprobedPerVaultChecks =
     {
-        ("vault_type_valid", true),
-        ("currency_buckets_configured", true),
-        ("account_pairing_configured", true),
-        ("treasury_binding_configured", true),
-        ("activation_state_recorded", false),
-        ("routing_rules_defined", false),
-        ("liquidity_thresholds_defined", false),
         ("no_broken_dependency", true),
     };
 
@@ -65,13 +78,20 @@ public sealed class VaultTopologyValidator : IReadinessValidator
         {
             var entity = $"STANLIB/{name}";
 
-            checks.Add(_probe is null
-                ? FailClosed($"vault_exists_{vault}", entity, $"Vault {name}")
-                : await VaultExistsAsync(vault, name, entity, ct).ConfigureAwait(false));
-
-            checks.Add(_probe is null
-                ? FailClosed($"signatory_policy_linked_{vault}", entity, $"Signatory policy for {name}")
-                : await SignatoryPolicyAsync(vault, name, entity, ct).ConfigureAwait(false));
+            if (_probe is null)
+            {
+                checks.Add(FailClosed($"vault_exists_{vault}", entity, $"Vault {name}"));
+                checks.Add(FailClosed($"vault_materialised_in_operational_register_{vault}", entity,
+                    $"Operational row for {name}"));
+                foreach (var (check, _, _, _) in FieldChecks)
+                {
+                    checks.Add(FailClosed($"{check}_{vault}", entity, $"{check} for {name}"));
+                }
+            }
+            else
+            {
+                await EvaluateVaultAsync(checks, vault, name, entity, ct).ConfigureAwait(false);
+            }
 
             foreach (var (check, blocker) in UnprobedPerVaultChecks)
             {
@@ -100,9 +120,79 @@ public sealed class VaultTopologyValidator : IReadinessValidator
         return new DomainValidationResult(Domain, classification, checks, score);
     }
 
-    private async Task<CheckResult> VaultExistsAsync(
+    private async Task EvaluateVaultAsync(
+        List<CheckResult> checks, StanlibVault vault, string name, string entity, CancellationToken ct)
+    {
+        long present;
+        try
+        {
+            present = await _probe!
+                .CountMatchingAsync(GenesisSchema, GenesisTable, GenesisNameColumn, name, ct)
+                .ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            checks.Add(Errored($"vault_exists_{vault}", entity, $"Vault {name}", ex));
+            foreach (var (check, _, _, _) in FieldChecks)
+            {
+                checks.Add(Errored($"{check}_{vault}", entity, $"{check} for {name}", ex));
+            }
+            return;
+        }
+
+        checks.Add(present > 0
+            ? new CheckResult($"vault_exists_{vault}", entity,
+                CheckStatus.Passed, $"Vault {name} present in the genesis register", true,
+                Evidence(new { vaultName = name, register = $"{GenesisSchema}.{GenesisTable}", matches = present, method = "count(*)" }))
+            : new CheckResult($"vault_exists_{vault}", entity,
+                CheckStatus.Failed, $"Vault {name} is absent from {GenesisSchema}.{GenesisTable}", true,
+                Evidence(new { vaultName = name, register = $"{GenesisSchema}.{GenesisTable}", matches = 0, method = "count(*)" })));
+
+        checks.Add(await MaterialisedAsync(vault, name, entity, ct).ConfigureAwait(false));
+
+        foreach (var (check, column, deficientWhen, blocker) in FieldChecks)
+        {
+            var checkName = $"{check}_{vault}";
+
+            // A field on a vault that does not exist is a failure, not an open question.
+            if (present == 0)
+            {
+                checks.Add(new CheckResult(checkName, entity,
+                    CheckStatus.Failed, $"{check}: vault {name} does not exist", blocker,
+                    Evidence(new { vaultName = name, vaultExists = false })));
+                continue;
+            }
+
+            try
+            {
+                var deficient = await _probe!
+                    .CountMatchingWhereAsync(
+                        GenesisSchema, GenesisTable, GenesisNameColumn, name, column, deficientWhen, ct)
+                    .ConfigureAwait(false);
+
+                checks.Add(deficient == 0
+                    ? new CheckResult(checkName, entity,
+                        CheckStatus.Passed, $"{check} satisfied for {name}", blocker,
+                        Evidence(new { vaultName = name, column, deficient = 0, method = "count(*)" }))
+                    : new CheckResult(checkName, entity,
+                        CheckStatus.Failed, $"{check}: {column} is not set on {name}", blocker,
+                        Evidence(new { vaultName = name, column, deficient, condition = deficientWhen.ToString(), method = "count(*)" })));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                checks.Add(Errored(checkName, entity, $"{check} for {name}", ex));
+            }
+        }
+    }
+
+    /// <summary>
+    /// A genesis record is not an operational vault. Until the row exists in the operational
+    /// register the vault cannot carry a balance, so the two registers are reported separately.
+    /// </summary>
+    private async Task<CheckResult> MaterialisedAsync(
         StanlibVault vault, string name, string entity, CancellationToken ct)
     {
+        var checkName = $"vault_materialised_in_operational_register_{vault}";
         try
         {
             var matches = await _probe!
@@ -110,39 +200,17 @@ public sealed class VaultTopologyValidator : IReadinessValidator
                 .ConfigureAwait(false);
 
             return matches > 0
-                ? new CheckResult($"vault_exists_{vault}", entity,
-                    CheckStatus.Passed, $"Vault {name} present ({matches} rows)", true,
-                    Evidence(new { vaultName = name, matches, method = "count(*)" }))
-                : new CheckResult($"vault_exists_{vault}", entity,
-                    CheckStatus.Failed, $"Vault {name} is absent from {VaultSchema}.{VaultTable}", true,
-                    Evidence(new { vaultName = name, matches = 0, method = "count(*)" }));
+                ? new CheckResult(checkName, entity,
+                    CheckStatus.Passed, $"Vault {name} has an operational row", false,
+                    Evidence(new { vaultName = name, register = $"{VaultSchema}.{VaultTable}", matches, method = "count(*)" }))
+                : new CheckResult(checkName, entity,
+                    CheckStatus.Failed,
+                    $"Vault {name} exists in the genesis register but has no row in {VaultSchema}.{VaultTable}", false,
+                    Evidence(new { vaultName = name, register = $"{VaultSchema}.{VaultTable}", matches = 0, method = "count(*)" }));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            return Errored($"vault_exists_{vault}", entity, $"Vault {name}", ex);
-        }
-    }
-
-    private async Task<CheckResult> SignatoryPolicyAsync(
-        StanlibVault vault, string name, string entity, CancellationToken ct)
-    {
-        try
-        {
-            var matches = await _probe!
-                .CountMatchingAsync(VaultSchema, VaultTable, "VaultName", name, ct)
-                .ConfigureAwait(false);
-
-            // A policy linked to a vault that does not exist is a failure, not an open question.
-            return matches == 0
-                ? new CheckResult($"signatory_policy_linked_{vault}", entity,
-                    CheckStatus.Failed, $"Vault {name} does not exist, so no signatory policy is linked", true,
-                    Evidence(new { vaultName = name, vaultExists = false }))
-                : DataBackedCheck.NotYetImplemented(
-                    $"signatory_policy_linked_{vault}", entity, $"Signatory policy for {name}", true);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            return Errored($"signatory_policy_linked_{vault}", entity, $"Signatory policy for {name}", ex);
+            return Errored(checkName, entity, $"Operational row for {name}", ex);
         }
     }
 
