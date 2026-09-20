@@ -30,6 +30,7 @@ from .capitec_connector import CapitecConnector
 from .citibank_connector import CitibankConnector
 from .clearstream_connector import ClearstreamConnector
 from .csob_sk_connector import CsobSkConnector
+from .csob_sk_ledger_sync import CsobSkLedgerSync, LedgerSyncResult
 from .euroclear_connector import EuroclearConnector
 from .fnb_connector import FNBConnector
 from .goldman_sachs_connector import GoldmanSachsConnector
@@ -69,6 +70,8 @@ __all__ = [
     "EuroclearConnector",
     "ClearstreamConnector",
     "CsobSkConnector",
+    "CsobSkLedgerSync",
+    "LedgerSyncResult",
     "InvestecConnector",
     "ABSAConnector",
     "FNBConnector",

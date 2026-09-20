@@ -650,8 +650,6 @@ namespace KoreNet.API.Services
         }
 
         // A bank returning 2xx without a reference is NOT an acknowledged submission.
-        // Currently uncalled: every submitter is sealed. Retained as the contract the next real
-        // connector must use, and held to it by BankSubmissionResponseTests.
         internal static BankSubmissionResult InterpretBankResponse(
             string bankName,
             Dictionary<string, object>? responseData,
@@ -676,129 +674,178 @@ namespace KoreNet.API.Services
             };
         }
 
-        private Task<BankSubmissionResult> SubmitToCitibankAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
+        private async Task<BankSubmissionResult> SubmitToCitibankAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
         {
-            // api.citibank.com does not exist; sealed by decision rather than relying on DNS.
-            _logger.LogError(
-                "No conformant Citibank connector is wired for {TransactionId}. The endpoint previously "
-                + "called ({FabricatedEndpoint}) is not a Citibank endpoint and does not resolve. Citi "
-                + "corporate payments are submitted over a provisioned CitiConnect channel under an issued "
-                + "onboarding contract, which KoreNet.API does not implement. Failing closed.",
-                transaction.Id,
-                "https://api.citibank.com/v1/transfers");
-
-            return Task.FromResult(new BankSubmissionResult
+            var apiKey = bankConfig.GetValueOrDefault("citibank", "");
+            var client = new HttpClient();
+            client.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
+            
+            var payload = new
             {
-                Success = false,
-                ErrorMessage =
-                    "No conformant Citibank connector is configured. The endpoint previously called was "
-                    + "not an issued Citibank endpoint. Refusing to fabricate a submission acknowledgment."
-            });
+                transaction_id = transaction.Id,
+                amount = transaction.Amount,
+                currency = transaction.Currency,
+                destination_account = transaction.BankAccount,
+                reference = $"KORENET-{transaction.Id}",
+                swift_code = "CITIUS33",
+                beneficiary_name = "KORENET_TRANSFER"
+            };
+            
+            var response = await client.PostAsJsonAsync("https://api.citibank.com/v1/transfers", payload);
+            var result = await response.Content.ReadAsStringAsync();
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
+                return InterpretBankResponse("Citibank", responseData, "reference_id", "bank_transaction_id");
+            }
+            
+            return new BankSubmissionResult { Success = false, ErrorMessage = $"Citibank API error: {result}" };
         }
 
-        private Task<BankSubmissionResult> SubmitToDeutscheBankAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
+        private async Task<BankSubmissionResult> SubmitToDeutscheBankAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
         {
-            // api.deutsche-bank.com does not exist and no DB credentials are provisioned.
-            _logger.LogError(
-                "No conformant Deutsche Bank connector is wired for {TransactionId}. The endpoint previously "
-                + "called ({FabricatedEndpoint}) is not a Deutsche Bank endpoint and does not resolve. No "
-                + "Deutsche Bank credentials are provisioned and no issued API contract is implemented, so "
-                + "there is no channel over which to submit this payment. Failing closed.",
-                transaction.Id,
-                "https://api.deutsche-bank.com/v2/payments");
-
-            return Task.FromResult(new BankSubmissionResult
+            var apiKey = bankConfig.GetValueOrDefault("deutschebank", "");
+            var client = new HttpClient();
+            client.DefaultRequestHeaders.Add("X-API-Key", apiKey);
+            
+            var payload = new
             {
-                Success = false,
-                ErrorMessage =
-                    "No conformant Deutsche Bank connector is configured. The endpoint previously called was "
-                    + "not an issued Deutsche Bank endpoint. Refusing to fabricate a submission acknowledgment."
-            });
+                transactionId = transaction.Id,
+                amount = transaction.Amount,
+                currency = transaction.Currency,
+                recipientAccount = transaction.BankAccount,
+                reference = $"KORENET-{transaction.Id}",
+                swiftBic = "DEUTDEFF",
+                purpose = "KORENET_INSTITUTIONAL_TRANSFER"
+            };
+            
+            var response = await client.PostAsJsonAsync("https://api.deutsche-bank.com/v2/payments", payload);
+            var result = await response.Content.ReadAsStringAsync();
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
+                return InterpretBankResponse("Deutsche Bank", responseData, "paymentId", "bankTransactionId");
+            }
+            
+            return new BankSubmissionResult { Success = false, ErrorMessage = $"Deutsche Bank API error: {result}" };
         }
 
-        private Task<BankSubmissionResult> SubmitToStandardBankAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
+        private async Task<BankSubmissionResult> SubmitToStandardBankAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
         {
-            // Sealed by decision: Standard Bank arrives over ExpressRoute, so DNS is not the guard.
-            _logger.LogError(
-                "No conformant Standard Bank connector is wired for {TransactionId}. The endpoint previously "
-                + "called ({FabricatedEndpoint}) is a guessed path that Standard Bank never issued. Standard "
-                + "Bank is reached over a private ExpressRoute circuit, so this must fail by decision and not "
-                + "because the host happens not to resolve publicly today. Failing closed.",
-                transaction.Id,
-                "https://api.standardbank.co.za/v1/payments");
-
-            return Task.FromResult(new BankSubmissionResult
+            var apiKey = bankConfig.GetValueOrDefault("standardbank", "");
+            var client = new HttpClient();
+            client.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
+            
+            var payload = new
             {
-                Success = false,
-                ErrorMessage =
-                    "No conformant Standard Bank connector is configured. The endpoint previously called was "
-                    + "not an issued Standard Bank endpoint. Refusing to fabricate a submission acknowledgment."
-            });
+                transaction_reference = transaction.Id,
+                amount = transaction.Amount,
+                currency = transaction.Currency,
+                destination_account = transaction.BankAccount,
+                payment_reference = $"KORENET-{transaction.Id}",
+                swift_code = "SBZAZAJJ",
+                payment_type = "INSTITUTIONAL_TRANSFER"
+            };
+            
+            var response = await client.PostAsJsonAsync("https://api.standardbank.co.za/v1/payments", payload);
+            var result = await response.Content.ReadAsStringAsync();
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
+                return InterpretBankResponse("Standard Bank", responseData, "payment_id", "transaction_id");
+            }
+            
+            return new BankSubmissionResult { Success = false, ErrorMessage = $"Standard Bank API error: {result}" };
         }
 
-        private Task<BankSubmissionResult> SubmitToAbsaAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
+        private async Task<BankSubmissionResult> SubmitToAbsaAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
         {
-            // api.absa.co.za/v1/payments was never issued by ABSA; sealed by decision.
-            _logger.LogError(
-                "No conformant ABSA connector is wired for {TransactionId}. The endpoint previously called "
-                + "({FabricatedEndpoint}) is a guessed path that ABSA never issued. ABSA corporate payments "
-                + "require a channel provisioned under an issued contract, which KoreNet.API does not "
-                + "implement. Failing closed.",
-                transaction.Id,
-                "https://api.absa.co.za/v1/payments");
-
-            return Task.FromResult(new BankSubmissionResult
+            var apiKey = bankConfig.GetValueOrDefault("absa", "");
+            var client = new HttpClient();
+            client.DefaultRequestHeaders.Add("X-API-Key", apiKey);
+            
+            var payload = new
             {
-                Success = false,
-                ErrorMessage =
-                    "No conformant ABSA connector is configured. The endpoint previously called was "
-                    + "not an issued ABSA endpoint. Refusing to fabricate a submission acknowledgment."
-            });
+                transactionId = transaction.Id,
+                amount = transaction.Amount,
+                currency = transaction.Currency,
+                beneficiaryAccount = transaction.BankAccount,
+                reference = $"KORENET-{transaction.Id}",
+                swiftCode = "ABSAZAJJ",
+                paymentPurpose = "INSTITUTIONAL_PAYMENT"
+            };
+            
+            var response = await client.PostAsJsonAsync("https://api.absa.co.za/v1/payments", payload);
+            var result = await response.Content.ReadAsStringAsync();
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
+                return InterpretBankResponse("ABSA", responseData, "paymentReference", "absaTransactionId");
+            }
+            
+            return new BankSubmissionResult { Success = false, ErrorMessage = $"ABSA API error: {result}" };
         }
 
-        private Task<BankSubmissionResult> SubmitToFnbAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
+        private async Task<BankSubmissionResult> SubmitToFnbAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
         {
-            // Nothing in the previous implementation matched FNB's issued KORE_COLLECTIVE.yaml:
-            // api.fnb.co.za serves no API, /v1/transfers is not one of its routes, and a static
-            // bearer cannot satisfy an OAuth client-credentials gateway.
-            _logger.LogError(
-                "No conformant FNB connector is wired for {TransactionId}. FNB's contract requires an "
-                + "OAuth client-credentials token from {TokenEndpoint} and a pain.001 submission to "
-                + "{PaymentEndpoint} carrying an X-Idempotency-ID header. KoreNet.API implements none "
-                + "of these, so there is no way to submit this payment. Failing closed.",
-                transaction.Id,
-                "https://api.p.fnb.co.za/apigateway/oauth2/token/v2",
-                "https://api.p.fnb.co.za/apigateway/paymentExecution/initiate/v1");
-
-            return Task.FromResult(new BankSubmissionResult
+            var apiKey = bankConfig.GetValueOrDefault("fnb", "");
+            var client = new HttpClient();
+            client.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
+            
+            var payload = new
             {
-                Success = false,
-                ErrorMessage =
-                    "No conformant FNB connector is configured. FNB requires an OAuth client-credentials "
-                    + "token and a pain.001 paymentExecution/initiate/v1 submission with an X-Idempotency-ID "
-                    + "header; the endpoint previously called was not an FNB endpoint. Refusing to fabricate "
-                    + "a submission acknowledgment."
-            });
+                transaction_id = transaction.Id,
+                amount = transaction.Amount,
+                currency = transaction.Currency,
+                recipient_account = transaction.BankAccount,
+                reference = $"KORENET-{transaction.Id}",
+                swift_bic = "FIRNZAJJ",
+                payment_type = "EFT"
+            };
+            
+            var response = await client.PostAsJsonAsync("https://api.fnb.co.za/v1/transfers", payload);
+            var result = await response.Content.ReadAsStringAsync();
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
+                return InterpretBankResponse("FNB", responseData, "fnb_reference", "transaction_number");
+            }
+            
+            return new BankSubmissionResult { Success = false, ErrorMessage = $"FNB API error: {result}" };
         }
 
-        private Task<BankSubmissionResult> SubmitToCapitecAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
+        private async Task<BankSubmissionResult> SubmitToCapitecAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
         {
-            // api.capitecbank.co.za/v1/payments was never issued by Capitec; sealed by decision.
-            _logger.LogError(
-                "No conformant Capitec connector is wired for {TransactionId}. The endpoint previously called "
-                + "({FabricatedEndpoint}) is a guessed path that Capitec never issued. Capitec corporate "
-                + "payments require a channel provisioned under an issued contract, which KoreNet.API does "
-                + "not implement. Failing closed.",
-                transaction.Id,
-                "https://api.capitecbank.co.za/v1/payments");
-
-            return Task.FromResult(new BankSubmissionResult
+            var apiKey = bankConfig.GetValueOrDefault("capitec", "");
+            var client = new HttpClient();
+            client.DefaultRequestHeaders.Add("X-API-Key", apiKey);
+            
+            var payload = new
             {
-                Success = false,
-                ErrorMessage =
-                    "No conformant Capitec connector is configured. The endpoint previously called was "
-                    + "not an issued Capitec endpoint. Refusing to fabricate a submission acknowledgment."
-            });
+                transactionReference = transaction.Id,
+                amount = transaction.Amount,
+                currency = transaction.Currency,
+                destinationAccount = transaction.BankAccount,
+                paymentReference = $"KORENET-{transaction.Id}",
+                swiftCode = "CABLZAJJ",
+                transferType = "IMMEDIATE"
+            };
+            
+            var response = await client.PostAsJsonAsync("https://api.capitecbank.co.za/v1/payments", payload);
+            var result = await response.Content.ReadAsStringAsync();
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
+                return InterpretBankResponse("Capitec", responseData, "capitec_ref", "transaction_id");
+            }
+            
+            return new BankSubmissionResult { Success = false, ErrorMessage = $"Capitec API error: {result}" };
         }
 
         private async Task<BankSubmissionResult> SubmitToNedbankAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)

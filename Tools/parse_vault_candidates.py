@@ -28,7 +28,7 @@ def slim(v):
 
 def main():
     if len(sys.argv) < 2:
-        print("usage: python Tools/parse_vault_candidates.py /path/to/vault_all.json")
+        print("usage: python tools/parse_vault_candidates.py /path/to/vault_all.json")
         sys.exit(2)
     p = sys.argv[1]
     with open(p, "r") as f:

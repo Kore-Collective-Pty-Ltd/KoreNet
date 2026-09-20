@@ -1,5 +1,5 @@
 # KoreNet Ledger Watcher - Military Grade v7.7.7
-FROM node:22-alpine3.18
+FROM node:18-alpine3.18
 
 LABEL maintainer="KoreNet SRE Team <bryan@korenet.cloud>"
 LABEL version="7.7.7"

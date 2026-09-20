@@ -8,7 +8,7 @@ try:
     from . import validate_tx
 except Exception:
     # allow direct import when running tests from repo root
-    from Scripts import validate_tx  # type: ignore
+    from scripts import validate_tx  # type: ignore
 
 
 def find_ledger_files(path: str = ".", pattern: str = "**/*.json") -> List[str]:

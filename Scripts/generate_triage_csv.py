@@ -3,7 +3,7 @@
 Generate a prioritized triage CSV from a compliance audit JSON.
 
 Usage:
-  python Scripts/generate_triage_csv.py --input ../compliance_audit_report_20250926_041215.json --output ../reports/triage_incomplete_tasks_20250926.csv
+  python scripts/generate_triage_csv.py --input ../compliance_audit_report_20250926_041215.json --output ../reports/triage_incomplete_tasks_20250926.csv
 
 The script computes a simple priority score and maps it to High/Medium/Low.
 """
@@ -162,7 +162,7 @@ if __name__ == "__main__":
 Generate a prioritized triage CSV from a compliance audit JSON.
 
 Usage:
-  python Scripts/generate_triage_csv.py --input ../compliance_audit_report_20250926_041215.json --output ../reports/triage_incomplete_tasks_20250926.csv
+  python scripts/generate_triage_csv.py --input ../compliance_audit_report_20250926_041215.json --output ../reports/triage_incomplete_tasks_20250926.csv
 
 The script computes a simple priority score and maps it to High/Medium/Low.
 """

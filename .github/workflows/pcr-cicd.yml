@@ -90,7 +90,6 @@ jobs:
       - name: Get AKS credentials
         run: az aks get-credentials -g korenetprod -n akskoreneet --overwrite-existing
       - name: Apply manifest (first-deploy safe)
-        id: apply
         run: kubectl apply -f "$SERVICE_DIR/k8s.yaml"
       - name: Set image to built tag
         run: |
@@ -100,5 +99,5 @@ jobs:
           kubectl rollout status deployment/payment-confirmation-reconciler \
             -n "$NAMESPACE" --timeout=180s
       - name: Rollback on failure
-        if: failure() && steps.apply.outcome == 'success'
+        if: failure()
         run: kubectl rollout undo deployment/payment-confirmation-reconciler -n "$NAMESPACE" || true

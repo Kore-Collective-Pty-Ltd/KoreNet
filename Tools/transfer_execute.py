@@ -153,7 +153,7 @@ def run_full_orchestration(payload: Dict[str, Any]):
 
 def main():
     if len(sys.argv) < 3:
-        print("usage: python Tools/transfer_execute.py <endpoint_path> <payload.json>")
+        print("usage: python tools/transfer_execute.py <endpoint_path> <payload.json>")
         print("example endpoint_path: /api/transfer/fnb-from-vault")
         sys.exit(2)
     ep = sys.argv[1]

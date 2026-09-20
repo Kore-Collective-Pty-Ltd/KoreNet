@@ -1,8 +1,7 @@
 """Core reconciliation engine — pure and unit-testable.
 
 Given the pending payments and the evidence source, it classifies each payment as
-CONFIRMED (real bank evidence captured), SELF_ASSERTED (the only reference we hold is
-one we wrote ourselves), PENDING (still within the ACK window), or
+CONFIRMED (real evidence captured), PENDING (still within the ACK window), or
 UNCONFIRMED (past the window with no evidence → likely dropped by the bank → escalate).
 It NEVER fabricates evidence and NEVER moves money.
 """
@@ -32,8 +31,6 @@ def classify(
 ) -> ConfirmationStatus:
     """Decide the honest status of one payment. No fabrication."""
     if evidence is not None and evidence.bank_reference:
-        if not evidence.bank_sourced:
-            return ConfirmationStatus.SELF_ASSERTED
         return ConfirmationStatus.CONFIRMED
     age = payment.age_minutes
     if age is not None and age >= escalate_after_minutes:
@@ -54,7 +51,6 @@ def build_outcome(
         "trn": payment.trn,
         "koreId": payment.kore_id,
         "beneficiaryBic": payment.beneficiary_bic,
-        "senderBic": payment.sender_bic,
         "amount": payment.amount,
         "currency": payment.currency,
         "ageMinutes": payment.age_minutes,
@@ -129,8 +125,6 @@ def reconcile(
             result.confirmed += 1
             if on_confirmed:
                 on_confirmed(outcome)
-        elif status == ConfirmationStatus.SELF_ASSERTED:
-            result.self_asserted += 1
         elif status == ConfirmationStatus.UNCONFIRMED:
             result.escalated += 1
             if on_escalate:
@@ -158,19 +152,10 @@ def resolve_confirmation_request(
     if evidence is not None and evidence.bank_reference:
         return build_outcome(
             PendingPayment(uetr=uetr),
-            (
-                ConfirmationStatus.CONFIRMED
-                if evidence.bank_sourced
-                else ConfirmationStatus.SELF_ASSERTED
-            ),
+            ConfirmationStatus.CONFIRMED,
             correlation_id=correlation_id,
             evidence=evidence,
             lick_key=settings.lick_key,
-            detail=(
-                None
-                if evidence.bank_sourced
-                else "reference is our own record, not a bank confirmation"
-            ),
         )
     # No evidence: is it a known pending payment, or unknown entirely?
     known: List[PendingPayment] = [

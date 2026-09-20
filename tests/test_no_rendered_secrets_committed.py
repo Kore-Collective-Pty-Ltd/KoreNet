@@ -113,6 +113,25 @@ def _is_scanned(path: str) -> bool:
     return Path(path).suffix.lower() in SCANNED_SUFFIXES
 
 
+def test_deployment_backup_receipts_are_ignored_without_hiding_release_evidence(tmp_path):
+    subprocess.run(["git", "init", "--quiet", str(tmp_path)], check=True)
+    (tmp_path / ".gitignore").write_bytes((REPO_ROOT / ".gitignore").read_bytes())
+    cases = {
+        "Receipts/deploy-default-korenet-api.backup.yaml": True,
+        "Receipts/deploy-example.backup.yml": True,
+        "Receipts/rollout-verification.md": False,
+        "Receipts/rollout.parameters.json": False,
+        "deploy/k8s/example.yaml": False,
+    }
+    for path, ignored in cases.items():
+        result = subprocess.run(
+            ["git", "check-ignore", "--no-index", "--", path],
+            cwd=tmp_path, capture_output=True, text=True,
+        )
+        assert result.returncode in (0, 1), result.stderr
+        assert (result.returncode == 0) == ignored, path
+
+
 def _decoded_credential(blob: str) -> str | None:
     try:
         decoded = base64.b64decode(blob, validate=True).decode("utf-8", "ignore")
@@ -420,3 +439,4 @@ def test_raw_key_baseline_has_no_stale_entries():
         f"{len(stale)} baseline entr(ies) are fixed or gone. Remove them — the "
         "ratchet only holds if it shrinks:\n  " + "\n  ".join(stale)
     )
+

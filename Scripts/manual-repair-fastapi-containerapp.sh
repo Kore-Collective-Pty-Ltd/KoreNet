@@ -112,8 +112,8 @@ if ! _wait_ca_health "${FQDN}"; then
 fi
 
 if [[ "${SYNC_BRIDGE}" == "true" ]] && command -v kubectl >/dev/null 2>&1; then
-  chmod +x Scripts/sync-fastapi-containerapp-bridge.sh
-  Scripts/sync-fastapi-containerapp-bridge.sh "${FQDN}"
+  chmod +x scripts/sync-fastapi-containerapp-bridge.sh
+  scripts/sync-fastapi-containerapp-bridge.sh "${FQDN}"
   log "AKS ExternalName bridge applied"
 fi
 

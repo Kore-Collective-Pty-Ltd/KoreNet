@@ -14,7 +14,6 @@ Scripts/rb_fnb_account_onboard_001.py::main#0
 Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py::main#0
 Scripts/rb_fnb_duplicate_pairing_retire_001.py::main#0
 Scripts/rb_fnb_kore_collective_account_pair_sync_001.py::main#0
-Scripts/rb_linked_account_reconcile_flag_001.py::main#0
 Scripts/rb_vault_ownership_backfill_001.py::apply_plan#0
 Scripts/repair_gfo36_uetr.py::_pg_upsert_transaction#0
 Scripts/seed_all_vaults.py::seed_vaults#0
