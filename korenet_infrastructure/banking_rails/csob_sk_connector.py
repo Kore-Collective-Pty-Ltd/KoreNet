@@ -94,6 +94,10 @@ class CsobSkUetrReuseError(RuntimeError):
     """One UETR was re-presented carrying different payment instructions."""
 
 
+class NoInboundStatement(NotImplementedError):
+    """No statement was published. Distinct from a statement with no entries."""
+
+
 def _env(name: str) -> str:
     return os.environ.get(name, "").strip()
 
@@ -591,6 +595,8 @@ class CsobSkConnector(BankingRailConnector):
         self._channel: CsobSkChannel = self._config.channel
         self._connectivity_status = "AUTH_CREDENTIALS_MISSING"
         self._prepared: Dict[str, MultiCashPaymentFile] = {}
+        #: pain.002 verdicts keyed by the original message id.
+        self._status_reports: Dict[str, Any] = {}
 
     @property
     def config(self) -> CsobSkTransportConfig:
@@ -607,12 +613,19 @@ class CsobSkConnector(BankingRailConnector):
         directory = getattr(self._config, "outbound_dir", "")
         return f"{directory.rstrip('/')}/{file_name}"
 
+    @property
+    def transmission_enabled(self) -> bool:
+        """``CSOB_SK_H2H_ENABLED`` gates outbound transmission only, never collection."""
+        return bool(self._config.enabled)
+
     def connect(self, credentials: Dict[str, Any]) -> bool:
         """
         Validate that a real MultiCash channel could be established.
 
-        This checks configuration completeness only. It performs no network call —
-        the SFTP leg belongs to KoreSshDelivery.Module under the governed runbook.
+        Checks configuration completeness only; it performs no network call.
+        Returns True once the configuration is usable, because inbound collection
+        is read-only and always permitted. ``CSOB_SK_H2H_ENABLED`` gates outbound
+        transmission alone — see :attr:`transmission_enabled`.
         """
         try:
             self._config.validate()
@@ -627,25 +640,28 @@ class CsobSkConnector(BankingRailConnector):
             )
             raise
 
+        self._connected = True
+        self._connectivity_status = (
+            "CONFIGURATION_VERIFIED"
+            if self._config.enabled
+            else "CONFIGURATION_VERIFIED_TRANSMISSION_DISABLED"
+        )
         if not self._config.enabled:
-            self._connected = False
-            self._connectivity_status = "DISABLED_BY_POLICY"
             logger.info(
                 json.dumps(
                     {
-                        "eventType": "CsobSkChannelDisabled",
+                        "eventType": "CsobSkTransmissionDisabled",
                         "source": "banking-rails-csob-sk",
                         "severity": "LOW",
                         "correlationId": _correlation_id(),
                         "timestampUtc": datetime.now(timezone.utc).isoformat(),
-                        "detail": "CSOB_SK_H2H_ENABLED is not set; channel stays closed.",
+                        "detail": (
+                            "CSOB_SK_H2H_ENABLED is not set; inbound collection "
+                            "remains available, outbound transmission does not."
+                        ),
                     }
                 )
             )
-            return False
-
-        self._connected = True
-        self._connectivity_status = "CONFIGURATION_VERIFIED"
         return True
 
     def validate_beneficiary(
@@ -819,6 +835,31 @@ class CsobSkConnector(BankingRailConnector):
         )
         raise CsobSkTransmissionBlocked(message)
 
+    def ingest_status_report(self, payload: bytes | str) -> "Any":
+        """
+        Record a ČSOB pain.002 verdict so :meth:`get_payment_status` can report it.
+
+        Reports are keyed by the original message id, which is the same value
+        used as ``MsgId`` when the payment file was built.
+        """
+        from .csob_sk_pain002 import parse_pain002
+
+        report = parse_pain002(payload)
+        self._status_reports[report.original_message_id] = report
+        logger.info(
+            json.dumps(
+                {
+                    "eventType": "CsobSkStatusReportIngested",
+                    "source": "banking-rails-csob-sk",
+                    "severity": "HIGH" if report.rejected else "LOW",
+                    "correlationId": _correlation_id(),
+                    "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                    "context": report.to_dict(),
+                }
+            )
+        )
+        return report
+
     def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
         """
         Status comes only from a parsed ČSOB pain.002 status report.
@@ -830,19 +871,43 @@ class CsobSkConnector(BankingRailConnector):
             (p for p in self._prepared.values() if p.message_id == rail_payment_id),
             None,
         )
-        response = PaymentResponse(
+        report = self._status_reports.get(rail_payment_id)
+        if report is None:
+            return PaymentResponse(
+                kore_id=prepared.kore_id if prepared else "",
+                uetr=prepared.uetr if prepared else "",
+                rail_payment_id=rail_payment_id,
+                status=PaymentStatus.CREATED,
+                rail_status="NO_BANK_STATUS_REPORT",
+                status_message=(
+                    "No ČSOB pain.002 status report ingested for this message. "
+                    "Upload evidence alone is not bank acceptance."
+                ),
+                rail_type=self._rail_type,
+            )
+
+        # A rejected instruction governs the outcome even when the group was
+        # accepted, so a partial acceptance is never reported as success.
+        transaction = (
+            report.for_end_to_end_id(prepared.end_to_end_id) if prepared else None
+        )
+        failed = next((t for t in report.transactions if not t.accepted), None)
+        governing = failed or transaction
+
+        return PaymentResponse(
             kore_id=prepared.kore_id if prepared else "",
             uetr=prepared.uetr if prepared else "",
             rail_payment_id=rail_payment_id,
-            status=PaymentStatus.CREATED,
-            rail_status="NO_BANK_STATUS_REPORT",
+            status=governing.status if governing else report.group_status,
+            rail_status=governing.raw_status if governing else report.raw_group_status,
             status_message=(
-                "No ČSOB pain.002 status report ingested for this message. "
-                "Upload evidence alone is not bank acceptance."
+                (governing.reason_info if governing else report.reason_info)
+                or "ČSOB pain.002 status report ingested."
             ),
             rail_type=self._rail_type,
+            error_code=(governing.reason_code if governing else report.reason_code),
+            raw_response=report.to_dict(),
         )
-        return response
 
     def capture_slip(self, rail_payment_id: str) -> SlipCapture:
         """Build a slip from prepared-file evidence. Not a bank confirmation."""
@@ -864,22 +929,67 @@ class CsobSkConnector(BankingRailConnector):
 
     def fetch_statement(self, account, *, since=None, until=None):
         """
-        Inbound camt.053/MT940 retrieval.
+        Collect and parse the latest inbound camt.053 statement.
 
-        FAIL CLOSED: collection runs over the pinned transport owned by
-        ``KoreSshDelivery.Module`` (SFTP/FTPS) or the EBICS download order; there
-        is no second inline client here. The ledger puller records this as an
-        explicit skip rather than a silent empty statement.
+        SFTP collects over a host-key-pinned session. FTPS and EBICS are not
+        implemented and say so rather than returning nothing.
+
+        An empty inbound directory raises :class:`NoInboundStatement`, a
+        ``NotImplementedError``, so the ledger puller records an explicit skip.
+        "No statement was published" must never be reported as "a statement with
+        no transactions".
         """
         self._config.validate()
-        if self._channel is CsobSkChannel.MULTICASH_EBICS:
-            source = f"EBICS order type {self._config.download_order_type}"
-        else:
-            source = repr(getattr(self._config, "inbound_dir", ""))
-        raise NotImplementedError(
-            f"CSOB SK statement collection for {self._channel.value} runs through "
-            f"KoreSshDelivery.Module against {source}; it is not performed inline."
+
+        if self._channel is not CsobSkChannel.MULTICASH_SFTP:
+            source = (
+                f"EBICS order type {self._config.download_order_type}"
+                if self._channel is CsobSkChannel.MULTICASH_EBICS
+                else repr(getattr(self._config, "inbound_dir", ""))
+            )
+            raise NotImplementedError(
+                f"CSOB SK statement collection for {self._channel.value} is not "
+                f"implemented; configured source is {source}"
+            )
+
+        from .csob_sk_camt053 import parse_camt053
+        from .csob_sk_collector import CsobSkSftpCollector, open_pinned_sftp
+
+        sftp, transport = open_pinned_sftp(self._config)
+        try:
+            collected = CsobSkSftpCollector(self._config, sftp).collect_statements()
+        finally:
+            try:
+                sftp.close()
+            finally:
+                transport.close()
+
+        if not collected:
+            raise NoInboundStatement(
+                f"no camt.053 statement present in {self._config.inbound_dir!r}"
+            )
+
+        newest = collected[-1]
+        statement = parse_camt053(newest.content, expected_currency=CSOB_SK_CURRENCY)
+        logger.info(
+            json.dumps(
+                {
+                    "eventType": "CsobSkStatementCollected",
+                    "source": "banking-rails-csob-sk",
+                    "severity": "LOW",
+                    "correlationId": _correlation_id(),
+                    "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                    "context": {
+                        "file": newest.name,
+                        "sha256": newest.sha256,
+                        "statementId": statement.statement_id,
+                        "entryCount": len(statement.entries),
+                        "balanced": statement.is_balanced(),
+                    },
+                }
+            )
         )
+        return statement
 
     def _normalise_amount(self, amount: Any) -> str:
         """Exact 2-decimal EUR amount. Rejects non-positive and unrepresentable values."""
