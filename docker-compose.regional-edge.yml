@@ -1,0 +1,553 @@
+# Local regional edge gateways - USA / Canada / UAE + 18 SA banks
+# Proxies to production API hosts; run: docker compose -f docker-compose.regional-edge.yml up -d
+
+services:
+  edge-usa:
+    image: korenetsacr.azurecr.io/edge-gateway-usa:77.7.40
+    container_name: korenet-edge-usa
+    ports:
+      - "18080:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-usa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    extra_hosts:
+      - "api.korenet.cloud:host-gateway"
+    restart: unless-stopped
+
+  edge-canada:
+    image: korenetsacr.azurecr.io/edge-gateway-canada:77.7.40
+    container_name: korenet-edge-canada
+    ports:
+      - "18081:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-canada.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    restart: unless-stopped
+
+  edge-uae:
+    image: korenetsacr.azurecr.io/edge-gateway-uae:77.7.40
+    container_name: korenet-edge-uae
+    ports:
+      - "18082:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-uae.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    restart: unless-stopped
+
+  edge-citibank-ny-us:
+    image: korenetsacr.azurecr.io/edge-gateway-citibank-ny:77.7.40
+    container_name: korenet-edge-citibank-ny-us
+    ports:
+      - "18090:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-citibank-ny-us.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-citibank-ny-eastus
+    restart: unless-stopped
+  edge-bank-of-america-us:
+    image: korenetsacr.azurecr.io/edge-gateway-bofa:77.7.40
+    container_name: korenet-edge-bank-of-america-us
+    ports:
+      - "18091:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-bank-of-america-us.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-bank-of-america-eastus
+    restart: unless-stopped
+  edge-jpmorgan-us:
+    image: korenetsacr.azurecr.io/edge-gateway-jpmorgan:77.7.40
+    container_name: korenet-edge-jpmorgan-us
+    ports:
+      - "18092:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-jpmorgan-us.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-jpmorgan-eastus
+    restart: unless-stopped
+  edge-truist-us:
+    image: korenetsacr.azurecr.io/edge-gateway-truist:77.7.40
+    container_name: korenet-edge-truist-us
+    ports:
+      - "18093:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-truist-us.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-truist-eastus
+    restart: unless-stopped
+  edge-bny-mellon-us:
+    image: korenetsacr.azurecr.io/edge-gateway-bnymellon:77.7.40
+    container_name: korenet-edge-bny-mellon-us
+    ports:
+      - "18094:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-bny-mellon-us.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-bny-mellon-eastus
+    restart: unless-stopped
+  edge-wells-fargo-us:
+    image: korenetsacr.azurecr.io/edge-gateway-wellsfargo:77.7.40
+    container_name: korenet-edge-wells-fargo-us
+    ports:
+      - "18095:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-wells-fargo-us.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-wells-fargo-eastus
+    restart: unless-stopped
+  edge-us-bancorp-us:
+    image: korenetsacr.azurecr.io/edge-gateway-us-bancorp:77.7.40
+    container_name: korenet-edge-us-bancorp-us
+    ports:
+      - "18096:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-us-bancorp-us.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-us-bancorp-eastus
+    restart: unless-stopped
+  edge-standardbank-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-standardbank:77.7.40
+    container_name: korenet-edge-standardbank-sa
+    ports:
+      - "18083:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-standardbank-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-standardbank-southafricanorth
+    restart: unless-stopped
+  edge-fnb-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-fnb:77.7.40
+    container_name: korenet-edge-fnb-sa
+    ports:
+      - "18084:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-fnb-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-fnb-southafricanorth
+    restart: unless-stopped
+  edge-nedbank-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-nedbank:77.7.40
+    container_name: korenet-edge-nedbank-sa
+    ports:
+      - "18085:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-nedbank-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-nedbank-southafricanorth
+    restart: unless-stopped
+  edge-absa-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-absa:77.7.40
+    container_name: korenet-edge-absa-sa
+    ports:
+      - "18086:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-absa-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-absa-southafricanorth
+    restart: unless-stopped
+  edge-investec-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-investec:77.7.40
+    container_name: korenet-edge-investec-sa
+    ports:
+      - "18087:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-investec-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-investec-southafricanorth
+    restart: unless-stopped
+  edge-capitec-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-capitec:77.7.40
+    container_name: korenet-edge-capitec-sa
+    ports:
+      - "18088:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-capitec-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-capitec-southafricanorth
+    restart: unless-stopped
+  edge-african-bank-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-african-bank:77.7.40
+    container_name: korenet-edge-african-bank-sa
+    ports:
+      - "18089:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-african-bank-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-african-bank-southafricanorth
+    restart: unless-stopped
+  edge-tymebank-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-tyme:77.7.40
+    container_name: korenet-edge-tymebank-sa
+    ports:
+      - "18090:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-tymebank-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-tymebank-southafricanorth
+    restart: unless-stopped
+  edge-discovery-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-discovery:77.7.40
+    container_name: korenet-edge-discovery-sa
+    ports:
+      - "18091:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-discovery-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-discovery-southafricanorth
+    restart: unless-stopped
+  edge-bidvest-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-bidvest:77.7.40
+    container_name: korenet-edge-bidvest-sa
+    ports:
+      - "18092:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-bidvest-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-bidvest-southafricanorth
+    restart: unless-stopped
+  edge-grindrod-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-grindrod:77.7.40
+    container_name: korenet-edge-grindrod-sa
+    ports:
+      - "18093:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-grindrod-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-grindrod-southafricanorth
+    restart: unless-stopped
+  edge-sasfin-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-sasfin:77.7.40
+    container_name: korenet-edge-sasfin-sa
+    ports:
+      - "18094:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-sasfin-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-sasfin-southafricanorth
+    restart: unless-stopped
+  edge-mercantile-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-mercantile:77.7.40
+    container_name: korenet-edge-mercantile-sa
+    ports:
+      - "18095:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-mercantile-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-mercantile-southafricanorth
+    restart: unless-stopped
+  edge-ubank-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-ubank:77.7.40
+    container_name: korenet-edge-ubank-sa
+    ports:
+      - "18096:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-ubank-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-ubank-southafricanorth
+    restart: unless-stopped
+  edge-eml-mutual-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-eml:77.7.40
+    container_name: korenet-edge-eml-mutual-sa
+    ports:
+      - "18097:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-eml-mutual-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-eml-mutual-southafricanorth
+    restart: unless-stopped
+  edge-ithala-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-ithala:77.7.40
+    container_name: korenet-edge-ithala-sa
+    ports:
+      - "18098:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-ithala-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-ithala-southafricanorth
+    restart: unless-stopped
+  edge-stanlib-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-stanlib:77.7.40
+    container_name: korenet-edge-stanlib-sa
+    ports:
+      - "18099:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-stanlib-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-stanlib-southafricanorth
+    restart: unless-stopped
+  edge-rmb-sa:
+    image: korenetsacr.azurecr.io/edge-gateway-rmb:77.7.40
+    container_name: korenet-edge-rmb-sa
+    ports:
+      - "18100:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-rmb-sa.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-rmb-southafricanorth
+    restart: unless-stopped
+  edge-barclays-emea:
+    image: korenetsacr.azurecr.io/edge-gateway-barclays:77.7.40
+    container_name: korenet-edge-barclays-emea
+    ports:
+      - "18100:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-barclays-emea.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-barclays-westeurope
+    restart: unless-stopped
+  edge-hsbc-uk-emea:
+    image: korenetsacr.azurecr.io/edge-gateway-hsbc-uk:77.7.40
+    container_name: korenet-edge-hsbc-uk-emea
+    ports:
+      - "18101:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-hsbc-uk-emea.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-hsbc-uk-westeurope
+    restart: unless-stopped
+  edge-lloyds-emea:
+    image: korenetsacr.azurecr.io/edge-gateway-lloyds:77.7.40
+    container_name: korenet-edge-lloyds-emea
+    ports:
+      - "18102:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-lloyds-emea.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-lloyds-westeurope
+    restart: unless-stopped
+  edge-abn-amro-emea:
+    image: korenetsacr.azurecr.io/edge-gateway-abn-amro:77.7.40
+    container_name: korenet-edge-abn-amro-emea
+    ports:
+      - "18103:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-abn-amro-emea.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-abn-amro-westeurope
+    restart: unless-stopped
+  edge-rabobank-emea:
+    image: korenetsacr.azurecr.io/edge-gateway-rabobank:77.7.40
+    container_name: korenet-edge-rabobank-emea
+    ports:
+      - "18104:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-rabobank-emea.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-rabobank-westeurope
+    restart: unless-stopped
+  edge-ing-emea:
+    image: korenetsacr.azurecr.io/edge-gateway-ing:77.7.40
+    container_name: korenet-edge-ing-emea
+    ports:
+      - "18105:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-ing-emea.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-ing-westeurope
+    restart: unless-stopped
+  edge-deutsche-bank-emea:
+    image: korenetsacr.azurecr.io/edge-gateway-deutsche:77.7.40
+    container_name: korenet-edge-deutsche-bank-emea
+    ports:
+      - "18106:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-deutsche-bank-emea.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-deutsche-bank-westeurope
+    restart: unless-stopped
+  edge-ubs-emea:
+    image: korenetsacr.azurecr.io/edge-gateway-ubs:77.7.40
+    container_name: korenet-edge-ubs-emea
+    ports:
+      - "18107:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-ubs-emea.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-ubs-switzerlandnorth
+    restart: unless-stopped
+  edge-zurich-kantonalbank-emea:
+    image: korenetsacr.azurecr.io/edge-gateway-zkb:77.7.40
+    container_name: korenet-edge-zurich-kantonalbank-emea
+    ports:
+      - "18108:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-zurich-kantonalbank-emea.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-zkb-switzerlandnorth
+    restart: unless-stopped
+  edge-hsbc-hong-kong-apac:
+    image: korenetsacr.azurecr.io/edge-gateway-hsbc-hk:77.7.40
+    container_name: korenet-edge-hsbc-hong-kong-apac
+    ports:
+      - "18120:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-hsbc-hong-kong-apac.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-hsbc-hong-kong-eastasia
+    restart: unless-stopped
+  edge-bank-of-china-apac:
+    image: korenetsacr.azurecr.io/edge-gateway-boc:77.7.40
+    container_name: korenet-edge-bank-of-china-apac
+    ports:
+      - "18122:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-bank-of-china-apac.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-bank-of-china-chinaeast2
+    restart: unless-stopped
+  edge-emirates-nbd-apac:
+    image: korenetsacr.azurecr.io/edge-gateway-emirates-nbd:77.7.40
+    container_name: korenet-edge-emirates-nbd-apac
+    ports:
+      - "18123:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-emirates-nbd-apac.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-emirates-nbd-uaenorth
+    restart: unless-stopped
+  edge-bdo-apac:
+    image: korenetsacr.azurecr.io/edge-gateway-bdo:77.7.40
+    container_name: korenet-edge-bdo-apac
+    ports:
+      - "18127:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-bdo-apac.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-bdo-southeastasia
+    restart: unless-stopped
+  edge-metrobank-apac:
+    image: korenetsacr.azurecr.io/edge-gateway-metrobank:77.7.40
+    container_name: korenet-edge-metrobank-apac
+    ports:
+      - "18128:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-metrobank-apac.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-metrobank-southeastasia
+    restart: unless-stopped
+  edge-rbc-apac:
+    image: korenetsacr.azurecr.io/edge-gateway-rbc:77.7.40
+    container_name: korenet-edge-rbc-apac
+    ports:
+      - "18129:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-rbc-apac.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-rbc-canadacentral
+    restart: unless-stopped
+  edge-td-bank-apac:
+    image: korenetsacr.azurecr.io/edge-gateway-td:77.7.40
+    container_name: korenet-edge-td-bank-apac
+    ports:
+      - "18130:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-td-bank-apac.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-td-bank-canadacentral
+    restart: unless-stopped
+  edge-commonwealth-bank-apac:
+    image: korenetsacr.azurecr.io/edge-gateway-cba:77.7.40
+    container_name: korenet-edge-commonwealth-bank-apac
+    ports:
+      - "18131:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-commonwealth-bank-apac.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-commonwealth-bank-australiaeast
+    restart: unless-stopped
+  edge-westpac-apac:
+    image: korenetsacr.azurecr.io/edge-gateway-westpac:77.7.40
+    container_name: korenet-edge-westpac-apac
+    ports:
+      - "18132:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-westpac-apac.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-westpac-australiaeast
+    restart: unless-stopped
+  edge-anz-apac:
+    image: korenetsacr.azurecr.io/edge-gateway-anz:77.7.40
+    container_name: korenet-edge-anz-apac
+    ports:
+      - "18133:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-anz-apac.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-anz-australiaeast
+    restart: unless-stopped
+  edge-mizuho-apac:
+    image: korenetsacr.azurecr.io/edge-gateway-mizuho:77.7.40
+    container_name: korenet-edge-mizuho-apac
+    ports:
+      - "18134:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-mizuho-apac.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-mizuho-japaneast
+    restart: unless-stopped
+  edge-mufg-apac:
+    image: korenetsacr.azurecr.io/edge-gateway-mufg:77.7.40
+    container_name: korenet-edge-mufg-apac
+    ports:
+      - "18135:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-mufg-apac.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-mufg-japaneast
+    restart: unless-stopped
+  edge-smbc-apac:
+    image: korenetsacr.azurecr.io/edge-gateway-smbc:77.7.40
+    container_name: korenet-edge-smbc-apac
+    ports:
+      - "18136:8080"
+    volumes:
+      - ./config/edge-routing/nginx-edge-smbc-apac.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+    environment:
+      - KORENET_EDGE_NODE_ID=edge-smbc-japaneast
+    restart: unless-stopped
