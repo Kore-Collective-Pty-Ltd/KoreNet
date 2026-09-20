@@ -23,41 +23,10 @@ public sealed class LedgerIntegrityValidatorTests
         ["settlement.settlement_confirmation"] = 0,
     };
 
-    private sealed class FakeProbe : IReadinessFactProbe
+    private sealed class FakeProbe
     {
-        private readonly FakeFactProbe _inner;
-
-        public FakeProbe(IReadOnlyDictionary<string, long> counts, Exception? throws = null)
-        {
-            _inner = new FakeFactProbe { Throws = throws };
-            foreach (var (key, rows) in counts)
-            {
-                var parts = key.Split('.', 2);
-                _inner.WithTable(parts[0], parts[1], rows);
-            }
-        }
-
-        public Task<TableFact> InspectTableAsync(string schema, string table, CancellationToken ct = default) =>
-            _inner.InspectTableAsync(schema, table, ct);
-
-        public Task<SchemaFact> InspectSchemaAsync(string schema, CancellationToken ct = default) =>
-            _inner.InspectSchemaAsync(schema, ct);
-
-        public Task<long> CountWhereAsync(
-            string schema, string table, string column, ColumnCondition condition, CancellationToken ct = default) =>
-            _inner.CountWhereAsync(schema, table, column, condition, ct);
-
-        public Task<long> CountMatchingAsync(
-            string schema, string table, string column, string value, CancellationToken ct = default) =>
-            _inner.CountMatchingAsync(schema, table, column, value, ct);
-
-        public Task<long> CountMatchingWhereAsync(
-            string schema, string table, string matchColumn, string matchValue,
-            string conditionColumn, ColumnCondition condition, CancellationToken ct = default) =>
-            _inner.CountMatchingWhereAsync(
-                schema, table, matchColumn, matchValue, conditionColumn, condition, ct);
-
-        public Task PingAsync(CancellationToken ct = default) => _inner.PingAsync(ct);
+        public static FakeFactProbe Create(IReadOnlyDictionary<string, long> counts, Exception? throws = null) =>
+            FakeFactProbe.FromCounts(counts, throws);
     }
 
     private static LedgerIntegrityValidator Validator(IReadinessFactProbe probe) =>
@@ -72,7 +41,7 @@ public sealed class LedgerIntegrityValidatorTests
     [Fact]
     public async Task DataCheck_Fails_When_Relation_Is_Empty()
     {
-        var checks = await RunAsync(new FakeProbe(MeasuredCounts));
+        var checks = await RunAsync(FakeProbe.Create(MeasuredCounts));
 
         Check(checks, "ledger_state_consistent_settlement").Status.Should().Be(CheckStatus.Failed);
         Check(checks, "account_to_ledger_mappings_settlement").Status.Should().Be(CheckStatus.Failed);
@@ -82,7 +51,7 @@ public sealed class LedgerIntegrityValidatorTests
     [Fact]
     public async Task StructuralCheck_Passes_On_Empty_Relation_But_DataCheck_Does_Not()
     {
-        var checks = await RunAsync(new FakeProbe(MeasuredCounts));
+        var checks = await RunAsync(FakeProbe.Create(MeasuredCounts));
 
         // settlement.payment exists but holds no rows: structure is present, data is not.
         Check(checks, "ledger_schema_exists_settlement").Status.Should().Be(CheckStatus.Passed);
@@ -92,7 +61,7 @@ public sealed class LedgerIntegrityValidatorTests
     [Fact]
     public async Task DataCheck_Passes_When_Relation_Is_Populated()
     {
-        var checks = await RunAsync(new FakeProbe(MeasuredCounts));
+        var checks = await RunAsync(FakeProbe.Create(MeasuredCounts));
 
         var treasury = Check(checks, "ledger_state_consistent_treasury");
         treasury.Status.Should().Be(CheckStatus.Passed);
@@ -102,7 +71,7 @@ public sealed class LedgerIntegrityValidatorTests
     [Fact]
     public async Task Unmapped_Scope_Is_Skipped_Never_Passed()
     {
-        var checks = await RunAsync(new FakeProbe(MeasuredCounts));
+        var checks = await RunAsync(FakeProbe.Create(MeasuredCounts));
 
         foreach (var scope in new[] { "liquidity", "correspondent", "suspense" })
         {
@@ -114,7 +83,7 @@ public sealed class LedgerIntegrityValidatorTests
     [Fact]
     public async Task Probe_Failure_Reports_Error_Not_Passed()
     {
-        var probe = new FakeProbe(MeasuredCounts, new InvalidOperationException("connection refused"));
+        var probe = FakeProbe.Create(MeasuredCounts, new InvalidOperationException("connection refused"));
 
         var checks = await RunAsync(probe);
 
@@ -125,7 +94,7 @@ public sealed class LedgerIntegrityValidatorTests
     [Fact]
     public async Task Missing_Relation_Fails()
     {
-        var probe = new FakeProbe(new Dictionary<string, long>(StringComparer.Ordinal));
+        var probe = FakeProbe.Create(new Dictionary<string, long>(StringComparer.Ordinal));
 
         var checks = await RunAsync(probe);
 
@@ -137,7 +106,7 @@ public sealed class LedgerIntegrityValidatorTests
     [Fact]
     public async Task No_Check_Passes_Without_Recorded_Evidence()
     {
-        var checks = await RunAsync(new FakeProbe(MeasuredCounts));
+        var checks = await RunAsync(FakeProbe.Create(MeasuredCounts));
 
         checks.Where(c => c.Status == CheckStatus.Passed)
               .Should().OnlyContain(c => c.EvidenceJson != null && c.EvidenceJson.Contains("count(*)"));
@@ -146,7 +115,7 @@ public sealed class LedgerIntegrityValidatorTests
     [Fact]
     public async Task Domain_Is_NotReady_While_Any_Blocker_Is_Unresolved()
     {
-        var result = await Validator(new FakeProbe(MeasuredCounts))
+        var result = await Validator(FakeProbe.Create(MeasuredCounts))
             .ValidateAsync(Guid.NewGuid(), Guid.NewGuid());
 
         result.Classification.Should().Be(ReadinessClassification.NotReady);
@@ -159,7 +128,7 @@ public sealed class LedgerIntegrityValidatorTests
     [Fact]
     public async Task Does_Not_Report_Full_Pass_Against_Measured_Estate()
     {
-        var checks = await RunAsync(new FakeProbe(MeasuredCounts));
+        var checks = await RunAsync(FakeProbe.Create(MeasuredCounts));
 
         var passed = checks.Count(c => c.Status == CheckStatus.Passed);
         var passRate = (decimal)passed / checks.Count * 100;
