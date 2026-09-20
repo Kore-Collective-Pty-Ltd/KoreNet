@@ -390,6 +390,8 @@ const KOREPULSE_RBAC_APPLY_RUNBOOK_ID = 'RB-KOREPULSE-RBAC-APPLY-001';
 const API_REDIS_READ_RBAC_RUNBOOK_ID = 'RB-API-REDIS-READ-RBAC-APPLY-001';
 const FNB_R1_BINDING_RBAC_APPLY_RUNBOOK_ID = 'RB-FNB-R1-BINDING-RBAC-APPLY-001';
 const KOREPULSE_ROLLOUT_RUNBOOK_ID = 'RB-KOREPULSE-ROLLOUT-001';
+const PREGENESIS_READINESS_ROLLOUT_RUNBOOK_ID =
+  'RB-PREGENESIS-READINESS-ROLLOUT-001';
 const SEARCH_DISCOVERY_CATALOG_IMAGE_BUILD_RUNBOOK_ID =
   'RB-SEARCH-DISCOVERY-CATALOG-IMAGE-BUILD-001';
 const SEARCH_DISCOVERY_CATALOG_INFRA_RUNBOOK_ID =
@@ -5019,6 +5021,34 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Renders only the reviewed root KorePulse Deployment, Service, and canonical Ingress, verifies 8080-to-8081 health, removes only the legacy ingress after health, and restores all touched resources on failure. It does not mutate Argo ownership or perform financial execution.',
   },
   {
+    runbookId: PREGENESIS_READINESS_ROLLOUT_RUNBOOK_ID,
+    title: 'Pre-Genesis Readiness Argo-Safe Image Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_PREGENESIS_READINESS_ROLLOUT',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: [
+      'image',
+      'expectedCurrentImage',
+      'expectedArgoRevision',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute', 'targetReplicas'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-PREGENESIS-READINESS-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Replaces the readiness container image with an immutable digest and restores replicas, asserting the exact live image and pinned Argo revision first so a concurrent rollout aborts rather than overwrites. Adds one image-only Argo ignoreDifferences rule; it never advances the Argo revision pin, mutates readiness verdicts, or performs financial execution.',
+  },
+  {
     runbookId: SEARCH_DISCOVERY_CATALOG_INFRA_RUNBOOK_ID,
     title: 'Search Discovery Catalog Event Infrastructure Bootstrap',
     registered: true,
@@ -7630,6 +7660,30 @@ function createMcpServer(): McpServer {
               autoRollbackOnFailure: true,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Fixed-scope Helm render, server-side validation, internal/public health gates, post-health legacy-ingress removal, and exact rollback. Argo ownership and financial state remain outside this runbook.',
+            },
+            {
+              runbookId: PREGENESIS_READINESS_ROLLOUT_RUNBOOK_ID,
+              title: 'Pre-Genesis Readiness Argo-Safe Image Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_pregenesis_readiness_rollout_001.py',
+              confirmationPhrase:
+                'CONFIRM RUNBOOK EXECUTION: RB-PREGENESIS-READINESS-ROLLOUT-001',
+              requiredParams: [
+                'image',
+                'expectedCurrentImage',
+                'expectedArgoRevision',
+                'executionIntentObject',
+              ],
+              optionalParams: ['execute', 'targetReplicas'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Immutable digest only, asserted against the exact live image and pinned Argo revision. Adds one image-only ignoreDifferences rule and never advances the Argo revision pin. Readiness verdicts and financial state remain outside this runbook.',
             },
             {
               runbookId: SEARCH_DISCOVERY_CATALOG_INFRA_RUNBOOK_ID,
@@ -10862,6 +10916,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review KorePulse rollout and rollback diagnostics.`);
+      }
+    } else if (runbookId === PREGENESIS_READINESS_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_pregenesis_readiness_rollout_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review pre-genesis readiness rollout preconditions and rollback diagnostics.`);
       }
     } else if (runbookId === SEARCH_DISCOVERY_CATALOG_INFRA_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
