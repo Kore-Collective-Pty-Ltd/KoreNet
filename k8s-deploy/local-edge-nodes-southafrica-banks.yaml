@@ -215,7 +215,7 @@ data:
         listen 8080;
         location /health {
           default_type application/json;
-          return 200 '{"edgeId":"edge-discovery-southafricanorth","region":"south_africa","bank":"Discovery Bank Limited","bic":"LOYDZA2X","bankSlug":"discovery","status":"LIVE"}';
+          return 200 '{"edgeId":"edge-discovery-southafricanorth","region":"south_africa","bank":"Discovery Bank Limited","bic":"DISCZAJJ","bankSlug":"discovery","status":"LIVE"}';
         }
         location / {
           proxy_pass https://api-southafricanorth.korenet.cloud;
@@ -225,7 +225,7 @@ data:
           proxy_set_header Host api-southafricanorth.korenet.cloud;
           proxy_set_header X-KoreNet-Edge-Node edge-discovery-southafricanorth;
           proxy_set_header X-KoreNet-Edge-Region south_africa;
-          proxy_set_header X-KoreNet-Corridor-BIC LOYDZA2X;
+          proxy_set_header X-KoreNet-Corridor-BIC DISCZAJJ;
           proxy_set_header X-KoreNet-Bank-Slug discovery;
         }
       }
@@ -1337,7 +1337,7 @@ spec:
             - name: KORENET_BANK_KEY
               value: DISCOVERY_BANK
             - name: KORENET_BANK_BIC
-              value: LOYDZA2X
+              value: DISCZAJJ
             - name: KORENET_BANK_BRANCH_CODE
               value: "679000"
           volumeMounts:
