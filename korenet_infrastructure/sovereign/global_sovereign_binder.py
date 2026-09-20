@@ -637,7 +637,7 @@ def _build_cover_letter_pdf(
         Paragraph(
             "Phone: +27 73 855 5959 | +27 71 233 7311<br/>"
             "Email: bryan@korecollective.co.za<br/>"
-            "Web: www.korecollective.co.za<br/>"
+            "Web: www.korenet.cloud<br/>"
             "Address: 70 Kruger St, President Park AH, Midrand, 1685, South Africa",
             styles["small"],
         )
@@ -743,7 +743,7 @@ def _build_welcome_pack_pdf(
         Paragraph(
             "Phone: +27 73 855 5959 | +27 71 233 7311<br/>"
             "Email: bryan@korecollective.co.za<br/>"
-            "Web: www.korecollective.co.za<br/>"
+            "Web: www.korenet.cloud<br/>"
             "Address: 70 Kruger St, President Park AH, Midrand, 1685, South Africa",
             styles["small"],
         )
@@ -1137,7 +1137,7 @@ def _build_bank_welcome_pdf(
     elements.append(Paragraph(
         "Phone: +27 73 855 5959 | +27 71 233 7311<br/>"
         "Email: bryan@korecollective.co.za<br/>"
-        "Web: www.korecollective.co.za", styles["small"]))
+        "Web: www.korenet.cloud", styles["small"]))
     _add_seal(elements, _seal_hash(f"BANKWEL-{name}-{vault_id}-{_utcnow()}"), styles)
     doc.build(elements)
     return filepath
