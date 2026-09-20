@@ -478,20 +478,62 @@ def _account_opening_pdf_lines(spec: BankSpec) -> list[str]:
 def _koreone_card_capability(spec: BankSpec) -> dict[str, Any]:
     capabilities = (
         ("issuer_or_sponsor_role", "Bank issuer, BIN sponsor or program-manager role"),
-        ("schemes_and_products", "Supported schemes and physical, contactless and virtual products"),
-        ("bin_iin_sponsorship", "BIN/IIN ownership, range allocation and scheme registration"),
-        ("processor_and_authorization", "Processor, ISO 8583 or API authorization interface and controls"),
-        ("emv_and_personalization", "EMV profiles, card bureau, SCP03 and HSM key-ceremony responsibilities"),
-        ("network_tokenization", "Network token service and supported mobile-wallet provisioning"),
-        ("three_d_secure", "3-D Secure enrollment, ACS ownership and authentication evidence"),
-        ("clearing_and_presentment", "Clearing, presentment, reversals, advice and reconciliation files"),
-        ("funding_and_settlement", "Funding, settlement, fees, chargebacks and reserve account structure"),
-        ("fraud_and_controls", "Fraud monitoring, velocity controls, MCC/country controls and escalation"),
-        ("disputes_and_chargebacks", "Dispute intake, evidence, chargeback and representment workflow"),
-        ("pci_responsibility", "PCI DSS responsibility matrix, PAN boundary and tokenization obligations"),
-        ("card_lifecycle", "Issue, activate, freeze, replace, renew, revoke and close responsibilities"),
-        ("uat_certification", "Bank and scheme non-value test cases and named certification approver"),
-        ("production_promotion", "Separate production approval, rollback, support and incident process"),
+        (
+            "schemes_and_products",
+            "Supported schemes and physical, contactless and virtual products",
+        ),
+        (
+            "bin_iin_sponsorship",
+            "BIN/IIN ownership, range allocation and scheme registration",
+        ),
+        (
+            "processor_and_authorization",
+            "Processor, ISO 8583 or API authorization interface and controls",
+        ),
+        (
+            "emv_and_personalization",
+            "EMV profiles, card bureau, SCP03 and HSM key-ceremony responsibilities",
+        ),
+        (
+            "network_tokenization",
+            "Network token service and supported mobile-wallet provisioning",
+        ),
+        (
+            "three_d_secure",
+            "3-D Secure enrollment, ACS ownership and authentication evidence",
+        ),
+        (
+            "clearing_and_presentment",
+            "Clearing, presentment, reversals, advice and reconciliation files",
+        ),
+        (
+            "funding_and_settlement",
+            "Funding, settlement, fees, chargebacks and reserve account structure",
+        ),
+        (
+            "fraud_and_controls",
+            "Fraud monitoring, velocity controls, MCC/country controls and escalation",
+        ),
+        (
+            "disputes_and_chargebacks",
+            "Dispute intake, evidence, chargeback and representment workflow",
+        ),
+        (
+            "pci_responsibility",
+            "PCI DSS responsibility matrix, PAN boundary and tokenization obligations",
+        ),
+        (
+            "card_lifecycle",
+            "Issue, activate, freeze, replace, renew, revoke and close responsibilities",
+        ),
+        (
+            "uat_certification",
+            "Bank and scheme non-value test cases and named certification approver",
+        ),
+        (
+            "production_promotion",
+            "Separate production approval, rollback, support and incident process",
+        ),
     )
     return {
         "schema": "korenet.koreone-card-capability-request/v1",
@@ -547,19 +589,37 @@ def _koreone_card_pdf_lines(spec: BankSpec) -> list[str]:
 def _launch_data_collection(spec: BankSpec) -> dict[str, Any]:
     fields = (
         ("bank_onboarding_case_reference", "Bank-issued onboarding reference"),
-        ("relationship_manager", "Named bank relationship owner and approved contact channel"),
+        (
+            "relationship_manager",
+            "Named bank relationship owner and approved contact channel",
+        ),
         ("environment", "SANDBOX_UAT or PRODUCTION; collect separately"),
-        ("approved_channels", "Bank-approved API, H2H, MFT, portal or statement channels"),
+        (
+            "approved_channels",
+            "Bank-approved API, H2H, MFT, portal or statement channels",
+        ),
         ("account_identifiers", "Masked non-production identifiers only in this pack"),
         ("endpoint_inventory", "Bank-confirmed hosts, paths and environment ownership"),
         ("source_ip_rules", "Bank-confirmed allowlist and egress requirements"),
         ("callback_contract", "Callback URLs, signing, mTLS and event vocabulary"),
-        ("statement_contract", "Formats, schedule, time zone and reconciliation identifiers"),
+        (
+            "statement_contract",
+            "Formats, schedule, time zone and reconciliation identifiers",
+        ),
         ("cutoff_calendar", "Bank-confirmed cut-offs, holidays and value-date rules"),
         ("uat_cases", "Bank-approved positive and negative certification cases"),
-        ("acceptance_evidence", "Named bank approver, timestamp and certification reference"),
-        ("koreone_card_certification", "Bank and scheme KoreOne non-value certification evidence"),
-        ("production_promotion_reference", "Separate approval reference; never inferred from UAT"),
+        (
+            "acceptance_evidence",
+            "Named bank approver, timestamp and certification reference",
+        ),
+        (
+            "koreone_card_certification",
+            "Bank and scheme KoreOne non-value certification evidence",
+        ),
+        (
+            "production_promotion_reference",
+            "Separate approval reference; never inferred from UAT",
+        ),
         ("rollback_and_support", "Disable path, incident contacts and escalation SLA"),
     )
     return {
@@ -606,7 +666,9 @@ def _credential_ingestion_plan(spec: BankSpec) -> dict[str, Any]:
     }
 
 
-def _pdf_bytes(title: str, subtitle: str, sections: list[tuple[str, list[str]]]) -> bytes:
+def _pdf_bytes(
+    title: str, subtitle: str, sections: list[tuple[str, list[str]]]
+) -> bytes:
     stream = io.BytesIO()
     styles = getSampleStyleSheet()
     title_style = ParagraphStyle(
@@ -634,13 +696,15 @@ def _pdf_bytes(title: str, subtitle: str, sections: list[tuple[str, list[str]]])
         spaceAfter=5,
     )
     notice = Table(
-        [[
-            Paragraph("COLLECTION ONLY", body_style),
-            Paragraph(
-                "No credentials, payment instruction or production authority.",
-                body_style,
-            ),
-        ]],
+        [
+            [
+                Paragraph("COLLECTION ONLY", body_style),
+                Paragraph(
+                    "No credentials, payment instruction or production authority.",
+                    body_style,
+                ),
+            ]
+        ],
         colWidths=[4 * cm, 12 * cm],
     )
     notice.setStyle(
@@ -1157,21 +1221,15 @@ def build_pack(spec: BankSpec, output_dir: Path) -> Path:
         "ACCOUNT_OPENING_REQUIREMENTS.json": _json_bytes(
             _account_opening_requirements(spec)
         ),
-        "KOREONE_CARD_CAPABILITY.json": _json_bytes(
-            _koreone_card_capability(spec)
-        ),
+        "KOREONE_CARD_CAPABILITY.json": _json_bytes(_koreone_card_capability(spec)),
         "SECURE_CREDENTIAL_HANDOFF.md": _text_bytes(_secure_handoff(spec)),
         "SANDBOX_READINESS.md": _text_bytes(_sandbox_readiness(spec)),
         "PORTAL_OBSERVATIONS.json": _json_bytes(_portal_observations(spec)),
         "KORENET_ACCESS_REQUIREMENTS.json": _json_bytes(
             _korenet_access_requirements(spec)
         ),
-        "CREDENTIAL_INGESTION_PLAN.json": _json_bytes(
-            _credential_ingestion_plan(spec)
-        ),
-        "LAUNCH_DATA_COLLECTION.json": _json_bytes(
-            _launch_data_collection(spec)
-        ),
+        "CREDENTIAL_INGESTION_PLAN.json": _json_bytes(_credential_ingestion_plan(spec)),
+        "LAUNCH_DATA_COLLECTION.json": _json_bytes(_launch_data_collection(spec)),
         f"pdf/{spec.slug}-engagement-letter.pdf": _engagement_letter_pdf(spec),
         f"pdf/{spec.slug}-onboarding-pack.pdf": _onboarding_pack_pdf(spec),
         f"pdf/{spec.slug}-credential-collection-and-ingestion.pdf": (
@@ -1263,9 +1321,7 @@ def _dashboard_snapshot(pack_paths: list[Path]) -> dict[str, Any]:
                 else "UNKNOWN"
             ),
             "accountOpening": (
-                "MISSING"
-                if not accounts["account_opening_authorized"]
-                else "UNKNOWN"
+                "MISSING" if not accounts["account_opening_authorized"] else "UNKNOWN"
             ),
             "koreOneCard": (
                 "MISSING"
@@ -1285,7 +1341,9 @@ def _dashboard_snapshot(pack_paths: list[Path]) -> dict[str, Any]:
             ),
         }
         overall_status = (
-            "PASS" if all(status == "PASS" for status in statuses.values()) else "MISSING"
+            "PASS"
+            if all(status == "PASS" for status in statuses.values())
+            else "MISSING"
         )
         bundles.append(
             {
@@ -1373,7 +1431,10 @@ def main() -> int:
         print(f"[ok] {output_path}")
     write_dashboard_snapshot(
         pack_paths,
-        [args.output_dir / "onboarding-bundle-status.json", DEFAULT_DASHBOARD_DATA_PATH],
+        [
+            args.output_dir / "onboarding-bundle-status.json",
+            DEFAULT_DASHBOARD_DATA_PATH,
+        ],
     )
     print(f"[ok] {DEFAULT_DASHBOARD_DATA_PATH}")
     return 0
