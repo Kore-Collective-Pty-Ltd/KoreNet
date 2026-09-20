@@ -69,7 +69,6 @@ korenet-api:
           - auth.korenet.cloud
           - chain.korenet.cloud
           - benjii.korenet.cloud
-          - api.korecollective.co.za
           - watchdog.korenet.cloud
           - doctor.korenet.cloud
           - ledger.korenet.cloud

@@ -43,7 +43,7 @@ Result: `73 passed`.
   - `nginx.ingress.kubernetes.io/backend-protocol=HTTP`
   - no `nginx.ingress.kubernetes.io/auth-tls-secret` annotation present
   - TLS secret: `wildcardcloudcert-fullchain`
-  - routes `api.korenet.cloud`, `openbanking.korenet.cloud`, `api.korecollective.co.za`, bank subdomains, and PMO/project hosts to `korenet-api:8080`
+  - routes `api.korenet.cloud`, `openbanking.korenet.cloud`, `api.korenet.cloud`, bank subdomains, and PMO/project hosts to `korenet-api:8080`
 - `default/korenet-api` service:
   - `8080 -> 8080/TCP`
   - endpoints: `10.224.10.50:8080`
