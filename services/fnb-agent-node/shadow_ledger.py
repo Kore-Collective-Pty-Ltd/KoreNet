@@ -292,7 +292,9 @@ def reconcile(
         if field == "uetr":
             if not is_valid_uetr(bank_ref):
                 return "REFERENCE_MISMATCH", {"reason": "INVALID_UETR"}
-        if not primary_ref and identity_fields.index(field) < identity_fields.index(matched_by):
+        if not primary_ref and identity_fields.index(field) < identity_fields.index(
+            matched_by
+        ):
             continue
         if field == "uetr":
             if not is_valid_uetr(primary_ref):
@@ -300,7 +302,8 @@ def reconcile(
             bank_ref, primary_ref = bank_ref.lower(), primary_ref.lower()
         if bank_ref != primary_ref:
             return "REFERENCE_MISMATCH", {
-                "reason": "IDENTIFIER_CONFLICT", "fields": [field]
+                "reason": "IDENTIFIER_CONFLICT",
+                "fields": [field],
             }
 
     if str(primary.get("direction", "")).upper() != canonical["direction"]:

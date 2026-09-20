@@ -684,7 +684,9 @@ def test_reconcile_reports_duplicate():
     assert sl.reconcile(_canon(), _primary(), duplicates=2)[0] == "DUPLICATE"
 
 
-@pytest.mark.parametrize("primary", [{"uetr": None}, {"uetr": None, "matchedBy": "uetr"}])
+@pytest.mark.parametrize(
+    "primary", [{"uetr": None}, {"uetr": None, "matchedBy": "uetr"}]
+)
 def test_reconcile_requires_shared_transaction_identity(primary):
     verdict, difference = sl.reconcile(_canon(), _primary(**primary))
     assert verdict == "REFERENCE_MISMATCH"
