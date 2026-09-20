@@ -790,11 +790,14 @@ containerd storage; comparing those two does not prove anything. The report is
 bound here by the config blob extracted from the saved tar, corroborated by all
 ten layer DiffIDs matching the image `RootFS`.
 
-Local evidence is retained in
-[the build inputs](../../.tmp/fnb-final-0e2f1a7c-9b4d-4e61-8a35-3f7c2d9e5b04/build-inputs.json)
-and [scan report](../../.tmp/fnb-final-0e2f1a7c-9b4d-4e61-8a35-3f7c2d9e5b04/trivy.json).
-The scan report SHA-256 is
-`0acc5dc5ee9e5957362b2fa5f5bb4264446c678e606fa82dfabfc04f6336915c`.
+Local evidence is retained outside version control, under
+`.tmp/fnb-final-0e2f1a7c-9b4d-4e61-8a35-3f7c2d9e5b04/` (`build-inputs.json`,
+`trivy.json`, `verify_packaged.py`, `compare_scan.py`). `.tmp/` is gitignored,
+so these paths exist only on the machine that produced them and are deliberately
+not linked. The scan report SHA-256 is
+`0acc5dc5ee9e5957362b2fa5f5bb4264446c678e606fa82dfabfc04f6336915c`,
+which is the durable anchor: it identifies the exact report regardless of where
+the file lives.
 Findings are identical to the previous scan — 0 critical, 44 high, 151
 occurrences across 8 severe advisory IDs, with no package/advisory pair
 introduced or resolved — so the application change added no vulnerability.
@@ -811,13 +814,16 @@ account registry or new production migration was introduced. The full migration
 runner iterates multiple projects, so it must not be invoked as a shortcut for
 this one baseline. Append-only enforcement remains a separate existing step.
 
-EF 10.0.3 generated the
-[offline idempotent SQL preview](../../.tmp/fnb-account-registry-preparation-20260919/ledger-registry-baseline.sql)
-with a non-connectable loopback design-time configuration. SHA-256:
+EF 10.0.3 generated an offline idempotent SQL preview with a non-connectable
+loopback design-time configuration, written to
+`.tmp/fnb-account-registry-preparation-20260919/ledger-registry-baseline.sql`.
+SHA-256:
 `2744dc333a8a8b37eb7f61901fee85683cf6fef962564d793d9356603024d917`.
-The [full-suite TRX result](../../.tmp/fnb-account-registry-preparation-20260919/full-migrator-suite.trx)
-independently records 39 passed, zero failed and zero skipped tests from
+The sibling `full-migrator-suite.trx` in that directory independently records 39
+passed, zero failed and zero skipped tests from
 [the existing integration suite](../../KoreNet.Data.Migrator.Tests/PostgresMigrationIntegrationTests.cs).
+Both artifacts sit under the gitignored `.tmp/` tree and are reproducible with
+the commands above rather than retrievable from the repository.
 
 This is preparation only. The baseline creates `ledger`-schema structures, not
 an authoritative mapping from existing public-ledger targets to internal
