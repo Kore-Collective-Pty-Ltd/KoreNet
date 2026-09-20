@@ -76,7 +76,6 @@ public sealed class AllValidatorsEmitNoUnevidencedPassTests
         typeof(LedgerIntegrityValidator).Assembly
             .GetTypes()
             .Where(t => t is { IsClass: true, IsAbstract: false } && typeof(IReadinessValidator).IsAssignableFrom(t));
-
     private static ConstructorInfo SingleConstructor(Type type) =>
         type.GetConstructors().Single();
 
