@@ -1,6 +1,6 @@
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
-  tag: 20260429-live1
+  repository: korenetsacr.azurecr.io/cryptohostservice.module
+  tag: 7.7.7
   pullPolicy: Always
 replicaCount: 1
 service:
@@ -19,13 +19,23 @@ ingress:
     nginx.ingress.kubernetes.io/enable-http2: 'true'
     nginx.ingress.kubernetes.io/enable-grpc: 'true'
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    korenet.cloud/zero-trust: enabled
+    nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+    nginx.ingress.kubernetes.io/auth-response-headers: X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated
+    nginx.ingress.kubernetes.io/auth-snippet: |
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Original-URI $request_uri;
+    nginx.ingress.kubernetes.io/enable-modsecurity: 'true'
+    nginx.ingress.kubernetes.io/limit-connections: '20'
+    nginx.ingress.kubernetes.io/limit-rps: '50'
   hosts:
   - host: cryptohostservice.module.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert-fullchain
+  # *.korenet.cloud does not match this two-label host; needs the two-level wildcard.
+  - secretName: twolevel-wildcard-korenet-cloud-tls
     hosts:
     - cryptohostservice.module.korenet.cloud
   backend:
