@@ -30,6 +30,12 @@ public enum ColumnCondition
 
     /// <summary>Numeric column holding a value other than zero.</summary>
     NonZero,
+
+    /// <summary>JSON column that is NULL or carries no content: <c>null</c>, <c>{}</c> or <c>[]</c>.</summary>
+    NullOrEmptyJson,
+
+    /// <summary>Boolean column that is NULL or false.</summary>
+    NotTrue,
 }
 
 /// <summary>
@@ -55,6 +61,20 @@ public interface IReadinessFactProbe
     /// <summary>Rows where <paramref name="column"/> equals <paramref name="value"/>.</summary>
     Task<long> CountMatchingAsync(
         string schema, string table, string column, string value, CancellationToken ct = default);
+
+    /// <summary>
+    /// Rows where <paramref name="matchColumn"/> equals <paramref name="matchValue"/> AND
+    /// <paramref name="conditionColumn"/> satisfies <paramref name="condition"/>. Scopes a field
+    /// assertion to one row, so a corridor can be judged on its own record rather than the table.
+    /// </summary>
+    Task<long> CountMatchingWhereAsync(
+        string schema,
+        string table,
+        string matchColumn,
+        string matchValue,
+        string conditionColumn,
+        ColumnCondition condition,
+        CancellationToken ct = default);
 
     /// <summary>Round-trips a trivial query. Throws if the server cannot be reached.</summary>
     Task PingAsync(CancellationToken ct = default);
