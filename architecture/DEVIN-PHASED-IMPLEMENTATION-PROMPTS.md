@@ -118,20 +118,29 @@ Implement Layer 0 of architecture/KORENET-OMEGAFINAL-ARCHITECTURE-PROMPT.md §3A
 
 ## 0.1 READINESS CHECKS MUST FAIL ON EMPTY   ← HIGHEST PRIORITY
 
-33.2M readiness checks currently report 99.81% "Passed", including
-`ledger_state_consistent_treasury` and `account_to_ledger_mappings_liquidity`,
-against schemas containing ZERO rows. The checks assert that a query executed,
-not that data is coherent.
+ROOT CAUSE, MEASURED 2026-09-20: the checks do not query anything. 22 of 22
+validators had NO database, repository or HTTP dependency; 21 of 22 ended in
+`await Task.CompletedTask`; only GoLiveControlValidator could ever assign a
+failure, and NOTHING in the layer ever assigned a Warning. Every other result
+was a hardcoded CheckStatus.Passed. The readiness layer was a constant function
+returning PASS, run 33.2 million times. See §0.12.1.
 
-Locate the readiness check implementation. For every check whose name asserts a
-data property, add a row-count or integrity assertion that FAILS when the
-underlying data is absent or incoherent.
+DONE for LedgerIntegrityValidator (§0.12.2). The mechanism now exists:
 
-DEMONSTRATE: create a deliberately empty table that a check covers, run the
-check, show it returns FAIL. Paste the command and output.
+  IReadinessFactProbe + NpgsqlReadinessFactProbe   count(*), never pg_stat
+  DataBackedCheck                                  missing/empty => Failed,
+                                                   probe error => Error,
+                                                   pass must carry evidence
+  ReadinessClassifier                              unevaluated blocker => NotReady;
+                                                   Skipped excluded from denominator
 
-Until this is done, no verdict this platform produces can be trusted — including
-a verdict that your own work succeeded.
+Demonstrated: 9 tests seeded with counts measured from korenet_fabric
+(settlement.payment = 0 rows now FAILS; public.TreasuryTransfers = 129 passes
+with the count recorded as evidence). Mutation-tested.
+
+STILL TO DO: 20 validators remain constant-pass. Convert each the same way.
+Where a check cannot be backed by a probe, return Skipped — NEVER Passed.
+Do not quote an aggregate readiness figure until they are converted.
 
 ## 0.2 RESOLVE DUPLICATE FLEETS
 
@@ -196,7 +205,8 @@ Do not merge. Do not force-push.
 
 ## EXIT CRITERIA — ALL MUST BE DEMONSTRATED
 
-[ ] An empty table causes a readiness check to return FAIL (shown, not claimed)
+[~] An empty table causes a readiness check to return FAIL (shown, not claimed)
+    — DONE for LedgerIntegrity 2026-09-20; 20 validators still constant-pass
 [ ] One instance per service across all namespaces
 [ ] Synthetic estate tiered, read-only, inventoried with count(*)
 [x] koresql0001 firewall no longer permits 0.0.0.0/0  — DONE 2026-09-20
