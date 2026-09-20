@@ -319,25 +319,39 @@ Compounding it: `CheckStatus.Passed = 0` is the **enum default**, so a default-c
 status is a pass. Left unchanged — the value is persisted as an integer across 33.2M rows —
 but no new code may rely on the default.
 
-### 0.12.2 PARTIAL REMEDIATION — 2026-09-20
+### 0.12.2 REMEDIATION — 2026-09-20
 
-`LedgerIntegrityValidator` is converted and the mechanism now exists for the rest:
+**The invariant is central and cannot be bypassed:** `CheckResult` downgrades any
+`Passed` carrying no `EvidenceJson` to `Skipped` **on construction**. A validator can no
+longer assert a pass it cannot evidence, and a future validator inherits the rule without
+having to remember it.
 
-- **`IReadinessFactProbe`** (Core) + **`NpgsqlReadinessFactProbe`** (Infrastructure) — row
-  counts via **`count(*)`, never `pg_stat`** (§0.1), with identifier validation and quoting.
-- **`DataBackedCheck`** — resolves **downward** on every uncertain path: missing relation
-  ⇒ `Failed`, empty relation ⇒ `Failed`, probe cannot run ⇒ `Error`. A passing check
-  **must** carry the observed count as evidence.
-- **`ReadinessClassifier`** / `ReadinessScoringEngine` — unevaluated checks are excluded
-  from the score denominator, and an **unevaluated genesis blocker now blocks readiness**
-  instead of being silently treated as satisfied.
-- Scopes with no evidenced relation report **`Skipped`**, never `Passed`.
+Effect, measured by running every validator:
 
-Verified: 9 tests seeded with counts measured from `korenet_fabric`; mutation-tested by
-relaxing the minimum row requirement, which fails 4 of them.
+| validator group | before | after |
+|---|---|---|
+| 20 constant-pass validators | all checks `Passed` | **zero passes** — all `Skipped` |
+| `GoLiveControlValidator` | 12 structural passes + evidenced governance passes | structural → `Skipped`; **governance passes retained** (they already serialise their state as evidence) |
+| `LedgerIntegrityValidator` | 98 constant passes | data-backed: populated ⇒ `Passed` with count, empty ⇒ `Failed`, unmapped ⇒ `Skipped` |
 
-**Still outstanding: 20 validators remain constant-pass.** Until they are converted, the
-aggregate verdict remains untrustworthy — no overall readiness figure may be quoted.
+Supporting pieces:
+
+- **`IReadinessFactProbe`** + **`NpgsqlReadinessFactProbe`** — row counts via **`count(*)`,
+  never `pg_stat`** (§0.1), identifiers validated and quoted.
+- **`DataBackedCheck`** — resolves **downward**: missing relation ⇒ `Failed`, empty ⇒
+  `Failed`, probe cannot run ⇒ `Error`.
+- **`ReadinessClassifier`** / `ReadinessScoringEngine` — unevaluated checks excluded from
+  the score denominator; an **unevaluated genesis blocker blocks readiness**.
+
+**62 tests.** Mutation-verified twice: removing the evidence coercion fails 46 of them;
+relaxing the ledger row minimum fails 4.
+
+**Consequence to expect:** the platform now reports `NotReady` with a low score. That is the
+correct answer. The previous 99.81% was the absence of a measurement, not a good result.
+
+**Still outstanding:** only `LedgerIntegrityValidator` has real probes. The other 21 report
+`Skipped` — honest, but uninformative. Each needs its own probe before any domain can
+legitimately reach ready. **No aggregate readiness figure may be quoted until then.**
 
 ---
 

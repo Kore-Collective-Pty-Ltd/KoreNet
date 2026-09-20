@@ -125,22 +125,31 @@ failure, and NOTHING in the layer ever assigned a Warning. Every other result
 was a hardcoded CheckStatus.Passed. The readiness layer was a constant function
 returning PASS, run 33.2 million times. See §0.12.1.
 
-DONE for LedgerIntegrityValidator (§0.12.2). The mechanism now exists:
+FIXED CENTRALLY (§0.12.2). CheckResult now downgrades any Passed carrying no
+EvidenceJson to Skipped ON CONSTRUCTION, so no validator can assert a pass it
+cannot evidence, and a new validator inherits the rule automatically.
 
   IReadinessFactProbe + NpgsqlReadinessFactProbe   count(*), never pg_stat
   DataBackedCheck                                  missing/empty => Failed,
-                                                   probe error => Error,
-                                                   pass must carry evidence
+                                                   probe error => Error
   ReadinessClassifier                              unevaluated blocker => NotReady;
                                                    Skipped excluded from denominator
 
-Demonstrated: 9 tests seeded with counts measured from korenet_fabric
-(settlement.payment = 0 rows now FAILS; public.TreasuryTransfers = 129 passes
-with the count recorded as evidence). Mutation-tested.
+Measured effect: the 20 constant-pass validators now emit ZERO passes.
+GoLiveControlValidator keeps its genuine governance passes, which already
+serialise their state as evidence, and loses its 12 structural ones.
+LedgerIntegrityValidator is fully data-backed (settlement.payment = 0 rows now
+FAILS; public.TreasuryTransfers = 129 passes with the count recorded).
 
-STILL TO DO: 20 validators remain constant-pass. Convert each the same way.
-Where a check cannot be backed by a probe, return Skipped — NEVER Passed.
-Do not quote an aggregate readiness figure until they are converted.
+62 tests. Mutation-verified twice: removing the coercion fails 46; relaxing the
+ledger row minimum fails 4.
+
+EXPECT the platform to report NotReady with a low score. That is correct. The
+previous 99.81% was the absence of a measurement, not a good result.
+
+STILL TO DO: only LedgerIntegrityValidator has real probes. The other 21 report
+Skipped — honest but uninformative. Give each its own probe. Do NOT quote an
+aggregate readiness figure until then.
 
 ## 0.2 RESOLVE DUPLICATE FLEETS
 
