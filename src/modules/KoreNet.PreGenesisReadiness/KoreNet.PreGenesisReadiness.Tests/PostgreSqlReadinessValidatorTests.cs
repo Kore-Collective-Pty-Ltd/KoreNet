@@ -40,18 +40,41 @@ public sealed class PostgreSqlReadinessValidatorTests
         IReadOnlyDictionary<string, long> tables,
         Exception? pingThrows = null) : IReadinessFactProbe
     {
+        private readonly FakeFactProbe _inner = Build(schemas, tables, pingThrows);
+
+        private static FakeFactProbe Build(
+            IReadOnlyDictionary<string, int> schemas,
+            IReadOnlyDictionary<string, long> tables,
+            Exception? throws)
+        {
+            var probe = new FakeFactProbe { Throws = throws };
+            foreach (var (schema, count) in schemas)
+            {
+                probe.WithSchema(schema, count);
+            }
+            foreach (var (key, rows) in tables)
+            {
+                var parts = key.Split('.', 2);
+                probe.WithTable(parts[0], parts[1], rows);
+            }
+            return probe;
+        }
+
         public Task<TableFact> InspectTableAsync(string schema, string table, CancellationToken ct = default) =>
-            Task.FromResult(tables.TryGetValue($"{schema}.{table}", out var rows)
-                ? new TableFact(schema, table, true, rows)
-                : new TableFact(schema, table, false, 0));
+            _inner.InspectTableAsync(schema, table, ct);
 
         public Task<SchemaFact> InspectSchemaAsync(string schema, CancellationToken ct = default) =>
-            Task.FromResult(schemas.TryGetValue(schema, out var count)
-                ? new SchemaFact(schema, true, count)
-                : new SchemaFact(schema, false, 0));
+            _inner.InspectSchemaAsync(schema, ct);
 
-        public Task PingAsync(CancellationToken ct = default) =>
-            pingThrows is null ? Task.CompletedTask : throw pingThrows;
+        public Task<long> CountWhereAsync(
+            string schema, string table, string column, ColumnCondition condition, CancellationToken ct = default) =>
+            _inner.CountWhereAsync(schema, table, column, condition, ct);
+
+        public Task<long> CountMatchingAsync(
+            string schema, string table, string column, string value, CancellationToken ct = default) =>
+            _inner.CountMatchingAsync(schema, table, column, value, ct);
+
+        public Task PingAsync(CancellationToken ct = default) => _inner.PingAsync(ct);
     }
 
     private sealed class FakeMigrations(IReadOnlyList<string> handStamped) : IMigrationIntegrityProbe

@@ -146,38 +146,56 @@ public sealed class PostgreSqlReadinessValidator : IReadinessValidator
 
     private async Task<CheckResult> OutboxTablesAsync(CancellationToken ct)
     {
-        var present = new List<string>();
-        foreach (var (schema, table) in OutboxTables)
+        try
         {
-            var fact = await _probe!.InspectTableAsync(schema, table, ct).ConfigureAwait(false);
-            if (fact.Exists)
+            var present = new List<string>();
+            foreach (var (schema, table) in OutboxTables)
             {
-                present.Add($"{schema}.{table}");
+                var fact = await _probe!.InspectTableAsync(schema, table, ct).ConfigureAwait(false);
+                if (fact.Exists)
+                {
+                    present.Add($"{schema}.{table}");
+                }
             }
-        }
 
-        return present.Count == OutboxTables.Length
-            ? new CheckResult("outbox_tables_healthy", "PostgreSQL/Outbox",
-                CheckStatus.Passed, $"Outbox tables present: {string.Join(", ", present)}", true,
-                Evidence(new { present }))
-            : new CheckResult("outbox_tables_healthy", "PostgreSQL/Outbox",
-                CheckStatus.Failed,
-                $"Expected {OutboxTables.Length} outbox tables, found {present.Count}", true,
-                Evidence(new { expected = OutboxTables.Length, present }));
+            return present.Count == OutboxTables.Length
+                ? new CheckResult("outbox_tables_healthy", "PostgreSQL/Outbox",
+                    CheckStatus.Passed, $"Outbox tables present: {string.Join(", ", present)}", true,
+                    Evidence(new { present }))
+                : new CheckResult("outbox_tables_healthy", "PostgreSQL/Outbox",
+                    CheckStatus.Failed,
+                    $"Expected {OutboxTables.Length} outbox tables, found {present.Count}", true,
+                    Evidence(new { expected = OutboxTables.Length, present }));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return new CheckResult("outbox_tables_healthy", "PostgreSQL/Outbox",
+                CheckStatus.Error, $"Outbox inspection failed: {ex.GetType().Name}: {ex.Message}", true,
+                Evidence(new { error = ex.GetType().Name }));
+        }
     }
 
     private async Task<CheckResult> AuditTablesAsync(CancellationToken ct)
     {
-        var fact = await _probe!.InspectTableAsync("readiness_audit", "readiness_audit_entries", ct)
-            .ConfigureAwait(false);
+        try
+        {
+            var fact = await _probe!.InspectTableAsync("readiness_audit", "readiness_audit_entries", ct)
+                .ConfigureAwait(false);
 
-        return fact.Exists
-            ? new CheckResult("audit_tables_writable", "PostgreSQL/AuditTables",
-                CheckStatus.Passed, $"Audit table present with {fact.RowCount} entries", true,
-                Evidence(new { exists = true, rowCount = fact.RowCount, method = "count(*)" }))
-            : new CheckResult("audit_tables_writable", "PostgreSQL/AuditTables",
-                CheckStatus.Failed, "readiness_audit.readiness_audit_entries does not exist", true,
-                Evidence(new { exists = false }));
+            return fact.Exists
+                ? new CheckResult("audit_tables_writable", "PostgreSQL/AuditTables",
+                    CheckStatus.Passed, $"Audit table present with {fact.RowCount} entries", true,
+                    Evidence(new { exists = true, rowCount = fact.RowCount, method = "count(*)" }))
+                : new CheckResult("audit_tables_writable", "PostgreSQL/AuditTables",
+                    CheckStatus.Failed, "readiness_audit.readiness_audit_entries does not exist", true,
+                    Evidence(new { exists = false }));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return new CheckResult("audit_tables_writable", "PostgreSQL/AuditTables",
+                CheckStatus.Error, $"Audit table inspection failed: {ex.GetType().Name}: {ex.Message}", true,
+                Evidence(new { error = ex.GetType().Name }));
+        }
     }
 
     private async Task<CheckResult> MigrationIntegrityAsync(CancellationToken ct)
