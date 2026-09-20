@@ -39,6 +39,9 @@ public enum ColumnCondition
 
     /// <summary>Column of any type that is NULL. The only condition safe on uuid and timestamp.</summary>
     Null,
+
+    /// <summary>Timestamp that has passed. NULL means no expiry and is not deficient.</summary>
+    Expired,
 }
 
 /// <summary>
@@ -77,6 +80,16 @@ public interface IReadinessFactProbe
         string matchValue,
         string conditionColumn,
         ColumnCondition condition,
+        CancellationToken ct = default);
+
+    /// <summary>Rows where both columns equal their respective values.</summary>
+    Task<long> CountMatchingPairAsync(
+        string schema,
+        string table,
+        string firstColumn,
+        string firstValue,
+        string secondColumn,
+        string secondValue,
         CancellationToken ct = default);
 
     /// <summary>Distinct non-null values of <paramref name="column"/>.</summary>
