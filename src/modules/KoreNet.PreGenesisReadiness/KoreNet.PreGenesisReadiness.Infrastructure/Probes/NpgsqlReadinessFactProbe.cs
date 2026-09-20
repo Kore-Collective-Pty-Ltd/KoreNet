@@ -123,9 +123,33 @@ public sealed partial class NpgsqlReadinessFactProbe : IReadinessFactProbe, IMig
         return Convert.ToInt64(await command.ExecuteScalarAsync(ct).ConfigureAwait(false));
     }
 
-    public async Task<long> CountDistinctAsync(
-        string schema, string table, string column, CancellationToken ct = default)
+    public async Task<long> CountMatchingPairAsync(
+        string schema,
+        string table,
+        string firstColumn,
+        string firstValue,
+        string secondColumn,
+        string secondValue,
+        CancellationToken ct = default)
     {
+        var safeSchema = RequireIdentifier(schema, nameof(schema));
+        var safeTable = RequireIdentifier(table, nameof(table));
+        var safeFirst = RequireIdentifier(firstColumn, nameof(firstColumn));
+        var safeSecond = RequireIdentifier(secondColumn, nameof(secondColumn));
+
+        await using var lease = await OpenAsync(ct).ConfigureAwait(false);
+
+        await using var command = new NpgsqlCommand(
+            $"SELECT count(*) FROM {Quote(safeSchema)}.{Quote(safeTable)} "
+            + $"WHERE {Quote(safeFirst)} = @first AND {Quote(safeSecond)} = @second", lease.Connection);
+        command.Parameters.AddWithValue("first", firstValue);
+        command.Parameters.AddWithValue("second", secondValue);
+
+        return Convert.ToInt64(await command.ExecuteScalarAsync(ct).ConfigureAwait(false));
+    }
+
+    public async Task<long> CountDistinctAsync(
+        string schema, string table, string column, CancellationToken ct = default)    {
         var safeSchema = RequireIdentifier(schema, nameof(schema));
         var safeTable = RequireIdentifier(table, nameof(table));
         var safeColumn = RequireIdentifier(column, nameof(column));
@@ -151,6 +175,7 @@ public sealed partial class NpgsqlReadinessFactProbe : IReadinessFactProbe, IMig
                 $"{quoted} IS NULL OR btrim({quoted}::text) IN ('null', '{{}}', '[]', '')",
             ColumnCondition.NotTrue => $"{quoted} IS NOT TRUE",
             ColumnCondition.Null => $"{quoted} IS NULL",
+            ColumnCondition.Expired => $"{quoted} IS NOT NULL AND {quoted} < now()",
             _ => throw new ArgumentOutOfRangeException(
                 nameof(condition), condition, "Unsupported column condition."),
         };

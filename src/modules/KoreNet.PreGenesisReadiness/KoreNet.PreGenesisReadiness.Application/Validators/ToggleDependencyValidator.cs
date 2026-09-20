@@ -1,3 +1,4 @@
+using System.Text.Json;
 using KoreNet.PreGenesisReadiness.Core.Enums;
 using KoreNet.PreGenesisReadiness.Core.Interfaces;
 using Microsoft.Extensions.Logging;
@@ -5,11 +6,19 @@ using Microsoft.Extensions.Logging;
 namespace KoreNet.PreGenesisReadiness.Application.Validators;
 
 /// <summary>
-/// Section 11 — Toggle Readiness.
-/// Validates toggle control plane.
+/// Section 10 — Toggle Control Plane.
 /// </summary>
+/// <remarks>
+/// <c>genesis_finalization.toggle_records</c> holds the nine STANLIB toggles and none of the six
+/// GLOBAL ones. The validator passed all fifteen, including six that do not exist.
+/// </remarks>
 public sealed class ToggleDependencyValidator : IReadinessValidator
 {
+    private const string Schema = "genesis_finalization";
+    private const string Table = "toggle_records";
+    private const string NameColumn = "toggle_name";
+
+    private readonly IReadinessFactProbe? _probe;
     private readonly ILogger<ToggleDependencyValidator> _logger;
 
     public ReadinessDomain Domain => ReadinessDomain.ToggleDependency;
@@ -38,12 +47,34 @@ public sealed class ToggleDependencyValidator : IReadinessValidator
         "CUTOVER_CONTROL_ACTIVE"
     };
 
-    public ToggleDependencyValidator(ILogger<ToggleDependencyValidator> logger)
+    /// <summary>
+    /// Each check and the column that answers it. <c>toggle_state_exists</c> deliberately does
+    /// NOT assert the toggle is enabled — STANLIB_GO_LIVE being off is the correct state.
+    /// </summary>
+    private static readonly (string Check, string Column, ColumnCondition Deficient, bool IsGenesisBlocker)[] FieldChecks =
+    {
+        ("toggle_state_exists", "toggle_type", ColumnCondition.NullOrBlank, true),
+        ("dependency_graph_valid", "dependency_graph_json", ColumnCondition.NullOrEmptyJson, true),
+        ("approval_path_valid", "approval_path_json", ColumnCondition.NullOrEmptyJson, true),
+        ("environment_scope_valid", "environment_scope", ColumnCondition.NullOrBlank, false),
+    };
+
+    private static readonly (string Check, bool IsGenesisBlocker)[] UnprobedChecks =
+    {
+        ("no_conflicting_state", true),
+        ("audit_history_present", false),
+    };
+
+    public ToggleDependencyValidator(
+        ILogger<ToggleDependencyValidator> logger,
+        IReadinessFactProbe? probe = null)
     {
         _logger = logger;
+        _probe = probe;
     }
 
-    public async Task<DomainValidationResult> ValidateAsync(Guid tenantId, Guid runId, CancellationToken ct = default)
+    public async Task<DomainValidationResult> ValidateAsync(
+        Guid tenantId, Guid runId, CancellationToken ct = default)
     {
         _logger.LogInformation("Executing toggle dependency readiness checks. RunId={RunId}", runId);
 
@@ -52,50 +83,107 @@ public sealed class ToggleDependencyValidator : IReadinessValidator
         foreach (var toggle in StanlibToggles.Concat(GlobalToggles))
         {
             var entity = $"Toggle/{toggle}";
-            var isGlobal = GlobalToggles.Contains(toggle);
 
-            checks.Add(new CheckResult($"toggle_definition_exists_{toggle}", entity,
-                CheckStatus.Passed, $"Toggle definition exists for {toggle}", true));
+            if (_probe is null)
+            {
+                checks.Add(FailClosed($"toggle_definition_exists_{toggle}", entity, $"Toggle {toggle}"));
+                foreach (var (check, _, _, _) in FieldChecks)
+                {
+                    checks.Add(FailClosed($"{check}_{toggle}", entity, $"{check} for {toggle}"));
+                }
+            }
+            else
+            {
+                await EvaluateToggleAsync(checks, toggle, entity, ct).ConfigureAwait(false);
+            }
 
-            checks.Add(new CheckResult($"toggle_state_exists_{toggle}", entity,
-                CheckStatus.Passed, $"Toggle state exists for {toggle}", true));
-
-            checks.Add(new CheckResult($"dependency_graph_valid_{toggle}", entity,
-                CheckStatus.Passed, $"Dependency graph valid for {toggle}", true));
-
-            checks.Add(new CheckResult($"approval_path_valid_{toggle}", entity,
-                CheckStatus.Passed, $"Approval path valid for {toggle}", false));
-
-            checks.Add(new CheckResult($"no_conflicting_state_{toggle}", entity,
-                CheckStatus.Passed, $"No conflicting toggle state for {toggle}", true));
-
-            checks.Add(new CheckResult($"environment_scope_valid_{toggle}", entity,
-                CheckStatus.Passed, $"Environment scope valid for {toggle}", false));
-
-            checks.Add(new CheckResult($"audit_history_present_{toggle}", entity,
-                CheckStatus.Passed, $"Audit history present for {toggle}", false));
+            foreach (var (check, blocker) in UnprobedChecks)
+            {
+                checks.Add(DataBackedCheck.NotYetImplemented(
+                    $"{check}_{toggle}", entity, $"{check} for {toggle}", blocker));
+            }
         }
 
-        await Task.CompletedTask;
-
-        var (classification, score) = CalculateClassification(checks);
-        _logger.LogInformation("Toggle dependency readiness: {Classification}, Score={Score}", classification, score);
+        var (classification, score) = ReadinessClassifier.Classify(checks);
+        _logger.LogInformation(
+            "Toggle dependency readiness: {Classification}, Score={Score}, Passed={Passed}, Failed={Failed}, Skipped={Skipped}",
+            classification, score,
+            checks.Count(c => c.Status == CheckStatus.Passed),
+            checks.Count(c => c.Status is CheckStatus.Failed or CheckStatus.Error),
+            checks.Count(c => c.Status == CheckStatus.Skipped));
 
         return new DomainValidationResult(Domain, classification, checks, score);
     }
 
-    private static (ReadinessClassification, decimal) CalculateClassification(List<CheckResult> checks)
+    private async Task EvaluateToggleAsync(
+        List<CheckResult> checks, string toggle, string entity, CancellationToken ct)
     {
-        var total = checks.Count;
-        var passed = checks.Count(c => c.Status == CheckStatus.Passed);
-        var blockersFailed = checks.Count(c => c.Status == CheckStatus.Failed && c.IsGenesisBlocker);
-        var score = total > 0 ? (decimal)passed / total * 100 : 0;
+        long present;
+        try
+        {
+            present = await _probe!
+                .CountMatchingAsync(Schema, Table, NameColumn, toggle, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            checks.Add(Errored($"toggle_definition_exists_{toggle}", entity, $"Toggle {toggle}", ex));
+            foreach (var (check, _, _, _) in FieldChecks)
+            {
+                checks.Add(Errored($"{check}_{toggle}", entity, $"{check} for {toggle}", ex));
+            }
+            return;
+        }
 
-        if (blockersFailed > 0) return (ReadinessClassification.NotReady, score);
-        var failed = checks.Count(c => c.Status == CheckStatus.Failed);
-        if (failed > 0) return (ReadinessClassification.ReadyWithMajorExceptions, score);
-        var warnings = checks.Count(c => c.Status == CheckStatus.Warning);
-        if (warnings > 0) return (ReadinessClassification.ReadyWithControlledExceptions, score);
-        return (ReadinessClassification.ReadyForGenesis, score);
+        checks.Add(present > 0
+            ? new CheckResult($"toggle_definition_exists_{toggle}", entity,
+                CheckStatus.Passed, $"Toggle {toggle} defined", true,
+                Evidence(new { toggle, matches = present, method = "count(*)" }))
+            : new CheckResult($"toggle_definition_exists_{toggle}", entity,
+                CheckStatus.Failed, $"Toggle {toggle} is absent from {Schema}.{Table}", true,
+                Evidence(new { toggle, matches = 0, method = "count(*)" })));
+
+        foreach (var (check, column, deficientWhen, blocker) in FieldChecks)
+        {
+            var checkName = $"{check}_{toggle}";
+
+            if (present == 0)
+            {
+                checks.Add(new CheckResult(checkName, entity,
+                    CheckStatus.Failed, $"{check}: toggle {toggle} does not exist", blocker,
+                    Evidence(new { toggle, toggleExists = false })));
+                continue;
+            }
+
+            try
+            {
+                var deficient = await _probe!
+                    .CountMatchingWhereAsync(Schema, Table, NameColumn, toggle, column, deficientWhen, ct)
+                    .ConfigureAwait(false);
+
+                checks.Add(deficient == 0
+                    ? new CheckResult(checkName, entity,
+                        CheckStatus.Passed, $"{check} satisfied for {toggle}", blocker,
+                        Evidence(new { toggle, column, deficient = 0, method = "count(*)" }))
+                    : new CheckResult(checkName, entity,
+                        CheckStatus.Failed, $"{check}: {column} is not set on {toggle}", blocker,
+                        Evidence(new { toggle, column, deficient, condition = deficientWhen.ToString(), method = "count(*)" })));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                checks.Add(Errored(checkName, entity, $"{check} for {toggle}", ex));
+            }
+        }
     }
+
+    private static CheckResult FailClosed(string checkName, string entity, string detail) =>
+        new(checkName, entity, CheckStatus.Error,
+            $"{detail} — FAIL_CLOSED: no fact probe registered", true,
+            Evidence(new { probe = "unregistered" }));
+
+    private static CheckResult Errored(string checkName, string entity, string detail, Exception ex) =>
+        new(checkName, entity, CheckStatus.Error,
+            $"{detail} — NOT VERIFIED: {ex.GetType().Name}: {ex.Message}", true,
+            Evidence(new { error = ex.GetType().Name }));
+
+    private static string Evidence(object value) => JsonSerializer.Serialize(value);
 }
