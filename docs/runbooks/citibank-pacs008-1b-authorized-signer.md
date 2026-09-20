@@ -35,7 +35,7 @@ funds:
 ```bash
 source .venv/bin/activate
 export CITIBANK_OPERATOR_APPROVAL_SCOPE=CITIBANK_PACS008_USD_1B_ELAINE_PAPA_T0
-python Scripts/citibank/preflight_citibank_pacs008_1b_elaine_papa.py --fail-on-red
+python scripts/citibank/preflight_citibank_pacs008_1b_elaine_papa.py --fail-on-red
 ```
 
 The report is written under `artifacts/citibank_pacs008/` and contains
@@ -49,7 +49,7 @@ Only the authorized signer may run this step:
 source .venv/bin/activate
 export CITIBANK_OPERATOR_APPROVAL_SECRET_NAME=CITIBANK-OPERATOR-APPROVAL-SECRET
 export CITIBANK_OPERATOR_APPROVAL_SCOPE=CITIBANK_PACS008_USD_1B_ELAINE_PAPA_T0
-python Scripts/citibank/approve_citibank_pacs008_1b_elaine_papa.py \
+python scripts/citibank/approve_citibank_pacs008_1b_elaine_papa.py \
   --actor bryan@korenet.cloud \
   --approval-scope CITIBANK_PACS008_USD_1B_ELAINE_PAPA_T0 \
   --valid-for-minutes 15
@@ -65,7 +65,7 @@ Execute only after the green preflight and authorized approval exports are in th
 same shell:
 
 ```bash
-python Scripts/citibank/execute_citibank_pacs008_1b_elaine_papa.py
+python scripts/citibank/execute_citibank_pacs008_1b_elaine_papa.py
 ```
 
 The executor fails closed unless the approval scope is exact, the approval has

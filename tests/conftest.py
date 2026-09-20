@@ -26,7 +26,7 @@ if repo_root not in sys.path:
 # Boot-strap local packages that are shadowed by namespace packages
 # (pywin32 ships a `scripts` namespace at win32/scripts; we do the same
 # for `tools` as a precaution).
-for _pkg in ("Scripts", "tools"):
+for _pkg in ("scripts", "tools"):
     _pkg_init = os.path.join(repo_root, _pkg, "__init__.py")
     if os.path.isfile(_pkg_init):
         import importlib.util as _ilu

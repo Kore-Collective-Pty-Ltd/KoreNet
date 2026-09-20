@@ -1164,7 +1164,7 @@ def generate_pay_pack_pdf(output_dir: str, results: Dict[str, Any]) -> Optional[
     logger.info("=" * 80)
 
     sys.path.insert(0, os.path.join(BASE_DIR, "templates"))
-    sys.path.insert(0, os.path.join(BASE_DIR, "Scripts"))
+    sys.path.insert(0, os.path.join(BASE_DIR, "scripts"))
 
     try:
         from final_pack_pdf_template import FinalPackPdfTemplate
@@ -1215,7 +1215,7 @@ def generate_pay_pack_pdf(output_dir: str, results: Dict[str, Any]) -> Optional[
         logger.warning(f"  FinalPackPdfTemplate not available: {e}")
         logger.info("  Attempting scripts.pay_pack_v7_7_7_locked_template...")
         try:
-            from Scripts.pay_pack_v7_7_7_locked_template import (
+            from scripts.pay_pack_v7_7_7_locked_template import (
                 generate_final_pack_for_transaction,
             )
 

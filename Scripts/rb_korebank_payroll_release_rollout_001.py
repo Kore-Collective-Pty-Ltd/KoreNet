@@ -258,12 +258,7 @@ def require_fully_ready(document: dict[str, Any], target: Target) -> int:
         or observed < generation
         or any(
             type(status.get(field)) is not int or status[field] != desired
-            for field in (
-                "replicas",
-                "updatedReplicas",
-                "readyReplicas",
-                "availableReplicas",
-            )
+            for field in ("replicas", "updatedReplicas", "readyReplicas", "availableReplicas")
         )
         or status.get("unavailableReplicas", 0) != 0
     ):
@@ -339,8 +334,7 @@ def ready_pod_attests(runner: Runner, target: Target, rollback_image: str) -> bo
         if not ready or pod.get("status", {}).get("phase") != "Running":
             return False
         statuses = [
-            status
-            for status in pod.get("status", {}).get("containerStatuses", [])
+            status for status in pod.get("status", {}).get("containerStatuses", [])
             if status.get("name") == target.container
         ]
         if len(statuses) != 1:
@@ -462,9 +456,7 @@ def rollout(
                 if deployment_image(restored, target) != rollback[target.key]:
                     raise RunbookError("restored deployment image mismatch")
                 if not ready_pod_attests(runner, target, rollback[target.key]):
-                    raise RunbookError(
-                        "restored image is not attested by the complete owned Ready pod set"
-                    )
+                    raise RunbookError("restored image is not attested by the complete owned Ready pod set")
                 if probe(target.host) >= 500:
                     raise RunbookError("public route failed after rollback")
             except Exception as recovery_error:

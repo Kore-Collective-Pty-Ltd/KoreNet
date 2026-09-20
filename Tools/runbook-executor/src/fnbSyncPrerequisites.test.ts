@@ -63,7 +63,7 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
     connect.mockResolvedValue({ query, release });
     (checkPnrPreflight as jest.Mock).mockResolvedValue({ allowed: true });
     (verifyApprovalEnvelope as jest.Mock).mockResolvedValue({ allowed: true, acceptanceReceipt: { test: true } });
-    query.mockImplementation(async (text: string) => {
+    query.mockImplementation(async (text: string, parameters?: unknown[]) => {
       if (text.includes('current_database')) return { rows: [{ database: 'korenet_fabric', server: 'korenetprog', tls: true }] };
       if (text.includes('FROM pg_trigger')) return { rows: [
         { tgname: 'bank_shadow_ledger_immutable_observation', tgenabled: 'O', definition: 'unchanged-update' },
@@ -81,6 +81,8 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
           definition: 'CREATE UNIQUE INDEX bank_shadow_ledger_stream_position_uq ON railsync.bank_shadow_ledger USING btree (stream_id, sequence_number) WHERE (stream_id IS NOT NULL)' },
       ] };
       if (text.includes('has_table_privilege')) return { rows: [{ readable: true, writable: false }] };
+      if (text.includes('FROM unnest')) return { rows:
+        ((parameters?.[2] as readonly string[]) ?? []).map(name => ({ name, readable: true })) };
       return { rows: [] };
     });
   });
@@ -89,6 +91,38 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
     expect(await handler().run(request())).toMatchObject({ status: 'PLAN_ONLY', executionAuthorized: false });
     expect(connect).not.toHaveBeenCalled();
     expect(report).toHaveBeenCalledTimes(1);
+  });
+
+  test('read coverage does not change the approved mutation batch', () => {
+    expect(digest).toBe('e247a557fa89143118cbced4387951fce9843fa8a17d79e5c25a2f5bbf44f9c5');
+  });
+
+  test.each([
+    ['public."Vaults"', 'Id'], ['public."Vaults"', 'Currency'],
+    ...['vault_id', 'bank_id', 'environment', 'node_id', 'currency', 'revoked_at', 'permissions']
+      .map(column => ['railsync.bank_vault_binding', column]),
+  ])('missing read on %s.%s fails closed without granting it', async (relation, column) => {
+    const normal = query.getMockImplementation()!;
+    query.mockImplementation(async (text: string, parameters?: unknown[]) => {
+      const result = await normal(text, parameters);
+      if (text.includes('FROM unnest') && parameters?.[1] === relation)
+        result.rows = result.rows.map((row: { name: string; readable: boolean }) =>
+          row.name === column ? { ...row, readable: false } : row);
+      return result;
+    });
+    await expect(verifyFnbSyncPrerequisites({ query } as never))
+      .rejects.toThrow(`${relation}.${column}`);
+    expect(mutations()).toEqual([]);
+  });
+
+  test('read verifier accepts column grants and never reads financial rows', async () => {
+    await verifyFnbSyncPrerequisites({ query } as never);
+    const reads = query.mock.calls.filter(([text]) => text.includes('FROM unnest'));
+    expect(reads).toHaveLength(2);
+    expect(reads[0][1]).toEqual(['fnb_agent_node', 'public."Vaults"', ['Id', 'Currency'], 'public']);
+    expect(reads[1][1][2]).toContain('vault_id');
+    expect(reads.every(([text]) => text.includes('has_schema_privilege') && text.includes('has_column_privilege'))).toBe(true);
+    expect(mutations()).toEqual([]);
   });
 
   test('runtime adapter plan does not connect and closes its pool', async () => {
@@ -145,10 +179,10 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
   });
   test('rejects regrouped constraint expression', async () => {
     const normal = query.getMockImplementation()!;
-    query.mockImplementation((text: string) => text.includes('SELECT convalidated') ? { rows: [{
+    query.mockImplementation((text: string, parameters?: unknown[]) => text.includes('SELECT convalidated') ? { rows: [{
       convalidated: true,
       definition: 'CHECK (((stream_id IS NULL) AND ((sequence_number IS NULL) OR (stream_id IS NOT NULL))) AND (sequence_number IS NOT NULL) AND (sequence_number > 0))',
-    }] } : normal(text));
+    }] } : normal(text, parameters));
     await expect(handler().run(request(true), approval)).rejects.toThrow('ROLLED_BACK');
     expect(query).not.toHaveBeenCalledWith('COMMIT');
   });
@@ -173,15 +207,15 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
   test.each(['current_database', 'FROM pg_trigger', 'FROM pg_attribute', 'SELECT convalidated', 'FROM pg_index', 'has_table_privilege'])(
     'missing or mismatched evidence rejects %s', async marker => {
       const normal = query.getMockImplementation()!;
-      query.mockImplementation((text: string) => text.includes(marker) ? { rows: [] } : normal(text));
+      query.mockImplementation((text: string, parameters?: unknown[]) => text.includes(marker) ? { rows: [] } : normal(text, parameters));
       await expect(handler().run(request(true), approval)).rejects.toThrow('ROLLED_BACK');
       expect(query).not.toHaveBeenCalledWith('COMMIT');
     });
   test('failed commit is UNKNOWN and connection is discarded, never retried', async () => {
     const normal = query.getMockImplementation()!;
-    query.mockImplementation((text: string) => {
+    query.mockImplementation((text: string, parameters?: unknown[]) => {
       if (text === 'COMMIT') throw new Error('private driver credentials');
-      return normal(text);
+      return normal(text, parameters);
     });
     await expect(handler().run(request(true), approval)).rejects.toThrow('UNKNOWN');
     expect(query.mock.calls.filter(([text]) => text === 'COMMIT')).toHaveLength(1);
@@ -209,11 +243,27 @@ const localPort = process.env.FNB_PREREQUISITE_TEST_PORT;
       CREATE TABLE railsync.bank_shadow_ledger (shadow_id text PRIMARY KEY, amount numeric NOT NULL);
       CREATE TABLE public."LedgerEntries" ("Id" text PRIMARY KEY, "Amount" numeric NOT NULL);
       CREATE TABLE public.linked_bank_accounts (id text PRIMARY KEY, vault_id text NOT NULL);
+      CREATE TABLE public."Vaults" ("Id" text, "Currency" text);
+      CREATE TABLE railsync.bank_vault_binding (vault_id text, bank_id text, environment text,
+        node_id text, currency text, revoked_at timestamptz, permissions text[]);
       CREATE ROLE fnb_agent_node;
       GRANT USAGE ON SCHEMA public, railsync TO fnb_agent_node;
+      GRANT SELECT ("Id", "Currency") ON public."Vaults" TO fnb_agent_node;
+      GRANT SELECT ON railsync.bank_vault_binding TO fnb_agent_node;
       INSERT INTO railsync.bank_shadow_ledger VALUES ('legacy',12.34)`);
     for (const statement of statements) await client.query(statement);
     await verifyFnbSyncPrerequisites(client);
+    for (const unavailableDependency of [
+      'DROP TABLE public."Vaults"',
+      'ALTER TABLE railsync.bank_vault_binding DROP COLUMN vault_id',
+      'REVOKE SELECT ON railsync.bank_vault_binding FROM fnb_agent_node',
+      'REVOKE USAGE ON SCHEMA railsync FROM fnb_agent_node',
+    ]) {
+      await client.query('SAVEPOINT read_dependency_drift');
+      await client.query(unavailableDependency);
+      await expect(verifyFnbSyncPrerequisites(client)).rejects.toThrow('FNB read prerequisite unavailable:');
+      await client.query('ROLLBACK TO SAVEPOINT read_dependency_drift');
+    }
     for (const statement of statements) await client.query(statement);
     await verifyFnbSyncPrerequisites(client);
     expect((await client.query("SELECT amount::text, stream_id, sequence_number FROM railsync.bank_shadow_ledger WHERE shadow_id='legacy'")).rows)

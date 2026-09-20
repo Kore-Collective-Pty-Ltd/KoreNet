@@ -240,6 +240,60 @@ public class PostgresMigrationIntegrationTests(MigrationDatabase database) : ICl
     }
 
     [Fact]
+    public async Task PostgreSqlBaselinePreservesExistingPublicCanonicalLedger()
+    {
+        await database.ResetAsync();
+        await database.ExecuteAsync("""
+            CREATE TABLE public."LedgerEntries" (
+                "Id" uuid PRIMARY KEY,
+                "Amount" numeric(28,8) NOT NULL,
+                "TargetAccountId" text NOT NULL,
+                "DestinationVaultId" text,
+                "EntryHash" text NOT NULL
+            );
+            INSERT INTO public."LedgerEntries" VALUES (
+                '00000000-0000-4000-8000-000000000007',
+                12.12345678, 'unresolved-account-reference', 'distinct-vault-reference',
+                'recorded-test-hash-not-a-finality-attestation'
+            );
+            """);
+        const string rowQuery = """
+            SELECT row_to_json(entry)::text FROM public."LedgerEntries" entry
+            WHERE "Id" = '00000000-0000-4000-8000-000000000007'
+            """;
+        const string schemaQuery = """
+            SELECT json_agg(json_build_array(attname, format_type(atttypid, atttypmod), attnotnull)
+                ORDER BY attnum)::text
+            FROM pg_attribute
+            WHERE attrelid = 'public."LedgerEntries"'::regclass
+                AND attnum > 0 AND NOT attisdropped
+            """;
+        var originalRow = await database.ScalarAsync(rowQuery);
+        var originalSchema = await database.ScalarAsync(schemaQuery);
+        Assert.NotNull(originalRow);
+        Assert.NotNull(originalSchema);
+        var options = new DbContextOptionsBuilder<KoreNetLedgerDbContext>()
+            .UseNpgsql(database.ConnectionString, postgres => postgres.MigrationsHistoryTable("__EFMigrationsHistory", "ledger")).Options;
+        await using var context = new KoreNetLedgerDbContext(options);
+
+        var migration = Assert.Single(context.Database.GetMigrations());
+        var script = context.GetService<IMigrator>().GenerateScript(
+            fromMigration: "0", toMigration: migration,
+            options: MigrationsSqlGenerationOptions.Idempotent);
+        await database.ExecuteAsync(script);
+        await database.ExecuteAsync(script);
+        await context.Database.MigrateAsync();
+
+        Assert.Equal(originalRow, await database.ScalarAsync(rowQuery));
+        Assert.Equal(originalSchema, await database.ScalarAsync(schemaQuery));
+        Assert.Equal(1L, await database.ScalarAsync("SELECT count(*) FROM public.\"LedgerEntries\""));
+        Assert.Equal(0L, await database.ScalarAsync("SELECT count(*) FROM ledger.\"LedgerAccounts\""));
+        Assert.Equal(0L, await database.ScalarAsync("SELECT count(*) FROM ledger.\"LedgerEntries\""));
+        Assert.Single(await context.Database.GetAppliedMigrationsAsync());
+        Assert.Empty(await context.Database.GetPendingMigrationsAsync());
+    }
+
+    [Fact]
     public async Task PostgreSqlBaselineDoesNotAdoptOrOverwriteExistingLedgerTables()
     {
         await database.ResetAsync();

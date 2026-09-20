@@ -2,7 +2,7 @@
 
 Authorization, secrets, key management, PKI, zero trust and post-quantum
 
-**Generated:** 2026-09-07T01:58:39Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -80,7 +80,7 @@ host a CA key.
 | G-P1-017 — Kubernetes secret projection rides an over-privileged shared identity | **P1** | OPEN | 1 | REPAIR | OPERATOR |
 | G-P1-010 — HSM signing path is provisioned as IaC but never applied or wired | **P1** | OPEN | 3 | EXTEND | OPERATOR |
 | G-P2-001 — 17 families have no owning component directory | **P2** | OPEN | 3 | REFACTOR | ENGINEERING |
-| G-P2-008 — Continuous drift detection (architecture, security, data, operations) does not exist | **P2** | OPEN | 6 | CREATE | ENGINEERING |
+| G-P2-008 — Drift detectors implemented; continuous operation remains unverified | **P2** | PARTIAL | 6 | CREATE | ENGINEERING |
 
 ## Detail
 
@@ -393,12 +393,12 @@ host a CA key.
 
 - Each of the 17 has either an owning component or a recorded decision that it stays embedded
 
-### G-P2-008 — Continuous drift detection (architecture, security, data, operations) does not exist
+### G-P2-008 — Drift detectors implemented; continuous operation remains unverified
 
 | | |
 |---|---|
 | Severity | **P2** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F76 OBSERVABILITY, F70 SECURITY, F91 DATA PLATFORM, F77 SRE |
 | Brownfield mode | CREATE |
 | Wave | 6 |
@@ -407,14 +407,16 @@ host a CA key.
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** No automated architecture-drift, security-drift, data-drift or operational-drift detector was located. Drift is currently found by ad-hoc investigation.
+**Claim.** Architecture, security, data and operations detectors now have repository implementations, regression tests and initial debt baselines. Baseline creation does not remediate findings. Scheduled execution, operational evidence delivery and runtime verification remain unverified.
 
 **Evidence.**
 
-- Scripts/omega_gap_matrix/discovery.json — no owning component for drift detection
-- Precedents that could be generalised: _scan_health_spoof.py, Scripts/audit_fabricated_write_endpoints.py, docs/runbooks/tools/golive_readiness_check.py
+- Scripts/drift/run_all.py; Scripts/drift/common.py
+- Scripts/drift/architecture_drift.py; Scripts/drift/security_drift.py; Scripts/drift/data_drift.py; Scripts/drift/operations_drift.py
+- Scripts/drift/baselines/ — initial observed debt, not evidence of remediation
+- tests/test_drift_detectors.py — planted findings and baseline ratchet checks
 
-**Impact.** OMEGA ULTRA PRIME INFINITY+++ requires all four. Every drift finding in this assessment was discovered manually, which does not scale.
+**Impact.** OMEGA ULTRA PRIME INFINITY+++ requires all four operating continuously; local detectors alone do not demonstrate ongoing detection or remediation.
 
 **Remediation risk.** A detector with a wrong baseline creates false confidence — the same failure mode as the health spoof.
 

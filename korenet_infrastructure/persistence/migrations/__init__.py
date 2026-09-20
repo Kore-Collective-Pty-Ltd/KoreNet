@@ -9,7 +9,7 @@ Each migration module exposes:
   * ``up()``            — list of SQL statements to apply forward
   * ``down()``          — list of SQL statements to roll back
 
-Orchestrator: ``Scripts/orchestrate_migrations.py`` walks the registry in
+Orchestrator: ``scripts/orchestrate_migrations.py`` walks the registry in
 dependency order, opens a psycopg2 connection per target database, executes
 each pending revision inside a transaction, and inserts a row into
 ``__ef_migrations_history`` so re-runs are idempotent.

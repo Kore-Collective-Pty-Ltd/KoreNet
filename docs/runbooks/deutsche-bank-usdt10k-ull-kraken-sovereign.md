@@ -234,7 +234,7 @@ Body (illustrative - align with `USDTTransferRequest` and internal routing to UL
 
 Capture `transferId`, `koreId`, audit events. On failure ? `korenet-vault-errors`.
 
-Alternative sovereign script reference (operator CLI, not agent-autonomous): repo root `execute_deutsche_bank_kore_usdt_vault_166b_usdt_20k_eth.py` or `Scripts/deutsche_bank_universal_ledger_clearance_funds_release.py` only when explicitly approved and wired to this `correlationId`.
+Alternative sovereign script reference (operator CLI, not agent-autonomous): repo root `execute_deutsche_bank_kore_usdt_vault_166b_usdt_20k_eth.py` or `scripts/deutsche_bank_universal_ledger_clearance_funds_release.py` only when explicitly approved and wired to this `correlationId`.
 
 ### Step 8 - ULL bridge phases (state-changing)
 

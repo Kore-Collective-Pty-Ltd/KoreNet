@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - 'Scripts/stripe_webhook_injector_production.py'
+      - 'scripts/stripe_webhook_injector_production.py'
       - 'stripe_korevault_integration.json'
       - 'Infrastructure/helm/korenet-umbrella/charts/stripe-webhook-injector/**'
       - 'Infrastructure/docker/Dockerfile.stripe-webhook-injector'

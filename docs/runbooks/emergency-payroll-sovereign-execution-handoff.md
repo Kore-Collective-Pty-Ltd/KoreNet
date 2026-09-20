@@ -154,4 +154,4 @@ This handoff prepares the runbook and records intent. It does not execute the
 run and does not bypass any gate. Execution authority, GO-LIVE arming, the human
 signoffs, and the production credentials remain with the authorized operator and
 approvers. Pre-execution review of the simulation-only dry-run
-(`Scripts/emergency_payroll_dry_run.py`) is recommended before any gate is armed.
+(`scripts/emergency_payroll_dry_run.py`) is recommended before any gate is armed.

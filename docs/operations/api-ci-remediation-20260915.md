@@ -2,6 +2,18 @@
 
 Status: IN PROGRESS; NOT READY TO DEPLOY. No production mutation or new approval signing was performed during this remediation. Existing consumed/expired rollout envelopes cannot be reused.
 
+## Portal Parent-Package Collection Repair
+
+Published [PR #7427](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/7427), commit `639d5a29e584d7600430b5a9beafbac7085eb024`, base `b0411fc024a62eeeb75293f9a81807217eb4db86`, tree `9854b653bdb93b539ea93b730c1419355905d656`.
+
+Run `35292031363`, Python 3.12 job `105436732093`, failed during collection of the portal ecosystem test: `services.shared` resolved through `korenet_infrastructure/services`, whose interceptor raised `attempted relative import beyond top-level package`. The earlier leaf-module collision tests missed this parent-package conflict. This test-only correction loads shared dependencies under a private filesystem-backed package, scopes its parent registration, and preserves global `services` bindings and `sys.path`.
+
+All 15 tests pass separately on Python 3.10, 3.11 and 3.12 in isolated local environments using committed source dependencies. Subprocess regressions cover cached and search-path parent conflicts; package/standalone compatibility and offline transport coverage remain. Pinned formatter checks, formatting AST preservation, editor diagnostics, whitespace and exact one-file tree verification pass. These are local Windows results, not a full Linux CI pass. Evidence: `.tmp/ci-portal-parent-candidate.json`, `.tmp/ci-portal-parent-tree.json`, and `python310.xml`, `python311.xml`, `python312.xml` in the recorded stage. Shared HEAD/index were unchanged.
+
+The older Python 3.10 report from run `35286886199` ends at 88% with `PYTEST_EXIT=124`, without a final failure summary. Its marker was concatenated to progress text and rejected by that revision's verdict helper. Current main instead runs `timeout 45m pytest -q` directly; no historical wrapper was restored or timeout weakened. Collection repair does not establish resolution of the separate full-suite timeout or remaining failures. No merge, deployment, signing or financial operation was performed in this continuation.
+
+Scheduling blocker confirmed after publication: #7427 has credential/document guards and KoreAcademy checks queued, but no main CI Python matrix run. Current `.github/workflows/ci.yml` declares only `workflow_dispatch`. Git blame attributes the manual-only trigger block to snapshot commit `01753e9b4db` (#7425), not this repair. The proposed next action is to restore only `pull_request` testing for main, keeping push-triggered build/deploy paths disabled. No trigger was changed or workflow manually dispatched pending owner direction on that recently merged scheduling change.
+
 ## Shared Portal Import Collision
 
 Published [PR #7424](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/7424), commit `e5e827e68f8b7eb246715f2e2b12b9f03d1c78a4`, base `0c9edc16e9d88aeea4ef0889d963fcf7459eaba2`, tree `b8468beec5a6466e5deed9c4fa14b0d000b1071e`.

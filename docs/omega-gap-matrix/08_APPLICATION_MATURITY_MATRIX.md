@@ -1,8 +1,8 @@
 # 08 — APPLICATION MATURITY MATRIX
 
-584 deployable applications, grouped by primary family
+586 deployable applications, grouped by primary family
 
-**Generated:** 2026-09-07T01:58:39Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -29,13 +29,13 @@ Helm chart or Kubernetes manifest) and is not a test project. Machine-readable f
 
 | Measure | Count | Share |
 |---|---|---|
-| Applications | 584 | 100% |
-| With tests | 146 | 25% |
-| Referenced in CI | 400 | 68% |
-| With README | 82 | 14% |
+| Applications | 586 | 100% |
+| With tests | 151 | 26% |
+| Referenced in CI | 401 | 68% |
+| With README | 83 | 14% |
 | Status UNKNOWN | 0 | 0% |
 
-184 deployable applications are not referenced by any CI workflow. Those can drift from
+185 deployable applications are not referenced by any CI workflow. Those can drift from
 their built artifact without anything detecting it — the mechanism behind the stale-tag and
 stub-image incidents recorded in this repository.
 
@@ -49,7 +49,7 @@ stub-image incidents recorded in this repository.
 | KoreNation.Module | `KoreNation.Module` | csharp | 7 | - | Y | Y | Y | Y | - | PARTIAL |
 | mcp-korenation-server | `Tools/mcp-korenation-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
 
-### F02 — KORENET (162 applications)
+### F02 — KORENET (164 applications)
 
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -86,7 +86,7 @@ stub-image incidents recorded in this repository.
 | ecostress-lab | `services/ecostress-lab` | python | 3 | - | Y | - | - | Y | - | PARTIAL |
 | EdgeNode.Service | `EdgeNode.Service` | csharp | 17 | Y | Y | Y | - | Y | - | COMPLETE |
 | email-service | `email-service` | python | 1 | - | Y | Y | Y | Y | - | PARTIAL |
-| energy-credits | `charts/energy-credits` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
+| energy-credits | `charts/energy-credits` | none | 0 | - | Y | Y | Y | Y | - | PACKAGING |
 | ESSL | `ESSL` | python | 73 | Y | Y | Y | Y | - | Y | PARTIAL |
 | EternalDragon.Module | `EternalDragon.Module` | csharp | 10 | - | Y | Y | - | - | - | PARTIAL |
 | EternalGateway.Module | `EternalGateway.Module` | csharp | 11 | Y | Y | - | - | Y | - | COMPLETE |
@@ -94,6 +94,7 @@ stub-image incidents recorded in this repository.
 | Extensions.Module | `Extensions.Module` | csharp | 3 | - | Y | Y | Y | Y | - | PARTIAL |
 | external_integrations | `services/external_integrations` | python | 21 | - | Y | - | Y | Y | Y | PARTIAL |
 | fnb-edge | `services/fnb-edge` | python | 6 | Y | Y | - | Y | Y | Y | COMPLETE |
+| fnb-qa-harness | `services/fnb-qa-harness` | python | 8 | Y | Y | - | - | - | Y | PARTIAL |
 | form-43-101 | `charts/form-43-101` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | frontend | `frontend` | typescript | 42 | Y | Y | Y | Y | Y | - | COMPLETE |
 | fux-token | `charts/fux-token` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
@@ -105,7 +106,7 @@ stub-image incidents recorded in this repository.
 | helm | `helm` | none | 0 | - | - | Y | Y | Y | - | PACKAGING |
 | help-token | `charts/help-token` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | Hummingbird.Module | `Hummingbird.Module` | csharp | 6 | Y | Y | Y | Y | Y | - | COMPLETE |
-| infra | `infra` | javascript | 13 | - | Y | Y | Y | Y | Y | PARTIAL |
+| infra | `infra` | javascript | 14 | - | Y | Y | Y | Y | Y | PARTIAL |
 | Infrastructure | `Infrastructure` | python | 40 | Y | Y | Y | Y | Y | Y | DUPLICATE |
 | infrastructure | `src/infrastructure` | typescript | 3 | - | - | Y | Y | Y | - | DUPLICATE |
 | Integrations.Module | `Integrations.Module` | csharp | 3 | - | Y | Y | Y | Y | - | PARTIAL |
@@ -140,13 +141,13 @@ stub-image incidents recorded in this repository.
 | korenet-umbrella | `charts/korenet-umbrella` | none | 0 | - | - | Y | Y | Y | - | PACKAGING |
 | KoreNet.AccountsOrchestrator.Module | `KoreNet.AccountsOrchestrator.Module` | csharp | 71 | - | Y | - | - | Y | - | PARTIAL |
 | KoreNet.Activation | `src/KoreNet.Activation` | csharp | 9 | - | Y | - | - | Y | - | PARTIAL |
-| KoreNet.API | `KoreNet.API` | csharp | 1255 | Y | Y | Y | Y | Y | Y | COMPLETE |
+| KoreNet.API | `KoreNet.API` | csharp | 1268 | Y | Y | Y | Y | Y | Y | COMPLETE |
 | KoreNet.Api.Client | `src/KoreNet.Api.Client` | csharp | 19 | - | Y | Y | - | Y | - | PARTIAL |
 | KoreNet.Blockchain | `KoreNet.Blockchain` | javascript | 116 | Y | Y | - | Y | Y | - | COMPLETE |
 | KoreNet.Config | `KoreNet.Config` | csharp | 7 | - | - | Y | Y | - | - | DUPLICATE |
 | KoreNet.Config | `src/KoreNet.Config` | csharp | 7 | - | - | Y | Y | - | - | DUPLICATE |
 | KoreNet.Data | `KoreNet.Data` | csharp | 5 | - | Y | Y | Y | Y | - | DUPLICATE |
-| KoreNet.Data | `src/KoreNet.Data` | csharp | 30 | - | - | Y | Y | Y | - | DUPLICATE |
+| KoreNet.Data | `src/KoreNet.Data` | csharp | 33 | - | - | Y | Y | Y | - | DUPLICATE |
 | KoreNet.ForensicPack | `src/KoreNet.ForensicPack` | csharp | 1 | - | Y | - | - | Y | - | PARTIAL |
 | KoreNet.Forensics | `src/KoreNet.Forensics` | csharp | 7 | - | Y | - | - | Y | - | PARTIAL |
 | KoreNet.Platform | `KoreNet.Platform` | csharp | 28 | Y | - | - | Y | Y | Y | COMPLETE |
@@ -155,11 +156,12 @@ stub-image incidents recorded in this repository.
 | KoreNet.StripeWebhook | `KoreNet.StripeWebhook` | csharp | 1 | - | Y | - | - | Y | - | PARTIAL |
 | KoreNet.Teams | `KoreNet.Teams` | csharp | 15 | Y | - | - | Y | Y | - | COMPLETE |
 | KoreNet.Topology | `KoreNet.Topology` | csharp | 5 | - | - | Y | Y | - | - | PARTIAL |
-| korenet_infrastructure | `korenet_infrastructure` | python | 5734 | Y | Y | Y | Y | Y | Y | COMPLETE |
+| korenet_autonomous_final (1) | `korenet_autonomous_final (1)` | python | 2 | Y | Y | - | Y | - | - | PARTIAL |
+| korenet_infrastructure | `korenet_infrastructure` | python | 5735 | Y | Y | Y | Y | Y | Y | COMPLETE |
 | korepipeline | `services/korepipeline` | python | 1 | - | Y | - | - | - | - | PARTIAL |
 | KorePraetor.Module | `KorePraetor.Module` | csharp | 7 | Y | Y | Y | Y | - | - | PARTIAL |
 | korepricing | `services/korepricing` | python | 8 | Y | Y | - | - | - | - | PARTIAL |
-| korerecon | `services/korerecon` | python | 8 | Y | Y | Y | - | Y | - | COMPLETE |
+| korerecon | `services/korerecon` | python | 10 | Y | Y | Y | - | Y | - | COMPLETE |
 | korerecon-ops | `services/korerecon-ops` | python | 1 | - | Y | - | - | - | - | PARTIAL |
 | korereg | `services/korereg` | python | 8 | Y | Y | - | - | - | - | PARTIAL |
 | KoreS2SIBAN.Module | `KoreS2SIBAN.Module` | csharp | 9 | - | Y | Y | - | Y | - | PARTIAL |
@@ -188,22 +190,22 @@ stub-image incidents recorded in this repository.
 | orchestration-service | `orchestration-service` | python | 3 | - | Y | Y | - | Y | - | PARTIAL |
 | patch | `patch` | python | 3 | Y | Y | Y | Y | Y | - | COMPLETE |
 | physical-storage-network | `charts/physical-storage-network` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
-| Scripts | `Scripts` | python | 838 | Y | - | Y | Y | Y | Y | COMPLETE |
+| Scripts | `Scripts` | python | 856 | Y | - | Y | Y | Y | Y | COMPLETE |
 | search-events | `services/search-events` | python | 8 | Y | Y | - | Y | Y | Y | COMPLETE |
-| services | `services` | python | 1633 | Y | Y | Y | Y | Y | Y | DUPLICATE |
+| services | `services` | python | 1653 | Y | Y | Y | Y | Y | Y | DUPLICATE |
 | services | `src/services` | typescript | 7 | - | Y | Y | Y | Y | - | DUPLICATE |
 | shadow-balancing | `charts/shadow-balancing` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
-| shared | `services/shared` | python | 95 | Y | - | Y | Y | Y | - | COMPLETE |
+| shared | `services/shared` | python | 99 | Y | - | Y | Y | Y | - | COMPLETE |
 | skr-issuance | `charts/skr-issuance` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | spot-commodity-exchange | `charts/spot-commodity-exchange` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
-| src | `src` | csharp | 854 | Y | Y | - | - | - | Y | PARTIAL |
+| src | `src` | csharp | 858 | Y | Y | - | - | - | Y | PARTIAL |
 | stablecoin-module | `charts/stablecoin-module` | none | 0 | - | Y | - | - | - | - | PACKAGING |
 | Stablecoin.Module | `Stablecoin.Module` | csharp | 6 | - | Y | Y | Y | Y | - | PARTIAL |
 | stripe-webhook-injector | `services/stripe-webhook-injector` | none | 0 | - | Y | Y | Y | Y | - | PACKAGING |
 | Supersonic.Module | `Supersonic.Module` | csharp | 4 | - | - | Y | Y | Y | - | PARTIAL |
 | sustainable-gold | `charts/sustainable-gold` | none | 0 | - | Y | Y | - | Y | - | PACKAGING |
 | symbolic | `symbolic` | python | 38 | - | - | Y | Y | Y | - | PARTIAL |
-| teams-inbound-responder | `services/teams-inbound-responder` | typescript | 4 | Y | Y | - | Y | - | - | PARTIAL |
+| teams-inbound-responder | `services/teams-inbound-responder` | typescript | 6 | Y | Y | - | Y | - | - | PARTIAL |
 | Teams.Integration.Module | `Teams.Integration.Module` | csharp | 4 | - | Y | - | - | Y | - | PARTIAL |
 | tenant-platform | `services/tenant-platform` | python | 5 | Y | Y | - | Y | - | - | PARTIAL |
 | tier-one-trading | `services/tier-one-trading` | python | 16 | Y | Y | - | Y | Y | - | COMPLETE |
@@ -238,7 +240,7 @@ stub-image incidents recorded in this repository.
 | koreid-module | `charts/koreid-module` | none | 0 | - | Y | - | - | - | - | PACKAGING |
 | koreid-platform | `services/koreid-platform` | python | 10 | Y | Y | - | - | - | - | PARTIAL |
 | koreid-portal | `koreid-portal` | typescript | 8 | - | Y | - | - | Y | - | PARTIAL |
-| KoreID.Module | `KoreID.Module` | csharp | 13 | Y | Y | Y | Y | Y | - | COMPLETE |
+| KoreID.Module | `KoreID.Module` | csharp | 18 | Y | Y | Y | Y | Y | - | COMPLETE |
 | KoreIdBankSettlement.Module | `KoreIdBankSettlement.Module` | csharp | 16 | - | Y | - | - | - | - | PARTIAL |
 | mcp-koreid-server | `Tools/mcp-koreid-server` | typescript | 1 | - | Y | - | - | - | - | PARTIAL |
 
@@ -253,7 +255,7 @@ stub-image incidents recorded in this repository.
 | KoreVault.Master | `KoreVault.Master` | csharp | 10 | Y | Y | Y | Y | Y | - | COMPLETE |
 | KoreVault.Module | `KoreVault.Module` | csharp | 8 | - | Y | Y | Y | Y | - | PARTIAL |
 | KoreVaultDAO.Module | `KoreVaultDAO.Module` | csharp | 10 | Y | Y | Y | - | Y | - | COMPLETE |
-| mcp-korevaults-server | `Tools/mcp-korevaults-server` | typescript | 4 | Y | Y | - | Y | Y | - | COMPLETE |
+| mcp-korevaults-server | `Tools/mcp-korevaults-server` | typescript | 6 | Y | Y | - | Y | Y | - | COMPLETE |
 | vault-dashboard | `services/vault-dashboard` | python | 6 | - | Y | - | - | Y | - | PARTIAL |
 
 ### F06 — KOREROUTER (7 applications)
@@ -264,7 +266,7 @@ stub-image incidents recorded in this repository.
 | KoreRouter.Module | `KoreRouter.Module` | csharp | 11 | - | Y | Y | Y | Y | - | PARTIAL |
 | mcp-korerouter-server | `Tools/mcp-korerouter-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
 | mcp-railsync-server | `Tools/mcp-railsync-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
-| MessagingRail.Adapters.Module | `MessagingRail.Adapters.Module` | csharp | 15 | - | Y | - | - | - | - | PARTIAL |
+| MessagingRail.Adapters.Module | `MessagingRail.Adapters.Module` | csharp | 15 | Y | Y | Y | - | Y | - | COMPLETE |
 | Rails.Module | `Rails.Module` | csharp | 6 | - | Y | Y | Y | Y | - | PARTIAL |
 | RailSync.Module | `RailSync.Module` | csharp | 32 | Y | - | Y | Y | - | - | PARTIAL |
 
@@ -274,7 +276,7 @@ stub-image incidents recorded in this repository.
 |---|---|---|---|---|---|---|---|---|---|---|
 | koreoracle-module | `charts/koreoracle-module` | none | 0 | - | Y | - | - | - | - | PACKAGING |
 | KoreOracle.Module | `KoreOracle.Module` | csharp | 6 | Y | Y | Y | Y | Y | - | COMPLETE |
-| mcp-koreoracle-server | `Tools/mcp-koreoracle-server` | typescript | 3 | Y | Y | - | - | Y | Y | COMPLETE |
+| mcp-koreoracle-server | `Tools/mcp-koreoracle-server` | typescript | 5 | Y | Y | - | - | Y | Y | COMPLETE |
 
 ### F08 — KOREPULSE (2 applications)
 
@@ -543,7 +545,7 @@ stub-image incidents recorded in this repository.
 | korebridge-federation-signer | `Tools/korebridge-federation-signer` | python | 6 | Y | Y | - | Y | - | Y | PARTIAL |
 | korebridge-relayer | `Tools/korebridge-relayer` | python | 9 | Y | Y | - | Y | - | Y | PARTIAL |
 | KoreBridge.Module | `KoreBridge.Module` | csharp | 29 | Y | Y | Y | Y | Y | Y | COMPLETE |
-| mcp-korebridge-server | `Tools/mcp-korebridge-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
+| mcp-korebridge-server | `Tools/mcp-korebridge-server` | typescript | 3 | - | Y | - | - | - | - | PARTIAL |
 | sovereignbridge | `services/sovereignbridge` | python | 1 | - | Y | Y | - | - | - | PARTIAL |
 | UniversalBridges.Module | `UniversalBridges.Module` | csharp | 6 | Y | - | Y | Y | Y | - | COMPLETE |
 | UniversalBridges.Service | `UniversalBridges.Service` | csharp | 1 | - | Y | Y | Y | Y | - | PARTIAL |
@@ -588,7 +590,7 @@ stub-image incidents recorded in this repository.
 |---|---|---|---|---|---|---|---|---|---|---|
 | bank-dashboard | `services/bank-dashboard` | python | 7 | - | Y | Y | - | Y | - | PARTIAL |
 | banking | `banking` | python | 5 | - | - | Y | Y | Y | - | PARTIAL |
-| banking-portal | `services/banking-portal` | python | 24 | Y | Y | Y | Y | Y | - | COMPLETE |
+| banking-portal | `services/banking-portal` | python | 25 | Y | Y | Y | Y | Y | - | COMPLETE |
 | Banking.Module | `Banking.Module` | csharp | 8 | - | Y | Y | Y | Y | - | PARTIAL |
 | BankOnboarding.Module | `BankOnboarding.Module` | csharp | 2 | - | Y | - | - | - | - | PARTIAL |
 | Banks.Module | `Banks.Module` | csharp | 7 | - | Y | Y | Y | Y | - | PARTIAL |
@@ -617,7 +619,7 @@ stub-image incidents recorded in this repository.
 | PaymentDiagnostics.Module | `PaymentDiagnostics.Module` | csharp | 3 | - | Y | Y | - | - | - | PARTIAL |
 | PaymentFinality.Module | `PaymentFinality.Module` | csharp | 41 | - | - | Y | - | - | - | PARTIAL |
 | PaymentReconciliation.Module | `PaymentReconciliation.Module` | python | 25 | Y | Y | Y | Y | Y | Y | COMPLETE |
-| RTGSConnector.Module | `RTGSConnector.Module` | csharp | 11 | Y | Y | Y | - | Y | - | COMPLETE |
+| RTGSConnector.Module | `RTGSConnector.Module` | csharp | 12 | Y | Y | Y | - | Y | - | COMPLETE |
 | SwiftGateway.Module | `SwiftGateway.Module` | csharp | 1 | - | Y | Y | Y | Y | - | PARTIAL |
 
 ### F62 — SWIFT CONNECTIVITY (1 applications)
@@ -655,7 +657,7 @@ stub-image incidents recorded in this repository.
 
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| KoreReconcile.Services | `KoreReconcile.Services` | csharp | 9 | - | Y | - | - | Y | - | PARTIAL |
+| KoreReconcile.Services | `KoreReconcile.Services` | csharp | 12 | - | Y | - | - | Y | - | PARTIAL |
 | mcp-reconciliation-server | `Tools/mcp-reconciliation-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
 | reconciliation-cron | `charts/reconciliation-cron` | python | 1 | - | Y | Y | - | Y | - | PARTIAL |
 | Reconciliation.Engine | `src/Reconciliation.Engine` | csharp | 6 | - | Y | - | - | - | - | PARTIAL |
@@ -817,13 +819,13 @@ stub-image incidents recorded in this repository.
 | mcp-access-intelligence-server | `Tools/mcp-access-intelligence-server` | typescript | 2 | - | Y | - | Y | Y | - | PARTIAL |
 | mcp-aml-intelligence-server | `Tools/mcp-aml-intelligence-server` | typescript | 2 | - | Y | - | Y | Y | - | PARTIAL |
 | mcp-api-contract-intelligence-server | `Tools/mcp-api-contract-intelligence-server` | typescript | 2 | - | Y | - | Y | Y | - | PARTIAL |
-| mcp-bob-server | `Tools/mcp-bob-server` | typescript | 2 | - | Y | - | - | Y | - | PARTIAL |
+| mcp-bob-server | `Tools/mcp-bob-server` | typescript | 7 | - | Y | - | - | Y | - | PARTIAL |
 | mcp-capacity-intelligence-server | `Tools/mcp-capacity-intelligence-server` | typescript | 2 | - | Y | - | Y | Y | - | PARTIAL |
 | mcp-carbon-intelligence-server | `Tools/mcp-carbon-intelligence-server` | typescript | 2 | - | Y | - | Y | Y | - | PARTIAL |
 | mcp-churn-intelligence-server | `Tools/mcp-churn-intelligence-server` | typescript | 2 | - | Y | - | Y | - | - | PARTIAL |
 | mcp-collective-intelligence-server | `Tools/mcp-collective-intelligence-server` | typescript | 2 | - | Y | - | Y | Y | - | PARTIAL |
 | mcp-config-drift-intelligence-server | `Tools/mcp-config-drift-intelligence-server` | typescript | 2 | - | Y | - | Y | Y | - | PARTIAL |
-| mcp-control-plane-server | `Tools/mcp-control-plane-server` | typescript | 7 | Y | Y | - | - | - | - | PARTIAL |
+| mcp-control-plane-server | `Tools/mcp-control-plane-server` | typescript | 8 | Y | Y | - | - | - | - | PARTIAL |
 | mcp-coordinator-server | `Tools/mcp-coordinator-server` | typescript | 3 | - | Y | - | - | Y | Y | PARTIAL |
 | mcp-corridor-intelligence-server | `Tools/mcp-corridor-intelligence-server` | typescript | 2 | - | Y | - | Y | Y | - | PARTIAL |
 | mcp-counterparty-intelligence-server | `Tools/mcp-counterparty-intelligence-server` | typescript | 2 | - | Y | - | Y | Y | - | PARTIAL |
@@ -845,14 +847,14 @@ stub-image incidents recorded in this repository.
 | mcp-fundstracker-server | `Tools/mcp-fundstracker-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
 | mcp-github-server | `Tools/mcp-github-server` | typescript | 7 | Y | Y | - | - | Y | - | COMPLETE |
 | mcp-golive-server | `Tools/mcp-golive-server` | typescript | 2 | - | Y | - | - | - | Y | PARTIAL |
-| mcp-graph-server | `Tools/mcp-graph-server` | typescript | 8 | Y | Y | Y | - | - | - | PARTIAL |
+| mcp-graph-server | `Tools/mcp-graph-server` | typescript | 12 | Y | Y | Y | - | - | - | PARTIAL |
 | mcp-incident-pattern-intelligence-server | `Tools/mcp-incident-pattern-intelligence-server` | typescript | 2 | - | Y | - | Y | Y | - | PARTIAL |
 | mcp-intent-server | `Tools/mcp-intent-server` | typescript | 3 | - | Y | - | - | Y | Y | PARTIAL |
 | mcp-knowledge-graph-server | `Tools/mcp-knowledge-graph-server` | typescript | 3 | - | Y | - | - | Y | Y | PARTIAL |
 | mcp-koreaudit-server | `Tools/mcp-koreaudit-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
 | mcp-korehq-server | `Tools/mcp-korehq-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
 | mcp-korenet-server | `Tools/mcp-korenet-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
-| mcp-koreops-server | `Tools/mcp-koreops-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
+| mcp-koreops-server | `Tools/mcp-koreops-server` | typescript | 7 | Y | Y | - | - | - | - | PARTIAL |
 | mcp-kors-server | `Tools/mcp-kors-server` | typescript | 2 | - | Y | - | - | - | - | PARTIAL |
 | mcp-kyc-intelligence-server | `Tools/mcp-kyc-intelligence-server` | typescript | 2 | - | Y | - | Y | Y | - | PARTIAL |
 | mcp-lineage-intelligence-server | `Tools/mcp-lineage-intelligence-server` | typescript | 2 | - | Y | - | Y | Y | - | PARTIAL |
@@ -890,8 +892,8 @@ stub-image incidents recorded in this repository.
 | mcp-workiq-onedrive-server | `Tools/mcp-workiq-onedrive-server` | typescript | 3 | - | Y | - | - | Y | - | PARTIAL |
 | mcp-workiq-sharepoint-server | `Tools/mcp-workiq-sharepoint-server` | typescript | 3 | - | Y | - | - | Y | - | PARTIAL |
 | mcp-workiq-teams-server | `Tools/mcp-workiq-teams-server` | typescript | 3 | - | Y | - | - | Y | - | PARTIAL |
-| runbook-executor | `Tools/runbook-executor` | typescript | 199 | Y | Y | - | Y | Y | Y | COMPLETE |
-| Tools | `Tools` | typescript | 658 | Y | Y | Y | Y | Y | Y | COMPLETE |
+| runbook-executor | `Tools/runbook-executor` | typescript | 232 | Y | Y | - | Y | Y | Y | COMPLETE |
+| Tools | `Tools` | typescript | 711 | Y | Y | Y | Y | Y | Y | COMPLETE |
 
 ### F90 — API / SDK (8 applications)
 
@@ -914,7 +916,7 @@ stub-image incidents recorded in this repository.
 | database | `services/database` | python | 5 | Y | - | Y | Y | Y | - | COMPLETE |
 | database | `charts/database` | none | 0 | - | - | Y | Y | Y | - | PACKAGING |
 | fabric-data | `charts/fabric-data` | none | 0 | - | Y | Y | Y | Y | - | PACKAGING |
-| Fabric.Data | `Fabric.Data` | csharp | 351 | - | Y | Y | Y | Y | - | PARTIAL |
+| Fabric.Data | `Fabric.Data` | csharp | 354 | - | Y | Y | Y | Y | - | PARTIAL |
 | FinancialDataProviders.Module | `FinancialDataProviders.Module` | csharp | 15 | - | Y | Y | - | - | - | PARTIAL |
 | MicrosoftFabric.Integration.Module | `MicrosoftFabric.Integration.Module` | csharp | 10 | Y | Y | Y | - | Y | - | COMPLETE |
 
@@ -948,7 +950,7 @@ stub-image incidents recorded in this repository.
 | CardManagementPortal.Module | `CardManagementPortal.Module` | csharp | 32 | - | Y | - | - | Y | - | PARTIAL |
 | cards-portal | `portals/cards-portal` | typescript | 7 | - | Y | Y | Y | Y | - | PARTIAL |
 | command-dashboard | `services/command-dashboard` | python | 11 | Y | Y | Y | Y | Y | - | COMPLETE |
-| crm-portal | `services/crm-portal` | python | 21 | Y | Y | Y | Y | Y | - | COMPLETE |
+| crm-portal | `services/crm-portal` | python | 24 | Y | Y | Y | Y | Y | - | COMPLETE |
 | customer-portal | `services/customer-portal` | python | 10 | Y | Y | Y | Y | Y | - | COMPLETE |
 | dex-dashboard | `services/dex-dashboard` | python | 6 | - | Y | Y | Y | Y | - | PARTIAL |
 | exchange-dashboard | `services/exchange-dashboard` | python | 6 | - | Y | Y | Y | Y | - | PARTIAL |
@@ -1000,7 +1002,7 @@ stub-image incidents recorded in this repository.
 
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| KoreOps.Module | `KoreOps.Module` | csharp | 5 | - | Y | Y | Y | Y | - | PARTIAL |
+| KoreOps.Module | `KoreOps.Module` | csharp | 8 | Y | Y | Y | Y | Y | - | COMPLETE |
 | KoreOps.PNR.Module | `KoreOps.PNR.Module` | csharp | 33 | Y | - | - | Y | Y | - | COMPLETE |
 | KoreOps.PNR.StandaloneHost | `KoreOps.PNR.StandaloneHost` | csharp | 1 | - | Y | - | - | Y | - | PARTIAL |
-| KORS.GoLive.Module | `KORS.GoLive.Module` | csharp | 38 | Y | Y | - | Y | Y | - | COMPLETE |
+| KORS.GoLive.Module | `KORS.GoLive.Module` | csharp | 39 | Y | Y | - | Y | Y | - | COMPLETE |

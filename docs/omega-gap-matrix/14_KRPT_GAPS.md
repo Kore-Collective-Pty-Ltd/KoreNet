@@ -2,7 +2,7 @@
 
 Trigger registry, policy engine and escalation state machine
 
-**Generated:** 2026-09-07T01:58:39Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -49,11 +49,12 @@ owner decision, not an engineering one.
 
 | Gap | Severity | State | Wave | Mode | Closable by |
 |---|---|---|---|---|---|
-| G-P0-020 — KRPT trigger registry is empty in production — zero triggers active | **P0** | OPEN | 1 | REPAIR | ENGINEERING |
+| G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted | **P0** | OPEN | 1 | REPAIR | ENGINEERING |
+| G-P3-003 — Dead Helm values that contradict the template caused a P0 to be misdiagnosed | **P3** | CLOSED | 0 | REPAIR | ENGINEERING |
 
 ## Detail
 
-### G-P0-020 — KRPT trigger registry is empty in production — zero triggers active
+### G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted
 
 | | |
 |---|---|
@@ -67,22 +68,56 @@ owner decision, not an engineering one.
 | Complexity | LOW |
 | Closable by | ENGINEERING |
 
-**Claim.** The live status endpoint reports tiersConfigured:0, triggersConfigured:0. The krpt_triggers table exists with 0 rows and no sync path from any YAML registry. ConfigMaps are correct and present; the mount path and SENTINEL_CONFIG_PATH disagree, so both read paths are empty.
+**Claim.** The live status endpoint reports tiersConfigured:0, triggersConfigured:0, and krpt_triggers holds 0 rows with no sync path from any YAML registry. The recorded cause — that the mount path and SENTINEL_CONFIG_PATH disagree — is NOT true of this repository and was re-verified as false on 2026-09-13. Every repo-side path is consistent: the Helm chart mounts korenet-krpt-yaml at /config/krpt and korenet-sentinel-yaml at /config/sentinel, sets SENTINEL_CONFIG_PATH=/config/sentinel, and the loader derives Path.Combine(GetDirectoryName('/config/sentinel'), 'krpt', 'triggers.yaml') = /config/krpt/triggers.yaml, which is exactly where the volume is mounted. The raw manifest in services/sentinel-krpt-api/k8s.yaml agrees. Deploying this repository as-is would load the triggers. The defect is therefore live-cluster drift from the repository, not a repository defect — so the remediation is a governed redeploy, not a code change.
 
 **Evidence.**
 
-- Recorded finding: krpt-triggers-inventory-and-activation-defect (verified live 2026-09-05)
-- config/krpt/triggers.yaml — 8 escalation triggers, flat format (verified present 2026-09-05)
-- services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs — derives the KRPT path from the sentinel config path's parent
-- Sentinel.Escalation.Module/Config/SentinelConfigLoader.cs — second copy of the same loader
+- Recorded finding: krpt-triggers-inventory-and-activation-defect (live symptom, 2026-09-05)
+- config/krpt/triggers.yaml — 8 escalation triggers, flat format
+- Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml — volumeMounts /config/krpt + /config/sentinel; volumes bind korenet-krpt-yaml and korenet-sentinel-yaml
+- Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml — SENTINEL_CONFIG_PATH=/config/sentinel
+- services/sentinel-krpt-api/k8s.yaml — same env value and the same two mounts
+- services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs — the KRPT path is derived from the sentinel config path's parent, so /config/sentinel resolves to /config/krpt
 - config/banks/*.yaml — 13 distinct krptTriggers across 39 files with no runtime consumer
 
-**Impact.** The risk and escalation control plane is declaratively configured but has never fired. Per-bank AML/velocity/sanctions triggers are documentation, not controls.
+**Impact.** The risk and escalation control plane is declaratively configured but has never fired. Per-bank AML/velocity/sanctions triggers are documentation, not controls. The corrected diagnosis changes the remediation entirely: there is no one-line fix to make, and an engineer sent to 'fix the config path' would find nothing wrong and could conclude the symptom was imaginary. The live workload must be reconciled with the repository instead.
 
-**Remediation risk.** Registering Omega-family triggers would match and then fail in the state machine, which accepts only ENTER_TIER, CLOSE_CASE, PREP_TIER5_REGULATORY_PACK and MARK_READY_FOR_SUBMISSION.
+**Remediation risk.** Two traps. The live deployment must be diffed against the repository manifest before anything is changed — the drift may be a hand-patched spec, a stale image, or a stray Helm release of the kind catalogued in G-P1-003, and each has a different fix. Separately, registering Omega-family triggers would match and then fail in the state machine, which accepts only ENTER_TIER, CLOSE_CASE, PREP_TIER5_REGULATORY_PACK and MARK_READY_FOR_SUBMISSION.
 
 **Done when.**
 
+- Live pod spec diffed against the repository manifest, with the drift identified and recorded
 - triggersConfigured > 0 on the live status endpoint
 - A synthetic event traverses trigger -> state machine -> audited outcome
 - Per-bank krptTriggers either wired to a consumer or explicitly marked declarative
+
+### G-P3-003 — Dead Helm values that contradict the template caused a P0 to be misdiagnosed
+
+| | |
+|---|---|
+| Severity | **P3** |
+| State | CLOSED |
+| Families | F21 KRPT, F100 PROGRAMME GOVERNANCE, F89 DEVELOPER PLATFORM |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 14 OMEGA FINAL |
+| Complexity | LOW |
+| Closable by | ENGINEERING |
+
+**Claim.** charts/sentinel-krpt-api/values.yaml declared a configMaps block mounting sentinel-config at /app/config/sentinel. No template in the entire Helm tree reads .Values.configMaps, so the block was inert — while the deployment template actually mounts at /config/sentinel and the chart sets SENTINEL_CONFIG_PATH=/config/sentinel. A reader checking values.yaml would conclude the mount path and the env var disagreed, which is exactly the incorrect diagnosis recorded against G-P0-020. The live korenet-namespace deployment was separately recorded as carrying SENTINEL_CONFIG_PATH=/app/config/sentinel — byte-identical to the dead block — so this block is the probable origin of the live drift, not merely of the misreading. Removed 2026-09-13 after confirming zero consumers repo-wide and that helm template output is byte-identical.
+
+**Evidence.**
+
+- Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml — block removed
+- Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml — mounts are hardcoded to /config/krpt and /config/sentinel and never consult .Values.configMaps
+- Repo-wide search for .Values.configMaps across Infrastructure/helm returned zero matches
+
+**Impact.** Inert configuration that contradicts real behaviour is worse than no configuration: it reads as authoritative. This single block is the most likely origin of a P0 whose stated root cause was false, and acting on that diagnosis would have consumed engineering time finding nothing wrong. Isolated to this one chart of the fourteen sentinel charts checked.
+
+**Remediation risk.** None. The block had no consumer, so removal cannot change rendered output. Verified by searching every template and helper in the Helm tree before deleting.
+
+**Done when.**
+
+- No values key declares a mount path that the template does not honour
+- helm template output for the chart is byte-identical before and after the removal

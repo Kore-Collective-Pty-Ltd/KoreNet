@@ -239,6 +239,51 @@ describe('read-only migration reconciliation', () => {
 });
 
 describe('migration orchestrator with database/evidence/approval doubles', () => {
+  test('dry-run returns all prerequisite blockers without nonce consumption or DDL', async () => {
+    const context = setup();
+    const inspection = { verified: false, executionAuthorized: false as const,
+      checks: [{ kind: 'RECOVERY', verified: false, blocker: 'ATTESTATION_OR_REPORT_UNVERIFIED' }],
+      blockers: ['RECOVERY:ATTESTATION_OR_REPORT_UNVERIFIED'] };
+    context.dependencies.evidence.inspectPrerequisites = jest.fn().mockResolvedValue(inspection);
+    await expect(context.adapter.run(context.request)).resolves.toMatchObject({ status: 'NOT_READY', applied: false, inspection });
+    expect(context.query.mock.calls.at(-1)?.[0]).toBe('ROLLBACK');
+    expect(context.dependencies.reportFailure).toHaveBeenCalledWith(expect.objectContaining({
+      eventType: 'ledger.freeze.prerequisites.blocked', outcome: 'NOT_STARTED', approvalState: 'NOT_ACCEPTED',
+    }));
+    expect(context.query.mock.calls.some(([sql]) => /^(CREATE|INSERT|ALTER|LOCK TABLE|COMMIT)/.test(sql))).toBe(false);
+    expect(verifyApprovalEnvelope).not.toHaveBeenCalled();
+    expect(context.dependencies.evidence.verifyPrerequisites).not.toHaveBeenCalled();
+    expect(context.release).toHaveBeenCalled();
+  });
+
+  test('successful inspection still requires the complete verifier', async () => {
+    const context = setup();
+    context.dependencies.evidence.inspectPrerequisites = jest.fn().mockResolvedValue({
+      verified: true, checks: [], blockers: [], executionAuthorized: false,
+    });
+    jest.mocked(context.dependencies.evidence.verifyPrerequisites).mockRejectedValue(new Error('Expired meanwhile'));
+    await expect(context.adapter.run(context.request)).rejects.toThrow('ROLLED_BACK');
+    expect(context.dependencies.evidence.verifyPrerequisites).toHaveBeenCalledTimes(1);
+    expect(verifyApprovalEnvelope).not.toHaveBeenCalled();
+  });
+
+  test('execute never uses diagnostic inspection in place of verification', async () => {
+    const context = setup(true);
+    context.dependencies.evidence.inspectPrerequisites = jest.fn().mockResolvedValue({ verified: true });
+    jest.mocked(context.dependencies.evidence.verifyPrerequisites).mockRejectedValue(new Error('Evidence unavailable'));
+    await expect(context.adapter.run(context.request, context.approval)).rejects.toThrow('ROLLED_BACK');
+    expect(context.dependencies.evidence.inspectPrerequisites).not.toHaveBeenCalled();
+    expect(verifyApprovalEnvelope).not.toHaveBeenCalled();
+  });
+
+  test('blocked dry-run cannot hide failed audit delivery', async () => {
+    const context = setup();
+    context.dependencies.evidence.inspectPrerequisites = jest.fn().mockResolvedValue({ verified: false });
+    jest.mocked(context.dependencies.reportFailure).mockRejectedValue(new Error('Audit unavailable'));
+    await expect(context.adapter.run(context.request)).rejects.toThrow('Audit unavailable');
+    expect(context.release).toHaveBeenCalled();
+  });
+
   test.each(['revoked', 'duplicate', 'unavailable', 'malformed'])(
     'reloads execution authority after locks and rejects %s before nonce or DDL', async failure => {
       const context = setup(true);

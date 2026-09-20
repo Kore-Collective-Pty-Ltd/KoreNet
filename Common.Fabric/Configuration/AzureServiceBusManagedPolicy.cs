@@ -51,39 +51,8 @@ namespace Common.Fabric.Configuration
             // Service Bus host (*.servicebus.windows.net).  A bare
             // "Endpoint=sb://..." prefix is NOT sufficient on its own — it just
             // declares the scheme; the host still has to be Azure-managed.
-            if (!normalized.Contains(ManagedHostFragment, StringComparison.OrdinalIgnoreCase))
-                return false;
-
-            // A bare host ("korenet.servicebus.windows.net") carries no credential
-            // by design — Workload Identity supplies it.
-            if (!normalized.Contains("Endpoint=", StringComparison.OrdinalIgnoreCase))
+            if (normalized.Contains(ManagedHostFragment, StringComparison.OrdinalIgnoreCase))
                 return true;
-
-            // Endpoint= form must carry a complete credential. A string stripped of
-            // its SharedAccessKey still names the right host, so host checks alone
-            // pass it through to the Azure SDK, which throws an opaque
-            // ArgumentException at client construction and crashes the service on
-            // startup. Reject here so callers get the null they already handle.
-            return HasCompleteSharedAccessCredential(normalized);
-        }
-
-        private static bool HasCompleteSharedAccessCredential(string connectionString)
-        {
-            foreach (var token in connectionString.Split(';', StringSplitOptions.RemoveEmptyEntries))
-            {
-                var separator = token.IndexOf('=');
-                if (separator <= 0)
-                    continue;
-
-                var name = token.AsSpan(0, separator).Trim();
-                var value = token.AsSpan(separator + 1).Trim();
-                if (value.IsEmpty)
-                    continue;
-
-                if (name.Equals("SharedAccessKey", StringComparison.OrdinalIgnoreCase) ||
-                    name.Equals("SharedAccessSignature", StringComparison.OrdinalIgnoreCase))
-                    return true;
-            }
 
             return false;
         }
