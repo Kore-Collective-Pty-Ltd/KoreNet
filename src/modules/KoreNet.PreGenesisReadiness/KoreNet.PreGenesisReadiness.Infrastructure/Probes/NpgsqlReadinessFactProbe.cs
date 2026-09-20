@@ -123,6 +123,22 @@ public sealed partial class NpgsqlReadinessFactProbe : IReadinessFactProbe, IMig
         return Convert.ToInt64(await command.ExecuteScalarAsync(ct).ConfigureAwait(false));
     }
 
+    public async Task<long> CountDistinctAsync(
+        string schema, string table, string column, CancellationToken ct = default)
+    {
+        var safeSchema = RequireIdentifier(schema, nameof(schema));
+        var safeTable = RequireIdentifier(table, nameof(table));
+        var safeColumn = RequireIdentifier(column, nameof(column));
+
+        await using var lease = await OpenAsync(ct).ConfigureAwait(false);
+
+        await using var command = new NpgsqlCommand(
+            $"SELECT count(DISTINCT {Quote(safeColumn)}) "
+            + $"FROM {Quote(safeSchema)}.{Quote(safeTable)}", lease.Connection);
+
+        return Convert.ToInt64(await command.ExecuteScalarAsync(ct).ConfigureAwait(false));
+    }
+
     private static string Predicate(string validatedColumn, ColumnCondition condition)
     {
         var quoted = Quote(validatedColumn);
@@ -134,6 +150,7 @@ public sealed partial class NpgsqlReadinessFactProbe : IReadinessFactProbe, IMig
             ColumnCondition.NullOrEmptyJson =>
                 $"{quoted} IS NULL OR btrim({quoted}::text) IN ('null', '{{}}', '[]', '')",
             ColumnCondition.NotTrue => $"{quoted} IS NOT TRUE",
+            ColumnCondition.Null => $"{quoted} IS NULL",
             _ => throw new ArgumentOutOfRangeException(
                 nameof(condition), condition, "Unsupported column condition."),
         };

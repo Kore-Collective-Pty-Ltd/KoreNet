@@ -36,6 +36,9 @@ public enum ColumnCondition
 
     /// <summary>Boolean column that is NULL or false.</summary>
     NotTrue,
+
+    /// <summary>Column of any type that is NULL. The only condition safe on uuid and timestamp.</summary>
+    Null,
 }
 
 /// <summary>
@@ -75,6 +78,14 @@ public interface IReadinessFactProbe
         string conditionColumn,
         ColumnCondition condition,
         CancellationToken ct = default);
+
+    /// <summary>Distinct non-null values of <paramref name="column"/>.</summary>
+    /// <remarks>
+    /// Distinguishes a value that discriminates between rows from one that is constant. A checksum
+    /// identical across six different ledgers is not a checksum of those ledgers.
+    /// </remarks>
+    Task<long> CountDistinctAsync(
+        string schema, string table, string column, CancellationToken ct = default);
 
     /// <summary>Round-trips a trivial query. Throws if the server cannot be reached.</summary>
     Task PingAsync(CancellationToken ct = default);
