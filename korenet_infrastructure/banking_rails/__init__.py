@@ -29,6 +29,8 @@ from .capital_one_connector import CapitalOneConnector
 from .capitec_connector import CapitecConnector
 from .citibank_connector import CitibankConnector
 from .clearstream_connector import ClearstreamConnector
+from .csob_sk_camt053 import Camt053ParseError, parse_camt053
+from .csob_sk_collector import CollectedFile, CsobSkSftpCollector
 from .csob_sk_connector import CsobSkConnector
 from .csob_sk_ledger_sync import CsobSkLedgerSync, LedgerSyncResult
 from .euroclear_connector import EuroclearConnector
@@ -71,6 +73,10 @@ __all__ = [
     "ClearstreamConnector",
     "CsobSkConnector",
     "CsobSkLedgerSync",
+    "CsobSkSftpCollector",
+    "parse_camt053",
+    "Camt053ParseError",
+    "CollectedFile",
     "LedgerSyncResult",
     "InvestecConnector",
     "ABSAConnector",
