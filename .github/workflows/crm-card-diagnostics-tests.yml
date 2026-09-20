@@ -36,7 +36,7 @@ permissions:
 
 jobs:
   payslips:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +53,7 @@ jobs:
           if-no-files-found: error
 
   diagnostics:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
