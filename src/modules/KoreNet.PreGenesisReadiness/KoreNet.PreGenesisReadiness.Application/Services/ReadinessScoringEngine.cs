@@ -93,6 +93,28 @@ public sealed class ReadinessScoringEngine : IReadinessScoringEngine
         var totalEvaluated = totalChecks - totalSkipped;
         var overallScore = totalEvaluated > 0 ? Math.Round((decimal)totalPassed / totalEvaluated * 100, 2) : 0;
 
+        // A genesis blocker is blocking wherever it occurs. Gating this on a hardcoded list of
+        // critical domains let blockers in every other domain through: GoLiveControl was absent
+        // from that list while being the only domain able to produce a failure, so runs reported
+        // ReadyForGenesis with a non-zero blocker count.
+        var unresolvedBlockers = domainResults
+            .SelectMany(d => d.Checks)
+            .Count(c => c.IsGenesisBlocker &&
+                        c.Status is CheckStatus.Failed or CheckStatus.Error or CheckStatus.Skipped);
+
+        if (unresolvedBlockers > 0)
+        {
+            var domains = domainResults
+                .Where(d => d.Checks.Any(c => c.IsGenesisBlocker &&
+                            c.Status is CheckStatus.Failed or CheckStatus.Error or CheckStatus.Skipped))
+                .Select(d => d.Domain.ToString());
+
+            _logger.LogWarning(
+                "{BlockerCount} unresolved genesis blockers in: {Domains}. Overall: NOT_READY",
+                unresolvedBlockers, string.Join(", ", domains));
+            return (ReadinessClassification.NotReady, overallScore);
+        }
+
         // Check critical domain failures — any critical domain NOT_READY blocks Genesis
         var criticalFailures = domainResults
             .Where(d => CriticalDomains.Contains(d.Domain))
