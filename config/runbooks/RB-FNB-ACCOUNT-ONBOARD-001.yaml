@@ -47,6 +47,8 @@ parameterisation:
     - accountNumberSha256
     - authorizedSigners
     - linkedBy
+    - custodian
+    - issueOwnerIdentity
   validation:
     accountNumber: 6 to 17 digits after non-digit stripping
     currency: three-letter uppercase ISO 4217, XXX rejected as a placeholder marker
@@ -55,6 +57,25 @@ parameterisation:
     accountNumberSha256: when supplied, the account number must hash to it
     routingNumber: must be empty until a bank-issued value exists
     iban: must be empty until a bank-issued value exists
+    custodian: non-empty string of at most 200 characters; defaults to KoreNet Custody
+    issueOwnerIdentity: boolean; defaults to false; true requires koreId null and durable production identity issuance
+    koreId: existing non-empty KoreID unless issueOwnerIdentity is true; then null and resolved by the issuer
+ownerIdentityIssuance:
+  enabledBy: signed issueOwnerIdentity parameter set to true
+  issuer: korenet_infrastructure.sovereign.koreid_service.KoreIDService
+  identityClass: LEGAL_ENTITY
+  ownerReference: signed ownerId parameter
+  subject: signed accountHolder parameter
+  verificationStatus: OPERATOR_SUPPLIED
+  bankAuthorityGranted: false
+  extraCredentialsIssued: false
+  durableReadbackRequired: true
+  duplicateOwnerOrConflictingSubject: reject
+  transactionBoundary: >-
+    The identity issuer commits separately before the vault/pairing/link inserts.
+    A later onboarding failure rolls back those inserts but retains the issued
+    identity for exact-owner reuse on a reviewed retry. Atomicity applies only
+    to the vault, pairing and link, not to the identity store.
 createdVaultPosture:
   balance: 0
   isLocked: false
@@ -68,6 +89,7 @@ createdVaultPosture:
   enableImmediateSettlement: false
   regulatoryComplianceLevel: PENDING_VERIFICATION
   custodian: KoreNet Custody
+  custodianSource: signed custodian parameter when supplied; otherwise the default above
   rationale: >
     A threshold of three against an empty signer list leaves the vault unable to
     authorise anything, and zeroed limits leave it unable to move anything.
@@ -113,6 +135,7 @@ acceptance:
   - vault, pairing, and link commit in one PostgreSQL transaction or none do
   - created vault reads back at zero balance, unlocked, approved currency
   - created vault reads back with zero per-transaction, daily, and weekly limits
+  - created vault owner and custodian match the signed parameters and resolved default
   - pairing reads back active with ledger sync, STP, and money creation all false
   - link reads back with zero balances and is_reconciled false
   - no TreasuryTransfers row references the new vault

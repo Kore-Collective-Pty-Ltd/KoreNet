@@ -112,7 +112,7 @@ def execute_kip_resync():
         result = subprocess.run(
             [
                 sys.executable,
-                "Scripts/resync_all_payments_with_kip.py",
+                "scripts/resync_all_payments_with_kip.py",
                 "--out-dir",
                 os.environ["KIP_OUT_DIR"],
                 "--layout",
@@ -190,7 +190,7 @@ def execute_post_payment_release_workflow(payment_data):
             result = subprocess.run(
                 [
                     sys.executable,
-                    "Scripts/post_payment_release_workflow.py",
+                    "scripts/post_payment_release_workflow.py",
                     "--pid",
                     pid,
                     "--uetr",

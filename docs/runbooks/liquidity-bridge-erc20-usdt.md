@@ -44,7 +44,7 @@ If you do not have a pre-issued KORENET-PROD-TOKEN, you can generate a valid JWT
 
 - Steps:
   - Retrieve the raw secret and generate a token:
-    - python3 Tools/gen_korenet_token.py "$(kubectl -n korenet get secret korenet-secrets -o jsonpath='{.data.jwt-secret-key}' | base64 -d)" "bryan@korenet.cloud" > /tmp/korenet_prod_token.txt
+    - python3 tools/gen_korenet_token.py "$(kubectl -n korenet get secret korenet-secrets -o jsonpath='{.data.jwt-secret-key}' | base64 -d)" "bryan@korenet.cloud" > /tmp/korenet_prod_token.txt
   - Or use the helper script which performs both retrieval and execution:
     - bash docs/runbooks/execute-liquidity-bridge-via-k8s.sh
 

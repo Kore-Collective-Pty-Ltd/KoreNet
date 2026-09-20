@@ -117,7 +117,7 @@ jobs:
           TAG="1.0.0-${GITHUB_SHA::7}"
           az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
           rendered_manifest="${RUNNER_TEMP}/omega20-res2-k8s.yaml"
-          bash Scripts/ci/render-k8s-manifest.sh \
+          bash scripts/ci/render-k8s-manifest.sh \
             deploy/omega20/resilience-intelligence/k8s.yaml "$rendered_manifest" \
             KEYVAULT_NAME AZURE_TENANT_ID RES2_WORKLOAD_IDENTITY_CLIENT_ID
           kubectl apply --dry-run=server -f "$rendered_manifest"

@@ -167,7 +167,7 @@ Use the DNS monitoring script to verify configuration:
 
 ```bash
 cd /home/ubuntu/repos/KoreNet
-python3 Scripts/monitor-dns-resolution.py
+python3 scripts/monitor-dns-resolution.py
 ```
 
 ## Troubleshooting

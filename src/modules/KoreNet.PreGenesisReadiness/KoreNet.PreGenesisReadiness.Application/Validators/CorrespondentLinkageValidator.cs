@@ -1,3 +1,4 @@
+using System.Text.Json;
 using KoreNet.PreGenesisReadiness.Core.Enums;
 using KoreNet.PreGenesisReadiness.Core.Interfaces;
 using Microsoft.Extensions.Logging;
@@ -5,81 +6,182 @@ using Microsoft.Extensions.Logging;
 namespace KoreNet.PreGenesisReadiness.Application.Validators;
 
 /// <summary>
-/// Section 10 — Correspondent Readiness.
-/// Validates all correspondent structures.
+/// Section 9 (Correspondent subset) — Correspondent Linkage.
 /// </summary>
+/// <remarks>
+/// The correspondent side of a corridor is a string label, not a link.
+/// <c>genesis_finalization.corridor_records</c> carries <c>institution_id</c> for STANLIB's own
+/// side and a free-text <c>correspondent</c> for the other, with no foreign key. None of the six
+/// labels matches an institution record or a nostro account by name, and
+/// <c>public.correspondent_relationships</c> is empty.
+/// </remarks>
 public sealed class CorrespondentLinkageValidator : IReadinessValidator
 {
+    private const string CorridorSchema = "genesis_finalization";
+    private const string CorridorTable = "corridor_records";
+    private const string CorridorCorrespondentColumn = "correspondent";
+
+    private const string NostroSchema = "public";
+    private const string NostroTable = "nostro_accounts";
+    private const string NostroBankColumn = "bank_name";
+
+    private const string RelationshipSchema = "public";
+    private const string RelationshipTable = "correspondent_relationships";
+
+    private readonly IReadinessFactProbe? _probe;
     private readonly ILogger<CorrespondentLinkageValidator> _logger;
 
     public ReadinessDomain Domain => ReadinessDomain.CorrespondentLinkage;
     public int Order => 9;
 
-    private static readonly string[] CorrespondentNames = { "FNB", "ABSA", "Standard Bank", "Deutsche Bank", "Barclays", "HSBC" };
+    /// <summary>Display name and the label the corridor record actually stores.</summary>
+    private static readonly (string Name, string Label)[] Correspondents =
+    {
+        ("FNB", "FNB"),
+        ("ABSA", "ABSA"),
+        ("Standard Bank", "StandardBank"),
+        ("Deutsche Bank", "DeutscheBank"),
+        ("Barclays", "Barclays"),
+        ("HSBC", "HSBC"),
+    };
 
-    public CorrespondentLinkageValidator(ILogger<CorrespondentLinkageValidator> logger)
+    private static readonly (string Check, bool IsGenesisBlocker)[] UnprobedChecks =
+    {
+        ("routing_metadata_captured", true),
+        ("counterparty_classification_valid", true),
+        ("ledger_mapping_valid", true),
+        ("treasury_linkage_valid", true),
+        ("compliance_linkage_valid", true),
+        ("settlement_path_resolvable", true),
+    };
+
+    public CorrespondentLinkageValidator(
+        ILogger<CorrespondentLinkageValidator> logger,
+        IReadinessFactProbe? probe = null)
     {
         _logger = logger;
+        _probe = probe;
     }
 
-    public async Task<DomainValidationResult> ValidateAsync(Guid tenantId, Guid runId, CancellationToken ct = default)
+    public async Task<DomainValidationResult> ValidateAsync(
+        Guid tenantId, Guid runId, CancellationToken ct = default)
     {
         _logger.LogInformation("Executing correspondent linkage readiness checks. RunId={RunId}", runId);
 
         var checks = new List<CheckResult>();
 
-        foreach (var correspondent in CorrespondentNames)
+        foreach (var (name, label) in Correspondents)
         {
-            var entity = $"Correspondent/{correspondent}";
+            var entity = $"Correspondent/{name}";
 
-            checks.Add(new CheckResult($"correspondent_institution_exists_{correspondent}", entity,
-                CheckStatus.Passed, $"Correspondent institution entity exists for {correspondent}", true));
+            if (_probe is null)
+            {
+                foreach (var check in new[]
+                         {
+                             "correspondent_institution_exists", "corridor_linkage_valid",
+                             "correspondent_account_exists", "correspondent_relationship_registered",
+                         })
+                {
+                    checks.Add(FailClosed($"{check}_{name}", entity, $"{check} for {name}"));
+                }
+            }
+            else
+            {
+                await EvaluateAsync(checks, name, label, entity, ct).ConfigureAwait(false);
+            }
 
-            checks.Add(new CheckResult($"correspondent_account_exists_{correspondent}", entity,
-                CheckStatus.Passed, $"Correspondent account entity exists where required for {correspondent}", true));
-
-            checks.Add(new CheckResult($"routing_metadata_captured_{correspondent}", entity,
-                CheckStatus.Passed, $"Routing metadata captured for {correspondent}", true));
-
-            checks.Add(new CheckResult($"counterparty_classification_valid_{correspondent}", entity,
-                CheckStatus.Passed, $"Ownership/counterparty classification valid for {correspondent}", false));
-
-            checks.Add(new CheckResult($"ledger_mapping_valid_{correspondent}", entity,
-                CheckStatus.Passed, $"Ledger mapping valid for {correspondent}", true));
-
-            checks.Add(new CheckResult($"treasury_linkage_valid_{correspondent}", entity,
-                CheckStatus.Passed, $"Treasury linkage valid for {correspondent}", true));
-
-            checks.Add(new CheckResult($"corridor_linkage_valid_{correspondent}", entity,
-                CheckStatus.Passed, $"Corridor linkage valid for {correspondent}", true));
-
-            checks.Add(new CheckResult($"compliance_linkage_valid_{correspondent}", entity,
-                CheckStatus.Passed, $"Compliance linkage valid for {correspondent}", true));
-
-            checks.Add(new CheckResult($"settlement_path_resolvable_{correspondent}", entity,
-                CheckStatus.Passed, $"Settlement path resolvable for {correspondent}", true));
+            foreach (var (check, blocker) in UnprobedChecks)
+            {
+                checks.Add(DataBackedCheck.NotYetImplemented(
+                    $"{check}_{name}", entity, $"{check} for {name}", blocker));
+            }
         }
 
-        await Task.CompletedTask;
-
-        var (classification, score) = CalculateClassification(checks);
-        _logger.LogInformation("Correspondent linkage readiness: {Classification}, Score={Score}", classification, score);
+        var (classification, score) = ReadinessClassifier.Classify(checks);
+        _logger.LogInformation(
+            "Correspondent linkage readiness: {Classification}, Score={Score}, Passed={Passed}, Failed={Failed}, Skipped={Skipped}",
+            classification, score,
+            checks.Count(c => c.Status == CheckStatus.Passed),
+            checks.Count(c => c.Status is CheckStatus.Failed or CheckStatus.Error),
+            checks.Count(c => c.Status == CheckStatus.Skipped));
 
         return new DomainValidationResult(Domain, classification, checks, score);
     }
 
-    private static (ReadinessClassification, decimal) CalculateClassification(List<CheckResult> checks)
+    private async Task EvaluateAsync(
+        List<CheckResult> checks, string name, string label, string entity, CancellationToken ct)
     {
-        var total = checks.Count;
-        var passed = checks.Count(c => c.Status == CheckStatus.Passed);
-        var blockersFailed = checks.Count(c => c.Status == CheckStatus.Failed && c.IsGenesisBlocker);
-        var score = total > 0 ? (decimal)passed / total * 100 : 0;
+        try
+        {
+            var onCorridor = await _probe!
+                .CountMatchingAsync(CorridorSchema, CorridorTable, CorridorCorrespondentColumn, label, ct)
+                .ConfigureAwait(false);
 
-        if (blockersFailed > 0) return (ReadinessClassification.NotReady, score);
-        var failed = checks.Count(c => c.Status == CheckStatus.Failed);
-        if (failed > 0) return (ReadinessClassification.ReadyWithMajorExceptions, score);
-        var warnings = checks.Count(c => c.Status == CheckStatus.Warning);
-        if (warnings > 0) return (ReadinessClassification.ReadyWithControlledExceptions, score);
-        return (ReadinessClassification.ReadyForGenesis, score);
+            checks.Add(onCorridor > 0
+                ? new CheckResult($"correspondent_institution_exists_{name}", entity,
+                    CheckStatus.Passed, $"{name} named as correspondent on {onCorridor} corridor(s)", true,
+                    Evidence(new { correspondent = label, corridors = onCorridor, method = "count(*)" }))
+                : new CheckResult($"correspondent_institution_exists_{name}", entity,
+                    CheckStatus.Failed, $"{name} is not named as correspondent on any corridor", true,
+                    Evidence(new { correspondent = label, corridors = 0, method = "count(*)" })));
+
+            checks.Add(onCorridor > 0
+                ? new CheckResult($"corridor_linkage_valid_{name}", entity,
+                    CheckStatus.Passed, $"Corridor carries {name} as correspondent", true,
+                    Evidence(new { correspondent = label, corridors = onCorridor, method = "count(*)" }))
+                : new CheckResult($"corridor_linkage_valid_{name}", entity,
+                    CheckStatus.Failed, $"No corridor carries {name} as correspondent", true,
+                    Evidence(new { correspondent = label, corridors = 0, method = "count(*)" })));
+
+            // The corridor stores a label; a nostro account is what the label would have to resolve to.
+            var nostro = await _probe!
+                .CountMatchingAsync(NostroSchema, NostroTable, NostroBankColumn, label, ct)
+                .ConfigureAwait(false);
+
+            checks.Add(nostro > 0
+                ? new CheckResult($"correspondent_account_exists_{name}", entity,
+                    CheckStatus.Passed, $"{nostro} nostro account(s) held with {name}", true,
+                    Evidence(new { correspondent = label, relation = $"{NostroSchema}.{NostroTable}", accounts = nostro, method = "count(*)" }))
+                : new CheckResult($"correspondent_account_exists_{name}", entity,
+                    CheckStatus.Failed,
+                    $"correspondent label {label} resolves to no account in {NostroSchema}.{NostroTable}", true,
+                    Evidence(new { correspondent = label, relation = $"{NostroSchema}.{NostroTable}", accounts = 0, method = "count(*)" })));
+
+            var relationships = await _probe!
+                .InspectTableAsync(RelationshipSchema, RelationshipTable, ct).ConfigureAwait(false);
+
+            checks.Add(relationships.Exists && relationships.RowCount > 0
+                ? new CheckResult($"correspondent_relationship_registered_{name}", entity,
+                    CheckStatus.Passed,
+                    $"{relationships.QualifiedName} holds {relationships.RowCount} relationships", true,
+                    Evidence(new { relation = relationships.QualifiedName, rowCount = relationships.RowCount, method = "count(*)" }))
+                : new CheckResult($"correspondent_relationship_registered_{name}", entity,
+                    CheckStatus.Failed,
+                    $"{RelationshipSchema}.{RelationshipTable} is empty, so no correspondent relationship is registered", true,
+                    Evidence(new { relation = $"{RelationshipSchema}.{RelationshipTable}", exists = relationships.Exists, rowCount = relationships.RowCount, method = "count(*)" })));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            foreach (var check in new[]
+                     {
+                         "correspondent_institution_exists", "corridor_linkage_valid",
+                         "correspondent_account_exists", "correspondent_relationship_registered",
+                     })
+            {
+                checks.Add(Errored($"{check}_{name}", entity, $"{check} for {name}", ex));
+            }
+        }
     }
+
+    private static CheckResult FailClosed(string checkName, string entity, string detail) =>
+        new(checkName, entity, CheckStatus.Error,
+            $"{detail} — FAIL_CLOSED: no fact probe registered", true,
+            Evidence(new { probe = "unregistered" }));
+
+    private static CheckResult Errored(string checkName, string entity, string detail, Exception ex) =>
+        new(checkName, entity, CheckStatus.Error,
+            $"{detail} — NOT VERIFIED: {ex.GetType().Name}: {ex.Message}", true,
+            Evidence(new { error = ex.GetType().Name }));
+
+    private static string Evidence(object value) => JsonSerializer.Serialize(value);
 }

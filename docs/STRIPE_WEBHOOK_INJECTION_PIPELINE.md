@@ -112,7 +112,7 @@ export AZURE_TENANT_ID="<your-tenant-id>"
 export AZURE_SUBSCRIPTION_ID="<your-subscription-id>"
 
 # Run the injector
-python3 Scripts/stripe_webhook_injector_production.py \
+python3 scripts/stripe_webhook_injector_production.py \
   --config stripe_korevault_integration.json \
   --vault koreconfigsa \
   --environments sandbox staging production
@@ -321,7 +321,7 @@ kubectl logs -l app.kubernetes.io/name=stripe-webhook-injector \
 
 Run with verbose output:
 ```bash
-python3 Scripts/stripe_webhook_injector_production.py \
+python3 scripts/stripe_webhook_injector_production.py \
   --config stripe_korevault_integration.json \
   --vault koreconfigsa \
   --environments production \

@@ -9,7 +9,7 @@ if [ -z "${RAW_SECRET}" ]; then
   echo "jwt-secret-key not found in korenet-secrets"
   exit 1
 fi
-TOKEN="$(python3 Tools/gen_korenet_token.py "${RAW_SECRET}" "${EMAIL}")"
+TOKEN="$(python3 tools/gen_korenet_token.py "${RAW_SECRET}" "${EMAIL}")"
 if [ -z "${TOKEN}" ]; then
   echo "Failed to generate token"
   exit 1

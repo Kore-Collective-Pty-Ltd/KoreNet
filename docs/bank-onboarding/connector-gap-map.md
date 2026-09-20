@@ -71,7 +71,7 @@ rail_dispatcher.py ──► <Bank>Connector.connect(credentials)
    (+ mTLS cert if mandated). See the per-bank onboarding docs in this folder.
 2. **Store** the issued values in Azure Key Vault `koreconfigsa` under the
    documented secret names.
-3. **Load** them with `Tools/load_bank_credentials.py` (fail-closed: it sets a
+3. **Load** them with `tools/load_bank_credentials.py` (fail-closed: it sets a
    connector env var only when the real secret exists; otherwise reports
    `MISSING` and the connector's own gate trips).
 4. **Validate** with the connector self-test in each onboarding doc. A

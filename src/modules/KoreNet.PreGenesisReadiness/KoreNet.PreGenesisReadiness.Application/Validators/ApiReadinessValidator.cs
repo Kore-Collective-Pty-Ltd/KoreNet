@@ -37,57 +37,53 @@ public sealed class ApiReadinessValidator : IReadinessValidator
         {
             var entity = $"API/{apiGroup}";
 
-            checks.Add(new CheckResult($"health_endpoint_ok_{apiGroup}", entity,
-                CheckStatus.Passed, $"Health endpoint OK for {apiGroup} API", true));
+            checks.Add(DataBackedCheck.NotYetImplemented(
+                $"health_endpoint_ok_{apiGroup}", entity,
+                $"Health endpoint OK for {apiGroup} API", true));
 
-            checks.Add(new CheckResult($"auth_pipeline_ok_{apiGroup}", entity,
-                CheckStatus.Passed, $"Auth pipeline OK for {apiGroup} API", true));
+            checks.Add(DataBackedCheck.NotYetImplemented(
+                $"auth_pipeline_ok_{apiGroup}", entity,
+                $"Auth pipeline OK for {apiGroup} API", true));
 
-            checks.Add(new CheckResult($"required_routes_registered_{apiGroup}", entity,
-                CheckStatus.Passed, $"Required routes registered for {apiGroup} API", true));
+            checks.Add(DataBackedCheck.NotYetImplemented(
+                $"required_routes_registered_{apiGroup}", entity,
+                $"Required routes registered for {apiGroup} API", true));
 
-            checks.Add(new CheckResult($"db_access_ok_{apiGroup}", entity,
-                CheckStatus.Passed, $"DB access OK for {apiGroup} API", true));
+            checks.Add(DataBackedCheck.NotYetImplemented(
+                $"db_access_ok_{apiGroup}", entity,
+                $"DB access OK for {apiGroup} API", true));
 
-            checks.Add(new CheckResult($"secrets_resolution_ok_{apiGroup}", entity,
-                CheckStatus.Passed, $"Secrets resolution OK for {apiGroup} API", true));
+            checks.Add(DataBackedCheck.NotYetImplemented(
+                $"secrets_resolution_ok_{apiGroup}", entity,
+                $"Secrets resolution OK for {apiGroup} API", true));
 
-            checks.Add(new CheckResult($"correlation_ids_working_{apiGroup}", entity,
-                CheckStatus.Passed, $"Correlation IDs working for {apiGroup} API", false));
+            checks.Add(DataBackedCheck.NotYetImplemented(
+                $"correlation_ids_working_{apiGroup}", entity,
+                $"Correlation IDs working for {apiGroup} API", false));
 
-            checks.Add(new CheckResult($"authorization_policies_attached_{apiGroup}", entity,
-                CheckStatus.Passed, $"Authorization policies attached for {apiGroup} API", true));
+            checks.Add(DataBackedCheck.NotYetImplemented(
+                $"authorization_policies_attached_{apiGroup}", entity,
+                $"Authorization policies attached for {apiGroup} API", true));
 
-            checks.Add(new CheckResult($"openapi_generation_ok_{apiGroup}", entity,
-                CheckStatus.Passed, $"OpenAPI generation OK for {apiGroup} API", false));
+            checks.Add(DataBackedCheck.NotYetImplemented(
+                $"openapi_generation_ok_{apiGroup}", entity,
+                $"OpenAPI generation OK for {apiGroup} API", false));
 
-            checks.Add(new CheckResult($"no_startup_exceptions_{apiGroup}", entity,
-                CheckStatus.Passed, $"No startup exceptions for {apiGroup} API", true));
+            checks.Add(DataBackedCheck.NotYetImplemented(
+                $"no_startup_exceptions_{apiGroup}", entity,
+                $"No startup exceptions for {apiGroup} API", true));
 
-            checks.Add(new CheckResult($"telemetry_emitted_{apiGroup}", entity,
-                CheckStatus.Passed, $"Telemetry emitted for {apiGroup} API", false));
+            checks.Add(DataBackedCheck.NotYetImplemented(
+                $"telemetry_emitted_{apiGroup}", entity,
+                $"Telemetry emitted for {apiGroup} API", false));
         }
 
         await Task.CompletedTask;
 
-        var (classification, score) = CalculateClassification(checks);
+        var (classification, score) = ReadinessClassifier.Classify(checks);
         _logger.LogInformation("API readiness: {Classification}, Score={Score}", classification, score);
 
         return new DomainValidationResult(Domain, classification, checks, score);
     }
 
-    private static (ReadinessClassification, decimal) CalculateClassification(List<CheckResult> checks)
-    {
-        var total = checks.Count;
-        var passed = checks.Count(c => c.Status == CheckStatus.Passed);
-        var blockersFailed = checks.Count(c => c.Status == CheckStatus.Failed && c.IsGenesisBlocker);
-        var score = total > 0 ? (decimal)passed / total * 100 : 0;
-
-        if (blockersFailed > 0) return (ReadinessClassification.NotReady, score);
-        var failed = checks.Count(c => c.Status == CheckStatus.Failed);
-        if (failed > 0) return (ReadinessClassification.ReadyWithMajorExceptions, score);
-        var warnings = checks.Count(c => c.Status == CheckStatus.Warning);
-        if (warnings > 0) return (ReadinessClassification.ReadyWithControlledExceptions, score);
-        return (ReadinessClassification.ReadyForGenesis, score);
-    }
 }

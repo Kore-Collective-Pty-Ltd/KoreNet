@@ -107,6 +107,9 @@ def fake_cluster(existing=None, broad=False):
             return "validated"
         assert args[0] == "create"
         if input_text:
+            assert "--validate=false" in args
+            assert args[args.index("--as") + 1] == module.SUBJECT
+            assert json.loads(input_text)["kind"] == "SelfSubjectAccessReview"
             review = json.loads(input_text)["spec"]["resourceAttributes"]
             allowed = broad or (
                 review["verb"] == "get" and review.get("name") == module.SECRET

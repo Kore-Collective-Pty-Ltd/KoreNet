@@ -698,12 +698,12 @@ Its findings feed the Think Tank and the useful-training corpus (as audit exempl
 
 Benjii Prime owns the **KoreNet Verification Suite** — a single, read-only, evidence-based
 verification tool wired directly into its COORDINATE / ROUTE / FORMAT / RECORD role.
-Script: `Scripts/Invoke-KoreNetVerificationSuite.ps1` (pwsh 7). It models Benjii's own
+Script: `scripts/Invoke-KoreNetVerificationSuite.ps1` (pwsh 7). It models Benjii's own
 flow — **Search Bar → Benjii Knowledge Layer → Department Knowledge → Response → Receipt** —
 and is invoked via `runInTerminal`:
 
 ```
-pwsh -File Scripts/Invoke-KoreNetVerificationSuite.ps1 [-Query "..."] [-Only <keys>] [-SkipCluster]
+pwsh -File scripts/Invoke-KoreNetVerificationSuite.ps1 [-Query "..."] [-Only <keys>] [-SkipCluster]
 ```
 
 Tool set (priority-ordered, each discovery-first + evidence-backed):

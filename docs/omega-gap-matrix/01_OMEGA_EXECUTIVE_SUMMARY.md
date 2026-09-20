@@ -2,7 +2,7 @@
 
 KORE NATION / KORENET / L.I.F.E. — complete brownfield application, family, tier and deployment gap assessment
 
-**Generated:** 2026-09-07T01:58:39Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -18,13 +18,13 @@ behind that single number is:
 
 | Tier | Families | Comment |
 |---|---|---|
-| 0 TIER 0 DISCOVERY | 30 | includes all 17 families with no owning component |
-| 1 TIER 1 FOUNDATION | 36 |  |
+| 0 TIER 0 DISCOVERY | 24 | includes all 17 families with no owning component |
+| 1 TIER 1 FOUNDATION | 41 |  |
 | 2 TIER 2 CORE | 18 |  |
-| 3 TIER 3 INTEGRATED | 16 |  |
+| 3 TIER 3 INTEGRATED | 17 |  |
 
 So the honest reading is not "the system is at DISCOVERY". It is: **a real, substantially built
-platform contains 30 families that have not cleared FOUNDATION, and the
+platform contains 24 families that have not cleared FOUNDATION, and the
 system can only be as strong as those.**
 
 **OMEGA FINAL is not achievable today.** 21 P0 and 17 P1 gaps are open.
@@ -42,8 +42,8 @@ assessment carries its evidence.
 
 This is a large, real system. It is not a shell.
 
-- **726 first-party components** discovered across 83 of 100 families, with
-  100 carrying source, tests, a deployment artifact and a CI
+- **734 first-party components** discovered across 83 of 100 families, with
+  102 carrying source, tests, a deployment artifact and a CI
   reference simultaneously.
 - **Fail-closed engineering is the house style where it has been applied.** The custody guard,
   the bank-acknowledgement guard, the sovereign-override gate, the FNB edge 503, the Investec
@@ -55,23 +55,23 @@ This is a large, real system. It is not a shell.
 - **Several severe defects have already been closed**, and this assessment verified the closures
   rather than assuming them — for example the Genesis S13/S14/S15 executors now inject
   `IGenesisLedgerEvidence` and emit honest markers such as `not_applicable_one_directional_mirror`
-  instead of hardcoded `true` (verified 2026-09-07).
+  instead of hardcoded `true` (verified 2026-09-13).
 
 ## Structural measurements
 
 | Measure | Value |
 |---|---|
-| Components discovered | 726 |
-| Deployable (deployment artifact exists) | 585 (81%) |
-| Referenced in a CI workflow | 425 (59%) |
-| Carrying any test evidence | 203 (28%) |
-| Carrying a README | 94 (13%) |
+| Components discovered | 734 |
+| Deployable (deployment artifact exists) | 587 (80%) |
+| Referenced in a CI workflow | 429 (58%) |
+| Carrying any test evidence | 215 (29%) |
+| Carrying a README | 98 (13%) |
 | Duplicate name groups | 8 |
 | Packaging (chart / manifest directories) | 60 |
 | Build manifest but no source (UNKNOWN) | 3 |
 | Families with no owning component | 17 of 100 |
 | Open gaps | 51 (P0 21, P1 17, P2 10, P3 2, P4 1) |
-| Closed gaps retained for audit | 1 |
+| Closed gaps retained for audit | 2 |
 
 No family is absent. The 17 families with no owning component all have source-code references —
 UETR alone appears in 4,047 source files. They are **un-owned, not missing**, which is a different
@@ -90,7 +90,7 @@ and more tractable problem.
 | F07 KOREORACLE | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 1 | 0 | YES | - | G-P2-009 | STRUCTURAL WORK ONLY |
 | F08 KOREPULSE | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F09 KOREVALUES | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
-| F10 KOREPAY | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 1 | 0 | 0 | 0 | YES | - | G-P0-016 | BLOCKED |
+| F10 KOREPAY | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 1 | 0 | 0 | 0 | YES | - | G-P0-016 | BLOCKED |
 | F11 KOREAUTH | 2 CORE | 14 OMEGA FINAL | 12 | 2 | 1 | 0 | 0 | YES | G-P0-012 | G-P0-001 | BLOCKED |
 | F12 KOREGOVERNANCE | 2 CORE | 14 OMEGA FINAL | 12 | 2 | 1 | 1 | 0 | YES | - | G-P0-021 | BLOCKED |
 | F13 KORECOMPLIANCE | 2 CORE | 14 OMEGA FINAL | 12 | 2 | 1 | 0 | 0 | PARTIAL (waves 0-1) | - | G-P0-012 | BLOCKED |
@@ -103,8 +103,8 @@ and more tractable problem.
 | F20 SENTINEL | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 1 | 1 | 0 | 0 | PARTIAL (waves 1-5) | - | G-P0-020 | BLOCKED |
 | F21 KRPT | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 1 | 0 | 0 | 0 | YES | - | G-P0-020 | BLOCKED |
 | F22 DQS | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 0 | 0 | 1 | 0 | YES | G-P0-009 | G-P2-001 | UNOWNED — capability embedded elsewhere |
-| F23 IFICH | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
-| F24 AFRA | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
+| F23 IFICH | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
+| F24 AFRA | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F25 ACB | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F26 S.A.T.O.S.H.I. | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F27 GRU | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
@@ -138,7 +138,7 @@ and more tractable problem.
 | F55 LEDGER SYNCHRONIZATION | 2 CORE | 14 OMEGA FINAL | 12 | 1 | 2 | 0 | 0 | PARTIAL (waves 2-3) | G-P0-003, G-P0-007 | G-P0-009 | BLOCKED |
 | F56 RAILSYNC | 2 CORE | 14 OMEGA FINAL | 12 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F57 UETR | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 0 | 0 | 1 | 0 | YES | G-P0-009 | G-P2-001 | UNOWNED — capability embedded elsewhere |
-| F58 UV VERIFICATION | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 1 | 0 | 0 | 0 | YES | - | G-P0-016 | BLOCKED |
+| F58 UV VERIFICATION | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 1 | 0 | 0 | 0 | YES | - | G-P0-016 | BLOCKED |
 | F59 BANK INTEGRATION | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 4 | 0 | 0 | 0 | PARTIAL (waves 0-3) | G-P0-003 | G-P0-001 | BLOCKED |
 | F60 PAYMENT RAILS | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 2 | 1 | 1 | 0 | PARTIAL (waves 0-3) | G-P0-003, G-P0-009 | G-P0-004 | BLOCKED |
 | F61 ISO 20022 | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
@@ -161,7 +161,7 @@ and more tractable problem.
 | F78 DISASTER RECOVERY | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 1 | 0 | 0 | YES | - | G-P1-014 | IN PROGRESS |
 | F79 AI GOVERNANCE | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 1 | 0 | 1 | 0 | YES | G-P0-021 | G-P0-021 | BLOCKED |
 | F80 B.R.Y.A.N. | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
-| F81 L.A.U.R.A. | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
+| F81 L.A.U.R.A. | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F82 L.I.F.E. | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F83 CIVILIZATION SERVICES | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 1 | 0 | 0 | YES | G-P0-003 | G-P1-013 | IN PROGRESS |
 | F84 GOVERNMENT / SOVEREIGN SERVICES | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
@@ -174,7 +174,7 @@ and more tractable problem.
 | F91 DATA PLATFORM | 2 CORE | 14 OMEGA FINAL | 12 | 5 | 2 | 2 | 0 | PARTIAL (waves 2-6) | G-P0-007, G-P0-009, G-P1-011 | G-P0-005 | BLOCKED |
 | F92 EVENT PLATFORM | 2 CORE | 14 OMEGA FINAL | 12 | 1 | 1 | 0 | 0 | PARTIAL (waves 0-6) | G-P0-003, G-P0-009 | G-P0-004 | BLOCKED |
 | F93 WORKFLOW PLATFORM | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 1 | 0 | 0 | YES | - | G-P1-004 | IN PROGRESS |
-| F94 ADMINISTRATION | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 2 | 0 | 1 | 0 | PARTIAL (waves 0-4) | G-P0-009 | G-P0-014 | BLOCKED |
+| F94 ADMINISTRATION | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 2 | 0 | 1 | 0 | PARTIAL (waves 0-4) | G-P0-009 | G-P0-014 | BLOCKED |
 | F95 REPORTING | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 3 | 1 | 0 | 0 | PARTIAL (waves 0-5) | G-P0-009 | G-P0-012 | BLOCKED |
 | F96 LEGAL / CONTRACT MANAGEMENT | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 2 | 0 | 0 | 0 | YES | - | G-P0-017 | BLOCKED |
 | F97 LICENSING / AUTHORITY REGISTRY | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 1 | 0 | 1 | 0 | PARTIAL (waves 0-3) | G-P0-009 | G-P0-018 | UNOWNED — capability embedded elsewhere |
@@ -203,7 +203,7 @@ Low-complexity items that measurably move the assessment.
 2. **G-P0-012** (P0, OPERATOR) — Key Vault audit logging absent on all 21 vaults
 3. **G-P0-013** (P0, OPERATOR) — Leaked ops token still live under three unrotated key names
 4. **G-P0-018** (P0, HUMAN) — Self-generated authority artifacts assert third-party issuance
-5. **G-P0-020** (P0, ENGINEERING) — KRPT trigger registry is empty in production — zero triggers active
+5. **G-P0-020** (P0, ENGINEERING) — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted
 6. **G-P0-022** (P0, HUMAN) — Governance records that agents are instructed to read are untracked in git
 7. **G-P1-016** (P1, HUMAN) — Six unremediated forced-acknowledgement scripts remain
 8. **G-P2-002** (P2, ENGINEERING) — Three components carry a build manifest with no source (was 52; the rest was packaging)

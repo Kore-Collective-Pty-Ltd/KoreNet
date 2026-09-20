@@ -1,0 +1,110 @@
+runbookId: RB-PREGENESIS-READINESS-ROLLOUT-001
+version: "1.0.0"
+status: DRAFT
+title: Pre-Genesis Readiness Argo-Safe Image Rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PREGENESIS-READINESS-ROLLOUT-001"
+
+summary: >-
+  Image 20260429-live1 predates the CheckResult evidence invariant and the genesis-blocker
+  gate. Measured 2026-09-20 against korenet_fabric: 2,697 runs in 24 hours, 2,685 of them
+  classifying ReadyForGenesis at 99.46-99.89, with runs recording a non-zero blocker_count
+  while still classifying ready. Rolling the container to an image built from the hardened
+  validators replaces that verdict with an evidenced one.
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  immutableImageRequired: true
+  rollbackOnFailure: true
+  scope: pre-genesis-readiness-image-and-replicas-only
+
+target:
+  argoApplication: argocd/korenet-akskoreneet
+  namespace: korenet
+  deployment: korenet-akskoreneet-pre-genesis-readiness
+  container: pre-genesis-readiness
+  imageRepository: korenetsacr.azurecr.io/korenet/pre-genesis-readiness
+
+requiredParameters:
+  - image
+  - expectedCurrentImage
+  - expectedArgoRevision
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+  - targetReplicas
+
+parameterNotes:
+  image: >-
+    Immutable digest only. The candidate carrying the evidence invariant, the genesis-blocker
+    gate and the data-backed ledger, PostgreSQL and vault probes is
+    sha256:264b9b1e7b30ad297891412422ab4a2065eb9be1afc96547e83e4b0600313b65
+    (tag 20260920-readiness-evidence1, built 2026-09-20T07:14:09Z).
+  expectedCurrentImage: >-
+    Asserted before any change so a concurrent rollout aborts rather than overwrites.
+  targetReplicas: >-
+    Defaults to 1. The deployment is currently held at 0 with its HPA removed. One replica
+    is sufficient; two ran the schedule independently with neither authoritative.
+
+executionPlan:
+  - verify exact live image, live replica count and pinned Argo revision
+  - preserve existing Argo ignoreDifferences and syncOptions arrays
+  - add one image-only ignore rule for the readiness deployment
+  - enable RespectIgnoreDifferences without disabling automated self-heal
+  - roll only the readiness container to the approved immutable digest
+  - restore serving replicas from the current hold
+  - verify updated, ready and available replicas against observedGeneration
+  - hold a 20 second anti-reversion window and re-assert the digest
+  - restore the prior image, prior replica count and exact Argo arrays on any failure
+
+postExecutionVerification:
+  - description: >-
+      Deployment readiness is necessary but not sufficient. Confirm the verdict itself
+      changed, because a healthy pod emitting false passes is the defect this rollout exists
+      to remove.
+    query: >-
+      SELECT overall_classification, count(*)
+      FROM readiness_core.readiness_runs
+      WHERE started_at > now() - interval '10 minutes'
+      GROUP BY 1;
+    expectation: >-
+      New runs classify NotReady rather than ReadyForGenesis, and
+      readiness_core.readiness_check_results rows carrying status = 0 (Passed) also carry a
+      non-empty evidence_json.
+
+knownConstraints:
+  - >-
+      The Argo application tracks a pinned commit SHA, not a branch, so a chart change
+      committed to a feature branch is inert. This runbook therefore does not rely on Git
+      convergence and does not advance the pin.
+  - >-
+      Argo self-heal restored the deleted HPA approximately six minutes after a manual
+      scale-down on 2026-09-20, and seven runs were written in that window. The image-only
+      ignore rule is what makes this rollout durable where a manual change was not.
+  - >-
+      The application reports Degraded for reasons unrelated to this service; roughly 20
+      deployments are Progressing or Degraded and 49 resources are OutOfSync estate-wide.
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_pregenesis_readiness_rollout_001.py
+
+security:
+  credentials: none
+  serviceAccount: korenet-copilot/mcp-eventbus-sa
+  directArgoRevisionAdvance: prohibited
+  fleetWideSync: prohibited
+  secretMutation: prohibited
+
+rollback:
+  image: korenetsacr.azurecr.io/korenet/pre-genesis-readiness:20260429-live1
+  note: >-
+    Restoring the prior image restores the false ReadyForGenesis verdict. Prefer holding at
+    zero replicas over rolling back to it.

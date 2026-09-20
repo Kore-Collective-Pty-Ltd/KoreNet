@@ -29,10 +29,7 @@ parameters:
     values:
       - akskoreneet
       - akskoreneet-australiaeast
-      # South Africa North runs two clusters, both in rg-korenet-banks-southafricanorth.
-      # The previous value akskoreneet-southafricanorth has never existed.
-      - aks-korenet-banks-southafricanorth
-      - akskoreneet-san-2
+      - akskoreneet-southafricanorth
   - name: imageTag
     displayName: ACR image tag (empty = 12-char build source version)
     type: string
@@ -226,16 +223,7 @@ stages:
                         curl -sL "https://github.com/Azure/kubelogin/releases/download/v0.0.30/kubelogin-linux-amd64.zip" -o /tmp/kubelogin.zip
                         unzip -q /tmp/kubelogin.zip -d /tmp && sudo mv /tmp/bin/linux_amd64/kubelogin /usr/local/bin/
                       fi
-                      # Not every target sits in RESOURCE_GROUP: the South Africa clusters
-                      # live in rg-korenet-banks-southafricanorth. Resolve it, and fail when
-                      # the cluster does not exist rather than reporting a deploy that had
-                      # nowhere to land.
-                      RG="$(az aks list --query "[?name=='${CLUSTER}'] | [0].resourceGroup" -o tsv)"
-                      if [ -z "${RG}" ]; then
-                        echo "AKS cluster ${CLUSTER} not found in this subscription" >&2
-                        exit 1
-                      fi
-                      az aks get-credentials -g "${RG}" -n "${CLUSTER}" --overwrite-existing
+                      az aks get-credentials -g "$(RESOURCE_GROUP)" -n "${CLUSTER}" --overwrite-existing
                       kubelogin convert-kubeconfig -l azurecli
 
                       NS="$(MCP_NAMESPACE)"
@@ -307,12 +295,7 @@ stages:
                     inlineScript: |
                       set -euo pipefail
                       CLUSTER="${{ parameters.clusterTarget }}"
-                      RG="$(az aks list --query "[?name=='${CLUSTER}'] | [0].resourceGroup" -o tsv)"
-                      if [ -z "${RG}" ]; then
-                        echo "AKS cluster ${CLUSTER} not found in this subscription" >&2
-                        exit 1
-                      fi
-                      az aks get-credentials -g "${RG}" -n "${CLUSTER}" --overwrite-existing
+                      az aks get-credentials -g "$(RESOURCE_GROUP)" -n "${CLUSTER}" --overwrite-existing
                       if command -v kubelogin >/dev/null 2>&1; then
                         kubelogin convert-kubeconfig -l azurecli
                       fi

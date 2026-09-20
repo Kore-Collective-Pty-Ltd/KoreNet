@@ -41,7 +41,7 @@ agent-transcripts
 !korenet_infrastructure/**
 !korenet_infrastructure/**/*.py
 !korenet_mtls_config.py
-!Scripts/pay_pack_v7_7_7_locked_template.py
+!scripts/pay_pack_v7_7_7_locked_template.py
 !Scripts/
 !Scripts/**
 !tests/
@@ -135,9 +135,9 @@ evidence/
 !MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v114.0.0.zip
 !infra/agent-registry/
 !infra/agent-registry/agents.yaml
-!Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
-!Scripts/execute_emergency_payroll_dispatch.py
-!Scripts/execute_korenet_go_live_prod_001.py
+!scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
+!scripts/execute_emergency_payroll_dispatch.py
+!scripts/execute_korenet_go_live_prod_001.py
 !symbolic/core/
 !symbolic/core/koreid_display_service.py
 !Infrastructure/
@@ -249,7 +249,3 @@ artifacts/virtual_card_readiness/2026-05/*
 !artifacts/
 artifacts/*
 !artifacts/isin_registration_proof_20260424T121636Z.json
-
-!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v114.0.0.zip
-!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v114.0.0.zip
-!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v114.0.0.zip

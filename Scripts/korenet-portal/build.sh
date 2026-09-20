@@ -3,9 +3,9 @@
 # build.sh — build and push the KoreNet Tenant Portal container image
 # to the Azure Container Registry `korenetsaacr`.
 #
-# Usage: ./Scripts/korenet-portal/build.sh <version>
+# Usage: ./scripts/korenet-portal/build.sh <version>
 #
-# Example: ./Scripts/korenet-portal/build.sh 7.7.7
+# Example: ./scripts/korenet-portal/build.sh 7.7.7
 #
 # Policy: no `latest` tags. Every image is pinned to an explicit semver.
 

@@ -144,6 +144,9 @@ export function approvalSigningPayload(envelope: Omit<ApprovalEnvelope, 'signatu
 }
 
 export type ApprovalVerificationOptions = {
+  // Dual approval must validate both envelopes before spending either nonce,
+  // or a malformed checker approval burns the maker's and blocks the correct
+  // pair from ever being presented.
   consumeNonce?: boolean;
 };
 
@@ -264,6 +267,8 @@ export async function verifyApprovalEnvelope(
   };
 }
 
+// Spends a nonce validated earlier with consumeNonce:false. Returns the same
+// refusal reasons as inline consumption so the caller cannot tell them apart.
 export async function consumeApprovalNonce(
   nonceStore: ApprovalNonceStore,
   claim: ApprovalProvenanceClaim,

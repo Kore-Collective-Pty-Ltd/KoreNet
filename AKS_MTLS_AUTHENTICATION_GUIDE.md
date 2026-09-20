@@ -70,7 +70,7 @@ This guide explains how to configure and use multi-layered authentication for th
 ```bash
 # Generate certificate for a team member
 cd /home/ubuntu/repos/KoreNet
-./Scripts/generate-aks-client-certificates.sh bryan bryan@korenet.cloud
+./scripts/generate-aks-client-certificates.sh bryan bryan@korenet.cloud
 
 # This creates:
 # - .aks-certificates/ca/ca.crt (Certificate Authority)
@@ -85,7 +85,7 @@ cd /home/ubuntu/repos/KoreNet
 
 ```bash
 # Upload CA certificate to Key Vault and configure RBAC
-./Scripts/configure-aks-mtls.sh
+./scripts/configure-aks-mtls.sh
 ```
 
 #### 3. Add Team Member IP Addresses
@@ -194,7 +194,7 @@ openssl x509 -in /path/to/bryan.crt -noout -enddate
 
 ```bash
 # Generate new certificate (same username)
-./Scripts/generate-aks-client-certificates.sh bryan bryan@korenet.cloud
+./scripts/generate-aks-client-certificates.sh bryan bryan@korenet.cloud
 
 # Distribute new certificate to user
 # Old certificate will continue working until expiration
@@ -312,7 +312,7 @@ Unable to connect to the server: x509: certificate has expired or is not yet val
 openssl x509 -in ~/.kube/certs/bryan.crt -noout -enddate
 
 # Request new certificate
-./Scripts/generate-aks-client-certificates.sh bryan bryan@korenet.cloud
+./scripts/generate-aks-client-certificates.sh bryan bryan@korenet.cloud
 ```
 
 ### "x509: certificate signed by unknown authority"
@@ -330,14 +330,14 @@ Unable to connect to the server: x509: certificate signed by unknown authority
 
 2. Re-generate kubeconfig with correct CA:
    ```bash
-   ./Scripts/generate-aks-client-certificates.sh bryan bryan@korenet.cloud
+   ./scripts/generate-aks-client-certificates.sh bryan bryan@korenet.cloud
    ```
 
 ## Adding New Team Members
 
 ### Quick Start Checklist
 
-- [ ] Generate client certificate: `./Scripts/generate-aks-client-certificates.sh <username> <email>`
+- [ ] Generate client certificate: `./scripts/generate-aks-client-certificates.sh <username> <email>`
 - [ ] Add user's IP to authorized ranges
 - [ ] Create RBAC binding: `kubectl create clusterrolebinding <username>-admin --clusterrole=cluster-admin --user=<username>`
 - [ ] Securely distribute certificate files to user

@@ -947,7 +947,7 @@ def main():
     # =========================================================================
     print(f"\n[Step 2/3] Registering ISIN in KoreNet ISIN Registry...")
     try:
-        from Tools.isin_registry import ISINRegistry
+        from tools.isin_registry import ISINRegistry
 
         registry = ISINRegistry()
         registry.register_existing_isin(

@@ -29,9 +29,7 @@ packages = ["scripts"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-# The default prepend mode puts each test directory on sys.path, where
-# tests/../app and tests/../api shadow the real packages of those names.
-addopts = "-q --import-mode=importlib"
+addopts = "-q"
 filterwarnings = [
     "ignore:PyPDF2 is deprecated:DeprecationWarning",
     "ignore:datetime.datetime.utcnow\\(\\) is deprecated:DeprecationWarning",

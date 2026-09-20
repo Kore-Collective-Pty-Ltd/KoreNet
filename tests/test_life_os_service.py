@@ -16,17 +16,8 @@ from fastapi.testclient import TestClient
 _APP_DIR = os.path.join(os.path.dirname(__file__), "..", "services", "life-os")
 _SHARED = os.path.join(os.path.dirname(__file__), "..", "services", "shared")
 for p in (_APP_DIR, _SHARED):
-    while p in sys.path:
-        sys.path.remove(p)
-    sys.path.insert(0, p)
-
-# korenet_portal.app registers the bare name "app" when it is imported earlier
-# in the session, so drop a foreign one and let the import below resolve here.
-_resolved_app_dir = os.path.realpath(_APP_DIR)
-for _name in [n for n in list(sys.modules) if n == "app" or n.startswith("app.")]:
-    _file = getattr(sys.modules[_name], "__file__", "") or ""
-    if not os.path.realpath(_file).startswith(_resolved_app_dir):
-        del sys.modules[_name]
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
 import koreid  # noqa: E402
 from app import app  # noqa: E402

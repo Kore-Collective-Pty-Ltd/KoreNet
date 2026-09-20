@@ -73,7 +73,7 @@ namespace EmiratesIslamicBank.Module.Models
         public string VaultId { get; set; } = string.Empty;
         public string AccountNumber { get; set; } = string.Empty;
         public string Iban { get; set; } = string.Empty;
-        public string SwiftBic { get; set; } = "MEBLAEADXXX"; // Emirates Islamic Bank BIC
+        public string SwiftBic { get; set; } = "MEABORUXXX"; // Emirates Islamic Bank BIC
         public string BranchCode { get; set; } = string.Empty;
         public string CifNumber { get; set; } = string.Empty;
         public decimal Balance { get; set; }
@@ -129,7 +129,7 @@ namespace EmiratesIslamicBank.Module.Models
     {
         public string BankCode { get; set; } = "EIB";
         public string BankName { get; set; } = "Emirates Islamic Bank";
-        public string SwiftBic { get; set; } = "MEBLAEADXXX";
+        public string SwiftBic { get; set; } = "MEABORUXXX";
         public string Country { get; set; } = "AE";
         public string CountryName { get; set; } = "United Arab Emirates";
         public string RegulatorCode { get; set; } = "CBUAE";

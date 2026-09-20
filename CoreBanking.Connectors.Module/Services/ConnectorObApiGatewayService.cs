@@ -57,16 +57,23 @@ public sealed class ConnectorObApiGatewayService : IConnectorObApiGatewayService
         string connectorId, string relativePathAndQuery, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
+        if (!CoreBankingReadPayloadValidator.IsApprovedRoute(relativePathAndQuery))
+            return EvidenceUnavailable(connectorId);
         var upstream = ResolveUpstreamBaseUrl(connectorId);
         if (!string.IsNullOrWhiteSpace(upstream))
         {
-            var proxied = await TryProxyGetAsync(upstream, relativePathAndQuery, ct);
+            if (!TryCreateGetUri(upstream, relativePathAndQuery, out var destination))
+                return EvidenceUnavailable(connectorId);
+            var proxied = await TryProxyGetAsync(destination!, relativePathAndQuery, ct);
+            ct.ThrowIfCancellationRequested();
             if (proxied != null)
                 return proxied.Value;
         }
 
         ct.ThrowIfCancellationRequested();
-        return await BuildInstitutionalGetAsync(connectorId, relativePathAndQuery, ct);
+        var fallback = await BuildInstitutionalGetAsync(connectorId, relativePathAndQuery, ct).WaitAsync(ct);
+        ct.ThrowIfCancellationRequested();
+        return fallback;
     }
 
     public async Task<(HttpStatusCode StatusCode, string Body, string ContentType)> ProxyPostAsync(
@@ -98,24 +105,32 @@ public sealed class ConnectorObApiGatewayService : IConnectorObApiGatewayService
     }
 
     private async Task<(HttpStatusCode StatusCode, string Body, string ContentType)?> TryProxyGetAsync(
-        string upstreamBase, string relativePathAndQuery, CancellationToken ct)
+        Uri destination, string relativePathAndQuery, CancellationToken ct)
     {
-        if (IsSelfGatewayLoop(upstreamBase))
+        if (IsSelfGatewayLoop(destination.AbsoluteUri))
             return null;
 
-        var client = _httpClientFactory.CreateClient(nameof(ConnectorObApiGatewayService));
-        var url = $"{upstreamBase.TrimEnd('/')}/{relativePathAndQuery.TrimStart('/')}";
         try
         {
-            using var response = await client.GetAsync(url, ct);
-            var body = await response.Content.ReadAsStringAsync(ct);
+            var client = _httpClientFactory.CreateClient(nameof(ConnectorObApiGatewayService));
+            using var response = await client.GetAsync(destination, HttpCompletionOption.ResponseHeadersRead, ct).WaitAsync(ct);
+            ct.ThrowIfCancellationRequested();
+            if (!response.IsSuccessStatusCode
+                || (response.RequestMessage?.RequestUri is { } finalUri && finalUri != destination))
+            {
+                _logger.LogWarning("Provider GET rejected; status {Status}", (int)response.StatusCode);
+                return null;
+            }
+            var body = await ReadBoundedBodyAsync(response.Content, ct);
+            ct.ThrowIfCancellationRequested();
             var contentType = response.Content.Headers.ContentType?.MediaType ?? "application/json";
-            if (response.IsSuccessStatusCode && LooksLikeObApiPayload(relativePathAndQuery, body))
+            if (CoreBankingReadPayloadValidator.IsValid(relativePathAndQuery, body))
+            {
+                ct.ThrowIfCancellationRequested();
                 return (response.StatusCode, body, contentType);
+            }
 
-            _logger.LogWarning(
-                "Upstream GET {Url} returned {Status}; falling back to institutional catalog",
-                url, (int)response.StatusCode);
+            _logger.LogWarning("Provider GET payload rejected; falling back to institutional catalog");
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -123,10 +138,52 @@ public sealed class ConnectorObApiGatewayService : IConnectorObApiGatewayService
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Upstream GET failed for {UpstreamBase}; using institutional catalog", upstreamBase);
+            ct.ThrowIfCancellationRequested();
+            _logger.LogWarning("Provider GET failed with {ErrorType}; using institutional catalog", ex.GetType().Name);
         }
 
         return null;
+    }
+
+    private static bool TryCreateGetUri(string upstreamBase, string relativePathAndQuery, out Uri? destination)
+    {
+        destination = null;
+        if (upstreamBase.Any(character => char.IsWhiteSpace(character) || char.IsControl(character)
+                || character is '\\' or '%' or '?' or '#')
+            || !Uri.TryCreate(upstreamBase, UriKind.Absolute, out var baseUri)
+            || baseUri.Scheme != Uri.UriSchemeHttps || string.IsNullOrEmpty(baseUri.Host)
+            || !string.IsNullOrEmpty(baseUri.UserInfo)
+            || upstreamBase.Split('/').Any(segment => segment is "." or ".."))
+            return false;
+
+        var directoryUri = new Uri(baseUri.AbsoluteUri.TrimEnd('/') + "/");
+        return CoreBankingReadPayloadValidator.IsApprovedRoute(relativePathAndQuery)
+            && Uri.TryCreate(directoryUri, relativePathAndQuery, out destination)
+            && destination.Scheme == baseUri.Scheme && destination.Host == baseUri.Host
+            && destination.Port == baseUri.Port
+            && destination.AbsolutePath.StartsWith(directoryUri.AbsolutePath, StringComparison.Ordinal);
+    }
+
+    private static async Task<string> ReadBoundedBodyAsync(HttpContent content, CancellationToken ct)
+    {
+        if (content.Headers.ContentLength > CoreBankingReadPayloadValidator.MaximumBodyBytes)
+            throw new InvalidDataException("Provider body limit exceeded");
+        using var stream = await content.ReadAsStreamAsync(ct).WaitAsync(ct);
+        ct.ThrowIfCancellationRequested();
+        using var buffer = new MemoryStream();
+        var chunk = new byte[8192];
+        while (true)
+        {
+            var remaining = CoreBankingReadPayloadValidator.MaximumBodyBytes - (int)buffer.Length;
+            var count = await stream.ReadAsync(chunk.AsMemory(0, Math.Min(chunk.Length, remaining + 1)), ct)
+                .AsTask().WaitAsync(ct);
+            ct.ThrowIfCancellationRequested();
+            if (count == 0) break;
+            if (count > remaining)
+                throw new InvalidDataException("Provider body limit exceeded");
+            buffer.Write(chunk, 0, count);
+        }
+        return new System.Text.UTF8Encoding(false, true).GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
     }
 
     private async Task<(HttpStatusCode StatusCode, string Body, string ContentType)?> TryProxyPostAsync(
@@ -272,97 +329,4 @@ public sealed class ConnectorObApiGatewayService : IConnectorObApiGatewayService
 
     private static bool IsSelfGatewayLoop(string upstreamBase) =>
         upstreamBase.Contains("/api/v1/gateway/core-banking/", StringComparison.OrdinalIgnoreCase);
-
-    private static bool LooksLikeObApiPayload(string relativePathAndQuery, string body)
-    {
-        try
-        {
-            using var document = JsonDocument.Parse(body);
-            var root = document.RootElement;
-            var path = relativePathAndQuery.Split('?', 2)[0];
-            var segments = path.Split('/');
-            if (path.Equals("health", StringComparison.OrdinalIgnoreCase))
-                return Text(root, "status")?.Equals("healthy", StringComparison.OrdinalIgnoreCase) == true
-                    && Field(root, "success").ValueKind is JsonValueKind.Undefined or JsonValueKind.True;
-
-            if (path.Equals("api/v1/accounts/discover", StringComparison.OrdinalIgnoreCase))
-                return ArrayMatches(root, account => account.Deserialize<DiscoveredAccount>(JsonOptions) != null
-                    && Text(account, "accountId") != null
-                    && Text(account, "accountNumber") != null && Text(account, "accountType") != null
-                    && Currency(account) && Text(account, "status") != null);
-
-            if (segments.Length < 4)
-                return false;
-            var requestedId = Uri.UnescapeDataString(segments[3]);
-            if (segments.Length == 5 && segments[2].Equals("transactions", StringComparison.OrdinalIgnoreCase))
-            {
-                if (segments[4].Equals("artifacts", StringComparison.OrdinalIgnoreCase))
-                    return ArrayMatches(root, artifact => artifact.Deserialize<BankingArtifact>(JsonOptions) != null
-                        && Text(artifact, "transactionId") == requestedId
-                        && Text(artifact, "artifactId") != null && Text(artifact, "artifactType") != null
-                        && Date(artifact, "retrievedAt")
-                        && (Text(artifact, "content") != null || Text(artifact, "contentUrl") != null));
-                if (segments[4].Equals("status", StringComparison.OrdinalIgnoreCase))
-                    return Boolean(root, "success") && root.Deserialize<PostingStatusResult>(JsonOptions) != null
-                        && Text(root, "transactionId") == requestedId
-                        && Text(root, "postingState") is PostingStates.PENDING or PostingStates.POSTED
-                            or PostingStates.REJECTED or PostingStates.REVERSED or PostingStates.HELD
-                            or PostingStates.SUSPENSE or PostingStates.UNKNOWN;
-            }
-            if (segments.Length == 5 && segments[2].Equals("accounts", StringComparison.OrdinalIgnoreCase))
-            {
-                if (segments[4].Equals("balance", StringComparison.OrdinalIgnoreCase))
-                    return Boolean(root, "success") && root.Deserialize<LedgerStateResult>(JsonOptions) != null
-                        && Text(root, "accountId") == requestedId
-                        && Number(root, "bookBalance") && Number(root, "availableBalance")
-                        && Currency(root) && Date(root, "asOfDate") && Date(root, "lastUpdated");
-                if (segments[4].Equals("transactions", StringComparison.OrdinalIgnoreCase))
-                    return ArrayMatches(root, transaction => transaction.Deserialize<CoreBankingTransaction>(JsonOptions) != null
-                        && Text(transaction, "accountId") == requestedId
-                        && Text(transaction, "transactionId") != null && Text(transaction, "transactionType") != null
-                        && Number(transaction, "amount") && Currency(transaction)
-                        && Date(transaction, "valueDate") && Date(transaction, "bookingDate")
-                        && Text(transaction, "postingStatus") != null);
-            }
-            if (segments.Length == 4 && segments[2].Equals("nostro", StringComparison.OrdinalIgnoreCase))
-                return Boolean(root, "success") && root.Deserialize<NostroQueryResult>(JsonOptions) != null
-                    && Text(root, "nostroAccountId") == requestedId
-                    && Number(root, "openingBalance") && Number(root, "closingBalance")
-                    && Currency(root) && Date(root, "asOfDate");
-            return false;
-        }
-        catch (JsonException)
-        {
-            return false;
-        }
-    }
-
-    private static JsonElement Field(JsonElement value, string name)
-    {
-        if (value.ValueKind != JsonValueKind.Object)
-            return default;
-        var matches = value.EnumerateObject().Where(property => property.Name.Equals(name, StringComparison.OrdinalIgnoreCase)).ToArray();
-        if (matches.Length > 1)
-            throw new JsonException("Ambiguous provider response field");
-        return matches.Length == 1 ? matches[0].Value : default;
-    }
-
-    private static string? Text(JsonElement value, string name) =>
-        Field(value, name) is var field && field.ValueKind == JsonValueKind.String
-            && !string.IsNullOrWhiteSpace(field.GetString()) ? field.GetString() : null;
-
-    private static bool Boolean(JsonElement value, string name) =>
-        Field(value, name).ValueKind is JsonValueKind.True or JsonValueKind.False;
-
-    private static bool Number(JsonElement value, string name) =>
-        Field(value, name) is var field && field.ValueKind == JsonValueKind.Number && field.TryGetDecimal(out _);
-
-    private static bool Date(JsonElement value, string name) =>
-        Field(value, name) is var field && field.ValueKind == JsonValueKind.String && field.TryGetDateTime(out _);
-
-    private static bool Currency(JsonElement value) =>
-        Text(value, "currency") is { Length: 3 } currency && currency.All(character => character is >= 'A' and <= 'Z');
-
-    private static bool ArrayMatches(JsonElement value, Func<JsonElement, bool> predicate) =>
-        value.ValueKind == JsonValueKind.Array && value.EnumerateArray().All(predicate);
 }

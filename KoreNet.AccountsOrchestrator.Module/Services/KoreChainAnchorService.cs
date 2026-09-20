@@ -236,7 +236,7 @@ public class KoreChainAnchorService : IKoreChainAnchorService
                 "application/json");
 
             var response = await _httpClient.PostAsync(
-                "https://korechain-api.korenet.cloud/api/v1/anchor",
+                "https://korechain.korenet.cloud/api/v1/anchor",
                 content,
                 cancellationToken);
 
