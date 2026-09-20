@@ -11,31 +11,67 @@ public sealed class VaultTopologyValidatorTests
 {
     private const string Schema = "public";
     private const string Table = "Vaults";
+    private const string GenesisSchema = "genesis_finalization";
+    private const string GenesisTable = "vault_records";
+    private const string NameColumn = "vault_name";
+
+    private static readonly string[] VaultNames =
+    {
+        "STANLIB_RESERVE_VAULT", "STANLIB_TREASURY_VAULT", "STANLIB_SETTLEMENT_VAULT",
+        "STANLIB_CRYPTO_VAULT", "STANLIB_ESCROW_VAULT",
+    };
 
     /// <summary>
-    /// Measured from korenet_fabric on 2026-09-20 via count(*): 822 vaults, none named STANLIB_*,
-    /// 589 with no OwnerId, 822 with no OwnershipEvidenceRef, 765 with no AuthorizedSigners,
-    /// 635 with no Custodian, 36 unnamed, 733 carrying a non-zero balance.
+    /// Measured from korenet_fabric on 2026-09-20 via count(*). Two registers disagree.
+    /// genesis_finalization.vault_records holds all five STANLIB vaults, each active and bound to
+    /// a treasury and a signatory policy, but with account_pairing_json, routing_rules_json and
+    /// reserve_buffers_json NULL on all five. public."Vaults" holds 822 operational vaults and
+    /// none of the five: ILIKE '%stanlib%' returns 0, so the absence is real and not a bad query.
+    /// Of those 822: 589 have no OwnerId, 822 no OwnershipEvidenceRef, 765 no AuthorizedSigners,
+    /// 635 no Custodian, 36 unnamed, 733 carrying a non-zero balance.
     /// </summary>
-    private static FakeFactProbe MeasuredEstate() =>
-        new FakeFactProbe()
+    private static FakeFactProbe MeasuredEstate()
+    {
+        var probe = new FakeFactProbe()
             .WithTable(Schema, Table, 822)
             .WithConditionCount(Schema, Table, "OwnerId", ColumnCondition.NullOrBlank, 589)
             .WithConditionCount(Schema, Table, "OwnershipEvidenceRef", ColumnCondition.NullOrBlank, 822)
             .WithConditionCount(Schema, Table, "AuthorizedSigners", ColumnCondition.NullOrEmptyArray, 765)
             .WithConditionCount(Schema, Table, "Custodian", ColumnCondition.NullOrBlank, 635)
             .WithConditionCount(Schema, Table, "VaultName", ColumnCondition.NullOrBlank, 36)
-            .WithConditionCount(Schema, Table, "Balance", ColumnCondition.NonZero, 733);
+            .WithConditionCount(Schema, Table, "Balance", ColumnCondition.NonZero, 733)
+            .WithTable(GenesisSchema, GenesisTable, 5);
 
-    private static FakeFactProbe CleanEstate() =>
-        new FakeFactProbe()
+        foreach (var name in VaultNames)
+        {
+            probe.WithValueMatch(GenesisSchema, GenesisTable, NameColumn, name, 1);
+
+            // Null on all five in the genesis register.
+            foreach (var column in new[] { "account_pairing_json", "routing_rules_json", "reserve_buffers_json" })
+            {
+                probe.WithScopedCondition(
+                    GenesisSchema, GenesisTable, NameColumn, name, column, ColumnCondition.NullOrEmptyJson, 1);
+            }
+        }
+
+        return probe;
+    }
+
+    private static FakeFactProbe CleanEstate()
+    {
+        var probe = new FakeFactProbe()
             .WithTable(Schema, Table, 5)
             .WithConditionCount(Schema, Table, "Balance", ColumnCondition.NonZero, 5)
-            .WithValueMatch(Schema, Table, "VaultName", "STANLIB_RESERVE_VAULT", 1)
-            .WithValueMatch(Schema, Table, "VaultName", "STANLIB_TREASURY_VAULT", 1)
-            .WithValueMatch(Schema, Table, "VaultName", "STANLIB_SETTLEMENT_VAULT", 1)
-            .WithValueMatch(Schema, Table, "VaultName", "STANLIB_CRYPTO_VAULT", 1)
-            .WithValueMatch(Schema, Table, "VaultName", "STANLIB_ESCROW_VAULT", 1);
+            .WithTable(GenesisSchema, GenesisTable, 5);
+
+        foreach (var name in VaultNames)
+        {
+            probe.WithValueMatch(GenesisSchema, GenesisTable, NameColumn, name, 1);
+            probe.WithValueMatch(Schema, Table, "VaultName", name, 1);
+        }
+
+        return probe;
+    }
 
     private static VaultTopologyValidator Validator(IReadinessFactProbe? probe) =>
         new(NullLogger<VaultTopologyValidator>.Instance, probe);
@@ -46,8 +82,12 @@ public sealed class VaultTopologyValidatorTests
     private static CheckResult Check(IReadOnlyList<CheckResult> checks, string name) =>
         checks.Single(c => c.CheckName == name);
 
+    /// <summary>
+    /// The five vaults exist. An earlier revision probed only public."Vaults" and reported them
+    /// absent, which was a false negative against the wrong register.
+    /// </summary>
     [Fact]
-    public async Task Absent_Stanlib_Vaults_Fail()
+    public async Task Stanlib_Vaults_Exist_In_The_Genesis_Register()
     {
         var checks = await RunAsync(MeasuredEstate());
 
@@ -58,19 +98,94 @@ public sealed class VaultTopologyValidatorTests
             {
                 continue;
             }
-            check.Status.Should().Be(CheckStatus.Failed);
-            check.StatusDetail.Should().Contain("absent");
+            check.Status.Should().Be(CheckStatus.Passed);
+            check.EvidenceJson.Should().Contain("vault_records");
         }
     }
 
+    /// <summary>
+    /// Existing in the genesis register is not the same as existing operationally, and the
+    /// distinction is what the earlier revision collapsed.
+    /// </summary>
     [Fact]
-    public async Task Present_Vault_Passes_With_Evidence()
+    public async Task Genesis_Vaults_Are_Not_Materialised_Operationally()
+    {
+        var checks = await RunAsync(MeasuredEstate());
+
+        var check = Check(checks, $"vault_materialised_in_operational_register_{StanlibVault.ReserveVault}");
+        check.Status.Should().Be(CheckStatus.Failed);
+        check.StatusDetail.Should().Contain("genesis register");
+        check.StatusDetail.Should().Contain("no row in");
+    }
+
+    [Fact]
+    public async Task Materialised_Vault_Passes()
     {
         var checks = await RunAsync(CleanEstate());
 
+        Check(checks, $"vault_materialised_in_operational_register_{StanlibVault.ReserveVault}")
+            .Status.Should().Be(CheckStatus.Passed);
+    }
+
+    [Fact]
+    public async Task Absent_Genesis_Vault_Fails()
+    {
+        var checks = await RunAsync(new FakeFactProbe().WithTable(GenesisSchema, GenesisTable, 0));
+
         var check = Check(checks, $"vault_exists_{StanlibVault.ReserveVault}");
-        check.Status.Should().Be(CheckStatus.Passed);
-        check.EvidenceJson.Should().Contain("STANLIB_RESERVE_VAULT");
+        check.Status.Should().Be(CheckStatus.Failed);
+        check.StatusDetail.Should().Contain("absent");
+    }
+
+    /// <summary>A field on a vault that does not exist is a failure, not an open question.</summary>
+    [Fact]
+    public async Task Fields_On_An_Absent_Vault_Fail_Rather_Than_Skip()
+    {
+        var checks = await RunAsync(new FakeFactProbe().WithTable(GenesisSchema, GenesisTable, 0));
+
+        var check = Check(checks, $"treasury_binding_configured_{StanlibVault.ReserveVault}");
+        check.Status.Should().Be(CheckStatus.Failed);
+        check.StatusDetail.Should().Contain("does not exist");
+    }
+
+    [Fact]
+    public async Task Unset_Genesis_Fields_Fail_With_The_Column_Named()
+    {
+        var checks = await RunAsync(MeasuredEstate());
+
+        var check = Check(checks, $"account_pairing_configured_{StanlibVault.ReserveVault}");
+        check.Status.Should().Be(CheckStatus.Failed);
+        check.StatusDetail.Should().Contain("account_pairing_json");
+    }
+
+    [Fact]
+    public async Task Set_Genesis_Fields_Pass()
+    {
+        var checks = await RunAsync(MeasuredEstate());
+
+        Check(checks, $"treasury_binding_configured_{StanlibVault.ReserveVault}")
+            .Status.Should().Be(CheckStatus.Passed);
+        Check(checks, $"signatory_policy_linked_{StanlibVault.ReserveVault}")
+            .Status.Should().Be(CheckStatus.Passed);
+    }
+
+    /// <summary>A deficient field on one vault must not fail another.</summary>
+    [Fact]
+    public async Task Field_Deficiency_Is_Scoped_To_Its_Own_Vault()
+    {
+        var probe = new FakeFactProbe().WithTable(GenesisSchema, GenesisTable, 5);
+        foreach (var name in VaultNames)
+        {
+            probe.WithValueMatch(GenesisSchema, GenesisTable, NameColumn, name, 1);
+        }
+        probe.WithScopedCondition(
+            GenesisSchema, GenesisTable, NameColumn, "STANLIB_RESERVE_VAULT",
+            "vault_type", ColumnCondition.NullOrBlank, 1);
+
+        var checks = await RunAsync(probe);
+
+        Check(checks, $"vault_type_valid_{StanlibVault.ReserveVault}").Status.Should().Be(CheckStatus.Failed);
+        Check(checks, $"vault_type_valid_{StanlibVault.TreasuryVault}").Status.Should().Be(CheckStatus.Passed);
     }
 
     [Fact]
@@ -113,16 +228,6 @@ public sealed class VaultTopologyValidatorTests
         var checks = await RunAsync(CleanEstate());
 
         Check(checks, "vault_balances_have_ownership_evidence").Status.Should().Be(CheckStatus.Passed);
-    }
-
-    [Fact]
-    public async Task Signatory_Policy_Fails_When_The_Vault_Does_Not_Exist()
-    {
-        var checks = await RunAsync(MeasuredEstate());
-
-        var check = Check(checks, $"signatory_policy_linked_{StanlibVault.ReserveVault}");
-        check.Status.Should().Be(CheckStatus.Failed);
-        check.StatusDetail.Should().Contain("does not exist");
     }
 
     [Fact]

@@ -13,8 +13,26 @@ public sealed class FakeFactProbe : IReadinessFactProbe
     private readonly Dictionary<string, long> _conditionCounts = new(StringComparer.Ordinal);
     private readonly Dictionary<string, long> _valueMatches = new(StringComparer.Ordinal);
     private readonly Dictionary<string, long> _scopedConditions = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, long> _distinctCounts = new(StringComparer.Ordinal);
 
     public Exception? Throws { get; init; }
+
+    /// <summary>
+    /// Seeds table row counts from <c>schema.table</c> keys. Exists so tests do not hand-roll a
+    /// pass-through wrapper, which three times lagged behind a change to the probe interface.
+    /// </summary>
+    public static FakeFactProbe FromCounts(
+        IReadOnlyDictionary<string, long> counts, Exception? throws = null)
+    {
+        var probe = new FakeFactProbe { Throws = throws };
+        foreach (var (key, rows) in counts)
+        {
+            var parts = key.Split('.', 2);
+            probe.WithTable(parts[0], parts[1], rows);
+        }
+
+        return probe;
+    }
 
     public FakeFactProbe WithTable(string schema, string table, long rows)
     {
@@ -47,6 +65,12 @@ public sealed class FakeFactProbe : IReadinessFactProbe
         string conditionColumn, ColumnCondition condition, long count)
     {
         _scopedConditions[$"{schema}.{table}.{matchColumn}={matchValue}.{conditionColumn}.{condition}"] = count;
+        return this;
+    }
+
+    public FakeFactProbe WithDistinctCount(string schema, string table, string column, long count)
+    {
+        _distinctCounts[$"{schema}.{table}.{column}"] = count;
         return this;
     }
 
@@ -96,12 +120,19 @@ public sealed class FakeFactProbe : IReadinessFactProbe
         return Task.FromResult(_scopedConditions.TryGetValue(key, out var count) ? count : 0);
     }
 
+    public Task<long> CountDistinctAsync(
+        string schema, string table, string column, CancellationToken ct = default)
+    {
+        ThrowIfConfigured();
+        return Task.FromResult(
+            _distinctCounts.TryGetValue($"{schema}.{table}.{column}", out var count) ? count : 0);
+    }
+
     public Task PingAsync(CancellationToken ct = default)
     {
         ThrowIfConfigured();
         return Task.CompletedTask;
     }
-
     private void ThrowIfConfigured()
     {
         if (Throws is not null)

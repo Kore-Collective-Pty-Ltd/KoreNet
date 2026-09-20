@@ -35,52 +35,21 @@ public sealed class PostgreSqlReadinessValidatorTests
         "audit_tables_writable", "storage_thresholds_acceptable",
     };
 
-    private sealed class FakeProbe(
-        IReadOnlyDictionary<string, int> schemas,
-        IReadOnlyDictionary<string, long> tables,
-        Exception? pingThrows = null) : IReadinessFactProbe
+    private static class FakeProbe
     {
-        private readonly FakeFactProbe _inner = Build(schemas, tables, pingThrows);
-
-        private static FakeFactProbe Build(
+        public static FakeFactProbe Create(
             IReadOnlyDictionary<string, int> schemas,
             IReadOnlyDictionary<string, long> tables,
-            Exception? throws)
+            Exception? pingThrows = null)
         {
-            var probe = new FakeFactProbe { Throws = throws };
+            var probe = FakeFactProbe.FromCounts(tables, pingThrows);
             foreach (var (schema, count) in schemas)
             {
                 probe.WithSchema(schema, count);
             }
-            foreach (var (key, rows) in tables)
-            {
-                var parts = key.Split('.', 2);
-                probe.WithTable(parts[0], parts[1], rows);
-            }
+
             return probe;
         }
-
-        public Task<TableFact> InspectTableAsync(string schema, string table, CancellationToken ct = default) =>
-            _inner.InspectTableAsync(schema, table, ct);
-
-        public Task<SchemaFact> InspectSchemaAsync(string schema, CancellationToken ct = default) =>
-            _inner.InspectSchemaAsync(schema, ct);
-
-        public Task<long> CountWhereAsync(
-            string schema, string table, string column, ColumnCondition condition, CancellationToken ct = default) =>
-            _inner.CountWhereAsync(schema, table, column, condition, ct);
-
-        public Task<long> CountMatchingAsync(
-            string schema, string table, string column, string value, CancellationToken ct = default) =>
-            _inner.CountMatchingAsync(schema, table, column, value, ct);
-
-        public Task<long> CountMatchingWhereAsync(
-            string schema, string table, string matchColumn, string matchValue,
-            string conditionColumn, ColumnCondition condition, CancellationToken ct = default) =>
-            _inner.CountMatchingWhereAsync(
-                schema, table, matchColumn, matchValue, conditionColumn, condition, ct);
-
-        public Task PingAsync(CancellationToken ct = default) => _inner.PingAsync(ct);
     }
 
     private sealed class FakeMigrations(IReadOnlyList<string> handStamped) : IMigrationIntegrityProbe
@@ -100,8 +69,8 @@ public sealed class PostgreSqlReadinessValidatorTests
     private static CheckResult Check(IReadOnlyList<CheckResult> checks, string name) =>
         checks.Single(c => c.CheckName == name);
 
-    private static FakeProbe HealthyProbe(Exception? pingThrows = null) =>
-        new(MeasuredSchemas, MeasuredTables, pingThrows);
+    private static FakeFactProbe HealthyProbe(Exception? pingThrows = null) =>
+        FakeProbe.Create(MeasuredSchemas, MeasuredTables, pingThrows);
 
     [Fact]
     public async Task No_Original_Check_Name_Disappears()
@@ -139,7 +108,7 @@ public sealed class PostgreSqlReadinessValidatorTests
             .ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
 
         var checks = await RunAsync(
-            new FakeProbe(withoutOps, MeasuredTables), new FakeMigrations([]));
+            FakeProbe.Create(withoutOps, MeasuredTables), new FakeMigrations([]));
 
         var check = Check(checks, "schemas_deployed");
         check.Status.Should().Be(CheckStatus.Failed);
@@ -152,7 +121,7 @@ public sealed class PostgreSqlReadinessValidatorTests
         var emptyOps = new Dictionary<string, int>(MeasuredSchemas, StringComparer.Ordinal) { ["ops"] = 0 };
 
         var checks = await RunAsync(
-            new FakeProbe(emptyOps, MeasuredTables), new FakeMigrations([]));
+            FakeProbe.Create(emptyOps, MeasuredTables), new FakeMigrations([]));
 
         Check(checks, "schemas_deployed").Status.Should().Be(CheckStatus.Failed);
     }
@@ -193,7 +162,7 @@ public sealed class PostgreSqlReadinessValidatorTests
             .ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
 
         var checks = await RunAsync(
-            new FakeProbe(MeasuredSchemas, withoutOutbox), new FakeMigrations([]));
+            FakeProbe.Create(MeasuredSchemas, withoutOutbox), new FakeMigrations([]));
 
         Check(checks, "outbox_tables_healthy").Status.Should().Be(CheckStatus.Failed);
     }
