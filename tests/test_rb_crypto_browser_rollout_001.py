@@ -134,6 +134,42 @@ def test_write_uses_resource_version_and_rejects_concurrent_changes(monkeypatch)
     assert len(calls) == 1
 
 
+@pytest.mark.parametrize("explicit_directory", (False, True))
+def test_journal_uses_configured_evidence_directory(monkeypatch, tmp_path, explicit_directory):
+    sovereign = tmp_path / "sovereign"
+    sovereign.mkdir()
+    explicit = tmp_path / "explicit"
+    explicit.mkdir()
+    monkeypatch.setenv("KORENET_SOVEREIGN_EVIDENCE_DIR", str(sovereign))
+    monkeypatch.delenv("RUNBOOK_EVIDENCE_DIR", raising=False)
+    if explicit_directory:
+        monkeypatch.setenv("RUNBOOK_EVIDENCE_DIR", str(explicit))
+    monkeypatch.setattr(runbook, "verify_http", lambda *args, **kwargs: None)
+    runbook.execute_plan([], "evidence-path", "rollback-digest")
+    expected = explicit if explicit_directory else sovereign
+    journal_name = f"{runbook.RUNBOOK_ID}-evidence-path.jsonl"
+    events = [runbook.json.loads(line) for line in (expected / journal_name).read_text().splitlines()]
+    assert [event["event"] for event in events] == ["PREPARED", "VERIFIED_PUBLIC_BOOTSTRAP"]
+    assert not ((sovereign if explicit_directory else explicit) / journal_name).exists()
+
+
+@pytest.mark.parametrize("setting", ("RUNBOOK_EVIDENCE_DIR", "KORENET_SOVEREIGN_EVIDENCE_DIR"))
+@pytest.mark.parametrize("invalid", ("unset", "empty", "relative", "missing"))
+def test_invalid_evidence_directory_refuses_writes(monkeypatch, tmp_path, setting, invalid):
+    monkeypatch.delenv("RUNBOOK_EVIDENCE_DIR", raising=False)
+    monkeypatch.delenv("KORENET_SOVEREIGN_EVIDENCE_DIR", raising=False)
+    if invalid != "unset":
+        if setting == "RUNBOOK_EVIDENCE_DIR":
+            monkeypatch.setenv("KORENET_SOVEREIGN_EVIDENCE_DIR", str(tmp_path))
+        value = {"empty": "", "relative": "relative", "missing": str(tmp_path / "missing")}[invalid]
+        monkeypatch.setenv(setting, value)
+    monkeypatch.setattr(runbook, "write_change", lambda *args, **kwargs: pytest.fail("Unexpected write"))
+    monkeypatch.setattr(runbook, "verify_http", lambda *args, **kwargs: pytest.fail("Unexpected probe"))
+    with pytest.raises(runbook.RolloutError, match="provisioned durable evidence storage"):
+        runbook.execute_plan(runbook.build_plan(snapshot()), "invalid-path", "rollback-digest")
+    assert not list(tmp_path.glob("*.jsonl"))
+
+
 def test_failed_public_check_restores_ingresses_before_adapter(monkeypatch, tmp_path):
     monkeypatch.setenv("RUNBOOK_EVIDENCE_DIR", str(tmp_path))
     plan = runbook.build_plan(snapshot())

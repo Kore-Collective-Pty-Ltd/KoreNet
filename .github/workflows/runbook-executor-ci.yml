@@ -8,9 +8,9 @@ name: Runbook Executor CI
 on:
   pull_request:
     paths:
-      - 'config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml'
       - 'config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml'
       - 'Tools/runbook-executor/**'
+      - 'config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml'
       - 'config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml'
       - 'Scripts/rb_split_brain_converge_001.py'
       - 'Scripts/rb_korebridge_image_readiness_001.py'
@@ -49,9 +49,9 @@ on:
   push:
     branches: [main]
     paths:
-      - 'config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml'
       - 'config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml'
       - 'Tools/runbook-executor/**'
+      - 'config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml'
       - 'config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml'
       - 'Scripts/rb_split_brain_converge_001.py'
       - 'Scripts/rb_korebridge_image_readiness_001.py'

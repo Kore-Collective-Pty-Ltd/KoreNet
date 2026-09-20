@@ -29,7 +29,7 @@ CITI_COLOR = "#003B70"
 JPM_COLOR = "#003087"
 
 sys.path.insert(0, str(REPO))
-sys.path.insert(0, str(REPO / "Scripts"))
+sys.path.insert(0, str(REPO / "scripts"))
 
 import pay_pack_v7_7_7_locked_template as pay_pack_v777
 from pay_pack_v7_7_7_locked_template import generate_final_pack_for_transaction

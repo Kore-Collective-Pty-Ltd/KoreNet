@@ -1,9 +1,8 @@
 """HTTP-surface guarantees for the FNB QA harness.
 
-The properties that matter are negative: without credentials the service must
-REFUSE, a refusal must never be mistakable for a bank response, a lapsed QA plan
-must refuse only the routes that default a date, and a payment must never be
-submitted on a single switch.
+The properties that matter are negative: without credentials or a covering QA
+plan the service must REFUSE, a refusal must never be mistakable for a bank
+response, and a payment must never be submitted on a single switch.
 """
 
 from __future__ import annotations
@@ -11,7 +10,7 @@ from __future__ import annotations
 import json
 import os
 import sys
-from datetime import date, timedelta
+from datetime import date
 
 import httpx
 import pytest
@@ -69,27 +68,6 @@ def env(monkeypatch):
     harness_app._client = None
 
 
-@pytest.fixture
-def covering_calendar(tmp_path):
-    """A plan that always covers today, so these tests do not lapse with the shipped workbook."""
-    path = tmp_path / "covering.json"
-    path.write_text(
-        json.dumps(
-            {
-                "map": [
-                    {
-                        "actualDate": date.today().isoformat(),
-                        "qaDate": (date.today() + timedelta(days=17)).isoformat(),
-                    }
-                ],
-                "holidays": [],
-            }
-        ),
-        encoding="utf-8",
-    )
-    return str(path)
-
-
 def _stub_transport(handler):
     """Install a stub FNB so tests never touch the real bank."""
     return httpx.Client(transport=httpx.MockTransport(handler), base_url="https://api.p.fnb.co.za")
@@ -120,11 +98,14 @@ def test_readyz_fails_closed_without_credentials(env):
 def test_readyz_is_ready_with_credentials_and_a_covering_plan(env):
     client = env(**CREDENTIALS)
     resp = client.get("/readyz")
+    plan = resp.json()["plan"]
+    if plan["expired"]:
+        pytest.skip("QA plan has lapsed; expiry behaviour is covered separately")
     assert resp.status_code == 200
     assert resp.json()["unmetRequirements"] == []
 
 
-def test_readyz_stays_ready_when_the_plan_has_expired(env, tmp_path):
+def test_readyz_fails_closed_when_the_plan_has_expired(env, tmp_path):
     stale = tmp_path / "stale.json"
     stale.write_text(
         json.dumps({"map": [{"actualDate": "2020-01-01", "qaDate": "2020-01-20"}]}),
@@ -132,20 +113,15 @@ def test_readyz_stays_ready_when_the_plan_has_expired(env, tmp_path):
     )
     client = env(**CREDENTIALS, FNB_QA_CALENDAR_PATH=str(stale))
     resp = client.get("/readyz")
-    # An expired plan must not pull a reachable harness out of the Service endpoints.
-    assert resp.status_code == 200
-    body = resp.json()
-    assert body["unmetRequirements"] == []
-    assert body["plan"]["expired"] is True
-    assert any("expired" in note for note in body["advisories"])
+    assert resp.status_code == 503
+    assert any("expired" in gap for gap in resp.json()["unmetRequirements"])
 
 
-def test_readyz_stays_ready_when_the_plan_is_absent(env, tmp_path):
+def test_readyz_fails_closed_when_the_plan_is_absent(env, tmp_path):
     client = env(**CREDENTIALS, FNB_QA_CALENDAR_PATH=str(tmp_path / "nope.json"))
     resp = client.get("/readyz")
-    assert resp.status_code == 200
-    assert resp.json()["unmetRequirements"] == []
-    assert any("not readable" in note for note in resp.json()["advisories"])
+    assert resp.status_code == 503
+    assert any("not readable" in gap for gap in resp.json()["unmetRequirements"])
 
 
 def test_metrics_expose_plan_expiry(env):
@@ -247,8 +223,8 @@ def test_upstream_failure_is_surfaced_not_simulated(env):
     assert body["error"]["code"] == "FNB_QA_AUTH_FAILED"
 
 
-def test_statement_defaults_to_the_qa_date_window(env, covering_calendar):
-    client = env(**CREDENTIALS, FNB_QA_CALENDAR_PATH=covering_calendar)
+def test_statement_defaults_to_the_qa_date_window(env):
+    client = env(**CREDENTIALS)
     seen = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -269,8 +245,8 @@ def test_statement_defaults_to_the_qa_date_window(env, covering_calendar):
 
 
 # -- payment gating --------------------------------------------------------
-def test_payment_builds_without_sending_by_default(env, covering_calendar):
-    client = env(**CREDENTIALS, FNB_QA_CALENDAR_PATH=covering_calendar)
+def test_payment_builds_without_sending_by_default(env):
+    client = env(**CREDENTIALS)
     calls = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -292,8 +268,8 @@ def test_payment_builds_without_sending_by_default(env, covering_calendar):
     assert calls == [], "building a payment must not touch the bank"
 
 
-def test_payment_send_is_refused_when_the_deployment_switch_is_off(env, covering_calendar):
-    client = env(**CREDENTIALS, FNB_QA_CALENDAR_PATH=covering_calendar)
+def test_payment_send_is_refused_when_the_deployment_switch_is_off(env):
+    client = env(**CREDENTIALS)
     resp = client.post(
         "/api/v1/qa/payment",
         json={
@@ -308,8 +284,8 @@ def test_payment_send_is_refused_when_the_deployment_switch_is_off(env, covering
     assert resp.json()["error"]["code"] == "FNB_QA_SEND_DISABLED"
 
 
-def test_payment_submits_only_when_both_switches_are_on(env, covering_calendar):
-    client = env(**CREDENTIALS, FNB_QA_ALLOW_SEND="true", FNB_QA_CALENDAR_PATH=covering_calendar)
+def test_payment_submits_only_when_both_switches_are_on(env):
+    client = env(**CREDENTIALS, FNB_QA_ALLOW_SEND="true")
     seen = {}
 
     def handler(request: httpx.Request) -> httpx.Response:

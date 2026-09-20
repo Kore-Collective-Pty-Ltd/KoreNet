@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { hashApprovalParameters } from './approvalEnvelope';
-import { executeFnbR1Eft, FNB_R1_EFT_RUNBOOK_ID, type FnbEftResult } from './fnbR1EftRunbook';
+import { executeFnbR1Eft, FNB_R1_EFT_RUNBOOK_ID } from './fnbR1EftRunbook';
 import type { ExecutorPersistence } from './executorPersistence';
 
 type Store = Pick<ExecutorPersistence, 'assertReady' | 'claim' | 'finish' | 'claimOperation' | 'putArtifact'>;
@@ -15,19 +15,13 @@ type Options = {
 
 export async function executePersistedFnbR1(options: Options,
   execute: typeof executeFnbR1Eft = executeFnbR1Eft) {
-  return executePersistedFnbEft(options, FNB_R1_EFT_RUNBOOK_ID, execute);
-}
-
-export async function executePersistedFnbEft<RunbookId extends string>(options: Options,
-  runbookId: RunbookId,
-  execute: (input: Parameters<typeof executeFnbR1Eft>[0]) => Promise<FnbEftResult<RunbookId>>) {
   const tenantId = z.literal('c44685be-fd01-4433-a3b6-c46d3e11b82c').parse(options.env['EXECUTOR_TENANT_ID']);
   if (options.parameters['tenantId'] !== tenantId) throw new Error('R1 executor tenant mismatch');
   const correlationId = z.string().uuid().parse(options.correlationId);
   const authorityId = z.string().min(1).parse(options.authorityId);
   await options.persistence.assertReady();
   const claimed = await options.persistence.claim({
-    tenantId, correlationId, runbookId, idempotencyKey: correlationId,
+    tenantId, correlationId, runbookId: FNB_R1_EFT_RUNBOOK_ID, idempotencyKey: correlationId,
     parametersSha256: hashApprovalParameters(options.parameters), authorityId,
     acceptanceReceipt: options.acceptanceReceipt,
   });

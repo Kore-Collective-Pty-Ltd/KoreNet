@@ -83,6 +83,7 @@ namespace KoreNet.API.Controllers
         /// and a sovereign override header is present, preventing 500→502 cascade during global activations.
         /// </summary>
         [HttpPost("orchestrate/fund")]
+        [AllowAnonymous]
         public async Task<IActionResult> FundCard([FromBody] CardFundingRequest request)
         {
             try

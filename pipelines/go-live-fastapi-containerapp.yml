@@ -129,7 +129,7 @@ stages:
                       fi
 
                       chmod +x deploy/korenet-infrastructure-fastapi/containerapp-deploy.sh
-                      chmod +x Scripts/sync-fastapi-containerapp-bridge.sh
+                      chmod +x scripts/sync-fastapi-containerapp-bridge.sh
 
                       FQDN="$(IMAGE_REF="${IMAGE}" \
                         RESOURCE_GROUP="$(resourceGroup)" \
@@ -154,7 +154,7 @@ stages:
                       fi
 
                       if [ "${{ parameters.syncBridge }}" = "True" ] || [ "${{ parameters.syncBridge }}" = "true" ]; then
-                        Scripts/sync-fastapi-containerapp-bridge.sh "${FQDN}"
+                        scripts/sync-fastapi-containerapp-bridge.sh "${FQDN}"
                         echo "AKS ExternalName bridge synced"
                       fi
 

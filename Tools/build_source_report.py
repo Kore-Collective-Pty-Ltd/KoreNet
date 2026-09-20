@@ -1,7 +1,4 @@
-import json
-import os
-import sys
-import time
+import sys, json, os, time
 
 
 def pick_source_from_lookup(resp):
@@ -20,7 +17,7 @@ def pick_source_from_lookup(resp):
 def main():
     if len(sys.argv) < 4:
         print(
-            "usage: python Tools/build_source_report.py <usd_lookup.json> <zar_lookup.json> <out.json>"
+            "usage: python tools/build_source_report.py <usd_lookup.json> <zar_lookup.json> <out.json>"
         )
         sys.exit(2)
     usd_lookup = sys.argv[1]

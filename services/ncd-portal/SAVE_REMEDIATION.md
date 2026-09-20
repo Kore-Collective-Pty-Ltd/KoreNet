@@ -4,91 +4,6 @@ Package: `NCD_SAVE_FAILURE_REMEDIATION` 1.0.0
 
 ## Latest Verified State
 
-### Estate Assurance And Registry Availability: 2026-09-12
-
-The registry availability follow-up passed 171 isolated NCD/control-center tests.
-Registry and header refresh now reject failed HTTP responses, malformed bodies,
-explicit failure/BLOCKED results and missing instrument arrays. Failed reads show
-Unavailable instead of stale or zero counters; a valid empty array still shows zero.
-This does not validate the financial contents of returned instruments.
-
-The read-only Deployment Verification Report finished at
-2026-09-12T22:02:48.0207669Z with receipt `RCPT-KRN-2026-VS20260913000248`.
-Recalculating its seven result statuses produced 4 PASS, 2 FAIL and 1 UNKNOWN.
-The request correlation was `095cb9a1-eef9-48bc-b2fd-658bf6dc3c76`; the returned
-receipt correlation was `c3e4f664-b541-4fcd-97aa-3c1840f030b4`. They are distinct
-and must not be represented as a single continuous correlation chain.
-
-- Deployment verification: FAIL; the report lists workloads below desired availability.
-- Rollback/progress status: FAIL; `korenet/fnb-edge` is listed as progress blocked.
-- Version verification: UNKNOWN; mutable image references need independent digest verification.
-- Fleet-promotion preparation: ERROR; `bob_prepareFleetPromotion` returned
-  `Latest version discovery returned HTTP 404` for the request correlation above.
-
-These are point-in-time infrastructure observations, not an assurance assessment
-of every adapter, connector, interface, module or business integration. No blanket
-sovereign certification is established. Human review and workload-specific evidence
-are required before acting on the failures.
-
-The existing banking `OMEGA_FULL` implementation is an operating-mode/decorator
-contract in `services/banking-portal/sovereign_stack.py`; its presence checks defer
-validation of incoming values to downstream services. It is not cryptographic,
-regulatory or end-to-end certification. NCD's similarly named certify-all route
-mutates instrument records and was not invoked for service assurance. No new
-permission grants, mode enforcement rules or governance changes were made.
-
-Release remains separate from assurance: commit and merge do not deploy an image.
-Image-build confirmation, an immutable release/rollback pair, and the governed
-rollout approval are still required. No approval signature or confirmation phrase
-was supplied or synthesized during this verification.
-
-The shared-audit and KoreNation branding follow-up passed 168 isolated NCD and
-control-center tests. The portal title, masthead and footer use KoreNation identity
-and its packaged crest. The fixed 100% compliance label and blanket production-grade
-footer claim are removed; branding does not establish certification or evidence.
-When PostgreSQL is configured, the portal now appends audit records through the
-existing shared dashboard store. A database error reports audit persistence
-failure; it never silently falls back to a per-pod file. File-backed audit remains
-available only when PostgreSQL is unconfigured.
-
-Instrument audit views, full-history pagination and forensic audit gathering read
-the same authoritative store. Malformed or unavailable history fails explicitly
-with sanitized, correlated error reporting rather than returning an empty history.
-The new all-entry store read preserves full-history pagination without the existing
-default 1,000-record limit; bounded consumers retain their previous behavior.
-
-This is shared audit persistence, not an immutable ledger or transactional outbox.
-Registry updates, audit appends and broker sends are still separate transactions.
-Production migration/configuration, replay and downstream delivery are not verified
-by these tests. The earlier local-file-only limitation below is historical and is
-superseded for PostgreSQL-configured deployments by this follow-up.
-
-Draft [PR #7295](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/7295)
-contains the save-remediation candidate and the follow-up evidence assessment,
-control-center discovery, audit outcomes and acknowledged lifecycle publication.
-The follow-up is committed as `14a9680e2beab4ea259eea78e82e280b767bf9d3`.
-Its exact isolated snapshot passed 159 NCD and shared-control-center tests.
-
-The related Core Banking read-response candidate passed 46 tests after a clean
-build against that PR's dependency sources, including the Fabric.Data protobuf
-input. These are mocked-provider tests, not evidence of live provider availability.
-The candidate removes invented health, posting, artifact and nostro fallbacks;
-it does not verify that a transaction funds an instrument.
-
-The NCD workflow is manual build-only and requires an exact current-main SHA and
-`CONFIRM BUILD ONLY: NCD-PORTAL`. It publishes a digest receipt and contains no
-application deployment step. No NCD image build, merge or deployment is attested
-by these test results. Shared checkout and staged changes are preserved during
-publication through an isolated Git index.
-
-Completion still requires a tenant-authorized provider evidence/settlement lookup
-contract, verified instrument-to-source mappings, the resulting registry-readiness
-integration, and durable replay with confirmed downstream alert delivery. Reviewed
-mappings remain unverified. No external evidence, signature or delivery receipt
-may be inferred from a stored label or a passing test.
-
-## Historical Candidate Verification
-
 The resolved main-based candidate (base
 `f24194d218b21e6ce379511e10ccb47b2bcacd5d`) passed all three NCD test files:
 126 passed, zero failures, errors, or skips, independently checked in the JUnit
@@ -101,9 +16,8 @@ resolved Node executable and only its `-e` / `--check` test modes. Python outbou
 socket operations and shell commands remain rejected; inherited credentials are
 cleared and runtime paths are temporary. This is test-process isolation, not an
 OS-level sandbox or evidence that arbitrary Node code has no network access.
-No application validation or authorization gate was removed. At that historical
-checkpoint the candidate was unpublished and undeployed. Publication is recorded
-above; provider verification remains outstanding.
+No application validation or authorization gate was removed. The tested candidate
+is still unpublished and undeployed; provider verification remains outstanding.
 
 Authenticated browser inspection at `https://ncd.korenet.cloud/` on
 2026-09-12 at 19:44:32.528 UTC confirmed the registry page and save handler load.

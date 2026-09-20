@@ -374,7 +374,7 @@ def register_isin_in_registry(isin: str, ncd_data: Dict) -> Dict:
     as the registry creates a new ISIN based on the instrument details.
     """
     try:
-        from Tools.isin_registry import ISINRegistry
+        from tools.isin_registry import ISINRegistry
 
         registry = ISINRegistry()
 

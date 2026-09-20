@@ -160,12 +160,8 @@ def _canonical_sha256(value: object) -> str:
 def _inventory_age_hours(captured_at: str, now: datetime) -> float:
     _require(isinstance(captured_at, str), "inventory timestamp must be a string")
     captured = datetime.fromisoformat(captured_at.replace("Z", "+00:00"))
-    _require(
-        captured.utcoffset() is not None, "inventory timestamp must include a timezone"
-    )
-    _require(
-        now.utcoffset() is not None, "evaluation timestamp must include a timezone"
-    )
+    _require(captured.utcoffset() is not None, "inventory timestamp must include a timezone")
+    _require(now.utcoffset() is not None, "evaluation timestamp must include a timezone")
     age = (now.astimezone(timezone.utc) - captured).total_seconds() / 3600
     _require(age >= 0, "inventory timestamp is in the future")
     return age
@@ -322,34 +318,25 @@ def assess(
     ingress_config = document.get("ingressOwnership") or {}
     expected_owners = ingress_config.get("expectedOwners")
     required_hosts = {
-        "compliance.korenet.cloud",
-        "kcm1.korenet.cloud",
-        "kma.korenet.cloud",
-        "korebank.korenet.cloud",
-        "settlements.korenet.cloud",
-        "treasury.korenet.cloud",
-        "uma.korenet.cloud",
+        "compliance.korenet.cloud", "kcm1.korenet.cloud", "kma.korenet.cloud",
+        "korebank.korenet.cloud", "settlements.korenet.cloud",
+        "treasury.korenet.cloud", "uma.korenet.cloud",
     }
     _require(
         isinstance(expected_owners, dict) and set(expected_owners) == required_hosts,
         "expected ingress owner coverage is incomplete",
     )
     _require(
-        all(
-            isinstance(owner, str)
-            and len(owner.split("/")) == 2
+        all(isinstance(owner, str) and len(owner.split("/")) == 2
             and all(part and part == part.strip() for part in owner.split("/"))
-            for owner in expected_owners.values()
-        ),
+            for owner in expected_owners.values()),
         "expected ingress owner identity is invalid",
     )
     age_limit = ingress_config.get("maximumEvidenceAgeHours")
     _require(type(age_limit) in (int, float), "maximum evidence age must be numeric")
     maximum_age = float(age_limit)
-    _require(
-        math.isfinite(maximum_age) and maximum_age > 0,
-        "maximum evidence age must be finite and positive",
-    )
+    _require(math.isfinite(maximum_age) and maximum_age > 0,
+             "maximum evidence age must be finite and positive")
     inventory_path = repo_root / str(ingress_config.get("observedInventory") or "")
     observed = inventory or json.loads(inventory_path.read_text(encoding="utf-8"))
     inventory_without_hash = dict(observed)

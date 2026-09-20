@@ -12,7 +12,7 @@ import importlib.util
 from pathlib import Path
 
 SCRIPT_PATH = (
-    Path(__file__).resolve().parents[2] / "Scripts" / "resync_all_payments_with_kip.py"
+    Path(__file__).resolve().parents[2] / "scripts" / "resync_all_payments_with_kip.py"
 )
 spec = importlib.util.spec_from_file_location("resync_script", str(SCRIPT_PATH))
 if spec is None or spec.loader is None:
