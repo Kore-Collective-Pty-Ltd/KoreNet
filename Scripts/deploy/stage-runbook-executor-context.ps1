@@ -117,6 +117,7 @@ Copy-RepoPath "config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml"
 Copy-RepoPath "config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-VERIFY-INGRESS-DUPLICATE-CLEANUP-001.yaml"
+Copy-RepoPath "config/runbooks/RB-PREGENESIS-READINESS-ROLLOUT-001.yaml"
 Copy-RepoPath "infra/generated/rtgs-private-egress.json"
 Copy-RepoPath "infra/generated/rtgs-private-egress.prod.parameters.json"
 
@@ -162,6 +163,7 @@ $scriptFiles = @(
     "Scripts/rb_tier_one_trading_image_build_001.py",
     "Scripts/rb_korepulse_image_build_001.py",
     "Scripts/rb_korepulse_rollout_001.py",
+    "Scripts/rb_pregenesis_readiness_rollout_001.py",
     "Scripts/rb_omega_control_plane_image_build_001.py",
     "Scripts/rb_treasury_mirror_image_build_001.py",
     "Scripts/rb_treasury_mirror_rollout_001.py",
