@@ -294,11 +294,50 @@ decision and a governed runbook, **not** an agent action.
 `account_to_ledger_mappings_liquidity` and `corridor_to_ledger_mappings_reconciliation` —
 against schemas containing **zero rows**. 89,955 sampled passes are flagged `is_genesis_blocker`.
 
-**The checks assert query success, not data integrity.** Until they fail on empty, no
-verdict this platform emits can be trusted — including a verdict that this architecture
-was implemented correctly.
+### 0.12.1 ROOT CAUSE — MEASURED 2026-09-20
 
-**Fix this first.** It is the prerequisite for validating everything else.
+This section previously read *"the checks assert query success, not data integrity."*
+**That was too generous. No query was executed.**
+
+Measured across all 22 validators in
+`src/modules/KoreNet.PreGenesisReadiness/…/Application/Validators`:
+
+| measurement | value |
+|---|---|
+| Validators with **no** `DbContext` / connection / repository / `HttpClient` dependency | **22 of 22** |
+| Validators ending in `await Task.CompletedTask` — i.e. performing no I/O | **21 of 22** |
+| Validators that can **ever assign** `CheckStatus.Failed` | **1 of 22** (`GoLiveControlValidator`) |
+| `CheckStatus.Warning` assignments across the whole layer | **0** |
+
+Every other `CheckResult` was a hardcoded `CheckStatus.Passed` with a literal message.
+`LedgerIntegrityValidator` alone emitted **98 constant passes per run** (7 scopes × 14 checks).
+
+The readiness layer was **a constant function returning PASS**, executed 33.2 million times.
+The 0.19% of failures came entirely from the one validator that could produce them.
+
+Compounding it: `CheckStatus.Passed = 0` is the **enum default**, so a default-constructed
+status is a pass. Left unchanged — the value is persisted as an integer across 33.2M rows —
+but no new code may rely on the default.
+
+### 0.12.2 PARTIAL REMEDIATION — 2026-09-20
+
+`LedgerIntegrityValidator` is converted and the mechanism now exists for the rest:
+
+- **`IReadinessFactProbe`** (Core) + **`NpgsqlReadinessFactProbe`** (Infrastructure) — row
+  counts via **`count(*)`, never `pg_stat`** (§0.1), with identifier validation and quoting.
+- **`DataBackedCheck`** — resolves **downward** on every uncertain path: missing relation
+  ⇒ `Failed`, empty relation ⇒ `Failed`, probe cannot run ⇒ `Error`. A passing check
+  **must** carry the observed count as evidence.
+- **`ReadinessClassifier`** / `ReadinessScoringEngine` — unevaluated checks are excluded
+  from the score denominator, and an **unevaluated genesis blocker now blocks readiness**
+  instead of being silently treated as satisfied.
+- Scopes with no evidenced relation report **`Skipped`**, never `Passed`.
+
+Verified: 9 tests seeded with counts measured from `korenet_fabric`; mutation-tested by
+relaxing the minimum row requirement, which fails 4 of them.
+
+**Still outstanding: 20 validators remain constant-pass.** Until they are converted, the
+aggregate verdict remains untrustworthy — no overall readiness figure may be quoted.
 
 ---
 
