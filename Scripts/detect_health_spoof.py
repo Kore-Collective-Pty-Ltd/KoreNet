@@ -58,6 +58,15 @@ _MASKED_FAILURE = re.compile(r"\|\|\s*true\s*(?:$|&&|;)")
 _YAML_COMMAND_KEY = re.compile(r"^(\s*)(?:-\s+)?(command|args)\s*:")
 _JSON_COMMAND_KEY = re.compile(r'"(command|args)"\s*:\s*\[')
 
+# G-P0-003's sibling: a health body that states a counterparty is reachable instead of
+# checking it. Narrowed to a status paired with a named institution, because a bare
+# {"status":"ok"} is an honest claim about the process itself.
+CONNECTIVITY_SUFFIXES = (".conf", ".yaml", ".yml", ".json", ".tpl")
+_ASSERTED_STATUS = re.compile(
+    r'"status"\s*:\s*"(LIVE|UP|CONNECTED|HEALTHY|ONLINE|ACTIVE|REACHABLE)"', re.IGNORECASE
+)
+_NAMED_COUNTERPARTY = re.compile(r'"(bic|bank|bankSlug)"\s*:\s*"[^"]+"', re.IGNORECASE)
+
 
 @dataclass(frozen=True)
 class Finding:
@@ -225,6 +234,39 @@ def scan_manifest(relative_path: str, text: str) -> list[Finding]:
     return findings
 
 
+def candidate_connectivity_files(root: Path) -> list[str]:
+    pathspec = [f"*{suffix}" for suffix in CONNECTIVITY_SUFFIXES]
+    result = subprocess.run(
+        ["git", "grep", "-l", "-I", "-E", _ASSERTED_STATUS.pattern, "--", *pathspec],
+        cwd=root,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode == 1 and not result.stdout.strip():
+        return []
+    if result.returncode > 1:
+        raise RuntimeError(f"git grep failed: {result.stderr.strip()[:400]}")
+    return [line for line in result.stdout.splitlines() if line]
+
+
+def scan_connectivity(relative_path: str, text: str) -> list[Finding]:
+    findings: list[Finding] = []
+    for number, raw in enumerate(text.splitlines(), 1):
+        status = _ASSERTED_STATUS.search(raw)
+        if not status or not _NAMED_COUNTERPARTY.search(raw):
+            continue
+        findings.append(
+            Finding(
+                "asserted-connectivity",
+                relative_path,
+                f"line {number}",
+                f"hardcoded {status.group(1).upper()} beside a named counterparty",
+                raw.strip()[:200],
+            )
+        )
+    return findings
+
+
 def scan_dockerfile(relative_path: str, text: str) -> list[Finding]:
     findings: list[Finding] = []
     buffer: list[str] = []
@@ -261,6 +303,11 @@ def run(root: Path | None = None) -> list[Finding]:
         text = _read_text(root / relative_path)
         if text is not None:
             findings.extend(scan_manifest(relative_path, text))
+
+    for relative_path in candidate_connectivity_files(root):
+        text = _read_text(root / relative_path)
+        if text is not None:
+            findings.extend(scan_connectivity(relative_path, text))
 
     for relative_path in tracked_files(root, ["*Dockerfile", "Dockerfile", "*Dockerfile.v7"]):
         if not is_dockerfile(relative_path):
