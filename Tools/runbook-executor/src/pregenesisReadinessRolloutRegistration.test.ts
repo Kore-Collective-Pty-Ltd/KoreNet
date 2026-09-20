@@ -65,6 +65,20 @@ describe('Pre-genesis readiness rollout registration', () => {
     }
   });
 
+  /**
+   * Staging alone does not put the handler in the image - the Dockerfile copies runbook
+   * handlers by name, and dispatch calls assertHandlerPresent at runtime.
+   */
+  it('copies the spec and the handler into the image', () => {
+    const dockerfile = read('Tools/runbook-executor/Dockerfile');
+    for (const binding of [
+      'Scripts/rb_pregenesis_readiness_rollout_001.py',
+      `config/runbooks/${runbookId}.yaml`,
+    ]) {
+      expect(dockerfile).toContain(binding);
+    }
+  });
+
   it('is registered and gated in its spec', () => {
     const spec = read(`config/runbooks/${runbookId}.yaml`);
     expect(spec).toContain('status: ACTIVE');
