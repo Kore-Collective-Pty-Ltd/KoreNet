@@ -595,6 +595,8 @@ class CsobSkConnector(BankingRailConnector):
         self._channel: CsobSkChannel = self._config.channel
         self._connectivity_status = "AUTH_CREDENTIALS_MISSING"
         self._prepared: Dict[str, MultiCashPaymentFile] = {}
+        #: pain.002 verdicts keyed by the original message id.
+        self._status_reports: Dict[str, Any] = {}
 
     @property
     def config(self) -> CsobSkTransportConfig:
@@ -833,6 +835,31 @@ class CsobSkConnector(BankingRailConnector):
         )
         raise CsobSkTransmissionBlocked(message)
 
+    def ingest_status_report(self, payload: bytes | str) -> "Any":
+        """
+        Record a ČSOB pain.002 verdict so :meth:`get_payment_status` can report it.
+
+        Reports are keyed by the original message id, which is the same value
+        used as ``MsgId`` when the payment file was built.
+        """
+        from .csob_sk_pain002 import parse_pain002
+
+        report = parse_pain002(payload)
+        self._status_reports[report.original_message_id] = report
+        logger.info(
+            json.dumps(
+                {
+                    "eventType": "CsobSkStatusReportIngested",
+                    "source": "banking-rails-csob-sk",
+                    "severity": "HIGH" if report.rejected else "LOW",
+                    "correlationId": _correlation_id(),
+                    "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                    "context": report.to_dict(),
+                }
+            )
+        )
+        return report
+
     def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
         """
         Status comes only from a parsed ČSOB pain.002 status report.
@@ -844,19 +871,43 @@ class CsobSkConnector(BankingRailConnector):
             (p for p in self._prepared.values() if p.message_id == rail_payment_id),
             None,
         )
-        response = PaymentResponse(
+        report = self._status_reports.get(rail_payment_id)
+        if report is None:
+            return PaymentResponse(
+                kore_id=prepared.kore_id if prepared else "",
+                uetr=prepared.uetr if prepared else "",
+                rail_payment_id=rail_payment_id,
+                status=PaymentStatus.CREATED,
+                rail_status="NO_BANK_STATUS_REPORT",
+                status_message=(
+                    "No ČSOB pain.002 status report ingested for this message. "
+                    "Upload evidence alone is not bank acceptance."
+                ),
+                rail_type=self._rail_type,
+            )
+
+        # A rejected instruction governs the outcome even when the group was
+        # accepted, so a partial acceptance is never reported as success.
+        transaction = (
+            report.for_end_to_end_id(prepared.end_to_end_id) if prepared else None
+        )
+        failed = next((t for t in report.transactions if not t.accepted), None)
+        governing = failed or transaction
+
+        return PaymentResponse(
             kore_id=prepared.kore_id if prepared else "",
             uetr=prepared.uetr if prepared else "",
             rail_payment_id=rail_payment_id,
-            status=PaymentStatus.CREATED,
-            rail_status="NO_BANK_STATUS_REPORT",
+            status=governing.status if governing else report.group_status,
+            rail_status=governing.raw_status if governing else report.raw_group_status,
             status_message=(
-                "No ČSOB pain.002 status report ingested for this message. "
-                "Upload evidence alone is not bank acceptance."
+                (governing.reason_info if governing else report.reason_info)
+                or "ČSOB pain.002 status report ingested."
             ),
             rail_type=self._rail_type,
+            error_code=(governing.reason_code if governing else report.reason_code),
+            raw_response=report.to_dict(),
         )
-        return response
 
     def capture_slip(self, rail_payment_id: str) -> SlipCapture:
         """Build a slip from prepared-file evidence. Not a bank confirmation."""
