@@ -1,5 +1,4 @@
-import json
-import sys
+import sys, json
 
 
 def bal(v):
@@ -52,7 +51,7 @@ def pick(vaults):
 
 def main():
     if len(sys.argv) < 2:
-        print("usage: python Tools/report_sources.py /path/to/vault_dump.json")
+        print("usage: python tools/report_sources.py /path/to/vault_dump.json")
         sys.exit(2)
     p = sys.argv[1]
     with open(p, "r") as f:

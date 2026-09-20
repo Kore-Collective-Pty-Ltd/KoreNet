@@ -208,7 +208,7 @@ $JWT_SECRET_KEY
 
 🔧 NEXT STEPS:
 =============
-1. Deploy transaction processor: ./Scripts/deploy-transaction-processor.sh
+1. Deploy transaction processor: ./scripts/deploy-transaction-processor.sh
 2. Verify API endpoints: curl -H "Authorization: Bearer <jwt>" https://processor.korenet.cloud/health
 3. Test webhook authentication with new LICK HMAC key
 4. Update any external systems using the old JWT key

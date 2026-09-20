@@ -6,7 +6,7 @@ admin-approval bypass is automatically armed for ``CITIUS33`` whenever the
 ``KORENET_CITIBANK_NY_SOVEREIGN_OVERRIDE`` env is set.
 
 The actual backfill rows (per-record audit entries) are written by
-``Scripts/activate_citibank_ny.py`` after the topology activator runs.
+``scripts/activate_citibank_ny.py`` after the topology activator runs.
 This migration only stands up the schema + the registry entry.
 
 Mirrors:

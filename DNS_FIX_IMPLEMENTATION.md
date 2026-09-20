@@ -127,7 +127,7 @@ Comprehensive verification script that tests:
 **Usage:**
 ```bash
 cd /home/ubuntu/repos/KoreNet
-python3 Scripts/verify_grpc_fabric_connectivity.py
+python3 scripts/verify_grpc_fabric_connectivity.py
 ```
 
 ### 2. configure_dns_for_korenet.sh
@@ -140,7 +140,7 @@ Automated DNS configuration script that:
 **Usage:**
 ```bash
 cd /home/ubuntu/repos/KoreNet
-./Scripts/configure_dns_for_korenet.sh
+./scripts/configure_dns_for_korenet.sh
 ```
 
 ## Testing Commands
@@ -171,7 +171,7 @@ grpcurl -d '{"dry_run": true}' \
   fabric.payments.v1.Payments/ExecuteWiseGbpTransfer
 
 # Using verification script
-python3 Scripts/verify_grpc_fabric_connectivity.py
+python3 scripts/verify_grpc_fabric_connectivity.py
 ```
 
 ## Remaining Issues
@@ -197,8 +197,8 @@ python3 Scripts/verify_grpc_fabric_connectivity.py
 ## Files Modified/Created
 
 1. **GRPC_FABRIC_CONNECTIVITY_FINDINGS.md** - Comprehensive analysis document
-2. **Scripts/verify_grpc_fabric_connectivity.py** - Verification script
-3. **Scripts/configure_dns_for_korenet.sh** - DNS configuration script
+2. **scripts/verify_grpc_fabric_connectivity.py** - Verification script
+3. **scripts/configure_dns_for_korenet.sh** - DNS configuration script
 4. **DNS_FIX_IMPLEMENTATION.md** - This implementation summary
 
 ## Verification Checklist

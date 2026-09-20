@@ -71,7 +71,7 @@ credentials; the override is not a substitute and must stay off in production.
 ## 5. Validate (operator)
 
 ```bash
-python Tools/load_bank_credentials.py --bank fnb --self-test
+python tools/load_bank_credentials.py --bank fnb --self-test
 ```
 
 A real OAuth2 token from `https://api.fnb.co.za/oauth2/token` is the only honest

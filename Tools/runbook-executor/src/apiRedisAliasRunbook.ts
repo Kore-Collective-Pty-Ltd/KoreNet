@@ -2,6 +2,10 @@ import { DefaultAzureCredential } from '@azure/identity';
 import { SecretClient } from '@azure/keyvault-secrets';
 import { spawn } from 'node:child_process';
 import { timingSafeEqual } from 'node:crypto';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { isIP } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { prepareApiRedisAliases, RedisAliasPatch } from './apiRedisAliasPlan';
@@ -30,6 +34,12 @@ export type RedisRunbookIo = {
   audit(event: string, detail: Record<string, unknown>): Promise<void>;
 };
 
+class RedisProcessError extends Error {
+  constructor(readonly reason: 'PROCESS_START_FAILED' | 'PROCESS_INPUT_FAILED' | 'PROCESS_OUTPUT_LIMIT' | 'PROCESS_EXIT_FAILED') {
+    super(reason);
+  }
+}
+
 async function processResult(command: string, args: string[], input = '', timeout = 25000): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'], timeout, windowsHide: true });
@@ -42,18 +52,50 @@ async function processResult(command: string, args: string[], input = '', timeou
       else chunks.push(chunk);
     });
     child.stderr.resume();
-    child.stdin.on('error', () => { child.kill(); reject(new Error('Redis repair process input failed')); });
-    child.on('error', () => reject(new Error('Redis repair process could not start')));
+    child.stdin.on('error', () => { child.kill(); reject(new RedisProcessError('PROCESS_INPUT_FAILED')); });
+    child.on('error', () => reject(new RedisProcessError('PROCESS_START_FAILED')));
     child.on('close', code => {
-      if (code !== 0 || exceeded) reject(new Error('Redis repair process failed'));
+      if (exceeded) reject(new RedisProcessError('PROCESS_OUTPUT_LIMIT'));
+      else if (code !== 0) reject(new RedisProcessError('PROCESS_EXIT_FAILED'));
       else resolve(Buffer.concat(chunks).toString('utf8'));
     });
     child.stdin.end(input);
   });
 }
 
-export const apiRedisKube: RedisRunbookIo['kube'] = (args, input, timeout) =>
-  processResult('kubectl', ['--request-timeout=20s', ...args], input, timeout);
+export function redisKubeConfiguration(environment: NodeJS.ProcessEnv, namespace: string) {
+  const host = environment['KUBERNETES_SERVICE_HOST'];
+  const port = environment['KUBERNETES_SERVICE_PORT'];
+  if (!host || !isIP(host) || !port || !/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535 ||
+      namespace.trim() !== 'korenet-copilot') throw new Error('Invalid Redis executor Kubernetes identity');
+  const root = '/var/run/secrets/kubernetes.io/serviceaccount';
+  return {
+    apiVersion: 'v1', kind: 'Config',
+    clusters: [{ name: 'executor', cluster: {
+      server: `https://${isIP(host) === 6 ? `[${host}]` : host}:${port}`,
+      'certificate-authority': `${root}/ca.crt`,
+    } }],
+    users: [{ name: 'executor', user: { tokenFile: `${root}/token` } }],
+    contexts: [{ name: 'executor', context: { cluster: 'executor', user: 'executor', namespace: 'korenet-copilot' } }],
+    'current-context': 'executor',
+  };
+}
+
+export const apiRedisKube: RedisRunbookIo['kube'] = async (args, input, timeout) => {
+  if (!process.env['KUBERNETES_SERVICE_HOST'] && !process.env['KUBERNETES_SERVICE_PORT']) {
+    return processResult('kubectl', ['--context', 'akskoreneet', '--request-timeout=20s', ...args], input, timeout);
+  }
+  const configuration = redisKubeConfiguration(process.env,
+    await readFile('/var/run/secrets/kubernetes.io/serviceaccount/namespace', 'utf8'));
+  const directory = await mkdtemp(join(tmpdir(), 'redis-kube-'));
+  try {
+    const filename = join(directory, 'config.json');
+    await writeFile(filename, JSON.stringify(configuration), { mode: 0o600, flag: 'wx' });
+    return await processResult('kubectl', ['--kubeconfig', filename, '--request-timeout=20s', ...args], input, timeout);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+};
 
 export async function readCanonicalRedis(): Promise<{ value: string; version: string }> {
   const client = new SecretClient('https://koreconfigsa.vault.azure.net', new DefaultAzureCredential(),
@@ -105,7 +147,8 @@ export async function dispatchApiRedisAliases(
   const result = (status: 'COMPLETED' | 'FAILED', detail: Record<string, unknown>) => ({
     status, exitCode: status === 'COMPLETED' ? 0 : 1,
     stdoutTail: JSON.stringify({ correlationId, runbookId: API_REDIS_ALIAS_RUNBOOK_ID, ...detail }),
-    stderrTail: status === 'COMPLETED' ? '' : 'Redis reconciliation failed; inspect correlated stage and rollback outcome',
+    stderrTail: status === 'COMPLETED' ? '' :
+      `Redis reconciliation failed at stage ${String(detail.stage)}; mutationAttempted=${detail.mutationAttempted === true}; rollback=${String(detail.rollback ?? 'NOT_REQUIRED')}${detail.reason ? `; reason=${String(detail.reason)}` : ''}`,
   });
   const emit = (event: string, detail: Record<string, unknown>) => io.audit(event, {
     ...detail, correlationId, causationId: correlationId, timestampUtc: new Date().toISOString(),
@@ -179,9 +222,12 @@ export async function dispatchApiRedisAliases(
   };
   try {
     await io.preflight();
-    stage = 'snapshot';
+    stage = 'snapshot-deployment-read';
     original = await readDeployment();
-    prepared = prepareApiRedisAliases({ ...snapshotRequest, correlationId }, await readCluster(), original);
+    stage = 'snapshot-cluster-read';
+    const clusterUid = await readCluster();
+    stage = 'snapshot-validation';
+    prepared = prepareApiRedisAliases({ ...snapshotRequest, correlationId }, clusterUid, original);
     stage = 'source';
     const source = await io.canonical();
     if (!source.version || Buffer.byteLength(source.value) > 16384 || !source.value) throw new Error('Invalid canonical source');
@@ -229,7 +275,8 @@ export async function dispatchApiRedisAliases(
     if (!prepared.prepareRollback(await readCluster(), await readDeployment()).length) throw new Error('Aliases changed during health verification');
     await emit('REDIS_RECONCILIATION_COMPLETED', { sourceVerified: true, perPodHealthVerified: true });
     return result('COMPLETED', { mode: 'EXECUTE', mutated: true, perPodHealthVerified: true });
-  } catch {
+  } catch (error) {
+    const reason = error instanceof RedisProcessError ? error.reason : undefined;
     if (attempted && prepared) {
       rollback = 'FAILED_OR_REFUSED';
       try {
@@ -242,7 +289,7 @@ export async function dispatchApiRedisAliases(
         rollback = 'VERIFIED';
       } catch { rollback = 'FAILED_OR_REFUSED'; }
     }
-    await emit('REDIS_RECONCILIATION_FAILED', { stage, mutationAttempted: attempted, rollback });
-    return result('FAILED', { stage, mutationAttempted: attempted, rollback });
+    await emit('REDIS_RECONCILIATION_FAILED', { stage, mutationAttempted: attempted, rollback, ...(reason ? { reason } : {}) });
+    return result('FAILED', { stage, mutationAttempted: attempted, rollback, ...(reason ? { reason } : {}) });
   }
 }

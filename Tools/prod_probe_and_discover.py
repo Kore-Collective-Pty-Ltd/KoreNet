@@ -120,7 +120,7 @@ def main():
         out = subprocess.check_output(
             [
                 sys.executable,
-                "Tools/find_holdings.py",
+                "tools/find_holdings.py",
                 vault_path,
             ],
             stderr=subprocess.STDOUT,

@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 _VALIDATOR_PATH = (
-    Path(__file__).resolve().parents[1] / "Scripts" / "v777" / "validate_fabric_spec.py"
+    Path(__file__).resolve().parents[1] / "scripts" / "v777" / "validate_fabric_spec.py"
 )
 _mod_spec = importlib.util.spec_from_file_location("validate_fabric_spec", _VALIDATOR_PATH)
 assert _mod_spec and _mod_spec.loader

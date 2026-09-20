@@ -23,7 +23,7 @@ from pathlib import Path
 
 # Add repo root and scripts to path
 REPO_ROOT = Path(__file__).parent
-sys.path.insert(0, str(REPO_ROOT / "Scripts"))
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 from pay_pack_v7_7_7_locked_template import FinalPackPDFGenerator, generate_final_pack_for_transaction
 

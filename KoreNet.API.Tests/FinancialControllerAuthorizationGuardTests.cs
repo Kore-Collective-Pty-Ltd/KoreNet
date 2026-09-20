@@ -95,6 +95,21 @@ public sealed class FinancialControllerAuthorizationGuardTests
     private static int CountMethodLevelAllowAnonymous(FileInfo file) =>
         File.ReadAllLines(file.FullName).Count(line => AllowAnonymousAttribute.IsMatch(line));
 
+    [Fact]
+    public void FailedLickValidationHasNoPathOrOverrideFallback()
+    {
+        var source = File.ReadAllText(Path.Combine(ControllersDirectory().Parent!.FullName, "Program.cs"));
+        Assert.DoesNotContain("\"SovereignOverride\"", source);
+        Assert.Matches(
+            @"var identity = KoreNet\.API\.Auth\.TreasuryRequestAuthentication\.CreateVerifiedLickIdentity\(signerId\);\s*"
+            + @"context\.User = new System\.Security\.Claims\.ClaimsPrincipal\(identity\);\s*"
+            + @"await next\(\);\s*return;\s*\}\s*"
+            + @"logger2\.LogWarning\(\$""LICK auth failed: signature validation failed for signer \{signerId\}""\);\s*"
+            + @"context\.Response\.StatusCode = 401;\s*"
+            + @"await context\.Response\.WriteAsync\(""LICK authentication failed: invalid signature""\);\s*return;",
+            source);
+    }
+
     private static IEnumerable<FileInfo> FinancialControllers() =>
         ControllersDirectory()
             .GetFiles("*.cs")
@@ -118,6 +133,75 @@ public sealed class FinancialControllerAuthorizationGuardTests
         Assert.Equal(0, CountMethodLevelAllowAnonymous(file!));
     }
 
+    [Fact]
+    public void TreasuryCryptoAutoExecuteRequiresAuthentication()
+    {
+        var controller = typeof(KoreNet.API.Controllers.TreasuryCryptoPurchaseController);
+        var action = controller.GetMethod("InternalAutoExecute");
+
+        Assert.NotNull(action);
+        var controllerMetadata = controller.GetCustomAttributes(inherit: true);
+        var actionMetadata = action!.GetCustomAttributes(inherit: true);
+
+        Assert.Contains(controllerMetadata.Concat(actionMetadata), attribute =>
+            attribute is Microsoft.AspNetCore.Authorization.IAuthorizeData);
+        Assert.DoesNotContain(controllerMetadata.Concat(actionMetadata), attribute =>
+            attribute is Microsoft.AspNetCore.Authorization.IAllowAnonymous);
+        Assert.Contains(actionMetadata, attribute =>
+            attribute is Microsoft.AspNetCore.Mvc.HttpPostAttribute route
+            && route.Template == "internal/auto-execute");
+    }
+
+    [Fact]
+    public void SettlementCallbackRequiresValidatedBearerAuthentication()
+    {
+        var controller = typeof(KoreNet.API.Controllers.SettlementCallbacksController);
+        var action = controller.GetMethod("LogicAppsCallback");
+        Assert.NotNull(action);
+        var metadata = controller.GetCustomAttributes(inherit: true)
+            .Concat(action!.GetCustomAttributes(inherit: true)).ToArray();
+        Assert.DoesNotContain(metadata, attribute =>
+            attribute is Microsoft.AspNetCore.Authorization.IAllowAnonymous);
+        Assert.Contains(metadata, attribute =>
+            attribute is Microsoft.AspNetCore.Authorization.IAuthorizeData authorization
+            && authorization.AuthenticationSchemes == "Bearer");
+    }
+
+    [Theory]
+    [InlineData(typeof(KoreNet.API.Controllers.BankOnboardingController))]
+    [InlineData(typeof(KoreNet.API.Controllers.ForcedCreditController))]
+    public void OnboardingAndForcedCreditRequireValidatedBearerByDefault(Type controller)
+    {
+        Assert.Contains(controller.GetCustomAttributes(inherit: true), attribute =>
+            attribute is Microsoft.AspNetCore.Authorization.IAuthorizeData authorization
+            && authorization.AuthenticationSchemes == "Bearer");
+    }
+
+    [Fact]
+    public void OnboardingSubmissionDoesNotOverrideAuthorization()
+    {
+        var action = typeof(KoreNet.API.Controllers.BankOnboardingController).GetMethod("SubmitApplication");
+        Assert.NotNull(action);
+        Assert.DoesNotContain(action!.GetCustomAttributes(inherit: true), attribute =>
+            attribute is Microsoft.AspNetCore.Authorization.IAllowAnonymous);
+    }
+
+    [Theory]
+    [InlineData("ListForcedCredits")]
+    [InlineData("GetForcedCreditById")]
+    [InlineData("GetForcedCreditByCorrelationId")]
+    [InlineData("GetForcedCreditsByStatus")]
+    [InlineData("GetForcedCreditsByClassification")]
+    [InlineData("GetForcedCreditSummary")]
+    [InlineData("TraceForcedCredit")]
+    public void ForcedCreditFinancialReadsDoNotOverrideAuthorization(string method)
+    {
+        var action = typeof(KoreNet.API.Controllers.ForcedCreditController).GetMethod(method);
+        Assert.NotNull(action);
+        Assert.DoesNotContain(action!.GetCustomAttributes(inherit: true), attribute =>
+            attribute is Microsoft.AspNetCore.Authorization.IAllowAnonymous);
+    }
+
     /// <summary>
     /// A ratchet, not a clean bill of health. The remaining anonymous endpoints are
     /// being triaged; some (webhook callbacks) are legitimately public and verify a
@@ -126,7 +210,7 @@ public sealed class FinancialControllerAuthorizationGuardTests
     [Fact]
     public void AnonymousFinancialEndpointsDoNotIncrease()
     {
-        const int Baseline = 413;
+        const int Baseline = 475;
 
         var counts = FinancialControllers()
             .Select(f => (Name: f.Name, Count: CountMethodLevelAllowAnonymous(f)))

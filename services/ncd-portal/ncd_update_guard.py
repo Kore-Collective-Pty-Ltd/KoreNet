@@ -5,11 +5,11 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
-import os
 import re
 from typing import Any, Callable
 
 from identifier_registry import (
+    CINS_COUNTRY_LETTERS as _CINS_COUNTRY_LETTERS,
     validate_cins_format,
     validate_cusip_format,
     validate_isin_format,
@@ -31,31 +31,6 @@ _EUROCLEAR_FIELDS = (
     "transmission_status",
 )
 _CONFIRMED_DEPOSIT_STATES = {"CONFIRMED", "RECONCILED", "SETTLED", "VERIFIED"}
-_CINS_COUNTRY_LETTERS = {
-    "AT": "A",
-    "BE": "B",
-    "CA": "C",
-    "DE": "D",
-    "ES": "E",
-    "FR": "F",
-    "GB": "G",
-    "CH": "H",
-    "IT": "I",
-    "JP": "J",
-    "DK": "K",
-    "LU": "L",
-    "MX": "M",
-    "NL": "N",
-    "AU": "O",
-    "NZ": "O",
-    "PT": "P",
-    "SE": "Q",
-    "NO": "R",
-    "ZA": "S",
-    "FI": "T",
-    "SG": "Y",
-    "HK": "Y",
-}
 
 
 @dataclass
@@ -275,9 +250,6 @@ def _clean(value: Any) -> str:
     return str(value or "").strip().upper()
 
 
-# Reported alongside the results so callers never have to re-derive which checks
-# failed. Deriving it from raw booleans is wrong for inverted-sense keys such as
-# crossRecordImpactDetected, where False is the passing value.
 def _failed_checks(conditions: dict[str, bool]) -> list[str]:
     return sorted(name for name, passed in conditions.items() if not passed)
 
@@ -292,14 +264,6 @@ def _confirmation(
     if isinstance(result, dict):
         return result if result.get("reference") and result.get("source") else None
     return {"reference": "", "source": "verified"} if result is True else None
-
-
-def custody_confirmations_configured() -> bool:
-    """True when out-of-band custody confirmations are available to reconcile against."""
-    if os.environ.get("KORE_CUSTODY_CONFIRMATIONS", "").strip():
-        return True
-    path = os.environ.get("KORE_CUSTODY_CONFIRMATIONS_FILE", "").strip()
-    return bool(path and os.path.isfile(path))
 
 
 def _funds_evidence(record: dict[str, Any]) -> bool:
@@ -382,19 +346,16 @@ def validate_instrument_registration(
     """Validate identifiers and externally evidenced Euroclear fund linkage."""
     identifiers = _identifier_validation(record)
     euroclear_requested = bool(record.get("include_euroclear"))
-    # Nothing to reconcile against until a confirmation source is wired up, so the
-    # external checks arm themselves the moment one is configured.
-    euroclear_checked = euroclear_requested and custody_confirmations_configured()
     euroclear_state_consistent = euroclear_requested or not _clean(
         record.get("pof_euroclear_ref")
     )
     confirmation = (
         _confirmation(euroclear_verifier, "EUROCLEAR", _clean(record.get("isin")))
-        if euroclear_checked
+        if euroclear_requested
         else None
     )
-    euroclear_verified = not euroclear_checked or confirmation is not None
-    euroclear_reference_matches = not euroclear_checked or (
+    euroclear_verified = not euroclear_requested or confirmation is not None
+    euroclear_reference_matches = not euroclear_requested or (
         confirmation is not None
         and (
             not confirmation.get("reference")
@@ -402,7 +363,7 @@ def validate_instrument_registration(
             == _clean(record.get("pof_euroclear_ref"))
         )
     )
-    funds_evidence = not euroclear_checked or _funds_evidence(record)
+    funds_evidence = not euroclear_requested or _funds_evidence(record)
     results = {
         **identifiers,
         "euroclearStateConsistent": euroclear_state_consistent,
@@ -428,15 +389,9 @@ def validate_instrument_registration(
             {
                 name: bool(results[name])
                 for name in (
-                    "isinValid",
-                    "cusipValid",
-                    "cusipMatchesIsin",
-                    "cinsValid",
-                    "cinsMatchesIsinCountry",
-                    "euroclearStateConsistent",
-                    "euroclearVerification",
-                    "euroclearReferenceMatches",
-                    "fundsEvidenceLinked",
+                    "isinValid", "cusipValid", "cusipMatchesIsin", "cinsValid",
+                    "cinsMatchesIsinCountry", "euroclearStateConsistent",
+                    "euroclearVerification", "euroclearReferenceMatches", "fundsEvidenceLinked",
                 )
             }
         )
@@ -488,21 +443,15 @@ def validate_single_instrument_transition(
         target_before.get(field) != target_after.get(field)
         for field in _EUROCLEAR_FIELDS
     )
-    # Evidence is owed when the post-state asserts Euroclear, not when an
-    # unevidenced claim is withdrawn; euroclearStateConsistent still blocks
-    # withdrawing a claim that carries a real Euroclear reference. As on the
-    # registration path, there is nothing to reconcile against until a
-    # confirmation source is wired up, so this arms itself once one exists.
-    euroclear_asserted = (
-        euroclear_changed
-        and euroclear_requested
-        and custody_confirmations_configured()
-    )
     confirmation = (
         _confirmation(euroclear_verifier, "EUROCLEAR", _clean(target_after.get("isin")))
-        if euroclear_asserted
+        if euroclear_changed and euroclear_requested
         else None
     )
+    # Evidence is owed when the post-state asserts Euroclear, not when an
+    # unevidenced claim is withdrawn; euroclearStateConsistent still blocks
+    # withdrawing a claim that carries a real Euroclear reference.
+    euroclear_asserted = euroclear_changed and euroclear_requested
     euroclear_verified = not euroclear_asserted or confirmation is not None
     euroclear_reference_matches = not euroclear_asserted or (
         confirmation is not None
@@ -567,11 +516,9 @@ def validate_single_instrument_transition(
             "euroclearVerification": bool(results["euroclearVerification"]),
             "euroclearReferenceMatches": bool(results["euroclearReferenceMatches"]),
             "fundsEvidenceLinked": bool(results["fundsEvidenceLinked"]),
-            "isinValid": identifier_fields_unchanged or bool(results["isinValid"]),
-            "cusipValid": identifier_fields_unchanged or bool(results["cusipValid"]),
-            "cusipMatchesIsin": identifier_fields_unchanged or bool(results["cusipMatchesIsin"]),
-            "cinsValid": identifier_fields_unchanged or bool(results["cinsValid"]),
-            "cinsMatchesIsinCountry": identifier_fields_unchanged or bool(results["cinsMatchesIsinCountry"]),
+            **{name: identifier_fields_unchanged or bool(results[name]) for name in (
+                "isinValid", "cusipValid", "cusipMatchesIsin", "cinsValid", "cinsMatchesIsinCountry",
+            )},
         }
     )
     if not allowed:

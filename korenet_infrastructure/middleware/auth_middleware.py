@@ -37,21 +37,6 @@ logger = logging.getLogger("KoreNet.AuthMiddleware")
 # Security scheme for Swagger UI
 _bearer_scheme = HTTPBearer(auto_error=False)
 
-# Named platform superadmin principals. An Entra-issued user token whose UPN is
-# in this set is granted ADMIN; extend via KORENET_SUPERADMIN_PRINCIPALS (csv).
-SUPERADMIN_PRINCIPALS: Set[str] = {
-    "bryan@korenet.cloud",
-    "corne@korenet.cloud",
-    "shaun@korenet.cloud",
-}
-
-
-def superadmin_principals() -> Set[str]:
-    extra = os.environ.get("KORENET_SUPERADMIN_PRINCIPALS", "")
-    return SUPERADMIN_PRINCIPALS | {
-        e.strip().lower() for e in extra.split(",") if e.strip()
-    }
-
 # Paths that do not require authentication
 PUBLIC_PATHS: Set[str] = {
     "/api/v1/health",
@@ -327,7 +312,7 @@ def _entra_config() -> Optional[Dict[str, str]]:
     tenant = (os.environ.get("KORENET_ENTRA_TENANT_ID") or "").strip()
     audience = (os.environ.get("KORENET_ENTRA_AUDIENCE") or "").strip()
     allowed = (os.environ.get("KORENET_ENTRA_AUDITOR_CLIENT_IDS") or "").strip()
-    if not (tenant and audience):
+    if not (tenant and audience and allowed):
         return None
     return {
         "tenant": tenant,
@@ -382,26 +367,6 @@ def _entra_federated_auth(bearer_token: str) -> Optional[Dict[str, Any]]:
     if (claims.get("iss") or "") not in valid_issuers:
         logger.warning("Entra token issuer mismatch: %s", claims.get("iss"))
         return None
-
-    # Named superadmin user principal (delegated user token) -> ADMIN.
-    upn = (
-        claims.get("preferred_username")
-        or claims.get("upn")
-        or claims.get("email")
-        or ""
-    ).strip().lower()
-    if upn and upn in superadmin_principals():
-        from korenet_infrastructure.services.auth import Permission  # local: avoid import cycle
-
-        logger.info("Entra superadmin principal auth accepted: upn=%s", upn)
-        return {
-            "user_id": f"entra:{claims.get('oid') or upn}",
-            "username": upn,
-            "email": upn,
-            "role": "ADMIN",
-            "permissions": [p.value for p in Permission],
-            "auth_method": "entra_superadmin",
-        }
 
     identity = (
         claims.get("azp")

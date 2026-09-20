@@ -95,9 +95,8 @@ spec:
         env:
         - name: PYTHONUNBUFFERED
           value: "1"
-        # /app/api must NOT be on the path: api/fastapi/__init__.py would shadow the fastapi framework.
         - name: PYTHONPATH
-          value: /app/api/fastapi:/app
+          value: /app/api/fastapi:/app/api:/app
         - name: UVICORN_WORKERS
           value: "2"
         - name: KORE_ENVIRONMENT
@@ -113,17 +112,6 @@ spec:
             secretKeyRef:
               name: superadmin-credentials
               key: SUPERADMIN_PASSWORD
-        # Passwords for the built-in seed users (corne/shaun) in korenet_infrastructure/api/app.py.
-        - name: KORENET_SEED_PASSWORD_CORNE
-          valueFrom:
-            secretKeyRef:
-              name: korenet-superadmin-principals
-              key: KORENET_SEED_PASSWORD_CORNE
-        - name: KORENET_SEED_PASSWORD_SHAUN
-          valueFrom:
-            secretKeyRef:
-              name: korenet-superadmin-principals
-              key: KORENET_SEED_PASSWORD_SHAUN
         - name: KORENET_SIGNING_KEY
           valueFrom:
             secretKeyRef:

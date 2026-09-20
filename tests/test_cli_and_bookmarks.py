@@ -11,7 +11,7 @@ def test_cli_generation(tmp_path):
     # Run the CLI via module path
     cmd = [
         sys.executable,
-        "Scripts/generate_kip_reports.py",
+        "scripts/generate_kip_reports.py",
         "-o",
         str(outdir),
         "-f",
@@ -35,7 +35,7 @@ def test_pdf_bookmarks_present(tmp_path):
     outdir.mkdir(parents=True, exist_ok=True)
     cmd = [
         sys.executable,
-        "Scripts/generate_kip_reports.py",
+        "scripts/generate_kip_reports.py",
         "-o",
         str(outdir),
         "-f",

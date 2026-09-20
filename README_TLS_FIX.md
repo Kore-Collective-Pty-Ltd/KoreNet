@@ -17,14 +17,14 @@ For other subdomains (not api or hooks)
    export CERT_ISSUER_NAME=letsencrypt-prod
    export KORENET_API_TLS_SECRET=subdomain-tls
    export Azure_Service_Principal='{"clientId":"","clientSecret":"","tenantId":"","subscriptionId":""}'
-   bash Scripts/fix_api_tls.sh
+   bash scripts/fix_api_tls.sh
 
 2) Verify TLS and endpoints
-   bash Scripts/verify_api_tls.sh
+   bash scripts/verify_api_tls.sh
 
 3) Health script
-   chmod +x Scripts/check_api_access.sh
-   KORENET_API_BASE="https://subdomain.korenet.cloud" KORENET_VERIFY_TLS=1 Scripts/check_api_access.sh
+   chmod +x scripts/check_api_access.sh
+   KORENET_API_BASE="https://subdomain.korenet.cloud" KORENET_VERIFY_TLS=1 scripts/check_api_access.sh
 
 To unbind api.korenet.cloud from AKS
-- Use Scripts/unbind_api_from_aks.sh to remove Certificate and clear TLS from ingress korenet/korenet-api.
+- Use scripts/unbind_api_from_aks.sh to remove Certificate and clear TLS from ingress korenet/korenet-api.

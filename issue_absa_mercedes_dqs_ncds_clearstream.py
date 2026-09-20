@@ -72,7 +72,7 @@ except ImportError:
 
 # Import ISIN Registry
 try:
-    from Tools.isin_registry import ISINRegistry, generate_valid_isin, validate_isin
+    from tools.isin_registry import ISINRegistry, generate_valid_isin, validate_isin
 
     ISIN_REGISTRY_AVAILABLE = True
 except ImportError:

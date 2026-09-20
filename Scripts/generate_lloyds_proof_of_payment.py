@@ -3,9 +3,9 @@
 Lloyd's intrabank journal-entry execution.
 
 Usage:
-    python3 Scripts/generate_lloyds_proof_of_payment.py
-    python3 Scripts/generate_lloyds_proof_of_payment.py --summary <path/to/lloyds_local_book_transfer_*.json>
-    python3 Scripts/generate_lloyds_proof_of_payment.py --summary <...> --output <output.pdf>
+    python3 scripts/generate_lloyds_proof_of_payment.py
+    python3 scripts/generate_lloyds_proof_of_payment.py --summary <path/to/lloyds_local_book_transfer_*.json>
+    python3 scripts/generate_lloyds_proof_of_payment.py --summary <...> --output <output.pdf>
 
 The PoP PDF is rendered as the sender bank's document (Lloyds Bank PLC) per
 the locked-in branding standard: A4, header/footer on every page,
@@ -14,7 +14,7 @@ posting reference, statement narrations, attestation block (LICK signature
 + KoreChain anchor + API Mode), and a "Proof of Payment" headline.
 
 This generator works against the JSON summary written by
-`Scripts/execute_lloyds_local_book_transfer_gbp_t0.py` so the PoP carries
+`scripts/execute_lloyds_local_book_transfer_gbp_t0.py` so the PoP carries
 the *actual* settlement identifiers from the merged execution, not freshly
 minted ones. If `--summary` is omitted, the most-recent
 `lloyds_local_book_transfer_*/lloyds_local_book_transfer_*.json` is used.

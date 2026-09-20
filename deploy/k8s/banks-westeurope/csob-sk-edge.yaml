@@ -69,9 +69,22 @@ spec:
               - 192.168.0.0/16
       ports:
         - protocol: TCP
-          port: 22
+          port: 22 # SFTP, default
         - protocol: TCP
-          port: 443
+          port: 50000 # SFTP, non-default port in use on this endpoint
+        - protocol: TCP
+          port: 21 # FTPS control channel (explicit AUTH TLS)
+        - protocol: TCP
+          port: 443 # EBICS, Key Vault, Entra
+    # FTPS passive data ports, scoped to the transfer host only. Narrow this to
+    # the server's configured passive range once the operator confirms it.
+    - to:
+        - ipBlock:
+            cidr: 212.89.250.135/32
+      ports:
+        - protocol: TCP
+          port: 49152
+          endPort: 65535
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -96,6 +109,7 @@ data:
   country: SK
   baseCurrency: EUR
   channel: MULTICASH_SFTP
+  channelsSupported: MULTICASH_SFTP,MULTICASH_FTPS,MULTICASH_EBICS
   supportedRails: SEPA_SCT,SEPA_INST,TARGET2
   outboundMessageFormat: pain.001.001.09
   inboundStatementFormats: camt.053,MT940
@@ -105,6 +119,9 @@ data:
   hostKeyPinRequired: "true"
   anonymousAuthPermitted: "false"
   channelState: AWAITING_BANK_ISSUED_CREDENTIALS
+  # BIC -> account for the ledger puller. The IBAN is not a secret; the
+  # credentials that reach it are, and those arrive via the CSI mount.
+  ledgerAccounts: '{"CEKOSKBX":"SK8675000000004034671206"}'
 ---
 # Values-free Key Vault references. Secrets materialise only while a pod mounts
 # this volume; nothing is written to the cluster ahead of that.
@@ -127,60 +144,72 @@ spec:
       array:
         - |
           objectName: CSOB-SK-SFTP-HOST
+          objectAlias: CSOB_SK_SFTP_HOST
           objectType: secret
         - |
           objectName: CSOB-SK-SFTP-PORT
+          objectAlias: CSOB_SK_SFTP_PORT
           objectType: secret
         - |
           objectName: CSOB-SK-SFTP-USERNAME
+          objectAlias: CSOB_SK_SFTP_USERNAME
           objectType: secret
         - |
-          objectName: CSOB-SK-SFTP-PRIVATE-KEY
-          objectType: secret
-        - |
-          objectName: CSOB-SK-SFTP-PRIVATE-KEY-PASSPHRASE
+          objectName: CSOB-SK-SFTP-PASSWORD
+          objectAlias: CSOB_SK_SFTP_PASSWORD
           objectType: secret
         - |
           objectName: CSOB-SK-SFTP-HOST-KEY-SHA256
+          objectAlias: CSOB_SK_SFTP_HOST_KEY_SHA256
           objectType: secret
         - |
           objectName: CSOB-SK-SFTP-OUTBOUND-DIR
+          objectAlias: CSOB_SK_SFTP_OUTBOUND_DIR
           objectType: secret
         - |
           objectName: CSOB-SK-SFTP-INBOUND-DIR
+          objectAlias: CSOB_SK_SFTP_INBOUND_DIR
           objectType: secret
         - |
           objectName: CSOB-SK-SFTP-ACK-DIR
+          objectAlias: CSOB_SK_SFTP_ACK_DIR
           objectType: secret
         - |
-          objectName: CSOB-SK-ORIGINATOR-IBAN
+          objectName: CSOB-SK-ACCOUNT-NUMBER
+          objectAlias: CSOB_SK_ORIGINATOR_IBAN
           objectType: secret
         - |
-          objectName: CSOB-SK-ORIGINATOR-NAME
+          objectName: CSOB-SK-ACCOUNT-NAME
+          objectAlias: CSOB_SK_ORIGINATOR_NAME
+          objectType: secret
+        - |
+          objectName: CSOB-SK-SWIFT
+          objectAlias: CSOB_SK_BIC
           objectType: secret
   secretObjects:
     - secretName: csob-sk-multicash
       type: Opaque
       data:
-        - objectName: CSOB-SK-SFTP-HOST
+        - objectName: CSOB_SK_SFTP_HOST
           key: CSOB_SK_SFTP_HOST
-        - objectName: CSOB-SK-SFTP-PORT
+        - objectName: CSOB_SK_SFTP_PORT
           key: CSOB_SK_SFTP_PORT
-        - objectName: CSOB-SK-SFTP-USERNAME
+        - objectName: CSOB_SK_SFTP_USERNAME
           key: CSOB_SK_SFTP_USERNAME
-        - objectName: CSOB-SK-SFTP-PRIVATE-KEY
-          key: CSOB_SK_SFTP_PRIVATE_KEY
-        - objectName: CSOB-SK-SFTP-PRIVATE-KEY-PASSPHRASE
-          key: CSOB_SK_SFTP_PRIVATE_KEY_PASSPHRASE
-        - objectName: CSOB-SK-SFTP-HOST-KEY-SHA256
+        - objectName: CSOB_SK_SFTP_PASSWORD
+          key: CSOB_SK_SFTP_PASSWORD
+        - objectName: CSOB_SK_SFTP_HOST_KEY_SHA256
           key: CSOB_SK_SFTP_HOST_KEY_SHA256
-        - objectName: CSOB-SK-SFTP-OUTBOUND-DIR
+        - objectName: CSOB_SK_SFTP_OUTBOUND_DIR
           key: CSOB_SK_SFTP_OUTBOUND_DIR
-        - objectName: CSOB-SK-SFTP-INBOUND-DIR
+        - objectName: CSOB_SK_SFTP_INBOUND_DIR
           key: CSOB_SK_SFTP_INBOUND_DIR
-        - objectName: CSOB-SK-SFTP-ACK-DIR
+        - objectName: CSOB_SK_SFTP_ACK_DIR
           key: CSOB_SK_SFTP_ACK_DIR
-        - objectName: CSOB-SK-ORIGINATOR-IBAN
+        - objectName: CSOB_SK_ORIGINATOR_IBAN
           key: CSOB_SK_ORIGINATOR_IBAN
-        - objectName: CSOB-SK-ORIGINATOR-NAME
+        - objectName: CSOB_SK_ORIGINATOR_NAME
           key: CSOB_SK_ORIGINATOR_NAME
+        - objectName: CSOB_SK_BIC
+          key: CSOB_SK_BIC
+

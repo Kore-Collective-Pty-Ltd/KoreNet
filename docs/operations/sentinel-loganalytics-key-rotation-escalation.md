@@ -21,7 +21,7 @@ We are unable to rotate Azure Log Analytics workspace shared keys via ARM/CLI de
 Until provider-side issue is resolved:
 
 - Active Key Vault secret for Sentinel shared key has been switched to the **secondary** workspace key.
-- Verified by hash-only smoke check (`Scripts/verify_sentinel_keyvault_state.ps1`):
+- Verified by hash-only smoke check (`scripts/verify_sentinel_keyvault_state.ps1`):
   - `mode=SECONDARY_ACTIVE`
   - `SCRIPT_EXIT_CODE=0`
 
@@ -87,9 +87,9 @@ Observed stable hashes across all attempts:
 
 ## Local Automation Added
 
-- `Scripts/rotate_sentinel_log_analytics_key.ps1`
+- `scripts/rotate_sentinel_log_analytics_key.ps1`
   - repeatable rotation attempts + hash verification + Key Vault sync
-- `Scripts/verify_sentinel_keyvault_state.ps1`
+- `scripts/verify_sentinel_keyvault_state.ps1`
   - CI-safe state validation (no secret output)
 
 These scripts are committed on `main` and currently keep environment secure by enforcing secondary-active mode when regeneration fails.

@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "Scripts" / "rb_abnamro_account_information_rollout_001.py"
 SPEC = importlib.util.spec_from_file_location(
@@ -61,9 +62,7 @@ def deployment(name: str, container: str, image: str) -> dict:
 
 def resource(kind: str, name: str) -> dict:
     return {
-        "apiVersion": (
-            "v1" if kind in {"ConfigMap", "Service"} else "networking.k8s.io/v1"
-        ),
+        "apiVersion": "v1" if kind in {"ConfigMap", "Service"} else "networking.k8s.io/v1",
         "kind": kind,
         "metadata": {
             "name": name,
@@ -82,9 +81,7 @@ def manifest(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     path.write_text("apiVersion: v1\nkind: List\nitems: []\n", encoding="utf-8")
     monkeypatch.setattr(MODULE, "MANIFEST_PATH", path)
     ingress_path = tmp_path / "abnamro-ingress.yaml"
-    ingress_path.write_text(
-        "apiVersion: networking.k8s.io/v1\nkind: Ingress\n", encoding="utf-8"
-    )
+    ingress_path.write_text("apiVersion: networking.k8s.io/v1\nkind: Ingress\n", encoding="utf-8")
     monkeypatch.setattr(MODULE, "INGRESS_MANIFEST_PATH", ingress_path)
     return path
 
@@ -156,9 +153,7 @@ def test_invalid_image_is_rejected_before_kubernetes(
     manifest: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     calls: list[list[str]] = []
-    set_environment(
-        monkeypatch, manifest, image="korenetsacr.azurecr.io/korenet-api:latest"
-    )
+    set_environment(monkeypatch, manifest, image="korenetsacr.azurecr.io/korenet-api:latest")
     monkeypatch.setattr(MODULE, "run", fake_kubernetes_run(calls))
 
     assert MODULE.main() == 5
@@ -190,15 +185,12 @@ def test_dry_run_performs_server_validation_without_mutation(
     ]
     assert len(apply_calls) == 1
     assert "--dry-run=server" in apply_calls[0]
-    assert apply_calls[0][-4:] == [
-        "-f",
-        str(manifest),
-        "-f",
-        str(MODULE.INGRESS_MANIFEST_PATH),
-    ]
+    assert apply_calls[0][-4:] == ["-f", str(manifest), "-f", str(MODULE.INGRESS_MANIFEST_PATH)]
     assert len(set_image_calls) == 1
     assert "--dry-run=server" in set_image_calls[0]
-    assert not any(args[:3] == ["kubectl", "rollout", "status"] for args in calls)
+    assert not any(
+        args[:3] == ["kubectl", "rollout", "status"] for args in calls
+    )
 
 
 @pytest.mark.parametrize(
@@ -243,7 +235,8 @@ def test_failed_server_validation_never_mutates(manifest, monkeypatch):
     assert all(
         "--dry-run=server" in args
         for args in calls
-        if args[:2] == ["kubectl", "apply"] or args[:3] == ["kubectl", "set", "image"]
+        if args[:2] == ["kubectl", "apply"]
+        or args[:3] == ["kubectl", "set", "image"]
     )
 
 
@@ -284,9 +277,8 @@ def test_executor_and_spec_require_both_manifest_hashes():
     import yaml
 
     spec = yaml.safe_load(
-        (
-            ROOT / "config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml"
-        ).read_text(encoding="utf-8")
+        (ROOT / "config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml")
+        .read_text(encoding="utf-8")
     )
     source = (ROOT / "Tools/runbook-executor/src/index.ts").read_text(encoding="utf-8")
     registration = source.split(
@@ -294,41 +286,25 @@ def test_executor_and_spec_require_both_manifest_hashes():
     )[1].split("\n  },", 1)[0]
     for parameter in ("manifestSha256", "ingressManifestSha256"):
         assert parameter in spec["requiredParameters"]
-        assert (
-            f"'{parameter}'"
-            in registration.split("requiredParams:", 1)[1].split("]", 1)[0]
-        )
+        assert f"'{parameter}'" in registration.split("requiredParams:", 1)[1].split("]", 1)[0]
     assert spec["contract"]["pnrPreflightRequired"] is True
     assert spec["contract"]["approvalEnvelopeRequired"] is True
 
 
-@pytest.mark.parametrize(
-    "missing_host", [None, "abn-amro.korenet.cloud", "abnamro.korenet.cloud"]
-)
+@pytest.mark.parametrize("missing_host", [None, "abn-amro.korenet.cloud", "abnamro.korenet.cloud"])
 def test_ingress_verification_requires_both_hosts(monkeypatch, missing_host):
     paths = [
         "/api/v1/abnamro/iso20022",
         "/api/v1/abnamro/account-information",
         "/iso20022-credentials",
     ]
-    document = {
-        "spec": {
-            "rules": [
-                {
-                    "host": host,
-                    "http": {
-                        "paths": [
-                            {"path": path}
-                            for path in paths
-                            if host != missing_host
-                            or path != "/api/v1/abnamro/account-information"
-                        ]
-                    },
-                }
-                for host in ("abn-amro.korenet.cloud", "abnamro.korenet.cloud")
-            ]
-        }
-    }
+    document = {"spec": {"rules": [
+        {"host": host, "http": {"paths": [
+            {"path": path} for path in paths
+            if host != missing_host or path != "/api/v1/abnamro/account-information"
+        ]}}
+        for host in ("abn-amro.korenet.cloud", "abnamro.korenet.cloud")
+    ]}}
     monkeypatch.setattr(MODULE, "require_resource", lambda *_args: document)
     if missing_host:
         with pytest.raises(RuntimeError, match=missing_host):
@@ -355,14 +331,11 @@ def test_public_verification_failure_restores_all_snapshots(
     apply_calls = [args for args in calls if args[:2] == ["kubectl", "apply"]]
     assert len(apply_calls) == 3
     assert "--dry-run=server" in apply_calls[0]
-    assert apply_calls[1][-4:] == [
-        "-f",
-        str(manifest),
-        "-f",
-        str(MODULE.INGRESS_MANIFEST_PATH),
-    ]
+    assert apply_calls[1][-4:] == ["-f", str(manifest), "-f", str(MODULE.INGRESS_MANIFEST_PATH)]
     assert apply_calls[2][-1].endswith(".json")
-    assert sum(args[:3] == ["kubectl", "rollout", "status"] for args in calls) == 4
+    assert sum(
+        args[:3] == ["kubectl", "rollout", "status"] for args in calls
+    ) == 4
 
 
 def test_sanitize_resource_removes_server_fields() -> None:

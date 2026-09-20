@@ -3,7 +3,7 @@
 Generate GitHub issue markdowns and a compact triage summary from a triage CSV.
 
 Usage:
-  python Scripts/generate_github_issues_from_triage.py --triage reports/triage_incomplete_tasks_20250926.csv --top 15
+  python scripts/generate_github_issues_from_triage.py --triage reports/triage_incomplete_tasks_20250926.csv --top 15
 """
 
 import argparse

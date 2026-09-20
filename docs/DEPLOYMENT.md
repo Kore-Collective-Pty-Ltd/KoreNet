@@ -28,7 +28,7 @@ Deploy
    export TLS_SECRET_VIP=korenetvip
 
 2) Run deployment script
-   bash Scripts/deploy_korenet.sh
+   bash scripts/deploy_korenet.sh
 
 Verification checklist
 - kubectl get pods -n default -> all Ready
