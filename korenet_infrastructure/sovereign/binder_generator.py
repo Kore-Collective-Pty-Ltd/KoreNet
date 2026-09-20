@@ -75,7 +75,7 @@ and now the story is Ours
 
 Phone: +27 73 855 5959 | +27 71 233 7311
 Email: bryan@korecollective.co.za
-Website: www.korecollective.co.za
+Website: www.korenet.cloud
 Address: 70 Kruger St, President Park AH, Midrand, 1685, South Africa
 
 Term Sheet For Kore Nation Grants
