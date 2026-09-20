@@ -29,9 +29,21 @@ data:
     http {
       server {
         listen 8080;
+        # Liveness only. Reports this node's configuration, never the bank's reachability.
         location /health {
           default_type application/json;
-          return 200 '{"edgeId":"edge-hsbc-hong-kong-eastasia","region":"apac","bank":"HSBC Hong Kong","bic":"HSBCHKHH","bankSlug":"hsbc-hong-kong","status":"LIVE","currencies":["HKD", "USD"],"vaultIds":["HSBCHKHH_HKD_CORRIDOR", "HSBCHKHH_USD_CORRIDOR"]}';
+          return 200 '{"edgeId":"edge-hsbc-hong-kong-eastasia","region":"apac","bank":"HSBC Hong Kong","bic":"HSBCHKHH","bankSlug":"hsbc-hong-kong","role":"corridor-ingress","upstream":"api.korenet.cloud","currencies":["HKD", "USD"],"vaultIds":["HSBCHKHH_HKD_CORRIDOR", "HSBCHKHH_USD_CORRIDOR"]}';
+        }
+        # Readiness is proxied, so an unreachable upstream fails instead of reporting ready.
+        location = /ready {
+          proxy_pass https://api.korenet.cloud/health;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_connect_timeout 3s;
+          proxy_read_timeout 5s;
+          proxy_next_upstream off;
         }
         location / {
           proxy_pass https://api.korenet.cloud;
@@ -52,9 +64,21 @@ data:
     http {
       server {
         listen 8080;
+        # Liveness only. Reports this node's configuration, never the bank's reachability.
         location /health {
           default_type application/json;
-          return 200 '{"edgeId":"edge-bank-of-china-chinaeast2","region":"apac","bank":"Bank of China","bic":"BKCHCNBJ","bankSlug":"bank-of-china","status":"LIVE","currencies":["CNY", "USD"],"vaultIds":["BKCHCNBJ_CNY_CORRIDOR", "BKCHCNBJ_USD_CORRIDOR"]}';
+          return 200 '{"edgeId":"edge-bank-of-china-chinaeast2","region":"apac","bank":"Bank of China","bic":"BKCHCNBJ","bankSlug":"bank-of-china","role":"corridor-ingress","upstream":"api.korenet.cloud","currencies":["CNY", "USD"],"vaultIds":["BKCHCNBJ_CNY_CORRIDOR", "BKCHCNBJ_USD_CORRIDOR"]}';
+        }
+        # Readiness is proxied, so an unreachable upstream fails instead of reporting ready.
+        location = /ready {
+          proxy_pass https://api.korenet.cloud/health;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_connect_timeout 3s;
+          proxy_read_timeout 5s;
+          proxy_next_upstream off;
         }
         location / {
           proxy_pass https://api.korenet.cloud;
@@ -75,9 +99,21 @@ data:
     http {
       server {
         listen 8080;
+        # Liveness only. Reports this node's configuration, never the bank's reachability.
         location /health {
           default_type application/json;
-          return 200 '{"edgeId":"edge-emirates-nbd-uaenorth","region":"middle_east","bank":"Emirates NBD","bic":"EBILAEAD","bankSlug":"emirates-nbd","status":"LIVE","currencies":["AED", "USD", "EUR", "GBP"],"vaultIds":["EBILAEAD_AED_CORRIDOR", "EBILAEAD_USD_CORRIDOR", "EBILAEAD_EUR_CORRIDOR", "EBILAEAD_GBP_CORRIDOR"]}';
+          return 200 '{"edgeId":"edge-emirates-nbd-uaenorth","region":"middle_east","bank":"Emirates NBD","bic":"EBILAEAD","bankSlug":"emirates-nbd","role":"corridor-ingress","upstream":"api.korenet.cloud","currencies":["AED", "USD", "EUR", "GBP"],"vaultIds":["EBILAEAD_AED_CORRIDOR", "EBILAEAD_USD_CORRIDOR", "EBILAEAD_EUR_CORRIDOR", "EBILAEAD_GBP_CORRIDOR"]}';
+        }
+        # Readiness is proxied, so an unreachable upstream fails instead of reporting ready.
+        location = /ready {
+          proxy_pass https://api.korenet.cloud/health;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_connect_timeout 3s;
+          proxy_read_timeout 5s;
+          proxy_next_upstream off;
         }
         location / {
           proxy_pass https://api.korenet.cloud;
@@ -98,9 +134,21 @@ data:
     http {
       server {
         listen 8080;
+        # Liveness only. Reports this node's configuration, never the bank's reachability.
         location /health {
           default_type application/json;
-          return 200 '{"edgeId":"edge-bdo-southeastasia","region":"apac","bank":"BDO Unibank","bic":"BNORPHMM","bankSlug":"bdo","status":"LIVE","currencies":["PHP", "USD"],"vaultIds":["BNORPHMM_PHP_CORRIDOR", "BNORPHMM_USD_CORRIDOR"]}';
+          return 200 '{"edgeId":"edge-bdo-southeastasia","region":"apac","bank":"BDO Unibank","bic":"BNORPHMM","bankSlug":"bdo","role":"corridor-ingress","upstream":"api.korenet.cloud","currencies":["PHP", "USD"],"vaultIds":["BNORPHMM_PHP_CORRIDOR", "BNORPHMM_USD_CORRIDOR"]}';
+        }
+        # Readiness is proxied, so an unreachable upstream fails instead of reporting ready.
+        location = /ready {
+          proxy_pass https://api.korenet.cloud/health;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_connect_timeout 3s;
+          proxy_read_timeout 5s;
+          proxy_next_upstream off;
         }
         location / {
           proxy_pass https://api.korenet.cloud;
@@ -121,9 +169,21 @@ data:
     http {
       server {
         listen 8080;
+        # Liveness only. Reports this node's configuration, never the bank's reachability.
         location /health {
           default_type application/json;
-          return 200 '{"edgeId":"edge-metrobank-southeastasia","region":"apac","bank":"Metrobank","bic":"MBTCPHMM","bankSlug":"metrobank","status":"LIVE","currencies":["PHP", "USD"],"vaultIds":["MBTCPHMM_PHP_CORRIDOR", "MBTCPHMM_USD_CORRIDOR"]}';
+          return 200 '{"edgeId":"edge-metrobank-southeastasia","region":"apac","bank":"Metrobank","bic":"MBTCPHMM","bankSlug":"metrobank","role":"corridor-ingress","upstream":"api.korenet.cloud","currencies":["PHP", "USD"],"vaultIds":["MBTCPHMM_PHP_CORRIDOR", "MBTCPHMM_USD_CORRIDOR"]}';
+        }
+        # Readiness is proxied, so an unreachable upstream fails instead of reporting ready.
+        location = /ready {
+          proxy_pass https://api.korenet.cloud/health;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_connect_timeout 3s;
+          proxy_read_timeout 5s;
+          proxy_next_upstream off;
         }
         location / {
           proxy_pass https://api.korenet.cloud;
@@ -144,9 +204,21 @@ data:
     http {
       server {
         listen 8080;
+        # Liveness only. Reports this node's configuration, never the bank's reachability.
         location /health {
           default_type application/json;
-          return 200 '{"edgeId":"edge-rbc-canadacentral","region":"canada","bank":"Royal Bank of Canada","bic":"ROYCCAT2","bankSlug":"rbc","status":"LIVE","currencies":["CAD", "USD"],"vaultIds":["ROYCCAT2_CAD_CORRIDOR", "ROYCCAT2_USD_CORRIDOR"]}';
+          return 200 '{"edgeId":"edge-rbc-canadacentral","region":"canada","bank":"Royal Bank of Canada","bic":"ROYCCAT2","bankSlug":"rbc","role":"corridor-ingress","upstream":"api.korenet.cloud","currencies":["CAD", "USD"],"vaultIds":["ROYCCAT2_CAD_CORRIDOR", "ROYCCAT2_USD_CORRIDOR"]}';
+        }
+        # Readiness is proxied, so an unreachable upstream fails instead of reporting ready.
+        location = /ready {
+          proxy_pass https://api.korenet.cloud/health;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_connect_timeout 3s;
+          proxy_read_timeout 5s;
+          proxy_next_upstream off;
         }
         location / {
           proxy_pass https://api.korenet.cloud;
@@ -167,9 +239,21 @@ data:
     http {
       server {
         listen 8080;
+        # Liveness only. Reports this node's configuration, never the bank's reachability.
         location /health {
           default_type application/json;
-          return 200 '{"edgeId":"edge-td-bank-canadacentral","region":"canada","bank":"TD Bank","bic":"TDOMCATT","bankSlug":"td-bank","status":"LIVE","currencies":["CAD", "USD"],"vaultIds":["TDOMCATT_CAD_CORRIDOR", "TDOMCATT_USD_CORRIDOR"]}';
+          return 200 '{"edgeId":"edge-td-bank-canadacentral","region":"canada","bank":"TD Bank","bic":"TDOMCATT","bankSlug":"td-bank","role":"corridor-ingress","upstream":"api.korenet.cloud","currencies":["CAD", "USD"],"vaultIds":["TDOMCATT_CAD_CORRIDOR", "TDOMCATT_USD_CORRIDOR"]}';
+        }
+        # Readiness is proxied, so an unreachable upstream fails instead of reporting ready.
+        location = /ready {
+          proxy_pass https://api.korenet.cloud/health;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_connect_timeout 3s;
+          proxy_read_timeout 5s;
+          proxy_next_upstream off;
         }
         location / {
           proxy_pass https://api.korenet.cloud;
@@ -190,9 +274,21 @@ data:
     http {
       server {
         listen 8080;
+        # Liveness only. Reports this node's configuration, never the bank's reachability.
         location /health {
           default_type application/json;
-          return 200 '{"edgeId":"edge-commonwealth-bank-australiaeast","region":"apac","bank":"Commonwealth Bank of Australia","bic":"CTBAAU2S","bankSlug":"commonwealth-bank","status":"LIVE","currencies":["AUD", "USD"],"vaultIds":["CTBAAU2S_AUD_CORRIDOR", "CTBAAU2S_USD_CORRIDOR"]}';
+          return 200 '{"edgeId":"edge-commonwealth-bank-australiaeast","region":"apac","bank":"Commonwealth Bank of Australia","bic":"CTBAAU2S","bankSlug":"commonwealth-bank","role":"corridor-ingress","upstream":"api.korenet.cloud","currencies":["AUD", "USD"],"vaultIds":["CTBAAU2S_AUD_CORRIDOR", "CTBAAU2S_USD_CORRIDOR"]}';
+        }
+        # Readiness is proxied, so an unreachable upstream fails instead of reporting ready.
+        location = /ready {
+          proxy_pass https://api.korenet.cloud/health;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_connect_timeout 3s;
+          proxy_read_timeout 5s;
+          proxy_next_upstream off;
         }
         location / {
           proxy_pass https://api.korenet.cloud;
@@ -213,9 +309,21 @@ data:
     http {
       server {
         listen 8080;
+        # Liveness only. Reports this node's configuration, never the bank's reachability.
         location /health {
           default_type application/json;
-          return 200 '{"edgeId":"edge-westpac-australiaeast","region":"apac","bank":"Westpac Banking Corporation","bic":"WPACAU2S","bankSlug":"westpac","status":"LIVE","currencies":["AUD", "USD"],"vaultIds":["WPACAU2S_AUD_CORRIDOR", "WPACAU2S_USD_CORRIDOR"]}';
+          return 200 '{"edgeId":"edge-westpac-australiaeast","region":"apac","bank":"Westpac Banking Corporation","bic":"WPACAU2S","bankSlug":"westpac","role":"corridor-ingress","upstream":"api.korenet.cloud","currencies":["AUD", "USD"],"vaultIds":["WPACAU2S_AUD_CORRIDOR", "WPACAU2S_USD_CORRIDOR"]}';
+        }
+        # Readiness is proxied, so an unreachable upstream fails instead of reporting ready.
+        location = /ready {
+          proxy_pass https://api.korenet.cloud/health;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_connect_timeout 3s;
+          proxy_read_timeout 5s;
+          proxy_next_upstream off;
         }
         location / {
           proxy_pass https://api.korenet.cloud;
@@ -236,9 +344,21 @@ data:
     http {
       server {
         listen 8080;
+        # Liveness only. Reports this node's configuration, never the bank's reachability.
         location /health {
           default_type application/json;
-          return 200 '{"edgeId":"edge-anz-australiaeast","region":"apac","bank":"Australia and New Zealand Banking Group","bic":"ANZBAU3M","bankSlug":"anz","status":"LIVE","currencies":["AUD", "USD"],"vaultIds":["ANZBAU3M_AUD_CORRIDOR", "ANZBAU3M_USD_CORRIDOR"]}';
+          return 200 '{"edgeId":"edge-anz-australiaeast","region":"apac","bank":"Australia and New Zealand Banking Group","bic":"ANZBAU3M","bankSlug":"anz","role":"corridor-ingress","upstream":"api.korenet.cloud","currencies":["AUD", "USD"],"vaultIds":["ANZBAU3M_AUD_CORRIDOR", "ANZBAU3M_USD_CORRIDOR"]}';
+        }
+        # Readiness is proxied, so an unreachable upstream fails instead of reporting ready.
+        location = /ready {
+          proxy_pass https://api.korenet.cloud/health;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_connect_timeout 3s;
+          proxy_read_timeout 5s;
+          proxy_next_upstream off;
         }
         location / {
           proxy_pass https://api.korenet.cloud;
@@ -259,9 +379,21 @@ data:
     http {
       server {
         listen 8080;
+        # Liveness only. Reports this node's configuration, never the bank's reachability.
         location /health {
           default_type application/json;
-          return 200 '{"edgeId":"edge-mizuho-japaneast","region":"apac","bank":"Mizuho Bank","bic":"MHCBJPJT","bankSlug":"mizuho","status":"LIVE","currencies":["JPY", "USD"],"vaultIds":["MHCBJPJT_JPY_CORRIDOR", "MHCBJPJT_USD_CORRIDOR"]}';
+          return 200 '{"edgeId":"edge-mizuho-japaneast","region":"apac","bank":"Mizuho Bank","bic":"MHCBJPJT","bankSlug":"mizuho","role":"corridor-ingress","upstream":"api.korenet.cloud","currencies":["JPY", "USD"],"vaultIds":["MHCBJPJT_JPY_CORRIDOR", "MHCBJPJT_USD_CORRIDOR"]}';
+        }
+        # Readiness is proxied, so an unreachable upstream fails instead of reporting ready.
+        location = /ready {
+          proxy_pass https://api.korenet.cloud/health;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_connect_timeout 3s;
+          proxy_read_timeout 5s;
+          proxy_next_upstream off;
         }
         location / {
           proxy_pass https://api.korenet.cloud;
@@ -282,9 +414,21 @@ data:
     http {
       server {
         listen 8080;
+        # Liveness only. Reports this node's configuration, never the bank's reachability.
         location /health {
           default_type application/json;
-          return 200 '{"edgeId":"edge-mufg-japaneast","region":"apac","bank":"MUFG Bank","bic":"BOTKJPJT","bankSlug":"mufg","status":"LIVE","currencies":["JPY", "USD"],"vaultIds":["BOTKJPJT_JPY_CORRIDOR", "BOTKJPJT_USD_CORRIDOR"]}';
+          return 200 '{"edgeId":"edge-mufg-japaneast","region":"apac","bank":"MUFG Bank","bic":"BOTKJPJT","bankSlug":"mufg","role":"corridor-ingress","upstream":"api.korenet.cloud","currencies":["JPY", "USD"],"vaultIds":["BOTKJPJT_JPY_CORRIDOR", "BOTKJPJT_USD_CORRIDOR"]}';
+        }
+        # Readiness is proxied, so an unreachable upstream fails instead of reporting ready.
+        location = /ready {
+          proxy_pass https://api.korenet.cloud/health;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_connect_timeout 3s;
+          proxy_read_timeout 5s;
+          proxy_next_upstream off;
         }
         location / {
           proxy_pass https://api.korenet.cloud;
@@ -305,9 +449,21 @@ data:
     http {
       server {
         listen 8080;
+        # Liveness only. Reports this node's configuration, never the bank's reachability.
         location /health {
           default_type application/json;
-          return 200 '{"edgeId":"edge-smbc-japaneast","region":"apac","bank":"Sumitomo Mitsui Banking Corporation","bic":"SMBCJPJT","bankSlug":"smbc","status":"LIVE","currencies":["JPY", "USD"],"vaultIds":["SMBCJPJT_JPY_CORRIDOR", "SMBCJPJT_USD_CORRIDOR"]}';
+          return 200 '{"edgeId":"edge-smbc-japaneast","region":"apac","bank":"Sumitomo Mitsui Banking Corporation","bic":"SMBCJPJT","bankSlug":"smbc","role":"corridor-ingress","upstream":"api.korenet.cloud","currencies":["JPY", "USD"],"vaultIds":["SMBCJPJT_JPY_CORRIDOR", "SMBCJPJT_USD_CORRIDOR"]}';
+        }
+        # Readiness is proxied, so an unreachable upstream fails instead of reporting ready.
+        location = /ready {
+          proxy_pass https://api.korenet.cloud/health;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api.korenet.cloud;
+          proxy_connect_timeout 3s;
+          proxy_read_timeout 5s;
+          proxy_next_upstream off;
         }
         location / {
           proxy_pass https://api.korenet.cloud;
@@ -380,7 +536,7 @@ spec:
               readOnly: true
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: http
             initialDelaySeconds: 3
             periodSeconds: 10
@@ -487,7 +643,7 @@ spec:
               readOnly: true
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: http
             initialDelaySeconds: 3
             periodSeconds: 10
@@ -594,7 +750,7 @@ spec:
               readOnly: true
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: http
             initialDelaySeconds: 3
             periodSeconds: 10
@@ -701,7 +857,7 @@ spec:
               readOnly: true
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: http
             initialDelaySeconds: 3
             periodSeconds: 10
@@ -808,7 +964,7 @@ spec:
               readOnly: true
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: http
             initialDelaySeconds: 3
             periodSeconds: 10
@@ -915,7 +1071,7 @@ spec:
               readOnly: true
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: http
             initialDelaySeconds: 3
             periodSeconds: 10
@@ -1022,7 +1178,7 @@ spec:
               readOnly: true
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: http
             initialDelaySeconds: 3
             periodSeconds: 10
@@ -1129,7 +1285,7 @@ spec:
               readOnly: true
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: http
             initialDelaySeconds: 3
             periodSeconds: 10
@@ -1236,7 +1392,7 @@ spec:
               readOnly: true
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: http
             initialDelaySeconds: 3
             periodSeconds: 10
@@ -1343,7 +1499,7 @@ spec:
               readOnly: true
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: http
             initialDelaySeconds: 3
             periodSeconds: 10
@@ -1450,7 +1606,7 @@ spec:
               readOnly: true
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: http
             initialDelaySeconds: 3
             periodSeconds: 10
@@ -1557,7 +1713,7 @@ spec:
               readOnly: true
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: http
             initialDelaySeconds: 3
             periodSeconds: 10
@@ -1664,7 +1820,7 @@ spec:
               readOnly: true
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: http
             initialDelaySeconds: 3
             periodSeconds: 10
