@@ -5777,7 +5777,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   },
   {
     runbookId: COPILOT_PRIME_CATALOG_DEPLOY_RUNBOOK_ID,
-    title: 'Copilot Prime 111.1.3 Teams/M365 Copilot Catalog Deploy',
+    title: 'Copilot Prime 90014.0.0 Teams/M365 Copilot Catalog Deploy',
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_COPILOT_PRIME_CATALOG_DEPLOY_001', false),
     eligibleOnlyAfterArming: true,
@@ -5791,7 +5791,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     movesMoney: false,
     setsCustomerVisible: true,
     risk: 'HIGH',
-    note: 'Digest-locked to copilot-prime v111.1.3 and the existing tenant app. Requires delegated Graph cache on the operator workstation; cannot publish any other slug/version/package.',
+    note: 'Digest-locked to copilot-prime v90014.0.0 and the existing tenant app. Requires delegated Graph cache on the operator workstation; cannot publish any other slug/version/package.',
   },
   {
     runbookId: BOB_M365_HUB_PLUGIN_PUBLISH_RUNBOOK_ID,
@@ -8014,7 +8014,7 @@ function createMcpServer(): McpServer {
             },
             {
               runbookId: COPILOT_PRIME_CATALOG_DEPLOY_RUNBOOK_ID,
-              title: 'Copilot Prime 111.1.3 Teams/M365 Copilot Catalog Deploy',
+              title: 'Copilot Prime 90014.0.0 Teams/M365 Copilot Catalog Deploy',
               executable: true,
               executionPath: 'workstation-delegated-graph-publish',
               scriptPath: 'Scripts/rb_copilot_prime_catalog_deploy_001.py',
@@ -8022,7 +8022,7 @@ function createMcpServer(): McpServer {
               movesMoney: false,
               setsCustomerVisible: true,
               risk: 'HIGH',
-              note: 'Digest-locked to copilot-prime v111.1.3. Requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, execution intent, and workstation delegated Graph cache.',
+              note: 'Digest-locked to copilot-prime v90014.0.0. Requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, execution intent, and workstation delegated Graph cache.',
             },
             {
               runbookId: BOB_M365_HUB_PLUGIN_PUBLISH_RUNBOOK_ID,
