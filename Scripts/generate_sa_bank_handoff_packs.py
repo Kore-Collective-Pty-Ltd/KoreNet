@@ -1127,7 +1127,7 @@ def _sources(spec: BankSpec) -> str:
         sources.extend(
             [
                 "docs/bank-onboarding/fnb-enterprise-onboarding.md",
-                "Tools/load_bank_credentials.py",
+                "tools/load_bank_credentials.py",
             ]
         )
     return "# Sources\n\n" + "\n".join(f"- `{source}`" for source in sources) + "\n"
