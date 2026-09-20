@@ -13,7 +13,7 @@
     "emea"
   ],
   "apacCorrespondentBankCount": 13,
-  "usCorrespondentBankCount": 6,
+  "usCorrespondentBankCount": 7,
   "southAfricaBankCount": 18,
   "nodes": [
     {
@@ -185,6 +185,28 @@
       ],
       "vaultIds": [
         "WFBIUS6S_CORRIDOR"
+      ]
+    },
+    {
+      "edgeId": "edge-us-bancorp-eastus",
+      "region": "usa",
+      "azureRegion": "eastus",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18096",
+      "productionEndpoint": "https://api.korenet.cloud",
+      "currency": "USD",
+      "rtgs": "Fedwire",
+      "routingPriority": 21,
+      "corridorBank": "US Bank National Association",
+      "bic": "USBKUS44",
+      "branchCode": "",
+      "koreNetBankSlug": "us-bancorp",
+      "bankKey": "US_BANCORP",
+      "currencies": [
+        "USD"
+      ],
+      "vaultIds": [
+        "USBKUS44_CORRIDOR"
       ]
     },
     {
@@ -840,7 +862,7 @@
       "rtgs": "SAMOS",
       "routingPriority": 48,
       "corridorBank": "Discovery Bank Limited",
-      "bic": "LOYDZA2X",
+      "bic": "DISCZAJJ",
       "branchCode": "679000",
       "koreNetBankSlug": "discovery",
       "bankKey": "DISCOVERY_BANK"
@@ -1730,6 +1752,33 @@
       "rail": "SWIFT",
       "vaultId": "WFBIUS6S_CORRIDOR",
       "bic": "WFBIUS6S",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-usa-eastus",
+      "to": "edge-us-bancorp-eastus",
+      "corridor": "US-USBKUS44",
+      "rail": "Fedwire",
+      "vaultId": "USBKUS44_CORRIDOR",
+      "bic": "USBKUS44",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-us-bancorp-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "USBKUS44-US",
+      "rail": "Fedwire",
+      "vaultId": "USBKUS44_CORRIDOR",
+      "bic": "USBKUS44",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-us-bancorp-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "USBKUS44-CITI",
+      "rail": "SWIFT",
+      "vaultId": "USBKUS44_CORRIDOR",
+      "bic": "USBKUS44",
       "latencyTargetMs": 200
     },
     {
