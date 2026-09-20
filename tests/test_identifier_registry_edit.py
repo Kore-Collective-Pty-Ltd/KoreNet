@@ -1,4 +1,5 @@
 """ISIN/CUSIP/CINS edit exclusion and UUIDv4 UETR persistence validators."""
+
 from __future__ import annotations
 
 import sys
@@ -10,15 +11,17 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "services" / "ncd-portal"))
 
+from identifier_registry import IdentifierRegistry, generate_cins_default
 from identifier_registry import (  # noqa: E402
-    IdentifierRegistry,
-    generate_cins_default,
     validate_cins_format as validate_portal_cins_format,
-    validate_cusip_format as validate_portal_cusip_format,
 )
+from identifier_registry import validate_cusip_format as validate_portal_cusip_format
+
+from korenet_infrastructure.persistence.identifier_schema import normalize_uetr
 from korenet_infrastructure.persistence.identifier_schema import (  # noqa: E402
-    normalize_uetr,
     validate_cins_format as validate_persistence_cins_format,
+)
+from korenet_infrastructure.persistence.identifier_schema import (
     validate_cusip_format,
     validate_isin_format,
     validate_uetr_canonical,
@@ -67,7 +70,9 @@ def test_edit_detects_duplicate_isin_on_other_ncd(registry, tmp_path):
         '{"ncd_id":"NCD-OTHER","isin":"US5949181045","status":"ACTIVE"}]',
         encoding="utf-8",
     )
-    assert registry.is_unique("isin", "US5949181045", exclude_ncd_id="NCD-EDIT-1") is False
+    assert (
+        registry.is_unique("isin", "US5949181045", exclude_ncd_id="NCD-EDIT-1") is False
+    )
 
 
 def test_check_anna_ok_for_unchanged_isin_on_edit(registry):
@@ -116,14 +121,18 @@ def test_generated_cins_uses_resolved_isin_country(registry, monkeypatch, suppli
     monkeypatch.setattr(registry, "search", lambda *args, **kwargs: {"found": True})
     monkeypatch.setattr(registry, "is_unique", lambda *args, **kwargs: True)
     monkeypatch.setattr(registry, "check_anna", lambda *args, **kwargs: {"ok": True})
-    monkeypatch.setattr(registry, "publish_public", lambda *args, **kwargs: {"ok": True})
+    monkeypatch.setattr(
+        registry, "publish_public", lambda *args, **kwargs: {"ok": True}
+    )
 
     def generate_for_isin(isin):
         calls.append(isin)
         return generate_cins_default("FIRNZAJJ", country_code=isin[:2])
 
     def unexpected_generator():
-        pytest.fail("Existing identifiers and the legacy callback must not be regenerated")
+        pytest.fail(
+            "Existing identifiers and the legacy callback must not be regenerated"
+        )
 
     result = registry.resolve_identifiers(
         {"isin": resolved_isin, "cusip": "037833100", "cins": supplied_cins},
@@ -155,7 +164,9 @@ def test_legacy_cins_callback_remains_supported(registry, monkeypatch):
     monkeypatch.setattr(registry, "search", lambda *args, **kwargs: {"found": True})
     monkeypatch.setattr(registry, "is_unique", lambda *args, **kwargs: True)
     monkeypatch.setattr(registry, "check_anna", lambda *args, **kwargs: {"ok": True})
-    monkeypatch.setattr(registry, "publish_public", lambda *args, **kwargs: {"ok": True})
+    monkeypatch.setattr(
+        registry, "publish_public", lambda *args, **kwargs: {"ok": True}
+    )
 
     def legacy_generator():
         calls.append("legacy")

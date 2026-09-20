@@ -35,6 +35,8 @@ import {
 } from './approvalEnvelope';
 import { loadApprovalNonceStoreFromEnv } from './approvalNonceStore';
 import { loadApprovalReceiptSignerFromEnv } from './approvalAcceptanceReceipt';
+import { executeFabricAmountMigrationRunbook, fabricAmountOuterApprovalOptions,
+  FABRIC_AMOUNT_MIGRATION_ID } from './fabricAmountMigrationRunbook';
 import { executeLedgerFreezeMigrationRunbook, ledgerFreezeOuterApprovalOptions,
   recoverLedgerFreezeMigration, ledgerFreezeRecoverySchema, LEDGER_FREEZE_MIGRATION_ID } from './ledgerFreezeMigrationRunbook';
 import { dispatchFabricDbOrchestrationRunbook, FABRIC_DB_ORCHESTRATION_ID } from './fabricDbOrchestrationRunbook';
@@ -2447,6 +2449,30 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Governed migration handler enabled. Execution still requires explicit persisted evidence references, four trusted signed prerequisite attestations, fixed Azure target and schema verification, exact confirmation, fresh parameter-bound RS256 approval, single nonce consumption and passing PNR with kill-switch clear. Registration is not evidence of migration readiness; missing prerequisites fail closed before DDL. No authority grants or monetary changes are included.',
+  },
+  {
+    runbookId: 'RB-FABRICDB-AMOUNT-MIGRATE-001',
+    title: 'Scoped Azure PostgreSQL Shadow-Ledger Amount Type Migration',
+    registered: true,
+    disabledForExecution: false,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    requiredParams: [
+      'host', 'database', 'migrationPath', 'migrationSha256', 'sourceCommit',
+      'expectedColumnsSha256', 'correlationId', 'idempotencyKey', 'execute',
+    ],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-FABRICDB-AMOUNT-MIGRATE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Converts public."ShadowLedgerEntries" Amount and BalanceAfter from double precision to numeric(28,8), aligning the column with the EF model writers already use. Plan by default. The reviewed artifact re-proves losslessness inside the migration transaction and raises 55000 rather than re-rounding money; the handler refuses an artifact whose guard is absent and offers no skip flag. Execution requires the fixed Azure target under validated TLS, the pinned artifact hash, a matching before-columns fingerprint, exact confirmation, fresh parameter-bound RS256 approval, single nonce consumption and passing PNR with kill-switch clear. Registration is not migration readiness. Must precede ledger-freeze attestation signing, whose fingerprint covers these column types. No monetary values, grants or registry changes.',
   },
   {
     runbookId: VECTOR_ZULU_PROPOSAL_RUNBOOK_ID,
@@ -8363,7 +8389,9 @@ function createMcpServer(): McpServer {
         getApprovalNonceStore(),
         { runbookId, correlationId: corrId, parameters },
         getApprovalReceiptSigner(),
-        fnbSyncOuterApprovalOptions(runbookId) ?? ledgerFreezeOuterApprovalOptions(runbookId),
+        fabricAmountOuterApprovalOptions(runbookId)
+          ?? fnbSyncOuterApprovalOptions(runbookId)
+          ?? ledgerFreezeOuterApprovalOptions(runbookId),
       );
     } catch (error: unknown) {
       approvalDecision = {
@@ -8391,7 +8419,9 @@ function createMcpServer(): McpServer {
       throw new Error(`[AUTHORITY-GATE] Runbook execution refused. Reason: ${approvalDecision.reason}`);
     }
 
-    log(corrId, 'HIGH', (fnbSyncOuterApprovalOptions(runbookId) ?? ledgerFreezeOuterApprovalOptions(runbookId))
+    log(corrId, 'HIGH', (fabricAmountOuterApprovalOptions(runbookId)
+      ?? fnbSyncOuterApprovalOptions(runbookId)
+      ?? ledgerFreezeOuterApprovalOptions(runbookId))
       ? 'Migration approval signature validated; nonce acceptance deferred to locked migration'
       : 'Signed approval envelope accepted', {
       runbookId,
@@ -8584,6 +8614,37 @@ function createMcpServer(): McpServer {
         log(corrId, 'CRITICAL', 'Ledger freeze migration response unavailable; reconcile before retry');
         await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
           event: 'LEDGER_FREEZE_MIGRATION_RECONCILIATION_REQUIRED', runbookId, outcome: 'UNKNOWN', retryAllowed: false,
+        }).catch(() => log(corrId, 'CRITICAL', 'Migration UNKNOWN outcome audit could not be published; reconcile before retry'));
+        return { isError: true, content: [{ type: 'text', text: JSON.stringify({ runbookId, correlationId: corrId,
+          status: 'UNKNOWN', retryAllowed: false, message: 'Migration response unavailable; reconcile before retry' }) }] };
+      }
+    }
+
+    if (runbookId === FABRIC_AMOUNT_MIGRATION_ID) {
+      try {
+        const migration = await executeFabricAmountMigrationRunbook(parameters, corrId, confirmationPhrase, approvalEnvelope, {
+          env: process.env, nonceStore: getApprovalNonceStore(), receiptSigner: getApprovalReceiptSigner(),
+          loadCurrentAuthorities: async () => loadTrustedAuthoritiesFromEnv(),
+          reportFailure: async event => {
+            log(corrId, 'CRITICAL', 'FabricDb amount migration failure; retain approval evidence and reconcile', event);
+            await publishAuditEvent(corrId, 'CRITICAL', 'korenet-settlement-errors', event);
+          },
+          onPoolError: () => {
+            log(corrId, 'CRITICAL', 'FabricDb amount migration PostgreSQL pool failed');
+            void publishAuditEvent(corrId, 'CRITICAL', 'korenet-settlement-errors', {
+              event: 'FABRICDB_AMOUNT_MIGRATION_POOL_FAILED', runbookId, retryAllowed: false,
+            }).catch(() => log(corrId, 'CRITICAL', 'Migration pool failure audit could not be published'));
+          },
+        });
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-events', {
+          event: 'FABRICDB_AMOUNT_MIGRATION_RESULT', runbookId, result: migration,
+        });
+        log(corrId, 'HIGH', 'FabricDb amount migration outcome recorded', { runbookId, status: migration.status });
+        return { content: [{ type: 'text', text: JSON.stringify({ runbookId, correlationId: corrId, ...migration }) }] };
+      } catch {
+        log(corrId, 'CRITICAL', 'FabricDb amount migration response unavailable; reconcile before retry');
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-settlement-errors', {
+          event: 'FABRICDB_AMOUNT_MIGRATION_RECONCILIATION_REQUIRED', runbookId, outcome: 'UNKNOWN', retryAllowed: false,
         }).catch(() => log(corrId, 'CRITICAL', 'Migration UNKNOWN outcome audit could not be published; reconcile before retry'));
         return { isError: true, content: [{ type: 'text', text: JSON.stringify({ runbookId, correlationId: corrId,
           status: 'UNKNOWN', retryAllowed: false, message: 'Migration response unavailable; reconcile before retry' }) }] };
