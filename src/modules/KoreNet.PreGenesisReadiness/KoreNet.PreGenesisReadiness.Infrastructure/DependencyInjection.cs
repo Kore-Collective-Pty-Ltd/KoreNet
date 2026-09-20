@@ -1,5 +1,6 @@
 using KoreNet.PreGenesisReadiness.Core.Interfaces;
 using KoreNet.PreGenesisReadiness.Infrastructure.Persistence;
+using KoreNet.PreGenesisReadiness.Infrastructure.Probes;
 using KoreNet.PreGenesisReadiness.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -41,6 +42,8 @@ public static class DependencyInjection
         services.AddScoped<IRemediationRecordRepository, RemediationRecordRepository>();
         services.AddScoped<IReadinessExceptionRepository, ReadinessExceptionRepository>();
         services.AddScoped<IReadinessReportRepository, ReadinessReportRepository>();
+
+        services.AddScoped<IReadinessFactProbe, NpgsqlReadinessFactProbe>();
 
         return services;
     }
