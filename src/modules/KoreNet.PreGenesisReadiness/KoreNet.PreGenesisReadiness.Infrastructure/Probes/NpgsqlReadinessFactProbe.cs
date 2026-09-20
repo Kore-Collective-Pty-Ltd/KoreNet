@@ -81,6 +81,48 @@ public sealed partial class NpgsqlReadinessFactProbe : IReadinessFactProbe, IMig
         return new TableFact(safeSchema, safeTable, Exists: true, RowCount: Convert.ToInt64(scalar));
     }
 
+    public async Task<long> CountWhereAsync(
+        string schema, string table, string column, ColumnCondition condition, CancellationToken ct = default)
+    {
+        var safeSchema = RequireIdentifier(schema, nameof(schema));
+        var safeTable = RequireIdentifier(table, nameof(table));
+        var safeColumn = RequireIdentifier(column, nameof(column));
+
+        var quoted = Quote(safeColumn);
+        var predicate = condition switch
+        {
+            ColumnCondition.NullOrBlank => $"{quoted} IS NULL OR btrim({quoted}) = ''",
+            ColumnCondition.NullOrEmptyArray => $"{quoted} IS NULL OR cardinality({quoted}) = 0",
+            ColumnCondition.NonZero => $"{quoted} <> 0",
+            _ => throw new ArgumentOutOfRangeException(nameof(condition), condition, "Unsupported column condition."),
+        };
+
+        await using var lease = await OpenAsync(ct).ConfigureAwait(false);
+
+        // Identifiers are validated and quoted; the predicate comes from a closed enum.
+        await using var command = new NpgsqlCommand(
+            $"SELECT count(*) FROM {Quote(safeSchema)}.{Quote(safeTable)} WHERE {predicate}", lease.Connection);
+
+        return Convert.ToInt64(await command.ExecuteScalarAsync(ct).ConfigureAwait(false));
+    }
+
+    public async Task<long> CountMatchingAsync(
+        string schema, string table, string column, string value, CancellationToken ct = default)
+    {
+        var safeSchema = RequireIdentifier(schema, nameof(schema));
+        var safeTable = RequireIdentifier(table, nameof(table));
+        var safeColumn = RequireIdentifier(column, nameof(column));
+
+        await using var lease = await OpenAsync(ct).ConfigureAwait(false);
+
+        await using var command = new NpgsqlCommand(
+            $"SELECT count(*) FROM {Quote(safeSchema)}.{Quote(safeTable)} WHERE {Quote(safeColumn)} = @value",
+            lease.Connection);
+        command.Parameters.AddWithValue("value", value);
+
+        return Convert.ToInt64(await command.ExecuteScalarAsync(ct).ConfigureAwait(false));
+    }
+
     private async Task<ConnectionLease> OpenAsync(CancellationToken ct)
     {
         var connection = (NpgsqlConnection)_db.Database.GetDbConnection();

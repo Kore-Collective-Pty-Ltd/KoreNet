@@ -25,41 +25,33 @@ public sealed class LedgerIntegrityValidatorTests
 
     private sealed class FakeProbe : IReadinessFactProbe
     {
-        private readonly IReadOnlyDictionary<string, long> _counts;
-        private readonly Exception? _throws;
+        private readonly FakeFactProbe _inner;
 
         public FakeProbe(IReadOnlyDictionary<string, long> counts, Exception? throws = null)
         {
-            _counts = counts;
-            _throws = throws;
-        }
-
-        public Task<TableFact> InspectTableAsync(string schema, string table, CancellationToken ct = default)
-        {
-            if (_throws is not null)
+            _inner = new FakeFactProbe { Throws = throws };
+            foreach (var (key, rows) in counts)
             {
-                throw _throws;
+                var parts = key.Split('.', 2);
+                _inner.WithTable(parts[0], parts[1], rows);
             }
-
-            var key = $"{schema}.{table}";
-            return Task.FromResult(_counts.TryGetValue(key, out var count)
-                ? new TableFact(schema, table, Exists: true, RowCount: count)
-                : new TableFact(schema, table, Exists: false, RowCount: 0));
         }
 
-        public Task<SchemaFact> InspectSchemaAsync(string schema, CancellationToken ct = default)
-        {
-            if (_throws is not null)
-            {
-                throw _throws;
-            }
+        public Task<TableFact> InspectTableAsync(string schema, string table, CancellationToken ct = default) =>
+            _inner.InspectTableAsync(schema, table, ct);
 
-            var tables = _counts.Keys.Count(k => k.StartsWith($"{schema}.", StringComparison.Ordinal));
-            return Task.FromResult(new SchemaFact(schema, tables > 0, tables));
-        }
+        public Task<SchemaFact> InspectSchemaAsync(string schema, CancellationToken ct = default) =>
+            _inner.InspectSchemaAsync(schema, ct);
 
-        public Task PingAsync(CancellationToken ct = default) =>
-            _throws is null ? Task.CompletedTask : throw _throws;
+        public Task<long> CountWhereAsync(
+            string schema, string table, string column, ColumnCondition condition, CancellationToken ct = default) =>
+            _inner.CountWhereAsync(schema, table, column, condition, ct);
+
+        public Task<long> CountMatchingAsync(
+            string schema, string table, string column, string value, CancellationToken ct = default) =>
+            _inner.CountMatchingAsync(schema, table, column, value, ct);
+
+        public Task PingAsync(CancellationToken ct = default) => _inner.PingAsync(ct);
     }
 
     private static LedgerIntegrityValidator Validator(IReadinessFactProbe probe) =>
