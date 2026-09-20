@@ -251,12 +251,30 @@ Do not merge. Do not force-push.
 
 [~] An empty table causes a readiness check to return FAIL (shown, not claimed)
     — DONE for LedgerIntegrity 2026-09-20; 20 validators still constant-pass
-[ ] Overlapping names classified: split-brain, per-tenant, or dead
+[x] Overlapping names classified: split-brain, per-tenant, or dead
+    — DONE 2026-09-20. 229 overlapping names: 124 split-brain DIVERGENT (serving
+      different images), 16 split-brain, 79 already resolved, 10 dead, and
+      ZERO per-tenant — no namespace or deployment carries a tenant label, so
+      the per-tenant hypothesis is refuted. See PHASE-0.2-FLEET-CLASSIFICATION.
 [ ] One serving instance per genuinely duplicated service
+    — 140 to resolve; prioritise the 57 running entirely different repositories
 [ ] Services that had no store are configured, not deleted
-[ ] Synthetic estate tiered, read-only, inventoried with count(*)
+    — 6 settlement services in default still unconfigured
+[ ] 54 deployments run an UNTAGGED image (:latest) — cannot be attested, must be pinned
+[!] Bank edge fleet must stop asserting LIVE connectivity that does not exist
+    — 55 edge-<bank>-<region> deployments; all 56 configs hardcode
+      "status":"LIVE" for 53 named banks, and all 56 proxy_pass back into
+      KoreNet. Zero reach an external bank. §17 must not attest these.
+[x] Synthetic estate tiered, read-only, inventoried with count(*)
+    — DONE 2026-09-20. Inventory in PHASE-0.3-ESTATE-INVENTORY. Writes refused by
+      quarantine.reject_write triggers on bank_deployments and both readiness
+      tables; readiness frozen at 254,082,510 rows. Vaults and
+      settlement_transactions tagged only — they stay behind the runbook gate.
 [x] koresql0001 firewall no longer permits 0.0.0.0/0  — DONE 2026-09-20
 [ ] Credential consolidation: BLOCKED, owner decision (§0.11.2) — not agent-actionable
+    — compounded: every workload connects as bryanadmin, which OWNS all six
+      estate tables and holds CREATEROLE/CREATEDB/BYPASSRLS. No application
+      role exists, so REVOKE cannot restrict anything.
 [x] ./build.ps1 succeeds  — DONE 2026-09-20, 125 projects, 0 errors
 [ ] Branch pushed
 ```
