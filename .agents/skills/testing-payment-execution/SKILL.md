@@ -163,7 +163,7 @@ For Citibank connector/helper PRs, run:
 ```bash
 source .venv/bin/activate
 python -m pytest tests/test_korenet_infrastructure.py -q -k 'CitibankConnector or RailDispatcher'
-CHANGED_FILES="korenet_infrastructure/banking_rails/citibank_connector.py Scripts/citibank/execute_citibank_pacs008_1b_elaine_papa.py tests/test_korenet_infrastructure.py"
+CHANGED_FILES="korenet_infrastructure/banking_rails/citibank_connector.py scripts/citibank/execute_citibank_pacs008_1b_elaine_papa.py tests/test_korenet_infrastructure.py"
 if [ -n "${APPROVAL_HELPER:-}" ] && [ -f "$APPROVAL_HELPER" ]; then
   CHANGED_FILES="$CHANGED_FILES $APPROVAL_HELPER"
 fi
@@ -192,7 +192,7 @@ import dataclasses
 print(f"PaymentRequest fields: {[f.name for f in dataclasses.fields(PaymentRequest)]}")
 ```
 
-Known correct patterns (reference: `Scripts/execute_standard_bank_treasury_3k_zar_payshap_food_fnb_gfo777_t0.py`):
+Known correct patterns (reference: `scripts/execute_standard_bank_treasury_3k_zar_payshap_food_fnb_gfo777_t0.py`):
 - `StandardBankConnector(rail_type=BankingRailType.SAMOS_RTGS)` — NOT `(api_base_url=..., auth_token=..., hmac_key=...)`
 - `RailDispatcher()` — no constructor args
 - `dispatcher.dispatch_payment(request)` — NOT `.dispatch(request)`

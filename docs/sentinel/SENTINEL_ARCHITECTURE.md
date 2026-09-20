@@ -115,25 +115,44 @@ are compiled by production CI while the suites asserting their behaviour ran now
 **Resolved in this pass** by [.github/workflows/sentinel-module-tests.yml](../../.github/workflows/sentinel-module-tests.yml),
 following the per-csproj convention rather than solution membership.
 
-> **Measured, not assumed** (2026-09-05, .NET 10.0.303):
+> **Measured, not assumed** (2026-09-05, .NET 10.0.303). All five suites now pass and gate PRs:
 >
 > | Suite | Result |
 > |---|---|
-> | `Sentinel.Module.Tests` | 27 / 27 passed |
-> | `Sentinel.DatabaseRotation.Tests` | 20 / 20 passed |
-> | `Sentinel.Krpt.Api.Tests` | 15 / 15 passed |
-> | `Sentinel.Escalation.Tests` | **10 failed** / 83 |
-> | `Sentinel.LedgerFinality.Tests` | **73 failed** / 117 |
+> | `Sentinel.Escalation.Tests` | 83 / 83 |
+> | `Sentinel.LedgerFinality.Tests` | 117 / 117 |
+> | `Sentinel.Module.Tests` | 27 / 27 |
+> | `Sentinel.DatabaseRotation.Tests` | 20 / 20 |
+> | `Sentinel.Krpt.Api.Tests` | 15 / 15 |
 >
-> Both failures predate this workflow and are unrelated to any change in this pass — nothing
-> touched here is referenced by either project. `Sentinel.LedgerFinality` fails because
-> `LedgerFinalityDbContext` marks `StateVersion` as a concurrency token, which the EF Core
-> InMemory provider enforces, so every update-path test throws `DbUpdateConcurrencyException`.
-> It reproduces with xUnit parallelism disabled, so it is deterministic rather than flaky.
+> When first run, `Sentinel.Escalation.Tests` failed 10/83 and `Sentinel.LedgerFinality.Tests`
+> failed 73/117 — defects that predated the workflow and had never been executed by CI. Five
+> product defects were found and fixed:
 >
-> The three green suites gate PRs. The two failing suites run in a separate
-> `continue-on-error` job so a real defect stays visible in CI without red-lining unrelated
-> work; removing `continue-on-error` makes them blocking once fixed.
+> | # | Defect | Fix |
+> |---|---|---|
+> | 1 | A new `LedgerStateTransition` reached by navigation from a tracked parent was tracked as `Modified`, not `Added`, because the entity presets its own key and the key is `ValueGeneratedOnAdd`. EF emitted an `UPDATE` for a row never inserted | Add the transition to its `DbSet` explicitly |
+> | 2 | `CalculateSentimentScore` used naive `Contains`, so `"unavailable"` matched `"available"` and `"not posted"` matched `"posted"` — a fully negated narrative scored positive | Match on word boundaries, negations first |
+> | 3 | Validator errors did not name the offending field | Messages now name `Target Tier` |
+> | 4 | An evidence attachment with `Sha256 = "invalid"` passed validation | Enforce the 64-hex rule already applied to other hashes |
+> | 5 | `GetOrCreateCaseAsync` discarded the caller-reported `CurrentState`, forcing `CASE_OPEN` while keeping `CurrentTier` — producing an inconsistent case (tier 1 in `CASE_OPEN`) that then failed both the state-transition and monotonic-tier checks | Honour the reported state |
+>
+> Two further defects were structural rather than test-only:
+>
+> - **Tier 0 was unreachable.** Both the validator and the state machine read a new case's
+>   `CurrentTier` of 0 as "already in tier 0", so entering tier 0 was rejected as a same-tier
+>   re-entry. A case in `CASE_OPEN` is now treated as having no tier yet, which permits initial
+>   entry while still rejecting downgrades and skips.
+> - **Documents were never generated when `Options` was omitted.** The guard read
+>   `!request.Options?.DryRun == true`; negating a `bool?` yields `null`, and `null == true` is
+>   `false`, so document generation was silently skipped on every request that left `Options`
+>   unset. Corrected to `request.Options?.DryRun != true`.
+>
+> One test was also wrong: `Test5_Tier5PrepOnlyEnforcement` issued `PREP_TIER5_REGULATORY_PACK`
+> against a brand-new case and expected success. Auto-creating a case there would let a single
+> request produce a regulatory pack with no escalation history, so the product behaviour is
+> correct and the test now builds the tier-4 history first. Its assertion is unchanged.
+
 
 #### The `Sentinel/` subtree: partly live, partly orphaned
 

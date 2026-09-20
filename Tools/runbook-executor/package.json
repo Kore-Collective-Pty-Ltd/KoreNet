@@ -1,7 +1,7 @@
 {
   "name": "runbook-executor",
   "version": "103.1.0",
-  "description": "KoreNet Runbook Executor ΓÇö gated, audited state-changing runbook API",
+  "description": "KoreNet Runbook Executor — gated, audited state-changing runbook API",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",

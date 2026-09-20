@@ -57,8 +57,8 @@ log "liquidity-bridge probe HTTP status: ${PROBE} (expect 401/400 from .NET, not
 
 log "Phase 2: treasury preflight"
 kubectl create configmap hot-wallet-usdt-transfer-bundle -n "${NAMESPACE}" \
-  --from-file=execute_hot_wallet_usdt_transfer.py=Scripts/execute_hot_wallet_usdt_transfer.py \
-  --from-file=probe_hot_wallet_treasury_preflight.py=Scripts/probe_hot_wallet_treasury_preflight.py \
+  --from-file=execute_hot_wallet_usdt_transfer.py=scripts/execute_hot_wallet_usdt_transfer.py \
+  --from-file=probe_hot_wallet_treasury_preflight.py=scripts/probe_hot_wallet_treasury_preflight.py \
   --dry-run=client -o yaml | kubectl apply -f -
 
 PREFLIGHT_JOB="hot-wallet-treasury-preflight-$(date +%Y%m%d%H%M%S)"

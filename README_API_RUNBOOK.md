@@ -21,8 +21,8 @@ Env
 - KORE_LICK_HMAC_KEY (optional)
 
 Run
-- bash Scripts/verify_api_tls.sh
-- bash Scripts/run_api_withdrawals.sh
+- bash scripts/verify_api_tls.sh
+- bash scripts/run_api_withdrawals.sh
   - Outputs:
     - /tmp/withdrawal_wells_80m.json
     - /tmp/withdrawal_equity_10m.json

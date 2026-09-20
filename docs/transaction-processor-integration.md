@@ -218,7 +218,7 @@ LICK_HMAC_KEY - LICK authentication key
 
 ```bash
 # Deploy transaction processor
-./Scripts/deploy-transaction-processor.sh
+./scripts/deploy-transaction-processor.sh
 
 # Check status
 kubectl get pods -n korenet -l app=korenet-transaction-processor

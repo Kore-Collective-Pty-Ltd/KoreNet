@@ -122,7 +122,7 @@ cd ~/repos/KoreNet
 export WISE_API="your-wise-api-token"
 export WISE_PROFILEID="your-wise-profile-id"
 export WISE_EURO_ACCOUNT_ID="your-wise-euro-account-id"
-bash Scripts/setup_wise_secrets.sh
+bash scripts/setup_wise_secrets.sh
 ```
 
 ## Related Files

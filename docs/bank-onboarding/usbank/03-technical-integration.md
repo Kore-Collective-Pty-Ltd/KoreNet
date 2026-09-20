@@ -67,7 +67,7 @@ no sovereign-override fabrication in production).
 | `USBANK_OPERATOR_APPROVAL_SECRET` | operator approval HMAC (gated execution) |
 
 Never set these inline. They are loaded from Key Vault `koreconfigsa` by
-`Tools/load_bank_credentials.py` (fail-closed: sets nothing if a secret is absent).
+`tools/load_bank_credentials.py` (fail-closed: sets nothing if a secret is absent).
 
 ## 6. Validation (operator self-test)
 
@@ -75,7 +75,7 @@ Never set these inline. They are loaded from Key Vault `koreconfigsa` by
 # Loads creds from Key Vault (fail-closed), runs the connector connect() self-test.
 # CONNECTED only on a real authenticated call to the bank; AUTH_FAILED if rejected;
 # AUTH_CREDENTIALS_MISSING if absent. The agent never asserts CONNECTED itself.
-python Tools/load_bank_credentials.py --bank usbank --self-test
+python tools/load_bank_credentials.py --bank usbank --self-test
 ```
 
 ## 7. Observability

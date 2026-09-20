@@ -11,6 +11,121 @@ Candidate routing for these existing `default` namespace hosts:
 This is NOT a completed production deployment. It is disabled by default.
 It does not change BTC, the module alias, Swagger, credentials, roles or API grants.
 
+## Callback State Verified; Execution Failure Unresolved
+
+The [callback request](../../../Receipts/crypto-host-callbacks.parameters.json)
+targets only the existing app `806affba-91cf-427b-b5bd-2442e24b4961` and the exact
+allow-listed CryptoHost/CryptoHostService callback pair. It uses `execute: true`
+and preserves existing redirect URIs and the complete Entra web configuration.
+Canonical parameters SHA-256:
+`0faf2674a5d02dc21e377a9f3ab723c4d71acea55e63bac9b4324b288ffd9ca1`.
+
+The installed image's callback validator accepted this packet offline. Synthetic
+additive, preservation and idempotency checks passed without network access.
+The owner supplied confirmation and an envelope under correlation
+`21b6d933-8941-4b0b-b478-5c4a34b43136`. The executor's provenance read returned
+an integrity-valid acceptance record at `2026-09-18T01:20:41.536Z`, before
+expiry. Current-pod logs show authorization, then FAILED at `01:20:51.819Z`
+with handler exit code 2. This approval is consumed; do not replay it.
+
+A subsequent read-only Graph lookup using AzureCliCredential explicitly scoped
+to tenant `c44685be-fd01-4433-a3b6-c46d3e11b82c` found all three crypto callbacks
+registered on app object `96d81e5d-0a57-4d1a-8c57-5e52ae092b04`, including the
+CryptoHost pair. The first lookup attempt had a local quoting error before any
+request; the corrected request succeeded without writes. This verifies current
+callback presence, not successful execution of the failed runbook or preservation
+of the entire prior web object. No retry or new callback write was performed.
+
+The child process's detailed error and rollback outcome were not available in
+the retrieved logs. A non-destructive audit peek failed because the declared
+`logicapp-alert-router` subscription does not exist on the connected
+`korenet-servicebus` topic. Read-only subscription discovery subsequently found
+`error-archiver`; a bounded non-destructive peek of 1,000 messages did not find
+this correlation. That does not prove the event is absent from the full archive.
+Missing audit detail remains unresolved; do not report this execution as
+successful or request another callback write solely on expiry.
+
+Fresh ingress metadata still shows the three intended `default` roots and four
+competing exact-host owners in `korenet`: `cryptohostservice` (Helm) and
+`korenet-akskoreneet-crypto`, `korenet-akskoreneet-cryptohost`,
+`korenet-akskoreneet-cryptohostservice` (Argo). The default roots still use the
+machine-auth validator. Ownership reconciliation must preserve Helm/Argo source
+ownership; do not delete resources behind a self-healing controller or advance
+the whole umbrella chart. No ingress change or public crypto rollout was made.
+
+## Current Executor: Rollout Verified
+
+Read-only recovery of the rollout evidence on `2026-09-18` confirmed Job
+`executor-rollout-22b15fd2-54b`, UID `e89193ca-eb0b-4290-9271-2b73b074aaae`,
+created at `01:04:13Z`, completed at `01:05:40Z`, and `Complete=True` at
+`01:05:41Z`. Worker logs verified the target digest at `01:05:38.202239752Z`.
+Correlation: `22b15fd2-54bb-4177-879f-b6fc3a6e5961`. Do not replay this request.
+The earlier acceptance claim lacked a visible tool receipt in the resumed chat;
+these findings come from independent Job, deployment, pod and worker-log reads,
+not from that claim. Exact approval acceptance time was not recovered here.
+
+Deployment UID remains `c2705960-18cc-400a-bf96-2c920b5c08dc`;
+generation/observed generation are 738 and resourceVersion is `1242423817`.
+Desired, updated, ready and available replicas are all two. Pods
+`mcp-runbook-executor-7dc748b6-6pgsz` (UID
+`5e572c75-5c45-455e-9c97-f89c50c944d1`) and
+`mcp-runbook-executor-7dc748b6-hmtzg` (UID
+`d48a8d4d-16c5-40f2-b201-5a431cab9546`) are Running/ready with zero restarts
+and actual image IDs matching the digest below. Both retain the evidence PVC
+at `/var/lib/runbook-executor/evidence` and the corresponding
+`KORENET_SOVEREIGN_EVIDENCE_DIR` setting. Full environment preservation was not
+independently compared in this recovery check. Crypto ingress and callback
+rollouts remain separate; this result does not establish working public pages.
+
+Installed image, independently verified through the registry and actual pod IDs:
+
+```text
+korenetsacr.azurecr.io/mcp/runbook-executor@sha256:660f3aed570a6d2258e3f6ee58951e7b008039750128d0a7d43f7aa848bce63e
+```
+
+Tag: `crypto-storage-compatible-89499a1885fc`. Linux amd64 child manifest:
+`sha256:2ff6b3c0b1de2d62857a4b2d3c433357a176b8801f04fee1c6b26149bb33185e`.
+This inherits the deployed `a5b40cf...` image, preserving Redis, Thorium and the
+repaired evidence migration module. A conflict-free three-way merge incorporates
+the earlier reviewed crypto entrypoint. Reversing just that merge reproduces the
+deployed entrypoint bytes, SHA-256
+`dcef0b3031c514d73fc8e4540e433f2b5525d26d488d4152e8778764ace1795b`.
+Candidate entrypoint SHA-256 is
+`89499a1885fcd9ce687d7a269352e9c5fa8aa743faabc4adedfbc0cb59b9bd0d`.
+
+The complete `/app` comparison includes content, mode, ownership and symlink
+targets. No files were removed; only the entrypoint and callback handler changed,
+and the crypto handler plus its two runbook declarations were added. All existing
+runbook identifiers and runtime settings remain; only the reviewed crypto
+registration is added. This is a pinned-image overlay, not a whole-runtime
+single-source-commit build; the inherited source map was not regenerated.
+
+The crypto handler now uses `KORENET_SOVEREIGN_EVIDENCE_DIR` when
+`RUNBOOK_EVIDENCE_DIR` is absent. Explicit empty or invalid overrides fail closed.
+Both settings still require an existing absolute directory; no temporary default
+or directory creation is introduced. Journal exclusive creation, mode `0600`,
+flush and fsync are unchanged. This local addition builds on crypto merge
+`491db2afb4b9925577c56cc2ce6c6dd710648881` and is installed in the verified image.
+
+Validation: 38 crypto rollout/callback tests pass, JavaScript syntax passes,
+and the packaged fallback/journal/rejection smoke test passes offline under the
+production UID 1000. The first smoke test used the image-default user against a
+UID-1000 tmpfs and failed with PermissionError; rerunning with the independently
+verified Kubernetes UID resolved the test mismatch. No live crypto rollout handler,
+financial execution, full server startup or fresh vulnerability scan was run.
+
+The [image-only request](../../../Receipts/crypto-storage-compatible-executor-rollout.parameters.json)
+has canonical parameters SHA-256
+`6ff5e0dc6365a643e1741255306742821d40a0e7d476c4ab2efd3c992b3c4f6f`.
+At preparation, generation/observed generation 736 and resourceVersion
+`1242372553` had two desired/updated/ready/available replicas, the unchanged
+`a5b40cf...` image and retained evidence PVC. Concurrent environment changes are
+preserved. The request changes only the executor image; it does not change
+storage, environment, permissions, Redis activation, crypto ingress or Entra
+callbacks. The owner supplied confirmation and a fresh RS256 envelope for this
+request; rollout completion is recorded above. Subsequent changes require their
+own approvals.
+
 ## Persistent Storage Cutover
 
 ### Cutover Verified: 2026-09-18
@@ -49,8 +164,9 @@ The MCP log lookup returned no matching pod; direct read-only logs against
 No agent pod-exec was used. Recovery exports remain retained.
 
 `KORENET_SOVEREIGN_EVIDENCE_DIR` points to the persistent mount.
-`RUNBOOK_EVIDENCE_DIR` is still absent: binding crypto recovery journals is a
-separate configuration change, not included in this volume-only approval.
+`RUNBOOK_EVIDENCE_DIR` is still absent. The candidate above reuses the configured
+sovereign evidence directory without an environment change; installing that
+candidate is separate from this completed volume-only approval.
 No crypto site, ingress, callback or image rollout occurred in this migration.
 The following sections preserve the pre-cutover preparation history.
 
@@ -335,7 +451,7 @@ nodes, stable executor replicas and the migration completion event. Apply the
 journal env binding only through the reviewed configuration path and verify it
 points to the persistent mount. Never restore `emptyDir` as an automatic rollback.
 
-## Compatible Executor Candidate
+## Historical Executor Candidate: Superseded
 
 A replacement candidate now preserves the running executor rather than rebuilding
 from main without its activation changes:
@@ -536,6 +652,95 @@ The inspected portal-pack rollout and admin ingress cleanup runbooks target othe
 workloads and must not be repurposed for this repair.
 
 ## Ownership Reconciliation
+
+### Current Bounded Proposal
+
+The owner approved implementation/registration of the proposed narrow runbook
+by continuing after the explicit approval request. That approval does not
+authorize live execution or changes to unrelated agent permissions.
+
+The offline planner is implemented in
+[crypto_ingress_ownership_plan.py](../../../Scripts/operations/crypto_ingress_ownership_plan.py)
+with [focused tests](../../../tests/test_crypto_ingress_ownership_plan.py).
+Its 30 passing tests cover source/owner drift, active Argo operations, duplicate
+parameters, pre-existing overrides, unintended render differences, chart hash
+mismatch, unapproved caller-selected chart hashes, unhealthy/unconverged or
+unknown Argo resource state, and failure to reproduce the installed Helm manifest. It produces a
+non-executing plan and a UID/resourceVersion/spec-guarded proposed Argo patch;
+it makes no external calls and has no mutation capability. Supplied render
+inputs must still be collected and bound by the eventual execution adapter.
+
+No original standalone `cryptohostservice` chart archive or artifact location
+was found by targeted workspace searches, configured Helm repositories or
+release history. History confirms revision 2 (`7.7.7`) was deployed on
+`2026-07-15T20:40:42.459234036Z`, without identifying an archive location.
+
+An immutable historical source candidate was recovered from commit
+`9419ee4624a469b405c64e372b53ba321592416c`, chart tree
+`770c332c567babb3a0c0b926a09f6308631ededa`. The chart was packaged locally to
+`C:/Code/exports/cryptohostservice-7.7.7-reconstructed-9419ee4624a4.tgz`.
+Its SHA-256 is `76ece8a4958ffc8d256834a4d0cef95eea201a05b9de4ba07c628959a65bfbf6`.
+Rendering that package with installed release values exactly reproduces the
+stored release manifest: Deployment, Service and Ingress. Rendering with only
+`ingress.enabled=false` omits `korenet/cryptohostservice`, retaining the other
+two resources unchanged. Release metadata was rechecked unchanged after the
+comparison. No backing Secret was read directly and no live changes were made.
+
+This proves render equivalence for the inspected inputs, not identity with the
+original archive. The owner accepted the substitution by continuing after the
+explicit artifact approval question. The planner now pins the accepted archive's
+SHA-256 in code; a caller cannot substitute another archive by supplying its hash.
+This approval is for implementation, not live execution.
+
+A subsequent controller-readiness check found application resourceVersion
+`1242714233`, sync `OutOfSync`, health `Progressing`, and operation phase
+`Running`, with an operation present. Resource drift includes unrelated Services,
+Deployments and ServiceAccounts. Applying an otherwise ingress-only source diff
+could trigger broad automated reconciliation. A read-only invocation of the
+planner against that live application refused with `Argo operation is in progress`.
+Do not cancel the operation, alter sync policy or reconcile unrelated resources
+under the ingress-only approval. The controller must be idle and converged, or
+the owner must separately approve a reviewed controller-isolation strategy.
+Executor registration and the live mutation adapter remain unimplemented;
+existing concurrent entrypoint/staging edits were not modified. No live
+mutation or registration is claimed by the completed offline planner.
+
+The [non-executable ownership proposal](../../../Receipts/crypto-ingress-ownership.proposal.json)
+captures the four retirement targets and preservation requirements. Fresh reads
+on 2026-09-18 confirmed Argo application UID
+`f941d587-3024-4fe9-9067-a4d07d2aedd6`, still pinned to
+`c0d0a95f8d29f2bacac6f62ab0a03c3108831504`. It has six unrelated Helm parameter
+overrides, no crypto ingress overrides, and the same ordered values files below.
+The proposal merges only three false ingress parameters; it does not replace
+the existing parameter list, alter reconciliation policy or advance the revision.
+
+The standalone `korenet/cryptohostservice` release is deployed revision 2,
+chart/app version `7.7.7`, with ingress enabled. Its exact release chart artifact
+must be established before an ingress-only Helm change; version alone does not
+prove chart content identity. Reusing the current workspace chart is not approved.
+
+Five browser-routing chart tests passed previously; those did not cover the
+duplicate-owner overlay. The three actual duplicate-owner cases in
+`tests/test_rb_crypto_browser_rollout_001.py` subsequently passed separately.
+
+An isolated archive of the exact pinned Argo revision was then rendered with all
+five live values files in order and all six live parameter overrides. Structured
+YAML comparison found 1,438 baseline resources and 1,435 proposed resources:
+only the three named Argo crypto ingresses were omitted, with zero additions
+and zero changed retained resources. This used the local Helm renderer; Argo's
+server-side Helm version and API capabilities were not independently matched.
+The standalone reconstructed-chart comparison passes and its provenance
+substitution is owner-accepted as recorded above. Refresh live snapshots and
+validate the proposed render again before execution; controller readiness is
+currently blocked.
+
+The discovered Bob Argo tool supports controller suspension/restoration only.
+The inspected admin/verification ingress cleanup handlers target other hosts;
+the crypto rollout itself rejects these competing owners. Implementation was
+approved as noted above; live execution still requires a separately confirmed,
+signed runbook and PNR checks. No new runtime registration, live values patch,
+prune, Helm upgrade or ingress deletion was performed. The proposal is not a
+runbook execution packet.
 
 Read-only inspection on 2026-09-16 used context `akskoreneet` explicitly. The
 active developer context was `aks-korenet-banks-southafricanorth`; it was not

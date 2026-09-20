@@ -1,4 +1,4 @@
-import logging
+﻿import logging
 import os
 import uuid
 from datetime import datetime, timezone
@@ -979,7 +979,7 @@ def swift_page():
     body = """
     <div class="page-header">SWIFT Gateway <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Messages</div><div class="value gold">4,821</div></div><div class="stat-card"><div class="label">MT103</div><div class="value cyan">1,247</div></div><div class="stat-card"><div class="label">gpi</div><div class="value green">98.4%</div></div><div class="stat-card"><div class="label">SLA</div><div class="value green">99.9%</div></div></div>
-    <div class="card"><h2>SWIFT Messages</h2><table><thead><tr><th>UETR</th><th>Type</th><th>Sender BIC</th><th>Receiver BIC</th><th>Amount</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">POP-20260305-A1B2</td><td>MT103</td><td>IVESZAJJ</td><td>CITIUS33</td><td style="color:#ffd700">$2.4M</td><td><span class="dot dot-green"></span>Delivered</td></tr><tr><td style="font-weight:600;color:#e6edf3">POP-20260305-C3D4</td><td>MT202</td><td>IVESZAJJ</td><td>BARCGB22</td><td style="color:#ffd700">$1.8M</td><td><span class="dot dot-green"></span>Delivered</td></tr><tr><td style="font-weight:600;color:#e6edf3">POP-20260305-E5F6</td><td>pacs.008</td><td>FIRNZA01</td><td>DEUTDEFF</td><td style="color:#ffd700">$3.1M</td><td><span class="dot dot-green"></span>Settled</td></tr></tbody></table></div>"""
+    <div class="card"><h2>SWIFT Messages</h2><table><thead><tr><th>UETR</th><th>Type</th><th>Sender BIC</th><th>Receiver BIC</th><th>Amount</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">POP-20260305-A1B2</td><td>MT103</td><td>ABORZA01</td><td>CITIUS33</td><td style="color:#ffd700">$2.4M</td><td><span class="dot dot-green"></span>Delivered</td></tr><tr><td style="font-weight:600;color:#e6edf3">POP-20260305-C3D4</td><td>MT202</td><td>ABORZA01</td><td>BARCGB22</td><td style="color:#ffd700">$1.8M</td><td><span class="dot dot-green"></span>Delivered</td></tr><tr><td style="font-weight:600;color:#e6edf3">POP-20260305-E5F6</td><td>pacs.008</td><td>FIRNZA01</td><td>DEUTDEFF</td><td style="color:#ffd700">$3.1M</td><td><span class="dot dot-green"></span>Settled</td></tr></tbody></table></div>"""
     return _page("SWIFT Gateway", "/swift", body)
 
 

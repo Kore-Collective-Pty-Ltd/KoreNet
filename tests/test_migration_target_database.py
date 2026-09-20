@@ -18,7 +18,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def _orchestrator():
-    path = REPO_ROOT / "Scripts" / "orchestrate_migrations.py"
+    path = REPO_ROOT / "scripts" / "orchestrate_migrations.py"
     spec = importlib.util.spec_from_file_location("orchestrate_migrations_tgt", path)
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)

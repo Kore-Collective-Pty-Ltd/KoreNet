@@ -1,11 +1,36 @@
-import { expect, test } from '@jest/globals';
+import { expect, jest, test } from '@jest/globals';
+import childProcess = require('node:child_process');
+import fileSystem = require('node:fs/promises');
+import { EventEmitter } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { PassThrough } from 'node:stream';
 import { prepareApiRedisAliases, redisSpecSha256 } from './apiRedisAliasPlan';
-import { API_REDIS_ALIAS_RUNBOOK_ID, dispatchApiRedisAliases, RedisRunbookIo } from './apiRedisAliasRunbook';
+import { API_REDIS_ALIAS_RUNBOOK_ID, apiRedisKube, dispatchApiRedisAliases, redisKubeConfiguration, RedisRunbookIo } from './apiRedisAliasRunbook';
 
 const uid = '865d11e1-2c4b-49db-a4f9-68f4edd46236';
 const image = `korenetsacr.azurecr.io/korenet-api@sha256:${'a'.repeat(64)}`;
+test('Redis in-cluster configuration pins HTTPS, mounted identity and certificate verification', () => {
+  const configuration = redisKubeConfiguration({ KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443',
+    KUBECONFIG: '/untrusted/config' }, 'korenet-copilot\n');
+  expect(configuration.clusters[0]!.cluster).toEqual({ server: 'https://10.0.0.1:443',
+    'certificate-authority': '/var/run/secrets/kubernetes.io/serviceaccount/ca.crt' });
+  expect(configuration.users[0]!.user).toEqual({ tokenFile: '/var/run/secrets/kubernetes.io/serviceaccount/token' });
+  expect(configuration['current-context']).toBe('executor');
+  expect(JSON.stringify(configuration)).not.toContain('insecure-skip-tls-verify');
+  expect(redisKubeConfiguration({ KUBERNETES_SERVICE_HOST: 'fd00::1', KUBERNETES_SERVICE_PORT: '443' },
+    'korenet-copilot').clusters[0]!.cluster.server).toBe('https://[fd00::1]:443');
+});
+
+test.each([
+  ['', '443', 'korenet-copilot'], ['10.0.0.1', '', 'korenet-copilot'],
+  ['https://other', '443', 'korenet-copilot'], ['10.0.0.1', '0', 'korenet-copilot'],
+  ['10.0.0.1', '65536', 'korenet-copilot'], ['10.0.0.1', '443/path', 'korenet-copilot'],
+  ['10.0.0.1', '443', 'other'],
+])('Redis client refuses invalid runtime identity %s %s %s', (host, port, namespace) => {
+  expect(() => redisKubeConfiguration({ KUBERNETES_SERVICE_HOST: host, KUBERNETES_SERVICE_PORT: port }, namespace)).toThrow();
+});
+
 const reference = (name: string, secret: string, key: string) => ({
   name, valueFrom: { secretKeyRef: { name: secret, key } },
 });
@@ -150,6 +175,79 @@ function harness(fault = '') {
   return { parameters, io, events, patches: () => patches, deployment: () => deployment };
 }
 
+test.each([
+  ['start', 'PROCESS_START_FAILED'], ['input', 'PROCESS_INPUT_FAILED'],
+  ['limit', 'PROCESS_OUTPUT_LIMIT'], ['exit', 'PROCESS_EXIT_FAILED'],
+])('subprocess %s failure exposes only a fixed reason', async (fault, reason) => {
+  const child = Object.assign(new EventEmitter(), {
+    stdin: new PassThrough(), stdout: new PassThrough(), stderr: new PassThrough(), kill: jest.fn(),
+  });
+  const spawn = jest.spyOn(childProcess, 'spawn').mockReturnValue(child as unknown as ReturnType<typeof childProcess.spawn>);
+  try {
+    const mock = harness();
+    mock.parameters.execute = false;
+    mock.io.kube = apiRedisKube;
+    const pending = dispatchApiRedisAliases(uid, `CONFIRM RUNBOOK EXECUTION: ${API_REDIS_ALIAS_RUNBOOK_ID}`,
+      mock.parameters, mock.parameters.tenantId, mock.io);
+    await new Promise<void>(resolve => setImmediate(resolve));
+    child.stderr.write('synthetic-sensitive');
+    if (fault === 'start') child.emit('error', new Error('synthetic-sensitive'));
+    if (fault === 'input') child.stdin.emit('error', new Error('synthetic-sensitive'));
+    if (fault === 'limit') child.stdout.emit('data', Buffer.alloc(4 * 1024 * 1024 + 1));
+    child.emit('close', fault === 'limit' ? 0 : 1);
+    const result = await pending;
+    expect(result.stderrTail).toBe(`Redis reconciliation failed at stage snapshot-deployment-read; mutationAttempted=false; rollback=NOT_REQUIRED; reason=${reason}`);
+    expect(JSON.parse(result.stdoutTail).reason).toBe(reason);
+    expect(result.stdoutTail + result.stderrTail).not.toContain('synthetic-sensitive');
+    expect(mock.patches()).toBe(0);
+    expect(mock.events).toContain('REDIS_RECONCILIATION_FAILED');
+  } finally {
+    spawn.mockRestore();
+    child.stdin.destroy();
+    child.stdout.destroy();
+    child.stderr.destroy();
+  }
+});
+
+test.each([0, 1])('in-cluster kubectl pins config and cleans up after exit %s', async exitCode => {
+  const environment = jest.replaceProperty(process, 'env', { ...process.env,
+    KUBERNETES_SERVICE_HOST: '10.0.0.1', KUBERNETES_SERVICE_PORT: '443', KUBECONFIG: '/untrusted/config' });
+  const namespaceRead = jest.spyOn(fileSystem, 'readFile').mockResolvedValue('korenet-copilot\n');
+  const temporaryDirectory = jest.spyOn(fileSystem, 'mkdtemp').mockResolvedValue('/tmp/redis-kube-synthetic');
+  const configWrite = jest.spyOn(fileSystem, 'writeFile').mockResolvedValue(undefined);
+  const cleanup = jest.spyOn(fileSystem, 'rm').mockResolvedValue(undefined);
+  const child = Object.assign(new EventEmitter(), {
+    stdin: new PassThrough(), stdout: new PassThrough(), stderr: new PassThrough(), kill: jest.fn(),
+  });
+  const spawn = jest.spyOn(childProcess, 'spawn').mockReturnValue(child as unknown as ReturnType<typeof childProcess.spawn>);
+  try {
+    const pending = apiRedisKube(['get', 'namespace', 'kube-system', '-o', 'json']);
+    const outcome = pending.then(value => ({ value, failed: false }), () => ({ value: '', failed: true }));
+    await new Promise<void>(resolve => setImmediate(resolve));
+    const filename = join('/tmp/redis-kube-synthetic', 'config.json');
+    expect(spawn).toHaveBeenCalledWith('kubectl', ['--kubeconfig', filename, '--request-timeout=20s',
+      'get', 'namespace', 'kube-system', '-o', 'json'], expect.any(Object));
+    expect(namespaceRead).toHaveBeenCalledTimes(1);
+    expect(namespaceRead).toHaveBeenCalledWith('/var/run/secrets/kubernetes.io/serviceaccount/namespace', 'utf8');
+    expect(configWrite).toHaveBeenCalledWith(filename,
+      JSON.stringify(redisKubeConfiguration(process.env, 'korenet-copilot')), { mode: 0o600, flag: 'wx' });
+    child.stdout.write('{}');
+    child.emit('close', exitCode);
+    expect((await outcome).failed).toBe(exitCode !== 0);
+    expect(cleanup).toHaveBeenCalledWith('/tmp/redis-kube-synthetic', { recursive: true, force: true });
+  } finally {
+    spawn.mockRestore();
+    cleanup.mockRestore();
+    configWrite.mockRestore();
+    temporaryDirectory.mockRestore();
+    namespaceRead.mockRestore();
+    environment.restore();
+    child.stdin.destroy();
+    child.stdout.destroy();
+    child.stderr.destroy();
+  }
+});
+
 test.each(['dry-run', 'execute'])('handler validates source and health before %s', async mode => {
   const mock = harness();
   mock.parameters.execute = mode === 'execute';
@@ -160,14 +258,43 @@ test.each(['dry-run', 'execute'])('handler validates source and health before %s
   expect(result.stdoutTail + result.stderrTail).not.toContain('synthetic-sensitive');
 });
 
-test.each(['mismatch', 'verification', 'source-drift', 'preflight'])('handler refuses mutation on %s', async fault => {
+test.each([
+  ['mismatch', 'source'], ['verification', 'authentication'],
+  ['source-drift', 'before-apply'], ['preflight', 'before-apply'],
+])('handler refuses mutation on %s', async (fault, stage) => {
   const mock = harness(fault);
   const result = await dispatchApiRedisAliases(uid, `CONFIRM RUNBOOK EXECUTION: ${API_REDIS_ALIAS_RUNBOOK_ID}`,
     mock.parameters, mock.parameters.tenantId, mock.io);
   expect(result.status).toBe('FAILED');
   expect(mock.patches()).toBe(0);
   expect(mock.events).toContain('REDIS_RECONCILIATION_FAILED');
+  expect(result.stderrTail).toBe(`Redis reconciliation failed at stage ${stage}; mutationAttempted=false; rollback=NOT_REQUIRED`);
   expect(result.stdoutTail + result.stderrTail).not.toContain('synthetic-sensitive');
+});
+
+test.each(['snapshot-deployment-read', 'snapshot-cluster-read', 'snapshot-validation'])(
+  'dry-run %s failures retain safe diagnostics without reading the source', async stage => {
+  const mock = harness();
+  mock.parameters.execute = false;
+  const originalKube = mock.io.kube;
+  mock.io.kube = async (args, input, timeout) => {
+    if ((stage === 'snapshot-deployment-read' && args.includes('deployment')) ||
+        (stage === 'snapshot-cluster-read' && args.includes('namespace'))) {
+      throw new Error('synthetic-sensitive');
+    }
+    return originalKube(args, input, timeout);
+  };
+  if (stage === 'snapshot-validation') mock.parameters.expectedSpecSha256 = 'b'.repeat(64);
+  const canonical = jest.fn(mock.io.canonical);
+  mock.io.canonical = canonical;
+  const result = await dispatchApiRedisAliases(uid, `CONFIRM RUNBOOK EXECUTION: ${API_REDIS_ALIAS_RUNBOOK_ID}`,
+    mock.parameters, mock.parameters.tenantId, mock.io);
+  expect(result.status).toBe('FAILED');
+  expect(result.stderrTail).toBe(`Redis reconciliation failed at stage ${stage}; mutationAttempted=false; rollback=NOT_REQUIRED`);
+  expect(result.stdoutTail + result.stderrTail).not.toContain('synthetic-sensitive');
+  expect(canonical).not.toHaveBeenCalled();
+  expect(mock.patches()).toBe(0);
+  expect(mock.events).toContain('REDIS_RECONCILIATION_FAILED');
 });
 
 test.each(['uncertain-patch', 'post-health', 'concurrent', 'late-source-drift'])('handler handles %s with guarded recovery', async fault => {
@@ -177,6 +304,8 @@ test.each(['uncertain-patch', 'post-health', 'concurrent', 'late-source-drift'])
   expect(result.status).toBe('FAILED');
   expect(mock.patches()).toBe(fault === 'concurrent' ? 1 : 2);
   expect(JSON.parse(result.stdoutTail).rollback).toBe(fault === 'concurrent' ? 'FAILED_OR_REFUSED' : 'VERIFIED');
+  expect(result.stderrTail).toContain(`mutationAttempted=true; rollback=${fault === 'concurrent' ? 'FAILED_OR_REFUSED' : 'VERIFIED'}`);
+  expect(result.stdoutTail + result.stderrTail).not.toContain('synthetic-sensitive');
   if (fault !== 'concurrent') expect(mock.deployment().spec).toEqual(fixture().spec);
 });
 
@@ -187,13 +316,16 @@ test.each(['tenant', 'confirmation', 'extra'])('handler rejects %s before any cl
     { ...mock.parameters, ...(fault === 'extra' ? { arbitraryTarget: 'other' } : {}) },
     fault === 'tenant' ? 'other' : mock.parameters.tenantId, mock.io);
   expect(JSON.parse(result.stdoutTail).stage).toBe('parameters');
+  expect(result.stderrTail).toBe('Redis reconciliation failed at stage parameters; mutationAttempted=false; rollback=NOT_REQUIRED');
   expect(mock.events).toEqual(['REDIS_RECONCILIATION_REJECTED']);
 });
 
-test('registration remains disabled and uses shared tenant, audit and PNR gates', () => {
+test('owner-approved registration retains its disable switch and shared execution gates', () => {
   const entrypoint = readFileSync(join(__dirname, 'index.ts'), 'utf8');
   const registration = entrypoint.split('runbookId: API_REDIS_ALIAS_RUNBOOK_ID,')[1]!.split('\n  },')[0]!;
-  expect(registration).toContain("parseBooleanEnv('RUNBOOK_DISABLE_API_REDIS_ALIAS_RECONCILE', true)");
+  expect(registration).toContain("parseBooleanEnv('RUNBOOK_DISABLE_API_REDIS_ALIAS_RECONCILE', false)");
+  expect(registration).toContain("registrationStatus: 'ACTIVE'");
+  expect(registration).toContain("implementationStatus: 'READY'");
   expect(registration).toContain('eligibleOnlyAfterArming: true');
   expect(registration).toContain('executionIntentRequired: true');
   const dispatch = entrypoint.split('} else if (runbookId === API_REDIS_ALIAS_RUNBOOK_ID) {')[1]!.split('} else if')[0]!;

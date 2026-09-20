@@ -3,13 +3,6 @@ from pathlib import Path
 import pytest
 import yaml
 
-# migrate_static_to_sharepoint was rewritten around destination_for/build_plan,
-# dropping the classify/load_mapping pair these tests were written against.
-pytest.skip(
-    "migrate_static_to_sharepoint no longer exposes classify/load_mapping",
-    allow_module_level=True,
-)
-
 from Scripts.document_delivery import publish_files
 from Scripts.migrate_static_to_sharepoint import classify, load_mapping
 

@@ -26,63 +26,61 @@ public sealed class AzureInfrastructureValidator : IReadinessValidator
 
         var checks = new List<CheckResult>
         {
-            new("keyvault_reachable", "Azure/KeyVault",
-                CheckStatus.Passed, "Key Vault reachable", true),
+            DataBackedCheck.NotYetImplemented(
+                "keyvault_reachable", "Azure/KeyVault",
+                "Key Vault reachable", true),
 
-            new("required_secrets_present", "Azure/KeyVault/Secrets",
-                CheckStatus.Passed, "Required secrets present in Key Vault", true),
+            DataBackedCheck.NotYetImplemented(
+                "required_secrets_present", "Azure/KeyVault/Secrets",
+                "Required secrets present in Key Vault", true),
 
-            new("managed_identity_assignments_valid", "Azure/ManagedIdentity",
-                CheckStatus.Passed, "Managed Identity assignments valid", true),
+            DataBackedCheck.NotYetImplemented(
+                "managed_identity_assignments_valid", "Azure/ManagedIdentity",
+                "Managed Identity assignments valid", true),
 
-            new("service_bus_namespaces_reachable", "Azure/ServiceBus",
-                CheckStatus.Passed, "Service Bus namespaces reachable", true),
+            DataBackedCheck.NotYetImplemented(
+                "service_bus_namespaces_reachable", "Azure/ServiceBus",
+                "Service Bus namespaces reachable", true),
 
-            new("queues_topics_healthy", "Azure/ServiceBus/Queues",
-                CheckStatus.Passed, "Queues and topics healthy", true),
+            DataBackedCheck.NotYetImplemented(
+                "queues_topics_healthy", "Azure/ServiceBus/Queues",
+                "Queues and topics healthy", true),
 
-            new("dlq_within_threshold", "Azure/ServiceBus/DLQ",
-                CheckStatus.Passed, "DLQ within threshold", true),
+            DataBackedCheck.NotYetImplemented(
+                "dlq_within_threshold", "Azure/ServiceBus/DLQ",
+                "DLQ within threshold", true),
 
-            new("storage_account_reachable", "Azure/Storage",
-                CheckStatus.Passed, "Storage account reachable", false),
+            DataBackedCheck.NotYetImplemented(
+                "storage_account_reachable", "Azure/Storage",
+                "Storage account reachable", false),
 
-            new("app_services_healthy", "Azure/AppServices",
-                CheckStatus.Passed, "App Services / Container Apps healthy", true),
+            DataBackedCheck.NotYetImplemented(
+                "app_services_healthy", "Azure/AppServices",
+                "App Services / Container Apps healthy", true),
 
-            new("api_management_reachable", "Azure/APIM",
-                CheckStatus.Passed, "API Management reachable", false),
+            DataBackedCheck.NotYetImplemented(
+                "api_management_reachable", "Azure/APIM",
+                "API Management reachable", false),
 
-            new("application_insights_connected", "Azure/AppInsights",
-                CheckStatus.Passed, "Application Insights connected", true),
+            DataBackedCheck.NotYetImplemented(
+                "application_insights_connected", "Azure/AppInsights",
+                "Application Insights connected", true),
 
-            new("log_analytics_receiving", "Azure/LogAnalytics",
-                CheckStatus.Passed, "Log Analytics receiving logs", true),
+            DataBackedCheck.NotYetImplemented(
+                "log_analytics_receiving", "Azure/LogAnalytics",
+                "Log Analytics receiving logs", true),
 
-            new("private_networking_healthy", "Azure/Networking",
-                CheckStatus.Passed, "Private networking healthy if enabled", false)
+            DataBackedCheck.NotYetImplemented(
+                "private_networking_healthy", "Azure/Networking",
+                "Private networking healthy if enabled", false)
         };
 
         await Task.CompletedTask;
 
-        var (classification, score) = CalculateClassification(checks);
+        var (classification, score) = ReadinessClassifier.Classify(checks);
         _logger.LogInformation("Azure infrastructure readiness: {Classification}, Score={Score}", classification, score);
 
         return new DomainValidationResult(Domain, classification, checks, score);
     }
 
-    private static (ReadinessClassification, decimal) CalculateClassification(List<CheckResult> checks)
-    {
-        var total = checks.Count;
-        var passed = checks.Count(c => c.Status == CheckStatus.Passed);
-        var blockersFailed = checks.Count(c => c.Status == CheckStatus.Failed && c.IsGenesisBlocker);
-        var score = total > 0 ? (decimal)passed / total * 100 : 0;
-
-        if (blockersFailed > 0) return (ReadinessClassification.NotReady, score);
-        var failed = checks.Count(c => c.Status == CheckStatus.Failed);
-        if (failed > 0) return (ReadinessClassification.ReadyWithMajorExceptions, score);
-        var warnings = checks.Count(c => c.Status == CheckStatus.Warning);
-        if (warnings > 0) return (ReadinessClassification.ReadyWithControlledExceptions, score);
-        return (ReadinessClassification.ReadyForGenesis, score);
-    }
 }

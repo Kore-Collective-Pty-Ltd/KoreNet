@@ -24,13 +24,7 @@ def test_contract_preserves_proposed_provider_and_certification_states() -> None
     assert document["platform"] == "korebank.korenet.cloud"
     assert document["implementationStatus"] == "CORE_VERIFIED_EXTERNALS_PENDING"
     assert set(document["softwareChanges"]["payments"]) == {
-        "wise",
-        "applePay",
-        "googlePay",
-        "interac",
-        "venmo",
-        "cashApp",
-        "bankWire",
+        "wise", "applePay", "googlePay", "interac", "venmo", "cashApp", "bankWire"
     }
     assert all(
         value in {"UNKNOWN", "MISSING"}
@@ -77,21 +71,11 @@ def test_missing_equipment_fails_closed() -> None:
     assert all(item["status"] == "MISSING" for item in result["equipment"].values())
 
 
-@pytest.mark.parametrize(
-    "defect",
-    [
-        "empty-checks",
-        "missing-check",
-        "missing-checks",
-        "invalid-checks",
-        "empty-agreements",
-        "missing-agreement",
-        "missing-agreements",
-        "duplicate-agreement",
-        "invalid-agreement",
-        "extra-failed-check",
-    ],
-)
+@pytest.mark.parametrize("defect", [
+    "empty-checks", "missing-check", "missing-checks", "invalid-checks",
+    "empty-agreements", "missing-agreement", "missing-agreements",
+    "duplicate-agreement", "invalid-agreement", "extra-failed-check",
+])
 def test_incomplete_evidence_cannot_promote_production_ready(tmp_path, defect):
     document = json.loads(CONTRACT_PATH.read_text("utf-8"))
     document["implementationStatus"] = "PRODUCTION_READY"
@@ -123,12 +107,10 @@ def test_incomplete_evidence_cannot_promote_production_ready(tmp_path, defect):
         checks["additionalReview"] = "MISSING"
     path = tmp_path / "handoff.json"
     path.write_text(json.dumps(document), encoding="utf-8")
-    result = evaluate_platform_handoff(
-        {
-            **{variable: "configured" for variable in EQUIPMENT_ENV.values()},
-            "KOREBANK_PLATFORM_HANDOFF_PATH": str(path),
-        }
-    )
+    result = evaluate_platform_handoff({
+        **{variable: "configured" for variable in EQUIPMENT_ENV.values()},
+        "KOREBANK_PLATFORM_HANDOFF_PATH": str(path),
+    })
     assert result["handoff"]["productionReady"] is False
     assert result["implementationStatus"] != "PRODUCTION_READY"
 
@@ -142,12 +124,10 @@ def test_complete_passing_contract_retains_existing_readiness_semantics(tmp_path
         agreement["status"] = "PASS"
     path = tmp_path / "handoff.json"
     path.write_text(json.dumps(document), encoding="utf-8")
-    result = evaluate_platform_handoff(
-        {
-            **{variable: "configured" for variable in EQUIPMENT_ENV.values()},
-            "KOREBANK_PLATFORM_HANDOFF_PATH": str(path),
-        }
-    )
+    result = evaluate_platform_handoff({
+        **{variable: "configured" for variable in EQUIPMENT_ENV.values()},
+        "KOREBANK_PLATFORM_HANDOFF_PATH": str(path),
+    })
     assert result["evidenceCoverageBlockers"] == []
     assert result["handoff"]["productionReady"] is True
 
@@ -194,17 +174,10 @@ def test_configured_contract_path_is_used(tmp_path: Path) -> None:
 
 
 def test_portal_exposes_authenticated_handoff_panel_and_api() -> None:
-    source = (Path(__file__).resolve().parents[1] / "app.py").read_text(
-        encoding="utf-8"
-    )
+    source = (Path(__file__).resolve().parents[1] / "app.py").read_text(encoding="utf-8")
 
-    navigation = (
-        Path(__file__).resolve().parents[1] / "banking_navigation.py"
-    ).read_text(encoding="utf-8")
-    assert (
-        'Destination("System", "System", "/platform-readiness", "platform_readiness")'
-        in navigation
-    )
+    navigation = (Path(__file__).resolve().parents[1] / "banking_navigation.py").read_text(encoding="utf-8")
+    assert 'Destination("System", "System", "/platform-readiness", "platform_readiness")' in navigation
     assert '"api_platform_handoff": "System"' in navigation
     assert '@app.route("/platform-readiness")\n@require_auth' in source
     assert '@app.route("/api/v1/platform-handoff")\n@require_auth' in source
@@ -218,7 +191,7 @@ def test_contract_path_matches_container_configuration() -> None:
         encoding="utf-8"
     )
 
-    assert "name: KOREBANK_PLATFORM_HANDOFF_PATH" in manifest
+    assert 'name: KOREBANK_PLATFORM_HANDOFF_PATH' in manifest
     assert 'value: "/app/platform_handoff.v1.json"' in manifest
 
 

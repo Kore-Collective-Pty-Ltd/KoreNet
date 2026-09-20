@@ -29,7 +29,7 @@ COPY --from=deps /usr/local/bin /usr/local/bin
 
 # Copy application code
 COPY korenet_infrastructure/ /app/korenet_infrastructure/
-COPY Scripts/pay_pack_v7_7_7_locked_template.py /app/scripts/pay_pack_v7_7_7_locked_template.py
+COPY scripts/pay_pack_v7_7_7_locked_template.py /app/Scripts/pay_pack_v7_7_7_locked_template.py
 # Portal ecosystem omega777 shared libs imported by
 # korenet_infrastructure/services/portal_ecosystem_orchestrator.py via the
 # <root>/services/shared sys.path entry (portal_ecosystem_orchestrator.py,
