@@ -12,7 +12,9 @@ FROM python:3.11-slim
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    PIP_NO_CACHE_DIR=1
+    PIP_NO_CACHE_DIR=1 \
+    PIP_PROGRESS_BAR=off \
+    PIP_NO_COLOR=1
 
 RUN groupadd --system --gid 10001 korenet \
  && useradd --system --uid 10001 --gid korenet --home /app --shell /usr/sbin/nologin korenet
@@ -29,7 +31,9 @@ RUN pip install --no-cache-dir \
         "azure-servicebus>=7.12,<8" \
         "fastapi>=0.110,<1" \
         "httpx>=0.27,<0.29" \
-        "requests>=2.31,<3"
+        "requests>=2.31,<3" \
+        "paramiko>=3.4,<4" \
+        "defusedxml>=0.7,<1"
 
 # The puller needs the banking_rails package and its in-repo imports
 # (middleware/event bus, etc.). Built with the korenet_infrastructure folder as
