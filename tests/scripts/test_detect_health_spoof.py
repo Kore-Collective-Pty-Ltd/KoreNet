@@ -46,6 +46,14 @@ PYTHON_RESPONDER_B64 = (
     "c29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCIiLDgwODApKQ=="
 )
 
+# Same ratchet, for the sibling defect: 55 edge-<bank>-<region> nodes answered /health
+# with a hardcoded "status":"LIVE" naming 53 institutions, while every proxy_pass went
+# back into KoreNet. The generator and its artifacts are fixed; the only carrier left is
+# a kubectl export, which records the defect rather than causing it.
+KNOWN_ASSERTED_CONNECTIVITY: dict[str, int] = {
+    "deploy/staging/prod-ns-korenet.yaml": 53,
+}
+
 
 @pytest.fixture(scope="module")
 def findings() -> list:
@@ -69,6 +77,53 @@ def test_known_spoof_counts_only_decrease(findings) -> None:
     for path, ceiling in KNOWN_SPOOF_FILES.items():
         actual = sum(1 for f in findings if f.check == "spoof-manifest" and f.path == path)
         assert actual <= ceiling, f"{path}: {actual} spoof signatures, baseline {ceiling}"
+
+
+def test_asserted_connectivity_confined_to_known_files(findings) -> None:
+    """No file outside the owner-gated set may assert a counterparty is reachable."""
+    offenders = {f.path for f in findings if f.check == "asserted-connectivity"}
+    new = sorted(offenders - KNOWN_ASSERTED_CONNECTIVITY.keys())
+    assert not new, f"hardcoded connectivity reintroduced in: {new}"
+
+
+def test_known_asserted_connectivity_counts_only_decrease(findings) -> None:
+    for path, ceiling in KNOWN_ASSERTED_CONNECTIVITY.items():
+        actual = sum(1 for f in findings if f.check == "asserted-connectivity" and f.path == path)
+        assert actual <= ceiling, f"{path}: {actual} assertions, baseline {ceiling}"
+
+
+def test_detects_hardcoded_live_beside_a_named_bank() -> None:
+    conf = (
+        "location /health {\n"
+        "  return 200 '{\"edgeId\":\"edge-absa-southafricanorth\","
+        '"bank":"Absa Bank Limited","bic":"ABSAZAJJ","status":"LIVE"}\';\n'
+        "}\n"
+    )
+    hits = detector.scan_connectivity("config/edge-routing/nginx-edge-absa-sa.conf", conf)
+    assert len(hits) == 1
+    assert hits[0].check == "asserted-connectivity"
+    assert "LIVE" in hits[0].signature
+
+
+def test_proxied_readiness_is_not_a_finding() -> None:
+    """The remediated form states what it routes to and proves readiness by proxy."""
+    conf = (
+        "location /health {\n"
+        "  return 200 '{\"edgeId\":\"edge-absa-southafricanorth\","
+        '"bank":"Absa Bank Limited","bic":"ABSAZAJJ","role":"corridor-ingress",'
+        '"upstream":"api-southafricanorth.korenet.cloud"}\';\n'
+        "}\n"
+        "location = /ready {\n"
+        "  proxy_pass https://api-southafricanorth.korenet.cloud/health;\n"
+        "}\n"
+    )
+    assert detector.scan_connectivity("config/edge-routing/nginx-edge-absa-sa.conf", conf) == []
+
+
+def test_bare_status_without_a_counterparty_is_not_a_finding() -> None:
+    """A service reporting on itself is honest; naming someone else's bank is not."""
+    conf = "location /health { return 200 '{\"status\":\"LIVE\"}'; }\n"
+    assert detector.scan_connectivity("config/edge-routing/nginx-edge-usa.conf", conf) == []
 
 
 def test_detects_base64_python_responder() -> None:
