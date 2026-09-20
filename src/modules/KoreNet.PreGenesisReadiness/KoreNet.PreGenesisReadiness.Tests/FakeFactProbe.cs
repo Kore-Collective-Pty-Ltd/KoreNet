@@ -14,6 +14,7 @@ public sealed class FakeFactProbe : IReadinessFactProbe
     private readonly Dictionary<string, long> _valueMatches = new(StringComparer.Ordinal);
     private readonly Dictionary<string, long> _scopedConditions = new(StringComparer.Ordinal);
     private readonly Dictionary<string, long> _distinctCounts = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, long> _pairMatches = new(StringComparer.Ordinal);
 
     public Exception? Throws { get; init; }
 
@@ -74,6 +75,14 @@ public sealed class FakeFactProbe : IReadinessFactProbe
         return this;
     }
 
+    public FakeFactProbe WithPairMatch(
+        string schema, string table, string firstColumn, string firstValue,
+        string secondColumn, string secondValue, long count)
+    {
+        _pairMatches[$"{schema}.{table}.{firstColumn}={firstValue}.{secondColumn}={secondValue}"] = count;
+        return this;
+    }
+
     public Task<TableFact> InspectTableAsync(string schema, string table, CancellationToken ct = default)
     {
         ThrowIfConfigured();
@@ -126,6 +135,20 @@ public sealed class FakeFactProbe : IReadinessFactProbe
         ThrowIfConfigured();
         return Task.FromResult(
             _distinctCounts.TryGetValue($"{schema}.{table}.{column}", out var count) ? count : 0);
+    }
+
+    public Task<long> CountMatchingPairAsync(
+        string schema,
+        string table,
+        string firstColumn,
+        string firstValue,
+        string secondColumn,
+        string secondValue,
+        CancellationToken ct = default)
+    {
+        ThrowIfConfigured();
+        var key = $"{schema}.{table}.{firstColumn}={firstValue}.{secondColumn}={secondValue}";
+        return Task.FromResult(_pairMatches.TryGetValue(key, out var count) ? count : 0);
     }
 
     public Task PingAsync(CancellationToken ct = default)
