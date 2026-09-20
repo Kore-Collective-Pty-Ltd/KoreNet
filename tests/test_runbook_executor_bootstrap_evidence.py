@@ -85,7 +85,9 @@ def test_both_executor_modes_preserve_evidence_across_pod_replacement() -> None:
         assert deployment["metadata"]["namespace"] == claim["metadata"]["namespace"]
         assert spec["securityContext"]["runAsUser"] == 1000
         container = next(
-            item for item in spec["containers"] if item["name"] == "mcp-runbook-executor"
+            item
+            for item in spec["containers"]
+            if item["name"] == "mcp-runbook-executor"
         )
         mount = next(
             item
