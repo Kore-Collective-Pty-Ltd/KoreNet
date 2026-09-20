@@ -18,6 +18,7 @@ from korenet_infrastructure.banking_rails.csob_sk_connector import (
     CsobSkH2HConfig,
     CsobSkTransmissionBlocked,
     CsobSkUetrReuseError,
+    NoInboundStatement,
     _split_sftp_target,
     iban_is_valid,
 )
@@ -111,16 +112,22 @@ def test_absent_host_key_pin_is_refused():
         _config(host_key_sha256="not-a-fingerprint").validate()
 
 
-def test_channel_stays_closed_until_explicitly_enabled():
+def test_enable_flag_gates_transmission_only_not_collection():
     connector = CsobSkConnector(config=_config(enabled=False))
-    assert connector.connect({}) is False
-    assert connector.connectivity_status == "DISABLED_BY_POLICY"
+    # Inbound collection is read-only, so the channel is usable...
+    assert connector.connect({}) is True
+    assert (
+        connector.connectivity_status == "CONFIGURATION_VERIFIED_TRANSMISSION_DISABLED"
+    )
+    # ...but outbound transmission is not.
+    assert connector.transmission_enabled is False
 
 
 def test_enabled_and_complete_config_verifies():
     connector = CsobSkConnector(config=_config())
     assert connector.connect({}) is True
     assert connector.connectivity_status == "CONFIGURATION_VERIFIED"
+    assert connector.transmission_enabled is True
 
 
 def test_connector_refuses_to_transmit():
@@ -215,10 +222,84 @@ def test_redacted_config_leaks_no_credential_material():
     assert redacted["originatorIbanSuffix"] == ORIGINATOR_IBAN[-4:]
 
 
-def test_statement_collection_is_not_silently_empty():
+def test_empty_inbound_directory_is_a_skip_not_an_empty_statement(monkeypatch):
+    # "The bank published nothing" must never be reported as "a statement with
+    # no transactions" — the ledger would then reconcile against a fiction.
+    import korenet_infrastructure.banking_rails.csob_sk_collector as collector_mod
+
+    class _EmptySftp:
+        def listdir(self, path):
+            return []
+
+        def close(self):
+            pass
+
+    class _Transport:
+        def close(self):
+            pass
+
+    monkeypatch.setattr(
+        collector_mod,
+        "open_pinned_sftp",
+        lambda cfg, **kw: (_EmptySftp(), _Transport()),
+    )
     connector = CsobSkConnector(config=_config())
-    with pytest.raises(NotImplementedError, match="KoreSshDelivery"):
+    with pytest.raises(NoInboundStatement, match="no camt.053 statement"):
         connector.fetch_statement(ORIGINATOR_IBAN)
+
+
+def test_collected_statement_is_parsed_and_balanced(monkeypatch):
+    import korenet_infrastructure.banking_rails.csob_sk_collector as collector_mod
+
+    ns = "urn:iso:std:iso:20022:tech:xsd:camt.053.001.08"
+    xml = f"""<?xml version="1.0"?><Document xmlns="{ns}"><BkToCstmrStmt><Stmt>
+      <Id>STMT-1</Id>
+      <Acct><Id><IBAN>{ORIGINATOR_IBAN}</IBAN></Id><Ccy>EUR</Ccy></Acct>
+      <Bal><Tp><CdOrPrtry><Cd>OPBD</Cd></CdOrPrtry></Tp><Amt Ccy="EUR">100.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd></Bal>
+      <Bal><Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp><Amt Ccy="EUR">150.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd></Bal>
+      <Ntry><Amt Ccy="EUR">50.00</Amt><CdtDbtInd>CRDT</CdtDbtInd>
+        <ValDt><Dt>2026-09-19</Dt></ValDt><AcctSvcrRef>R1</AcctSvcrRef></Ntry>
+    </Stmt></BkToCstmrStmt></Document>""".encode()
+
+    class _Handle:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return xml
+
+    class _Stat:
+        st_size = len(xml)
+
+    class _Sftp:
+        def listdir(self, path):
+            return ["camt053_20260919.xml"]
+
+        def stat(self, path):
+            return _Stat()
+
+        def open(self, path, mode="r"):
+            return _Handle()
+
+        def close(self):
+            pass
+
+    class _Transport:
+        def close(self):
+            pass
+
+    monkeypatch.setattr(
+        collector_mod, "open_pinned_sftp", lambda cfg, **kw: (_Sftp(), _Transport())
+    )
+    statement = CsobSkConnector(config=_config()).fetch_statement(ORIGINATOR_IBAN)
+    assert statement.statement_id == "STMT-1"
+    assert statement.is_balanced()
+    assert len(statement.entries) == 1
 
 
 # ---------------------------------------------------------------- FTPS rail
