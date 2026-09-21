@@ -73,6 +73,9 @@ def test_pay_pack_bridge_derives_settlement_no_fabrication():
     assert tx_pending["confirmed_settlement"] is False
     assert tx_pending["reconciliation_passed"] is False
     assert tx_pending["blockchain_anchor"] == ""  # no fabricated sha256 anchor
+    assert tx_pending["gpi_status"] == "ACSP"
+    assert tx_pending["gpi_status_description"] == "Accepted Settlement In Process"
+    assert tx_pending["apo_state"] == "PENDING"
 
     tx_settled = build_template_tx(
         _ctx(settlement_confirmed=True, blockchain_anchor="0xREALTX"), profile
@@ -80,3 +83,6 @@ def test_pay_pack_bridge_derives_settlement_no_fabrication():
     assert tx_settled["settlement_status"] == "SETTLED"
     assert tx_settled["confirmed_settlement"] is True
     assert tx_settled["blockchain_anchor"] == "0xREALTX"
+    assert tx_settled["gpi_status"] == "ACSC"
+    assert tx_settled["gpi_status_description"] == "Accepted Settlement Completed"
+    assert tx_settled["apo_state"] == "SPENDABLE"
