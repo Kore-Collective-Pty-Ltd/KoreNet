@@ -55,7 +55,7 @@ EXPECTED_SECRET_ENV = {
     "bank-onboarding-enhanced": {
         "AZURE_CLIENT_SECRET": "MicrosoftGraph__ClientSecret",
         "AUTH_SESSION_SECRET": "jwt-secret",
-        "ConnectionStrings__ServiceBus": "ConnectionStrings__ServiceBus",
+        "ConnectionStrings__ServiceBus": "SERVICEBUS_CONNECTION_STRING",
     },
     "korecard": {
         "AZURE_TENANT_ID": "azure-tenant-id",

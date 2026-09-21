@@ -23,8 +23,7 @@ interface TacticalMetrics {
 }
 
 export const TacticalVaultDashboard: React.FC<TacticalVaultDashboardProps> = ({
-  onUserAction,
-  aiModels
+  onUserAction
 }) => {
   const [metrics, setMetrics] = useState<TacticalMetrics>({
     securityLevel: 98,
