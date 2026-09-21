@@ -22,7 +22,10 @@ from datetime import datetime, timezone
 import psycopg2
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from korenet_infrastructure.gates.autonomy_latch import require_autonomy
+from korenet_infrastructure.gates.autonomy_latch import (  # noqa: E402
+    AutonomyHaltedError,
+    require_autonomy,
+)
 
 MIGRATION_ID = "20260914000001_RestoreVaultArrayNotNull"
 PRODUCT_VERSION = "10.0.3"
@@ -101,7 +104,9 @@ def main() -> int:
                 }
                 conn.rollback()
             else:
-                require_autonomy(cur, "restore_vault_array_notnull")
+                # Same cursor as the writes, so the latch cannot be read from a
+                # transaction that differs from the one doing the mutation.
+                require_autonomy(cur, "fabric_vault_array_notnull_repair")
                 for col in COLUMNS:
                     cur.execute(
                         f'UPDATE "Vaults" SET "{col}" = ARRAY[]::text[] WHERE "{col}" IS NULL'
@@ -140,6 +145,12 @@ def main() -> int:
                     "nullCounts": after_nulls,
                     "isNullable": after_nullable,
                 }
+    except AutonomyHaltedError as exc:
+        conn.rollback()
+        report["result"] = "HALTED"
+        report["halt"] = str(exc)
+        print(json.dumps(report, indent=2))
+        return 1
     finally:
         conn.close()
 
