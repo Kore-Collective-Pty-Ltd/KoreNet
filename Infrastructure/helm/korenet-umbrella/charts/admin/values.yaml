@@ -91,7 +91,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: ConnectionStrings__ServiceBus
+        key: SERVICEBUS_CONNECTION_STRING
   - name: NO_MOCKS
     value: 'true'
   - name: NO_STUBS
