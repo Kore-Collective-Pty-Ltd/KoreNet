@@ -92,7 +92,7 @@ spec:
                   name: korenet-secrets
                   key: jwt-secret
             - name: AUTH_ALLOWED_M365_DOMAINS
-              value: "korenet.cloud,korecollective.co.za,korenet.vip,korechain.cloud"
+              value: "korenet.cloud,korenet.vip,korechain.cloud"
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
