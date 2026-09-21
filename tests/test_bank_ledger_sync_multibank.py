@@ -66,7 +66,7 @@ def test_unknown_bic_fails_closed():
 def test_a_profile_requires_a_vault():
     with pytest.raises(ValueError, match="vault_id"):
         BankProfile(
-            bic="XXXXXXXX",
+            bic="ZZTESTZZ",
             bank_name="X",
             country_iso2="ZA",
             currency="ZAR",
