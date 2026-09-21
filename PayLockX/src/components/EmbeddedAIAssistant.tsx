@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MessageCircle, Send, Minimize2, Maximize2, Bot, Zap } from 'lucide-react';
+import { Send, Minimize2, Maximize2, Bot, Zap } from 'lucide-react';
 
 interface AIModels {
   [key: string]: {
