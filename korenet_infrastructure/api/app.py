@@ -2662,6 +2662,19 @@ def create_app(
         dependencies=[Depends(auth_mw.require_auth)],
     )
 
+    # Ecosystem read/report surfaces. Both prefixes are already declared public in
+    # auth_middleware.PUBLIC_PREFIXES; the one state-changing route
+    # (/vault-ecosystem/seal) authenticates itself in its own router.
+    from korenet_infrastructure.api.sovereign_ecosystem_router import (
+        sovereign_ecosystem_router,
+    )
+    from korenet_infrastructure.api.vault_ecosystem_router import (
+        vault_ecosystem_router,
+    )
+
+    app.include_router(sovereign_ecosystem_router)
+    app.include_router(vault_ecosystem_router)
+
     # Feature 9: Transaction repair engine
     from ..services.transaction_repair import TransactionRepairEngine
 
