@@ -653,7 +653,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: azure-servicebus-connection-string
+        key: SERVICEBUS_CONNECTION_STRING
   - name: Teams__ServiceBus__EventsTopic
     value: korenet-events
   - name: Teams__ServiceBus__Subscription
@@ -1326,17 +1326,3 @@ botAgents:
       name: Tokoloshe
       appId: 9b804ef8-2310-428c-b105-bd9e58205019
       teamsBotSecret: true
-
-
-
-
-
-
-
-
-
-
-
-
-
-
