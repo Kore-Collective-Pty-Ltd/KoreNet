@@ -23,8 +23,7 @@ interface ProtocolLayer {
 }
 
 export const AutoboxxDashboard: React.FC<AutoboxxDashboardProps> = ({
-  onUserAction,
-  aiModels
+  onUserAction
 }) => {
   const [protocolLayers] = useState<ProtocolLayer[]>([
     {
@@ -94,7 +93,7 @@ export const AutoboxxDashboard: React.FC<AutoboxxDashboardProps> = ({
   ]);
 
   const [selectedLayer, setSelectedLayer] = useState<number | null>(null);
-  const [systemMetrics, setSystemMetrics] = useState({
+  const [systemMetrics] = useState({
     totalTPS: 247832,
     sniffSniffAlerts: 0,
     frontlinersStatus: 'OPERATIONAL',
