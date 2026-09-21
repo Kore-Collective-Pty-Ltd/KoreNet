@@ -16,6 +16,7 @@ references:
   verificationOrchestrator: src/modules/KoreNet.PostGenesisVerification/
   tenantProvisioningChart: Infrastructure/helm/korenet-umbrella/charts/tenant-provisioning/
   watchdog: infra/mcp-watchdog/mcp-servers.json
+  omegaFinalProductFabric: services/shared/omegafinal_product_fabric.v1.json
 
 sharedCore:
   observability:
@@ -57,6 +58,35 @@ sharedCore:
   agentPolicy:
     centralInheritanceRequired: true
     duplicatePolicyDiscouraged: true
+  communications:
+    direction: two-way
+    teamsInbound: botframework + graph-webhook -> korenet-graph-events
+    teamsOutbound: graph-mcp.msgraph_postTeamsMessage
+    eventBusFanOut: required
+    eventBusAcknowledge: peek-lock
+    responsiveCards:
+      schemaMinimum: '1.5'
+      textWrapRequired: true
+      stretchColumnsRequired: true
+      fixedPixelWidthForbidden: true
+      actionCallbacksRequired: true
+  dataFlow:
+    upstreamReads: governed MCP + Data Fabric
+    downstreamWrites: fabric-proxy-mcp
+    directPostgresMutationForbidden: true
+    correlationLineageRequired: true
+  verificationReports:
+    mcp: verification-mcp
+    required:
+      - Deployment Verification Report
+      - Publication Verification Report
+      - Search Catalog Export
+      - Search Index Health Report
+      - Search Result Validator Report
+      - Platform Replacement Validation Report
+    evidenceStates: [PASS, FAIL, MISSING, UNKNOWN]
+    missingOrUnknownIsSuccess: false
+    receiptAndCorrelationRequired: true
 
 serviceAdapters:
   auth-entrypoint:
@@ -132,6 +162,12 @@ agentAdapters:
       - route errors to correct topic
       - require confirmation gate for runbooks
       - preserve tenant context when orchestrating service flows
+      - receive and reply through the two-way Teams/Graph communication fabric
+      - render responsive Adaptive Cards and process correlated callbacks
+      - discover fleet state before routing to another agent
+      - route all persistent writes through fabric-proxy-mcp
+      - publish upstream and downstream outcomes through EventBus fan-out
+      - preserve verification receipt IDs and exact evidence states
   apexAgents:
     appliesTo:
       - Sovereign Cloud

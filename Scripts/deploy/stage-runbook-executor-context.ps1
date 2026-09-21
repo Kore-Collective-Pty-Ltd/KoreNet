@@ -49,9 +49,77 @@ Copy-RepoPath "Tools/runbook-executor/package-lock.json"
 Copy-RepoPath "Tools/runbook-executor/tsconfig.json"
 Copy-RepoPath "Tools/runbook-executor/Dockerfile"
 Copy-RepoPath "Tools/runbook-executor/src" -Recurse
+Copy-RepoPath "config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml"
+Copy-RepoPath "Tools/runbook-executor/ledger-freeze.sql"
+Copy-RepoPath "config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml"
+Copy-RepoPath "config/runbooks/RB-FABRICDB-ORCHESTRATION-001.yaml"
+Copy-RepoPath "config/runbooks/RB-LEDGER-FREEZE-ISSUER-KEY-PROVISION-001.yaml"
+Copy-RepoPath "config/runbooks/RB-FNB-SYNC-PREREQUISITES-001.yaml"
+Copy-RepoPath "config/runbooks/RB-FNB-LEDGER-SYNC-WORKER-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml"
+Copy-RepoPath "Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql"
+Copy-RepoPath "Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql"
+Copy-RepoPath "config/runbooks/RB-FABRICDB-AMOUNT-MIGRATE-001.yaml"
 Copy-RepoPath "Tools/runbook-executor/runtime" -Recurse
 Copy-RepoPath "Tools/runbook-executor/deployments" -Recurse
 Copy-RepoPath "deployments/sovereign_evidence" -Recurse
+
+Copy-RepoPath "Scripts/rb_pipeline_treasury_init_001.py"
+Copy-RepoPath "Scripts/operations/export_executor_evidence.py"
+Copy-RepoPath "Scripts/rb_matilda_onboarding_001.py"
+Copy-RepoPath "config/runbooks/RB-MATILDA-TENANT-PROVISION-001.yaml"
+Copy-RepoPath "config/runbooks/RB-MATILDA-WELCOME-PUBLISH-001.yaml"
+Copy-RepoPath "config/runbooks/RB-MCP-BOB-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml"
+Copy-RepoPath "Scripts/rb_crypto_browser_rollout_001.py"
+Copy-RepoPath "config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml"
+Copy-RepoPath "deliverables/matilda/KoreNation_Matilda_Melanie_Welcome_Pack_20260910T011955Z.zip"
+Copy-RepoPath "Scripts/rb_vault_attribute_confirmed_credit_001.py"
+Copy-RepoPath "config/treasury/treasury-accounts-global.yaml"
+Copy-RepoPath "config/treasury/pipeline-project-treasury.proposal.yaml"
+
+Copy-RepoPath "MSTeamsNotification.Module/Runbooks/rb_infrastructure_events_teams_dispatcher_rollout_001.py"
+Copy-RepoPath "RTGSConnector.Module/k8s.yaml"
+Copy-RepoPath "Scripts/rb_all_account_unification_orchestrator_001.py"
+Copy-RepoPath "Scripts/rb_bank_pairing_nostro_classify_001.py"
+Copy-RepoPath "Scripts/rb_bank_vault_create_001.py"
+Copy-RepoPath "Scripts/rb_fnb_account_onboard_001.py"
+Copy-RepoPath "Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py"
+Copy-RepoPath "Scripts/rb_fnb_duplicate_pairing_retire_001.py"
+Copy-RepoPath "Scripts/rb_fnb_kore_collective_account_pair_sync_001.py"
+Copy-RepoPath "Scripts/rb_health_restart_001.py"
+Copy-RepoPath "Scripts/rb_korepulse_rbac_apply_001.py"
+Copy-RepoPath "Scripts/rb_rtgs_private_egress_001.py"
+Copy-RepoPath "Scripts/rb_teams_bot_callback_ingress_repair_001.py"
+Copy-RepoPath "Scripts/rb_vault_canonical_import_001.py"
+Copy-RepoPath "Scripts/rb_verify_ingress_duplicate_cleanup_001.py"
+Copy-RepoPath "config/pipeline-project-one-install.json"
+Copy-RepoPath "config/pipeline-project-operational-evidence.json"
+Copy-RepoPath "config/pipeline-project-registration-receipt.json"
+Copy-RepoPath "config/pipeline-project-runtime-evidence.json"
+Copy-RepoPath "config/runbooks/RB-BANK-VAULT-CREATE-001.yaml"
+Copy-RepoPath "config/runbooks/RB-HEALTH-RESTART-001.yaml"
+Copy-RepoPath "config/runbooks/RB-INFRASTRUCTURE-EVENTS-TEAMS-DISPATCHER-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml"
+Copy-RepoPath "config/runbooks/RB-CARD-MANAGER-GRAPH-REPAIR-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREOPS-READONLY-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREOPS-CREDENTIAL-PROVISION-001.yaml"
+Copy-RepoPath "config/runbooks/RB-SENTINEL-RECOVERY-001.yaml"
+Copy-RepoPath "config/runbooks/RB-ARGO-RECONCILIATION-CONTROL-001.yaml"
+Copy-RepoPath "config/runbooks/rb-ncd-sidecar-port-repair-001.yaml"
+Copy-RepoPath "config/runbooks/rb-ncd-portal-statefulset-rollout-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml"
+Copy-RepoPath "config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001.yaml"
+Copy-RepoPath "config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml"
+Copy-RepoPath "config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml"
+Copy-RepoPath "config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml"
+Copy-RepoPath "config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml"
+Copy-RepoPath "config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml"
+Copy-RepoPath "config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-VERIFY-INGRESS-DUPLICATE-CLEANUP-001.yaml"
+Copy-RepoPath "config/runbooks/RB-PREGENESIS-READINESS-ROLLOUT-001.yaml"
+Copy-RepoPath "infra/generated/rtgs-private-egress.json"
+Copy-RepoPath "infra/generated/rtgs-private-egress.prod.parameters.json"
 
 $scriptFiles = @(
     "Scripts/sovereign_cutover_v1_runbook.py",
@@ -84,7 +152,19 @@ $scriptFiles = @(
     "Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py",
     "Scripts/rb_sa_bank_edge_postgres_infra_001.py",
     "Scripts/rb_globalpipelines_image_build_001.py",
+    "Scripts/rb_koreoracle_image_build_001.py",
+    "Scripts/rb_korevaults_image_build_001.py",
+    "Scripts/rb_korevaults_rollout_001.py",
+    "Scripts/rb_payment_reconciliation_image_build_001.py",
+    "Scripts/rb_teams_approvals_messaging_repair_001.py",
+    "Scripts/rb_audit_topic_capacity_repair_001.py",
+    "Scripts/rb_infrastructure_events_capacity_repair_001.py",
     "Scripts/rb_globalpipelines_rollout_001.py",
+    "Scripts/rb_tier_one_trading_image_build_001.py",
+    "Scripts/rb_korepulse_image_build_001.py",
+    "Scripts/rb_korepulse_rollout_001.py",
+    "Scripts/rb_pregenesis_readiness_rollout_001.py",
+    "Scripts/rb_omega_control_plane_image_build_001.py",
     "Scripts/rb_treasury_mirror_image_build_001.py",
     "Scripts/rb_treasury_mirror_rollout_001.py",
     "Scripts/rb_benjii_dashboard_rollout_001.py",
@@ -98,14 +178,45 @@ $scriptFiles = @(
     "Scripts/rb_portal_aad_callbacks_001.py",
     "Scripts/rb_standardbank_credential_identity_provision_001.py",
     "Scripts/rb_kcm_host_swap_001.py",
+    "Scripts/rb_admin_controlcentre_deploy_001.py",
+    "Scripts/rb_vault_ownership_backfill_001.py",
     "Scripts/rb_bofa_prologis_edge_converge_001.py",
     "Scripts/rb_standardbank_edge_letsencrypt_001.py",
+    "Scripts/rb_admin_ingress_duplicate_cleanup_001.py",
+    "Scripts/rb_koreoracle_repair_001.py",
+    "Scripts/rb_ledgergraph_postgres_001.py",
+    "Scripts/rb_microsoft_fabric_e2e_001.py",
     "Scripts/execute_pnr_golive_route_repair_20260612.py",
     "Scripts/rb_prologis_tenant_provision_001.py",
+    "Scripts/rb_tygenpay_tenant_onboard_001.py",
     "Scripts/rb_deploy_001.py",
     "Scripts/rb_bob_m365_hub_plugin_publish_001.py",
     "Scripts/rb_bob_teams_twoway_repair_001.py",
-    "Scripts/issue_fleet_koreids.py"
+    "Scripts/issue_fleet_koreids.py",
+    "Scripts/rb_abnamro_account_information_rollout_001.py",
+    "Scripts/rb_abnamro_route_repair_001.py",
+    "Scripts/rb_emirates_tenant_ingress_rollout_001.py",
+    "Scripts/rb_fnb_edge_deploy_001.py",
+    "Scripts/rb_approvals_portal_auth_repair_001.py",
+    "Scripts/rb_argo_appset_multicluster_release_001.py",
+    "Scripts/rb_control_planes_rollout_001.py",
+    "Scripts/rb_crm_benjii_search_rollout_001.py",
+    "Scripts/rb_investec_pb_secret_provision_001.py",
+    "Scripts/rb_korebank_site_rollout_001.py",
+    "Scripts/rb_korenet_cloud_m365_signin_001.py",
+    "Scripts/rb_koretradex_operational_rollout_001.py",
+    "Scripts/rb_mtls_trust_bundle_rotate_001.py",
+    "Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py",
+    "Scripts/rb_portal_pack_auth_rollout_001.py",
+    "Scripts/rb_emirates_tenant_portal_rollout_001.py",
+    "Scripts/rb_search_discovery_catalog_infra_001.py",
+    "Scripts/rb_search_discovery_catalog_image_build_001.py",
+    "Scripts/rb_search_discovery_catalog_rollout_001.py",
+    "Scripts/rb_tier_one_trading_rollout_001.py",
+    "Scripts/rb_api_redis_read_rbac_apply_001.py",
+    "Scripts/rb_bob_mcp_agent_catalog_deploy_001.py",
+    "Scripts/rb_fnb_r1_binding_rbac_apply_001.py",
+    "Scripts/rb_pipeline_rollout_001.py"
 )
 foreach ($rel in $scriptFiles) {
     Copy-RepoPath $rel
@@ -161,19 +272,70 @@ Copy-RepoPath "korenet_infrastructure/middleware/event_bus_singleton.py"
 Copy-RepoPath "symbolic/core/koreid_display_service.py"
 Copy-RepoPath "_all_employees_extracted.json"
 Copy-RepoPath "Fabric.Data/Migrations/20260723021000_AddKoreIdForcedSettlementAttempts.sql"
+Copy-RepoPath "db/migrations/2026_02_21_ledger_graph_materialization.sql"
+Copy-RepoPath "infra/microsoft-fabric-integration/main.bicep"
+Copy-RepoPath "infra/microsoft-fabric-integration/main.bicepparam"
+Copy-RepoPath "infra/microsoft-fabric-integration/main.json"
+Copy-RepoPath "MicrosoftFabric.Integration.Module/k8s.yaml"
 Copy-RepoPath "infra/agent-registry/agents.yaml"
 Copy-RepoPath "ops/ingress/crm.korenet.cloud.yaml"
 Copy-RepoPath "deploy/k8s/ingress/korenet-kcm1.ingress.json"
 Copy-RepoPath "deploy/k8s/globalpipelines/deployment.yaml"
+Copy-RepoPath "deploy/k8s/mcp-korevaults" -Recurse
 Copy-RepoPath "services/koretreasury/k8s.yaml"
 Copy-RepoPath "deploy/omega10/treasury-os/k8s.yaml"
-Copy-RepoPath "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90013.0.0.zip"
+Copy-RepoPath "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90014.0.0.zip"
+Copy-RepoPath "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v90014.0.0.zip"
+Copy-RepoPath "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v90014.0.0.zip"
+Copy-RepoPath "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v90014.0.0.zip"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/deployment.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-emirates-tenant-ingress-rollout.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-fnb-edge-deploy.yaml"
+Copy-RepoPath "services/fnb-edge/k8s.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-standardbank-edge.yaml"
 Copy-RepoPath "deploy/k8s/bofa-prologis-edge.yaml"
 Copy-RepoPath "deploy/k8s/standardbank-edge.yaml"
+Copy-RepoPath "deploy/k8s/tygenpay-tenant.yaml"
+Copy-RepoPath "KoreOracle.Module/k8s.yaml"
+Copy-RepoPath "deploy/k8s/mcp-koreoracle/configmap.yaml"
+Copy-RepoPath "deploy/k8s/mcp-koreoracle/deployment.yaml"
+Copy-RepoPath "deploy/k8s/mcp-koreoracle/service.yaml"
+Copy-RepoPath "Scripts/missing_image_remediation_worker.py"
+Copy-RepoPath "Scripts/rb_korebank_payroll_images_build_001.py"
+Copy-RepoPath "Scripts/rb_korebank_payroll_ingress_consolidate_001.py"
+Copy-RepoPath "Scripts/rb_korebank_payroll_release_rollout_001.py"
+Copy-RepoPath "Scripts/rb_split_brain_converge_001.py"
+Copy-RepoPath "Scripts/rb_korebridge_image_readiness_001.py"
+Copy-RepoPath "config/runbooks/RB-KOREBRIDGE-IMAGE-READINESS-001.yaml"
+Copy-RepoPath "config/runbooks/rb-krn-split-brain-converge-001.yaml"
+Copy-RepoPath "config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml"
+Copy-RepoPath "Scripts/rb_missing_image_remediation_001.py"
+Copy-RepoPath "Scripts/rb_omegafinal_product_fabric_consumers_rollout_001.py"
+Copy-RepoPath "Scripts/rb_omegafinal_product_fabric_deploy_001.py"
+Copy-RepoPath "Scripts/rb_teams_approvals_image_build_001.py"
+Copy-RepoPath "Scripts/rb_approval_restore_image_build_001.py"
+Copy-RepoPath "config/releases/missing-image-remediation.v1.json"
+Copy-RepoPath "config/releases/teams-approval-pod-template.v1.json"
+Copy-RepoPath "config/releases/treasury-regional-pod-template.v1.json"
+
+# Dockerfile COPY sources that would otherwise fail the ACR build with
+# "COPY failed: file does not exist". Kept in step with
+# tests/test_stage_runbook_executor_ps1_parity.py.
+Copy-RepoPath "Tools/runbook-executor/public/thorium" -Recurse
+Copy-RepoPath "config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml"
+Copy-RepoPath "config/runbooks/RB-FNB-R1-ACTIVATION-001.yaml"
+Copy-RepoPath "config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml"
+Copy-RepoPath "config/runbooks/RB-FNB-THORIUM-EFT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-INWARD-CONFIRMATION-INGESTOR-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/rb-fnb-bw-maiden-zar1-eft-trial-001.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/fnb-r1-qa-secretproviderclass.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-api-redis-verification.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml"
+Copy-RepoPath "services/korepipeline/ingress.yaml"
+Copy-RepoPath "services/korepipeline/k8s.yaml"
 Copy-RepoPath "config/runbooks/rb-bofa-prologis-edge-converge-001.yaml"
 Copy-RepoPath "config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml"
 Copy-RepoPath "config/runbooks/rb-bofa-prologis-h2h-submit-001.yaml"
@@ -181,10 +343,71 @@ Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-IMAGES-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml"
 Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml"
+Copy-RepoPath "config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml"
+Copy-RepoPath "config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREBANK-PAYROLL-INGRESS-CONSOLIDATE-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml"
+Copy-RepoPath "config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREORACLE-IMAGE-BUILD-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREVAULTS-IMAGE-BUILD-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREVAULTS-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-MTLS-TRUST-BUNDLE-ROTATE-001.yaml"
+Copy-RepoPath "config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml"
+Copy-RepoPath "config/runbooks/RB-TEAMS-APPROVALS-IMAGE-BUILD-001.yaml"
+Copy-RepoPath "config/runbooks/RB-APPROVAL-RESTORE-IMAGE-BUILD-001.yaml"
+Copy-RepoPath "config/runbooks/RB-APPROVAL-GRAPH-FEDERATION-REPAIR-001.yaml"
+Copy-RepoPath "config/runbooks/RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001.yaml"
+Copy-RepoPath "config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml"
+Copy-RepoPath "config/runbooks/RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001.yaml"
+Copy-RepoPath "config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml"
+Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml"
+Copy-RepoPath "config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml"
+Copy-RepoPath "Infrastructure/helm/korenet-umbrella/charts/korepulse" -Recurse
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-mtls-trust-bundle-rotate.yaml"
+Copy-RepoPath "config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml"
+Copy-RepoPath "config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml"
+Copy-RepoPath "config/releases/omega-control-plane-production.v1.yaml"
+Copy-RepoPath "services/shared/omegafinal_product_fabric.v1.json"
 Copy-RepoPath "config/vaults" -Recurse
 Copy-RepoPath "config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml"
+Copy-RepoPath "config/runbooks/rb-kcm-host-swap-001.yaml"
+Copy-RepoPath "config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml"
+Copy-RepoPath "config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml"
 Copy-RepoPath "korenet_portal/visibility_settlements.json"
 Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.json"
 Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json"
+
+Copy-RepoPath "Infrastructure/helm/korenet-umbrella/charts/watchdog" -Recurse
+Copy-RepoPath "Infrastructure/helm/releases/watchdog.yaml"
+Copy-RepoPath "Infrastructure/k8s/abnamro-credentials-page.yaml"
+Copy-RepoPath "Infrastructure/k8s/abnamro-ingress.yaml"
+Copy-RepoPath "Infrastructure/k8s/korenet-portal/ingress.yaml"
+Copy-RepoPath "clients/kcm1-trading/ingress.yaml"
+Copy-RepoPath "config/fleet/service-inventory.option3.yaml"
+Copy-RepoPath "config/pipeline-project-domain-map.yaml"
+Copy-RepoPath "config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml"
+Copy-RepoPath "config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml"
+Copy-RepoPath "config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml"
+Copy-RepoPath "config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KORENET-CLOUD-M365-SIGNIN-001.yaml"
+Copy-RepoPath "config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-EMIRATES-TENANT-PORTAL-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-EIB-TENANT-DNS-001.yaml"
+Copy-RepoPath "config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml"
+Copy-RepoPath "deploy/k8s/korenet-platform.yaml"
+Copy-RepoPath "deploy/k8s/korenet-vip-cloud-ingress.yaml"
+Copy-RepoPath "deploy/k8s/tier-one-trading/deployment.yaml"
+Copy-RepoPath "docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml"
+Copy-RepoPath "docs/runbooks/registration/QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json"
+Copy-RepoPath "services/benjii-prime/ingress.yaml"
+Copy-RepoPath "services/search-events/searchevents/pipeline-project-discovery-catalog.json"
 
 Write-Output $StageRoot

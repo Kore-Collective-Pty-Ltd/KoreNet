@@ -5,7 +5,7 @@ using KoreBridge.Module.Services;
 namespace KoreBridge.Module.Controllers;
 
 /// <summary>
-/// Sovereign stack orchestration monitor — validators, bridges, oracles, routers, Omega777, KoreChain.
+/// Sovereign stack orchestration monitor \x97 validators, bridges, oracles, routers, Omega777, KoreChain.
 /// </summary>
 [ApiController]
 [Route("api/v1/sovereign-stack")]
@@ -53,8 +53,9 @@ public class SovereignStackController : ControllerBase
             navStale = nav.IsStale,
             nav = nav.Nav,
             stackHealth = stack.OverallHealth,
-            checks = risk.Checks,
-            blockReason = risk.BlockReason
+            checksPerformed = risk.ChecksPerformed,
+            blockReason = risk.BlockReason,
+            evidenceBasis = risk.EvidenceBasis
         });
     }
 

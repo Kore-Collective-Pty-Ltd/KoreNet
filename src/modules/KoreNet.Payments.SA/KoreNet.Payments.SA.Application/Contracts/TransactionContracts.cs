@@ -9,6 +9,7 @@ public sealed record CreateTransactionCommand
     public required string Currency { get; init; }
     public required TransactionType TransactionType { get; init; }
     public required ClearingRail ClearingRail { get; init; }
+    public required string Uetr { get; init; }
     public string? DebtorAccountNumber { get; init; }
     public string? DebtorBranchCode { get; init; }
     public string? DebtorBankName { get; init; }

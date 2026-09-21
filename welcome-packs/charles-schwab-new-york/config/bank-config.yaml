@@ -1,0 +1,26 @@
+bank:
+  name: Charles Schwab Bank
+  bic: CSCHUS6S
+  canonicalHeadOffice: Westlake, USA
+  canonicalCountry: US
+
+requestedLocation:
+  country: US
+  location: New York, USA
+  verification: REQUESTED_UNVERIFIED
+
+integration:
+  tenantId: charles-schwab-new-york
+  status: DECLARED_UNPROVISIONED
+  productionHost: charles-schwab-new-york.korenet.cloud
+  sandboxHost: sandbox.charles-schwab-new-york.korenet.cloud
+  sandboxSettling: false
+  trustedTopologyActive: false
+  ledgerPostingEnabled: false
+  railsActive: false
+
+credentialAliases:
+  - SCHWAB-NY-CLIENT-ID
+  - SCHWAB-NY-CLIENT-SECRET
+  - SCHWAB-NY-MTLS-CERTIFICATE
+  - SCHWAB-NY-BASE-URL

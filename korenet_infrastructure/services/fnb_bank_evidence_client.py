@@ -27,7 +27,7 @@ CANONICAL = {
     "correlationId": "21e4bea6-f391-454e-9568-45d71166e397",
     "transactionId": "LBT-20260601-29900000",
     "instructionId": "INSTR-FNB-FNB-20260601-299M",
-    "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+    "uetr": "4a7e91c3-8b2d-4f16-9a05-3c8e91b4d67f",
     "koreId": "KORE-TXN-C017DBE2-E64C",
     "trn": "OD5Z3XWTW4P",
     "amount": 29_900_000.0,

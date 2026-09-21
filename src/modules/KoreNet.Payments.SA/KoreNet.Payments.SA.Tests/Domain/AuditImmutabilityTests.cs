@@ -79,6 +79,7 @@ public class AuditImmutabilityTests
             amount: 2500m,
             currency: "ZAR",
             clearingRail: ClearingRail.Bankserv,
+            uetr: Guid.NewGuid().ToString("D"),
             debtor: new BankAccount("111", "250655", "ABSA", "Debtor"),
             creditor: new BankAccount("222", "632005", "Nedbank", "Creditor"),
             remittanceInformation: "Audit test",

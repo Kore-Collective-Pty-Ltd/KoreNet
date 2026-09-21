@@ -22,6 +22,7 @@ references:
   repoDoctrine: .github/copilot-instructions.md
   mcpRegistry: .vscode/mcp.json
   watchdogRegistry: infra/mcp-watchdog/mcp-servers.json
+  omegaFinalProductFabric: services/shared/omegafinal_product_fabric.v1.json
 
 # ---------------------------------------------------------------------------
 # Governance guardrails (non-negotiable, inherited from repo doctrine)
@@ -420,7 +421,7 @@ orchestrationGovernance:
 # ---------------------------------------------------------------------------
 fleet:
   root: .github/agents
-  count: 43
+  count: 53
   inheritance:
     primaryPolicyFile: AGENTS.md
     repoDoctrineFile: .github/copilot-instructions.md
@@ -535,7 +536,7 @@ fleet:
         compulsory: true
         uniform: true
         entityClasses:
-          - fleet-agents               # all 42 agents (FLEET_AGENT)
+          - fleet-agents               # all 53 agents (FLEET_AGENT)
           - platform-apps              # copilot, korenet, teams (PLATFORM_APP)
           - control-planes             # control-plane-mcp, KoreOps.PNR, GBCC, KORS
           - master-control-planes      # benjii-prime single-authority control plane
@@ -625,7 +626,18 @@ liveIntegrations:
       - supplychain-intelligence-mcp         # supplychain_* software supply-chain intelligence
       - treasury-efficiency-intelligence-mcp # treasury_* shadow-mode treasury efficiency intelligence (observe / propose-only; NO settlement execution)
       - vendor-intelligence-mcp              # vendor_* vendor spend intelligence
+    # --- operational plane: READ fleet-wide; every write stays gated (see below) ---
+      - korenet-fleet-topology-mcp           # queryFleet / getAgentStatus / routeToAgent delegation fabric
+      - verification-mcp                     # verify_run/listTools/getReceipt: site health, routing, dashboard-validator, correlation-id-tracker, receipts
+      - bob-mcp                              # bob_runVerification / bob_listVerificationTools / bob_validateEvidence
+      - control-plane-mcp                    # controlPlane_* service + system health; restart proposals stay gated
+      - eventbus-mcp                         # eventbus_peek/receive read; publish/complete/abandon/deadletter stay gated
+      - fabric-proxy-mcp                     # fabric_query read; execute/postgresExecute/confirmRoute stay gated
+      - runbook-mcp                          # runbooks_listRegistered/getAuthorityProvenance read; runbooks_execute stays gated
     transport: mcp
+    # Visibility is DISCOVERY + READ only. Listing a server here NEVER grants
+    # execution authority: every state-changing tool still requires the exact
+    # confirmation phrase + PNR preflight + its own per-agent .agent.md grant.
     writeToolsRemainGated: true
   # MCP hub — the single interface every fleet agent uses to LOAD TOOLS ON DEMAND.
   # The hub holds the full catalogue of MCP servers/tools; an agent pulls only the

@@ -62,15 +62,12 @@ def test_visually_hidden_utility_defined(app_client):
     assert ".visually-hidden" in r.text
 
 
-def test_external_new_tab_link_is_announced(app_client):
-    """WCAG 3.2.5: links opening a new tab must warn the user. The Academy
-    link carries a visible marker (aria-hidden) plus screen-reader text."""
+def test_public_navigation_opens_no_unannounced_new_tabs(app_client):
+    """The concealed public navigation has no external new-tab links."""
     r = app_client.get("/")
     assert r.status_code == 200
     html = r.text
-    assert 'target="_blank"' in html
-    assert 'rel="noopener"' in html
-    assert "(opens in a new tab)" in html
+    assert 'target="_blank"' not in html
 
 
 # --- Increment #3: current-page indication on navigation ---
@@ -180,32 +177,12 @@ def test_skeleton_component_row_count():
     assert html.count("skeleton__line") == 4
 
 
-# --- Increment #5: components wired into a real page (packs catalogue) ---
+# --- Increment #5: private welcome-pack catalogue ---
 
 
-def test_packs_page_renders_gracefully(app_client):
-    """The welcome-packs catalogue must render 200 whether packs exist or
-    not — never a 500 from an undefined collection. It shows either real
-    pack cards or the graceful empty_state, plus a catalogue freshness badge."""
+def test_packs_page_is_not_public(app_client):
     r = app_client.get("/packs")
-    assert r.status_code == 200
-    html = r.text
-    assert ("Download ZIP" in html) or (
-        "state-block--empty" in html
-    ), "packs page must show either pack cards or the empty state"
-    assert (
-        'class="freshness' in html
-    ), "packs page must show a catalogue freshness badge"
-
-
-def test_packs_empty_state_has_onboarding_cta(app_client):
-    """When no packs are present, the empty state must guide the user to a
-    real next action (contact onboarding), not a dead end."""
-    r = app_client.get("/packs")
-    assert r.status_code == 200
-    if "state-block--empty" in r.text:
-        assert "mailto:onboarding@korenet.cloud" in r.text
-        assert "No welcome packs available yet" in r.text
+    assert r.status_code == 404
 
 
 # --- Increment #6: dashboard snapshot freshness badge (authenticated page) ---

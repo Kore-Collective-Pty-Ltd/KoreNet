@@ -809,7 +809,7 @@ namespace KoreNet.API.Controllers
                             AccountId = position.AccountId ?? position.VaultId,
                             VaultId = position.VaultId,
                             KoreId = position.KoreId ?? $"KORE-{Guid.NewGuid().ToString("N")[..16].ToUpper()}",
-                            Uetr = position.Uetr ?? Guid.NewGuid().ToString(),
+                            Uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(position.Uetr, nameof(position.Uetr)),
                             Currency = position.Currency ?? "USD",
                             Region = position.Region ?? "GLOBAL",
                             Correspondent = position.Correspondent ?? "KORENET",

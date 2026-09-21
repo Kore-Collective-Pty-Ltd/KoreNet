@@ -80,7 +80,7 @@ public sealed class FnbPortalOmegaUltraOrchestrator : IFnbPortalOmegaUltraOrches
             ?? httpContext.Request.Headers["X-Correlation-Id"].FirstOrDefault()
             ?? $"FNB-PORTAL-OMEGA-{Guid.NewGuid():N}"[..28].ToUpperInvariant();
         var koreId = request.KoreId ?? "KORE-FNB-PORTAL";
-        var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+        var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         var swift = (request.SwiftCode ?? "FIRNZAJJ").Trim().ToUpperInvariant();
 
         var result = new FnbPortalOmegaUltraResult { CorrelationId = correlationId };

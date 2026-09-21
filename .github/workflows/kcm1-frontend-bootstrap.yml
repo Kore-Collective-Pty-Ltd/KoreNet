@@ -1,0 +1,142 @@
+name: KCM1 Frontend Bootstrap
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact current main commit containing the reviewed KCM1 manifest
+        required: true
+        type: string
+      manifestSha256:
+        description: SHA-256 of deploy/k8s/kcm1-frontend/deployment.yaml
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact KCM1 bootstrap confirmation phrase
+        required: true
+        type: string
+      correlationId:
+        description: Correlation UUID for the bootstrap receipt
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  NAMESPACE: default
+  DEPLOYMENT: kcm1-frontend
+  SERVICE: kcm1-frontend
+  MANIFEST: deploy/k8s/kcm1-frontend/deployment.yaml
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-KCM1-FRONTEND-BOOTSTRAP-001'
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  bootstrap:
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate reviewed source and confirmation
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          MANIFEST_SHA256: ${{ inputs.manifestSha256 }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+          CORRELATION_ID: ${{ inputs.correlationId }}
+        run: |
+          set -euo pipefail
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${MANIFEST_SHA256}" =~ ^[a-f0-9]{64}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "${SOURCE_SHA}"
+          git checkout --detach "${SOURCE_SHA}"
+          test "$(sha256sum "${MANIFEST}" | awk '{print $1}')" = "${MANIFEST_SHA256}"
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Get AKS credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          az aks get-credentials --resource-group "${RESOURCE_GROUP}" --name "${AKS_CLUSTER}" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+
+      - name: Verify PNR armed and kill-switch clear
+        shell: bash
+        run: |
+          set -euo pipefail
+          kubectl -n korenet port-forward service/koreops-pnr 28080:8080 >/tmp/kcm1-pnr.log 2>&1 &
+          PNR_PID=$!
+          trap 'kill "${PNR_PID}" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if python -c 'import socket; s=socket.create_connection(("127.0.0.1", 28080), 1); s.close()' 2>/dev/null; then break; fi
+            test "${attempt}" != "20"
+            sleep 1
+          done
+          PNR_TOKEN="$(kubectl -n korenet-copilot get secret pnr-ops-auth -o jsonpath='{.data.SENTINEL_BEARER}' | base64 --decode)"
+          test -n "${PNR_TOKEN}"
+          echo "::add-mask::${PNR_TOKEN}"
+          curl -fsS --max-time 5 -H "Authorization: Bearer ${PNR_TOKEN}" \
+            http://127.0.0.1:28080/api/v1/pnr/go-live/status >/tmp/kcm1-pnr.json
+          python - <<'PY'
+          import json
+          status = json.load(open('/tmp/kcm1-pnr.json', encoding='utf-8'))
+          armed = status.get('state') in ('Armed', 1)
+          clear = status.get('killSwitchArmed') is False
+          raise SystemExit(0 if armed and clear else 1)
+          PY
+
+      - name: Apply and verify dedicated KCM1 workload
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" --ignore-not-found -o name)" = ""
+          test "$(kubectl -n "${NAMESPACE}" get service "${SERVICE}" --ignore-not-found -o name)" = ""
+          kubectl apply --dry-run=server -f "${MANIFEST}" >/tmp/kcm1-server-dry-run.txt
+          rollback() {
+            kubectl -n "${NAMESPACE}" delete service "${SERVICE}" --ignore-not-found
+            kubectl -n "${NAMESPACE}" delete deployment "${DEPLOYMENT}" --ignore-not-found
+          }
+          trap rollback ERR
+          kubectl apply -f "${MANIFEST}"
+          kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=5m
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.status.readyReplicas}')" = "2"
+          kubectl -n "${NAMESPACE}" port-forward "service/${SERVICE}" 18091:80 >/tmp/kcm1-port-forward.log 2>&1 &
+          PORT_FORWARD_PID=$!
+          trap 'kill "${PORT_FORWARD_PID}" 2>/dev/null || true; rollback' ERR
+          for attempt in $(seq 1 30); do
+            if curl -fsS --max-time 3 http://127.0.0.1:18091/health >/tmp/kcm1-health.txt; then break; fi
+            test "${attempt}" != "30"
+            sleep 1
+          done
+          kill "${PORT_FORWARD_PID}" 2>/dev/null || true
+          trap - ERR
+
+      - name: Emit bootstrap receipt
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          MANIFEST_SHA256: ${{ inputs.manifestSha256 }}
+          CORRELATION_ID: ${{ inputs.correlationId }}
+        run: |
+          set -euo pipefail
+          IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="kcm1-frontend")].image}')"
+          printf '%s\n' "{\"eventType\":\"kcm1.frontend.bootstrapped\",\"runbookId\":\"RB-KCM1-FRONTEND-BOOTSTRAP-001\",\"correlationId\":\"${CORRELATION_ID}\",\"causationId\":\"${CORRELATION_ID}\",\"sourceSha\":\"${SOURCE_SHA}\",\"manifestSha256\":\"${MANIFEST_SHA256}\",\"image\":\"${IMAGE}\",\"movesMoney\":false,\"routingChanged\":false}"

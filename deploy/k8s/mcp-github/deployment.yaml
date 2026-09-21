@@ -68,6 +68,12 @@ spec:
                 secretKeyRef:
                   name: mcp-github-secrets
                   key: GITHUB_APP_PRIVATE_KEY
+            - name: MCP_MAX_SESSIONS
+              value: "500"
+            - name: MCP_SESSION_TTL_SECONDS
+              value: "900"
+            - name: WEBHOOK_REJECTION_LOG_INTERVAL_SECONDS
+              value: "60"
 
           securityContext:
             allowPrivilegeEscalation: false

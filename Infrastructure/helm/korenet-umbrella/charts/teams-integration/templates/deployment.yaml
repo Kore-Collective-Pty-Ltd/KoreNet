@@ -57,37 +57,37 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AZURE_SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AzureServiceBus__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AZURE_TENANT_ID
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-tenant-id
+                  key: MicrosoftGraph__TenantId
             - name: AZURE_CLIENT_ID
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-id
+                  key: MicrosoftGraph__ClientId
             - name: AZURE_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-secret
+                  key: MicrosoftGraph__ClientSecret
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: ConnectionStrings__ServiceBus
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:
@@ -130,18 +130,18 @@ spec:
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-tenant-id
+                  name: teams-secrets
+                  key: tenant-id
             - name: MicrosoftGraph__ClientId
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-client-id
+                  name: teams-secrets
+                  key: client-id
             - name: MicrosoftGraph__ClientSecret
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-client-secret
+                  name: teams-secrets
+                  key: client-secret
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration

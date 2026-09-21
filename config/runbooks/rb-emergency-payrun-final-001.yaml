@@ -40,10 +40,10 @@ scope:
   fullRosterGatesApplyTo: ALL_EMPLOYEES
 
 funding:
-  source: CARDS_VAULT
+  source: TREASURY_OR_CARDS_VAULT
   policyModule: services/crm-portal/payroll_card_vault_policy.py
   requires:
-    - cardsVault.vault_id or cardsVault.account_ref resolves
+    - treasuryVault.vault_id or treasuryVault.account_ref resolves; cardsVault allowed as fallback
     - vaultMasterSynced
     - vaultPairingsResolved
 
@@ -75,8 +75,8 @@ phases:
     mutates: false
   - name: roster_identity_and_treaty_registration
     scope: ALL_EMPLOYEES
-  - name: cards_vault_funding_and_vault_mirror
-    fundingSource: CARDS_VAULT
+  - name: treasury_or_cards_vault_funding_and_vault_mirror
+    fundingSource: TREASURY_OR_CARDS_VAULT
   - name: canonical_koreid_and_empno
     mutates: false
   - name: route_choice

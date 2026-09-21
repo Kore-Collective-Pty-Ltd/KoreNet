@@ -1,0 +1,88 @@
+# mcp-logicapps — subscription-wide read-only Logic Apps discovery + PNR-gated
+# trigger-run. Deployed as a standard Kubernetes Deployment: the ReplicaSet
+# controller + restartPolicy=Always already restart a crashed container and
+# reschedule pods on node failure WITHOUT any external watchdog — that is what
+# "cluster autostart" means here (see infra/mcp-watchdog/README.md: cluster-
+# hosted MCP servers are deliberately absent from the local watchdog registry;
+# Kubernetes is the autoheal mechanism, reinforced by autoheal-controller's
+# ALLOW_PREFIXES=mcp- bounded rollout-restart on sustained unhealthiness).
+#
+# Apply with the clientId substituted, e.g.:
+#   MCP_LOGICAPPS_CLIENT_ID=<uami-client-id> envsubst < deploy/k8s/mcp-logicapps-deployment.yaml | kubectl apply -f -
+#
+# RBAC prerequisite (Azure, not granted by this manifest): the UAMI needs
+# Reader on the subscription for logicapps.list/get/getRunHistory/getRun, and
+# (only if triggerRun is to be used) Microsoft.Logic/workflows/triggers/run/action
+# (e.g. "Logic App Operator") scoped as narrowly as possible.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mcp-logicapps-sa
+  namespace: korenet-copilot
+  annotations:
+    azure.workload.identity/client-id: "${MCP_LOGICAPPS_CLIENT_ID}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-logicapps
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-logicapps, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    autoheal.korenet.cloud/enabled: "true"
+    korenet.cloud/description: "Subscription-wide Logic Apps discovery (read) + PNR-gated trigger-run (write)."
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-logicapps } }
+  template:
+    metadata:
+      labels: { app: mcp-logicapps, app.kubernetes.io/name: mcp-logicapps, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: mcp-logicapps-sa
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp-logicapps
+          image: "korenetsacr.azurecr.io/mcp/logicapps:1.0.0"
+          imagePullPolicy: Always
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          env:
+            - { name: MCP_HTTP_ENABLED, value: "true" }
+            - { name: HEALTH_PORT, value: "8080" }
+            - { name: AZURE_SUBSCRIPTION_ID, valueFrom: { secretKeyRef: { name: korenet-secrets, key: azure-subscription-id } } }
+            - { name: PNR_PREFLIGHT_URL, value: "http://koreops-pnr.korenet.svc.cluster.local:8080" }
+            - { name: SERVICE_BUS_NAMESPACE_FQDN, value: "korenet-servicebus.servicebus.windows.net" }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: "100m", memory: "160Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-logicapps, namespace: korenet-copilot, labels: { app.kubernetes.io/name: mcp-logicapps, app.kubernetes.io/part-of: korenet-mcp } }
+spec: { selector: { app: mcp-logicapps }, type: ClusterIP, sessionAffinity: ClientIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-logicapps
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-logicapps, korenet.cloud/managed-by: mcp-intelligence-ingress }
+  annotations:
+    ingressClassName: nginx
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [mcp-logicapps.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-logicapps.korenet.cloud
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-logicapps, port: { number: 8080 } } } }] }

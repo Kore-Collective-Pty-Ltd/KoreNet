@@ -9,6 +9,11 @@ import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult';
+import { argoRequestSchema, prepareArgoChange } from './argoOperations';
+import { getArgoStatus, prepareFleetPromotion } from './operationsRuntime';
+import { executionSchema, executeOperations, operationsReadiness } from './executorClient';
+import { writeAudit } from './repositoryAudit';
+import { auditIngress } from './ingressAudit';
 
 type ToolDefinition = {
   key: string;
@@ -23,7 +28,7 @@ const SERVICE_NAME = 'mcp-bob-server';
 const TENANT_ID = 'c44685be-fd01-4433-a3b6-c46d3e11b82c';
 const CONFIGURED_TENANT_ID = process.env['KORENET_TENANT_ID'];
 const REPO_ROOT = path.resolve(process.env['BOB_REPO_ROOT'] ?? process.cwd());
-const SCRIPT_PATH = path.join(REPO_ROOT, 'scripts', 'Invoke-KoreNetVerificationSuite.ps1');
+const SCRIPT_PATH = path.join(REPO_ROOT, 'Scripts', 'Invoke-KoreNetVerificationSuite.ps1');
 const RECEIPT_DIR = path.join(REPO_ROOT, 'receipts');
 const PWSH = process.env['BOB_PWSH'] ?? 'pwsh';
 const RUN_TIMEOUT_MS = Number.parseInt(process.env['BOB_VERIFY_TIMEOUT_MS'] ?? '180000', 10);
@@ -36,15 +41,19 @@ const categories: Record<string, ReadonlyArray<[string, string | null]>> = {
   ],
   coreVerification: [
     ['Run System Verification', null],
-    ['DNS / SSL Verification', null],
-    ['Site Health', 'banking-site-validator'],
-    ['API Health', 'fabric-integration'],
+    ['Deployment Verification', 'deployment-verification'],
+    ['Publication Verification', 'publication-verification'],
+    ['DNS / SSL Verification', 'dns-ssl-verification'],
+    ['Site Health', 'site-health'],
+    ['API Health', 'api-health'],
+    ['Platform Replacement Validation', null],
     ['503 Diagnostic', null],
     ['Routing Verification', null],
   ],
   searchAndAudit: [
     ['Global Search Verification', 'global-search-verify'],
     ['Search Bar Visibility', 'search-bar-visibility'],
+    ['Search Catalog Export', 'search-catalog-export'],
     ['Search Index Health', 'search-index-health'],
     ['Search Result Validator', 'search-result-validator'],
     ['Query Audit Logger', 'query-audit-logger'],
@@ -52,8 +61,12 @@ const categories: Record<string, ReadonlyArray<[string, string | null]>> = {
   ],
   pipeline: [
     ['queryFleet', null],
+    ['getAgentStatus', null],
     ['routeToAgent', null],
-    ['EventBus Publication', null],
+    ['fabric-proxy-mcp', null],
+    ['runbook-executor', null],
+    ['EventBus', null],
+    ['Receipt / Audit / Correlation tracking tools', null],
     ['Agent Evidence Collector', 'agent-evidence-collector'],
     ['Agent Verification Reporter', 'agent-verification-reporter'],
   ],
@@ -67,6 +80,9 @@ const categories: Record<string, ReadonlyArray<[string, string | null]>> = {
     ['Payroll Receipt/Audit', 'query-audit-logger'],
   ],
   treasuryAndSettlement: [
+    ['Treasury Status Tool', 'treasury-status'],
+    ['Settlement Validation', 'settlement-validation'],
+    ['Escrow Validation', 'escrow-validation'],
     ['Treasury File Count', 'treasury-file-count'],
     ['Treasury Migration Tracker', 'treasury-migration'],
     ['Chain Continuity Tool', 'chain-continuity'],
@@ -157,6 +173,17 @@ const tools: ToolDefinition[] = Object.entries(categories).flatMap(([category, e
 );
 const toolsByKey = new Map(tools.map((definition) => [definition.key, definition]));
 
+const hubBackings: Record<string, { type: 'MCP_HUB' | 'OPENAPI'; server: string; tools: string[]; access: 'READ' | 'GATED_WRITE' | 'MIXED' }> = {
+  'coreVerification.platform-replacement-validation': { type: 'MCP_HUB', server: 'verification-mcp', tools: ['verify_platformReplacementValidationReport'], access: 'READ' },
+  'pipeline.queryfleet': { type: 'OPENAPI', server: 'api.korenet.cloud', tools: ['queryFleet'], access: 'READ' },
+  'pipeline.getagentstatus': { type: 'OPENAPI', server: 'api.korenet.cloud', tools: ['getAgentStatus'], access: 'READ' },
+  'pipeline.routetoagent': { type: 'OPENAPI', server: 'api.korenet.cloud', tools: ['routeToAgent'], access: 'GATED_WRITE' },
+  'pipeline.fabric-proxy-mcp': { type: 'MCP_HUB', server: 'fabric-proxy-mcp', tools: ['fabric_query', 'fabric_execute', 'fabric_confirmRoute', 'fabric_postgresExecute'], access: 'MIXED' },
+  'pipeline.runbook-executor': { type: 'MCP_HUB', server: 'runbook-mcp', tools: ['runbooks_listRegistered', 'runbooks_execute'], access: 'MIXED' },
+  'pipeline.eventbus': { type: 'MCP_HUB', server: 'eventbus-mcp', tools: ['eventbus_peek', 'eventbus_receive', 'eventbus_complete', 'eventbus_abandon', 'eventbus_deadletter', 'eventbus_publish'], access: 'MIXED' },
+  'pipeline.receipt-audit-correlation-tracking-tools': { type: 'MCP_HUB', server: 'verification-mcp', tools: ['verify_getReceipt', 'verify_run'], access: 'READ' },
+};
+
 function log(correlationId: string, severity: 'LOW' | 'HIGH' | 'CRITICAL', message: string, data?: unknown): void {
   process.stderr.write(`${JSON.stringify({ timestamp: new Date().toISOString(), source: SERVICE_NAME, correlationId, severity, message, data })}\n`);
 }
@@ -196,7 +223,7 @@ async function runSuite(suiteKeys: string[], query?: string): Promise<unknown> {
 }
 
 function createServer(): McpServer {
-  const server = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
+  const server = new McpServer({ name: SERVICE_NAME, version: '1.1.0' });
   // SDK tool schemas are runtime-validated by Zod. Erase the deeply recursive
   // generic overload here to keep TypeScript from consuming gigabytes of heap.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -215,7 +242,14 @@ function createServer(): McpServer {
         correlationId: corrId,
         readOnly: true,
         count: selected.length,
-        tools: selected.map((definition) => ({ ...definition, availability: definition.suiteKey ? 'SUITE_BACKED' : 'DISCOVERY_REQUIRED' })),
+        tools: selected.map((definition) => {
+          const backing = hubBackings[definition.key];
+          return {
+            ...definition,
+            availability: definition.suiteKey ? 'SUITE_BACKED' : backing ? 'HUB_BACKED' : 'DISCOVERY_REQUIRED',
+            backing: backing ?? null,
+          };
+        }),
         requiredEvidence,
       });
     },
@@ -237,10 +271,11 @@ function createServer(): McpServer {
         if (unknown.length) throw new Error(`unknown Bob verification tool key(s): ${unknown.join(', ')}`);
         const selected = toolKeys.map((key) => toolsByKey.get(key)!);
         const suiteBacked = selected.filter((definition) => definition.suiteKey !== null);
-        const unavailable = selected.filter((definition) => definition.suiteKey === null).map((definition) => ({ key: definition.key, name: definition.name, status: 'UNAVAILABLE', reason: 'No authoritative read-only probe is registered' }));
+        const hubBacked = selected.filter((definition) => definition.suiteKey === null && hubBackings[definition.key]).map((definition) => ({ key: definition.key, name: definition.name, status: 'AVAILABLE_VIA_HUB', backing: hubBackings[definition.key] }));
+        const unavailable = selected.filter((definition) => definition.suiteKey === null && !hubBackings[definition.key]).map((definition) => ({ key: definition.key, name: definition.name, status: 'UNAVAILABLE', reason: 'No authoritative read-only probe or hub binding is registered' }));
         const receipt = suiteBacked.length ? await runSuite(suiteBacked.map((definition) => definition.suiteKey!), query) : null;
-        log(corrId, 'LOW', 'bob_runVerification', { tenantId, requested: toolKeys.length, suiteBacked: suiteBacked.length, unavailable: unavailable.length });
-        return result({ tenantId, correlationId: corrId, readOnly: true, receipt, unavailable });
+        log(corrId, 'LOW', 'bob_runVerification', { tenantId, requested: toolKeys.length, suiteBacked: suiteBacked.length, hubBacked: hubBacked.length, unavailable: unavailable.length });
+        return result({ tenantId, correlationId: corrId, readOnly: true, receipt, hubBacked, unavailable });
       } catch (error: unknown) {
         const message = error instanceof Error ? error.message : String(error);
         log(corrId, 'HIGH', 'bob_runVerification failed', { message, toolKeys });
@@ -320,6 +355,91 @@ function createServer(): McpServer {
       });
     },
   );
+
+  registerTool('bob_auditRepository', 'Audit tracked source for missing project references and explicit incomplete-code markers. Writes a local report; does not change source or infer production failures.',
+    { tenantId: z.literal(TENANT_ID), correlationId: z.string().uuid() },
+    async ({ tenantId, correlationId }: { tenantId: string; correlationId: string }) => {
+      try {
+        const report = await writeAudit(REPO_ROOT);
+        log(correlationId, 'LOW', 'bob_auditRepository', { tenantId, summary: report.summary });
+        return result({ tenantId, correlationId, reportPath: report.reportPath, summary: report.summary, limitations: report.limitations, findings: report.findings.slice(0, 50), fullReportAvailable: true });
+      } catch (error) {
+        log(correlationId, 'HIGH', 'Repository audit failed', { tenantId });
+        return createToolFailureResult('bob_auditRepository', correlationId, { tenantId }, error);
+      }
+    });
+
+  registerTool('bob_auditIngress', 'Read ingress ownership, service ports and endpoint readiness across akskoreneet. Never disables authentication or mutates routes.',
+    { tenantId: z.literal(TENANT_ID), correlationId: z.string().uuid() },
+    async ({ tenantId, correlationId }: { tenantId: string; correlationId: string }) => {
+      try {
+        const report = await auditIngress();
+        log(correlationId, 'LOW', 'bob_auditIngress', { tenantId, routes: report.routes.length, overlaps: report.overlaps.length });
+        return result({ tenantId, correlationId, ...report });
+      } catch (error) {
+        log(correlationId, 'HIGH', 'Ingress audit failed', { tenantId });
+        return createToolFailureResult('bob_auditIngress', correlationId, { tenantId }, error);
+      }
+    });
+
+  registerTool('bob_getArgoStatus', 'Read both Argo controllers and all application revision fingerprints. No mutations.',
+    { tenantId: z.literal(TENANT_ID), correlationId: z.string().uuid() },
+    async ({ tenantId, correlationId }: { tenantId: string; correlationId: string }) => {
+      try {
+        const snapshot = await getArgoStatus();
+        log(correlationId, 'LOW', 'bob_getArgoStatus', { tenantId });
+        return result({ tenantId, correlationId, ...snapshot });
+      } catch (error) {
+        log(correlationId, 'HIGH', 'Argo discovery failed', { tenantId });
+        return createToolFailureResult('bob_getArgoStatus', correlationId, { tenantId }, error);
+      }
+    });
+
+  registerTool('bob_prepareArgoChange', 'Prepare fixed controller suspension or restoration using a fresh snapshot. Does not execute.',
+    { tenantId: z.literal(TENANT_ID), correlationId: z.string().uuid(), change: argoRequestSchema },
+    async ({ tenantId, correlationId, change }: { tenantId: string; correlationId: string; change: unknown }) => {
+      const proposal = prepareArgoChange(change, correlationId);
+      log(correlationId, 'LOW', 'bob_prepareArgoChange', { tenantId, executed: false });
+      return result({ tenantId, ...proposal });
+    });
+
+  registerTool('bob_prepareFleetPromotion', 'Resolve latest main to an immutable SHA, inventory discovered workloads, and prepare the registered umbrella release. Report unsupported targets; never claim full fleet coverage.',
+    { tenantId: z.literal(TENANT_ID), correlationId: z.string().uuid() },
+    async ({ tenantId, correlationId }: { tenantId: string; correlationId: string }) => {
+      try {
+        const proposal = await prepareFleetPromotion(correlationId);
+        log(correlationId, 'LOW', 'bob_prepareFleetPromotion', { tenantId, executed: false });
+        return result({ tenantId, ...proposal });
+      } catch (error) {
+        log(correlationId, 'HIGH', 'Promotion discovery failed', { tenantId });
+        return createToolFailureResult('bob_prepareFleetPromotion', correlationId, { tenantId }, error);
+      }
+    });
+
+  registerTool('bob_getOperationsReadiness', 'Check executor credential-file bindings and actual executable registrations. Does not execute or satisfy PNR or approval gates.',
+    { tenantId: z.literal(TENANT_ID), correlationId: z.string().uuid() },
+    async ({ tenantId, correlationId }: { tenantId: string; correlationId: string }) => {
+      try {
+        const readiness = await operationsReadiness();
+        log(correlationId, readiness.ready ? 'LOW' : 'HIGH', 'bob_getOperationsReadiness', { tenantId, ready: readiness.ready });
+        return result({ tenantId, correlationId, ...readiness });
+      } catch (error) {
+        log(correlationId, 'HIGH', 'Operations readiness failed', { tenantId });
+        return createToolFailureResult('bob_getOperationsReadiness', correlationId, { tenantId }, error);
+      }
+    });
+
+  registerTool('bob_executeOperations', 'Forward a signed Argo control or umbrella promotion request to the registered executor. All executor approval, PNR and audit gates apply. Never retries uncertain execution.',
+    { tenantId: z.literal(TENANT_ID), request: executionSchema },
+    async ({ tenantId, request: execution }: { tenantId: string; request: z.infer<typeof executionSchema> }) => {
+      try {
+        log(execution.correlationId, 'LOW', 'bob_executeOperations forwarding', { tenantId, runbookId: execution.runbookId });
+        return result({ tenantId, correlationId: execution.correlationId, executorResult: await executeOperations(execution) });
+      } catch (error) {
+        log(execution.correlationId, 'HIGH', 'bob_executeOperations failed before forwarding', { tenantId });
+        return createToolFailureResult('bob_executeOperations', execution.correlationId, { tenantId }, error);
+      }
+    });
 
   return server;
 }

@@ -6,10 +6,15 @@ import asyncio
 import os
 import uuid
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
+from korenet_infrastructure.korebank_pipeline_contract import (
+    KoreBankPipelineContractError,
+    load_korebank_pipeline_status,
+)
 from korenet_infrastructure.orchestration.globalpipelines_orchestrator import (
     GlobalPipelinesOrchestrator,
 )
@@ -20,6 +25,18 @@ from korenet_infrastructure.orchestration.globalpipelines_state_store import (
 orchestrator = GlobalPipelinesOrchestrator()
 state_store: AzureManagedPipelineStateStore | None = None
 startup_error: str | None = None
+PIPELINE_PROJECT_MAP = Path(
+    os.environ.get(
+        "GLOBALPIPELINES_PIPELINE_PROJECT_MAP",
+        "/app/config/pipeline-project-domain-map.yaml",
+    )
+)
+KOREBANK_RELEASE = Path(
+    os.environ.get(
+        "GLOBALPIPELINES_KOREBANK_RELEASE",
+        "/app/config/releases/korebank-uma-kma-korechain-payroll.v1.yaml",
+    )
+)
 
 
 async def _initialize_and_run() -> None:
@@ -125,6 +142,16 @@ async def health() -> dict[str, object]:
 async def readiness() -> JSONResponse:
     status = orchestrator.status()
     extended = status["extended_domains"]
+    core_results = (status.get("core") or {}).get("last_results") or {}
+    core_blockers = [
+        {
+            "domain": domain,
+            "status": result.get("status"),
+            "errors": result.get("errors") or [],
+        }
+        for domain, result in core_results.items()
+        if result.get("status") in {"ERROR", "WARN", "SKIPPED"}
+    ]
     storage_ready = state_store is not None or not (
         os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
         and os.environ.get("KORENET_REDIS_URL", "").strip()
@@ -139,6 +166,7 @@ async def readiness() -> JSONResponse:
         and status["persistence_healthy"]
         and storage_ready
         and all(item["status"] != "ERROR" for item in extended.values())
+        and not core_blockers
     )
     payload = {
         "ready": ready,
@@ -150,6 +178,8 @@ async def readiness() -> JSONResponse:
         "publicationHealthy": status["publication_healthy"],
         "persistenceHealthy": status["persistence_healthy"],
         "storageReady": storage_ready,
+        "coreHealthy": not core_blockers,
+        "coreBlockers": core_blockers,
     }
     return JSONResponse(payload, status_code=200 if ready else 503)
 
@@ -171,3 +201,25 @@ async def latest_durable_state() -> dict[str, object]:
     if state_store is None:
         return {"available": False, "state": None}
     return {"available": True, "state": await state_store.latest()}
+
+
+@app.get("/api/v1/globalpipelines/integrations/korebank")
+async def korebank_pipeline_integration() -> JSONResponse:
+    try:
+        return JSONResponse(
+            {
+                "available": True,
+                "integration": load_korebank_pipeline_status(
+                    PIPELINE_PROJECT_MAP, KOREBANK_RELEASE
+                ),
+            }
+        )
+    except KoreBankPipelineContractError as error:
+        return JSONResponse(
+            {
+                "available": False,
+                "integration": None,
+                "error": f"{type(error).__name__}: {error}",
+            },
+            status_code=503,
+        )

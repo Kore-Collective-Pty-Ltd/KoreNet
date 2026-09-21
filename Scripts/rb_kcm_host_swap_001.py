@@ -22,10 +22,12 @@ CARD_INGRESS = "korenet-kcm1"
 CRM_MANIFEST = Path("ops/ingress/crm.korenet.cloud.yaml")
 CARD_MANIFEST = Path("deploy/k8s/ingress/korenet-kcm1.ingress.json")
 SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
+# kcm1.korenet.cloud was retired from this ingress on 2026-08-15: KCM1 now has
+# its own standalone frontend governed by RB-KCM1-FRONTEND-DEPLOY-001 and must
+# never route through crm-portal. Do not re-add it here.
 EXPECTED_ROUTES = {
     CRM_INGRESS: {
         "crm.korenet.cloud": ("crm-portal", 8080),
-        "kcm1.korenet.cloud": ("crm-portal", 8080),
     },
     CARD_INGRESS: {
         "kcm2.korenet.cloud": ("cardportal", 8080),

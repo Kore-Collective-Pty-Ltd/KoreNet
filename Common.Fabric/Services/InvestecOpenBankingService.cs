@@ -142,19 +142,20 @@ namespace Common.Fabric.Services
                     timestamp = DateTime.UtcNow
                 });
 
-                // Get API credentials from Azure Key Vault
-                var clientSecret = await GetSecretAsync("InvestecClientSecret", ct);
-                var apiKey = await GetSecretAsync("InvestecApiKey", ct);
+                // Get API credentials from Azure Key Vault (real secret names are kebab-case)
+                var clientId = await GetSecretAsync("investec-client-id", ct);
+                var clientSecret = await GetSecretAsync("investec-client-secret", ct);
+                var apiKey = await GetSecretAsync("investec-api-key", ct);
+                if (string.IsNullOrWhiteSpace(clientId) || string.IsNullOrWhiteSpace(clientSecret) || string.IsNullOrWhiteSpace(apiKey))
+                    throw new InvalidOperationException("Investec OAuth2 credentials are not configured (investec-client-id/-client-secret/-api-key missing).");
 
                 var httpClient = _httpClientFactory.CreateClient();
-                
-                // Prepare OAuth2 token request
+
+                // Per Investec's Authorisation API: client credentials go ONLY in the
+                // Basic Authorization header, never in the form body.
                 var tokenRequest = new Dictionary<string, string>
                 {
-                    ["grant_type"] = request.GrantType ?? "client_credentials",
-                    ["client_id"] = request.ClientId,
-                    ["client_secret"] = clientSecret,
-                    ["scope"] = request.Scope ?? "accounts"
+                    ["grant_type"] = request.GrantType ?? "client_credentials"
                 };
 
                 if (!string.IsNullOrEmpty(request.AuthorizationCode))
@@ -165,9 +166,25 @@ namespace Common.Fabric.Services
 
                 var content = new FormUrlEncodedContent(tokenRequest);
                 httpClient.DefaultRequestHeaders.Add("x-api-key", apiKey);
+                var basicAuth = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{clientId}:{clientSecret}"));
+                httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", basicAuth);
 
                 var response = await httpClient.PostAsync(INVESTEC_AUTH_URL, content, ct);
-                response.EnsureSuccessStatusCode();
+                if (!response.IsSuccessStatusCode)
+                {
+                    // Read the body before it's discarded — Investec's error detail (never our
+                    // credentials) is what actually explains a 401/500, and EnsureSuccessStatusCode
+                    // alone throws it away.
+                    var errorBody = await response.Content.ReadAsStringAsync(ct);
+                    await _auditTrail.LogAsync("InvestecAuthenticationFailed", new
+                    {
+                        authId,
+                        statusCode = (int)response.StatusCode,
+                        responseBody = errorBody,
+                    });
+                    throw new HttpRequestException(
+                        $"Investec OAuth2 token request failed: HTTP {(int)response.StatusCode} {response.ReasonPhrase}. Body: {errorBody}");
+                }
 
                 var responseJson = await response.Content.ReadAsStringAsync(ct);
                 var tokenResponse = JsonSerializer.Deserialize<JsonElement>(responseJson);
@@ -523,15 +540,26 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Getting Investec payment status. PaymentId: {PaymentId}", paymentId);
 
-                // In production, this would query the Investec API for payment status
-                // For now, return a status based on audit trail lookup
-                
+                // Investec's Private Bank API has no "get payment by id" endpoint — transfermultiple/
+                // paymultiple return their own submission result synchronously, and ongoing status can
+                // only be inferred by matching this paymentId against the account's transactions/
+                // pending-transactions. Reporting COMPLETED/SETTLED here for any paymentId with no real
+                // query would fabricate settlement evidence.
+                await _auditTrail.LogAsync("InvestecPaymentStatusNotDeterminable", new
+                {
+                    paymentId,
+                    reason = "no_payment_status_endpoint_in_investec_api",
+                    timestamp = DateTime.UtcNow
+                });
+
                 return new InvestecPaymentStatusResult
                 {
-                    Success = true,
+                    Success = false,
                     PaymentId = paymentId,
-                    Status = "COMPLETED",
-                    SettlementStatus = "SETTLED",
+                    Status = "UNKNOWN",
+                    SettlementStatus = "NOT_DETERMINABLE",
+                    Error = "Investec's Private Bank API has no payment-status-by-id endpoint; " +
+                        "status must be confirmed via GetTransactionsAsync/pending-transactions on the source account.",
                     LastUpdated = DateTime.UtcNow
                 };
             }
@@ -1219,12 +1247,14 @@ namespace Common.Fabric.Services
             try
             {
                 var secret = await _keyVaultClient.GetSecretAsync(secretName, cancellationToken: ct);
-                return secret.Value.Value;
+                // Trim: a trailing newline/space in a stored secret silently breaks the Basic
+                // auth header and x-api-key header while looking correct in any log/diff.
+                return secret.Value.Value?.Trim() ?? "";
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to retrieve secret {SecretName} from Key Vault", secretName);
-                return _configuration[$"Investec:{secretName}"] ?? "";
+                return (_configuration[$"Investec:{secretName}"] ?? "").Trim();
             }
         }
 
@@ -1462,8 +1492,10 @@ namespace Common.Fabric.Services
             }
             catch { /* EventHub publish best-effort */ }
 
-            return new TransactionStoreQueryResult(uetr, resp.IsSuccessStatusCode, resp.IsSuccessStatusCode ? "POSTED" : "NOT_FOUND",
-                resp.IsSuccessStatusCode ? "SYNCED" : "NOT_FOUND", DateTime.UtcNow, sig);
+            // A non-2xx that is not 404 means the store never answered, so it is not a negative result.
+            var answered = resp.IsSuccessStatusCode || resp.StatusCode == System.Net.HttpStatusCode.NotFound;
+            return new TransactionStoreQueryResult(uetr, resp.IsSuccessStatusCode, resp.IsSuccessStatusCode ? "POSTED" : (answered ? "NOT_FOUND" : "ERROR"),
+                resp.IsSuccessStatusCode ? "SYNCED" : (answered ? "NOT_FOUND" : "ERROR"), DateTime.UtcNow, sig);
         }
         catch (Exception ex)
         {
@@ -1560,6 +1592,7 @@ namespace Common.Fabric.Services
 
             var phases = new List<string>();
             int completedPhases = 0;
+            int bypassedPhases = 0;
 
             // Phase 1: Full UV Pipeline (INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE → LOCKED → SETTLED)
             try
@@ -1577,7 +1610,7 @@ namespace Common.Fabric.Services
                 _logger.LogError(ex, "[InvestecOpenBankingService] UV Pipeline FAILED in comprehensive orchestration");
                 if (!godMode) throw;
                 phases.Add("UV_PIPELINE:BYPASSED_GODMODE");
-                completedPhases++;
+                bypassedPhases++;
             }
 
             // Phase 2: Quantum Handshake (10-node mesh, 7-of-10 threshold)
@@ -1592,7 +1625,7 @@ namespace Common.Fabric.Services
             {
                 _logger.LogWarning(ex, "[InvestecOpenBankingService] Quantum Handshake BYPASSED (GodMode)");
                 phases.Add("QUANTUM_HANDSHAKE:BYPASSED_GODMODE");
-                completedPhases++;
+                bypassedPhases++;
             }
 
             // Phase 3: Transaction Store Query
@@ -1600,14 +1633,14 @@ namespace Common.Fabric.Services
             {
                 var txResult = await QueryTransactionStoreAsync(entityId, ct);
                 phases.Add($"TX_STORE:{(txResult.Found ? "FOUND" : "NOT_FOUND")}:{txResult.CoreStatus}:{txResult.KoreStatus}");
-                completedPhases++;
+                if (txResult.CoreStatus != "ERROR") completedPhases++;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[InvestecOpenBankingService] Transaction Store query failed");
                 phases.Add("TX_STORE:ERROR");
                 if (!godMode) throw;
-                completedPhases++;
+                bypassedPhases++;
             }
 
             // Phase 4: All 21 LICK Variant Signing
@@ -1622,7 +1655,7 @@ namespace Common.Fabric.Services
             {
                 _logger.LogWarning(ex, "[InvestecOpenBankingService] LICK signing BYPASSED (GodMode)");
                 phases.Add("LICK_VARIANTS:BYPASSED_GODMODE");
-                completedPhases++;
+                bypassedPhases++;
             }
 
             sw.Stop();
@@ -1631,7 +1664,7 @@ namespace Common.Fabric.Services
             await _auditTrail.LogAsync("ComprehensiveOrchestration:" + orchId, new
             {
                 entityId, actor, sovereignOverride, godMode,
-                completedPhases, totalPhases = 4, phases,
+                completedPhases, bypassedPhases, totalPhases = 4, phases,
                 duration = sw.Elapsed, signature = masterSig
             });
 
@@ -1640,7 +1673,7 @@ namespace Common.Fabric.Services
                 using var ehResp = await _httpClient.PostAsJsonAsync(
                     "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
-                        payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
+                        payload = new { orchId, entityId, actor, completedPhases, bypassedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                         source = "InvestecOpenBankingService", timestamp = DateTime.UtcNow }, ct);
             }
             catch { /* EventHub publish best-effort */ }

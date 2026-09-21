@@ -228,8 +228,8 @@ public class OmniversalOrchestrationService : IOmniversalOrchestrationService
             }, ct);
             response.UllResult = ullBroadcast;
 
-            response.Status = settlement.Status == "SETTLED" ? "SETTLED" : "PROCESSING";
-            response.CurrentStage = "COMPLETED";
+            response.Status = "PROCESSING";
+            response.CurrentStage = "EXTERNAL_CONFIRMATION_PENDING";
 
             _msLogger.LogInformation("E2EPaymentCompleted: KoreId={KoreId}, UETR={UETR}, TRN={TRN}, Status={Status}, CorrelationId={CorrelationId}",
                 request.KoreId, request.Uetr, response.Trn, response.Status, correlationId);

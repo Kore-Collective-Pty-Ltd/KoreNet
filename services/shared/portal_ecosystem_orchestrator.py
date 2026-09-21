@@ -10,18 +10,32 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from portal_integration_mesh import (
-    _load_registry,
-    build_integration_status,
-    probe_all_portals,
-    probe_portal,
-)
-from portal_sovereign_profile import (
-    CANONICAL_PASSPORT_TIER,
-    CANONICAL_TIER_LABEL,
-    get_omega777_frameworks,
-    sovereign_activation_flags,
-)
+if __package__:
+    from .portal_integration_mesh import (
+        _load_registry,
+        build_integration_status,
+        probe_all_portals,
+        probe_portal,
+    )
+    from .portal_sovereign_profile import (
+        CANONICAL_PASSPORT_TIER,
+        CANONICAL_TIER_LABEL,
+        get_omega777_frameworks,
+        sovereign_activation_flags,
+    )
+else:
+    from portal_integration_mesh import (
+        _load_registry,
+        build_integration_status,
+        probe_all_portals,
+        probe_portal,
+    )
+    from portal_sovereign_profile import (
+        CANONICAL_PASSPORT_TIER,
+        CANONICAL_TIER_LABEL,
+        get_omega777_frameworks,
+        sovereign_activation_flags,
+    )
 
 _REPO_ROOT = Path(__file__).resolve().parent
 try:
@@ -67,13 +81,13 @@ def validate(*, correlation_id: str | None = None, fail_closed: bool = True) -> 
     probes = probe_all_portals(integration=True)
     health_probes = probe_all_portals(integration=False)
 
-    integration_live = sum(1 for p in probes if p.get("reachable"))
-    health_live = sum(1 for p in health_probes if p.get("reachable"))
+    integration_live = sum(1 for p in probes if p.get("healthy"))
+    health_live = sum(1 for p in health_probes if p.get("healthy"))
     total = max(len(probes), 1)
 
     integration_ratio = integration_live / total
     health_ratio = health_live / total
-    valid = health_ratio >= 0.5 and integration_ratio >= 0.3
+    valid = health_live == total and integration_live == total
 
     peer_matrix: list[dict[str, Any]] = []
     for key in ("ncd", "crm", "admin", "superadmin", "academy", "suite", "one"):
@@ -140,8 +154,8 @@ def cross_integrate(
             probe = probe_portal(host_key, path="/health")
             entry.update(
                 {
-                    "synced": probe.get("reachable", False),
-                    "healthStatus": "OPERATIONAL" if probe.get("reachable") else "DEGRADED",
+                    "synced": probe.get("healthy", False),
+                    "healthStatus": "OPERATIONAL" if probe.get("healthy") else "DEGRADED",
                     "dataSource": "live_http_probe",
                     "probe": probe,
                 }
@@ -167,8 +181,8 @@ def cross_integrate(
             else:
                 entry.update(
                     {
-                        "synced": True,
-                        "healthStatus": "SOVEREIGN_PROFILE_ACTIVE",
+                        "synced": False,
+                        "healthStatus": "DECLARED_NOT_PROBED",
                         "dataSource": "portal_sovereign_profile",
                         "activation": sovereign_activation_flags(),
                     }
@@ -196,13 +210,13 @@ def monitor(*, correlation_id: str | None = None) -> dict[str, Any]:
     cid = correlation_id or str(uuid.uuid4())
     probes = probe_all_portals(integration=False)
     integration = probe_all_portals(integration=True)
-    live = sum(1 for p in probes if p.get("reachable"))
-    degraded = [p["key"] for p in probes if not p.get("reachable")]
+    live = sum(1 for p in probes if p.get("healthy"))
+    degraded = [p["key"] for p in probes if not p.get("healthy")]
     return {
         "success": True,
         "operation": "MONITOR",
         "correlationId": cid,
-        "status": "OPERATIONAL" if live >= len(probes) // 2 else "DEGRADED",
+        "status": "OPERATIONAL" if live == len(probes) else "DEGRADED",
         "portalsLive": live,
         "portalsTotal": len(probes),
         "degradedPortals": degraded,

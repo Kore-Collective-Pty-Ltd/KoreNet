@@ -66,25 +66,31 @@ spec:
         - name: {{ .Chart.Name }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          image: "{{ .Values.image.repository }}{{ if .Values.image.digest }}@{{ .Values.image.digest }}{{ else }}:{{ .Values.image.tag | default .Chart.AppVersion }}{{ end }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
               containerPort: {{ .Values.service.http.targetPort | default 8080 }}
               protocol: TCP
           {{- if kindIs "slice" .Values.env }}
+          {{- range .Values.env }}
+          {{- $normalizedName := lower (replace "__" ":" .name) }}
+          {{- if has $normalizedName (list "redis_connection_string" "connectionstrings:redis" "redis:connectionstring") }}
+          {{- fail "Redis configuration aliases are managed by the korenet-api template and must not be supplied in env" }}
+          {{- end }}
+          {{- end }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AZURE_SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: Events__ServiceBus__BondConnectionString
               valueFrom:
                 secretKeyRef:
@@ -232,6 +238,39 @@ spec:
                   name: korenet-secrets
                   key: KRAKEN_API_SECRET
                   optional: true
+            {{- if .Values.trueLayerCredentials.enabled }}
+            - name: OpenBanking__TrueLayer__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "trueLayerCredentials.secretName is required when TrueLayer credentials are enabled" .Values.trueLayerCredentials.secretName }}
+                  key: OpenBanking__TrueLayer__ClientId
+            - name: OpenBanking__TrueLayer__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "trueLayerCredentials.secretName is required when TrueLayer credentials are enabled" .Values.trueLayerCredentials.secretName }}
+                  key: OpenBanking__TrueLayer__ClientSecret
+            {{- if .Values.trueLayerCredentials.redirectUriKey }}
+            - name: OpenBanking__TrueLayer__RedirectUri
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.trueLayerCredentials.secretName }}
+                  key: OpenBanking__TrueLayer__RedirectUri
+            {{- end }}
+            {{- if .Values.trueLayerCredentials.signingPrivateKeyKey }}
+            - name: OpenBanking__TrueLayer__SigningPrivateKeyPem
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.trueLayerCredentials.secretName }}
+                  key: OpenBanking__TrueLayer__SigningPrivateKeyPem
+            {{- end }}
+            {{- if .Values.trueLayerCredentials.signingKeyIdKey }}
+            - name: OpenBanking__TrueLayer__SigningKeyId
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.trueLayerCredentials.secretName }}
+                  key: OpenBanking__TrueLayer__SigningKeyId
+            {{- end }}
+            {{- end }}
             - name: Kraken__ApiKey
               valueFrom:
                 secretKeyRef:
@@ -265,6 +304,18 @@ spec:
                   name: {{ $fnbCredSecret }}
                   key: {{ $fnbClientSecretKey }}
                   optional: {{ .Values.fnbBankCredentials.optional }}
+            - name: FNB__TreasuryAccountId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: FNB__TreasuryAccountId
+                  optional: true
+            - name: FNB__CorporateAccountId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: FNB__CorporateAccountId
+                  optional: true
             {{- if and .Values.fnbBankCredentials.useKeyVaultCsi .Values.fnbBankCredentials.baseUrlKey }}
             - name: FnbApi__BaseUrl
               valueFrom:
@@ -548,7 +599,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-secret
+                  key: MicrosoftGraph__ClientSecret
             {{- end }}
             - name: FNB_PORTAL_CREDENTIALS_UPLOAD_TOKEN
               valueFrom:
@@ -573,17 +624,17 @@ spec:
             - name: VECTOR_ZULU_JWT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.vectorZuluCredentials.secretName }}
+                  name: {{ include "korenet-api.vectorZuluSecretName" . }}
                   key: VECTOR_ZULU_JWT_SECRET
             - name: VECTOR_ZULU_LICK_KEY
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.vectorZuluCredentials.secretName }}
+                  name: {{ include "korenet-api.vectorZuluSecretName" . }}
                   key: VECTOR_ZULU_LICK_KEY
             - name: KORENET_AGENT_AUTH_KEY
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.vectorZuluCredentials.secretName }}
+                  name: {{ include "korenet-api.vectorZuluSecretName" . }}
                   key: AGENT_AUTH_KEY
             {{- if .Values.swiftGpi.enabled }}
             - name: SwiftGpi__ApiKey
@@ -683,6 +734,11 @@ spec:
               mountPath: /mnt/vector-zulu-credentials
               readOnly: true
             {{- end }}
+            {{- if and .Values.trueLayerCredentials.enabled .Values.trueLayerCredentials.useKeyVaultCsi }}
+            - name: truelayer-credentials-store
+              mountPath: /mnt/truelayer-credentials
+              readOnly: true
+            {{- end }}
       volumes:
         - name: krpt-config
           configMap:
@@ -757,6 +813,14 @@ spec:
             readOnly: true
             volumeAttributes:
               secretProviderClass: {{ include "korenet-api.fullname" . }}-vector-zulu-credentials
+        {{- end }}
+        {{- if and .Values.trueLayerCredentials.enabled .Values.trueLayerCredentials.useKeyVaultCsi }}
+        - name: truelayer-credentials-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ include "korenet-api.fullname" . }}-truelayer-credentials
         {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:

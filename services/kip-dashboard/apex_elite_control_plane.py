@@ -351,7 +351,6 @@ EVENTBUS_TOPICS = [
     "trading-events",
     "crypto-events",
     "kcm1-events",
-    "apex-elite-events",
 ]
 
 
@@ -2461,7 +2460,7 @@ class ApexEliteMasterControlPlane:
 
     def _emit_activation(self) -> None:
         self.eventbus.publish(
-            "apex-elite-events",
+            "control-plane-events",
             {
                 "event_type": "APEX_ELITE_ACTIVATED",
                 "portal": self.portal_key,
@@ -2719,7 +2718,7 @@ class ApexEliteMasterControlPlane:
 
             body = _req.get_json(silent=True) or {}
             return _flask_jsonify(
-                cp.eventbus.publish(body.get("topic", "apex-elite-events"), body.get("payload", {}))
+                cp.eventbus.publish(body.get("topic", "control-plane-events"), body.get("payload", {}))
             )
 
         @app.route("/api/apex-elite/fabric/execute", methods=["POST"])

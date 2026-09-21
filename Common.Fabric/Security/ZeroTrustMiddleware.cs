@@ -251,6 +251,27 @@ namespace Common.Fabric.Security
             context.Request.Path.StartsWithSegments(GateProbePath)
             && HttpMethods.IsGet(context.Request.Method);
 
+        private static bool IsReadOnlyAgentHubPrincipal(HttpContext context)
+        {
+            var identity = context.User?.Identity as ClaimsIdentity;
+            if (identity?.IsAuthenticated != true ||
+                !string.Equals(identity.AuthenticationType, "AgentApiKey", StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            var endpointAcceptsAgentApiKey = context.GetEndpoint()?.Metadata
+                .GetOrderedMetadata<IAuthorizeData>()
+                .Any(data => (data.AuthenticationSchemes ?? string.Empty)
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Contains("AgentApiKey", StringComparer.Ordinal)) == true;
+
+            return endpointAcceptsAgentApiKey &&
+                   context.User.HasClaim("auth_method", "agent-api-key") &&
+                   context.User.HasClaim(ClaimTypes.Role, "agent-hub-readonly") &&
+                   context.User.HasClaim("permission", "hub.read");
+        }
+
         private async Task<bool> ValidateRequestAsync(HttpContext context, string requestId)
         {
             if (context.Request.Path.StartsWithSegments("/api/v1/zero-trust/register-ip") &&
@@ -269,6 +290,16 @@ namespace Common.Fabric.Security
             if (context.Request.Path.StartsWithSegments("/api/v1/zero-trust/validate-ip") &&
                 HttpMethods.IsGet(context.Request.Method))
             {
+                return true;
+            }
+
+            if (IsReadOnlyAgentHubPrincipal(context))
+            {
+                await _security.LogSecurityEventAsync(
+                    "ZeroTrust_AgentHubReadOnly",
+                    $"RequestId: {requestId}, authenticated AgentApiKey principal, path: {context.Request.Path}",
+                    SecurityLevel.Info
+                );
                 return true;
             }
 
@@ -398,13 +429,6 @@ namespace Common.Fabric.Security
                 return true;
             }
 
-            var hasLickAuth = context.Request.Headers.ContainsKey("x-lick-ts") && 
-                              context.Request.Headers.ContainsKey("x-lick-sig");
-            if (hasLickAuth)
-            {
-                return true;
-            }
-
             var hasValidAuth = context.User?.Identity?.IsAuthenticated ?? false;
             if (!hasValidAuth)
             {
@@ -437,6 +461,11 @@ namespace Common.Fabric.Security
 
         private async Task<bool> ValidateContinuousAuthenticationAsync(HttpContext context, string requestId)
         {
+            if (IsReadOnlyAgentHubPrincipal(context))
+            {
+                return true;
+            }
+
             if (TeamsEmbedStaticPathPolicy.IsAllowed(context) ||
                 IsFleetGovernancePath(context) ||
                 IsSovereignOperationsHealthPath(context) ||
@@ -505,13 +534,6 @@ namespace Common.Fabric.Security
             var hasClientCertBypass = context.User?.Claims?.Any(c => 
                 c.Type == "zero_trust_bypass" && c.Value == "true") ?? false;
             if (hasClientCertBypass)
-            {
-                return true;
-            }
-
-            var hasLickAuth = context.Request.Headers.ContainsKey("x-lick-ts") && 
-                              context.Request.Headers.ContainsKey("x-lick-sig");
-            if (hasLickAuth)
             {
                 return true;
             }

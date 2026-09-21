@@ -1,4 +1,5 @@
 using global::Common.Fabric.Audit;
+using KoreNet.API.Messaging;
 
 namespace KoreNet.API.Services.AbnAmro;
 
@@ -10,17 +11,20 @@ public sealed class AbnAmroPortalCredentialsService : IAbnAmroPortalCredentialsS
     private readonly IAbnAmroCredentialProvider _credentialProvider;
     private readonly ILogger<AbnAmroPortalCredentialsService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly IEventPublisher _events;
 
     public AbnAmroPortalCredentialsService(
         IConfiguration configuration,
         IAbnAmroCredentialProvider credentialProvider,
         ILogger<AbnAmroPortalCredentialsService> logger,
-        IAuditTrail auditTrail)
+        IAuditTrail auditTrail,
+        IEventPublisher events)
     {
         _configuration = configuration;
         _credentialProvider = credentialProvider;
         _logger = logger;
         _auditTrail = auditTrail;
+        _events = events;
     }
 
     public async Task<AbnAmroPortalCredentialStatus> GetStatusAsync(CancellationToken cancellationToken = default)
@@ -33,10 +37,16 @@ public sealed class AbnAmroPortalCredentialsService : IAbnAmroPortalCredentialsS
             ClientSecretConfigured = Has(production.ClientSecret),
             ApiKeyConfigured = Has(production.ApiKey),
             BaseUrlConfigured = Has(production.BaseUrl),
+            AuthUrlConfigured = Has(production.AuthUrl),
+            ScopeConfigured = Has(production.Scope),
+            TransportCertificateConfigured = Has(production.TransportCertificateBase64),
             SandboxClientIdConfigured = Has(sandbox.ClientId),
             SandboxClientSecretConfigured = Has(sandbox.ClientSecret),
             SandboxApiKeyConfigured = Has(sandbox.ApiKey),
             SandboxBaseUrlConfigured = Has(sandbox.BaseUrl),
+            SandboxAuthUrlConfigured = Has(sandbox.AuthUrl),
+            SandboxScopeConfigured = Has(sandbox.Scope),
+            SandboxTransportCertificateConfigured = Has(sandbox.TransportCertificateBase64),
             KeyVaultName = ResolveKeyVaultName(),
         };
 
@@ -61,20 +71,45 @@ public sealed class AbnAmroPortalCredentialsService : IAbnAmroPortalCredentialsS
                 $"Confirmation phrase must be exactly: {ConfirmationPhraseRequired}");
         }
 
-        if (!Has(request.ClientId) || !Has(request.ClientSecret) || !Has(request.ApiKey))
+        if (!Has(request.ClientId) || !Has(request.ApiKey) || !Has(request.TransportCertificateBase64))
         {
             return Failure(correlationId, rail, vaultName,
-                "clientId, clientSecret and apiKey are all required.");
+            "clientId, apiKey and transportCertificateBase64 are all required.");
         }
 
         var baseUrl = Has(request.BaseUrl)
             ? request.BaseUrl!.Trim().TrimEnd('/')
             : AbnAmroApiCredentialResolver.ResolveBaseUrl(_configuration, rail);
 
-        if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var parsed)
-            || (parsed.Scheme != Uri.UriSchemeHttps && parsed.Scheme != Uri.UriSchemeHttp))
+        var authUrl = Has(request.AuthUrl)
+            ? request.AuthUrl!.Trim()
+            : AbnAmroApiCredentialResolver.ResolveAuthUrl(_configuration, rail);
+        var scope = Has(request.Scope)
+            ? request.Scope!.Trim()
+            : AbnAmroApiCredentialResolver.DefaultScope;
+
+        if (!IsExpectedEndpoint(baseUrl, AbnAmroApiCredentialResolver.ResolveBaseUrl(_configuration, rail))
+            || !IsExpectedEndpoint(authUrl, AbnAmroApiCredentialResolver.ResolveAuthUrl(_configuration, rail)))
         {
-            return Failure(correlationId, rail, vaultName, "baseUrl must be an absolute http(s) URL.");
+            return Failure(correlationId, rail, vaultName,
+                "baseUrl and authUrl must match the official ABN AMRO endpoints for the selected rail.");
+        }
+
+        try
+        {
+            using var certificate = new AbnAmroCredentialSnapshot(
+                request.ClientId,
+                request.ClientSecret,
+                request.ApiKey,
+                baseUrl,
+                authUrl,
+                scope,
+                request.TransportCertificateBase64,
+                request.TransportCertificatePassword).LoadTransportCertificate();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Failure(correlationId, rail, vaultName, ex.Message);
         }
 
         string[] stored;
@@ -84,9 +119,13 @@ public sealed class AbnAmroPortalCredentialsService : IAbnAmroPortalCredentialsS
             stored = await _credentialProvider.StoreAsync(
                 rail,
                 request.ClientId.Trim(),
-                request.ClientSecret.Trim(),
+                request.ClientSecret?.Trim(),
                 request.ApiKey!.Trim(),
                 baseUrl,
+                authUrl,
+                scope,
+                request.TransportCertificateBase64.Trim(),
+                request.TransportCertificatePassword,
                 cancellationToken);
         }
         catch (Exception ex)
@@ -97,6 +136,7 @@ public sealed class AbnAmroPortalCredentialsService : IAbnAmroPortalCredentialsS
                 correlationId,
                 rail,
                 vaultName);
+            await PublishVaultErrorAsync(correlationId, rail, vaultName, ex.Message);
 
             return Failure(correlationId, rail, vaultName,
                 "Failed to store credentials in Key Vault. Check the API workload identity has "
@@ -145,4 +185,55 @@ public sealed class AbnAmroPortalCredentialsService : IAbnAmroPortalCredentialsS
         };
 
     private static bool Has(string? value) => !string.IsNullOrWhiteSpace(value);
+
+    private static bool IsExpectedEndpoint(string value, string expected)
+    {
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var parsed)
+            || !Uri.TryCreate(expected, UriKind.Absolute, out var expectedUri)
+            || parsed.Scheme != Uri.UriSchemeHttps)
+        {
+            return false;
+        }
+
+        return Uri.Compare(
+            parsed,
+            expectedUri,
+            UriComponents.SchemeAndServer | UriComponents.Path,
+            UriFormat.Unescaped,
+            StringComparison.OrdinalIgnoreCase) == 0;
+    }
+
+    private async Task PublishVaultErrorAsync(
+        string correlationId,
+        AbnAmroRail rail,
+        string vaultName,
+        string message)
+    {
+        try
+        {
+            await _events.PublishAsync("korenet-vault-errors", new
+            {
+                correlationId,
+                causationId = Guid.NewGuid().ToString(),
+                timestampUtc = DateTimeOffset.UtcNow,
+                eventType = "ABNAMRO_CREDENTIAL_STORE_FAILED",
+                severity = "HIGH",
+                component = "KoreNet.API.AbnAmroPortalCredentials",
+                errorCode = "ABNAMRO_KEYVAULT_WRITE_FAILED",
+                error = new { message },
+                context = new
+                {
+                    rail = AbnAmroApiCredentialResolver.RailName(rail),
+                    keyVaultName = vaultName,
+                },
+            }, CancellationToken.None);
+        }
+        catch (Exception publishException)
+        {
+            _logger.LogError(
+                publishException,
+                "ABN AMRO vault error publication failed. CorrelationId={CorrelationId}",
+                correlationId);
+        }
+    }
 }

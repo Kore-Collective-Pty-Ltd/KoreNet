@@ -313,7 +313,7 @@ namespace Common.Fabric.Services
                 var treasuryRequest = new TreasuryBookingPostRequest
                 {
                     KoreId = request.KoreId ?? beneficiaryResult.KoreId,
-                    Uetr = request.Uetr ?? Guid.NewGuid().ToString(),
+                    Uetr = Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr)),
                     Amount = request.Amount,
                     Currency = request.Currency,
                     BeneficiaryName = beneficiaryResult.BeneficiaryName,

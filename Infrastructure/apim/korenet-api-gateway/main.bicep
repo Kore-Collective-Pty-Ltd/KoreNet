@@ -31,6 +31,13 @@ param apiPath string = 'korenet'
 @description('Published API version.')
 param apiVersion string = 'v1'
 
+@description('HTTPS origin for the existing KoreNet v13 API service.')
+@minLength(9)
+param v13BackendUrl string = 'https://v13api.korenet.cloud'
+
+@description('Public APIM path for the v13 API.')
+param v13ApiPath string = 'v13'
+
 @description('OpenID Connect metadata endpoint for KoreNet JWT validation.')
 param openIdConfigurationUrl string = 'https://auth.korenet.cloud/.well-known/openid-configuration'
 
@@ -70,6 +77,10 @@ var normalizedBackendUrl = endsWith(unifiedBackendUrl, '/')
   ? substring(unifiedBackendUrl, 0, length(unifiedBackendUrl) - 1)
   : unifiedBackendUrl
 
+var normalizedV13BackendUrl = endsWith(v13BackendUrl, '/')
+  ? substring(v13BackendUrl, 0, length(v13BackendUrl) - 1)
+  : v13BackendUrl
+
 var operationMethods = [
   'GET'
   'POST'
@@ -79,6 +90,46 @@ var operationMethods = [
   'OPTIONS'
   'HEAD'
 ]
+
+var ecosystemCatalog = loadJsonContent('../../../config/fleet/apim-api-catalog.v1.json')
+var ecosystemApis = ecosystemCatalog.ecosystemApis
+var ecosystemGetOperations = [for (api, apiIndex) in ecosystemApis: {
+  apiIndex: apiIndex
+  method: 'GET'
+}]
+var ecosystemPostOperations = [for (api, apiIndex) in ecosystemApis: {
+  apiIndex: apiIndex
+  method: 'POST'
+}]
+var ecosystemPutOperations = [for (api, apiIndex) in ecosystemApis: {
+  apiIndex: apiIndex
+  method: 'PUT'
+}]
+var ecosystemPatchOperations = [for (api, apiIndex) in ecosystemApis: {
+  apiIndex: apiIndex
+  method: 'PATCH'
+}]
+var ecosystemDeleteOperations = [for (api, apiIndex) in ecosystemApis: {
+  apiIndex: apiIndex
+  method: 'DELETE'
+}]
+var ecosystemOptionsOperations = [for (api, apiIndex) in ecosystemApis: {
+  apiIndex: apiIndex
+  method: 'OPTIONS'
+}]
+var ecosystemHeadOperations = [for (api, apiIndex) in ecosystemApis: {
+  apiIndex: apiIndex
+  method: 'HEAD'
+}]
+var ecosystemOperationMatrix = concat(
+  ecosystemGetOperations,
+  ecosystemPostOperations,
+  ecosystemPutOperations,
+  ecosystemPatchOperations,
+  ecosystemDeleteOperations,
+  ecosystemOptionsOperations,
+  ecosystemHeadOperations
+)
 
 var apiPolicyXml = '''
 <policies>
@@ -122,6 +173,93 @@ var apiPolicyXml = '''
     </set-header>
     <set-header name="X-KoreNet-Python-Runtime" exists-action="override">
       <value>{{korenet-python-runtime-version}}</value>
+    </set-header>
+  </outbound>
+  <on-error>
+    <set-header name="X-Correlation-Id" exists-action="skip">
+      <value>@(Guid.NewGuid().ToString())</value>
+    </set-header>
+    <set-header name="X-KoreNet-Gateway-Error" exists-action="override">
+      <value>true</value>
+    </set-header>
+  </on-error>
+</policies>
+'''
+
+var v13ApiPolicyXml = '''
+<policies>
+  <inbound>
+    <base />
+    <set-header name="X-Correlation-Id" exists-action="skip">
+      <value>@(Guid.NewGuid().ToString())</value>
+    </set-header>
+    <validate-jwt header-name="Authorization" failed-validation-httpcode="401" failed-validation-error-message="Unauthorized" require-expiration-time="true" require-scheme="Bearer" require-signed-tokens="true" output-token-variable-name="jwt">
+      <openid-config url="{{korenet-openid-configuration-url}}" />
+      <audiences>
+        <audience>{{korenet-jwt-audience}}</audience>
+      </audiences>
+      <issuers>
+        <issuer>{{korenet-jwt-issuer}}</issuer>
+      </issuers>
+    </validate-jwt>
+    <rate-limit-by-key calls="{{korenet-rate-limit-calls}}" renewal-period="{{korenet-rate-limit-renewal-period}}" counter-key="@(((Jwt)context.Variables.GetValueOrDefault&lt;Jwt&gt;(&quot;jwt&quot;))?.Subject ?? context.Request.IpAddress)" />
+    <set-backend-service base-url="{{korenet-v13-backend-url}}" />
+    <rewrite-uri template="@(&quot;/api/v13&quot; + context.Request.Url.Path.Substring(context.Api.Path.Length + 1))" copy-unmatched-params="true" />
+    <set-header name="X-Forwarded-Proto" exists-action="override">
+      <value>https</value>
+    </set-header>
+  </inbound>
+  <backend>
+    <forward-request timeout="120" />
+  </backend>
+  <outbound>
+    <base />
+    <set-header name="X-KoreNet-API-Version" exists-action="override">
+      <value>v13</value>
+    </set-header>
+    <set-header name="X-KoreNet-Python-Runtime" exists-action="override">
+      <value>{{korenet-python-runtime-version}}</value>
+    </set-header>
+  </outbound>
+  <on-error>
+    <set-header name="X-Correlation-Id" exists-action="skip">
+      <value>@(Guid.NewGuid().ToString())</value>
+    </set-header>
+    <set-header name="X-KoreNet-Gateway-Error" exists-action="override">
+      <value>true</value>
+    </set-header>
+  </on-error>
+</policies>
+'''
+
+var ecosystemApiPolicyXml = '''
+<policies>
+  <inbound>
+    <base />
+    <set-header name="X-Correlation-Id" exists-action="skip">
+      <value>@(Guid.NewGuid().ToString())</value>
+    </set-header>
+    <validate-jwt header-name="Authorization" failed-validation-httpcode="401" failed-validation-error-message="Unauthorized" require-expiration-time="true" require-scheme="Bearer" require-signed-tokens="true" output-token-variable-name="jwt">
+      <openid-config url="{{korenet-openid-configuration-url}}" />
+      <audiences>
+        <audience>{{korenet-jwt-audience}}</audience>
+      </audiences>
+      <issuers>
+        <issuer>{{korenet-jwt-issuer}}</issuer>
+      </issuers>
+    </validate-jwt>
+    <rate-limit-by-key calls="{{korenet-rate-limit-calls}}" renewal-period="{{korenet-rate-limit-renewal-period}}" counter-key="@(((Jwt)context.Variables.GetValueOrDefault&lt;Jwt&gt;(&quot;jwt&quot;))?.Subject ?? context.Request.IpAddress)" />
+    <set-header name="X-Forwarded-Proto" exists-action="override">
+      <value>https</value>
+    </set-header>
+  </inbound>
+  <backend>
+    <forward-request timeout="120" />
+  </backend>
+  <outbound>
+    <base />
+    <set-header name="X-KoreNet-API-Version" exists-action="override">
+      <value>catalog-v1</value>
     </set-header>
   </outbound>
   <on-error>
@@ -188,6 +326,20 @@ resource backendUrl 'Microsoft.ApiManagement/service/namedValues@2024-05-01' = {
       'korenet'
     ]
     value: normalizedBackendUrl
+  }
+}
+
+resource v13Backend 'Microsoft.ApiManagement/service/namedValues@2024-05-01' = {
+  parent: apiManagement
+  name: 'korenet-v13-backend-url'
+  properties: {
+    displayName: 'korenet-v13-backend-url'
+    secret: false
+    tags: [
+      'routing'
+      'v13'
+    ]
+    value: normalizedV13BackendUrl
   }
 }
 
@@ -392,8 +544,193 @@ resource apiDiagnostic 'Microsoft.ApiManagement/service/apis/diagnostics@2024-05
   }
 }
 
+resource v13Api 'Microsoft.ApiManagement/service/apis@2024-05-01' = {
+  parent: apiManagement
+  name: 'korenet-v13'
+  properties: {
+    apiRevision: '1'
+    apiRevisionDescription: 'Initial governed APIM surface for the existing v13 API.'
+    apiType: 'http'
+    description: 'KoreNet v13 bank registry and governed transaction-routing API. It never settles funds directly.'
+    displayName: 'KoreNet v13 API'
+    path: v13ApiPath
+    protocols: [
+      'https'
+    ]
+    serviceUrl: normalizedV13BackendUrl
+    subscriptionRequired: false
+  }
+}
+
+resource v13WildcardOperations 'Microsoft.ApiManagement/service/apis/operations@2024-05-01' = [for method in operationMethods: {
+  parent: v13Api
+  name: 'wildcard-${toLower(method)}'
+  properties: {
+    displayName: 'Wildcard ${method}'
+    description: 'Pass-through ${method} operation for the v13 API surface.'
+    method: method
+    urlTemplate: '/*'
+  }
+}]
+
+resource v13ApiPolicy 'Microsoft.ApiManagement/service/apis/policies@2024-05-01' = {
+  parent: v13Api
+  name: 'policy'
+  properties: {
+    format: 'rawxml'
+    value: v13ApiPolicyXml
+  }
+  dependsOn: [
+    v13Backend
+    pythonVersion
+    openIdConfiguration
+    audience
+    issuer
+    rateLimitCallCount
+    rateLimitPeriod
+    v13WildcardOperations
+  ]
+}
+
+resource v13ApiDiagnostic 'Microsoft.ApiManagement/service/apis/diagnostics@2024-05-01' = {
+  parent: v13Api
+  name: 'applicationinsights'
+  properties: {
+    alwaysLog: 'allErrors'
+    backend: {
+      request: {
+        headers: [
+          'X-Correlation-Id'
+        ]
+      }
+      response: {
+        headers: [
+          'X-Correlation-Id'
+          'X-KoreNet-Gateway-Error'
+        ]
+      }
+    }
+    frontend: {
+      request: {
+        headers: [
+          'X-Correlation-Id'
+        ]
+      }
+      response: {
+        headers: [
+          'X-Correlation-Id'
+          'X-KoreNet-API-Version'
+          'X-KoreNet-Python-Runtime'
+        ]
+      }
+    }
+    httpCorrelationProtocol: 'W3C'
+    logClientIp: false
+    loggerId: appInsightsLogger.id
+    metrics: true
+    operationNameFormat: 'Name'
+    sampling: {
+      percentage: diagnosticSamplingPercentage
+      samplingType: 'fixed'
+    }
+    verbosity: 'information'
+  }
+}
+
+resource catalogApis 'Microsoft.ApiManagement/service/apis@2024-05-01' = [for api in ecosystemApis: {
+  parent: apiManagement
+  name: api.id
+  properties: {
+    apiRevision: '1'
+    apiRevisionDescription: 'Generated from config/fleet/apim-api-catalog.v1.json.'
+    apiType: 'http'
+    description: 'Catalog-governed ${api.domain} API. State-changing operations remain subject to downstream runbook and PNR controls.'
+    displayName: api.displayName
+    path: api.path
+    protocols: [
+      'https'
+    ]
+    serviceUrl: api.backendUrl
+    subscriptionRequired: false
+  }
+}]
+
+resource catalogOperations 'Microsoft.ApiManagement/service/apis/operations@2024-05-01' = [for operation in ecosystemOperationMatrix: {
+  parent: catalogApis[operation.apiIndex]
+  name: 'wildcard-${toLower(operation.method)}'
+  properties: {
+    displayName: 'Wildcard ${operation.method}'
+    description: 'Catalog pass-through ${operation.method} operation.'
+    method: operation.method
+    urlTemplate: '/*'
+  }
+}]
+
+resource catalogPolicies 'Microsoft.ApiManagement/service/apis/policies@2024-05-01' = [for (api, apiIndex) in ecosystemApis: {
+  parent: catalogApis[apiIndex]
+  name: 'policy'
+  properties: {
+    format: 'rawxml'
+    value: ecosystemApiPolicyXml
+  }
+  dependsOn: [
+    openIdConfiguration
+    audience
+    issuer
+    rateLimitCallCount
+    rateLimitPeriod
+    catalogOperations
+  ]
+}]
+
+resource catalogDiagnostics 'Microsoft.ApiManagement/service/apis/diagnostics@2024-05-01' = [for (api, apiIndex) in ecosystemApis: {
+  parent: catalogApis[apiIndex]
+  name: 'applicationinsights'
+  properties: {
+    alwaysLog: 'allErrors'
+    backend: {
+      request: {
+        headers: [
+          'X-Correlation-Id'
+        ]
+      }
+      response: {
+        headers: [
+          'X-Correlation-Id'
+          'X-KoreNet-Gateway-Error'
+        ]
+      }
+    }
+    frontend: {
+      request: {
+        headers: [
+          'X-Correlation-Id'
+        ]
+      }
+      response: {
+        headers: [
+          'X-Correlation-Id'
+          'X-KoreNet-API-Version'
+        ]
+      }
+    }
+    httpCorrelationProtocol: 'W3C'
+    logClientIp: false
+    loggerId: appInsightsLogger.id
+    metrics: true
+    operationNameFormat: 'Name'
+    sampling: {
+      percentage: diagnosticSamplingPercentage
+      samplingType: 'fixed'
+    }
+    verbosity: 'information'
+  }
+}]
+
 output apiManagementResourceId string = apiManagement.id
 output gatewayUrl string = apiManagement.properties.gatewayUrl
 output versionedApiPath string = '/${apiPath}/${apiVersion}'
+output v13ApiPathOutput string = '/${v13ApiPath}'
+output catalogApiCount int = length(ecosystemCatalog.apis)
 output principalId string = apiManagement.identity.principalId
 output diagnosticsResourceId string = appInsights.id

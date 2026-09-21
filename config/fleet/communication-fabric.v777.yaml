@@ -34,6 +34,7 @@ references:
   repoDoctrine: .github/copilot-instructions.md
   authorityTiers: docs/governance/agent-authority-tiers.md
   designDocs: docs/architecture/v777-communication-fabric/
+  omegaFinalProductFabric: services/shared/omegafinal_product_fabric.v1.json
 
 # ---------------------------------------------------------------------------
 # Non-negotiable governance guardrails (inherited, restated for local closure)

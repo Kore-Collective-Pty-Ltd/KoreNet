@@ -40,7 +40,7 @@ import vectormesh_ingest as vmi
 import vectorzulu as vz
 from benjii_prime import AlignmentState, BenjiiPrime, BenjiiPrimeError, Decision
 from fastapi import Body, FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from korechain import KoreChain, KoreChainError
 from koreid import KoreIdError
 from liquidity_engine import LiquidityError
@@ -268,6 +268,7 @@ _QUEST_OPEN_PATHS = {
     # (/api/v1/prime/orchestrate, /api/v1/docs/sync, memory writes) stay
     # Quest-enforced, so they require the LICK-signed path.
     "/api/v1/prime/status",
+    "/api/v1/prime/autonomy-policy",
     "/api/v1/prime/desks",
     "/api/v1/prime/desk-brief",
     "/api/v1/mesh/records",
@@ -341,6 +342,40 @@ def agentos_overview() -> Dict[str, Any]:
     if overview is None:
         return {"available": False, "reason": "agent-os unreachable"}
     return {"available": True, "overview": overview}
+
+
+@app.get("/", response_class=HTMLResponse)
+def service_index() -> HTMLResponse:
+    """Honest HTML index for the path-restricted Prime control plane."""
+    gate = _benjii_operational_gate()
+    state = "Operational" if gate["ok"] else "Degraded"
+    state_class = "ok" if gate["ok"] else "bad"
+    failed = ", ".join(gate["failed"]) if gate["failed"] else "None"
+    generated = datetime.now(timezone.utc).isoformat()
+    return HTMLResponse(
+        f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benjii Prime Control Plane</title><style>
+:root{{--ink:#14202b;--paper:#f4f7f8;--panel:#fff;--line:#c8d3d8;--cyan:#007f8b;--gold:#a66a00;--bad:#a52222}}
+*{{box-sizing:border-box}}body{{margin:0;background:linear-gradient(135deg,#eaf2f3,#f9f6ec);color:var(--ink);font-family:Georgia,'Times New Roman',serif}}
+header{{padding:42px max(24px,8vw) 28px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.72)}}
+h1{{margin:0;font-size:clamp(32px,6vw,64px);letter-spacing:0}}header p{{max-width:760px;font:18px/1.5 'Segoe UI',sans-serif}}
+main{{padding:28px max(24px,8vw) 56px;display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:28px}}
+section,aside{{background:var(--panel);border:1px solid var(--line);padding:24px;border-radius:6px}}h2{{margin-top:0}}
+.state{{font:700 14px 'Segoe UI',sans-serif;text-transform:uppercase;color:var(--cyan)}}.state.bad{{color:var(--bad)}}
+a{{color:var(--cyan)}}ul{{line-height:1.9;padding-left:20px}}dl{{font:14px/1.7 'Segoe UI',sans-serif}}dt{{font-weight:700}}dd{{margin:0 0 12px}}
+footer{{padding:0 max(24px,8vw) 30px;font:12px 'Segoe UI',sans-serif;color:#53636d}}
+@media(max-width:760px){{main{{grid-template-columns:1fr}}}}
+</style></head><body><header><h1>Benjii Prime</h1><p>Governed KoreNet orchestration control plane. This public surface exposes read-only operational evidence; mutation routes remain internal and gated.</p></header>
+<main><section><div class="state {state_class}">{state}</div><h2>Control-plane evidence</h2><ul>
+<li><a href="/health">Health and operational gate</a></li><li><a href="/healthz">Readiness</a></li>
+<li><a href="/api/v1/agentos/overview">Agent OS overview</a></li><li><a href="/api/v1/controlplane/bindings">Integration bindings</a></li>
+<li><a href="/api/v1/prime/status">Prime status</a></li><li><a href="/api/v1/mesh/records">Mesh records</a></li><li><a href="/api/v1/presence">Presence windows</a></li></ul>
+<p>Interactive operator dashboard: <a href="https://benjii.korenet.cloud">benjii.korenet.cloud</a></p></section>
+<aside><h2>Runtime</h2><dl><dt>Version</dt><dd>{VERSION}</dd><dt>Canonical host</dt><dd>benjii-prime.korenet.cloud</dd>
+<dt>Alias</dt><dd>benjiiprime.korenet.cloud</dd><dt>Failed gates</dt><dd>{failed}</dd><dt>Public mutations</dt><dd>Disabled</dd></dl></aside></main>
+<footer>Generated {generated} · Correlation is emitted by each API response.</footer></body></html>"""
+    )
 
 
 # VectorMesh (memory) and VectorZulu (translation) doctrine layers, exposed live.
@@ -1169,10 +1204,18 @@ _READ_VERBS = {
     "shadow",
 }
 _COMMIT_WORDS = {
+    "deploy",
     "execute",
+    "patch",
     "pay",
     "payout",
+    "provision",
+    "restart",
+    "rollout",
+    "rotate",
+    "scale",
     "settle",
+    "sign",
     "transfer",
     "approve",
     "release",
@@ -1190,8 +1233,55 @@ _COMMIT_WORDS = {
     "credit",
     "commit",
 }
+_MUTATION_WORDS = {"create", "mutate", "replace", "update", "write"}
+_SENSITIVE_STATE_WORDS = {
+    "account",
+    "balance",
+    "credential",
+    "deployment",
+    "infrastructure",
+    "ledger",
+    "payment",
+    "secret",
+    "settlement",
+    "vault",
+}
 _ARM_WORDS = {"arm", "golive", "launch", "livefire"}
 _ARM_PHRASES = ("go-live", "go live", "live-fire", "live fire")
+
+_AUTONOMY_POLICY = {
+    "enabled": True,
+    "mode": "BOUNDED_SHADOW_AUTONOMY",
+    "autonomousCapabilities": [
+        "monitor",
+        "observe",
+        "query",
+        "diagnose",
+        "validate",
+        "simulate",
+        "rehearse",
+        "test",
+        "collect-evidence",
+        "route-alerts",
+        "prepare-remediation-proposals",
+    ],
+    "gatedCapabilities": [
+        "mint-or-burn",
+        "money-movement",
+        "payment-or-settlement",
+        "ledger-or-vault-mutation",
+        "deployment-or-infrastructure-mutation",
+        "credential-provisioning-or-rotation",
+        "signing-or-approval",
+        "go-live-arming-or-launch",
+    ],
+    "stateChangeGate": {
+        "confirmationPhraseRequired": True,
+        "pnrPreflightRequired": True,
+        "killSwitchSupreme": True,
+        "selfConfirmationForbidden": True,
+    },
+}
 
 
 def _classify_step(action: str, declared_kind: Optional[str]) -> str:
@@ -1201,19 +1291,31 @@ def _classify_step(action: str, declared_kind: Optional[str]) -> str:
     (e.g. "settlement" must NOT match the commit verb "settle"). Precedence is
     arm > commit > read > shadow so the highest-stakes classification wins.
     """
-    if declared_kind:
-        k = declared_kind.strip().lower()
-        if k in {"read", "shadow", "commit", "arm"}:
-            return k
     a = action.lower()
     toks = set(re.findall(r"[a-z]+", a))
     if (toks & _ARM_WORDS) or any(p in a for p in _ARM_PHRASES):
         return "arm"
-    if toks & _COMMIT_WORDS:
+    if (toks & _COMMIT_WORDS) or (
+        (toks & _MUTATION_WORDS) and (toks & _SENSITIVE_STATE_WORDS)
+    ):
         return "commit"
+    if declared_kind:
+        k = declared_kind.strip().lower()
+        if k in {"read", "shadow", "commit", "arm"}:
+            return k
     if toks & _READ_VERBS:
         return "read"
     return "shadow"
+
+
+@app.get("/api/v1/prime/autonomy-policy")
+def autonomy_policy() -> Dict[str, Any]:
+    """Return Benjii Prime's enforceable bounded-autonomy contract."""
+    return {
+        **_AUTONOMY_POLICY,
+        "authorityKoreId": PRIME.authority_kore_id,
+        "timestampUtc": datetime.now(timezone.utc).isoformat(),
+    }
 
 
 class OrchestrateStepIn(BaseModel):
@@ -1288,6 +1390,11 @@ def orchestrate(req: OrchestrateReq) -> Dict[str, Any]:
         "stepCount": len(plan),
         "gatedStepCount": gated,
         "requiresHumanConfirmation": gated > 0,
+        "autonomyPolicy": {
+            "enabled": _AUTONOMY_POLICY["enabled"],
+            "mode": _AUTONOMY_POLICY["mode"],
+            "stateChangeGate": _AUTONOMY_POLICY["stateChangeGate"],
+        },
         "plan": plan,
         "authority_kore_id": PRIME.authority_kore_id,
         "generatedAt": datetime.now(timezone.utc).isoformat(),
@@ -1296,6 +1403,8 @@ def orchestrate(req: OrchestrateReq) -> Dict[str, Any]:
         {
             "eventType": "benjii.orchestration.planned",
             "correlationId": correlation_id,
+            "causationId": correlation_id,
+            "timestampUtc": datetime.now(timezone.utc).isoformat(),
             "objective": req.objective,
             "stepCount": len(plan),
             "gatedStepCount": gated,

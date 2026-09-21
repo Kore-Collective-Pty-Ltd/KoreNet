@@ -40,7 +40,7 @@ FNB_29_9M = {
     "currency": "ZAR",
     "beneficiaryName": "ENLOPROX (PTY) LTD",
     "beneficiaryAccount": "62791811998",
-    "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+    "uetr": "4a7e91c3-8b2d-4f16-9a05-3c8e91b4d67f",
     "koreId": "KORE-TXN-C017DBE2-E64C",
     "transactionReference": "OD5Z3XWTW4P",
     "sourceName": "KORE COLLECTIVE PTY LTD",
@@ -119,7 +119,7 @@ def test_bank_docs_internal_execute(client: TestClient):
             "accountNumber": "62791811998",
             "amount": 1000.0,
             "currency": "ZAR",
-            "uetr": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+            "uetr": "b3c8f412-6d9a-4e57-8b3c-1f4a7d92e6b0",
         },
     }
     resp = client.post("/api/bank-docs/execute", json=payload)

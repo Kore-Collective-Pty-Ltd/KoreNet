@@ -6,6 +6,7 @@ Aligns CRM and NCD portals with fabric-data sovereign stack env (ORCHESTRATION_L
 from __future__ import annotations
 
 import os
+from html import escape
 from typing import Any
 
 OMEGA777_FRAMEWORKS_BASE = [
@@ -157,12 +158,17 @@ def build_sovereign_ui_config(
     public_url: str = "",
     peer_portal_url: str = "",
     korenet_api_url: str = "",
+    application_version: str | None = None,
 ) -> dict[str, Any]:
     flags = sovereign_activation_flags()
     frameworks = get_omega777_frameworks()
     return {
         "portal": portal.strip().lower().replace(" ", "-"),
-        "version": PORTAL_VERSION_OMEGA,
+        "version": (
+            application_version if application_version is not None else PORTAL_VERSION_OMEGA
+        ),
+        "application_version": application_version,
+        "profile_version": PORTAL_VERSION_OMEGA,
         "public_url": public_url.rstrip("/"),
         "peer_portal_url": peer_portal_url.rstrip("/"),
         "korenet_api_url": korenet_api_url.rstrip("/"),
@@ -172,14 +178,17 @@ def build_sovereign_ui_config(
         "apex_grade": sovereign_apex_grade(flags),
         "passport_tier": CANONICAL_PASSPORT_TIER,
         "frameworks": frameworks,
+        "frameworks_scope": "INTERNAL_CATALOGUE_NOT_CERTIFICATION",
+        "evidence_scope": "CONFIGURED_PROFILE_ONLY",
+        "externally_verified": False,
         "activation": flags,
         "omega_ultra": flags["omega_ultra_prime_infinity"],
         "military": flags["military"],
         "world_expert": flags["world_expert"],
         "enterprise": flags["enterprise"],
         "grandmaster": flags["grandmaster"],
-        "onekore_network": "ACTIVE",
-        "omniversal_ledger": "SYNCHRONIZED",
+        "onekore_network": "UNVERIFIED",
+        "omniversal_ledger": "UNVERIFIED",
     }
 
 
@@ -187,14 +196,23 @@ def render_sovereign_banner_html(profile: dict[str, Any]) -> str:
     tier = profile.get("tier_label", "SOVEREIGN APEX")
     grade = profile.get("apex_grade", "SOVEREIGN_APEX")
     orch = profile.get("orchestration_level", "Military")
-    ver = profile.get("version", "")
+    profile_version = profile.get("profile_version", PORTAL_VERSION_OMEGA)
+    application_version = profile.get("application_version")
+    if "application_version" not in profile and profile.get("version") != profile_version:
+        application_version = profile.get("version")
+    version_label = f"Profile v{escape(str(profile_version))}"
+    if application_version not in (None, ""):
+        version_label = (
+            f"Application v{escape(str(application_version))} | {version_label}"
+        )
     return (
         '<div id="omega-ultra-strip" class="sovereign-strip" '
         'style="margin:0;border-radius:0;border-left:none;border-right:none">'
         '<span class="ss-icon" style="font-size:20px;font-weight:900">O</span>'
-        f'<span class="ss-label">{tier}</span>'
-        f'<span class="ss-val">Orchestration: <b>{orch}</b> | Apex: <b>{grade}</b> | '
-        f"CRM-NCD federated | v{ver}</span>"
+        f'<span class="ss-label">Configured profile: {escape(str(tier))}</span>'
+        f'<span class="ss-val">Configured orchestration: <b>{escape(str(orch))}</b> | '
+        f'Configured apex: <b>{escape(str(grade))}</b> | '
+        f"CRM-NCD federation: unverified | {version_label}</span>"
         '<span class="quantum-badge qb-omega" style="margin-left:auto">OMEGA ULTRA</span>'
         "</div>"
     )
@@ -204,22 +222,24 @@ def render_ncd_tier_badges_html(profile: dict[str, Any]) -> str:
     tier = profile.get("tier_label", "SOVEREIGN APEX")
     return (
         '<span class="tier" style="background:linear-gradient(135deg,#ffd700,#a78bfa);margin-left:6px">'
-        "OMEGA ULTRA PRIME</span>"
+        "OMEGA ULTRA PRIME profile</span>"
         '<span class="tier" style="background:linear-gradient(135deg,#0a0a1a,#05050f);'
         'color:#a78bfa;border:1px solid #3a2a6a;margin-left:6px">'
-        f"{tier}</span>"
+        f"Configured profile: {escape(str(tier))}</span>"
     )
 
 
 def merge_health_payload(base: dict[str, Any], portal: str, **url_kwargs: str) -> dict[str, Any]:
     profile = build_sovereign_ui_config(portal, **url_kwargs)
     base["sovereign_profile"] = {
+        "profile_version": profile["profile_version"],
         "tier_label": profile["tier_label"],
         "apex_grade": profile["apex_grade"],
         "omega_ultra": profile["omega_ultra"],
         "activation": profile["activation"],
+        "evidence_scope": profile["evidence_scope"],
+        "externally_verified": profile["externally_verified"],
     }
-    base["version"] = profile["version"]
     return base
 
 
@@ -228,7 +248,7 @@ def build_instrument_sovereign_envelope(
     *,
     omega: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Canonical sovereign tier, frameworks, and quantum global audit metadata."""
+    """Internal profile metadata and unverified caller claims, not an attestation."""
     flags = sovereign_activation_flags()
     frameworks = get_omega777_frameworks()
     tier = sovereign_tier_label(flags)
@@ -250,13 +270,18 @@ def build_instrument_sovereign_envelope(
         "omega_ultra": flags["omega_ultra_prime_infinity"],
         "apex_sovereign": flags.get("apex_sovereign", True),
         "quantum": flags["quantum"],
-        "quantum_global_audit": "ACTIVE" if audit_active else "STANDBY",
-        "quantum_global_audit_status": "CERTIFIED" if audit_active else "PENDING",
-        "onekore_network": "ACTIVE",
-        "omniversal_ledger": "SYNCHRONIZED",
-        "universal_registry": "REGISTERED",
+        "quantum_global_audit": "CONFIGURED" if audit_active else "NOT_CONFIGURED",
+        "quantum_global_audit_status": "UNVERIFIED",
+        "sovereign_certified": False,
+        "externally_verified": False,
+        "evidence_scope": "CONFIGURED_PROFILE_ONLY",
+        "frameworks_scope": "INTERNAL_CATALOGUE_NOT_CERTIFICATION",
+        "onekore_network": "UNVERIFIED",
+        "omniversal_ledger": "UNVERIFIED",
+        "universal_registry": "UNVERIFIED",
     }
 
+    instrument_claims: dict[str, Any] = {}
     for key in (
         "sovereign_cert_id",
         "sovereign_cert_hash",
@@ -269,13 +294,11 @@ def build_instrument_sovereign_envelope(
         "verification_url",
     ):
         if inst.get(key) not in (None, ""):
-            envelope[key] = inst[key]
+            instrument_claims[key] = inst[key]
 
-    if omega:
-        for key, value in omega.items():
-            if key not in envelope or envelope[key] in (None, ""):
-                envelope[key] = value
-        if "frameworks" not in omega:
-            envelope["frameworks"] = frameworks
+    envelope["unverified_claims"] = {
+        "instrument": instrument_claims,
+        "omega": dict(omega) if omega is not None else {},
+    }
 
     return envelope

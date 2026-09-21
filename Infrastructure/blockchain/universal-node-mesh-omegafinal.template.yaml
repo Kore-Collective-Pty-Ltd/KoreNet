@@ -1,0 +1,400 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: azurefile-csi-premium-zrs-retain
+  labels:
+    app.kubernetes.io/part-of: universal-node-mesh
+provisioner: file.csi.azure.com
+parameters:
+  skuName: Premium_ZRS
+reclaimPolicy: Retain
+allowVolumeExpansion: true
+volumeBindingMode: Immediate
+mountOptions:
+  - mfsymlinks
+  - actimeo=30
+  - nosharesock
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: universal-core
+  labels:
+    app.kubernetes.io/part-of: universal-node-mesh
+    korenet.cloud/mesh: quantum-sovereign
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: universal-nodes
+  labels:
+    app.kubernetes.io/part-of: universal-node-mesh
+    korenet.cloud/mesh: quantum-sovereign
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: universal-node
+  namespace: universal-core
+  annotations:
+    azure.workload.identity/client-id: "__UNIVERSAL_NODE_CLIENT_ID__"
+  labels:
+    azure.workload.identity/use: "true"
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: universal-node
+  namespace: universal-nodes
+  annotations:
+    azure.workload.identity/client-id: "__UNIVERSAL_NODE_CLIENT_ID__"
+  labels:
+    azure.workload.identity/use: "true"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: universal-core-dedicated-16tib
+  namespace: universal-core
+  labels:
+    app.kubernetes.io/name: universal-core
+    korenet.cloud/storage-role: dedicated
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: azurefile-csi-premium-zrs-retain
+  resources:
+    requests:
+      storage: 16Ti
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: universal-nodes-shared-16tib
+  namespace: universal-nodes
+  labels:
+    app.kubernetes.io/name: universal-nodes
+    korenet.cloud/storage-role: shared-replicated
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: azurefile-csi-premium-zrs-retain
+  resources:
+    requests:
+      storage: 16Ti
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: universal-node-mesh-config
+  namespace: universal-core
+data:
+  topology.yaml: |
+    schema: korenet.universal-node-mesh/v1
+    mode: OBSERVE
+    financialAuthority: false
+    validationMode: RPC_AND_FINALITY_OBSERVER
+    consensusSigning: DISABLED
+    settlementAuthority: false
+    supersonic: { enabled: true, coreProfile: CORE_ARCHIVE, nodeProfile: RPC_FINALITY }
+    coreReplicas: 1
+    universalNodeReplicas: 7
+    mainnetAttachment: TRANSPORT_VERIFIED_ADAPTER_REQUIRED
+    identityProfiles:
+      - master-quantum-sovereign-apex-elite
+      - passport-symbolic
+      - universal
+      - omniversal
+      - omnivision
+      - onekore
+      - omegaultra
+      - prime-infinity-plus-plus-plus
+    trunks: [blockchain, gateways, master-control-planes, orchestrators, fleet, security, fabric, global-audit]
+    fanout: [servicebus, eventhub, eventgrid, graph-agent, signalr, korechain, vectormesh, ai-ml-fleet]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: universal-node-mesh-config
+  namespace: universal-nodes
+data:
+  topology.yaml: |
+    schema: korenet.universal-node-mesh/v1
+    mode: OBSERVE
+    financialAuthority: false
+    coreReplicas: 1
+    universalNodeReplicas: 7
+    mainnetAttachment: TRANSPORT_VERIFIED_ADAPTER_REQUIRED
+    identityProfiles:
+      - master-quantum-sovereign-apex-elite
+      - passport-symbolic
+      - universal
+      - omniversal
+      - omnivision
+      - onekore
+      - omegaultra
+      - prime-infinity-plus-plus-plus
+    trunks: [blockchain, gateways, master-control-planes, orchestrators, fleet, security, fabric, global-audit]
+    fanout: [servicebus, eventhub, eventgrid, graph-agent, signalr, korechain, vectormesh, ai-ml-fleet]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: universal-core-omegafinal
+  namespace: universal-core
+  labels:
+    app.kubernetes.io/name: universal-core-omegafinal
+spec:
+  selector:
+    app.kubernetes.io/name: universal-core-omegafinal
+  ports:
+    - { name: http, port: 80, targetPort: http }
+    - { name: metrics, port: 9090, targetPort: http }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: universal-nodes
+  namespace: universal-nodes
+  labels:
+    app.kubernetes.io/name: universal-nodes
+spec:
+  selector:
+    app.kubernetes.io/name: universal-nodes
+  sessionAffinity: ClientIP
+  ports:
+    - { name: http, port: 80, targetPort: http }
+    - { name: metrics, port: 9090, targetPort: http }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: universal-core-omegafinal
+  namespace: universal-core
+  labels:
+    app.kubernetes.io/name: universal-core-omegafinal
+    app.kubernetes.io/part-of: universal-node-mesh
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: universal-core-omegafinal
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: universal-core-omegafinal
+        app.kubernetes.io/part-of: universal-node-mesh
+        azure.workload.identity/use: "true"
+        korenet.cloud/fleet: universal
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /metrics
+        prometheus.io/port: "8080"
+    spec:
+      serviceAccountName: universal-node
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: universal-core
+          image: __UNIVERSAL_CORE_IMAGE__
+          imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - { name: ASPNETCORE_URLS, value: "http://+:8080" }
+            - { name: NODE_ROLE, value: universal-core }
+            - { name: VALIDATION_MODE, value: RPC_AND_FINALITY_OBSERVER }
+            - { name: CONSENSUS_SIGNING_ENABLED, value: "false" }
+            - { name: SETTLEMENT_AUTHORITY, value: "false" }
+            - { name: SUPERSONIC_ENABLED, value: "true" }
+            - { name: SUPERSONIC_PROFILE, value: __CORE_SUPERSONIC_PROFILE__ }
+            - { name: SUPERSONIC_PARALLELISM, value: "__CORE_SUPERSONIC_PARALLELISM__" }
+            - { name: SUPERSONIC_CACHE_MIB, value: "__CORE_SUPERSONIC_CACHE_MIB__" }
+            - { name: NODE_KOREID, value: "__UNIVERSAL_NODE_KOREID__" }
+            - { name: POD_NAME, valueFrom: { fieldRef: { fieldPath: metadata.name } } }
+            - { name: UNIVERSAL_DATA_PATH, value: /var/lib/universal }
+            - { name: MAINNET_CATALOG_PATH, value: /etc/universal/mainnets-109.yaml }
+            - { name: WORKFLOW_ENGINE_ENDPOINT, value: "__WORKFLOW_ENGINE_ENDPOINT__" }
+            - { name: SERVICE_BUS_NAMESPACE_FQDN, value: "__SERVICE_BUS_NAMESPACE_FQDN__" }
+            - { name: KoreNet__EventHub__Enabled, value: "true" }
+            - { name: KoreNet__EventHub__FullyQualifiedNamespace, value: "__EVENT_HUB_NAMESPACE_FQDN__" }
+            - { name: KoreNet__EventHub__SwallowPublishFailures, value: "false" }
+            - { name: EVENTGRID_TOPIC_ENDPOINT, value: "__EVENTGRID_TOPIC_ENDPOINT__" }
+            - { name: DEPENDENCY_HEALTH_ENDPOINTS, value: "__DEPENDENCY_HEALTH_ENDPOINTS__" }
+            - { name: KORECHAIN_ENDPOINT, value: "__KORECHAIN_ENDPOINT__" }
+            - { name: VECTORMESH_ENDPOINT, value: "__VECTORMESH_ENDPOINT__" }
+            - { name: GRAPH_FANOUT_MODE, value: "GRAPH_AGENT_VIA_SENTINEL_EVENTS" }
+            - { name: SIGNALR_FANOUT_MODE, value: "CONTROL_PLANE_DOWNSTREAM" }
+            - { name: MAINNET_ATTACHMENT_MODE, value: "TRANSPORT_VERIFIED_ADAPTER_REQUIRED" }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/universal }
+            - { name: runtime-config, mountPath: /etc/universal/topology.yaml, subPath: topology.yaml, readOnly: true }
+            - { name: mainnet-catalog, mountPath: /etc/universal/mainnets-109.yaml, subPath: mainnets-109.yaml, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+          resources:
+            requests: { cpu: "2", memory: 4Gi }
+            limits: { cpu: "4", memory: 8Gi }
+          startupProbe: &startupProbe
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe: &livenessProbe
+            httpGet: { path: /health, port: http }
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe: &readinessProbe
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 15
+            failureThreshold: 4
+      volumes:
+        - { name: data, persistentVolumeClaim: { claimName: universal-core-dedicated-16tib } }
+        - { name: runtime-config, configMap: { name: universal-node-mesh-config } }
+        - { name: mainnet-catalog, configMap: { name: universal-mainnet-catalog } }
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: universal-nodes
+  namespace: universal-nodes
+  labels:
+    app.kubernetes.io/name: universal-nodes
+    app.kubernetes.io/part-of: universal-node-mesh
+spec:
+  replicas: 7
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 1, maxSurge: 1 }
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: universal-nodes
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: universal-nodes
+        app.kubernetes.io/part-of: universal-node-mesh
+        azure.workload.identity/use: "true"
+        korenet.cloud/fleet: universal
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /metrics
+        prometheus.io/port: "8080"
+    spec:
+      serviceAccountName: universal-node
+      terminationGracePeriodSeconds: 60
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app.kubernetes.io/name: universal-nodes }
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: universal-node
+          image: __UNIVERSAL_NODE_IMAGE__
+          imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - { name: ASPNETCORE_URLS, value: "http://+:8080" }
+            - { name: NODE_ROLE, value: universal-node }
+            - { name: VALIDATION_MODE, value: RPC_AND_FINALITY_OBSERVER }
+            - { name: CONSENSUS_SIGNING_ENABLED, value: "false" }
+            - { name: SETTLEMENT_AUTHORITY, value: "false" }
+            - { name: SUPERSONIC_ENABLED, value: "true" }
+            - { name: SUPERSONIC_PROFILE, value: __NODE_SUPERSONIC_PROFILE__ }
+            - { name: SUPERSONIC_PARALLELISM, value: "__NODE_SUPERSONIC_PARALLELISM__" }
+            - { name: SUPERSONIC_CACHE_MIB, value: "__NODE_SUPERSONIC_CACHE_MIB__" }
+            - { name: NODE_KOREID, value: "__UNIVERSAL_NODE_KOREID__" }
+            - { name: POD_NAME, valueFrom: { fieldRef: { fieldPath: metadata.name } } }
+            - { name: UNIVERSAL_DATA_PATH, value: /var/lib/universal }
+            - { name: MAINNET_CATALOG_PATH, value: /etc/universal/mainnets-109.yaml }
+            - { name: WORKFLOW_ENGINE_ENDPOINT, value: "__WORKFLOW_ENGINE_ENDPOINT__" }
+            - { name: SERVICE_BUS_NAMESPACE_FQDN, value: "__SERVICE_BUS_NAMESPACE_FQDN__" }
+            - { name: KoreNet__EventHub__Enabled, value: "true" }
+            - { name: KoreNet__EventHub__FullyQualifiedNamespace, value: "__EVENT_HUB_NAMESPACE_FQDN__" }
+            - { name: KoreNet__EventHub__SwallowPublishFailures, value: "false" }
+            - { name: EVENTGRID_TOPIC_ENDPOINT, value: "__EVENTGRID_TOPIC_ENDPOINT__" }
+            - { name: DEPENDENCY_HEALTH_ENDPOINTS, value: "__DEPENDENCY_HEALTH_ENDPOINTS__" }
+            - { name: KORECHAIN_ENDPOINT, value: "__KORECHAIN_ENDPOINT__" }
+            - { name: VECTORMESH_ENDPOINT, value: "__VECTORMESH_ENDPOINT__" }
+            - { name: GRAPH_FANOUT_MODE, value: "GRAPH_AGENT_VIA_SENTINEL_EVENTS" }
+            - { name: SIGNALR_FANOUT_MODE, value: "CONTROL_PLANE_DOWNSTREAM" }
+            - { name: MAINNET_ATTACHMENT_MODE, value: "TRANSPORT_VERIFIED_ADAPTER_REQUIRED" }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/universal }
+            - { name: runtime-config, mountPath: /etc/universal/topology.yaml, subPath: topology.yaml, readOnly: true }
+            - { name: mainnet-catalog, mountPath: /etc/universal/mainnets-109.yaml, subPath: mainnets-109.yaml, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+          resources:
+            requests: { cpu: "2", memory: 4Gi }
+            limits: { cpu: "4", memory: 8Gi }
+          startupProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 15
+            failureThreshold: 4
+      volumes:
+        - { name: data, persistentVolumeClaim: { claimName: universal-nodes-shared-16tib } }
+        - { name: runtime-config, configMap: { name: universal-node-mesh-config } }
+        - { name: mainnet-catalog, configMap: { name: universal-mainnet-catalog } }
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: universal-nodes, namespace: universal-nodes }
+spec:
+  minAvailable: 6
+  selector:
+    matchLabels: { app.kubernetes.io/name: universal-nodes }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: universal-node-mesh, namespace: universal-core }
+spec:
+  podSelector: { matchLabels: { app.kubernetes.io/part-of: universal-node-mesh } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: universal-core } }
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: universal-nodes } }
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: default } }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: universal-node-mesh, namespace: universal-nodes }
+spec:
+  podSelector: { matchLabels: { app.kubernetes.io/part-of: universal-node-mesh } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: universal-core } }
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: universal-nodes } }
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: default } }

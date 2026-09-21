@@ -1,5 +1,7 @@
 // Typed client for the KoreNet Chat Gateway API (same-origin in production).
 
+import { getAuthHeader } from './auth';
+
 export interface AgentTwin {
   instanceId: string;
   machine: string;
@@ -164,7 +166,7 @@ export interface StatusBoard {
 }
 
 async function jget<T>(path: string): Promise<T> {
-  const r = await fetch(path, { headers: { accept: 'application/json' } });
+  const r = await fetch(path, { headers: { accept: 'application/json', ...(await getAuthHeader()) } });
   if (!r.ok) throw new Error(`${path} -> ${r.status}`);
   return (await r.json()) as T;
 }
@@ -172,7 +174,7 @@ async function jget<T>(path: string): Promise<T> {
 async function jsend<T>(path: string, method: string, body?: unknown): Promise<T> {
   const r = await fetch(path, {
     method,
-    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    headers: { 'content-type': 'application/json', accept: 'application/json', ...(await getAuthHeader()) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!r.ok) throw new Error(`${path} -> ${r.status}: ${(await r.text()).slice(0, 300)}`);
@@ -220,7 +222,7 @@ export const api = {
   async uploadFile(file: File): Promise<StoredFile> {
     const fd = new FormData();
     fd.append('file', file);
-    const r = await fetch('/api/files', { method: 'POST', body: fd });
+    const r = await fetch('/api/files', { method: 'POST', headers: await getAuthHeader(), body: fd });
     if (!r.ok) throw new Error(`upload -> ${r.status}`);
     return (await r.json()) as StoredFile;
   },
@@ -228,7 +230,7 @@ export const api = {
   async tts(text: string, voice?: string): Promise<Blob> {
     const r = await fetch('/api/tts', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...(await getAuthHeader()) },
       body: JSON.stringify({ text, voice }),
     });
     if (!r.ok) throw new Error(`tts -> ${r.status}`);
@@ -238,7 +240,7 @@ export const api = {
   async stt(audio: Blob): Promise<string> {
     const fd = new FormData();
     fd.append('file', audio, 'clip.webm');
-    const r = await fetch('/api/stt', { method: 'POST', body: fd });
+    const r = await fetch('/api/stt', { method: 'POST', headers: await getAuthHeader(), body: fd });
     if (!r.ok) throw new Error(`stt -> ${r.status}`);
     return ((await r.json()) as { text: string }).text;
   },
@@ -259,7 +261,7 @@ export const api = {
   ): Promise<void> {
     const r = await fetch('/api/chat', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...(await getAuthHeader()) },
       body: JSON.stringify(payload),
     });
     if (!r.ok || !r.body) {
@@ -294,7 +296,10 @@ export const api = {
   streamEventBus(onEvents: (events: BusEvent[]) => void, signal: AbortSignal): void {
     (async () => {
       try {
-        const r = await fetch('/api/eventbus/stream?intervalSeconds=8', { signal });
+        const r = await fetch('/api/eventbus/stream?intervalSeconds=8', {
+          headers: await getAuthHeader(),
+          signal,
+        });
         if (!r.ok || !r.body) return;
         const reader = r.body.getReader();
         const decoder = new TextDecoder();

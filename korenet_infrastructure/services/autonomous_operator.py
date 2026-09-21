@@ -30,12 +30,17 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
+from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+import yaml
+
+from korenet_infrastructure.services.fleet_health_probe import _probe_url
 
 logger = logging.getLogger("KoreNet.AutonomousOperator")
 
-VERSION = "7.7.7"
-LICK_HMAC_KEY = os.getenv("UNIVERSAL_LICK_HMAC_KEY", "")
+VERSION = "7.7.8"
+LICK_HMAC_KEY = os.getenv("UNIVERSAL_LICK_HMAC_KEY") or os.getenv("LICK__HmacKey", "")
 
 
 class OperatorAction(str, Enum):
@@ -107,22 +112,40 @@ MONITORED_ERROR_TOPICS: List[str] = [
     "korenet-operator-events",
 ]
 
-# -- System health endpoints --
-HEALTH_ENDPOINTS: Dict[str, str] = {
-    "trade_platform": "https://api.korenet.cloud/api/v1/health",
-    "crm": "https://crm.korenet.cloud/health",
-    "ncd": "https://ncd.korenet.cloud/health",
-    "orchestrator": "https://orchestrator.korenet.cloud/health",
-    "settlement": "https://api.korenet.cloud/api/v1/settlement/health",
-    "vault": "https://korevault.korenet.cloud/health",
-    "sentinel": "https://sentinel.korenet.cloud/health",
-    "eventbus": "https://eventbus.korenet.cloud/health",
-}
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_ACCESS_CONFIG_PATH = _REPO_ROOT / "config" / "runbooks" / "rb-autonomous-operator-access-v1.yaml"
+
+
+def _load_operator_config(config_path: Path = _ACCESS_CONFIG_PATH) -> Dict[str, Any]:
+    if not config_path.is_file():
+        raise RuntimeError(f"autonomous operator config missing: {config_path}")
+    with config_path.open(encoding="utf-8") as stream:
+        config = yaml.safe_load(stream) or {}
+    if not isinstance(config, dict):
+        raise RuntimeError("autonomous operator config must be an object")
+    return config
+
+
+def _load_health_endpoints(config_path: Path = _ACCESS_CONFIG_PATH) -> Dict[str, str]:
+    """Load monitored endpoints from the governed operator access definition."""
+    config = _load_operator_config(config_path)
+    endpoints: Dict[str, str] = {}
+    for item in config.get("monitoredSystems") or []:
+        domain = str(item.get("domain") or "").strip().lower()
+        endpoint = str(item.get("healthEndpoint") or "").strip()
+        if not domain or not endpoint.startswith(("https://", "http://")):
+            raise RuntimeError("invalid monitoredSystems entry in autonomous operator config")
+        endpoints[domain] = endpoint
+    if not endpoints:
+        raise RuntimeError("autonomous operator config has no monitored systems")
+    return endpoints
 
 
 def _compute_lick_signature(data: str) -> str:
     """Compute HMAC-SHA256 LICK signature for audit anchoring."""
-    key = LICK_HMAC_KEY.encode("utf-8") if LICK_HMAC_KEY else b"korenet-default"
+    if not LICK_HMAC_KEY:
+        raise RuntimeError("UNIVERSAL_LICK_HMAC_KEY is required for autonomy audit signing")
+    key = LICK_HMAC_KEY.encode("utf-8")
     return hmac.new(key, data.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
@@ -250,7 +273,12 @@ class AutonomousOperator:
     - Teams notification for all operational events
     """
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        *,
+        health_endpoints: Optional[Dict[str, str]] = None,
+        health_probe: Any = _probe_url,
+    ) -> None:
         self._audit_log: List[OperatorAuditEntry] = []
         self._health_history: List[HealthProbeResult] = []
         self._self_healing_actions: Dict[str, SelfHealingAction] = {}
@@ -261,6 +289,9 @@ class AutonomousOperator:
         self._errors_resolved = 0
         self._teams_notifications_sent = 0
         self._eventbus_publisher = None
+        self._operator_config = _load_operator_config()
+        self._health_endpoints = health_endpoints or _load_health_endpoints()
+        self._health_probe = health_probe
 
         self._register_default_self_healing_actions()
         logger.info(
@@ -270,74 +301,21 @@ class AutonomousOperator:
         )
 
     def _register_default_self_healing_actions(self) -> None:
-        """Register default self-healing actions for known error patterns."""
-        defaults = [
-            SelfHealingAction(
-                error_pattern="ORCHESTRATION_FAILED",
-                domain=SystemDomain.ORCHESTRATOR.value,
-                runbook_id="rb-orchestration-auto-retry-v1",
-                description="Auto-retry failed orchestrations with backoff",
-                max_retries=3,
-                backoff_seconds=5.0,
-            ),
-            SelfHealingAction(
-                error_pattern="SETTLEMENT_TIMEOUT",
-                domain=SystemDomain.SETTLEMENT.value,
-                runbook_id="rb-settlement-timeout-recovery-v1",
-                description="Recovery for timed-out settlements",
-                max_retries=2,
-                backoff_seconds=10.0,
-            ),
-            SelfHealingAction(
-                error_pattern="EVENTBUS_PUBLISH_FAILURE",
-                domain=SystemDomain.EVENTBUS.value,
-                runbook_id="rb-eventbus-reconnect-v1",
-                description="Reconnect EventBus on publish failure",
-                max_retries=5,
-                backoff_seconds=3.0,
-            ),
-            SelfHealingAction(
-                error_pattern="HEALTH_PROBE_FAILED",
-                domain=SystemDomain.INFRASTRUCTURE.value,
-                runbook_id="rb-service-restart-v1",
-                description="Restart unhealthy services via orchestrator",
-                max_retries=2,
-                backoff_seconds=15.0,
-            ),
-            SelfHealingAction(
-                error_pattern="CRM_SYNC_ERROR",
-                domain=SystemDomain.CRM.value,
-                runbook_id="rb-crm-resync-v1",
-                description="Re-synchronize CRM data pipeline",
-                max_retries=3,
-                backoff_seconds=5.0,
-            ),
-            SelfHealingAction(
-                error_pattern="NCD_VALIDATION_FAILURE",
-                domain=SystemDomain.NCD.value,
-                runbook_id="rb-ncd-revalidate-v1",
-                description="Re-validate NCD certificates and retry",
-                max_retries=2,
-                backoff_seconds=5.0,
-            ),
-            SelfHealingAction(
-                error_pattern="TRADE_EXECUTION_STALL",
-                domain=SystemDomain.TRADE_PLATFORM.value,
-                runbook_id="rb-trade-unstall-v1",
-                description="Unstall trade execution pipeline",
-                max_retries=3,
-                backoff_seconds=10.0,
-            ),
-            SelfHealingAction(
-                error_pattern="VAULT_SYNC_DRIFT",
-                domain=SystemDomain.VAULT.value,
-                runbook_id="rb-vault-resync-v1",
-                description="Re-synchronize vault ledger on drift detection",
-                max_retries=2,
-                backoff_seconds=10.0,
-            ),
-        ]
-        for action in defaults:
+        """Register governed recovery proposals from the operator access config."""
+        configured = self._operator_config.get("selfHealingActions") or []
+        if not configured:
+            raise RuntimeError("autonomous operator has no configured self-healing actions")
+        for item in configured:
+            action = SelfHealingAction(
+                error_pattern=str(item.get("errorPattern") or ""),
+                domain=str(item.get("domain") or SystemDomain.INFRASTRUCTURE.value),
+                runbook_id=str(item.get("runbookId") or ""),
+                description=str(item.get("description") or "Governed recovery proposal"),
+                max_retries=int(item.get("maxRetries") or 1),
+                backoff_seconds=float(item.get("backoffSeconds") or 5.0),
+            )
+            if not action.error_pattern or not action.runbook_id:
+                raise RuntimeError("invalid selfHealingActions entry in operator config")
             self._self_healing_actions[action.action_id] = action
 
     def _record_audit(
@@ -365,25 +343,22 @@ class AutonomousOperator:
         return entry
 
     def _publish_to_eventbus(self, topic: str, payload: Dict[str, Any]) -> None:
-        """Publish event to EventBus. Uses singleton if available, logs otherwise."""
+        """Publish an event, failing closed when the governed sink is unavailable."""
         try:
             from korenet_infrastructure.middleware.event_bus_singleton import (
                 _publish as _eb_publish,
             )
 
             _eb_publish(topic, {**payload, "source": "autonomous-operator", "version": VERSION})
-        except ImportError:
-            logger.info(
-                "EventBus publish (no connector): topic=%s payload_keys=%s",
-                topic,
-                list(payload.keys()),
-            )
+        except ImportError as exc:
+            logger.error("EventBus connector unavailable: topic=%s", topic)
+            raise RuntimeError("EventBus connector unavailable") from exc
         except Exception as exc:
             logger.error("EventBus publish failed: topic=%s error=%s", topic, exc)
+            raise RuntimeError(f"EventBus publish failed for {topic}") from exc
 
     def _notify_teams(self, subject: str, body: str, severity: str = "INFO") -> None:
         """Send Teams notification for operational events."""
-        self._teams_notifications_sent += 1
         self._publish_to_eventbus(
             "teams-events",
             {
@@ -391,16 +366,17 @@ class AutonomousOperator:
                 "subject": subject,
                 "body": body,
                 "severity": severity,
-                "notification_count": self._teams_notifications_sent,
+                "notification_count": self._teams_notifications_sent + 1,
             },
         )
+        self._teams_notifications_sent += 1
         logger.info("Teams notification: [%s] %s", severity, subject)
 
     # -- Health Monitoring ------------------------------------------------
 
     def probe_system_health(self, system: str) -> HealthProbeResult:
         """Probe health of a specific system domain."""
-        endpoint = HEALTH_ENDPOINTS.get(system)
+        endpoint = self._health_endpoints.get(system.lower())
         if not endpoint:
             result = HealthProbeResult(
                 system=system,
@@ -410,7 +386,13 @@ class AutonomousOperator:
             self._health_history.append(result)
             return result
 
-        result = HealthProbeResult(system=system, healthy=True, latency_ms=0.0)
+        evidence = self._health_probe(endpoint)
+        result = HealthProbeResult(
+            system=system,
+            healthy=bool(evidence.get("healthy")),
+            latency_ms=float(evidence.get("latencyMs") or 0),
+            error=evidence.get("error"),
+        )
         self._health_history.append(result)
 
         self._record_audit(
@@ -426,7 +408,7 @@ class AutonomousOperator:
         results: List[Dict[str, Any]] = []
         unhealthy: List[str] = []
 
-        for system in HEALTH_ENDPOINTS:
+        for system in self._health_endpoints:
             probe = self.probe_system_health(system)
             results.append(probe.to_dict())
             if not probe.healthy:
@@ -534,34 +516,35 @@ class AutonomousOperator:
             correlation_id=correlation_id,
         )
 
-        self._errors_resolved += 1
-
         self._record_audit(
             action=OperatorAction.SELF_HEAL.value,
             domain=domain,
-            status=OperatorStatus.COMPLETED.value,
+            status=OperatorStatus.AWAITING_APPROVAL.value,
             details={
                 "healing_action_id": matching_action.action_id,
                 "runbook_id": matching_action.runbook_id,
-                "resolved": True,
+                "resolved": False,
+                "confirmation_required": True,
             },
             correlation_id=correlation_id,
         )
 
         self._notify_teams(
-            subject=f"Self-Healing Completed: {error_type}",
+            subject=f"Self-Healing Approval Required: {error_type}",
             body=(
-                f"Resolved via runbook {matching_action.runbook_id}. "
+                f"Proposed runbook {matching_action.runbook_id}. "
                 f"Domain: {domain}."
             ),
-            severity="INFO",
+            severity="WARNING",
         )
 
         return {
             "attempted": True,
             "action_id": matching_action.action_id,
             "runbook_id": matching_action.runbook_id,
-            "resolved": True,
+            "resolved": False,
+            "disposition": "RUNBOOK_CONFIRMATION_REQUIRED",
+            "confirmation_required": True,
         }
 
     def register_self_healing_action(
@@ -632,7 +615,8 @@ class AutonomousOperator:
         return {
             "runbook_id": runbook_id,
             "correlation_id": correlation_id,
-            "status": "TRIGGERED",
+            "status": "PROPOSED",
+            "executed": False,
             "confirmation_required": True,
             "confirmation_phrase": f"CONFIRM RUNBOOK EXECUTION: {runbook_id}",
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -793,7 +777,7 @@ class AutonomousOperator:
             "resolution_rate": (
                 round(self._errors_resolved / self._errors_detected * 100, 1)
                 if self._errors_detected > 0
-                else 100.0
+                else 0.0
             ),
             "teams_notifications_sent": self._teams_notifications_sent,
             "self_healing_actions_registered": len(self._self_healing_actions),
@@ -804,9 +788,20 @@ class AutonomousOperator:
             "recent_audit": recent_audit,
             "recent_health": recent_health,
             "monitored_topics": MONITORED_ERROR_TOPICS,
-            "health_endpoints": HEALTH_ENDPOINTS,
+            "health_endpoints": self._health_endpoints,
+            "omega_final": {
+                "mode": "OMEGAFINAL",
+                "execution_mode": "human-rbac-and-bpm",
+                "fan_out": ["servicebus", "teams", "mcp", "fabric", "koremesh"],
+                "state_change_gate": "PNR_AND_CONFIRMATION_REQUIRED",
+                "deployment_state": "RUNTIME_EVIDENCE_REQUIRED",
+            },
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
+
+    @property
+    def monitored_system_count(self) -> int:
+        return len(self._health_endpoints)
 
     def get_audit_log(
         self,

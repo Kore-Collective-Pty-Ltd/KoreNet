@@ -1,0 +1,175 @@
+name: Teams Approvals Host Image - Build Only
+run-name: Teams approvals build ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact current main commit SHA to build
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact image-build confirmation phrase
+        required: true
+        type: string
+      correlationId:
+        description: UUID linking approval, executor audit, workflow, and receipt
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ACR_NAME: korenetsacr
+  REGISTRY: korenetsacr.azurecr.io
+  IMAGE_REPOSITORY: korenet/approvals-host
+  DOCKERFILE: src/modules/KoreNet.Approvals/KoreNet.Approvals.Host/Dockerfile
+  HOST_PROJECT: src/modules/KoreNet.Approvals/KoreNet.Approvals.Host/KoreNet.Approvals.Host.csproj
+  TEST_PROJECT: src/modules/KoreNet.Approvals/KoreNet.Approvals.Host.Tests/KoreNet.Approvals.Host.Tests.csproj
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-TEAMS-APPROVALS-IMAGE-BUILD-001'
+  CORRELATION_ID: ${{ inputs.correlationId }}
+  RECEIPT_PATH: ''
+
+jobs:
+  build-only:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate exact source and confirmation
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          git fetch origin main
+          test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"
+          git checkout --detach "${SOURCE_SHA}"
+          test -f "${DOCKERFILE}"
+          test -f "${HOST_PROJECT}"
+          test -f "${TEST_PROJECT}"
+          test -f Scripts/rb_teams_approvals_image_build_001.py
+          test -f config/runbooks/RB-TEAMS-APPROVALS-IMAGE-BUILD-001.yaml
+          echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dedicated approvals host tests from lock files
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet restore "${TEST_PROJECT}" --locked-mode
+
+      - name: Test dedicated approvals host
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet test "${TEST_PROJECT}" --configuration Release --no-restore
+
+      - name: Block vulnerable host dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet list "${HOST_PROJECT}" package \
+            --vulnerable --include-transitive --format json --no-restore > "${RUNNER_TEMP}/approvals-host-nuget-audit.json"
+          dotnet list "${TEST_PROJECT}" package \
+            --vulnerable --include-transitive --format json --no-restore > "${RUNNER_TEMP}/approvals-tests-nuget-audit.json"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          vulnerable = []
+          for filename in (
+              "approvals-host-nuget-audit.json",
+              "approvals-tests-nuget-audit.json",
+          ):
+              report = json.loads((Path(os.environ["RUNNER_TEMP"]) / filename).read_text())
+              for project in report.get("projects", []):
+                  for framework in project.get("frameworks", []):
+                      vulnerable.extend(framework.get("topLevelPackages", []))
+                      vulnerable.extend(framework.get("transitivePackages", []))
+          if vulnerable:
+              raise SystemExit(
+                  f"Vulnerable NuGet packages block Teams approvals host build: {vulnerable}"
+              )
+          PY
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build dedicated approvals host image
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          az acr build \
+            --registry "${ACR_NAME}" \
+            --image "${IMAGE_REPOSITORY}:${SOURCE_SHA}" \
+            --file "${DOCKERFILE}" \
+            .
+
+      - name: Resolve immutable digest and emit receipt
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          APPROVALS_HOST_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "${IMAGE_REPOSITORY}:${SOURCE_SHA}" --query digest -o tsv)"
+          [[ "${APPROVALS_HOST_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          RECEIPT_PATH="${RUNNER_TEMP}/teams-approvals-image-build-receipt.json"
+          export APPROVALS_HOST_DIGEST RECEIPT_PATH
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          receipt = {
+              "eventType": "teams.approvals.image.built",
+              "runbookId": "RB-TEAMS-APPROVALS-IMAGE-BUILD-001",
+              "correlationId": os.environ["CORRELATION_ID"],
+              "causationId": os.environ["CORRELATION_ID"],
+              "timestampUtc": datetime.now(timezone.utc).isoformat(),
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "movesMoney": False,
+              "deploymentPerformed": False,
+              "images": {
+                  "approvalsHost": (
+                      f"{os.environ['REGISTRY']}/{os.environ['IMAGE_REPOSITORY']}"
+                      f"@{os.environ['APPROVALS_HOST_DIGEST']}"
+                  )
+              },
+          }
+          Path(os.environ["RECEIPT_PATH"]).write_text(
+              json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+          echo "RECEIPT_PATH=${RECEIPT_PATH}" >> "${GITHUB_ENV}"
+          cat "${RECEIPT_PATH}"
+
+      - name: Upload immutable build receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: teams-approvals-image-build-receipt-${{ inputs.correlationId }}
+          path: ${{ env.RECEIPT_PATH }}
+          if-no-files-found: error
+          retention-days: 90

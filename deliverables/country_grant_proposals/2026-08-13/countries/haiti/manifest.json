@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Haiti",
+  "iso2": "HT",
+  "iso3": "HTI",
+  "region": "Americas",
+  "capital": "Port-au-Prince",
+  "centralBank": "Bank of the Republic of Haiti",
+  "currency": "HTG",
+  "configuredFxRate": "132.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "6600000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "f512b4ed8b48d5fda663c8b56fd24b9d5bd1b2d8011d3cfde0aa6ece056e4215",
+      "sizeBytes": 3771
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "3e0096487e4dbd4090cdb8c7d149b92a80d302f64d8678e951c481c4caa065d9",
+      "sizeBytes": 4130
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "9d5b4b909e0b17a0959d5af65891494a7a86bf3ae67d64ecbcffc2d0e5ff1480",
+      "sizeBytes": 3840
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "a54d1971741db84121497e6ea5ea38cfb6960d69150481b32afa42da3c70b5ab",
+      "sizeBytes": 3929
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "bed3df534c1dfb39b27212ad49695bf76e535ce601f74945da185e5b61adc7dd",
+      "sizeBytes": 3813
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "95f875501dba88f6fc0565f16b6e7b6d886158daa54eebb84e603aa7a2daba8f",
+      "sizeBytes": 4963
+    }
+  ]
+}

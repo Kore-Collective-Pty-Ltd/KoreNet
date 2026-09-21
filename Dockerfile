@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM python:3.13-slim
+FROM python:3.14-slim
 LABEL version="7.7.7"
 
 ENV PYTHONUNBUFFERED=1 \
@@ -26,5 +26,5 @@ COPY . .
 VOLUME ["/data"]
 
 # Default entrypoint generates all reports to /data (override with args)
-ENTRYPOINT ["python", "scripts/generate_kip_reports.py"]
+ENTRYPOINT ["python", "Scripts/generate_kip_reports.py"]
 CMD ["--output-dir", "/data", "--formats", "pdf,xlsx,csv,json", "--overwrite"]

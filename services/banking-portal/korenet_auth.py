@@ -148,22 +148,6 @@ def _load_oauth_flow(state: str) -> Optional[Dict[str, Any]]:
 
 
 _PUBLIC_METHODS = {"OPTIONS"}
-_DEFAULT_SUPERADMIN_EMAILS = {
-    "bryan@korenet.cloud",
-    "bryan.maiden@korenet.cloud",
-    "millicent@korenet.cloud",
-    "millicent.bozeman@korenet.cloud",
-    "buddy@korenet.cloud",
-    "buddyf@korenet.cloud",
-    "guy@korenet.cloud",
-    "guy.vandal@korenet.cloud",
-    "zaheer@korenet.cloud",
-    "sarah@korenet.cloud",
-    "brett@korenet.cloud",
-    "thabiso@korenet.cloud",
-    "kris@korenet.cloud",
-    "michael@korenet.cloud",
-}
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
 
@@ -173,13 +157,9 @@ def _parse_email_set(raw: str) -> set[str]:
 
 
 def _superadmin_emails_from_env() -> set[str]:
-    configured_admins = os.environ.get("AUTH_SUPERADMIN_EMAILS")
-    if configured_admins is not None:
-        return _parse_email_set(configured_admins)
-    return _DEFAULT_SUPERADMIN_EMAILS | _parse_email_set(
-        os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", "")
-    )
-
+    return _parse_email_set(
+        os.environ.get("AUTH_SUPERADMIN_EMAILS", "")
+    ) | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
 
 def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
     if m365:
@@ -228,7 +208,7 @@ _LOGIN_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KoreNet — Sign In</title>
+<title>{{ brand_name }} — Sign In</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
@@ -279,8 +259,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
 </head>
 <body>
 <div class="card">
-  <div class="logo">KORENET</div>
-  <div class="tagline">Sovereign Settlement Platform</div>
+    <div class="logo">{{ brand_name }}</div>
+    <div class="tagline">{{ tagline }}</div>
   <div class="service-name">{{ service_name }}</div>
   {% if error %}
   <div class="error-msg">{{ error }}</div>
@@ -517,7 +497,13 @@ def _get_m365_scopes() -> list:
 # ──────────────────────────── Main Auth Blueprint ────────────────────────────
 
 
-def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
+def register_auth(
+    app: Flask,
+    service_name: str = "KoreNet Portal",
+    brand_name: str = "KORENET",
+    tagline: str = "Sovereign Settlement Platform",
+    login_template: str | None = None,
+) -> None:
     """Register authentication on a Flask app.
 
     Adds:
@@ -690,8 +676,10 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     def login_page():
         error = request.args.get("error", "")
         return render_template_string(
-            _LOGIN_HTML,
+            login_template or _LOGIN_HTML,
             service_name=service_name,
+            brand_name=brand_name,
+            tagline=tagline,
             error=error,
             year=datetime.now(timezone.utc).year,
         )

@@ -1,0 +1,127 @@
+name: Chat Desktop - build and sign (Azure Trusted Signing)
+
+# Builds the KoreNet Chat Windows installer and signs it with the Azure
+# Trusted Signing artifact signer.
+#
+# Auth is OIDC only - the `korenet-trusted-signing-ci` service principal holds
+# "Artifact Signing Certificate Profile Signer" on the korenet-signing account,
+# and its federated credential is bound to the `desktop-signing` environment.
+# No signing secret ever reaches the runner.
+#
+# The build deliberately uses the custom sign-hook (desktop/sign-hook.js) rather
+# than electron-builder's native azureSignOptions: that path goes through
+# Azure.Identity EnvironmentCredential, which hard-requires a CLIENT SECRET and
+# will not consume an OIDC token.
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Upload the signed installer as a workflow artifact'
+        type: boolean
+        default: true
+  push:
+    tags:
+      - 'chat-v*'
+
+permissions:
+  id-token: write   # OIDC federation to Azure
+  contents: read
+
+jobs:
+  build-and-sign:
+    # Windows is a hard requirement: electron-builder nsis + signtool + the
+    # TrustedSigning PowerShell module. The self-hosted fleet is Linux-only, so
+    # this job is a declared exemption in .github/runner-posture-exemptions.yml.
+    runs-on: windows-latest
+    environment: desktop-signing
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preflight - signing configuration present
+        shell: pwsh
+        run: |
+          # Fail here with something actionable rather than letting azure/login
+          # emit an opaque OIDC error when a repo variable is missing.
+          $missing = @()
+          if (-not '${{ vars.TRUSTED_SIGNING_CLIENT_ID }}') { $missing += 'TRUSTED_SIGNING_CLIENT_ID' }
+          if (-not '${{ vars.AZURE_TENANT_ID }}')           { $missing += 'AZURE_TENANT_ID' }
+          if (-not '${{ vars.AZURE_SUBSCRIPTION_ID }}')     { $missing += 'AZURE_SUBSCRIPTION_ID' }
+          if ($missing.Count) {
+            Write-Host '::error::Missing repository variables: ' + ($missing -join ', ')
+            Write-Host 'Set them under Settings > Secrets and variables > Actions > Variables.'
+            Write-Host 'These are non-secret identifiers (OIDC client id, tenant, subscription).'
+            Write-Host 'TRUSTED_SIGNING_CLIENT_ID is the korenet-trusted-signing-ci app registration,'
+            Write-Host 'whose federated credential is bound to the desktop-signing environment.'
+            exit 1
+          }
+          Write-Host 'signing configuration present'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build web bundle
+        working-directory: services/chat-gateway/web
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install desktop dependencies
+        working-directory: services/chat-gateway/desktop
+        run: npm ci
+
+      - name: Install TrustedSigning module
+        shell: pwsh
+        run: |
+          # NuGet packageSourceMapping in the user profile breaks this module's
+          # one-time dependency install ("--add-source cannot be combined with
+          # package source mapping"), so move any user config aside first.
+          $ErrorActionPreference = 'Stop'
+          foreach ($p in @("$env:APPDATA\NuGet\NuGet.Config", "$env:APPDATA\NuGet\nuget.config")) {
+            if (Test-Path $p) { Rename-Item $p "$p.ci-bak" -Force }
+          }
+          Install-Module TrustedSigning -Scope CurrentUser -Force -AllowClobber
+          Import-Module TrustedSigning
+
+      - name: Azure login (OIDC, signing service principal)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.TRUSTED_SIGNING_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build and sign installer
+        working-directory: services/chat-gateway/desktop
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          npm run package:win
+
+      - name: Verify the installer is actually signed
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = Get-ChildItem services/chat-gateway/desktop/release -Filter '*-Setup.exe' -Recurse |
+                 Select-Object -First 1
+          if (-not $exe) { throw 'no installer produced' }
+
+          $sig = Get-AuthenticodeSignature $exe.FullName
+          Write-Host "installer : $($exe.Name) ($([math]::Round($exe.Length/1MB,1)) MB)"
+          Write-Host "status    : $($sig.Status)"
+          Write-Host "signer    : $($sig.SignerCertificate.Subject)"
+          Write-Host "timestamp : $($sig.TimeStamperCertificate.Subject)"
+
+          # An unsigned artifact must fail the build rather than ship.
+          if ($sig.Status -eq 'NotSigned') { throw 'installer is NOT signed' }
+          if (-not $sig.TimeStamperCertificate) { throw 'installer is not timestamped' }
+
+      - name: Upload signed installer
+        if: ${{ inputs.publish != false }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: korenet-chat-windows-installer
+          path: services/chat-gateway/desktop/release/*-Setup.exe
+          if-no-files-found: error
+          retention-days: 30

@@ -76,6 +76,7 @@ profiles:
       - korenow
       - korechain
       - korebridge
+      - korebank-ledger
       - atomic-settlement
       - escrow
       - bonds

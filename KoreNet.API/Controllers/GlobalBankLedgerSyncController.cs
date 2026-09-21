@@ -65,7 +65,7 @@ namespace KoreNet.API.Controllers
                 var serviceRequest = new GlobalBankSyncRequest
                 {
                     KoreId = request.KoreId ?? operationId,
-                    Uetr = request.Uetr ?? Guid.NewGuid().ToString().ToUpper(),
+                    Uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr)),
                     Amount = request.Amount,
                     Currency = request.Currency ?? "USD",
                     InitiatedAt = DateTime.UtcNow

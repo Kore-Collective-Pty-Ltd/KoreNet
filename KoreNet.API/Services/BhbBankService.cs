@@ -284,12 +284,13 @@ namespace KoreNet.API.Services
 
                 return new BankPaymentResult
                 {
-                    Success = true,
+                    Success = false,
                     OperationKoreId = operationKoreId,
                     PaymentId = operationKoreId,
                     Pacs008MessageId = pacs008.MessageId,
-                    Status = "SUBMITTED",
-                    SubmittedAt = DateTime.UtcNow
+                    Status = "NOT_TRANSMITTED",
+                    SubmittedAt = DateTime.UtcNow,
+                    Error = "No external transport to Beautifuler Heavens Bank is configured; the PACS.008 message was generated for audit only and was not transmitted to any real bank rail."
                 };
             }
             catch (Exception ex)
@@ -324,14 +325,21 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[BHB-BANK] Could not fetch account details from Key Vault, using defaults");
-                
-                // Fallback to environment variables or defaults
+                _logger.LogWarning(ex, "[BHB-BANK] Could not fetch account details from Key Vault; falling back to environment variables");
+
+                var accountNumber = Environment.GetEnvironmentVariable("BHB_ACCOUNT_NUMBER");
+                var swiftCode = Environment.GetEnvironmentVariable("BHB_SWIFT_CODE");
+                if (string.IsNullOrWhiteSpace(accountNumber) || string.IsNullOrWhiteSpace(swiftCode))
+                {
+                    throw new InvalidOperationException(
+                        "BHB account details are not configured (Key Vault unreachable and BHB_ACCOUNT_NUMBER/BHB_SWIFT_CODE unset). Fail closed - refusing to submit a payment against placeholder account details.", ex);
+                }
+
                 return new BhbAccountDetails
                 {
-                    AccountNumber = Environment.GetEnvironmentVariable("BHB_ACCOUNT_NUMBER") ?? "BHB-ACCOUNT-PENDING",
-                    RoutingNumber = Environment.GetEnvironmentVariable("BHB_ROUTING_NUMBER") ?? "BHB-ROUTING-PENDING",
-                    SwiftCode = Environment.GetEnvironmentVariable("BHB_SWIFT_CODE") ?? "NVCBUS33",
+                    AccountNumber = accountNumber,
+                    RoutingNumber = Environment.GetEnvironmentVariable("BHB_ROUTING_NUMBER") ?? "",
+                    SwiftCode = swiftCode,
                     AccountName = Environment.GetEnvironmentVariable("BHB_ACCOUNT_NAME") ?? "Beautifuler Heavens Bank Corporate Account",
                     AccountType = "Business Checking"
                 };

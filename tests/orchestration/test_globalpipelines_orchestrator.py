@@ -24,6 +24,7 @@ from korenet_infrastructure.orchestration.globalpipelines_orchestrator import (
     GATED_TREASURY_RUNBOOKS,
     MASTER_TREASURY_REGISTRY_PATH,
     PIPELINE_PROJECT_DOMAIN_MAP_PATH,
+    PIPELINE_PROJECT_PLANNING_RECORD_PATH,
     PIPELINE_PROJECT_TREASURY_PROPOSAL_PATH,
     GlobalPipelinesOrchestrator,
 )
@@ -85,6 +86,18 @@ def test_ships_unarmed_and_shadow():
         "KORENET-GO-LIVE-RECONCILIATION-20260731-GV-BM-001"
     )
     assert st["pipeline_project"]["status"] == "CarriedForward"
+    planning = st["pipeline_project"]["planning_record"]
+    assert planning["status"] == "planning"
+    assert planning["authority"]["humanGovernanceRetained"] is True
+    assert planning["authority"]["aiApprovalAuthority"] is False
+    assert not any(planning["verification"].values())
+    assert planning["equipment_fleet_fabric"]["inventoryPayload"] == "NOT_VERIFIED"
+    omega = planning["omega_final"]
+    assert omega["observed_software_counts"]["workloads"] == 1573
+    assert omega["observed_software_counts"]["images"] == 1073
+    assert omega["physical_equipment_status"] == "MISSING_AUTHORITATIVE_SOURCE"
+    assert len(omega["missing_source_requests"]) == 12
+    assert omega["continuous_freshness_claimed"] is False
 
 
 def test_pipeline_project_routes_subjects_and_carry_forward_packages():
@@ -92,17 +105,54 @@ def test_pipeline_project_routes_subjects_and_carry_forward_packages():
 
     assert orch.route_pipeline_subject("payroll") == ("KCM1", "KCM2", "NCD")
     assert orch.route_pipeline_subject("Cards") == ("CRM",)
+    assert orch.route_pipeline_subject("KoreBank") == (
+        "CRM",
+        "KCM1",
+        "KCM2",
+        "Trading",
+        "NCD",
+    )
     assert orch.route_pipeline_subject("Security") == ("Compliance",)
     assert orch.route_pipeline_subject("Trading") == ("Trading",)
     assert orch.route_pipeline_package("payroll_website_korebank_cloud") == (
+        "CRM",
         "KCM1",
         "KCM2",
+        "Trading",
         "NCD",
     )
     assert orch.route_pipeline_package(
         "swift_treasury_compliance_security_package"
     ) == ("SWIFT", "Treasury", "Compliance")
     assert orch.route_pipeline_package("pog_package") == ()
+
+
+def test_pipeline_project_topology_reports_honest_configured_lights():
+    topology = GlobalPipelinesOrchestrator().status()["pipeline_project"][
+        "operational_topology"
+    ]
+
+    assert topology["status"] == "CONFIGURED_UNVERIFIED"
+    assert topology["trunk_count"] == 9
+    assert topology["green_count"] == 0
+    assert topology["amber_count"] == 9
+    assert topology["red_count"] == 0
+    assert {item["domain"] for item in topology["trunks"]} == set(
+        GlobalPipelinesOrchestrator().status()["pipeline_project"]["domains"]
+    )
+    assert all(item["light"] == "AMBER" for item in topology["trunks"])
+
+
+def test_pipeline_project_topology_fails_closed_on_datasource_drift(tmp_path: Path):
+    payload = yaml.safe_load(
+        PIPELINE_PROJECT_DOMAIN_MAP_PATH.read_text(encoding="utf-8")
+    )
+    payload["operationalTopology"][0]["datasource"]["recordPath"] = "domains.Missing"
+    invalid_map = tmp_path / "pipeline-project-domain-map.yaml"
+    invalid_map.write_text(yaml.safe_dump(payload), encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="datasource drift"):
+        GlobalPipelinesOrchestrator(pipeline_project_map_path=invalid_map)
 
 
 def test_pipeline_treasury_mirrors_master_controls_without_execution():
@@ -114,10 +164,10 @@ def test_pipeline_treasury_mirrors_master_controls_without_execution():
         "vault_id": "VAULT-PIPELINE-TREASURY-20260805-001",
         "vault_name": "Pipeline Project Treasury Vault",
         "treasury_type": "PERPETUAL_SOVEREIGN_TREASURY",
-        "status": "PROPOSED",
-        "registration_state": "DECLARED_NOT_INDEPENDENTLY_VERIFIED",
+        "status": "ADOPTED_CONTROL_REFERENCE",
+        "registration_state": "ADOPTED_CONTROL_REFERENCE",
         "master_vault_id": "KORENET-MASTER-VAULT-001",
-        "master_vault_sync_status": "PROPOSED_NOT_EXECUTED",
+        "master_vault_sync_status": "ADOPTED_NOT_EXECUTED",
         "execution_enabled": False,
         "movement_executed": False,
     }
@@ -126,10 +176,18 @@ def test_pipeline_treasury_mirrors_master_controls_without_execution():
 @pytest.mark.parametrize(
     ("path", "value", "message"),
     [
-        (("status",), "ACTIVE", "must remain PROPOSED"),
+        (
+            ("status",),
+            "ACTIVE",
+            "status must remain PROPOSED or ADOPTED_CONTROL_REFERENCE",
+        ),
         (("registrationState",), "VERIFIED", "registrationState"),
         (("masterVaultSync", "status"), "COMPLETED", "must remain unexecuted"),
-        (("lifecycle", "initializationStatus"), "INITIALIZED", "must remain unexecuted"),
+        (
+            ("lifecycle", "initializationStatus"),
+            "INITIALIZED",
+            "must remain unexecuted",
+        ),
         (("execution", "enabled"), True, "cannot execute or register"),
         (("balanceEvidence", "amount"), "1.00", "cannot assert a balance"),
     ],
@@ -151,17 +209,13 @@ def test_pipeline_treasury_proposal_fails_closed_on_unverified_state_claims(
     invalid_proposal.write_text(yaml.safe_dump(payload), encoding="utf-8")
 
     with pytest.raises(RuntimeError, match=message):
-        GlobalPipelinesOrchestrator(
-            pipeline_treasury_proposal_path=invalid_proposal
-        )
+        GlobalPipelinesOrchestrator(pipeline_treasury_proposal_path=invalid_proposal)
 
 
 def test_pipeline_treasury_proposal_fails_closed_on_master_control_drift(
     tmp_path: Path,
 ):
-    master = yaml.safe_load(
-        MASTER_TREASURY_REGISTRY_PATH.read_text(encoding="utf-8")
-    )
+    master = yaml.safe_load(MASTER_TREASURY_REGISTRY_PATH.read_text(encoding="utf-8"))
     master["masterTreasury"]["multiSigThreshold"] = 4
     changed_master = tmp_path / "treasury-accounts-global.yaml"
     changed_master.write_text(yaml.safe_dump(master), encoding="utf-8")
@@ -180,6 +234,22 @@ def test_pipeline_project_map_fails_closed_on_top_level_security(tmp_path: Path)
 
     with pytest.raises(RuntimeError, match="Security under Compliance"):
         GlobalPipelinesOrchestrator(pipeline_project_map_path=invalid_map)
+
+
+def test_pipeline_project_planning_record_fails_closed_on_readiness_claim(
+    tmp_path: Path,
+):
+    payload = json.loads(
+        PIPELINE_PROJECT_PLANNING_RECORD_PATH.read_text(encoding="utf-8")
+    )
+    payload["verification"]["goLiveValidation"] = True
+    invalid_record = tmp_path / "pipeline-project-m365.json"
+    invalid_record.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="hash does not match"):
+        GlobalPipelinesOrchestrator(
+            pipeline_project_planning_record_path=invalid_record
+        )
 
 
 def test_ml_feedback_is_honest_about_the_gap():
@@ -244,9 +314,9 @@ def test_payment_evidence_cycle_is_skipped_without_approved_mount():
     evidence = _run(orch._cycle_payment_evidence_ingestion())
     assert evidence.status == "SKIPPED"
     assert evidence.items_processed == 0
-    assert any(
-        "approved read-only evidence mount" in error for error in evidence.errors
-    )
+    # The exact reason is asserted by the unavailability test; pinning the wording
+    # here is what let a message that misstated the cause survive.
+    assert evidence.errors
     assert evidence.lick_signature
 
 
@@ -261,6 +331,68 @@ def test_shadow_service_health_and_status_never_arm():
     assert status.status_code == 200
     assert status.json()["armed"] is False
     assert status.json()["money_domains"] == "PROPOSE_ONLY"
+
+
+def test_readiness_fails_closed_on_required_core_cycle_blocker(monkeypatch):
+    monkeypatch.setattr(
+        globalpipelines_service.orchestrator,
+        "status",
+        lambda: {
+            "running": True,
+            "cycle_count": 1,
+            "publication_healthy": True,
+            "persistence_healthy": True,
+            "extended_domains": {},
+            "core": {
+                "last_results": {
+                    "uetr": {
+                        "status": "ERROR",
+                        "errors": ["canonical UETR source relation is unavailable"],
+                    }
+                }
+            },
+        },
+    )
+    monkeypatch.setattr(globalpipelines_service, "startup_error", None)
+    monkeypatch.setattr(globalpipelines_service, "state_store", None)
+
+    with TestClient(app) as client:
+        readiness = client.get("/readyz")
+
+    assert readiness.status_code == 503
+    assert readiness.json()["ready"] is False
+    assert readiness.json()["coreHealthy"] is False
+    assert readiness.json()["coreBlockers"] == [
+        {
+            "domain": "uetr",
+            "status": "ERROR",
+            "errors": ["canonical UETR source relation is unavailable"],
+        }
+    ]
+
+
+def test_globalpipelines_uses_verified_korenet_fabric_secret_binding() -> None:
+    repo_root = Path(__file__).resolve().parents[2]
+    manifests = list(
+        yaml.safe_load_all(
+            (repo_root / "deploy/k8s/globalpipelines/deployment.yaml").read_text(
+                encoding="utf-8"
+            )
+        )
+    )
+    deployment = next(item for item in manifests if item.get("kind") == "Deployment")
+    env = {
+        item["name"]: item
+        for item in deployment["spec"]["template"]["spec"]["containers"][0]["env"]
+    }
+    binding = env["KORENET_PG_CONNECTION_STRING"]["valueFrom"]["secretKeyRef"]
+    assert binding == {
+        "name": "mcp-postgres-db",
+        "key": "POSTGRES_CONNECTION_STRING",
+    }
+    assert env["GLOBALPIPELINES_CORE_CYCLES"]["value"] == "true"
+    assert env["SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT"]["value"] == "false"
+    assert env["GLOBALPIPELINES_LIVE_EFFECT"]["value"] == "false"
 
 
 def test_liveness_responds_while_runtime_initializes(monkeypatch):
@@ -386,3 +518,78 @@ def test_cycle_snapshot_is_persisted_with_governance_metadata():
     assert snapshot["armed"] is False
     assert snapshot["moneyDomains"] == "PROPOSE_ONLY"
     assert len(snapshot["results"]) == len(results)
+
+
+def test_unified_run_loop_persists_every_cycle():
+    """run() published but never persisted, so durable state stopped at the last
+    shadow-mode cycle while readiness still reported healthy."""
+    store = _RecordingStateStore()
+    orch = GlobalPipelinesOrchestrator(state_store=store)
+    orch._cycle_s = 0
+
+    async def _idle() -> None:
+        await asyncio.sleep(3600)
+
+    orch._core.run = _idle
+    orch._core.stop = lambda: None
+
+    # Stop from the cycle itself, which both loops call, so this terminates and
+    # fails on a missing snapshot rather than hanging when run() does not persist.
+    cycle = orch.run_extended_cycle_once
+
+    async def _cycle_then_stop():
+        results = await cycle()
+        orch._running = False
+        return results
+
+    orch.run_extended_cycle_once = _cycle_then_stop
+
+    _run(orch.run())
+
+    assert len(store.snapshots) == 1
+    assert store.snapshots[0]["cycle"] == 1
+    status = orch.status()
+    assert status["persistence_healthy"] is True
+    assert status["last_persisted_cycle"] == 1
+
+
+def test_configured_state_store_is_not_healthy_until_it_has_written():
+    orch = GlobalPipelinesOrchestrator(state_store=_RecordingStateStore())
+    status = orch.status()
+    assert status["persistence_enabled"] is True
+    assert status["persistence_healthy"] is False
+    assert status["last_persisted_cycle"] is None
+
+
+def test_absent_state_store_is_not_reported_as_unhealthy():
+    status = GlobalPipelinesOrchestrator().status()
+    assert status["persistence_enabled"] is False
+    assert status["persistence_healthy"] is True
+
+
+def test_missing_evidence_builder_is_reported_rather_than_offered_as_config(
+    monkeypatch,
+):
+    """The disabled message used to invite an operator to configure a mount, but
+    the builder #6174 deleted is what is actually missing, and enabling it turns
+    the domain ERROR - which fails /readyz."""
+    try:
+        from korenet_infrastructure.reconciliation.payments_population import (  # noqa: F401
+            build_repository_evidence_manifest,
+        )
+    except ImportError:
+        pass
+    else:
+        pytest.skip("evidence builder is present; unavailability path not reachable")
+
+    monkeypatch.delenv("GLOBALPIPELINES_PAYMENT_EVIDENCE_ENABLED", raising=False)
+    disabled = _run(GlobalPipelinesOrchestrator()._cycle_payment_evidence_ingestion())
+    assert disabled.status == "SKIPPED"
+    assert any("unavailable" in e for e in disabled.errors)
+    assert disabled.lick_signature
+
+    monkeypatch.setenv("GLOBALPIPELINES_PAYMENT_EVIDENCE_ENABLED", "true")
+    enabled = _run(GlobalPipelinesOrchestrator()._cycle_payment_evidence_ingestion())
+    assert enabled.status == "ERROR"
+    assert any("unavailable" in e for e in enabled.errors)
+    assert enabled.lick_signature

@@ -31,6 +31,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from typing import Any, Dict, List, Optional, Tuple
+from korenet_infrastructure.uetr import canonical_uetr
 
 
 
@@ -1159,7 +1160,7 @@ def _build_locked_template_tx(
     ccy = str(emp.get("currency") or "ZAR").upper()
     amount = float(emp.get("amount") or 0)
     kore_id = str(payload.get("koreId") or pay.get("koreId") or f"EPR-{runbook_id}-{bid}")
-    uetr = str(payload.get("uetr") or pay.get("uetr") or emp.get("uetr") or uuid.uuid4())
+    uetr = canonical_uetr(payload.get("uetr") or pay.get("uetr") or emp.get("uetr") or "")
     trn = str(
         pay.get("eft_reference")
         or payload.get("messageId")
@@ -1464,7 +1465,7 @@ def write_per_employee_evidence_pdfs(
     eid = str(emp.get("beneficiaryId") or "")
     ccy = str(emp.get("currency") or "ZAR").upper()
     amount = float(emp.get("amount") or 0)
-    uetr = str(rail_payload.get("uetr") or pay.get("uetr") or uuid.uuid4())
+    uetr = canonical_uetr(rail_payload.get("uetr") or pay.get("uetr") or "")
     status = str(pay.get("status") or "").upper()
     settled = status in {"SETTLED", "DONE", "ACCC", "ACSC"}
     correlation_id = (env.get("CORRELATION_ID") or runbook_id).strip()
@@ -1788,7 +1789,7 @@ def _stub_bank_doc(
 
     amount = float(emp.get("amount", 0))
 
-    uetr = str(rail_payload.get("uetr") or uuid.uuid4())
+    uetr = canonical_uetr(rail_payload.get("uetr") or "")
 
     doc_id = f"{doc_id_prefix}-{uuid.uuid4().hex[:8].upper()}"
 
@@ -1886,7 +1887,7 @@ def _build_payroll_bank_bridge_payload(
     bid = str(emp.get("beneficiaryId", ""))
     ccy = str(emp.get("currency", "ZAR")).upper()
     amount = float(emp.get("amount", 0))
-    uetr = str(rail_payload.get("uetr") or uuid.uuid4())
+    uetr = canonical_uetr(rail_payload.get("uetr") or "")
     kore_id = str(rail_payload.get("koreId") or result.runbook_id)
     payload = build_bank_bridge_payload(
         kore_id=kore_id,
@@ -1925,7 +1926,7 @@ def _stub_mt910_payroll(
     bid = str(emp.get("beneficiaryId", ""))
     ccy = str(emp.get("currency", "ZAR")).upper()
     amount = float(emp.get("amount", 0))
-    uetr = str(rail_payload.get("uetr") or uuid.uuid4())
+    uetr = canonical_uetr(rail_payload.get("uetr") or "")
     doc_id = f"MT910-PAY-{uuid.uuid4().hex[:8].upper()}"
     seal_hash = hashlib.sha256(json.dumps(local_seal, sort_keys=True).encode()).hexdigest()
     to_acct = str(
@@ -1993,7 +1994,7 @@ def _stub_mt950_payroll(
     bid = str(emp.get("beneficiaryId", ""))
     ccy = str(emp.get("currency", "ZAR")).upper()
     amount = float(emp.get("amount", 0))
-    uetr = str(rail_payload.get("uetr") or uuid.uuid4())
+    uetr = canonical_uetr(rail_payload.get("uetr") or "")
     doc_id = f"MT950-PAY-{uuid.uuid4().hex[:8].upper()}"
     seal_hash = hashlib.sha256(json.dumps(local_seal, sort_keys=True).encode()).hexdigest()
     to_acct = str(
@@ -2498,7 +2499,7 @@ def write_payment_folder(
 
     if rail == RAIL_SWIFT_MX:
 
-        uetr = str(rail_payload.get("uetr") or uuid.uuid4())
+        uetr = canonical_uetr(rail_payload.get("uetr") or "")
 
         mx_ref = pay.get("eft_reference") or f"MX-{bid}"
 

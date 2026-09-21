@@ -616,7 +616,7 @@ INSERT INTO ops.bank_profile (
     "ContactEmail", "ContactPhone", "OperationsHoursJson", "HolidayCalendarJson", "CreatedBy"
 ) VALUES
 -- FNB
-('11111111-1111-1111-1111-111111111111', 'FNB', 'First National Bank', 'FIABORJX', 'ZA', 'MT940', 'SFTP',
+('11111111-1111-1111-1111-111111111111', 'FNB', 'First National Bank', 'FIRNZAJJ', 'ZA', 'MT940', 'SFTP',
  'sftp.fnb.co.za', 'fnb-sftp-credentials', 15, 'Africa/Johannesburg',
  TRUE, 15, 240, 1440, 4320,
  '["reference", "uetr", "endToEndId"]',
@@ -646,7 +646,7 @@ INSERT INTO ops.bank_profile (
  80000000, 400000000, '["ZAR", "USD", "EUR"]', '["teams", "email"]',
  'ops@korenet.cloud', '+27115551234', '{"start": "08:00", "end": "17:00", "timezone": "Africa/Johannesburg"}', '{"calendar": "ZA", "excludeWeekends": true}', 'system'),
 -- INVESTEC
-('44444444-4444-4444-4444-444444444444', 'INVESTEC', 'Investec Bank', 'LOLOIOJX', 'ZA', 'CAMT053', 'API',
+('44444444-4444-4444-4444-444444444444', 'INVESTEC', 'Investec Bank', 'IVESZAJJ', 'ZA', 'CAMT053', 'API',
  'https://api.investec.com/za/pb/v1/accounts/statements', 'investec-api-credentials', 10, 'Africa/Johannesburg',
  TRUE, 5, 120, 720, 2160,
  '["uetr", "endToEndId", "reference"]',

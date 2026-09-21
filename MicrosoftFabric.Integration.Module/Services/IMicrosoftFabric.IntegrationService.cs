@@ -4,6 +4,7 @@ public interface IMicrosoftFabricIntegrationService
 {
     Task<HealthCheckResult> GetHealthAsync();
     Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default);
+    Task<FabricWorkspaceSnapshot> GetWorkspaceSnapshotAsync(CancellationToken cancellationToken = default);
 }
 
 public record ServiceRequest(string Operation, Dictionary<string, object> Parameters);
@@ -60,4 +61,21 @@ public record QueryResult(bool Success, IEnumerable<Dictionary<string, object>>?
 // Capacity Types
 public record CapacityInfo(string CapacityId, string Name, string Sku, string Region, string State, int WorkspaceCount);
 
-public record HealthCheckResult(bool IsHealthy, string Version, DateTime Timestamp, int ActiveWorkspaces, int RunningPipelines);
+public record FabricWorkspaceSnapshot(
+    FabricWorkspace Workspace,
+    FabricCapacity Capacity,
+    IReadOnlyList<FabricItem> Items,
+    int RunningJobs,
+    DateTime TimestampUtc);
+
+public record HealthCheckResult(
+    bool IsHealthy,
+    string Version,
+    DateTime Timestamp,
+    int ActiveWorkspaces,
+    int RunningPipelines,
+    string? WorkspaceId,
+    string? CapacityId,
+    string? CapacityState,
+    int ItemCount,
+    string? ErrorMessage);

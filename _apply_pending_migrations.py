@@ -25,6 +25,7 @@ Migrations applied (idempotent, dependency order):
   20260521000002_SeedDeutscheVaultDataPlane
   20260524000001_SeedBankingPortalLinkedAccounts
 """
+
 from __future__ import annotations
 
 import os
@@ -65,31 +66,15 @@ MIGRATION_IDS = [
 # pure CREATE ... IF NOT EXISTS. Applying these closes the gap between the repo
 # and the live database without creating a single row.
 #
-# Deliberately EXCLUDED, requiring explicit operator selection because they write
-# rows or alter money precision:
-#   20260105_AddOpsControlPlaneSchema            (2 DML)
-#   20260523000001_AddEntitiesSchema             (1 DML)
-#   20260524000000_FixCreditLinesPrecision       (unguarded ALTER on credit-line precision)
-#   20260525173000_Link4one7VirtualCardToBryanMaiden (4 DML - card linkage)
-#   20260607000001_SeedRoyalDragonVaults         (3 DML - vault balances)
-#   20260608180000_ActivateKoreOneBlackCard      (1 DML - card activation)
-#   20260608193000_ActivateInvestecDebitCard     (1 DML - card activation)
-#   AddKoreIdSupport                             (no IF NOT EXISTS guard)
-#   AddUETRGenerationFunctions                   (1 DML)
-#   CreateReAnchorBankAccountPairingsProcedure   (2 DML)
-#   CreateReAnchorLedgerTransactionsProcedure    (10 DML - ledger re-anchoring)
-#
-# Excluded as STALE - the script no longer matches the live schema and must be
-# reconciled before it can be applied (verified by trial-apply under a rollback):
-#   CreateSettlementTransactionsTable  indexes bank_id; live table has bank_swift and no bank_id
-#   20260523000001_AddEntitiesSchema   indexes credit_lines.kore_id; live column is operation_kore_id
-#   AddKoreIdSupport                T-SQL dialect (NVARCHAR, unquoted VaultRecords)
-#   AddUETRGenerationFunctions      MySQL dialect (DELIMITER //)
+# Everything held back is listed in DEFERRED_MIGRATIONS below, each with its reason.
 STRUCTURAL_BACKFILL = [
     "20260107_AddDashboardSchema",
     "20260115_AddTeamsIntegrationSchema",
+    "20260613000001_AddFabricCryptoRelayWithdrawals",
     "20260723021000_AddKoreIdForcedSettlementAttempts",
     "20260731000001_AddBusinessSuiteEventStoreIndexes",
+    "20260813000001_AddVaultOwnershipStructure",
+    "20260814000001_AddVaultOwnershipSnapshots",
     "CreateAuditLedgerReAnchorTable",
     "CreateAuditVisibilityRepairsTable",
     "CreateBeneficiariesTable",
@@ -101,6 +86,62 @@ STRUCTURAL_BACKFILL = [
 ]
 
 MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
+
+# Every Fabric.Data .sql migration NOT in MIGRATION_IDS, with the reason it is held
+# back. Nothing may sit outside both lists: assert_migration_coverage() fails when a
+# script is neither applied nor deferred, so a new migration cannot be silently skipped.
+DEFERRED_MIGRATIONS: dict[str, str] = {
+    "20260918000001_AddBankRailSequenceOrdering": "adds bank shadow-ledger ordering constraints and uniqueness; requires base-schema, duplicate and writer compatibility review",
+    "20260906000001_ExtendGenesisAnchorColumns": "ALTERs existing Genesis anchor/audit tables and defaults; requires compatibility and provenance review",
+    "20260910000100_KoreIdDurableEntanglements": "adds entanglement mutation guards; requires writer and lifecycle review",
+    "20260910000200_KoreIdEntanglementOutbox": "backfills outbox rows from existing entanglements; requires replay and delivery review",
+    "20260914000001_AddBankRailAgentNode": "adds bank-rail ledger tables and mutation guards; requires bank writer and role review",
+    "20260914_TeamsApprovalDurability": "adds approval uniqueness constraints, nonce and outbox persistence; requires duplicate and approval lifecycle review",
+    "20260918000002_ShadowLedgerAmountNumeric": "converts monetary column types; LedgerEntryEntity already declares numeric(28,8) decimal and both writer and reader use decimal, so the live double precision column is the only half still unconverted and it rounds every write until this lands; held back because ledger DDL runs through the governed gate, not because the application is unready",
+    "20260105_AddOpsControlPlaneSchema": "writes rows (2 DML)",
+    "20260523000001_AddEntitiesSchema": "writes rows (1 DML); also STALE - indexes credit_lines.kore_id, live column is operation_kore_id",
+    "20260523000002_AddCitibankNySovereignOverrideBackfill": "writes rows (2 DML) - sovereign override backfill",
+    "20260524000000_FixCreditLinesPrecision": "unguarded ALTER on credit-line money precision",
+    "20260525173000_Link4one7VirtualCardToBryanMaiden": "writes rows (4 DML) - card linkage",
+    "20260607000001_SeedRoyalDragonVaults": "writes rows (3 DML) - vault balances",
+    "20260608180000_ActivateKoreOneBlackCard": "writes rows (1 DML) - card activation",
+    "20260608193000_ActivateInvestecDebitCard": "writes rows (1 DML) - card activation",
+    "20260608200000_LinkBryanVaultsWalletsToBanking": "writes rows (4 DML, no DDL) - vault/wallet to banking linkage",
+    "20260708000001_AddKoreIdRegistryTier2": "writes rows (10 DML) alongside its DDL",
+    "AddKoreIdSupport": "STALE - T-SQL dialect (NVARCHAR, unquoted VaultRecords); no IF NOT EXISTS guard",
+    "AddUETRGenerationFunctions": "STALE - MySQL dialect (DELIMITER //); writes rows (1 DML)",
+    "CreateReAnchorBankAccountPairingsProcedure": "writes rows (2 DML)",
+    "CreateReAnchorLedgerTransactionsProcedure": "writes rows (10 DML) - ledger re-anchoring",
+    "CreateSettlementTransactionsTable": "STALE - indexes bank_id; live table has bank_swift and no bank_id",
+}
+
+
+def assert_migration_coverage() -> None:
+    """Fail when a Fabric.Data .sql migration is neither applied nor explicitly deferred."""
+    on_disk = {path.stem for path in MIGRATIONS_DIR.glob("*.sql")}
+    accounted = set(MIGRATION_IDS) | set(DEFERRED_MIGRATIONS)
+    unaccounted = sorted(on_disk - accounted)
+    if unaccounted:
+        raise RuntimeError(
+            "Migration coverage gap - these Fabric.Data scripts are in neither "
+            "MIGRATION_IDS nor DEFERRED_MIGRATIONS: "
+            + ", ".join(unaccounted)
+            + ". Add each to MIGRATION_IDS (pure guarded DDL) or to DEFERRED_MIGRATIONS with a reason."
+        )
+
+    missing_structural_files = sorted(set(STRUCTURAL_BACKFILL) - on_disk)
+    if missing_structural_files:
+        raise RuntimeError(
+            "Migration file gap - these STRUCTURAL_BACKFILL entries have no SQL file: "
+            + ", ".join(missing_structural_files)
+        )
+
+    missing_deferred_files = sorted(set(DEFERRED_MIGRATIONS) - on_disk)
+    if missing_deferred_files:
+        raise RuntimeError(
+            "Migration file gap - these DEFERRED_MIGRATIONS entries have no SQL file: "
+            + ", ".join(missing_deferred_files)
+        )
 
 
 def parse_conn(raw: str) -> dict:
@@ -187,7 +228,9 @@ def _execute_sql_script(cur, sql: str) -> int:
         # rollback-on-failure and escapes savepoint-based trial runs.
         head = stmt.lstrip().split(None, 1)[0].upper() if stmt.strip() else ""
         if head in {"COMMIT", "ROLLBACK", "BEGIN", "START", "SAVEPOINT"}:
-            raise RuntimeError(f"migration contains transaction-control statement: {head}")
+            raise RuntimeError(
+                f"migration contains transaction-control statement: {head}"
+            )
         cur.execute(stmt)
     return len(statements)
 
@@ -201,7 +244,9 @@ def apply_sql_file(cur, migration_id: str) -> None:
     print(f"  Executed SQL file: {path.name} ({count} statements)")
 
 
-def apply_or_skip(cur, migration_id: str, already_applied: set[str], *, apply_fn) -> None:
+def apply_or_skip(
+    cur, migration_id: str, already_applied: set[str], *, apply_fn
+) -> None:
     if migration_id in already_applied:
         print(f"\n  {migration_id}: already applied, skipping")
         return
@@ -212,6 +257,8 @@ def apply_or_skip(cur, migration_id: str, already_applied: set[str], *, apply_fn
 
 
 def main():
+    assert_migration_coverage()
+
     raw = os.environ.get("FABRIC_DB_CONN", "")
     if not raw:
         print("ERROR: FABRIC_DB_CONN not set", file=sys.stderr)
@@ -277,7 +324,12 @@ def main():
             record_migration(cur, mid_rail)
             print("  Recorded in __EFMigrationsHistory")
         else:
-            apply_or_skip(cur, mid_rail, already_applied, apply_fn=lambda: apply_sql_file(cur, mid_rail))
+            apply_or_skip(
+                cur,
+                mid_rail,
+                already_applied,
+                apply_fn=lambda: apply_sql_file(cur, mid_rail),
+            )
     else:
         print(f"\n  {mid_rail}: already applied, skipping")
 
@@ -302,7 +354,9 @@ def main():
         cur,
         "20260508000001_AddAllInMemoryToEFPersistence",
         already_applied,
-        apply_fn=lambda: apply_sql_file(cur, "20260508000001_AddAllInMemoryToEFPersistence"),
+        apply_fn=lambda: apply_sql_file(
+            cur, "20260508000001_AddAllInMemoryToEFPersistence"
+        ),
     )
 
     # ── SeedVzUsdVault ────────────────────────────────────────────────────────

@@ -12,6 +12,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using KMA.Module.Models;
 using Common.Fabric.Audit;
+using Common.Fabric.Validation;
 using Common.Fabric.Security;
 using Common.Fabric.Services;
 using System.Security.Cryptography;
@@ -132,6 +133,8 @@ namespace KMA.Module.Services
             KMASwiftSettlementRequest request,
             CancellationToken ct = default)
         {
+            ArgumentNullException.ThrowIfNull(request);
+            request.UETR = UetrContract.RequireCanonical(request.UETR, nameof(request.UETR));
             var koreId = GenerateKoreId("KMA-SWIFT");
             _logger.LogInformation(
                 "[{KoreId}] Executing KMA SWIFT universal settlement: {Amount} {Currency}",
@@ -192,7 +195,7 @@ namespace KMA.Module.Services
                         ["sourceAccount"] = request.SourceAccount,
                         ["destinationAccount"] = request.DestinationAccount,
                         ["rail"] = request.PreferredRail,
-                        ["uetr"] = request.UETR ?? Guid.NewGuid().ToString()
+                        ["uetr"] = request.UETR
                     },
                     ct);
 
@@ -218,7 +221,7 @@ namespace KMA.Module.Services
                 result.Success = genesisResult.Success;
                 result.SettlementId = $"SWIFT-{koreId}";
                 result.TransactionHash = GenerateTransactionHash(koreId);
-                result.UETR = request.UETR ?? Guid.NewGuid().ToString();
+                result.UETR = request.UETR;
                 result.SettledAmount = request.Amount;
                 result.SettledCurrency = request.Currency;
                 result.SettledAt = DateTime.UtcNow;
@@ -254,6 +257,8 @@ namespace KMA.Module.Services
             KMATransferRequest request,
             CancellationToken ct = default)
         {
+            ArgumentNullException.ThrowIfNull(request);
+            request.UETR = UetrContract.RequireCanonical(request.UETR, nameof(request.UETR));
             var koreId = GenerateKoreId("KMA-TRANSFER");
                         _logger.LogInformation(
                             "[{KoreId}] Executing KMA SWIFT transfer: {Amount} {Currency} from {From} to {To}",
@@ -274,7 +279,7 @@ namespace KMA.Module.Services
                                     SourceAccount = request.SenderKmaAddress,
                                     DestinationAccount = request.ReceiverKmaAddress,
                                     PreferredRail = "SWIFT-GPI",
-                                    UETR = Guid.NewGuid().ToString()
+                                    UETR = request.UETR
                                 }, ct);
 
                                 return new KMASwiftTransferResult
@@ -310,6 +315,8 @@ namespace KMA.Module.Services
             KMAInfinityPullRequest request,
             CancellationToken ct = default)
         {
+            ArgumentNullException.ThrowIfNull(request);
+            request.UETR = UetrContract.RequireCanonical(request.UETR, nameof(request.UETR));
             var koreId = GenerateKoreId("KMA-INFINITY");
             _logger.LogInformation(
                 "[{KoreId}] Executing KMA SWIFT infinity pull: {Amount} {Currency}",
@@ -327,7 +334,7 @@ namespace KMA.Module.Services
                     SourceAccount = $"INFINITY-{request.InfinityAccountId}",
                     DestinationAccount = request.DestinationKmaAddress,
                     PreferredRail = "KORE-INSTANT",
-                    UETR = Guid.NewGuid().ToString()
+                    UETR = request.UETR
                 }, ct);
 
                 return new KMASwiftInfinityPullResult
@@ -363,6 +370,8 @@ namespace KMA.Module.Services
             KMATreasuryPullRequest request,
             CancellationToken ct = default)
         {
+            ArgumentNullException.ThrowIfNull(request);
+            request.UETR = UetrContract.RequireCanonical(request.UETR, nameof(request.UETR));
             var koreId = GenerateKoreId("KMA-TREASURY");
             _logger.LogInformation(
                 "[{KoreId}] Executing KMA SWIFT treasury pull: {Amount} {Currency}",
@@ -380,7 +389,7 @@ namespace KMA.Module.Services
                     SourceAccount = $"TREASURY-{request.TreasuryId}",
                     DestinationAccount = request.DestinationKmaAddress,
                     PreferredRail = "SWIFT-GPI",
-                    UETR = Guid.NewGuid().ToString()
+                    UETR = request.UETR
                 }, ct);
 
                 return new KMASwiftTreasuryPullResult
@@ -416,6 +425,8 @@ namespace KMA.Module.Services
             KMACryptoConversionRequest request,
             CancellationToken ct = default)
         {
+            ArgumentNullException.ThrowIfNull(request);
+            request.UETR = UetrContract.RequireCanonical(request.UETR, nameof(request.UETR));
             var koreId = GenerateKoreId("KMA-CRYPTO");
             _logger.LogInformation(
                 "[{KoreId}] Executing KMA SWIFT crypto conversion: {Amount} {FromCurrency} -> {ToCurrency}",
@@ -436,7 +447,7 @@ namespace KMA.Module.Services
                     SourceAccount = request.SourceKmaAddress,
                     DestinationAccount = request.DestinationKmaAddress,
                     PreferredRail = bridge,
-                    UETR = Guid.NewGuid().ToString()
+                    UETR = request.UETR
                 }, ct);
 
                 return new KMASwiftCryptoConversionResult
@@ -1249,7 +1260,7 @@ namespace KMA.Module.Services
         public string SourceAccount { get; set; } = string.Empty;
         public string DestinationAccount { get; set; } = string.Empty;
         public string PreferredRail { get; set; } = "SWIFT-GPI";
-        public string? UETR { get; set; }
+        public string UETR { get; set; } = string.Empty;
     }
 
     public class KMASwiftSettlementResult
@@ -1399,6 +1410,7 @@ namespace KMA.Module.Services
 
     public class KMAInfinityPullRequest
     {
+        public string UETR { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string InfinityAccountId { get; set; } = string.Empty;
@@ -1407,6 +1419,7 @@ namespace KMA.Module.Services
 
     public class KMATreasuryPullRequest
     {
+        public string UETR { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string TreasuryId { get; set; } = string.Empty;
@@ -1416,6 +1429,7 @@ namespace KMA.Module.Services
 
     public class KMACryptoConversionRequest
     {
+        public string UETR { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string FromCurrency { get; set; } = string.Empty;
         public string ToCurrency { get; set; } = string.Empty;

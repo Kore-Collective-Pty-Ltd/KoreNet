@@ -7,11 +7,11 @@ imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
 ledgerApi:
-  enabled: false
+  enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/fabric-ledger-api
     tag: ''
-    digest: ''
+    digest: sha256:9c780535c0f0712e474b2485f68bf31bd09a858d7629016af93a99b7e5cae77b
     pullPolicy: IfNotPresent
   resources:
     limits:
@@ -59,7 +59,10 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 ingress:
-  enabled: true
+  # Public fabric.korenet.cloud is owned by default/korenet-fabric-data.
+  # Keep the umbrella service available in-cluster without publishing a
+  # duplicate host through another namespace.
+  enabled: false
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: GRPC

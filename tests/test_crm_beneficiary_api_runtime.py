@@ -14,21 +14,24 @@ CRM_APP_DIR = CRM_APP_PATH.parent
 SERVICE_KEY = "test-service-key"
 
 
-def _ensure_module(name: str) -> types.ModuleType:
-    existing = sys.modules.get(name)
-    if existing is not None:
-        return existing
-    module = types.ModuleType(name)
-    module.__dict__.setdefault("__path__", [])
-    sys.modules[name] = module
-    parent_name, _, child_name = name.rpartition(".")
-    if parent_name:
-        parent = _ensure_module(parent_name)
-        setattr(parent, child_name, module)
-    return module
+def _install_optional_stubs(monkeypatch) -> None:
+    stubs = {}
 
+    def _ensure_module(name: str) -> types.ModuleType:
+        if name in stubs:
+            return stubs[name]
+        module = types.ModuleType(name)
+        existing = sys.modules.get(name)
+        if existing is not None:
+            module.__dict__.update(vars(existing))
+        module.__dict__.setdefault("__path__", [])
+        stubs[name] = module
+        monkeypatch.setitem(sys.modules, name, module)
+        parent_name, _, child_name = name.rpartition(".")
+        if parent_name:
+            setattr(_ensure_module(parent_name), child_name, module)
+        return module
 
-def _install_optional_stubs() -> None:
     ai_chat_popout = _ensure_module("ai_chat_popout")
     ai_chat_popout.register = lambda *args, **kwargs: None
 
@@ -199,11 +202,15 @@ class FakeConn:
 
 
 def _load_crm_module(monkeypatch):
-    _install_optional_stubs()
+    _install_optional_stubs(monkeypatch)
     monkeypatch.setenv("AUTH_SESSION_SECRET", "test-session-secret")
     monkeypatch.setenv("KORENET_SERVICE_SECRET", SERVICE_KEY)
-    if str(CRM_APP_DIR) not in sys.path:
-        sys.path.insert(0, str(CRM_APP_DIR))
+    monkeypatch.syspath_prepend(str(CRM_APP_DIR))
+    auth_spec = importlib.util.spec_from_file_location("korenet_auth", CRM_APP_DIR / "korenet_auth.py")
+    assert auth_spec is not None and auth_spec.loader is not None
+    auth = importlib.util.module_from_spec(auth_spec)
+    auth_spec.loader.exec_module(auth)
+    monkeypatch.setitem(sys.modules, "korenet_auth", auth)
     module_name = f"crm_portal_runtime_{uuid.uuid4().hex}"
     spec = importlib.util.spec_from_file_location(module_name, CRM_APP_PATH)
     module = importlib.util.module_from_spec(spec)
@@ -219,6 +226,104 @@ def _build_client(module, conn: FakeConn):
     client = module.app.test_client()
     headers = {"X-KoreNet-Service-Key": SERVICE_KEY, "Accept": "application/json"}
     return client, headers
+
+
+def test_runtime_loader_ignores_other_portal_auth_module(monkeypatch):
+    def incompatible_register(app, service_name):
+        raise AssertionError("Wrong portal authentication module was used")
+
+    monkeypatch.setitem(sys.modules, "korenet_auth", types.SimpleNamespace(register_auth=incompatible_register))
+    module = _load_crm_module(monkeypatch)
+    assert module.app is not None
+    assert Path(sys.modules["korenet_auth"].__file__).resolve() == CRM_APP_DIR / "korenet_auth.py"
+
+
+def test_payroll_koreid_normalizer_is_bound_at_module_scope(monkeypatch):
+    module = _load_crm_module(monkeypatch)
+
+    from payroll_card_vault_policy import normalize_employee_kore_id
+
+    assert module.normalize_employee_kore_id is normalize_employee_kore_id
+
+
+def test_payroll_dry_run_processes_canonical_koreid_without_writes(monkeypatch):
+    module = _load_crm_module(monkeypatch)
+    monkeypatch.setattr(module, "_publish_payroll_control_event", lambda _payload: None)
+    beneficiary_id = uuid.uuid4()
+    employee_id = uuid.uuid4()
+    employee = {
+        "id": employee_id,
+        "employee_id": "EMP-PAYROLL-001",
+        "full_name": "Payroll Test Employee",
+        "position": "Test Analyst",
+        "email": "payroll.test@example.com",
+        "beneficiary_id": beneficiary_id,
+        "salary_usd": 1000,
+        "currency": "ZAR",
+        "account_number": "1002003004",
+        "branch_code": "051001",
+        "swift_bic": "SBZAZAJJ",
+        "kore_id": "30072608/01140001-3486-abcd-1234-0123456789ab",
+    }
+    conn = FakeConn(fetchrow_results=[None], fetch_results=[[employee], []])
+    client, headers = _build_client(module, conn)
+
+    response = client.post(
+        "/api/payroll/run",
+        headers=headers,
+        json={
+            "dry_run": True,
+            "period_label": "2026-08",
+            "value_date": "14/08/2026",
+            "payment_type": "AUTO",
+            "run_by": "runtime-test",
+        },
+    )
+
+    assert response.status_code == 200
+    payload = response.get_json()
+    assert payload["total_paid"] == 1
+    assert payload["total_skipped"] == 0
+    assert payload["paid"][0]["employee_id"] == "EMP-PAYROLL-001"
+    assert conn.execute_calls == []
+
+
+def test_sql_splitter_ignores_semicolons_in_comments_and_quotes(monkeypatch):
+    module = _load_crm_module(monkeypatch)
+    script = """
+-- Demote UGX linked accounts; USD 9030028229428 is sole primary account
+UPDATE crm_accounts SET is_primary = FALSE;
+INSERT INTO audit_log(message, "odd;identifier") VALUES ('salary; approved', 1);
+/* outer; comment /* nested; comment */ still; comment */
+DO $BODY$ BEGIN PERFORM 'inside; block'; END; $BODY$;
+SELECT 1;
+"""
+
+    statements = module._split_sql_statements(script)
+
+    assert len(statements) == 4
+    assert statements[0].startswith("-- Demote UGX linked accounts;")
+    assert "UPDATE crm_accounts" in statements[0]
+    assert "salary; approved" in statements[1]
+    assert "inside; block" in statements[2]
+    assert statements[3] == "SELECT 1;"
+    assert all(
+        not statement.lstrip().startswith("USD 9030028229428")
+        for statement in statements
+    )
+
+    payroll_statements = module._split_sql_statements(
+        module.PATCH_PAYROLL_EMPLOYEE_OVERRIDES_SQL
+    )
+    assert all(
+        not statement.lstrip().startswith("USD 9030028229428")
+        for statement in payroll_statements
+    )
+    assert any(
+        "-- Demote UGX linked accounts;" in statement
+        and "UPDATE crm_accounts" in statement
+        for statement in payroll_statements
+    )
 
 
 def test_create_beneficiary_runtime_persists_swift_and_routing(monkeypatch):
@@ -417,6 +522,64 @@ def test_create_crypto_transaction_returns_conflict_for_duplicate(monkeypatch):
 
     assert response.status_code == 409
     assert response.get_json()["error"] == "Transaction identifier already exists"
+
+
+def test_create_crypto_transaction_persists_optional_source_and_vault(monkeypatch):
+    module = _load_crm_module(monkeypatch)
+    transaction_id = uuid.uuid4()
+    vault_id = uuid.uuid4()
+    conn = FakeConn(fetchrow_results=[{"id": transaction_id}])
+    client, headers = _build_client(module, conn)
+
+    response = client.post(
+        "/api/crypto/transactions",
+        headers=headers,
+        json={
+            "asset": "BTC:BITCOIN",
+            "amount": "0.125",
+            "tx_hash": "0xauthoritative-source",
+            "tx_type": "SEND",
+            "wallet_address": "bc1-source",
+            "from_address": "bc1-manual-override",
+            "vault_id": str(vault_id),
+            "network": "BITCOIN",
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.get_json() == {
+        "id": str(transaction_id),
+        "tx_hash": "0xauthoritative-source",
+        "payment_ref": None,
+        "status": "PENDING",
+    }
+    insert_sql, insert_args = conn.fetchrow_calls[0]
+    assert "wallet_address,from_address" in insert_sql
+    assert insert_args[2] == "bc1-source"
+    assert insert_args[3] == "bc1-manual-override"
+    assert insert_args[4] == "BTC"
+    assert insert_args[6] == 0.125
+    assert insert_args[11] == vault_id
+
+
+def test_create_crypto_transaction_rejects_invalid_amount_before_write(monkeypatch):
+    module = _load_crm_module(monkeypatch)
+    conn = FakeConn()
+    client, headers = _build_client(module, conn)
+
+    response = client.post(
+        "/api/crypto/transactions",
+        headers=headers,
+        json={
+            "asset": "BTC",
+            "amount": "not-a-number",
+            "tx_hash": "0xinvalid-amount",
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "amount must be a positive number"
+    assert conn.fetchrow_calls == []
 
 
 def test_reconcile_crypto_transactions_applies_terminal_fabric_status(monkeypatch):

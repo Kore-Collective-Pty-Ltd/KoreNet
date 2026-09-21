@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using CardManagementPortal.Module.Services;
@@ -29,6 +30,7 @@ namespace CardManagementPortal.Module.Controllers
     /// - Automated PDF generation for all card transactions
     /// </summary>
     [ApiController]
+    [Authorize]
     [Route("api/cards-kma")]
     [Produces("application/json")]
     public class CardsKMAOmniversalIntegrationController : ControllerBase
@@ -58,7 +60,7 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency, request.ExecutionRounds);
 
             var result = await _integrationService.ExecuteOmniversalIntegrationAsync(request, ct);
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -87,7 +89,7 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency,
                 ct);
 
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -117,7 +119,7 @@ namespace CardManagementPortal.Module.Controllers
             };
 
             var result = await _integrationService.ExecuteOmniversalIntegrationAsync(integrationRequest, ct);
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -133,11 +135,11 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.IntegrateWithKMAAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? string.Empty,
                 request.ParallelConcurrency,
                 ct);
 
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -153,11 +155,11 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.ValidateAllCardNetworksAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? string.Empty,
                 request.ParallelConcurrency,
                 ct);
 
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -173,11 +175,11 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.ValidateAllLickVariantsAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? string.Empty,
                 request.ParallelConcurrency,
                 ct);
 
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -193,11 +195,11 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.ValidateAllUVVariantsAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? string.Empty,
                 request.ParallelConcurrency,
                 ct);
 
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -213,11 +215,11 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.CrossIntegrateAllModulesAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? string.Empty,
                 request.ParallelConcurrency,
                 ct);
 
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -233,11 +235,11 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.MonitorAllComponentsAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? string.Empty,
                 request.ParallelConcurrency,
                 ct);
 
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -256,47 +258,15 @@ namespace CardManagementPortal.Module.Controllers
         /// Health check endpoint for Cards-KMA Omniversal Integration
         /// </summary>
         [HttpGet("health")]
-        public ActionResult<object> GetHealth()
+        public async Task<ActionResult<CardsEcosystemStatus>> GetHealth(CancellationToken ct)
         {
-            return Ok(new
-            {
-                service = "Cards-KMA Omniversal Integration Service",
-                version = "7.7.7",
-                status = "operational",
-                orchestrationState = "CARDS_KMA_OMNIVERSAL_INTEGRATION",
-                orchestrationLevel = "PARALLEL_80_REPEAT_5_OMNIVERSAL_FINAL_STATE",
-                defaultParallelConcurrency = 80,
-                defaultExecutionRounds = 5,
-                cardNetworks = 20,
-                kmaComponents = 16,
-                modules = 120,
-                lickVariants = 75,
-                uvVariants = 30,
-                blockchainNetworks = 20,
-                settlementRails = 16,
-                complianceFrameworks = 16,
-                cardOperations = 40,
-                pdfGenerationTypes = 12,
-                domains = new[]
-                {
-                    "cards.korenet.cloud",
-                    "kma.korenet.cloud"
-                },
-                integrationVariants = new[]
-                {
-                    "LICK", "UV", "OmniVision", "Celestial", "Sovereign", "Quantum",
-                    "Audit", "Global", "Omega", "Ultra", "Infinity", "Prime",
-                    "Genesis", "Transcendental", "Passport", "Symbolic", "WorldExpert", "Military"
-                },
-                cardNetworksList = new[]
-                {
-                    "Visa", "MasterCard", "Amex", "Discover", "UnionPay",
-                    "JCB", "DinersClub", "Maestro", "RuPay", "Elo",
-                    "Mir", "Troy", "Verve", "Interac", "NSPK",
-                    "Cartes Bancaires", "Dankort", "BC Card", "Hipercard", "KoreCard"
-                },
-                timestamp = DateTime.UtcNow
-            });
+            var status = await _integrationService.GetEcosystemStatusAsync(ct);
+            return status.Status == "operational" ? Ok(status) : StatusCode(StatusCodes.Status503ServiceUnavailable, status);
+        }
+
+        private ActionResult<CardsIntegrationResult> IntegrationResponse(CardsIntegrationResult result)
+        {
+            return result.Success ? Ok(result) : StatusCode(StatusCodes.Status502BadGateway, result);
         }
     }
 

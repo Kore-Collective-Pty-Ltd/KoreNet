@@ -71,10 +71,9 @@ IS_REAL_IMPLEMENTATION: bool = True
 VERSION: str = "7.7.7"
 
 # ── Required env-var defaults ────────────────────────────────────────────────
-# These defaults are ONLY applied when the variable is absent from os.environ.
-# They are safe for local/dev/AKS-cluster use.  In production the operator
-# must export these variables before calling launch() — the checks below will
-# then be no-ops.
+# These defaults are ONLY applied when the variable is absent from os.environ,
+# and cover non-sensitive wiring only. Credentials and privileged addresses are
+# listed in _REQUIRED_FROM_ENV instead and are never defaulted.
 
 _ENV_DEFAULTS: Dict[str, str] = {
     # Genesis mode + preconditions
@@ -89,23 +88,12 @@ _ENV_DEFAULTS: Dict[str, str] = {
     "KORECHAIN_WS_URL": "ws://korechain-besu:8546",
     "KORECHAIN_CHAIN_ID": "7777",
 
-    # Deployer / admin keys (Hardhat default — dev only; must be overridden in prod)
-    "KORECHAIN_DEPLOYER_KEY": (
-        "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
-    ),
-    "KORECHAIN_SIGNER_KEY": (
-        "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
-    ),
-
-    # Monetary contract admin addresses (Hardhat default account[0])
-    "MONETARY_ADMIN_ADDRESS": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
-    "MONETARY_TREASURY_ADDRESS": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
-    "MONETARY_ATTESTOR_ADDRESS": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    # KORECHAIN_DEPLOYER_KEY / KORECHAIN_SIGNER_KEY and the MONETARY_* admin
+    # addresses are deliberately absent — see _REQUIRED_FROM_ENV below.
     "MONETARY_COLLAT_BPS": "10000",
 
     # Bridge validator (placeholder — replace with real endpoint in production)
     "BRIDGE_VALIDATOR_ENDPOINT": "https://api.korenet.cloud/bridge/validator",
-    "BRIDGE_VALIDATOR_API_KEY": "korenet-sovereign-bridge-key-777",
 
     # KoreBTC signet federation
     "KOREBTC_FEDERATION_PUBKEYS": (
@@ -118,34 +106,37 @@ _ENV_DEFAULTS: Dict[str, str] = {
 
     # Sovereign API
     "SOVEREIGN_API_BASE": "https://api.korenet.cloud",
-    "SUPERADMIN_JWT_TOKEN": "dev-token-7777",
-
-    # LICK HMAC key (dev default — must be overridden in production)
-    "LICK_HMAC_KEY": "korenet-dev-lick-hmac-key-7777",
 }
+
+
+# Credentials and privileged addresses are never defaulted: a genesis run that
+# silently fell back to the published Hardhat account[0] key is how chain 7777
+# ended up owned by a publicly-known keypair.
+_REQUIRED_FROM_ENV: tuple = (
+    "KORECHAIN_DEPLOYER_KEY",
+    "KORECHAIN_SIGNER_KEY",
+    "SUPERADMIN_JWT_TOKEN",
+    "LICK_HMAC_KEY",
+    "BRIDGE_VALIDATOR_API_KEY",
+    "MONETARY_ADMIN_ADDRESS",
+    "MONETARY_TREASURY_ADDRESS",
+    "MONETARY_ATTESTOR_ADDRESS",
+)
 
 
 def _apply_env_defaults() -> Dict[str, str]:
     """Apply _ENV_DEFAULTS to os.environ (only for missing keys). Returns applied set."""
-    # PRODUCTION GUARD: if GENESIS_PRODUCTION_MODE=true, refuse to apply any insecure defaults.
-    _production_mode = os.environ.get("GENESIS_PRODUCTION_MODE", "").strip().lower() == "true"
-    _insecure_keys = {
-        "KORECHAIN_DEPLOYER_KEY",
-        "KORECHAIN_SIGNER_KEY",
-        "SUPERADMIN_JWT_TOKEN",
-        "LICK_HMAC_KEY",
-        "BRIDGE_VALIDATOR_API_KEY",
-    }
+    missing = [key for key in _REQUIRED_FROM_ENV if not os.environ.get(key, "").strip()]
+    if missing:
+        raise RuntimeError(
+            "[GENESIS_REQUIRED_ENV_MISSING] Refusing to launch genesis: "
+            f"{', '.join(missing)} must be supplied from Azure Key Vault. "
+            "These are never defaulted."
+        )
 
     applied: Dict[str, str] = {}
     for key, value in _ENV_DEFAULTS.items():
         if not os.environ.get(key, "").strip():
-            if _production_mode and key in _insecure_keys:
-                raise RuntimeError(
-                    f"[GENESIS_INSECURE_DEFAULT_BLOCKED] GENESIS_PRODUCTION_MODE=true but "
-                    f"{key} is not set in the environment. "
-                    f"Refusing to apply insecure default. Set {key} from Azure Key Vault before launch."
-                )
             os.environ[key] = value
             applied[key] = value
     return applied

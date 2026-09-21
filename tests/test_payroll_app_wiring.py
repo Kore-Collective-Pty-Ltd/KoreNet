@@ -1,7 +1,7 @@
 """Structural guards for the payroll wiring inside the CRM portal app.
 
 These assert that ``services/crm-portal/app.py`` actually consumes the payroll
-policy module, funds only from card-backed vaults, and carries the employee
+policy module, funds treasury-first with a card-backed fallback, and carries the employee
 KoreID through to the payment record. They are deliberately structural: the CRM
 app is a single ~900KB module with no import-time-safe entry point, so a full
 import is not viable in unit tests.

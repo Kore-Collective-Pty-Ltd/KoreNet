@@ -39,9 +39,14 @@ def test_portal_contract_uses_canonical_hosts():
             "url": "https://ncd.korenet.cloud",
         },
         "trading": {
-            "label": "KoreTradeX",
-            "service": "koretradex-platform",
+            "label": "Tier One Trading Platform",
+            "service": "trading-platform",
             "url": "https://trading.korenet.cloud",
+        },
+        "koretradex": {
+            "label": "KoreTradeX Trade Finance",
+            "service": "koretradex-platform",
+            "url": "https://koretradex.korenet.cloud",
         },
     }
 
@@ -68,8 +73,21 @@ def test_overview_reports_missing_routes_and_unprobed_peers():
         "controlCenter",
         "overview",
         "gaps",
+        "productFabric",
         "autohealProposal",
     }
+
+
+def test_ncd_discovers_readiness_and_mapping_without_claiming_provider_verification():
+    overview = build_overview("ncd", local_routes=("/ready", "/api/instruments/<ncd_id>/evidence-mapping"))
+    capabilities = {item["name"]: item for item in overview["localCapabilities"]}
+    assert capabilities["readiness"]["status"] == "AVAILABLE"
+    assert capabilities["evidenceMappingAssessment"]["evidence"] == ["/api/instruments/<ncd_id>/evidence-mapping"]
+    missing = build_overview("ncd", local_routes=())
+    assert next(item for item in missing["localCapabilities"] if item["name"] == "evidenceMappingAssessment")["status"] == "MISSING"
+    other = build_overview("trading", local_routes=("/ready",))
+    assert "evidenceMappingAssessment" not in {item["name"] for item in other["localCapabilities"]}
+    assert next(item for item in other["localCapabilities"] if item["name"] == "readiness")["status"] == "MISSING"
 
 
 def test_autoheal_proposal_is_deterministic_and_never_executes():
@@ -94,9 +112,34 @@ def test_probe_failure_is_returned_as_degraded_evidence(monkeypatch):
     monkeypatch.setattr("ecosystem_control_center.urllib.request.urlopen", fail)
     result = probe_portals("kcm2", timeout_seconds=0.1)
 
-    assert set(result) == {"kcm1", "ncd", "trading"}
+    assert set(result) == {"kcm1", "ncd", "trading", "koretradex"}
     assert all(item["reachable"] is False for item in result.values())
     assert all("network unavailable" in item["error"] for item in result.values())
+
+
+def test_probe_falls_back_to_healthz_when_health_route_is_missing(monkeypatch):
+    import urllib.error
+
+    class _FakeResponse:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_exc):
+            return False
+
+    def fake_urlopen(request, timeout=None, context=None):
+        if request.full_url.endswith("/health"):
+            raise urllib.error.HTTPError(request.full_url, 404, "Not Found", {}, None)
+        return _FakeResponse()
+
+    monkeypatch.setattr("ecosystem_control_center.urllib.request.urlopen", fake_urlopen)
+    result = probe_portals("kcm2", timeout_seconds=0.1)
+
+    assert set(result) == {"kcm1", "ncd", "trading", "koretradex"}
+    assert all(item["reachable"] is True for item in result.values())
+    assert all(item["url"].endswith("/healthz") for item in result.values())
 
 
 def test_probe_rejects_unbounded_timeout():
@@ -104,7 +147,17 @@ def test_probe_rejects_unbounded_timeout():
         probe_portals("ncd", timeout_seconds=6)
 
 
-def test_flask_adapter_registers_one_authorized_contract():
+def test_flask_adapter_registers_one_authorized_contract(monkeypatch):
+    catalogue = {
+        "schema": "korenet.omegafinal-product-fabric/v1",
+        "products": [{"id": "ncd-test"}],
+        "integrationCatalog": {
+            "regulators": [{"id": "regulator-test"}],
+            "paymentInfrastructure": [],
+            "providersAndDomains": [{"id": "provider-test"}],
+        },
+    }
+    monkeypatch.setattr("ecosystem_control_center.load_product_fabric", lambda: catalogue)
     app = Flask(__name__)
     decorated = []
 
@@ -115,7 +168,7 @@ def test_flask_adapter_registers_one_authorized_contract():
     register_flask_control_center(app, "ncd", authorize)
     client = app.test_client()
 
-    assert len(decorated) == 4
+    assert len(decorated) == 5
     assert client.get("/control-center").status_code == 200
     overview = client.get("/api/ecosystem-control/overview").get_json()
     assert overview["portal"]["key"] == "ncd"
@@ -124,12 +177,96 @@ def test_flask_adapter_registers_one_authorized_contract():
     assert capabilities["readiness"]["status"] == "MISSING"
     assert all(
         capabilities[name]["status"] == "AVAILABLE"
-        for name in ("controlCenter", "overview", "gaps", "autohealProposal")
+        for name in (
+            "controlCenter",
+            "overview",
+            "gaps",
+            "productFabric",
+            "autohealProposal",
+        )
     )
+    product_fabric = client.get("/api/ecosystem-control/product-fabric").get_json()
+    assert product_fabric["schema"] == "korenet.omegafinal-product-fabric/v1"
+    assert product_fabric["products"] == catalogue["products"]
+    assert product_fabric["integrationCatalog"] == catalogue["integrationCatalog"]
     assert (
         client.post("/api/ecosystem-control/autoheal/proposals", json={}).status_code
         == 400
     )
+
+
+@pytest.mark.parametrize("payload", [
+    None, [], [1], "private-input", 1, True,
+    {}, {"signals": None}, {"signals": []}, {"signals": {}},
+    {"signals": [None]}, {"signals": ["private-input"]},
+    {"signals": [1]}, {"signals": [True]}, {"signals": [[]]},
+    {"signals": [{"component": "ncd"}, None]},
+])
+@pytest.mark.parametrize("correlation_id", [None, "invalid-proposal-correlation"])
+def test_proposal_rejects_invalid_shapes_with_correlation(monkeypatch, payload, correlation_id):
+    import json
+    import uuid
+
+    def unexpected_build(*args, **kwargs):
+        pytest.fail("Invalid input must not reach proposal construction")
+
+    monkeypatch.setattr("ecosystem_control_center.build_autoheal_proposal", unexpected_build)
+    app = Flask(__name__)
+    app.testing = True
+    register_flask_control_center(app, "ncd", lambda function: function)
+    headers = {"X-Causation-Id": "invalid-proposal-cause"}
+    if correlation_id:
+        headers["X-Correlation-Id"] = correlation_id
+    response = app.test_client().post(
+        "/api/ecosystem-control/autoheal/proposals",
+        data=json.dumps(payload), content_type="application/json", headers=headers,
+    )
+    body = response.get_json()
+    assert response.status_code == 400
+    assert body["error"]
+    assert body["correlationId"] == response.headers["X-Correlation-Id"]
+    assert body["causationId"] == "invalid-proposal-cause"
+    if correlation_id:
+        assert body["correlationId"] == correlation_id
+    else:
+        assert str(uuid.UUID(body["correlationId"])) == body["correlationId"]
+    assert "private-input" not in response.get_data(as_text=True)
+
+
+@pytest.mark.parametrize("data,content_type", [
+    ("{", "application/json"), ("", "application/json"),
+    ('{"signals": [{}]}', "text/plain"),
+])
+def test_proposal_rejects_invalid_json_with_correlation(data, content_type):
+    app = Flask(__name__)
+    app.testing = True
+    register_flask_control_center(app, "ncd", lambda function: function)
+    response = app.test_client().post(
+        "/api/ecosystem-control/autoheal/proposals", data=data,
+        content_type=content_type, headers={"X-Correlation-Id": "invalid-json"},
+    )
+    assert response.status_code == 400
+    assert response.get_json()["correlationId"] == "invalid-json"
+    assert response.headers["X-Correlation-Id"] == "invalid-json"
+
+
+def test_proposal_accepts_signal_mappings_without_execution():
+    app = Flask(__name__)
+    app.testing = True
+    register_flask_control_center(app, "ncd", lambda function: function)
+    response = app.test_client().post(
+        "/api/ecosystem-control/autoheal/proposals",
+        json={"signals": [{"component": "ncd", "status": "degraded"}, {}]},
+        headers={"X-Correlation-Id": "valid-proposal", "X-Causation-Id": "valid-cause"},
+    )
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body["correlationId"] == "valid-proposal"
+    assert body["causationId"] == "valid-cause"
+    assert body["signals"][0]["status"] == "DEGRADED"
+    assert len(body["signals"]) == 2
+    assert body["executed"] is False
+    assert body["executionMode"] == "propose-only"
 
 
 def test_control_center_page_targets_only_shared_contract_routes():

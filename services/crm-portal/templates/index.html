@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>KoreNet CRM</title>
+<title>KoreNation Sovereign CRM</title>
+<meta name="application-name" content="KoreNation Sovereign CRM"/>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='branding/korenation_crest.png') }}"/>
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'"/>
 <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/></noscript>
 <style>
@@ -19,9 +21,14 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 /* ── Sidebar ── */
 #sidebar{width:220px;min-width:220px;background:var(--sidebar);display:flex;flex-direction:column;border-right:1px solid var(--border);overflow-y:auto}
 #logo{padding:18px 16px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
-#logo .mark{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#000}
-#logo .name{font-weight:700;font-size:15px;color:var(--heading);letter-spacing:.3px}
+#logo .mark{width:44px;height:48px;flex:0 0 44px;object-fit:contain;background:#fff;border-radius:4px}
+#logo .name{font-weight:700;font-size:15px;color:var(--heading);letter-spacing:0;overflow-wrap:anywhere}
 #logo .sub{font-size:10px;color:var(--muted);margin-top:1px}
+.korenation-wordmark{display:block;width:132px;height:76px;overflow:hidden;background:#fff;border-radius:4px}
+.korenation-wordmark img{display:block;width:100%;height:auto}
+.korenation-seal{display:block;width:48px;height:48px;flex:0 0 48px;overflow:hidden;border-radius:50%;background:#fff}
+.korenation-seal img{display:block;width:100%;height:auto}
+.korenation-brand-footer{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--border);color:var(--muted);font-size:11px}
 
 nav{flex:1;padding:8px 0}
 .nav-section{padding:12px 14px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
@@ -294,10 +301,10 @@ textarea{resize:vertical;min-height:70px}
 <!-- ════════════════════════ SIDEBAR ════════════════════════ -->
 <div id="sidebar">
   <div id="logo">
-    <div class="mark">K</div>
+    <img class="mark" src="{{ url_for('static', filename='branding/korenation_crest.png') }}" alt="KoreNation crest" width="44" height="48"/>
     <div>
-      <div class="name">KoreNet CRM</div>
-      <div class="sub">Enterprise Portal</div>
+      <div class="name"><span class="korenation-wordmark"><img src="{{ url_for('static', filename='branding/korelation_logo.png') }}" alt="KoreNation" width="420" height="420"/></span></div>
+      <div class="sub">Sovereign CRM</div>
     </div>
   </div>
   <nav>
@@ -328,6 +335,7 @@ textarea{resize:vertical;min-height:70px}
 
     <div class="nav-section">Transactions</div>
     <div class="nav-item" data-page="payments"><i class="fa-solid fa-money-bill-transfer"></i>Payments</div>
+    <div class="nav-item" data-page="crypto"><i class="fa-brands fa-bitcoin"></i>Crypto</div>
 
     <div class="nav-section">Sales</div>
     <div class="nav-item" data-page="pipeline"><i class="fa-solid fa-filter"></i>Pipeline</div>
@@ -345,12 +353,19 @@ textarea{resize:vertical;min-height:70px}
     <div class="nav-item" data-page="m365"><i class="fa-brands fa-microsoft"></i>M365 Suite</div>
 
     <div class="nav-section">Service Desk</div>
+    {% if admin_forms_visible %}
+    <button type="button" class="nav-item" data-page="admin-forms" style="width:calc(100% - 12px);text-align:left;font:inherit;border:0"><i class="fa-solid fa-list-check"></i>Admin Forms</button>
+    {% endif %}
     <div class="nav-item" data-page="cases"><i class="fa-solid fa-headset"></i>Cases &amp; Incidents</div>
     <div class="nav-item" data-page="registries"><i class="fa-solid fa-gears"></i>Registries / Advanced</div>
     <div class="nav-section">Sovereign Stack</div>
     <div class="nav-item" data-page="audit"><i class="fa-solid fa-cubes-stacked"></i>Quantum Audit</div>
     <div class="nav-item" data-page="orchestration"><i class="fa-solid fa-sitemap"></i>KoreNet Sync</div>
   </nav>
+  <div class="korenation-brand-footer" aria-label="KoreNation branding">
+    <span class="korenation-seal"><img src="{{ url_for('static', filename='branding/korenation_seal.png') }}" alt="KoreNation seal" width="469" height="504"/></span>
+    <span>KoreNation<br/>Sovereign CRM</span>
+  </div>
 </div>
 
 <!-- ════════════════════════ MAIN ════════════════════════ -->
@@ -385,6 +400,7 @@ textarea{resize:vertical;min-height:70px}
 
 <div id="toast-container"></div>
 
+{% if admin_forms_visible %}{% include 'admin_forms.html' %}{% include 'operational_forms.html' %}{% endif %}
 <script>
 // ═══════════════════════ GLOBALS ═══════════════════════
 let currentPage = 'dashboard';
@@ -528,6 +544,7 @@ async function api(path, opts={}, timeoutMs=30000) {
     if (!res.ok) {
       const err = await res.json().catch(() => ({error: res.statusText}));
       const msg = new Error(err.message || err.error || res.statusText);
+      msg.status = res.status;
       if (err.hint) msg.hint = err.hint;
       throw msg;
     }
@@ -596,16 +613,16 @@ document.getElementById('modal-overlay').addEventListener('click', e => {
 // ═══════════════════════ RENDER PAGE ═══════════════════════
 async function renderPage(page) {
   _cancelPendingRequests(); // abort all stale in-flight requests from previous page
+  document.body.classList.toggle('crm-admin-forms', page === 'admin-forms');
+  document.body.classList.remove('af-menu-open');
+  document.getElementById('btn-new').style.display = page === 'admin-forms' ? 'none' : '';
   const c = document.getElementById('content');
-  if(page === 'crypto') {
-    c.innerHTML = '<div class="empty"><i class="fa-solid fa-ban"></i><p>This page is forbidden by policy.</p></div>';
-    return;
-  }
   c.innerHTML = '<div class="loading"><span class="spinner"></span> Loading...</div>';
   try {
     switch(page) {
       case 'dashboard': await renderDashboard(); break;
       case 'control-center': await renderControlCenter(); break;
+      case 'admin-forms': await renderAdminForms(); break;
       case 'contacts': await renderContacts(); break;
       case 'beneficiaries': await renderBeneficiaries(); break;
       case 'accounts': await renderAccounts(); break;
@@ -622,6 +639,7 @@ async function renderPage(page) {
       case 'cards': await renderCards(); break;
       case 'overdrafts': await renderOverdrafts(); break;
       case 'payments': await renderPayments(); break;
+      case 'crypto': await renderCrypto(); break;
       case 'pipeline': await renderPipeline(); break;
       case 'revenue': await renderRevenue(); break;
       case 'essl': await renderEssl(); break;
@@ -812,6 +830,9 @@ function dashSearch(q) {
   if(!box) return;
   if(!q || q.length < 2) { box.style.display='none'; box.innerHTML=''; return; }
   const pages = [
+    {% if admin_forms_visible %}
+    {page:'admin-forms',label:'Admin Forms',icon:'fa-list-check'},
+    {% endif %}
     {page:'contacts',label:'Contacts',icon:'fa-address-book'},
     {page:'beneficiaries',label:'Beneficiaries',icon:'fa-users'},
     {page:'accounts',label:'Accounts',icon:'fa-wallet'},
@@ -870,9 +891,10 @@ function _ccFields(obj) {
     }).join('');
 }
 async function renderControlCenter() {
-  const [d, processCatalogue] = await Promise.all([
+  const [d, processCatalogue, productFabric] = await Promise.all([
     api('/apex-elite/master-dashboard'),
-    api('/control-panel/processes')
+    api('/control-panel/processes'),
+    api('/ecosystem-control/product-fabric')
   ]);
   const channels = d.channels || {};
   const planes = d.control_planes || {};
@@ -882,13 +904,56 @@ async function renderControlCenter() {
   const planeOn = planeEntries.filter(([, v]) => _ccIsActive(v)).length;
   const processes = processCatalogue.processes || [];
   const processTotals = processCatalogue.totals || {};
+  const products = productFabric.products || [];
+  const integrationGroups = productFabric.integrationCatalog || {};
+  const integrations = Object.entries(integrationGroups)
+    .filter(([key, value]) => key !== 'statusModel' && Array.isArray(value))
+    .flatMap(([group, items]) => items.map(item => ({ ...item, group })));
+  const trunks = productFabric.sharedIntegration?.transportTrunks?.required || [];
   const c = document.getElementById('content');
   c.innerHTML = `
   <div class="kpi-grid" style="margin-bottom:16px">
     ${kpi('Ecosystem Planes', planeEntries.length, 'fa-satellite-dish', 'text-accent')}
     ${kpi('Planes Active', planeOn + '/' + planeEntries.length, 'fa-circle-check', 'badge-green')}
     ${kpi('Channels Live', chOn + '/' + chEntries.length, 'fa-tower-broadcast', 'badge-blue')}
+    ${kpi('Product Panels', products.length, 'fa-table-cells-large', 'badge-green')}
+    ${kpi('Integrations', integrations.length, 'fa-link', 'badge-yellow')}
+    ${kpi('Transport Trunks', trunks.length, 'fa-network-wired', 'badge-blue')}
     ${kpi('Version', d.version || '—', 'fa-code-branch', 'badge-purple')}
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-table-cells-large text-accent"></i>&nbsp; OmegaFinal Product Fabric (${products.length})</h3>
+      <span class="text-muted text-sm">${escAttr(trunks.join(' · '))}</span>
+    </div>
+    <div class="section-grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding:4px">
+      ${products.map(product => `<div style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--card2)">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:6px">
+          <div><b style="font-size:12.5px">${escAttr(product.label)}</b><div class="text-muted" style="font-size:10px">${escAttr(product.host || 'internal / governed record')}</div></div>
+          ${_ccStepPill(product.lifecycle)}
+        </div>
+        <div class="text-muted" style="font-size:11px;line-height:1.4;margin-bottom:8px">${escAttr((product.panels || []).join(' · '))}</div>
+        ${(product.toggles || []).map(toggle => `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--border)">
+          <span style="font-size:11px;color:var(--text)">${_ccTitle(toggle.key)}</span>${_ccStepPill(toggle.mode)}
+        </div>`).join('')}
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-landmark text-accent"></i>&nbsp; Regulators, Rails and Providers (${integrations.length})</h3>
+      <span class="text-muted text-sm">Evidence-linked maturity, not certification claims</span>
+    </div>
+    <div class="section-grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding:4px">
+      ${integrations.map(item => `<div style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--card2)">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:6px">
+          <div><b style="font-size:12.5px">${escAttr(item.label)}</b><div class="text-muted" style="font-size:10px">${escAttr(item.group)}</div></div>
+          ${_ccStepPill(item.maturity)}
+        </div>
+        <div class="text-muted" style="font-size:11px;line-height:1.4;margin-bottom:8px">${escAttr((item.panels || []).join(' · '))}</div>
+        ${(item.blockingGaps || []).map(gap => `<div style="padding:4px 0;border-top:1px solid var(--border);font-size:11px;color:var(--muted)">${escAttr(gap)}</div>`).join('')}
+      </div>`).join('')}
+    </div>
   </div>
   <div class="card" style="margin-bottom:16px">
     <div class="card-header">
@@ -1760,6 +1825,7 @@ function newCorridor() {
 
 // ═══════════════════════ INSTRUMENTS ═══════════════════════
 let _insQ='', _insType='', _insCcy='', _insStatus='', _insGroup='';
+window._insShowArchive = true;
 async function renderInstruments() {
   const url = '/instruments?' + (window._insShowArchive ? 'include_archived=true&' : '') + 'limit=500';
   const data = await api(url);
@@ -1792,7 +1858,7 @@ async function renderInstruments() {
       <option value="8">Group by Status</option>
     </select>
     <div class="filter-bar-actions">
-      <button class="btn-icon" id="ins-archive-btn" style="background:${window._insShowArchive?'rgba(88,166,255,.15)':'rgba(255,255,255,.05)'};border-color:${window._insShowArchive?'#58a6ff':'#30363d'};color:${window._insShowArchive?'#58a6ff':'#8b949e'};padding:6px 12px;font-size:11px" title="Toggle archived / expired instruments" onclick="toggleInstrumentArchive()">&#128451; ${window._insShowArchive?'Hide Archive':'Show Archive'}</button>
+      <button class="btn-icon" id="ins-archive-btn" style="background:${window._insShowArchive?'rgba(88,166,255,.15)':'rgba(255,255,255,.05)'};border-color:${window._insShowArchive?'#58a6ff':'#30363d'};color:${window._insShowArchive?'#58a6ff':'#8b949e'};padding:6px 12px;font-size:11px" title="Toggle complete or active-only inventory" onclick="toggleInstrumentArchive()">&#128451; ${window._insShowArchive?'Show Active Only':'Show All Records'}</button>
       <button class="btn-black" onclick="generateBlackScreens('','')"><i class="fa-solid fa-terminal"></i> Black Screens</button>
       <button class="export-btn" onclick="exportCSV('instruments',_insQ)"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
     </div>
@@ -1855,7 +1921,7 @@ async function toggleInstrumentArchive() {
   await renderInstruments();
 }
 async function crmArchiveInstrument(instrumentId, instrumentName) {
-  if (!confirm(`Archive "${instrumentName||instrumentId}"?\n\nIt will be hidden from the default register view.`)) return;
+  if (!confirm(`Archive "${instrumentName||instrumentId}"?\n\nIt will remain visible and be marked archived.`)) return;
   try {
     await api(`/instruments/${instrumentId}/archive`, {method:'POST'});
     toast('Instrument archived', 'success');
@@ -1873,6 +1939,7 @@ function newInstrument() {
   openModal('New Instrument', `
   <div class="form-grid">
     <div class="form-group full"><label>Name *</label><input id="f-iname" placeholder="RSA 8.875% 2035 Bond"/></div>
+    <div class="form-group"><label>Owner *</label><input id="f-ownerid" list="dl-owner-ins" placeholder="Type name to search…" oninput="loadDL('dl-owner-ins','/lookup/beneficiaries',this.value,'name')"/><datalist id="dl-owner-ins"></datalist></div>
     <div class="form-group"><label>Beneficiary *</label><input id="f-benid" list="dl-ben-ins" placeholder="Type name to search…" oninput="loadDL('dl-ben-ins','/lookup/beneficiaries',this.value,'name')"/><datalist id="dl-ben-ins"></datalist></div>
     <div class="form-group"><label>Instrument Type *</label>
       <select id="f-itype">
@@ -1901,9 +1968,10 @@ function newInstrument() {
     </div>
   </div>`, async () => {
     const iname = v('f-iname'); if(!iname) throw new Error('Name required');
+    const ownerid = v('f-ownerid'); if(!ownerid) throw new Error('Owner ID required');
     const benid = v('f-benid'); if(!benid) throw new Error('Beneficiary ID required');
     await api('/instruments', {method:'POST', body:JSON.stringify({
-      name:iname, instrument_type:v('f-itype'), beneficiary_id:benid,
+      name:iname, instrument_type:v('f-itype'), owner_id:ownerid, beneficiary_id:benid,
       face_value:parseFloat(v('f-fval'))||null, currency:v('f-cur'),
       isin:v('f-isin')||null, maturity_date:optionalDateValue('f-mat', 'Maturity Date'), status:v('f-stat')
     })});
@@ -1915,6 +1983,7 @@ async function editInstrument(id) {
   openModal('Edit Instrument', `
   <div class="form-grid">
     <div class="form-group full"><label>Name *</label><input id="f-iname" value="${esc(r.name)}"/></div>
+    <div class="form-group"><label>Owner ID</label><input id="f-ownerid" value="${esc(r.owner_id||r.beneficiary_id)}"/></div>
     <div class="form-group"><label>Beneficiary ID</label><input id="f-benid" value="${esc(r.beneficiary_id)}"/></div>
     <div class="form-group"><label>Type</label>
       <select id="f-itype">${['NCD','CORPORATE_NCD','SOVEREIGN_NCD','ENTERPRISE_SOVEREIGN_NCD','BOND','FX_FORWARD','LETTER_OF_CREDIT','BANK_GUARANTEE','DERIVATIVE','EQUITY'].map(t=>`<option value="${t}" ${r.instrument_type===t?'selected':''}>${t.replace(/_/g,' ')}</option>`).join('')}</select>
@@ -1928,7 +1997,7 @@ async function editInstrument(id) {
     </div>
   </div>`, async () => {
     await api(`/instruments/${id}`, {method:'PUT', body:JSON.stringify({
-      name:v('f-iname'), instrument_type:v('f-itype'), beneficiary_id:v('f-benid'),
+      name:v('f-iname'), instrument_type:v('f-itype'), owner_id:v('f-ownerid'), beneficiary_id:v('f-benid'),
       face_value:parseFloat(v('f-fval'))||null, currency:v('f-cur'),
       isin:v('f-isin')||null, maturity_date:optionalDateValue('f-mat', 'Maturity Date'), status:v('f-stat')
     })});
@@ -5749,8 +5818,6 @@ async function editOverdraft(id) {
 
 // ═══════════════════════ CRYPTO TRANSACTIONS ═══════════════════════
 async function renderCrypto() {
-  document.getElementById('content').innerHTML = '<div class="empty"><i class="fa-solid fa-ban"></i><p>This page is forbidden by policy.</p></div>';
-  return;
   const data = await api('/crypto/transactions?limit=200');
   const rows = data.transactions || [];
   const tots = rows.reduce((a,r)=>{ a.total++; if(r.tx_type==='SEND')a.sends++; if(r.tx_type==='RECEIVE')a.receives++; if(r.tx_type==='SWAP')a.swaps++; return a; },{total:0,sends:0,receives:0,swaps:0});
@@ -5815,11 +5882,11 @@ async function renderCrypto() {
     </div>
     <div style="overflow-x:auto">
     <table id="tbl-crypto">
-      <thead><tr><th>Tx Hash</th><th>Wallet</th><th>Type</th><th>Asset</th><th>Amount</th><th>To / From</th><th>Network</th><th>Fee</th><th>Block</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>Tx Hash</th><th>From</th><th>Type</th><th>Asset</th><th>Amount</th><th>Counterparty</th><th>Network</th><th>Fee</th><th>Block</th><th>Status</th><th></th></tr></thead>
       <tbody>
         ${rows.length ? rows.map(r => `<tr>
           <td><code style="font-size:10px;word-break:break-all;white-space:normal">${r.tx_hash||''}</code></td>
-          <td><code style="font-size:10px;word-break:break-all;white-space:normal">${r.wallet_address||''}</code></td>
+          <td><code style="font-size:10px;word-break:break-all;white-space:normal">${r.from_address||r.wallet_address||'—'}</code></td>
           <td><span class="badge ${r.tx_type==='SEND'?'badge-red':r.tx_type==='RECEIVE'?'badge-green':'badge-blue'}">${r.tx_type||''}</span></td>
           <td><strong>${r.asset||r.currency||''}</strong></td>
           <td>${r.amount}</td>
@@ -5837,17 +5904,19 @@ async function renderCrypto() {
   </div>`;
 }
 function newCryptoTx() {
-  toast('Crypto operations are forbidden by policy.', 'error');
-  return;
   openModal('New Crypto Transaction', `
   <div class="form-grid">
     <div class="form-group"><label>Transaction Type *</label>
       <select id="f-txtype"><option value="SEND">Send</option><option value="RECEIVE">Receive</option><option value="SWAP">Swap</option><option value="MINT">Mint</option><option value="BURN">Burn</option><option value="STAKE">Stake</option></select>
     </div>
-    <div class="form-group"><label>Source Wallet (Asset) *</label>
-      <select id="f-txwallet"><option value="">Loading assets…</option></select>
+    <div class="form-group"><label>Asset *</label>
+      <select id="f-txasset"><option value="">Loading assets…</option></select>
     </div>
-    <input type="hidden" id="f-txasset"/>
+    <div class="form-group"><label>Source Wallet / Vault</label>
+      <select id="f-txsource"><option value="">Loading sources…</option></select>
+    </div>
+    <input type="hidden" id="f-txvault"/>
+    <div class="form-group full"><label>From Address (optional)</label><input id="f-txfrom" placeholder="Select a wallet above or enter an address manually"/></div>
     <div class="form-group"><label>Amount *</label><input id="f-txamt" type="number" step="0.00000001" placeholder="0.05"/></div>
     <div class="form-group"><label>Network</label>
       <input id="f-txnet" readonly placeholder="Auto from source wallet"/>
@@ -5856,16 +5925,14 @@ function newCryptoTx() {
     <div class="form-group"><label>Tx Hash</label><input id="f-txhash" placeholder="Authoritative chain hash"/></div>
     <div class="form-group"><label>Gas Fee</label><input id="f-txfee" type="number" step="0.000001" placeholder="0.002"/></div>
     <div class="form-group"><label>Beneficiary ID</label><input id="f-txben" placeholder="BEN-..."/></div>
-    <div class="form-group"><label>Vault ID (if linked)</label><input id="f-txvault" placeholder="vault uuid"/></div>
     <div class="form-group"><label>Payment Ref (SWIFT cross-ref)</label><input id="f-txpref" placeholder="PAY-..."/></div>
     <div class="form-group full"><label>Notes</label><textarea id="f-txnotes" placeholder="Transaction notes…"></textarea></div>
   </div>`, async () => {
-    if(!v('f-txwallet')) throw new Error('Source wallet required');
     if(!v('f-txasset')) throw new Error('Asset required');
     if(!v('f-txamt')) throw new Error('Amount required');
     if(!v('f-txhash') && !v('f-txpref')) throw new Error('Tx hash or payment ref required');
     await api('/crypto/transactions', {method:'POST', body:JSON.stringify({
-      tx_type:v('f-txtype'), wallet_address:v('f-txwallet'),
+      tx_type:v('f-txtype'), wallet_address:v('f-txfrom')||null, from_address:v('f-txfrom')||null,
       asset:v('f-txasset'), amount:parseFloat(v('f-txamt')),
       network:v('f-txnet'), counterparty_address:v('f-txcp')||null,
       tx_hash:v('f-txhash')||null, gas_fee:parseFloat(v('f-txfee'))||null,
@@ -5876,8 +5943,10 @@ function newCryptoTx() {
   });
   (async () => {
     try {
-      const data = await api('/crypto/assets');
-      const sel = document.getElementById('f-txwallet');
+      const [data, walletData, vaultData] = await Promise.all([
+        api('/crypto/assets'), api('/wallets?limit=500'), api('/vaults?limit=500')
+      ]);
+      const sel = document.getElementById('f-txasset');
       const assets = data.assets || [];
       if (!assets.length) {
         sel.innerHTML = '<option value="">No assets configured</option>';
@@ -5890,21 +5959,31 @@ function newCryptoTx() {
       const syncAssetFields = () => {
         const opt = sel.options[sel.selectedIndex];
         if (!opt) return;
-        document.getElementById('f-txasset').value = opt.dataset.symbol || '';
         document.getElementById('f-txnet').value = opt.dataset.network || '';
       };
       sel.addEventListener('change', syncAssetFields);
       syncAssetFields();
+      const source = document.getElementById('f-txsource');
+      const wallets = walletData.wallets || [];
+      const vaults = vaultData.vaults || [];
+      source.innerHTML = '<option value="">Manual / no source address</option>'
+        + wallets.map((w, i) => `<option value="wallet:${i}" data-address="${escAttr(w.wallet_address||'')}" data-vault-id="">Wallet: ${esc(w.label||w.wallet_address||'Unnamed')} (${esc(w.network||w.currency||'')})</option>`).join('')
+        + vaults.map((x, i) => `<option value="vault:${i}" data-address="" data-vault-id="${escAttr(x.id||'')}">Vault: ${esc(x.name||x.vault_id||'Unnamed')} (${esc(x.currency||'')})</option>`).join('');
+      source.addEventListener('change', () => {
+        const opt = source.options[source.selectedIndex];
+        document.getElementById('f-txfrom').value = opt ? (opt.dataset.address || '') : '';
+        document.getElementById('f-txvault').value = opt ? (opt.dataset.vaultId || '') : '';
+      });
     } catch (e) {
-      const sel = document.getElementById('f-txwallet');
-      if (sel) sel.innerHTML = '<option value="">Failed to load assets</option>';
-      toast('Could not load crypto assets', 'error');
+      const assetSelect = document.getElementById('f-txasset');
+      const sourceSelect = document.getElementById('f-txsource');
+      if (assetSelect) assetSelect.innerHTML = '<option value="">Failed to load assets</option>';
+      if (sourceSelect) sourceSelect.innerHTML = '<option value="">Failed to load wallets and vaults</option>';
+      toast('Could not load crypto assets or sources', 'error');
     }
   })();
 }
 async function reconcileCryptoTransactions() {
-  toast('Crypto operations are forbidden by policy.', 'error');
-  return;
   const result = await api('/crypto/transactions/reconcile', {method:'POST'});
   toast(`Reconciled ${result.updated + result.paymentUpdates} records`, 'success');
   await renderCrypto();
@@ -6142,7 +6221,13 @@ async function syncNcdInstruments() {
 }
 
 // ═══════════════════════ INIT ═══════════════════════
-document.addEventListener('DOMContentLoaded', () => renderPage('dashboard'));
+document.addEventListener('DOMContentLoaded', () => {
+  if (location.hash === '#admin-forms' && document.querySelector('[data-page="admin-forms"]')) {
+    navTo('admin-forms');
+  } else {
+    renderPage('dashboard');
+  }
+});
 </script>
 </body>
 </html>

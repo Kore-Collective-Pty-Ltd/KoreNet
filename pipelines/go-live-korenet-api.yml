@@ -1,4 +1,4 @@
-# Azure DevOps Pipeline — Go-Live KoreNet.API (GitHub source, NOT Azure Repos)
+# Azure DevOps Pipeline ï¿½ Go-Live KoreNet.API (GitHub source, NOT Azure Repos)
 #
 # ADO pipeline name: korenet-api-go-live-deploy
 # Source of truth: GitHub Kore-Collective-Pty-Ltd/KoreNet (this file on main).
@@ -11,13 +11,13 @@
 #   Service connection: korenet-azure-connection
 #   Environment: korenet-production
 #
-# Run (CLI with az login — no PAT file):
+# Run (CLI with az login ï¿½ no PAT file):
 #   az login
 #   ./Scripts/trigger-ado-go-live-korenet-api.sh
 #
 # Or queue from ADO portal: Pipelines -> korenet-api-go-live-deploy -> Run
 #
-# GitHub Actions deploy workflows are archived/disabled — use this pipeline instead.
+# GitHub Actions deploy workflows are archived/disabled ï¿½ use this pipeline instead.
 
 trigger: none
 
@@ -51,6 +51,17 @@ pool:
   name: KoreNet-Private
 
 stages:
+  - stage: ValidateOmegaFinal
+    displayName: Validate OmegaFinal ecosystem contract
+    pool:
+      vmImage: ubuntu-latest
+    jobs:
+      - job: ValidateOmegaFinal
+        steps:
+          - checkout: self
+            fetchDepth: 1
+          - template: templates/omegafinal-validate.yml
+
   - stage: Deploy
     displayName: Build and roll out KoreNet.API
     jobs:

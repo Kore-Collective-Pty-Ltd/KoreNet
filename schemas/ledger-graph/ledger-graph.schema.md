@@ -1,58 +1,61 @@
 # KoreNet Ledger Graph Schema
 
 ## Nodes
-- **Bank**
-  - bank_bic: string (PK)
-  - legal_id: string?
-  - name: string?
-  - country: string?
-- **Ledger**
-  - ledger_id: uuid (PK)
-  - bank_bic: string
-  - ledger_type: enum[NOSTRO,VOSTRO,TREASURY,SETTLEMENT,CLEARING,ESCROW,VAULT,FLOAT,RESERVE]
-  - currency: string?
 - **Account**
-  - account_id: uuid (PK)
-  - bank_bic: string
+  - account_id: string (PK)
+  - account_type: string
+  - account_name: string
   - currency: string
-  - role: string
   - status: string
-  - current_balance: decimal(38,12)
+  - balance_cents: int64
+  - available_balance_cents: int64
+  - pending_balance_cents: int64
 - **Transaction**
-  - tx_id: uuid (PK)
-  - bank_bic: string
+  - transaction_id: string (PK)
   - occurred_at: datetime
-  - tx_hash: string
-  - signature_valid: bool
+  - entry_count: int64
+  - currencies: string[]
 - **Posting**
-  - posting_id: uuid (PK)
-  - drcr: enum[D,C]
-  - amount: decimal(38,12)
-- **Corridor**
-  - corridor_id: uuid (PK)
-  - from_bic: string
-  - to_bic: string
-  - rail: string
+  - entry_id: string (PK)
+  - transaction_id: string?
+  - account_id: string
+  - entry_type: string
+  - amount_cents: int64
   - currency: string
+  - balance_after_cents: int64
+  - occurred_at: datetime
 
 ## Edges (Directed)
-- (Bank)-[:HAS_LEDGER]->(Ledger)
-- (Ledger)-[:HAS_ACCOUNT]->(Account)
 - (Transaction)-[:HAS_POSTING]->(Posting)
 - (Posting)-[:POSTED_TO]->(Account)
-- (Transaction)-[:FLOWS_OVER]->(Corridor)
-- (Account)-[:COUNTERPARTY_OF]->(Account)  (for nostro/vostro pairs; annotate relationship_id)
-- (Bank)-[:CORRESPONDENT_WITH]->(Bank) (corridor-level relationship)
 
 ## Constraints
-- Unique Bank.bank_bic
 - Unique Account.account_id
-- Unique Transaction.tx_id
-- Unique Posting.posting_id
-- Edge uniqueness for (Ledger, Account) and (Tx, Posting)
+- Unique Transaction.transaction_id
+- Unique Posting.entry_id
+- Edge uniqueness for (Transaction, Posting) and (Posting, Account)
 
 ## SQL Materialization
 - See `/db/migrations/2026_02_21_ledger_graph_materialization.sql` for implementation.
+- PostgreSQL is the canonical graph source. The migration fails closed unless
+  `ledger.ledger_accounts` and `ledger.ledger_entries` exist.
+- Bank, Ledger, Corridor, and counterparty projections are not emitted because
+  the verified source relations do not expose those relationships.
+- Owner, Vault, KoreID, free-form metadata, description, and reference fields
+  are intentionally excluded from graph output.
+- Node and edge UUIDs are deterministic for a natural key, so repeated exports
+  of unchanged records are byte-stable.
+
+## PostgreSQL Export
+- Install and build with `npm ci && npm run build` in `/Tools/graph-export`.
+- Supply connection details through the standard node-postgres `PGHOST`,
+  `PGPORT`, `PGUSER`, `PGPASSWORD`, and `PGDATABASE` environment variables.
+- Run `node dist/export-ledger-graph.js <outDir> [accountId] [fromUtc] [toUtc]`.
+- The exporter starts a `READ ONLY` transaction, binds all filter values as SQL
+  parameters, and rejects incomplete or inverted time windows.
+- Output is five JSONL files covering Account, Transaction, Posting,
+  `HAS_POSTING`, and `POSTED_TO` projections.
 
 ## Optional Adapters
-- Neo4j / Cosmos DB (Gremlin) export: Use deterministic edge/node keys, emit JSONL per bank_bic.
+- Neo4j / Cosmos DB (Gremlin) export: use deterministic edge/node keys and emit
+  JSONL per account ID or UTC time window.

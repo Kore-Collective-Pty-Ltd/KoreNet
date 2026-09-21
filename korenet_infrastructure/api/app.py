@@ -60,7 +60,11 @@ from pydantic import BaseModel, Field
 from ..banking_rails import BankingRailType, RailDispatcher
 from ..banking_rails.rail_dispatcher import SA_BANK_REGISTRY
 from ..banking_rails.sa_rail_connector import SA_UNIVERSAL_BRANCH_CODES
-from ..middleware.auth_middleware import PUBLIC_PATHS, AuthMiddleware
+from ..middleware.auth_middleware import (
+    PUBLIC_PATHS,
+    AuthMiddleware,
+    agent_plugin_auth_dependency,
+)
 from ..onboarding import BankOnboardingManager
 from ..persistence import get_database
 from ..services.alembic_migrations import AlembicMigrationsManager
@@ -353,6 +357,9 @@ class HealthResponse(BaseModel):
 from korenet_infrastructure.api.engines_router import router as engines_router
 from korenet_infrastructure.api.fleet_heartbeat_router import fleet_heartbeat_router
 from korenet_infrastructure.api.korenet_tools_router import korenet_tools_router
+from korenet_infrastructure.api.autonomous_operator_router import (
+    autonomous_operator_router,
+)
 from korenet_infrastructure.api.project_office_router import (
     router as project_office_router,
 )
@@ -2482,6 +2489,7 @@ def create_app(
 
     # Feature 1: Auth middleware enforcement
     auth_mw = AuthMiddleware(auth_engine=auth_engine)
+    app.state.auth_middleware = auth_mw
 
     # ── Sovereign Engines Router ─────────────────────────────────
     app.include_router(engines_router, dependencies=[Depends(auth_mw.require_auth)])
@@ -2518,6 +2526,7 @@ def create_app(
         open_banking_router,
         vault_pairing_router,
     )
+    from korenet_infrastructure.api.kcm1_go_live_router import kcm1_go_live_router
     from korenet_infrastructure.api.orchestrator_router import orchestrator_router
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
     from korenet_infrastructure.api.vector_zulu_proxy_router import (
@@ -2528,6 +2537,7 @@ def create_app(
         orchestrator_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
+    app.include_router(kcm1_go_live_router)
     app.include_router(bank_connector_router)
     app.include_router(swift_compat_router)
     app.include_router(accounts_compat_router)
@@ -2549,6 +2559,23 @@ def create_app(
     app.include_router(payment_documentation_router)
     app.include_router(bank_docs_internal_router)
 
+    # Bank Dashboard — overview/metrics/recent-transactions/connectivity-status
+    # for mcp-bank-server; lives in api/fastapi, fail-closed impl. Import is
+    # PYTHONPATH-independent (production sets PYTHONPATH=/app/api/fastapi:...,
+    # but CI/pytest does not) — resolve the directory relative to this file.
+    import sys as _sys
+
+    _bank_dashboard_dir = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+        "api",
+        "fastapi",
+    )
+    if _bank_dashboard_dir not in _sys.path:
+        _sys.path.insert(0, _bank_dashboard_dir)
+    from bank_dashboard_endpoints import router as bank_dashboard_router
+
+    app.include_router(bank_dashboard_router)
+
     # Fleet heartbeat (anonymous) — restores POST /api/v1/fleet/agents/{id}/heartbeat
     # and GET /api/v1/fleet/agents/heartbeats consumed by the MSTeams fleet reporter.
     app.include_router(fleet_heartbeat_router)
@@ -2568,6 +2595,10 @@ def create_app(
     # security boundary) — restores /api/v1/korenet/settlement/* consumed by the
     # mcp-korenet / mcp-settlement observability servers (previously 404).
     app.include_router(korenet_tools_router)
+
+    # Bounded autonomy: reads expose evidence; every interface mutation starts
+    # a governed BPM workflow and never invokes a runbook directly.
+    app.include_router(autonomous_operator_router)
 
     # Business Suite - mounts all eleven modules (BPM, Workspace, Intranet,
     # Neobank, Ticketing, HR, Accounting, Finance, Fleet, Driver, suite index)
@@ -2630,6 +2661,19 @@ def create_app(
         project_office_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
+
+    # Ecosystem read/report surfaces. Both prefixes are already declared public in
+    # auth_middleware.PUBLIC_PREFIXES; the one state-changing route
+    # (/vault-ecosystem/seal) authenticates itself in its own router.
+    from korenet_infrastructure.api.sovereign_ecosystem_router import (
+        sovereign_ecosystem_router,
+    )
+    from korenet_infrastructure.api.vault_ecosystem_router import (
+        vault_ecosystem_router,
+    )
+
+    app.include_router(sovereign_ecosystem_router)
+    app.include_router(vault_ecosystem_router)
 
     # Feature 9: Transaction repair engine
     from ..services.transaction_repair import TransactionRepairEngine
@@ -70019,7 +70063,10 @@ async def fleet_dashboard():
     return _get_fleet().get_dashboard()
 
 
-@app.get("/api/v1/fleet/agents")
+@app.get(
+    "/api/v1/fleet/agents",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_list_agents():
     """List all agents in the fleet with manifest health attached."""
     fleet_agents = _get_fleet().list_agents()
@@ -70041,7 +70088,10 @@ async def fleet_list_agents():
     }
 
 
-@app.get("/api/v1/fleet/manifests/health")
+@app.get(
+    "/api/v1/fleet/manifests/health",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_manifest_health():
     """Return deterministic health for every Teams/Copilot agent manifest package."""
     registry = _agent_manifest_registry()
@@ -70244,7 +70294,10 @@ async def fleet_governance_status_check_dry_run(
     }
 
 
-@app.get("/api/v1/fleet/agents/{agent_id}/status")
+@app.get(
+    "/api/v1/fleet/agents/{agent_id}/status",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_agent_status(agent_id: str):
     """Return live fleet status and manifest readiness for a single agent."""
     agent = _lookup_manifest_agent(agent_id)
@@ -70268,7 +70321,10 @@ async def fleet_agent_status(agent_id: str):
     }
 
 
-@app.post("/api/v1/fleet/route")
+@app.post(
+    "/api/v1/fleet/route",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_route_to_agent(payload: Dict[str, Any] = Body(default_factory=dict)):
     """Route a message or task to another fleet agent through the KoreNet EventBus contract."""
     target_agent_id = payload.get("targetAgentId") or payload.get("target_agent_id")
@@ -70309,7 +70365,10 @@ async def fleet_route_to_agent(payload: Dict[str, Any] = Body(default_factory=di
     }
 
 
-@app.post("/api/v1/orchestrate")
+@app.post(
+    "/api/v1/orchestrate",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_orchestrate(payload: Dict[str, Any] = Body(default_factory=dict)):
     """Accept a fleet operation request and return the event envelope used for downstream routing."""
     operation = payload.get("operation")
@@ -70395,7 +70454,10 @@ async def fleet_publish_error(payload: Dict[str, Any] = Body(default_factory=dic
     }
 
 
-@app.post("/api/v1/graph/messages")
+@app.post(
+    "/api/v1/graph/messages",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_graph_message(payload: Dict[str, Any] = Body(default_factory=dict)):
     """Declare Graph-backed Teams message routing for agent two-way communications."""
     body = payload.get("body") or {}
@@ -70410,7 +70472,10 @@ async def fleet_graph_message(payload: Dict[str, Any] = Body(default_factory=dic
     }
 
 
-@app.post("/api/v1/graph/adaptive-cards")
+@app.post(
+    "/api/v1/graph/adaptive-cards",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_graph_adaptive_card(
     payload: Dict[str, Any] = Body(default_factory=dict),
 ):
@@ -70426,7 +70491,10 @@ async def fleet_graph_adaptive_card(
     }
 
 
-@app.put("/api/v1/sharepoint/documents")
+@app.put(
+    "/api/v1/sharepoint/documents",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_sharepoint_write_document(
     payload: Dict[str, Any] = Body(default_factory=dict),
 ):
@@ -70535,7 +70603,10 @@ async def fleet_sharepoint_write_document(
     }
 
 
-@app.post("/api/v1/power-automate/approvals")
+@app.post(
+    "/api/v1/power-automate/approvals",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_power_automate_approval(
     payload: Dict[str, Any] = Body(default_factory=dict),
 ):
@@ -70643,7 +70714,10 @@ async def fleet_power_automate_approval(
     }
 
 
-@app.post("/api/v1/power-automate/board-quorum-approvals")
+@app.post(
+    "/api/v1/power-automate/board-quorum-approvals",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_power_automate_board_quorum_approval(
     payload: Dict[str, Any] = Body(default_factory=dict),
 ):
@@ -70803,7 +70877,10 @@ async def fleet_power_automate_board_quorum_approval(
     }
 
 
-@app.post("/api/v1/power-automate/sovereign-signatures")
+@app.post(
+    "/api/v1/power-automate/sovereign-signatures",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_power_automate_sovereign_signature(
     payload: Dict[str, Any] = Body(default_factory=dict),
 ):
@@ -70948,7 +71025,10 @@ async def fleet_power_automate_sovereign_signature(
     }
 
 
-@app.get("/api/v1/graph/channel-context")
+@app.get(
+    "/api/v1/graph/channel-context",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_graph_context(teamId: str = "", channelId: str = "", chatId: str = ""):
     """Return the Teams context shape used by agent manifests and Graph permissions."""
     return {
@@ -70962,7 +71042,10 @@ async def fleet_graph_context(teamId: str = "", channelId: str = "", chatId: str
     }
 
 
-@app.post("/api/v1/callbacks/events")
+@app.post(
+    "/api/v1/callbacks/events",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_event_callback(
     request: Request, payload: Dict[str, Any] = Body(default_factory=dict)
 ):
@@ -70995,7 +71078,10 @@ async def fleet_github_repository_access():
     return posture
 
 
-@app.get("/api/v1/cluster/runtime-access")
+@app.get(
+    "/api/v1/cluster/runtime-access",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_cluster_runtime_access():
     """Return cluster/runtime access posture for manifest-declared tools."""
     return _permission_runtime_status()["cluster"]
@@ -71323,6 +71409,7 @@ _MCP_DEFAULT_SERVERS: Dict[str, str] = {
     "payments-mcp": "https://mcp-payments.korenet.cloud/mcp",
     "ull-mcp": "https://mcp-ull.korenet.cloud/mcp",
     "koreoracle-mcp": "https://mcp-koreoracle.korenet.cloud/mcp",
+    "fabric-proxy-mcp": "https://mcp-fabric-proxy.korenet.cloud/mcp",
 }
 _mcp_registry_cache: Optional[Dict[str, Dict[str, Any]]] = None
 
@@ -71580,6 +71667,16 @@ def _github_api_post(path: str, body: Dict[str, Any]) -> Dict[str, Any]:
 
 
 # ── agents/posture/* — live LICK / JWT / Devin posture ──────────────
+def _superadmin_principals() -> list[str]:
+    """Reported only — nothing in the codebase authorises against this value."""
+    raw = os.environ.get(
+        "KORENET_SUPERADMIN_PRINCIPALS"
+    ) or os.environ.get(
+        "KORENET_SUPERADMIN_PRINCIPAL"
+    ) or "bryan@korenet.cloud,shaun@korenet.cloud"
+    return [p.strip() for p in raw.split(",") if p.strip()]
+
+
 @app.get("/api/v1/agents/posture/lick-superadmin")
 async def agent_posture_lick_superadmin():
     """Return the LICK platform (superadmin) signing posture from runtime config."""
@@ -71590,9 +71687,8 @@ async def agent_posture_lick_superadmin():
         "algorithm": "HMAC-SHA256",
         "keyRef": "koreconfigsa/KORE-LICK-HMAC-KEY",
         "runtimeConfigured": bool(lick_key),
-        "superadminPrincipal": os.environ.get(
-            "KORENET_SUPERADMIN_PRINCIPAL", "bryan@korenet.cloud"
-        ),
+        "superadminPrincipal": _superadmin_principals()[0],
+        "superadminPrincipals": _superadmin_principals(),
         "failClosed": not bool(lick_key),
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
@@ -71649,9 +71745,8 @@ async def agent_posture_jwt_superadmin():
         "audience": os.environ.get("KORENET_JWT_AUDIENCE", "korenet-fleet"),
         "algorithm": os.environ.get("KORENET_JWT_ALG", "RS256"),
         "runtimeConfigured": signing_configured,
-        "superadminPrincipal": os.environ.get(
-            "KORENET_SUPERADMIN_PRINCIPAL", "bryan@korenet.cloud"
-        ),
+        "superadminPrincipal": _superadmin_principals()[0],
+        "superadminPrincipals": _superadmin_principals(),
         "failClosed": not signing_configured,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
@@ -72532,8 +72627,54 @@ async def treasury_liquidity():
         ) from exc
 
 
+# ── PipelineProject — authoritative M365 grounding payload ───────────
+@app.get(
+    "/api/v1/pipeline-project",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
+async def pipeline_project_route(
+    correlationId: Optional[str] = Query(default=None),
+):
+    """Return the operator-supplied PipelineProject evidence boundary for M365."""
+    correlation_id = correlationId or str(uuid.uuid4())
+    payload_path = Path("/app/config/pipeline-project-m365.json")
+    if not payload_path.exists():
+        payload_path = (
+            Path(__file__).resolve().parents[2]
+            / "config"
+            / "pipeline-project-m365.json"
+        )
+    try:
+        payload = json.loads(payload_path.read_text(encoding="utf-8"))
+        from korenet_infrastructure.orchestration.globalpipelines_orchestrator import (
+            load_pipeline_project_operational_topology,
+        )
+
+        operational_topology = load_pipeline_project_operational_topology()
+    except (OSError, json.JSONDecodeError, RuntimeError) as exc:
+        _emit_tool_error(
+            "pipeline-project",
+            "PIPELINE_PROJECT_GROUNDING_FAILED",
+            str(exc),
+            correlation_id,
+        )
+        raise HTTPException(
+            status_code=503,
+            detail="PipelineProject grounding payload is unavailable",
+        ) from exc
+    return {
+        "correlationId": correlation_id,
+        "source": "config/pipeline-project-m365.json",
+        "payload": payload,
+        "operationalTopology": operational_topology,
+    }
+
+
 # ── fabric/query — fabric-proxy MCP (read-only transaction store) ────
-@app.get("/api/v1/fabric/query")
+@app.get(
+    "/api/v1/fabric/query",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fabric_query_route(
     uetr: str = Query(..., min_length=1),
     correlationId: Optional[str] = Query(default=None),
@@ -72565,7 +72706,10 @@ async def fabric_query_route(
 
 
 # ── postgres/* — postgres MCP (read-only schema discovery + SELECT) ──
-@app.get("/api/v1/postgres/schemas")
+@app.get(
+    "/api/v1/postgres/schemas",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def postgres_schemas():
     """List non-system PostgreSQL schemas via postgres MCP. READ-ONLY."""
     correlation_id = str(uuid.uuid4())
@@ -72588,7 +72732,10 @@ async def postgres_schemas():
         ) from exc
 
 
-@app.get("/api/v1/postgres/tables")
+@app.get(
+    "/api/v1/postgres/tables",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def postgres_tables(schema: str = Query(default="public", min_length=1)):
     """List tables and views within a schema via postgres MCP. READ-ONLY."""
     correlation_id = str(uuid.uuid4())
@@ -72611,7 +72758,10 @@ async def postgres_tables(schema: str = Query(default="public", min_length=1)):
         ) from exc
 
 
-@app.get("/api/v1/postgres/table")
+@app.get(
+    "/api/v1/postgres/table",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def postgres_describe(
     table: str = Query(..., min_length=1),
     schema: str = Query(default="public", min_length=1),
@@ -72642,7 +72792,10 @@ async def postgres_describe(
         ) from exc
 
 
-@app.post("/api/v1/postgres/query")
+@app.post(
+    "/api/v1/postgres/query",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def postgres_query_route(payload: Dict[str, Any] = Body(default_factory=dict)):
     """Run a read-only parameterized SELECT/WITH query via postgres MCP. READ-ONLY.
 

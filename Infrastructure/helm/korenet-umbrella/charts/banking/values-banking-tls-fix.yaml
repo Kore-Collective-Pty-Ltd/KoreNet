@@ -5,6 +5,9 @@ ingress:
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
+    # This chart's live ingress serves banking.korenet.cloud, not
+    # korebank.korenet.cloud (that host is owned exclusively by the separate
+    # banking-portal deployment/ingress).
     - banking.korenet.cloud
 bankingPortal:
   authorizedEmails: "@korenet.cloud,bryan@korenet.cloud"

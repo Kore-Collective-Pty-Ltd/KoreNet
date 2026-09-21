@@ -62,7 +62,7 @@ public interface IBlockchainMonitorService
 
 // Chain Types
 public record AddChainRequest(string ChainId, string Name, string RpcUrl, ChainType Type, int ConfirmationBlocks = 12);
-public record ChainStatus(string ChainId, string Name, ChainType Type, bool IsEnabled, bool IsConnected, long LatestBlock, DateTime LastBlockTime, TimeSpan AverageBlockTime, int PeerCount);
+public record ChainStatus(string ChainId, string Name, ChainType Type, bool IsEnabled, bool IsConnected, long LatestBlock, DateTime LastBlockTime, TimeSpan AverageBlockTime, int? PeerCount);
 public enum ChainType { EVM, Bitcoin, Solana, Cosmos, Substrate, Other }
 
 // Block Types
@@ -105,8 +105,10 @@ public enum AlertType { LargeTransaction, HighGas, ContractEvent, AddressActivit
 public enum AlertSeverity { Info, Warning, Error, Critical }
 
 // Analytics Types
+// Nullable members are reported as null when the value is not measurable from the
+// configured data sources. They are never filled with an estimate or a constant.
 public record ChainMetrics(string ChainId, long TotalBlocks, long TotalTransactions, decimal TotalVolume, decimal AverageBlockTime, decimal AverageTPS, DateTime From, DateTime To);
-public record GasMetrics(string ChainId, decimal AverageGasPrice, decimal MedianGasPrice, decimal MinGasPrice, decimal MaxGasPrice, decimal TotalGasUsed, DateTime From, DateTime To);
-public record NetworkHealth(string ChainId, bool IsHealthy, int ConnectedPeers, TimeSpan SyncLag, decimal BlockPropagationTime, DateTime LastChecked);
+public record GasMetrics(string ChainId, decimal? AverageGasPrice, decimal? MedianGasPrice, decimal? MinGasPrice, decimal? MaxGasPrice, decimal? TotalGasUsed, DateTime From, DateTime To, decimal? SpotGasPriceGwei = null);
+public record NetworkHealth(string ChainId, bool IsHealthy, int? ConnectedPeers, TimeSpan SyncLag, decimal? BlockPropagationTime, DateTime LastChecked);
 
 public record HealthCheckResult(bool IsHealthy, string Version, DateTime Timestamp, int MonitoredChains, int WatchedAddresses);

@@ -1,0 +1,180 @@
+name: KorePulse - Apply Rollout RBAC
+run-name: KorePulse RBAC ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact current main commit containing the reviewed RBAC
+        required: true
+        type: string
+      manifestSha256:
+        description: SHA-256 of the reviewed KorePulse RBAC manifest
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact governed RBAC confirmation phrase
+        required: true
+        type: string
+      correlationId:
+        description: UUID linking approval, executor audit, workflow, and receipt
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: korepulse-rbac-apply
+  cancel-in-progress: false
+
+env:
+  AZURE_CONFIG_DIR: /tmp/azcli-${{ github.run_id }}
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  EXECUTOR_NAMESPACE: korenet-copilot
+  TARGET_NAMESPACE: korenet
+  MANIFEST_PATH: deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-KOREPULSE-RBAC-APPLY-001'
+  CORRELATION_ID: ${{ inputs.correlationId }}
+  RECEIPT_PATH: ''
+
+jobs:
+  apply:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate immutable request
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          EXPECTED_MANIFEST_SHA256: ${{ inputs.manifestSha256 }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${EXPECTED_MANIFEST_SHA256}" =~ ^[a-f0-9]{64}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          git fetch origin main
+          test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"
+          git checkout --detach "${SOURCE_SHA}"
+          test "${EXPECTED_MANIFEST_SHA256}" = "$(sha256sum "${MANIFEST_PATH}" | cut -d' ' -f1)"
+          echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+          echo "EXPECTED_MANIFEST_SHA256=${EXPECTED_MANIFEST_SHA256}" >> "${GITHUB_ENV}"
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Get AKS credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          az aks get-credentials --resource-group "${RESOURCE_GROUP}" --name "${AKS_CLUSTER}" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+
+      - name: Verify PNR armed and kill-switch clear
+        shell: bash
+        env:
+          PNR_PREFLIGHT_URL: http://127.0.0.1:28080
+          PNR_PREFLIGHT_DISABLED: 'false'
+        run: |
+          set -euo pipefail
+          PNR_PORT_FORWARD_LOG="${RUNNER_TEMP}/pnr-port-forward.log"
+          kubectl -n korenet port-forward service/koreops-pnr 28080:8080 >"${PNR_PORT_FORWARD_LOG}" 2>&1 &
+          PNR_PORT_FORWARD_PID=$!
+          trap 'kill "${PNR_PORT_FORWARD_PID}" 2>/dev/null || true' EXIT
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if python -c 'import socket; s=socket.create_connection(("127.0.0.1", 28080), 1); s.close()' 2>/dev/null; then break; fi
+            kill -0 "${PNR_PORT_FORWARD_PID}" 2>/dev/null
+            if [ "${attempt}" = "10" ]; then cat "${PNR_PORT_FORWARD_LOG}"; exit 1; fi
+            sleep 1
+          done
+          PNR_PREFLIGHT_TOKEN="$(kubectl -n "${EXECUTOR_NAMESPACE}" get secret pnr-ops-auth -o jsonpath='{.data.SENTINEL_BEARER}' | base64 --decode)"
+          test -n "${PNR_PREFLIGHT_TOKEN}"
+          echo "::add-mask::${PNR_PREFLIGHT_TOKEN}"
+          export PNR_PREFLIGHT_TOKEN
+          python - <<'PY'
+          from Scripts.pnr_preflight_check import check_pnr_preflight
+          result = check_pnr_preflight()
+          raise SystemExit(0 if result.get("allowed") is True else 1)
+          PY
+
+      - name: Apply and verify fixed-scope KorePulse RBAC
+        shell: bash
+        run: |
+          set -euo pipefail
+          SNAPSHOT_DIR="${RUNNER_TEMP}/korepulse-rbac-snapshot"
+          mkdir -p "${SNAPSHOT_DIR}"
+          ROLE_EXISTED=false
+          BINDING_EXISTED=false
+          if kubectl -n "${TARGET_NAMESPACE}" get role korepulse-rollout-executor -o json >"${SNAPSHOT_DIR}/role.json"; then ROLE_EXISTED=true; fi
+          if kubectl -n "${TARGET_NAMESPACE}" get rolebinding korepulse-rollout-executor -o json >"${SNAPSHOT_DIR}/rolebinding.json"; then BINDING_EXISTED=true; fi
+          rollback() {
+            if [ "${BINDING_EXISTED}" = true ]; then kubectl apply -f "${SNAPSHOT_DIR}/rolebinding.json" || true; else kubectl -n "${TARGET_NAMESPACE}" delete rolebinding korepulse-rollout-executor --ignore-not-found; fi
+            if [ "${ROLE_EXISTED}" = true ]; then kubectl apply -f "${SNAPSHOT_DIR}/role.json" || true; else kubectl -n "${TARGET_NAMESPACE}" delete role korepulse-rollout-executor --ignore-not-found; fi
+          }
+          trap rollback ERR
+          kubectl apply --dry-run=server -f "${MANIFEST_PATH}" -o name
+          kubectl apply -f "${MANIFEST_PATH}"
+          SUBJECT="system:serviceaccount:${EXECUTOR_NAMESPACE}:mcp-runbook-executor-sa"
+          test "$(kubectl auth can-i patch deployment/korenet-akskoreneet-korepulse --as="${SUBJECT}" -n "${TARGET_NAMESPACE}")" = yes
+          test "$(kubectl auth can-i patch service/korenet-akskoreneet-korepulse --as="${SUBJECT}" -n "${TARGET_NAMESPACE}")" = yes
+          test "$(kubectl auth can-i delete ingress/korepulse --as="${SUBJECT}" -n "${TARGET_NAMESPACE}")" = yes
+          test "$(kubectl auth can-i patch deployment/korepulse-rbac-scope-sentinel --as="${SUBJECT}" -n "${TARGET_NAMESPACE}")" = no
+          trap - ERR
+
+      - name: Emit receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          RECEIPT_PATH="${RUNNER_TEMP}/korepulse-rbac-apply-receipt.json"
+          export RECEIPT_PATH
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          receipt = {
+              "eventType": "korepulse.rbac.applied",
+              "runbookId": "RB-KOREPULSE-RBAC-APPLY-001",
+              "correlationId": os.environ["CORRELATION_ID"],
+              "causationId": os.environ["CORRELATION_ID"],
+              "timestampUtc": datetime.now(timezone.utc).isoformat(),
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "manifestPath": os.environ["MANIFEST_PATH"],
+              "manifestSha256": os.environ["EXPECTED_MANIFEST_SHA256"],
+              "movesMoney": False,
+              "permissions": {
+                  "patchDeployment": True,
+                  "patchService": True,
+                  "deleteLegacyIngress": True,
+                  "patchScopeSentinel": False,
+              },
+          }
+          Path(os.environ["RECEIPT_PATH"]).write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+          PY
+          echo "RECEIPT_PATH=${RECEIPT_PATH}" >> "${GITHUB_ENV}"
+          cat "${RECEIPT_PATH}"
+
+      - name: Upload receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: korepulse-rbac-apply-receipt-${{ inputs.correlationId }}
+          path: ${{ env.RECEIPT_PATH }}
+          if-no-files-found: error
+          retention-days: 90

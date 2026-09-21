@@ -22,6 +22,7 @@ public sealed class StandardBankH2HOmegaUltraRequest
     public string? SwiftCode { get; set; } = "SBZAZAJJ";
     public string? SenderAccount { get; set; } = "051001645723";
     public string? BeneficiaryAccount { get; set; }
+    public string? SourceVaultId { get; set; }
     public decimal? Amount { get; set; }
     public string? Currency { get; set; } = "ZAR";
     public bool IncludeBankRail { get; set; } = true;
@@ -75,7 +76,7 @@ public sealed class StandardBankH2HOmegaUltraOrchestrator : IStandardBankH2HOmeg
             ?? httpContext.Request.Headers["X-Correlation-Id"].FirstOrDefault()
             ?? $"SB-H2H-OMEGA-{Guid.NewGuid():N}"[..28].ToUpperInvariant();
         var koreId = request.KoreId ?? "KORE-STANDARDBANK-H2H";
-        var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+        var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         var swift = (request.SwiftCode ?? "SBZAZAJJ").Trim().ToUpperInvariant();
 
         var result = new StandardBankH2HOmegaUltraResult { CorrelationId = correlationId };
@@ -135,6 +136,7 @@ public sealed class StandardBankH2HOmegaUltraOrchestrator : IStandardBankH2HOmeg
                     OrderingAccountId = request.SenderAccount!,
                     SenderAccount = request.SenderAccount,
                     BeneficiaryAccount = request.BeneficiaryAccount,
+                    SourceVaultId = request.SourceVaultId,
                     Amount = request.Amount,
                     Currency = request.Currency ?? "ZAR",
                     Channel = "HOST_TO_HOST",

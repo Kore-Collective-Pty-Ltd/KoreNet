@@ -17,6 +17,7 @@ builder.Services.AddHttpClient("FleetHeartbeat", client =>
     client.Timeout = TimeSpan.FromSeconds(15);
 });
 builder.Services.AddHostedService<FleetHeartbeatReporterService>();
+builder.Services.AddHostedService<TeamsEventBusDispatcherService>();
 builder.Services.AddApplicationInsightsTelemetry(builder.Configuration);
 
 // Bot Framework registration - MultiBotAuthentication supports all fleet agent personas
@@ -34,10 +35,8 @@ builder.Services.AddHttpClient<ITeamsThreadReplyService, GraphTeamsThreadReplySe
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
-// KoreOps Comms outbound notifier: posts NEW Adaptive Card messages to a
-// Teams channel via app-only Graph using the KoreOps Comms Entra app
-// (806affba) and its ChannelMessage.Send.Group RSC. Distinct from the thread
-// reply service (which posts HTML replies). Every successful post mirrors to
+// KoreOps Comms outbound notifier: posts new Adaptive Card activities through
+// a configured Bot Framework identity. Every successful post mirrors to
 // Sentinel via SentinelCardAuditPublisher.
 builder.Services.AddHttpClient<IKoreOpsCommsNotifier, KoreOpsCommsNotifier>(client =>
 {
@@ -63,6 +62,9 @@ builder.Services.AddHttpClient<ILinearTicketService, LinearTicketService>(client
 // same handler whichever bot is registered as the active IBot.
 builder.Services.AddSingleton<SentinelCardAuditPublisher>();
 builder.Services.AddSingleton<NcdCardInvokeHandler>();
+builder.Services.AddSingleton<TeamsApprovalInvokeHandler>();
+builder.Services.AddHttpClient("TeamsApprovalBridge", client => client.Timeout = TimeSpan.FromSeconds(20))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 
 // KoreOps Comms secured inbound webhook: LICK (HMAC) + JWT (HS256) + mTLS
 // gate, plus multi-channel fan-out to the app-only Graph notifier.
@@ -284,7 +286,8 @@ app.MapPost("/notify", async (NotificationRequest req, IHttpClientFactory httpCl
 // ingress verify header) — all three fail-closed. On success, fans the supplied
 // Adaptive Card out to every resolved Teams channel via the app-only Graph
 // KoreOps Comms notifier (806affba). Explicit targets, a named group, or the
-// default channel; each successful post is Sentinel-audited by the notifier.
+// default channel; each successful Bot Connector post is Sentinel-audited by
+// the notifier.
 // ---------------------------------------------------------------------------
 app.MapPost("/api/koreops-comms/webhook", async (
     HttpContext context,

@@ -36,7 +36,7 @@ public record KmaMoneySource(string SourceType, string SourceId, string Currency
 public record UmaAddressResolutionResult(bool Success, string UmaAddress, string? VaspDomain, string? KoreId, List<string> SupportedCurrencies, bool KycVerified, string? Error);
 
 // Payment Records
-public record KmaUmaPaymentRequest(string SenderAddress, string ReceiverAddress, decimal Amount, string Currency, string? Reference, string Protocol, string LickSignature);
+public record KmaUmaPaymentRequest(string Uetr, string SenderAddress, string ReceiverAddress, decimal Amount, string Currency, string? Reference, string Protocol, string LickSignature);
 public record KmaUmaComplianceRequest(string Address, decimal Amount, string Currency);
 public record KmaUmaPaymentResult(bool Success, string PaymentId, string Protocol, string Status, string? TransactionHash, string? Uetr, DateTime ProcessedAt, string? Error);
 public record KmaUmaPaymentStatus(bool Success, string PaymentId, string Protocol, string Status, DateTime? SettledAt, string? Error);

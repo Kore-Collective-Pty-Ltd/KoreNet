@@ -1,0 +1,29 @@
+bank:
+  name: Global Bank of Commerce, Ltd.
+  bic: GBCLAGAG
+  country: AG
+  jurisdiction: Antigua and Barbuda / ECCB
+
+integration:
+  tenantId: global-bank-of-commerce-antigua
+  posture: OMEGA777_QUANTUM_SOVEREIGN
+  status: DECLARED_UNPROVISIONED
+  productionHost: gbc-antigua.korenet.cloud
+  sandboxHost: sandbox.gbc-antigua.korenet.cloud
+  vaultCount: 7
+  currencies: [USD, ZAR, EUR, GBP]
+
+controls:
+  financialExecution: false
+  autonomousMinting: false
+  sharedBinActive: false
+  fundingState: PENDING_APPROVAL
+  makerCheckerRequired: true
+  pnrPreflightRequiredForStateChange: true
+
+credentialAliases:
+  - GBC-AG-H2H-CLIENT-ID
+  - GBC-AG-H2H-CLIENT-SECRET
+  - GBC-AG-MTLS-CERTIFICATE
+  - GBC-AG-H2H-BASE-URL
+  - GBC-AG-SHARED-BIN-PROGRAM-ID

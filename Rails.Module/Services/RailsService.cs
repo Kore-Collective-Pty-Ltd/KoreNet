@@ -1,5 +1,6 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Common.Fabric.Validation;
 using Grpc.Net.Client;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -57,66 +58,70 @@ public class RailsService : IRailsService, IDisposable
     {
         _logger.LogInformation("Rails: RTGS payment {Amount} {Currency} {SrcBic}->{DstBic}", request.Amount, request.Currency, request.SourceBankBic, request.DestinationBankBic);
         var paymentId = GenerateKoreId("RTGS");
-        var uetr = Guid.NewGuid().ToString();
+        var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         var execPayload = new { operation = "rtgs_payment", payment_id = paymentId, source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, source_account_id = request.SourceAccountId, destination_account_id = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, uetr, lick_signature = request.LickSignature };
         var execResponse = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/rails/rtgs", execPayload, ct);
         execResponse.EnsureSuccessStatusCode();
         var execResult = await execResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        var txHash = execResult?.GetValueOrDefault("transaction_hash")?.ToString() ?? "0x" + GenerateSecureHex(64);
-        var persistPayload = new { entity_type = "rail_payment", entity_id = paymentId, data = new { payment_id = paymentId, rail_type = "RTGS", source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, source_account_id = request.SourceAccountId, destination_account_id = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, uetr, status = "Settled", tx_hash = txHash, created_at = DateTime.UtcNow.ToString("O") } };
+        var txHash = execResult?.GetValueOrDefault("transaction_hash")?.ToString();
+        var status = execResult?.GetValueOrDefault("status")?.ToString() ?? "Pending";
+        var persistPayload = new { entity_type = "rail_payment", entity_id = paymentId, data = new { payment_id = paymentId, rail_type = "RTGS", source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, source_account_id = request.SourceAccountId, destination_account_id = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, uetr, status, tx_hash = txHash, created_at = DateTime.UtcNow.ToString("O") } };
         await _httpClient.PostAsJsonAsync($"{_fabricApiEndpoint}/entities", persistPayload, ct);
-        await _auditTrail.LogAsync("Rails.RTGS.Initiated", new { paymentId, request.Amount, request.Currency, uetr, txHash });
-        return new RailResult(true, paymentId, "RTGS", "Settled", txHash, uetr, request.Amount, request.Currency, DateTime.UtcNow, null);
+        await _auditTrail.LogAsync("Rails.RTGS.Initiated", new { paymentId, request.Amount, request.Currency, uetr, txHash, status });
+        return new RailResult(true, paymentId, "RTGS", status, txHash, uetr, request.Amount, request.Currency, DateTime.UtcNow, null);
     }
 
     public async Task<RailResult> InitiatePasaPaymentAsync(PasaPaymentRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Rails: PASA payment {Amount} {Currency} stream={Stream}", request.Amount, request.Currency, request.PaymentStream);
         var paymentId = GenerateKoreId("PASA");
-        var uetr = Guid.NewGuid().ToString();
+        var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         var execPayload = new { operation = "pasa_payment", payment_id = paymentId, source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, source_account_id = request.SourceAccountId, destination_account_id = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, payment_stream = request.PaymentStream, uetr, lick_signature = request.LickSignature };
         var execResponse = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/rails/pasa", execPayload, ct);
         execResponse.EnsureSuccessStatusCode();
         var execResult = await execResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        var txHash = execResult?.GetValueOrDefault("transaction_hash")?.ToString() ?? "0x" + GenerateSecureHex(64);
-        var persistPayload = new { entity_type = "rail_payment", entity_id = paymentId, data = new { payment_id = paymentId, rail_type = "PASA", source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, amount = request.Amount, currency = request.Currency, reference = request.Reference, payment_stream = request.PaymentStream, uetr, status = "Settled", tx_hash = txHash, created_at = DateTime.UtcNow.ToString("O") } };
+        var txHash = execResult?.GetValueOrDefault("transaction_hash")?.ToString();
+        var status = execResult?.GetValueOrDefault("status")?.ToString() ?? "Pending";
+        var persistPayload = new { entity_type = "rail_payment", entity_id = paymentId, data = new { payment_id = paymentId, rail_type = "PASA", source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, amount = request.Amount, currency = request.Currency, reference = request.Reference, payment_stream = request.PaymentStream, uetr, status, tx_hash = txHash, created_at = DateTime.UtcNow.ToString("O") } };
         await _httpClient.PostAsJsonAsync($"{_fabricApiEndpoint}/entities", persistPayload, ct);
-        await _auditTrail.LogAsync("Rails.PASA.Initiated", new { paymentId, request.Amount, request.Currency, request.PaymentStream, uetr });
-        return new RailResult(true, paymentId, "PASA", "Settled", txHash, uetr, request.Amount, request.Currency, DateTime.UtcNow, null);
+        await _auditTrail.LogAsync("Rails.PASA.Initiated", new { paymentId, request.Amount, request.Currency, request.PaymentStream, uetr, status });
+        return new RailResult(true, paymentId, "PASA", status, txHash, uetr, request.Amount, request.Currency, DateTime.UtcNow, null);
     }
 
     public async Task<RailResult> InitiateSwiftPaymentAsync(SwiftPaymentRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Rails: SWIFT {MessageType} payment {Amount} {Currency} {SrcBic}->{DstBic}", request.MessageType, request.Amount, request.Currency, request.SourceBankBic, request.DestinationBankBic);
         var paymentId = GenerateKoreId("SWF");
-        var uetr = Guid.NewGuid().ToString();
+        var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         var execPayload = new { operation = "swift_payment", payment_id = paymentId, source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, source_account_id = request.SourceAccountId, destination_account_id = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, message_type = request.MessageType, intermediary_bic = request.IntermediaryBic, uetr, lick_signature = request.LickSignature };
         var execResponse = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/rails/swift", execPayload, ct);
         execResponse.EnsureSuccessStatusCode();
         var execResult = await execResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        var txHash = execResult?.GetValueOrDefault("transaction_hash")?.ToString() ?? "0x" + GenerateSecureHex(64);
-        var persistPayload = new { entity_type = "rail_payment", entity_id = paymentId, data = new { payment_id = paymentId, rail_type = "SWIFT", message_type = request.MessageType, source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, amount = request.Amount, currency = request.Currency, reference = request.Reference, intermediary_bic = request.IntermediaryBic, uetr, status = "Settled", tx_hash = txHash, created_at = DateTime.UtcNow.ToString("O") } };
+        var txHash = execResult?.GetValueOrDefault("transaction_hash")?.ToString();
+        var status = execResult?.GetValueOrDefault("status")?.ToString() ?? "Pending";
+        var persistPayload = new { entity_type = "rail_payment", entity_id = paymentId, data = new { payment_id = paymentId, rail_type = "SWIFT", message_type = request.MessageType, source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, amount = request.Amount, currency = request.Currency, reference = request.Reference, intermediary_bic = request.IntermediaryBic, uetr, status, tx_hash = txHash, created_at = DateTime.UtcNow.ToString("O") } };
         await _httpClient.PostAsJsonAsync($"{_fabricApiEndpoint}/entities", persistPayload, ct);
-        await _auditTrail.LogAsync("Rails.SWIFT.Initiated", new { paymentId, request.MessageType, request.Amount, request.Currency, uetr });
-        return new RailResult(true, paymentId, "SWIFT", "Settled", txHash, uetr, request.Amount, request.Currency, DateTime.UtcNow, null);
+        await _auditTrail.LogAsync("Rails.SWIFT.Initiated", new { paymentId, request.MessageType, request.Amount, request.Currency, uetr, status });
+        return new RailResult(true, paymentId, "SWIFT", status, txHash, uetr, request.Amount, request.Currency, DateTime.UtcNow, null);
     }
 
     public async Task<RailResult> InitiateCrossBorderPaymentAsync(CrossBorderPaymentRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Rails: Cross-border {SrcCountry}->{DstCountry} {Amount} {SrcCur}->{DstCur}", request.SourceCountry, request.DestinationCountry, request.Amount, request.SourceCurrency, request.DestinationCurrency);
         var paymentId = GenerateKoreId("XBRD");
-        var uetr = Guid.NewGuid().ToString();
+        var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         var corridor = await GetCorridorAsync(request.SourceCountry, request.DestinationCountry, ct);
         var preferredRail = corridor.Success ? corridor.PreferredRail : "SWIFT";
         var execPayload = new { operation = "cross_border_payment", payment_id = paymentId, source_country = request.SourceCountry, destination_country = request.DestinationCountry, source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, amount = request.Amount, source_currency = request.SourceCurrency, destination_currency = request.DestinationCurrency, reference = request.Reference, rail = preferredRail, uetr, lick_signature = request.LickSignature };
         var execResponse = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/rails/cross-border", execPayload, ct);
         execResponse.EnsureSuccessStatusCode();
         var execResult = await execResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        var txHash = execResult?.GetValueOrDefault("transaction_hash")?.ToString() ?? "0x" + GenerateSecureHex(64);
-        var persistPayload = new { entity_type = "rail_payment", entity_id = paymentId, data = new { payment_id = paymentId, rail_type = "CrossBorder", preferred_rail = preferredRail, source_country = request.SourceCountry, destination_country = request.DestinationCountry, source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, amount = request.Amount, source_currency = request.SourceCurrency, destination_currency = request.DestinationCurrency, uetr, status = "Settled", tx_hash = txHash, created_at = DateTime.UtcNow.ToString("O") } };
+        var txHash = execResult?.GetValueOrDefault("transaction_hash")?.ToString();
+        var status = execResult?.GetValueOrDefault("status")?.ToString() ?? "Pending";
+        var persistPayload = new { entity_type = "rail_payment", entity_id = paymentId, data = new { payment_id = paymentId, rail_type = "CrossBorder", preferred_rail = preferredRail, source_country = request.SourceCountry, destination_country = request.DestinationCountry, source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, amount = request.Amount, source_currency = request.SourceCurrency, destination_currency = request.DestinationCurrency, uetr, status, tx_hash = txHash, created_at = DateTime.UtcNow.ToString("O") } };
         await _httpClient.PostAsJsonAsync($"{_fabricApiEndpoint}/entities", persistPayload, ct);
-        await _auditTrail.LogAsync("Rails.CrossBorder.Initiated", new { paymentId, request.SourceCountry, request.DestinationCountry, request.Amount, preferredRail, uetr });
-        return new RailResult(true, paymentId, "CrossBorder", "Settled", txHash, uetr, request.Amount, request.SourceCurrency, DateTime.UtcNow, null);
+        await _auditTrail.LogAsync("Rails.CrossBorder.Initiated", new { paymentId, request.SourceCountry, request.DestinationCountry, request.Amount, preferredRail, uetr, status });
+        return new RailResult(true, paymentId, "CrossBorder", status, txHash, uetr, request.Amount, request.SourceCurrency, DateTime.UtcNow, null);
     }
 
     public async Task<RailResult> GetPaymentStatusAsync(string paymentId, CancellationToken ct = default)
@@ -124,7 +129,8 @@ public class RailsService : IRailsService, IDisposable
         var response = await _httpClient.GetAsync($"{_fabricApiEndpoint}/entities/rail_payment/{paymentId}", ct);
         if (!response.IsSuccessStatusCode) return new RailResult(false, paymentId, "", "NotFound", null, null, 0, "", DateTime.UtcNow, "Payment not found");
         var d = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        return new RailResult(true, paymentId, d?.GetValueOrDefault("rail_type")?.ToString() ?? "", d?.GetValueOrDefault("status")?.ToString() ?? "", d?.GetValueOrDefault("tx_hash")?.ToString(), d?.GetValueOrDefault("uetr")?.ToString(), decimal.TryParse(d?.GetValueOrDefault("amount")?.ToString(), out var a) ? a : 0, d?.GetValueOrDefault("currency")?.ToString() ?? "", DateTime.UtcNow, null);
+        var uetr = UetrContract.RequireCanonical(d?.GetValueOrDefault("uetr")?.ToString(), "response.uetr");
+        return new RailResult(true, paymentId, d?.GetValueOrDefault("rail_type")?.ToString() ?? "", d?.GetValueOrDefault("status")?.ToString() ?? "", d?.GetValueOrDefault("tx_hash")?.ToString(), uetr, decimal.TryParse(d?.GetValueOrDefault("amount")?.ToString(), out var a) ? a : 0, d?.GetValueOrDefault("currency")?.ToString() ?? "", DateTime.UtcNow, null);
     }
 
     public async Task<List<RailEntity>> QueryPaymentsAsync(RailQuery query, CancellationToken ct = default)
@@ -184,10 +190,25 @@ public class RailsService : IRailsService, IDisposable
     {
         var response = await _httpClient.GetAsync($"{_koreChainEndpoint}/rails/health/{railType}", ct);
         if (!response.IsSuccessStatusCode) return new RailHealthResult(false, railType, "Unavailable", -1, DateTime.UtcNow, "Rail health check failed");
-        return new RailHealthResult(true, railType, "Operational", 0, DateTime.UtcNow, null);
+        var d = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
+        var state = d?.GetValueOrDefault("status")?.ToString() ?? "Operational";
+        var latency = int.TryParse(d?.GetValueOrDefault("latency_ms")?.ToString(), out var lat) ? lat : 0;
+        return new RailHealthResult(true, railType, state, latency, DateTime.UtcNow, null);
     }
 
-    public Task<bool> GetHealthAsync() => Task.FromResult(true);
+    public async Task<bool> GetHealthAsync()
+    {
+        try
+        {
+            var response = await _httpClient.GetAsync($"{_koreChainEndpoint}/rails/health");
+            return response.IsSuccessStatusCode;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Rails: health probe against KoreChain failed");
+            return false;
+        }
+    }
 
     private string GenerateKoreId(string prefix) => $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{GenerateSecureHex(8)}";
     private static string GenerateSecureHex(int len) { var b = new byte[len / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..len].ToLowerInvariant(); }

@@ -94,7 +94,6 @@
     "services/ncd-portal/app.py",
     "services/ncd-portal/ncd_final_pack_pdf.py",
     "services/ncd-portal/sovereign_refresh.py",
-    "services/superadmin-dashboard/app.py",
     "services/treasury-dashboard/app.py",
     "services/verification-portal/app.py",
     "services/verification-portal/orchestrator.py",

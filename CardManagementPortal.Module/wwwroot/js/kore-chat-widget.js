@@ -835,6 +835,9 @@
             if (resp.status === 503) {
                 return `The AI backend is not yet configured in this environment, so I can't generate a live reply here. Your message was received.\n\n(correlationId: ${correlationId})`;
             }
+            if (resp.status === 401) {
+                return `Your session expired. Sign in again, then retry your message.\n\n(correlationId: ${correlationId})`;
+            }
             if (!resp.ok) {
                 return `⚠️ The AI service returned an error (HTTP ${resp.status}). Please try again.\n\n(correlationId: ${correlationId})`;
             }
@@ -846,11 +849,34 @@
         }
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => new KoreChatWidget());
-    } else {
-        new KoreChatWidget();
+    window.KoreChatWidget = KoreChatWidget;
+
+    function initialiseWidget() {
+        const widget = new KoreChatWidget();
+        window.koreChatWidget = widget;
+        window.koreAskBenjii = (message) => {
+            const query = String(message || '').trim();
+            if (widget.currentPersona !== 'benjii-prime') {
+                widget.changePersona('benjii-prime');
+            }
+            if (!widget.isOpen) {
+                widget.toggleChat();
+            }
+            const input = document.getElementById('widgetInput');
+            if (!input) return false;
+            if (!query) {
+                input.focus();
+                return true;
+            }
+            input.value = query;
+            widget.sendMessage();
+            return true;
+        };
     }
 
-    window.KoreChatWidget = KoreChatWidget;
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initialiseWidget);
+    } else {
+        initialiseWidget();
+    }
 })();

@@ -48,6 +48,7 @@ Environment variables (shared with the core orchestrator):
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import importlib
 import json
 import logging
@@ -93,6 +94,21 @@ GATED_TREASURY_RUNBOOKS: dict[str, str] = {
 PIPELINE_PROJECT_DOMAIN_MAP_PATH = (
     Path(__file__).resolve().parents[2] / "config" / "pipeline-project-domain-map.yaml"
 )
+PIPELINE_PROJECT_PLANNING_RECORD_PATH = (
+    Path(__file__).resolve().parents[2] / "config" / "pipeline-project-m365.json"
+)
+OMEGAFINAL_PRODUCT_FABRIC_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "services"
+    / "shared"
+    / "omegafinal_product_fabric.v1.json"
+)
+OMEGAFINAL_SOFTWARE_INVENTORY_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "config"
+    / "fleet"
+    / "omegafinal-observed-software-inventory.v1.json"
+)
 PIPELINE_PROJECT_TREASURY_PROPOSAL_PATH = (
     Path(__file__).resolve().parents[2]
     / "config"
@@ -109,7 +125,7 @@ MASTER_TREASURY_REGISTRY_PATH = (
 _REQUIRED_PIPELINE_PROJECT_OWNERSHIP: dict[str, list[str]] = {
     "Payroll": ["KCM1", "KCM2", "NCD"],
     "Cards": ["CRM"],
-    "Banking": ["CRM"],
+    "KoreBank": ["CRM", "KCM1", "KCM2", "Trading", "NCD"],
     "Benefits": ["CRM"],
     "Insurance": ["CRM"],
     "Security": ["Compliance"],
@@ -117,7 +133,13 @@ _REQUIRED_PIPELINE_PROJECT_OWNERSHIP: dict[str, list[str]] = {
 }
 
 _REQUIRED_PIPELINE_PROJECT_PACKAGES: dict[str, list[str]] = {
-    "payroll_website_korebank_cloud": ["KCM1", "KCM2", "NCD"],
+    "payroll_website_korebank_cloud": [
+        "CRM",
+        "KCM1",
+        "KCM2",
+        "Trading",
+        "NCD",
+    ],
     "crm_and_ncd_package": ["CRM", "NCD"],
     "swift_treasury_compliance_security_package": [
         "SWIFT",
@@ -127,6 +149,11 @@ _REQUIRED_PIPELINE_PROJECT_PACKAGES: dict[str, list[str]] = {
     "kcm_package": ["KCM1", "KCM2"],
     "trading_package": ["Trading"],
     "pog_package": [],
+}
+
+_REQUIRED_PIPELINE_PROJECT_PLANNING_ROUTES: dict[str, list[str]] = {
+    **_REQUIRED_PIPELINE_PROJECT_PACKAGES,
+    "payroll_website_korebank_cloud": ["KCM1", "KCM2", "NCD"],
 }
 
 
@@ -162,15 +189,105 @@ def _load_pipeline_project_domain_map(path: Path) -> dict[str, Any]:
         raise RuntimeError("Pipeline Project package map is missing")
     for package, expected_domains in _REQUIRED_PIPELINE_PROJECT_PACKAGES.items():
         package_config = packages.get(package)
-        if not isinstance(package_config, dict) or package_config.get(
-            "owningDomains"
-        ) != expected_domains:
+        if (
+            not isinstance(package_config, dict)
+            or package_config.get("owningDomains") != expected_domains
+        ):
             raise RuntimeError(
                 f"Pipeline Project package drift for {package}: "
                 f"expected {expected_domains}"
             )
 
     return payload
+
+
+def _project_pipeline_project_operational_topology(
+    domain_map: dict[str, Any], planning_record: dict[str, Any]
+) -> dict[str, Any]:
+    domains = domain_map["domains"]
+    configured = domain_map.get("operationalTopology")
+    if not isinstance(configured, list) or len(configured) != len(domains):
+        raise RuntimeError(
+            "Pipeline Project operational topology must bind every domain"
+        )
+
+    verification = planning_record["verification"]
+    planning_domains = planning_record.get("domains")
+    if not isinstance(planning_domains, dict):
+        raise RuntimeError("Pipeline Project planning domains are missing")
+    projected: list[dict[str, Any]] = []
+    seen_domains: set[str] = set()
+    seen_trunks: set[str] = set()
+    for item in configured:
+        if not isinstance(item, dict):
+            raise RuntimeError("Pipeline Project topology entries must be objects")
+        domain = item.get("domain")
+        trunk_id = item.get("trunkId")
+        datasource = item.get("datasource")
+        signal = item.get("signal")
+        evidence_key = item.get("evidenceKey")
+        if domain not in domains or domain in seen_domains:
+            raise RuntimeError(f"Pipeline Project topology domain drift: {domain}")
+        if not isinstance(trunk_id, str) or not trunk_id or trunk_id in seen_trunks:
+            raise RuntimeError(f"Pipeline Project topology trunk drift: {trunk_id}")
+        if not isinstance(datasource, dict) or not isinstance(signal, dict):
+            raise RuntimeError(
+                f"Pipeline Project topology binding missing for {domain}"
+            )
+        expected_datasource = {
+            "sourceRef": "config/pipeline-project-m365.json",
+            "recordPath": f"domains.{domain}",
+        }
+        if datasource != expected_datasource or domain not in planning_domains:
+            raise RuntimeError(f"Pipeline Project datasource drift for {domain}")
+        if (
+            signal.get("type") not in {"https", "kubernetes-service"}
+            or not isinstance(signal.get("target"), str)
+            or not signal["target"]
+        ):
+            raise RuntimeError(f"Pipeline Project signal missing for {domain}")
+        if evidence_key not in verification or not isinstance(
+            verification[evidence_key], bool
+        ):
+            raise RuntimeError(
+                f"Pipeline Project evidence key unsupported for {domain}: {evidence_key}"
+            )
+
+        verified = verification[evidence_key]
+        projected.append(
+            {
+                "domain": domain,
+                "trunk_id": trunk_id,
+                "datasource": datasource,
+                "signal": signal,
+                "evidence_key": evidence_key,
+                "verification_state": "VERIFIED" if verified else "NOT_VERIFIED",
+                "light": "GREEN" if verified else "AMBER",
+            }
+        )
+        seen_domains.add(domain)
+        seen_trunks.add(trunk_id)
+
+    if seen_domains != set(domains):
+        missing = sorted(set(domains) - seen_domains)
+        raise RuntimeError(f"Pipeline Project topology domains missing: {missing}")
+    green = sum(item["light"] == "GREEN" for item in projected)
+    return {
+        "status": "VERIFIED" if green == len(projected) else "CONFIGURED_UNVERIFIED",
+        "trunk_count": len(projected),
+        "green_count": green,
+        "amber_count": len(projected) - green,
+        "red_count": 0,
+        "trunks": projected,
+    }
+
+
+def load_pipeline_project_operational_topology() -> dict[str, Any]:
+    domain_map = _load_pipeline_project_domain_map(PIPELINE_PROJECT_DOMAIN_MAP_PATH)
+    planning_record = _load_pipeline_project_planning_record(
+        PIPELINE_PROJECT_PLANNING_RECORD_PATH, domain_map
+    )
+    return _project_pipeline_project_operational_topology(domain_map, planning_record)
 
 
 def _read_yaml_object(path: Path, label: str) -> dict[str, Any]:
@@ -181,6 +298,171 @@ def _read_yaml_object(path: Path, label: str) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise RuntimeError(f"{label} must be a YAML object")
     return payload
+
+
+def _load_pipeline_project_planning_record(
+    path: Path, domain_map: dict[str, Any]
+) -> dict[str, Any]:
+    try:
+        raw = path.read_bytes()
+        payload = json.loads(raw)
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(
+            f"Pipeline Project planning record unavailable: {exc}"
+        ) from exc
+    if not isinstance(payload, dict):
+        raise RuntimeError("Pipeline Project planning record must be a JSON object")
+
+    record = domain_map.get("planningRecord")
+    if not isinstance(record, dict):
+        raise RuntimeError("Pipeline Project planningRecord binding is missing")
+    if record.get("sourceFile") != "config/pipeline-project-m365.json":
+        raise RuntimeError("Pipeline Project planningRecord sourceFile is unsupported")
+    if hashlib.sha256(raw).hexdigest() != record.get("sha256"):
+        raise RuntimeError(
+            "Pipeline Project planning record hash does not match the map"
+        )
+    if payload.get("project") != "PipelineProject":
+        raise RuntimeError("Pipeline Project planning record project is unsupported")
+    if payload.get("version") != record.get("version"):
+        raise RuntimeError("Pipeline Project planning record version drift")
+    if payload.get("status") != "planning" or record.get("status") != "planning":
+        raise RuntimeError("Pipeline Project planning record must remain planning")
+
+    authority = payload.get("authority")
+    expected_authority = {
+        "humanGovernanceRetained": True,
+        "aiApprovalAuthority": False,
+        "aiBlockingAuthority": False,
+        "aiFinancialAuthority": False,
+        "aiLegalAuthority": False,
+    }
+    if authority != expected_authority:
+        raise RuntimeError("Pipeline Project authority boundary drift")
+
+    verification = payload.get("verification")
+    if not isinstance(verification, dict) or not verification:
+        raise RuntimeError("Pipeline Project verification boundary is missing")
+    if any(value is not False for value in verification.values()):
+        raise RuntimeError("Pipeline Project cannot claim unverified readiness")
+
+    routing = payload.get("orchestratorRouting")
+    if not isinstance(routing, dict):
+        raise RuntimeError("Pipeline Project orchestrator routing is missing")
+    for package, expected_domains in _REQUIRED_PIPELINE_PROJECT_PLANNING_ROUTES.items():
+        if package == "pog_package":
+            continue
+        if routing.get(package) != expected_domains:
+            raise RuntimeError(f"Pipeline Project planning routing drift for {package}")
+    if (
+        payload.get("payrollOwnership")
+        != _REQUIRED_PIPELINE_PROJECT_OWNERSHIP["Payroll"]
+    ):
+        raise RuntimeError("Pipeline Project planning payroll ownership drift")
+
+    equipment = payload.get("equipmentFleetFabric")
+    if (
+        not isinstance(equipment, dict)
+        or equipment.get("architectureReference") != "VERIFIED"
+    ):
+        raise RuntimeError(
+            "Pipeline Project equipment architecture reference is missing"
+        )
+    if any(
+        value != "NOT_VERIFIED"
+        for key, value in equipment.items()
+        if key != "architectureReference"
+    ):
+        raise RuntimeError("Pipeline Project equipment evidence boundary drift")
+    return payload
+
+
+def _load_pipeline_omegafinal_evidence(
+    contract_path: Path,
+    inventory_path: Path,
+    planning_record: dict[str, Any],
+) -> dict[str, Any]:
+    try:
+        contract = json.loads(contract_path.read_text(encoding="utf-8"))
+        inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(
+            f"Pipeline Project OmegaFinal evidence unavailable: {exc}"
+        ) from exc
+    if (
+        not isinstance(contract, dict)
+        or contract.get("schema") != "korenet.omegafinal-product-fabric/v1"
+    ):
+        raise RuntimeError("Pipeline Project OmegaFinal contract is invalid")
+    if (
+        not isinstance(inventory, dict)
+        or inventory.get("schema")
+        != "korenet.omegafinal-observed-software-inventory/v1"
+    ):
+        raise RuntimeError("Pipeline Project OmegaFinal software inventory is invalid")
+
+    omega = planning_record.get("omegaFinal")
+    if not isinstance(omega, dict):
+        raise RuntimeError("Pipeline Project OmegaFinal binding is missing")
+    if omega.get("contractRef") != "services/shared/omegafinal_product_fabric.v1.json":
+        raise RuntimeError("Pipeline Project OmegaFinal contract reference drift")
+    if (
+        omega.get("observedSoftwareInventoryRef")
+        != "config/fleet/omegafinal-observed-software-inventory.v1.json"
+    ):
+        raise RuntimeError("Pipeline Project OmegaFinal inventory reference drift")
+
+    inventory_without_hash = dict(inventory)
+    inventory_hash = inventory_without_hash.pop("payloadSha256", None)
+    calculated_hash = hashlib.sha256(
+        json.dumps(
+            inventory_without_hash, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+    ).hexdigest()
+    if inventory_hash != calculated_hash:
+        raise RuntimeError(
+            "Pipeline Project OmegaFinal inventory payload hash is invalid"
+        )
+    if omega.get("observedSoftwarePayloadSha256") != inventory_hash:
+        raise RuntimeError("Pipeline Project OmegaFinal inventory hash binding drift")
+    if omega.get("observedSoftwareCounts") != inventory.get("counts"):
+        raise RuntimeError("Pipeline Project OmegaFinal inventory count drift")
+
+    fabric = contract.get("equipmentAndSoftwareFabric")
+    if not isinstance(fabric, dict):
+        raise RuntimeError(
+            "Pipeline Project OmegaFinal equipment/software fabric is missing"
+        )
+    software = fabric.get("softwareInventory") or {}
+    physical = fabric.get("physicalEquipment") or {}
+    if software.get("payloadSha256") != inventory_hash or software.get(
+        "counts"
+    ) != inventory.get("counts"):
+        raise RuntimeError(
+            "Pipeline Project OmegaFinal contract inventory binding drift"
+        )
+    if (
+        physical.get("status") != "MISSING_AUTHORITATIVE_SOURCE"
+        or physical.get("noFabrication") is not True
+    ):
+        raise RuntimeError(
+            "Pipeline Project physical equipment boundary must fail closed"
+        )
+    if omega.get("physicalEquipmentStatus") != physical.get("status"):
+        raise RuntimeError("Pipeline Project physical equipment status drift")
+    if omega.get("missingSourceRequestCount") != len(
+        physical.get("missingSourceRequests") or []
+    ):
+        raise RuntimeError("Pipeline Project missing-source request count drift")
+    return {
+        "status": omega["status"],
+        "observed_software_payload_sha256": inventory_hash,
+        "observed_software_counts": inventory["counts"],
+        "captured_at_utc": inventory["capturedAtUtc"],
+        "physical_equipment_status": physical["status"],
+        "missing_source_requests": physical["missingSourceRequests"],
+        "continuous_freshness_claimed": False,
+    }
 
 
 def _load_pipeline_treasury_proposal(
@@ -203,20 +485,37 @@ def _load_pipeline_treasury_proposal(
         "domain": "Treasury",
         "koreId": "KORE-PIPELINE-TREASURY-20260805-001",
         "vaultId": "VAULT-PIPELINE-TREASURY-20260805-001",
-        "registrationState": "DECLARED_NOT_INDEPENDENTLY_VERIFIED",
     }
     for field, expected in expected_identity.items():
         if registration.get(field) != expected or proposal.get(field) != expected:
             raise RuntimeError(
                 f"Pipeline Project treasury {field} must be {expected!r}"
             )
+    allowed_registration_states = {
+        "DECLARED_NOT_INDEPENDENTLY_VERIFIED",
+        "ADOPTED_CONTROL_REFERENCE",
+    }
+    if (
+        registration.get("registrationState") not in allowed_registration_states
+        or proposal.get("registrationState") not in allowed_registration_states
+    ):
+        raise RuntimeError("Pipeline Project treasury registrationState is unsupported")
+    if registration.get("registrationState") != proposal.get("registrationState"):
+        raise RuntimeError(
+            "Pipeline Project treasury registrationState must match between map and proposal"
+        )
     if (
         registration.get("configRef")
         != "config/treasury/pipeline-project-treasury.proposal.yaml"
     ):
         raise RuntimeError("Pipeline Project treasury configRef is unsupported")
-    if proposal.get("status") != "PROPOSED":
-        raise RuntimeError("Pipeline Project treasury must remain PROPOSED")
+    if proposal.get("status") not in {
+        "PROPOSED",
+        "ADOPTED_CONTROL_REFERENCE",
+    }:
+        raise RuntimeError(
+            "Pipeline Project treasury status must remain PROPOSED or ADOPTED_CONTROL_REFERENCE"
+        )
     if proposal.get("treasuryType") != "PERPETUAL_SOVEREIGN_TREASURY":
         raise RuntimeError(
             "Pipeline Project treasury must declare PERPETUAL_SOVEREIGN_TREASURY"
@@ -230,7 +529,9 @@ def _load_pipeline_treasury_proposal(
         raise RuntimeError("Master Treasury registry is missing masterTreasury")
     mirror = proposal.get("mirror")
     if not isinstance(mirror, dict) or mirror.get("mode") != "CONTROL_POSTURE_ONLY":
-        raise RuntimeError("Pipeline Project treasury mirror must be CONTROL_POSTURE_ONLY")
+        raise RuntimeError(
+            "Pipeline Project treasury mirror must be CONTROL_POSTURE_ONLY"
+        )
     mirrored_fields = {
         "sourceVaultId": master_treasury.get("vaultId"),
         "baseCurrency": master_treasury.get("baseCurrency"),
@@ -251,19 +552,27 @@ def _load_pipeline_treasury_proposal(
     if not isinstance(sync, dict):
         raise RuntimeError("Pipeline Project Master Vault sync proposal is missing")
     if sync.get("requested") is not True:
-        raise RuntimeError("Pipeline Project Master Vault sync must be explicitly requested")
+        raise RuntimeError(
+            "Pipeline Project Master Vault sync must be explicitly requested"
+        )
     if sync.get("masterVaultId") != master_treasury.get("vaultId"):
-        raise RuntimeError("Pipeline Project Master Vault ID must match Master Treasury")
-    if sync.get("status") != "PROPOSED_NOT_EXECUTED":
+        raise RuntimeError(
+            "Pipeline Project Master Vault ID must match Master Treasury"
+        )
+    if sync.get("status") not in {"PROPOSED_NOT_EXECUTED", "ADOPTED_NOT_EXECUTED"}:
         raise RuntimeError("Pipeline Project Master Vault sync must remain unexecuted")
     if sync.get("synchronizedAt") is not None:
-        raise RuntimeError("Pipeline Project Master Vault sync cannot claim a timestamp")
+        raise RuntimeError(
+            "Pipeline Project Master Vault sync cannot claim a timestamp"
+        )
 
     lifecycle = proposal.get("lifecycle")
     if not isinstance(lifecycle, dict) or lifecycle.get("perpetual") is not True:
         raise RuntimeError("Pipeline Project treasury must be perpetual")
     if lifecycle.get("initializationStatus") != "NOT_EXECUTED":
-        raise RuntimeError("Pipeline Project treasury initialization must remain unexecuted")
+        raise RuntimeError(
+            "Pipeline Project treasury initialization must remain unexecuted"
+        )
 
     execution = proposal.get("execution")
     if not isinstance(execution, dict):
@@ -276,12 +585,15 @@ def _load_pipeline_treasury_proposal(
         "registrationWrittenByThisProposal",
     )
     if any(execution.get(field) is not False for field in forbidden_true_fields):
-        raise RuntimeError("Pipeline Project treasury proposal cannot execute or register")
+        raise RuntimeError(
+            "Pipeline Project treasury proposal cannot execute or register"
+        )
 
     balance_evidence = proposal.get("balanceEvidence")
-    if not isinstance(balance_evidence, dict) or balance_evidence.get(
-        "status"
-    ) != "UNAVAILABLE":
+    if (
+        not isinstance(balance_evidence, dict)
+        or balance_evidence.get("status") != "UNAVAILABLE"
+    ):
         raise RuntimeError("Pipeline Project treasury balance must remain unavailable")
     if balance_evidence.get("amount") is not None:
         raise RuntimeError("Pipeline Project treasury proposal cannot assert a balance")
@@ -304,6 +616,9 @@ class GlobalPipelinesOrchestrator:
         payment_evidence_paths: dict[str, Path] | None = None,
         state_store: PipelineStateStore | None = None,
         pipeline_project_map_path: Path | None = None,
+        pipeline_project_planning_record_path: Path | None = None,
+        omegafinal_product_fabric_path: Path | None = None,
+        omegafinal_software_inventory_path: Path | None = None,
         pipeline_treasury_proposal_path: Path | None = None,
         master_treasury_registry_path: Path | None = None,
     ) -> None:
@@ -318,6 +633,8 @@ class GlobalPipelinesOrchestrator:
         self._last_publish_error: str | None = None
         self._state_store = state_store
         self._last_persistence_error: str | None = None
+        self._persisted_once = False
+        self._last_persisted_cycle: int | None = None
         self._card_attestation_path = card_attestation_path or Path(
             os.environ.get(
                 "GLOBALPIPELINES_CARD_ATTESTATION_PATH",
@@ -356,9 +673,24 @@ class GlobalPipelinesOrchestrator:
         self._pipeline_project_map = _load_pipeline_project_domain_map(
             self._pipeline_project_map_path
         )
+        self._pipeline_project_planning_record = _load_pipeline_project_planning_record(
+            pipeline_project_planning_record_path
+            or PIPELINE_PROJECT_PLANNING_RECORD_PATH,
+            self._pipeline_project_map,
+        )
+        self._pipeline_project_operational_topology = (
+            _project_pipeline_project_operational_topology(
+                self._pipeline_project_map,
+                self._pipeline_project_planning_record,
+            )
+        )
+        self._pipeline_omegafinal_evidence = _load_pipeline_omegafinal_evidence(
+            omegafinal_product_fabric_path or OMEGAFINAL_PRODUCT_FABRIC_PATH,
+            omegafinal_software_inventory_path or OMEGAFINAL_SOFTWARE_INVENTORY_PATH,
+            self._pipeline_project_planning_record,
+        )
         self._pipeline_treasury_proposal = _load_pipeline_treasury_proposal(
-            pipeline_treasury_proposal_path
-            or PIPELINE_PROJECT_TREASURY_PROPOSAL_PATH,
+            pipeline_treasury_proposal_path or PIPELINE_PROJECT_TREASURY_PROPOSAL_PATH,
             master_treasury_registry_path or MASTER_TREASURY_REGISTRY_PATH,
             self._pipeline_project_map,
         )
@@ -473,6 +805,18 @@ class GlobalPipelinesOrchestrator:
         result = CycleResult(
             "payment_evidence_ingestion", _correlation_id(), _now_iso()
         )
+        try:
+            from korenet_infrastructure.reconciliation.payments_population import (
+                build_repository_evidence_manifest,
+            )
+        except ImportError as exc:
+            # Report the missing builder in both states: enabling the flag cannot
+            # work without it, and readiness fails closed on an ERROR domain.
+            result.status = "ERROR" if self._payment_evidence_enabled else "SKIPPED"
+            result.errors.append(f"payment evidence ingestion is unavailable: {exc}")
+            logger.error("[payment_evidence_ingestion] %s", exc)
+            result.seal(self._lick_key)
+            return result
         if not self._payment_evidence_enabled:
             result.status = "SKIPPED"
             result.errors.append(
@@ -481,10 +825,6 @@ class GlobalPipelinesOrchestrator:
             result.seal(self._lick_key)
             return result
         try:
-            from korenet_infrastructure.reconciliation.payments_population import (
-                build_repository_evidence_manifest,
-            )
-
             manifest = build_repository_evidence_manifest(
                 self._repo_root,
                 "KORE-STB-C0DA407176EA",
@@ -496,7 +836,7 @@ class GlobalPipelinesOrchestrator:
             )
             result.errors.append(f"evidence files verified: {len(manifest.files)}")
             result.errors.extend(manifest.blockers)
-        except (ImportError, OSError, ValueError, TypeError) as exc:
+        except (OSError, ValueError, TypeError) as exc:
             result.status = "ERROR"
             result.errors.append(f"payment evidence ingestion failed: {exc}")
             logger.error("[payment_evidence_ingestion] %s", exc)
@@ -705,6 +1045,8 @@ class GlobalPipelinesOrchestrator:
         try:
             await self._state_store.persist(self._snapshot(results))
             self._last_persistence_error = None
+            self._persisted_once = True
+            self._last_persisted_cycle = self._cycle_count
         except Exception as exc:
             self._last_persistence_error = str(exc)
             logger.error("[globalpipelines.persistence] %s", exc)
@@ -740,6 +1082,7 @@ class GlobalPipelinesOrchestrator:
                         )
                     else:
                         logger.info("[%s] %s", r.domain, status_str)
+                await self._persist_results(results)
                 await self._publish_results(results)
                 elapsed = time.monotonic() - t0
                 await asyncio.sleep(max(0, self._cycle_s - elapsed))
@@ -879,7 +1222,10 @@ class GlobalPipelinesOrchestrator:
             "money_domains": "PROPOSE_ONLY",
             "publication_healthy": self._last_publish_error is None,
             "persistence_enabled": self._state_store is not None,
-            "persistence_healthy": self._last_persistence_error is None,
+            # A configured store that has never written is not healthy, it is unproven.
+            "persistence_healthy": self._state_store is None
+            or (self._persisted_once and self._last_persistence_error is None),
+            "last_persisted_cycle": self._last_persisted_cycle,
             "extended_domains": {
                 d: {"status": r.status, "items_processed": r.items_processed}
                 for d, r in self._last_results.items()
@@ -890,6 +1236,22 @@ class GlobalPipelinesOrchestrator:
                 "correlation_id": self._pipeline_project_map["correlationId"],
                 "status": self._pipeline_project_map["status"],
                 "domains": self._pipeline_project_map["domains"],
+                "operational_topology": self._pipeline_project_operational_topology,
+                "planning_record": {
+                    "version": self._pipeline_project_planning_record["version"],
+                    "status": self._pipeline_project_planning_record["status"],
+                    "authority": self._pipeline_project_planning_record["authority"],
+                    "verification": self._pipeline_project_planning_record[
+                        "verification"
+                    ],
+                    "equipment_fleet_fabric": self._pipeline_project_planning_record[
+                        "equipmentFleetFabric"
+                    ],
+                    "evidence_boundary": self._pipeline_project_planning_record[
+                        "evidenceBoundary"
+                    ],
+                    "omega_final": self._pipeline_omegafinal_evidence,
+                },
                 "carry_forward_receipt": self._pipeline_project_map[
                     "carryForwardReceipt"
                 ],
@@ -897,9 +1259,7 @@ class GlobalPipelinesOrchestrator:
                     "kore_id": self._pipeline_treasury_proposal["koreId"],
                     "vault_id": self._pipeline_treasury_proposal["vaultId"],
                     "vault_name": self._pipeline_treasury_proposal["vaultName"],
-                    "treasury_type": self._pipeline_treasury_proposal[
-                        "treasuryType"
-                    ],
+                    "treasury_type": self._pipeline_treasury_proposal["treasuryType"],
                     "status": self._pipeline_treasury_proposal["status"],
                     "registration_state": self._pipeline_treasury_proposal[
                         "registrationState"

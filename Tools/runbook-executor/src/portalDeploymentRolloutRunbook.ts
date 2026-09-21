@@ -1,7 +1,9 @@
 import { spawnSync } from 'node:child_process';
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 
 export const KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID = 'RB-KCM2-CARDPORTAL-ROLLOUT-001';
 export const KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID = 'RB-KORETRADEX-PLATFORM-ROLLOUT-001';
+export const CRM_PORTAL_ROLLOUT_RUNBOOK_ID = 'RB-CRM-PORTAL-ROLLOUT-001';
 
 export type PortalDeploymentRolloutResult = {
   status: 'COMPLETED' | 'FAILED';
@@ -18,6 +20,7 @@ export type PortalDeploymentCommandResult = {
 
 export type PortalDeploymentKubectlRunner = (args: string[]) => PortalDeploymentCommandResult;
 export type PortalDeploymentHttpRunner = (url: string) => PortalDeploymentCommandResult;
+export type PortalDeploymentSleepRunner = (milliseconds: number) => void;
 
 type PortalDefinition = {
   runbookId: string;
@@ -25,8 +28,18 @@ type PortalDefinition = {
   container: string;
   imagePattern: RegExp;
   imagePrefix: string;
+  sourceCommitPattern: RegExp;
+  sourceCommitImageGroup?: number;
+  approvedSourceImages?: Readonly<Record<string, string>>;
   rollbackImage: string;
+  allowedCurrentImages?: readonly string[];
+  attestedCurrentImages?: Readonly<Record<string, string>>;
+  podSelector?: string;
+  // Set where the service redeploys often, so rollback is validated by shape rather than a constant that goes stale after each release.
+  rollbackImagePattern?: RegExp;
   verificationUrls: readonly string[];
+  verificationAttempts?: number;
+  verificationDelayMs?: number;
   verify: (responses: ReadonlyMap<string, string>) => string | null;
 };
 
@@ -46,22 +59,47 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
     runbookId: KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
     deployment: 'cardportal',
     container: 'cardportal',
-    imagePattern: /^korenetsacr\.azurecr\.io\/korenet\/cardportal:([0-9a-f]{40})$/,
-    imagePrefix: 'korenetsacr.azurecr.io/korenet/cardportal:',
-    rollbackImage: 'korenetsacr.azurecr.io/korenet/cardportal:m365-20260727',
+    imagePattern: /^korenetsacr\.azurecr\.io\/korenet\/kcm2-portal@sha256:([a-f0-9]{64})$/,
+    imagePrefix: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:',
+    sourceCommitPattern: /^[0-9a-f]{40}$/,
+    approvedSourceImages: {
+      '80e8713767fe433360ed2651049a6213816c7b20':
+        'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:4100735f2d4d5cf572b5069bafab56ca7a2840f15a5d128cdecd0d78d138382c',
+      '5e457ddab594ea6f88db72c041e56fe965111848':
+        'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:e55408f4fdd83e918115849ed6e12e9a532cd7206b2fb64eaeaf03f48e339b6c',
+      '6739a9f2be804159b8509af37e34f1f42de1f7b0':
+        'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:b451e749607ef3b0f6052669d51e87dcce341dab38c597d0d0378f90a43703b6',
+      '7efff63a34ceb607679df275a69f0e8131195752':
+        'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:416b3d501fd4bb6e7c224a1d067429a0af9d196ff21e79bd440340ccb69a3d8d',
+      'ba486e7fcb551e65f6822b15a54b791f8a081724':
+        'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:5228c6ec7c0c1b896424023c6cfcae86a4a07f80c5331a6d0a43ff5c1cf5fb76',
+    },
+    rollbackImage: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:1dce3695698d692a8b4f41aa23b05f24981a265b44def33350b52afcb3093638',
+    rollbackImagePattern: /^(?:korenetsacr\.azurecr\.io\/korenet\/kcm2-portal@sha256:[a-f0-9]{64}|korenetsacr\.azurecr\.io\/korenet\/cardportal@sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c)$/,
+    allowedCurrentImages: [
+      'korenetsacr.azurecr.io/korenet/cardportal:m365-20260727',
+      'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9',
+    ],
+    attestedCurrentImages: {
+      'korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3':
+        'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9',
+    },
+    podSelector: 'app=cardportal',
     verificationUrls: [
       'https://kcm2.korenet.cloud/health',
       'https://kcm2.korenet.cloud/control-center',
     ],
+    verificationAttempts: 5,
+    verificationDelayMs: 5_000,
     verify: (responses) => {
       const health = parseJsonObject('health', responses.get('https://kcm2.korenet.cloud/health') ?? '');
       if (health['status'] !== 'healthy' || health['module'] !== 'CardManagementPortal') {
         return 'health response must report status=healthy and module=CardManagementPortal';
       }
       const page = responses.get('https://kcm2.korenet.cloud/control-center') ?? '';
-      return page.includes('KCM2 Control Center')
+      return page.includes('KCM2 | Control Center')
         ? null
-        : 'control-center response must contain the KCM2 Control Center marker';
+        : 'control-center response must contain the KCM2 | Control Center marker';
     },
   },
   [KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID]: {
@@ -70,6 +108,8 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
     container: 'koretradex-platform',
     imagePattern: /^korenetsacr\.azurecr\.io\/koretradex-platform:([0-9a-f]{40})$/,
     imagePrefix: 'korenetsacr.azurecr.io/koretradex-platform:',
+    sourceCommitPattern: /^[0-9a-f]{40}$/,
+    sourceCommitImageGroup: 1,
     rollbackImage: 'korenetsacr.azurecr.io/koretradex-platform:1.0.0',
     verificationUrls: [
       'https://trading.korenet.cloud/healthz',
@@ -89,6 +129,40 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
       return page.includes('KoreTradeX Control Center')
         ? null
         : 'control-center response must contain the KoreTradeX Control Center marker';
+    },
+  },
+  [CRM_PORTAL_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
+    deployment: 'crm-portal',
+    container: 'crm-portal',
+    imagePattern: /^korenetsacr\.azurecr\.io\/crm-portal@sha256:([a-f0-9]{64})$/,
+    imagePrefix: 'korenetsacr.azurecr.io/crm-portal@sha256:',
+    sourceCommitPattern: /^[0-9a-f]{40}$/,
+    rollbackImage:
+      'korenetsacr.azurecr.io/crm-portal@sha256:2b67cea6e9fd22910e7fb5f5b4f08c432ce64c9d630164bc295c91aeefae8311',
+    rollbackImagePattern: /^korenetsacr\.azurecr\.io\/crm-portal@sha256:[a-f0-9]{64}$/,
+    attestedCurrentImages: {
+      'korenetsacr.azurecr.io/crm-portal:3731d1111f9a15f3fc82ad1166510fa2ae0c50cb':
+        'korenetsacr.azurecr.io/crm-portal@sha256:f2cdcd8f2960c994b24eb49a2b427216545bb54a43efb8a83ea0ce14182294ce',
+    },
+    podSelector: 'app=crm-portal',
+    verificationUrls: ['https://crm.korenet.cloud/health'],
+    // Connection-refused returns instantly, so the real budget is attempts x delay.
+    // The ingress uses affinity-mode=persistent and keeps routing to a terminated
+    // pod for ~100s after rollout, which a 5x5s (~21s) budget cannot outlast.
+    verificationAttempts: 25,
+    verificationDelayMs: 5_000,
+    verify: (responses) => {
+      const health = parseJsonObject(
+        'health',
+        responses.get('https://crm.korenet.cloud/health') ?? '',
+      );
+      const service = health['serviceName'] ?? health['service'];
+      return health['status'] === 'healthy'
+        && typeof service === 'string'
+        && service.toLowerCase().includes('crm-portal')
+        ? null
+        : 'health response must report status=healthy and a CRM portal service name';
     },
   },
 };
@@ -117,6 +191,10 @@ const defaultHttpRunner: PortalDeploymentHttpRunner = (url) => {
     stdout: String(proc.stdout ?? ''),
     stderr: String(proc.stderr ?? proc.error?.message ?? ''),
   };
+};
+
+const defaultSleepRunner: PortalDeploymentSleepRunner = (milliseconds) => {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, milliseconds);
 };
 
 function tail(value: string, length = 2_000): string {
@@ -177,11 +255,32 @@ function validateParameters(
   }
   const image = parameters['image'];
   const imageMatch = typeof image === 'string' ? image.match(definition.imagePattern) : null;
-  if (!imageMatch) return `image must match ${definition.imagePrefix}<40 lowercase hex commit>`;
-  if (parameters['sourceCommit'] !== imageMatch[1]) {
+  if (!imageMatch) return `image must match ${definition.imagePrefix}<approved immutable reference>`;
+  const sourceCommit = parameters['sourceCommit'];
+  if (typeof sourceCommit !== 'string' || !definition.sourceCommitPattern.test(sourceCommit)) {
+    return 'sourceCommit must be a 40-character lowercase hex commit';
+  }
+  if (
+    definition.sourceCommitImageGroup !== undefined
+    && sourceCommit !== imageMatch[definition.sourceCommitImageGroup]
+  ) {
     return 'sourceCommit must exactly match the 40-character image commit tag';
   }
-  if (parameters['rollbackImage'] !== definition.rollbackImage) {
+  if (
+    definition.approvedSourceImages !== undefined
+    && definition.approvedSourceImages[sourceCommit] !== image
+  ) {
+    return 'image must exactly match the reviewed digest for sourceCommit';
+  }
+  const rollbackImage = parameters['rollbackImage'];
+  if (definition.rollbackImagePattern) {
+    if (typeof rollbackImage !== 'string' || !definition.rollbackImagePattern.test(rollbackImage)) {
+      return `rollbackImage must match ${definition.imagePrefix}<approved immutable reference>`;
+    }
+    if (rollbackImage === parameters['image']) {
+      return 'rollbackImage must differ from the target image';
+    }
+  } else if (rollbackImage !== definition.rollbackImage) {
     return `rollbackImage must be ${definition.rollbackImage}`;
   }
   if (parameters['rollbackOnFailure'] !== true) return 'rollbackOnFailure must be true';
@@ -203,6 +302,43 @@ function readCurrentImage(
     '-n', NAMESPACE, 'get', 'deployment', definition.deployment, '-o', imageJsonPath(definition),
   ]);
   return { image: result.stdout.trim(), result };
+}
+
+function readyPodAttestsImage(
+  definition: PortalDefinition,
+  runner: PortalDeploymentKubectlRunner,
+  expectedImage: string,
+): { attested: boolean; result: PortalDeploymentCommandResult } {
+  const result = runner([
+    '-n', NAMESPACE, 'get', 'pods', '-l', definition.podSelector ?? '', '-o', 'json',
+  ]);
+  if (result.status !== 0) return { attested: false, result };
+
+  try {
+    const document = JSON.parse(result.stdout) as {
+      items?: Array<{
+        status?: {
+          conditions?: Array<{ type?: string; status?: string }>;
+          containerStatuses?: Array<{
+            name?: string;
+            ready?: boolean;
+            imageID?: string;
+          }>;
+        };
+      }>;
+    };
+    const attested = (document.items ?? [])
+      .filter((pod) => pod.status?.conditions?.some(
+        (condition) => condition.type === 'Ready' && condition.status === 'True',
+      ))
+      .flatMap((pod) => pod.status?.containerStatuses ?? [])
+      .filter((container) => container.name === definition.container && container.ready === true)
+      .map((container) => String(container.imageID ?? '').replace(/^docker-pullable:\/\//, ''))
+      .includes(expectedImage);
+    return { attested, result };
+  } catch {
+    return { attested: false, result };
+  }
 }
 
 function setImage(
@@ -229,35 +365,56 @@ function waitForRollout(
 function verifyPublicSurface(
   definition: PortalDefinition,
   http: PortalDeploymentHttpRunner,
+  sleep: PortalDeploymentSleepRunner,
 ): { ok: boolean; detail: string } {
-  const responses = new Map<string, string>();
-  for (const url of definition.verificationUrls) {
-    const result = http(url);
-    if (result.status !== 0) {
-      return { ok: false, detail: `${url} request failed: ${tail(result.stderr || result.stdout, 500)}` };
+  const attempts = definition.verificationAttempts ?? 1;
+  let lastSemanticError = 'public verification did not run';
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    const responses = new Map<string, string>();
+    let transportError: string | null = null;
+    for (const url of definition.verificationUrls) {
+      const result = http(url);
+      if (result.status !== 0) {
+        transportError = `${url} request failed: ${tail(result.stderr || result.stdout, 500)}`;
+        break;
+      }
+      responses.set(url, result.stdout);
     }
-    responses.set(url, result.stdout);
+    if (transportError) {
+      lastSemanticError = transportError;
+    } else {
+      try {
+        const error = definition.verify(responses);
+        if (!error) {
+          return {
+            ok: true,
+            detail: attempt === 1
+              ? 'public surface verified'
+              : `public surface verified on attempt ${attempt}`,
+          };
+        }
+        lastSemanticError = error;
+      } catch (error: unknown) {
+        lastSemanticError = `public response was invalid: ${error instanceof Error ? error.message : String(error)}`;
+      }
+    }
+    if (attempt < attempts && definition.verificationDelayMs) {
+      sleep(definition.verificationDelayMs);
+    }
   }
-  try {
-    const error = definition.verify(responses);
-    return error ? { ok: false, detail: error } : { ok: true, detail: 'public surface verified' };
-  } catch (error: unknown) {
-    return {
-      ok: false,
-      detail: `public response was invalid: ${error instanceof Error ? error.message : String(error)}`,
-    };
-  }
+  return { ok: false, detail: `${lastSemanticError} after ${attempts} attempts` };
 }
 
 function rollback(
   definition: PortalDefinition,
   runner: PortalDeploymentKubectlRunner,
+  rollbackImage: string,
 ): { ok: boolean; detail: string; output: string } {
-  const restored = setImage(definition, runner, definition.rollbackImage);
+  const restored = setImage(definition, runner, rollbackImage);
   if (restored.status !== 0) {
     return {
       ok: false,
-      detail: `rollback set-image failed: ${tail(restored.stderr || restored.stdout, 500)}`,
+      detail: `rollback mutation failed: ${tail(restored.stderr || restored.stdout, 500)}`,
       output: restored.stdout,
     };
   }
@@ -270,7 +427,7 @@ function rollback(
     };
   }
   const current = readCurrentImage(definition, runner);
-  if (current.result.status !== 0 || current.image !== definition.rollbackImage) {
+  if (current.result.status !== 0 || current.image !== rollbackImage) {
     return {
       ok: false,
       detail: `rollback image verification failed: ${tail(current.result.stderr || current.image, 500)}`,
@@ -279,7 +436,7 @@ function rollback(
   }
   return {
     ok: true,
-    detail: `rollback succeeded to ${definition.rollbackImage}`,
+    detail: `rollback succeeded to ${rollbackImage}`,
     output: [restored.stdout, rollout.stdout, current.result.stdout].filter(Boolean).join('\n'),
   };
 }
@@ -290,8 +447,9 @@ function failAfterMutation(
   definition: PortalDefinition,
   runner: PortalDeploymentKubectlRunner,
   output: string,
+  rollbackImage: string,
 ): PortalDeploymentRolloutResult {
-  const restored = rollback(definition, runner);
+  const restored = rollback(definition, runner, rollbackImage);
   return failed(
     correlationId,
     `${detail}; ${restored.detail}`,
@@ -305,6 +463,7 @@ export function dispatchPortalDeploymentRolloutRunbook(
   parameters: Record<string, unknown>,
   kubectlRunner: PortalDeploymentKubectlRunner = defaultKubectlRunner,
   httpRunner: PortalDeploymentHttpRunner = defaultHttpRunner,
+  sleepRunner: PortalDeploymentSleepRunner = defaultSleepRunner,
 ): PortalDeploymentRolloutResult {
   const definition = DEFINITIONS[runbookId];
   if (!definition) return failed(correlationId, 'runbookId is not permitted');
@@ -312,6 +471,7 @@ export function dispatchPortalDeploymentRolloutRunbook(
   if (invalid) return failed(correlationId, invalid);
 
   const targetImage = parameters['image'] as string;
+  const rollbackImage = parameters['rollbackImage'] as string;
   const current = readCurrentImage(definition, kubectlRunner);
   if (current.result.status !== 0) {
     return failed(
@@ -319,7 +479,21 @@ export function dispatchPortalDeploymentRolloutRunbook(
       `failed to read current image: ${tail(current.result.stderr || current.result.stdout, 500)}`,
     );
   }
-  if (current.image !== definition.rollbackImage && current.image !== targetImage) {
+  const expectedRuntimeImage = definition.attestedCurrentImages?.[current.image];
+  if (expectedRuntimeImage) {
+    const runtime = readyPodAttestsImage(definition, kubectlRunner, expectedRuntimeImage);
+    if (!runtime.attested) {
+      return failed(
+        correlationId,
+        `refusing current image ${current.image}: Ready pod does not attest ${expectedRuntimeImage}`,
+        runtime.result.stdout,
+      );
+    }
+  } else if (
+    current.image !== rollbackImage
+    && current.image !== targetImage
+    && !definition.allowedCurrentImages?.includes(current.image)
+  ) {
     return failed(correlationId, `refusing unexpected current image ${current.image}`);
   }
 
@@ -332,12 +506,15 @@ export function dispatchPortalDeploymentRolloutRunbook(
     if (rollout.status !== 0) {
       return failed(correlationId, `idempotent rollout verification failed: ${tail(rollout.stderr || rollout.stdout, 500)}`);
     }
-    const publicCheck = verifyPublicSurface(definition, httpRunner);
-    if (!publicCheck.ok) return failed(correlationId, `idempotent public verification failed: ${publicCheck.detail}`);
+    const publicCheck = verifyPublicSurface(definition, httpRunner, sleepRunner);
+    if (!publicCheck.ok) {
+      return failed(correlationId, `idempotent public verification failed: ${publicCheck.detail}`);
+    }
     const finalImage = readCurrentImage(definition, kubectlRunner);
-    return finalImage.result.status === 0 && finalImage.image === targetImage
-      ? completed(correlationId, 'IDEMPOTENT', targetImage, publicCheck.detail)
-      : failed(correlationId, `idempotent anti-reversion check failed: got ${finalImage.image || '<unreadable>'}`);
+    if (finalImage.result.status !== 0 || finalImage.image !== targetImage) {
+      return failed(correlationId, `idempotent anti-reversion check failed: got ${finalImage.image || '<unreadable>'}`);
+    }
+    return completed(correlationId, 'IDEMPOTENT', targetImage, publicCheck.detail);
   }
 
   const applied = setImage(definition, kubectlRunner, targetImage);
@@ -347,21 +524,65 @@ export function dispatchPortalDeploymentRolloutRunbook(
   const rollout = waitForRollout(definition, kubectlRunner);
   const output = [applied.stdout, rollout.stdout].filter(Boolean).join('\n');
   if (rollout.status !== 0) {
-    return failAfterMutation(correlationId, `target rollout failed: ${tail(rollout.stderr || rollout.stdout, 500)}`, definition, kubectlRunner, output);
+    return failAfterMutation(correlationId, `target rollout failed: ${tail(rollout.stderr || rollout.stdout, 500)}`, definition, kubectlRunner, output, rollbackImage);
   }
 
   const verifiedImage = readCurrentImage(definition, kubectlRunner);
   if (verifiedImage.result.status !== 0 || verifiedImage.image !== targetImage) {
-    return failAfterMutation(correlationId, `post-rollout image verification failed: expected ${targetImage}, got ${verifiedImage.image || '<unreadable>'}`, definition, kubectlRunner, output);
+    return failAfterMutation(correlationId, `post-rollout image verification failed: expected ${targetImage}, got ${verifiedImage.image || '<unreadable>'}`, definition, kubectlRunner, output, rollbackImage);
   }
-  const publicCheck = verifyPublicSurface(definition, httpRunner);
+  const publicCheck = verifyPublicSurface(definition, httpRunner, sleepRunner);
   if (!publicCheck.ok) {
-    return failAfterMutation(correlationId, `public verification failed: ${publicCheck.detail}`, definition, kubectlRunner, output);
+    return failAfterMutation(correlationId, `public verification failed: ${publicCheck.detail}`, definition, kubectlRunner, output, rollbackImage);
   }
   const finalImage = readCurrentImage(definition, kubectlRunner);
   if (finalImage.result.status !== 0 || finalImage.image !== targetImage) {
-    return failAfterMutation(correlationId, `anti-reversion image verification failed: expected ${targetImage}, got ${finalImage.image || '<unreadable>'}`, definition, kubectlRunner, output);
+    return failAfterMutation(correlationId, `anti-reversion image verification failed: expected ${targetImage}, got ${finalImage.image || '<unreadable>'}`, definition, kubectlRunner, output, rollbackImage);
   }
 
   return completed(correlationId, 'APPLIED', targetImage, publicCheck.detail);
+}
+
+export function dispatchPortalDeploymentRolloutRunbookAsync(
+  correlationId: string,
+  runbookId: string,
+  parameters: Record<string, unknown>,
+): Promise<PortalDeploymentRolloutResult> {
+  return new Promise((resolve) => {
+    let result: PortalDeploymentRolloutResult | undefined;
+    let workerError: string | undefined;
+    let worker: Worker;
+    try {
+      worker = new Worker(__filename, {
+        workerData: { task: 'portal-deployment-rollout', correlationId, runbookId, parameters },
+        ...(__filename.endsWith('.ts')
+          ? { execArgv: ['-r', require.resolve('ts-node/register/transpile-only')] }
+          : {}),
+      });
+    } catch (error: unknown) {
+      resolve(failed(correlationId, `rollout worker could not start: ${error instanceof Error ? error.message : String(error)}`));
+      return;
+    }
+    worker.once('message', (message: PortalDeploymentRolloutResult) => { result = message; });
+    worker.once('error', (error) => { workerError = error.message; });
+    worker.once('exit', (code) => {
+      if (code === 0 && result && !workerError) {
+        resolve(result);
+        return;
+      }
+      resolve(failed(
+        correlationId,
+        `rollout worker failed; mutation outcome requires inspection; no automatic retry: ${workerError ?? `exit=${code}, result=${result ? 'received' : 'missing'}`}`,
+      ));
+    });
+  });
+}
+
+if (!isMainThread && workerData?.task === 'portal-deployment-rollout') {
+  const result = dispatchPortalDeploymentRolloutRunbook(
+    workerData.correlationId,
+    workerData.runbookId,
+    workerData.parameters,
+  );
+  parentPort?.postMessage(result);
 }

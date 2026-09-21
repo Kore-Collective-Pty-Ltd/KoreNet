@@ -14,13 +14,27 @@ on:
       - 'Escrow.Module.Tests/**'
       - 'Sentinel/Core/**'
       - 'Sentinel.FailClosed.Tests/**'
-      - 'Common.Fabric/ULL/**'
-      - 'Common.Fabric.Tests/ULL/**'
+      # Whole-project, not ULL/** - the step compiles all of Common.Fabric.Tests, so a
+      # break anywhere in it takes this workflow down without triggering it.
+      - 'Common.Fabric/**'
+      - 'Common.Fabric.Tests/**'
       - 'Fabric.LedgerApi/**'
       - 'Fabric.LedgerApi.Tests/**'
       - 'KoreLedger.Module/**'
       - 'EternalGateway.Module/**'
       - 'EternalGateway.Module.Tests/**'
+      - 'PaymentReconciliation.Module/**'
+      - 'PaymentReconciliation.Module.Tests/**'
+      - 'KoreNet.Common/Krpt/**'
+      - 'KoreNet.Krpt.Tests/**'
+      - 'config/krpt/**'
+      - 'KoreReconcile.Core/Validation/**'
+      - 'KoreNet.API/Program.cs'
+      - 'KoreNet.API/Controllers/Krpt*.cs'
+      - 'KoreNet.API/Services/Events/Krpt*.cs'
+      - 'Scripts/krpt_discovery.py'
+      - 'infra/sql/**'
+      - 'tests/test_krpt_discovery.py'
       - '.github/workflows/fail-closed-tests.yml'
   workflow_dispatch:
 
@@ -28,6 +42,18 @@ permissions:
   contents: read
 
 jobs:
+  krpt-catalog:
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install catalog validation dependencies
+        run: python -m pip install pytest==8.4.2 jsonschema==4.25.1
+      - name: Validate KRPT catalog and evidence classification
+        run: python -m pytest tests/test_krpt_discovery.py -q
+
   fail-closed:
     runs-on: [self-hosted, linux]
     steps:
@@ -35,6 +61,16 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+
+      - uses: actions/setup-python@v5
+        id: migration-python
+        with:
+          python-version: '3.13'
+
+      # KrptSchemaMigrationAdapterTests probes the runner's imports and fails closed
+      # when they are absent, so this job needs migrate.py's dependencies too.
+      - name: Install schema-migration runner dependencies
+        run: python -m pip install -r infra/sql/requirements.txt
 
       - name: Escrow smart-contract fail-closed (unreachable KoreChain node)
         run: >-
@@ -62,4 +98,19 @@ jobs:
       - name: Eternal Gateway treaty registration is idempotent (no duplicate treaties)
         run: >-
           dotnet test EternalGateway.Module.Tests/EternalGateway.Module.Tests.csproj
+          --configuration Release
+
+      - name: Payment reconciliation fails closed without a reachable backend
+        run: >-
+          dotnet test PaymentReconciliation.Module.Tests/PaymentReconciliation.Module.Tests.csproj
+          --configuration Release
+
+      # Every trigger in the canonical catalog must resolve to an explicit outcome. An
+      # unimplemented one has to refuse, not silently do nothing, or the catalog starts
+      # asserting capability the system does not have.
+      - name: KRPT triggers resolve or refuse - none silently succeed
+        env:
+          KRPT_SCHEMA_MIGRATION_TEST_PYTHON: ${{ steps.migration-python.outputs.python-path }}
+        run: >-
+          dotnet test KoreNet.Krpt.Tests/KoreNet.Krpt.Tests.csproj
           --configuration Release

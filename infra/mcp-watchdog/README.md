@@ -1,8 +1,17 @@
 # KoreNet MCP Watchdog
 
-Monitors all persistent HTTP-based MCP servers in the KoreNet development environment and auto-restarts crashed servers.
+Monitors the MCP servers that run as **local processes on this host**, auto-restarts them
+when they crash, and guards the governance content of `AGENTS.md` and its
+`.github/agents/*.agent.md` sub-files.
 
-## Covered Servers
+**Cluster-hosted MCP servers are deliberately not listed here.** Anything served from
+`https://mcp-*.korenet.cloud` runs in AKS, where Kubernetes owns its health:
+liveness/readiness probes restart unhealthy containers, and `autoheal-controller`
+(ns `korenet-autoheal`) performs bounded rollout restarts for `mcp-` prefixed
+deployments. A local `docker restart` cannot heal a cluster-hosted service, so listing
+them here only implied an ownership the watchdog never had.
+
+## Covered Servers (local only)
 
 | Server | Port | Access Posture | Error Topic |
 |---|---|---|---|
@@ -10,8 +19,25 @@ Monitors all persistent HTTP-based MCP servers in the KoreNet development enviro
 | `eventbus-mcp` | 9092 | WRITE Azure Service Bus domain events + errors | `korenet-infrastructure-errors` |
 | `graph-mcp` | 9093 | READ/WRITE Teams messages, Adaptive Cards, files | `korenet-infrastructure-errors` |
 | `runbook-mcp` | 9094 | EXECUTE approved runbooks (confirmation gate) | `korenet-infrastructure-errors` |
+| `fabric-proxy-mcp` | 9101 | WRITE gate for Fabric-routed mutations | `korenet-infrastructure-errors` |
+| `redis-mcp` | 9110 | READ/WRITE shared cache context | `korenet-infrastructure-errors` |
+| `devin-mcp` | 9111 | Autonomous engineering sessions (gated) | `korenet-infrastructure-errors` |
+| `foundry-toolkit-mcp` | 9112 | Foundry model + evaluation tooling | `korenet-infrastructure-errors` |
+| `auditor-mcp` | 9116 | READ audit surface | `korenet-infrastructure-errors` |
 
 **Not covered** (stdio-based, spawned on-demand by VS Code): `azure-mcp`, `github`, `filesystem`, `memory`, `playwright`, `postgres`, `docker`, `kubernetes`, `sequential-thinking`, `azure-ai-foundry`, `sentinel-mcp`
+
+## Governance Guard
+
+Every `governanceGuard.everyNPolls` polls (default 10, and always on the first poll) the
+watchdog runs `Scripts/validate_agent_manifests.py`. That asserts each agent manifest
+still parses, still carries its embedded governance block, keeps an approved model and
+version, has no duplicate tool entries, restricts `golive-mcp` to the authorised agents,
+and has not lost the gate/arming servers (`koreops`, `kors`, `pnr`, `golive`, `gbcc`,
+`sovereign-signing`) relative to `HEAD`.
+
+On drift it logs `AGENT_GOVERNANCE_DRIFT` at HIGH severity and publishes an error event.
+It is **detection only** — the watchdog never edits authority files.
 
 ## Quick Start
 

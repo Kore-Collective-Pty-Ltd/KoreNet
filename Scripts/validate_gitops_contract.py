@@ -12,10 +12,10 @@ from typing import Any
 
 import yaml
 
-
 PINNED_REVISION = re.compile(r"^[0-9a-f]{40}$")
 FORBIDDEN_REGISTRIES = {"korenetsaacr.azurecr.io"}
 FORBIDDEN_TAGS = {"latest", "prod", "production", "stable"}
+FORBIDDEN_REPOSITORY_PREFIXES = {"umbrella/"}
 
 
 @dataclass(frozen=True)
@@ -41,6 +41,66 @@ def _get_path(value: object, dotted_path: str) -> object:
     return current
 
 
+def validate_hydrated_images(values_file: Path) -> list[Finding]:
+    findings: list[Finding] = []
+    values = _load_yaml(values_file)
+    charted_images = _get_path(values, "global.services.chartedImages")
+    if not isinstance(charted_images, dict):
+        raise ValueError("global.services.chartedImages must be an object")
+
+    for service_name, service in charted_images.items():
+        if not isinstance(service, dict) or not isinstance(service.get("image"), str):
+            findings.append(
+                Finding(
+                    "gitops.hydrated-image-shape",
+                    "FAIL",
+                    f"{service_name}: image must be a string",
+                )
+            )
+            continue
+        image = service["image"]
+        registry, separator, repository_ref = image.partition("/")
+        repository, digest_separator, digest_or_tag = repository_ref.partition("@")
+        tag = ""
+        if not digest_separator and ":" in repository_ref:
+            repository, tag = repository_ref.rsplit(":", 1)
+
+        findings.append(
+            Finding(
+                "gitops.hydrated-registry",
+                (
+                    "FAIL"
+                    if not separator or registry.lower() in FORBIDDEN_REGISTRIES
+                    else "PASS"
+                ),
+                f"{service_name}={image!r}",
+            )
+        )
+        findings.append(
+            Finding(
+                "gitops.retired-image-repository",
+                (
+                    "FAIL"
+                    if any(
+                        repository.lower().startswith(prefix)
+                        for prefix in FORBIDDEN_REPOSITORY_PREFIXES
+                    )
+                    else "PASS"
+                ),
+                f"{service_name}={repository!r}",
+            )
+        )
+        findings.append(
+            Finding(
+                "gitops.hydrated-image-reference",
+                "FAIL" if tag.lower() in FORBIDDEN_TAGS else "PASS",
+                f"{service_name}={digest_or_tag or tag!r}",
+            )
+        )
+
+    return findings
+
+
 def validate_contract(application_set: Path, chart_root: Path) -> list[Finding]:
     findings: list[Finding] = []
     manifest = _load_yaml(application_set)
@@ -52,7 +112,11 @@ def validate_contract(application_set: Path, chart_root: Path) -> list[Finding]:
     findings.append(
         Finding(
             "gitops.pinned-revision",
-            "PASS" if isinstance(revision, str) and PINNED_REVISION.fullmatch(revision) else "FAIL",
+            (
+                "PASS"
+                if isinstance(revision, str) and PINNED_REVISION.fullmatch(revision)
+                else "FAIL"
+            ),
             f"targetRevision={revision!r}",
         )
     )
@@ -62,7 +126,12 @@ def validate_contract(application_set: Path, chart_root: Path) -> list[Finding]:
     findings.append(
         Finding(
             "gitops.canonical-chart-path",
-            "PASS" if isinstance(source_path, str) and source_path.lower() == expected_chart_path else "FAIL",
+            (
+                "PASS"
+                if isinstance(source_path, str)
+                and source_path.lower() == expected_chart_path
+                else "FAIL"
+            ),
             f"source.path={source_path!r}; expected={chart_root.as_posix()!r}",
         )
     )
@@ -74,25 +143,45 @@ def validate_contract(application_set: Path, chart_root: Path) -> list[Finding]:
     repo_root = application_set.parents[3]
     chart_path = repo_root / chart_root
     for parameter in parameters:
-        if not isinstance(parameter, dict) or not isinstance(parameter.get("name"), str):
-            findings.append(Finding("gitops.helm-override-shape", "FAIL", f"Invalid parameter: {parameter!r}"))
+        if not isinstance(parameter, dict) or not isinstance(
+            parameter.get("name"), str
+        ):
+            findings.append(
+                Finding(
+                    "gitops.helm-override-shape",
+                    "FAIL",
+                    f"Invalid parameter: {parameter!r}",
+                )
+            )
             continue
         name = parameter["name"]
         value = str(parameter.get("value", ""))
         chart_name, separator, values_path = name.partition(".")
         values_file = chart_path / "charts" / chart_name / "values.yaml"
         if not separator or not values_file.is_file():
-            findings.append(Finding("gitops.override-resolves", "FAIL", f"{name}: chart values not found"))
+            findings.append(
+                Finding(
+                    "gitops.override-resolves",
+                    "FAIL",
+                    f"{name}: chart values not found",
+                )
+            )
             continue
         try:
             _get_path(_load_yaml(values_file), values_path)
             findings.append(Finding("gitops.override-resolves", "PASS", name))
         except KeyError:
-            findings.append(Finding("gitops.override-resolves", "FAIL", f"{name}: values key not found"))
+            findings.append(
+                Finding(
+                    "gitops.override-resolves", "FAIL", f"{name}: values key not found"
+                )
+            )
 
         if name.endswith("image.tag"):
             status = "FAIL" if value.lower() in FORBIDDEN_TAGS or not value else "PASS"
-            findings.append(Finding("gitops.immutable-image-tag", status, f"{name}={value!r}"))
+            findings.append(
+                Finding("gitops.immutable-image-tag", status, f"{name}={value!r}")
+            )
         if name.endswith("image.repository"):
             registry = value.split("/", 1)[0].lower()
             status = "FAIL" if registry in FORBIDDEN_REGISTRIES else "PASS"
@@ -102,13 +191,27 @@ def validate_contract(application_set: Path, chart_root: Path) -> list[Finding]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate the fail-closed KoreNet production GitOps contract")
-    parser.add_argument("--application-set", type=Path, default=Path("deploy/korenet-prod/gitops/argocd-appset-multicluster.yaml"))
-    parser.add_argument("--chart-root", type=Path, default=Path("Infrastructure/helm/korenet-umbrella"))
+    parser = argparse.ArgumentParser(
+        description="Validate the fail-closed KoreNet production GitOps contract"
+    )
+    parser.add_argument(
+        "--application-set",
+        type=Path,
+        default=Path("deploy/korenet-prod/gitops/argocd-appset-multicluster.yaml"),
+    )
+    parser.add_argument(
+        "--chart-root", type=Path, default=Path("Infrastructure/helm/korenet-umbrella")
+    )
     args = parser.parse_args()
     correlation_id = str(uuid.uuid4())
     try:
         findings = validate_contract(args.application_set, args.chart_root)
+        hydrated_values = (
+            args.application_set.parents[1]
+            / "charts/korenet-umbrella/values.hydrated.yaml"
+        )
+        if hydrated_values.is_file():
+            findings.extend(validate_hydrated_images(hydrated_values))
     except (OSError, ValueError, KeyError, yaml.YAMLError) as error:
         findings = [Finding("gitops.contract-readable", "FAIL", str(error))]
 

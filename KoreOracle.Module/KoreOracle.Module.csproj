@@ -9,16 +9,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-<PackageReference Include="Grpc.AspNetCore" Version="2.67.0" />
-    <PackageReference Include="Grpc.AspNetCore.Server.Reflection" Version="2.67.0" />
-    <PackageReference Include="Grpc.Tools" Version="2.67.0" PrivateAssets="All" />
-    <PackageReference Include="Google.Protobuf" Version="3.28.3" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="Microsoft.ML" Version="3.0.1" />
-    <PackageReference Include="Microsoft.AspNetCore.SignalR.Protocols.MessagePack" Version="10.0.3" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Protocols.MessagePack" Version="10.0.11" />
     <PackageReference Include="Azure.Messaging.EventGrid" Version="4.25.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Certificate" Version="10.0.3" />
-    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.*" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.19.1" />
+    <PackageReference Include="Npgsql" Version="10.0.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -26,12 +23,5 @@
     <ProjectReference Include="..\KoreChain.Validators\KoreChain.Validators.csproj" />
     <ProjectReference Include="..\src\KoreNet.Messaging\KoreNet.Messaging.csproj" />
   </ItemGroup>
-
-  <ItemGroup>
-    <Protobuf Include="Protos\common_messages.proto" GrpcServices="None" ProtoRoot="Protos" />
-    <Protobuf Include="Protos\oracle_data.proto" GrpcServices="Server" ProtoRoot="Protos" />
-    <Protobuf Include="Protos\koreoracle.proto" GrpcServices="Server" ProtoRoot="Protos" />
-  </ItemGroup>
-
 
 </Project>

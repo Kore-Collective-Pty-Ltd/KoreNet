@@ -1,19 +1,37 @@
 replicaCount: 10
 bankingPortal:
-  authorizedEmails: "@korenet.cloud,bryan@korenet.cloud"
-  whitelistedIps: "0.0.0.0/0"
   # BFF routes (/api/banking/*) on korenet-api. In-cluster URL avoids ingress TLS hairpin.
   apiUrl: "http://korenet-api.default.svc.cluster.local:8080"
+  canonicalHost: "banking.korenet.cloud"
+  authorizedEmails: "@korenet.cloud"
   publicApiUrl: "https://bank-api.korenet.cloud"
   # Sovereign Banking.Module (REST/gRPC) — health + future delegated transfers via BFF.
   bankingModuleUrl: "http://banking-module.default.svc.cluster.local"
   # Rewrites legacy /api/korepayx/* paths in the running image until a new portal build ships.
   routePatch:
     enabled: true
+securityPolicy:
+  secretName: banking-portal-access-policy
+  teamsWebhookKey: TEAMS_WEBHOOK_URL
+  keyVaultCsi:
+    # Disabled: secret-provider-policy.yaml also requires authorizedEmailsObjectName
+    # and whitelistedIpsObjectName, which are defined nowhere in the repo or cluster.
+    # The live `banking` release carries no securityPolicy values and no
+    # SecretProviderClass, so this has never deployed. Enabling it without those two
+    # real Key Vault object names makes the chart unrenderable.
+    enabled: false
+    keyVaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
+    teamsWebhookObjectName: teams-webhook-url
 image:
   repository: korenetsacr.azurecr.io/banking-portal
   pullPolicy: Always
-  tag: 20260524-bff-full
+  # Built from services/banking-portal/ current source. The previous digest
+  # predated the startup guard rework and crash-looped on a required env var
+  # that current source no longer asks for.
+  tag: required-env-sync-20260906
+  digest: "sha256:896a09a8358c82c9404be1d8045ef85c56d590c3e917f108bdec2656ab252703"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -31,6 +49,10 @@ ingress:
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
+  # This chart's live ingress serves banking.korenet.cloud (a distinct BFF-role
+  # deployment named "banking"). korebank.korenet.cloud is exclusively owned by
+  # the separate banking-portal deployment/ingress - do NOT claim it here, that
+  # would create a second, conflicting ingress for the same host.
   - host: banking.korenet.cloud
     paths:
     - path: /
@@ -281,12 +303,17 @@ env:
   # + the `crm` section of /api/360. korenet_auth.py reads KORENET_SERVICE_SECRET;
   # integration_registry reads KORENET_SERVICE_KEY — both must be set.
 livenessProbe: {}
+# /ready checks the banking-bff dependency inline and measures 5-11s, so it can
+# never pass Kubernetes' default 1s timeout. Period exceeds timeout so probes
+# cannot overlap.
 readinessProbe:
   httpGet:
     path: /ready
     port: 8080
   initialDelaySeconds: 10
-  periodSeconds: 5
+  periodSeconds: 20
+  timeoutSeconds: 15
+  failureThreshold: 3
 crossIntegration:
   enabled: true
   koreRouter:

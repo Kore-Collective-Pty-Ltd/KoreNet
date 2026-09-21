@@ -1,5 +1,5 @@
 # Dedicated banking BFF ingress — routes bank-api.korenet.cloud to korenet-api (no mTLS).
-# Portal: banking.korenet.cloud | API: bank-api.korenet.cloud
+# Portal: korebank.korenet.cloud | API: bank-api.korenet.cloud
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

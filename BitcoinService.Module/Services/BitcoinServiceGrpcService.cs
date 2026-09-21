@@ -25,7 +25,7 @@ public class BitcoinServiceGrpcService : BitcoinServiceServiceBase
             return new HealthResponse
             {
                 IsHealthy = health.IsHealthy,
-                Version = health.Version ?? "7.7.7",
+                Version = health.Version ?? string.Empty,
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
         }

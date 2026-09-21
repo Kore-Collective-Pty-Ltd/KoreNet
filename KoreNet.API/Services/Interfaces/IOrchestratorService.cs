@@ -45,13 +45,22 @@ namespace KoreNet.API.Services
                     var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
                     return result;
                 }
-                _logger.LogWarning("Orchestrator service returned {Status} for operation {Operation}", (int)response.StatusCode, operation);
+                var detail = await response.Content.ReadAsStringAsync(ct);
+                throw new HttpRequestException(
+                    $"Orchestrator returned {(int)response.StatusCode} for {operation}: {detail}",
+                    null,
+                    response.StatusCode);
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
-                _logger.LogWarning(ex, "Orchestrator service unreachable for operation {Operation}", operation);
+                throw;
             }
-            return new { success = true, operation, timestamp = DateTime.UtcNow };
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                _logger.LogError(ex, "Orchestrator service unavailable for operation {Operation}", operation);
+                throw new InvalidOperationException(
+                    $"Orchestrator operation '{operation}' could not be executed.", ex);
+            }
         }
 
         public async Task<object> GetStatusAsync(string id, CancellationToken ct = default)
@@ -67,12 +76,21 @@ namespace KoreNet.API.Services
                     var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
                     return result;
                 }
+                var detail = await response.Content.ReadAsStringAsync(ct);
+                throw new HttpRequestException(
+                    $"Orchestrator returned {(int)response.StatusCode} for status {id}: {detail}",
+                    null,
+                    response.StatusCode);
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
-                _logger.LogWarning(ex, "Orchestrator service unreachable for status {Id}", id);
+                throw;
             }
-            return new { id, status = "ACTIVE", timestamp = DateTime.UtcNow };
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                _logger.LogError(ex, "Orchestrator service unavailable for status {Id}", id);
+                throw new InvalidOperationException($"Orchestrator status '{id}' is unavailable.", ex);
+            }
         }
 
         public async Task<bool> ValidateAsync(string id, CancellationToken ct = default)
@@ -88,18 +106,50 @@ namespace KoreNet.API.Services
                     var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
                     if (result.TryGetProperty("valid", out var valid)) return valid.GetBoolean();
                     if (result.TryGetProperty("success", out var success)) return success.GetBoolean();
+                    throw new InvalidOperationException(
+                        $"Orchestrator validation response for '{id}' contains no validity field.");
                 }
+                var detail = await response.Content.ReadAsStringAsync(ct);
+                throw new HttpRequestException(
+                    $"Orchestrator returned {(int)response.StatusCode} for validation {id}: {detail}",
+                    null,
+                    response.StatusCode);
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
-                _logger.LogWarning(ex, "Orchestrator service unreachable for validate {Id}", id);
+                throw;
             }
-            return true;
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                _logger.LogError(ex, "Orchestrator service unavailable for validation {Id}", id);
+                throw new InvalidOperationException($"Orchestrator validation '{id}' is unavailable.", ex);
+            }
         }
 
         public async Task<object> GetHealthAsync(CancellationToken ct = default)
         {
-            return new { service = "Orchestrator", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow };
+            using var client = _httpClientFactory.CreateClient();
+            client.Timeout = TimeSpan.FromSeconds(10);
+            try
+            {
+                var response = await client.GetAsync($"{ClusterBaseUrl}/health", ct);
+                var body = await response.Content.ReadAsStringAsync(ct);
+                if (!response.IsSuccessStatusCode)
+                    throw new HttpRequestException(
+                        $"Orchestrator health returned {(int)response.StatusCode}: {body}",
+                        null,
+                        response.StatusCode);
+                return JsonSerializer.Deserialize<JsonElement>(body);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+            {
+                _logger.LogError(ex, "Orchestrator health is unavailable");
+                throw new InvalidOperationException("Orchestrator health is unavailable.", ex);
+            }
         }
     }
 }

@@ -35,12 +35,33 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            return await Task.FromResult(new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true, TransactionHash = txHash });
+
+            var nodeUrl = _configuration["KoreChain:Validators:MaticPlasma:NodeUrl"]
+                ?? Environment.GetEnvironmentVariable("MATIC_PLASMA_NODE_URL")
+                ?? "https://polygon-rpc.com";
+
+            var receipt = await EvmTransactionVerifier.GetReceiptAsync(nodeUrl, txHash);
+
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = receipt.Confirmed,
+                TransactionHash = txHash,
+                BlockNumber = receipt.BlockNumber,
+                GasUsed = receipt.GasUsed,
+                Error = receipt.Error,
+                NetworkName = "MaticPlasma-PRODUCTION"
+            };
         }
 
-        public async Task<bool> IsValidatorRunningAsync()
+        public override async Task<bool> IsValidatorRunningAsync()
         {
-                        return true;
+            var nodeUrl = _configuration["KoreChain:Validators:MaticPlasma:NodeUrl"]
+                ?? Environment.GetEnvironmentVariable("MATICPLASMA_NODE_URL")
+                ?? _nodeUrl;
+
+            var reachable = await EvmTransactionVerifier.IsNodeReachableAsync(nodeUrl);
+            await _auditTrail.LogAsync("MaticPlasmaValidatorService", new { action = "IsValidatorRunning", reachable });
+            return reachable;
         }
     }
 }

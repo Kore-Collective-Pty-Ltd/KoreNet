@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http.Json;
 using System.Security.Cryptography;
+using System.Text.Json;
 using System.Threading.Tasks;
 using CardManagementPortal.Module.Data;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +19,7 @@ namespace CardManagementPortal.Module.Services;
 /// </summary>
 public class CardManagementPortalService : ICardManagementPortalService
 {
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly ILogger<CardManagementPortalService> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly CardManagementPortalDbContext _db;
@@ -34,52 +37,36 @@ public class CardManagementPortalService : ICardManagementPortalService
     public Task<DashboardData> GetDashboardDataAsync(string userId)
     {
         _logger.LogInformation("PRODUCTION: Getting dashboard data for user {UserId}", userId);
-        return Task.FromResult(new DashboardData(
-            UserId: userId,
-            TotalCards: 0,
-            TotalBalance: 0m,
-            TotalAvailableCredit: 0m,
-            TotalSpentThisMonth: 0m,
-            PendingTransactions: 0,
-            UnreadNotifications: 0,
-            Cards: new List<CardSummary>(),
-            RecentTransactions: new List<RecentTransaction>()));
+        return GetRequiredAsync<DashboardData>($"/api/cards/dashboard?userId={Uri.EscapeDataString(Require(userId, nameof(userId)))}");
     }
 
     public Task<CardDetails> GetCardDetailsAsync(string cardId)
     {
         _logger.LogInformation("PRODUCTION: Getting card details for {CardId}", cardId);
-        return Task.FromResult(new CardDetails(
-            CardId: cardId,
-            CardType: "Visa",
-            CardholderName: "Cardholder",
-            Last4: "****",
-            Status: "active",
-            Balance: 0m,
-            AvailableCredit: 10000m,
-            CreditLimit: 10000m,
-            ExpiryDate: DateTime.UtcNow.AddYears(3),
-            IssuedDate: DateTime.UtcNow,
-            BillingAddress: "",
-            Limits: new CardLimits(10000m, 1000m, 5000m, 5000m),
-            Features: new CardFeatures(true, true, true, true, true)));
+        return GetRequiredAsync<CardDetails>($"/api/cards/{Uri.EscapeDataString(Require(cardId, nameof(cardId)))}");
     }
 
-    public Task<IEnumerable<CardSummary>> GetUserCardsAsync(string userId)
+    public async Task<IEnumerable<CardSummary>> GetUserCardsAsync(string userId)
     {
         _logger.LogInformation("PRODUCTION: Getting cards for user {UserId}", userId);
-        return Task.FromResult<IEnumerable<CardSummary>>(new List<CardSummary>());
+        return await GetRequiredAsync<List<CardSummary>>(
+            $"/api/cards?userId={Uri.EscapeDataString(Require(userId, nameof(userId)))}");
     }
 
     public Task<TransactionHistory> GetTransactionHistoryAsync(string cardId, DateTime startDate, DateTime endDate, int page, int pageSize)
     {
         _logger.LogInformation("PRODUCTION: Getting transaction history for {CardId} from {Start} to {End}", cardId, startDate, endDate);
-        return Task.FromResult(new TransactionHistory(
-            CardId: cardId,
-            TotalCount: 0,
-            Page: page,
-            PageSize: pageSize,
-            Transactions: new List<TransactionDetail>()));
+        ValidateRange(startDate, endDate);
+        if (page < 1 || pageSize is < 1 or > 200)
+        {
+            throw new ArgumentOutOfRangeException(nameof(page), "Page must be positive and pageSize must be between 1 and 200.");
+        }
+
+        var path = $"/api/cards/{Uri.EscapeDataString(Require(cardId, nameof(cardId)))}/transactions"
+            + $"?startDate={Uri.EscapeDataString(startDate.ToUniversalTime().ToString("O"))}"
+            + $"&endDate={Uri.EscapeDataString(endDate.ToUniversalTime().ToString("O"))}"
+            + $"&page={page}&pageSize={pageSize}";
+        return GetRequiredAsync<TransactionHistory>(path);
     }
 
     public async Task<CardSettings> GetCardSettingsAsync(string cardId)
@@ -92,14 +79,8 @@ public class CardManagementPortalService : ICardManagementPortalService
             return ToRecord(entity);
         }
 
-        return new CardSettings(
-            CardId: cardId,
-            Limits: new CardLimits(10000m, 1000m, 5000m, 5000m),
-            Features: new CardFeatures(true, true, true, true, true),
-            PreferredCurrency: "USD",
-            AutoPayEnabled: false,
-            AutoPayAmount: null,
-            StatementDelivery: "email");
+        return await GetRequiredAsync<CardSettings>(
+            $"/api/cards/{Uri.EscapeDataString(Require(cardId, nameof(cardId)))}/settings");
     }
 
     public async Task<CardSettings> UpdateCardSettingsAsync(string cardId, CardSettingsUpdate update)
@@ -107,16 +88,19 @@ public class CardManagementPortalService : ICardManagementPortalService
         _logger.LogInformation("PRODUCTION: Updating card settings for {CardId}", cardId);
 
         var entity = await _db.CardSettings.FirstOrDefaultAsync(e => e.CardId == cardId);
-        var existingSettings = entity is null ? null : ToRecord(entity);
+        var existingSettings = entity is null
+            ? await GetRequiredAsync<CardSettings>(
+                $"/api/cards/{Uri.EscapeDataString(Require(cardId, nameof(cardId)))}/settings")
+            : ToRecord(entity);
 
         var settings = new CardSettings(
             CardId: cardId,
-            Limits: update.Limits ?? existingSettings?.Limits ?? new CardLimits(10000m, 1000m, 5000m, 5000m),
-            Features: update.Features ?? existingSettings?.Features ?? new CardFeatures(true, true, true, true, true),
-            PreferredCurrency: update.PreferredCurrency ?? existingSettings?.PreferredCurrency ?? "USD",
-            AutoPayEnabled: update.AutoPayEnabled ?? existingSettings?.AutoPayEnabled ?? false,
-            AutoPayAmount: update.AutoPayAmount ?? existingSettings?.AutoPayAmount,
-            StatementDelivery: update.StatementDelivery ?? existingSettings?.StatementDelivery ?? "email");
+            Limits: update.Limits ?? existingSettings.Limits,
+            Features: update.Features ?? existingSettings.Features,
+            PreferredCurrency: update.PreferredCurrency ?? existingSettings.PreferredCurrency,
+            AutoPayEnabled: update.AutoPayEnabled ?? existingSettings.AutoPayEnabled,
+            AutoPayAmount: update.AutoPayAmount ?? existingSettings.AutoPayAmount,
+            StatementDelivery: update.StatementDelivery ?? existingSettings.StatementDelivery);
 
         if (entity is null)
         {
@@ -134,45 +118,67 @@ public class CardManagementPortalService : ICardManagementPortalService
     public Task<SpendingAnalytics> GetSpendingAnalyticsAsync(string cardId, DateTime startDate, DateTime endDate)
     {
         _logger.LogInformation("PRODUCTION: Getting spending analytics for {CardId} from {Start} to {End}", cardId, startDate, endDate);
-        return Task.FromResult(new SpendingAnalytics(
-            CardId: cardId,
-            PeriodStart: startDate,
-            PeriodEnd: endDate,
-            TotalSpent: 0m,
-            SpendingByCategory: new Dictionary<string, decimal>(),
-            SpendingByMerchant: new Dictionary<string, decimal>(),
-            DailySpending: new List<DailySpending>(),
-            AverageTransactionAmount: 0m,
-            TransactionCount: 0));
+        ValidateRange(startDate, endDate);
+        var path = $"/api/cards/{Uri.EscapeDataString(Require(cardId, nameof(cardId)))}/analytics"
+            + $"?startDate={Uri.EscapeDataString(startDate.ToUniversalTime().ToString("O"))}"
+            + $"&endDate={Uri.EscapeDataString(endDate.ToUniversalTime().ToString("O"))}";
+        return GetRequiredAsync<SpendingAnalytics>(path);
     }
 
     public Task<RewardsInfo> GetRewardsInfoAsync(string cardId)
     {
         _logger.LogInformation("PRODUCTION: Getting rewards info for {CardId}", cardId);
-        return Task.FromResult(new RewardsInfo(
-            CardId: cardId,
-            PointsBalance: 0,
-            PointsEarnedThisMonth: 0,
-            PointsRedeemedThisMonth: 0,
-            CashbackBalance: 0m,
-            CashbackEarnedThisMonth: 0m,
-            TierLevel: 1,
-            TierName: "Standard",
-            PointsToNextTier: 1000,
-            AvailableRedemptions: new List<RewardOption>()));
+        return GetRequiredAsync<RewardsInfo>($"/api/cards/{Uri.EscapeDataString(Require(cardId, nameof(cardId)))}/rewards");
     }
 
     public Task<RedemptionResult> RedeemRewardsAsync(string cardId, RedemptionRequest request)
     {
         _logger.LogInformation("PRODUCTION: Redeeming {Points} rewards for {CardId}", request.PointsToRedeem, cardId);
-        
-        var redemptionId = $"RDM-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        return Task.FromResult(new RedemptionResult(
-            Success: true,
-            RedemptionId: redemptionId,
-            PointsRedeemed: request.PointsToRedeem,
-            NewPointsBalance: 0,
-            Message: "Redemption successful"));
+        ArgumentNullException.ThrowIfNull(request);
+        if (request.PointsToRedeem <= 0 || string.IsNullOrWhiteSpace(request.RewardOptionId))
+        {
+            throw new ArgumentException("A reward option and a positive points amount are required.", nameof(request));
+        }
+
+        return PostRequiredAsync<RedemptionRequest, RedemptionResult>(
+            $"/api/cards/{Uri.EscapeDataString(Require(cardId, nameof(cardId)))}/rewards/redemptions",
+            request);
+    }
+
+    private async Task<T> GetRequiredAsync<T>(string path)
+    {
+        using var response = await _httpClientFactory.CreateClient("KoreCardAPI").GetAsync(path);
+        return await ReadRequiredAsync<T>(response, path);
+    }
+
+    private async Task<TResponse> PostRequiredAsync<TRequest, TResponse>(string path, TRequest request)
+    {
+        using var response = await _httpClientFactory.CreateClient("KoreCardAPI").PostAsJsonAsync(path, request, JsonOptions);
+        return await ReadRequiredAsync<TResponse>(response, path);
+    }
+
+    private static async Task<T> ReadRequiredAsync<T>(HttpResponseMessage response, string path)
+    {
+        response.EnsureSuccessStatusCode();
+        var value = await response.Content.ReadFromJsonAsync<T>(JsonOptions);
+        return value ?? throw new InvalidDataException($"KoreCard returned an empty response for {path}.");
+    }
+
+    private static string Require(string value, string parameterName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            throw new ArgumentException("Value is required.", parameterName);
+        }
+        return value;
+    }
+
+    private static void ValidateRange(DateTime startDate, DateTime endDate)
+    {
+        if (startDate > endDate)
+        {
+            throw new ArgumentException("startDate must be on or before endDate.");
+        }
     }
 
     public async Task<DisputeResult> FileDisputeAsync(string cardId, DisputeRequest request)
@@ -208,7 +214,10 @@ public class CardManagementPortalService : ICardManagementPortalService
     {
         _logger.LogInformation("PRODUCTION: Getting disputes for {CardId}", cardId);
 
-        var disputes = await _db.Disputes.AsNoTracking().ToListAsync();
+        var normalizedCardId = Require(cardId, nameof(cardId));
+        var disputes = await _db.Disputes.AsNoTracking()
+            .Where(dispute => dispute.CardId == normalizedCardId)
+            .ToListAsync();
         return disputes.Select(ToRecord).ToList();
     }
 
@@ -222,17 +231,8 @@ public class CardManagementPortalService : ICardManagementPortalService
             return ToRecord(entity);
         }
 
-        return new NotificationPreferences(
-            UserId: userId,
-            EmailEnabled: true,
-            SmsEnabled: true,
-            PushEnabled: true,
-            TransactionAlerts: true,
-            FraudAlerts: true,
-            StatementReady: true,
-            PaymentReminders: true,
-            PromotionalOffers: false,
-            TransactionAlertThreshold: null);
+        return await GetRequiredAsync<NotificationPreferences>(
+            $"/api/notifications/preferences?userId={Uri.EscapeDataString(Require(userId, nameof(userId)))}");
     }
 
     public async Task<NotificationPreferences> UpdateNotificationPreferencesAsync(string userId, NotificationPreferencesUpdate update)
@@ -240,19 +240,22 @@ public class CardManagementPortalService : ICardManagementPortalService
         _logger.LogInformation("PRODUCTION: Updating notification preferences for user {UserId}", userId);
 
         var entity = await _db.NotificationPreferences.FirstOrDefaultAsync(e => e.UserId == userId);
-        var existingPrefs = entity is null ? null : ToRecord(entity);
+        var existingPrefs = entity is null
+            ? await GetRequiredAsync<NotificationPreferences>(
+                $"/api/notifications/preferences?userId={Uri.EscapeDataString(Require(userId, nameof(userId)))}")
+            : ToRecord(entity);
 
         var prefs = new NotificationPreferences(
             UserId: userId,
-            EmailEnabled: update.EmailEnabled ?? existingPrefs?.EmailEnabled ?? true,
-            SmsEnabled: update.SmsEnabled ?? existingPrefs?.SmsEnabled ?? true,
-            PushEnabled: update.PushEnabled ?? existingPrefs?.PushEnabled ?? true,
-            TransactionAlerts: update.TransactionAlerts ?? existingPrefs?.TransactionAlerts ?? true,
-            FraudAlerts: update.FraudAlerts ?? existingPrefs?.FraudAlerts ?? true,
-            StatementReady: update.StatementReady ?? existingPrefs?.StatementReady ?? true,
-            PaymentReminders: update.PaymentReminders ?? existingPrefs?.PaymentReminders ?? true,
-            PromotionalOffers: update.PromotionalOffers ?? existingPrefs?.PromotionalOffers ?? false,
-            TransactionAlertThreshold: update.TransactionAlertThreshold ?? existingPrefs?.TransactionAlertThreshold);
+            EmailEnabled: update.EmailEnabled ?? existingPrefs.EmailEnabled,
+            SmsEnabled: update.SmsEnabled ?? existingPrefs.SmsEnabled,
+            PushEnabled: update.PushEnabled ?? existingPrefs.PushEnabled,
+            TransactionAlerts: update.TransactionAlerts ?? existingPrefs.TransactionAlerts,
+            FraudAlerts: update.FraudAlerts ?? existingPrefs.FraudAlerts,
+            StatementReady: update.StatementReady ?? existingPrefs.StatementReady,
+            PaymentReminders: update.PaymentReminders ?? existingPrefs.PaymentReminders,
+            PromotionalOffers: update.PromotionalOffers ?? existingPrefs.PromotionalOffers,
+            TransactionAlertThreshold: update.TransactionAlertThreshold ?? existingPrefs.TransactionAlertThreshold);
 
         if (entity is null)
         {

@@ -2,11 +2,27 @@
 
 from __future__ import annotations
 
+import sys
 import uuid
+import os
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
+
+# governed_sovereign_operations lives in api/fastapi, fail-closed impl. Import
+# is PYTHONPATH-independent (production sets PYTHONPATH=/app/api/fastapi:...,
+# but CI/pytest does not) — resolve the directory relative to this file, same
+# convention as the bank_dashboard_endpoints import in api/app.py.
+_fastapi_dir = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    "api",
+    "fastapi",
+)
+if _fastapi_dir not in sys.path:
+    sys.path.insert(0, _fastapi_dir)
+
+from governed_sovereign_operations import handle_sovereign_operation
 
 from korenet_infrastructure.services.autonomous_operator import (
     AutonomousOperator,
@@ -42,10 +58,10 @@ class DetectErrorRequest(BaseModel):
     model_config = {"populate_by_name": True}
 
 
-class TriggerRunbookRequest(BaseModel):
-    runbookId: str = Field(..., alias="runbook_id", description="Runbook identifier")
+class StartWorkflowRequest(BaseModel):
+    operation: str = Field(..., description="Governed operator workflow operation")
     parameters: Dict[str, Any] = Field(
-        default_factory=dict, description="Runbook parameters"
+        default_factory=dict, description="Workflow parameters"
     )
     correlationId: Optional[str] = Field(
         default=None, alias="correlation_id", description="Correlation ID"
@@ -100,11 +116,14 @@ class RetryOrchestrationRequest(BaseModel):
 async def operator_health() -> Dict[str, Any]:
     """Autonomous Operator health probe."""
     op = _get_operator()
+    signing_configured = bool(os.getenv("UNIVERSAL_LICK_HMAC_KEY"))
     return {
-        "success": True,
+        "success": signing_configured,
         "service": "autonomous-operator",
-        "status": op.status.value,
-        "version": "7.7.7",
+        "status": "READY" if signing_configured else "NOT_READY",
+        "version": "7.7.8",
+        "monitoredSystems": op.monitored_system_count,
+        "signingConfigured": signing_configured,
         "capabilities": [
             "health-monitoring",
             "error-detection",
@@ -124,8 +143,7 @@ async def operator_dashboard(
 ) -> Dict[str, Any]:
     """Operational dashboard with system-wide status."""
     op = _get_operator()
-    cid = correlation_id or f"op-dash-{uuid.uuid4().hex[:8]}"
-    return op.get_dashboard(correlation_id=cid)
+    return op.get_dashboard()
 
 
 @autonomous_operator_router.get("/systems/health")
@@ -136,8 +154,7 @@ async def probe_all_systems(
 ) -> Dict[str, Any]:
     """Probe health of all monitored systems."""
     op = _get_operator()
-    cid = correlation_id or f"op-probe-{uuid.uuid4().hex[:8]}"
-    return op.probe_all_systems(correlation_id=cid)
+    return op.probe_all_systems()
 
 
 @autonomous_operator_router.get("/systems/{system}/health")
@@ -150,8 +167,8 @@ async def probe_system_health(system: str) -> Dict[str, Any]:
         "system": result.system,
         "healthy": result.healthy,
         "latencyMs": result.latency_ms,
-        "details": result.details,
-        "checkedAt": result.checked_at,
+        "error": result.error,
+        "checkedAt": result.timestamp,
     }
 
 
@@ -166,56 +183,55 @@ async def detect_error(body: DetectErrorRequest) -> Dict[str, Any]:
         details=body.details,
         correlation_id=cid,
     )
-    if not result.get("success"):
-        raise HTTPException(status_code=503, detail=result)
     return result
 
 
 @autonomous_operator_router.post("/runbooks/trigger")
-async def trigger_runbook(body: TriggerRunbookRequest) -> Dict[str, Any]:
-    """Trigger a runbook execution (requires confirmation gate)."""
-    op = _get_operator()
+async def start_workflow(
+    body: StartWorkflowRequest,
+    request: Request,
+) -> Dict[str, Any]:
+    """Compatibility route that starts BPM; interfaces never execute runbooks."""
     cid = body.correlationId or f"op-rb-{uuid.uuid4().hex[:8]}"
-    result = op.trigger_runbook(
-        runbook_id=body.runbookId,
-        parameters=body.parameters,
+    operation = body.operation.strip().strip("/")
+    if not operation:
+        raise HTTPException(status_code=422, detail="operation is required")
+    return await handle_sovereign_operation(
+        f"/operator/{operation}",
+        body.parameters,
+        request,
         correlation_id=cid,
     )
-    if not result.get("success"):
-        raise HTTPException(status_code=422, detail=result)
-    return result
 
 
 @autonomous_operator_router.post("/approvals/request")
-async def request_approval(body: ApprovalRequest) -> Dict[str, Any]:
-    """Request approval for new software/integrations/upgrades."""
-    op = _get_operator()
+async def request_approval(
+    body: ApprovalRequest,
+    request: Request,
+) -> Dict[str, Any]:
+    """Start a durable BPM approval workflow."""
     cid = body.correlationId or f"op-apr-{uuid.uuid4().hex[:8]}"
-    result = op.request_approval(
-        request_type=body.requestType,
-        description=body.description,
-        details=body.details,
+    return await handle_sovereign_operation(
+        "/operator/approvals/request",
+        body.model_dump(by_alias=True),
+        request,
         correlation_id=cid,
     )
-    if not result.get("success"):
-        raise HTTPException(status_code=503, detail=result)
-    return result
 
 
 @autonomous_operator_router.post("/approvals/process")
-async def process_approval(body: ProcessApprovalRequest) -> Dict[str, Any]:
-    """Process an approval decision (YES/NO)."""
-    op = _get_operator()
+async def process_approval(
+    body: ProcessApprovalRequest,
+    request: Request,
+) -> Dict[str, Any]:
+    """Submit an approval decision to the durable BPM workflow."""
     cid = body.correlationId or f"op-aprp-{uuid.uuid4().hex[:8]}"
-    result = op.process_approval(
-        request_id=body.requestId,
-        approved=body.approved,
-        approver=body.approver,
+    return await handle_sovereign_operation(
+        "/operator/approvals/process",
+        body.model_dump(by_alias=True),
+        request,
         correlation_id=cid,
     )
-    if not result.get("success"):
-        raise HTTPException(status_code=404, detail=result)
-    return result
 
 
 @autonomous_operator_router.get("/approvals")
@@ -237,8 +253,7 @@ async def get_audit_log(
 ) -> Dict[str, Any]:
     """Retrieve LICK-signed audit log entries."""
     op = _get_operator()
-    cid = correlation_id or f"op-audit-{uuid.uuid4().hex[:8]}"
-    return op.get_audit_log(limit=limit, domain=domain, correlation_id=cid)
+    return {"entries": op.get_audit_log(limit=limit, domain=domain)}
 
 
 @autonomous_operator_router.get("/self-healing/actions")
@@ -249,28 +264,30 @@ async def list_self_healing_actions() -> Dict[str, Any]:
 
 
 @autonomous_operator_router.post("/orchestration/retry")
-async def retry_orchestration(body: RetryOrchestrationRequest) -> Dict[str, Any]:
-    """Retry a failed orchestration run."""
-    op = _get_operator()
+async def retry_orchestration(
+    body: RetryOrchestrationRequest,
+    request: Request,
+) -> Dict[str, Any]:
+    """Start a governed BPM request to retry an orchestration."""
     cid = body.correlationId or f"op-orch-{uuid.uuid4().hex[:8]}"
-    result = op.retry_orchestration(
-        orchestration_id=body.orchestrationId,
+    return await handle_sovereign_operation(
+        "/operator/orchestration/retry",
+        body.model_dump(by_alias=True),
+        request,
         correlation_id=cid,
     )
-    if not result.get("success"):
-        raise HTTPException(status_code=503, detail=result)
-    return result
 
 
 @autonomous_operator_router.post("/orchestration/cancel")
-async def cancel_orchestration(body: RetryOrchestrationRequest) -> Dict[str, Any]:
-    """Cancel a running orchestration."""
-    op = _get_operator()
+async def cancel_orchestration(
+    body: RetryOrchestrationRequest,
+    request: Request,
+) -> Dict[str, Any]:
+    """Start a governed BPM request to cancel an orchestration."""
     cid = body.correlationId or f"op-cancel-{uuid.uuid4().hex[:8]}"
-    result = op.cancel_orchestration(
-        orchestration_id=body.orchestrationId,
+    return await handle_sovereign_operation(
+        "/operator/orchestration/cancel",
+        body.model_dump(by_alias=True),
+        request,
         correlation_id=cid,
     )
-    if not result.get("success"):
-        raise HTTPException(status_code=503, detail=result)
-    return result

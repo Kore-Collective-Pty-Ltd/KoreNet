@@ -46,17 +46,17 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AZURE_SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AzureServiceBus__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AZURE_TENANT_ID
               valueFrom:
                 secretKeyRef:
@@ -71,7 +71,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-secret
+                  key: MicrosoftGraph__ClientSecret
             # M365/Entra federated SSO session + domain allow-list (added so
             # korenet_auth.py Flask sessions validate across replicas).
             - name: AUTH_SESSION_SECRET
@@ -80,12 +80,12 @@ spec:
                   name: korenet-secrets
                   key: jwt-secret
             - name: AUTH_ALLOWED_M365_DOMAINS
-              value: "korenet.cloud,korecollective.co.za,korenet.vip,korechain.cloud"
+              value: "korenet.cloud,korenet.vip,korechain.cloud"
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: ConnectionStrings__ServiceBus
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:
@@ -125,17 +125,17 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-tenant-id
+                  key: MicrosoftGraph__TenantId
             - name: MicrosoftGraph__ClientId
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-id
+                  key: MicrosoftGraph__ClientId
             - name: MicrosoftGraph__ClientSecret
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-secret
+                  key: MicrosoftGraph__ClientSecret
           {{- end }}
           volumeMounts:
             - name: krpt-config

@@ -1,9 +1,9 @@
 ﻿# Captain Benton  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90014.0.0
+**Version**: 90.0.0
 **Bot ID / App ID**: `7fe6e5bd-446a-489b-ad75-c446ddbdba99`
 **Folder**: `captain-benton`
-**Generated**: 20260802_203820
+**Generated from**: `infra/agent-registry/agents.yaml`
 
 ## Endpoints
 

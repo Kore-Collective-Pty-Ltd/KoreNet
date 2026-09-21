@@ -2,291 +2,294 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: validators
+  labels:
+    app.kubernetes.io/part-of: supersonic-validator-readiness
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: universal-validator-canary
+  namespace: validators
+  labels:
+    app.kubernetes.io/name: universal-validator-canary
+    azure.workload.identity/use: "true"
+  annotations:
+    azure.workload.identity/client-id: "__UNIVERSAL_VALIDATOR_WORKLOAD_IDENTITY_CLIENT_ID__"
+    azure.workload.identity/tenant-id: "__AZURE_TENANT_ID__"
+automountServiceAccountToken: false
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: universal-validator-canary-secrets
+  namespace: validators
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    clientID: "__UNIVERSAL_VALIDATOR_WORKLOAD_IDENTITY_CLIENT_ID__"
+    keyvaultName: "__UNIVERSAL_VALIDATOR_KEY_VAULT_NAME__"
+    tenantId: "__AZURE_TENANT_ID__"
+    objects: |
+      array:
+        - |
+          objectName: KOREBTC-RPC-USER
+          objectType: secret
+          objectAlias: bitcoin-rpc-user
+        - |
+          objectName: KOREBTC-RPC-PASSWORD
+          objectType: secret
+          objectAlias: bitcoin-rpc-password
+        - |
+          # Reference only. Production signing requires a non-exportable HSM key.
+          objectName: KOREVALIDATOR-SIGNER-KEY-REFERENCE
+          objectType: secret
+          objectAlias: signer-key-reference
+  secretObjects:
+    - secretName: universal-validator-rpc
+      type: Opaque
+      data:
+        - objectName: bitcoin-rpc-user
+          key: username
+        - objectName: bitcoin-rpc-password
+          key: password
+        - objectName: signer-key-reference
+          key: signer-key-reference
 ---
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: universal-validator-config
+  name: universal-validator-canary-config
   namespace: validators
 data:
   config.yaml: |
-    validator:
-      mode: production
-      chains:
-        - bitcoin
-        - ethereum
-        - bsc
-        - polygon
-        - tron
-        - avalanche
-        - arbitrum
-      fast_sync:
-        enabled: true
-        parallel_sync: true
-        max_workers: 10
-      supersonic:
-        enabled: true
-        cache_size: 65536
-        mempool_size: 32768
-        parallel_threads: 32
-        max_connections: 500
-    bitcoin:
+    schema: korenet.supersonic-validator-canary/v1
+    mode: NON_SIGNING_VALIDATION_GATEWAY
+    activation: BLOCKED
+    supersonic:
       enabled: true
-      network: mainnet
-      rpc:
-        port: 8332
-        user: validator
-        password: S!exy123!@#
-      performance:
-        dbcache: 65536
-        maxmempool: 32768
-        par: 32
-    ethereum:
-      enabled: true
-      network: mainnet
-      sync_mode: snap
-      performance:
-        cache: 16384
-    bsc:
-      enabled: true
-      network: mainnet
-      sync_mode: snap
-    polygon:
-      enabled: true
-      network: mainnet
-      sync_mode: snap
-    tron:
-      enabled: true
-      network: mainnet
-    avalanche:
-      enabled: true
-      network: mainnet
-    arbitrum:
-      enabled: true
-      network: mainnet
+    signing:
+      enabled: false
+      failClosed: true
+    chainNativeValidatorAdmission: UNVERIFIED
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: universal-validator
+  name: universal-validator-canary
   namespace: validators
   labels:
-    app: universal-validator
+    app.kubernetes.io/name: universal-validator-canary
 spec:
-  type: ClusterIP
-  ports:
-    - name: btc-rpc
-      port: 8332
-      targetPort: 8332
-      protocol: TCP
-    - name: btc-p2p
-      port: 8333
-      targetPort: 8333
-      protocol: TCP
-    - name: eth-rpc
-      port: 8545
-      targetPort: 8545
-      protocol: TCP
-    - name: eth-ws
-      port: 8546
-      targetPort: 8546
-      protocol: TCP
-    - name: bsc-rpc
-      port: 8575
-      targetPort: 8575
-      protocol: TCP
-    - name: tron-rpc
-      port: 8090
-      targetPort: 8090
-      protocol: TCP
-    - name: avalanche-rpc
-      port: 9650
-      targetPort: 9650
-      protocol: TCP
-    - name: arbitrum-rpc
-      port: 8547
-      targetPort: 8547
-      protocol: TCP
+  clusterIP: None
+  publishNotReadyAddresses: false
   selector:
-    app: universal-validator
+    app.kubernetes.io/name: universal-validator-canary
+  ports:
+    - name: health
+      port: 8080
+      targetPort: health
 ---
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: universal-validator
+  name: universal-validator-canary
   namespace: validators
+  labels:
+    app.kubernetes.io/name: universal-validator-canary
+    app.kubernetes.io/part-of: supersonic-validator-readiness
 spec:
-  serviceName: universal-validator
+  serviceName: universal-validator-canary
   replicas: 3
+  podManagementPolicy: Parallel
+  updateStrategy:
+    type: RollingUpdate
   selector:
     matchLabels:
-      app: universal-validator
+      app.kubernetes.io/name: universal-validator-canary
   template:
     metadata:
       labels:
-        app: universal-validator
+        app.kubernetes.io/name: universal-validator-canary
+        app.kubernetes.io/part-of: supersonic-validator-readiness
+        azure.workload.identity/use: "true"
+      annotations:
+        korenet.cloud/activation: blocked
+        korenet.cloud/signing-authority: none
     spec:
-      serviceAccountName: korenet-deploy
+      serviceAccountName: universal-validator-canary
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: universal-validator-canary
+              topologyKey: kubernetes.io/hostname
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: universal-validator-canary
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: universal-validator-canary
       containers:
-      - name: validator
-        image: korenetsacr.azurecr.io/universal-validator:7.7.7
-        imagePullPolicy: Always
-        env:
-        - name: VALIDATOR_MODE
-          value: "production"
-        - name: CONFIG_FILE
-          value: "/etc/validator/config.yaml"
-        ports:
-        - containerPort: 8332
-          name: btc-rpc
-        - containerPort: 8333
-          name: btc-p2p
-        - containerPort: 8545
-          name: eth-rpc
-        - containerPort: 8546
-          name: eth-ws
-        - containerPort: 8575
-          name: bsc-rpc
-        - containerPort: 8090
-          name: tron-rpc
-        - containerPort: 9650
-          name: avalanche-rpc
-        - containerPort: 8547
-          name: arbitrum-rpc
-        volumeMounts:
+        - name: validator-gateway
+          image: korenetsacr.azurecr.io/universal-validator@sha256:__IMMUTABLE_IMAGE_DIGEST__
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: health
+              containerPort: 8080
+          env:
+            - name: VALIDATOR_MODE
+              value: NON_SIGNING_VALIDATION_GATEWAY
+            - name: ACTIVATION_STATE
+              value: BLOCKED
+            - name: SUPERSONIC_ENABLED
+              value: "true"
+            - name: SIGNING_ENABLED
+              value: "false"
+            - name: SIGNING_FAIL_CLOSED
+              value: "true"
+            - name: BITCOIN_RPC_USER
+              valueFrom:
+                secretKeyRef:
+                  name: universal-validator-rpc
+                  key: username
+            - name: BITCOIN_RPC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: universal-validator-rpc
+                  key: password
+            - name: SIGNER_KEY_REFERENCE
+              valueFrom:
+                secretKeyRef:
+                  name: universal-validator-rpc
+                  key: signer-key-reference
+          volumeMounts:
+            - name: config
+              mountPath: /etc/universal/config.yaml
+              subPath: config.yaml
+              readOnly: true
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
+            - name: canary-state
+              mountPath: /var/lib/universal-canary
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "1"
+              memory: 2Gi
+          startupProbe:
+            httpGet:
+              path: /health
+              port: health
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: health
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            periodSeconds: 15
+            failureThreshold: 4
+      volumes:
         - name: config
-          mountPath: /etc/validator
-        - name: bitcoin-data
-          mountPath: /var/lib/bitcoin
-        - name: ethereum-data
-          mountPath: /var/lib/ethereum
-        - name: bsc-data
-          mountPath: /var/lib/bsc
-        - name: polygon-data
-          mountPath: /var/lib/polygon
-        - name: tron-data
-          mountPath: /var/lib/tron
-        - name: avalanche-data
-          mountPath: /var/lib/avalanche
-        - name: arbitrum-data
-          mountPath: /var/lib/arbitrum
+          configMap:
+            name: universal-validator-canary-config
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: universal-validator-canary-secrets
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+  # Canary state is bounded gateway metadata only. Chain-native full-node storage
+  # must use independently sized, per-chain volumes and must never be shared.
+  volumeClaimTemplates:
+    - metadata:
+        name: canary-state
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: managed-premium
         resources:
           requests:
-            memory: "128Gi"
-            cpu: "32"
-          limits:
-            memory: "256Gi"
-            cpu: "64"
-        livenessProbe:
-          exec:
-            command:
-            - /usr/local/bin/entrypoint.sh
-            - health
-          initialDelaySeconds: 300
-          periodSeconds: 60
-          timeoutSeconds: 30
-          failureThreshold: 3
-        readinessProbe:
-          exec:
-            command:
-            - /usr/local/bin/entrypoint.sh
-            - health
-          initialDelaySeconds: 120
-          periodSeconds: 30
-          timeoutSeconds: 30
-          failureThreshold: 3
-      volumes:
-      - name: config
-        configMap:
-          name: universal-validator-config
-  volumeClaimTemplates:
-  - metadata:
-      name: bitcoin-data
-    spec:
-      accessModes: [ "ReadWriteOnce" ]
-      storageClassName: managed-premium
-      resources:
-        requests:
-          storage: 16Ti
-  - metadata:
-      name: ethereum-data
-    spec:
-      accessModes: [ "ReadWriteOnce" ]
-      storageClassName: managed-premium
-      resources:
-        requests:
-          storage: 8Ti
-  - metadata:
-      name: bsc-data
-    spec:
-      accessModes: [ "ReadWriteOnce" ]
-      storageClassName: managed-premium
-      resources:
-        requests:
-          storage: 4Ti
-  - metadata:
-      name: polygon-data
-    spec:
-      accessModes: [ "ReadWriteOnce" ]
-      storageClassName: managed-premium
-      resources:
-        requests:
-          storage: 4Ti
-  - metadata:
-      name: tron-data
-    spec:
-      accessModes: [ "ReadWriteOnce" ]
-      storageClassName: managed-premium
-      resources:
-        requests:
-          storage: 2Ti
-  - metadata:
-      name: avalanche-data
-    spec:
-      accessModes: [ "ReadWriteOnce" ]
-      storageClassName: managed-premium
-      resources:
-        requests:
-          storage: 2Ti
-  - metadata:
-      name: arbitrum-data
-    spec:
-      accessModes: [ "ReadWriteOnce" ]
-      storageClassName: managed-premium
-      resources:
-        requests:
-          storage: 2Ti
+            storage: 32Gi
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: policy/v1
+kind: PodDisruptionBudget
 metadata:
-  name: universal-validator-ingress
+  name: universal-validator-canary
   namespace: validators
-  annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/configuration-snippet: |
-      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
-      more_set_headers "X-Frame-Options: SAMEORIGIN";
-      more_set_headers "X-Content-Type-Options: nosniff";
-      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
-      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
-  ingressClassName: nginx
-  tls:
-  - hosts:
-    - validators.korenet.cloud
-    secretName: wildcardcloudcert
-  rules:
-  - host: validators.korenet.cloud
-    http:
-      paths:
-      - path: /
-        pathType: Prefix
-        backend:
-          service:
-            name: universal-validator
-            port:
-              number: 8332
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: universal-validator-canary
+---
+# The established blockchain policy pattern is namespace based. This policy
+# denies all ingress and permits only cluster DNS plus the internal API namespace.
+# Key Vault egress remains blocked until the cluster supplies an approved FQDN or
+# service-tag aware policy; therefore this source-only canary cannot activate.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: universal-validator-canary-default-deny
+  namespace: validators
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: universal-validator-canary
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: default
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: korenet-api
+      ports:
+        - protocol: TCP
+          port: 8080

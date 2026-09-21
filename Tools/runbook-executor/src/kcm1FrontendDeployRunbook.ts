@@ -19,14 +19,14 @@ const ALLOWED_INGRESS = 'korenet-kcm1';
 const ALLOWED_HOST = 'kcm1.korenet.cloud';
 const PUBLIC_ORIGIN = `https://${ALLOWED_HOST}`;
 const REQUIRED_SOURCE_COMMIT = 'fe444094f3';
-const PREVIOUS_SERVICE = 'crm-portal';
-const PREVIOUS_PORT = 8080;
-const TARGET_SERVICE = 'kcm1-controlcenter-bridge';
+const PREVIOUS_SERVICE = 'kcm1-controlcenter-bridge';
+const PREVIOUS_PORT = 80;
+const TARGET_SERVICE = 'kcm1-frontend';
 const TARGET_PORT = 80;
 const REQUIRED_PATHS = ['/', '/health', '/payroll-readiness'];
 const REQUIRED_SIGNALS = [
   'payroll-readiness',
-  'KCM1 Payroll Readiness',
+  'KCM1 & KCM2 Payroll Readiness',
   'RB-KCM1-PAYROLL-READINESS-001',
   'STOP CONDITION',
 ];

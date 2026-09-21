@@ -1,0 +1,123 @@
+name: GitHub MCP - Build Only
+
+on:
+  pull_request:
+    paths:
+      - 'Tools/mcp-github-server/**'
+      - 'deploy/k8s/mcp-github/**'
+      - '.github/workflows/mcp-github-build.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Tools/mcp-github-server/**'
+      - 'deploy/k8s/mcp-github/**'
+      - '.github/workflows/mcp-github-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ACR_NAME: korenetsacr
+  REGISTRY: korenetsacr.azurecr.io
+  IMAGE_REPOSITORY: mcp/github
+
+jobs:
+  validate:
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: Tools/mcp-github-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: Tools/mcp-github-server/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npx jest --runInBand
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+
+  build-only:
+    needs: validate
+    if: github.event_name != 'pull_request'
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build source-addressed image in ACR
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          az acr build \
+            --registry "${ACR_NAME}" \
+            --image "${IMAGE_REPOSITORY}:${SOURCE_SHA}" \
+            --file Tools/mcp-github-server/Dockerfile \
+            Tools/mcp-github-server
+
+      - name: Resolve digest and emit build receipt
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+          SOURCE_SHA: ${{ github.sha }}
+          RECEIPT_PATH: ${{ runner.temp }}/mcp-github-image-build-receipt.json
+        run: |
+          set -euo pipefail
+          IMAGE_DIGEST="$(az acr repository show \
+            --name "${ACR_NAME}" \
+            --image "${IMAGE_REPOSITORY}:${SOURCE_SHA}" \
+            --query digest -o tsv)"
+          [[ "${IMAGE_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          export IMAGE_DIGEST
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          receipt = {
+              "eventType": "mcp_github.image.built",
+              "timestampUtc": datetime.now(timezone.utc).isoformat(),
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "deploymentPerformed": False,
+              "image": (
+                  f"{os.environ['REGISTRY']}/{os.environ['IMAGE_REPOSITORY']}@"
+                  f"{os.environ['IMAGE_DIGEST']}"
+              ),
+          }
+          Path(os.environ["RECEIPT_PATH"]).write_text(
+              json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+          cat "${RECEIPT_PATH}"
+
+      - name: Upload immutable build receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-github-image-build-receipt-${{ github.sha }}
+          path: ${{ runner.temp }}/mcp-github-image-build-receipt.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Record deployment gate
+        shell: bash
+        run: |
+          echo 'Image build complete. AKS deployment was NOT executed.'
+          echo 'Deployment requires a health-gated rollout using the immutable digest from the receipt.'

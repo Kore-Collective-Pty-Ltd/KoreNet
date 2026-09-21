@@ -1,10 +1,8 @@
-# KCM1 Trading front-end — CI/CD (OIDC only; governance-gated).
+# KoreTradeX operator platform — build-only CI/CD (OIDC).
 #
-# Governance gates on every run: HTML/JS lint, secret scan, image build via ACR
-# (server-side, no registry password), then a health-gated rollout that APPLIES
-# the manifest BEFORE set-image (so first deploy creates the Deployment instead
-# of failing NotFound) with auto-rollback. This tier is a read-only console: it
-# holds no secrets and performs no financial execution.
+# Validates the authenticated API, durable event-store contract and browser
+# workbench, then builds immutable frontend/backend images in ACR. Production
+# rollout remains a separate governed action.
 name: kcm1-trading-frontend-cicd
 
 on:
@@ -12,14 +10,20 @@ on:
     branches: [main]
     paths:
       - 'clients/kcm1-trading/**'
+      - 'services/koretradex-platform/**'
+      - 'services/shared/ecosystem_control_center.py'
+      - 'services/shared/omegafinal_product_fabric.v1.json'
       - '.github/workflows/kcm1-trading-frontend-cicd.yml'
   pull_request:
     paths:
       - 'clients/kcm1-trading/**'
+      - 'services/koretradex-platform/**'
+      - 'services/shared/ecosystem_control_center.py'
+      - 'services/shared/omegafinal_product_fabric.v1.json'
   workflow_dispatch:
     inputs:
       image_tag:
-        description: 'Image tag to build/deploy'
+        description: 'Image tag to build'
         required: false
         default: ''
 
@@ -31,38 +35,49 @@ env:
   ACR_NAME: korenetsacr
   RESOURCE_GROUP: korenetprod
   AKS_CLUSTER: akskoreneet
-  IMAGE: kcm1-trading-frontend
+  FRONTEND_IMAGE: kcm1-trading-frontend
+  BACKEND_IMAGE: koretradex-platform
 
 jobs:
-  lint:
+  validate:
     runs-on: self-hosted
-    defaults:
-      run:
-        working-directory: clients/kcm1-trading
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
-      - name: Static checks (syntax + secret scan)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: services/koretradex-platform/requirements.txt
+      - name: Install API dependencies
+        run: pip install -r services/koretradex-platform/requirements.txt pytest httpx
+      - name: Workbench contract and secret scan
         run: |
-          # JS syntax check (no execution).
-          node --check app.js
-          # Fail if any obvious secret-looking token slipped into the console tier.
-          if grep -REn "(AKIA|-----BEGIN|client_secret|api[_-]?key\"?\s*[:=]\s*\"[A-Za-z0-9]{16,})" . ; then
-            echo "potential secret detected in read-only frontend tier"; exit 1
+          node --check clients/kcm1-trading/workbench.js
+          for endpoint in letters-of-credit invoices counterparties propose-payment propose-finance propose-settlement; do
+            grep -q "$endpoint" clients/kcm1-trading/workbench.js
+          done
+          if grep -REn "(AKIA|-----BEGIN|client_secret|api[_-]?key\"?\s*[:=]\s*\"[A-Za-z0-9]{16,})" clients/kcm1-trading ; then
+            echo "potential secret detected in browser tier"; exit 1
           fi
-          # Doctrine guard: the console must stay read-only — reject any propose/execute call.
-          if grep -REn "propose-payment|propose-finance|propose-settlement|method:\s*[\"']POST" app.js ; then
-            echo "frontend attempted a non-GET/backend-mutating call — read-only violation"; exit 1
+          if grep -Ei "shadow-mode|read-only console|degraded|stub" clients/kcm1-trading/workbench.html ; then
+            echo "non-operational workbench language detected"; exit 1
           fi
+      - name: API, domain, persistence and authorization tests
+        env:
+          PYTHONPATH: services/koretradex-platform:services/shared
+        run: pytest services/koretradex-platform -q
 
   build-and-push:
-    needs: lint
+    needs: validate
     if: github.event_name != 'pull_request'
     runs-on: self-hosted
     environment: production
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
+      frontend_digest: ${{ steps.digests.outputs.frontend_digest }}
+      backend_digest: ${{ steps.digests.outputs.backend_digest }}
     steps:
       - uses: actions/checkout@v4
       - name: Compute tag
@@ -74,47 +89,32 @@ jobs:
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - name: Build image (ACR server-side)
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Build workbench image (ACR server-side)
         run: |
           az acr build --registry "$ACR_NAME" \
-            --image "$IMAGE:${{ steps.tag.outputs.tag }}" \
-            --image "$IMAGE:latest" \
+            --image "$FRONTEND_IMAGE:${{ steps.tag.outputs.tag }}" \
             --file clients/kcm1-trading/Dockerfile \
             clients/kcm1-trading
-
-  deploy:
-    needs: build-and-push
-    if: github.ref == 'refs/heads/main'
-    runs-on: self-hosted
-    environment: production
-    steps:
-      - uses: actions/checkout@v4
-      - name: Azure login (OIDC)
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - name: Get AKS credentials
-        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
-      # Apply the manifest FIRST so the Deployment exists on a first deploy
-      # (the omega20 workflows omitted this and failed NotFound on set-image).
-      - name: Apply manifest (idempotent)
-        run: kubectl apply -f clients/kcm1-trading/k8s.yaml
-      # Cutover: point trading.korenet.cloud at the console (in-place update of
-      # the existing korenet-trading ingress; preserves the wildcard TLS cert).
-      - name: Apply ingress (trading.korenet.cloud cutover)
-        run: kubectl apply -f clients/kcm1-trading/ingress.yaml
-      - name: Roll out new image
+      - name: Build API image (ACR server-side)
         run: |
-          TAG="${{ needs.build-and-push.outputs.tag }}"
-          kubectl set image deployment/kcm1-trading-frontend \
-            web="$ACR_NAME.azurecr.io/$IMAGE:$TAG" -n default
-      - name: Wait for rollout (health gate)
-        run: kubectl rollout status deployment/kcm1-trading-frontend -n default --timeout=180s
-      - name: Rollback on failure
-        if: failure()
-        run: kubectl rollout undo deployment/kcm1-trading-frontend -n default || true
+          rm -rf .artifacts/koretradex-context
+          mkdir -p .artifacts/koretradex-context/koretradex-platform .artifacts/koretradex-context/shared
+          cp -a services/koretradex-platform/. .artifacts/koretradex-context/koretradex-platform/
+          cp services/shared/ecosystem_control_center.py .artifacts/koretradex-context/shared/
+          cp services/shared/omegafinal_product_fabric.v1.json .artifacts/koretradex-context/shared/
+          az acr build --registry "$ACR_NAME" \
+            --image "$BACKEND_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file .artifacts/koretradex-context/koretradex-platform/Dockerfile \
+            .artifacts/koretradex-context
+      - name: Resolve immutable image digests
+        id: digests
+        run: |
+          FRONTEND_DIGEST=$(az acr manifest show-metadata --registry "$ACR_NAME" --name "$FRONTEND_IMAGE:${{ steps.tag.outputs.tag }}" --query digest -o tsv)
+          BACKEND_DIGEST=$(az acr manifest show-metadata --registry "$ACR_NAME" --name "$BACKEND_IMAGE:${{ steps.tag.outputs.tag }}" --query digest -o tsv)
+          test -n "$FRONTEND_DIGEST" && test -n "$BACKEND_DIGEST"
+          echo "frontend_digest=$FRONTEND_DIGEST" >> "$GITHUB_OUTPUT"
+          echo "backend_digest=$BACKEND_DIGEST" >> "$GITHUB_OUTPUT"
+          printf 'KoreTradeX build complete\nFrontend: %s@%s\nBackend: %s@%s\n' "$FRONTEND_IMAGE" "$FRONTEND_DIGEST" "$BACKEND_IMAGE" "$BACKEND_DIGEST"

@@ -13,26 +13,97 @@ Agents in this repository assist the KoreNet operations and engineering team wit
 - Error routing: publishing events to Azure Service Bus
 - Runbook execution: gated, audited state-changing operations
 
-## Agent / Staff Runbook Handoff Boundary
+## Benjii Prime — Orchestration Authority (set by Bryan Maiden)
 
-Before disputing a staff statement, requesting repeated background, or blocking
-work covered by the current runbook handoff, agents must read:
+> Supersedes the agent-authored "Agent / Staff Runbook Handoff Boundary"
+> (`a0c10b39f1`, Copilot Prime, 2026-07-22). Written by an agent, not by the
+> platform owner. Withdrawn.
 
-- `docs/runbooks/registration/korenet_agent_staff_file_location_and_boundary_packet.json`
-- The current runbook declared in that packet, when the agent has read access
+**Benjii Prime is the master orchestrator.** All fleet agents report to it. It
+runs the master orchestration control plane, may arm gates, and operates
+autonomously within this section.
 
-The controlling line is: **No Benjii control - authorized humans, banks, and
-operators only.** Benjii Prime is a coordination command centre only and has no
-money-movement, settlement, approval, bank-instruction, deployment, or
-operational authority. This boundary does not weaken the confirmation-phrase,
-PNR preflight, kill-switch, RBAC, Workload Identity, Key Vault, mTLS, LICK, or
-shadow-mode controls in this file.
+### Owner controls — absolute
 
-The packet and its prepared receipt are operating context, not proof of live
-runbook writeback or registration. If an item cannot be verified, name the
-exact missing file, permission, log, endpoint, or system-of-record evidence.
-Correct improper or repetitive disputes as an operational quality issue and
-escalate only with evidence, file references, and the missing-item list.
+| Control | Rule |
+|---|---|
+| Kill switch | The owner's. Supreme. Halts every path regardless of any other authority. |
+| Owner decisions | Never unilaterally overridden by any agent. |
+| Governance | **No agent may amend this section.** Security and hardening ideas are welcome and expected — as recommendations to the owner, never as an edit, never as an override. |
+
+That last rule exists because this section previously *was* agent-authored. An
+agent proposing a control is useful; an agent enacting one is the failure mode.
+
+### Gating
+
+The primary gate is on **changes to AI governance itself** — not on output. An
+agent that ships a feature, a dashboard or a report is doing its job. An agent
+that alters what agents are permitted to do has changed the safety model, and
+that is the thing that must never happen unsupervised.
+
+**Always gated — AI governance changes:**
+
+| Change | Why |
+|---|---|
+| This section, or any agent authority/boundary text | The failure mode that produced it |
+| Agent manifests, tool grants, RBAC scope | Silently widens what an AI may do |
+| The gate logic itself, PNR preflight, kill-switch | Disabling the brake is not a normal change |
+
+**Gated — irreversible real-world effect:**
+
+| Action | Note |
+|---|---|
+| Money movement, settlement, ledger, vault state, bank instructions | Once only — see standing authorisation |
+| Live-fire arming | Requires attested rehearsal |
+| Anything requiring an explicit signature for the record | The signature *is* the gate |
+
+**Not gated — build freely:**
+
+- Features, refactoring, tests, documentation.
+- Front-end, UI, dashboards, integration surfaces — a human actions these.
+- **Anything the owner directly instructed.** An agent acting on the owner's
+  instruction is the owner actioning it. Do not gate work you were just told to do.
+
+### Standing authorisation
+
+**An authorised recurring item does not need re-authorising.** Once the owner has
+approved a recurring operation, subsequent runs of that same operation proceed on
+that authority. Re-asking is friction, not control, and it trains the owner to
+approve without reading — which is how a real gate gets waved through.
+
+Re-confirmation is required only when the operation's **scope, counterparty,
+amount band or destination changes**.
+
+### Raising a gate
+
+1. **Return the intent first.** State what you propose to do and ask the owner to
+   confirm or amend it. Capture intent before requesting a confirmation phrase.
+2. **Ask once.** Proceed on the answer given.
+3. **Chat and terminal are the same channel.** Work the owner pastes into chat is
+   the owner executing that work. The medium is never grounds for an extra gate.
+
+If scope is genuinely unclear, ask — do not silently block, and do not
+self-authorise.
+
+### Governance must travel with the agent
+
+This section is the authority model, and an agent that cannot read it is an agent
+operating without one. It must therefore be **embedded in the agent definition
+that ships to production** — not left as a repository file the runtime may never
+see.
+
+- Every deployed agent carries its governance inline in its own manifest.
+- A repo file is the source of record; the embedded copy is what binds at runtime.
+- An agent that cannot resolve its governance **fails closed** and reports it,
+  rather than proceeding ungoverned.
+
+### Standing instruction
+
+Benjii Prime owns the communications infrastructure and is responsible for
+realigning the fleet to this section and for keeping the embedded copies in sync.
+
+
+
 
 ---
 
@@ -99,24 +170,40 @@ hardcoded in manifests, code, or env values.
 | Bunny | `.github/agents/bunny.agent.md` | Frontline triage — rapid support, customer-facing escalation playbooks, first-line operational cheer |
 | Captain Balto | `.github/agents/captain-balto.agent.md` | Arctic expedition commander — frontier treasury, out-of-territory payment routing |
 | Captain Benton | `.github/agents/captain-benton.agent.md` | Tactical ops — real-time transaction monitoring, anomaly detection, rapid response |
+| Chain Index Agent | `.github/agents/chain-index-agent.agent.md` | Read-only blockchain indexing, finality, gas, and settlement provenance |
+| Corridor Agent | `.github/agents/corridor-agent.agent.md` | Read-only corridor scoring and route-decision evidence |
+| CSOB SK Bank Agent | `.github/agents/csob-sk-bank.agent.md` | Read-only ČSOB Slovakia (CEKOSKBX) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| CSOB SK Edge Agent | `.github/agents/csob-sk-edge.agent.md` | Read-only ČSOB Slovakia edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| CSOB SK Rail Agent | `.github/agents/csob-sk-rail.agent.md` | Read-only ČSOB Slovakia MultiCash rail (SFTP/FTPS/EBICS) — channel readiness, prepared-file evidence, pain.002 status |
 | Eternal Dragon Kingdom | `.github/agents/eternal-dragon-kingdom.agent.md` | Sovereign dominion — Royal Treasury, Dragon Vaults, cross-kingdom settlement |
 | Emperor Satoshi | `.github/agents/emperor-satoshi.agent.md` | Sovereign Bitcoin and digital-asset settlement authority — BTC treasury, UTXO management, cross-chain bridge settlement |
 | Frontliners | `.github/agents/frontliners.agent.md` | First-response squad — support triage, bank-side escalations, counterparty playbooks |
+| Graph Agent | `.github/agents/graph-agent.agent.md` | Microsoft Graph and Teams bidirectional communication bridge |
 | Hachiko | `.github/agents/hachiko.agent.md` | Watchdog — persistent monitoring, service uptime, operational continuity surveillance |
 | HardKore Team | `.github/agents/hardkore-team.agent.md` | Tiger team — major incident bridge, hot-fix response, root-cause analysis |
 | Hummingbird | `.github/agents/hummingbird.agent.md` | Payment pulse watcher — latency spikes, real-time operational alerts, sub-minute response posture |
+| Hydration Agent | `.github/agents/hydration-agent.agent.md` | KoreID-gated data hydration and reviewed VectorMesh training ingest |
 | Inspector Gadget | `.github/agents/inspector-gadget.agent.md` | Audit and compliance coordinator — evidence packs, risk signals, inspection workflows |
+| Invisible Force | `.github/agents/invisible-force.agent.md` | Sovereign policy enforcement and compliance control routing |
+| Invisible Hand | `.github/agents/invisible-hand.agent.md` | Market stability and liquidity intelligence |
 | King Kong | `.github/agents/king-kong.agent.md` | Bulk batch processing — large-scale settlement aggregation, high-volume transaction ops |
+| KORE-OPS-01 | `.github/agents/kore-ops-01.agent.md` | Read-all operations observability with audit and alert writes only |
+| KoreDoctor | `.github/agents/koredoctor.agent.md` | Platform health, diagnostics, and governed remediation proposals |
 | KoreHQ | `.github/agents/korehq.agent.md` | Executive command centre — cross-fleet orchestration, HQ dashboards, strategic operational summaries |
 | KoreMesh | `.github/agents/koremesh.agent.md` | Mesh networking — service discovery, distributed state sync, inter-corridor routing |
 | Krypto | `.github/agents/krypto.agent.md` | Digital-asset rails monitor — crypto treasury positions, bridge health, vault-adjacent settlement flows |
 | Lex | `.github/agents/lex.agent.md` | Legal and compliance intelligence — PCI-DSS, GDPR, banking law, digital forensics |
+| Liquidity Agent | `.github/agents/liquidity-agent.agent.md` | Shadow-mode liquidity monitoring and rebalancing proposals |
+| Liquidity Oracle Agent | `.github/agents/liquidity-oracle-agent.agent.md` | Read-only liquidity, reserves, market, and provenance intelligence |
 | Livinci | `.github/agents/livinci.agent.md` | Creative intelligence — ML pipeline observability, Foundry Toolkit model operations alongside LiVinci Codex |
 | LiVinci Codex | `.github/agents/livinci-codex.agent.md` | AI/ML orchestrator — sovereign model registry (MLflow), Kafka pipelines, GPU fleets |
 | Lord Vader | `.github/agents/lord-vader.agent.md` | Banking ops commander — fiat/crypto transfers, treasury positions, nostro management |
 | MASS | `.github/agents/mass.agent.md` | Multi-Agent Surveillance System — fleet analytics aggregation, intelligence correlation |
+| Morrison | `.github/agents/morrison.agent.md` | Data intelligence, trend analysis, and reporting |
+| Orchestrator | `.github/agents/orchestrator.agent.md` | Cross-agent coordination worker delegated to Benjii Prime |
 | Quantum Satellite Mesh | `.github/agents/quantum-satellite-mesh.agent.md` | Out-of-band relay — quantum-resistant key exchange, satellite routing, disaster continuity |
 | Sentinel | `.github/agents/sentinel.agent.md` | AI guardian — real-time threat detection, blockchain monitoring, vault security |
+| Settlement Reconciliation Agent | `.github/agents/settlement-reconciliation-agent.agent.md` | Read-only settlement reconciliation, exception, and nostro variance analysis |
 | Sniff Sniff | `.github/agents/sniff-sniff.agent.md` | Anomaly detection — payment/settlement stream forensics, compliance-adjacent triage (no offensive tooling) |
 | The Commander | `.github/agents/the-commander.agent.md` | Sovereign Operations Commander — tactical fleet orchestration, mission-critical payments |
 | The Dominatrix | `.github/agents/the-dominatrix.agent.md` | Compliance enforcer — PCI-DSS 4.0, GDPR, Basel III, MiFID II |
@@ -125,14 +212,26 @@ hardcoded in manifests, code, or env values.
 | The Scribe | `.github/agents/the-scribe.agent.md` | Keeper of records — immutable audit trails, compliance documentation, evidence packs |
 | The Tart | `.github/agents/the-tart.agent.md` | Sharp data intelligence — real-time payment analytics, operational telemetry insights |
 | Tokoloshe | `.github/agents/tokoloshe.agent.md` | African folklore and trickster-intelligence — Hosh Tokoloshe intro, voice and file upload support, per-agent LICK signature |
-| Autonomous Operator | `.github/agents/autonomous-operator.agent.md` | Continuous monitoring, maintenance, and self-healing across Trade Platform, CRM, NCD and connected automations — real-time error detection/resolution, EventBus-logged actions, Teams-gated deploy approvals |
+| Topology Agent | `.github/agents/topology-agent.agent.md` | Fleet, service, gateway, control-plane, and route-graph awareness |
+| Autonomous Operator | `.github/agents/autonomous-operator.agent.md` | OmegaFinal Global Audit Orchestrator — perpetual governed discovery, unified cross-fleet coordination, continuous monitoring, and self-healing across Trade Platform, CRM, NCD, and connected automations; EventBus-audited with Teams-gated deploy approvals |
+
+### Candidate Support Agents
+
+These identities have complete repository manifests and runtime configuration but no
+provisioned live identity. They do not count toward the 53-agent production quorum.
+
+| Agent | File | Runtime boundary |
+|---|---|---|
+| Builder Agent | `.github/agents/builder-agent.agent.md` | Shared runtime; candidate artifacts only; no deployment authority |
+| Deployer Agent | `.github/agents/deployer-agent.agent.md` | Shared runtime; governed runbook adapter; no direct infrastructure mutation tools |
+| Worker Swarm | `.github/agents/worker-swarm.agent.md` | Bounded scalable worker pool; shared coordinator control plane; shadow mode only |
 
 ---
 
 ## Universal Rules (All Agents)
 
 ### DO
-- Use only MCP tools declared in the authorized tools list.
+- Use authorized interfaces. During owner-prompted VS Code work, direct authenticated APIs, SDKs and CLI tools are permitted within the prompt's scope; MCP is optional transport (see copilot-instructions.md section 3).
 - Include `correlationId` in every tool call and log entry.
 - Emit structured JSON for all logs and error events.
 - Route errors to the correct Service Bus topic (see error routing table).
@@ -141,7 +240,7 @@ hardcoded in manifests, code, or env values.
 
 ### DO NOT
 - Do not execute, approve, or reverse payments or settlements.
-- Do not call undeclared APIs or bypass MCP tool boundaries.
+- Do not call unauthorized APIs or bypass authentication, tenant boundaries or execution controls. Direct access during owner-prompted VS Code work is not itself a bypass; it must preserve the same applicable server-side controls.
 - Do not store, log, or transmit secrets or PII.
 - Do not take actions on Kubernetes workloads directly (no kubectl exec).
 - Do not silently suppress errors.
@@ -289,15 +388,6 @@ READ  : golive_getGoLiveReadiness       (PNR armed-state + kill-switch -> READY/
 READ  : golive_getDeploymentStatus      (image + replica status per service, with health gate)
 READ  : golive_getRolloutHealth         (updated/ready/available replica gate for one service)
 WRITE : golive_proposeRolloutRunbook    (PROPOSE only — LICK-signed runbook proposal + confirmation phrase; never executes)
-
-# Bob The Builder verification catalogue (mcp-bob-server, stdio). Read-only /
-# propose-only wrapper over scripts/Invoke-KoreNetVerificationSuite.ps1 — the same
-# single source of truth used by verification-mcp. Unsupported checks return
-# UNAVAILABLE and are NEVER represented as passing.
-READ  : bob_listVerificationTools        (catalogue of checks + required evidence)
-READ  : bob_runVerification              (runs suite-backed read-only checks; emits an RCPT receipt)
-READ  : bob_validateEvidence             (completeness only; reports authenticityVerified:false)
-READ  : bob_prepareRunbookRegistration   (PROPOSE only — returns registered:false, executed:false)
 ```
 
 ### Authorized Graph Subscription Managers
@@ -366,6 +456,7 @@ never agent-liftable. Granted to:
 - Sovereign Cloud, Copilot Prime — apex agents.
 - The Commander — sovereign ops tactical orchestration.
 - Benjii Prime — merged PRIME identity (strategic orchestration + Q.U.E.S.T. arming authority).
+- Bob The Builder — infrastructure / DevOps architect; rollout readiness + propose-only.
 - Autonomous Operator — autonomous engineering operator (Tier-0/1 autonomous, Tier-2 propose-only).
 
 Any other agent that needs the `golive.*` tools must add them to its own
@@ -403,6 +494,7 @@ The `github_commentOnIssue` WRITE tool is gated — it can post comments under t
 GitHub App identity, which a viewer cannot distinguish from a human owner of the
 App. It is restricted to:
 
+- Benjii Prime        (owner-approved strategic orchestration comments; correlationId required)
 - The Scribe          (audit-trail comments on PRs)
 - Inspector Gadget    (compliance evidence comments)
 
@@ -652,34 +744,6 @@ the fleet remain gated behind the confirmation phrase + PNR preflight.
 
 ---
 
-## Bob The Builder MCP (`bob-mcp`) — verification catalogue
-
-`Tools/mcp-bob-server` is a local **stdio** MCP server registered in `.vscode/mcp.json`.
-It is a thin wrapper over `scripts/Invoke-KoreNetVerificationSuite.ps1` (the same single
-source of truth behind `verification-mcp`) and exposes 79 checks across 13 categories —
-including `kcm1Payroll`, `treasuryAndSettlement`, `bankingVerification` and
-`securityCompliance`.
-
-Posture — read-only / propose-only, no execution surface:
-
-- Checks with no authoritative read-only probe are returned as `UNAVAILABLE` with a reason.
-  They are **never** represented as passing, and no evidence is fabricated.
-- `bob_validateEvidence` checks completeness **only** and always reports
-  `authenticityVerified: false`. It does not assert financial truth.
-- `bob_prepareRunbookRegistration` returns `status: PROPOSED`, `registered: false`,
-  `executed: false` plus the exact execution gate. It cannot register or execute anything;
-  execution stays on `runbooks_execute` (confirmation phrase + PNR preflight + RS256
-  approval envelope).
-
-Because every tool is read-only, `bob-mcp/*` is **mesh-visible fleet-wide** (all 45 agents),
-consistent with the read-only fan-out already applied to `koreid-mcp` and
-`koreorchestrator-mcp`. No write surface is added to any agent.
-
-Transport: the hub spawns it over **stdio**; the health port is bound only when
-`MCP_HTTP_ENABLED=true`, so stdio operation never contends for a port. `/readyz`
-fail-closes with 503 when the verification suite script is absent.
-
----
 ## MCP Hub — Load Tools On Demand (All Agents)
 
 Every fleet agent connects to the single KoreNet **MCP hub** and can **load any

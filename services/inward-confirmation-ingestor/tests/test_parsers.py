@@ -49,12 +49,11 @@ def test_parse_camt054_extracts_acct_svcr_ref_and_uetr():
     assert conf.value_date == "2025-04-28"
 
 
-def test_parse_camt054_debit_is_rejected():
+def test_parse_camt054_debit_is_captured_without_credit_status():
     debit = CAMT054_SAMPLE.replace(
         "<CdtDbtInd>CRDT</CdtDbtInd>", "<CdtDbtInd>DBIT</CdtDbtInd>"
     )
-    with pytest.raises(ParseError):
-        parse_camt054(debit)
+    assert parse_camt054(debit).ack_status == "DBIT/BOOK"
 
 
 def test_parse_camt054_missing_uetr_raises():

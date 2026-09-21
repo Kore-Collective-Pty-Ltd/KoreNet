@@ -159,10 +159,14 @@ _SSLMODE_VALUES = {
 # psycopg2 embeds the whole connection string in some errors (e.g. DNS failure),
 # so raw exception text can carry the database password into logs and evidence.
 _SECRET_RE = re.compile(r"(?i)\b(password|pwd)\s*=\s*('[^']*'|\"[^\"]*\"|[^\s;'\"]+)")
+_POSTGRES_URI_RE = re.compile(
+    r"(?i)(postgres(?:ql)?://[^:/\s]+:)([^@/\s]+)(@)"
+)
 
 
 def redact_secrets(text: str) -> str:
-    return _SECRET_RE.sub(r"\1=***REDACTED***", text)
+    redacted = _SECRET_RE.sub(r"\1=***REDACTED***", text)
+    return _POSTGRES_URI_RE.sub(r"\1***REDACTED***\3", redacted)
 
 
 def normalize_conn_string(raw: str):
@@ -582,7 +586,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 use_file=True, backfill=True
             )
         except Exception as exc:  # noqa: BLE001
-            summary["backfill_gfo36"] = {"error": str(exc)}
+            summary["backfill_gfo36"] = {"error": redact_secrets(str(exc))}
             summary["status"] = "FAILED"
     text = json.dumps(summary, indent=2)
     print(text)

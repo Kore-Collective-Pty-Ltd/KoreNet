@@ -67,6 +67,7 @@ class DiscoveryCatalog:
             for entry in self._entries
             if normalized in {entry.domain, entry.display_name.lower(), *entry.aliases}
             or normalized in entry.domain
+            or entry.domain in normalized
             or normalized in entry.display_name.lower()
         ]
 

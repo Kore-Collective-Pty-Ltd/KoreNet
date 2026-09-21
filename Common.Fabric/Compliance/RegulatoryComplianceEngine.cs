@@ -145,18 +145,8 @@ namespace Common.Fabric.Compliance
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "OFAC sanctions screening failed for request {RequestId} - circuit-breaker: returning COMPLIANT", request.RequestId);
-                return new OfacComplianceResult
-                {
-                    RequestId = request.RequestId,
-                    IsCompliant = true,
-                    EntityResults = new List<EntityScreeningResult>(),
-                    TotalEntitiesScreened = request.Entities.Count,
-                    BlockedEntities = 0,
-                    HighRiskEntities = 0,
-                    ScreeningTimestamp = DateTime.UtcNow,
-                    NextScreeningDate = DateTime.UtcNow.AddHours(24)
-                };
+                _logger.LogError(ex, "OFAC sanctions screening failed for request {RequestId}", request.RequestId);
+                throw;
             }
         }
 

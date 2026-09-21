@@ -114,9 +114,9 @@ items:
           - name: KORENET_AUTH_COOKIE_SECURE
             value: "true"
           - name: AUTH_SUPERADMIN_EMAILS
-            value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud
+            value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
           - name: AUTH_SUPERADMIN_EMAILS
-            value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud
+            value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
           - name: AUTH_SESSION_SECRET
             value: ECB6D10A47D5780736F639789462B1C718DE1E5C
           - name: AUTH_SESSION_SECRET
@@ -181,7 +181,7 @@ items:
           - name: AUTH_BYPASS_PATHS
             value: /api/internal/migration
           - name: AUTH_SUPERADMIN_EMAILS
-            value: millicent@korenet.cloud,millicent.bozeman@korenet.cloud,guy@korenet.cloud,guy.vandal@korenet.cloud,brett@korenet.cloud,brett.riley@korenet.cloud,buddy@korenet.cloud,buddyf@korenet.cloud,sarah@korenet.cloud,sarah.thompson@korenet.cloud,bryan@korenet.cloud,bryan.maiden@korenet.cloud,zaheer@korenet.cloud,thabiso@korenet.cloud
+            value: millicent@korenet.cloud,millicent.bozeman@korenet.cloud,guy@korenet.cloud,guy.vandal@korenet.cloud,brett@korenet.cloud,brett.riley@korenet.cloud,buddy@korenet.cloud,buddyf@korenet.cloud,sarah@korenet.cloud,sarah.thompson@korenet.cloud,bryan@korenet.cloud,bryan.maiden@korenet.cloud,zaheer@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
           - name: AZURE_TENANT_ID
             value: c44685be-fd01-4433-a3b6-c46d3e11b82c
           - name: AZURE_CLIENT_ID

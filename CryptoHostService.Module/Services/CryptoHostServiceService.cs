@@ -580,12 +580,12 @@ public class CryptoHostServiceService : ICryptoHostServiceService
         return new SpendingLimit(walletId, 10000m, 1000m, "USD", true);
     }
 
-    private static string GenerateAddress(string chainId) => chainId switch
-    {
-        "BTC" => $"bc1q{Guid.NewGuid():N}".Substring(0, 42),
-        "ETH" => $"0x{Guid.NewGuid():N}".Substring(0, 42),
-        "TRX" => $"T{Guid.NewGuid():N}".Substring(0, 34),
-        "SOL" => $"{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 44),
-        _ => $"0x{Guid.NewGuid():N}".Substring(0, 42)
-    };
+    // A GUID-derived string formatted to on-chain address length (e.g. "0x"+40 hex) is
+    // indistinguishable from a real address and would fabricate custody evidence for a
+    // wallet that has no real keypair. No key-management/HD-wallet provider is wired here,
+    // so this fails closed instead of minting a plausible-looking fake address.
+    private static string GenerateAddress(string chainId) =>
+        throw new NotSupportedException(
+            $"Address generation for chain '{chainId}' requires a configured key-management/HD-wallet " +
+            "provider; none is wired in CryptoHostService.Module.");
 }

@@ -13,6 +13,17 @@ global:
         # re-import + sync) before the cert's notAfter.
         certManagerEnabled: false
         secretName: wildcardcloudcert-fullchain
+      # A single-label wildcard (*.korenet.cloud) does NOT match two-label hosts such as
+      # cryptohostservice.module.korenet.cloud, so those need their own cert.
+      twoLevel:
+        certManagerEnabled: true
+        secretName: twolevel-wildcard-korenet-cloud-tls
+        dnsNames:
+          - "*.module.korenet.cloud"
+          - "*.kore.korenet.cloud"
+          - "*.validators.korenet.cloud"
+          - "*.data.korenet.cloud"
+          - "*.rpc.korenet.cloud"
       vip:
         certManagerEnabled: false
         secretName: korenetvip
@@ -701,7 +712,7 @@ sentinel-krpt-api:
       secretName: wildcardcloudcert-fullchain
   env:
   - name: SENTINEL_CONFIG_PATH
-    value: "/app/config/sentinel"
+    value: "/config/sentinel"
   - name: SENTINEL_ARTIFACTS_PATH
     value: "/app/artifacts"
   - name: POSTGRES_HOST
@@ -789,10 +800,7 @@ superadmin-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/superadmin-dashboard
-    # 77.7.41 was never published to ACR (ImagePullBackOff: not found). Pin to
-    # the known-good published tag that the serving pod already runs.
-    # (SOV-FIX-IMGTAG-20260624)
-    tag: "sso-20260623a"
+    tag: "c8a8f9a55e379bc5b5ecbcd671d43e3346cad704"
   autoscaling:
     enabled: false
   service:
@@ -892,6 +900,7 @@ benjii:
   enabled: true
 cardportal:
   enabled: true
+  workloadEnabled: false
 vip:
   enabled: true
 admin:
@@ -1091,7 +1100,8 @@ sentinel-omniview:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sentinel-omniview
-    tag: 77.7.7
+    tag: 7.7.7
+    digest: "sha256:ca56aeddb4ad3b7f4f7e95f33628d7de9031638576229670babc65165821df4a"
   service:
     type: ClusterIP
     httpPort: 80
@@ -1261,6 +1271,7 @@ koreaudit:
       targetPort: 50051
   ingress:
     enabled: true
+    ownerRelease: korenet-akskoreneet
     className: nginx
     hosts:
     - host: koreaudit.korenet.cloud
@@ -1280,6 +1291,7 @@ koreaudit:
       secretName: wildcardcloudcert-fullchain
   grpcIngress:
     enabled: true
+    ownerRelease: korenet-akskoreneet
     className: nginx
     hosts:
     - host: koreaudit-grpc.korenet.cloud
@@ -1297,6 +1309,8 @@ koreaudit:
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:8082;http://+:50051"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
     - name: COMPLIANCE_STRICT_MODE
@@ -1544,14 +1558,14 @@ sentinel-worker:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/sentinel-worker
-    tag: 77.7.7
+    tag: 4e785e7e2fcb5ef93c8ea37efbed9765c458f58b
   service:
     type: ClusterIP
     httpPort: 8080
   sentinel:
     serviceBus:
       namespace: "korenet-servicebus.servicebus.windows.net"
-      topicName: "korenet-events"
+      topicName: "sentinel-events"
       subscriptionName: "sentinel-worker"
     fabricGrpc:
       # Consolidated onto the standalone fabric-data release (fabric-data.korenet.svc,
@@ -3463,12 +3477,18 @@ kore-veritas:
       cpu: "1"
       memory: 1Gi
 
+korenet-msteams:
+  ingress:
+    enabled: false
+
 teams-approval-integration:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/teams-approval-integration
-    tag: "7.7.7"
+    repository: korenetsacr.azurecr.io/korenet/approvals-host
+    # Receipt-verified source b18b74948a69a57220f60f7492168e4f2df4c31a, run 32948891677.
+    digest: "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
+    tag: deploy-20260613-prime-infinity
     pullPolicy: Always
   serviceAccount:
     create: false
@@ -3503,12 +3523,3 @@ teams-approval-integration:
     minReplicas: 2
     maxReplicas: 6
     targetCPUUtilizationPercentage: 80
-  env:
-    - name: PRODUCTION_MODE
-      value: "true"
-    - name: GOVERNANCE_EMAIL
-      value: "bryan@korenet.cloud"
-    - name: LICK_ENABLED
-      value: "true"
-    - name: EVENTBUS_ENABLED
-      value: "true"

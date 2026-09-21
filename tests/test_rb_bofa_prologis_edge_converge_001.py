@@ -4,6 +4,7 @@ import importlib.util
 from pathlib import Path
 
 import pytest
+import yaml
 
 SCRIPT = Path(__file__).parents[1] / "Scripts" / "rb_bofa_prologis_edge_converge_001.py"
 SPEC = importlib.util.spec_from_file_location("rb_bofa_prologis_edge_converge_001", SCRIPT)
@@ -87,6 +88,17 @@ def test_restore_input_is_not_mutated():
     assert document == original
 
 
+def test_missing_generic_ingress_is_rejected_before_rollback_scope():
+    snapshots = {
+        ("ingress", namespace, name): ingress()
+        for namespace, name in runbook.GENERIC_OWNERS
+    }
+    snapshots[("ingress", "default", "korenet-api")] = None
+
+    with pytest.raises(runbook.RunbookError, match="Expected generic ingress is missing"):
+        runbook.require_generic_ingress_snapshots(snapshots)
+
+
 def test_main_rejects_direct_invocation(monkeypatch):
     monkeypatch.delenv("KORENET_RUNBOOK_ID", raising=False)
     monkeypatch.delenv("KORENET_CONFIRMATION_PHRASE", raising=False)
@@ -155,6 +167,40 @@ def test_executor_image_deployment_and_rbac_include_edge_runbook():
     assert 'RB-BOFA-PROLOGIS-EDGE-CONVERGE-001' in bootstrap
     assert 'RB-BOFA-PROLOGIS-H2H-SUBMIT-001' in bootstrap
     assert "BofA Prologis H2H runbook must remain disabled" in bootstrap
+
+
+def test_bofa_edge_rbac_limits_delete_to_rollback_resources():
+    root = Path(__file__).parents[1]
+    documents = list(
+        yaml.safe_load_all(
+            (
+                root
+                / "deploy"
+                / "k8s"
+                / "mcp-runbook-executor"
+                / "rbac-bofa-prologis-edge.yaml"
+            ).read_text(encoding="utf-8")
+        )
+    )
+    default_role = next(
+        document
+        for document in documents
+        if document["kind"] == "Role"
+        and document["metadata"]["namespace"] == "default"
+    )
+
+    delete_rules = [
+        rule for rule in default_role["rules"] if "delete" in rule["verbs"]
+    ]
+    assert all(rule.get("resourceNames") for rule in delete_rules)
+    assert {
+        (tuple(rule["resources"]), tuple(rule["resourceNames"]))
+        for rule in delete_rules
+    } == {
+        (("configmaps",), ("bofa-prologis-edge-network-contract",)),
+        (("ingresses",), ("bofa-prologis-edge",)),
+        (("certificates",), ("bank-wildcard-korenet-cloud-tls",)),
+    }
 
 
 def test_handler_does_not_require_cluster_wide_ingress_list():

@@ -1,28 +1,30 @@
 using KoreNet.Approvals.Application;
 using KoreNet.Approvals.Infrastructure;
 using KoreNet.Approvals.Host.Services;
+using KoreNet.Approvals.Infrastructure.Persistence;
 using KoreNet.Common.Eventing;
+using KoreNet.Persistence.Postgres.Extensions;
 using Common.Fabric.Auth;
+using Common.Fabric.RetroOps.Idempotency;
 using Common.Fabric.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// A failing background worker (Service Bus consumer / Event Hub ingestor) must never
-// stop the host — the same process also serves the approvals HTTP API.
-builder.Services.Configure<HostOptions>(o =>
-    o.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore);
-
 builder.Services.AddApprovalsInfrastructure(builder.Configuration);
 builder.Services.AddApprovalsApplication();
+builder.Services.AddKoreNetPostgresHealthCheck<ApprovalsDbContext>();
+builder.Services.AddSingleton<ApprovalsConsumerHealthState>();
+builder.Services.AddHealthChecks()
+    .AddCheck<ApprovalsConsumerHealthCheck>("graph-events-consumer", tags: ["ready"]);
 
 // Inbound LICK-signature verification (AGENTS.md: LICK signature verified on inbound).
-// Registered ONLY when an HMAC key is configured — with no key the signer would reject
-// validly-signed traffic, so we leave it unregistered and the consumer treats messages as
-// unsigned per the progressive-enforcement rules in ApprovalsConsumerOptions.RequireLickSignature.
+// Registered only when an HMAC key is configured. The required-dependency check keeps the
+// canonical consumer unready when the signer cannot be constructed.
 var lickHmacKey =
     builder.Configuration["LICK:HmacKey"]
     ?? builder.Configuration["KORE_LICK_HMAC_KEY"]
@@ -36,21 +38,43 @@ if (!string.IsNullOrWhiteSpace(lickHmacKey))
 // Service Bus approval consumer: drains the korenet-approvals topic (approval-service
 // subscription) and dispatches to IApprovalsService. Connection string is sourced from
 // Key Vault secret KORENET-APPROVALS-SB-CONNECTION (env APPROVALS_SERVICEBUS_CONNECTION_STRING).
-// The consumer stays dormant if no connection string is configured.
-builder.Services.Configure<ApprovalsConsumerOptions>(
-    builder.Configuration.GetSection(ApprovalsConsumerOptions.SectionName));
-
 var approvalsSbConnection =
     builder.Configuration[$"{ApprovalsConsumerOptions.SectionName}:ConnectionString"]
     ?? Environment.GetEnvironmentVariable("APPROVALS_SERVICEBUS_CONNECTION_STRING");
 
+builder.Services.AddOptions<ApprovalsConsumerOptions>()
+    .Bind(builder.Configuration.GetSection(ApprovalsConsumerOptions.SectionName))
+    .PostConfigure(o => o.ConnectionString ??= approvalsSbConnection)
+    .Validate(o => !string.IsNullOrWhiteSpace(o.ConnectionString), "Canonical Service Bus connection string is required.")
+    .Validate(o => string.Equals(o.TopicName, "korenet-graph-events", StringComparison.Ordinal),
+        "Canonical Service Bus topic must be korenet-graph-events.")
+    .Validate(o => !string.IsNullOrWhiteSpace(o.SubscriptionName), "Canonical Service Bus subscription is required.")
+    .Validate(o => o.RequireLickSignature, "LICK signature verification is required for the canonical consumer.")
+    .Validate(_ => !string.IsNullOrWhiteSpace(lickHmacKey), "LICK signer key is required for the canonical consumer.")
+    .ValidateOnStart();
+
 if (!string.IsNullOrWhiteSpace(approvalsSbConnection))
 {
-    builder.Services.PostConfigure<ApprovalsConsumerOptions>(
-        o => o.ConnectionString ??= approvalsSbConnection);
     builder.Services.AddKoreNetEventing(approvalsSbConnection);
-    builder.Services.AddHostedService<ServiceBusApprovalConsumer>();
 }
+
+var postgresConnection =
+    builder.Configuration.GetConnectionString("PostgresConnection")
+    ?? builder.Configuration["Persistence:Postgres:PostgresConnection"]
+    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING");
+if (!string.IsNullOrWhiteSpace(postgresConnection))
+{
+    builder.Services.AddSingleton<IIdempotencyStore>(sp =>
+    {
+        var store = new SqlIdempotencyStore(
+            postgresConnection,
+            sp.GetRequiredService<ILogger<SqlIdempotencyStore>>());
+        store.EnsureTablesExistAsync().GetAwaiter().GetResult();
+        return store;
+    });
+}
+
+builder.Services.AddHostedService<ServiceBusApprovalConsumer>();
 
 // Event Hub ingestor: consumes Microsoft Graph change notifications from the
 // graph-change-notifications hub and republishes approval requests onto the
@@ -59,6 +83,8 @@ if (!string.IsNullOrWhiteSpace(approvalsSbConnection))
 // APPROVALS_EVENTHUB_CONNECTION_STRING) and a blob checkpoint store. Dormant otherwise.
 builder.Services.Configure<EventHubIngestorOptions>(
     builder.Configuration.GetSection(EventHubIngestorOptions.SectionName));
+builder.Services.AddSingleton(sp =>
+    new GraphApprovalMapper(sp.GetRequiredService<IOptions<EventHubIngestorOptions>>().Value));
 
 var approvalsEhConnection =
     builder.Configuration[$"{EventHubIngestorOptions.SectionName}:ConnectionString"]
@@ -84,8 +110,6 @@ if (!string.IsNullOrWhiteSpace(approvalsSbConnection)
         o.BlobConnectionString ??= approvalsBlobConnection;
         o.ClientState ??= graphClientState;
     });
-    builder.Services.AddSingleton(sp =>
-        new GraphApprovalMapper(sp.GetRequiredService<IOptions<EventHubIngestorOptions>>().Value));
     builder.Services.AddHostedService<EventHubApprovalIngestor>();
 }
 
@@ -133,7 +157,10 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "approvals", version = "7.7.7" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "approvals", version = "7.7.7" }));
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready") || check.Tags.Contains("db")
+});
 app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "approvals", version = "7.7.7" }));
 
 Console.WriteLine("KoreNet v7.7.7 approvals service starting...");

@@ -1,5 +1,6 @@
 using Common.Fabric.Security;
 using KoreNet.API.Services.Fleet;
+using KoreNet.API.Services.Gateway;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,13 +16,16 @@ public class InternalFabricController : ControllerBase
 {
     private readonly ILogger<InternalFabricController> _logger;
     private readonly IFabricFleetRouteStore _routeStore;
+    private readonly IFabricTransactionStoreQueryService _queryService;
 
     public InternalFabricController(
         ILogger<InternalFabricController> logger,
-        IFabricFleetRouteStore routeStore)
+        IFabricFleetRouteStore routeStore,
+        IFabricTransactionStoreQueryService queryService)
     {
         _logger = logger;
         _routeStore = routeStore;
+        _queryService = queryService;
     }
 
     [HttpPost("uv/transition")]
@@ -55,63 +59,10 @@ public class InternalFabricController : ControllerBase
         if (request == null || string.IsNullOrWhiteSpace(request.Uetr))
             return BadRequest(new { success = false, error = "missing_uetr" });
 
-        var uetr = request.Uetr.Trim();
-        if (uetr.StartsWith("ROUTE-", StringComparison.OrdinalIgnoreCase))
-        {
-            var routeId = uetr["ROUTE-".Length..];
-            if (_routeStore.TryGet(routeId, out var route) && route is not null)
-            {
-                return Ok(new
-                {
-                    success = true,
-                    failGated = true,
-                    uetr,
-                    found = true,
-                    recordType = "fleet-route",
-                    routeId = route.RouteId,
-                    correlationId = route.CorrelationId,
-                    targetAgentId = route.TargetAgentId,
-                    targetAgentName = route.TargetAgentName,
-                    topic = route.Topic,
-                    status = route.Status,
-                    queuedAt = route.QueuedAt,
-                    deliveredAt = route.DeliveredAt,
-                    deliveryNote = route.DeliveryNote,
-                    coreStatus = route.Status == "delivered" ? "DELIVERED" : "QUEUED",
-                    koreStatus = "SYNCED",
-                    timestamp = DateTime.UtcNow.ToString("O")
-                });
-            }
-
-            return Ok(new
-            {
-                success = true,
-                failGated = true,
-                uetr,
-                found = false,
-                recordType = "fleet-route",
-                coreStatus = "NOT_FOUND",
-                koreStatus = "NOT_FOUND",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
-
         var overrideArmed = SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
             || SovereignStackOverridePolicy.HasOverrideEnvironment();
 
-        var found = overrideArmed || uetr.StartsWith("PROBE-", StringComparison.OrdinalIgnoreCase);
-
-        return Ok(new
-        {
-            success = true,
-            failGated = true,
-            uetr,
-            found,
-            coreStatus = found ? "POSTED" : "NOT_FOUND",
-            koreStatus = found ? "SYNCED" : "NOT_FOUND",
-            overrideSoftPass = overrideArmed && !found,
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+        return Ok(_queryService.Query(request.Uetr, overrideArmed));
     }
 
     [HttpPost("fleet/route/confirm")]

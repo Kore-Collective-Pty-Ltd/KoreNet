@@ -23,6 +23,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 
 from .agents import AgentRegistry
+from .claim_provenance import enforce as enforce_claim_provenance
 from .cognitive import CognitiveClient, CognitiveError
 from .config import get_settings
 from .connectors import ConnectorStore
@@ -132,6 +133,25 @@ async def readyz() -> dict:
         "hubVersion": catalog["hubVersion"],
         "hubStatus": catalog["status"],
         "hubRequiredMissing": catalog["requiredMissing"],
+    }
+
+
+@app.get("/api/auth/config")
+async def auth_config() -> dict:
+    """Public non-secret MSAL configuration for the web/desktop clients."""
+    enabled = settings.entra_auth_enabled
+    return {
+        "enabled": enabled,
+        "clientId": settings.entra_client_id if enabled else "",
+        "tenantId": settings.entra_tenant_id if enabled else "",
+        "authority": (
+            f"https://login.microsoftonline.com/{settings.entra_tenant_id}"
+            if enabled
+            else ""
+        ),
+        "audience": settings.entra_audience if enabled else "",
+        "scopes": list(settings.entra_scopes) if enabled else [],
+        "redirectUri": settings.entra_redirect_uri if enabled else "",
     }
 
 
@@ -317,11 +337,13 @@ async def chat_complete(payload: dict = Body(...)) -> dict:
     latest_user = next((m.content for m in reversed(messages) if m.role == "user"), "")
     system = await _build_system(agent_id, use_memory, latest_user, twin)
     result = await llm.complete(http(), system, messages, payload.get("model"))
+    # Governance claims carry no evidence unless an independent verifier supplied it.
+    content, provenance = enforce_claim_provenance(result.content or "")
     store_status = {"stored": False}
-    if use_memory and result.content:
+    if use_memory and content:
         store_status = await memory.store(
             http(),
-            f"User: {latest_user}\n{registry.get(agent_id).name}: {result.content}",
+            f"User: {latest_user}\n{registry.get(agent_id).name}: {content}",
             {"agentId": agent_id, "twin": twin, "correlationId": get_correlation_id(), "kind": "chat-exchange"},
         )
     session_id = str(payload.get("sessionId", "")).strip() or None
@@ -329,22 +351,24 @@ async def chat_complete(payload: dict = Body(...)) -> dict:
         try:
             if latest_user:
                 await asyncio.to_thread(sessions.append_turn, session_id, "user", latest_user, None, agent_id, twin or "")
-            if result.content:
+            if content:
                 await asyncio.to_thread(
-                    sessions.append_turn, session_id, "assistant", result.content,
+                    sessions.append_turn, session_id, "assistant", content,
                     {"model": result.model, "provider": result.provider, "usage": result.usage,
-                     "memoryStored": store_status.get("stored", False)},
+                     "memoryStored": store_status.get("stored", False),
+                     "provenance": provenance.to_dict()},
                     agent_id, twin or "",
                 )
         except Exception as exc:  # noqa: BLE001 - never break chat on persistence
             log(_LOG, logging.WARNING, "session persist (complete) failed", error=str(exc))
     return {
-        "content": result.content,
+        "content": content,
         "model": result.model,
         "provider": result.provider,
         "usage": result.usage,
         "memoryStored": store_status.get("stored", False),
         "sessionId": session_id,
+        "provenance": provenance.to_dict(),
     }
 
 
@@ -614,7 +638,7 @@ async def tools_reconnect(payload: dict = Body(default=None)) -> dict:
     return {
         "requested": key or "all",
         "hubVersion": catalog["hubVersion"],
-        "status": catalog["status"],
+        "status": "degraded" if unreachable_required else catalog["status"],
         "reconnectedCount": len(reconnected),
         "reconnected": reconnected,
         "unreachableRequired": unreachable_required,

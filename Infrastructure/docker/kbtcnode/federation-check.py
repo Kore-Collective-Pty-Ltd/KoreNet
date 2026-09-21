@@ -13,6 +13,7 @@ import sys
 import hashlib
 import json
 import time
+import re
 
 def main():
     pubkeys_raw = os.environ.get("KOREBTC_FEDERATION_PUBKEYS", "").strip()
@@ -23,7 +24,7 @@ def main():
         print("FATAL: KOREBTC_FEDERATION_PUBKEYS not set. Federation cannot initialise.", file=sys.stderr)
         sys.exit(1)
 
-    pubkeys = [k.strip() for k in pubkeys_raw.splitlines() if k.strip()]
+    pubkeys = [k for k in re.split(r"[,;\s]+", pubkeys_raw) if k]
     n_keys = len(pubkeys)
 
     if n_keys < threshold:

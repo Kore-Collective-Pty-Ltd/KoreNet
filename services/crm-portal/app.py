@@ -50,10 +50,12 @@ if _app_dir not in _sys.path:
     _sys.path.insert(0, _app_dir)
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+from portal_sync_contract import build_sync_summary, sync_http_status  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from flask import Flask, g, jsonify, render_template, request, send_file
 from flask_cors import CORS
 from korenet_crypto_assets import get_supported_crypto_assets  # noqa: E402
+from payroll_card_vault_policy import normalize_employee_kore_id  # noqa: E402
 from reportlab.lib import colors as rl_colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import A4
@@ -89,15 +91,22 @@ app = Flask(__name__)
 CORS(app)
 
 # ─────────────────────────── Authentication ─────────────────────────────────
-register_auth(app, service_name="CRM Portal · crm.korenet.cloud")
-register_ai_chat_popout(app, brand="CRM", service="crm-portal")
+register_auth(
+    app,
+    service_name="KoreNation Sovereign CRM · crm.korenet.cloud",
+    observability_service="crm-portal",
+)
+register_ai_chat_popout(app, brand="KoreNation Sovereign CRM", service="crm-portal")
 
-# UX enhancement layer (fail-safe)
+# UX enhancement layer (fail-safe: degrade, but never silently)
 try:
     from ux_enhancements import register_ux  # noqa: E402
-    register_ux(app, service_name="CRM Portal")
+    register_ux(app, service_name="KoreNation Sovereign CRM")
 except Exception:
-    pass
+    log.exception(
+        "ux_enhancements_registration_failed",
+        extra={"severity": "HIGH", "source": "crm-portal"},
+    )
 
 # ──────────── Sovereign Observability ────────────────────────────────────────
 try:
@@ -130,6 +139,10 @@ register_crm_intelligence(app)
 from control_panel import register_control_panel  # noqa: E402
 
 register_control_panel(app)
+
+from admin_forms import admin_forms_visible, register_admin_forms  # noqa: E402
+
+register_admin_forms(app)
 
 # ─────────────── Ecosystem wiring + notify-only fan-out ─────────────────────
 # Read-only discovery/topology/health of every wired KoreNet surface, plus a
@@ -705,6 +718,7 @@ CREATE TABLE IF NOT EXISTS crm_instruments (
     name                    TEXT NOT NULL,
     instrument_type         TEXT NOT NULL,
     issuer_entity_id        UUID REFERENCES crm_bank_entities(id) ON DELETE SET NULL,
+    owner_id                UUID REFERENCES crm_beneficiaries(id) ON DELETE SET NULL,
     beneficiary_id          UUID REFERENCES crm_beneficiaries(id) ON DELETE SET NULL,
     currency                TEXT DEFAULT 'ZAR',
     face_value              NUMERIC(20,2),
@@ -729,6 +743,7 @@ CREATE TABLE IF NOT EXISTS crm_instruments (
 
 -- Migration: add new columns to existing crm_instruments tables
 DO $$ BEGIN
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS owner_id UUID REFERENCES crm_beneficiaries(id) ON DELETE SET NULL;
     ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS cusip TEXT;
     ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS cins TEXT;
     ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS okx_trading_symbol TEXT;
@@ -1399,46 +1414,110 @@ async def _init_pool() -> asyncpg.Pool:
 
 
 def _split_sql_statements(sql: str) -> list[str]:
-    """Split a SQL script into individual statements, respecting $$ dollar-quoting.
-
-    Naive semicolon splitting breaks on PL/pgSQL DO $$ ... $$ blocks because
-    the body contains semicolons. This parser tracks dollar-quoting depth so
-    that inner semicolons are never treated as statement terminators.
-    """
+    """Split SQL on executable semicolons, not quoted or commented ones."""
     statements: list[str] = []
     buf: list[str] = []
     i = 0
-    in_dollar_quote = False
-    dollar_tag = ""
+    dollar_tag: str | None = None
+    in_single_quote = False
+    in_double_quote = False
+    in_line_comment = False
+    block_comment_depth = 0
 
     while i < len(sql):
-        # Detect opening / closing dollar-quote tag (e.g. $$ or $BODY$)
-        if sql[i] == "$":
-            # Find the closing $ of the tag
-            j = sql.find("$", i + 1)
-            if j != -1:
-                tag = sql[i : j + 1]
-                if not in_dollar_quote:
-                    in_dollar_quote = True
-                    dollar_tag = tag
-                    buf.append(tag)
-                    i = j + 1
-                    continue
-                elif tag == dollar_tag:
-                    in_dollar_quote = False
-                    dollar_tag = ""
-                    buf.append(tag)
-                    i = j + 1
-                    continue
+        char = sql[i]
+        next_char = sql[i + 1] if i + 1 < len(sql) else ""
 
-        if not in_dollar_quote and sql[i] == ";":
+        if in_line_comment:
+            buf.append(char)
+            if char == "\n":
+                in_line_comment = False
+            i += 1
+            continue
+
+        if block_comment_depth:
+            if char == "/" and next_char == "*":
+                block_comment_depth += 1
+                buf.extend((char, next_char))
+                i += 2
+                continue
+            if char == "*" and next_char == "/":
+                block_comment_depth -= 1
+                buf.extend((char, next_char))
+                i += 2
+                continue
+            buf.append(char)
+            i += 1
+            continue
+
+        if dollar_tag is not None:
+            if sql.startswith(dollar_tag, i):
+                buf.append(dollar_tag)
+                i += len(dollar_tag)
+                dollar_tag = None
+            else:
+                buf.append(char)
+                i += 1
+            continue
+
+        if in_single_quote:
+            buf.append(char)
+            if char == "'":
+                if next_char == "'":
+                    buf.append(next_char)
+                    i += 2
+                    continue
+                in_single_quote = False
+            i += 1
+            continue
+
+        if in_double_quote:
+            buf.append(char)
+            if char == '"':
+                if next_char == '"':
+                    buf.append(next_char)
+                    i += 2
+                    continue
+                in_double_quote = False
+            i += 1
+            continue
+
+        if char == "-" and next_char == "-":
+            in_line_comment = True
+            buf.extend((char, next_char))
+            i += 2
+            continue
+        if char == "/" and next_char == "*":
+            block_comment_depth = 1
+            buf.extend((char, next_char))
+            i += 2
+            continue
+        if char == "'":
+            in_single_quote = True
+            buf.append(char)
+            i += 1
+            continue
+        if char == '"':
+            in_double_quote = True
+            buf.append(char)
+            i += 1
+            continue
+        if char == "$":
+            tag_match = re.match(r"\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$", sql[i:])
+            if tag_match:
+                dollar_tag = tag_match.group(0)
+                buf.append(dollar_tag)
+                i += len(dollar_tag)
+                continue
+
+        if char == ";":
             buf.append(";")
             stmt = "".join(buf).strip()
             if stmt and stmt != ";":
                 statements.append(stmt)
             buf = []
         else:
-            buf.append(sql[i])
+            buf.append(char)
         i += 1
 
     # Trailing statement without trailing semicolon
@@ -2014,6 +2093,17 @@ def _graph_post(
     return {"error": resp.status_code, "message": resp.text[:500]}
 
 
+def _configured_mail_sender_upn() -> Optional[str]:
+    return (os.environ.get("MAIL_SENDER_UPN") or "").strip() or None
+
+
+def _required_mail_sender_upn() -> str:
+    sender = _configured_mail_sender_upn()
+    if not sender:
+        raise RuntimeError("MAIL_SENDER_UPN is required for Microsoft Graph mail")
+    return sender
+
+
 # ─────────────────────────── Route Helpers ──────────────────────────────────
 
 
@@ -2077,7 +2167,7 @@ def _safe_int_query(
 @app.route("/")
 @app.route("/<path:_>")
 def index(_=None):
-    return render_template("index.html")
+    return render_template("index.html", admin_forms_visible=admin_forms_visible())
 
 
 # ─────────────────────────── Health ─────────────────────────────────────────
@@ -2597,7 +2687,7 @@ def _notify_desk_email(case, event, actor, note=None):
         if not token:
             log.info("CRM case notify: no Graph token, skipping email for %s", case.get("reference"))
             return
-        sender = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+        sender = _required_mail_sender_upn()
         recipients = [{"emailAddress": {"address": to}}]
         cc = []
         assignee = case.get("assignee_email")
@@ -2635,21 +2725,33 @@ def _notify_case_teams(case, event, actor, note=None):
         log.warning("CRM case Teams notify skipped: %s", exc)
 
 
-def _publish_case_eventbus(payload, subject):
+def _publish_case_eventbus(payload, subject, *, topic=None, identity_only=False):
     conn = (
         os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
         or os.getenv("AZURE_SERVICE_BUS_CONNECTION_STRING")
         or os.getenv("KORENET_SERVICEBUS_CONNECTION_STRING")
         or os.getenv("SERVICEBUS_CONNECTION_STRING")
     )
-    if not conn or "${" in conn:
-        return
-    topic = os.getenv("CRM_CASE_EVENTBUS_TOPIC", "crm-case-events")
+    namespace = (os.getenv("SERVICEBUS_FULLY_QUALIFIED_NAMESPACE") or "").strip()
+    if identity_only and not namespace:
+        return "not_configured"
+    if not namespace and (not conn or "${" in conn):
+        return "not_configured"
+    topic = topic or os.getenv("CRM_CASE_EVENTBUS_TOPIC", "crm-case-events")
     try:
+        from contextlib import ExitStack
         from azure.servicebus import ServiceBusClient, ServiceBusMessage
 
-        client = ServiceBusClient.from_connection_string(conn)
-        with client:
+        with ExitStack() as resources:
+            if namespace:
+                from azure.identity import DefaultAzureCredential
+
+                credential = resources.enter_context(DefaultAzureCredential())
+                client = ServiceBusClient(fully_qualified_namespace=namespace, credential=credential,
+                                          retry_total=2, socket_timeout=5)
+            else:
+                client = ServiceBusClient.from_connection_string(conn)
+            resources.enter_context(client)
             sender = client.get_topic_sender(topic_name=topic)
             with sender:
                 sender.send_messages(
@@ -2657,10 +2759,16 @@ def _publish_case_eventbus(payload, subject):
                         body=json.dumps(payload, sort_keys=True, default=str),
                         content_type="application/json",
                         subject=subject,
+                        correlation_id=payload.get("correlationId"),
+                        message_id=payload.get("eventId") or str(uuid.uuid4()),
                     )
                 )
+        return "delivered"
     except Exception as exc:
-        log.warning("CRM case eventbus publish skipped (%s): %s", subject, exc)
+        log.warning(json.dumps({"eventType": "crm.eventbus.publish.failed", "subject": subject,
+                    "correlationId": payload.get("correlationId"), "severity": "HIGH",
+                    "source": "crm-portal", "errorType": type(exc).__name__}))
+        return "failed"
 
 
 def _run_case_workflow(case, event, actor, note=None):
@@ -2792,6 +2900,158 @@ def _cases_create(default_kind):
     data = run_async(_q())
     _run_case_workflow(data, "CREATED", actor, note=subject)
     return jsonify(_serialize_row(data)), 201
+
+
+from operational_forms import OperationalRequestStore, RequestConflict, register_operational_forms
+from banking_review import BankingReviewClient
+
+_admin_request_store = OperationalRequestStore(lambda: _pool)
+_banking_review_client = BankingReviewClient()
+
+
+def _admin_request_failure(code, correlation_id):
+    payload = {"eventType": "crm.admin.request.error", "error": code,
+               "correlationId": correlation_id, "causationId": correlation_id,
+               "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+               "severity": "HIGH", "source": "crm-admin-forms",
+               "timestampUtc": datetime.now(timezone.utc).isoformat()}
+    log.error(json.dumps(payload))
+    _publish_case_eventbus(payload, "crm.admin.request.error",
+                           topic="korenet-infrastructure-errors", identity_only=True)
+    webhook = (os.environ.get("CRM_CASE_TEAMS_WEBHOOK") or "").strip()
+    if webhook:
+        try:
+            response = requests.post(webhook, json={"text": (
+                f"CRM operational request error: {code}. CorrelationId: {correlation_id}. Human review required."
+            )}, timeout=8)
+            response.raise_for_status()
+        except requests.RequestException:
+            log.error(json.dumps({**payload, "eventType": "crm.admin.error_alert.failed"}))
+    return jsonify({"error": code, "correlationId": correlation_id,
+                    "outcome": "unknown", "retryWithSameIdempotencyKey": True}), 503
+
+
+def _admin_request_notify(request_id):
+    try:
+        detail = run_async(_admin_request_store.detail(request_id))
+        if detail is None:
+            return _err("Operational request not found", 404)
+        event = {"eventId": request_id, "eventType": "crm.admin.request.submitted",
+                 "correlationId": request_id, "causationId": request_id,
+                 "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+                 "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                 "requestId": request_id, "reference": detail["reference"],
+                 "desk": detail["desk"], "workflow": detail["request"]["workflow"],
+                 "financialExecution": False}
+        delivered = {"eventBus": False, "teams": False}
+        for record in detail["events"]:
+            if record["eventType"] == "NOTIFICATION_RESULT":
+                for target in delivered:
+                    delivered[target] = delivered[target] or record["meta"].get(target) == "delivered"
+        report = {"correlationId": request_id, "eventId": request_id}
+        report["eventBus"] = "delivered" if delivered["eventBus"] else _publish_case_eventbus(event, event["eventType"], identity_only=True)
+        webhook = (os.environ.get("CRM_CASE_TEAMS_WEBHOOK") or "").strip()
+        report["teams"] = "delivered" if delivered["teams"] else "not_configured"
+        if webhook and not delivered["teams"]:
+            try:
+                response = requests.post(webhook, json={"text": (
+                    f"KoreBank request {detail['reference']} awaiting human review. "
+                    f"Desk: {detail['desk']}. CorrelationId: {request_id}. No financial execution. "
+                    f"EventBus publication: {report['eventBus']}."
+                )}, timeout=8)
+                response.raise_for_status()
+                report["teams"] = "delivered"
+            except requests.RequestException:
+                report["teams"] = "failed"
+                log.error(json.dumps({**event, "eventType": "crm.admin.notification.failed",
+                                      "severity": "HIGH", "source": "crm-admin-forms"}))
+                _publish_case_eventbus({**event, "eventType": "crm.admin.notification.failed"},
+                                       "crm.admin.notification.failed", topic="korenet-infrastructure-errors",
+                                       identity_only=True)
+        run_async(_admin_request_store.record_notifications(request_id, report))
+        return jsonify(report)
+    except Exception:
+        return _admin_request_failure("notification_outcome_unknown", request_id)
+
+
+def _admin_request_submit(command):
+    try:
+        receipt = run_async(_admin_request_store.submit(command))
+    except RequestConflict as exc:
+        return jsonify({"error": str(exc), "correlationId": command["correlationId"]}), 409
+    except Exception:
+        return _admin_request_failure("request_persistence_outcome_unknown", command["correlationId"])
+    return jsonify(receipt), 200 if receipt["replayed"] else 201
+
+
+def _admin_request_list():
+    try:
+        return jsonify(run_async(_admin_request_store.listing()))
+    except Exception:
+        return _admin_request_failure("request_listing_unavailable", str(uuid.uuid4()))
+
+
+def _admin_reference_lookup(workflow_key, field_key, query):
+    try:
+        return jsonify(run_async(_admin_request_store.lookup(workflow_key, field_key, query)))
+    except Exception:
+        return _admin_request_failure("reference_lookup_unavailable", str(uuid.uuid4()))
+
+
+def _admin_request_detail(request_id):
+    try:
+        result = run_async(_admin_request_store.detail(request_id))
+        return jsonify(result) if result else _err("Operational request not found", 404)
+    except Exception:
+        return _admin_request_failure("request_detail_unavailable", request_id)
+
+
+def _admin_banking_review(request_id, actor, email):
+    try:
+        payload = run_async(_admin_request_store.prepare_banking_review(request_id, actor, email))
+        _banking_review_client.check_contract(request_id)
+        existing = run_async(_admin_request_store.claim_banking_review(request_id, actor))
+        if existing is not None:
+            return jsonify({**existing, "replayed": True})
+        result = _banking_review_client.create(payload, request_id)
+        run_async(_admin_request_store.record_banking_review(request_id, actor, result))
+        _publish_case_eventbus({"eventId": "banking-review-" + request_id,
+                               "eventType": "crm.banking.review.created", "correlationId": request_id,
+                               "causationId": request_id, "requestId": result["requestId"],
+                               "financialExecution": False}, "crm.banking.review.created", identity_only=True)
+        return jsonify(result), 201
+    except PermissionError as exc:
+        return jsonify({"error": str(exc), "correlationId": request_id}), 403
+    except RequestConflict as exc:
+        return jsonify({"error": str(exc), "correlationId": request_id}), 409
+    except ValueError as exc:
+        return jsonify({"error": str(exc), "correlationId": request_id}), 400
+    except Exception:
+        return _admin_request_failure("banking_review_outcome_unverified", request_id)
+
+
+def _admin_insurance_assessment(request_id, actor):
+    try:
+        payload = run_async(_admin_request_store.prepare_insurance_assessment(request_id, actor))
+        result = _banking_review_client.assess_insurance(payload, request_id)
+        run_async(_admin_request_store.record_insurance_assessment(request_id, actor, result))
+        _publish_case_eventbus({"eventId": str(uuid.uuid4()),
+                               "eventType": "crm.insurance.records.assessed", "correlationId": request_id,
+                               "causationId": request_id, "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                               "status": result["status"], "financialExecution": False,
+                               "coverageVerified": False}, "crm.insurance.records.assessed", identity_only=True)
+        return jsonify(result)
+    except PermissionError as exc:
+        return jsonify({"error": str(exc), "correlationId": request_id}), 403
+    except ValueError as exc:
+        return jsonify({"error": str(exc), "correlationId": request_id}), 400
+    except Exception:
+        return _admin_request_failure("insurance_assessment_unavailable", request_id)
+
+
+register_operational_forms(app, _admin_request_submit, _admin_request_list,
+                           _admin_request_detail, _admin_request_notify, _admin_banking_review,
+                           _admin_insurance_assessment, _admin_reference_lookup)
 
 
 def _case_get(cid):
@@ -3067,7 +3327,8 @@ def api_cases_config():
             "email_notify": str(os.environ.get("CRM_CASE_EMAIL_NOTIFY", "true")).lower()
             in ("1", "true", "yes", "on"),
             "teams_webhook_configured": bool((os.environ.get("CRM_CASE_TEAMS_WEBHOOK") or "").strip()),
-            "mail_sender": os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud"),
+            "mail_sender": _configured_mail_sender_upn(),
+            "mail_sender_configured": _configured_mail_sender_upn() is not None,
             "graph_configured": bool((os.environ.get("AZURE_CLIENT_ID") or "").strip()),
             "statuses": list(_CASE_STATUSES),
             "priorities": list(_CASE_PRIORITIES),
@@ -4121,7 +4382,7 @@ def list_instruments():
     status = request.args.get("status", "")
     q = request.args.get("q", "")
     currency = request.args.get("currency", "")
-    include_archived = request.args.get("include_archived", "false").lower() in ("1", "true", "yes")
+    include_archived = request.args.get("include_archived", "true").lower() in ("1", "true", "yes")
     page = max(1, int(request.args.get("page", 1)))
     page_size = min(200, int(request.args.get("page_size", 50)))
     offset = (page - 1) * page_size
@@ -4165,11 +4426,13 @@ def list_instruments():
                 f"SELECT COUNT(*) FROM crm_instruments i WHERE {where}", *params
             )
             rows = await conn.fetch(
-                f"""SELECT i.*, be.name AS issuer_name, b.name AS beneficiary_name,
+                f"""SELECT i.*, be.name AS issuer_name, o.name AS owner_name,
+                        b.name AS beneficiary_name,
                         (COALESCE(i.is_archived, false) OR i.status IN ('CANCELLED','MATURED')
                          OR (i.maturity_date IS NOT NULL AND i.maturity_date < CURRENT_DATE)) AS _is_archived
                     FROM crm_instruments i
                     LEFT JOIN crm_bank_entities be ON be.id=i.issuer_entity_id
+                    LEFT JOIN crm_beneficiaries o ON o.id=i.owner_id
                     LEFT JOIN crm_beneficiaries b ON b.id=i.beneficiary_id
                     WHERE {where}
                     ORDER BY i.created_at DESC LIMIT ${i} OFFSET ${i+1}""",
@@ -4246,6 +4509,7 @@ def create_instrument():
     name = body.get("name", "").strip()
     instrument_type = body.get("instrument_type", "").strip()
     beneficiary_id = body.get("beneficiary_id", "").strip()
+    owner_id = (body.get("owner_id") or beneficiary_id).strip()
     if not name or not instrument_type or not beneficiary_id:
         return _err("name, instrument_type, and beneficiary_id are required")
     try:
@@ -4286,9 +4550,10 @@ def create_instrument():
                     }
             row = await conn.fetchrow(
                 """INSERT INTO crm_instruments
-                   (instrument_id, name, instrument_type, issuer_entity_id, beneficiary_id,
-                    currency, face_value, maturity_date, isin, cusip, cins, status)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *""",
+                   (instrument_id, name, instrument_type, issuer_entity_id, owner_id,
+                    beneficiary_id, currency, face_value, maturity_date, isin, cusip, cins,
+                    status)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *""",
                 instrument_id,
                 name,
                 instrument_type,
@@ -4297,6 +4562,7 @@ def create_instrument():
                     if body.get("issuer_entity_id")
                     else None
                 ),
+                _try_uuid(owner_id),
                 _try_uuid(beneficiary_id),
                 body.get("currency", "ZAR"),
                 body.get("face_value"),
@@ -5714,8 +5980,6 @@ def create_payroll_employee():
         return _err(str(exc))
     kore_id = None
     if str(body.get("kore_id") or "").strip():
-        from payroll_card_vault_policy import normalize_employee_kore_id
-
         try:
             kore_id = normalize_employee_kore_id(body.get("kore_id"))
         except ValueError as exc:
@@ -5845,8 +6109,6 @@ def update_payroll_employee(employee_id: str):
     body = request.get_json(force=True, silent=True) or {}
     kore_id = None
     if str(body.get("kore_id") or "").strip():
-        from payroll_card_vault_policy import normalize_employee_kore_id
-
         try:
             kore_id = normalize_employee_kore_id(body.get("kore_id"))
         except ValueError as exc:
@@ -7536,7 +7798,7 @@ def get_payroll_sovereign_purpose():
 
 @app.route("/api/payroll/funding-account", methods=["GET"])
 def get_payroll_funding_account():
-    """Return the vault designated as the payroll funding account (vault_type='VAULT_PAYROLL')."""
+    """Return the vault used as payroll funding source (treasury-first, card-vault fallback)."""
 
     async def _q():
         async with _pool.acquire() as conn:
@@ -7566,7 +7828,7 @@ def set_payroll_funding_account():
     """
     Link a vault as the payroll funding account.
     Body: { "vault_id": "VLT-..." }
-    Clears previous VAULT_PAYROLL vaults and sets the new one.
+    Clears previous VAULT_PAYROLL vault labels and sets the selected vault.
     """
     body = request.get_json(force=True, silent=True) or {}
     vault_id = body.get("vault_id", "").strip()
@@ -8807,7 +9069,10 @@ def _send_employee_graph_mail(emp_dict: dict, subject: str, html_body: str) -> d
     token = _get_graph_token()
     if not token:
         return {"error": "no_token", "message": "M365 not configured"}
-    sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+    try:
+        sender_upn = _required_mail_sender_upn()
+    except RuntimeError as error:
+        return {"error": "sender_not_configured", "message": str(error)}
     mail_payload = {
         "message": {
             "subject": subject,
@@ -9280,6 +9545,7 @@ def _build_payslip_html(
 ) -> str:
     """Build HTML payslip for an employee, branded as Kore Collective."""
     import datetime as _dt
+    from html import escape
 
     from kore_collective_payslip import build_payslip_context
 
@@ -9501,7 +9767,12 @@ def _build_payslip_html(
       </tbody>
     </table>
 
-    <p style="font-size:11px;color:#94a3b8;margin-top:8px">
+            <section aria-label="Enrolled benefits">
+                <h3>Enrolled benefits</h3>
+                <p>Current CRM enrolment values; not additional payment or proof of insurer cover.</p>
+                <div style="white-space:pre-wrap;overflow-wrap:anywhere">{escape(str(ctx.get('benefits_summary') or 'None'))}</div>
+            </section>
+        <p style="font-size:11px;color:#94a3b8;margin-top:8px">
       <i>Net pay = gross earnings minus statutory withholdings. Tax jurisdiction follows the employer-of-record paying account only. This payslip is generated by Kore Collective on behalf of KoreNet.</i>
       {"<br/><i>" + ctx["fx_disclosure"] + "</i>" if ctx.get("fx_disclosure") else ""}
     </p>
@@ -10396,7 +10667,8 @@ def m365_portal_status():
             "graph_reachable": True,
             "tenant": orgs[0].get("displayName", ""),
             "tenant_id": orgs[0].get("id", ""),
-            "mail_sender": os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud"),
+            "mail_sender": _configured_mail_sender_upn(),
+            "mail_sender_configured": _configured_mail_sender_upn() is not None,
             "employees": {
                 "total": total,
                 "m365_provisioned": provisioned,
@@ -14185,6 +14457,7 @@ CREATE TABLE IF NOT EXISTS crm_crypto_transactions (
     tx_hash                 TEXT UNIQUE,
     tx_type                 TEXT NOT NULL,
     wallet_address          TEXT,
+    from_address            TEXT,
     asset                   TEXT NOT NULL,
     currency                TEXT,
     amount                  NUMERIC(30,12) NOT NULL,
@@ -14200,6 +14473,10 @@ CREATE TABLE IF NOT EXISTS crm_crypto_transactions (
     confirmed_at            TIMESTAMPTZ,
     created_at              TIMESTAMPTZ DEFAULT NOW()
 );
+
+DO $$ BEGIN
+    ALTER TABLE crm_crypto_transactions ADD COLUMN IF NOT EXISTS from_address TEXT;
+END $$;
 
 -- Nostro accounts (our accounts held at correspondent banks)
 CREATE TABLE IF NOT EXISTS crm_nostro_accounts (
@@ -14822,12 +15099,13 @@ def put_instrument(inst_id: str):
             fv = float(fv) if fv else None
             await conn.execute(
                 """UPDATE crm_instruments SET
-                   name=$1,instrument_type=$2,beneficiary_id=$3,face_value=$4,
-                   currency=$5,isin=$6,maturity_date=$7,status=$8,updated_at=NOW()
-                   WHERE id=$9""",
+                   name=$1,instrument_type=$2,owner_id=$3,beneficiary_id=$4,face_value=$5,
+                   currency=$6,isin=$7,maturity_date=$8,status=$9,updated_at=NOW()
+                   WHERE id=$10""",
                 data.get("name"),
                 data.get("instrument_type"),
-                data.get("beneficiary_id"),
+                _try_uuid(data.get("owner_id") or data.get("beneficiary_id")),
+                _try_uuid(data.get("beneficiary_id")),
                 fv,
                 data.get("currency"),
                 data.get("isin"),
@@ -14847,13 +15125,14 @@ def put_instrument(inst_id: str):
 
 
 def _resolve_instrument_parties(subject: dict) -> dict:
-    """Resolve issuer + beneficiary display names for a crm_instruments row so the
+    """Resolve issuer, owner, and beneficiary names for a crm_instruments row so the
     certificate shows human-readable parties (matching the exact instrument)."""
     issuer_name = subject.get("issuer") or ""
+    owner_name = ""
     beneficiary_name = ""
 
     async def _q():
-        nonlocal issuer_name, beneficiary_name
+        nonlocal issuer_name, owner_name, beneficiary_name
         async with _pool.acquire() as conn:
             if subject.get("issuer_entity_id"):
                 r = await conn.fetchrow(
@@ -14862,6 +15141,13 @@ def _resolve_instrument_parties(subject: dict) -> dict:
                 )
                 if r:
                     issuer_name = r["name"] + (f" ({r['swift_bic']})" if r["swift_bic"] else "")
+            if subject.get("owner_id"):
+                r = await conn.fetchrow(
+                    "SELECT name, bic FROM crm_beneficiaries WHERE id::text=$1",
+                    str(subject["owner_id"]),
+                )
+                if r:
+                    owner_name = r["name"] + (f" ({r['bic']})" if r["bic"] else "")
             if subject.get("beneficiary_id"):
                 r = await conn.fetchrow(
                     "SELECT name, bic FROM crm_beneficiaries WHERE id::text=$1",
@@ -14874,7 +15160,11 @@ def _resolve_instrument_parties(subject: dict) -> dict:
         run_async(_q())
     except Exception as exc:  # best-effort — fall back to raw values
         log.warning("instrument party resolve failed for %s: %s", subject.get("instrument_id"), exc)
-    return {"issuer_name": issuer_name, "beneficiary_name": beneficiary_name}
+    return {
+        "issuer_name": issuer_name,
+        "owner_name": owner_name or beneficiary_name,
+        "beneficiary_name": beneficiary_name,
+    }
 
 
 def _generate_instrument_certificate_pdf(subject: dict) -> tuple[str, str]:
@@ -14909,6 +15199,7 @@ def _generate_instrument_certificate_pdf(subject: dict) -> tuple[str, str]:
         ("Type", itype),
         ("Status", subject.get("status") or ""),
         ("Issuer", parties["issuer_name"] or "—"),
+        ("Owner", parties["owner_name"] or "—"),
         ("Beneficiary", parties["beneficiary_name"] or "—"),
         ("Currency", subject.get("currency") or ""),
         ("Face Value", _fmt_money(subject.get("face_value"))),
@@ -17662,6 +17953,16 @@ def create_crypto_transaction():
     data = request.get_json(force=True) or {}
     tx_hash = str(data.get("tx_hash") or "").strip() or None
     payment_ref = str(data.get("payment_ref") or "").strip() or None
+    asset_selection = str(data.get("asset") or "").strip().upper()
+    asset = asset_selection.split(":", 1)[0]
+    try:
+        amount = float(data.get("amount"))
+    except (TypeError, ValueError):
+        return _err("amount must be a positive number")
+    if not asset:
+        return _err("asset is required")
+    if amount <= 0:
+        return _err("amount must be a positive number")
     if not tx_hash and not payment_ref:
         return _err(
             "tx_hash or payment_ref is required for authoritative reconciliation"
@@ -17669,19 +17970,21 @@ def create_crypto_transaction():
 
     async def _do():
         async with _pool.acquire() as conn:
-            vid = data.get("vault_id") or None
+            vid = _try_uuid(data.get("vault_id")) if data.get("vault_id") else None
             row = await conn.fetchrow(
                 """INSERT INTO crm_crypto_transactions
-                   (tx_hash,tx_type,wallet_address,asset,currency,amount,network,
-                    counterparty_address,gas_fee,beneficiary_id,vault_id,payment_ref,notes,status)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+                   (tx_hash,tx_type,wallet_address,from_address,asset,currency,amount,
+                    network,counterparty_address,gas_fee,beneficiary_id,vault_id,
+                  payment_ref,notes,status)
+                 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
                    ON CONFLICT (tx_hash) DO NOTHING RETURNING id""",
                 tx_hash,
                 data.get("tx_type", "SEND"),
-                data.get("wallet_address"),
-                data.get("asset"),
-                data.get("asset"),
-                float(data.get("amount", 0)),
+                str(data.get("wallet_address") or "").strip() or None,
+                str(data.get("from_address") or "").strip() or None,
+                asset,
+                asset,
+                amount,
                 data.get("network", "ETHEREUM"),
                 data.get("counterparty_address"),
                 float(data.get("gas_fee", 0)) if data.get("gas_fee") else None,
@@ -17697,7 +18000,12 @@ def create_crypto_transaction():
     if transaction_id is None:
         return jsonify({"error": "Transaction identifier already exists"}), 409
     return jsonify(
-        {"id": transaction_id, "tx_hash": tx_hash, "payment_ref": payment_ref}
+        {
+            "id": transaction_id,
+            "tx_hash": tx_hash,
+            "payment_ref": payment_ref,
+            "status": "PENDING",
+        }
     ), 201
 
 
@@ -18218,6 +18526,39 @@ def _crm_korenet_post(path: str, payload: dict, timeout: int = 8) -> dict:
     return {}
 
 
+def _crm_korenet_post_checked(path: str, payload: dict, timeout: int = 8) -> dict:
+    try:
+        headers = {**_crm_korenet_auth_headers(), "Content-Type": "application/json"}
+        resp = requests.post(
+            f"{_KORENET_API_URL}{path}", json=payload, headers=headers, timeout=timeout
+        )
+        try:
+            body = resp.json()
+        except ValueError:
+            body = {}
+        result = {
+            "name": "korenet-api",
+            "path": path,
+            "ok": resp.ok,
+            "http_status": resp.status_code,
+            "body": body if resp.ok else {},
+        }
+        if not resp.ok:
+            result["error"] = f"KoreNet API returned HTTP {resp.status_code}"
+            log.error("crm sync target rejected path=%s status=%d", path, resp.status_code)
+        return result
+    except Exception as exc:
+        log.error("crm sync target unavailable path=%s error=%s", path, exc)
+        return {
+            "name": "korenet-api",
+            "path": path,
+            "ok": False,
+            "http_status": 0,
+            "body": {},
+            "error": str(exc),
+        }
+
+
 def _crm_korenet_patch(path: str, payload: dict, timeout: int = 8) -> dict:
     try:
         headers = {**_crm_korenet_auth_headers(), "Content-Type": "application/json"}
@@ -18534,7 +18875,8 @@ def _crm_sync_ncd_instruments_blocking() -> dict:
     if not items:
         return {"ok": False, "error": "no NCD instruments available", "upserted": 0}
     upserted, errors = run_async(_crm_upsert_ncd_instruments(items), timeout=300.0)
-    _crm_korenet_post(
+    targets = [
+        _crm_korenet_post_checked(
         "/api/v1/crm/sync/ncd-instruments",
         {
             "source": "crm-portal",
@@ -18544,7 +18886,8 @@ def _crm_sync_ncd_instruments_blocking() -> dict:
                 if i.get("ncd_id") or i.get("isin")
             ],
         },
-    )
+        )
+    ]
     essl_items = []
     for item in items:
         ben = item.get("crm_beneficiary_id") or item.get("beneficiary_id")
@@ -18561,21 +18904,37 @@ def _crm_sync_ncd_instruments_blocking() -> dict:
             }
         )
     if essl_items:
-        _crm_korenet_post(
-            "/api/v1/crm/sync/essl-from-ncd-instruments",
-            {"instruments": essl_items},
+        targets.append(
+            _crm_korenet_post_checked(
+                "/api/v1/crm/sync/essl-from-ncd-instruments",
+                {"instruments": essl_items},
+            )
         )
+    summary = build_sync_summary(
+        attempted=len(items),
+        succeeded=upserted,
+        failures=errors,
+        targets=targets,
+    )
     _crm_audit_log(
         "NCD_INSTRUMENTS_SYNCED",
         "crm-portal",
-        {"fetched": len(items), "upserted": upserted, "errors": len(errors)},
+        {
+            "fetched": len(items),
+            "upserted": upserted,
+            "errors": len(errors),
+            "synchronized": summary["synchronized"],
+            "targets": targets,
+        },
     )
     return {
-        "ok": True,
+        "ok": summary["success"],
         "fetched": len(items),
         "upserted": upserted,
         "errors": errors[:10],
         "error_count": len(errors),
+        "synchronized": summary["synchronized"],
+        "targets": targets,
     }
 
 
@@ -18595,16 +18954,25 @@ KORE_PAYROLL_USD_SOURCE_ACCOUNT = os.environ.get(
 )
 _PAYROLL_SSI_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
 
-# Payroll may only be funded from a payroll vault that is backed by a live card
-# instrument, so a disbursement can never debit an unbacked vault balance.
+# Payroll funding is treasury-first, with legacy card-backed payroll vault
+# records still accepted as fallback for compatibility.
 PAYROLL_CARD_VAULT_SQL = (
     "SELECT v.* FROM crm_vaults v "
-    "JOIN crm_instruments i ON i.id = v.instrument_id "
-    "WHERE v.vault_type='VAULT_PAYROLL' AND v.status='ACTIVE' "
+    "LEFT JOIN crm_instruments i ON i.id = v.instrument_id "
+    "WHERE v.status='ACTIVE' "
+    "AND ("
+    "v.vault_type IN ('VAULT_TREASURY','TREASURY_VAULT') "
+    "OR ("
+    "v.vault_type='VAULT_PAYROLL' "
     "AND i.status='ACTIVE' "
     "AND (i.instrument_type LIKE 'CARD_%' "
-    "OR i.instrument_type IN ('ISSUED_CARD','VAULT_BINDING')) "
-    "ORDER BY v.created_at ASC LIMIT 1"
+    "OR i.instrument_type IN ('ISSUED_CARD','VAULT_BINDING'))"
+    ")"
+    ") "
+    "ORDER BY "
+    "CASE WHEN v.vault_type IN ('VAULT_TREASURY','TREASURY_VAULT') THEN 0 ELSE 1 END, "
+    "v.updated_at DESC NULLS LAST, v.created_at DESC "
+    "LIMIT 1"
 )
 
 
@@ -19438,9 +19806,58 @@ def _omega777_compliance_score(entity: dict, entity_type: str) -> dict:
     return {"score": round(total, 2), "grade": grade, "dimensions": scores}
 
 
+def _passport_record_digest(prefix, covered):
+    """Reproducible SHA-256 digest over CRM-held fields.
+
+    This is deliberately NOT called a certification. Nothing external signs,
+    issues or verifies it, so presenting it as one would assert a guarantee that
+    does not exist. Callers get the covered field names so a third party can
+    recompute the digest independently.
+    """
+    payload = "|".join((value or "") for _, value in covered)
+    digest = _hashlib.sha256(payload.encode()).hexdigest()
+    return {
+        "digest_id": (
+            f"{prefix}-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+            f"-{digest[:16].upper()}"
+        ),
+        "content_digest": digest,
+        "digest_algorithm": "sha256",
+        "covered_fields": [name for name, _ in covered],
+        "signed": False,
+        "issuing_authority": None,
+        "externally_verified": False,
+        "status": "UNSIGNED_SELF_REPORTED",
+    }
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # ENTERPRISE PASSPORT ROUTES
 # ══════════════════════════════════════════════════════════════════════════════
+
+
+def _passport_linked_ncd_records(records, beneficiary_id, beneficiary_reference):
+    identifiers = {
+        value.strip() for value in (beneficiary_id, beneficiary_reference)
+        if isinstance(value, str) and value.strip()
+    }
+    if not identifiers or not isinstance(records, list):
+        return []
+    linked = []
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        metadata = record.get("metadata")
+        if metadata is not None and not isinstance(metadata, dict):
+            continue
+        values = [record.get("crm_beneficiary_id")]
+        if isinstance(metadata, dict):
+            values.append(metadata.get("crm_beneficiary_id"))
+        recorded = [value for value in values if value is not None and value != ""]
+        if recorded and all(isinstance(value, str) and value.strip() in identifiers
+                            for value in recorded):
+            linked.append(record)
+    return linked
 
 
 @app.route("/api/enterprise-passport/beneficiary/<ben_id>")
@@ -19470,11 +19887,9 @@ def api_enterprise_passport_beneficiary(ben_id):
 
     # NCD instruments for this beneficiary
     ncd_data = _crm_ncd_get(f"/api/instruments")
-    ncd_instruments = [
-        i
-        for i in (ncd_data.get("instruments") or [])
-        if name.lower() in (i.get("beneficiary_name") or "").lower()
-    ]
+    ncd_instruments = _passport_linked_ncd_records(
+        ncd_data.get("instruments"), ben_id, ben_ref
+    )
 
     # KoreNet vaults
     vaults = _crm_korenet_get(f"/api/v1/vaults?beneficiary_id={ben_ref}&limit=10")
@@ -19485,12 +19900,15 @@ def api_enterprise_passport_beneficiary(ben_id):
     # Compliance score
     compliance = _omega777_compliance_score(entity, "beneficiary")
 
-    # Sovereign certification
-    cert_fields = (
-        f"{ben_id}|{name}|{entity.get('bic', '')}|{entity.get('account_number', '')}"
+    record_digest = _passport_record_digest(
+        "SVC-BEN",
+        [
+            ("id", ben_id),
+            ("name", name),
+            ("bic", entity.get("bic", "")),
+            ("account_number", entity.get("account_number", "")),
+        ],
     )
-    cert_hash = _hashlib.sha256(cert_fields.encode()).hexdigest()
-    cert_id = f"SVC-BEN-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
 
     _crm_audit_log(
         "ENTERPRISE_PASSPORT_GENERATED",
@@ -19498,7 +19916,7 @@ def api_enterprise_passport_beneficiary(ben_id):
         {
             "entity_type": "beneficiary",
             "entity_id": ben_id,
-            "cert_id": cert_id,
+            "digest_id": record_digest["digest_id"],
         },
     )
 
@@ -19509,12 +19927,7 @@ def api_enterprise_passport_beneficiary(ben_id):
             "framework": "OneKore · Omega777 · Quantum Global Apex Sovereign",
             "issued_at": datetime.now(timezone.utc).isoformat(),
             "issued_by": "KoreNet Sovereign CRM Authority",
-            "sovereign_certification": {
-                "cert_id": cert_id,
-                "cert_hash": cert_hash,
-                "status": "CERTIFIED",
-                "authority": "Kore Sovereign DAO Cooperative",
-            },
+            "record_digest": record_digest,
             "entity": {
                 k: (str(v) if v is not None else None) for k, v in entity.items()
             },
@@ -19562,10 +19975,14 @@ def api_enterprise_passport_contact(contact_id):
             except Exception:
                 pass
 
-    cert_hash = _hashlib.sha256(
-        f"{contact_id}|{entity.get('name', '')}|{entity.get('email', '')}".encode()
-    ).hexdigest()
-    cert_id = f"SVC-CON-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+    record_digest = _passport_record_digest(
+        "SVC-CON",
+        [
+            ("id", contact_id),
+            ("name", entity.get("name", "")),
+            ("email", entity.get("email", "")),
+        ],
+    )
 
     return jsonify(
         {
@@ -19574,11 +19991,7 @@ def api_enterprise_passport_contact(contact_id):
             "framework": "OneKore · Omega777 · Quantum Global Apex Sovereign",
             "issued_at": datetime.now(timezone.utc).isoformat(),
             "issued_by": "KoreNet Sovereign CRM Authority",
-            "sovereign_certification": {
-                "cert_id": cert_id,
-                "cert_hash": cert_hash,
-                "status": "CERTIFIED",
-            },
+            "record_digest": record_digest,
             "entity": {
                 k: (str(v) if v is not None else None) for k, v in entity.items()
             },
@@ -19609,10 +20022,14 @@ def api_enterprise_passport_institution(inst_id):
     omega = _crm_omega_stamp(inst_id, "INSTITUTION", entity.get("name", ""))
     compliance = _omega777_compliance_score(entity, "institution")
 
-    cert_hash = _hashlib.sha256(
-        f"{inst_id}|{entity.get('swift_bic', '')}|{entity.get('lei_code', '')}".encode()
-    ).hexdigest()
-    cert_id = f"SVC-INS-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+    record_digest = _passport_record_digest(
+        "SVC-INS",
+        [
+            ("id", inst_id),
+            ("swift_bic", entity.get("swift_bic", "")),
+            ("lei_code", entity.get("lei_code", "")),
+        ],
+    )
 
     return jsonify(
         {
@@ -19621,11 +20038,7 @@ def api_enterprise_passport_institution(inst_id):
             "framework": "OneKore · Omega777 · Quantum Global Apex Sovereign",
             "issued_at": datetime.now(timezone.utc).isoformat(),
             "issued_by": "KoreNet Sovereign CRM Authority",
-            "sovereign_certification": {
-                "cert_id": cert_id,
-                "cert_hash": cert_hash,
-                "status": "CERTIFIED",
-            },
+            "record_digest": record_digest,
             "entity": {
                 k: (str(v) if v is not None else None) for k, v in entity.items()
             },
@@ -19724,7 +20137,7 @@ def _crm_email_forensic_report(subject: dict, result: dict) -> bool:
     """Queue + email the forensic pack PDF via M365 Graph (best-effort)."""
     try:
         recipient = os.environ.get("FORENSIC_REPORT_RECIPIENT", "compliance@korenet.cloud")
-        sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+        sender_upn = _required_mail_sender_upn()
         import base64 as _b64
 
         with open(result["pdf_path"], "rb") as fh:
@@ -20225,7 +20638,12 @@ def api_ncd_instruments():
 def api_ncd_import():
     """Import/sync all NCD instruments into CRM (portal API or registry file fallback)."""
     result = _crm_sync_ncd_instruments_blocking()
-    status = 200 if result.get("ok") else 503
+    status = sync_http_status(
+        {
+            "success": result.get("ok"),
+            "attempted": result.get("fetched", 0),
+        }
+    )
     return jsonify({"success": result.get("ok", False), **result}), status
 
 
@@ -20233,7 +20651,12 @@ def api_ncd_import():
 def api_sync_ncd_instruments():
     """Full sync of NCD portal instruments into CRM."""
     result = _crm_sync_ncd_instruments_blocking()
-    status = 200 if result.get("ok") else 503
+    status = sync_http_status(
+        {
+            "success": result.get("ok"),
+            "attempted": result.get("fetched", 0),
+        }
+    )
     return jsonify(result), status
 
 

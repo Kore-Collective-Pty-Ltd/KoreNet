@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: List
+items:
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: Role
+    metadata:
+      name: executor-evidence-migration-operator
+      namespace: korenet-copilot
+      labels:
+        korenet.cloud/correlation-id: e8260f1f-5ff8-4776-980a-103d1c6424cc
+    rules:
+      - apiGroups: [apps]
+        resources: [deployments]
+        resourceNames: [mcp-runbook-executor]
+        verbs: [get, patch]
+      - apiGroups: [""]
+        resources: [persistentvolumeclaims]
+        resourceNames: [runbook-executor-evidence]
+        verbs: [get]
+      - apiGroups: [""]
+        resources: [pods]
+        resourceNames: [executor-evidence-import, executor-evidence-verify]
+        verbs: [get]
+      - apiGroups: [""]
+        resources: [pods/exec]
+        resourceNames: [executor-evidence-import, executor-evidence-verify]
+        verbs: [create]
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: RoleBinding
+    metadata:
+      name: executor-evidence-migration-operator
+      namespace: korenet-copilot
+      labels:
+        korenet.cloud/correlation-id: e8260f1f-5ff8-4776-980a-103d1c6424cc
+    subjects:
+      - kind: Group
+        name: d9889744-6217-4b27-8b43-4409fce7b7b2
+        apiGroup: rbac.authorization.k8s.io
+      - kind: ServiceAccount
+        name: mcp-runbook-executor-sa
+        namespace: korenet-copilot
+    roleRef:
+      kind: Role
+      name: executor-evidence-migration-operator
+      apiGroup: rbac.authorization.k8s.io
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    metadata:
+      name: executor-evidence-migration-operator
+      labels:
+        korenet.cloud/correlation-id: e8260f1f-5ff8-4776-980a-103d1c6424cc
+    rules:
+      - apiGroups: [""]
+        resources: [persistentvolumes]
+        resourceNames: [pvc-c81888c1-8396-4f36-a84d-9a4d992cefb9]
+        verbs: [get]
+      - apiGroups: [storage.k8s.io]
+        resources: [storageclasses]
+        resourceNames: [runbook-evidence-retain]
+        verbs: [get]
+      - apiGroups: [""]
+        resources: [namespaces]
+        resourceNames: [kube-system]
+        verbs: [get]
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRoleBinding
+    metadata:
+      name: executor-evidence-migration-operator
+      labels:
+        korenet.cloud/correlation-id: e8260f1f-5ff8-4776-980a-103d1c6424cc
+    subjects:
+      - kind: Group
+        name: d9889744-6217-4b27-8b43-4409fce7b7b2
+        apiGroup: rbac.authorization.k8s.io
+      - kind: ServiceAccount
+        name: mcp-runbook-executor-sa
+        namespace: korenet-copilot
+    roleRef:
+      kind: ClusterRole
+      name: executor-evidence-migration-operator
+      apiGroup: rbac.authorization.k8s.io

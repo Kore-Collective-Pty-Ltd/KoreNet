@@ -14,9 +14,10 @@ state.
 | `SEARCH_ERROR` | `korenet.search.error.v1` | HIGH | `error` |
 
 Every envelope carries `correlationId`, `timestampUtc`, `domain`, `query`,
-`source`, and `severity`. Publish failures route to
-`korenet-infrastructure-errors` and never break the request path (fail-open:
-the structured log is itself an auditable record).
+`source`, and `severity`. Transport failures emit a structured HIGH-severity
+error record without breaking the request path. Production sets
+`SEARCHEVENTS_REQUIRE_BUS=true`, which makes readiness fail until EventBus is
+configured; local development may use structured log-only mode.
 
 ## API
 
@@ -43,6 +44,7 @@ the structured log is itself an auditable record).
 | `SEARCHEVENTS_TOPIC` | `search-events` | Primary stream topic |
 | `SEARCHEVENTS_AUDIT_TOPIC` | `audit-events` | Audit stream topic |
 | `SEARCHEVENTS_ERROR_TOPIC` | `korenet-infrastructure-errors` | Error routing |
+| `SEARCHEVENTS_REQUIRE_BUS` | `false` | Set `true` in production to fail readiness when EventBus is unwired |
 | `SEARCHEVENTS_RECENT_CAPACITY` | `500` | Ledger cap |
 | `SEARCHEVENTS_AUTH_ENFORCE` | `false` | JWT gate toggle |
 | `KORENET_JWT_PUBLIC_KEY` | *(empty)* | RS256 verify key |

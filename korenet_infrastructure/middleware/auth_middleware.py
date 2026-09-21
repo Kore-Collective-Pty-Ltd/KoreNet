@@ -413,6 +413,57 @@ class AuthMiddleware:
     def __init__(self, auth_engine: Any) -> None:
         self._auth = auth_engine
 
+    async def require_agent_plugin_auth(
+        self,
+        request: Request,
+        credentials: Optional[HTTPAuthorizationCredentials] = Security(_bearer_scheme),
+    ) -> Dict[str, Any]:
+        """Authenticate the M365 API plugin or fall back to standard auth.
+
+        ApiKeyPluginVault sends its registered key as a Bearer credential. The
+        key is accepted only when it matches ``KORENET_AGENT_AUTH_KEY`` and is
+        mapped to a narrowly described plugin principal. Missing or invalid
+        configuration falls through to the existing JWT/API-key/LICK checks.
+        """
+        configured_keys = [
+            value.strip()
+            for value in (os.environ.get("KORENET_AGENT_AUTH_KEY") or "").split(",")
+            if value.strip()
+        ]
+        presented = credentials.credentials.strip() if credentials else ""
+        if not presented:
+            for header in ("X-Api-Key", "Api-Key", "X-Agent-Auth-Key"):
+                value = (request.headers.get(header) or "").strip()
+                if value:
+                    presented = value
+                    break
+
+        matched = False
+        if presented:
+            for candidate in configured_keys:
+                matched |= hmac.compare_digest(presented, candidate)
+        if matched:
+            logger.info("M365 agent plugin auth accepted: path=%s", request.url.path)
+            return {
+                "user_id": "m365-agent-plugin",
+                "username": "m365-agent-plugin",
+                "role": "agent-plugin",
+                "permissions": [
+                    "hub.read",
+                    "eventbus.publish",
+                    "teams.message.write",
+                    "callback.process",
+                    "fabric.read",
+                    "postgres.read",
+                    "approval.request",
+                    "signature.request",
+                    "sharepoint.write",
+                ],
+                "auth_method": "agent_plugin_key",
+            }
+
+        return await self.require_auth(request, credentials)
+
     async def require_auth(
         self,
         request: Request,
@@ -537,7 +588,7 @@ class AuthMiddleware:
             @app.post("/api/v1/payments",
                        dependencies=[Depends(auth_mw.require_permission("payment:create"))])
         """
-        from ..services.auth import Permission, AuthorizationError
+        from ..services.auth import AuthorizationError, Permission
 
         async def _check_permission(
             request: Request,
@@ -605,6 +656,22 @@ class AuthMiddleware:
             return auth_result
 
         return _check_permission
+
+
+async def agent_plugin_auth_dependency(
+    request: Request,
+    credentials: Optional[HTTPAuthorizationCredentials] = Security(_bearer_scheme),
+) -> Dict[str, Any]:
+    """Resolve the app-scoped M365 plugin authentication dependency."""
+    middleware = getattr(request.app.state, "auth_middleware", None)
+    if not isinstance(middleware, AuthMiddleware):
+        logger.error(
+            "M365 plugin auth middleware is unavailable: path=%s", request.url.path
+        )
+        raise HTTPException(
+            status_code=503, detail="Authentication service unavailable"
+        )
+    return await middleware.require_agent_plugin_auth(request, credentials)
 
 
 def require_auth(auth_engine: Any) -> AuthMiddleware:

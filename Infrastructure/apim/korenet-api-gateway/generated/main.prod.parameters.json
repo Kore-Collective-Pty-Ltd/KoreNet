@@ -29,6 +29,12 @@
     "apiVersion": {
       "value": "v1"
     },
+    "v13BackendUrl": {
+      "value": "https://v13api.korenet.cloud"
+    },
+    "v13ApiPath": {
+      "value": "v13"
+    },
     "openIdConfigurationUrl": {
       "value": "https://auth.korenet.cloud/.well-known/openid-configuration"
     },

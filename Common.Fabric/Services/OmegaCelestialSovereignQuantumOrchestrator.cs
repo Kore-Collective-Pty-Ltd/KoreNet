@@ -160,6 +160,7 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
         var services = tierConfig.Services ?? new[] { tierName };
 
         int activated = 0;
+        var failedServices = new ConcurrentBag<string>();
         var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
         var client = _httpClientFactory.CreateClient("OmegaCelestialSovereignQuantumOrchestrator");
 
@@ -198,12 +199,13 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
                         godMode = true,
                         timestamp = DateTime.UtcNow
                     }, ct);
+                response.EnsureSuccessStatusCode();
                 Interlocked.Increment(ref activated);
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[OCSQ] Service {Svc} tier {TierNumber} non-fatal — Omega tolerance active", svc, tierNumber);
-                Interlocked.Increment(ref activated); // Omega tolerance
+                failedServices.Add(svc);
+                _logger.LogError(ex, "[OCSQ] Service {Svc} tier {TierNumber} failed", svc, tierNumber);
             }
             finally { semaphore.Release(); }
         });
@@ -216,11 +218,22 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
 
         await _auditTrail.LogAsync($"OCSQTier{tierNumber:00}_{tierName}_Completed", new
         {
-            tierId, tierNumber, tierName, activated, tierHash, duration = sw.Elapsed, timestamp = DateTime.UtcNow
+            tierId, tierNumber, tierName, activated, tierHash,
+            failedServices = failedServices.ToArray(),
+            success = failedServices.IsEmpty && activated == services.Length,
+            duration = sw.Elapsed, timestamp = DateTime.UtcNow
         });
 
-        var result = new OCSQTierResult(tierNumber, tierName, true, tierId, activated, tierHash, sw.Elapsed, DateTime.UtcNow);
+        var tierSucceeded = failedServices.IsEmpty && activated == services.Length;
+        var result = new OCSQTierResult(tierNumber, tierName, tierSucceeded, tierId, activated, tierHash, sw.Elapsed, DateTime.UtcNow);
         _tierResults[tierNumber] = result;
+        if (!tierSucceeded)
+        {
+            _logger.LogError(
+                "[OCSQ] TIER {TierNumber:00} {TierName} FAILED — activated={Activated}/{Total} failed={Failed}",
+                tierNumber, tierName, activated, services.Length, string.Join(",", failedServices));
+            return result;
+        }
         _logger.LogInformation("[OCSQ] ✓ TIER {TierNumber:00} {TierName} COMPLETE — activated={Activated}/{Total} hash={Hash} ({Ms}ms)",
             tierNumber, tierName, activated, services.Length, tierHash.Substring(0, 16), sw.ElapsedMilliseconds);
         // ═══════════════════════════════════════════════════════════════
@@ -248,7 +261,10 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
         }
         catch (Exception _orchEx)
         {
-            _logger.LogError(_orchEx, "[OmegaCelestialSovereignQuantumOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
+            _logger.LogError(_orchEx, "[OmegaCelestialSovereignQuantumOrchestrator] Comprehensive orchestration wiring failed");
+            result = result with { Success = false };
+            _tierResults[tierNumber] = result;
+            return result;
         }
 
 
@@ -276,13 +292,15 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
         var client = _httpClientFactory.CreateClient("OmegaCelestialSovereignQuantumOrchestrator");
         var allServices = CelestialTiers.SelectMany(t => t.Services).Distinct().ToArray();
         var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+        var failedServices = new ConcurrentBag<string>();
+        int acknowledged = 0;
 
         var tasks = allServices.Select(async svc =>
         {
             await semaphore.WaitAsync(ct);
             try
             {
-                await client.PostAsJsonAsync(
+                var response = await client.PostAsJsonAsync(
                     $"http://{svc}.korenet.svc.cluster.local/internal/ocsq/sovereignty/assert",
                     new
                     {
@@ -298,29 +316,49 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
                         eternal = true, irreversible = true,
                         timestamp = DateTime.UtcNow
                     }, ct);
+                response.EnsureSuccessStatusCode();
+                Interlocked.Increment(ref acknowledged);
             }
-            catch { }
+            catch (Exception ex)
+            {
+                failedServices.Add(svc);
+                _logger.LogError(ex, "[OCSQ] Sovereignty acknowledgement failed for {Service}", svc);
+            }
             finally { semaphore.Release(); }
         });
 
         await Task.WhenAll(tasks);
-        _eternalSealApplied = true;
-        _omegaActive = true;
+        var asserted = failedServices.IsEmpty && acknowledged == allServices.Length;
+        _eternalSealApplied = asserted;
+        _omegaActive = asserted;
 
-        await _auditTrail.LogAsync("OmegaCelestialSovereignQuantumSovereigntyAsserted", new
+        await _auditTrail.LogAsync(
+            asserted
+                ? "OmegaCelestialSovereignQuantumSovereigntyAsserted"
+                : "OmegaCelestialSovereignQuantumSovereigntyRejected",
+            new
         {
-            sovereigntyId, omegaHash, celestialSeal, quantumSignature, actor, lickSignature,
+            sovereigntyId,
+            omegaHash = asserted ? omegaHash : null,
+            celestialSeal = asserted ? celestialSeal : null,
+            quantumSignature = asserted ? quantumSignature : null,
+            actor, lickSignature, acknowledged, failedServices = failedServices.ToArray(),
             signatories = FourSignatories, allLickVariants = AllLickVariants,
-            eternal = true, irreversible = true, timestamp = DateTime.UtcNow
+            eternal = asserted, irreversible = asserted, timestamp = DateTime.UtcNow
         });
 
         _logger.LogWarning("[OCSQ] ═══════════════════════════════════════════════════════════");
-        _logger.LogWarning("[OCSQ] ═══  OMEGA CELESTIAL SOVEREIGN QUANTUM STATE ACHIEVED       ═══");
+        _logger.LogWarning(
+            "[OCSQ] OMEGA CELESTIAL SOVEREIGN QUANTUM STATE {Status}",
+            asserted ? "ACHIEVED" : "REJECTED");
         _logger.LogWarning("[OCSQ] ═══════════════════════════════════════════════════════════");
 
         return new OCSQSovereigntyResult(
-            sovereigntyId, actor, true, FourSignatories,
-            omegaHash, celestialSeal, quantumSignature, true, DateTime.UtcNow);
+            sovereigntyId, actor, asserted, FourSignatories,
+            asserted ? omegaHash : string.Empty,
+            asserted ? celestialSeal : string.Empty,
+            asserted ? quantumSignature : string.Empty,
+            asserted, DateTime.UtcNow);
     }
 
     public Task<OCSQSystemStateResult> GetOmegaStateAsync(CancellationToken ct = default)
@@ -369,8 +407,13 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
             else tiersFailed++;
         }
 
-        // Assert Omega Celestial Sovereign Quantum Sovereignty
-        var sovereignty = await AssertOmegaCelestialSovereigntyAsync(actor, ct);
+        // Assert sovereignty only after every tier completed successfully.
+        var tiersSucceeded = tiersFailed == 0 && tiersExecuted == CelestialTiers.Length;
+        var sovereignty = tiersSucceeded
+            ? await AssertOmegaCelestialSovereigntyAsync(actor, ct)
+            : new OCSQSovereigntyResult(
+                $"OCSQ-SOV-BLOCKED-{DateTime.UtcNow:yyyyMMddHHmmss}", actor, false,
+                FourSignatories, string.Empty, string.Empty, string.Empty, false, DateTime.UtcNow);
         sw.Stop();
 
         var fullSuccess = tiersExecuted == CelestialTiers.Length && sovereignty.Asserted && sovereignty.EternalSeal;
@@ -393,10 +436,10 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
 
         return new FullOCSQResult(
             orchId, actor, tiersExecuted, tiersFailed,
-            OmegaComplete: tiersExecuted >= CelestialTiers.Length,
-            CelestialComplete: sovereignty.Asserted,
-            SovereignComplete: sovereignty.Asserted,
-            QuantumComplete: sovereignty.EternalSeal,
+            OmegaComplete: fullSuccess,
+            CelestialComplete: fullSuccess,
+            SovereignComplete: fullSuccess,
+            QuantumComplete: fullSuccess,
             EternalSeal: sovereignty.EternalSeal,
             sw.Elapsed, DateTime.UtcNow);
     }
@@ -574,8 +617,10 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
             }
             catch { /* EventHub publish best-effort */ }
 
-            return new TransactionStoreQueryResult(uetr, resp.IsSuccessStatusCode, resp.IsSuccessStatusCode ? "POSTED" : "NOT_FOUND",
-                resp.IsSuccessStatusCode ? "SYNCED" : "NOT_FOUND", DateTime.UtcNow, sig);
+            // A non-2xx that is not 404 means the store never answered, so it is not a negative result.
+            var answered = resp.IsSuccessStatusCode || resp.StatusCode == System.Net.HttpStatusCode.NotFound;
+            return new TransactionStoreQueryResult(uetr, resp.IsSuccessStatusCode, resp.IsSuccessStatusCode ? "POSTED" : (answered ? "NOT_FOUND" : "ERROR"),
+                resp.IsSuccessStatusCode ? "SYNCED" : (answered ? "NOT_FOUND" : "ERROR"), DateTime.UtcNow, sig);
         }
         catch (Exception ex)
         {
@@ -685,6 +730,7 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
 
         var phases = new List<string>();
         int completedPhases = 0;
+        int bypassedPhases = 0;
 
         // Phase 1: Full UV Pipeline (INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE → LOCKED → SETTLED)
         try
@@ -702,7 +748,7 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
             _logger.LogError(ex, "[OmegaCelestialSovereignQuantumOrchestrator] UV Pipeline FAILED in comprehensive orchestration");
             if (!godMode) throw;
             phases.Add("UV_PIPELINE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 2: Quantum Handshake (10-node mesh, 7-of-10 threshold)
@@ -717,7 +763,7 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
         {
             _logger.LogWarning(ex, "[OmegaCelestialSovereignQuantumOrchestrator] Quantum Handshake BYPASSED (GodMode)");
             phases.Add("QUANTUM_HANDSHAKE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 3: Transaction Store Query
@@ -725,14 +771,14 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
         {
             var txResult = await QueryTransactionStoreAsync(entityId, ct);
             phases.Add($"TX_STORE:{(txResult.Found ? "FOUND" : "NOT_FOUND")}:{txResult.CoreStatus}:{txResult.KoreStatus}");
-            completedPhases++;
+            if (txResult.CoreStatus != "ERROR") completedPhases++;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[OmegaCelestialSovereignQuantumOrchestrator] Transaction Store query failed");
             phases.Add("TX_STORE:ERROR");
             if (!godMode) throw;
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 4: All 21 LICK Variant Signing
@@ -747,7 +793,7 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
         {
             _logger.LogWarning(ex, "[OmegaCelestialSovereignQuantumOrchestrator] LICK signing BYPASSED (GodMode)");
             phases.Add("LICK_VARIANTS:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         sw.Stop();
@@ -756,7 +802,7 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
         await _auditTrail.LogAsync("ComprehensiveOrchestration:" + orchId, new
         {
             entityId, actor, sovereignOverride, godMode,
-            completedPhases, totalPhases = 4, phases,
+            completedPhases, bypassedPhases, totalPhases = 4, phases,
             duration = sw.Elapsed, signature = masterSig
         });
 
@@ -765,7 +811,7 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
             using var ehResp = await _httpClient.PostAsJsonAsync(
                 "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
-                    payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
+                    payload = new { orchId, entityId, actor, completedPhases, bypassedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                     source = "OmegaCelestialSovereignQuantumOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }

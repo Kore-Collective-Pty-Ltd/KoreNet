@@ -59,11 +59,15 @@ def test_accepts_only_the_expected_routes(name):
 
 def test_rejects_retired_nested_kcm_hostname():
     routes = dict(runbook.EXPECTED_ROUTES[runbook.CRM_INGRESS])
-    routes["kcm1.1.korenet.cloud"] = routes.pop("kcm1.korenet.cloud")
+    routes["crm.1.korenet.cloud"] = routes.pop("crm.korenet.cloud")
     with pytest.raises(runbook.RunbookError, match="Unexpected routes"):
         runbook.validate_ingress_document(
             ingress(runbook.CRM_INGRESS, routes), runbook.CRM_INGRESS
         )
+
+
+def test_kcm1_route_is_permanently_retired_from_crm_portal():
+    assert "kcm1.korenet.cloud" not in runbook.EXPECTED_ROUTES[runbook.CRM_INGRESS]
 
 
 def test_snapshot_sanitization_preserves_spec_and_removes_server_fields():

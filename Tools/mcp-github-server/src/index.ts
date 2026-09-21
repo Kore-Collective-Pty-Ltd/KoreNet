@@ -48,12 +48,18 @@ import {
   isAllowedEvent,
   verifyGitHubSignature,
 } from './webhook.js';
+import {
+  BoundedSessionRegistry,
+  SampledCounter,
+  createCachedReadinessProbe,
+} from './stability.js';
 import { createToolFailureResult } from './toolFailureResult.js';
 
 
 type StatefulMcpSession = {
   server: McpServer;
   transport: StreamableHTTPServerTransport;
+  close: () => Promise<void>;
 };
 // ---------------------------------------------------------------------------
 // Structured logger
@@ -84,6 +90,23 @@ const GITHUB_APP_ID = process.env['GITHUB_APP_ID'];
 const GITHUB_APP_PRIVATE_KEY = process.env['GITHUB_APP_PRIVATE_KEY'];
 const GITHUB_APP_INSTALLATION_ID = process.env['GITHUB_APP_INSTALLATION_ID'];
 const GITHUB_EVENTS_TOPIC = 'korenet-github-events';
+const INFRASTRUCTURE_ERRORS_TOPIC = 'korenet-infrastructure-errors';
+
+function positiveInteger(name: string, fallback: number): number {
+  const raw = process.env[name];
+  if (raw === undefined) return fallback;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 1) {
+    log('startup', 'CRITICAL', `${name} must be a positive integer`);
+    process.exit(1);
+  }
+  return value;
+}
+
+const MCP_MAX_SESSIONS = positiveInteger('MCP_MAX_SESSIONS', 500);
+const MCP_SESSION_TTL_MS = positiveInteger('MCP_SESSION_TTL_SECONDS', 900) * 1_000;
+const WEBHOOK_REJECTION_LOG_INTERVAL_MS =
+  positiveInteger('WEBHOOK_REJECTION_LOG_INTERVAL_SECONDS', 60) * 1_000;
 
 // Observability/desktop mode (e.g. Benjii Prime spawns this server locally with
 // KORENET_MCP_MODE=observability). In this mode the inbound GitHub-webhook
@@ -122,6 +145,47 @@ if (!HAS_APP_CREDS && !(OBSERVABILITY_MODE && GITHUB_TOKEN)) {
 const credential: TokenCredential = new DefaultAzureCredential();
 const sbClient = new ServiceBusClient(SB_NAMESPACE_FQDN, credential);
 const githubEventsSender = sbClient.createSender(GITHUB_EVENTS_TOPIC);
+const infrastructureErrorsSender = sbClient.createSender(INFRASTRUCTURE_ERRORS_TOPIC);
+
+async function publishInfrastructureError(
+  correlationId: string,
+  severity: Exclude<Severity, 'LOW'>,
+  code: string,
+  message: string,
+  context: Record<string, unknown> = {}
+): Promise<void> {
+  const timestamp = new Date().toISOString();
+  try {
+    await infrastructureErrorsSender.sendMessages({
+      body: {
+        correlationId,
+        severity,
+        topic: INFRASTRUCTURE_ERRORS_TOPIC,
+        source: 'mcp-github-server',
+        timestamp,
+        error: { code, message, category: 'infrastructure' },
+        context,
+      },
+      contentType: 'application/json',
+      correlationId,
+      subject: `github-mcp.${code.toLowerCase()}`,
+      applicationProperties: {
+        correlationId,
+        severity,
+        source: 'mcp-github-server',
+        code,
+      },
+    });
+  } catch (error: unknown) {
+    log(
+      correlationId,
+      'CRITICAL',
+      `Failed to publish ${code} to ${INFRASTRUCTURE_ERRORS_TOPIC}: ${
+        error instanceof Error ? error.message : String(error)
+      }`
+    );
+  }
+}
 
 const octokit = HAS_APP_CREDS
   ? new Octokit({
@@ -133,6 +197,23 @@ const octokit = HAS_APP_CREDS
       },
     })
   : new Octokit({ auth: GITHUB_TOKEN });
+
+const githubReadiness = createCachedReadinessProbe(
+  async () => {
+    if (HAS_APP_CREDS) {
+      await octokit.apps.getInstallation({
+        installation_id: Number(GITHUB_APP_INSTALLATION_ID),
+      });
+      return;
+    }
+    await octokit.users.getAuthenticated();
+  },
+  60_000,
+  5_000
+);
+const rejectedWebhookLogCounter = new SampledCounter(WEBHOOK_REJECTION_LOG_INTERVAL_MS);
+const readinessFailureCounter = new SampledCounter(60_000);
+const capacityFailureCounter = new SampledCounter(60_000);
 
 // ---------------------------------------------------------------------------
 // MCP Server
@@ -463,10 +544,11 @@ function isInitializeRequestBody(body: unknown): boolean {
 }
 
 async function handleMcpHttpRequest(
-  sessions: Map<string, StatefulMcpSession>,
+  sessions: BoundedSessionRegistry<StatefulMcpSession>,
   req: Request,
   res: Response
 ): Promise<void> {
+  await sessions.pruneExpired();
   const sessionId = req.header('mcp-session-id');
   let session: StatefulMcpSession | undefined;
 
@@ -482,10 +564,11 @@ async function handleMcpHttpRequest(
     }
   } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
     const server = createMcpServer();
+    let createdSession: StatefulMcpSession | undefined = undefined;
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: () => uuidv4(),
       onsessioninitialized: (newSessionId) => {
-        sessions.set(newSessionId, { server, transport });
+        sessions.add(newSessionId, createdSession!);
       },
       onsessionclosed: (closedSessionId) => {
         sessions.delete(closedSessionId);
@@ -498,7 +581,15 @@ async function handleMcpHttpRequest(
       }
     };
 
-    session = { server, transport };
+    createdSession = {
+      server,
+      transport,
+      close: async () => {
+        await transport.close();
+        await server.close();
+      },
+    };
+    session = createdSession;
     await server.connect(transport);
   } else {
     res.status(400).json({
@@ -539,7 +630,42 @@ app.get('/readyz', (_req, res) => {
   if (!SB_NAMESPACE_FQDN || !GITHUB_WEBHOOK_SECRET) {
     return res.status(503).json({ status: 'not ready', reason: 'env vars not set' });
   }
-  return res.status(200).json({ status: 'ready', service: 'mcp-github-server' });
+  return void githubReadiness().then(async (result) => {
+    if (!result.ready) {
+      const sample = readinessFailureCounter.record();
+      if (sample.emit) {
+        const correlationId = uuidv4();
+        log(correlationId, 'HIGH', 'GitHub App authentication readiness check failed', {
+          reason: result.reason,
+          checkedAt: result.checkedAt,
+          suppressedSinceLastEvent: sample.suppressed,
+        });
+        await publishInfrastructureError(
+          correlationId,
+          'HIGH',
+          'GITHUB_APP_AUTH_UNAVAILABLE',
+          result.reason ?? 'GitHub App authentication readiness check failed',
+          {
+            checkedAt: result.checkedAt,
+            suppressedSinceLastEvent: sample.suppressed,
+          }
+        );
+      }
+      res.status(503).json({
+        status: 'not ready',
+        service: 'mcp-github-server',
+        reason: 'GitHub App authentication unavailable',
+        checkedAt: result.checkedAt,
+      });
+      return;
+    }
+    res.status(200).json({
+      status: 'ready',
+      service: 'mcp-github-server',
+      githubAppAuthenticated: true,
+      checkedAt: result.checkedAt,
+    });
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -581,7 +707,12 @@ app.post(
       // A request without the X-GitHub-* headers is a benign client error
       // (health probes, port scanners, misdirected traffic) — reject with 400
       // but log at LOW so it does not flood the HIGH-severity error stream.
-      log('webhook-noheaders', 'LOW', 'GitHub webhook missing required headers (rejected)');
+      const sample = rejectedWebhookLogCounter.record();
+      if (sample.emit) {
+        log('webhook-noheaders', 'LOW', 'GitHub webhook missing required headers (rejected)', {
+          suppressedSinceLastLog: sample.suppressed,
+        });
+      }
       res.status(400).json({ error: 'missing required X-GitHub-* headers' });
       return;
     }
@@ -658,6 +789,13 @@ app.post(
       log(corrId, 'CRITICAL', `Failed to publish GitHub event to ${GITHUB_EVENTS_TOPIC}: ${msg}`, {
         event: envelope.event,
       });
+      await publishInfrastructureError(
+        corrId,
+        'CRITICAL',
+        'GITHUB_EVENT_PUBLISH_FAILED',
+        msg,
+        { event: envelope.event }
+      );
       // Return 202 anyway so GitHub doesn't retry-storm; the CRITICAL log
       // line is the alerting signal.
       res.status(202).json({
@@ -676,18 +814,48 @@ app.post(
 
 async function main(): Promise<void> {
   const MCP_HTTP_ENABLED = process.env['MCP_HTTP_ENABLED'] === 'true';
+  let sessions: BoundedSessionRegistry<StatefulMcpSession> | undefined;
 
   if (MCP_HTTP_ENABLED) {
     // The webhook route registers its own raw parser inline; the MCP /mcp
     // routes use express.json() which is safe to register globally here
     // because the webhook route is matched first by path.
     app.use(express.json());
-    const sessions = new Map<string, StatefulMcpSession>();
+    sessions = new BoundedSessionRegistry<StatefulMcpSession>(
+      MCP_MAX_SESSIONS,
+      MCP_SESSION_TTL_MS
+    );
     app.all('/mcp', async (req, res, next) => {
       try {
         ensureStreamableMcpAcceptHeader(req);
-        await handleMcpHttpRequest(sessions, req, res);
+        await handleMcpHttpRequest(sessions!, req, res);
       } catch (err: unknown) {
+        if (err instanceof Error && err.message === 'MCP_SESSION_CAPACITY_EXCEEDED') {
+          const sample = capacityFailureCounter.record();
+          if (sample.emit) {
+            const correlationId = uuidv4();
+            log(correlationId, 'HIGH', 'MCP session capacity exceeded', {
+              maxSessions: MCP_MAX_SESSIONS,
+              suppressedSinceLastEvent: sample.suppressed,
+            });
+            await publishInfrastructureError(
+              correlationId,
+              'HIGH',
+              'MCP_SESSION_CAPACITY_EXCEEDED',
+              'MCP session capacity exceeded',
+              {
+                maxSessions: MCP_MAX_SESSIONS,
+                suppressedSinceLastEvent: sample.suppressed,
+              }
+            );
+          }
+          res.status(503).json({
+            jsonrpc: '2.0',
+            error: { code: -32002, message: 'Server session capacity exceeded; retry later' },
+            id: null,
+          });
+          return;
+        }
         next(err);
       }
     });
@@ -710,7 +878,9 @@ async function main(): Promise<void> {
   const shutdown = async (signal: string): Promise<void> => {
     log('shutdown', 'LOW', `received ${signal}, closing Service Bus sender`);
     try {
+      await sessions?.closeAll();
       await githubEventsSender.close();
+      await infrastructureErrorsSender.close();
       await sbClient.close();
     } catch (err: unknown) {
       log(

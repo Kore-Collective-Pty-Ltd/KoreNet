@@ -148,22 +148,6 @@ def _load_oauth_flow(state: str) -> Optional[Dict[str, Any]]:
 
 
 _PUBLIC_METHODS = {"OPTIONS"}
-_DEFAULT_SUPERADMIN_EMAILS = {
-    "bryan@korenet.cloud",
-    "bryan.maiden@korenet.cloud",
-    "millicent@korenet.cloud",
-    "millicent.bozeman@korenet.cloud",
-    "buddy@korenet.cloud",
-    "buddyf@korenet.cloud",
-    "guy@korenet.cloud",
-    "guy.vandal@korenet.cloud",
-    "zaheer@korenet.cloud",
-    "sarah@korenet.cloud",
-    "brett@korenet.cloud",
-    "thabiso@korenet.cloud",
-    "kris@korenet.cloud",
-    "michael@korenet.cloud",
-}
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
 
@@ -173,13 +157,9 @@ def _parse_email_set(raw: str) -> set[str]:
 
 
 def _superadmin_emails_from_env() -> set[str]:
-    configured_admins = os.environ.get("AUTH_SUPERADMIN_EMAILS")
-    if configured_admins is not None:
-        return _parse_email_set(configured_admins)
-    return _DEFAULT_SUPERADMIN_EMAILS | _parse_email_set(
-        os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", "")
-    )
-
+    return _parse_email_set(
+        os.environ.get("AUTH_SUPERADMIN_EMAILS", "")
+    ) | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
 
 def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
     if m365:
@@ -516,7 +496,11 @@ def _get_m365_scopes() -> list:
 # ──────────────────────────── Main Auth Blueprint ────────────────────────────
 
 
-def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
+def register_auth(
+    app: Flask,
+    service_name: str = "KoreNet Portal",
+    observability_service: str | None = None,
+) -> None:
     """Register authentication on a Flask app.
 
     Adds:
@@ -942,7 +926,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         from korenet_observability import CorrelationContext as _CorCtx
         from korenet_observability import KoreObservability
 
-        _obs_service = (
+        # /health serviceName is a machine contract other systems match on,
+        # so it must not follow display branding. Pin via observability_service.
+        _obs_service = observability_service or (
             service_name.lower()
             .replace(" ", "-")
             .replace("·", "")

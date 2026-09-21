@@ -17,6 +17,22 @@ public sealed record ControlPlaneEvent
     [JsonPropertyName("correlation_id")]
     public required string CorrelationId { get; init; }
 
+    /// <summary>Event or command that directly caused this event.</summary>
+    [JsonPropertyName("causation_id")]
+    public string? CausationId { get; init; }
+
+    /// <summary>Tenant boundary within which this event is valid.</summary>
+    [JsonPropertyName("tenant_id")]
+    public string? TenantId { get; init; }
+
+    /// <summary>Stable key used by consumers to deduplicate delivery.</summary>
+    [JsonPropertyName("idempotency_key")]
+    public string? IdempotencyKey { get; init; }
+
+    /// <summary>Schema version for deterministic consumer validation.</summary>
+    [JsonPropertyName("schema_version")]
+    public int SchemaVersion { get; init; } = 1;
+
     /// <summary>Event type — see <see cref="ControlPlaneEventTypes"/> for canonical names.</summary>
     [JsonPropertyName("event_type")]
     public required string EventType { get; init; }
@@ -40,6 +56,14 @@ public sealed record ControlPlaneEvent
     /// <summary>Evidence references from Sentinel / LICK / OmniView.</summary>
     [JsonPropertyName("evidence_refs")]
     public IReadOnlyList<string> EvidenceRefs { get; init; } = [];
+
+    /// <summary>Policy version used to reach the decision.</summary>
+    [JsonPropertyName("policy_version")]
+    public string? PolicyVersion { get; init; }
+
+    /// <summary>Reference to the authorization evaluated for this decision.</summary>
+    [JsonPropertyName("authorization_reference")]
+    public string? AuthorizationReference { get; init; }
 
     /// <summary>Service Bus topic this event should route to.</summary>
     [JsonPropertyName("topic")]
@@ -79,6 +103,7 @@ public static class ControlPlaneEventTypes
 
     // Orchestrator
     public const string OrchestratorStepBoundary = "ORCHESTRATOR_STEP_BOUNDARY";
+    public const string OmegaControlPlaneDecision = "OMEGA_CONTROL_PLANE_DECISION";
 
     // Settlement
     public const string SettlementDispatched = "SETTLEMENT_DISPATCHED";

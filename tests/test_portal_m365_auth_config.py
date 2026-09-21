@@ -5,6 +5,7 @@ from pathlib import Path
 
 import jwt
 import pytest
+import yaml
 from flask import Flask
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,27 @@ _CLUSTER_SITE_AUTH_MODULES = [
     for auth_path in sorted((REPO_ROOT / "services").glob("*/korenet_auth.py"))
     if auth_path.parent.name not in {"crm-portal", "ncd-portal", "shared"}
 ]
+
+
+def _workload_env(manifest_path: Path, kind: str, name: str) -> dict[str, str]:
+    documents = yaml.safe_load_all(manifest_path.read_text(encoding="utf-8"))
+    workload = next(
+        document
+        for document in documents
+        if document
+        and document.get("kind") == kind
+        and document.get("metadata", {}).get("name") == name
+    )
+    container = next(
+        item
+        for item in workload["spec"]["template"]["spec"]["containers"]
+        if item["name"] == name
+    )
+    return {
+        item["name"]: item["value"]
+        for item in container["env"]
+        if "value" in item
+    }
 
 
 def _load_auth_module(name: str, path: Path):
@@ -98,6 +120,25 @@ def test_portal_auth_defaults_to_all_m365_users(monkeypatch, module_name, module
         "required_domain": None,
         "tenant_id": "tenant-from-azuread",
     }
+
+
+def test_crm_and_ncd_deployments_require_m365_without_domain_restriction():
+    crm_env = _workload_env(
+        REPO_ROOT / "services" / "crm-portal" / "k8s.yaml",
+        "Deployment",
+        "crm-portal",
+    )
+    ncd_env = _workload_env(
+        REPO_ROOT / "services" / "ncd-portal" / "k8s.yaml",
+        "StatefulSet",
+        "ncd-portal",
+    )
+
+    assert crm_env["AUTH_ALLOW_ALL_M365_USERS"] == "true"
+    assert ncd_env["AUTH_ALLOW_ALL_M365_USERS"] == "true"
+    assert ncd_env["AUTH_BYPASS_PATHS"] == "/api/internal/migration"
+    assert "/" not in ncd_env["AUTH_BYPASS_PATHS"].split(",")
+    assert "/api" not in ncd_env["AUTH_BYPASS_PATHS"].split(",")
 
 
 @pytest.mark.parametrize(("module_name", "module_path"), _AUTH_MODULES)
@@ -268,6 +309,46 @@ def test_shared_auth_keeps_probe_and_robot_paths_public(monkeypatch):
 
     assert {"/health/live", "/health/ready", "/robots.txt"}.issubset(
         module._DEFAULT_BYPASS
+    )
+
+
+def test_crm_benjii_search_assets_are_public_but_query_is_protected(monkeypatch):
+    _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AUTH_SESSION_SECRET", "test-session-secret")
+
+    auth_module = _load_auth_module(
+        "crm_portal_benjii_search_assets",
+        REPO_ROOT / "services" / "crm-portal" / "korenet_auth.py",
+    )
+    ux_module = _load_auth_module(
+        "crm_portal_benjii_search_ux",
+        REPO_ROOT / "services" / "crm-portal" / "ux_enhancements.py",
+    )
+    app = Flask("crm_portal_benjii_search_assets")
+    auth_module.register_auth(app, service_name="CRM Auth Config Test")
+    ux_module.register_ux(
+        app,
+        service_name="CRM Auth Config Test",
+        search_provider=lambda _query, _limit: [],
+    )
+    client = app.test_client()
+
+    css_response = client.get("/benjii-search/widget.css")
+    assert css_response.status_code == 200
+    assert css_response.mimetype == "text/css"
+    assert css_response.data.strip()
+    assert not css_response.data.lstrip().lower().startswith(b"<!doctype html")
+
+    js_response = client.get("/benjii-search/widget.js")
+    assert js_response.status_code == 200
+    assert js_response.mimetype == "application/javascript"
+    assert js_response.data.strip()
+    assert not js_response.data.lstrip().lower().startswith(b"<!doctype html")
+
+    query_response = client.get("/benjii-search/api/query")
+    assert query_response.status_code == 302
+    assert query_response.headers["Location"].startswith(
+        "/auth/login?next=/benjii-search/api/query"
     )
 
 

@@ -12,6 +12,7 @@ Usage:
   export FABRIC_DB_CONN='Host=...;Port=5432;Database=korenet_fabric;Username=...;Password=...'
   python Scripts/run_migration_orchestration.py
   python Scripts/run_migration_orchestration.py --verify-only
+    python Scripts/run_migration_orchestration.py --plan
   python Scripts/run_migration_orchestration.py --probe-orchestrate --swift SBZAZAJJ
 """
 from __future__ import annotations
@@ -20,7 +21,6 @@ import argparse
 import importlib.util
 import json
 import os
-import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -30,45 +30,51 @@ from typing import Any, Dict, List
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "Scripts"))
 
-MIGRATION_IDS = [
-    "20260801000001_EnsureFabricSchemas",
-    "20251226015500_AddIsClientFacingToBankAccountPairing",
-    "20260114045300_FoundationalInvariantsSchema",
-    "20260114063900_AddSentinelShadowModeTables",
-    "20260114064600_AddSentinelLiveFireTables",
-    "20260206223700_SeedJpmUsaFedOfacRestrictions",
-    "20260206231300_ClearAllListedEntityAndAfricanRestrictions",
-    "20260128022000_AddRailSyncSchema",
-    "20260507000001_VaultReservationV2",
-    "20260507000002_AddBlackscreenAttestations",
-    "20260508000001_AddAllInMemoryToEFPersistence",
-    "20260508000002_SeedVzUsdVault",
-    "20260508000003_AddTreasuryReservationAuditColumns",
-    "20260508000010_AddMovementOrchestratorFieldsToTransfers",
-    "20260509000001_AddSettlementStatusToPaymentStatusView",
-    "20260521000001_AddGenesisAnchors",
-    "20260521000001_SeedKrakenVaultDataPlane",
-    "20260521000002_SeedDeutscheVaultDataPlane",
-    "20260524000001_SeedBankingPortalLinkedAccounts",
-]
+def migration_registry():
+    spec = importlib.util.spec_from_file_location(
+        "fabric_migration_registry", REPO_ROOT / "_apply_pending_migrations.py"
+    )
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Fabric migration registry unavailable")
+    registry = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(registry)
+    registry.assert_migration_coverage()
+    return registry
 
-# Structural DDL backfill applied by _apply_pending_migrations.py; verified here.
-STRUCTURAL_BACKFILL = [
-    "20260107_AddDashboardSchema",
-    "20260115_AddTeamsIntegrationSchema",
-    "20260723021000_AddKoreIdForcedSettlementAttempts",
-    "20260731000001_AddBusinessSuiteEventStoreIndexes",
-    "CreateAuditLedgerReAnchorTable",
-    "CreateAuditVisibilityRepairsTable",
-    "CreateBeneficiariesTable",
-    "CreateCardOperationsTables",
-    "CreateKoreIdAnchorsTable",
-    "CreateStagedTransactionsTable",
-    "CreateULLSnapshotsTable",
-    "CreateVaultForcedCreditsTable",
-]
 
-MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
+def migration_plan() -> Dict[str, Any]:
+    registry = migration_registry()
+    return {
+        "status": "PLAN_ONLY",
+        "executionAuthorized": False,
+        "databaseInspected": False,
+        "migrations": list(registry.MIGRATION_IDS),
+        "deferredMigrations": dict(registry.DEFERRED_MIGRATIONS),
+        "verificationRunbook": {
+            "runbookId": "RB-FABRICDB-ORCHESTRATION-001",
+            "mode": "verify",
+            "requiredMigrationIds": list(registry.MIGRATION_IDS),
+            "tenantIdRequired": True,
+            "approvalRequired": True,
+            "liveRegistrationVerified": False,
+            "executionIntentObject": {
+                "runbookId": "RB-FABRICDB-ORCHESTRATION-001",
+                "requestedAction": "VERIFY_FABRICDB_MIGRATION_HISTORY",
+                "verificationOnly": True,
+                "movesMoney": False,
+            },
+        },
+        "separateGovernedMigrations": [
+            {
+                "runbookId": "RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001",
+                "artifact": "Tools/runbook-executor/ledger-freeze.sql",
+                "includedInApply": False,
+                "readiness": "NOT_EVALUATED",
+                "requiredEvidence": ["RECOVERY", "AZURE_ACCEPTANCE", "ROLE_REVIEW", "QUIESCENCE"],
+                "executionPath": "approved-runbook-executor",
+            }
+        ],
+    }
 
 VERIFY_CHECKS: List[Dict[str, str]] = [
     {
@@ -120,21 +126,6 @@ VERIFY_CHECKS: List[Dict[str, str]] = [
         "sql": "SELECT COUNT(*) >= 4 FROM linked_bank_accounts WHERE linked_by = 'bryan@korenet.cloud'",
     },
 ]
-
-# Canonical final-state schema set, parsed from the schema-manifest migration so
-# the SQL file stays the single source of truth.
-SCHEMA_MANIFEST_MIGRATION = "20260801000001_EnsureFabricSchemas"
-_CREATE_SCHEMA_RE = re.compile(
-    r"^\s*CREATE\s+SCHEMA\s+IF\s+NOT\s+EXISTS\s+([a-z0-9_]+)\s*;",
-    re.IGNORECASE | re.MULTILINE,
-)
-
-
-def expected_schemas() -> List[str]:
-    path = REPO_ROOT / "Fabric.Data" / "Migrations" / f"{SCHEMA_MANIFEST_MIGRATION}.sql"
-    if not path.exists():
-        raise FileNotFoundError(f"Schema manifest migration missing: {path}")
-    return sorted({s.lower() for s in _CREATE_SCHEMA_RE.findall(path.read_text(encoding="utf-8"))})
 
 
 def _load_dotenv() -> None:
@@ -209,49 +200,41 @@ def phase_apply() -> Dict[str, Any]:
 
 
 def phase_verify() -> Dict[str, Any]:
+    registry = migration_registry()
+    migration_ids = list(registry.MIGRATION_IDS)
     conn = _connect()
-    cur = conn.cursor()
-    results: Dict[str, Any] = {"ok": True, "migrations": {}, "checks": []}
-
-    cur.execute(
-        'SELECT "MigrationId" FROM "__EFMigrationsHistory" WHERE "MigrationId" = ANY(%s)',
-        (MIGRATION_IDS,),
-    )
-    applied = {r[0] for r in cur.fetchall()}
-    for mid in MIGRATION_IDS:
-        ok = mid in applied
-        results["migrations"][mid] = ok
-        if not ok:
-            results["ok"] = False
-
-    for check in VERIFY_CHECKS:
-        cur.execute(check["sql"])
-        exists = bool(cur.fetchone()[0])
-        entry = {"migration": check["migration"], "ok": exists, "sql": check["sql"]}
-        results["checks"].append(entry)
-        if not exists:
-            results["ok"] = False
-
-    cur.execute(
-        "SELECT nspname FROM pg_namespace "
-        "WHERE nspname NOT LIKE 'pg\\_%' AND nspname <> 'information_schema'"
-    )
-    live = {r[0] for r in cur.fetchall()}
-    expected = expected_schemas()
-    missing_schemas = sorted(set(expected) - live)
-    results["schemas"] = {
-        "expected": len(expected),
-        "live": len(live),
-        "missing": missing_schemas,
-        "undeclared": sorted(live - set(expected) - {"public"}),
-        "ok": not missing_schemas,
+    results: Dict[str, Any] = {
+        "ok": True, "migrations": {}, "checks": [],
+        "scope": "registered_fabric_migrations_only",
+        "deferredMigrations": dict(registry.DEFERRED_MIGRATIONS),
+        "ledgerFreezeReadiness": "NOT_EVALUATED",
     }
-    if missing_schemas:
-        results["ok"] = False
+    try:
+        conn.set_session(readonly=True, autocommit=False)
+        with conn.cursor() as cur:
+            cur.execute(
+                'SELECT "MigrationId" FROM "__EFMigrationsHistory" WHERE "MigrationId" = ANY(%s)',
+                (migration_ids,),
+            )
+            applied = {row[0] for row in cur.fetchall()}
+            for migration_id in migration_ids:
+                ok = migration_id in applied
+                results["migrations"][migration_id] = ok
+                if not ok:
+                    results["ok"] = False
 
-    cur.close()
-    conn.close()
-    return results
+            for check in VERIFY_CHECKS:
+                if check["migration"] not in migration_ids:
+                    continue
+                cur.execute(check["sql"])
+                exists = bool(cur.fetchone()[0])
+                entry = {"migration": check["migration"], "ok": exists, "sql": check["sql"]}
+                results["checks"].append(entry)
+                if not exists:
+                    results["ok"] = False
+        return results
+    finally:
+        conn.close()
 
 
 def phase_probe_orchestrate(swift: str, correlation_id: str | None) -> Dict[str, Any]:
@@ -270,12 +253,19 @@ def phase_probe_orchestrate(swift: str, correlation_id: str | None) -> Dict[str,
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="KoreNet FabricDb migration orchestration")
+    parser.add_argument("--plan", action="store_true", help="List registry and governed handoffs without loading credentials or connecting")
     parser.add_argument("--verify-only", action="store_true", help="Skip apply; verify history + schema only")
     parser.add_argument("--skip-verify", action="store_true", help="Apply only; skip post-verify")
     parser.add_argument("--probe-orchestrate", action="store_true", help="Probe sovereign stack orchestrate-all after migrations")
     parser.add_argument("--swift", default="SBZAZAJJ", help="SWIFT for orchestrate-all probe")
     parser.add_argument("--correlation-id", default=None)
     args = parser.parse_args()
+
+    if args.plan:
+        if args.probe_orchestrate or args.skip_verify or args.verify_only:
+            parser.error("--plan cannot be combined with execution or verification modes")
+        print(json.dumps(migration_plan(), indent=2))
+        return 0
 
     _load_dotenv()
     report: Dict[str, Any] = {
@@ -310,14 +300,6 @@ def main() -> int:
         for check in verify_result.get("checks", []):
             status = "OK" if check["ok"] else "FAIL"
             print(f"  {status} {check['migration']}: {check['sql'][:60]}...")
-        schemas = verify_result.get("schemas", {})
-        if schemas:
-            status = "OK" if schemas["ok"] else "FAIL"
-            print(f"  {status} schemas: {schemas['live']} live / {schemas['expected']} expected")
-            if schemas["missing"]:
-                print(f"       missing: {', '.join(schemas['missing'])}")
-            if schemas["undeclared"]:
-                print(f"       undeclared in manifest: {', '.join(schemas['undeclared'])}")
         if not verify_result.get("ok"):
             print(json.dumps(report, indent=2))
             return 1

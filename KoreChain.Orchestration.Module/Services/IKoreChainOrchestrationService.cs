@@ -18,9 +18,25 @@ public interface IKoreChainOrchestrationService
 }
 
 public record ChainTransactionRequest(string Chain, string FromAddress, string ToAddress, decimal Amount, string Currency, string TransactionType, Dictionary<string, object>? Parameters = null, string? LickSignature = null);
-public record OrchResult(bool Success, string OperationId, string Status, string? TransactionHash, string? BlockNumber, string? Chain, string? LickSignature, DateTime Timestamp, string? ErrorMessage);
+
+/// <summary>
+/// Outcome of a KoreChain orchestration call. Status and TransactionHash are null unless the
+/// upstream chain service supplied them; nothing here is generated locally. EvidenceBasis names
+/// what the values are derived from.
+/// </summary>
+public record OrchResult(bool Success, string OperationId, string? Status, string? TransactionHash, string? BlockNumber, string? Chain, string? LickSignature, DateTime Timestamp, string? ErrorMessage, string EvidenceBasis);
 public record SmartContractDeployRequest(string Chain, string ContractType, string ByteCode, Dictionary<string, object> ConstructorArgs, string DeployerAddress, string LickSignature);
 public record CrossChainTransferRequest(string SourceChain, string DestinationChain, string FromAddress, string ToAddress, decimal Amount, string Currency, string BridgeType, string LickSignature);
-public record ChainStatus(string Chain, string Status, long LatestBlock, int PeerCount, decimal GasPrice, int PendingTransactions, DateTime LastUpdated);
-public record ValidatorInfo(string ValidatorAddress, string Chain, string ValidatorType, string Status, long StakedAmount, DateTime RegisteredAt);
-public record BlockchainMetrics(int TotalChains, int ActiveChains, long TotalTransactions, decimal TotalValueLocked, Dictionary<string, ChainStatus> ChainStatuses, DateTime AsOf);
+
+/// <summary>Chain state as reported upstream. Null means the upstream response omitted the field.</summary>
+public record ChainStatus(string Chain, string? Status, long? LatestBlock, int? PeerCount, decimal? GasPrice, int? PendingTransactions, DateTime LastUpdated, string EvidenceBasis);
+
+/// <summary>Validator record as reported upstream. Status and StakedAmount are never inferred.</summary>
+public record ValidatorInfo(string ValidatorAddress, string Chain, string? ValidatorType, string? Status, long? StakedAmount, DateTime? RegisteredAt, string EvidenceBasis);
+
+/// <summary>
+/// Fleet counters. DeclaredChains is the configured chain list length - a declaration, not a
+/// measurement. ReachableChains counts chains that answered. Totals are null: this module has no
+/// aggregation source for them.
+/// </summary>
+public record BlockchainMetrics(int DeclaredChains, int ReachableChains, long? TotalTransactions, decimal? TotalValueLocked, Dictionary<string, ChainStatus> ChainStatuses, DateTime AsOf, string EvidenceBasis);

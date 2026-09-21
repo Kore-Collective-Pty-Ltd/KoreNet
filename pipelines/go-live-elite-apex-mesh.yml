@@ -84,6 +84,13 @@ stages:
               done
             displayName: Helm lint and template
 
+      - job: ValidateOmegaFinal
+        displayName: Validate OmegaFinal ecosystem contract
+        steps:
+          - checkout: self
+            fetchDepth: 1
+          - template: templates/omegafinal-validate.yml
+
   # ---------------------------------------------------------------
   # Stage 2: Build images
   # ---------------------------------------------------------------

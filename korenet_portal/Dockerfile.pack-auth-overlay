@@ -1,0 +1,4 @@
+FROM korenetsacr.azurecr.io/korenet-portal@sha256:f1ce35a20350d15a624fa2d6d9d0f3d0b04dd9df99b0d223416a4e6481ec3201
+
+COPY korenet_portal/app/main.py /app/app/main.py
+COPY korenet_portal/app/templates/packs.html /app/app/templates/packs.html

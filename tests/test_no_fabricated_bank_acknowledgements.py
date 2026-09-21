@@ -130,7 +130,14 @@ def _offenders() -> set[str]:
     """
     found: set[str] = set()
     for dirpath, dirnames, filenames in os.walk(REPO_ROOT):
-        dirnames[:] = [d for d in dirnames if d not in _SKIP_DIRS]
+        # A worktree checked out inside the repo holds a second copy of these same
+        # files, which would surface as new offenders and fail the gate for anyone
+        # with a local checkout. Prune at the boundary.
+        dirnames[:] = [
+            d
+            for d in dirnames
+            if d not in _SKIP_DIRS and not (Path(dirpath) / d / ".git").exists()
+        ]
         for filename in filenames:
             if not filename.endswith((".py", ".cs", ".ts", ".js")):
                 continue

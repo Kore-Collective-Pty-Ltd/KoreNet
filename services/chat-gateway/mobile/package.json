@@ -1,6 +1,6 @@
 {
   "name": "korenet-chat-mobile",
-  "version": "3.0.0",
+  "version": "5.0.0",
   "private": true,
   "description": "KoreNet Chat — Android (Capacitor) native shell around the web chat (chat.korenet.cloud).",
   "type": "module",
@@ -8,6 +8,9 @@
     "add:android": "cap add android",
     "sync": "cap sync android",
     "signing:apply": "node scripts/apply-release-signing.mjs",
+    "version:apply": "node scripts/apply-version.mjs",
+    "prebuild:apk": "npm run version:apply && npm run signing:apply",
+    "prebuild:aab": "npm run version:apply && npm run signing:apply",
     "build:apk": "cd android && cmd /c \"gradlew.bat :app:assembleRelease --no-daemon -x lint\"",
     "build:aab": "cd android && cmd /c \"gradlew.bat :app:bundleRelease --no-daemon -x lint\""
   },

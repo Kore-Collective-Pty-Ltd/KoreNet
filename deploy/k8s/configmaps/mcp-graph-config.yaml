@@ -8,5 +8,8 @@ metadata:
 data:
   TEAMS_TEAM_ID: "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4"
   TEAMS_CHANNEL_ID: "19:fcd6cdda961c4e0085a1273eafe77a9f@thread.tacv2"
+  # Every channel routed by teams-inbound-responder. The renewer uses this
+  # complete list to recreate a lapsed Graph subscription, not only renew it.
+  TEAMS_CHANNEL_IDS: "19:fcd6cdda961c4e0085a1273eafe77a9f@thread.tacv2,19:c87e3c321b5b47b3953982b9e7cb67ce@thread.tacv2,19:87e55e81eb834e65a13f807270687d7a@thread.tacv2,19:fee1d1758efc40909d6d5fede9d9ec3b@thread.tacv2,19:b1b1352123e54b429d16e7453a71e9ee@thread.tacv2,19:4d0ebb1519d6404c84aea0648f0fcfe7@thread.tacv2,19:825b735d96d84b68b0af5a32db4f5b18@thread.tacv2"
   GRAPH_NOTIFICATION_URL: "https://mcp-graph.korenet.cloud/api/graph/notifications"
   OPS_MAILBOX_UPN: "acbops@korenet.cloud"

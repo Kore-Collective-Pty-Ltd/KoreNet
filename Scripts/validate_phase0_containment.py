@@ -12,6 +12,16 @@ import yaml
 
 SENSITIVE_ENV_MARKERS = ("SECRET", "PASSWORD", "TOKEN", "KEY", "CONNECTION_STRING")
 
+
+def _is_runbook_kill_switch_literal(name: str, value: str) -> bool:
+    """RUNBOOK_DISABLE_<runbookId> names embed the runbook ID verbatim, which may
+    contain a sensitive marker (e.g. ..._SECRET_PROVISION) without being a secret.
+    Exempt them only when the value is strictly boolean, so no real secret literal
+    can hide behind the exemption.
+    """
+    return name.startswith("RUNBOOK_DISABLE_") and value in ("true", "false")
+
+
 @dataclass(frozen=True)
 class Finding:
     control: str
@@ -76,6 +86,7 @@ def validate_phase0(deployment_path: Path, hpa_path: Path) -> list[Finding]:
         if any(marker in name.upper() for marker in SENSITIVE_ENV_MARKERS)
         and isinstance(item.get("value"), str)
         and item.get("value")
+        and not _is_runbook_kill_switch_literal(name, item["value"])
     )
     findings.append(Finding(
         "phase0.no-sensitive-env-literals",

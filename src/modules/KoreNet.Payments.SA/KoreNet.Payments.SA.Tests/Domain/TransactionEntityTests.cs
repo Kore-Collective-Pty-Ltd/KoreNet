@@ -25,7 +25,8 @@ public class TransactionEntityTests
     private static Transaction CreateTestTransaction(
         Guid? tenantId = null,
         decimal amount = 1000m,
-        string currency = "ZAR")
+        string currency = "ZAR",
+        string? uetr = null)
     {
         return Transaction.Create(
             tenantId: tenantId ?? Guid.NewGuid(),
@@ -34,6 +35,7 @@ public class TransactionEntityTests
             amount: amount,
             currency: currency,
             clearingRail: ClearingRail.Bankserv,
+            uetr: uetr ?? Guid.NewGuid().ToString("D"),
             debtor: Debtor,
             creditor: Creditor,
             remittanceInformation: "Test payment",
@@ -55,6 +57,24 @@ public class TransactionEntityTests
         Assert.NotNull(txn.KoreId);
         Assert.StartsWith("KORE-TXN-", txn.KoreId);
         Assert.NotEqual(Guid.Empty, txn.Id);
+    }
+
+    [Fact]
+    public void Create_ShouldPreserveCallerSuppliedUetr()
+    {
+        var uetr = Guid.NewGuid().ToString("D");
+        var txn = CreateTestTransaction(uetr: uetr);
+
+        Assert.Equal(uetr, txn.Uetr);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("not-a-uetr")]
+    [InlineData("6ba7b810-9dad-11d1-80b4-00c04fd430c8")]
+    public void Create_ShouldRejectMissingOrNonV4Uetr(string uetr)
+    {
+        Assert.Throws<ArgumentException>(() => CreateTestTransaction(uetr: uetr));
     }
 
     [Fact]
@@ -203,6 +223,7 @@ public class TransactionEntityTests
                 amount: 1000m,
                 currency: "ZAR",
                 clearingRail: ClearingRail.Bankserv,
+                uetr: Guid.NewGuid().ToString("D"),
                 actor: "test"));
     }
 }

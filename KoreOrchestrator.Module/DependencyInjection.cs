@@ -39,6 +39,7 @@ public static class DependencyInjection
         services.AddScoped<IReportPackGenerationService, ReportPackGenerationService>();
 
         services.AddScoped<IOmniversalOrchestrationService, EnhancedOmniversalOrchestrationService>();
+        services.AddSingleton<IOmegaMasterControlPlane, OmegaMasterControlPlane>();
         services.AddScoped<IOmegaOmegaPrimeInfinityOrchestrationService, OmegaOmegaPrimeInfinityOrchestrationService>();
         services.AddScoped<IGenesisOrchestrationService, GenesisOrchestrationService>();
 

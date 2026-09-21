@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: ledger-dashboard
   labels: {{ include "ledger-dashboard.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
@@ -11,7 +13,11 @@ spec:
     matchLabels: {{ include "ledger-dashboard.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels: {{ include "ledger-dashboard.selectorLabels" . | nindent 8 }}
+      labels:
+        {{- include "ledger-dashboard.selectorLabels" . | nindent 8 }}
+        # Opts into the workload-identity webhook, which projects
+        # AZURE_FEDERATED_TOKEN_FILE so Graph auth needs no client secret.
+        azure.workload.identity/use: "true"
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name }}
       securityContext:
@@ -20,7 +26,7 @@ spec:
         - name: ledger-dashboard
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.image.repository }}{{ if .Values.image.digest }}@{{ .Values.image.digest }}{{ else }}:{{ .Values.image.tag }}{{ end }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - containerPort: 8080
@@ -29,91 +35,24 @@ spec:
             {{- if .Values.env }}
             {{- toYaml .Values.env | nindent 12 }}
             {{- end }}
+            # The umbrella template renders azure-servicebus-connection-string from
+            # values, and it is currently stripped of its SharedAccessKey, so
+            # ServiceBusClient rejects it at startup. This key holds the full string.
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AZURE_SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AzureServiceBus__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
-            - name: AZURE_TENANT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-tenant-id
-            - name: AZURE_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-client-id
-            - name: AZURE_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-client-secret
-            - name: ConnectionStrings__ServiceBus
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: ConnectionStrings__ServiceBus
-            - name: JWT__SecretKey
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: jwt-secret
-            - name: DATABASE_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
-            - name: ConnectionStrings__FabricDb
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
-            - name: ConnectionStrings__PostgresConnection
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
-            - name: POSTGRES_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
-            - name: ENCRYPTION_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: encryption-key
-            - name: HMAC_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: UNIVERSAL_LICK_HMAC_KEY
-            - name: MicrosoftGraph__TenantId
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-tenant-id
-            - name: MicrosoftGraph__ClientId
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-client-id
-            - name: MicrosoftGraph__ClientSecret
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-client-secret
+                  key: SERVICEBUS_CONNECTION_STRING
             # Shared Flask portal session secret. All N replicas MUST sign
             # the session cookie with the same key so the OAuth `auth_state`
             # round-trip (set by pod A, validated by pod B via round-robin

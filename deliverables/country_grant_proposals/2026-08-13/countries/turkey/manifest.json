@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Turkey",
+  "iso2": "TR",
+  "iso3": "TUR",
+  "region": "Asia",
+  "capital": "Ankara",
+  "centralBank": "Central Bank of the Republic of Turkey",
+  "currency": "TRY",
+  "configuredFxRate": "32.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "1600000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "201c3549ba76374eabc5c4405361f57a41ba26f93b68f92e7a688fe1da518a2b",
+      "sizeBytes": 3765
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "5891657c9fb152fb82fa2b811458c022acb72aa2599e24cec8caf8a976ee84a5",
+      "sizeBytes": 4119
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "17e9acf61ae2bb979298dd6104a3bce4f3fac2d03389ca418c52a2c9d73af86e",
+      "sizeBytes": 3828
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "0ec7af6ff427d31def54a6249929576d81fe05837eef8a7a1402e1b9b371d85c",
+      "sizeBytes": 3923
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "d54041a1cf12e12144e8e147c5e6f1cb8cfe79a0dcfa96ea8428c0d1d0357d6e",
+      "sizeBytes": 3819
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "e1d4c736e19e4e7c0506239cd880fbf852ea78442ceddc9c069fa6c3faffea97",
+      "sizeBytes": 4959
+    }
+  ]
+}

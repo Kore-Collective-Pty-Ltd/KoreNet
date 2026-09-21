@@ -1,6 +1,7 @@
 {{- if .Values.ingress.enabled -}}
 {{- $fullName := include "controlcenter.fullname" . -}}
 {{- $svcPort := .Values.service.port -}}
+{{- $allowControlCentreHost := and (eq .Release.Name "controlcenter") (eq .Release.Namespace "korenet") -}}
 {{- if and .Values.ingress.className (not (hasKey .Values.ingress.annotations "kubernetes.io/ingress.class")) }}
   {{- $_ := set .Values.ingress.annotations "kubernetes.io/ingress.class" .Values.ingress.className}}
 {{- end }}
@@ -41,13 +42,16 @@ spec:
     {{- range .Values.ingress.tls }}
     - hosts:
         {{- range .hosts }}
+        {{- if or (ne . "controlcentre.korenet.cloud") $allowControlCentreHost }}
         - {{ . | quote }}
+        {{- end }}
         {{- end }}
       secretName: wildcardcloudcert-fullchain
     {{- end }}
   {{- end }}
   rules:
     {{- range .Values.ingress.hosts }}
+    {{- if or (ne .host "controlcentre.korenet.cloud") $allowControlCentreHost }}
     - host: {{ .host | quote }}
       http:
         paths:
@@ -67,5 +71,6 @@ spec:
               servicePort: {{ $.Values.service.http.port | default 80 }}
               {{- end }}
           {{- end }}
+        {{- end }}
     {{- end }}
 {{- end }}

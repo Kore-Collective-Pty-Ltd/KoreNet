@@ -7,6 +7,13 @@ status: CarriedForward
 preparedDate: "2026-08-04"
 preparedBy: Bob The Builder / M365 Copilot support record
 
+planningRecord:
+  sourceFile: config/pipeline-project-m365.json
+  sha256: a327cad9c417c1591841147d2cf868e62ce5c7f74cff75298141431833d3ba81
+  version: "2026-08-04"
+  status: planning
+  verificationState: NOT_VERIFIED
+
 sourceRecords:
   - fileName: Pipeline_Project_Authoritative_Runbook_Consolidated 7.docx
     sha256: 9c4109b24c671ec0e578a01d9ff35f680f33a16ae322fa118469c10e8baa511d
@@ -17,8 +24,7 @@ sourceRecords:
     modifiedUtc: "2026-08-05T03:28:44Z"
     verificationStatus: OPERATOR_SUPPLIED_LOCAL_RECORD
 
-domains:
-  - NCD
+coreDomains:
   - CRM
   - Treasury
   - SWIFT
@@ -28,6 +34,69 @@ domains:
   - Fabric
   - Compliance
 
+supportDomains:
+  - NCD
+
+# Compatibility union for existing consumers. New code must use coreDomains
+# when reporting the Pipeline Project's eight-domain operating model.
+domains:
+  - CRM
+  - Treasury
+  - SWIFT
+  - KCM1
+  - KCM2
+  - Trading
+  - Fabric
+  - Compliance
+  - NCD
+
+operationalTopology:
+  - domain: CRM
+    trunkId: pipeline-crm
+    datasource: { sourceRef: config/pipeline-project-m365.json, recordPath: domains.CRM }
+    signal: { type: https, target: https://crm.korenet.cloud/ }
+    evidenceKey: siteVerification
+  - domain: Treasury
+    trunkId: pipeline-treasury
+    datasource: { sourceRef: config/pipeline-project-m365.json, recordPath: domains.Treasury }
+    signal: { type: https, target: https://treasury.korenet.cloud/ }
+    evidenceKey: treasuryVerification
+  - domain: SWIFT
+    trunkId: pipeline-swift
+    datasource: { sourceRef: config/pipeline-project-m365.json, recordPath: domains.SWIFT }
+    signal: { type: https, target: https://swift.korenet.cloud/ }
+    evidenceKey: siteVerification
+  - domain: KCM1
+    trunkId: pipeline-kcm1
+    datasource: { sourceRef: config/pipeline-project-m365.json, recordPath: domains.KCM1 }
+    signal: { type: https, target: https://kcm1.korenet.cloud/ }
+    evidenceKey: payrollVerification
+  - domain: KCM2
+    trunkId: pipeline-kcm2
+    datasource: { sourceRef: config/pipeline-project-m365.json, recordPath: domains.KCM2 }
+    signal: { type: https, target: https://kcm2.korenet.cloud/ }
+    evidenceKey: payrollVerification
+  - domain: Trading
+    trunkId: pipeline-trading
+    datasource: { sourceRef: config/pipeline-project-m365.json, recordPath: domains.Trading }
+    signal: { type: https, target: https://trading.korenet.cloud/ }
+    evidenceKey: siteVerification
+  - domain: Fabric
+    trunkId: pipeline-fabric
+    datasource: { sourceRef: config/pipeline-project-m365.json, recordPath: domains.Fabric }
+    signal: { type: kubernetes-service, target: microsoftfabric-integration }
+    evidenceKey: fabricVerification
+  - domain: Compliance
+    trunkId: pipeline-compliance
+    datasource: { sourceRef: config/pipeline-project-m365.json, recordPath: domains.Compliance }
+    signal: { type: https, target: https://mcp-koreaudit.korenet.cloud/ }
+    evidenceKey: complianceVerification
+  - domain: NCD
+    trunkId: pipeline-ncd
+    datasource: { sourceRef: config/pipeline-project-m365.json, recordPath: domains.NCD }
+    signal: { type: https, target: https://ncd.korenet.cloud/ }
+    evidenceKey: ncdVerification
+
 ownership:
   Payroll:
     - KCM1
@@ -35,8 +104,12 @@ ownership:
     - NCD
   Cards:
     - CRM
-  Banking:
+  KoreBank:
     - CRM
+    - KCM1
+    - KCM2
+    - Trading
+    - NCD
   Benefits:
     - CRM
   Insurance:
@@ -58,13 +131,15 @@ treasuryRegistration:
   domain: Treasury
   koreId: KORE-PIPELINE-TREASURY-20260805-001
   vaultId: VAULT-PIPELINE-TREASURY-20260805-001
-  registrationState: DECLARED_NOT_INDEPENDENTLY_VERIFIED
+  registrationState: ADOPTED_CONTROL_REFERENCE
 
 packages:
   payroll_website_korebank_cloud:
     owningDomains:
+      - CRM
       - KCM1
       - KCM2
+      - Trading
       - NCD
   crm_and_ncd_package:
     owningDomains:

@@ -51,15 +51,33 @@ public class AbnAmroIso20022Controller : ControllerBase
             new { code = "AAC1", name = "ABN AMRO CLEARING BANK N.V.", bic = "ABNCSGSG", country = "SG" },
             new { code = "AAC2", name = "ABN AMRO CLEARING BANK N.V., SINGAPORE BRANCH", bic = "FGCISGS1", country = "SG" },
         },
-        channel = "ISO20022",
-        messages = new[] { "pacs.008.001.08", "pacs.002.001.10", "camt.054.001.08" },
+        channel = "Business Account Payment",
+        messages = new[] { "pain.001.001.03", "pain.001.001.09" },
         api = new
         {
             health = "/api/v1/abnamro/iso20022/health",
             credentialsStatus = "/api/v1/abnamro/iso20022/credentials/status",
             credentialsUpload = "/api/v1/abnamro/iso20022/credentials",
             initiate = "/api/v1/abnamro/iso20022/initiate",
-            paymentStatus = "/api/v1/abnamro/iso20022/status/{uetr}",
+            paymentStatus = "/api/v1/abnamro/iso20022/payments/{paymentId}/status",
+        },
+        accountInformation = new
+        {
+            product = "Business Account Insight",
+            basePath = "/api/v1/abnamro/account-information",
+            health = "/api/v1/abnamro/account-information/health",
+            credentialsStatus = "/api/v1/abnamro/account-information/credentials/status",
+            credentialsUpload = "/api/v1/abnamro/account-information/credentials",
+            details = "/api/v1/abnamro/account-information/accounts/{accountNumber}/details?rail={sandbox|production}",
+            balances = "/api/v1/abnamro/account-information/accounts/{accountNumber}/balances?rail={sandbox|production}",
+            activities = "/api/v1/abnamro/account-information/accounts/{accountNumber}/activities?rail={sandbox|production}",
+            batchTransactions = "/api/v1/abnamro/account-information/accounts/{accountNumber}/batch-transactions/{batchTransactionId}?rail={sandbox|production}",
+            paymentValidation = "/api/v1/abnamro/account-information/validation/payment-activity",
+            directScopes = AbnAmroAccountInformationCredentialResolver.DirectScope,
+            bankConnectionScopes =
+                AbnAmroAccountInformationCredentialResolver.BankConnectionScope,
+            bankResponseFormat = "application/json",
+            nativeStatementFiles = false,
         },
         rails = new[] { "production", "sandbox" },
         timestamp = DateTime.UtcNow.ToString("O"),
@@ -128,16 +146,15 @@ public class AbnAmroIso20022Controller : ControllerBase
         return Ok(result);
     }
 
-    [HttpGet("status/{uetr}")]
+    [HttpGet("payments/{paymentId}/status")]
     [Authorize]
     public async Task<IActionResult> PaymentStatus(
-        string uetr,
-        [FromQuery] string? bankPaymentId,
+        string paymentId,
         [FromQuery] string? rail,
         CancellationToken ct)
     {
         var selectedRail = AbnAmroApiCredentialResolver.ParseRail(rail);
-        var result = await _apiService.GetStatusAsync(uetr, bankPaymentId, selectedRail, ct);
+        var result = await _apiService.GetStatusAsync(paymentId, selectedRail, ct);
         return result.Success ? Ok(result) : StatusCode(StatusCodes.Status502BadGateway, result);
     }
 }

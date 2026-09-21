@@ -48,6 +48,8 @@ def test_apim_parameters_publish_the_pinned_runtime_versions() -> None:
     )
     assert f"param apiVersion = '{manifest['apiManagement']['apiVersion']}'" in parameters
     assert "param unifiedBackendUrl = 'https://api-origin.korenet.cloud'" in parameters
+    assert "param v13BackendUrl = 'https://v13api.korenet.cloud'" in parameters
+    assert "param v13ApiPath = 'v13'" in parameters
     assert "param appInsightsName = 'korenetai'" in parameters
 
 
@@ -101,6 +103,26 @@ def test_apim_defines_all_http_wildcard_methods() -> None:
     methods = set(re.findall(r"'([A-Z]+)'", method_block.group("body")))
     assert methods == {"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"}
     assert "urlTemplate: '/*'" in template
+
+
+def test_apim_exposes_v13_as_a_separate_fail_closed_api() -> None:
+    manifest = runtime_manifest()["apiManagement"]["v13"]
+    template = (APIM_ROOT / "main.bicep").read_text(encoding="utf-8")
+
+    assert manifest == {
+        "path": "/v13",
+        "backend": "https://v13api.korenet.cloud",
+        "backendPrefix": "/api/v13",
+        "settlementAuthority": False,
+    }
+    assert "name: 'korenet-v13'" in template
+    assert "displayName: 'KoreNet v13 API'" in template
+    assert "name: 'korenet-v13-backend-url'" in template
+    assert "value: v13ApiPolicyXml" in template
+    assert "{{korenet-v13-backend-url}}" in template
+    assert 'rewrite-uri template="@(&quot;/api/v13&quot;' in template
+    assert "Microsoft.ApiManagement/service/apis/diagnostics@2024-05-01" in template
+    assert "settles funds directly" in template
 
 
 def test_apim_policy_is_well_formed_and_fail_closed() -> None:

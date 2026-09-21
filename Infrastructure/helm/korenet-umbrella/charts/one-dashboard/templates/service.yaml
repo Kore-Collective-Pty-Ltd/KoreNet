@@ -3,6 +3,8 @@ kind: Service
 metadata:
   name: one-dashboard
   labels: {{ include "one-dashboard.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   type: {{ .Values.service.type }}
   ports:

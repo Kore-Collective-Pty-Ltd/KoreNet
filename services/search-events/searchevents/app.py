@@ -11,6 +11,7 @@ import logging
 from typing import Any, Deque, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from .catalog import DiscoveryCatalog
@@ -166,6 +167,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "busConfigured": cfg.bus_configured,
             "searchTopic": cfg.search_topic,
             "auditTopic": cfg.audit_topic,
+            "busRequired": cfg.require_bus,
             "ledgerSize": len(ledger),
             "ledgerCapacity": cfg.recent_capacity,
             "catalogConfigured": True,
@@ -178,12 +180,18 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return {"status": "ok"}
 
     @app.get("/readyz")
-    def readyz() -> Dict[str, Any]:
-        return {
-            "status": "ready",
+    def readyz() -> JSONResponse:
+        bus_ready = cfg.bus_configured or not cfg.require_bus
+        return JSONResponse(
+            status_code=200 if bus_ready else 503,
+            content={
+            "status": "ready" if bus_ready else "not-ready",
             "catalogStatus": "ready",
             "catalogEntryCount": catalog.count,
-        }
+            "busRequired": cfg.require_bus,
+            "busConfigured": cfg.bus_configured,
+            },
+        )
 
     return app
 

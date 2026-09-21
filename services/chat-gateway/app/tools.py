@@ -38,9 +38,13 @@ _TOOLS_LINE_RE = re.compile(r"^(tools:\s*\[)(.*)(\]\s*)$", re.MULTILINE)
 _FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 
 
-def _read_json(path: Path) -> dict:
+def _read_json(path: Path, *, warn_if_missing: bool = True) -> dict:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        if warn_if_missing:
+            log(_LOG, logging.WARNING, "hub file unreadable", path=str(path), error=str(exc))
+        return {}
     except (OSError, json.JSONDecodeError) as exc:
         log(_LOG, logging.WARNING, "hub file unreadable", path=str(path), error=str(exc))
         return {}
@@ -114,7 +118,9 @@ def load_hub_catalog(settings: Settings) -> dict:
             "writeGated": entry.get("tier") == "WriteGated",
         }
 
-    vscode = _read_json(root / ".vscode" / "mcp.json")
+    # The VS Code overlay is not mounted in the runtime image. The canonical
+    # fleet hub above remains required and fail-closed.
+    vscode = _read_json(root / ".vscode" / "mcp.json", warn_if_missing=False)
     vservers = vscode.get("servers", {}) if isinstance(vscode, dict) else {}
     for key, spec in vservers.items():
         existing = servers.get(key, {})

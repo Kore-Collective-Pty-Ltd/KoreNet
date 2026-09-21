@@ -448,6 +448,18 @@ namespace KoreNet.API.Handlers
                     };
                 }
 
+                var acknowledged = blockchainResult.Success &&
+                    (!string.IsNullOrWhiteSpace(blockchainResult.BlockchainTxId) ||
+                     !string.IsNullOrWhiteSpace(blockchainResult.TransactionHash) ||
+                     !string.IsNullOrWhiteSpace(blockchainResult.TransactionId));
+                if (!acknowledged)
+                {
+                    blockchainResult.Success = false;
+                    if (string.IsNullOrWhiteSpace(blockchainResult.Error))
+                        blockchainResult.Error = "Blockchain transfer was not acknowledged.";
+                    return blockchainResult;
+                }
+
                 await _vaultHandler.UpdateBalanceAsync(request.FromVaultId, -request.Amount);
 
                 await _auditTrail.LogAsync("CryptoTransferCompleted", new
@@ -725,35 +737,9 @@ namespace KoreNet.API.Handlers
                     return new TransferResult { Success = false, Error = "Invalid signatures", TransferId = transferId };
                 }
 
-                if (fromCurrency == "EUR" && toCurrency == "EURC")
-                {
-                    // var alpha = await _stablecoinService.CalculateTransitionAlphaAsync(1);
-                    // var targetPrice = await _stablecoinService.CalculateTargetPriceAsync(1.0, 1.0, 1.0, alpha);
-                    var convertedAmount = amount * 1.0;
-
-                    await _vaultHandler.UpdateBalanceAsync(vaultId, convertedAmount - amount);
-
-                    await _auditTrail.LogAsync("FiatConversion", new
-                    {
-                        transferId,
-                        vaultId,
-                        amount,
-                        fromCurrency,
-                        toCurrency,
-                        convertedAmount,
-                        signers,
-                        timestamp = DateTime.UtcNow
-                    });
-
-                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
-                    { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
-
-                    return new TransferResult { Success = true, TransferId = transferId, ConvertedAmount = convertedAmount };
-                }
-
-                { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
-                { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = "Conversion pair not supported"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
-                return new TransferResult { Success = false, Error = "Conversion pair not supported", TransferId = transferId };
+                const string error = "Fiat conversion provider is unavailable.";
+                { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; __ts.Error = error; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                return new TransferResult { Success = false, Error = error, TransferId = transferId };
             }
             catch (Exception ex)
             {
@@ -790,7 +776,23 @@ namespace KoreNet.API.Handlers
                     return new TransferResult { Success = false, Error = "Invalid signatures", TransferId = transferId };
                 }
 
-                var extractionResult = await _liquidityService.ExtractLiquidityAsync(vaultId, amount);
+                string extractionResult;
+                try
+                {
+                    extractionResult = await _liquidityService.ExtractLiquidityAsync(vaultId, amount);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; __ts.Error = ex.Message; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    return new TransferResult { Success = false, Error = ex.Message, TransferId = transferId };
+                }
+
+                if (string.IsNullOrWhiteSpace(extractionResult))
+                {
+                    const string error = "Liquidity extraction returned no acknowledgement.";
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; __ts.Error = error; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    return new TransferResult { Success = false, Error = error, TransferId = transferId };
+                }
 
                 await _auditTrail.LogAsync("LickExtraction", new
                 {
@@ -1108,7 +1110,7 @@ namespace KoreNet.API.Handlers
                     return new TransferResult { Success = false, Error = riskValidation.ErrorMessage };
                 }
 
-                if (request.Amount >= 150000000m && !request.BypassSignatures && !request.AutoApprove && !request.SuperadminOverride)
+                if (request.Amount >= 150000000m)
                 {
                     var isValid = await ValidateMultiSignatureAsync(request.VaultId, request.Signers, 3);
                     if (!isValid)
@@ -1761,19 +1763,13 @@ namespace KoreNet.API.Handlers
                     request.Currency,
                     request.Signers,
                     excludeInvestec = request.ExcludeInvestec,
-                    vaultSource = request.VaultSource,
-                    autoApprove = request.AutoApprove,
-                    bypassSignatures = request.BypassSignatures
+                    vaultSource = request.VaultSource
                 });
 
-                // Support auto-approval for internal operations
-                if (!request.AutoApprove && !request.BypassSignatures)
+                var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(request.VaultId, request.Signers, 2);
+                if (!isValidSig)
                 {
-                    var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(request.VaultId, request.Signers, 2);
-                    if (!isValidSig)
-                    {
-                        return new TransferResult { Success = false, Error = "Invalid signatures for FNB institutional vault transfer" };
-                    }
+                    return new TransferResult { Success = false, Error = "Invalid signatures for FNB institutional vault transfer" };
                 }
 
                 var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
@@ -2144,8 +2140,17 @@ namespace KoreNet.API.Handlers
 
         public async Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold)
         {
-            await _auditTrail.LogAsync("ValidateMultiSignature", new { vaultId, signerCount = signers.Length, threshold });
-            return signers.Length >= threshold;
+            // Callers pass signer NAMES, not signatures, so nothing here can be
+            // verified. Counting the array meant this returned true for every
+            // caller. Until a real LICK signature set is supplied, deny.
+            await _auditTrail.LogAsync("ValidateMultiSignatureDenied", new
+            {
+                vaultId,
+                signerCount = signers.Length,
+                threshold,
+                reason = "no-verifiable-signatures-supplied"
+            });
+            return false;
         }
 
         private async Task<string> GenerateActualTronTransactionAsync(string toAddress, double amount, string currency)

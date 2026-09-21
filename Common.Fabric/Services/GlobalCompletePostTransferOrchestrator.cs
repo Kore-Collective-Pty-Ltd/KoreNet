@@ -12,6 +12,7 @@ using Common.Fabric.Compliance;
 using Common.Fabric.Security;
 using Common.Fabric.SettlementTruth;
 using Common.Fabric.ULL;
+using Common.Fabric.Validation;
 using Rails.Module.Services;
 
 namespace Common.Fabric.Services
@@ -177,6 +178,8 @@ namespace Common.Fabric.Services
             GlobalCompletePostTransferRequest request,
             CancellationToken ct = default)
         {
+            ArgumentNullException.ThrowIfNull(request);
+            request.Uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
             var workflowId = $"GCPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new GlobalCompletePostTransferResult
             {
@@ -622,7 +625,7 @@ namespace Common.Fabric.Services
                 var kipRequest = new KipResyncRequest
                 {
                     KoreId = request.DealId,
-                    Uetr = request.Uetr ?? Guid.NewGuid().ToString(),
+                    Uetr = request.Uetr,
                     ResyncMode = "FULL",
                     Amount = request.Amount,
                     Currency = request.Currency
@@ -762,7 +765,7 @@ namespace Common.Fabric.Services
             {
                 var isSwiftGpi = request.SettlementRail == SettlementTruth.SettlementRailCategory.SWIFT_GPI_INTERNATIONAL;
                 var railDescription = isSwiftGpi ? "SWIFT gpi" : "PASA rail";
-                var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+                var uetr = request.Uetr;
 
                 _logger.LogInformation(
                     "Phase 6: Executing and verifying {Rail} settlement for {WorkflowId}",
@@ -886,7 +889,7 @@ namespace Common.Fabric.Services
                     "Phase 6b: Connecting communication to hub nodes for {Rail} UETR approval - {WorkflowId}",
                     railDescription, workflowId);
 
-                var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+                var uetr = request.Uetr;
                 var beneficiaryBank = request.BeneficiaryBic ?? request.DestinationAccount;
 
                 var connectionResult = await _uetrHubNodeService.ConnectCommunicationToHubNodesAsync(
@@ -953,7 +956,7 @@ namespace Common.Fabric.Services
 
             try
             {
-                var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+                var uetr = request.Uetr;
 
                 _logger.LogInformation(
                     "Phase 6c: Resyncing ledger layers for SWIFT gpi settlement inventory routing - {WorkflowId}, UETR {Uetr}",
@@ -1034,7 +1037,7 @@ namespace Common.Fabric.Services
                 
                 // UETR Tracking - verify UETR is properly tracked across all systems
                 var uetrResult = await _ullService.VerifyUetrTrackingAsync(
-                    request.Uetr ?? Guid.NewGuid().ToString("N"), 
+                    request.Uetr,
                     ct);
 
                 var checks = new Dictionary<string, bool>
@@ -1465,7 +1468,7 @@ namespace Common.Fabric.Services
     public class GlobalCompletePostTransferRequest
     {
         public string DealId { get; set; } = string.Empty;
-        public string? Uetr { get; set; }
+        public string Uetr { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = "USD";
         public string SourceAccount { get; set; } = string.Empty;

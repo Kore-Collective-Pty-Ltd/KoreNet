@@ -410,8 +410,8 @@ public class EnhancedOmniversalOrchestrationService : IOmniversalOrchestrationSe
                 }
             }, ct);
 
-            response.Status = settlement.Status == "SETTLED" ? "SETTLED" : "PROCESSING";
-            response.CurrentStage = "COMPLETED";
+            response.Status = "PROCESSING";
+            response.CurrentStage = "EXTERNAL_CONFIRMATION_PENDING";
 
             _msLogger.LogInformation("Enhanced E2E Payment Completed: KoreId={KoreId}, UETR={UETR}, TRN={TRN}, Status={Status}, CorrelationId={CorrelationId}",
                 request.KoreId, request.Uetr, response.Trn, response.Status, correlationId);

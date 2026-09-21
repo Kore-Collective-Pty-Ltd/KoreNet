@@ -76,6 +76,33 @@ class Settings:
     # Directory of the built web SPA to serve (index.html + assets).
     web_dist: str = field(default_factory=lambda: _env("CHAT_GATEWAY_WEB_DIST", "web/dist"))
 
+    # --- Microsoft 365 / Entra delegated user authentication ------------
+    entra_client_id: str = field(
+        default_factory=lambda: _env("CHAT_GATEWAY_ENTRA_CLIENT_ID")
+    )
+    entra_tenant_id: str = field(
+        default_factory=lambda: _env("CHAT_GATEWAY_ENTRA_TENANT_ID")
+    )
+    entra_audience: str = field(
+        default_factory=lambda: _env("CHAT_GATEWAY_ENTRA_AUDIENCE")
+    )
+    entra_scopes: tuple[str, ...] = field(
+        default_factory=lambda: tuple(
+            scope.strip()
+            for scope in _env(
+                "CHAT_GATEWAY_ENTRA_SCOPES",
+                "api://korenet-production/user_impersonation",
+            ).split(",")
+            if scope.strip()
+        )
+    )
+    entra_redirect_uri: str = field(
+        default_factory=lambda: _env(
+            "CHAT_GATEWAY_ENTRA_REDIRECT_URI",
+            "https://chat.korenet.cloud/auth/callback",
+        )
+    )
+
     # --- Anthropic (primary, Claude Opus 4.8) ----------------------------
     anthropic_api_key: str = field(default_factory=lambda: _env("ANTHROPIC_API_KEY"))
     anthropic_model: str = field(default_factory=lambda: _env("ANTHROPIC_MODEL", "claude-opus-4-8"))
@@ -220,6 +247,15 @@ class Settings:
         # Endpoint is always resolved; auth is api-key, static AD token, or an
         # Entra token minted at runtime via DefaultAzureCredential.
         return bool(self.azure_openai_endpoint)
+
+    @property
+    def entra_auth_enabled(self) -> bool:
+        return bool(
+            self.entra_client_id
+            and self.entra_tenant_id
+            and self.entra_audience
+            and self.entra_scopes
+        )
 
 
 @lru_cache(maxsize=1)

@@ -1,3 +1,4 @@
+{{- if .Values.retiredWorkloads.enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -68,3 +69,4 @@ spec:
                 volumeAttributes:
                   secretProviderClass: umbrella-azure-keyvault
           {{- end }}
+{{- end }}

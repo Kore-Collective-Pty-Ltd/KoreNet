@@ -9,11 +9,14 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import re
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
+
+import yaml
 
 PACKS_META_DIR = Path(__file__).resolve().parent.parent / "packs_meta"
 
@@ -60,6 +63,13 @@ class Tenant:
     pack_bytes: int
     sentinel_tier: str
     signatories_required: int
+    bank_code: str = ""
+    activation_state: str = "ACTIVE"
+    production_enabled: bool = True
+    payment_rails: list[dict] = field(default_factory=list)
+    pipelines: list[str] = field(default_factory=list)
+    credential_allowlist: list[str] = field(default_factory=list)
+    required_bank_inputs: list[str] = field(default_factory=list)
 
 
 def _decode_jwt_payload(jwt: str) -> dict:
@@ -293,7 +303,84 @@ def load_all() -> dict[str, Tenant]:
             continue
         t = _parse_pack(meta_dir)
         tenants[t.tenant_id] = t
+    _load_bank_catalog(tenants)
     return tenants
+
+
+def _catalog_path() -> Path:
+    configured = os.environ.get("KORENET_BANK_TENANT_CATALOG", "").strip()
+    if configured:
+        return Path(configured)
+    container_path = Path("/app/config/banks/emirates-banks.yaml")
+    if container_path.exists():
+        return container_path
+    return Path(__file__).resolve().parents[2] / "config" / "banks" / "emirates-banks.yaml"
+
+
+def _catalog_tenant(record: dict) -> Tenant:
+    slug = str(record["tenantSlug"])
+    return Tenant(
+        tenant_id=slug,
+        display=str(record["legalName"]),
+        tenant_type="Commercial Bank",
+        subdomain=str(record["host"]),
+        rails_url=f"https://{record['host']}",
+        portal_url=f"https://{record['host']}",
+        swift=str(record["bic"]),
+        branch_code=None,
+        jurisdiction="CBUAE",
+        regulatory_tier="TIER_1_INSTITUTIONAL_PENDING",
+        weekly_limit=None,
+        client_id="",
+        client_secret="",
+        jwt_token="",
+        jwt_secret="",
+        jwt_payload={},
+        scopes=["rails:read", "vault:read", "ledger:read"],
+        permissions=["rails.status", "vault.query", "ledger.query"],
+        roles=["tenant-onboarding"],
+        cert_subject="",
+        cert_sha256="",
+        cert_sha1="",
+        cert_valid_from="",
+        cert_valid_until="",
+        pfx_passphrase="",
+        issued="",
+        expires="",
+        country_code="AE",
+        country_name="United Arab Emirates",
+        pack_zip=f"{slug}-welcome-pack-v7.7.12.zip",
+        pack_bytes=0,
+        sentinel_tier="B",
+        signatories_required=2,
+        bank_code=str(record["bankCode"]),
+        activation_state="PENDING_BANK_INPUT",
+        production_enabled=False,
+        payment_rails=list(record.get("rails", [])),
+        pipelines=list(record.get("pipelines", [])),
+        credential_allowlist=list(record.get("credentialAllowlist", [])),
+        required_bank_inputs=list(record.get("requiredBankInputs", [])),
+    )
+
+
+def _load_bank_catalog(tenants: dict[str, Tenant]) -> None:
+    path = _catalog_path()
+    if not path.exists():
+        return
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    records = data.get("spec", {}).get("tenants", [])
+    if not isinstance(records, list):
+        raise ValueError("bank tenant catalog spec.tenants must be a list")
+
+    # Preserve the existing European Investment Bank tenant while releasing the
+    # requested eib.korenet.cloud host for Emirates Islamic Bank.
+    if "eib" in tenants:
+        tenants["eib"].subdomain = "eib-eu.korenet.cloud"
+        tenants["eib"].rails_url = "https://eib-eu.korenet.cloud"
+
+    for record in records:
+        tenant = _catalog_tenant(record)
+        tenants[tenant.tenant_id] = tenant
 
 
 def redact(value: str, show_prefix: int = 6, show_suffix: int = 4) -> str:

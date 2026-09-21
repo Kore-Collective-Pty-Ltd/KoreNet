@@ -20,7 +20,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/treasury")]
-    [AllowAnonymous]
+    [Authorize]
     public partial class TreasuryBookingController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -203,6 +203,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Health check endpoint
         /// </summary>
+        [AllowAnonymous]
         [HttpGet("health")]
         [ProducesResponseType(200)]
         public IActionResult GetHealth()

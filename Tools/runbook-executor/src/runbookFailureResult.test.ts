@@ -33,4 +33,28 @@ describe('runbook failure result', () => {
       { name: 'Error', message: 'circular failure' },
     ]);
   });
+
+  it('unwraps AggregateError.errors[] (e.g. Promise.allSettled audit-delivery failures)', () => {
+    const serviceBusFailure = Object.assign(new Error('getaddrinfo ENOTFOUND korenet-servicebus.servicebus.windows.net'), {
+      code: 'ENOTFOUND',
+    });
+    const teamsFailure = Object.assign(new Error('Teams webhook responded 401'), {
+      statusCode: 401,
+    });
+    const error = new AggregateError([serviceBusFailure, teamsFailure], 'Audit event delivery failed');
+
+    const chain = serializeRunbookErrorChain(error);
+
+    expect(chain[0]).toEqual({ name: 'AggregateError', message: 'Audit event delivery failed' });
+    expect(chain[1]).toEqual({
+      name: 'Error',
+      message: 'getaddrinfo ENOTFOUND korenet-servicebus.servicebus.windows.net',
+      code: 'ENOTFOUND',
+    });
+    expect(chain[2]).toEqual({
+      name: 'Error',
+      message: 'Teams webhook responded 401',
+      statusCode: 401,
+    });
+  });
 });

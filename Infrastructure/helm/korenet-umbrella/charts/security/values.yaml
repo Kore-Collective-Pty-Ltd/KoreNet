@@ -70,7 +70,7 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ASPNETCORE_URLS
-    value: http://+:8081
+    value: http://+:8080
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS

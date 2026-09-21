@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import socket
 from typing import Any
 
 import korenet_api_proxy
@@ -58,6 +59,17 @@ def proxy_client(monkeypatch: pytest.MonkeyPatch) -> tuple[TestClient, dict[str,
     monkeypatch.setenv(
         "KORENET_API_UPSTREAM",
         "http://korenet-korenet-api.korenet.svc.cluster.local:8080",
+    )
+    monkeypatch.setenv(
+        "KORENET_API_UPSTREAM_ALLOWED_HOSTS",
+        "korenet-korenet-api.korenet.svc.cluster.local",
+    )
+    monkeypatch.setattr(
+        korenet_api_proxy.socket,
+        "getaddrinfo",
+        lambda *args, **kwargs: [
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("10.0.0.25", 8080))
+        ],
     )
     monkeypatch.setattr(korenet_api_proxy.httpx, "AsyncClient", _AsyncClient)
     app = FastAPI()
@@ -120,7 +132,7 @@ def test_approval_preserves_upstream_not_found(
 
     assert response.status_code == 404
     assert response.json() == {"success": False, "status": "NOT_FOUND"}
-    assert captured["request_kwargs"]["params"] == {}
+    assert captured["request_kwargs"]["params"] == []
 
 
 def test_public_app_routes_take_precedence_over_sovereign_catchall(

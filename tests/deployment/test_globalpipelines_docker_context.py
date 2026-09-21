@@ -50,6 +50,16 @@ def test_globalpipelines_dockerfile_copies_pipeline_treasury_sources():
         assert f"COPY {source} /app/{source}" in dockerfile
 
 
+def test_globalpipelines_dockerfile_copies_korebank_pipeline_release():
+    dockerfile = (ROOT / "deploy/globalpipelines/Dockerfile").read_text(
+        encoding="utf-8"
+    )
+    source = "config/releases/korebank-uma-kma-korechain-payroll.v1.yaml"
+
+    assert (ROOT / source).is_file()
+    assert f"COPY {source} /app/{source}" in dockerfile
+
+
 def test_runbook_executor_dockerfile_copy_sources_exist():
     dockerfile = (ROOT / "Tools/runbook-executor/Dockerfile").read_text(
         encoding="utf-8"

@@ -46,7 +46,7 @@ builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, 
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenAnyIP(8080, listenOptions =>
+    options.ListenAnyIP(8081, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
     });

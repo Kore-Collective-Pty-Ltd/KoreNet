@@ -1,212 +1,126 @@
-# Sentinel Force Clear Build and Deploy Pipeline
-# Version: 7777.7.7
-
-name: Sentinel Force Clear CI/CD
+name: Sentinel ForceClear Build Only
+run-name: Sentinel ForceClear build ${{ github.sha }}
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'Sentinel.ForceClear/**'
-      - 'Sentinel.ForceClear.Engine/**'
-      - 'Sentinel.ForceClear.Service/**'
-      - 'KoreNet.API/Handlers/Sentinel/**'
-      - 'Infrastructure/helm/korenet-umbrella/charts/sentinel-forceclear/**'
-      - 'Infrastructure/bicep/sentinel-forceclear/**'
-      - '.github/workflows/sentinel-forceclear-build-deploy.yml'
   pull_request:
-    branches:
-      - main
+    branches: [main]
     paths:
       - 'Sentinel.ForceClear/**'
       - 'Sentinel.ForceClear.Engine/**'
       - 'Sentinel.ForceClear.Service/**'
-      - 'KoreNet.API/Handlers/Sentinel/**'
+      - 'Sentinel.ForceClear.Tests/**'
+      - '.github/workflows/sentinel-forceclear-build-deploy.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Sentinel.ForceClear/**'
+      - 'Sentinel.ForceClear.Engine/**'
+      - 'Sentinel.ForceClear.Service/**'
+      - 'Sentinel.ForceClear.Tests/**'
+      - '.github/workflows/sentinel-forceclear-build-deploy.yml'
   workflow_dispatch:
     inputs:
-      deploy_infra:
-        description: 'Deploy Azure infrastructure'
-        required: false
-        default: 'false'
-        type: boolean
-      deploy_aks:
-        description: 'Deploy to AKS'
-        required: false
-        default: 'true'
-        type: boolean
+      sourceSha:
+        description: Exact current main commit to build
+        required: true
+        type: string
+      correlationId:
+        description: UUID for the immutable build receipt
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
 
 env:
-  AZURE_CONTAINER_REGISTRY: korenetsacr.azurecr.io
-  IMAGE_TAG: '77777.7.7'
-  AKS_CLUSTER: akskoreneet
-  AKS_RESOURCE_GROUP: korenetprod
-  NAMESPACE: sentinel
+  ACR_NAME: korenetsacr
+  REGISTRY: korenetsacr.azurecr.io
 
 jobs:
-  build:
+  test:
     runs-on: self-hosted
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup .NET 9
-        uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - name: Test ForceClear
+        shell: bash
+        run: dotnet test Sentinel.ForceClear.Tests/Sentinel.ForceClear.Tests.csproj -c Release --verbosity normal
 
-      - name: Restore dependencies
-        run: |
-          dotnet restore Sentinel.ForceClear/Sentinel.ForceClear.csproj
-          dotnet restore Sentinel.ForceClear.Engine/Sentinel.ForceClear.Engine.csproj
-          dotnet restore Sentinel.ForceClear.Service/Sentinel.ForceClear.Service.csproj
-
-      - name: Build
-        run: |
-          dotnet build Sentinel.ForceClear/Sentinel.ForceClear.csproj -c Release --no-restore
-          dotnet build Sentinel.ForceClear.Engine/Sentinel.ForceClear.Engine.csproj -c Release --no-restore
-          dotnet build Sentinel.ForceClear.Service/Sentinel.ForceClear.Service.csproj -c Release --no-restore
-
-      - name: Run tests
-        run: |
-          dotnet test Sentinel.ForceClear.Tests/Sentinel.ForceClear.Tests.csproj -c Release --no-build --verbosity normal
-        continue-on-error: true
-
-  build-images:
+  build-only:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
     runs-on: self-hosted
-    needs: build
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Login to Azure
-        uses: azure/login@v2
+      - uses: actions/checkout@v4
         with:
-          creds: |
-            {
-              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
-              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
-              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
-              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
-            }
-
-      - name: Login to ACR
+          fetch-depth: 0
+      - name: Validate immutable request
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CORRELATION_ID: ${{ inputs.correlationId }}
         run: |
-          az acr login --name korenetsacr
-
-      - name: Build and push Sentinel Service image
-        run: |
-          docker build -t ${{ env.AZURE_CONTAINER_REGISTRY }}/korenet/sentinel-forceclear-service:${{ env.IMAGE_TAG }} \
-            -f Sentinel.ForceClear.Service/Dockerfile .
-          docker push ${{ env.AZURE_CONTAINER_REGISTRY }}/korenet/sentinel-forceclear-service:${{ env.IMAGE_TAG }}
-
-      - name: Build and push Sentinel Engine image
-        run: |
-          docker build -t ${{ env.AZURE_CONTAINER_REGISTRY }}/korenet/sentinel-forceclear-engine:${{ env.IMAGE_TAG }} \
-            -f Sentinel.ForceClear.Engine/Dockerfile .
-          docker push ${{ env.AZURE_CONTAINER_REGISTRY }}/korenet/sentinel-forceclear-engine:${{ env.IMAGE_TAG }}
-
-  deploy-infra:
-    runs-on: self-hosted
-    needs: build-images
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_infra == 'true'
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Login to Azure
+          set -euo pipefail
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          git fetch origin main
+          test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"
+          git checkout --detach "${SOURCE_SHA}"
+          echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+          echo "CORRELATION_ID=${CORRELATION_ID}" >> "${GITHUB_ENV}"
+      - name: Azure login (OIDC)
         uses: azure/login@v2
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
         with:
-          creds: |
-            {
-              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
-              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
-              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
-              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
-            }
-
-      - name: Deploy Bicep templates
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build immutable images in ACR
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
         run: |
-          az deployment group create \
-            --resource-group ${{ env.AKS_RESOURCE_GROUP }} \
-            --template-file Infrastructure/bicep/sentinel-forceclear/main.bicep \
-            --parameters environment=prod
-
-  deploy-aks:
-    runs-on: self-hosted
-    needs: build-images
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_aks == 'true')
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Login to Azure
-        uses: azure/login@v2
+          set -euo pipefail
+          az acr build -r "${ACR_NAME}" -t "korenet/sentinel-forceclear-service:${SOURCE_SHA}" -f Sentinel.ForceClear.Service/Dockerfile .
+          az acr build -r "${ACR_NAME}" -t "korenet/sentinel-forceclear-engine:${SOURCE_SHA}" -f Sentinel.ForceClear.Engine/Dockerfile .
+      - name: Emit immutable build receipt
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          SERVICE_DIGEST="$(az acr repository show -n "${ACR_NAME}" --image "korenet/sentinel-forceclear-service:${SOURCE_SHA}" --query digest -o tsv)"
+          ENGINE_DIGEST="$(az acr repository show -n "${ACR_NAME}" --image "korenet/sentinel-forceclear-engine:${SOURCE_SHA}" --query digest -o tsv)"
+          [[ "${SERVICE_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          [[ "${ENGINE_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          RECEIPT="${RUNNER_TEMP}/sentinel-forceclear-build-receipt.json"
+          export SERVICE_DIGEST ENGINE_DIGEST RECEIPT
+          python - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          receipt = {
+              "eventType": "sentinel.forceclear.images.built",
+              "timestampUtc": datetime.now(timezone.utc).isoformat(),
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "correlationId": os.environ["CORRELATION_ID"],
+              "deploymentPerformed": False,
+              "images": {
+                  "service": f"{os.environ['REGISTRY']}/korenet/sentinel-forceclear-service@{os.environ['SERVICE_DIGEST']}",
+                  "engine": f"{os.environ['REGISTRY']}/korenet/sentinel-forceclear-engine@{os.environ['ENGINE_DIGEST']}",
+              },
+          }
+          Path(os.environ["RECEIPT"]).write_text(json.dumps(receipt, indent=2) + "\n")
+          PY
+          echo "RECEIPT=${RECEIPT}" >> "${GITHUB_ENV}"
+      - uses: actions/upload-artifact@v4
         with:
-          creds: |
-            {
-              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
-              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
-              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
-              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
-            }
-
-      - name: Get AKS credentials
-        run: |
-          az aks get-credentials --resource-group ${{ env.AKS_RESOURCE_GROUP }} --name ${{ env.AKS_CLUSTER }} --overwrite-existing
-
-      - name: Create namespace if not exists
-        run: |
-          kubectl create namespace ${{ env.NAMESPACE }} --dry-run=client -o yaml | kubectl apply -f -
-
-      - name: Install/Upgrade Helm chart
-        run: |
-          helm upgrade --install sentinel-forceclear \
-            Infrastructure/helm/korenet-umbrella/charts/sentinel-forceclear \
-            --namespace ${{ env.NAMESPACE }} \
-            --set global.imageTag=${{ env.IMAGE_TAG }} \
-            --set service.enabled=true \
-            --set engine.enabled=true \
-            --wait \
-            --timeout 10m
-
-      - name: Verify deployment
-        run: |
-          kubectl rollout status deployment/sentinel-forceclear-service -n ${{ env.NAMESPACE }} --timeout=5m
-          kubectl rollout status deployment/sentinel-forceclear-engine -n ${{ env.NAMESPACE }} --timeout=5m
-
-      - name: Notify Teams on success
-        if: success()
-        continue-on-error: true
-        run: |
-          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
-          if [[ -z "${WEBHOOK}" ]]; then
-            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
-            exit 0
-          fi
-          PAYLOAD=$(jq -n --arg text "Sentinel Force Clear deployed successfully to AKS (v${{ env.IMAGE_TAG }})" '{
-            "type": "message",
-            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
-              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
-              "body": [{"type": "TextBlock", "text": "Sentinel Force Clear", "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true, "color": "good"}]
-            }}]
-          }')
-          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
-
-      - name: Notify Teams on failure
-        if: failure()
-        continue-on-error: true
-        run: |
-          WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"
-          if [[ -z "${WEBHOOK}" ]]; then
-            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
-            exit 0
-          fi
-          PAYLOAD=$(jq -n --arg text "Sentinel Force Clear deployment FAILED to AKS (v${{ env.IMAGE_TAG }})" '{
-            "type": "message",
-            "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
-              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
-              "body": [{"type": "TextBlock", "text": "Sentinel Force Clear", "weight": "Bolder", "size": "Medium"}, {"type": "TextBlock", "text": $text, "wrap": true, "color": "attention"}]
-            }}]
-          }')
-          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
+          name: sentinel-forceclear-build-receipt-${{ inputs.correlationId }}
+          path: ${{ env.RECEIPT }}
+          retention-days: 90

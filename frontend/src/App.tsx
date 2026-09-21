@@ -31,29 +31,72 @@ import InvestecPaymentYellowscreen from './components/InvestecPaymentYellowscree
 import InvestecPaymentBlackscreen from './components/InvestecPaymentBlackscreen';
 import InvestecCov202Screen from './components/InvestecCov202Screen';
 import PayrollReadinessDashboard from './components/PayrollReadinessDashboard';
+import Kcm1OperationsDashboard, {
+  Kcm1ApexOperations,
+  Kcm1IssuanceControls,
+  Kcm1MonetaryAggregates,
+} from './components/Kcm1OperationsDashboard';
 import './App.css';
-
-interface User {
-  email: string;
-  username: string;
-  token: string;
-  isVIP: boolean;
-  permissions: string[];
-}
 
 function AppContent() {
   const { user, login, logout, isSuperAdmin } = useAuth();
   const [loading, setLoading] = useState(true);
+  const isKcm1Portal =
+    process.env.REACT_APP_PORTAL_VARIANT === 'kcm1'
+    || window.location.hostname.toLowerCase() === 'kcm1.korenet.cloud';
 
   useEffect(() => {
     setLoading(false);
-  }, []);
+    if (isKcm1Portal) {
+      document.title = 'KCM1 | Monetary Operations Platform';
+      document
+        .querySelector('meta[name="description"]')
+        ?.setAttribute(
+          'content',
+          'KCM1 monetary operations, treasury, digital assets, controlled issuance and payroll readiness.'
+        );
+    }
+  }, [isKcm1Portal]);
 
   if (loading) {
     return (
       <div className="loading-container">
         <div className="loading-spinner"></div>
-        <p>Loading KoreNet Universal Portal...</p>
+        <p>Loading {isKcm1Portal ? 'KCM1 Operational Platform' : 'KoreNet Universal Portal'}...</p>
+      </div>
+    );
+  }
+
+  if (isKcm1Portal) {
+    return (
+      <div className="App kcm1-app">
+        <header className="app-header kcm1-header">
+          <div className="header-content kcm1-header-content">
+            <div>
+              <span className="kcm1-eyebrow">Internal operational platform</span>
+              <h1>KCM1</h1>
+            </div>
+            <nav className="main-nav kcm1-nav" aria-label="KCM1 navigation">
+              <a href="/" className="nav-link">Overview</a>
+              <a href="/monetary-aggregates" className="nav-link">M0-M4</a>
+              <a href="/issuance-controls" className="nav-link">Issuance</a>
+              <a href="/apex-operations" className="nav-link">Apex Operations</a>
+              <a href="/payroll-readiness" className="nav-link">Payroll</a>
+              <a href="https://trading.korenet.cloud" className="nav-link">Trading Platform</a>
+            </nav>
+          </div>
+        </header>
+
+        <main className="app-main kcm1-main">
+          <Routes>
+            <Route path="/" element={<Kcm1OperationsDashboard />} />
+            <Route path="/monetary-aggregates" element={<Kcm1MonetaryAggregates />} />
+            <Route path="/issuance-controls" element={<Kcm1IssuanceControls />} />
+            <Route path="/apex-operations" element={<Kcm1ApexOperations />} />
+            <Route path="/payroll-readiness" element={<PayrollReadinessDashboard />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
       </div>
     );
   }
@@ -158,11 +201,11 @@ function AppContent() {
           />
           <Route
             path="/proof-of-reserves"
-            element={<ProofOfReserves />}
+            element={user ? <ProofOfReserves /> : <Navigate to="/login" />}
           />
           <Route
             path="/payroll-readiness"
-            element={<PayrollReadinessDashboard />}
+            element={user ? <PayrollReadinessDashboard /> : <Navigate to="/login" />}
           />
           <Route
             path="/profile"

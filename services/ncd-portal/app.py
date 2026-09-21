@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 NCD.korenet.cloud — Dynamic NCD Issuance Portal
 =================================================
@@ -38,21 +38,29 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 _sys.path.insert(
     0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shared")
 )
+import barcode
+from barcode.writer import ImageWriter
 from custody_registration_guard import (  # noqa: E402
     CustodyRegistrationUnverifiedError,
     is_custody_registration_verified,
+    require_verified_custody_registration,
 )
-
-import barcode
-from barcode.writer import ImageWriter
 from dateutil.relativedelta import relativedelta
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Inches, Pt, RGBColor
-from flask import Flask, Response, jsonify, render_template_string, request, send_file
-from markupsafe import Markup
+from flask import (
+    Flask,
+    Response,
+    g,
+    jsonify,
+    render_template_string,
+    request,
+    send_file,
+)
 from flask_cors import CORS
+from markupsafe import Markup
 from PIL import Image, ImageDraw, ImageFont
 from pypdf import PdfReader as BrandPdfReader
 from pypdf import PdfWriter as BrandPdfWriter
@@ -66,16 +74,28 @@ from reportlab.pdfgen import canvas as rl_canvas
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
-from korenet_auth import register_auth, require_role
+from forensic_pack import generate_forensic_pack  # noqa: E402
 from identifier_registry import (  # noqa: E402
     IdentifierRegistry,
+    derive_isin_from_cusip,
     generate_cins_default,
     isin_validation_error,
     populate_anna_fields,
+    validate_cusip_format,
     validate_isin_format,
 )
 from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402
-from forensic_pack import generate_forensic_pack  # noqa: E402
+from ncd_update_guard import (  # noqa: E402
+    ProtectedAssetBoundaryViolation,
+    assess_evidence_mapping,
+    identifiers_are_valid,
+    invalidate_stale_evidence_mapping,
+    save_failure_contract,
+    save_input_errors,
+    transition_evidence_mapping,
+    validate_instrument_registration,
+    validate_single_instrument_transition,
+)
 from portal_migration_orchestrator import (  # noqa: E402
     MigrationStep,
     PortalMigrationOrchestrator,
@@ -88,6 +108,9 @@ from portal_sovereign_profile import (  # noqa: E402
     render_ncd_tier_badges_html,
     render_sovereign_banner_html,
 )
+from portal_sync_contract import build_sync_summary, sync_http_status  # noqa: E402
+
+from korenet_auth import register_auth, require_role
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
@@ -99,7 +122,7 @@ CORS(app)
 
 # Local Windows dev defaults (production sets these via k8s / Dockerfile).
 if os.name == "nt":
-    os.environ.setdefault("AUTH_BYPASS_PATHS", "/,/api,/api/internal/migration")
+    os.environ.setdefault("AUTH_BYPASS_PATHS", "/api/internal/migration")
     os.environ.setdefault(
         "DATA_DIR",
         os.path.join(
@@ -110,11 +133,16 @@ if os.name == "nt":
     )
 
 # ─────────────────────────── Authentication ─────────────────────────────────
-register_auth(app, service_name="NCD Portal - ncd.korenet.cloud")
+register_auth(
+    app,
+    service_name="NCD Portal - ncd.korenet.cloud",
+    observability_service="ncd-portal",
+)
 
 # UX enhancement layer (fail-safe)
 try:
     from ux_enhancements import register_ux  # noqa: E402
+
     register_ux(app, service_name="NCD Portal")
 except Exception:
     pass
@@ -157,6 +185,7 @@ def _handle_uncaught_error(exc):
 
     if isinstance(exc, HTTPException):
         return exc
+    g.ncd_exception_type = type(exc).__name__
     logging.error(
         json.dumps(
             {
@@ -164,12 +193,23 @@ def _handle_uncaught_error(exc):
                 "severity": "HIGH",
                 "path": getattr(request, "path", ""),
                 "method": getattr(request, "method", ""),
-                "error": str(exc),
+                "error": (
+                    "NCD save failed"
+                    if request.endpoint
+                    in {
+                        "api_update_instrument",
+                        "api_override_identifiers",
+                        "api_repair_identifiers",
+                        "api_generate",
+                    }
+                    else str(exc)
+                ),
                 "type": type(exc).__name__,
             }
         )
     )
     return jsonify({"success": False, "error": str(exc)}), 500
+
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -278,9 +318,7 @@ def _sync_holder_contact_fields(record: dict) -> dict:
     """Keep holder contact person/name aliases in sync for edit and PDF output."""
     updated = dict(record)
     person = (
-        updated.get("holder_contact_person")
-        or updated.get("holder_contact_name")
-        or ""
+        updated.get("holder_contact_person") or updated.get("holder_contact_name") or ""
     ).strip()
     if person:
         updated["holder_contact_person"] = person
@@ -289,16 +327,10 @@ def _sync_holder_contact_fields(record: dict) -> dict:
 
 
 def _post_edit_instrument_sync(instrument: dict) -> dict:
-    """Lightweight post-edit sync: beneficiary normalize, CRM enrich, global publish."""
-    inst = _sync_holder_contact_fields(
+    """Prepare the candidate record without publishing an unvalidated update."""
+    return _sync_holder_contact_fields(
         _resolve_beneficiary_fields(_apply_locked_pack_policy(instrument))
     )
-    if inst.get("isin"):
-        try:
-            _identifier_registry().publish_public("isin", inst["isin"], inst)
-        except Exception as ex:
-            print(f"[Registry] Global ISIN sync after edit failed: {ex}")
-    return inst
 
 
 def _finalize_instrument_sovereign_stack(
@@ -314,9 +346,7 @@ def _finalize_instrument_sovereign_stack(
         inst,
         idreg,
         generate_isin=lambda: generate_isin(country),
-        generate_cusip=lambda: generate_cusip(
-            (inst.get("swift_code") or "XXXXXX")[:6]
-        ),
+        generate_cusip=lambda: generate_cusip((inst.get("swift_code") or "XXXXXX")[:6]),
         portal_base_url=_PORTAL_BASE_URL,
         resolve_identifiers=bool(inst.get("isin")),
     )
@@ -827,7 +857,7 @@ _CINS_COUNTRY_LETTERS: dict[str, str] = {
     "ES": "E",  # Spain
     "FR": "F",  # France
     "GB": "G",  # Great Britain
-    "H": "H",   # direct letter H (Switzerland)
+    "H": "H",  # direct letter H (Switzerland)
     "CH": "H",  # Switzerland
     "IT": "I",  # Italy
     "JP": "J",  # Japan
@@ -842,11 +872,11 @@ _CINS_COUNTRY_LETTERS: dict[str, str] = {
     "NO": "R",  # Norway
     "ZA": "S",  # South Africa
     "FI": "T",  # Finland
-    "U": "U",   # direct
+    "U": "U",  # direct
     "V": "V",
     "W": "W",
     "X": "X",
-    "Y": "Y",   # Asia-Pacific catch-all
+    "Y": "Y",  # Asia-Pacific catch-all
     "SG": "Y",
     "HK": "Y",
 }
@@ -904,6 +934,24 @@ def generate_cins(country: str) -> str:
     return cins8 + str(check)
 
 
+_CINS_EXCLUDED_JURISDICTIONS = {
+    "US",
+    "USA",
+    "UNITED STATES",
+    "UNITED STATES OF AMERICA",
+    "CA",
+    "CAN",
+    "CANADA",
+}
+
+
+def _cins_applicable(country_code: str, isin: str = "") -> bool:
+    """CINS numbers securities of non-US/non-Canadian issuers only."""
+    if (country_code or "").strip().upper() in _CINS_EXCLUDED_JURISDICTIONS:
+        return False
+    return (isin or "").strip().upper()[:2] not in {"US", "CA"}
+
+
 def validate_cins(cins: str) -> bool:
     """
     Return True if *cins* is a structurally valid 9-character CINS.
@@ -955,8 +1003,6 @@ def validate_cusip(cusip: str) -> bool:
         return int(cusip[8]) == expected
     except ValueError:
         return False
-
-
 
     """Compute ISIN check digit using the Luhn double-add-double algorithm."""
     digits = ""
@@ -1041,7 +1087,7 @@ def generate_ncd_pack(params):
     _amt_raw = str(params.get("amount") or "0").strip().replace(",", "")
     amount = Decimal(_amt_raw if _amt_raw else "0")
     currency = params.get("currency", "USD")
-    period_years = int(params.get("period_years") or 5)
+    period_years = int(Decimal(str(params.get("period_years") or 5)))
     _cr_raw = str(params.get("coupon_rate") or "5.00").strip().rstrip("%").strip()
     coupon_rate = Decimal(_cr_raw if _cr_raw else "5.00")
     callable_by_holder = params.get("callable", True)
@@ -1053,9 +1099,13 @@ def generate_ncd_pack(params):
     include_clearstream = params.get("include_clearstream", True)
     include_euroclear = params.get("include_euroclear", True)
     include_binance = params.get("include_binance", True)
+    owner_name = (params.get("owner_name") or "").strip()
+    crm_owner_id = (params.get("crm_owner_id") or "").strip()
     beneficiary_name = params.get("beneficiary_name", "")
     beneficiary_bank = params.get("beneficiary_bank", "")
-    beneficiary_swift_code = (params.get("beneficiary_swift_code") or "").strip().upper()
+    beneficiary_swift_code = (
+        (params.get("beneficiary_swift_code") or "").strip().upper()
+    )
     beneficiary_routing_code = (params.get("beneficiary_routing_code") or "").strip()
     beneficiary_account_name = params.get("beneficiary_account_name", "")
     beneficiary_account_number = params.get("beneficiary_account_number", "")
@@ -1084,6 +1134,7 @@ def generate_ncd_pack(params):
     beneficiary_account_type = _ben_resolved.get(
         "beneficiary_account_type", beneficiary_account_type
     )
+    owner_name = owner_name or beneficiary_name
     if beneficiary_swift_code and not _validate_swift_bic(beneficiary_swift_code):
         raise ValueError(
             f"Invalid beneficiary SWIFT/BIC '{beneficiary_swift_code}'. "
@@ -1235,17 +1286,25 @@ def generate_ncd_pack(params):
     amount_words = f"{currency} {float(amount):,.2f}"
 
     # Generate identifiers — search, validate, ANNA checks, resolution pipeline
-    _country = (
-        bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR"
-    )
+    _country = bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR"
     _exclude_ncd = params.get("existing_ncd_id") or params.get("ncd_id") or ""
     _id_flow = (params.get("identifier_flow") or "issue").lower()
-    _skip_resolve = bool(_exclude_ncd) and _coerce_bool(
-        params.get("isin_immutable"), True
-    ) and _coerce_bool(params.get("cusip_immutable"), True)
+    _skip_resolve = (
+        bool(_exclude_ncd)
+        and _coerce_bool(params.get("isin_immutable"), True)
+        and _coerce_bool(params.get("cusip_immutable"), True)
+    )
     _anna_meta: dict = {}
     _resolved: dict = {}
-    if _skip_resolve:
+    if _exclude_ncd and _id_flow == "regenerate":
+        isin = params.get("isin") or ""
+        cusip = params.get("cusip") or ""
+        cins = params.get("cins") or ""
+        _anna_meta = populate_anna_fields(
+            {"isin": isin, "cusip": cusip, "cins": cins},
+            portal_base_url=_PORTAL_BASE_URL,
+        )
+    elif _skip_resolve:
         isin = _resolve_locked_identifier(
             params,
             "isin",
@@ -1260,8 +1319,8 @@ def generate_ncd_pack(params):
             "cusip_immutable",
             lambda: generate_cusip(swift_code[:6] if swift_code else "XXXXXX"),
         )
-        if not cins:
-            cins = generate_cins_default(swift_code)
+        if not cins and _cins_applicable(_country, isin):
+            cins = generate_cins_default(swift_code, country_code=isin[:2])
         _anna_meta = populate_anna_fields(
             {"isin": isin, "cusip": cusip, "cins": cins},
             portal_base_url=_PORTAL_BASE_URL,
@@ -1277,13 +1336,24 @@ def generate_ncd_pack(params):
             generate_cusip=lambda: generate_cusip(
                 swift_code[:6] if swift_code else "XXXXXX"
             ),
-            generate_cins=lambda: generate_cins_default(swift_code),
+            generate_cins=lambda: (
+                generate_cins_default(swift_code)
+                if _cins_applicable(_country, params.get("isin") or "")
+                else ""
+            ),
             exclude_ncd_id=_exclude_ncd,
             exclude_kore_id=instrument_kore_id,
+            generate_cins_for_isin=lambda resolved_isin: (
+                generate_cins_default(swift_code, country_code=resolved_isin[:2])
+                if _cins_applicable(_country, resolved_isin)
+                else ""
+            ),
         )
         isin = _resolved["isin"]
         cusip = _resolved["cusip"]
-        cins = _resolved.get("cins") or cins or generate_cins_default(swift_code)
+        cins = _resolved.get("cins") or cins
+        if not cins and _cins_applicable(_country, isin):
+            cins = generate_cins_default(swift_code, country_code=isin[:2])
         _anna_meta = populate_anna_fields(
             {
                 "isin": isin,
@@ -1376,6 +1446,8 @@ def generate_ncd_pack(params):
         "pof_euroclear_ref": pof_euroclear_ref,
         "pof_clearstream_ref": pof_clearstream_ref,
         "pof_custody_ref": pof_custody_ref,
+        "owner_name": owner_name,
+        "crm_owner_id": crm_owner_id,
         "holder_reg_number": holder_reg_number,
         "holder_address": holder_address,
         "holder_contact_person": holder_contact_person,
@@ -1421,6 +1493,7 @@ def generate_ncd_pack(params):
         "instrument_type_label": instrument_type_label,
         "instrument_display_label": instrument_display_label,
         "instrument_id_label": instrument_id_label,
+        "owner_name": owner_name,
         "beneficiary_name": beneficiary_name,
         "beneficiary_bank": beneficiary_bank,
         "beneficiary_swift_code": beneficiary_swift_code,
@@ -1459,7 +1532,9 @@ def generate_ncd_pack(params):
 
     # 5. Enhanced hi-res black screens (locked Final NCD Pack v2.0)
     _dest_bank = beneficiary_bank or bank_name
-    _dest_acct = beneficiary_account_number or f"{swift_code}-BENEFICIARY-{currency}-001"
+    _dest_acct = (
+        beneficiary_account_number or f"{swift_code}-BENEFICIARY-{currency}-001"
+    )
     _dest_name = beneficiary_name or "Kore Collective Pty Ltd"
     _dest_swift = beneficiary_swift_code or ""
     _dest_routing = beneficiary_routing_code or ""
@@ -1777,23 +1852,16 @@ def generate_ncd_pack(params):
         # rendered verbatim from the instrument record (never rounded/mutated).
         try:
             try:
-                from euroclear_report import (
-                    build_euroclear_report_pdf,
-                    report_filename,
-                )
+                from euroclear_report import build_euroclear_report_pdf, report_filename
             except Exception:
                 from korenet_infrastructure.sovereign.euroclear_report import (
                     build_euroclear_report_pdf,
                     report_filename,
                 )
             _ec_inst = dict(manifest)
-            _ec_inst.setdefault(
-                "issuer", bank_name or params.get("issuer_name") or ""
-            )
+            _ec_inst.setdefault("issuer", bank_name or params.get("issuer_name") or "")
             _ec_report_name = report_filename(_ec_inst)
-            with open(
-                os.path.join(output_dir, _ec_report_name), "wb"
-            ) as _ec_fh:
+            with open(os.path.join(output_dir, _ec_report_name), "wb") as _ec_fh:
                 _ec_fh.write(build_euroclear_report_pdf(_ec_inst))
             generated_files.append(_ec_report_name)
             manifest["documents"].append(
@@ -2093,7 +2161,9 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Coupon Rate", f"{coupon_rate}% per annum (fixed)")
         add_key_value(doc, "Maturity Value", f"{currency} {float(maturity_value):,.2f}")
     else:
-        add_key_value(doc, "Redemption Value", f"{currency} {float(maturity_value):,.2f}")
+        add_key_value(
+            doc, "Redemption Value", f"{currency} {float(maturity_value):,.2f}"
+        )
     add_key_value(doc, "Ledger Status", "RECONCILED — CONFIRMED ON BALANCE SHEET")
     add_key_value(doc, "Escrow Reference", escrow_id)
     if originating_account:
@@ -2483,6 +2553,7 @@ def generate_ncd_pack(params):
         "documents": manifest["documents"],
         "files": generated_files,
         "manifest": manifest,
+        "output_dir": output_dir,
     }
 
 
@@ -2492,6 +2563,7 @@ def generate_ncd_pack(params):
 _DATA_DIR = os.environ.get("DATA_DIR", "/data")
 _PACKS_DIR = os.path.join(_DATA_DIR, "packs")
 _REGISTRY_FILE = os.path.join(_DATA_DIR, "ncd_registry.json")
+_REVISION_FILE = os.path.join(_DATA_DIR, "ncd_instrument_revisions.jsonl")
 _BUNDLED_ISIN_REGISTRY = os.path.join(
     _REPO_DATA_ROOT, "registries", "isin_registry.json"
 )
@@ -2531,6 +2603,7 @@ def _instrument_deletable(inst: dict) -> tuple[bool, str]:
             "cancel the instrument first"
         )
     return False, f"Cannot delete instrument in {status} status"
+
 
 # Ensure persistent directories exist on startup
 os.makedirs(_DATA_DIR, exist_ok=True)
@@ -2679,74 +2752,424 @@ def _persist_instrument_identifiers(instrument: dict) -> None:
             )
 
 
-def _save_registry(instruments: list) -> None:
+def _new_revision(instrument: dict, operation: str, actor: str) -> dict:
+    return {
+        "revision_id": str(uuid.uuid4()),
+        "ncd_id": str(instrument.get("ncd_id") or ""),
+        "operation": operation,
+        "actor": actor,
+        "recorded_at": datetime.now(timezone.utc).isoformat(),
+        "instrument": json.loads(json.dumps(instrument, default=str)),
+    }
+
+
+def _append_local_revision(revision: dict) -> None:
+    with open(_REVISION_FILE, "a", encoding="utf-8") as handle:
+        handle.write(json.dumps(revision, default=str) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def _list_instrument_revisions(ncd_id: str, limit: int = 100) -> list:
+    if _pg_registry_enabled():
+        from korenet_infrastructure.persistence import ncd_dashboard_store
+
+        return ncd_dashboard_store.list_instrument_revisions(ncd_id, limit=limit)
+    revisions = []
+    if os.path.exists(_REVISION_FILE):
+        with open(_REVISION_FILE, "r", encoding="utf-8") as handle:
+            for line in handle:
+                try:
+                    revision = json.loads(line)
+                except (TypeError, ValueError):
+                    continue
+                if revision.get("ncd_id") == ncd_id:
+                    revisions.append(revision)
+    revisions.sort(key=lambda item: item.get("recorded_at", ""), reverse=True)
+    return revisions[: max(1, min(int(limit), 500))]
+
+
+def _get_instrument_revision(ncd_id: str, revision_id: str) -> dict | None:
+    if _pg_registry_enabled():
+        from korenet_infrastructure.persistence import ncd_dashboard_store
+
+        return ncd_dashboard_store.get_instrument_revision(ncd_id, revision_id)
+    return next(
+        (
+            revision
+            for revision in _list_instrument_revisions(ncd_id, limit=500)
+            if revision.get("revision_id") == revision_id
+        ),
+        None,
+    )
+
+
+def _save_registry(instruments: list, *, allow_bulk: bool = False) -> None:
     try:
+        baseline = _load_registry()
+        before_by_id = {
+            str(item.get("ncd_id")): item
+            for item in baseline
+            if isinstance(item, dict) and item.get("ncd_id")
+        }
+        after_by_id = {
+            str(item.get("ncd_id")): item
+            for item in instruments
+            if isinstance(item, dict) and item.get("ncd_id")
+        }
+        if len(before_by_id) != len(baseline) or len(after_by_id) != len(instruments):
+            raise ProtectedAssetBoundaryViolation(
+                {
+                    "targetRecordSelected": False,
+                    "singleRecordMatch": False,
+                    "affectedRecordCount": 0,
+                    "outcome": "BLOCKED",
+                    "reason": "missing or duplicate ncd_id",
+                }
+            )
+        changed_ids = sorted(
+            key
+            for key in set(before_by_id) | set(after_by_id)
+            if before_by_id.get(key) != after_by_id.get(key)
+        )
+        if not allow_bulk and len(changed_ids) != 1:
+            raise ProtectedAssetBoundaryViolation(
+                {
+                    "targetRecordSelected": len(changed_ids) == 1,
+                    "singleRecordMatch": len(changed_ids) == 1,
+                    "affectedRecordCount": len(changed_ids),
+                    "changedRecordIds": changed_ids,
+                    "crossRecordImpactDetected": len(changed_ids) > 1,
+                    "outcome": "BLOCKED",
+                }
+            )
+
+        for changed_id in changed_ids:
+            candidate = after_by_id.get(changed_id)
+            if candidate is not None:
+                invalidate_stale_evidence_mapping(candidate)
+
         if _pg_registry_enabled():
-            # Postgres (shared dashboard DB) is authoritative. Persist there
-            # first so all pods see the write immediately, then keep a
-            # best-effort local file snapshot (never read as source of truth
-            # when PG is enabled) so a node can still inspect last-known state.
             from korenet_infrastructure.persistence import ncd_dashboard_store
 
-            ncd_dashboard_store.save_registry(instruments)
-            try:
-                with open(_REGISTRY_FILE, "w") as _f:
-                    json.dump(instruments, _f, indent=2, default=str)
-            except Exception:  # snapshot only — failure here is non-fatal
-                pass
+            if allow_bulk:
+                ncd_dashboard_store.save_registry(instruments)
+            else:
+                changed_id = changed_ids[0]
+                before = before_by_id.get(changed_id)
+                after = after_by_id.get(changed_id)
+                if before is None:
+                    validate_instrument_registration(
+                        after,
+                        euroclear_verifier=require_verified_custody_registration,
+                    )
+                    ncd_dashboard_store.insert_instrument(
+                        after, position=instruments.index(after)
+                    )
+                elif after is None:
+                    ncd_dashboard_store.delete_instrument(
+                        expected_instrument=before,
+                        expected_ncd_id=changed_id,
+                        expected_kore_id=str(before.get("instrument_kore_id") or ""),
+                        expected_isin=str(before.get("isin") or ""),
+                    )
+                else:
+                    revision = _new_revision(
+                        before, "REGISTRY_SINGLE_RECORD_UPDATE", "system"
+                    )
+                    validate_single_instrument_transition(
+                        baseline,
+                        instruments,
+                        changed_id,
+                        euroclear_verifier=require_verified_custody_registration,
+                        allow_identifier_change=True,
+                    )
+                    ncd_dashboard_store.update_instrument(
+                        after,
+                        expected_instrument=before,
+                        expected_ncd_id=changed_id,
+                        expected_kore_id=str(before.get("instrument_kore_id") or ""),
+                        expected_isin=str(before.get("isin") or ""),
+                        revision_id=revision["revision_id"],
+                        operation=revision["operation"],
+                        actor=revision["actor"],
+                    )
         else:
-            with open(_REGISTRY_FILE, "w") as _f:
-                json.dump(instruments, _f, indent=2, default=str)
-        for _inst in instruments:
-            if isinstance(_inst, dict) and _inst.get("ncd_id"):
-                _persist_instrument_identifiers(_inst)
+            if not allow_bulk:
+                changed_id = changed_ids[0]
+                after = after_by_id.get(changed_id)
+                if after is not None:
+                    if changed_id not in before_by_id:
+                        validate_instrument_registration(
+                            after,
+                            euroclear_verifier=require_verified_custody_registration,
+                        )
+                    else:
+                        validate_single_instrument_transition(
+                            baseline,
+                            instruments,
+                            changed_id,
+                            euroclear_verifier=require_verified_custody_registration,
+                            allow_identifier_change=True,
+                        )
+            if (
+                not allow_bulk
+                and changed_id in before_by_id
+                and changed_id in after_by_id
+            ):
+                _append_local_revision(
+                    _new_revision(
+                        before_by_id[changed_id],
+                        "REGISTRY_SINGLE_RECORD_UPDATE",
+                        "system",
+                    )
+                )
+            temp_path = f"{_REGISTRY_FILE}.{uuid.uuid4().hex}.tmp"
+            try:
+                with open(temp_path, "w", encoding="utf-8") as handle:
+                    json.dump(instruments, handle, indent=2, default=str)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                os.replace(temp_path, _REGISTRY_FILE)
+            finally:
+                if os.path.exists(temp_path):
+                    os.remove(temp_path)
+    except ProtectedAssetBoundaryViolation:
+        raise
     except Exception as _e:
+        # ProtectedAssetBoundaryViolation.__str__ is a bare label, so without the
+        # guard's own failedChecks list every distinct failure looks identical.
+        _validation = getattr(_e, "validation_results", None)
+        _failed = (
+            _validation.get("failedChecks") or []
+            if isinstance(_validation, dict)
+            else []
+        )
         logging.error(
             json.dumps(
                 {
                     "event": "registry_save_failed",
                     "severity": "HIGH",
                     "error": str(_e),
+                    "failedChecks": _failed,
+                    "validationResults": _validation,
                     "registry_file": _REGISTRY_FILE,
-                }
-            )
-        )
-        raise RuntimeError(f"Registry save failed: {_e}") from _e
-
-
-def _publish_event(event_type: str, instrument: dict) -> None:
-    """Fire-and-forget publish to Service Bus for instrument lifecycle events."""
-    if not _SERVICEBUS_CONN:
-        return
-
-    def _send():
-        try:
-            from azure.servicebus import ServiceBusClient, ServiceBusMessage
-
-            payload = json.dumps(
-                {
-                    "event_type": event_type,
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "instrument": {
-                        k: v for k, v in instrument.items() if k != "documents"
-                    },
                 },
                 default=str,
             )
-            with ServiceBusClient.from_connection_string(_SERVICEBUS_CONN) as client:
-                with client.get_topic_sender(topic_name=_SERVICEBUS_TOPIC) as sender:
-                    msg = ServiceBusMessage(payload, content_type="application/json")
-                    msg.application_properties = {
-                        "event_type": event_type,
-                        "ncd_id": str(instrument.get("ncd_id", "")),
-                        "isin": str(instrument.get("isin", "")),
-                        "uetr": str(instrument.get("uetr", "")),
-                    }
-                    sender.send_messages(msg)
-        except Exception as ex:
-            print(f"[EventBus] Failed to publish {event_type}: {ex}")
+        )
+        _detail = f" (failed checks: {', '.join(_failed)})" if _failed else ""
+        raise RuntimeError(f"Registry save failed: {_e}{_detail}") from _e
 
-    threading.Thread(target=_send, daemon=True).start()
+
+def _save_single_instrument_update(
+    before_registry: list,
+    after_registry: list,
+    target_before: dict,
+    target_after: dict,
+    *,
+    operation: str,
+    actor: str,
+    allow_identifier_change: bool = False,
+) -> dict:
+    """Validate and atomically persist exactly one selected instrument."""
+    ncd_id = str(target_before.get("ncd_id") or "")
+    try:
+        mapping_invalidated = invalidate_stale_evidence_mapping(target_after)
+        validation = validate_single_instrument_transition(
+            before_registry,
+            after_registry,
+            ncd_id,
+            euroclear_verifier=require_verified_custody_registration,
+            allow_identifier_change=allow_identifier_change,
+        )
+        validation["evidenceMappingInvalidated"] = mapping_invalidated
+        revision = _new_revision(target_before, operation, actor)
+        if _pg_registry_enabled():
+            from korenet_infrastructure.persistence import ncd_dashboard_store
+
+            try:
+                affected = ncd_dashboard_store.update_instrument(
+                    target_after,
+                    expected_instrument=target_before,
+                    expected_ncd_id=ncd_id,
+                    expected_kore_id=str(target_before.get("instrument_kore_id") or ""),
+                    expected_isin=str(target_before.get("isin") or ""),
+                    revision_id=revision["revision_id"],
+                    operation=operation,
+                    actor=actor,
+                )
+            except RuntimeError as exc:
+                raise ProtectedAssetBoundaryViolation(
+                    {
+                        **validation,
+                        "outcome": "BLOCKED",
+                        "reason": str(exc),
+                        "transaction": "REJECTED",
+                        "rollback": "REQUIRED",
+                    }
+                ) from exc
+            if affected != 1:
+                raise ProtectedAssetBoundaryViolation(
+                    {
+                        **validation,
+                        "affectedRecordCount": affected,
+                        "outcome": "BLOCKED",
+                    }
+                )
+        else:
+            _append_local_revision(revision)
+            temp_path = f"{_REGISTRY_FILE}.{uuid.uuid4().hex}.tmp"
+            try:
+                with open(temp_path, "w", encoding="utf-8") as handle:
+                    json.dump(after_registry, handle, indent=2, default=str)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                os.replace(temp_path, _REGISTRY_FILE)
+            finally:
+                if os.path.exists(temp_path):
+                    os.remove(temp_path)
+        validation["rollbackRevisionId"] = revision["revision_id"]
+        _audit_log(
+            "NCD_SINGLE_RECORD_MUTATION",
+            actor,
+            {
+                "recordId": ncd_id,
+                "koreId": target_before.get("instrument_kore_id"),
+                "isin": target_before.get("isin"),
+                "operation": operation,
+                "beforeState": target_before,
+                "afterState": target_after,
+                "validationResults": validation,
+                "outcome": "ALLOW",
+            },
+        )
+        return validation
+    except ProtectedAssetBoundaryViolation as exc:
+        _audit_log(
+            "NCD_PROTECTED_ASSET_BOUNDARY_VIOLATION",
+            actor,
+            {
+                "recordId": ncd_id,
+                "koreId": target_before.get("instrument_kore_id"),
+                "isin": target_before.get("isin"),
+                "operation": operation,
+                "beforeState": target_before,
+                "afterState": target_after,
+                "validationResults": exc.validation_results,
+                "outcome": "BLOCKED",
+                "transaction": "REJECTED",
+                "rollback": "REQUIRED",
+            },
+        )
+        raise
+
+
+def _authenticated_actor() -> str:
+    identity = getattr(g, "_auth_user", {}) or {}
+    return str(
+        identity.get("email")
+        or identity.get("name")
+        or identity.get("sub")
+        or "authenticated-user"
+    )
+
+
+def _publish_event(event_type: str, instrument: dict) -> dict:
+    """Publish with broker acknowledgment; return an explicit delivery outcome."""
+    correlation_id = instrument.get("correlationId") or "NCD-" + uuid.uuid4().hex
+    metadata = {
+        "eventType": event_type,
+        "correlationId": correlation_id,
+        "causationId": instrument.get("causationId") or correlation_id,
+        "timestampUtc": datetime.now(timezone.utc).isoformat(),
+        "source": "ncd-portal",
+        "severity": instrument.get("severity", "INFO"),
+    }
+    try:
+        if not _SERVICEBUS_CONN or not _SERVICEBUS_TOPIC:
+            raise ValueError("EventBus configuration unavailable")
+        from azure.servicebus import ServiceBusClient, ServiceBusMessage
+
+        payload = json.dumps(
+            {
+                **metadata,
+                "event_type": event_type,
+                "timestamp": metadata["timestampUtc"],
+                "instrument": {
+                    key: value
+                    for key, value in instrument.items()
+                    if key != "documents"
+                },
+            },
+            default=str,
+        )
+        message_id = uuid.uuid4().hex
+        with ServiceBusClient.from_connection_string(
+            _SERVICEBUS_CONN, retry_total=2
+        ) as client:
+            with client.get_topic_sender(
+                topic_name=_SERVICEBUS_TOPIC, socket_timeout=5
+            ) as sender:
+                message = ServiceBusMessage(
+                    payload,
+                    content_type="application/json",
+                    message_id=message_id,
+                    correlation_id=correlation_id,
+                    subject=event_type,
+                )
+                message.application_properties = {
+                    "event_type": event_type,
+                    "correlationId": correlation_id,
+                    "ncd_id": str(instrument.get("ncd_id", "")),
+                    "isin": str(instrument.get("isin", "")),
+                    "uetr": str(instrument.get("uetr", "")),
+                }
+                sender.send_messages(message, timeout=10)
+        return {
+            "published": True,
+            "correlationId": correlation_id,
+            "messageId": message_id,
+        }
+    except Exception as exc:
+        failure = {
+            **metadata,
+            "eventType": "NCD.EventPublicationFailed",
+            "severity": "HIGH",
+            "code": "NCD-EVENT-001",
+            "failedEventType": event_type,
+            "exceptionType": type(exc).__name__,
+        }
+        logging.error(json.dumps(failure))
+        observer = globals().get("_obs")
+        if observer is not None:
+            try:
+                observer.logger.error(
+                    "NCD event publication failed",
+                    operation="NCD.EventPublicationFailed",
+                    category="infrastructure",
+                    correlationId=correlation_id,
+                    causationId=metadata["causationId"],
+                )
+            except Exception as routing_error:
+                logging.error(
+                    json.dumps(
+                        {
+                            **failure,
+                            "eventType": "NCD.ErrorRoutingFailed",
+                            "exceptionType": type(routing_error).__name__,
+                        }
+                    )
+                )
+        else:
+            logging.error(
+                json.dumps({**failure, "eventType": "NCD.ErrorRoutingUnavailable"})
+            )
+        return {
+            "published": False,
+            "correlationId": correlation_id,
+            "code": "NCD-EVENT-001",
+        }
 
 
 def _append_instrument(manifest: dict) -> None:
@@ -2754,7 +3177,9 @@ def _append_instrument(manifest: dict) -> None:
     manifest = _finalize_instrument_sovereign_stack(manifest)
     kid = (manifest.get("instrument_kore_id") or "").strip()
     if not kid:
-        raise ValueError("instrument_kore_id is required — KoreID is the mandatory primary key")
+        raise ValueError(
+            "instrument_kore_id is required — KoreID is the mandatory primary key"
+        )
     with _registry_lock:
         instruments = _load_registry()
         if any((i.get("instrument_kore_id") or "").strip() == kid for i in instruments):
@@ -2824,7 +3249,7 @@ def _migrate_legacy_isins() -> dict:
             inst["isin"] = new_isin
             changed += 1
         if changed:
-            _save_registry(instruments)
+            _save_registry(instruments, allow_bulk=True)
             print(
                 f"[Registry] Migrated {changed} legacy 13-char ISIN(s) "
                 f"to 12-char ISO 6166 format"
@@ -2870,11 +3295,7 @@ def _repair_invalid_isin_check_digits() -> dict:
             # already run, which would leave them 13-char and unsearchable. This
             # step runs LAST, so normalise them here too: keep country + first 9
             # NSIN chars and recompute the ISO 6166 check digit.
-            if (
-                len(isin) == 13
-                and isin[:2].isalpha()
-                and isin[2:11].isalnum()
-            ):
+            if len(isin) == 13 and isin[:2].isalpha() and isin[2:11].isalnum():
                 body = isin[:2] + isin[2:11]
                 new_isin = body + _isin_check_digit(body)
                 inst.setdefault("legacy_isin", inst.get("isin"))
@@ -2901,7 +3322,7 @@ def _repair_invalid_isin_check_digits() -> dict:
             inst["isin_check_digit_repaired"] = True
             changed += 1
         if changed:
-            _save_registry(instruments)
+            _save_registry(instruments, allow_bulk=True)
             print(
                 f"[Registry] Repaired {changed} invalid ISIN check digit(s) "
                 f"({legacy_normalized} legacy 13-char normalized); "
@@ -2960,7 +3381,7 @@ def _migrate_kore_ids_and_identifier_locks() -> dict:
             if modified:
                 changed += 1
         if changed:
-            _save_registry(instruments)
+            _save_registry(instruments, allow_bulk=True)
             print(
                 f"[Registry] Migrated {changed} instrument(s): KoreID backfill, "
                 "identifier lock defaults, pack template lock"
@@ -2978,7 +3399,12 @@ def _ensure_global_registry_file() -> dict:
     try:
         os.makedirs(os.path.dirname(target) or _DATA_DIR, exist_ok=True)
     except OSError as exc:
-        return {"ok": False, "action": "mkdir_failed", "error": str(exc), "path": target}
+        return {
+            "ok": False,
+            "action": "mkdir_failed",
+            "error": str(exc),
+            "path": target,
+        }
 
     if os.path.isfile(target):
         return {"ok": True, "action": "skipped", "reason": "exists", "path": target}
@@ -3037,8 +3463,12 @@ def _import_from_isin_registry_file() -> dict:
             apply_exchange_flags_fn=apply_exchange_flags,
         )
         repair_stats = repair_duplicate_ncd_ids(existing)
-        if merge_stats.get("added") or merge_stats.get("enriched") or repair_stats.get("fixed"):
-            _save_registry(existing)
+        if (
+            merge_stats.get("added")
+            or merge_stats.get("enriched")
+            or repair_stats.get("fixed")
+        ):
+            _save_registry(existing, allow_bulk=True)
 
     return {
         "ok": True,
@@ -3076,7 +3506,7 @@ def _restore_signed_isins() -> dict:
             portal_base_url=_PORTAL_BASE_URL,
         )
         if stats.get("changed"):
-            _save_registry(instruments)
+            _save_registry(instruments, allow_bulk=True)
 
     return {
         "ok": True,
@@ -3192,18 +3622,43 @@ _APP_READY = bool(_migration_report.get("ok", True))
 # ---------------------------------------------------------------------------
 # HTML Template
 # ---------------------------------------------------------------------------
+@app.route("/branding/korenation-crest.png")
+def korenation_brand_crest():
+    return send_file(CREST_PATH, mimetype="image/png", max_age=86400)
+
+
+@app.route("/static/branding/<filename>")
+def portal_branding_asset(filename):
+    if filename not in {"korenation_seal.png", "korelation_logo.png"}:
+        return jsonify({"error": "Brand asset not found"}), 404
+    for base in (_PORTAL_DIR, _REPO_ROOT):
+        asset = os.path.join(base, "assets", "branding", filename)
+        if os.path.isfile(asset):
+            return send_file(
+                asset, mimetype="image/png", max_age=86400, conditional=True
+            )
+    return jsonify({"error": "Brand asset unavailable"}), 404
+
+
 PORTAL_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KoreNet NCD Issuance Portal — ncd.korenet.cloud</title>
+<title>KoreNation | NCD Issuance Portal</title>
+<link rel="icon" type="image/png" href="/branding/korenation-crest.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#050810;color:#c8d6e5;min-height:100vh}
 .topbar{background:linear-gradient(135deg,#0d1117,#161b22);border-bottom:1px solid #30363d;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-.topbar .brand{display:flex;align-items:center;gap:14px}
-.topbar .brand h1{font-size:20px;color:#ffd700;letter-spacing:2px;font-weight:700}
+.topbar .brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0;max-width:100%}
+.topbar .brand .brand-crest{width:48px;height:48px;object-fit:contain;flex:none}
+.topbar .brand .brand-identity{min-width:0}
+.korenation-wordmark{display:block;width:140px;height:74px;overflow:hidden;background:#fff;border-radius:4px;flex:none}
+.korenation-wordmark img{display:block;width:140px;height:140px;max-width:none}
+.korenation-seal{display:block;width:88px;height:88px;object-fit:contain;margin:0 auto 12px}
+.topbar .brand h1{font-size:22px;color:#ffd700;letter-spacing:0;font-weight:700;overflow-wrap:anywhere}
+.topbar .brand .brand-product{display:block;font-size:12px;color:#c8d6e5;margin-top:3px;letter-spacing:0}
 .topbar .brand .tier{background:linear-gradient(135deg,#ffd700,#f0c000);color:#000;font-size:10px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:1px}
 .topbar .meta{font-size:12px;color:#8b949e;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .topbar .meta .env{color:#3fb950;font-weight:600}
@@ -3337,9 +3792,9 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
 <div id="toast-container"></div>
 <div class="topbar">
   <div class="brand">
-    <h1>KORENET</h1>
-    <span class="tier">NCD ISSUANCE</span>
-    <span class="tier" style="background:linear-gradient(135deg,#a78bfa,#667eea);margin-left:6px">FINAL NCD TEMPLATE</span>
+    <img class="brand-crest" src="/branding/korenation-crest.png" alt="KoreNation crest" width="48" height="48">
+    <span class="korenation-wordmark"><img src="/static/branding/korelation_logo.png" alt="KoreNation logo" width="140" height="140"></span>
+    <div class="brand-identity"><h1>KoreNation</h1><span class="brand-product">NCD Issuance Portal</span></div>
     {{ sovereign_tier_badges }}
   </div>
   <div class="meta">
@@ -3356,7 +3811,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Vostro Accounts</div><div style="font-size:22px;font-weight:700;color:#a78bfa" id="kpi-vostro">—</div><div style="font-size:10px;color:#8b949e">CRM live</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Instrument Types</div><div style="font-size:22px;font-weight:700;color:#a78bfa">5</div><div style="font-size:10px;color:#8b949e">NCD/Surety/Bond/TBill</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">SWIFT Currencies</div><div style="font-size:22px;font-weight:700;color:#00d4ff">8</div><div style="font-size:10px;color:#8b949e">USD/EUR/GBP/ZAR+</div></div>
-  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Compliance</div><div style="font-size:22px;font-weight:700;color:#3fb950">100%</div><div style="font-size:10px;color:#8b949e">SARB/FSCA/FCA</div></div>
+    <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Compliance</div><div style="font-size:16px;font-weight:700;color:#d29922">Not verified</div><div style="font-size:10px;color:#8b949e">Evidence required</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Platform Status</div><div style="font-size:22px;font-weight:700;color:#ffd700" id="kpi-apex-grade">{{ apex_grade_short }}</div><div style="font-size:10px;color:#8b949e">{{ apex_grade_sub }}</div></div>
 </div>
 {{ sovereign_banner_html }}
@@ -3498,8 +3953,16 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
       </div>
     </div>
 
-    <div class="form-section">
-      <h3>Beneficiary / Holder Details</h3>
+        <div class="form-section">
+            <h3>Owner Details</h3>
+            <div class="form-row">
+                <div><label>Legal Owner Name</label><input type="text" name="owner_name" placeholder="Instrument owner or legal holder"></div>
+                <div><label>CRM Owner ID</label><input type="text" name="crm_owner_id" placeholder="Optional CRM beneficiary ID"></div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>Beneficiary Details</h3>
       <div class="form-row">
         <div><label>Beneficiary Name</label><input type="text" name="beneficiary_name" placeholder="e.g. Kore Collective Pty Ltd"></div>
         <div><label>Beneficiary Bank</label><input type="text" name="beneficiary_bank" placeholder="e.g. ABSA Bank"></div>
@@ -3643,9 +4106,6 @@ async function submitNCD(e) {
   });
   data.cis_ref = (form.querySelector('[name="cis_ref"]') || {}).value || '';
   data.include_isin = true;
-  data.amount = parseFloat(data.amount);
-  data.period_years = parseInt(data.period_years);
-  data.coupon_rate = parseFloat(data.coupon_rate);
 
   document.getElementById('submitBtn').disabled = true;
   document.getElementById('loading').classList.add('visible');
@@ -3657,7 +4117,7 @@ async function submitNCD(e) {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(data)
     });
-    const result = await resp.json();
+        const result = await ncdSaveResponse(resp);
     if (result.success) {
       document.getElementById('res-ncd-id').textContent = result.ncd_id;
       document.getElementById('res-instr-type').textContent = result.instrument_type_label || result.instrument_type;
@@ -3689,7 +4149,7 @@ async function submitNCD(e) {
       document.getElementById('downloadLink').href = '/api/download/' + encodeURIComponent(result.zip_filename);
       document.getElementById('resultPanel').classList.add('visible');
     } else {
-      alert('Error: ' + (result.error || 'Unknown error'));
+            alert(ncdSaveError(result));
     }
   } catch (err) {
     alert('Error: ' + err.message);
@@ -3756,7 +4216,7 @@ function _gridIsActionColumn(th, idx, total) {
 function _gridIsDetailRow(r) {
   // A detail/action row is a single-cell row that spans the full table (colspan>1).
   // Its buttons belong to the preceding primary data row, so it must inherit that
-  // row's visibility and travel with it during sort — never be evaluated on its own.
+    // row visibility and travel with it during sort — never be evaluated on its own.
   return r.cells.length === 1 && (r.cells[0].colSpan || 1) > 1;
 }
 function applyGridFilters(tblId) {
@@ -3888,6 +4348,20 @@ function packAgeSeconds(m) {
   var parsed = Date.parse(ts);
   return isNaN(parsed) ? 999999 : (Date.now() - parsed) / 1000;
 }
+async function readRegistryResponse(response) {
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    var data = await response.json();
+    if (!data || data.error || data.success === false || data.status === 'BLOCKED' || !Array.isArray(data.instruments)) {
+        throw new Error('Registry response unavailable or invalid');
+    }
+    return data.instruments;
+}
+function setRegistryKpiAvailability() {
+    ['kpi-total','kpi-notional','reg-badge'].forEach(function(id) {
+        var element = document.getElementById(id);
+        if (element) element.textContent = 'Unavailable';
+    });
+}
 async function loadRegistry() {
   var wrap = document.getElementById('registry-content');
   wrap.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner"></div><p style="color:#ffd700;font-weight:600">Loading...</p></div>';
@@ -3897,11 +4371,7 @@ async function loadRegistry() {
     if (!resp.ok) {
       throw new Error('HTTP ' + resp.status + ' ' + (resp.statusText || ''));
     }
-    var data = await resp.json();
-    if (data.error) {
-      throw new Error(data.error + (data.detail ? ': ' + data.detail : ''));
-    }
-    _registryData = data.instruments || [];
+        _registryData = await readRegistryResponse(resp);
     // Update header KPIs
     var kpiTotal = document.getElementById('kpi-total');
     var kpiNotional = document.getElementById('kpi-notional');
@@ -3916,6 +4386,7 @@ async function loadRegistry() {
     applyRegistryView();
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + escHtml(err.message) + '. Try Refresh or sign in again.</div>';
+        setRegistryKpiAvailability();
   }
 }
 async function loadAnalytics() {
@@ -4086,12 +4557,6 @@ function renderRegistry(instruments) {
   }
   var order = ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'];
   var visibleGrouped = {};
-  instruments = instruments.filter(function(m) {
-    if ((m.status || '').toUpperCase() === 'HIDDEN') return false;
-    var amt = parseFloat(m.amount || m.face_value || 0);
-    if (amt <= 1 && !['THREE_D_SECURE','CRYPTO_TOKEN_ERC-20','DIGITAL_ASSET','BRIDGE_TOKEN'].includes(m.instrument_type)) return false;
-    return true;
-  });
   instruments.forEach(function(m) {
     var t = m.instrument_type || 'NCD';
     if (!visibleGrouped[t]) visibleGrouped[t] = [];
@@ -4158,12 +4623,16 @@ function renderRegistry(instruments) {
         + '<a class="act-btn" style="border-color:#7eb8f7;color:#7eb8f7" title="24-page Euroclear Registration &amp; Custody Report (PDF)" href="/api/euroclear-report/' + eid + '.pdf" target="_blank" rel="noopener">&#128196; Euroclear Report</a>'
         + '<button class="act-btn" style="border-color:#a78bfa;color:#a78bfa"' + _regOnclick('regeneratePack', eid) + '>&#8635; Regen</button>'
         + '<button class="act-btn"' + _regOnclick('openEditModal', eid) + '>&#9998; Edit</button>'
+        + (!m.sovereign_certified && m.status !== 'CERTIFIED'
+          ? '<button class="act-btn" title="Unlock identifier editing; certification and depository evidence remain protected"' + _regOnclick('unlockIdentifiers', eid) + '>&#128275; Unlock</button>'
+          : '<button class="act-btn" disabled style="opacity:.4;cursor:not-allowed" title="Certified instruments cannot be unlocked \u2014 identifiers change through Repair. Funding, deposits and edits do not require unlocking.">&#128275; Unlock</button>')
         + '<button class="act-btn" style="border-color:#58a6ff;color:#58a6ff"' + _regOnclick('openReissueModal', eid) + '>&#8634; Exchanges</button>'
         + '<button class="act-btn" style="border-color:#3fb950;color:#3fb950"' + _regOnclick('openDepositModal', eid) + '>&#36; Deposit</button>'
         + '<button class="act-btn" style="border-color:#58a6ff;color:#58a6ff"' + _regOnclick('openTransmitModal', eid) + '>&#9992; Send</button>'
         + '<button class="act-btn" style="border-color:#ffd700;color:#ffd700"' + _regOnclick('reprintNcd', eid) + '>&#128438; Reprint</button>'
         + '<button class="act-btn" style="border-color:#a78bfa;color:#a78bfa"' + _regOnclick('regenerateNcd', eid) + '>&#8635; Regenerate</button>'
         + '<button class="act-btn" style="border-color:#22d3ee;color:#22d3ee"' + _regOnclick('reissueInstrument', eid) + '>&#8634; Reissue</button>'
+        + '<button class="act-btn" style="border-color:#d29922;color:#d29922" title="View issue history and restore one prior issue"' + _regOnclick('rollbackInstrument', eid) + '>&#8630; History</button>'
         + '<button class="act-btn" style="border-color:#0078d4;color:#0078d4" title="Send M365 Email Notification"' + _regOnclick('ncdSendEmail', eid) + '>&#9993; M365 Mail</button>'
         + '<button class="act-btn" style="border-color:#5b5ea6;color:#a8a8f0" title="Post Teams Alert"' + _regOnclick('ncdTeamsAlert', eid) + '>&#128172; Teams</button>'
         + '<button class="act-btn" style="border-color:#36b37e;color:#36b37e" title="Share NCD Pack to OneDrive"' + _regOnclick('ncdShareDoc', eid) + '>&#128279; Share</button>'
@@ -4174,9 +4643,7 @@ function renderRegistry(instruments) {
         + (!m.sovereign_certified && m.status !== 'CERTIFIED'
           ? '<button class="act-btn" style="border-color:#3fb950;color:#3fb950" title="Sovereign certify + lock identifiers"' + _regOnclick('certifyInstrument', eid) + '>&#9989; Certify</button>'
           : '')
-        + (!m.identifiers_locked
-          ? '<button class="act-btn" style="border-color:#d29922;color:#d29922" title="Repair identifiers"' + _regOnclick('repairIdentifiers', eid) + '>&#128295; Repair</button>'
-          : '')
+                + '<button class="act-btn" style="border-color:#d29922;color:#d29922" title="Review identifier repair"' + _regOnclick('repairIdentifiers', eid) + '>&#128295; Repair</button>'
         + '<button class="act-btn" style="border-color:#ff6b6b;color:#ff6b6b" title="Inspector Gadget Forensic Report \u2014 full audit trail, views, actions, anomalies"' + _regOnclick('forensicReport', eid) + '>&#128270; Forensic</button>'
         + (!m._is_archived
           ? '<button class="act-btn" style="border-color:#8b949e;color:#8b949e" title="Archive \u2014 hide from default register view"' + _regOnclick('archiveInstrument', eid) + '>&#128451; Archive</button>'
@@ -4201,6 +4668,50 @@ async function reprintNcd(encodedId) {
     // Pack expired — regenerate then download
     await regenerateNcd(encodedId);
   }
+}
+async function rollbackInstrument(encodedId) {
+    var ncdId = decodeURIComponent(encodedId);
+    try {
+        var historyResp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/revisions?limit=25');
+        var history = await historyResp.json();
+        if (!historyResp.ok || !history.success) {
+            alert('History unavailable: ' + (history.error || history.reason || 'Unknown error'));
+            return;
+        }
+        var revisions = history.revisions || [];
+        if (!revisions.length) {
+            alert('No previous issues are available for this instrument.');
+            return;
+        }
+        var choices = revisions.map(function(item, index) {
+            return (index + 1) + '. ' + item.recorded_at + ' | ' + item.operation
+                + ' | ISIN ' + (item.isin || '-') + ' | Euroclear ' + (item.euroclear_ref || '-');
+        }).join('\\n');
+        var selected = prompt('Select the issue number to restore for ' + ncdId + ':\\n\\n' + choices, '1');
+        if (selected === null) return;
+        var selectedIndex = parseInt(selected, 10) - 1;
+        if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= revisions.length) {
+            alert('Invalid issue selection.');
+            return;
+        }
+        var revision = revisions[selectedIndex];
+        if (!confirm('Restore ' + ncdId + ' to ' + revision.recorded_at + '?\\n\\nIdentifiers and registrations will be revalidated before one-record commit.')) return;
+        var rollbackResp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/rollback', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({revision_id: revision.revision_id})
+        });
+        var result = await rollbackResp.json();
+        if (!rollbackResp.ok || !result.success) {
+            alert('Rollback blocked: ' + (result.reason || result.message || result.error || 'Validation failed'));
+            return;
+        }
+        alert('Previous issue restored. ISIN: ' + (result.instrument.isin || '-') + ' | Euroclear: ' + (result.instrument.pof_euroclear_ref || '-'));
+        _registryLoaded = false;
+        loadRegistry();
+    } catch (err) {
+        alert('Rollback failed: ' + err.message);
+    }
 }
 async function regenerateNcd(encodedId) {
   var ncdId = decodeURIComponent(encodedId);
@@ -4301,7 +4812,7 @@ function _editIdRow(field, label, m, idsLocked) {
   var immOn = m[immKey] !== false;
   var val = escHtml(_editSafeVal(m[field]));
   var repairBtn = idsLocked
-    ? '<button type="button" class="act-btn" style="margin-top:6px;border-color:#484f58;color:#484f58" disabled title="Identifiers locked">&#128295; Repair</button>'
+        ? '<button type="button" class="act-btn" style="margin-top:6px;border-color:#d29922;color:#d29922" title="Review locked identifier repair" onclick="editRepairIdentifiers()">&#128295; Repair</button>'
     : '<button type="button" class="act-btn" style="margin-top:6px;border-color:#d29922;color:#d29922" onclick="editRepairIdentifiers()">&#128295; Repair</button>';
   return '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">' + label + '</label>'
     + '<input type="text" id="edit-' + field + '" value="' + val + '" maxlength="' + (field === 'isin' ? '12' : '9') + '"'
@@ -4417,7 +4928,8 @@ function buildEditFormHtml(m) {
   html += '</div><div class="form-row">';
   html += _editInp('pof_issuer_lei', 'Issuer LEI', 'text', m);
   html += '<div></div></div></div>';
-  html += '<div class="form-section"><h3>Instrument Terms</h3><div class="form-row">';
+    html += '<div id="edit-evidence-mapping">' + renderEvidenceMapping(m) + '</div>';
+    html += '<div class="form-section"><h3>Instrument Terms</h3><div class="form-row">';
   html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Instrument Type</label>'
     + '<select id="edit-instrument_type" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
     + ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'].map(function(t) {
@@ -4450,7 +4962,11 @@ function buildEditFormHtml(m) {
     + _editChk('immediate_put', 'Immediately Put NCD', m)
     + _editChk('tokenise_beneficiary', 'Tokenise Beneficiary Account', m)
     + '</div></div>';
-  html += '<div class="form-section"><h3>Beneficiary / Holder Details</h3>';
+    html += '<div class="form-section"><h3>Owner Details</h3><div class="form-row">';
+    html += _editInp('owner_name', 'Legal Owner Name', 'text', m);
+    html += _editInp('crm_owner_id', 'CRM Owner ID', 'text', m);
+    html += '</div></div>';
+    html += '<div class="form-section"><h3>Beneficiary Details</h3>';
   html += '<div class="form-row"><div style="grid-column:1/-1">';
   html += '<label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">CRM Entity Lookup</label>';
   html += '<div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="edit-crm-ben-search" placeholder="Search entity name, reg no, SWIFT, account..." style="flex:1;min-width:220px;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">';
@@ -4520,6 +5036,7 @@ function openEditModal(encodedId) {
   document.getElementById('edit-form-fields').innerHTML = buildEditFormHtml(m);
   populateEditForm(m);
   document.getElementById('edit-modal').style.display = 'block';
+    loadEvidenceMapping();
 }
 function closeEditModal() {
   document.getElementById('edit-modal').style.display = 'none';
@@ -4548,6 +5065,15 @@ function applyEditIdentifierLocks() {
   });
 }
 async function editRepairIdentifiers() {
+    if (!_editingNcdId) return;
+    var current = _editingInstrument || _registryData.find(function(item){ return item.ncd_id === _editingNcdId; });
+    if (current && (current.identifiers_locked || current.sovereign_certified)) {
+        await repairIdentifiers(encodeURIComponent(_editingNcdId));
+        return;
+    }
+    await editRepairUnlockedIdentifiers();
+}
+async function editRepairUnlockedIdentifiers() {
   if (!_editingNcdId) return;
   if (_editingInstrument && (_editingInstrument.identifiers_locked || _editingInstrument.sovereign_certified)) {
     alert('Identifiers are locked — cannot repair.');
@@ -4591,6 +5117,112 @@ function collectEditIdentifierPayload() {
     cins_immutable: !!(document.getElementById('edit-cins_immutable') || {}).checked,
   };
 }
+function renderEvidenceMapping(instrument) {
+    var mapping = instrument.evidence_mapping || {};
+    var html = '<div class="form-section"><h3>Funding &amp; Settlement Mapping</h3><p>'
+        + escHtml(mapping.status || 'NOT MAPPED') + ' | Provider: UNVERIFIED'
+        + ' | Version ' + escHtml(String(mapping.version || 0)) + '</p><div class="form-row">';
+    html += _editInp('connector_id', 'Provider Connector ID', 'text', mapping);
+    html += _editInp('provider_transaction_id', 'Provider Transaction ID', 'text', mapping);
+    html += _editInp('settlement_id', 'Settlement Record ID', 'text', mapping);
+    html += '</div><button type="button" class="btn" onclick="submitEvidenceMapping(&quot;propose&quot;)">Submit Mapping</button>';
+    if (mapping.status === 'PENDING_REVIEW') {
+        html += '<button type="button" class="btn" onclick="submitEvidenceMapping(&quot;approve&quot;)">Approve Mapping</button>';
+        html += '<button type="button" class="btn" onclick="submitEvidenceMapping(&quot;reject&quot;)">Reject Mapping</button>';
+    }
+    var assessment = instrument.evidence_assessment;
+    if (assessment && assessment.mappingVersion === mapping.version) {
+        html += '<p>Review checks: ' + (assessment.reviewReadyForVerification === true ? 'COMPLETE' : 'INCOMPLETE')
+            + ' | Registry readiness: NOT DETERMINED</p>';
+        if (Array.isArray(assessment.blockingChecks) && assessment.blockingChecks.length) {
+            html += '<p>' + assessment.blockingChecks.map(escHtml).join(', ') + '</p>';
+        }
+    }
+    return html + '</div>';
+}
+async function loadEvidenceMapping() {
+    var instrument = _editingInstrument;
+    var ncdId = _editingNcdId;
+    var panel = document.getElementById('edit-evidence-mapping');
+    if (!instrument || !ncdId || !panel) return;
+    delete instrument.evidence_assessment;
+    panel.textContent = 'Loading evidence assessment...';
+    try {
+        var response = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/evidence-mapping', {cache: 'no-store'});
+        var result = await ncdSaveResponse(response);
+        if (_editingInstrument !== instrument || _editingNcdId !== ncdId || document.getElementById('edit-evidence-mapping') !== panel) return;
+        if (!result.success) { panel.textContent = ncdSaveError(result); return; }
+        instrument.evidence_mapping = result.mapping;
+        instrument.evidence_assessment = result.assessment;
+        panel.innerHTML = renderEvidenceMapping(instrument);
+    } catch (error) {
+        if (_editingInstrument === instrument && _editingNcdId === ncdId && document.getElementById('edit-evidence-mapping') === panel) {
+            panel.textContent = 'Evidence assessment unavailable. Reopen the instrument to retry.';
+        }
+    }
+}
+async function submitEvidenceMapping(action) {
+    if (!_editingNcdId || !_editingInstrument) return;
+    var instrument = _editingInstrument;
+    var ncdId = _editingNcdId;
+    var mapping = _editingInstrument.evidence_mapping || {};
+    if (action !== 'propose' && ['connector_id','provider_transaction_id','settlement_id'].some(function(field) {
+        return document.getElementById('edit-' + field).value.trim() !== mapping[field];
+    })) { alert('Source IDs have changed. Submit a new mapping proposal before review.'); return; }
+    var body = {action: action, expected_version: mapping.version || 0};
+    if (action === 'propose') {
+        ['connector_id','provider_transaction_id','settlement_id'].forEach(function(field) {
+            body[field] = document.getElementById('edit-' + field).value.trim();
+        });
+    } else if (!confirm(action.toUpperCase() + ' mapping version ' + body.expected_version + '? Provider verification remains outstanding.')) return;
+    var panel = document.getElementById('edit-evidence-mapping');
+    panel.querySelectorAll('button').forEach(function(button) { button.disabled = true; });
+    try {
+        var response = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId) + '/evidence-mapping', {
+            method: 'POST', headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}, body: JSON.stringify(body)
+        });
+        var result = await ncdSaveResponse(response);
+        if (_editingInstrument !== instrument || _editingNcdId !== ncdId || document.getElementById('edit-evidence-mapping') !== panel) return;
+        if (!result.success) { alert(ncdSaveError(result)); return; }
+        _editingInstrument.evidence_mapping = result.mapping;
+        _editingInstrument.evidence_assessment = result.assessment;
+        panel.innerHTML = renderEvidenceMapping(_editingInstrument);
+        loadRegistry();
+    } catch (error) {
+        alert('Mapping outcome could not be confirmed. Reload the record before retrying.');
+    } finally {
+        panel.querySelectorAll('button').forEach(function(button) { button.disabled = false; });
+    }
+}
+async function ncdSaveResponse(response) {
+    var correlationId = response.headers.get('X-Correlation-ID') || response.headers.get('X-Request-ID');
+    try {
+        var result = await response.json();
+        if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('Invalid response');
+        result.success = response.ok === true && result.success === true && result.status !== 'BLOCKED';
+        result.correlationId = result.correlationId || correlationId;
+        if (result.success && Array.isArray(result.warnings)) {
+            var warnings = result.warnings.filter(function(item) { return item && typeof item.message === 'string'; });
+            if (warnings.length) alert(warnings.map(function(item) { return item.message; }).join(' ') + ' Correlation ID: ' + (result.correlationId || 'unavailable'));
+        }
+        return result;
+    } catch (error) {
+        return {success: false, message: 'Save request returned HTTP ' + response.status + '. Reload the record or contact support.', correlationId: correlationId};
+    }
+}
+function ncdSaveError(result) {
+    var labels = {fundsEvidenceLinked: 'Funding Evidence', euroclearVerification: 'Euroclear Verification',
+        euroclearReferenceMatches: 'Euroclear Reference Match', cinsMatchesIsinCountry: 'CINS matching the ISIN country'};
+    var validation = result.validationResults || {};
+    var failedChecks = validation.failedChecks;
+    var missing = Array.isArray(result.missing) ? result.missing : Object.keys(labels).filter(function(key) {
+        return Array.isArray(failedChecks) ? failedChecks.includes(key) : validation[key] === false;
+    }).map(function(key) { return labels[key]; });
+    var message = typeof result.message === 'string' ? result.message : result.error;
+    return [typeof message === 'string' ? message : 'Save could not be completed. Please retry or contact support.',
+        missing.length ? 'Requirements: ' + missing.join(', ') : '',
+        result.correlationId ? 'Correlation ID: ' + result.correlationId : ''].filter(Boolean).join('; ');
+}
 function _editChecked(id) {
   var el = document.getElementById(id);
   return el ? !!el.checked : false;
@@ -4602,6 +5234,7 @@ async function saveInstrument() {
   var orig = _editingInstrument;
   var textFields = ['bank_name','swift_code','bank_address','bank_jurisdiction','issuer_name','bank_logo_path',
     'amount','currency','coupon_rate','period_years','maturity_date','delivery_method','bond_token_wallet',
+        'owner_name','crm_owner_id',
     'beneficiary_name','beneficiary_bank','beneficiary_account_name','beneficiary_account_number',
     'beneficiary_account_type','beneficiary_swift_code','beneficiary_routing_code',
     'binance_account_id','binance_email','okx_account_id','notes','cis_ref',
@@ -4643,7 +5276,11 @@ async function saveInstrument() {
         if (!idVal) continue;
         var sResp = await fetch('/api/identifiers/search?q=' + encodeURIComponent(idVal)
           + '&type=' + idType + '&exclude_ncd_id=' + encodeURIComponent(_editingNcdId));
-        var sResult = await sResp.json();
+                var sResult = await ncdSaveResponse(sResp);
+                if (!sResult.success) {
+                    alert(ncdSaveError(sResult));
+                    return;
+                }
         if (sResult.success && sResult.found) {
           alert('Identifier conflict: ' + idType.toUpperCase() + ' ' + idVal + ' is already registered.');
           return;
@@ -4652,9 +5289,9 @@ async function saveInstrument() {
       var oResp = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId) + '/override-identifiers', {
         method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(idPayload)
       });
-      var oResult = await oResp.json();
+    var oResult = await ncdSaveResponse(oResp);
       if (!oResult.success) {
-        alert('Identifier override failed: ' + (oResult.error || 'Unknown error'));
+        alert(ncdSaveError(oResult));
         return;
       }
     }
@@ -4663,12 +5300,12 @@ async function saveInstrument() {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(data)
     });
-    var result = await resp.json();
+        var result = await ncdSaveResponse(resp);
     if (result.success) {
       closeEditModal();
       loadRegistry();
     } else {
-      alert('Save failed: ' + (result.error || 'Unknown error'));
+            alert(ncdSaveError(result));
     }
   } catch(err) {
     alert('Save failed: ' + err.message);
@@ -4740,21 +5377,84 @@ async function certifyInstrument(encodedId) {
     }
   } catch(err) { alert('Certify failed: ' + err.message); }
 }
+async function unlockIdentifiers(encodedId) {
+    var ncdId = decodeURIComponent(encodedId);
+    var reason = prompt('Reason for unlocking identifier editing on ' + ncdId + ':');
+    if (reason === null) return;
+    if (reason.trim().length < 12) { alert('Enter an unlock reason of at least 12 characters.'); return; }
+    var phrase = 'UNLOCK IDENTIFIERS ' + ncdId;
+    if (prompt('Type: ' + phrase) !== phrase) return;
+    try {
+        var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/unlock-identifiers', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({reason: reason.trim(), confirm: phrase})
+        });
+        var result = await resp.json();
+        if (!resp.ok || !result.success) {
+            alert('Unlock rejected: ' + (result.error || result.reason || 'Unknown error'));
+            return;
+        }
+        await loadRegistry();
+        openEditModal(encodedId);
+    } catch (err) { alert('Unlock failed: ' + err.message); }
+}
 async function repairIdentifiers(encodedId) {
   var ncdId = decodeURIComponent(encodedId);
+    var instrument = _registryData.find(function(item){ return item.ncd_id === ncdId; });
+    if (!instrument) { alert('Instrument not found. Refresh the registry before repairing.'); return; }
+    var locked = !!(instrument.identifiers_locked || instrument.sovereign_certified);
+    var payload = {};
+    if (locked) {
+        var reason = prompt('Reason for repairing inconsistent identifiers on ' + ncdId + ':');
+        if (!reason || !reason.trim()) return;
+        if (reason.trim().length < 12) { alert('Enter a repair reason of at least 12 characters.'); return; }
+        var phrase = 'REPAIR IDENTIFIERS ' + ncdId;
+        var typed = prompt('To review and repair this locked record, type: ' + phrase);
+        if (typed !== phrase) { alert('Confirmation did not match. No repair submitted.'); return; }
+        payload = {reason: reason.trim(), confirm: typed};
+        if (instrument.include_euroclear) {
+            payload.withdraw_unevidenced_euroclear = confirm('Withdraw the Euroclear claim only if it has no supporting depository evidence? Existing evidence remains protected by the server.');
+            if (!payload.withdraw_unevidenced_euroclear) return;
+        }
+    }
   if (!confirm('Repair identifiers for ' + ncdId + '?\\n\\nRuns search, ANNA check, and resolution pipeline.')) return;
   try {
-    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/repair-identifiers', {
-      method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'
+        var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + (locked ? '/repair-locked-identifiers' : '/repair-identifiers'), {
+            method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
     });
     var result = await resp.json();
     if (result.success) {
       alert('Repaired. ISIN: ' + (result.isin || '') + '  CUSIP: ' + (result.cusip || ''));
       loadRegistry();
     } else {
-      alert('Repair failed: ' + (result.error || 'Unknown error'));
+    alert('Repair failed: ' + (result.error || result.reason || 'Unknown error'));
     }
   } catch(err) { alert('Repair failed: ' + err.message); }
+}
+async function archiveUnitValueNcds() {
+    try {
+        var preview = await fetch('/api/instruments/unit-value-archive-candidates');
+        var batch = await preview.json();
+        if (!preview.ok || !batch.success) throw new Error(batch.error || 'Preview unavailable');
+        if (!batch.instruments.length) { alert('No unarchived R1 or USD1 NCDs found.'); return; }
+        var lines = batch.instruments.map(function(item) {
+            return item.ncd_id + ': ' + item.currency + ' ' + item.amount + (item.blocked ? ' (protected)' : '');
+        });
+        if (!confirm('Archive these unit-value NCDs? Protected records will remain unchanged.\\n\\n' + lines.join('\\n'))) return;
+        var archived = 0, failures = [];
+        for (var item of batch.instruments) {
+            if (item.blocked) { failures.push(item.ncd_id + ': protected'); continue; }
+            var resp = await fetch('/api/instruments/' + encodeURIComponent(item.ncd_id) + '/archive', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({require_unit_value: true})
+            });
+            var result = await resp.json();
+            if (resp.ok && result.success) archived++;
+            else failures.push(item.ncd_id + ': ' + (result.error || result.reason || 'Archive rejected'));
+        }
+        await loadRegistry();
+        alert('Archived: ' + archived + (failures.length ? '\\nUnchanged:\\n' + failures.join('\\n') : ''));
+    } catch (err) { alert('Archive batch stopped. Refresh before retrying: ' + err.message); }
 }
 async function deleteInstrument(encodedId) {
   var ncdId = decodeURIComponent(encodedId);
@@ -5005,12 +5705,12 @@ async function saveDeposit() {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(data)
     });
-    var result = await resp.json();
+        var result = await ncdSaveResponse(resp);
     if (result.success) {
       closeDepositModal();
       loadRegistry();
     } else {
-      alert('Update failed: ' + (result.error || 'Unknown error'));
+    alert(ncdSaveError(result));
     }
   } catch(err) {
     alert('Update failed: ' + err.message);
@@ -5064,8 +5764,7 @@ async function saveTransmit() {
 async function updateKPIsOnly() {
   try {
     var resp = await fetch('/api/instruments');
-    var data = await resp.json();
-    var instruments = data.instruments || [];
+        var instruments = await readRegistryResponse(resp);
     _registryData = instruments;
     var kpiTotal = document.getElementById('kpi-total');
     var kpiNotional = document.getElementById('kpi-notional');
@@ -5079,7 +5778,7 @@ async function updateKPIsOnly() {
         : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M'
         : '$' + total.toLocaleString();
     }
-  } catch(e) { /* silently ignore — KPIs stay at 0 */ }
+    } catch(e) { setRegistryKpiAvailability(); }
   // Load CRM nostro/vostro summary (best-effort)
   try {
     var crmResp = await fetch('/api/crm/summary');
@@ -5155,12 +5854,12 @@ async function loadDraft() {
   } catch(e) { alert('Failed to load draft: ' + e.message); }
 }
 
-var _showArchive = false;
+var _showArchive = true;
 function toggleArchiveView() {
   _showArchive = !_showArchive;
   var btn = document.getElementById('archive-toggle-btn');
   if (btn) {
-    btn.innerHTML = _showArchive ? '&#8617; Hide Archive' : '&#128451; Show Archive';
+    btn.innerHTML = _showArchive ? '&#128451; Show Active Only' : '&#8617; Show All Records';
     btn.style.borderColor = _showArchive ? '#58a6ff' : '#30363d';
     btn.style.color = _showArchive ? '#58a6ff' : '';
   }
@@ -5192,7 +5891,8 @@ async function unarchiveInstrument(encodedId) {
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
     <h2 style="margin:0">Instrument Registry</h2>
     <div style="display:flex;gap:8px;align-items:center">
-      <button class="btn btn-secondary" id="archive-toggle-btn" onclick="toggleArchiveView()" style="padding:8px 16px;font-size:12px;background:#21262d;border-color:#30363d">&#128451; Show Archive</button>
+    <button class="btn btn-secondary" id="archive-toggle-btn" onclick="toggleArchiveView()" style="padding:8px 16px;font-size:12px;background:#21262d;border-color:#58a6ff;color:#58a6ff">&#128451; Show Active Only</button>
+    <button class="btn btn-secondary" onclick="archiveUnitValueNcds()">&#128451; Archive R1 / USD1</button>
       <button class="btn btn-secondary" onclick="loadRegistry()" style="padding:8px 16px;font-size:12px">&#8635; REFRESH</button>
     </div>
   </div>
@@ -5212,8 +5912,9 @@ async function unarchiveInstrument(encodedId) {
   <div id="analytics-content"><div class="empty-registry">Switch to this tab to load analytics.</div></div>
 </div>
 <footer>
-  NCD.korenet.cloud -- KoreNet Treasury Operations -- Kore Collective Pty Ltd (Reg: 2020/118214/07)<br>
-  Final NCD Template -- Production Grade -- No Simulations or Placeholders
+    <img class="korenation-seal" src="/static/branding/korenation_seal.png" alt="KoreNation seal" width="88" height="88" loading="lazy">
+    KoreNation -- NCD Issuance Portal -- Powered by KoreNet<br>
+    Kore Collective Pty Ltd (Reg: 2020/118214/07)
 </footer>
 <div id="edit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;overflow-y:auto">
   <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;max-width:960px;margin:40px auto;padding:28px">
@@ -5418,7 +6119,9 @@ def _portal_page_context():
     profile = build_sovereign_ui_config(
         "ncd-portal",
         public_url=os.environ.get("NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud"),
-        peer_portal_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        peer_portal_url=os.environ.get(
+            "CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"
+        ),
         korenet_api_url=os.environ.get("KORENET_API_URL", ""),
     )
     grade = str(profile.get("apex_grade", "SOVEREIGN_APEX"))
@@ -5443,6 +6146,7 @@ def index():
 
 
 @app.route("/api/instruments/<ncd_id>/regenerate", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_regenerate_instrument(ncd_id):
     """Regenerate the document pack for an existing instrument using its stored registry data."""
     with _registry_lock:
@@ -5453,6 +6157,7 @@ def api_regenerate_instrument(ncd_id):
     # Build params from stored manifest — re-use all stored fields
     params = dict(instrument)
     params["existing_ncd_id"] = ncd_id
+    params["identifier_flow"] = "regenerate"
     params["pack_template_locked"] = True
     try:
         result = generate_ncd_pack(params)
@@ -5508,6 +6213,7 @@ def api_regenerate_instrument(ncd_id):
 
 
 @app.route("/api/instruments/<ncd_id>/reissue", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_reissue_instrument(ncd_id):
     """Reissue a document pack preserving all identifiers (ncd_id, isin, cusip, uetr, kore_id_ref)
     but allowing override of non-identifier fields via the JSON request body."""
@@ -5582,26 +6288,20 @@ def api_reissue_instrument(ncd_id):
 
 
 def _gather_audit_for(ref_values: list) -> list:
-    """Read the immutable JSONL audit log and return entries that reference any of
+    """Read the authoritative audit store and return entries that reference any of
     the supplied identifiers (ncd_id, isin, instrument_kore_id, etc.)."""
     refs = {str(r).strip().lower() for r in ref_values if r}
     entries: list = []
     try:
-        if os.path.exists(_AUDIT_LOG_PATH):
-            with open(_AUDIT_LOG_PATH, "r", encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip()
-                    if not line:
-                        continue
-                    try:
-                        rec = json.loads(line)
-                    except Exception:
-                        continue
-                    blob = json.dumps(rec, default=str).lower()
-                    if any(ref in blob for ref in refs):
-                        entries.append(rec)
+        for record in _read_audit_entries():
+            blob = json.dumps(record, default=str).lower()
+            if any(ref in blob for ref in refs):
+                entries.append(record)
     except Exception as exc:
-        logging.warning("audit gather failed: %s", exc)
+        failure = _audit_read_failure(exc)
+        raise RuntimeError(
+            "Audit trail unavailable. Correlation ID: " + failure["correlationId"]
+        ) from None
     return entries
 
 
@@ -5703,10 +6403,23 @@ def api_forensic_report(ncd_id):
             "subject": {
                 k: instrument.get(k)
                 for k in (
-                    "ncd_id", "instrument_kore_id", "isin", "cusip", "uetr",
-                    "bank_name", "issuer_name", "swift_code", "currency", "amount",
-                    "coupon_rate", "issue_date", "maturity_date", "status",
-                    "beneficiary_name", "delivery_method", "sovereign_certified",
+                    "ncd_id",
+                    "instrument_kore_id",
+                    "isin",
+                    "cusip",
+                    "uetr",
+                    "bank_name",
+                    "issuer_name",
+                    "swift_code",
+                    "currency",
+                    "amount",
+                    "coupon_rate",
+                    "issue_date",
+                    "maturity_date",
+                    "status",
+                    "beneficiary_name",
+                    "delivery_method",
+                    "sovereign_certified",
                 )
                 if instrument.get(k) is not None
             },
@@ -5726,13 +6439,21 @@ def api_forensic_report(ncd_id):
         # Chunked processing for banks with large audit trails (ABSA, FNB)
         _LARGE_TRAIL_BANKS = {"absa", "fnb", "first national bank", "firstrand"}
         bank_lower = (instrument.get("bank_name") or "").lower()
-        if any(b in bank_lower for b in _LARGE_TRAIL_BANKS) and len(audit_entries) > 200:
+        if (
+            any(b in bank_lower for b in _LARGE_TRAIL_BANKS)
+            and len(audit_entries) > 200
+        ):
             # Process in chunks to avoid memory/timeout issues
             ctx["chunked"] = True
             ctx["chunk_size"] = 100
-            logging.info("forensic: using chunked processing for %s (%d entries)", bank_lower, len(audit_entries))
+            logging.info(
+                "forensic: using chunked processing for %s (%d entries)",
+                bank_lower,
+                len(audit_entries),
+            )
 
         import concurrent.futures
+
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
             future = executor.submit(generate_forensic_pack, ctx)
             try:
@@ -5781,7 +6502,15 @@ def api_forensic_report(ncd_id):
         )
     except TimeoutError:
         logging.error("forensic report TIMEOUT for %s (>60s)", ncd_id)
-        return jsonify({"success": False, "error": "Forensic report generation timed out. The instrument may have a very large audit trail. Please retry — the system will use chunked processing."}), 504
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": "Forensic report generation timed out. The instrument may have a very large audit trail. Please retry — the system will use chunked processing.",
+                }
+            ),
+            504,
+        )
     except Exception as e:
         logging.exception("forensic report failed for %s", ncd_id)
         return jsonify({"success": False, "error": str(e)}), 500
@@ -5810,11 +6539,50 @@ def api_upload_cis():
 
 
 @app.route("/api/generate", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_generate():
+    result = None
     try:
-        params = request.get_json()
-        if not params:
-            return jsonify({"success": False, "error": "No parameters provided"}), 400
+        params = request.get_json(silent=True)
+        if not isinstance(params, dict) or not params:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Creation requires a non-empty JSON object",
+                    }
+                ),
+                400,
+            )
+        input_errors = save_input_errors(
+            {
+                key: value
+                for key, value in params.items()
+                if key
+                in {
+                    "bank_name",
+                    "swift_code",
+                    "amount",
+                    "coupon_rate",
+                    "period_years",
+                    "currency",
+                    "beneficiary_swift_code",
+                }
+            }
+        )
+        if "amount" not in params:
+            input_errors["amount"] = "amount is required"
+        if input_errors:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Invalid creation parameters",
+                        "missing": list(input_errors.values()),
+                    }
+                ),
+                400,
+            )
         if not params.get("bank_name"):
             return jsonify({"success": False, "error": "Bank name is required"}), 400
         if not params.get("swift_code"):
@@ -5833,13 +6601,49 @@ def api_generate():
                 ),
                 400,
             )
-        if not params.get("amount") or float(params["amount"]) <= 0:
-            return jsonify({"success": False, "error": "Valid amount is required"}), 400
-
         result = generate_ncd_pack(params)
         if result.get("success"):
             _append_instrument(result.get("manifest", {}))
         return jsonify(result)
+    except ProtectedAssetBoundaryViolation as exc:
+        if result and result.get("output_dir"):
+            shutil.rmtree(result["output_dir"], ignore_errors=True)
+        correlation_id = str(uuid.uuid4())
+        failure = save_failure_contract(
+            {
+                "reason": "Protected Asset Boundary Violation",
+                "transaction": "REJECTED",
+                "rollback": "REQUIRED",
+                "validationResults": exc.validation_results,
+            },
+            correlation_id,
+            409,
+        )
+        failure["error"] = failure["message"] = (
+            "Instrument creation rejected: " + "; ".join(failure["missing"])
+            if failure["missing"]
+            else "Instrument creation rejected by protected-asset validation"
+        )
+        _audit_log(
+            "NCD_PROTECTED_ASSET_BOUNDARY_VIOLATION",
+            _authenticated_actor(),
+            {
+                "recordId": (result or {}).get("ncd_id"),
+                "koreId": (result or {}).get("instrument_kore_id"),
+                "isin": (result or {}).get("isin"),
+                "operation": "GENERATE_INSTRUMENT",
+                "correlationId": correlation_id,
+                "beforeState": None,
+                "afterState": (result or {}).get("manifest"),
+                "validationResults": exc.validation_results,
+                "outcome": "BLOCKED",
+                "transaction": "REJECTED",
+                "rollback": "REQUIRED",
+            },
+        )
+        response = jsonify(failure)
+        response.headers["X-Correlation-ID"] = correlation_id
+        return response, 409
     except CustodyRegistrationUnverifiedError as e:
         return (
             jsonify(
@@ -5921,12 +6725,11 @@ def _regenerate_pack_for_download(safe_filename):
     try:
         params = dict(inst)
         params["existing_ncd_id"] = inst.get("ncd_id")
+        params["identifier_flow"] = "regenerate"
         params["pack_template_locked"] = True
         result = generate_ncd_pack(params)
     except Exception:
-        app.logger.exception(
-            "self-heal pack regeneration failed for %s", safe_filename
-        )
+        app.logger.exception("self-heal pack regeneration failed for %s", safe_filename)
         return None
     if not result.get("success"):
         return None
@@ -6003,16 +6806,16 @@ def api_euroclear_report(ncd_id):
         )
     # Read-only shallow copy; surface the stored bank as the issuer when unset.
     inst = dict(instrument)
-    inst.setdefault("issuer", instrument.get("bank_name") or instrument.get("issuer_name") or "")
+    inst.setdefault(
+        "issuer", instrument.get("bank_name") or instrument.get("issuer_name") or ""
+    )
     try:
         pdf = build_euroclear_report_pdf(inst)
     except Exception as exc:
         app.logger.exception("euroclear report generation failed for %s", ncd_id)
         return jsonify({"error": f"Report generation failed: {exc}"}), 500
     resp = Response(pdf, mimetype="application/pdf")
-    resp.headers["Content-Disposition"] = (
-        f'inline; filename="{report_filename(inst)}"'
-    )
+    resp.headers["Content-Disposition"] = f'inline; filename="{report_filename(inst)}"'
     resp.headers["Cache-Control"] = "no-store"
     return resp
 
@@ -6026,9 +6829,7 @@ def _internal_migration_authorized() -> bool:
             "PORTAL_MIGRATION_INTERNAL_TOKEN not configured - denying internal migration (fail-closed)"
         )
         return False
-    return (
-        request.headers.get("X-Portal-Migration-Token") == _PORTAL_MIGRATION_TOKEN
-    )
+    return request.headers.get("X-Portal-Migration-Token") == _PORTAL_MIGRATION_TOKEN
 
 
 @app.route("/health")
@@ -6037,7 +6838,9 @@ def health():
         {"status": "healthy", "service": "ncd-portal"},
         "ncd-portal",
         public_url=os.environ.get("NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud"),
-        peer_portal_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        peer_portal_url=os.environ.get(
+            "CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"
+        ),
         korenet_api_url=os.environ.get("KORENET_API_URL", ""),
     )
     return jsonify(payload)
@@ -6048,7 +6851,9 @@ def api_ui_config():
     profile = build_sovereign_ui_config(
         "ncd-portal",
         public_url=os.environ.get("NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud"),
-        peer_portal_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        peer_portal_url=os.environ.get(
+            "CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"
+        ),
         korenet_api_url=os.environ.get("KORENET_API_URL", ""),
     )
     return jsonify(
@@ -6066,7 +6871,9 @@ def api_apex_integration_status():
     profile = build_sovereign_ui_config(
         "ncd-portal",
         public_url=os.environ.get("NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud"),
-        peer_portal_url=os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+        peer_portal_url=os.environ.get(
+            "CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"
+        ),
         korenet_api_url=os.environ.get("KORENET_API_URL", ""),
     )
     crm_peer = {}
@@ -6178,10 +6985,15 @@ def api_internal_migration_run():
 
 @app.route("/api/instruments")
 def api_instruments():
-    include_archived = request.args.get("include_archived", "false").lower() in ("1", "true", "yes")
+    include_archived = request.args.get("include_archived", "true").lower() in (
+        "1",
+        "true",
+        "yes",
+    )
     with _registry_lock:
         instruments = _load_registry()
     from datetime import date as _date
+
     today = _date.today().isoformat()
     enriched = []
     for inst in instruments:
@@ -6208,22 +7020,127 @@ def api_instruments():
 
 
 @app.route("/api/instruments/<ncd_id>/archive", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_archive_instrument(ncd_id):
     """Archive an instrument (hides it from the default register view)."""
     with _registry_lock:
         instruments = _load_registry()
-        target = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
-        if not target:
+        matches = [item for item in instruments if item.get("ncd_id") == ncd_id]
+        if not matches:
             return jsonify({"success": False, "error": "Instrument not found"}), 404
-        if target.get("identifiers_locked") and (target.get("status") or "").upper() == "CERTIFIED":
-            return jsonify({"success": False, "error": "Certified locked instruments cannot be archived"}), 403
+        if len(matches) != 1:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Exactly one matching instrument is required",
+                    }
+                ),
+                409,
+            )
+        target = matches[0]
+        body = request.get_json(silent=True)
+        if body is None:
+            body = {}
+        if (
+            not isinstance(body, dict)
+            or set(body) - {"require_unit_value"}
+            or ("require_unit_value" in body and body["require_unit_value"] is not True)
+        ):
+            return jsonify({"success": False, "error": "Invalid archive request"}), 400
+        if body.get("require_unit_value") and not _is_unit_value_ncd(target):
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Record is no longer a ZAR1 or USD1 NCD; refresh the preview",
+                    }
+                ),
+                409,
+            )
+        if (
+            target.get("identifiers_locked")
+            and (target.get("status") or "").upper() == "CERTIFIED"
+        ):
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Certified locked instruments cannot be archived",
+                    }
+                ),
+                403,
+            )
+        if target.get("is_archived"):
+            return jsonify({"success": True, "ncd_id": ncd_id, "is_archived": True})
+        before = json.loads(json.dumps(instruments, default=str))
+        target_before = next(item for item in before if item.get("ncd_id") == ncd_id)
         target["is_archived"] = True
-        _save_registry(instruments)
+        try:
+            _save_single_instrument_update(
+                before,
+                instruments,
+                target_before,
+                target,
+                operation="ARCHIVE_INSTRUMENT",
+                actor=_authenticated_actor(),
+            )
+        except ProtectedAssetBoundaryViolation as exc:
+            return (
+                jsonify(
+                    save_failure_contract(
+                        {"validationResults": exc.validation_results},
+                        str(uuid.uuid4()),
+                        409,
+                    )
+                ),
+                409,
+            )
     _publish_event("INSTRUMENT_ARCHIVED", {"ncd_id": ncd_id})
     return jsonify({"success": True, "ncd_id": ncd_id, "is_archived": True})
 
 
+def _is_unit_value_ncd(instrument):
+    if instrument.get("instrument_type", "NCD") not in {"NCD", "CORPORATE_NCD"}:
+        return False
+    if instrument.get("currency") not in {"ZAR", "USD"}:
+        return False
+    raw_amount = instrument.get("amount")
+    if isinstance(raw_amount, bool) or not re.fullmatch(
+        r"[+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", str(raw_amount)
+    ):
+        return False
+    amount = Decimal(str(raw_amount))
+    return amount.is_finite() and amount == Decimal("1")
+
+
+@app.route("/api/instruments/unit-value-archive-candidates")
+@require_role("admin", "superadmin", "ncd_admin", "service")
+def api_unit_value_archive_candidates():
+    with _registry_lock:
+        instruments = _load_registry()
+    return jsonify(
+        {
+            "success": True,
+            "instruments": [
+                {
+                    "ncd_id": item["ncd_id"],
+                    "amount": str(item["amount"]),
+                    "currency": item["currency"],
+                    "blocked": bool(
+                        item.get("identifiers_locked")
+                        and str(item.get("status", "")).upper() == "CERTIFIED"
+                    ),
+                }
+                for item in instruments
+                if not item.get("is_archived") and _is_unit_value_ncd(item)
+            ],
+        }
+    )
+
+
 @app.route("/api/instruments/<ncd_id>/unarchive", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_unarchive_instrument(ncd_id):
     """Restore an archived instrument to the active register."""
     with _registry_lock:
@@ -6255,15 +7172,53 @@ def api_instrument_by_kore_id(kore_id):
     draft.setdefault("isin_immutable", True)
     draft.setdefault("cusip_immutable", True)
     draft.setdefault("cins_immutable", True)
-    return jsonify({"success": True, "instrument": draft, "instrument_kore_id": kore_id})
+    return jsonify(
+        {"success": True, "instrument": draft, "instrument_kore_id": kore_id}
+    )
 
 
 @app.route("/api/instruments/<ncd_id>", methods=["PUT"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_update_instrument(ncd_id):
     """Update editable fields of a registry instrument."""
     data = request.get_json()
-    if not data:
+    if not isinstance(data, dict) or not data:
         return jsonify({"success": False, "error": "No data provided"}), 400
+    input_errors = save_input_errors(data)
+    if input_errors:
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "message": "Validation failed",
+                    "missing": list(input_errors.values()),
+                    "validationResults": {field: False for field in input_errors},
+                }
+            ),
+            400,
+        )
+    try:
+        if "amount" in data and Decimal(str(data["amount"])) <= 0:
+            raise ValueError("amount must be greater than zero")
+        if "deposit_amount" in data and Decimal(str(data["deposit_amount"])) < 0:
+            raise ValueError("deposit_amount cannot be negative")
+        if "coupon_rate" in data and not (
+            Decimal("0") <= Decimal(str(data["coupon_rate"])) <= Decimal("100")
+        ):
+            raise ValueError("coupon_rate must be between 0 and 100")
+        if "period_years" in data:
+            period_years = int(data["period_years"])
+            if period_years < 1 or period_years > 30:
+                raise ValueError("period_years must be between 1 and 30")
+            data["period_years"] = period_years
+        for field in ("currency", "deposit_currency"):
+            if field in data:
+                value = str(data[field] or "").strip().upper()
+                if not re.fullmatch(r"[A-Z]{3}", value):
+                    raise ValueError(f"{field} must be a three-letter currency code")
+                data[field] = value
+    except (ArithmeticError, TypeError, ValueError) as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
     # Fields that MUST NOT be modified after issuance.
     IMMUTABLE_FIELDS = {
         "ncd_id",
@@ -6339,6 +7294,8 @@ def api_update_instrument(ncd_id):
         "callable",
         "puttable",
         "long_form",
+        "owner_name",
+        "crm_owner_id",
         "beneficiary_name",
         "beneficiary_bank",
         "beneficiary_account_name",
@@ -6391,6 +7348,25 @@ def api_update_instrument(ncd_id):
     }
     with _registry_lock:
         instruments = _load_registry()
+        matches = [item for item in instruments if item.get("ncd_id") == ncd_id]
+        if len(matches) != 1:
+            return (
+                jsonify(
+                    {
+                        "status": "BLOCKED",
+                        "reason": "Protected Asset Boundary Violation",
+                        "transaction": "REJECTED",
+                        "rollback": "REQUIRED",
+                        "message": {
+                            "expectedRecordCount": 1,
+                            "detectedRecordCount": len(matches),
+                        },
+                    }
+                ),
+                409,
+            )
+        before_registry = json.loads(json.dumps(instruments, default=str))
+        target_before = json.loads(json.dumps(matches[0], default=str))
         for instrument in instruments:
             if instrument.get("ncd_id") == ncd_id:
                 for key, value in data.items():
@@ -6405,14 +7381,325 @@ def api_update_instrument(ncd_id):
                             instrument = finalized
                             break
                 except Exception as ex:
-                    print(f"[Registry] Post-edit sync failed: {ex}")
-                _save_registry(instruments)
+                    raise RuntimeError("Post-edit synchronization failed") from ex
+                try:
+                    validation = _save_single_instrument_update(
+                        before_registry,
+                        instruments,
+                        target_before,
+                        instrument,
+                        operation="UPDATE_INSTRUMENT",
+                        actor=_authenticated_actor(),
+                    )
+                except ProtectedAssetBoundaryViolation as exc:
+                    return (
+                        jsonify(
+                            {
+                                "status": "BLOCKED",
+                                "reason": "Protected Asset Boundary Violation",
+                                "transaction": "REJECTED",
+                                "rollback": "REQUIRED",
+                                "validationResults": exc.validation_results,
+                            }
+                        ),
+                        409,
+                    )
+                warnings = []
+                if instrument.get("isin"):
+                    try:
+                        publication = _identifier_registry().publish_public(
+                            "isin", instrument["isin"], instrument
+                        )
+                        if (
+                            isinstance(publication, dict)
+                            and publication.get("ok") is False
+                        ):
+                            raise RuntimeError(
+                                "Identifier index synchronization was rejected"
+                            )
+                    except Exception as exc:
+                        g.ncd_exception_type = type(exc).__name__
+                        warnings.append(
+                            {
+                                "code": "NCD-SYNC-001",
+                                "message": "NCD saved, but identifier index synchronization failed. Do not repeat the save; contact support with the correlation ID.",
+                            }
+                        )
                 _publish_event("INSTRUMENT_UPDATED", instrument)
-                return jsonify({"success": True, "instrument": instrument})
+                return jsonify(
+                    {
+                        "success": True,
+                        "instrument": instrument,
+                        "validationResults": validation,
+                        "warnings": warnings,
+                    }
+                )
     return jsonify({"success": False, "error": "Instrument not found"}), 404
 
 
+@app.route("/api/instruments/<ncd_id>/evidence-mapping", methods=["GET", "POST"])
+@require_role("admin", "superadmin", "ncd_admin")
+def api_evidence_mapping(ncd_id):
+    identity = getattr(g, "_auth_user", {}) or {}
+    subject = identity.get("sub")
+    tenant = identity.get("tenant")
+    if (
+        getattr(g, "_auth_method", "") != "m365"
+        or not subject
+        or tenant != "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    ):
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "message": "A tenant-authenticated M365 human session is required for evidence mapping",
+                }
+            ),
+            403,
+        )
+    actor = _hashlib.sha256(f"{tenant}:{subject}".encode()).hexdigest()
+    if (
+        request.method == "POST"
+        and request.headers.get("X-Requested-With") != "XMLHttpRequest"
+    ):
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "message": "A same-site JSON mapping request is required",
+                }
+            ),
+            403,
+        )
+    if (
+        request.method == "POST"
+        and request.headers.get("Origin")
+        and request.headers["Origin"].rstrip("/") != request.host_url.rstrip("/")
+    ):
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "message": "Cross-origin mapping requests are not permitted",
+                }
+            ),
+            403,
+        )
+    body = request.get_json(silent=True) if request.method == "POST" else None
+    if request.method == "POST" and not isinstance(body, dict):
+        return (
+            jsonify({"success": False, "message": "A mapping object is required"}),
+            400,
+        )
+    with _registry_lock:
+        before = _load_registry()
+        matches = [item for item in before if item.get("ncd_id") == ncd_id]
+        if len(matches) != 1:
+            return (
+                jsonify(
+                    {"success": False, "message": "Exactly one instrument must match"}
+                ),
+                409,
+            )
+        original = matches[0]
+        if request.method == "GET":
+            return jsonify(
+                {
+                    "success": True,
+                    "mapping": original.get("evidence_mapping"),
+                    "assessment": assess_evidence_mapping(original),
+                    "instrument_kore_id": original.get("instrument_kore_id"),
+                    "message": "Evidence mapping retrieved",
+                }
+            )
+        try:
+            mapping = transition_evidence_mapping(
+                original, body, actor, datetime.now(timezone.utc).isoformat()
+            )
+        except PermissionError as exc:
+            return jsonify({"success": False, "message": str(exc)}), 403
+        except ValueError as exc:
+            return jsonify({"success": False, "message": str(exc)}), 409
+        after = json.loads(json.dumps(before, default=str))
+        candidate = next(item for item in after if item.get("ncd_id") == ncd_id)
+        candidate["evidence_mapping"] = mapping
+        try:
+            _save_single_instrument_update(
+                before,
+                after,
+                original,
+                candidate,
+                operation="EVIDENCE_MAPPING_" + body["action"].upper(),
+                actor=actor,
+            )
+        except ProtectedAssetBoundaryViolation as exc:
+            return (
+                jsonify(
+                    {"success": False, "validationResults": exc.validation_results}
+                ),
+                409,
+            )
+    return jsonify(
+        {
+            "success": True,
+            "mapping": mapping,
+            "assessment": assess_evidence_mapping(candidate),
+            "message": "Evidence mapping recorded; provider verification remains outstanding",
+        }
+    )
+
+
+@app.route("/api/instruments/<ncd_id>/revisions")
+def api_instrument_revisions(ncd_id):
+    """List rollback points for exactly one selected instrument."""
+    with _registry_lock:
+        matches = [item for item in _load_registry() if item.get("ncd_id") == ncd_id]
+    if len(matches) != 1:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+    try:
+        limit = int(request.args.get("limit", 100))
+    except (TypeError, ValueError):
+        return jsonify({"success": False, "error": "limit must be an integer"}), 400
+    revisions = _list_instrument_revisions(ncd_id, limit=limit)
+    return jsonify(
+        {
+            "success": True,
+            "ncd_id": ncd_id,
+            "revisions": [
+                {
+                    "revision_id": item.get("revision_id"),
+                    "operation": item.get("operation"),
+                    "actor": item.get("actor"),
+                    "recorded_at": item.get("recorded_at"),
+                    "isin": (item.get("instrument") or {}).get("isin"),
+                    "cusip": (item.get("instrument") or {}).get("cusip"),
+                    "cins": (item.get("instrument") or {}).get("cins"),
+                    "euroclear_ref": (item.get("instrument") or {}).get(
+                        "pof_euroclear_ref"
+                    ),
+                }
+                for item in revisions
+            ],
+        }
+    )
+
+
+@app.route("/api/instruments/<ncd_id>/rollback", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
+def api_rollback_instrument(ncd_id):
+    """Restore one server-held prior issue and its registration metadata."""
+    body = request.get_json(silent=True) or {}
+    revision_id = str(body.get("revision_id") or "").strip()
+    if not revision_id or set(body) - {"revision_id"}:
+        return (
+            jsonify(
+                {
+                    "status": "BLOCKED",
+                    "reason": "Protected Asset Boundary Violation",
+                    "transaction": "REJECTED",
+                    "rollback": "REQUIRED",
+                    "message": "Exactly one server-issued revision_id is required",
+                }
+            ),
+            400,
+        )
+    revision = _get_instrument_revision(ncd_id, revision_id)
+    if not revision:
+        return jsonify({"success": False, "error": "Revision not found"}), 404
+    restored = json.loads(json.dumps(revision.get("instrument") or {}, default=str))
+    try:
+        validate_instrument_registration(
+            restored,
+            euroclear_verifier=require_verified_custody_registration,
+        )
+        with _registry_lock:
+            instruments = _load_registry()
+            matches = [item for item in instruments if item.get("ncd_id") == ncd_id]
+            if len(matches) != 1:
+                raise ProtectedAssetBoundaryViolation(
+                    {
+                        "targetRecordSelected": len(matches) == 1,
+                        "singleRecordMatch": len(matches) == 1,
+                        "affectedRecordCount": len(matches),
+                        "outcome": "BLOCKED",
+                    }
+                )
+            current = json.loads(json.dumps(matches[0], default=str))
+            restored["ncd_id"] = current.get("ncd_id")
+            restored["instrument_kore_id"] = current.get("instrument_kore_id")
+            after = [
+                restored if item.get("ncd_id") == ncd_id else item
+                for item in instruments
+            ]
+            validation = _save_single_instrument_update(
+                instruments,
+                after,
+                current,
+                restored,
+                operation=f"ROLLBACK_TO_REVISION:{revision_id}",
+                actor=_authenticated_actor(),
+                allow_identifier_change=True,
+            )
+        _publish_event(
+            "INSTRUMENT_ROLLED_BACK",
+            {
+                "ncd_id": ncd_id,
+                "instrument_kore_id": restored.get("instrument_kore_id"),
+                "isin": restored.get("isin"),
+                "revision_id": revision_id,
+            },
+        )
+        return jsonify(
+            {
+                "success": True,
+                "ncd_id": ncd_id,
+                "revision_id": revision_id,
+                "instrument": restored,
+                "validationResults": validation,
+            }
+        )
+    except ProtectedAssetBoundaryViolation as exc:
+        return (
+            jsonify(
+                {
+                    "status": "BLOCKED",
+                    "reason": "Protected Asset Boundary Violation",
+                    "transaction": "REJECTED",
+                    "rollback": "REQUIRED",
+                    "validationResults": exc.validation_results,
+                }
+            ),
+            409,
+        )
+    except RuntimeError as exc:
+        _audit_log(
+            "NCD_ROLLBACK_BLOCKED",
+            _authenticated_actor(),
+            {
+                "recordId": ncd_id,
+                "operation": f"ROLLBACK_TO_REVISION:{revision_id}",
+                "outcome": "BLOCKED",
+                "transaction": "REJECTED",
+                "rollback": "REQUIRED",
+                "error": str(exc),
+            },
+        )
+        return (
+            jsonify(
+                {
+                    "status": "BLOCKED",
+                    "reason": "Protected Asset Boundary Violation",
+                    "transaction": "REJECTED",
+                    "rollback": "REQUIRED",
+                    "message": str(exc),
+                }
+            ),
+            409,
+        )
+
+
 @app.route("/api/instruments/<ncd_id>", methods=["DELETE"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_delete_instrument(ncd_id):
     """Remove an instrument from the registry (draft/pending/cancelled only)."""
     with _registry_lock:
@@ -6440,6 +7727,7 @@ def api_delete_instrument(ncd_id):
 
 
 @app.route("/api/instruments/<ncd_id>/cancel", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_cancel_instrument(ncd_id):
     """Cancel an instrument and optionally change its ISIN."""
     data = request.get_json() or {}
@@ -6481,6 +7769,7 @@ def public_registry_lookup(ncd_id):
     with _registry_lock:
         instruments = _load_registry()
     from datetime import date as _date
+
     today = _date.today().isoformat()
     search_key = ncd_id.strip()
     for inst in instruments:
@@ -6502,7 +7791,13 @@ def public_registry_lookup(ncd_id):
             mat = inst.get("maturity_date") or ""
             if inst.get("is_archived") or inst_status == "CANCELLED":
                 return (
-                    jsonify({"found": False, "status": "NOT_FOUND", "message": "Instrument not found in public registry"}),
+                    jsonify(
+                        {
+                            "found": False,
+                            "status": "NOT_FOUND",
+                            "message": "Instrument not found in public registry",
+                        }
+                    ),
                     404,
                 )
             safe = {
@@ -6563,6 +7858,7 @@ def api_search():
                 or q in (inst.get("escrow_id") or "").lower()
                 or q in (inst.get("instrument_kore_id") or "").lower()
                 or q in (inst.get("bank_name") or "").lower()
+                or q in (inst.get("owner_name") or "").lower()
                 or q in (inst.get("beneficiary_name") or "").lower()
                 or q in (inst.get("binance_account_id") or "").lower()
                 or q in (inst.get("okx_account_id") or "").lower()
@@ -6580,7 +7876,10 @@ def api_identifiers_search():
     id_type = (request.args.get("type") or "all").lower()
     exclude = (request.args.get("exclude_ncd_id") or "").strip()
     if not q:
-        return jsonify({"success": False, "error": "Query parameter 'q' is required"}), 400
+        return (
+            jsonify({"success": False, "error": "Query parameter 'q' is required"}),
+            400,
+        )
     idreg = _identifier_registry()
     exclude_kore = (request.args.get("exclude_kore_id") or "").strip()
     result = idreg.search(
@@ -6607,7 +7906,10 @@ def api_identifiers_validate():
     if isin_probe:
         isin_err = isin_validation_error(isin_probe)
         if isin_err:
-            return jsonify({"success": False, "error": isin_err, "isin_valid": False}), 400
+            return (
+                jsonify({"success": False, "error": isin_err, "isin_valid": False}),
+                400,
+            )
     idreg = _identifier_registry()
     country = (data.get("bank_jurisdiction") or data.get("country_code") or "FR")[
         :2
@@ -6620,7 +7922,11 @@ def api_identifiers_validate():
         swift_code=swift,
         generate_isin=lambda: generate_isin(country),
         generate_cusip=lambda: generate_cusip((swift or "XXXXXX")[:6]),
-        generate_cins=lambda: generate_cins_default(swift),
+        generate_cins=lambda: (
+            generate_cins_default(swift)
+            if _cins_applicable(country, data.get("isin") or "")
+            else ""
+        ),
         exclude_ncd_id=data.get("ncd_id") or data.get("existing_ncd_id") or "",
         exclude_kore_id=data.get("instrument_kore_id") or "",
     )
@@ -6628,17 +7934,38 @@ def api_identifiers_validate():
 
 
 @app.route("/api/instruments/<ncd_id>/repair-identifiers", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_repair_identifiers(ncd_id):
     """Repair identifier set: search, validate, resolve, save."""
     try:
         with _registry_lock:
             instruments = _load_registry()
-        instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
-        if not instrument:
-            return jsonify({"success": False, "error": "Instrument not found"}), 404
+        matches = [item for item in instruments if item.get("ncd_id") == ncd_id]
+        if len(matches) != 1:
+            return (
+                jsonify(
+                    {
+                        "status": "BLOCKED",
+                        "reason": "Protected Asset Boundary Violation",
+                        "transaction": "REJECTED",
+                        "rollback": "REQUIRED",
+                        "message": {
+                            "expectedRecordCount": 1,
+                            "detectedRecordCount": len(matches),
+                        },
+                    }
+                ),
+                409,
+            )
+        instrument = matches[0]
         if instrument.get("identifiers_locked"):
             return (
-                jsonify({"success": False, "error": "Identifiers are locked — cannot repair"}),
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Identifiers are locked — cannot repair",
+                    }
+                ),
                 403,
             )
         body = request.get_json(silent=True) or {}
@@ -6653,13 +7980,26 @@ def api_repair_identifiers(ncd_id):
             country_code=country,
             swift_code=merged.get("swift_code", ""),
             generate_isin=lambda: generate_isin(country),
-            generate_cusip=lambda: generate_cusip((merged.get("swift_code") or "XXXXXX")[:6]),
-            generate_cins=lambda: generate_cins_default(merged.get("swift_code", "")),
+            generate_cusip=lambda: generate_cusip(
+                (merged.get("swift_code") or "XXXXXX")[:6]
+            ),
+            generate_cins=lambda: (
+                generate_cins_default(merged.get("swift_code", ""))
+                if _cins_applicable(country, merged.get("isin") or "")
+                else ""
+            ),
             exclude_ncd_id=ncd_id,
             exclude_kore_id=merged.get("instrument_kore_id", ""),
         )
         with _registry_lock:
             instruments = _load_registry()
+            before_registry = json.loads(json.dumps(instruments, default=str))
+            target_before = next(
+                json.loads(json.dumps(item, default=str))
+                for item in instruments
+                if item.get("ncd_id") == ncd_id
+            )
+            target_after = None
             for inst in instruments:
                 if inst.get("ncd_id") == ncd_id:
                     inst.update(
@@ -6671,15 +8011,37 @@ def api_repair_identifiers(ncd_id):
                             "anna_fallback": resolved.get("anna_fallback"),
                             "anna_registered": resolved.get("anna_registered", True),
                             "globally_searchable": True,
-                            "registry_published": resolved.get("registry_published", True),
-                            "identifier_resolution_trace": resolved.get("resolution_trace", []),
+                            "registry_published": resolved.get(
+                                "registry_published", True
+                            ),
+                            "identifier_resolution_trace": resolved.get(
+                                "resolution_trace", []
+                            ),
                         }
                     )
                     populate_anna_fields(inst, portal_base_url=_PORTAL_BASE_URL)
+                    target_after = inst
                     break
-            _save_registry(instruments)
-        _publish_event("INSTRUMENT_IDENTIFIERS_REPAIRED", {"ncd_id": ncd_id, **resolved})
-        return jsonify({"success": True, "ncd_id": ncd_id, **resolved})
+            validation = _save_single_instrument_update(
+                before_registry,
+                instruments,
+                target_before,
+                target_after,
+                operation="REPAIR_IDENTIFIERS",
+                actor=_authenticated_actor(),
+                allow_identifier_change=True,
+            )
+        _publish_event(
+            "INSTRUMENT_IDENTIFIERS_REPAIRED", {"ncd_id": ncd_id, **resolved}
+        )
+        return jsonify(
+            {
+                "success": True,
+                "ncd_id": ncd_id,
+                "validationResults": validation,
+                **resolved,
+            }
+        )
     except Exception as exc:
         logging.exception(
             json.dumps(
@@ -6694,14 +8056,321 @@ def api_repair_identifiers(ncd_id):
         return jsonify({"success": False, "error": str(exc)}), 500
 
 
+@app.route("/api/instruments/<ncd_id>/unlock-identifiers", methods=["POST"])
+@require_role("superadmin", "ncd_admin", "service")
+def api_unlock_identifiers(ncd_id):
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return (
+            jsonify({"success": False, "error": "Unlock request must be an object"}),
+            400,
+        )
+    reason = body.get("reason")
+    if (
+        set(body) - {"reason", "confirm"}
+        or not isinstance(reason, str)
+        or len(reason.strip()) < 12
+        or body.get("confirm") != f"UNLOCK IDENTIFIERS {ncd_id}"
+    ):
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": "A reason and exact instrument unlock confirmation are required",
+                }
+            ),
+            400,
+        )
+    with _registry_lock:
+        instruments = _load_registry()
+        matches = [item for item in instruments if item.get("ncd_id") == ncd_id]
+        if len(matches) != 1:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Exactly one matching instrument is required",
+                    }
+                ),
+                409,
+            )
+        target = matches[0]
+        if (
+            target.get("sovereign_certified")
+            or str(target.get("status") or "").upper() == "CERTIFIED"
+        ):
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Certified instruments require a reviewed repair; certification cannot be removed by unlocking",
+                    }
+                ),
+                403,
+            )
+        if (
+            target.get("include_euroclear")
+            or target.get("include_clearstream")
+            or any(
+                str(target.get(field) or "").strip()
+                for field in (
+                    "pof_euroclear_ref",
+                    "pof_clearstream_ref",
+                    "pof_custody_ref",
+                    "pof_account_ref",
+                )
+            )
+        ):
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Withdraw or amend the depository registration before unlocking",
+                    }
+                ),
+                409,
+            )
+        lock_fields = (
+            "identifiers_locked",
+            "isin_immutable",
+            "cusip_immutable",
+            "cins_immutable",
+        )
+        if not any(target.get(field) for field in lock_fields):
+            return jsonify({"success": True, "ncd_id": ncd_id, "unchanged": True})
+        before = json.loads(json.dumps(instruments, default=str))
+        target_before = json.loads(json.dumps(target, default=str))
+        for field in lock_fields:
+            target[field] = False
+        target["identifier_unlock_reason"] = reason.strip()
+        target["identifier_unlocked_by"] = _authenticated_actor()
+        target["identifier_unlocked_at"] = datetime.now(timezone.utc).isoformat()
+        try:
+            validation = _save_single_instrument_update(
+                before,
+                instruments,
+                target_before,
+                target,
+                operation="UNLOCK_IDENTIFIERS",
+                actor=_authenticated_actor(),
+            )
+        except ProtectedAssetBoundaryViolation as exc:
+            return (
+                jsonify(
+                    save_failure_contract(
+                        {"validationResults": exc.validation_results},
+                        str(uuid.uuid4()),
+                        409,
+                    )
+                ),
+                409,
+            )
+    _publish_event(
+        "INSTRUMENT_IDENTIFIERS_UNLOCKED", {"ncd_id": ncd_id, "reason": reason.strip()}
+    )
+    return jsonify({"success": True, "ncd_id": ncd_id, "validationResults": validation})
+
+
+@app.route("/api/instruments/<ncd_id>/repair-locked-identifiers", methods=["POST"])
+@require_role("superadmin", "ncd_admin", "service")
+def api_repair_locked_identifiers(ncd_id):
+    """Repair identifiers on a locked record in one coherent transition.
+
+    The boundary guard evaluates the whole post-state, so a record whose ISIN
+    already fails to embed its CUSIP cannot be edited at all until that is
+    corrected. Unlocking, repairing the ISIN, dropping an inapplicable CINS and
+    withdrawing an unevidenced Euroclear claim therefore have to land together.
+    """
+    body = request.get_json(silent=True) or {}
+    allowed_keys = {"reason", "confirm", "withdraw_unevidenced_euroclear"}
+    extra_keys = sorted(set(body) - allowed_keys)
+    reason = str(body.get("reason") or "").strip()
+    expected_confirm = f"REPAIR IDENTIFIERS {ncd_id}"
+    if extra_keys or len(reason) < 12 or body.get("confirm") != expected_confirm:
+        return (
+            jsonify(
+                {
+                    "status": "BLOCKED",
+                    "reason": "Repair request rejected",
+                    "message": {
+                        "unexpectedFields": extra_keys,
+                        "reasonAccepted": len(reason) >= 12,
+                        "expectedConfirmation": expected_confirm,
+                    },
+                }
+            ),
+            400,
+        )
+    withdraw_euroclear = _coerce_bool(body.get("withdraw_unevidenced_euroclear"), False)
+
+    with _registry_lock:
+        instruments = _load_registry()
+        matches = [item for item in instruments if item.get("ncd_id") == ncd_id]
+        if len(matches) != 1:
+            return (
+                jsonify(
+                    {
+                        "status": "BLOCKED",
+                        "reason": "Protected Asset Boundary Violation",
+                        "transaction": "REJECTED",
+                        "rollback": "REQUIRED",
+                        "message": {
+                            "expectedRecordCount": 1,
+                            "detectedRecordCount": len(matches),
+                        },
+                    }
+                ),
+                409,
+            )
+        # A record carrying a real depository reference must be corrected at the
+        # depository, not by unlocking it here.
+        depository_refs = {
+            field: str(matches[0].get(field) or "").strip()
+            for field in ("pof_euroclear_ref", "pof_custody_ref", "pof_account_ref")
+            if str(matches[0].get(field) or "").strip()
+        }
+        if depository_refs:
+            return (
+                jsonify(
+                    {
+                        "status": "BLOCKED",
+                        "reason": "Instrument carries depository references",
+                        "message": {
+                            "depositoryReferences": depository_refs,
+                            "remediation": "Withdraw or amend the depository registration before unlocking.",
+                        },
+                    }
+                ),
+                409,
+            )
+
+        current = matches[0]
+        cusip = str(current.get("cusip") or "").strip().upper()
+        isin = str(current.get("isin") or "").strip().upper()
+        if not validate_cusip_format(cusip):
+            return (
+                jsonify(
+                    {
+                        "status": "BLOCKED",
+                        "reason": "CUSIP is not self-consistent",
+                        "message": {
+                            "cusip": cusip,
+                            "remediation": "A repair derives the ISIN from the CUSIP, so the CUSIP must be valid.",
+                        },
+                    }
+                ),
+                409,
+            )
+
+        country = (isin[:2] or "US").upper()
+        repaired_isin = derive_isin_from_cusip(country, cusip)
+        drop_cins = country in {"US", "CA"} and bool(
+            str(current.get("cins") or "").strip()
+        )
+        euroclear_claimed = bool(current.get("include_euroclear"))
+        withdrawing = withdraw_euroclear and euroclear_claimed
+        if euroclear_claimed and not withdrawing:
+            return (
+                jsonify(
+                    {
+                        "status": "BLOCKED",
+                        "reason": "Record asserts Euroclear without evidence",
+                        "message": {
+                            "remediation": "Repairing the ISIN breaks any Euroclear linkage. Re-send with withdraw_unevidenced_euroclear=true, or register the instrument and supply its references.",
+                        },
+                    }
+                ),
+                409,
+            )
+        if isin == repaired_isin and not drop_cins and not withdrawing:
+            return (
+                jsonify(
+                    {
+                        "status": "NOOP",
+                        "reason": "Identifiers are already consistent",
+                        "message": {"isin": isin, "cusip": cusip},
+                    }
+                ),
+                409,
+            )
+
+        before_registry = json.loads(json.dumps(instruments, default=str))
+        target_before = json.loads(json.dumps(current, default=str))
+        repaired_at = datetime.now(timezone.utc).isoformat()
+        target_after = None
+        for inst in instruments:
+            if inst.get("ncd_id") == ncd_id:
+                inst.update(
+                    {
+                        "isin": repaired_isin,
+                        "isin_pre_repair": isin,
+                        "identifiers_locked": False,
+                        "isin_immutable": False,
+                        "cusip_immutable": False,
+                        "cins_immutable": False,
+                        "identifier_repair_reason": reason,
+                        "identifier_repaired_by": _authenticated_actor(),
+                        "identifier_repaired_at": repaired_at,
+                    }
+                )
+                if drop_cins:
+                    inst["cins"] = ""
+                if withdrawing:
+                    inst["include_euroclear"] = False
+                populate_anna_fields(inst, portal_base_url=_PORTAL_BASE_URL)
+                target_after = inst
+                break
+        validation = _save_single_instrument_update(
+            before_registry,
+            instruments,
+            target_before,
+            target_after,
+            operation="REPAIR_LOCKED_IDENTIFIERS",
+            actor=_authenticated_actor(),
+            allow_identifier_change=True,
+        )
+    _publish_event(
+        "INSTRUMENT_LOCKED_IDENTIFIERS_REPAIRED",
+        {"ncd_id": ncd_id, "isin": repaired_isin, "cusip": cusip, "reason": reason},
+    )
+    return jsonify(
+        {
+            "success": True,
+            "ncd_id": ncd_id,
+            "isin": repaired_isin,
+            "isinPreRepair": isin,
+            "cusip": cusip,
+            "cinsCleared": drop_cins,
+            "euroclearClaimWithdrawn": withdrawing,
+            "validationResults": validation,
+        }
+    )
+
+
 @app.route("/api/instruments/<ncd_id>/override-identifiers", methods=["POST"])
+@require_role("admin", "superadmin", "ncd_admin", "service")
 def api_override_identifiers(ncd_id):
     """Override identifiers when not locked (unlocks immutability for this operation)."""
     with _registry_lock:
         instruments = _load_registry()
-    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
-    if not instrument:
-        return jsonify({"success": False, "error": "Instrument not found"}), 404
+    matches = [item for item in instruments if item.get("ncd_id") == ncd_id]
+    if len(matches) != 1:
+        return (
+            jsonify(
+                {
+                    "status": "BLOCKED",
+                    "reason": "Protected Asset Boundary Violation",
+                    "transaction": "REJECTED",
+                    "rollback": "REQUIRED",
+                    "message": {
+                        "expectedRecordCount": 1,
+                        "detectedRecordCount": len(matches),
+                    },
+                }
+            ),
+            409,
+        )
+    instrument = matches[0]
     if instrument.get("identifiers_locked"):
         return (
             jsonify(
@@ -6722,13 +8391,26 @@ def api_override_identifiers(ncd_id):
         country_code=country,
         swift_code=merged.get("swift_code", ""),
         generate_isin=lambda: generate_isin(country),
-        generate_cusip=lambda: generate_cusip((merged.get("swift_code") or "XXXXXX")[:6]),
-        generate_cins=lambda: generate_cins_default(merged.get("swift_code", "")),
+        generate_cusip=lambda: generate_cusip(
+            (merged.get("swift_code") or "XXXXXX")[:6]
+        ),
+        generate_cins=lambda: (
+            generate_cins_default(merged.get("swift_code", ""))
+            if _cins_applicable(country, merged.get("isin") or "")
+            else ""
+        ),
         exclude_ncd_id=ncd_id,
         exclude_kore_id=merged.get("instrument_kore_id", ""),
     )
     with _registry_lock:
         instruments = _load_registry()
+        before_registry = json.loads(json.dumps(instruments, default=str))
+        target_before = next(
+            json.loads(json.dumps(item, default=str))
+            for item in instruments
+            if item.get("ncd_id") == ncd_id
+        )
+        target_after = None
         for inst in instruments:
             if inst.get("ncd_id") == ncd_id:
                 inst.update(
@@ -6738,16 +8420,29 @@ def api_override_identifiers(ncd_id):
                         "cins": resolved.get("cins") or inst.get("cins", ""),
                         "anna_registration": resolved.get("anna_registration"),
                         "anna_fallback": resolved.get("anna_fallback"),
-                        "identifier_resolution_trace": resolved.get("resolution_trace", []),
+                        "identifier_resolution_trace": resolved.get(
+                            "resolution_trace", []
+                        ),
                         "globally_searchable": True,
                         "registry_published": resolved.get("registry_published", True),
                     }
                 )
                 populate_anna_fields(inst, portal_base_url=_PORTAL_BASE_URL)
+                target_after = inst
                 break
-        _save_registry(instruments)
+        validation = _save_single_instrument_update(
+            before_registry,
+            instruments,
+            target_before,
+            target_after,
+            operation="OVERRIDE_IDENTIFIERS",
+            actor=_authenticated_actor(),
+            allow_identifier_change=True,
+        )
     _publish_event("INSTRUMENT_IDENTIFIERS_OVERRIDDEN", {"ncd_id": ncd_id, **resolved})
-    return jsonify({"success": True, "ncd_id": ncd_id, **resolved})
+    return jsonify(
+        {"success": True, "ncd_id": ncd_id, "validationResults": validation, **resolved}
+    )
 
 
 @app.route("/api/import-from-isin-registry", methods=["POST"])
@@ -6797,6 +8492,145 @@ def add_security_headers(response):
     response.headers["X-Request-ID"] = getattr(g, "request_id", "")
     if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+@app.after_request
+def normalize_ncd_save_response(response):
+    if request.endpoint not in {
+        "api_update_instrument",
+        "api_override_identifiers",
+        "api_repair_identifiers",
+        "api_generate",
+        "api_evidence_mapping",
+        "api_unlock_identifiers",
+        "api_archive_instrument",
+    } or request.method not in {"PUT", "POST", "GET"}:
+        return response
+    correlation_id = (
+        response.headers.get("X-Correlation-ID")
+        or getattr(g, "request_id", None)
+        or "NCD-" + uuid.uuid4().hex
+    )
+    response.headers["X-Correlation-ID"] = correlation_id
+    payload = response.get_json(silent=True)
+    if not isinstance(payload, dict) and response.status_code < 400:
+        return response
+    payload = payload if isinstance(payload, dict) else {}
+    failed = (
+        response.status_code >= 400
+        or payload.get("success") is False
+        or payload.get("status") == "BLOCKED"
+    )
+    if failed:
+        payload = save_failure_contract(payload, correlation_id, response.status_code)
+        event_type = (
+            "NCD.SaveFailed" if response.status_code >= 500 else "NCD.ValidationFailed"
+        )
+    else:
+        payload.update(status="SUCCESS", correlationId=correlation_id)
+        payload.setdefault("message", "NCD saved successfully")
+        event_type = "NCD.Saved"
+        if request.endpoint == "api_evidence_mapping":
+            event_type = (
+                "NCD.EvidenceMappingRead"
+                if request.method == "GET"
+                else "NCD.EvidenceMappingRecorded"
+            )
+    submitted = request.get_json(silent=True)
+    submitted = submitted if isinstance(submitted, dict) else {}
+    event = {
+        "eventType": event_type,
+        "correlationId": correlation_id,
+        "causationId": correlation_id,
+        "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+        "timestampUtc": datetime.now(timezone.utc).isoformat(),
+        "source": "ncd-portal",
+        "severity": "HIGH" if failed else "INFO",
+        "ncd_id": (request.view_args or {}).get("ncd_id"),
+        "actorHash": _hashlib.sha256(_authenticated_actor().encode()).hexdigest(),
+        "payload": {key: "[REDACTED]" for key in submitted},
+        "validationResults": payload.get("validationResults", {}),
+        "status": payload["status"],
+        "httpStatus": response.status_code,
+        "exceptionType": getattr(g, "ncd_exception_type", None),
+    }
+    if request.endpoint == "api_evidence_mapping":
+        response.headers["Cache-Control"] = "no-store"
+        assessment = payload.get("assessment")
+        if not failed and isinstance(assessment, dict):
+            event["evidenceAssessment"] = {
+                key: assessment[key]
+                for key in (
+                    "schemaVersion",
+                    "assessmentType",
+                    "mappingVersion",
+                    "reviewReadyForVerification",
+                    "blockingChecks",
+                    "providerVerification",
+                    "registryReadiness",
+                )
+            }
+    logging.log(
+        logging.ERROR if failed else logging.INFO, json.dumps(event, default=str)
+    )
+    audit_result = _audit_log(event_type, event["actorHash"], event)
+    if isinstance(audit_result, dict) and audit_result.get("persisted") is False:
+        payload.setdefault("warnings", []).append(
+            {
+                "code": "NCD-AUDIT-001",
+                "message": "Audit recording failed. Contact support with the correlation ID; do not resubmit a successful update.",
+                "correlationId": correlation_id,
+            }
+        )
+    publication_result = _publish_event(event_type, event)
+    if (
+        isinstance(publication_result, dict)
+        and publication_result.get("published") is False
+    ):
+        payload.setdefault("warnings", []).append(
+            {
+                "code": "NCD-EVENT-001",
+                "message": "Event delivery was not confirmed. Contact support with the correlation ID; do not resubmit a successful update.",
+                "correlationId": correlation_id,
+            }
+        )
+    sync_failed = any(
+        item.get("code") == "NCD-SYNC-001"
+        for item in payload.get("warnings", [])
+        if isinstance(item, dict)
+    )
+    if sync_failed:
+        sync_event = {**event, "eventType": "NCD.SyncFailed", "severity": "HIGH"}
+        logging.error(json.dumps(sync_event, default=str))
+        _audit_log("NCD.SyncFailed", event["actorHash"], sync_event)
+        _publish_event("NCD.SyncFailed", sync_event)
+    if failed or sync_failed:
+        observer = globals().get("_obs")
+        if observer is not None:
+            observer.logger.error(
+                (
+                    "Identifier index synchronization failed after save"
+                    if sync_failed
+                    else payload["message"]
+                ),
+                operation="NCD.SyncFailed" if sync_failed else event_type,
+                category=(
+                    "infrastructure"
+                    if sync_failed or response.status_code >= 500
+                    else "compliance"
+                ),
+                correlationId=correlation_id,
+                causationId=correlation_id,
+                tenantId=event["tenantId"],
+                ncd_id=event["ncd_id"],
+            )
+        else:
+            logging.error(
+                json.dumps({**event, "eventType": "NCD.ErrorRoutingUnavailable"})
+            )
+    response.set_data(json.dumps(payload, default=str))
+    response.content_type = "application/json"
     return response
 
 
@@ -6900,6 +8734,50 @@ def _korenet_api_post(path: str, payload: dict, timeout: int = 8) -> dict:
     except Exception:
         pass
     return {}
+
+
+def _korenet_api_post_checked(path: str, payload: dict, timeout: int = 8) -> dict:
+    """POST to KoreNet API and preserve transport/application outcome."""
+    try:
+        import requests as _req
+
+        headers = (
+            {"X-Api-Key": _KORENET_API_KEY, "Content-Type": "application/json"}
+            if _KORENET_API_KEY
+            else {"Content-Type": "application/json"}
+        )
+        response = _req.post(
+            f"{_KORENET_API_URL}{path}", json=payload, headers=headers, timeout=timeout
+        )
+        try:
+            body = response.json()
+        except ValueError:
+            body = {}
+        result = {
+            "name": "korenet-api",
+            "path": path,
+            "ok": response.ok,
+            "http_status": response.status_code,
+            "body": body if response.ok else {},
+        }
+        if not response.ok:
+            result["error"] = f"KoreNet API returned HTTP {response.status_code}"
+            logging.error(
+                "ncd sync target rejected path=%s status=%d",
+                path,
+                response.status_code,
+            )
+        return result
+    except Exception as exc:
+        logging.error("ncd sync target unavailable path=%s error=%s", path, exc)
+        return {
+            "name": "korenet-api",
+            "path": path,
+            "ok": False,
+            "http_status": 0,
+            "body": {},
+            "error": str(exc),
+        }
 
 
 def _crm_api_get(path: str, timeout: int = 6) -> dict:
@@ -7183,7 +9061,7 @@ _AUDIT_LOG_PATH = os.path.join(
 
 
 def _audit_log(event: str, actor: str, data: dict):
-    """Append an immutable audit log entry."""
+    """Append an audit entry and report whether the authoritative write completed."""
     entry = {
         "event": event,
         "actor": actor,
@@ -7193,15 +9071,59 @@ def _audit_log(event: str, actor: str, data: dict):
             f"{event}:{actor}:{json.dumps(data, sort_keys=True)}".encode()
         ).hexdigest(),
         "framework": "OneKore Sovereign Audit Trail | Quantum Global Audit",
-        "sovereign_tier": build_instrument_sovereign_envelope().get("sovereign_tier_label"),
+        "sovereign_tier": build_instrument_sovereign_envelope().get(
+            "sovereign_tier_label"
+        ),
     }
     try:
-        os.makedirs(os.path.dirname(_AUDIT_LOG_PATH), exist_ok=True)
-        with open(_AUDIT_LOG_PATH, "a") as f:
-            f.write(json.dumps(entry) + "\n")
-    except Exception:
-        pass
-    return entry
+        from korenet_infrastructure.persistence import ncd_dashboard_store
+
+        if ncd_dashboard_store.pg_enabled():
+            ncd_dashboard_store.append_audit(entry)
+        else:
+            os.makedirs(os.path.dirname(_AUDIT_LOG_PATH), exist_ok=True)
+            with open(_AUDIT_LOG_PATH, "a", encoding="utf-8") as handle:
+                handle.write(json.dumps(entry) + "\n")
+    except Exception as exc:
+        correlation_id = data.get("correlationId") or "NCD-" + uuid.uuid4().hex
+        failure = {
+            "eventType": "NCD.AuditPersistenceFailed",
+            "correlationId": correlation_id,
+            "causationId": data.get("causationId") or correlation_id,
+            "timestampUtc": datetime.now(timezone.utc).isoformat(),
+            "source": "ncd-portal",
+            "severity": "HIGH",
+            "code": "NCD-AUDIT-001",
+            "exceptionType": type(exc).__name__,
+        }
+        logging.error(json.dumps(failure))
+        _publish_event("NCD.AuditPersistenceFailed", failure)
+        observer = globals().get("_obs")
+        if observer is not None:
+            try:
+                observer.logger.error(
+                    "NCD audit recording failed",
+                    operation="NCD.AuditPersistenceFailed",
+                    category="infrastructure",
+                    correlationId=correlation_id,
+                    causationId=failure["causationId"],
+                )
+            except Exception as routing_error:
+                logging.error(
+                    json.dumps(
+                        {
+                            **failure,
+                            "eventType": "NCD.ErrorRoutingFailed",
+                            "exceptionType": type(routing_error).__name__,
+                        }
+                    )
+                )
+        else:
+            logging.error(
+                json.dumps({**failure, "eventType": "NCD.ErrorRoutingUnavailable"})
+            )
+        return {**entry, "persisted": False, "correlationId": correlation_id}
+    return {**entry, "persisted": True}
 
 
 # ── Enterprise Passport Builder ────────────────────────────────────────────
@@ -7301,7 +9223,9 @@ def _build_enterprise_passport(instrument: dict) -> dict:
         },
         "registries": registries,
         "omega_identity": omega,
-        "sovereign_profile": build_instrument_sovereign_envelope(instrument, omega=omega),
+        "sovereign_profile": build_instrument_sovereign_envelope(
+            instrument, omega=omega
+        ),
         "payment_history": korenet_payments.get(
             "payments", korenet_payments.get("items", [])
         ),
@@ -7316,7 +9240,7 @@ def _build_enterprise_passport(instrument: dict) -> dict:
 
 
 def _sync_instrument_to_onekore(instrument: dict):
-    """Push instrument data to KoreNet API instruments registry."""
+    """Notify KoreNet API after canonical instrument persistence."""
     omega = _omega_stamp(
         instrument.get("ncd_id", ""),
         float(instrument.get("amount", 0)),
@@ -7324,25 +9248,25 @@ def _sync_instrument_to_onekore(instrument: dict):
         instrument.get("isin", ""),
     )
     sovereign = build_instrument_sovereign_envelope(instrument, omega=omega)
-    payload = {
-        "instrument_type": "NCD",
-        "reference": instrument.get("ncd_id"),
-        "isin": instrument.get("isin"),
-        "name": f"NCD-{instrument.get('bank_name', '')}-{instrument.get('currency', '')}-{instrument.get('amount', '')}",
-        "currency": instrument.get("currency"),
-        "face_value": instrument.get("amount"),
-        "coupon_rate": instrument.get("coupon_rate"),
-        "maturity_date": instrument.get("maturity_date"),
-        "issuer": instrument.get("bank_name"),
-        "sovereign_certified": True,
-        "omega777_id": omega.get("omega777_id"),
-        "beneficiary_swift_code": instrument.get("beneficiary_swift_code"),
-        "beneficiary_routing_code": instrument.get("beneficiary_routing_code"),
-        "sovereign_tier_label": sovereign.get("sovereign_tier_label"),
-        "quantum_global_audit": sovereign.get("quantum_global_audit"),
-        "sovereign_apex_grade": sovereign.get("sovereign_apex_grade"),
-    }
-    return _korenet_api_post("/api/v1/instruments", payload)
+    instrument_id = instrument.get("ncd_id") or instrument.get("isin")
+    if not instrument_id:
+        return {
+            "name": "korenet-api",
+            "path": "/api/v1/crm/sync/ncd-instruments",
+            "ok": False,
+            "http_status": 0,
+            "body": {},
+            "error": "instrument has no ncd_id or isin",
+        }
+    return _korenet_api_post_checked(
+        "/api/v1/crm/sync/ncd-instruments",
+        {
+            "source": "ncd-portal",
+            "instrumentIds": [str(instrument_id)],
+            "omega777Id": omega.get("omega777_id"),
+            "sovereignTierLabel": sovereign.get("sovereign_tier_label"),
+        },
+    )
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -7363,6 +9287,35 @@ def api_sovereign_certify(ncd_id):
         finalized = _finalize_instrument_sovereign_stack(instrument)
     except Exception as ex:
         return jsonify({"success": False, "error": str(ex)}), 500
+
+    if not identifiers_are_valid(finalized):
+        _audit_log(
+            "NCD_CERTIFICATION_REQUIRES_REPAIR",
+            _authenticated_actor(),
+            {
+                "ncd_id": ncd_id,
+                "isin": finalized.get("isin"),
+                "cusip": finalized.get("cusip"),
+                "outcome": "BLOCKED",
+            },
+        )
+        return (
+            jsonify(
+                {
+                    "status": "REQUIRES_REPAIR",
+                    "reason": "Identifiers must be valid before an instrument can be sovereign-certified",
+                    "ncd_id": ncd_id,
+                    "isin": finalized.get("isin"),
+                    "cusip": finalized.get("cusip"),
+                    "remediation": (
+                        f"POST /api/instruments/{ncd_id}/repair-identifiers "
+                        "(or /repair-locked-identifiers when identifiers are locked), "
+                        "then retry certification."
+                    ),
+                }
+            ),
+            409,
+        )
 
     with _registry_lock:
         instruments = _load_registry()
@@ -7434,35 +9387,41 @@ def api_nexus_quantum_sovereign(ncd_id):
     if request.method == "GET":
         existing = m.get("nexus_quantum_sovereign")
         if existing:
-            return jsonify({
+            return jsonify(
+                {
+                    "ncd_id": ncd_id,
+                    "nexus_quantum_sovereign": existing,
+                    "source": "stored",
+                }
+            )
+        return jsonify(
+            {
                 "ncd_id": ncd_id,
-                "nexus_quantum_sovereign": existing,
-                "source": "stored",
-            })
-        return jsonify({
-            "ncd_id": ncd_id,
-            "nexus_quantum_sovereign": None,
-            "source": "not_yet_audited",
-            "hint": "POST to run a fresh audit",
-        })
+                "nexus_quantum_sovereign": None,
+                "source": "not_yet_audited",
+                "hint": "POST to run a fresh audit",
+            }
+        )
 
     # POST — run fresh audit and persist
     audit = nexus_quantum_sovereign_audit(m)
-    m["nexus_quantum_sovereign"]  = audit
-    m["nexus_audit_id"]           = audit["audit_id"]
-    m["nexus_audit_complete"]     = audit["audit_complete"]
-    m["nexus_quantum_anchor"]     = audit["quantum_anchor"]
-    m["nexus_sovereign_tier"]     = audit["sovereign_tier"]
+    m["nexus_quantum_sovereign"] = audit
+    m["nexus_audit_id"] = audit["audit_id"]
+    m["nexus_audit_complete"] = audit["audit_complete"]
+    m["nexus_quantum_anchor"] = audit["quantum_anchor"]
+    m["nexus_sovereign_tier"] = audit["sovereign_tier"]
 
     updated = [m if i.get("ncd_id") == ncd_id else i for i in instruments]
     with _registry_lock:
         _save_registry(updated)
 
-    return jsonify({
-        "ncd_id":                 ncd_id,
-        "nexus_quantum_sovereign": audit,
-        "audit_persisted":        True,
-    })
+    return jsonify(
+        {
+            "ncd_id": ncd_id,
+            "nexus_quantum_sovereign": audit,
+            "audit_persisted": True,
+        }
+    )
 
 
 @app.route("/api/nexus/quantum-sovereign", methods=["POST"])
@@ -7482,38 +9441,47 @@ def api_nexus_quantum_sovereign_bulk():
     for m in instruments:
         if not (m.get("sovereign_certified") and m.get("isin")):
             updated_instruments.append(m)
-            summary.append({"ncd_id": m.get("ncd_id"), "skipped": True,
-                             "reason": "not_certified_or_no_isin"})
+            summary.append(
+                {
+                    "ncd_id": m.get("ncd_id"),
+                    "skipped": True,
+                    "reason": "not_certified_or_no_isin",
+                }
+            )
             continue
         audit = nexus_quantum_sovereign_audit(m)
-        m["nexus_quantum_sovereign"]  = audit
-        m["nexus_audit_id"]           = audit["audit_id"]
-        m["nexus_audit_complete"]     = audit["audit_complete"]
-        m["nexus_quantum_anchor"]     = audit["quantum_anchor"]
-        m["nexus_sovereign_tier"]     = audit["sovereign_tier"]
+        m["nexus_quantum_sovereign"] = audit
+        m["nexus_audit_id"] = audit["audit_id"]
+        m["nexus_audit_complete"] = audit["audit_complete"]
+        m["nexus_quantum_anchor"] = audit["quantum_anchor"]
+        m["nexus_sovereign_tier"] = audit["sovereign_tier"]
         updated_instruments.append(m)
-        summary.append({
-            "ncd_id":          m.get("ncd_id"),
-            "audit_id":        audit["audit_id"],
-            "audit_complete":  audit["audit_complete"],
-            "targets_verified": audit["targets_verified"],
-            "targets_total":   audit["targets_total"],
-            "lick_sealed":     audit["lick_sealed"],
-            "sovereign_tier":  audit["sovereign_tier"],
-        })
+        summary.append(
+            {
+                "ncd_id": m.get("ncd_id"),
+                "audit_id": audit["audit_id"],
+                "audit_complete": audit["audit_complete"],
+                "targets_verified": audit["targets_verified"],
+                "targets_total": audit["targets_total"],
+                "lick_sealed": audit["lick_sealed"],
+                "sovereign_tier": audit["sovereign_tier"],
+            }
+        )
 
     with _registry_lock:
-        _save_registry(updated_instruments)
+        _save_registry(updated_instruments, allow_bulk=True)
 
-    audited    = sum(1 for s in summary if not s.get("skipped"))
-    complete   = sum(1 for s in summary if s.get("audit_complete"))
-    return jsonify({
-        "nexus_quantum_sovereign_bulk_audit": True,
-        "instruments_audited":  audited,
-        "audits_complete":      complete,
-        "audits_incomplete":    audited - complete,
-        "summary":              summary,
-    })
+    audited = sum(1 for s in summary if not s.get("skipped"))
+    complete = sum(1 for s in summary if s.get("audit_complete"))
+    return jsonify(
+        {
+            "nexus_quantum_sovereign_bulk_audit": True,
+            "instruments_audited": audited,
+            "audits_complete": complete,
+            "audits_incomplete": audited - complete,
+            "summary": summary,
+        }
+    )
 
 
 @app.route("/api/sovereign/certify-all", methods=["POST"])
@@ -7542,7 +9510,7 @@ def api_sovereign_certify_all():
     )
 
     with _registry_lock:
-        _save_registry(result["instruments"])
+        _save_registry(result["instruments"], allow_bulk=True)
 
     synced_onekore = []
     for inst in result["instruments"]:
@@ -7595,22 +9563,85 @@ def api_enterprise_passport(ncd_id):
     return jsonify(passport)
 
 
+def _read_audit_entries() -> list:
+    from korenet_infrastructure.persistence import ncd_dashboard_store
+
+    if ncd_dashboard_store.pg_enabled():
+        entries = ncd_dashboard_store.iter_audit(limit=None)
+    elif os.path.exists(_AUDIT_LOG_PATH):
+        with open(_AUDIT_LOG_PATH, encoding="utf-8") as handle:
+            entries = [json.loads(line) for line in handle if line.strip()]
+    else:
+        entries = []
+    if not isinstance(entries, list) or any(
+        not isinstance(entry, dict) for entry in entries
+    ):
+        raise ValueError("Malformed audit records")
+    return entries
+
+
+def _audit_read_failure(exc: Exception) -> dict:
+    correlation_id = "NCD-" + uuid.uuid4().hex
+    metadata = {
+        "eventType": "NCD.AuditReadFailed",
+        "correlationId": correlation_id,
+        "causationId": correlation_id,
+        "timestampUtc": datetime.now(timezone.utc).isoformat(),
+        "source": "ncd-portal",
+        "severity": "HIGH",
+        "code": "NCD-AUDIT-READ-001",
+        "exceptionType": type(exc).__name__,
+    }
+    logging.error(json.dumps(metadata))
+    _publish_event("NCD.AuditReadFailed", metadata)
+    observer = globals().get("_obs")
+    if observer is not None:
+        try:
+            observer.logger.error(
+                "NCD audit retrieval failed",
+                operation="NCD.AuditReadFailed",
+                category="infrastructure",
+                correlationId=correlation_id,
+            )
+        except Exception as routing_error:
+            logging.error(
+                json.dumps(
+                    {
+                        **metadata,
+                        "eventType": "NCD.ErrorRoutingFailed",
+                        "exceptionType": type(routing_error).__name__,
+                    }
+                )
+            )
+    else:
+        logging.error(
+            json.dumps({**metadata, "eventType": "NCD.ErrorRoutingUnavailable"})
+        )
+    return {
+        "success": False,
+        "status": "UNAVAILABLE",
+        "code": metadata["code"],
+        "message": "Audit trail unavailable. Contact support with the correlation ID.",
+        "correlationId": correlation_id,
+    }
+
+
 @app.route("/api/audit/<path:ncd_id>")
 def api_audit_trail(ncd_id):
     """Return the sovereign audit trail for an NCD instrument."""
-    entries = []
     try:
-        if os.path.exists(_AUDIT_LOG_PATH):
-            with open(_AUDIT_LOG_PATH) as f:
-                for line in f:
-                    try:
-                        entry = json.loads(line)
-                        if ncd_id in json.dumps(entry.get("data", {})):
-                            entries.append(entry)
-                    except Exception:
-                        pass
-    except Exception:
-        pass
+        entries = [
+            entry
+            for entry in _read_audit_entries()
+            if ncd_id in json.dumps(entry.get("data", {}))
+        ]
+    except Exception as exc:
+        failure = _audit_read_failure(exc)
+        return (
+            jsonify(failure),
+            503,
+            {"X-Correlation-ID": failure["correlationId"], "Cache-Control": "no-store"},
+        )
     return jsonify(
         {
             "ncd_id": ncd_id,
@@ -7624,20 +9655,33 @@ def api_audit_trail(ncd_id):
 @app.route("/api/audit/full")
 def api_audit_full():
     """Return the full sovereign audit log (paginated)."""
-    page = int(request.args.get("page", 1))
-    limit = min(int(request.args.get("limit", 100)), 500)
-    entries = []
     try:
-        if os.path.exists(_AUDIT_LOG_PATH):
-            with open(_AUDIT_LOG_PATH) as f:
-                all_entries = [json.loads(l) for l in f if l.strip()]
-            total = len(all_entries)
-            start = (page - 1) * limit
-            entries = all_entries[start : start + limit]
-        else:
-            total = 0
-    except Exception:
-        total = 0
+        page = int(request.args.get("page", 1))
+        limit = min(int(request.args.get("limit", 100)), 500)
+        if page < 1 or limit < 1:
+            raise ValueError("Pagination must be positive")
+    except ValueError:
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "message": "page and limit must be positive integers",
+                }
+            ),
+            400,
+        )
+    try:
+        all_entries = _read_audit_entries()
+        total = len(all_entries)
+        start = (page - 1) * limit
+        entries = all_entries[start : start + limit]
+    except Exception as exc:
+        failure = _audit_read_failure(exc)
+        return (
+            jsonify(failure),
+            503,
+            {"X-Correlation-ID": failure["correlationId"], "Cache-Control": "no-store"},
+        )
     return jsonify(
         {
             "total": total,
@@ -7655,30 +9699,54 @@ def api_onekore_sync():
     with _registry_lock:
         instruments = _load_registry()
 
-    synced, failed = [], []
+    synced, failed, targets = [], [], []
     for inst in instruments:
         try:
             result = _sync_instrument_to_onekore(inst)
-            if result:
+            targets.append(result)
+            if result.get("ok") is True:
                 synced.append(inst.get("ncd_id"))
             else:
-                failed.append(inst.get("ncd_id"))
+                failed.append(
+                    {
+                        "ncd_id": inst.get("ncd_id"),
+                        "error": result.get("error")
+                        or "KoreNet API did not acknowledge sync",
+                    }
+                )
         except Exception as e:
-            failed.append(f"{inst.get('ncd_id')}:{e}")
+            failed.append({"ncd_id": inst.get("ncd_id"), "error": str(e)})
 
-    _audit_log(
-        "ONEKORE_SYNC", "ncd-portal", {"synced": len(synced), "failed": len(failed)}
+    summary = build_sync_summary(
+        attempted=len(instruments),
+        succeeded=len(synced),
+        failures=failed,
+        targets=targets,
     )
 
-    return jsonify(
+    _audit_log(
+        "ONEKORE_SYNC",
+        "ncd-portal",
         {
-            "success": True,
             "synced": len(synced),
             "failed": len(failed),
-            "synced_ids": synced,
-            "failed_ids": failed,
-            "framework": "OneKore Universal Sync v7.7.7",
-        }
+            "synchronized": summary["synchronized"],
+        },
+    )
+
+    return (
+        jsonify(
+            {
+                "success": summary["success"],
+                "synchronized": summary["synchronized"],
+                "synced": len(synced),
+                "failed": len(failed),
+                "synced_ids": synced,
+                "failed_ids": failed,
+                "framework": "OneKore Universal Sync v7.7.7",
+            }
+        ),
+        sync_http_status(summary),
     )
 
 
@@ -7963,7 +10031,9 @@ def api_apex_report_pdf():
     cv.save()
     buf.seek(0)
     fname = f"Apex_Sovereign_Report_{report_id}.pdf"
-    return send_file(buf, as_attachment=True, download_name=fname, mimetype="application/pdf")
+    return send_file(
+        buf, as_attachment=True, download_name=fname, mimetype="application/pdf"
+    )
 
 
 @app.route("/api/crm/beneficiary-lookup")
@@ -8070,9 +10140,7 @@ def api_crm_essl():
         path = f"{path}?{qs}"
     data = _korenet_api_get(path)
     if not data.get("records") and ncd_id:
-        data = _korenet_api_get(
-            f"/api/v1/crm/essl?instrument_id={quote(ncd_id)}"
-        )
+        data = _korenet_api_get(f"/api/v1/crm/essl?instrument_id={quote(ncd_id)}")
     return jsonify(
         {
             "ncd_id": ncd_id,

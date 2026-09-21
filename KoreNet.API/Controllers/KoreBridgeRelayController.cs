@@ -314,7 +314,7 @@ public class KoreBridgeRelayController : ControllerBase
 
     private string FormatPacs008Message(KoreBridgePaymentRequest request, string submissionId)
     {
-        var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+        var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         var koreId = request.KoreId ?? submissionId;
         var timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
 
@@ -457,7 +457,7 @@ public class KoreBridgeRelayController : ControllerBase
             {
                 rail = "RTC",
                 koreId = request.KoreId ?? submissionId,
-                uetr = request.Uetr ?? Guid.NewGuid().ToString(),
+                uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr)),
                 amount = request.Amount,
                 currency = request.Currency,
                 sourceAccount = request.SourceAccount ?? "ABSA-TREASURY-ZAR",

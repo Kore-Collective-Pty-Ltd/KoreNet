@@ -25,6 +25,7 @@ NEW_SINGLE_LINE = (
     '"luke@korenet.cloud", "michael@korenet.cloud", '
     '"kris@korenet.cloud", "quyen@korenet.cloud", '
     '"petrus@korenet.cloud", '
+    '"corne@korenet.cloud", "shaun@korenet.cloud", '
     '"zaheer@korenet.cloud", "thabiso@korenet.cloud"}'
 )
 
@@ -51,6 +52,8 @@ _DEFAULT_SUPERADMIN_EMAILS = {
     "kris@korenet.cloud",
     "quyen@korenet.cloud",
     "petrus@korenet.cloud",
+    "corne@korenet.cloud",
+    "shaun@korenet.cloud",
     "zaheer@korenet.cloud",
     "thabiso@korenet.cloud",
 }'''
@@ -78,6 +81,8 @@ _DEFAULT_CRM_ADMIN_EMAILS = {
     "kris@korenet.cloud",
     "quyen@korenet.cloud",
     "petrus@korenet.cloud",
+    "corne@korenet.cloud",
+    "shaun@korenet.cloud",
     "zaheer@korenet.cloud",
     "thabiso@korenet.cloud",
 }'''

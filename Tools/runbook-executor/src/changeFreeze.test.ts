@@ -66,12 +66,82 @@ describe('evaluateChangeFreeze', () => {
     });
   });
 
+  it('allows only the exact governed MCP catalogue sync during Phase 0', () => {
+    expect(evaluateChangeFreeze('RB-MCP-CATALOG-SYNC-001', 'true')).toEqual({
+      allowed: true,
+      freezeActive: true,
+    });
+    expect(evaluateChangeFreeze('RB-MCP-CATALOG-SYNC-002', 'true')).toMatchObject({
+      allowed: false,
+      reason: 'CHANGE_FREEZE_ACTIVE',
+    });
+    expect(evaluateChangeFreeze('RB-SETTLEMENT-RETRY-001', 'true')).toMatchObject({
+      allowed: false,
+      reason: 'CHANGE_FREEZE_ACTIVE',
+    });
+  });
+
   it('allows only the governed GlobalPipelines image build without allowing rollout', () => {
     expect(evaluateChangeFreeze('RB-GLOBALPIPELINES-IMAGE-BUILD-001', 'true')).toEqual({
       allowed: true,
       freezeActive: true,
     });
     expect(evaluateChangeFreeze('RB-GLOBALPIPELINES-ROLLOUT-001', 'true')).toMatchObject({
+      allowed: false,
+      reason: 'CHANGE_FREEZE_ACTIVE',
+    });
+  });
+
+  it('allows only the governed PaymentReconciliation image build', () => {
+    expect(evaluateChangeFreeze('RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001', 'true')).toEqual({
+      allowed: true,
+      freezeActive: true,
+    });
+    expect(evaluateChangeFreeze('RB-PAYMENT-RECONCILIATION-ROLLOUT-001', 'true')).toMatchObject({
+      allowed: false,
+      reason: 'CHANGE_FREEZE_ACTIVE',
+    });
+  });
+
+  it('allows only the governed KorePulse image build without allowing rollout', () => {
+    expect(evaluateChangeFreeze('RB-KOREPULSE-IMAGE-BUILD-001', 'true')).toEqual({
+      allowed: true,
+      freezeActive: true,
+    });
+    expect(evaluateChangeFreeze('RB-KOREPULSE-ROLLOUT-001', 'true')).toMatchObject({
+      allowed: false,
+      reason: 'CHANGE_FREEZE_ACTIVE',
+    });
+  });
+
+  it('allows only the KoreOracle image build without allowing repair rollout', () => {
+    expect(evaluateChangeFreeze('RB-KOREORACLE-IMAGE-BUILD-001', 'true')).toEqual({
+      allowed: true,
+      freezeActive: true,
+    });
+    expect(evaluateChangeFreeze('RB-KOREORACLE-REPAIR-001', 'true')).toMatchObject({
+      allowed: false,
+      reason: 'CHANGE_FREEZE_ACTIVE',
+    });
+  });
+
+  it('allows only the KoreVaults image build without allowing rollout', () => {
+    expect(evaluateChangeFreeze('RB-KOREVAULTS-IMAGE-BUILD-001', 'true')).toEqual({
+      allowed: true,
+      freezeActive: true,
+    });
+    expect(evaluateChangeFreeze('RB-KOREVAULTS-ROLLOUT-001', 'true')).toMatchObject({
+      allowed: false,
+      reason: 'CHANGE_FREEZE_ACTIVE',
+    });
+  });
+
+  it('allows the Teams approvals image build without allowing a deploy runbook', () => {
+    expect(evaluateChangeFreeze('RB-TEAMS-APPROVALS-IMAGE-BUILD-001', 'true')).toEqual({
+      allowed: true,
+      freezeActive: true,
+    });
+    expect(evaluateChangeFreeze('RB-TEAMS-APPROVALS-DEPLOY-001', 'true')).toMatchObject({
       allowed: false,
       reason: 'CHANGE_FREEZE_ACTIVE',
     });

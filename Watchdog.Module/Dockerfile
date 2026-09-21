@@ -22,4 +22,5 @@ RUN dotnet publish "Watchdog.Module.csproj" -c Release -o /app/publish
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+USER $APP_UID
 ENTRYPOINT ["dotnet", "Watchdog.Module.dll"]

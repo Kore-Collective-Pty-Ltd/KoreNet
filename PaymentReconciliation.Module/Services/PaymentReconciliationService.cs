@@ -1,4 +1,3 @@
-using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Microsoft.Extensions.Logging;
 
@@ -6,208 +5,201 @@ namespace PaymentReconciliation.Module.Services;
 
 public class PaymentReconciliationService : IPaymentReconciliationService
 {
+    private const string UnavailableMessage = "Payment reconciliation backend is unavailable.";
+
     private readonly ILogger<PaymentReconciliationService> _logger;
-    private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
+    private readonly IPaymentReconciliationBackendReadiness _backendReadiness;
 
     public PaymentReconciliationService(
         ILogger<PaymentReconciliationService> logger,
-        IAuditTrail auditTrail,
-        IStructuredLogger structuredLogger)
+        IStructuredLogger structuredLogger,
+        IPaymentReconciliationBackendReadiness backendReadiness)
     {
         _logger = logger;
-        _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
+        _backendReadiness = backendReadiness;
     }
 
-    public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
+    public async Task<HealthCheckResult> GetHealthAsync()
+    {
+        var readiness = await _backendReadiness.CheckAsync();
+        return new HealthCheckResult(readiness.IsReady, "7.7.7", DateTime.UtcNow, 0, 0);
+    }
 
     public async Task<ReconciliationResult> ReconcilePaymentAsync(ReconcilePaymentRequest request)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.ReconcilePayment", new { request.PaymentId }, LogLevel.Information);
-        try
-        {
-            await _auditTrail.LogAsync("PaymentReconciliation.ReconcilePayment", new { request.PaymentId, request.SourceSystem, request.TargetSystem });
-            var reconciliationId = Guid.NewGuid().ToString();
-            return new ReconciliationResult(true, reconciliationId, "Completed", 1, 0, 0, DateTime.UtcNow, null);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error reconciling payment {PaymentId}", request.PaymentId);
-            return new ReconciliationResult(false, string.Empty, "Failed", 0, 1, 0, DateTime.UtcNow, ex.Message);
-        }
+        await LogUnavailableAsync("ReconcilePayment", new { request.PaymentId });
+        return UnavailableReconciliationResult();
     }
 
     public async Task<ReconciliationResult> ReconcileBatchAsync(ReconcileBatchRequest request)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.ReconcileBatch", new { Count = request.PaymentIds.Count() }, LogLevel.Information);
-        try
-        {
-            var reconciliationId = Guid.NewGuid().ToString();
-            var total = request.PaymentIds.Count();
-            await _auditTrail.LogAsync("PaymentReconciliation.ReconcileBatch", new { reconciliationId, Total = total });
-            return new ReconciliationResult(true, reconciliationId, "Completed", total, 0, 0, DateTime.UtcNow, null);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error reconciling batch");
-            return new ReconciliationResult(false, string.Empty, "Failed", 0, 0, 0, DateTime.UtcNow, ex.Message);
-        }
+        await LogUnavailableAsync("ReconcileBatch", new { Count = request.PaymentIds.Count() });
+        return UnavailableReconciliationResult();
     }
 
     public async Task<ReconciliationStatus> GetReconciliationStatusAsync(string reconciliationId)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.GetStatus", new { reconciliationId }, LogLevel.Information);
-        return new ReconciliationStatus(reconciliationId, "Completed", 0, 0, 0, 0, DateTime.UtcNow, DateTime.UtcNow);
+        await LogUnavailableAsync("GetStatus", new { reconciliationId });
+        return new ReconciliationStatus(reconciliationId, "Unavailable", 0, 0, 0, 0, DateTime.MinValue, null);
     }
 
     public async Task<IEnumerable<ReconciliationSummary>> GetReconciliationHistoryAsync(ReconciliationQueryRequest query)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.GetHistory", new { query.SourceSystem, query.TargetSystem }, LogLevel.Information);
-        return Enumerable.Empty<ReconciliationSummary>();
+        return await ThrowUnavailableAsync<IEnumerable<ReconciliationSummary>>(
+            "GetHistory",
+            new { query.SourceSystem, query.TargetSystem });
     }
 
     public async Task<IEnumerable<Discrepancy>> GetDiscrepanciesAsync(DiscrepancyQueryRequest query)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.GetDiscrepancies", new { query.ReconciliationId }, LogLevel.Information);
-        return Enumerable.Empty<Discrepancy>();
+        return await ThrowUnavailableAsync<IEnumerable<Discrepancy>>(
+            "GetDiscrepancies",
+            new { query.ReconciliationId });
     }
 
     public async Task<DiscrepancyResolution> ResolveDiscrepancyAsync(ResolveDiscrepancyRequest request)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.ResolveDiscrepancy", new { request.DiscrepancyId }, LogLevel.Information);
-        await _auditTrail.LogAsync("PaymentReconciliation.ResolveDiscrepancy", new { request.DiscrepancyId, request.ResolvedBy });
-        return new DiscrepancyResolution(true, request.DiscrepancyId, "Resolved", null);
+        await LogUnavailableAsync("ResolveDiscrepancy", new { request.DiscrepancyId });
+        return new DiscrepancyResolution(false, request.DiscrepancyId, "Unavailable", UnavailableMessage);
     }
 
     public async Task<bool> EscalateDiscrepancyAsync(string discrepancyId, EscalationRequest request)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.EscalateDiscrepancy", new { discrepancyId, request.EscalateTo }, LogLevel.Warning);
-        await _auditTrail.LogAsync("PaymentReconciliation.EscalateDiscrepancy", new { discrepancyId, request.EscalateTo, request.Priority });
-        return true;
+        await LogUnavailableAsync("EscalateDiscrepancy", new { discrepancyId, request.EscalateTo });
+        return false;
     }
 
     public async Task<IEnumerable<DiscrepancyRule>> GetDiscrepancyRulesAsync()
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.GetDiscrepancyRules", new { }, LogLevel.Information);
-        return Enumerable.Empty<DiscrepancyRule>();
+        return await ThrowUnavailableAsync<IEnumerable<DiscrepancyRule>>("GetDiscrepancyRules", new { });
     }
 
     public async Task<bool> UpdateDiscrepancyRuleAsync(string ruleId, DiscrepancyRuleUpdate update)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.UpdateDiscrepancyRule", new { ruleId }, LogLevel.Information);
-        await _auditTrail.LogAsync("PaymentReconciliation.UpdateDiscrepancyRule", new { ruleId });
-        return true;
+        await LogUnavailableAsync("UpdateDiscrepancyRule", new { ruleId });
+        return false;
     }
 
     public async Task<MatchingResult> MatchBankStatementAsync(BankStatementRequest request)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.MatchBankStatement", new { request.AccountId, request.StatementDate }, LogLevel.Information);
-        return new MatchingResult(true, 0, 0, 0, Enumerable.Empty<MatchedPair>(), Enumerable.Empty<UnmatchedItem>(), null);
+        await LogUnavailableAsync("MatchBankStatement", new { request.AccountId, request.StatementDate });
+        return UnavailableMatchingResult();
     }
 
     public async Task<MatchingResult> MatchLedgerEntriesAsync(LedgerMatchRequest request)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.MatchLedgerEntries", new { request.AccountId }, LogLevel.Information);
-        return new MatchingResult(true, 0, 0, 0, Enumerable.Empty<MatchedPair>(), Enumerable.Empty<UnmatchedItem>(), null);
+        await LogUnavailableAsync("MatchLedgerEntries", new { request.AccountId });
+        return UnavailableMatchingResult();
     }
 
     public async Task<IEnumerable<UnmatchedItem>> GetUnmatchedItemsAsync(string accountId, DateTime? from = null, DateTime? to = null)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.GetUnmatchedItems", new { accountId }, LogLevel.Information);
-        return Enumerable.Empty<UnmatchedItem>();
+        return await ThrowUnavailableAsync<IEnumerable<UnmatchedItem>>("GetUnmatchedItems", new { accountId });
     }
 
     public async Task<bool> ManualMatchAsync(ManualMatchRequest request)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.ManualMatch", new { request.SourceItemId, request.TargetItemId }, LogLevel.Information);
-        await _auditTrail.LogAsync("PaymentReconciliation.ManualMatch", new { request.SourceItemId, request.TargetItemId, request.MatchedBy });
-        return true;
+        await LogUnavailableAsync("ManualMatch", new { request.SourceItemId, request.TargetItemId });
+        return false;
     }
 
     public async Task<AccountReconciliation> ReconcileAccountAsync(AccountReconcileRequest request)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.ReconcileAccount", new { request.AccountId, request.AsOfDate }, LogLevel.Information);
-        await _auditTrail.LogAsync("PaymentReconciliation.ReconcileAccount", new { request.AccountId });
-        return new AccountReconciliation(request.AccountId, request.AsOfDate, 0m, 0m, 0m, Enumerable.Empty<ReconciliationItem>(), "Reconciled");
+        await LogUnavailableAsync("ReconcileAccount", new { request.AccountId, request.AsOfDate });
+        return new AccountReconciliation(request.AccountId, request.AsOfDate, 0m, 0m, 0m, Enumerable.Empty<ReconciliationItem>(), "Unavailable");
     }
 
     public async Task<IEnumerable<AccountBalance>> GetAccountBalancesAsync(string accountId)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.GetAccountBalances", new { accountId }, LogLevel.Information);
-        return Enumerable.Empty<AccountBalance>();
+        return await ThrowUnavailableAsync<IEnumerable<AccountBalance>>("GetAccountBalances", new { accountId });
     }
 
     public async Task<BalanceComparison> CompareBalancesAsync(BalanceCompareRequest request)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.CompareBalances", new { request.AccountId, request.Date }, LogLevel.Information);
-        return new BalanceComparison(request.AccountId, request.Date, Enumerable.Empty<SourceBalance>(), 0m, true);
+        await LogUnavailableAsync("CompareBalances", new { request.AccountId, request.Date });
+        return new BalanceComparison(request.AccountId, request.Date, Enumerable.Empty<SourceBalance>(), 0m, false);
     }
 
     public async Task<SettlementReconciliation> ReconcileSettlementAsync(SettlementReconcileRequest request)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.ReconcileSettlement", new { request.SettlementId }, LogLevel.Information);
-        await _auditTrail.LogAsync("PaymentReconciliation.ReconcileSettlement", new { request.SettlementId });
-        return new SettlementReconciliation(request.SettlementId, 0m, 0m, 0m, "Reconciled", Enumerable.Empty<SettlementItem>());
+        await LogUnavailableAsync("ReconcileSettlement", new { request.SettlementId });
+        return new SettlementReconciliation(request.SettlementId, 0m, 0m, 0m, "Unavailable", Enumerable.Empty<SettlementItem>());
     }
 
     public async Task<IEnumerable<SettlementDiscrepancy>> GetSettlementDiscrepanciesAsync(string settlementId)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.GetSettlementDiscrepancies", new { settlementId }, LogLevel.Information);
-        return Enumerable.Empty<SettlementDiscrepancy>();
+        return await ThrowUnavailableAsync<IEnumerable<SettlementDiscrepancy>>(
+            "GetSettlementDiscrepancies",
+            new { settlementId });
     }
 
     public async Task<bool> ConfirmSettlementAsync(string settlementId, SettlementConfirmation confirmation)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.ConfirmSettlement", new { settlementId }, LogLevel.Information);
-        await _auditTrail.LogAsync("PaymentReconciliation.ConfirmSettlement", new { settlementId, confirmation.ConfirmedBy });
-        return true;
+        await LogUnavailableAsync("ConfirmSettlement", new { settlementId });
+        return false;
     }
 
     public async Task<ReconciliationReport> GenerateReportAsync(ReportRequest request)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.GenerateReport", new { request.ReportType }, LogLevel.Information);
-        var reportId = Guid.NewGuid().ToString();
-        return new ReconciliationReport(reportId, request.ReportType, Array.Empty<byte>(), request.Format, DateTime.UtcNow);
+        return await ThrowUnavailableAsync<ReconciliationReport>("GenerateReport", new { request.ReportType });
     }
 
     public async Task<byte[]> ExportReconciliationAsync(ExportRequest request)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.ExportReconciliation", new { request.ReconciliationId, request.Format }, LogLevel.Information);
-        return Array.Empty<byte>();
+        return await ThrowUnavailableAsync<byte[]>(
+            "ExportReconciliation",
+            new { request.ReconciliationId, request.Format });
     }
 
     public async Task<IEnumerable<ReconciliationMetrics>> GetMetricsAsync(MetricsRequest request)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.GetMetrics", new { request.From, request.To }, LogLevel.Information);
-        return Enumerable.Empty<ReconciliationMetrics>();
+        return await ThrowUnavailableAsync<IEnumerable<ReconciliationMetrics>>(
+            "GetMetrics",
+            new { request.From, request.To });
     }
 
     public async Task<AutoReconcileResult> RunAutoReconciliationAsync(AutoReconcileRequest request)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.RunAutoReconciliation", new { request.AccountId }, LogLevel.Information);
-        await _auditTrail.LogAsync("PaymentReconciliation.RunAutoReconciliation", new { request.AccountId, request.From, request.To });
-        return new AutoReconcileResult(true, 0, 0, 0, null);
+        await LogUnavailableAsync("RunAutoReconciliation", new { request.AccountId });
+        return new AutoReconcileResult(false, 0, 0, 0, UnavailableMessage);
     }
 
     public async Task<IEnumerable<ReconciliationSchedule>> GetSchedulesAsync()
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.GetSchedules", new { }, LogLevel.Information);
-        return Enumerable.Empty<ReconciliationSchedule>();
+        return await ThrowUnavailableAsync<IEnumerable<ReconciliationSchedule>>("GetSchedules", new { });
     }
 
     public async Task<bool> UpdateScheduleAsync(string scheduleId, ScheduleUpdate update)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.UpdateSchedule", new { scheduleId }, LogLevel.Information);
-        await _auditTrail.LogAsync("PaymentReconciliation.UpdateSchedule", new { scheduleId });
-        return true;
+        await LogUnavailableAsync("UpdateSchedule", new { scheduleId });
+        return false;
     }
 
     public async Task<bool> TriggerScheduledReconciliationAsync(string scheduleId)
     {
-        await _structuredLogger.LogAsync("PaymentReconciliation.TriggerScheduledReconciliation", new { scheduleId }, LogLevel.Information);
-        await _auditTrail.LogAsync("PaymentReconciliation.TriggerScheduledReconciliation", new { scheduleId });
-        return true;
+        await LogUnavailableAsync("TriggerScheduledReconciliation", new { scheduleId });
+        return false;
+    }
+
+    private static ReconciliationResult UnavailableReconciliationResult()
+        => new(false, string.Empty, "Unavailable", 0, 0, 0, DateTime.MinValue, UnavailableMessage);
+
+    private static MatchingResult UnavailableMatchingResult()
+        => new(false, 0, 0, 0, Enumerable.Empty<MatchedPair>(), Enumerable.Empty<UnmatchedItem>(), UnavailableMessage);
+
+    private async Task LogUnavailableAsync(string operation, object context)
+    {
+        await _structuredLogger.LogAsync($"PaymentReconciliation.{operation}", context, LogLevel.Warning);
+        _logger.LogWarning(
+            "Payment reconciliation operation {Operation} is unavailable because no reconciliation backend is implemented",
+            operation);
+    }
+
+    private async Task<T> ThrowUnavailableAsync<T>(string operation, object context)
+    {
+        await LogUnavailableAsync(operation, context);
+        throw new PaymentReconciliationUnavailableException();
     }
 }

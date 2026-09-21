@@ -7,10 +7,17 @@ KoreNet unified API topology:
 
 ```text
 Client -> APIM /korenet/v1/* -> KoreNet.API (.NET/YARP) unified gateway -> FastAPI fallback
+Client -> APIM /v13/* -> v13api.korenet.cloud /api/v13/*
 ```
 
 APIM owns public API versions, JWT validation, caller throttling, correlation
 propagation, and API metadata. It does not install or upgrade language runtimes.
+
+The v13 API is a separate APIM surface. APIM rewrites `/v13/*` to the existing
+v13 service's `/api/v13/*` contract, validates the same KoreNet fleet JWT,
+applies caller throttling, and emits Application Insights diagnostics. The v13
+service may route and screen a transaction request, but it has no settlement
+authority and never settles funds directly.
 Runtime versions are pinned in `config/api/runtime-versions.json`, `global.json`,
 and the two Dockerfiles.
 

@@ -1,0 +1,247 @@
+name: Search Events Infrastructure
+run-name: Search Events infrastructure ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact reviewed current-main commit
+        required: true
+        type: string
+      bicepSha256:
+        description: SHA-256 of infra/search-events/bootstrap.bicep
+        required: true
+        type: string
+      correlationId:
+        description: Correlation UUID for the immutable receipt
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact Search infrastructure confirmation phrase
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: search-events-infrastructure
+  cancel-in-progress: false
+
+env:
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  SERVICE_BUS_NAMESPACE: korenet-servicebus
+  TOPIC: search-events
+  IDENTITY: uami-korenet-default-sb
+  FEDERATED_CREDENTIAL: fc-default-search-events
+  SERVICE_ACCOUNT: search-events
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-SEARCH-DISCOVERY-CATALOG-INFRA-001'
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  bootstrap:
+    runs-on: [self-hosted, korenet]
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sourceSha }}
+          fetch-depth: 0
+
+      - name: Validate governed source and Bicep
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          BICEP_SHA256: ${{ inputs.bicepSha256 }}
+          CORRELATION_ID: ${{ inputs.correlationId }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          set -euo pipefail
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${BICEP_SHA256}" =~ ^[a-f0-9]{64}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          test "$(git rev-parse HEAD)" = "${SOURCE_SHA}"
+          test "$(sha256sum infra/search-events/bootstrap.bicep | awk '{print $1}')" = "${BICEP_SHA256}"
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          az bicep build --file infra/search-events/bootstrap.bicep --stdout >/dev/null
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Get AKS credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          az aks get-credentials --resource-group "${RESOURCE_GROUP}" --name "${AKS_CLUSTER}" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+
+      - name: Verify PNR Armed and kill-switch clear
+        shell: bash
+        run: |
+          set -euo pipefail
+          PNR_TOKEN="$(kubectl -n korenet get secret pnr-ops-auth -o jsonpath='{.data.SENTINEL_BEARER}' | base64 -d)"
+          test -n "${PNR_TOKEN}"
+          kubectl -n korenet port-forward service/koreops-pnr 18080:8080 >/tmp/search-infra-pnr.log 2>&1 &
+          PNR_PID=$!
+          trap 'kill "${PNR_PID}" 2>/dev/null || true' EXIT
+          for attempt in 1 2 3 4 5 6; do
+            curl -fsS --max-time 5 -H "Authorization: Bearer ${PNR_TOKEN}" \
+              http://127.0.0.1:18080/api/v1/pnr/go-live/status >/tmp/search-infra-pnr.json && break
+            test "${attempt}" != "6"
+            sleep 2
+          done
+          python - <<'PY'
+          import json
+          status = json.load(open('/tmp/search-infra-pnr.json', encoding='utf-8'))
+          if status.get('state') not in ('Armed', 1) or status.get('killSwitchArmed') is not False:
+              raise SystemExit('PNR gate closed')
+          PY
+
+      - name: Capture prior state
+        id: prior
+        shell: bash
+        run: |
+          set -euo pipefail
+          OIDC_ISSUER="$(az aks show -g "${RESOURCE_GROUP}" -n "${AKS_CLUSTER}" --query oidcIssuerProfile.issuerUrl -o tsv)"
+          CLIENT_ID="$(az identity show -g "${RESOURCE_GROUP}" -n "${IDENTITY}" --query clientId -o tsv)"
+          PRINCIPAL_ID="$(az identity show -g "${RESOURCE_GROUP}" -n "${IDENTITY}" --query principalId -o tsv)"
+          test -n "${OIDC_ISSUER}" && test -n "${CLIENT_ID}" && test -n "${PRINCIPAL_ID}"
+          TOPIC_EXISTED=false
+          az servicebus topic show -g "${RESOURCE_GROUP}" --namespace-name "${SERVICE_BUS_NAMESPACE}" -n "${TOPIC}" >/dev/null 2>&1 && TOPIC_EXISTED=true
+          FIC_EXISTED=false
+          az identity federated-credential show -g "${RESOURCE_GROUP}" --identity-name "${IDENTITY}" -n "${FEDERATED_CREDENTIAL}" >/dev/null 2>&1 && FIC_EXISTED=true
+          PREVIOUS_CLIENT_ID="$(kubectl get serviceaccount "${SERVICE_ACCOUNT}" -n default -o jsonpath='{.metadata.annotations.azure\.workload\.identity/client-id}')"
+          {
+            echo "oidc_issuer=${OIDC_ISSUER}"
+            echo "client_id=${CLIENT_ID}"
+            echo "principal_id=${PRINCIPAL_ID}"
+            echo "topic_existed=${TOPIC_EXISTED}"
+            echo "fic_existed=${FIC_EXISTED}"
+            echo "previous_client_id=${PREVIOUS_CLIENT_ID}"
+          } >> "${GITHUB_OUTPUT}"
+
+      - name: Preview additive infrastructure
+        shell: bash
+        env:
+          OIDC_ISSUER: ${{ steps.prior.outputs.oidc_issuer }}
+        run: |
+          set -euo pipefail
+          az deployment group what-if \
+            --resource-group "${RESOURCE_GROUP}" \
+            --name search-events-infrastructure \
+            --template-file infra/search-events/bootstrap.bicep \
+            --parameters aksOidcIssuerUrl="${OIDC_ISSUER}" \
+            --result-format ResourceIdOnly \
+            --output json >search-events-infrastructure-whatif.json
+
+      - name: Deploy fixed infrastructure
+        shell: bash
+        env:
+          OIDC_ISSUER: ${{ steps.prior.outputs.oidc_issuer }}
+        run: |
+          set -euo pipefail
+          az deployment group create \
+            --resource-group "${RESOURCE_GROUP}" \
+            --name search-events-infrastructure \
+            --template-file infra/search-events/bootstrap.bicep \
+            --parameters aksOidcIssuerUrl="${OIDC_ISSUER}" \
+            --output json >search-events-infrastructure-deployment.json
+
+      - name: Bind and verify workload identity
+        shell: bash
+        env:
+          CLIENT_ID: ${{ steps.prior.outputs.client_id }}
+          PRINCIPAL_ID: ${{ steps.prior.outputs.principal_id }}
+          OIDC_ISSUER: ${{ steps.prior.outputs.oidc_issuer }}
+        run: |
+          set -euo pipefail
+          kubectl annotate serviceaccount "${SERVICE_ACCOUNT}" -n default \
+            azure.workload.identity/client-id="${CLIENT_ID}" --overwrite
+          TOPIC_STATUS="$(az servicebus topic show -g "${RESOURCE_GROUP}" --namespace-name "${SERVICE_BUS_NAMESPACE}" -n "${TOPIC}" --query status -o tsv)"
+          test "${TOPIC_STATUS}" = "Active"
+          SUBJECT="$(az identity federated-credential show -g "${RESOURCE_GROUP}" --identity-name "${IDENTITY}" -n "${FEDERATED_CREDENTIAL}" --query subject -o tsv)"
+          ISSUER="$(az identity federated-credential show -g "${RESOURCE_GROUP}" --identity-name "${IDENTITY}" -n "${FEDERATED_CREDENTIAL}" --query issuer -o tsv)"
+          test "${SUBJECT}" = "system:serviceaccount:default:search-events"
+          test "${ISSUER}" = "${OIDC_ISSUER}"
+          NAMESPACE_ID="$(az servicebus namespace show -g "${RESOURCE_GROUP}" -n "${SERVICE_BUS_NAMESPACE}" --query id -o tsv)"
+          SENDER_COUNT="$(az role assignment list --assignee-object-id "${PRINCIPAL_ID}" --scope "${NAMESPACE_ID}" --query "[?roleDefinitionName=='Azure Service Bus Data Sender'] | length(@)" -o tsv)"
+          test "${SENDER_COUNT}" = "1"
+          test "$(kubectl get serviceaccount "${SERVICE_ACCOUNT}" -n default -o jsonpath='{.metadata.annotations.azure\.workload\.identity/client-id}')" = "${CLIENT_ID}"
+
+      - name: Roll back newly created state on failure
+        if: failure() && steps.prior.outcome == 'success'
+        shell: bash
+        env:
+          TOPIC_EXISTED: ${{ steps.prior.outputs.topic_existed }}
+          FIC_EXISTED: ${{ steps.prior.outputs.fic_existed }}
+          PREVIOUS_CLIENT_ID: ${{ steps.prior.outputs.previous_client_id }}
+        run: |
+          set +e
+          if [ -n "${PREVIOUS_CLIENT_ID}" ]; then
+            kubectl annotate serviceaccount "${SERVICE_ACCOUNT}" -n default azure.workload.identity/client-id="${PREVIOUS_CLIENT_ID}" --overwrite
+          else
+            kubectl annotate serviceaccount "${SERVICE_ACCOUNT}" -n default azure.workload.identity/client-id- >/dev/null
+          fi
+          if [ "${FIC_EXISTED}" != "true" ]; then
+            az identity federated-credential delete -g "${RESOURCE_GROUP}" --identity-name "${IDENTITY}" -n "${FEDERATED_CREDENTIAL}" --yes
+          fi
+          if [ "${TOPIC_EXISTED}" != "true" ]; then
+            az servicebus topic delete -g "${RESOURCE_GROUP}" --namespace-name "${SERVICE_BUS_NAMESPACE}" -n "${TOPIC}"
+          fi
+
+      - name: Write immutable receipt
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          BICEP_SHA256: ${{ inputs.bicepSha256 }}
+          CORRELATION_ID: ${{ inputs.correlationId }}
+          CLIENT_ID: ${{ steps.prior.outputs.client_id }}
+          TOPIC_EXISTED: ${{ steps.prior.outputs.topic_existed }}
+          FIC_EXISTED: ${{ steps.prior.outputs.fic_existed }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          receipt = {
+              'runbookId': 'RB-SEARCH-DISCOVERY-CATALOG-INFRA-001',
+              'correlationId': os.environ['CORRELATION_ID'],
+              'sourceSha': os.environ['SOURCE_SHA'],
+              'bicepSha256': os.environ['BICEP_SHA256'],
+              'timestampUtc': datetime.now(timezone.utc).isoformat(),
+              'topic': 'search-events',
+              'identity': 'uami-korenet-default-sb',
+              'identityClientId': os.environ['CLIENT_ID'],
+              'federatedCredential': 'fc-default-search-events',
+              'serviceAccountSubject': 'system:serviceaccount:default:search-events',
+              'topicPreexisting': os.environ['TOPIC_EXISTED'] == 'true',
+              'federationPreexisting': os.environ['FIC_EXISTED'] == 'true',
+              'senderRoleVerified': True,
+              'serviceAccountAnnotationVerified': True,
+              'movesMoney': False,
+              'createsIdentity': False,
+              'createsRoleAssignment': False,
+              'status': 'SUCCEEDED',
+          }
+          with open('search-events-infrastructure-receipt.json', 'w', encoding='utf-8') as handle:
+              json.dump(receipt, handle, indent=2)
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: search-events-infrastructure-${{ inputs.correlationId }}
+          path: |
+            search-events-infrastructure-whatif.json
+            search-events-infrastructure-deployment.json
+            search-events-infrastructure-receipt.json
+          if-no-files-found: error
+          retention-days: 90

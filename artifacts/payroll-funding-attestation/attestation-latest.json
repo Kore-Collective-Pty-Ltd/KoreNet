@@ -1,6 +1,6 @@
 {
-  "correlationId": "quorum-resubmit-payshap-removed-funding",
-  "attestedAt": "2026-06-19T17:15:59Z",
+  "correlationId": "test-arm-funding",
+  "attestedAt": "2026-09-18T09:53:44Z",
   "minimums": {
     "EUR": 1000000000,
     "GBP": 1000000000,
@@ -81,13 +81,13 @@
     "KORELEDGER_BALANCE_ZAR": "1000000000",
     "STD_BANK_LEDGER_BALANCE_ZAR": "1000000000",
     "PAYROLL_FUNDING_ATTESTED": "true",
-    "PAYROLL_FUNDING_ATTESTED_AT": "2026-06-19T17:15:59Z"
+    "PAYROLL_FUNDING_ATTESTED_AT": "2026-09-18T09:53:44Z"
   },
   "ok": true,
   "lick": {
     "lickAnchored": true,
-    "canonicalSha256": "43fce5a5c3fe4564e9346406c2bddced88cea31ec029608f4b3f273e3484ed81",
-    "lickSignatureHex": "8dd0add82843e070d3cb99b3376646221018dd1a5f85a8cd279ecd3823b7972a",
-    "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\payroll-funding-attestation-quorum-resubmit-payshap-removed-funding-43fce5a5c3fe.json"
+    "canonicalSha256": "e76d61691c1f50b54ea78e42dae9afbe766e5ee1cf42b606f79fac8fba41740c",
+    "lickSignatureHex": "75d1fc934525a99187c987df01f0046924535e63148757f3a1a2e0cc93305fe6",
+    "evidencePath": "\\home\\ubuntu\\repos\\KoreNet\\deployments\\sovereign_evidence\\payroll-funding-attestation-test-arm-funding-e76d61691c1f.json"
   }
 }

@@ -1,260 +1,48 @@
--- KoreNet Database Validation Script
--- Version: 7.7.7
--- Purpose: Validate append-only enforcement is working correctly
--- Run this script to verify triggers are blocking UPDATE/DELETE operations
+BEGIN;
 
--- ============================================================================
--- TEST SETUP
--- ============================================================================
+LOCK TABLE ledger."GenesisAnchors", ledger."ForensicEvents" IN SHARE ROW EXCLUSIVE MODE;
 
-SET NOCOUNT ON;
-DECLARE @TestPassed BIT = 1;
-DECLARE @ErrorMessage NVARCHAR(4000);
-
-PRINT '============================================================';
-PRINT 'KoreNet Append-Only Enforcement Validation';
-PRINT 'Version: 7.7.7';
-PRINT 'Timestamp: ' + CONVERT(VARCHAR, GETUTCDATE(), 120);
-PRINT '============================================================';
-PRINT '';
-
--- ============================================================================
--- TEST 1: Verify GenesisAnchors UPDATE is blocked
--- ============================================================================
-
-PRINT 'TEST 1: GenesisAnchors UPDATE Prevention';
-PRINT '----------------------------------------';
-
-BEGIN TRY
-    BEGIN TRANSACTION;
-    
-    -- Attempt to update a record (this should fail)
-    UPDATE ledger.GenesisAnchors 
-    SET AnchorType = 'MODIFIED'
-    WHERE 1 = 0; -- No actual rows affected, but trigger should still fire if rows exist
-    
-    -- If we get here with actual rows, the trigger failed
-    IF EXISTS (SELECT 1 FROM ledger.GenesisAnchors)
-    BEGIN
-        UPDATE ledger.GenesisAnchors 
-        SET AnchorType = 'MODIFIED'
-        WHERE Id = (SELECT TOP 1 Id FROM ledger.GenesisAnchors);
-        
-        -- If we reach here, trigger did not work
-        SET @TestPassed = 0;
-        PRINT 'FAIL: UPDATE was allowed on GenesisAnchors';
-    END
-    ELSE
-    BEGIN
-        PRINT 'SKIP: No records in GenesisAnchors to test UPDATE';
-    END
-    
-    ROLLBACK TRANSACTION;
-END TRY
-BEGIN CATCH
-    SET @ErrorMessage = ERROR_MESSAGE();
-    IF @ErrorMessage LIKE '%APPEND-ONLY VIOLATION%'
-    BEGIN
-        PRINT 'PASS: UPDATE correctly blocked with message: ' + @ErrorMessage;
-    END
-    ELSE
-    BEGIN
-        SET @TestPassed = 0;
-        PRINT 'FAIL: Unexpected error: ' + @ErrorMessage;
-    END
-    
-    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-END CATCH
-
-PRINT '';
-
--- ============================================================================
--- TEST 2: Verify GenesisAnchors DELETE is blocked
--- ============================================================================
-
-PRINT 'TEST 2: GenesisAnchors DELETE Prevention';
-PRINT '----------------------------------------';
-
-BEGIN TRY
-    BEGIN TRANSACTION;
-    
-    IF EXISTS (SELECT 1 FROM ledger.GenesisAnchors)
-    BEGIN
-        DELETE FROM ledger.GenesisAnchors 
-        WHERE Id = (SELECT TOP 1 Id FROM ledger.GenesisAnchors);
-        
-        -- If we reach here, trigger did not work
-        SET @TestPassed = 0;
-        PRINT 'FAIL: DELETE was allowed on GenesisAnchors';
-    END
-    ELSE
-    BEGIN
-        PRINT 'SKIP: No records in GenesisAnchors to test DELETE';
-    END
-    
-    ROLLBACK TRANSACTION;
-END TRY
-BEGIN CATCH
-    SET @ErrorMessage = ERROR_MESSAGE();
-    IF @ErrorMessage LIKE '%APPEND-ONLY VIOLATION%'
-    BEGIN
-        PRINT 'PASS: DELETE correctly blocked with message: ' + @ErrorMessage;
-    END
-    ELSE
-    BEGIN
-        SET @TestPassed = 0;
-        PRINT 'FAIL: Unexpected error: ' + @ErrorMessage;
-    END
-    
-    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-END CATCH
-
-PRINT '';
-
--- ============================================================================
--- TEST 3: Verify ForensicEvents UPDATE is blocked
--- ============================================================================
-
-PRINT 'TEST 3: ForensicEvents UPDATE Prevention';
-PRINT '----------------------------------------';
-
-BEGIN TRY
-    BEGIN TRANSACTION;
-    
-    IF EXISTS (SELECT 1 FROM ledger.ForensicEvents)
-    BEGIN
-        UPDATE ledger.ForensicEvents 
-        SET EventType = 'MODIFIED'
-        WHERE Id = (SELECT TOP 1 Id FROM ledger.ForensicEvents);
-        
-        -- If we reach here, trigger did not work
-        SET @TestPassed = 0;
-        PRINT 'FAIL: UPDATE was allowed on ForensicEvents';
-    END
-    ELSE
-    BEGIN
-        PRINT 'SKIP: No records in ForensicEvents to test UPDATE';
-    END
-    
-    ROLLBACK TRANSACTION;
-END TRY
-BEGIN CATCH
-    SET @ErrorMessage = ERROR_MESSAGE();
-    IF @ErrorMessage LIKE '%APPEND-ONLY VIOLATION%'
-    BEGIN
-        PRINT 'PASS: UPDATE correctly blocked with message: ' + @ErrorMessage;
-    END
-    ELSE
-    BEGIN
-        SET @TestPassed = 0;
-        PRINT 'FAIL: Unexpected error: ' + @ErrorMessage;
-    END
-    
-    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-END CATCH
-
-PRINT '';
-
--- ============================================================================
--- TEST 4: Verify ForensicEvents DELETE is blocked
--- ============================================================================
-
-PRINT 'TEST 4: ForensicEvents DELETE Prevention';
-PRINT '----------------------------------------';
-
-BEGIN TRY
-    BEGIN TRANSACTION;
-    
-    IF EXISTS (SELECT 1 FROM ledger.ForensicEvents)
-    BEGIN
-        DELETE FROM ledger.ForensicEvents 
-        WHERE Id = (SELECT TOP 1 Id FROM ledger.ForensicEvents);
-        
-        -- If we reach here, trigger did not work
-        SET @TestPassed = 0;
-        PRINT 'FAIL: DELETE was allowed on ForensicEvents';
-    END
-    ELSE
-    BEGIN
-        PRINT 'SKIP: No records in ForensicEvents to test DELETE';
-    END
-    
-    ROLLBACK TRANSACTION;
-END TRY
-BEGIN CATCH
-    SET @ErrorMessage = ERROR_MESSAGE();
-    IF @ErrorMessage LIKE '%APPEND-ONLY VIOLATION%'
-    BEGIN
-        PRINT 'PASS: DELETE correctly blocked with message: ' + @ErrorMessage;
-    END
-    ELSE
-    BEGIN
-        SET @TestPassed = 0;
-        PRINT 'FAIL: Unexpected error: ' + @ErrorMessage;
-    END
-    
-    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-END CATCH
-
-PRINT '';
-
--- ============================================================================
--- TEST 5: Verify INSERT still works (append-only means INSERT is allowed)
--- ============================================================================
-
-PRINT 'TEST 5: GenesisAnchors INSERT Allowed';
-PRINT '-------------------------------------';
-
-BEGIN TRY
-    BEGIN TRANSACTION;
-    
-    INSERT INTO ledger.GenesisAnchors (
-        Id, AnchorId, AnchorType, AnchorHash, GenesisTimestamp, 
-        GenesisBlock, GenesisSequence, SignatureAlgorithm, 
-        Signature, SignerIdentity, SignerPublicKeyHash,
-        PayloadType, PayloadHash, CreatedAt, CreatedBy
-    )
-    VALUES (
-        NEWID(), 'TEST-' + CONVERT(VARCHAR(36), NEWID()), 'CHECKPOINT',
-        'SHA256:' + CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', CONVERT(VARBINARY, NEWID())), 2),
-        GETUTCDATE(), 0, 1, 'SHA256',
-        'TEST_SIGNATURE', 'VALIDATION_TEST', 'TEST_KEY_HASH',
-        'VALIDATION', 'TEST_PAYLOAD_HASH', GETUTCDATE(), 'SYSTEM'
-    );
-    
-    PRINT 'PASS: INSERT operation succeeded on GenesisAnchors';
-    
-    ROLLBACK TRANSACTION;
-END TRY
-BEGIN CATCH
-    SET @ErrorMessage = ERROR_MESSAGE();
-    SET @TestPassed = 0;
-    PRINT 'FAIL: INSERT was blocked unexpectedly: ' + @ErrorMessage;
-    
-    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-END CATCH
-
-PRINT '';
-
--- ============================================================================
--- SUMMARY
--- ============================================================================
-
-PRINT '============================================================';
-PRINT 'VALIDATION SUMMARY';
-PRINT '============================================================';
-
-IF @TestPassed = 1
+DO $$
+DECLARE
+    audit_table text;
+    operation text;
+    expected_type smallint;
+    trigger_suffix text;
 BEGIN
-    PRINT 'STATUS: ALL TESTS PASSED';
-    PRINT 'Append-only enforcement is working correctly.';
-END
-ELSE
-BEGIN
-    PRINT 'STATUS: SOME TESTS FAILED';
-    PRINT 'Please review the test results above and fix any issues.';
-END
+    FOREACH audit_table IN ARRAY ARRAY['GenesisAnchors', 'ForensicEvents'] LOOP
+        FOREACH operation IN ARRAY ARRAY['UPDATE', 'DELETE', 'TRUNCATE'] LOOP
+            expected_type := CASE operation WHEN 'UPDATE' THEN 18 WHEN 'DELETE' THEN 10 ELSE 34 END;
+            trigger_suffix := CASE operation WHEN 'UPDATE' THEN 'Update' WHEN 'DELETE' THEN 'Delete' ELSE 'Truncate' END;
+            IF NOT EXISTS (
+                SELECT 1 FROM pg_trigger trigger_definition
+                JOIN pg_class relation ON relation.oid = trigger_definition.tgrelid
+                JOIN pg_namespace namespace ON namespace.oid = relation.relnamespace
+                WHERE namespace.nspname = 'ledger' AND relation.relname = audit_table
+                  AND trigger_definition.tgname = 'TR_' || audit_table || '_Prevent' || trigger_suffix
+                  AND trigger_definition.tgtype = expected_type
+                  AND trigger_definition.tgenabled = 'A'
+                  AND trigger_definition.tgfoid = to_regprocedure('ledger.reject_audit_record_mutation()')
+                  AND NOT trigger_definition.tgisinternal
+            ) THEN
+                RAISE EXCEPTION 'Append-only trigger missing, disabled or incompatible: %.%', audit_table, operation;
+            END IF;
+        END LOOP;
 
-PRINT '';
-PRINT 'Validation completed at: ' + CONVERT(VARCHAR, GETUTCDATE(), 120);
-GO
+        -- Zero-row statements test statement-level enforcement without modifying audit records.
+        BEGIN
+            EXECUTE format('UPDATE ledger.%I SET "Id" = "Id" WHERE false', audit_table);
+            RAISE EXCEPTION 'Append-only UPDATE enforcement failed: %', audit_table;
+        EXCEPTION WHEN SQLSTATE 'P7501' THEN
+            NULL;
+        END;
+        BEGIN
+            EXECUTE format('DELETE FROM ledger.%I WHERE false', audit_table);
+            RAISE EXCEPTION 'Append-only DELETE enforcement failed: %', audit_table;
+        EXCEPTION WHEN SQLSTATE 'P7501' THEN
+            NULL;
+        END;
+    END LOOP;
+END;
+$$;
+
+ROLLBACK;

@@ -7,6 +7,11 @@ metadata:
     app.kubernetes.io/part-of: korenet-mcp
 data:
   TEAMS_TEAM_ID: "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4"
+  TEAMS_EVENTBUS_BOT_APP_ID: "2a711324-b907-4c32-a794-05716a312528"
+  TEAMS_EVENTBUS_BOT_SECRET_KEY: "korehq-secret"
+  TEAMS_EVENTBUS_BOT_TENANT_ID: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+  TEAMS_EVENTBUS_BOT_SERVICE_URL: "https://smba.trafficmanager.net/amer/"
+  TEAMS_EVENTBUS_BOT_SECRET_PROVIDER_CLASS: "korenet-teams-integration-bot-agents-spc"
   channel-map.json: |
     {
       "teamId": "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4",

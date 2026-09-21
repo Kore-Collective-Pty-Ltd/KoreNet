@@ -27,7 +27,7 @@ public class MicrosoftFabricIntegrationGrpcService : global::MicrosoftFabric.Int
                 Version = health.Version,
                 Timestamp = health.Timestamp.ToString("O")
             };
-            }
+        }
         catch (RpcException) { throw; }
         catch (Exception ex)
         {

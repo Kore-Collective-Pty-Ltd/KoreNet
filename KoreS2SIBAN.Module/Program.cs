@@ -2,6 +2,7 @@ using Common.Fabric;
 using Common.Fabric.Security;
 using Common.Fabric.Auth;
 using Common.Fabric.Audit;
+using Common.Fabric.Messaging;
 using Microsoft.AspNetCore.Mvc;
 using KoreS2SIBAN.Module.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;

@@ -5,6 +5,12 @@ web/dist
 desktop/node_modules
 desktop/release
 desktop/web
+
+# Client projects are not part of the gateway image; their build outputs and
+# native SDK caches add ~200MB to the upload for nothing.
+android-native
+mobile
+
 **/__pycache__
 **/*.pyc
 .venv

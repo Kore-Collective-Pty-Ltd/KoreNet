@@ -21,6 +21,8 @@ _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
+from error_pages import register_error_pages  # noqa: E402
+from fabricated_write_guard import unimplemented_write  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
 from korenet_no_stubs import reject_synthetic  # noqa: E402
@@ -508,20 +510,20 @@ def payments_page():
         <form id="paymentForm" style="margin-top:12px">
           <div class="form-group"><label>Source Treasury / Account</label>
             <select id="sourceTreasury" name="sourceTreasury">
-              <option value="ABSA-TREASURY-ZAR-001">ABSA Treasury — ZAR (KC-ABSA-TREASURY-001)</option>
-              <option value="FNB-TREASURY-ZAR-001">FNB Treasury — ZAR (62792142095)</option>
-              <option value="STANDARD-TREASURY-ZAR-001">Standard Bank Treasury — ZAR</option>
-              <option value="RMB-TREASURY-ZAR-001">RMB Treasury — ZAR (62500718402)</option>
-              <option value="INVESTEC-TREASURY-ZAR-001">Investec Treasury — ZAR</option>
-              <option value="CITI-TREASURY-USD-001">Citibank Treasury — USD (30754829)</option>
-              <option value="JPM-TREASURY-USD-001">JPMorgan Treasury — USD</option>
-              <option value="BOFA-TREASURY-USD-001">Bank of America Treasury — USD</option>
-              <option value="WF-TREASURY-USD-001">Wells Fargo Treasury — USD</option>
-              <option value="DB-TREASURY-EUR-001">Deutsche Bank Treasury — EUR</option>
-              <option value="BARCLAYS-TREASURY-GBP-001">Barclays Treasury — GBP</option>
-              <option value="HSBC-TREASURY-USD-001">HSBC Treasury — USD</option>
-              <option value="XAPO-TREASURY-USD-001">Xapo Bank Treasury — USD</option>
-              <option value="ABC-TREASURY-USD-001">ABC Bank Treasury — USD</option>
+              <option value="ABSA-TREASURY-ZAR-001">ABSA Treasury â€” ZAR (KC-ABSA-TREASURY-001)</option>
+              <option value="FNB-TREASURY-ZAR-001">FNB Treasury â€” ZAR (62792142095)</option>
+              <option value="STANDARD-TREASURY-ZAR-001">Standard Bank Treasury â€” ZAR</option>
+              <option value="RMB-TREASURY-ZAR-001">RMB Treasury â€” ZAR (62500718402)</option>
+              <option value="INVESTEC-TREASURY-ZAR-001">Investec Treasury â€” ZAR</option>
+              <option value="CITI-TREASURY-USD-001">Citibank Treasury â€” USD (30754829)</option>
+              <option value="JPM-TREASURY-USD-001">JPMorgan Treasury â€” USD</option>
+              <option value="BOFA-TREASURY-USD-001">Bank of America Treasury â€” USD</option>
+              <option value="WF-TREASURY-USD-001">Wells Fargo Treasury â€” USD</option>
+              <option value="DB-TREASURY-EUR-001">Deutsche Bank Treasury â€” EUR</option>
+              <option value="BARCLAYS-TREASURY-GBP-001">Barclays Treasury â€” GBP</option>
+              <option value="HSBC-TREASURY-USD-001">HSBC Treasury â€” USD</option>
+              <option value="XAPO-TREASURY-USD-001">Xapo Bank Treasury â€” USD</option>
+              <option value="ABC-TREASURY-USD-001">ABC Bank Treasury â€” USD</option>
             </select></div>
           <div class="form-group"><label>Payment Rail</label>
             <select id="rail" name="rail"><option value="SWIFT">SWIFT MT103</option><option value="SEPA">SEPA CT</option><option value="ACH">ACH (NACHA)</option><option value="RTGS">RTGS (SAMOS)</option><option value="EFT">EFT (ZA/BankservAfrica)</option><option value="PAYSHAP">PayShap</option><option value="BLOCKCHAIN">Blockchain / DLT</option><option value="CBDC">CBDC Rail</option><option value="FEDWIRE">Fedwire</option><option value="CHAPS">CHAPS</option><option value="TARGET2">TARGET2 (SEPA RTGS)</option></select></div>
@@ -701,15 +703,15 @@ def crypto_page():
         <form id="cryptoForm" style="margin-top:12px">
           <div class="form-group"><label>Source Vault / Account</label>
             <select id="sourceVault" name="sourceVault">
-              <option value="VAULT-BTC-001">KoreVault BTC — 142.84 BTC</option>
-              <option value="VAULT-ETH-001">KoreVault ETH — 2,841 ETH</option>
-              <option value="VAULT-USDT-TRC20-001">KoreVault USDT (TRC20) — $2.1M</option>
-              <option value="VAULT-USDT-ERC20-001">KoreVault USDT (ERC20) — $1.4M</option>
-              <option value="VAULT-USDC-001">KoreVault USDC — $1.8M</option>
-              <option value="VAULT-BNB-001">KoreVault BNB — 4,200 BNB</option>
-              <option value="VAULT-SOL-001">KoreVault SOL — 8,400 SOL</option>
-              <option value="VAULT-MATIC-001">KoreVault MATIC — 420K MATIC</option>
-              <option value="XAPO-TREASURY-BTC-001">Xapo Bank Treasury — BTC</option>
+              <option value="VAULT-BTC-001">KoreVault BTC â€” 142.84 BTC</option>
+              <option value="VAULT-ETH-001">KoreVault ETH â€” 2,841 ETH</option>
+              <option value="VAULT-USDT-TRC20-001">KoreVault USDT (TRC20) â€” $2.1M</option>
+              <option value="VAULT-USDT-ERC20-001">KoreVault USDT (ERC20) â€” $1.4M</option>
+              <option value="VAULT-USDC-001">KoreVault USDC â€” $1.8M</option>
+              <option value="VAULT-BNB-001">KoreVault BNB â€” 4,200 BNB</option>
+              <option value="VAULT-SOL-001">KoreVault SOL â€” 8,400 SOL</option>
+              <option value="VAULT-MATIC-001">KoreVault MATIC â€” 420K MATIC</option>
+              <option value="XAPO-TREASURY-BTC-001">Xapo Bank Treasury â€” BTC</option>
               <option value="BINANCE-ACCOUNT-001">Binance Institutional Account</option>
               <option value="OKX-ACCOUNT-001">OKX Institutional Account</option>
               <option value="COINBASE-ACCOUNT-001">Coinbase Prime Account</option>
@@ -722,8 +724,8 @@ def crypto_page():
               <select id="asset" name="asset">
                 <option value="BTC">Bitcoin (BTC)</option>
                 <option value="ETH">Ethereum (ETH)</option>
-                <option value="USDT-TRC20">USDT — TRC20 (Tron)</option>
-                <option value="USDT-ERC20">USDT — ERC20 (Ethereum)</option>
+                <option value="USDT-TRC20">USDT â€” TRC20 (Tron)</option>
+                <option value="USDT-ERC20">USDT â€” ERC20 (Ethereum)</option>
                 <option value="USDC">USD Coin (USDC)</option>
                 <option value="BNB">Binance Coin (BNB)</option>
                 <option value="SOL">Solana (SOL)</option>
@@ -768,9 +770,9 @@ def crypto_page():
     <div class="card">
       <h3>Recent Transfers &amp; Trades</h3>
       <table><thead><tr><th>Trade ID</th><th>Action</th><th>Asset</th><th>Amount</th><th>Destination</th><th>Network</th><th>Status</th><th>Time</th></tr></thead><tbody>
-        <tr><td>TRD-A8F4C2D1</td><td>SEND</td><td>USDT-TRC20</td><td>$250,000</td><td>TXxxxxxx…xABC</td><td>Tron</td><td><span class="dot dot-green"></span>Confirmed</td><td>2 min</td></tr>
-        <tr><td>TRD-B3E7F891</td><td>BUY</td><td>BTC</td><td>1.42 BTC</td><td>—</td><td>Bitcoin</td><td><span class="dot dot-green"></span>Executed</td><td>15 min</td></tr>
-        <tr><td>TRD-C9D2A4F3</td><td>SWAP</td><td>USDT→USDC</td><td>$100K</td><td>—</td><td>ERC20</td><td><span class="dot dot-green"></span>Executed</td><td>28 min</td></tr>
+        <tr><td>TRD-A8F4C2D1</td><td>SEND</td><td>USDT-TRC20</td><td>$250,000</td><td>TXxxxxxxâ€¦xABC</td><td>Tron</td><td><span class="dot dot-green"></span>Confirmed</td><td>2 min</td></tr>
+        <tr><td>TRD-B3E7F891</td><td>BUY</td><td>BTC</td><td>1.42 BTC</td><td>â€”</td><td>Bitcoin</td><td><span class="dot dot-green"></span>Executed</td><td>15 min</td></tr>
+        <tr><td>TRD-C9D2A4F3</td><td>SWAP</td><td>USDTâ†’USDC</td><td>$100K</td><td>â€”</td><td>ERC20</td><td><span class="dot dot-green"></span>Executed</td><td>28 min</td></tr>
       </tbody></table>
     </div>
     <script>
@@ -1297,69 +1299,38 @@ def api_docs_page():
 # ---------------------------------------------------------------------------
 @app.route("/api/v1/payments/initiate", methods=["POST"])
 def api_initiate_payment():
-    data = request.get_json() or {}
-    tx_id = (
-        "KORE-TXN-"
-        + os.urandom(4).hex().upper()
-        + "-"
-        + str(int(datetime.now(timezone.utc).timestamp()))
+    payload, status = unimplemented_write(
+        "payment.initiate",
+        "KoreRouter and the settlement engine",
+        previously=(
+            "ACCEPTED with escrowStatus LOCKED and a minted KORE-TXN id, while making "
+            "no call to KoreRouter at all"
+        ),
     )
-    return jsonify(
-        {
-            "status": "ACCEPTED",
-            "transactionId": tx_id,
-            "rail": data.get("rail", "SWIFT"),
-            "amount": data.get("amount", 0),
-            "currency": data.get("currency", "USD"),
-            "settlementEta": "T+0",
-            "escrowStatus": "LOCKED",
-            "message": "Payment routed via KoreRouter to settlement engine",
-        }
-    )
+    return jsonify(payload), status
 
 
 @app.route("/api/v1/cards/issue", methods=["POST"])
 def api_issue_card():
-    data = request.get_json() or {}
-    card_type = data.get("type", "virtual")
-    is_world_elite = "world-elite" in card_type
-    card_id = (
-        "KORE-CRD-"
-        + os.urandom(4).hex().upper()
-        + "-"
-        + str(int(datetime.now(timezone.utc).timestamp()) % 10000)
+    payload, status = unimplemented_write(
+        "card.issue",
+        "the card issuer and KoreCard provisioning",
+        previously=(
+            "ISSUED with productionMode true and threeDSecure true, on a minted "
+            "KORE-CRD id, with no issuer contacted"
+        ),
     )
-    return jsonify(
-        {
-            "status": "ISSUED",
-            "cardId": card_id,
-            "cardType": card_type,
-            "network": data.get("network", "visa"),
-            "holderName": data.get("holderName", ""),
-            "tier": "World Elite" if is_world_elite else "Standard",
-            "threeDSecure": True,
-            "productionMode": True,
-            "worldElitePrivileges": is_world_elite,
-            "message": "Card issued in sovereign production mode",
-        }
-    )
+    return jsonify(payload), status
 
 
 @app.route("/api/v1/crypto/trade", methods=["POST"])
 def api_crypto_trade():
-    data = request.get_json() or {}
-    trade_id = "TRD-" + os.urandom(4).hex().upper()
-    return jsonify(
-        {
-            "status": "EXECUTED",
-            "tradeId": trade_id,
-            "action": data.get("action", "BUY"),
-            "asset": data.get("asset", "BTC"),
-            "amount": data.get("amount", 0),
-            "network": "multi-chain",
-            "message": "Trade executed via KoreNet sovereign crypto engine",
-        }
+    payload, status = unimplemented_write(
+        "crypto.trade.execute",
+        "the digital-asset execution venue and custody",
+        previously="EXECUTED on a minted TRD- id, with no venue contacted",
     )
+    return jsonify(payload), status
 
 
 # ---------------------------------------------------------------------------
@@ -1470,32 +1441,7 @@ def add_security_headers(response):
     return response
 
 
-@app.errorhandler(400)
-def bad_request(e):
-    return jsonify({"error": "Bad Request", "message": str(e)}), 400
-
-
-@app.errorhandler(404)
-def not_found(e):
-    return jsonify({"error": "Not Found", "message": str(e)}), 404
-
-
-@app.errorhandler(405)
-def method_not_allowed(e):
-    return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
-
-
-@app.errorhandler(500)
-def internal_error(e):
-    return (
-        jsonify(
-            {
-                "error": "Internal Server Error",
-                "message": "An unexpected error occurred",
-            }
-        ),
-        500,
-    )
+register_error_pages(app)
 
 
 if __name__ == "__main__":

@@ -40,9 +40,9 @@ on:
         required: false
         default: ""
       canary_weight:
-        description: "Canary traffic weight percent"
+        description: "Compatibility input; SINGLE_AUTHORITY rollout must remain 100"
         required: false
-        default: "10"
+        default: "100"
       rollback_revision:
         description: "Helm revision to roll back to (for the rollback action)"
         required: false
@@ -63,6 +63,8 @@ env:
   CHART_DIR: Infrastructure/helm/benjii-prime
   NAMESPACE: default
   RELEASE_NAME: benjii-prime
+  STAGING_NAMESPACE: benjii-prime-staging
+  STAGING_RELEASE_NAME: benjii-prime-staging
   CLUSTER: akskoreneet
 
 jobs:
@@ -114,6 +116,19 @@ jobs:
               -f ${{ env.CHART_DIR }}/values-$e.yaml > /tmp/benjii-$e.yaml
             test -s /tmp/benjii-$e.yaml
           done
+      - name: Verify production fail-closed environment
+        run: |
+          for setting in \
+            'BENJII_REQUIRE_SERVICE_BUS true' \
+            'QUEST_ENFORCE true' \
+            'SQGA_ENFORCE true' \
+            'RUNTIME_ENV production' \
+            'SAFE_MODE true'; do
+            name="${setting%% *}"
+            value="${setting#* }"
+            grep -A1 -- "- name: ${name}" /tmp/benjii-production.yaml \
+              | grep -q "value: \"${value}\""
+          done
       - name: Upload rendered manifests
         uses: actions/upload-artifact@v4
         with:
@@ -134,7 +149,12 @@ jobs:
         id: tag
         run: |
           TAG="${{ github.event.inputs.image_tag }}"
-          [ -z "$TAG" ] && TAG="${GITHUB_SHA::12}"
+          if [ -z "$TAG" ]; then
+            TAG="${GITHUB_SHA::12}"
+            echo "build_required=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build_required=false" >> "$GITHUB_OUTPUT"
+          fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
       - name: Azure login (OIDC)
         uses: azure/login@v2
@@ -143,12 +163,22 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Build & push to ACR (build context = services/)
+        if: steps.tag.outputs.build_required == 'true'
         run: |
           az acr build \
             --registry "${{ vars.ACR_NAME || 'korenetsacr' }}" \
             --image "${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}" \
             --file services/benjii-prime/Dockerfile \
             services
+      - name: Verify prebuilt release image
+        if: steps.tag.outputs.build_required == 'false'
+        run: |
+          DIGEST="$(az acr repository show \
+            --name "${{ vars.ACR_NAME || 'korenetsacr' }}" \
+            --image "${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}" \
+            --query digest -o tsv)"
+          test -n "$DIGEST"
+          echo "Reusing immutable image ${{ env.REGISTRY }}/${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}@$DIGEST"
       - name: Logout
         if: always()
         run: az logout || true
@@ -178,18 +208,21 @@ jobs:
           kubelogin convert-kubeconfig -l azurecli
       - name: Helm upgrade (staging overlay)
         run: |
-          helm upgrade --install ${{ env.RELEASE_NAME }} ${{ env.CHART_DIR }} \
-            -n ${{ env.NAMESPACE }} \
+          helm upgrade --install ${{ env.STAGING_RELEASE_NAME }} ${{ env.CHART_DIR }} \
+            -n ${{ env.STAGING_NAMESPACE }} \
+            --create-namespace \
             -f ${{ env.CHART_DIR }}/values-staging.yaml \
             --set image.tag=${{ needs.build.outputs.image_tag }} \
+            --set config.AKS_NAMESPACE=${{ env.STAGING_NAMESPACE }} \
+            --set config.AKS_RELEASE_NAME=${{ env.STAGING_RELEASE_NAME }} \
             --take-ownership \
             --force-conflicts \
             --wait --timeout 12m
       - name: Staging smoke ╬ô├ç├╢ runtime health + simulation suite
         run: |
-          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=600s
-          POD="$(kubectl get pods -n ${{ env.NAMESPACE }} -l app=benjii-prime -o jsonpath='{.items[0].metadata.name}')"
-          kubectl exec -n ${{ env.NAMESPACE }} "$POD" -- \
+          kubectl -n ${{ env.STAGING_NAMESPACE }} rollout status deploy/benjii-prime --timeout=600s
+          POD="$(kubectl get pods -n ${{ env.STAGING_NAMESPACE }} -l app=benjii-prime -o jsonpath='{.items[0].metadata.name}')"
+          kubectl exec -n ${{ env.STAGING_NAMESPACE }} "$POD" -- \
             python -c "import urllib.request,json; print(urllib.request.urlopen('http://localhost:8080/api/v1/runtime/health').read().decode())"
       - name: Logout
         if: always()
@@ -212,6 +245,10 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/services/shared
           RUNTIME_ENV: production
+          # This job generates an offline release/rollback plan. The deployed
+          # production overlay still requires the real Service Bus.
+          BENJII_ALLOW_INMEMORY: "true"
+          SQGA_ENFORCE: "false"
           AKS_CLUSTER_NAME: akskoreneet
         run: |
           python - <<'PY'
@@ -242,6 +279,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: azure/setup-helm@v4
+      - name: Reject unsupported percentage traffic split
+        run: |
+          if [ "${{ github.event.inputs.canary_weight }}" != "100" ]; then
+            echo "::error::Benjii Prime is SINGLE_AUTHORITY. This chart cannot safely run a percentage traffic split without creating a second authority."
+            exit 1
+          fi
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
@@ -269,9 +312,56 @@ jobs:
       - name: Validate canary health
         run: |
           kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=600s
-          POD="$(kubectl get pods -n ${{ env.NAMESPACE }} -l app=benjii-prime -o jsonpath='{.items[0].metadata.name}')"
-          kubectl exec -n ${{ env.NAMESPACE }} "$POD" -- \
-            python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8080/api/v1/runtime/health').read().decode())"
+          for setting in \
+            'BENJII_REQUIRE_SERVICE_BUS true' \
+            'QUEST_ENFORCE true' \
+            'SQGA_ENFORCE true' \
+            'RUNTIME_ENV production' \
+            'SAFE_MODE true'; do
+            name="${setting%% *}"
+            expected="${setting#* }"
+            actual="$(kubectl get deploy/${{ env.RELEASE_NAME }} -n ${{ env.NAMESPACE }} -o jsonpath="{.spec.template.spec.containers[0].env[?(@.name=='${name}')].value}")"
+            test "$actual" = "$expected"
+          done
+          kubectl get --raw "/api/v1/namespaces/${{ env.NAMESPACE }}/services/http:${{ env.RELEASE_NAME }}:80/proxy/api/v1/runtime/health" \
+            | grep -q '"status":"ok"'
+          probe_json() {
+            local url="$1"
+            local expected="$2"
+            local body=""
+            for attempt in $(seq 1 24); do
+              if body="$(curl --fail --silent --show-error "$url")" \
+                && grep -q "$expected" <<<"$body"; then
+                return 0
+              fi
+              echo "Waiting for ingress reconciliation: ${url} (attempt ${attempt}/24)" >&2
+              sleep 5
+            done
+            echo "::error::Canary JSON probe failed after ingress reconciliation: ${url}"
+            return 1
+          }
+          probe_status() {
+            local url="$1"
+            local expected="$2"
+            local status=""
+            for attempt in $(seq 1 24); do
+              status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+                --request POST --header 'Content-Type: application/json' \
+                --data '{"intent":"canary-auth-check","steps":[]}' "$url")"
+              if [ "$status" = "$expected" ]; then
+                return 0
+              fi
+              echo "Waiting for ingress reconciliation: ${url} returned ${status} (attempt ${attempt}/24)" >&2
+              sleep 5
+            done
+            echo "::error::Canary status probe failed: ${url} returned ${status}; expected ${expected}"
+            return 1
+          }
+          for host in benjii-prime.korenet.cloud benjiiprime.korenet.cloud; do
+            probe_json "https://${host}/healthz" '"status":"healthy"'
+            probe_json "https://${host}/api/v1/prime/autonomy-policy" '"mode":"BOUNDED_SHADOW_AUTONOMY"'
+            probe_status "https://${host}/api/v1/prime/orchestrate" "401"
+          done
       - name: Logout
         if: always()
         run: az logout || true

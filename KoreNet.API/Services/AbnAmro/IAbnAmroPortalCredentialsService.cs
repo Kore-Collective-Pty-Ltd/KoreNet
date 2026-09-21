@@ -13,9 +13,13 @@ public interface IAbnAmroPortalCredentialsService
 public sealed class AbnAmroPortalCredentialsStoreRequest
 {
     public string ClientId { get; set; } = string.Empty;
-    public string ClientSecret { get; set; } = string.Empty;
+    public string? ClientSecret { get; set; }
     public string? ApiKey { get; set; }
     public string? BaseUrl { get; set; }
+    public string? AuthUrl { get; set; }
+    public string? Scope { get; set; }
+    public string TransportCertificateBase64 { get; set; } = string.Empty;
+    public string? TransportCertificatePassword { get; set; }
 
     /// <summary>Target rail: "production" (default) or "sandbox". Rails are stored separately.</summary>
     public string? Rail { get; set; }
@@ -30,14 +34,23 @@ public sealed class AbnAmroPortalCredentialStatus
     public bool ClientSecretConfigured { get; init; }
     public bool ApiKeyConfigured { get; init; }
     public bool BaseUrlConfigured { get; init; }
-    public bool FullyConfigured => ClientIdConfigured && ClientSecretConfigured && ApiKeyConfigured;
+    public bool AuthUrlConfigured { get; init; }
+    public bool ScopeConfigured { get; init; }
+    public bool TransportCertificateConfigured { get; init; }
+    public bool FullyConfigured =>
+        ClientIdConfigured && ApiKeyConfigured && AuthUrlConfigured
+        && ScopeConfigured && TransportCertificateConfigured;
 
     public bool SandboxClientIdConfigured { get; init; }
     public bool SandboxClientSecretConfigured { get; init; }
     public bool SandboxApiKeyConfigured { get; init; }
     public bool SandboxBaseUrlConfigured { get; init; }
+    public bool SandboxAuthUrlConfigured { get; init; }
+    public bool SandboxScopeConfigured { get; init; }
+    public bool SandboxTransportCertificateConfigured { get; init; }
     public bool SandboxFullyConfigured =>
-        SandboxClientIdConfigured && SandboxClientSecretConfigured && SandboxApiKeyConfigured;
+        SandboxClientIdConfigured && SandboxApiKeyConfigured && SandboxAuthUrlConfigured
+        && SandboxScopeConfigured && SandboxTransportCertificateConfigured;
 
     public bool BothRailsConfigured => FullyConfigured && SandboxFullyConfigured;
 

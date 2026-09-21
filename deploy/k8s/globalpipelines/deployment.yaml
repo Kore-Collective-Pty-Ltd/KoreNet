@@ -76,12 +76,16 @@ spec:
           type: RuntimeDefault
       containers:
         - name: globalpipelines
-          image: korenetsacr.azurecr.io/korenet/globalpipelines@sha256:REPLACE_WITH_APPROVED_DIGEST
+          image: korenetsacr.azurecr.io/korenet/globalpipelines@sha256:cabe20bca2ecd061bf3138477fd0e55fafffb969db1967928dcb2eabb00a2175
           imagePullPolicy: IfNotPresent
           env:
             - name: KORENET_ENVIRONMENT
               value: "Production"
             - name: GLOBALPIPELINES_LIVE_EFFECT
+              value: "false"
+            - name: GLOBALPIPELINES_CORE_CYCLES
+              value: "true"
+            - name: SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT
               value: "false"
             - name: GLOBALPIPELINES_PAYMENT_EVIDENCE_ENABLED
               value: "false"
@@ -102,8 +106,8 @@ spec:
             - name: KORENET_PG_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  name: globalpipelines-secrets
-                  key: KORENET_PG_CONNECTION_STRING
+                  name: mcp-postgres-db
+                  key: POSTGRES_CONNECTION_STRING
             - name: KORENET_REDIS_URL
               valueFrom:
                 secretKeyRef:

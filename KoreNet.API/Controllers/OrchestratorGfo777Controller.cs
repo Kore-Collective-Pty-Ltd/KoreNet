@@ -33,7 +33,8 @@ namespace KoreNet.API.Controllers
         {
             var operation = request?.GetValueOrDefault("operation")?.ToString() ?? "UNKNOWN";
             var koreId = request?.GetValueOrDefault("koreId")?.ToString() ?? "";
-            var uetr = request?.GetValueOrDefault("uetr")?.ToString() ?? "";
+            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(
+                request?.GetValueOrDefault("uetr")?.ToString());
             var runId = $"GFO777-{operation}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
             _logger.LogInformation(

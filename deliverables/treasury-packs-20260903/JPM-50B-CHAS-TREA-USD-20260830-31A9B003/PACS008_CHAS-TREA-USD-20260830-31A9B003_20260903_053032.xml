@@ -1,0 +1,17 @@
+<?xml version="1.0" ?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.09">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-CHAS-TREA-USD-20260830-31A9B003-20260903_053032</MsgId>
+      <CreDtTm>2026-09-03T05:30:32</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <EndToEndId>b561ab96-95ff-4218-ad10-f9f4d0071044</EndToEndId>
+        <UETR>b561ab96-95ff-4218-ad10-f9f4d0071044</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">50000000000</IntrBkSttlmAmt>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

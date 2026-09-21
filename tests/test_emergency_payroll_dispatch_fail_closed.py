@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import importlib.util
 import os
 import subprocess
 import sys
@@ -10,6 +11,14 @@ REPO = Path(__file__).resolve().parents[1]
 SCRIPT = REPO / "Scripts" / "execute_emergency_payroll_dispatch.py"
 RUNBOOK_ID = "RB-EMERGENCY-PAYROLL-NEW-RUN-T0"
 FINAL_RUNBOOK_ID = "RB-EMERGENCY-PAYRUN-FINAL-001"
+
+
+def _load_dispatcher():
+    spec = importlib.util.spec_from_file_location("emergency_payroll_dispatch", SCRIPT)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def test_dispatch_fails_closed_without_real_settlement_adapter() -> None:
@@ -39,6 +48,22 @@ def test_dispatch_fails_closed_without_real_settlement_adapter() -> None:
     assert "No downstream payroll settlement adapter is bound" in result.stderr
     assert "ACCEPTED_DISPATCHED" not in result.stdout
     assert "SUBMITTED" not in result.stdout
+
+
+def test_funding_source_falls_back_to_card_vault_when_treasury_is_unusable() -> None:
+    dispatcher = _load_dispatcher()
+
+    result = dispatcher._funding_source(
+        {
+            "currency": "ZAR",
+            "treasuryVault": {"vault_id": "", "account_ref": ""},
+            "cardsVault": {"vault_id": "CARD-VAULT-001"},
+        }
+    )
+
+    assert result["resolvedSource"] == "CARD-VAULT-001"
+    assert result["vaultId"] == "CARD-VAULT-001"
+    assert result["resolved"] is True
 
 
 def _trial_roster(tmp_path: Path, *, canonical_koreid: str = "") -> Path:

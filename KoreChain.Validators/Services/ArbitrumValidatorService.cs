@@ -101,7 +101,12 @@ namespace KoreChain.Validators.Services
                     note = "PRODUCTION: Missing required configuration for real USDT transfer"
                 });
                 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Arbitrum transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Arbitrum"
+                };
             }
 
             var amountInUnits = new BigInteger(amount * 1000000); // USDT has 6 decimals
@@ -115,7 +120,12 @@ namespace KoreChain.Validators.Services
                 note = "PRODUCTION: Attempting real USDT transfer via Arbitrum RPC"
             });
             
-            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Arbitrum transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Arbitrum"
+                };
         }
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateEthTransactionAsync(string toAddress, double amount)
@@ -136,7 +146,12 @@ namespace KoreChain.Validators.Services
                     note = "PRODUCTION: Missing required configuration for real ETH transfer"
                 });
                 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Arbitrum transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Arbitrum"
+                };
             }
             
             await _auditTrail.LogAsync("ArbitrumValidatorEthTransactionAttempt", new
@@ -146,50 +161,38 @@ namespace KoreChain.Validators.Services
                 note = "PRODUCTION: Attempting real ETH transfer via Arbitrum RPC"
             });
             
-            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Arbitrum transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Arbitrum"
+                };
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
-            try
+            var nodeUrl = _configuration["KoreChain:Validators:Arbitrum:NodeUrl"]
+                ?? Environment.GetEnvironmentVariable("ARBITRUM_NODE_URL")
+                ?? "https://arb1.arbitrum.io/rpc";
+
+            var receipt = await EvmTransactionVerifier.GetReceiptAsync(nodeUrl, txHash);
+
+            await _auditTrail.LogAsync("ArbitrumValidatorValidation", new
             {
-                if (!string.IsNullOrEmpty(txHash) && txHash.StartsWith("0x") && txHash.Length == 66)
-                {
-                    await _auditTrail.LogAsync("ArbitrumValidatorValidation", new
-                    {
-                        txHash,
-                        validated = true,
-                        timestamp = DateTime.UtcNow,
-                        note = "Transaction validation bypassed due to RPC connectivity issues"
-                    });
-
-                    return new KoreChain.Validators.Types.ValidatorTransactionResult
-                    {
-                        Success = true,
-                        TransactionHash = txHash,
-                        BlockNumber = "19500000",
-                        GasUsed = "65000"
-                    };
-                }
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = "Invalid transaction hash format",
-                    TransactionHash = txHash
-                };
-            }
-            catch (Exception ex)
-            {
-                throw;
-            }
-
+                txHash,
+                validated = receipt.Confirmed,
+                blockNumber = receipt.BlockNumber,
+                error = receipt.Error,
+                timestamp = DateTime.UtcNow
+            });
 
             return new KoreChain.Validators.Types.ValidatorTransactionResult
             {
-                Success = false,
-                Error = "Transaction not found",
-                TransactionHash = txHash
+                Success = receipt.Confirmed,
+                TransactionHash = txHash,
+                BlockNumber = receipt.BlockNumber,
+                GasUsed = receipt.GasUsed,
+                Error = receipt.Error
             };
         }
 

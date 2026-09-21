@@ -22,7 +22,9 @@ def test_executor_registers_and_dispatches_gated_search_rollout():
 
 def test_executor_image_contains_search_rollout_assets():
     text = DOCKERFILE.read_text(encoding="utf-8")
-    assert "COPY Scripts/rb_search_discovery_catalog_rollout_001.py" in text
+    assert "Scripts/rb_search_discovery_catalog_rollout_001.py" in text
+    assert "Scripts/rb_search_discovery_catalog_image_build_001.py" in text
+    assert "./Scripts/" in text
     assert "COPY services/search-events/searchevents/pipeline-project-discovery-catalog.json" in text
 
 
@@ -31,7 +33,7 @@ def test_bootstrap_applies_and_verifies_least_privilege_search_rbac():
     rbac = RBAC.read_text(encoding="utf-8")
     assert "rbac-search-events.yaml" in workflow
     assert "deployments.apps/search-events" in workflow
-    assert "create pods/portforward" in workflow
+    assert "create pods --subresource=portforward" in workflow
     assert "namespace: default" in rbac
     assert "name: mcp-runbook-executor-sa" in rbac
     assert 'resourceNames: ["search-events"]' in rbac

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add the exact KCM1 and Unify callbacks to the shared Entra application."""
+"""Add the exact approved portal callbacks to the shared Entra application."""
 
 from __future__ import annotations
 
@@ -18,6 +18,15 @@ APP_ID = "806affba-91cf-427b-b5bd-2442e24b4961"
 REQUIRED_URIS = (
     "https://kcm1.korenet.cloud/auth/callback",
     "https://unify.korenet.cloud/auth/callback",
+    "https://approvals.korenet.cloud/auth/callback",
+    "https://control.korenet.cloud/auth/callback",
+    "https://controlcenter.korenet.cloud/auth/callback",
+    "https://onboarddashboard.korenet.cloud/auth/callback",
+    "https://trading.korenet.cloud/auth/callback",
+)
+CRYPTO_URIS = (
+    "https://cryptohost.korenet.cloud/auth/callback",
+    "https://cryptohostservice.korenet.cloud/auth/callback",
 )
 GRAPH_ROOT = "https://graph.microsoft.com/v1.0"
 
@@ -63,8 +72,11 @@ def validate_parameters(parameters: dict[str, Any]) -> None:
     if parameters.get("appId") != APP_ID:
         raise RunbookError("appId is outside the fixed allow-list")
     redirect_uris = parameters.get("redirectUris")
-    if not isinstance(redirect_uris, list) or tuple(redirect_uris) != REQUIRED_URIS:
-        raise RunbookError("redirectUris must exactly match the two approved callbacks")
+    if not isinstance(redirect_uris, list) or tuple(redirect_uris) not in (
+        REQUIRED_URIS,
+        CRYPTO_URIS,
+    ):
+        raise RunbookError("redirectUris must exactly match the approved callbacks")
     execution_intent = parameters.get("executionIntentObject")
     if not isinstance(execution_intent, dict) or not execution_intent:
         raise RunbookError("executionIntentObject must be a non-empty object")
@@ -129,7 +141,9 @@ def redirects(application: dict[str, Any]) -> list[str]:
     return values
 
 
-def updated_web(application: dict[str, Any]) -> dict[str, Any]:
+def updated_web(
+    application: dict[str, Any], required_uris: tuple[str, ...] = REQUIRED_URIS
+) -> dict[str, Any]:
     web = application.get("web")
     if not isinstance(web, dict):
         raise RunbookError("Entra application web object is malformed")
@@ -137,7 +151,7 @@ def updated_web(application: dict[str, Any]) -> dict[str, Any]:
     existing = redirects(application)
     result["redirectUris"] = [
         *existing,
-        *(uri for uri in REQUIRED_URIS if uri not in existing),
+        *(uri for uri in required_uris if uri not in existing),
     ]
     return result
 
@@ -154,11 +168,12 @@ def main() -> int:
 
     parameters = load_parameters()
     validate_parameters(parameters)
+    required_uris = tuple(parameters["redirectUris"])
     token = graph_token()
     before = get_application(token)
     before_redirects = redirects(before)
-    desired_web = updated_web(before)
-    missing = [uri for uri in REQUIRED_URIS if uri not in before_redirects]
+    desired_web = updated_web(before, required_uris)
+    missing = [uri for uri in required_uris if uri not in before_redirects]
 
     if parameters.get("execute") is not True:
         emit(
@@ -182,7 +197,7 @@ def main() -> int:
     try:
         after = get_application(token)
         after_redirects = redirects(after)
-        if any(uri not in after_redirects for uri in REQUIRED_URIS):
+        if any(uri not in after_redirects for uri in required_uris):
             raise RunbookError(
                 "Post-write verification did not find all required callbacks"
             )

@@ -21,6 +21,14 @@ Create a default fully qualified app name.
 {{- end }}
 {{- end }}
 
+{{/*
+Release-scoped Vector Zulu secret name prevents multiple CSI providers from
+synchronizing different key sets into the same Kubernetes Secret.
+*/}}
+{{- define "korenet-api.vectorZuluSecretName" -}}
+{{- default (printf "%s-vector-zulu-credentials" (include "korenet-api.fullname" .)) .Values.vectorZuluCredentials.secretName | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
 {/*
 Create chart name and version as used by the chart label.
 */}

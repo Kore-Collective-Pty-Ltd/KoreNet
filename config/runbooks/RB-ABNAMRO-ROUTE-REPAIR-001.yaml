@@ -1,0 +1,54 @@
+runbookId: RB-ABNAMRO-ROUTE-REPAIR-001
+version: "1.1.0"
+status: ACTIVE
+title: ABN AMRO Public Route Repair
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ABNAMRO-ROUTE-REPAIR-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  sandboxTestExecuted: false
+
+fixedScope:
+  namespace: korenet
+  ingress: abnamro-tenant
+  ingressManifest: Infrastructure/k8s/abnamro-ingress.yaml
+  hosts:
+    - abn-amro.korenet.cloud
+    - abnamro.korenet.cloud
+  apiPath: /api/v1/abnamro/iso20022
+  apiBackend: korenet-api-abnamro:8080
+  accountInformationPath: /api/v1/abnamro/account-information
+  accountInformationBackend: korenet-api-abnamro:8080
+  credentialUiPath: /iso20022-credentials
+  credentialUiBackend: abnamro-iso20022-credentials-page:80
+  tlsSecret: wildcardcloudcert-fullchain
+
+requiredParameters:
+  - ingressManifestSha256
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+verification:
+  - manifestSha256Binding
+  - serverSideDryRun
+  - readyApiEndpointSlice
+  - readyCredentialUiEndpointSlice
+  - exclusiveExplicitIngressOwnership
+  - bothHostsHealthHttp200
+  - bothHostsCredentialStatusHttp200
+  - bothHostsIntegrationHttp200
+  - exactResponseContracts
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_abnamro_route_repair_001.py

@@ -1,0 +1,254 @@
+name: Universal Node Mesh OmegaFinal
+
+on:
+  pull_request:
+    paths:
+      - 'Infrastructure/blockchain/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/universal-settlement/**'
+      - 'Infrastructure/docker/Dockerfile.universal-core'
+      - 'Infrastructure/docker/Dockerfile.universal-node'
+      - 'UniversalBridges.Module/**'
+      - 'config/fleet/universal-validator-regional-allocation.omegafinal.json'
+      - 'config/fleet/universal-core-regional-allocation.omegafinal.json'
+      - 'config/fleet/universal-node-runtime.omegafinal.yaml'
+      - 'config/fleet/universal-chain-services.omegafinal.yaml'
+      - 'config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml'
+      - 'infra/bicep/universal-node-*'
+      - 'infra/bicep/universal-core-regional-*'
+      - 'infra/bicep/modules/universal-node-*'
+      - 'Infrastructure/blockchain/tools/render_universal_omegafinal.py'
+      - 'tests/test_universal_node_mesh_omegafinal.py'
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Candidate action; this workflow never deploys to AKS
+        required: true
+        default: validate
+        type: choice
+        options: [validate, build-candidates, record-receipt]
+      confirmationPhrase:
+        description: Exact runbook confirmation required for ACR candidate builds
+        required: false
+        type: string
+      sourceRevision:
+        description: Existing candidate source revision for record-receipt
+        required: false
+        type: string
+      universalCoreRunId:
+        description: Existing universal-core ACR run ID for record-receipt
+        required: false
+        type: string
+      universalNodeRunId:
+        description: Existing universal-node ACR run ID for record-receipt
+        required: false
+        type: string
+      universalValidatorRunId:
+        description: Existing universal-validator ACR run ID for record-receipt
+        required: false
+        type: string
+      bitcoinRunId:
+        description: Existing korebtc-node ACR run ID for record-receipt
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  validate:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install validation dependencies
+        run: python -m pip install --disable-pip-version-check pytest PyYAML
+      - name: Build fail-closed universal topology runtime
+        run: dotnet build UniversalBridges.Module/UniversalBridges.Module.csproj -c Release
+      - name: Validate allocation, storage, security, and render contracts
+        run: python -m pytest tests/test_universal_node_mesh_omegafinal.py -q
+      - name: Compile identity IaC
+        run: |
+          az bicep build --file infra/bicep/universal-node-mesh-identity.bicep --stdout > /dev/null
+          az bicep build --file infra/bicep/universal-core-regional-nodepool.bicep --stdout > /dev/null
+          az bicep build-params --file infra/bicep/universal-core-regional-nodepool.australiaeast.bicepparam --stdout > /dev/null
+  build-candidates:
+    if: github.event_name == 'workflow_dispatch' && inputs.action != 'validate'
+    needs: validate
+    runs-on: self-hosted
+    environment: ${{ vars.UNIVERSAL_MESH_BUILD_ENVIRONMENT }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify candidate-build gate
+        if: inputs.action == 'build-candidates'
+        env:
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          test "$CONFIRMATION_PHRASE" = 'CONFIRM RUNBOOK EXECUTION: RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001'
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Build immutable candidate images
+        if: inputs.action == 'build-candidates'
+        env:
+          ACR_NAME: ${{ vars.ACR_NAME }}
+          ACR_BUILD_TIMEOUT_SECONDS: ${{ vars.UNIVERSAL_MESH_ACR_BUILD_TIMEOUT_SECONDS }}
+          SOURCE_REVISION: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test -n "${ACR_NAME}"
+          [[ "${ACR_BUILD_TIMEOUT_SECONDS}" =~ ^[1-9][0-9]*$ ]]
+          ACR_RUNS_PATH="${RUNNER_TEMP}/universal-mesh-acr-runs.tsv"
+          DOTNET_CONTEXT="${RUNNER_TEMP}/universal-mesh-dotnet-context"
+          BITCOIN_CONTEXT="${RUNNER_TEMP}/universal-mesh-bitcoin-context"
+          : > "${ACR_RUNS_PATH}"
+          mkdir -p "${DOTNET_CONTEXT}" "${BITCOIN_CONTEXT}"
+          git archive --format=tar HEAD -- \
+            UniversalBridges.Module \
+            Common.Fabric \
+            KoreBridge.Module \
+            KoreNet.Common \
+            src/KoreNet.Messaging \
+            Fabric.Data/Protos \
+            Infrastructure/docker/Dockerfile.universal-core \
+            Infrastructure/docker/Dockerfile.universal-node \
+            Infrastructure/blockchain/Dockerfile.universal-validator \
+            | tar -xf - -C "${DOTNET_CONTEXT}"
+          git archive --format=tar HEAD -- Infrastructure/docker/kbtcnode \
+            | tar -xf - --strip-components=3 -C "${BITCOIN_CONTEXT}"
+
+          build_and_wait() {
+            local repository="$1"
+            local dockerfile="$2"
+            local context="$3"
+            local build_output run_id status deadline
+            build_output="$(az acr build \
+              --registry "${ACR_NAME}" \
+              --file "${dockerfile}" \
+              --image "${repository}:${SOURCE_REVISION}" \
+              --no-logs \
+              --no-wait \
+              "${context}" 2>&1)"
+            printf '%s\n' "${build_output}"
+            run_id="$(sed -n 's/.*Queued a build with ID: \([A-Za-z0-9]\+\).*/\1/p' <<< "${build_output}" | tail -n 1)"
+            [[ "${run_id}" =~ ^[A-Za-z0-9]+$ ]]
+            printf '%s\t%s\n' "${repository}" "${run_id}" >> "${ACR_RUNS_PATH}"
+            deadline=$((SECONDS + ACR_BUILD_TIMEOUT_SECONDS))
+            while (( SECONDS < deadline )); do
+              status="$(az acr task show-run \
+                --registry "${ACR_NAME}" \
+                --run-id "${run_id}" \
+                --query status \
+                --output tsv)"
+              case "${status}" in
+                Succeeded) return 0 ;;
+                Failed|Canceled|Error|Timeout)
+                  echo "ACR build ${run_id} for ${repository} ended with ${status}" >&2
+                  return 1
+                  ;;
+              esac
+              sleep 15
+            done
+            echo "ACR build ${run_id} for ${repository} exceeded configured timeout" >&2
+            return 1
+          }
+
+          pushd "${DOTNET_CONTEXT}"
+          build_and_wait universal-core Infrastructure/docker/Dockerfile.universal-core .
+          build_and_wait universal-node Infrastructure/docker/Dockerfile.universal-node .
+          build_and_wait universal-validator Infrastructure/blockchain/Dockerfile.universal-validator .
+          popd
+          pushd "${BITCOIN_CONTEXT}"
+          build_and_wait korebtc-node Dockerfile .
+          popd
+          echo "ACR_RUNS_PATH=${ACR_RUNS_PATH}" >> "${GITHUB_ENV}"
+          echo "SOURCE_REVISION=${SOURCE_REVISION}" >> "${GITHUB_ENV}"
+      - name: Bind existing ACR runs
+        if: inputs.action == 'record-receipt'
+        env:
+          SOURCE_REVISION: ${{ inputs.sourceRevision }}
+          UNIVERSAL_CORE_RUN_ID: ${{ inputs.universalCoreRunId }}
+          UNIVERSAL_NODE_RUN_ID: ${{ inputs.universalNodeRunId }}
+          UNIVERSAL_VALIDATOR_RUN_ID: ${{ inputs.universalValidatorRunId }}
+          BITCOIN_RUN_ID: ${{ inputs.bitcoinRunId }}
+        run: |
+          set -euo pipefail
+          [[ "${SOURCE_REVISION}" =~ ^[a-f0-9]{40}$ ]]
+          ACR_RUNS_PATH="${RUNNER_TEMP}/universal-mesh-acr-runs.tsv"
+          printf 'universal-core\t%s\nuniversal-node\t%s\nuniversal-validator\t%s\nkorebtc-node\t%s\n' \
+            "${UNIVERSAL_CORE_RUN_ID}" "${UNIVERSAL_NODE_RUN_ID}" \
+            "${UNIVERSAL_VALIDATOR_RUN_ID}" "${BITCOIN_RUN_ID}" > "${ACR_RUNS_PATH}"
+          while IFS=$'\t' read -r repository run_id; do
+            [[ "${run_id}" =~ ^[A-Za-z0-9]+$ ]]
+          done < "${ACR_RUNS_PATH}"
+          echo "ACR_RUNS_PATH=${ACR_RUNS_PATH}" >> "${GITHUB_ENV}"
+          echo "SOURCE_REVISION=${SOURCE_REVISION}" >> "${GITHUB_ENV}"
+      - name: Record image digests
+        env:
+          ACR_NAME: ${{ vars.ACR_NAME }}
+        run: |
+          set -euo pipefail
+          test -n "${ACR_NAME}"
+          login_server="$(az acr show --name "${ACR_NAME}" --query loginServer -o tsv)"
+          test -n "${login_server}"
+          receipt_dir="${RUNNER_TEMP}/universal-mesh-receipt"
+          mkdir -p "${receipt_dir}"
+          test -s "${ACR_RUNS_PATH}"
+          while IFS=$'\t' read -r repository run_id; do
+            run_json="$(az acr task show-run --registry "${ACR_NAME}" --run-id "${run_id}" -o json)"
+            status="$(jq -r '.status' <<< "${run_json}")"
+            output_count="$(jq '.outputImages | length' <<< "${run_json}")"
+            remote_registry="$(jq -r '.outputImages[0].registry' <<< "${run_json}")"
+            remote_repository="$(jq -r '.outputImages[0].repository' <<< "${run_json}")"
+            remote_tag="$(jq -r '.outputImages[0].tag' <<< "${run_json}")"
+            digest="$(jq -r '.outputImages[0].digest' <<< "${run_json}")"
+            test "${status}" = Succeeded
+            test "${output_count}" -eq 1
+            test "${remote_registry}" = "${login_server}"
+            test "${remote_repository}" = "${repository}"
+            test "${remote_tag}" = "${SOURCE_REVISION}"
+            [[ "${digest}" =~ ^sha256:[a-f0-9]{64}$ ]]
+            printf '%s@%s\n' "${login_server}/${repository}" "${digest}" > "${receipt_dir}/${repository}.ref"
+          done < "${ACR_RUNS_PATH}"
+          export RECEIPT_DIR="${receipt_dir}"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          receipt_dir = Path(os.environ["RECEIPT_DIR"])
+          repositories = ("universal-core", "universal-node", "universal-validator", "korebtc-node")
+          run_ids = dict(
+              line.split("\t", 1)
+              for line in Path(os.environ["ACR_RUNS_PATH"]).read_text(encoding="utf-8").splitlines()
+          )
+          if set(run_ids) != set(repositories):
+              raise RuntimeError("ACR run receipt does not contain every candidate repository")
+          receipt = {
+              "sourceRevision": os.environ["SOURCE_REVISION"],
+              "deploymentPerformed": False,
+              "buildRuns": run_ids,
+              "images": {
+                  repository: (receipt_dir / f"{repository}.ref").read_text(encoding="utf-8").strip()
+                  for repository in repositories
+              },
+          }
+          output = receipt_dir / "receipt.json"
+          output.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+          json.loads(output.read_text(encoding="utf-8"))
+          PY
+          cat "${receipt_dir}/receipt.json"
+      - name: Upload ACR provenance receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-node-mesh-receipt-${{ github.sha }}
+          path: ${{ runner.temp }}/universal-mesh-receipt/receipt.json
+          if-no-files-found: error
+          retention-days: 90

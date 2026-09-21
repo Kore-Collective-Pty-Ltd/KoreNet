@@ -734,6 +734,18 @@ namespace Common.Fabric
             // koreid_linkage, account_match. Minimum correlation score: 2 factors required.
             services.AddScoped<IProofAcceptanceEngineService, ProofAcceptanceEngineService>();
 
+            services.AddSingleton<IEvidenceChain, SettlementTruth.EvidenceChain>();
+            services.AddSingleton<IEvidenceStore, RedisEvidenceStore>();
+            services.AddSingleton<IEvidenceProvider>(provider => provider.GetRequiredService<IEvidenceStore>());
+            services.AddSingleton<IEvidenceVerifier, EvidenceVerifier>();
+            services.AddSingleton<IEvidencePolicy, EvidencePolicy>();
+            services.AddSingleton<ITruthGuard, TruthGuard>();
+            services.AddSingleton<ICredentialRevocationRegistry, RedisCredentialRevocationRegistry>();
+            services.AddSingleton<ICommandSignatureVerifier, LickCommandSignatureVerifier>();
+            services.AddSingleton<IOmegaStateStore, RedisOmegaStateStore>();
+            services.AddSingleton(TimeProvider.System);
+            services.AddSingleton<IOmegaMasterStateMachine, OmegaMasterStateMachine>();
+
             // Section 4: Sentinel Enforcement Service (Settlement Truth)
             // IF Proof_of_Credit == VALID AND Proof_of_Liquidity_Use == VALID THEN
             //   Settlement_Status = PROVEN

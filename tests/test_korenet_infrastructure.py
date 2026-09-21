@@ -33,6 +33,7 @@ import shutil
 import tempfile
 import uuid
 from datetime import datetime, timedelta, timezone
+from unittest.mock import Mock
 
 import pytest
 
@@ -47,9 +48,7 @@ from korenet_infrastructure.banking_rails.base import (
     PaymentResponse as RailPaymentResponse,
 )
 from korenet_infrastructure.banking_rails.base import PaymentStatus as RailPaymentStatus
-from korenet_infrastructure.banking_rails.base import (
-    SlipCapture,
-)
+from korenet_infrastructure.banking_rails.base import SlipCapture
 from korenet_infrastructure.banking_rails.capitec_connector import (
     CAPITEC_BIC,
     CAPITEC_BRANCH,
@@ -1037,7 +1036,7 @@ class TestSettlementPackGenerator:
         gen = SettlementPackGenerator(output_dir=tmp_output_dir)
         result = gen.generate(
             kore_id="KID-TXN-test-uuid",
-            uetr="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+            uetr="b3c8f412-6d9a-4e57-8b3c-1f4a7d92e6b0",
             amount=10.00,
             currency="ZAR",
             sender_name="Standard Bank Treasury",
@@ -1129,7 +1128,7 @@ class TestSettlementPackGenerator:
         gen = SettlementPackGenerator(output_dir=tmp_output_dir)
         result = gen.generate(
             kore_id="KID-TXN-trace-test",
-            uetr="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+            uetr="b3c8f412-6d9a-4e57-8b3c-1f4a7d92e6b0",
             amount=10.00,
             currency="ZAR",
             sender_name="Standard Bank Treasury",
@@ -1968,6 +1967,11 @@ class TestCitibankConnector:
     def test_connect_fails_when_mtls_half_configured_via_env(
         self, monkeypatch, tmp_path
     ):
+        monkeypatch.setenv("CITIBANK_MTLS_REQUIRED", "0")
+        monkeypatch.setenv("KORENET_MTLS_SUPERADMIN_OVERRIDE", "0")
+        monkeypatch.setenv("KORENET_SOVEREIGN_STACK_OVERRIDE", "0")
+        monkeypatch.delenv("KORENET_SUPERADMIN_MTLS_CERT", raising=False)
+        monkeypatch.delenv("KORENET_SUPERADMIN_MTLS_KEY", raising=False)
         client_cert = tmp_path / "client.crt"
         client_cert.write_text("-----BEGIN CERTIFICATE-----\n")
         monkeypatch.setenv("CITIBANK_CLIENT_ID", "id")
@@ -1976,10 +1980,19 @@ class TestCitibankConnector:
         monkeypatch.setenv("CITIBANK_MTLS_CLIENT_CERT_PATH", str(client_cert))
         monkeypatch.delenv("CITIBANK_MTLS_CLIENT_KEY_PATH", raising=False)
         connector = CitibankConnector()
+        monkeypatch.setattr(connector, "_bootstrap_superadmin_mtls", lambda: None)
+        authenticate = Mock(side_effect=AssertionError("OAuth must not be called"))
+        monkeypatch.setattr(connector, "_authenticate", authenticate)
         assert connector.connect({}) is False
         assert connector.connectivity_status == "MTLS_MATERIAL_INVALID"
+        authenticate.assert_not_called()
 
     def test_connect_fails_when_mtls_file_missing_via_env(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("CITIBANK_MTLS_REQUIRED", "0")
+        monkeypatch.setenv("KORENET_MTLS_SUPERADMIN_OVERRIDE", "0")
+        monkeypatch.setenv("KORENET_SOVEREIGN_STACK_OVERRIDE", "0")
+        monkeypatch.delenv("KORENET_SUPERADMIN_MTLS_CERT", raising=False)
+        monkeypatch.delenv("KORENET_SUPERADMIN_MTLS_KEY", raising=False)
         monkeypatch.setenv("CITIBANK_CLIENT_ID", "id")
         monkeypatch.setenv("CITIBANK_CLIENT_SECRET", "secret")
         monkeypatch.setenv("CITIBANK_API_KEY", "key")
@@ -1990,12 +2003,21 @@ class TestCitibankConnector:
             "CITIBANK_MTLS_CLIENT_KEY_PATH", str(tmp_path / "missing.key")
         )
         connector = CitibankConnector()
+        monkeypatch.setattr(connector, "_bootstrap_superadmin_mtls", lambda: None)
+        authenticate = Mock(side_effect=AssertionError("OAuth must not be called"))
+        monkeypatch.setattr(connector, "_authenticate", authenticate)
         assert connector.connect({}) is False
         assert connector.connectivity_status == "MTLS_MATERIAL_INVALID"
+        authenticate.assert_not_called()
 
     def test_connect_picks_up_mtls_paths_from_credentials_dict(
         self, monkeypatch, tmp_path
     ):
+        monkeypatch.setenv("CITIBANK_MTLS_REQUIRED", "0")
+        monkeypatch.setenv("KORENET_MTLS_SUPERADMIN_OVERRIDE", "0")
+        monkeypatch.setenv("KORENET_SOVEREIGN_STACK_OVERRIDE", "0")
+        monkeypatch.delenv("KORENET_SUPERADMIN_MTLS_CERT", raising=False)
+        monkeypatch.delenv("KORENET_SUPERADMIN_MTLS_KEY", raising=False)
         client_cert = tmp_path / "client.crt"
         client_key = tmp_path / "client.key"
         ca_bundle = tmp_path / "ca.pem"
@@ -2006,6 +2028,7 @@ class TestCitibankConnector:
         monkeypatch.delenv("CITIBANK_TLS_CA_BUNDLE", raising=False)
 
         connector = CitibankConnector()
+        monkeypatch.setattr(connector, "_bootstrap_superadmin_mtls", lambda: None)
         # Stub the OAuth token call so connect() doesn't need a real network.
         monkeypatch.setattr(
             connector,
@@ -2247,14 +2270,15 @@ class TestRailDispatcher:
         health = dispatcher.health_check()
         assert health["initialized"]
         # Connectors load from SA_BANK_REGISTRY + INTERNATIONAL_BANK_REGISTRY plus
-        # explicit sovereign rails; the total grows as those registries expand, so
-        # assert the stable invariants instead of a brittle hardcoded count: every
-        # registry bank is wired, and all but the single fail-gated connector come
-        # up connected.
+        # explicit sovereign rails. External providers without credentials remain
+        # registered but disconnected rather than using sovereign fallbacks.
         assert health["total_connectors"] >= len(SA_BANK_REGISTRY) + len(
             INTERNATIONAL_BANK_REGISTRY
         )
-        assert health["connected_connectors"] == health["total_connectors"] - 1
+        euroclear = health["connectors"]["MGTCBEBEECL"]
+        assert euroclear["connected"] is False
+        assert euroclear["connectivity_status"] == "BLOCKED_AUTH_OR_TRANSPORT"
+        assert health["connected_connectors"] < health["total_connectors"]
 
     def test_sa_bank_registry(self):
         assert "SBZAZAJJ" in SA_BANK_REGISTRY
@@ -2366,7 +2390,9 @@ class TestRailDispatcher:
         connectors = dispatcher.list_connectors()
         # Count tracks the registry sum (grows as banks are onboarded); assert the
         # floor plus the Citibank PACS-only invariants instead of a hardcoded total.
-        assert len(connectors) >= len(SA_BANK_REGISTRY) + len(INTERNATIONAL_BANK_REGISTRY)
+        assert len(connectors) >= len(SA_BANK_REGISTRY) + len(
+            INTERNATIONAL_BANK_REGISTRY
+        )
         assert connectors["CITIUS33XXX"]["pacs_only"] is True
         assert connectors["CITIUS33XXX"]["mt103_blocked"] is True
 
@@ -4439,7 +4465,7 @@ class TestAPIOnboardingEndpoints:
         from korenet_infrastructure.api.app import create_app
 
         app = create_app(enable_rail_dispatcher=False)
-        routes = [r.path for r in app.routes]
+        routes = list(app.openapi()["paths"])
         assert "/api/v1/onboarding" in routes
         assert "/api/v1/onboarding/{bic}" in routes
         assert "/api/v1/onboarding/sa-banks" in routes
@@ -4449,7 +4475,7 @@ class TestAPIOnboardingEndpoints:
         from korenet_infrastructure.api.app import create_app
 
         app = create_app(enable_rail_dispatcher=False)
-        routes = [r.path for r in app.routes]
+        routes = list(app.openapi()["paths"])
         assert "/api/v1/topology/corridors" in routes
         assert "/api/v1/topology/sadc" in routes
         assert "/api/v1/topology/international" in routes
@@ -4459,7 +4485,7 @@ class TestAPIOnboardingEndpoints:
         from korenet_infrastructure.api.app import create_app
 
         app = create_app(enable_rail_dispatcher=False)
-        routes = [r.path for r in app.routes]
+        routes = list(app.openapi()["paths"])
         assert "/api/v1/swift/trackers" in routes
         assert "/api/v1/swift/trackers/{uetr}" in routes
         assert "/api/v1/swift/health" in routes
@@ -4469,7 +4495,7 @@ class TestAPIOnboardingEndpoints:
         from korenet_infrastructure.api.app import create_app
 
         app = create_app(enable_rail_dispatcher=False)
-        routes = [r.path for r in app.routes]
+        routes = list(app.openapi()["paths"])
         assert "/api/v1/database/statistics" in routes
 
 
@@ -4539,7 +4565,7 @@ class TestAPIDashboardWiring:
         from korenet_infrastructure.api.app import create_app
 
         app = create_app(enable_rail_dispatcher=False)
-        routes = [r.path for r in app.routes]
+        routes = list(app.openapi()["paths"])
         assert "/dashboard/data" in routes
 
 
@@ -176294,7 +176320,7 @@ class TestAutonomousOrchestrator:
         from korenet_infrastructure.api.app import create_app
 
         test_app = create_app(enable_rail_dispatcher=False)
-        routes = [r.path for r in test_app.routes]
+        routes = list(test_app.openapi()["paths"])
         assert "/api/v1/autonomous/execute" in routes
         assert "/api/v1/autonomous/executions" in routes
         assert "/api/v1/autonomous/status" in routes

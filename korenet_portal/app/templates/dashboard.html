@@ -15,6 +15,7 @@
   {% endif %}
 </section>
 
+{% if t.activation_state == 'ACTIVE' %}
 <div class="grid-4">
   <div class="card"><h3>Cert</h3>
     <p style="font-size: 11px; margin: 0;">Valid until</p>
@@ -37,6 +38,24 @@
     <p style="font-size: 11px; margin-top: 8px;"><span class="pill ok">ARMED</span></p>
   </div>
 </div>
+{% else %}
+<div class="card">
+  <h2>Onboarding Readiness</h2>
+  <p><span class="pill reg">{{ t.activation_state }}</span> Production rails remain disabled until bank inputs and certification evidence pass.</p>
+  <div class="grid-2">
+    <div>
+      <h3>Payment rails</h3>
+      {% for rail in t.payment_rails %}
+        <p><strong>{{ rail.name }}</strong> <span class="pill reg">{{ rail.state }}</span></p>
+      {% endfor %}
+    </div>
+    <div>
+      <h3>Pipelines</h3>
+      {% for pipeline in t.pipelines %}<p><strong>{{ pipeline }}</strong> <span class="pill reg">Pending activation</span></p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
 
 <div class="grid-2">
   <div class="card">
@@ -75,6 +94,10 @@
 <div class="card">
   <h2>Quick Actions</h2>
   <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+    {% if t.activation_state != 'ACTIVE' %}
+    <a class="button" href="/intake">Credential &amp; Evidence Intake</a>
+    <a class="button" href="/documents">Onboarding Documents</a>
+    {% else %}
     <a class="button" href="/trade-finance">Usance LC Workflow</a>
     <a class="button" href="/credentials">View Credentials</a>
     <a class="button" href="/certificates">Certificate Posture</a>
@@ -83,6 +106,7 @@
     <a class="button" href="/sentinel">Sentinel Events</a>
     <a class="button" href="/rotation">Rotation</a>
     <a class="button alt" href="/packs/{{ t.tenant_id }}/download">Download Welcome Pack</a>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

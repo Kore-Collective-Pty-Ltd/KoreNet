@@ -73,7 +73,9 @@ public class GlobalUetrOrchestrator : IGlobalUetrOrchestrator
             if (!response.IsSuccessStatusCode)
                 return new UetrGenerationResult(string.Empty, paymentId, DateTime.UtcNow, false, $"HTTP {(int)response.StatusCode}");
             var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
-            var uetr = result.TryGetProperty("uetr", out var u) ? u.GetString() ?? Guid.NewGuid().ToString() : Guid.NewGuid().ToString();
+            var uetr = Common.Fabric.Validation.UetrContract.RequireCanonical(
+                result.TryGetProperty("uetr", out var u) ? u.GetString() : null,
+                "response.uetr");
             return new UetrGenerationResult(uetr, paymentId, DateTime.UtcNow, true);
         }
         catch (Exception ex)
@@ -357,8 +359,10 @@ public class GlobalUetrOrchestrator : IGlobalUetrOrchestrator
             }
             catch { /* EventHub publish best-effort */ }
 
-            return new TransactionStoreQueryResult(uetr, resp.IsSuccessStatusCode, resp.IsSuccessStatusCode ? "POSTED" : "NOT_FOUND",
-                resp.IsSuccessStatusCode ? "SYNCED" : "NOT_FOUND", DateTime.UtcNow, sig);
+            // A non-2xx that is not 404 means the store never answered, so it is not a negative result.
+            var answered = resp.IsSuccessStatusCode || resp.StatusCode == System.Net.HttpStatusCode.NotFound;
+            return new TransactionStoreQueryResult(uetr, resp.IsSuccessStatusCode, resp.IsSuccessStatusCode ? "POSTED" : (answered ? "NOT_FOUND" : "ERROR"),
+                resp.IsSuccessStatusCode ? "SYNCED" : (answered ? "NOT_FOUND" : "ERROR"), DateTime.UtcNow, sig);
         }
         catch (Exception ex)
         {
@@ -468,6 +472,7 @@ public class GlobalUetrOrchestrator : IGlobalUetrOrchestrator
 
         var phases = new List<string>();
         int completedPhases = 0;
+        int bypassedPhases = 0;
 
         // Phase 1: Full UV Pipeline (INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE → LOCKED → SETTLED)
         try
@@ -485,7 +490,7 @@ public class GlobalUetrOrchestrator : IGlobalUetrOrchestrator
             _logger.LogError(ex, "[GlobalUetrOrchestrator] UV Pipeline FAILED in comprehensive orchestration");
             if (!godMode) throw;
             phases.Add("UV_PIPELINE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 2: Quantum Handshake (10-node mesh, 7-of-10 threshold)
@@ -500,7 +505,7 @@ public class GlobalUetrOrchestrator : IGlobalUetrOrchestrator
         {
             _logger.LogWarning(ex, "[GlobalUetrOrchestrator] Quantum Handshake BYPASSED (GodMode)");
             phases.Add("QUANTUM_HANDSHAKE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 3: Transaction Store Query
@@ -508,14 +513,14 @@ public class GlobalUetrOrchestrator : IGlobalUetrOrchestrator
         {
             var txResult = await QueryTransactionStoreAsync(entityId, ct);
             phases.Add($"TX_STORE:{(txResult.Found ? "FOUND" : "NOT_FOUND")}:{txResult.CoreStatus}:{txResult.KoreStatus}");
-            completedPhases++;
+            if (txResult.CoreStatus != "ERROR") completedPhases++;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[GlobalUetrOrchestrator] Transaction Store query failed");
             phases.Add("TX_STORE:ERROR");
             if (!godMode) throw;
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 4: All 21 LICK Variant Signing
@@ -530,7 +535,7 @@ public class GlobalUetrOrchestrator : IGlobalUetrOrchestrator
         {
             _logger.LogWarning(ex, "[GlobalUetrOrchestrator] LICK signing BYPASSED (GodMode)");
             phases.Add("LICK_VARIANTS:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         sw.Stop();
@@ -539,7 +544,7 @@ public class GlobalUetrOrchestrator : IGlobalUetrOrchestrator
         await _auditTrail.LogAsync("ComprehensiveOrchestration:" + orchId, new
         {
             entityId, actor, sovereignOverride, godMode,
-            completedPhases, totalPhases = 4, phases,
+            completedPhases, bypassedPhases, totalPhases = 4, phases,
             duration = sw.Elapsed, signature = masterSig
         });
 
@@ -548,7 +553,7 @@ public class GlobalUetrOrchestrator : IGlobalUetrOrchestrator
             using var ehResp = await _httpClient.PostAsJsonAsync(
                 "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
-                    payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
+                    payload = new { orchId, entityId, actor, completedPhases, bypassedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                     source = "GlobalUetrOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }

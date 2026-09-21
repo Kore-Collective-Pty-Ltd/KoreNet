@@ -3,6 +3,7 @@ image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
   tag: 20260429-live1
+  digest: sha256:07695fc024c3c3ce0a7038767eeb19c28b0b79af6ff44b61e92875be123b8871
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -76,6 +77,16 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: KORE-LICK-HMAC-KEY
+  - name: VECTOR_ZULU_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-api-vector-zulu-credentials
+        key: VECTOR_ZULU_JWT_SECRET
+  - name: VECTOR_ZULU_LICK_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-api-vector-zulu-credentials
+        key: VECTOR_ZULU_LICK_KEY
   - name: AZURE_SERVICEBUS_NAMESPACE
     value: korenet-servicebus
   - name: REDIS_HOST
@@ -89,6 +100,16 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: redis-password
+  - name: REDIS_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: REDIS_CONNECTION_STRING
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: REDIS_CONNECTION_STRING
   - name: SENTINEL_TRACE_URL
     value: sentinel.korenet.cloud:443
   - name: ASPNETCORE_ENVIRONMENT

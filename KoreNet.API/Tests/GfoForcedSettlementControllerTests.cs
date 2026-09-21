@@ -134,6 +134,96 @@ public sealed class GfoForcedSettlementControllerTests
             It.IsAny<SettlementRequest>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    [Fact]
+    public async Task ForcedSettle_NoApprovalOnRecord_FailsClosedAndDoesNotClaim()
+    {
+        await using var db = CreateDatabase();
+        db.SettlementTransactions.Add(ValidTransaction());
+        await db.SaveChangesAsync();
+        var settlement = new Mock<IUniversalSettlementService>();
+        var guard = new Mock<IForcedSettlementExecutionGuard>();
+        var approvalWorkflow = new Mock<KoreNet.API.Services.IApprovalWorkflowService>();
+        approvalWorkflow.Setup(service => service.GetApprovalByPaymentAsync(
+                It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((KoreNet.API.Models.ApprovalRequest?)null);
+        var controller = CreateController(
+            db, settlement: settlement, executionGuard: guard, approvalWorkflow: approvalWorkflow);
+
+        var result = await controller.ForcedSettle(ValidRequest(), CancellationToken.None);
+
+        var failure = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(403, failure.StatusCode);
+        guard.Verify(service => service.TryClaimAsync(
+            It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        settlement.Verify(service => service.InitiateSettlementAsync(
+            It.IsAny<SettlementRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task ForcedSettle_ApprovalNotYetGranted_FailsClosedAndDoesNotClaim()
+    {
+        await using var db = CreateDatabase();
+        db.SettlementTransactions.Add(ValidTransaction());
+        await db.SaveChangesAsync();
+        var settlement = new Mock<IUniversalSettlementService>();
+        var guard = new Mock<IForcedSettlementExecutionGuard>();
+        var approvalWorkflow = new Mock<KoreNet.API.Services.IApprovalWorkflowService>();
+        approvalWorkflow.Setup(service => service.GetApprovalByPaymentAsync(
+                It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new KoreNet.API.Models.ApprovalRequest
+            {
+                RequestId = "approval-1",
+                PaymentId = "KID-1",
+                Amount = 125.50m,
+                Currency = "USD",
+                ToAddress = "BENEFICIARY-1",
+                Status = KoreNet.API.Models.ApprovalStatus.Pending
+            });
+        var controller = CreateController(
+            db, settlement: settlement, executionGuard: guard, approvalWorkflow: approvalWorkflow);
+
+        var result = await controller.ForcedSettle(ValidRequest(), CancellationToken.None);
+
+        var failure = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(403, failure.StatusCode);
+        guard.Verify(service => service.TryClaimAsync(
+            It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        settlement.Verify(service => service.InitiateSettlementAsync(
+            It.IsAny<SettlementRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task ForcedSettle_ApprovalAmountMismatch_FailsClosedAndDoesNotClaim()
+    {
+        await using var db = CreateDatabase();
+        db.SettlementTransactions.Add(ValidTransaction());
+        await db.SaveChangesAsync();
+        var settlement = new Mock<IUniversalSettlementService>();
+        var guard = new Mock<IForcedSettlementExecutionGuard>();
+        var approvalWorkflow = new Mock<KoreNet.API.Services.IApprovalWorkflowService>();
+        approvalWorkflow.Setup(service => service.GetApprovalByPaymentAsync(
+                It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new KoreNet.API.Models.ApprovalRequest
+            {
+                RequestId = "approval-1",
+                PaymentId = "KID-1",
+                Amount = 999.99m,
+                Currency = "USD",
+                ToAddress = "BENEFICIARY-1",
+                Status = KoreNet.API.Models.ApprovalStatus.Approved
+            });
+        var controller = CreateController(
+            db, settlement: settlement, executionGuard: guard, approvalWorkflow: approvalWorkflow);
+
+        var result = await controller.ForcedSettle(ValidRequest(), CancellationToken.None);
+
+        Assert.IsType<ConflictObjectResult>(result);
+        guard.Verify(service => service.TryClaimAsync(
+            It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        settlement.Verify(service => service.InitiateSettlementAsync(
+            It.IsAny<SettlementRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     [Theory]
     [InlineData(ForcedSettlementClaimStatus.AttemptNotFound)]
     [InlineData(ForcedSettlementClaimStatus.AlreadyClaimed)]
@@ -297,7 +387,8 @@ public sealed class GfoForcedSettlementControllerTests
         Mock<IAuditTrail>? audit = null,
         Mock<ISettlementRailEligibilityService>? railEligibility = null,
         Mock<IForcedSettlementExecutionGuard>? executionGuard = null,
-        Mock<IKipResyncOrchestrator>? kipResync = null)
+        Mock<IKipResyncOrchestrator>? kipResync = null,
+        Mock<KoreNet.API.Services.IApprovalWorkflowService>? approvalWorkflow = null)
     {
         if (railEligibility is null)
         {
@@ -313,6 +404,13 @@ public sealed class GfoForcedSettlementControllerTests
                     It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(ForcedSettlementClaimStatus.Claimed);
         }
+        if (approvalWorkflow is null)
+        {
+            approvalWorkflow = new Mock<KoreNet.API.Services.IApprovalWorkflowService>();
+            approvalWorkflow.Setup(service => service.GetApprovalByPaymentAsync(
+                    It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(ApprovedApproval());
+        }
         var controller = new GfoForcedOperationsController(
             Mock.Of<ILogger<GfoForcedOperationsController>>(),
             db,
@@ -326,7 +424,7 @@ public sealed class GfoForcedSettlementControllerTests
             railEligibility.Object,
             executionGuard.Object,
             (kipResync ?? new Mock<IKipResyncOrchestrator>()).Object,
-            Mock.Of<KoreNet.API.Services.IApprovalWorkflowService>());
+            approvalWorkflow.Object);
         controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext
@@ -361,6 +459,18 @@ public sealed class GfoForcedSettlementControllerTests
         transaction.SettledAt = DateTime.UtcNow.AddMinutes(-1);
         return transaction;
     }
+
+    // Matches ValidTransaction()'s payment/amount/currency/beneficiary so the maker-checker
+    // gate (GetApprovalByPaymentAsync) clears by default and tests exercise the logic below it.
+    private static KoreNet.API.Models.ApprovalRequest ApprovedApproval() => new()
+    {
+        RequestId = "approval-1",
+        PaymentId = "KID-1",
+        Amount = 125.50m,
+        Currency = "USD",
+        ToAddress = "BENEFICIARY-1",
+        Status = KoreNet.API.Models.ApprovalStatus.Approved
+    };
 
     private static KipResyncResult CompleteResyncResult(DateTime completedAt) => new()
     {

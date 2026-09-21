@@ -292,4 +292,42 @@ namespace KoreNet.API.Controllers
             return result.ToResponse(correlationId);
         }
     }
+
+    /// <summary>
+    /// Read-only Fabric transaction-store lookup by UETR (or ROUTE-{routeId} for
+    /// fleet route delivery status). Answers in-process via the same query logic
+    /// the fabric-proxy MCP's fabric.query tool uses against
+    /// internal/transaction-store/query, so an M365/Teams caller gets a real
+    /// answer without an extra network hop back into this same API.
+    /// </summary>
+    [ApiController]
+    [Route("api/v1/fabric")]
+    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
+    public sealed class FabricGatewayController : ControllerBase
+    {
+        private readonly Services.Gateway.IFabricTransactionStoreQueryService _queryService;
+        private readonly ILogger<FabricGatewayController> _logger;
+
+        public FabricGatewayController(
+            Services.Gateway.IFabricTransactionStoreQueryService queryService,
+            ILogger<FabricGatewayController> logger)
+        {
+            _queryService = queryService;
+            _logger = logger;
+        }
+
+        [HttpGet("query")]
+        public IActionResult Query([FromQuery] string? uetr, [FromQuery] string? correlationId)
+        {
+            var corrId = string.IsNullOrWhiteSpace(correlationId) ? GatewayHttp.CorrelationId(Request) : correlationId.Trim();
+            if (string.IsNullOrWhiteSpace(uetr))
+                return BadRequest(new { correlationId = corrId, error = "uetr is required" });
+
+            var overrideArmed = global::Common.Fabric.Security.SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
+                || global::Common.Fabric.Security.SovereignStackOverridePolicy.HasOverrideEnvironment();
+            _logger.LogInformation("{CorrelationId} fabric.query uetr={Uetr}", corrId, uetr);
+            var result = _queryService.Query(uetr, overrideArmed);
+            return Ok(new { correlationId = corrId, timestamp = DateTime.UtcNow, uetr = result.Uetr, fabricResponse = result });
+        }
+    }
 }

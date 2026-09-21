@@ -54,8 +54,8 @@ namespace KoreNet.API.Controllers
                 balance.BankSwiftCode,
                 balance.BankAccountLinked,
                 balance.TreasuryReserveBalance,
-                balance.TotalAvailableBalance,
-                balance.TotalBalance,
+                balance.SpendableBalance,
+                balance.IsVaultAttributedOnly,
                 balance.AsOf,
                 balance.IsReconciled,
                 balance.LastReconciliationId,
@@ -100,7 +100,6 @@ namespace KoreNet.API.Controllers
                 summary.TotalKoreNetBalance,
                 summary.TotalBankBalance,
                 summary.TotalTreasuryReserve,
-                GrandTotal = summary.GrandTotal,
                 summary.Currency,
                 summary.AsOf,
                 validation = new

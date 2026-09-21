@@ -58,12 +58,36 @@ const HTTP_TIMEOUT_MS = parseInt(process.env['SENTINEL_HTTP_TIMEOUT_MS'] ?? '150
 const API_TOKEN = process.env['SENTINEL_API_TOKEN'] ?? process.env['JWT_BEARER'] ?? process.env['KORENET_PROD_TOKEN'] ?? '';
 
 const clean = (u: string): string => u.replace(/\/+$/, '');
+
+// No phantom defaults: an unset upstream resolves to '' and fails closed at call time.
+// The previous fallbacks pointed at sentinel-escalation/sentinel-inbound hosts that do
+// not exist in the cluster, so an unconfigured plane silently produced connection errors
+// instead of naming the missing configuration.
 const BASE = {
-  core: clean(process.env['SENTINEL_CORE_URL'] ?? 'http://sentinel.default.svc.cluster.local:8080'),
-  escalation: clean(process.env['SENTINEL_ESCALATION_URL'] ?? 'http://sentinel-escalation.default.svc.cluster.local:8080'),
-  inbound: clean(process.env['SENTINEL_INBOUND_URL'] ?? 'http://sentinel-inbound.default.svc.cluster.local:8080'),
-  api: clean(process.env['SENTINEL_API_URL'] ?? 'https://api.korenet.cloud'),
+  core: clean(process.env['SENTINEL_CORE_URL'] ?? ''),
+  escalation: clean(process.env['SENTINEL_ESCALATION_URL'] ?? ''),
+  inbound: clean(process.env['SENTINEL_INBOUND_URL'] ?? ''),
+  api: clean(process.env['SENTINEL_API_URL'] ?? ''),
 };
+
+const BASE_ENV_VAR: Record<string, string> = {
+  core: 'SENTINEL_CORE_URL',
+  escalation: 'SENTINEL_ESCALATION_URL',
+  inbound: 'SENTINEL_INBOUND_URL',
+  api: 'SENTINEL_API_URL',
+};
+
+function requireBase(base: string): string {
+  if (base) return base;
+  const unset = Object.entries(BASE)
+    .filter(([, value]) => !value)
+    .map(([key]) => BASE_ENV_VAR[key])
+    .join(', ');
+  throw new Error(
+    `Sentinel upstream is not configured. Set the endpoint explicitly; currently unset: ${unset}. ` +
+      'This server fails closed rather than probing an assumed host.',
+  );
+}
 
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
@@ -111,7 +135,7 @@ function assertPositiveInt(kind: string, n: number): number {
 }
 
 async function httpGet(base: string, path: string, correlationId: string): Promise<{ status: number; body: unknown }> {
-  const url = `${base}${path}`;
+  const url = `${requireBase(base)}${path}`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), HTTP_TIMEOUT_MS);
   try {

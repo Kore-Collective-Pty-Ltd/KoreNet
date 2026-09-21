@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 DOMAIN_BLOCK = """FLEET_ALLOWED_M365_DOMAINS = frozenset({
     "korenet.cloud",
-    "korecollective.co.za",
+    "korenet.cloud",
     "korenet.vip",
     "korechain.cloud",
 })
@@ -27,6 +27,8 @@ FLEET_BLOCK = """FLEET_EXEC_SUPERADMIN_EMAILS = frozenset({
     "sarah.thompson@korenet.cloud",
     "jonathan@korenet.cloud",
     "jonathan.adams@korenet.cloud",
+    "corne@korenet.cloud",
+    "shaun@korenet.cloud",
 })
 """
 

@@ -583,7 +583,7 @@ namespace KoreNet.API.Services
             var violations = activeRestrictions
                 .Take(20)
                 .Select(r =>
-                    $"{r.RestrictionType}:{r.EntityName ?? r.EntityId ?? "unknown"} ù {r.Reason ?? "active"}")
+                    $"{r.RestrictionType}:{r.EntityName ?? r.EntityId ?? "unknown"} [byte 0x9d] {r.Reason ?? "active"}")
                 .ToList();
 
             var jurisdictions = activeRestrictions

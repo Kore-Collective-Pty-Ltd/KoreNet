@@ -1,6 +1,6 @@
 """KoreTradeX Trade Finance — HTTP surface (FastAPI).
 
-Exposes three bounded contexts, all propose-only:
+Exposes three authenticated trade-operation bounded contexts:
 
   Documentary credit (UCP 600) ... draft / issue / present documents / examine /
       PROPOSE payment (gated) / reject / cancel  + audit
@@ -31,10 +31,12 @@ from domain import (  # noqa: E402
     LetterOfCredit,
     TradeError,
 )
+from auth import AuthorizationError, verify_operator  # noqa: E402
 from ecosystem_control_center import (  # noqa: E402
     build_autoheal_proposal,
     build_gaps,
     build_overview,
+    build_product_fabric,
     probe_portals,
     render_control_center_html,
 )
@@ -91,6 +93,34 @@ def _gate(runbook_id: str, note: str) -> Dict[str, Any]:
 @app.middleware("http")
 async def correlation_mw(request: Request, call_next):
     cid = request.headers.get("X-Correlation-Id") or str(uuid.uuid4())
+    protected_trade_data = request.url.path.startswith("/api/v1/")
+    protected_control_command = request.method not in {"GET", "HEAD", "OPTIONS"} and request.url.path.startswith("/api/ecosystem-control/")
+    if protected_trade_data or protected_control_command:
+        try:
+            claims = verify_operator(request)
+            request.state.operator = {
+                "subject": claims.get("sub"),
+                "email": claims.get("email"),
+                "roles": claims.get("roles") or [claims.get("role")],
+            }
+        except AuthorizationError as error:
+            emit_error(
+                "compliance",
+                error.code,
+                error.message,
+                correlation_id=cid,
+                severity="HIGH" if error.status_code == 403 else "MEDIUM",
+            )
+            response = JSONResponse(
+                status_code=error.status_code,
+                content={
+                    "error": error.code,
+                    "detail": error.message,
+                    "correlationId": cid,
+                },
+            )
+            response.headers["X-Correlation-Id"] = cid
+            return response
     try:
         response = await call_next(request)
     except HTTPException:
@@ -120,7 +150,11 @@ def readyz() -> Dict[str, Any]:
     return {
         "status": "ready",
         "service": SERVICE,
-        "executionMode": "propose-only",
+        "version": VERSION,
+        "executionMode": "operator-workflow",
+        "financialSettlementMode": "approval-gated",
+        "persistence": {"backend": _store.backend, "durable": _store.durable},
+        "eventBus": {"ready": _publisher.ready},
         "runbooks": [
             LC_PAYMENT_RUNBOOK,
             INVOICE_FINANCE_RUNBOOK,
@@ -131,9 +165,9 @@ def readyz() -> Dict[str, Any]:
 
 def _control_overview(request: Request, probe: bool) -> Dict[str, Any]:
     return build_overview(
-        "trading",
+        "koretradex",
         local_routes=(getattr(route, "path", "") for route in app.routes),
-        peer_status=probe_portals("trading") if probe else None,
+        peer_status=probe_portals("koretradex") if probe else None,
         correlation_id=request.headers.get("X-Correlation-Id"),
         causation_id=request.headers.get("X-Causation-Id"),
     )
@@ -141,7 +175,7 @@ def _control_overview(request: Request, probe: bool) -> Dict[str, Any]:
 
 @app.get("/control-center", response_class=HTMLResponse)
 def control_center() -> str:
-    return render_control_center_html("trading")
+    return render_control_center_html("koretradex")
 
 
 @app.get("/api/ecosystem-control/overview")
@@ -154,6 +188,15 @@ def ecosystem_control_gaps(request: Request, probe: bool = False) -> Dict[str, A
     return build_gaps(_control_overview(request, probe))
 
 
+@app.get("/api/ecosystem-control/product-fabric")
+def ecosystem_control_product_fabric(request: Request) -> Dict[str, Any]:
+    return build_product_fabric(
+        "koretradex",
+        correlation_id=request.headers.get("X-Correlation-Id"),
+        causation_id=request.headers.get("X-Causation-Id"),
+    )
+
+
 @app.post("/api/ecosystem-control/autoheal/proposals")
 def ecosystem_control_autoheal(
     request: Request, body: Dict[str, Any] = Body(...)
@@ -162,7 +205,7 @@ def ecosystem_control_autoheal(
     if not isinstance(signals, list) or not signals:
         raise HTTPException(status_code=400, detail="signals must be a non-empty array")
     return build_autoheal_proposal(
-        "trading",
+        "koretradex",
         signals,
         correlation_id=request.headers.get("X-Correlation-Id"),
         causation_id=request.headers.get("X-Causation-Id"),

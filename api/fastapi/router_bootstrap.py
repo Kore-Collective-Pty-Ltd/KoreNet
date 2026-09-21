@@ -22,6 +22,17 @@ def _import_router(module_name: str, attr: str = "router"):
 def register_routers(app) -> None:
     """Mount local routers before sovereign catch-all proxies."""
     try:
+        from korenet_infrastructure.api.autonomous_operator_router import (
+            autonomous_operator_router,
+        )
+
+        app.include_router(autonomous_operator_router)
+        logger.info("Autonomous Operator governed endpoints loaded")
+    except Exception as exc:
+        logger.error("FAIL-GATE: Autonomous Operator unavailable: %s", exc)
+        raise
+
+    try:
         from life_ladder_endpoints import router as life_ladder_router
 
         app.include_router(life_ladder_router)
@@ -51,6 +62,14 @@ def register_routers(app) -> None:
         logger.info("Sovereign Control Plane Orchestrator loaded")
     except Exception as exc:
         logger.error("FAIL-GATE: Control Plane Orchestrator unavailable: %s", exc)
+        raise
+
+    try:
+        bank_dashboard_router = _import_router("bank_dashboard_endpoints")
+        app.include_router(bank_dashboard_router)
+        logger.info("Bank Dashboard endpoints loaded")
+    except Exception as exc:
+        logger.error("FAIL-GATE: Bank Dashboard endpoints unavailable: %s", exc)
         raise
 
     logger.info("Legacy stub routers permanently disabled (production-only mode)")

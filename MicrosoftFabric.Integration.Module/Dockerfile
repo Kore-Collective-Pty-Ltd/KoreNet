@@ -3,6 +3,12 @@ LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 50051
+# Npgsql/Postgres GSSAPI (Kerberos) auth requires libgssapi-krb5-2 at runtime.
+USER root
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends libgssapi-krb5-2 \
+	&& rm -rf /var/lib/apt/lists/*
+USER app
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
@@ -10,6 +16,8 @@ COPY ["MicrosoftFabric.Integration.Module/MicrosoftFabric.Integration.Module.csp
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+COPY ["KoreChain.Validators/KoreChain.Validators.csproj", "KoreChain.Validators/"]
+COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
 RUN dotnet restore "MicrosoftFabric.Integration.Module/MicrosoftFabric.Integration.Module.csproj"
 COPY . .
 WORKDIR "/src/MicrosoftFabric.Integration.Module"

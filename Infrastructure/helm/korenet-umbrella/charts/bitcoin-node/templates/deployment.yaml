@@ -110,7 +110,7 @@ spec:
       {{- end }}
       containers:
         - name: {{ .Chart.Name }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.image.repository }}{{ if .Values.image.digest }}@{{ .Values.image.digest }}{{ else }}:{{ required "image.tag is required when image.digest is empty" .Values.image.tag }}{{ end }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           {{- if .Values.command }}
           command:
@@ -122,17 +122,32 @@ spec:
             - name: KOREBTC_RPC_USER
               valueFrom:
                 secretKeyRef:
-                  name: bitcoin-node-rpc-credentials
-                  key: KOREBTC_RPC_USER
+                  name: {{ required "bitcoin.rpcCredentialsSecret is required" .Values.bitcoin.rpcCredentialsSecret }}
+                  key: {{ required "bitcoin.rpcUserKey is required" .Values.bitcoin.rpcUserKey }}
             - name: KOREBTC_RPC_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: bitcoin-node-rpc-credentials
-                  key: KOREBTC_RPC_PASSWORD
+                  name: {{ required "bitcoin.rpcCredentialsSecret is required" .Values.bitcoin.rpcCredentialsSecret }}
+                  key: {{ required "bitcoin.rpcPasswordKey is required" .Values.bitcoin.rpcPasswordKey }}
+            - name: KOREBTC_FEDERATION_PUBKEYS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "bitcoin.federationSecret is required" .Values.bitcoin.federationSecret }}
+                  key: {{ required "bitcoin.federationPubkeysKey is required" .Values.bitcoin.federationPubkeysKey }}
+            - name: KOREBTC_FEDERATION_THRESHOLD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "bitcoin.federationSecret is required" .Values.bitcoin.federationSecret }}
+                  key: {{ required "bitcoin.federationThresholdKey is required" .Values.bitcoin.federationThresholdKey }}
             - name: KOREBTC_NETWORK
               value: {{ .Values.bitcoin.network | quote }}
             - name: BITCOIN_DATA
               value: /home/bitcoin/.bitcoin
+            - name: KOREBTC_EXTRA_CONF
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "bitcoin-node.fullname" . }}-conf
+                  key: bitcoin-extra.conf
           ports:
             - name: rpc
               containerPort: {{ .Values.service.rpcPort }}
@@ -145,6 +160,40 @@ spec:
               mountPath: /home/bitcoin/.bitcoin
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+          startupProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -ec
+                - >-
+                  bitcoin-cli -datadir="$BITCOIN_DATA" -rpcuser="$KOREBTC_RPC_USER"
+                  -rpcpassword="$KOREBTC_RPC_PASSWORD" -rpcconnect=127.0.0.1
+                  -rpcport={{ .Values.service.rpcPort }} getblockchaininfo
+            failureThreshold: 60
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -ec
+                - >-
+                  bitcoin-cli -datadir="$BITCOIN_DATA" -rpcuser="$KOREBTC_RPC_USER"
+                  -rpcpassword="$KOREBTC_RPC_PASSWORD" -rpcconnect=127.0.0.1
+                  -rpcport={{ .Values.service.rpcPort }} getblockchaininfo
+            periodSeconds: 15
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -ec
+                - >-
+                  bitcoin-cli -datadir="$BITCOIN_DATA" -rpcuser="$KOREBTC_RPC_USER"
+                  -rpcpassword="$KOREBTC_RPC_PASSWORD" -rpcconnect=127.0.0.1
+                  -rpcport={{ .Values.service.rpcPort }} getnetworkinfo
+            periodSeconds: 30
+            timeoutSeconds: 5
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

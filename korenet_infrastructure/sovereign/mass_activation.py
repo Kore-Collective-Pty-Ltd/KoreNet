@@ -1,8 +1,8 @@
 ﻿"""
 KoreNet MASS — Master Autonomous Sovereign System — v7.7.7
 ==========================================================
-MASS arms, coordinates, and perpetually runs the five autonomous sovereign
-subsystems as a single unified mass:
+MASS coordinates sovereign subsystems as a single unified mass. GBA remains
+explicitly disarmed until a canonical governed arm provider is available:
 
   1. GBCCAutonomous          — Global Banking Correspondent Connectivity
   2. KorsAutonomous          — KoreNet Operational Rail System
@@ -10,8 +10,8 @@ subsystems as a single unified mass:
   4. GBAOrchestrator         — Global Banking Automaton (31 rails)
   5. KORSWatchdogSentinel    — KORS Watchdog & 31-system monitor
 
-All five are armed, started perpetually, and their health is broadcast
-every PERPETUAL_INTERVAL seconds.
+Activation remains incomplete while GBA is disarmed, and that state is
+broadcast every PERPETUAL_INTERVAL seconds.
 
 Kill-switch: MASS-KILL-OVERRIDE-OMEGA
 Evidence:    deployments/sovereign_evidence/mass_activation/
@@ -36,43 +36,9 @@ logger = logging.getLogger("KoreNet.MASSActivation")
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import (
         _publish as _eb_publish,
-        _emergency_eh_publish as _eh_emergency,
     )
-except ImportError as _mass_import_err:
-    logger.critical(
-        "FAIL-GATE [mass_activation]: event_bus_singleton import failed — "
-        "MASS events will NOT be published. Error: %s",
-        _mass_import_err,
-    )
-    import json as _json_mass
-    import os as _os_mass
-    _conn_mass = _os_mass.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
-    _hub_mass = _os_mass.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
-    if _conn_mass:
-        try:
-            from azure.eventhub import EventHubProducerClient as _P_ms, EventData as _D_ms  # type: ignore
-            _pl_ms = _json_mass.dumps({
-                "event_type": "MASS_IMPORT_FAILURE",
-                "severity": "CRITICAL",
-                "error": str(_mass_import_err),
-                "source": "mass_activation",
-            }).encode()
-            with _P_ms.from_connection_string(_conn_mass, eventhub_name=_hub_mass) as _c_ms:
-                _b_ms = _c_ms.create_batch()
-                _b_ms.add(_D_ms(_pl_ms))
-                _c_ms.send_batch(_b_ms)
-        except Exception:
-            pass  # Absolute last-resort EH emit — cannot log further here
-
-    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
-        logger.error(
-            "FAIL-GATE [mass_activation]: _eb_publish dropped topic=%s "
-            "(event_bus_singleton unavailable)",
-            topic,
-        )
-
-    def _eh_emergency(event_type: str, details: dict) -> None:  # type: ignore[misc]
-        pass
+except ImportError:  # pragma: no cover - sparse test trees may omit the adapter
+    _eb_publish = None
 
 VERSION = "7.7.7"
 SOVEREIGN_API = "https://api.korenet.cloud"
@@ -94,8 +60,39 @@ MASS_SYSTEMS = [
 # Utilities
 # ---------------------------------------------------------------------------
 
+
 def _utcnow() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _publish_failure(
+    code: str,
+    message: str,
+    *,
+    correlation_id: Optional[str] = None,
+    context: Optional[Dict[str, Any]] = None,
+) -> str:
+    correlation_id = correlation_id or str(uuid.uuid4())
+    envelope = {
+        "correlationId": correlation_id,
+        "severity": "ERROR",
+        "timestamp": _utcnow(),
+        "source": "mass_activation",
+        "error": {"code": code, "message": message},
+        "context": context or {},
+        "eventType": "MASS_ACTIVATION_FAILURE",
+    }
+    logger.error("%s", json.dumps(envelope, sort_keys=True))
+    if _eb_publish is None:
+        logger.critical(
+            "MASS failure event not published: event bus adapter unavailable"
+        )
+        return correlation_id
+    try:
+        _eb_publish("korenet-infrastructure-errors", envelope)
+    except Exception as exc:  # pragma: no cover - adapter currently never raises
+        logger.critical("MASS failure event publish failed: %s", exc)
+    return correlation_id
 
 
 def _seal(*parts: str) -> str:
@@ -113,10 +110,11 @@ def _lick_sign(payload: Dict[str, Any]) -> str:
             "FAIL-GATE [mass_activation._lick_sign]: no LICK HMAC key in env — "
             "routing LICK_KEY_MISSING to Event Hub."
         )
-        _eh_emergency("LICK_KEY_MISSING", {
-            "source": "mass_activation._lick_sign",
-            "error": "no LICK HMAC key in env — check UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY",
-        })
+        _publish_failure(
+            "LICK_KEY_MISSING",
+            "No MASS LICK HMAC key is configured",
+            context={"operation": "lick_sign"},
+        )
         raise RuntimeError(
             "mass_activation._lick_sign: LICK HMAC key not configured. "
             "Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY."
@@ -138,17 +136,25 @@ def _http_post(url: str, payload: Dict[str, Any], timeout: int = 15) -> Dict[str
 
     try:
         import requests as _req
+
         r = _req.post(url, json=payload, headers=headers, timeout=timeout)
         return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
     except Exception as _req_exc:
-        logger.warning("_http_post requests failed for %s: %s — trying urllib", url, _req_exc)
+        logger.warning(
+            "_http_post requests failed for %s: %s — trying urllib", url, _req_exc
+        )
 
     try:
         import urllib.request as _ur
+
         data = json.dumps(payload).encode()
         req = _ur.Request(url, data=data, headers=headers, method="POST")
         with _ur.urlopen(req, timeout=timeout) as r:
-            return {"status_code": r.status, "ok": r.status < 400, "body": r.read().decode()}
+            return {
+                "status_code": r.status,
+                "ok": r.status < 400,
+                "body": r.read().decode(),
+            }
     except Exception as exc:
         return {"status_code": 0, "ok": False, "body": str(exc)}
 
@@ -166,6 +172,7 @@ def _save_evidence(name: str, data: Dict[str, Any]) -> None:
 # ---------------------------------------------------------------------------
 # Dataclasses
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class SystemArmResult:
@@ -193,13 +200,17 @@ class MASSActivationReport:
     def __post_init__(self) -> None:
         if not self.seal_hash:
             self.seal_hash = _seal(
-                self.activation_id, str(self.mass_active), str(self.systems_armed), self.timestamp,
+                self.activation_id,
+                str(self.mass_active),
+                str(self.systems_armed),
+                self.timestamp,
             )
 
 
 # ---------------------------------------------------------------------------
 # MASSActivation
 # ---------------------------------------------------------------------------
+
 
 class MASSActivation:
     """
@@ -217,7 +228,7 @@ class MASSActivation:
         self._activation_count = 0
         self._last_report: Optional[MASSActivationReport] = None
         self._systems_armed: Dict[str, bool] = {s: False for s in MASS_SYSTEMS}
-        logger.info("[MASSActivation] v%s — MASS initialised, 5 subsystems ready", VERSION)
+        logger.info("[MASSActivation] v%s initialized with GBA disarmed", VERSION)
 
     def activate_kill_switch(self, code: str) -> bool:
         if code == KILL_SWITCH_CODE:
@@ -239,6 +250,7 @@ class MASSActivation:
         ts = _utcnow()
         try:
             from korenet_infrastructure.sovereign.gbcc_autonomous import GBCCAutonomous
+
             gbcc = GBCCAutonomous()
             gbcc.arm()
             gbcc.start_perpetual()
@@ -252,6 +264,7 @@ class MASSActivation:
         ts = _utcnow()
         try:
             from korenet_infrastructure.sovereign.kors_autonomous import KorsAutonomous
+
             kors = KorsAutonomous()
             kors.arm()
             kors.start_perpetual()
@@ -264,7 +277,10 @@ class MASSActivation:
     def _arm_sentinel(self) -> SystemArmResult:
         ts = _utcnow()
         try:
-            from korenet_infrastructure.sovereign.sentinel_autonomous import SentinelAutonomous
+            from korenet_infrastructure.sovereign.sentinel_autonomous import (
+                SentinelAutonomous,
+            )
+
             sentinel = SentinelAutonomous()
             sentinel.arm()
             sentinel.start_perpetual()
@@ -274,22 +290,23 @@ class MASSActivation:
             logger.error("[MASS] Sentinel arm error: %s", exc)
             return SystemArmResult("SENTINEL_AUTONOMOUS", False, False, ts)
 
-    def _arm_gba(self) -> SystemArmResult:
+    def _gba_disarmed_result(self) -> SystemArmResult:
         ts = _utcnow()
-        try:
-            from korenet_infrastructure.sovereign.gba_orchestrator import get_gba
-            gba = get_gba()
-            gba.start_perpetual()
-            self._systems_armed["GBA_ORCHESTRATOR"] = True
-            return SystemArmResult("GBA_ORCHESTRATOR", True, True, ts)
-        except Exception as exc:
-            logger.error("[MASS] GBA arm error: %s", exc)
-            return SystemArmResult("GBA_ORCHESTRATOR", False, False, ts)
+        self._systems_armed["GBA_ORCHESTRATOR"] = False
+        _publish_failure(
+            "GBA_GOVERNED_ARM_PROVIDER_UNAVAILABLE",
+            "MASS did not activate GBA because no canonical governed arm provider exists",
+            context={"system": "GBA_ORCHESTRATOR", "state": "DISARMED"},
+        )
+        return SystemArmResult("GBA_ORCHESTRATOR", False, False, ts)
 
     def _arm_watchdog(self) -> SystemArmResult:
         ts = _utcnow()
         try:
-            from korenet_infrastructure.sovereign.kors_watchdog_sentinel import KORSWatchdogSentinel
+            from korenet_infrastructure.sovereign.kors_watchdog_sentinel import (
+                KORSWatchdogSentinel,
+            )
+
             watchdog = KORSWatchdogSentinel()
             watchdog.arm()
             watchdog.start_perpetual()
@@ -313,7 +330,7 @@ class MASSActivation:
             self._arm_gbcc,
             self._arm_kors,
             self._arm_sentinel,
-            self._arm_gba,
+            self._gba_disarmed_result,
             self._arm_watchdog,
         ]
 
@@ -353,27 +370,36 @@ class MASSActivation:
         )
         self._last_report = report
 
-        _save_evidence(f"mass_{activation_id[:8]}", {
-            "activation_id": activation_id,
-            "timestamp": ts,
-            "systems_armed": armed_count,
-            "mass_active": mass_active,
-            "seal_hash": report.seal_hash,
-        })
+        _save_evidence(
+            f"mass_{activation_id[:8]}",
+            {
+                "activation_id": activation_id,
+                "timestamp": ts,
+                "systems_armed": armed_count,
+                "mass_active": mass_active,
+                "seal_hash": report.seal_hash,
+            },
+        )
 
         logger.info(
             "[MASSActivation] Activation %s — %d/%d systems armed | mass_active=%s",
-            activation_id[:8], armed_count, len(MASS_SYSTEMS), mass_active,
+            activation_id[:8],
+            armed_count,
+            len(MASS_SYSTEMS),
+            mass_active,
         )
-        _eb_publish("control-plane-events", {
-            "event_type": "MASS_ACTIVATION_COMPLETE",
-            "activation_id": activation_id,
-            "systems_armed": armed_count,
-            "systems_total": len(MASS_SYSTEMS),
-            "mass_active": mass_active,
-            "severity": "INFO",
-            "sovereign_version": VERSION,
-        })
+        _eb_publish(
+            "control-plane-events",
+            {
+                "event_type": "MASS_ACTIVATION_COMPLETE",
+                "activation_id": activation_id,
+                "systems_armed": armed_count,
+                "systems_total": len(MASS_SYSTEMS),
+                "mass_active": mass_active,
+                "severity": "INFO",
+                "sovereign_version": VERSION,
+            },
+        )
         return report
 
     def start_perpetual(self) -> None:
@@ -381,7 +407,10 @@ class MASSActivation:
             return
 
         def _loop() -> None:
-            logger.info("[MASSActivation] Perpetual oversight loop started — interval=%ds", PERPETUAL_INTERVAL)
+            logger.info(
+                "[MASSActivation] Perpetual oversight loop started — interval=%ds",
+                PERPETUAL_INTERVAL,
+            )
             while True:
                 if not self.kill_switch_active:
                     try:
@@ -391,7 +420,9 @@ class MASSActivation:
                 time.sleep(PERPETUAL_INTERVAL)
 
         self._perpetual_thread = threading.Thread(
-            target=_loop, name="MASSPerpetual", daemon=True,
+            target=_loop,
+            name="MASSPerpetual",
+            daemon=True,
         )
         self._perpetual_thread.start()
 
@@ -404,7 +435,13 @@ class MASSActivation:
             "kill_switch_active": self.kill_switch_active,
             "activation_count": self._activation_count,
             "systems_armed_state": dict(self._systems_armed),
-            "perpetual_running": bool(self._perpetual_thread and self._perpetual_thread.is_alive()),
+            "gba": {
+                "status": "DISARMED",
+                "reason": "canonical governed arm provider unavailable",
+            },
+            "perpetual_running": bool(
+                self._perpetual_thread and self._perpetual_thread.is_alive()
+            ),
             "last_mass_active": last.mass_active if last else None,
             "last_timestamp": last.timestamp if last else None,
         }

@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/superadmin-dashboard
   pullPolicy: Always
-  tag: "77.7.41"
+  tag: "c8a8f9a55e379bc5b5ecbcd671d43e3346cad704"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -52,10 +52,6 @@ ingress:
     nginx.ingress.kubernetes.io/proxy-send-timeout: '300'
     nginx.ingress.kubernetes.io/proxy-connect-timeout: '60'
   hosts:
-  - host: admin.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   - host: superadmin.korenet.cloud
     paths:
     - path: /
@@ -63,7 +59,6 @@ ingress:
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
-    - admin.korenet.cloud
     - superadmin.korenet.cloud
 grpcIngress:
   enabled: true
@@ -546,9 +541,11 @@ env:
         name: korenet-secrets
         key: storage-connection-string
 livenessProbe: {}
+# /health/ready is a static stub added after the deployed image was built, so it
+# 404s there; /health is the same static check and is served by every build.
 readinessProbe:
   httpGet:
-    path: /health/ready
+    path: /health
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 5

@@ -10,6 +10,11 @@ RUN npm install --no-audit --no-fund
 COPY web/ ./
 RUN npm run build
 
+# The installers are gitignored, so a clean checkout produces an image with no
+# binaries while the page still advertises them. Reconcile the page to what the
+# image actually carries rather than shipping links that 404.
+RUN npm run reconcile:downloads
+
 # ---- Stage 2: python runtime ----------------------------------------------
 FROM python:3.12-slim AS runtime
 

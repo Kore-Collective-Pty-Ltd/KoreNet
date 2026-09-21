@@ -1,0 +1,5 @@
+apiVersion: v2
+name: koreops-readonly-preparation
+description: Render-only backend manifests and strategic MCP patches for governed execution
+type: application
+version: 0.1.0
