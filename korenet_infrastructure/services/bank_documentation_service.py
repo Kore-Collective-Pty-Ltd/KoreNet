@@ -84,6 +84,19 @@ class BankDocumentationService:
             value_date=str(params.get("valueDate") or params.get("value_date") or ""),
             execution_date=str(params.get("executionDate") or params.get("execution_date") or ""),
             charges_code=str(params.get("chargesCode") or params.get("charges_code") or ""),
+            settlement_confirmed=bool(
+                params.get("settlementConfirmed")
+                or params.get("settlement_confirmed")
+                or False
+            ),
+            settlement_reference=str(
+                params.get("settlementReference")
+                or params.get("settlement_reference")
+                or ""
+            ),
+            blockchain_anchor=str(
+                params.get("blockchainAnchor") or params.get("blockchain_anchor") or ""
+            ),
         )
 
     def execute(self, operation: str, parameters: Dict[str, Any]) -> Dict[str, Any]:
