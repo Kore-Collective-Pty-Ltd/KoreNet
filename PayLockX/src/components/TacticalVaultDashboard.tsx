@@ -45,7 +45,7 @@ export const TacticalVaultDashboard: React.FC<TacticalVaultDashboardProps> = ({
     setIsLaunching(true);
     setSelectedOperation(operation);
     onUserAction(`Initiating tactical operation: ${operation}`);
-    
+
     setTimeout(() => {
       setIsLaunching(false);
       onUserAction(`Operation ${operation} completed successfully`);
@@ -112,7 +112,7 @@ export const TacticalVaultDashboard: React.FC<TacticalVaultDashboardProps> = ({
         <div className="operation-panel">
           <h3>🎯 Tactical Operations</h3>
           <div className="operation-grid">
-            <button 
+            <button
               className="operation-button primary"
               onClick={() => handleLaunchOperation('VAULT_LOCKDOWN')}
               disabled={isLaunching}
@@ -124,7 +124,7 @@ export const TacticalVaultDashboard: React.FC<TacticalVaultDashboardProps> = ({
               )}
             </button>
 
-            <button 
+            <button
               className="operation-button secondary"
               onClick={() => handleLaunchOperation('QUANTUM_SCAN')}
               disabled={isLaunching}
@@ -136,7 +136,7 @@ export const TacticalVaultDashboard: React.FC<TacticalVaultDashboardProps> = ({
               )}
             </button>
 
-            <button 
+            <button
               className="operation-button warning"
               onClick={() => handleLaunchOperation('EMERGENCY_PROTOCOL')}
               disabled={isLaunching}
@@ -148,7 +148,7 @@ export const TacticalVaultDashboard: React.FC<TacticalVaultDashboardProps> = ({
               )}
             </button>
 
-            <button 
+            <button
               className="operation-button info"
               onClick={handleQuantumShieldToggle}
               disabled={isLaunching}
@@ -192,8 +192,8 @@ export const TacticalVaultDashboard: React.FC<TacticalVaultDashboardProps> = ({
           <div className="quantum-metric">
             <h4>Merkle Bond Integrity</h4>
             <div className="progress-bar">
-              <div 
-                className="progress-fill" 
+              <div
+                className="progress-fill"
                 style={{ width: `${metrics.merkleIntegrity}%` }}
               ></div>
             </div>
