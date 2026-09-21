@@ -37,7 +37,7 @@ import jwt as pyjwt
 import requests
 from flask import Flask, g, jsonify, make_response, redirect, render_template_string, request, session
 from flask_cors import CORS
-from banking_navigation import ENDPOINT_MODULES, INTERNAL_VERSION, card_management_links, integration_contract, modules_for_roles, navigation_for
+from banking_navigation import ENDPOINT_MODULES, INTERNAL_VERSION, card_management_links, integration_contract, modules_for_platform_roles, modules_for_roles, navigation_for
 from operational_fanout import IncidentRoutingError, route_incident, validate_fanout_config
 from platform_handoff import evaluate_platform_handoff
 from requests.adapters import HTTPAdapter
@@ -570,7 +570,7 @@ def _authorize_module(claims: dict):
     "roles": sorted({role for role in roles if isinstance(role, str)}) if isinstance(roles, (list, tuple)) else [],
     "authenticationMethod": request.auth_method,
   }
-  g.banking_modules = modules_for_roles(claims.get("roles"))
+  g.banking_modules = modules_for_platform_roles(claims.get("roles"))
   required_module = ENDPOINT_MODULES.get(request.endpoint or "")
   if request.endpoint == "api_v2_navigation" or required_module in g.banking_modules:
     return None
