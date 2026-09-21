@@ -1,6 +1,6 @@
 runbookId: RB-PREGENESIS-READINESS-ROLLOUT-001
 version: "1.0.0"
-status: DRAFT
+status: ACTIVE
 title: Pre-Genesis Readiness Argo-Safe Image Rollout
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PREGENESIS-READINESS-ROLLOUT-001"
@@ -43,10 +43,14 @@ optionalParameters:
 
 parameterNotes:
   image: >-
-    Immutable digest only. The candidate carrying the evidence invariant, the genesis-blocker
-    gate and the data-backed ledger, PostgreSQL and vault probes is
-    sha256:264b9b1e7b30ad297891412422ab4a2065eb9be1afc96547e83e4b0600313b65
-    (tag 20260920-readiness-evidence1, built 2026-09-20T07:14:09Z).
+    Immutable digest only. The candidate built from every data-backed validator is
+    sha256:88907b412a13ad26d160a1119eb1b4c1433da112605386c220c2779fe36f4281
+    (tag 20260920-readiness-alldomains, ACR run df6m8, built 2026-09-20T18:50:03Z from a clean
+    git-archive export of commit 989d6c8168).
+    The earlier candidate sha256:264b9b1e7b30... (tag 20260920-readiness-evidence1) MUST NOT be
+    used: it predates nine readiness commits, including the correction to VaultTopologyValidator,
+    so it reports the five STANLIB vaults absent by probing the operational register instead of
+    genesis_finalization.vault_records.
   expectedCurrentImage: >-
     Asserted before any change so a concurrent rollout aborts rather than overwrites.
   targetReplicas: >-

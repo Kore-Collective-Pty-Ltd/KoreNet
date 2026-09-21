@@ -117,6 +117,7 @@ Copy-RepoPath "config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml"
 Copy-RepoPath "config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-VERIFY-INGRESS-DUPLICATE-CLEANUP-001.yaml"
+Copy-RepoPath "config/runbooks/RB-PREGENESIS-READINESS-ROLLOUT-001.yaml"
 Copy-RepoPath "infra/generated/rtgs-private-egress.json"
 Copy-RepoPath "infra/generated/rtgs-private-egress.prod.parameters.json"
 
@@ -162,6 +163,7 @@ $scriptFiles = @(
     "Scripts/rb_tier_one_trading_image_build_001.py",
     "Scripts/rb_korepulse_image_build_001.py",
     "Scripts/rb_korepulse_rollout_001.py",
+    "Scripts/rb_pregenesis_readiness_rollout_001.py",
     "Scripts/rb_omega_control_plane_image_build_001.py",
     "Scripts/rb_treasury_mirror_image_build_001.py",
     "Scripts/rb_treasury_mirror_rollout_001.py",
@@ -278,7 +280,10 @@ Copy-RepoPath "deploy/k8s/globalpipelines/deployment.yaml"
 Copy-RepoPath "deploy/k8s/mcp-korevaults" -Recurse
 Copy-RepoPath "services/koretreasury/k8s.yaml"
 Copy-RepoPath "deploy/omega10/treasury-os/k8s.yaml"
-Copy-RepoPath "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90013.0.0.zip"
+Copy-RepoPath "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90014.0.0.zip"
+Copy-RepoPath "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v90014.0.0.zip"
+Copy-RepoPath "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v90014.0.0.zip"
+Copy-RepoPath "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v90014.0.0.zip"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/deployment.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-emirates-tenant-ingress-rollout.yaml"
