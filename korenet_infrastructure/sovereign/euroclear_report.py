@@ -62,7 +62,7 @@ KORE = {
     "reg": "2020/118214/07",
     "tagline": "Shaping the Character of Africa \u2014 and now the story is Ours",
     "email": "bryan@korenet.cloud",
-    "web": "www.korecollective.co.za",
+    "web": "www.korenet.cloud",
     "addr": "70 Kruger St, President Park AH, Midrand, 1685, South Africa",
 }
 

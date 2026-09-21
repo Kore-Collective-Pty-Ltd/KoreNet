@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
+using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
@@ -52,7 +54,8 @@ namespace Common.Fabric.Services
         private readonly ISentinelPersonaService _sentinelService;
         
         // In-memory store for KRPT records (production would use database)
-        private static readonly Dictionary<string, OmegaUltraKrptRecord> _krptStore = new();
+        // Process-local only: records do not survive restart and are not shared across replicas.
+        private static readonly ConcurrentDictionary<string, OmegaUltraKrptRecord> _krptStore = new();
 
         public OmegaUltraKrptService(
             ILogger<OmegaUltraKrptService> logger,
@@ -170,6 +173,8 @@ namespace Common.Fabric.Services
             OmegaUltraVisibilityReport report,
             CancellationToken ct = default)
         {
+            ArgumentNullException.ThrowIfNull(report);
+            ct.ThrowIfCancellationRequested();
             _logger.LogInformation(
                 "Generating KRPT records from visibility report: {ReportId}",
                 report.ReportId);
@@ -179,12 +184,13 @@ namespace Common.Fabric.Services
             // Generate a KRPT record for each position
             foreach (var position in report.Positions)
             {
+                ct.ThrowIfCancellationRequested();
                 var krpt = new OmegaUltraKrptRecord
                 {
                     KrptHeader = new OmegaUltraKrptHeader
                     {
                         Version = "v1.0.0",
-                        KrptId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".ToUpper()[..40],
+                        KrptId = $"ID-{Guid.NewGuid():N}".ToUpperInvariant(),
                         CreatedAt = DateTime.UtcNow,
                         ExpiresAt = DateTime.UtcNow.AddDays(30),
                         Issuer = "OMEGA_ULTRA_ENGINE"
@@ -193,7 +199,7 @@ namespace Common.Fabric.Services
                     {
                         VaultId = position.VaultId,
                         InstructionType = "visibility_sweep",
-                        Amount = position.Amount.ToString("F4"),
+                        Amount = position.Amount.ToString(CultureInfo.InvariantCulture),
                         Currency = position.Currency,
                         TargetVaultId = null,
                         OperationReference = $"OUVR-{report.ReportId}-{position.PositionId}"
@@ -215,16 +221,16 @@ namespace Common.Fabric.Services
                     {
                         SchemaValidation = new OmegaUltraKrptSchemaValidation
                         {
-                            Status = "passed",
-                            Validator = "Draft202012Validator",
-                            ValidationTimestamp = DateTime.UtcNow,
+                            Status = "not_verified",
+                            Validator = string.Empty,
+                            ValidationTimestamp = default,
                             Errors = new List<string>()
                         },
                         BusinessRules = new OmegaUltraKrptBusinessRules
                         {
                             HighValueCheck = position.Amount > 1000000,
-                            ComplianceCheck = true,
-                            RiskAssessment = position.Amount > 10000000 ? "high" : position.Amount > 1000000 ? "medium" : "low"
+                            ComplianceCheck = false,
+                            RiskAssessment = "not_verified"
                         }
                     },
                     Execution = new OmegaUltraKrptExecution
@@ -243,7 +249,7 @@ namespace Common.Fabric.Services
                         ComplianceFramework = "OMEGA_ULTRA_ENGINE_v1.0",
                         RegulatoryFlags = new List<string> { "AML", "KYC", "SANCTIONS" },
                         RetentionPeriod = "P7Y",
-                        EncryptionStatus = "encrypted"
+                        EncryptionStatus = "not_verified"
                     }
                 };
 

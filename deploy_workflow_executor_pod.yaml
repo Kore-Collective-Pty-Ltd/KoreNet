@@ -6,7 +6,7 @@ metadata:
 spec:
   containers:
   - name: executor
-    image: python:3.11-slim
+    image: python:3.14-slim
     command: ["/bin/bash", "-c", "pip install requests pyjwt && sleep 3600"]
     env:
     - name: JWT_BEARER

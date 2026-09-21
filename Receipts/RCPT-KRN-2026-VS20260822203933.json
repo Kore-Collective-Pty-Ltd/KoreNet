@@ -1,0 +1,390 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260822203933",
+  "kind": "verification-suite",
+  "correlationId": "f96281cc-942c-4691-85f5-376882ed9f16",
+  "startedUtc": "2026-08-22T18:39:28.0602636Z",
+  "finishedUtc": "2026-08-22T18:39:33.2701395Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "kcm2",
+  "counts": {
+    "PASS": 6
+  },
+  "results": [
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "search-bar-visibility",
+      "tool": "Search Bar Visibility",
+      "status": "PASS",
+      "evidence": {
+        "ingress": "default/search-events",
+        "host": "search.korenet.cloud",
+        "timeMs": 35.0,
+        "httpCode": 200,
+        "note": "search bar service surface (entry of the flow)",
+        "path": "/healthz"
+      },
+      "correlationId": "f96281cc-942c-4691-85f5-376882ed9f16",
+      "atUtc": "2026-08-22T18:39:32.8453366Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "global-search-verify",
+      "tool": "Global Search Verification",
+      "status": "PASS",
+      "evidence": {
+        "timeMs": 36.0,
+        "path": "/api/v1/search/catalog",
+        "domains": [
+          {
+            "domain": "kcm1.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:10.149812+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KCM1",
+            "correlationId": "1f8396a3-7d95-4639-b0e5-c5a13c071b85",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "kcm2.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:10.149812+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KCM2",
+            "correlationId": "1f8396a3-7d95-4639-b0e5-c5a13c071b85",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "treasury.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:10.149812+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TREASURY",
+            "correlationId": "1f8396a3-7d95-4639-b0e5-c5a13c071b85",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "swift.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:10.149812+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-SWIFT",
+            "correlationId": "1f8396a3-7d95-4639-b0e5-c5a13c071b85",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "crm.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:10.149812+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-CRM",
+            "correlationId": "1f8396a3-7d95-4639-b0e5-c5a13c071b85",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "ncd.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:10.149812+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-NCD",
+            "correlationId": "1f8396a3-7d95-4639-b0e5-c5a13c071b85",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "pog.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:10.149812+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-POG",
+            "correlationId": "1f8396a3-7d95-4639-b0e5-c5a13c071b85",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "trading.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:10.149812+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TRADING",
+            "correlationId": "1f8396a3-7d95-4639-b0e5-c5a13c071b85",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "trading1.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:10.149812+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TRADING1",
+            "correlationId": "1f8396a3-7d95-4639-b0e5-c5a13c071b85",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "korebank.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:10.149812+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KOREBANK",
+            "correlationId": "1f8396a3-7d95-4639-b0e5-c5a13c071b85",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          }
+        ],
+        "host": "search.korenet.cloud",
+        "errorOutput": null,
+        "httpCode": 200,
+        "actualRecords": 10,
+        "note": "validates all required catalog memberships",
+        "expectedRecords": 10
+      },
+      "correlationId": "f96281cc-942c-4691-85f5-376882ed9f16",
+      "atUtc": "2026-08-22T18:39:32.9755232Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "search-index-health",
+      "tool": "Search Index Health",
+      "status": "PASS",
+      "evidence": {
+        "timeMs": 44.0,
+        "path": "/api/v1/search/catalog/health",
+        "domains": [
+          {
+            "domain": "kcm1.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:35.648712+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KCM1",
+            "correlationId": "788d3bcd-dc4a-42ea-9841-d54f828ee318",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "kcm2.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:35.648712+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KCM2",
+            "correlationId": "788d3bcd-dc4a-42ea-9841-d54f828ee318",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "treasury.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:35.648712+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TREASURY",
+            "correlationId": "788d3bcd-dc4a-42ea-9841-d54f828ee318",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "swift.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:35.648712+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-SWIFT",
+            "correlationId": "788d3bcd-dc4a-42ea-9841-d54f828ee318",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "crm.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:35.648712+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-CRM",
+            "correlationId": "788d3bcd-dc4a-42ea-9841-d54f828ee318",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "ncd.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:35.648712+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-NCD",
+            "correlationId": "788d3bcd-dc4a-42ea-9841-d54f828ee318",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "pog.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:35.648712+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-POG",
+            "correlationId": "788d3bcd-dc4a-42ea-9841-d54f828ee318",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "trading.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:35.648712+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TRADING",
+            "correlationId": "788d3bcd-dc4a-42ea-9841-d54f828ee318",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "trading1.korenet.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:35.648712+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TRADING1",
+            "correlationId": "788d3bcd-dc4a-42ea-9841-d54f828ee318",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          },
+          {
+            "domain": "korebank.cloud",
+            "indexed": true,
+            "catalogEntryPresent": true,
+            "searchVisible": true,
+            "lastIndexedTimestamp": "2026-08-22T18:52:35.648712+02:00",
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KOREBANK",
+            "correlationId": "788d3bcd-dc4a-42ea-9841-d54f828ee318",
+            "searchResultValidatorStatus": "PASS",
+            "errorOutput": null,
+            "status": "PASS"
+          }
+        ],
+        "host": "search.korenet.cloud",
+        "errorOutput": null,
+        "httpCode": 200,
+        "actualRecords": 10,
+        "note": "validates per-domain index and visibility state",
+        "expectedRecords": 10
+      },
+      "correlationId": "f96281cc-942c-4691-85f5-376882ed9f16",
+      "atUtc": "2026-08-22T18:39:33.0652772Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "search-result-validator",
+      "tool": "Search Result Validator",
+      "status": "PASS",
+      "evidence": {
+        "note": "read-only catalog result validation",
+        "host": "search.korenet.cloud",
+        "readOnly": true,
+        "queriesSubmitted": 1,
+        "method": "GET",
+        "query": "kcm2",
+        "checks": [
+          {
+            "query": "kcm2",
+            "httpCode": 200,
+            "timeMs": 38.0,
+            "resultCount": 1,
+            "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KCM2",
+            "validatorStatus": "PASS",
+            "status": "PASS",
+            "errorOutput": null
+          }
+        ]
+      },
+      "correlationId": "f96281cc-942c-4691-85f5-376882ed9f16",
+      "atUtc": "2026-08-22T18:39:33.1695043Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "query-audit-logger",
+      "tool": "Query Audit Logger",
+      "status": "PASS",
+      "evidence": {
+        "timeMs": 33.0,
+        "path": "/status",
+        "note": "search event and audit publisher configuration",
+        "host": "search.korenet.cloud",
+        "busConfigured": true,
+        "httpCode": 200,
+        "searchTopic": "search-events",
+        "ledgerSize": 1,
+        "auditTopic": "audit-events",
+        "errorOutput": null
+      },
+      "correlationId": "f96281cc-942c-4691-85f5-376882ed9f16",
+      "atUtc": "2026-08-22T18:39:33.2463118Z"
+    },
+    {
+      "priority": 2,
+      "domain": "Search",
+      "key": "correlation-id-tracker",
+      "tool": "Correlation ID Tracker",
+      "status": "PASS",
+      "evidence": {
+        "propagatedToResults": true,
+        "correlationId": "f96281cc-942c-4691-85f5-376882ed9f16",
+        "minted": true
+      },
+      "correlationId": "f96281cc-942c-4691-85f5-376882ed9f16",
+      "atUtc": "2026-08-22T18:39:33.2524141Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

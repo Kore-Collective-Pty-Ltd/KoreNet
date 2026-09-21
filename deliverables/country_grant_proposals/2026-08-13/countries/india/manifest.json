@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "India",
+  "iso2": "IN",
+  "iso3": "IND",
+  "region": "Asia",
+  "capital": "New Delhi",
+  "centralBank": "Reserve Bank of India",
+  "currency": "INR",
+  "configuredFxRate": "83.5",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "4175000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "8066b640d5435ad46fe494ed81fea44ce14b388f0d80ec26c430520c1525966e",
+      "sizeBytes": 3758
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "dd09e655099b916acce70c0772e2f094d7ef8d52e6d90a7a49d4af6c5a229980",
+      "sizeBytes": 4110
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "bee4b321e31426bab3b3862d5f86261b4f0ecd4377817aa6fb38202595fe51a6",
+      "sizeBytes": 3822
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "5a5697534850883e8b65d205c3fc0556b090d32fe6d739d75d09644aa747b81e",
+      "sizeBytes": 3916
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "7c32f96a5fad0d8ba244266d51e6666a38855dda054eaa8e59a8d0a974531924",
+      "sizeBytes": 3808
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "f1cd507e8e29fb5b74477161a11df885cc26a7c86b6c73e46ee9537cc219249b",
+      "sizeBytes": 4948
+    }
+  ]
+}

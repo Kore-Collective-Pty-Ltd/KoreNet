@@ -1,0 +1,692 @@
+{
+  "generatedFrom": "ProjectReference elements in Sentinel/KRPT .csproj files",
+  "nodeCount": 47,
+  "edgeCount": 53,
+  "danglingEdgeCount": 2,
+  "nodes": [
+    {
+      "id": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Api/Sentinel.Api.csproj",
+      "name": "Sentinel.Api",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Core/Sentinel.Core.csproj",
+      "name": "Sentinel.Core",
+      "classification": "EXISTING-DUPLICATE",
+      "inSolution": false
+    },
+    {
+      "id": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Infrastructure/Sentinel.Infrastructure.csproj",
+      "name": "Sentinel.Infrastructure",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Service/Sentinel.Service.csproj",
+      "name": "Sentinel.Service",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "KoreEcoSystem/repos/Sentinel/tests/Sentinel.IntegrationTests/Sentinel.IntegrationTests.csproj",
+      "name": "Sentinel.IntegrationTests",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "KoreEcoSystem/repos/Sentinel/tests/Sentinel.UnitTests/Sentinel.UnitTests.csproj",
+      "name": "Sentinel.UnitTests",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "KoreNet.Sentinel.Contracts/KoreNet.Sentinel.Contracts.csproj",
+      "name": "KoreNet.Sentinel.Contracts",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "OmniView/OmniView.KrptListener/OmniView.KrptListener.csproj",
+      "name": "OmniView.KrptListener",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.Core.Client/Sentinel.Core.Client.csproj",
+      "name": "Sentinel.Core.Client",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.Core/Sentinel.Core.csproj",
+      "name": "Sentinel.Core",
+      "classification": "EXISTING-DUPLICATE",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.DatabaseRotation.Tests/Sentinel.DatabaseRotation.Tests.csproj",
+      "name": "Sentinel.DatabaseRotation.Tests",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj",
+      "name": "Sentinel.Escalation.Module",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.Escalation.Tests/Sentinel.Escalation.Tests.csproj",
+      "name": "Sentinel.Escalation.Tests",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.FailClosed.Tests/Sentinel.FailClosed.Tests.csproj",
+      "name": "Sentinel.FailClosed.Tests",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.ForceClear.Engine/Sentinel.ForceClear.Engine.csproj",
+      "name": "Sentinel.ForceClear.Engine",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.ForceClear.Service/Sentinel.ForceClear.Service.csproj",
+      "name": "Sentinel.ForceClear.Service",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.ForceClear.Smoke/Sentinel.ForceClear.Smoke.csproj",
+      "name": "Sentinel.ForceClear.Smoke",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.ForceClear.Tests/Sentinel.ForceClear.Tests.csproj",
+      "name": "Sentinel.ForceClear.Tests",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.ForceClear/Sentinel.ForceClear.csproj",
+      "name": "Sentinel.ForceClear",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.Inbound.Module/Sentinel.Inbound.Module.csproj",
+      "name": "Sentinel.Inbound.Module",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.Inbound.Worker/Sentinel.Inbound.Worker.csproj",
+      "name": "Sentinel.Inbound.Worker",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.LedgerFinality.Tests/Sentinel.LedgerFinality.Tests.csproj",
+      "name": "Sentinel.LedgerFinality.Tests",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.LedgerFinality/Sentinel.LedgerFinality.csproj",
+      "name": "Sentinel.LedgerFinality",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.Module.Tests/Sentinel.Module.Tests.csproj",
+      "name": "Sentinel.Module.Tests",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.Module/Sentinel.Module.csproj",
+      "name": "Sentinel.Module",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel.Persona.Module/Sentinel.Persona.Module.csproj",
+      "name": "Sentinel.Persona.Module",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel/API/SentinelWebApi.csproj",
+      "name": "SentinelWebApi",
+      "classification": "EXISTING-DUPLICATE",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel/Core/Sentinel.Core.csproj",
+      "name": "Sentinel.Core",
+      "classification": "EXISTING-DUPLICATE",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel/Core/Sentinel.Core/Sentinel.Core.csproj",
+      "name": "Sentinel.Core",
+      "classification": "EXISTING-DUPLICATE",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel/Desktop/SentinelDesktop.csproj",
+      "name": "SentinelDesktop",
+      "classification": "EXISTING-BROKEN",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj",
+      "name": "KoreNet.Sentinel.Worker",
+      "classification": "EXISTING-DUPLICATE",
+      "inSolution": false
+    },
+    {
+      "id": "Sentinel/Web/SentinelWebApp.csproj",
+      "name": "SentinelWebApp",
+      "classification": "EXISTING-BROKEN",
+      "inSolution": false
+    },
+    {
+      "id": "SentinelCLI/SentinelCLI.csproj",
+      "name": "SentinelCLI",
+      "classification": "EXISTING-COMPLETE",
+      "inSolution": true
+    },
+    {
+      "id": "SentinelDesktop/SentinelDesktop.csproj",
+      "name": "SentinelDesktop",
+      "classification": "EXISTING-DUPLICATE",
+      "inSolution": false
+    },
+    {
+      "id": "SentinelLiveMonitor.Module/SentinelLiveMonitor.Module.csproj",
+      "name": "SentinelLiveMonitor.Module",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "SentinelMobileApp/SentinelMobileApp.csproj",
+      "name": "SentinelMobileApp",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "SentinelWebApi/SentinelWebApi.csproj",
+      "name": "SentinelWebApi",
+      "classification": "EXISTING-DUPLICATE",
+      "inSolution": false
+    },
+    {
+      "id": "SentinelWebApp/SentinelWebApp.csproj",
+      "name": "SentinelWebApp",
+      "classification": "EXISTING-DUPLICATE",
+      "inSolution": false
+    },
+    {
+      "id": "sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj",
+      "name": "KoreNet.Sentinel.Worker",
+      "classification": "EXISTING-DUPLICATE",
+      "inSolution": false
+    },
+    {
+      "id": "services/omniview/src/OmniView.Krpt/OmniView.Krpt.csproj",
+      "name": "OmniView.Krpt",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Sentinel.Krpt.Api.csproj",
+      "name": "Sentinel.Krpt.Api",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "services/sentinel-krpt-api/tests/Sentinel.Krpt.Api.Tests/Sentinel.Krpt.Api.Tests.csproj",
+      "name": "Sentinel.Krpt.Api.Tests",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "services/sentinel-omniview/src/Sentinel.OmniView.Console/Sentinel.OmniView.Console.csproj",
+      "name": "Sentinel.OmniView.Console",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "src/KoreNet.Sentinel/KoreNet.Sentinel.csproj",
+      "name": "KoreNet.Sentinel",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "src/KoreNet.SentinelEnforce/KoreNet.SentinelEnforce.csproj",
+      "name": "KoreNet.SentinelEnforce",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "src/modules/KoreNet.Sentinel.SA/KoreNet.Sentinel.SA.Core/KoreNet.Sentinel.SA.Core.csproj",
+      "name": "KoreNet.Sentinel.SA.Core",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    },
+    {
+      "id": "src/modules/KoreNet.Sentinel.SA/KoreNet.Sentinel.SA.Host/KoreNet.Sentinel.SA.Host.csproj",
+      "name": "KoreNet.Sentinel.SA.Host",
+      "classification": "EXISTING-PARTIAL",
+      "inSolution": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Api/Sentinel.Api.csproj",
+      "to": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Core/Sentinel.Core.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Infrastructure/Sentinel.Infrastructure.csproj",
+      "to": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Core/Sentinel.Core.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Service/Sentinel.Service.csproj",
+      "to": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Core/Sentinel.Core.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Service/Sentinel.Service.csproj",
+      "to": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Infrastructure/Sentinel.Infrastructure.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "KoreEcoSystem/repos/Sentinel/tests/Sentinel.IntegrationTests/Sentinel.IntegrationTests.csproj",
+      "to": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Core/Sentinel.Core.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "KoreEcoSystem/repos/Sentinel/tests/Sentinel.IntegrationTests/Sentinel.IntegrationTests.csproj",
+      "to": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Infrastructure/Sentinel.Infrastructure.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "KoreEcoSystem/repos/Sentinel/tests/Sentinel.UnitTests/Sentinel.UnitTests.csproj",
+      "to": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Core/Sentinel.Core.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "OmniView/OmniView.KrptListener/OmniView.KrptListener.csproj",
+      "to": "OmniView/OmniView.Core/OmniView.Core.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "OmniView/OmniView.KrptListener/OmniView.KrptListener.csproj",
+      "to": "OmniView/OmniView.Ingestion/OmniView.Ingestion.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "OmniView/OmniView.KrptListener/OmniView.KrptListener.csproj",
+      "to": "OmniView/OmniView.Reporting/OmniView.Reporting.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.Core/Sentinel.Core.csproj",
+      "to": "Fabric.Data/Fabric.Data.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.DatabaseRotation.Tests/Sentinel.DatabaseRotation.Tests.csproj",
+      "to": "Sentinel.Core/Sentinel.Core.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj",
+      "to": "KoreNet.Sentinel.Contracts/KoreNet.Sentinel.Contracts.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.Escalation.Tests/Sentinel.Escalation.Tests.csproj",
+      "to": "KoreNet.Sentinel.Contracts/KoreNet.Sentinel.Contracts.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.Escalation.Tests/Sentinel.Escalation.Tests.csproj",
+      "to": "Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.FailClosed.Tests/Sentinel.FailClosed.Tests.csproj",
+      "to": "Sentinel/Core/Sentinel.Core.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.ForceClear.Engine/Sentinel.ForceClear.Engine.csproj",
+      "to": "Sentinel.ForceClear/Sentinel.ForceClear.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.ForceClear.Service/Sentinel.ForceClear.Service.csproj",
+      "to": "Sentinel.ForceClear/Sentinel.ForceClear.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.ForceClear.Smoke/Sentinel.ForceClear.Smoke.csproj",
+      "to": "Sentinel.ForceClear/Sentinel.ForceClear.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.ForceClear.Tests/Sentinel.ForceClear.Tests.csproj",
+      "to": "Sentinel.ForceClear/Sentinel.ForceClear.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.Inbound.Module/Sentinel.Inbound.Module.csproj",
+      "to": "Common.Fabric/Common.Fabric.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.Inbound.Module/Sentinel.Inbound.Module.csproj",
+      "to": "KoreNet.Common/KoreNet.Common.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.Inbound.Worker/Sentinel.Inbound.Worker.csproj",
+      "to": "Sentinel.Inbound.Module/Sentinel.Inbound.Module.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.LedgerFinality.Tests/Sentinel.LedgerFinality.Tests.csproj",
+      "to": "Sentinel.LedgerFinality/Sentinel.LedgerFinality.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.LedgerFinality/Sentinel.LedgerFinality.csproj",
+      "to": "Common.Fabric/Common.Fabric.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.LedgerFinality/Sentinel.LedgerFinality.csproj",
+      "to": "KoreNet.Common/KoreNet.Common.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.LedgerFinality/Sentinel.LedgerFinality.csproj",
+      "to": "Sentinel.Module/Sentinel.Module.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.Module.Tests/Sentinel.Module.Tests.csproj",
+      "to": "Sentinel.Module/Sentinel.Module.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.Module/Sentinel.Module.csproj",
+      "to": "Common.Fabric/Common.Fabric.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.Module/Sentinel.Module.csproj",
+      "to": "Fabric.Data/Fabric.Data.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.Module/Sentinel.Module.csproj",
+      "to": "src/KoreNet.Messaging/KoreNet.Messaging.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.Persona.Module/Sentinel.Persona.Module.csproj",
+      "to": "Common.Fabric/Common.Fabric.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel.Persona.Module/Sentinel.Persona.Module.csproj",
+      "to": "KoreChain.Validators/KoreChain.Validators.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel/API/SentinelWebApi.csproj",
+      "to": "Sentinel/Core/Sentinel.Core.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "Sentinel/Desktop/SentinelDesktop.csproj",
+      "to": "Sentinel/Sentinel.Core/Sentinel.Core.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": false
+    },
+    {
+      "from": "Sentinel/Web/SentinelWebApp.csproj",
+      "to": "Sentinel/Sentinel.Core/Sentinel.Core.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": false
+    },
+    {
+      "from": "SentinelDesktop/SentinelDesktop.csproj",
+      "to": "Sentinel.Core/Sentinel.Core.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "SentinelLiveMonitor.Module/SentinelLiveMonitor.Module.csproj",
+      "to": "Common.Fabric/Common.Fabric.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "SentinelLiveMonitor.Module/SentinelLiveMonitor.Module.csproj",
+      "to": "Fabric.Data/Fabric.Data.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "SentinelLiveMonitor.Module/SentinelLiveMonitor.Module.csproj",
+      "to": "Sentinel.Core/Sentinel.Core.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "SentinelWebApi/SentinelWebApi.csproj",
+      "to": "Common.Fabric/Common.Fabric.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "SentinelWebApi/SentinelWebApi.csproj",
+      "to": "Sentinel.Core/Sentinel.Core.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "SentinelWebApp/SentinelWebApp.csproj",
+      "to": "Sentinel.Core.Client/Sentinel.Core.Client.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "services/omniview/src/OmniView.Krpt/OmniView.Krpt.csproj",
+      "to": "services/omniview/src/OmniView.Core/OmniView.Core.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "services/sentinel-krpt-api/tests/Sentinel.Krpt.Api.Tests/Sentinel.Krpt.Api.Tests.csproj",
+      "to": "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Sentinel.Krpt.Api.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "src/KoreNet.Sentinel/KoreNet.Sentinel.csproj",
+      "to": "src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Host/KoreNet.GenesisFinalization.Host.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "src/KoreNet.Sentinel/KoreNet.Sentinel.csproj",
+      "to": "src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Host/KoreNet.PostGenesisVerification.Host.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "src/KoreNet.Sentinel/KoreNet.Sentinel.csproj",
+      "to": "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/KoreNet.PreGenesisReadiness.Host.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "src/KoreNet.SentinelEnforce/KoreNet.SentinelEnforce.csproj",
+      "to": "Common.Fabric/Common.Fabric.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "src/KoreNet.SentinelEnforce/KoreNet.SentinelEnforce.csproj",
+      "to": "src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Host/KoreNet.GenesisFinalization.Host.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "src/KoreNet.SentinelEnforce/KoreNet.SentinelEnforce.csproj",
+      "to": "src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Host/KoreNet.PostGenesisVerification.Host.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "src/KoreNet.SentinelEnforce/KoreNet.SentinelEnforce.csproj",
+      "to": "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/KoreNet.PreGenesisReadiness.Host.csproj",
+      "targetInSentinelScope": false,
+      "targetExistsOnDisk": true
+    },
+    {
+      "from": "src/modules/KoreNet.Sentinel.SA/KoreNet.Sentinel.SA.Host/KoreNet.Sentinel.SA.Host.csproj",
+      "to": "src/modules/KoreNet.Sentinel.SA/KoreNet.Sentinel.SA.Core/KoreNet.Sentinel.SA.Core.csproj",
+      "targetInSentinelScope": true,
+      "targetExistsOnDisk": true
+    }
+  ],
+  "mostDependedUpon": [
+    {
+      "project": "Common.Fabric/Common.Fabric.csproj",
+      "inboundReferences": 7
+    },
+    {
+      "project": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Core/Sentinel.Core.csproj",
+      "inboundReferences": 5
+    },
+    {
+      "project": "Sentinel.Core/Sentinel.Core.csproj",
+      "inboundReferences": 4
+    },
+    {
+      "project": "Sentinel.ForceClear/Sentinel.ForceClear.csproj",
+      "inboundReferences": 4
+    },
+    {
+      "project": "Fabric.Data/Fabric.Data.csproj",
+      "inboundReferences": 3
+    },
+    {
+      "project": "KoreEcoSystem/repos/Sentinel/src/Sentinel.Infrastructure/Sentinel.Infrastructure.csproj",
+      "inboundReferences": 2
+    },
+    {
+      "project": "KoreNet.Common/KoreNet.Common.csproj",
+      "inboundReferences": 2
+    },
+    {
+      "project": "KoreNet.Sentinel.Contracts/KoreNet.Sentinel.Contracts.csproj",
+      "inboundReferences": 2
+    },
+    {
+      "project": "Sentinel.Module/Sentinel.Module.csproj",
+      "inboundReferences": 2
+    },
+    {
+      "project": "Sentinel/Core/Sentinel.Core.csproj",
+      "inboundReferences": 2
+    },
+    {
+      "project": "Sentinel/Sentinel.Core/Sentinel.Core.csproj",
+      "inboundReferences": 2
+    },
+    {
+      "project": "src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Host/KoreNet.GenesisFinalization.Host.csproj",
+      "inboundReferences": 2
+    },
+    {
+      "project": "src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Host/KoreNet.PostGenesisVerification.Host.csproj",
+      "inboundReferences": 2
+    },
+    {
+      "project": "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/KoreNet.PreGenesisReadiness.Host.csproj",
+      "inboundReferences": 2
+    },
+    {
+      "project": "KoreChain.Validators/KoreChain.Validators.csproj",
+      "inboundReferences": 1
+    },
+    {
+      "project": "OmniView/OmniView.Core/OmniView.Core.csproj",
+      "inboundReferences": 1
+    },
+    {
+      "project": "OmniView/OmniView.Ingestion/OmniView.Ingestion.csproj",
+      "inboundReferences": 1
+    },
+    {
+      "project": "OmniView/OmniView.Reporting/OmniView.Reporting.csproj",
+      "inboundReferences": 1
+    },
+    {
+      "project": "Sentinel.Core.Client/Sentinel.Core.Client.csproj",
+      "inboundReferences": 1
+    },
+    {
+      "project": "Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj",
+      "inboundReferences": 1
+    }
+  ]
+}

@@ -12,7 +12,7 @@ spec:
       serviceAccountName: default
       containers:
       - name: mt199-sender
-        image: python:3.11-slim
+        image: python:3.14-slim
         command:
         - /bin/bash
         - -c

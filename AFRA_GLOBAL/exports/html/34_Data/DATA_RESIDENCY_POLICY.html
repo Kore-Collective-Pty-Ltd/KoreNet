@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Data Residency Policy</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT - no jurisdiction or transfer cleared</p><a href="../../../34_Data/DATA_RESIDENCY_POLICY.md">Source manuscript: 34_Data/DATA_RESIDENCY_POLICY.md</a></header><main><h1 id="data-residency-policy">Data Residency Policy</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>AFRA Global Jurisdiction-Specific Data Location and Transfer Review</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-34-DATA-RESIDENCY-POLICY</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - no jurisdiction or transfer cleared</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Require evidence of lawful location, access and transfer before protected data use.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Storage, processing, remote access, replication, backups, support and publication.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, Articles 3, 5.1 and 5.2</td>
+</tr>
+<tr><td>Owner</td>
+<td>Data Director</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Chief Compliance Officer</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="purpose">PURPOSE</h2>
+<p>Charter S4 requires residency to follow national law and participant data not to<br>
+leave a jurisdiction without a lawful basis. This is an <code>INTERNAL</code> programme<br>
+constraint, not a legal opinion on any country. A cloud region name or contract<br>
+checkbox does not establish compliance.</p>
+<h2 id="scope">SCOPE</h2>
+<h3 id="complete-location-inventory">Complete location inventory</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Surface</th>
+<th scope="col">Evidence required</th>
+</tr>
+</thead>
+<tbody><tr><td>Primary storage and processing</td>
+<td>Actual region/jurisdiction, provider and purpose</td>
+</tr>
+<tr><td>Replicas and disaster recovery</td>
+<td>Destination, replication scope and recovery-access model</td>
+</tr>
+<tr><td>Backups and archives</td>
+<td>Location, retention, deletion and restoration behavior</td>
+</tr>
+<tr><td>Remote administration/support</td>
+<td>Who can access from where, purpose and contractual controls</td>
+</tr>
+<tr><td>Logs and telemetry</td>
+<td>Fields transmitted, service endpoints, retention and masking</td>
+</tr>
+<tr><td>AI/analytics services</td>
+<td>Input/output destinations, subprocessors, retention and training-use terms</td>
+</tr>
+<tr><td>Public exports and caches</td>
+<td>Data disclosed, hosting/distribution scope and removal limits</td>
+</tr>
+</tbody>
+</table>
+</div><p>This document inspects no live infrastructure. The inventory must be completed<br>
+from approved evidence for each actual data flow, including onward processing.<br>
+Pseudonymised data must not automatically be treated as anonymous or unrestricted.</p>
+<h3 id="transfer-assessment-workflow">Transfer assessment workflow</h3>
+<ol start="1"><li><p>Identify the dataset, people affected, collection jurisdiction, purpose and<br>
+minimum fields needed. Record consent and any other applicable lawful basis<br>
+without assuming consent alone resolves every transfer requirement.</p>
+</li>
+<li><p>Map origin, destination, remote-access and onward-transfer locations. Identify<br>
+responsible organisations and contract/subprocessor evidence.</p>
+</li>
+<li><p>Counsel assesses the applicable national and sector-specific rules and records<br>
+the proposed legal mechanism, restrictions and required notices or approvals.</p>
+</li>
+<li><p>Compliance checks technical and organisational evidence against that assessment,<br>
+including access, encryption, key handling, minimisation and retention.</p>
+</li>
+<li><p>Authorised human decision approves only the specified flow, purpose and validity<br>
+period. Implement through the separately authorised process and verify actual<br>
+configuration before declaring the flow ready.</p>
+</li>
+</ol>
+<p>Unknown location, missing applicable-law assessment or unapproved onward use blocks<br>
+the proposed transfer. Encryption can reduce risk but does not itself authorise<br>
+transfer. Residency inside a named region does not prove all support, telemetry or<br>
+backup processing stays there.</p>
+<h3 id="participant-rights-and-research">Participant rights and research</h3>
+<p>Provide accessible information about purpose, recipients and rights under the<br>
+applicable process. Route access, correction, withdrawal and erasure requests to a<br>
+verified human workflow. Account for lawful retention and holds explicitly; do not<br>
+promise unconditional deletion from every backup. Research secondary use requires<br>
+its ethics review and purpose-specific permission in addition to residency review.</p>
+<h3 id="change-incident-and-recovery">Change, incident and recovery</h3>
+<p>New region, subprocessor, access location, dataset category, purpose or retention<br>
+term triggers reassessment before use. A failover plan must not treat an unreviewed<br>
+destination as automatically permitted during an outage; design an approved<br>
+alternative or pause the affected processing.</p>
+<p>If a flow diverges from its approved location or purpose, stop new affected transfer<br>
+through the authorised incident process, preserve minimised evidence, assess impact<br>
+and involve compliance/counsel. Determine actual notification duties and clocks<br>
+for that jurisdiction rather than inventing a global deadline. Record correlation<br>
+ID, flow/version, evidence, affected scope, containment and reapproval. Do not claim<br>
+containment or deletion until independently verified.</p>
+<h2 id="dependencies">DEPENDENCIES</h2>
+<ul><li><p><a href="DATA_GOVERNANCE.html">DATA_GOVERNANCE.md</a>: owner, purpose, access and retention.</p>
+</li>
+<li><p><a href="../33_Research/RESEARCH_ETHICS.html">../33_Research/RESEARCH_ETHICS.md</a>: secondary-use and participant protections.</p>
+</li>
+</ul>
+<h2 id="references">REFERENCES</h2>
+<ul><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, P2/P5/P6, S1/S4/S5, HLTH-04 and EDU-06: <code>INTERNAL</code> protection requirements.</p>
+</li>
+<li><p><a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a>: lawful cross-border and minimisation acceptance.</p>
+</li>
+</ul>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Decision</th>
+<th scope="col">Evidence/date</th>
+</tr>
+</thead>
+<tbody><tr><td>Data Director</td>
+<td>PENDING flow-inventory procedure</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>Chief Compliance Officer</td>
+<td>PENDING protection controls</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>The Jurist / Lex</td>
+<td>PENDING policy legal review; each flow needs specific assessment</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>Programme Owner</td>
+<td>PENDING publication</td>
+<td>Not recorded in this draft</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Location inventory, flow-specific review and incident handling.</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<ul><li><p><a href="DATA_LINEAGE.html">DATA_LINEAGE.md</a>: downstream and onward-processing traceability.</p>
+</li>
+<li><p><a href="../19_GIS/GIS_ARCHITECTURE.html">../19_GIS/GIS_ARCHITECTURE.md</a>: protected spatial data separation.</p>
+</li>
+</ul>
+<h2 id="appendices">APPENDICES</h2>
+<h3 id="appendix-a---residency-and-transfer-decision-form">Appendix A - Residency and transfer decision form</h3>
+<p>Record flow ID/version, dataset classification, affected jurisdiction, purpose,<br>
+fields, origin/destinations, support access, subprocessors, lawful basis, counsel<br>
+assessment, contracts, technical evidence, consent/notices, retention, safeguards,<br>
+human decision, expiry, change triggers and independent configuration verification.</p>
+<h3 id="appendix-b---recovery-exercise">Appendix B - Recovery exercise</h3>
+<p>Review a proposed failover against the approved destination inventory. Test whether<br>
+backup restoration, support access and telemetry introduce an unreviewed location.<br>
+Record pass/block and corrective actions. A tabletop exercise is not evidence of<br>
+an actual lawful transfer or deployed control.</p>
+</main><footer>Source SHA-256: 49e58347a3aeb23ed16ee287bd46847905c31a26eceae86413f2757c3c48f0fb<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

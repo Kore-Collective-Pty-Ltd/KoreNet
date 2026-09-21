@@ -65,7 +65,7 @@ public class OmegaCelestialController : ControllerBase
         try
         {
             _logger.LogInformation("API: Getting QU.E.S.T. quantum-secured infrastructure status");
-            var result = await _orchestrator.OrchestrateQuantumSecuredInfrastructureAsync(cancellationToken);
+            var result = await _orchestrator.GetQuantumSecuredStatusAsync(cancellationToken);
             return Ok(result);
         }
         catch (Exception ex)
@@ -87,7 +87,7 @@ public class OmegaCelestialController : ControllerBase
         try
         {
             _logger.LogInformation("API: Getting quantum-secured components by category: {Category}", category);
-            var result = await _orchestrator.OrchestrateQuantumSecuredInfrastructureAsync(cancellationToken);
+            var result = await _orchestrator.GetQuantumSecuredStatusAsync(cancellationToken);
             var filtered = result.ComponentStates.Where(c => c.Category.Equals(category, StringComparison.OrdinalIgnoreCase));
             return Ok(filtered);
         }
@@ -132,7 +132,7 @@ public class OmegaCelestialController : ControllerBase
         try
         {
             _logger.LogInformation("API: Getting settlement rails status");
-            var result = await _orchestrator.OrchestrateSettlementRailsAsync(cancellationToken);
+            var result = await _orchestrator.GetSettlementRailsStatusAsync(cancellationToken);
             return Ok(result);
         }
         catch (Exception ex)
@@ -154,7 +154,7 @@ public class OmegaCelestialController : ControllerBase
         try
         {
             _logger.LogInformation("API: Getting settlement rails by region: {Region}", region);
-            var result = await _orchestrator.OrchestrateSettlementRailsAsync(cancellationToken);
+            var result = await _orchestrator.GetSettlementRailsStatusAsync(cancellationToken);
             var filtered = result.RailStates.Where(r => r.Region.Contains(region, StringComparison.OrdinalIgnoreCase));
             return Ok(filtered);
         }
@@ -175,7 +175,7 @@ public class OmegaCelestialController : ControllerBase
         try
         {
             _logger.LogInformation("API: Getting real-time settlement rails");
-            var result = await _orchestrator.OrchestrateSettlementRailsAsync(cancellationToken);
+            var result = await _orchestrator.GetSettlementRailsStatusAsync(cancellationToken);
             var filtered = result.RailStates.Where(r => r.SettlementTime == "Real-time");
             return Ok(filtered);
         }
@@ -220,7 +220,7 @@ public class OmegaCelestialController : ControllerBase
         try
         {
             _logger.LogInformation("API: Getting KoreBridge 2.0 protocol status");
-            var result = await _orchestrator.OrchestrateKoreBridge2ProtocolAsync(cancellationToken);
+            var result = await _orchestrator.GetKoreBridge2StatusAsync(cancellationToken);
             return Ok(result);
         }
         catch (Exception ex)
@@ -242,7 +242,7 @@ public class OmegaCelestialController : ControllerBase
         try
         {
             _logger.LogInformation("API: Getting KoreBridge networks by protocol: {Protocol}", protocol);
-            var result = await _orchestrator.OrchestrateKoreBridge2ProtocolAsync(cancellationToken);
+            var result = await _orchestrator.GetKoreBridge2StatusAsync(cancellationToken);
             var filtered = result.NetworkStates.Where(n => n.Protocol.Equals(protocol, StringComparison.OrdinalIgnoreCase));
             return Ok(filtered);
         }
@@ -263,7 +263,7 @@ public class OmegaCelestialController : ControllerBase
         try
         {
             _logger.LogInformation("API: Getting KoreBridge networks with sub-500ms settlement");
-            var result = await _orchestrator.OrchestrateKoreBridge2ProtocolAsync(cancellationToken);
+            var result = await _orchestrator.GetKoreBridge2StatusAsync(cancellationToken);
             var filtered = result.NetworkStates.Where(n => n.ActualSettlementTimeMs < 500);
             return Ok(filtered);
         }
@@ -308,7 +308,7 @@ public class OmegaCelestialController : ControllerBase
         try
         {
             _logger.LogInformation("API: Getting compliance frameworks status");
-            var result = await _orchestrator.OrchestrateComplianceFrameworksAsync(cancellationToken);
+            var result = await _orchestrator.GetComplianceFrameworksStatusAsync(cancellationToken);
             return Ok(result);
         }
         catch (Exception ex)
@@ -330,7 +330,7 @@ public class OmegaCelestialController : ControllerBase
         try
         {
             _logger.LogInformation("API: Getting compliance frameworks by category: {Category}", category);
-            var result = await _orchestrator.OrchestrateComplianceFrameworksAsync(cancellationToken);
+            var result = await _orchestrator.GetComplianceFrameworksStatusAsync(cancellationToken);
             var filtered = result.FrameworkStates.Where(f => f.Category.Equals(category, StringComparison.OrdinalIgnoreCase));
             return Ok(filtered);
         }
@@ -375,7 +375,7 @@ public class OmegaCelestialController : ControllerBase
         try
         {
             _logger.LogInformation("API: Getting quantum encryption status");
-            var result = await _orchestrator.OrchestrateQuantumEncryptionAsync(cancellationToken);
+            var result = await _orchestrator.GetQuantumEncryptionStatusAsync(cancellationToken);
             return Ok(result);
         }
         catch (Exception ex)
@@ -397,7 +397,7 @@ public class OmegaCelestialController : ControllerBase
         try
         {
             _logger.LogInformation("API: Getting quantum encryption algorithms by type: {Type}", type);
-            var result = await _orchestrator.OrchestrateQuantumEncryptionAsync(cancellationToken);
+            var result = await _orchestrator.GetQuantumEncryptionStatusAsync(cancellationToken);
             var filtered = result.AlgorithmStates.Where(a => a.Type.Contains(type, StringComparison.OrdinalIgnoreCase));
             return Ok(filtered);
         }
@@ -418,7 +418,7 @@ public class OmegaCelestialController : ControllerBase
         try
         {
             _logger.LogInformation("API: Getting NIST standardized quantum encryption algorithms");
-            var result = await _orchestrator.OrchestrateQuantumEncryptionAsync(cancellationToken);
+            var result = await _orchestrator.GetQuantumEncryptionStatusAsync(cancellationToken);
             var filtered = result.AlgorithmStates.Where(a => a.NISTStatus == "Standardized");
             return Ok(filtered);
         }
@@ -463,7 +463,7 @@ public class OmegaCelestialController : ControllerBase
         try
         {
             _logger.LogInformation("API: Getting Genesis Phase 9 status");
-            var result = await _orchestrator.ExecuteGenesisPhase9Async(cancellationToken);
+            var result = await _orchestrator.GetGenesisPhase9StatusAsync(cancellationToken);
             return Ok(result);
         }
         catch (Exception ex)
@@ -488,11 +488,11 @@ public class OmegaCelestialController : ControllerBase
         {
             _logger.LogInformation("API: Getting complete Omega Celestial orchestration status");
 
-            var quantumSecuredTask = _orchestrator.OrchestrateQuantumSecuredInfrastructureAsync(cancellationToken);
-            var settlementRailsTask = _orchestrator.OrchestrateSettlementRailsAsync(cancellationToken);
-            var koreBridgeTask = _orchestrator.OrchestrateKoreBridge2ProtocolAsync(cancellationToken);
-            var complianceTask = _orchestrator.OrchestrateComplianceFrameworksAsync(cancellationToken);
-            var quantumEncryptionTask = _orchestrator.OrchestrateQuantumEncryptionAsync(cancellationToken);
+            var quantumSecuredTask = _orchestrator.GetQuantumSecuredStatusAsync(cancellationToken);
+            var settlementRailsTask = _orchestrator.GetSettlementRailsStatusAsync(cancellationToken);
+            var koreBridgeTask = _orchestrator.GetKoreBridge2StatusAsync(cancellationToken);
+            var complianceTask = _orchestrator.GetComplianceFrameworksStatusAsync(cancellationToken);
+            var quantumEncryptionTask = _orchestrator.GetQuantumEncryptionStatusAsync(cancellationToken);
 
             await Task.WhenAll(quantumSecuredTask, settlementRailsTask, koreBridgeTask, complianceTask, quantumEncryptionTask);
 

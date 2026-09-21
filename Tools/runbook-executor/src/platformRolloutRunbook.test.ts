@@ -61,7 +61,7 @@ describe('Platform control-plane rollout runbook', () => {
     }
     expect(dockerfile).toContain('FROM scratch AS runtime-payload');
     expect(dockerfile).toContain('COPY --from=runtime-payload /payload/ ./');
-    const runtimeSection = dockerfile.split('FROM node:20-alpine AS runtime')[1];
+    const runtimeSection = dockerfile.split('FROM node:20-bookworm-slim AS runtime')[1];
     const runtimeLayerInstructions = runtimeSection
       .split('\n')
       .filter((line) => /^(RUN|COPY|ADD) /.test(line));

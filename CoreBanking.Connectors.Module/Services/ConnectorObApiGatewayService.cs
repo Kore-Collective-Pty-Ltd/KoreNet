@@ -56,15 +56,24 @@ public sealed class ConnectorObApiGatewayService : IConnectorObApiGatewayService
     public async Task<(HttpStatusCode StatusCode, string Body, string ContentType)> ProxyGetAsync(
         string connectorId, string relativePathAndQuery, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
+        if (!CoreBankingReadPayloadValidator.IsApprovedRoute(relativePathAndQuery))
+            return EvidenceUnavailable(connectorId);
         var upstream = ResolveUpstreamBaseUrl(connectorId);
         if (!string.IsNullOrWhiteSpace(upstream))
         {
-            var proxied = await TryProxyGetAsync(upstream, relativePathAndQuery, ct);
+            if (!TryCreateGetUri(upstream, relativePathAndQuery, out var destination))
+                return EvidenceUnavailable(connectorId);
+            var proxied = await TryProxyGetAsync(destination!, relativePathAndQuery, ct);
+            ct.ThrowIfCancellationRequested();
             if (proxied != null)
                 return proxied.Value;
         }
 
-        return await BuildInstitutionalGetAsync(connectorId, relativePathAndQuery, ct);
+        ct.ThrowIfCancellationRequested();
+        var fallback = await BuildInstitutionalGetAsync(connectorId, relativePathAndQuery, ct).WaitAsync(ct);
+        ct.ThrowIfCancellationRequested();
+        return fallback;
     }
 
     public async Task<(HttpStatusCode StatusCode, string Body, string ContentType)> ProxyPostAsync(
@@ -96,31 +105,85 @@ public sealed class ConnectorObApiGatewayService : IConnectorObApiGatewayService
     }
 
     private async Task<(HttpStatusCode StatusCode, string Body, string ContentType)?> TryProxyGetAsync(
-        string upstreamBase, string relativePathAndQuery, CancellationToken ct)
+        Uri destination, string relativePathAndQuery, CancellationToken ct)
     {
-        if (IsSelfGatewayLoop(upstreamBase))
+        if (IsSelfGatewayLoop(destination.AbsoluteUri))
             return null;
 
-        var client = _httpClientFactory.CreateClient(nameof(ConnectorObApiGatewayService));
-        var url = $"{upstreamBase.TrimEnd('/')}/{relativePathAndQuery.TrimStart('/')}";
         try
         {
-            using var response = await client.GetAsync(url, ct);
-            var body = await response.Content.ReadAsStringAsync(ct);
+            var client = _httpClientFactory.CreateClient(nameof(ConnectorObApiGatewayService));
+            using var response = await client.GetAsync(destination, HttpCompletionOption.ResponseHeadersRead, ct).WaitAsync(ct);
+            ct.ThrowIfCancellationRequested();
+            if (!response.IsSuccessStatusCode
+                || (response.RequestMessage?.RequestUri is { } finalUri && finalUri != destination))
+            {
+                _logger.LogWarning("Provider GET rejected; status {Status}", (int)response.StatusCode);
+                return null;
+            }
+            var body = await ReadBoundedBodyAsync(response.Content, ct);
+            ct.ThrowIfCancellationRequested();
             var contentType = response.Content.Headers.ContentType?.MediaType ?? "application/json";
-            if (response.IsSuccessStatusCode && LooksLikeObApiPayload(relativePathAndQuery, body))
+            if (CoreBankingReadPayloadValidator.IsValid(relativePathAndQuery, body))
+            {
+                ct.ThrowIfCancellationRequested();
                 return (response.StatusCode, body, contentType);
+            }
 
-            _logger.LogWarning(
-                "Upstream GET {Url} returned {Status}; falling back to institutional catalog",
-                url, (int)response.StatusCode);
+            _logger.LogWarning("Provider GET payload rejected; falling back to institutional catalog");
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Upstream GET failed for {UpstreamBase}; using institutional catalog", upstreamBase);
+            ct.ThrowIfCancellationRequested();
+            _logger.LogWarning("Provider GET failed with {ErrorType}; using institutional catalog", ex.GetType().Name);
         }
 
         return null;
+    }
+
+    private static bool TryCreateGetUri(string upstreamBase, string relativePathAndQuery, out Uri? destination)
+    {
+        destination = null;
+        if (upstreamBase.Any(character => char.IsWhiteSpace(character) || char.IsControl(character)
+                || character is '\\' or '%' or '?' or '#')
+            || !Uri.TryCreate(upstreamBase, UriKind.Absolute, out var baseUri)
+            || baseUri.Scheme != Uri.UriSchemeHttps || string.IsNullOrEmpty(baseUri.Host)
+            || !string.IsNullOrEmpty(baseUri.UserInfo)
+            || upstreamBase.Split('/').Any(segment => segment is "." or ".."))
+            return false;
+
+        var directoryUri = new Uri(baseUri.AbsoluteUri.TrimEnd('/') + "/");
+        return CoreBankingReadPayloadValidator.IsApprovedRoute(relativePathAndQuery)
+            && Uri.TryCreate(directoryUri, relativePathAndQuery, out destination)
+            && destination.Scheme == baseUri.Scheme && destination.Host == baseUri.Host
+            && destination.Port == baseUri.Port
+            && destination.AbsolutePath.StartsWith(directoryUri.AbsolutePath, StringComparison.Ordinal);
+    }
+
+    private static async Task<string> ReadBoundedBodyAsync(HttpContent content, CancellationToken ct)
+    {
+        if (content.Headers.ContentLength > CoreBankingReadPayloadValidator.MaximumBodyBytes)
+            throw new InvalidDataException("Provider body limit exceeded");
+        using var stream = await content.ReadAsStreamAsync(ct).WaitAsync(ct);
+        ct.ThrowIfCancellationRequested();
+        using var buffer = new MemoryStream();
+        var chunk = new byte[8192];
+        while (true)
+        {
+            var remaining = CoreBankingReadPayloadValidator.MaximumBodyBytes - (int)buffer.Length;
+            var count = await stream.ReadAsync(chunk.AsMemory(0, Math.Min(chunk.Length, remaining + 1)), ct)
+                .AsTask().WaitAsync(ct);
+            ct.ThrowIfCancellationRequested();
+            if (count == 0) break;
+            if (count > remaining)
+                throw new InvalidDataException("Provider body limit exceeded");
+            buffer.Write(chunk, 0, count);
+        }
+        return new System.Text.UTF8Encoding(false, true).GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
     }
 
     private async Task<(HttpStatusCode StatusCode, string Body, string ContentType)?> TryProxyPostAsync(
@@ -151,16 +214,18 @@ public sealed class ConnectorObApiGatewayService : IConnectorObApiGatewayService
     private async Task<(HttpStatusCode StatusCode, string Body, string ContentType)> BuildInstitutionalGetAsync(
         string connectorId, string relativePathAndQuery, CancellationToken ct)
     {
-        if (_institutionalCatalog == null)
-            return (HttpStatusCode.BadGateway, "[]", "application/json");
-
         var path = relativePathAndQuery.Split('?', 2)[0];
+        if (path.Equals("health", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("api/v1/transactions/", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("api/v1/nostro/", StringComparison.OrdinalIgnoreCase))
+            return EvidenceUnavailable(connectorId);
+
+        if (_institutionalCatalog == null)
+            return EvidenceUnavailable(connectorId);
+
         var query = relativePathAndQuery.Contains('?')
             ? relativePathAndQuery[(relativePathAndQuery.IndexOf('?') + 1)..]
             : string.Empty;
-
-        if (path.Equals("health", StringComparison.OrdinalIgnoreCase))
-            return (HttpStatusCode.OK, "{\"status\":\"healthy\"}", "application/json");
 
         if (path.Equals("api/v1/accounts/discover", StringComparison.OrdinalIgnoreCase))
         {
@@ -189,28 +254,28 @@ public sealed class ConnectorObApiGatewayService : IConnectorObApiGatewayService
             return (HttpStatusCode.OK, JsonSerializer.Serialize(txns, JsonOptions), "application/json");
         }
 
-        if (path.StartsWith("api/v1/transactions/", StringComparison.OrdinalIgnoreCase)
-            && path.EndsWith("/status", StringComparison.OrdinalIgnoreCase))
-        {
-            var txnId = path["api/v1/transactions/".Length..^"/status".Length];
-            var result = new PostingStatusResult(true, txnId, PostingStates.POSTED, DateTime.UtcNow, DateTime.UtcNow, null, null, null);
-            return (HttpStatusCode.OK, JsonSerializer.Serialize(result, JsonOptions), "application/json");
-        }
-
-        if (path.StartsWith("api/v1/transactions/", StringComparison.OrdinalIgnoreCase)
-            && path.EndsWith("/artifacts", StringComparison.OrdinalIgnoreCase))
-        {
-            return (HttpStatusCode.OK, "[]", "application/json");
-        }
-
-        if (path.StartsWith("api/v1/nostro/", StringComparison.OrdinalIgnoreCase))
-        {
-            var nostroId = path["api/v1/nostro/".Length..].Split('?', 2)[0];
-            var result = new NostroQueryResult(true, nostroId, 0, 0, null, null, "USD", DateTime.UtcNow);
-            return (HttpStatusCode.OK, JsonSerializer.Serialize(result, JsonOptions), "application/json");
-        }
-
         return (HttpStatusCode.NotFound, "[]", "application/json");
+    }
+
+    private (HttpStatusCode StatusCode, string Body, string ContentType) EvidenceUnavailable(string connectorId)
+    {
+        var correlationId = System.Diagnostics.Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString();
+        var payload = JsonSerializer.Serialize(new
+        {
+            success = false,
+            status = "BLOCKED",
+            code = "COREBANKING-EVIDENCE-UNAVAILABLE",
+            message = "Provider evidence is unavailable. No funding, posting, balance, or health confirmation can be made.",
+            correlationId,
+            causationId = correlationId,
+            timestampUtc = DateTime.UtcNow,
+            source = nameof(ConnectorObApiGatewayService),
+            severity = "HIGH",
+            connectorId,
+            topic = "korenet-infrastructure-errors"
+        }, JsonOptions);
+        _logger.LogError("{ErrorEvent}", payload);
+        return (HttpStatusCode.ServiceUnavailable, payload, "application/json");
     }
 
     private static AccountDiscoveryRequest ParseDiscoveryQuery(string query)
@@ -264,30 +329,4 @@ public sealed class ConnectorObApiGatewayService : IConnectorObApiGatewayService
 
     private static bool IsSelfGatewayLoop(string upstreamBase) =>
         upstreamBase.Contains("/api/v1/gateway/core-banking/", StringComparison.OrdinalIgnoreCase);
-
-    private static bool LooksLikeObApiPayload(string relativePathAndQuery, string body)
-    {
-        if (relativePathAndQuery.StartsWith("api/v1/accounts/discover", StringComparison.OrdinalIgnoreCase))
-        {
-            if (string.IsNullOrWhiteSpace(body))
-                return false;
-            try
-            {
-                using var doc = JsonDocument.Parse(body);
-                if (doc.RootElement.ValueKind == JsonValueKind.Array)
-                    return true;
-                if (doc.RootElement.TryGetProperty("accounts", out _))
-                    return false;
-                if (doc.RootElement.TryGetProperty("status", out var status)
-                    && status.GetString()?.Equals("success", StringComparison.OrdinalIgnoreCase) == true)
-                    return false;
-            }
-            catch (JsonException)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
 }

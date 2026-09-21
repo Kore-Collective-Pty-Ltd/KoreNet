@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Nauru",
+  "iso2": "NR",
+  "iso3": "NRU",
+  "region": "Oceania",
+  "capital": "Yaren",
+  "centralBank": "Government of Nauru",
+  "currency": "AUD",
+  "configuredFxRate": "1.53",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "76500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "07c491a19199337bdbb6885f902ce87165d0f04a6c35a8dbb08b75d85bfe9131",
+      "sizeBytes": 3744
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "b8d66cf759eb022c9f3c7495a2ffe98b5b631ae014843a3828c30808df3a25d7",
+      "sizeBytes": 4108
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "ea2d24d1ed7e2b26e603fbc6611003b975f0abd0ed34497b24f6c8e358cd11ca",
+      "sizeBytes": 3817
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "eb6ba870586f20fbca357f9c06f88c6bc7e68c8018e46e2b2eaf8886e73892bf",
+      "sizeBytes": 3919
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "d571157e665ecb34560e4f66e27c0169077e58745594e2791d8cb270d6649099",
+      "sizeBytes": 3801
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "4db734cabf0adf96eb3e948fe251e04451b6c0f49408e2d177eae1c685bccbac",
+      "sizeBytes": 4953
+    }
+  ]
+}

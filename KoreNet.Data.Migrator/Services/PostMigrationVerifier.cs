@@ -62,11 +62,7 @@ public class PostMigrationVerifier
                         FROM pg_constraint
                         WHERE contype = 'f'
                     LOOP
-                        BEGIN
-                            EXECUTE format('ALTER TABLE %s VALIDATE CONSTRAINT %I', r.table_name, r.conname);
-                        EXCEPTION WHEN OTHERS THEN
-                            RAISE WARNING 'FK validation failed: % on %', r.conname, r.table_name;
-                        END;
+                        EXECUTE format('ALTER TABLE %s VALIDATE CONSTRAINT %I', r.table_name, r.conname);
                     END LOOP;
                 END $$;", conn);
             validateCmd.CommandTimeout = 300;
@@ -93,8 +89,8 @@ public class PostMigrationVerifier
                 SELECT table_schema, table_name
                 FROM information_schema.tables
                 WHERE table_schema NOT IN ('pg_catalog', 'information_schema')
-                  AND table_type = 'BASE TABLE'
-                LIMIT 50", conn);
+                                    AND table_type = 'BASE TABLE'
+                                ORDER BY table_schema, table_name", conn);
 
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             int tablesRead = 0;
@@ -111,18 +107,22 @@ public class PostMigrationVerifier
             {
                 try
                 {
-                    await using var selectCmd = new NpgsqlCommand($"SELECT COUNT(*) FROM \"{schema}\".\"{table}\"", conn);
+                    using var identifiers = new NpgsqlCommandBuilder();
+                    var qualifiedTable = identifiers.QuoteIdentifier(schema) + "." + identifiers.QuoteIdentifier(table);
+                    await using var selectCmd = new NpgsqlCommand($"SELECT COUNT(*) FROM {qualifiedTable}", conn);
                     selectCmd.CommandTimeout = 30;
                     await selectCmd.ExecuteScalarAsync(ct);
                 }
                 catch (Exception ex)
                 {
                     _logger.LogWarning("Read test failed for {Schema}.{Table}: {Error}", schema, table, ex.Message);
+                    return false;
                 }
             }
 
-            _logger.LogInformation("Read operations test: PASSED ({Count} tables)", tablesRead);
-            return true;
+            var passed = tablesRead > 0;
+            _logger.LogInformation("Read operations test: {Status} ({Count} tables)", passed ? "PASSED" : "FAILED_EMPTY_DATABASE", tablesRead);
+            return passed;
         }
         catch (Exception ex)
         {
@@ -139,16 +139,17 @@ public class PostMigrationVerifier
             await conn.OpenAsync(ct);
 
             await using var createCmd = new NpgsqlCommand(@"
-                CREATE TABLE IF NOT EXISTS _migration_write_test (
+                CREATE TEMP TABLE _migration_write_test (
                     id SERIAL PRIMARY KEY,
                     test_value TEXT NOT NULL,
                     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )", conn);
             await createCmd.ExecuteNonQueryAsync(ct);
 
+            var expectedValue = $"write_test_{DateTime.UtcNow:O}";
             await using var insertCmd = new NpgsqlCommand(
                 "INSERT INTO _migration_write_test (test_value) VALUES (@val) RETURNING id", conn);
-            insertCmd.Parameters.AddWithValue("val", $"write_test_{DateTime.UtcNow:O}");
+            insertCmd.Parameters.AddWithValue("val", expectedValue);
             var insertedId = await insertCmd.ExecuteScalarAsync(ct);
 
             await using var selectCmd = new NpgsqlCommand(
@@ -161,11 +162,12 @@ public class PostMigrationVerifier
             deleteCmd.Parameters.AddWithValue("id", insertedId!);
             await deleteCmd.ExecuteNonQueryAsync(ct);
 
-            await using var dropCmd = new NpgsqlCommand("DROP TABLE IF EXISTS _migration_write_test", conn);
+            await using var dropCmd = new NpgsqlCommand("DROP TABLE pg_temp._migration_write_test", conn);
             await dropCmd.ExecuteNonQueryAsync(ct);
 
-            _logger.LogInformation("Write operations test: PASSED");
-            return true;
+            var passed = string.Equals(readBack as string, expectedValue, StringComparison.Ordinal);
+            _logger.LogInformation("Write operations test: {Status}", passed ? "PASSED" : "FAILED_VALUE_MISMATCH");
+            return passed;
         }
         catch (Exception ex)
         {
@@ -182,7 +184,7 @@ public class PostMigrationVerifier
             await conn.OpenAsync(ct);
 
             await using var createCmd = new NpgsqlCommand(@"
-                CREATE TABLE IF NOT EXISTS _migration_tx_test (
+                CREATE TEMP TABLE _migration_tx_test (
                     id SERIAL PRIMARY KEY,
                     value INT NOT NULL
                 )", conn);
@@ -216,7 +218,7 @@ public class PostMigrationVerifier
 
             var passed = count == 2 && countAfterRollback == 2;
 
-            await using var dropCmd = new NpgsqlCommand("DROP TABLE IF EXISTS _migration_tx_test", conn);
+            await using var dropCmd = new NpgsqlCommand("DROP TABLE pg_temp._migration_tx_test", conn);
             await dropCmd.ExecuteNonQueryAsync(ct);
 
             _logger.LogInformation("Transaction test: {Status} (commit={Count}, after_rollback={AfterRollback})",

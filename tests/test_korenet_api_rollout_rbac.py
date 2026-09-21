@@ -21,21 +21,19 @@ def _documents() -> dict[str, dict]:
 def test_api_rollout_role_is_scoped_to_live_deployment() -> None:
     role = _documents()["Role"]
 
-    assert role["metadata"]["namespace"] == "korenet"
+    assert role["metadata"]["namespace"] == "default"
     assert role["rules"] == [
         {
             "apiGroups": ["apps"],
             "resources": ["deployments"],
             "verbs": ["get", "patch", "watch"],
-            "resourceNames": ["korenet-akskoreneet-korenet-api"],
+            "resourceNames": ["korenet-korenet-api"],
         },
         {
             "apiGroups": ["secrets-store.csi.x-k8s.io"],
             "resources": ["secretproviderclasses"],
             "verbs": ["get", "patch"],
-            "resourceNames": [
-                "korenet-akskoreneet-korenet-api-vector-zulu-credentials"
-            ],
+            "resourceNames": ["korenet-api-vector-zulu-credentials"],
         },
     ]
 
@@ -43,7 +41,7 @@ def test_api_rollout_role_is_scoped_to_live_deployment() -> None:
 def test_api_rollout_role_binding_uses_live_executor_identity() -> None:
     binding = _documents()["RoleBinding"]
 
-    assert binding["metadata"]["namespace"] == "korenet"
+    assert binding["metadata"]["namespace"] == "default"
     assert binding["subjects"] == [
         {
             "kind": "ServiceAccount",
@@ -67,12 +65,12 @@ def test_executor_bootstrap_applies_and_verifies_api_rollout_role() -> None:
     )
     for verb in ("get", "patch", "watch"):
         assert (
-            f"kubectl auth can-i {verb} deployment/korenet-akskoreneet-korenet-api"
+            f"kubectl auth can-i {verb} deployment/korenet-korenet-api"
             in workflow
         )
     spc = (
         "secretproviderclasses.secrets-store.csi.x-k8s.io/"
-        "korenet-akskoreneet-korenet-api-vector-zulu-credentials"
+        "korenet-api-vector-zulu-credentials"
     )
     for verb in ("get", "patch"):
         assert f"kubectl auth can-i {verb} {spc}" in workflow
@@ -84,4 +82,4 @@ def test_executor_bootstrap_applies_and_verifies_api_rollout_role() -> None:
         "kubectl auth can-i patch deployment/api-rollout-rbac-scope-sentinel"
         in workflow
     )
-    assert '-n korenet)" = "no"' in workflow
+    assert '-n default)" = "no"' in workflow

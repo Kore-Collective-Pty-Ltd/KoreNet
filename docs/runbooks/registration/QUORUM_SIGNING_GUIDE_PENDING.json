@@ -1,0 +1,103 @@
+{
+  "guideId": "QUORUM-SIGNING-GUIDE-PENDING-001",
+  "purpose": "Exact canonical bytes + commands so each sovereign signer produces a VALID signature over THE RIGHT request. Signatures copied from a different request (e.g. RB-MASTER-SOVEREIGN-*) will NOT verify because the canonical payload differs. The agent holds no keys and signs nothing; it only publishes these public canonical bytes and the official commands.",
+  "generatedUtc": "2026-07-27T06:42:50.011617Z",
+  "canonicalization": "json.dumps({k: doc[k] for k in canonicalPayloadFields}, sort_keys=True, separators=(',',':')).encode('utf-8')  # matches Scripts/sovereign_sign_quorum.py:_canonical_message",
+  "howToSign": [
+    "Preferred: run signCommandPerSigner with YOUR signerId; the tool reads YOUR Ed25519 key from Key Vault, signs the canonical payload for THAT request, and appends your signature. Never paste a signature from another request.",
+    "Manual check: whatever you sign, its SHA-256 must equal canonicalSha256 below.",
+    "Quorum needs >= quorumSize DISTINCT signers; then run verifyCommand to confirm QUORUM OBTAINED = True before registration."
+  ],
+  "requests": [
+    {
+      "request": "docs/runbooks/registration/QUORUM_REQUEST_RB-KRN-JWT-SECRET-ROTATION-001.json",
+      "requestId": "QUORUM-RB-KRN-JWT-SECRET-ROTATION-001",
+      "runbookId": "RB-KRN-JWT-SECRET-ROTATION-001",
+      "quorumSize": 3,
+      "canonicalPayloadFields": [
+        "requestId",
+        "runbookId",
+        "quorumPolicy",
+        "authorizedSigners"
+      ],
+      "canonicalBytesLen": 1370,
+      "canonicalSha256": "9e76eab5c1e84a9c1d91d271e0b5cc858a764d2ad912b2f2c3266ea0c3e6fefe",
+      "canonicalPayload": "{\"authorizedSigners\":[{\"publicKey\":\"wzVM4dGK/lsx9zJNGjpyOQeXO9NH3/RGziJHzqM6UTI=\",\"role\":\"sovereign-signer\",\"signerId\":\"bryan-maiden\"},{\"publicKey\":\"I+aByfb8IdwU1YE5hoq86uLLLsbkow0gJyXoVI7FNUI=\",\"role\":\"sovereign-signer\",\"signerId\":\"guy\"},{\"publicKey\":\"KpCFDv6DXicv3z0n5xpzRKkn72UYS3iGEN0SN/ba4Qk=\",\"role\":\"sovereign-signer\",\"signerId\":\"zaheer\"},{\"publicKey\":\"rHHf5Bt0V4rHMTQpbVfIuGB0OOeaHGXP5Ivfn/Gd6GA=\",\"role\":\"sovereign-signer\",\"signerId\":\"buddy\"},{\"publicKey\":\"3tNKLFw+bDSHwS4VEbkjVqSwFmZ1Cg8R0lBthhtSEiE=\",\"role\":\"sovereign-signer\",\"signerId\":\"millicent\"}],\"quorumPolicy\":{\"agentMayNotSign\":true,\"distinctSignersRequired\":true,\"note\":\"Coordinated rotation of the fleet JWT signing key korenet-secrets/jwt-secret-key. This key has 21 consumers across default/korenet/korenetprod, several on the live payment rails (swift-gateway, banking-portal, koreswiftnet, wise, licksovereign, korenet-api). Execution requires a change window, a passing PNR preflight (GO-LIVE Armed, kill-switch clear), and a SIMULTANEOUS rollout restart of every consumer so no service validates the old key while a peer mints with the new one. Auto-rollback restores the prior value on any failure.\",\"quorumSize\":3,\"selfApprovalAllowed\":false,\"signatureScheme\":\"Ed25519-over-canonical-request\"},\"requestId\":\"QUORUM-RB-KRN-JWT-SECRET-ROTATION-001\",\"runbookId\":\"RB-KRN-JWT-SECRET-ROTATION-001\"}",
+      "currentState": {
+        "signaturesPresent": 4,
+        "distinctVerifiedSigners": 0,
+        "signaturesRequired": 3,
+        "quorumObtained": false
+      },
+      "authorizedSigners": [
+        "bryan-maiden",
+        "guy",
+        "zaheer",
+        "buddy",
+        "millicent"
+      ],
+      "signCommandPerSigner": "python Scripts/sovereign_sign_quorum.py sign --signer <YOUR_ID> --vault koreconfigsa --request docs/runbooks/registration/QUORUM_REQUEST_RB-KRN-JWT-SECRET-ROTATION-001.json",
+      "verifyCommand": "python docs/runbooks/tools/verify_quorum.py docs/runbooks/registration/QUORUM_REQUEST_RB-KRN-JWT-SECRET-ROTATION-001.json"
+    },
+    {
+      "request": "docs/runbooks/registration/QUORUM_REQUEST_RB-KRN-SENTINEL-FABRIC-READS-001.json",
+      "requestId": "QUORUM-RB-KRN-SENTINEL-FABRIC-READS-001",
+      "runbookId": "RB-KRN-SENTINEL-FABRIC-READS-001",
+      "quorumSize": 3,
+      "canonicalPayloadFields": [
+        "requestId",
+        "runbookId",
+        "quorumPolicy",
+        "authorizedSigners"
+      ],
+      "canonicalBytesLen": 1411,
+      "canonicalSha256": "3bda7ec9f5296dad7162be4e5f266624497ce4e3c294119e8b3a2ef6ca8940cb",
+      "canonicalPayload": "{\"authorizedSigners\":[{\"publicKey\":\"wzVM4dGK/lsx9zJNGjpyOQeXO9NH3/RGziJHzqM6UTI=\",\"role\":\"sovereign-signer\",\"signerId\":\"bryan-maiden\"},{\"publicKey\":\"I+aByfb8IdwU1YE5hoq86uLLLsbkow0gJyXoVI7FNUI=\",\"role\":\"sovereign-signer\",\"signerId\":\"guy\"},{\"publicKey\":\"KpCFDv6DXicv3z0n5xpzRKkn72UYS3iGEN0SN/ba4Qk=\",\"role\":\"sovereign-signer\",\"signerId\":\"zaheer\"},{\"publicKey\":\"rHHf5Bt0V4rHMTQpbVfIuGB0OOeaHGXP5Ivfn/Gd6GA=\",\"role\":\"sovereign-signer\",\"signerId\":\"buddy\"},{\"publicKey\":\"3tNKLFw+bDSHwS4VEbkjVqSwFmZ1Cg8R0lBthhtSEiE=\",\"role\":\"sovereign-signer\",\"signerId\":\"millicent\"}],\"quorumPolicy\":{\"agentMayNotSign\":true,\"distinctSignersRequired\":true,\"note\":\"Enable Entra/Workload-Identity Fabric-gateway reads for Sentinel data by adding read-only internal/sentinel/* and internal/monitoring/* endpoints to the KoreNet API InternalFabricController, wiring ConnectionStrings__SentinelDb from sentinel-db-secret, and repointing the sentinel-monitor MCP. This modifies and redeploys the payment-critical KoreNet API, so it requires a change window, a passing PNR preflight, canary-first rollout, and auto-rollback. The new endpoints are in-cluster only and MUST NOT be exposed on public ingress; they are read-only (no state change).\",\"quorumSize\":3,\"selfApprovalAllowed\":false,\"signatureScheme\":\"Ed25519-over-canonical-request\"},\"requestId\":\"QUORUM-RB-KRN-SENTINEL-FABRIC-READS-001\",\"runbookId\":\"RB-KRN-SENTINEL-FABRIC-READS-001\"}",
+      "currentState": {
+        "signaturesPresent": 4,
+        "distinctVerifiedSigners": 0,
+        "signaturesRequired": 3,
+        "quorumObtained": false
+      },
+      "authorizedSigners": [
+        "bryan-maiden",
+        "guy",
+        "zaheer",
+        "buddy",
+        "millicent"
+      ],
+      "signCommandPerSigner": "python Scripts/sovereign_sign_quorum.py sign --signer <YOUR_ID> --vault koreconfigsa --request docs/runbooks/registration/QUORUM_REQUEST_RB-KRN-SENTINEL-FABRIC-READS-001.json",
+      "verifyCommand": "python docs/runbooks/tools/verify_quorum.py docs/runbooks/registration/QUORUM_REQUEST_RB-KRN-SENTINEL-FABRIC-READS-001.json"
+    },
+    {
+      "request": "docs/runbooks/registration/QUORUM_REQUEST_RB-SENTINEL-ARM-001.json",
+      "requestId": "QUORUM-RB-SENTINEL-ARM-001",
+      "runbookId": "RB-SENTINEL-ARM-001",
+      "quorumSize": 3,
+      "canonicalPayloadFields": [
+        "requestId",
+        "runbookId",
+        "quorumPolicy",
+        "authorizedSigners"
+      ],
+      "canonicalBytesLen": 1113,
+      "canonicalSha256": "902c427a941c1959508cc3a8decf9eed649b9402d89063b6b7940069f9f0e0d3",
+      "canonicalPayload": "{\"authorizedSigners\":[{\"publicKey\":\"wzVM4dGK/lsx9zJNGjpyOQeXO9NH3/RGziJHzqM6UTI=\",\"role\":\"sovereign-signer\",\"signerId\":\"bryan-maiden\"},{\"publicKey\":\"I+aByfb8IdwU1YE5hoq86uLLLsbkow0gJyXoVI7FNUI=\",\"role\":\"sovereign-signer\",\"signerId\":\"guy\"},{\"publicKey\":\"KpCFDv6DXicv3z0n5xpzRKkn72UYS3iGEN0SN/ba4Qk=\",\"role\":\"sovereign-signer\",\"signerId\":\"zaheer\"},{\"publicKey\":\"rHHf5Bt0V4rHMTQpbVfIuGB0OOeaHGXP5Ivfn/Gd6GA=\",\"role\":\"sovereign-signer\",\"signerId\":\"buddy\"},{\"publicKey\":\"3tNKLFw+bDSHwS4VEbkjVqSwFmZ1Cg8R0lBthhtSEiE=\",\"role\":\"sovereign-signer\",\"signerId\":\"millicent\"}],\"quorumPolicy\":{\"agentMayNotSign\":true,\"distinctSignersRequired\":true,\"note\":\"Arming the Sentinel control plane also requires the RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE witness roles (gbcc-chair + sentinel-witness + scribe) recorded in the LICK-signed decision log, plus a signed shadow-mode rehearsal attestation. Absence of the rehearsal attestation is an automatic reject.\",\"quorumSize\":3,\"selfApprovalAllowed\":false,\"signatureScheme\":\"Ed25519-over-canonical-request\"},\"requestId\":\"QUORUM-RB-SENTINEL-ARM-001\",\"runbookId\":\"RB-SENTINEL-ARM-001\"}",
+      "currentState": {
+        "signaturesPresent": 5,
+        "distinctVerifiedSigners": 5,
+        "signaturesRequired": 3,
+        "quorumObtained": true
+      },
+      "authorizedSigners": [
+        "bryan-maiden",
+        "guy",
+        "zaheer",
+        "buddy",
+        "millicent"
+      ],
+      "signCommandPerSigner": "python Scripts/sovereign_sign_quorum.py sign --signer <YOUR_ID> --vault koreconfigsa --request docs/runbooks/registration/QUORUM_REQUEST_RB-SENTINEL-ARM-001.json",
+      "verifyCommand": "python docs/runbooks/tools/verify_quorum.py docs/runbooks/registration/QUORUM_REQUEST_RB-SENTINEL-ARM-001.json"
+    }
+  ]
+}

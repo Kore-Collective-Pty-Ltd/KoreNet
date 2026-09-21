@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
 using Fabric.Data.Entities;
+using Fabric.Data.Repositories;
 using global::Common.Fabric.Services;
 using System;
 using System.Collections.Generic;
@@ -26,11 +27,47 @@ namespace KoreNet.API.Controllers
     {
         private readonly FabricDbContext _dbContext;
         private readonly ILogger<TransferExecutionController> _logger;
+        private readonly IBankConfirmationLookup _bankConfirmations;
 
-        public TransferExecutionController(FabricDbContext dbContext, ILogger<TransferExecutionController> logger)
+        public TransferExecutionController(
+            FabricDbContext dbContext,
+            ILogger<TransferExecutionController> logger,
+            IBankConfirmationLookup bankConfirmations)
         {
             _dbContext = dbContext;
             _logger = logger;
+            _bankConfirmations = bankConfirmations;
+        }
+
+        /// <summary>
+        /// Refusal returned when a settlement state change has no bank confirmation behind
+        /// it. A lookup failure throws rather than returning false, so an unreachable
+        /// evidence store refuses too.
+        /// </summary>
+        private async Task<IActionResult?> RefuseWithoutBankConfirmationAsync(
+            SettlementTransactionEntity txn,
+            string operation,
+            CancellationToken ct)
+        {
+            if (await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct))
+                return null;
+
+            _logger.LogWarning(
+                "[SETTLEMENT-EVIDENCE] Refused {Operation} for settlement {SettlementId} uetr={Uetr}: no inward bank confirmation captured",
+                operation, txn.Id, txn.Uetr);
+
+            return StatusCode(409, new
+            {
+                error = "BANK_CONFIRMATION_REQUIRED",
+                message =
+                    "No inward bank confirmation has been captured for this UETR, so the "
+                    + "payment cannot be asserted as posted or settled.",
+                operation,
+                settlementId = txn.Id,
+                uetr = txn.Uetr,
+                satisfiedBy = "a row in settlement.inward_confirmations, written by the "
+                    + "Inward Confirmation Ingestor from an MT910 / camt.054 / gpi message"
+            });
         }
         [HttpPost("execute")]
         public async Task<IActionResult> ExecuteTransfer([FromBody] JsonElement request, CancellationToken ct)
@@ -57,8 +94,8 @@ namespace KoreNet.API.Controllers
                 {
                     Id = Guid.NewGuid(),
                     PaymentId = koreId,
-                    Status = "POSTED",
-                    GlPosted = true,
+                    Status = "PENDING",
+                    GlPosted = false,
                     Amount = amount,
                     Currency = currency ?? "ZAR",
                     CustomerName = beneficiaryName,
@@ -84,6 +121,11 @@ namespace KoreNet.API.Controllers
                     })
                 };
 
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct);
+                if (!confirmedByBank)
+                    return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", success = false, glPosted = false });
+                txn.GlPosted = confirmedByBank;
+                txn.Status = "POSTED";
                 _dbContext.SettlementTransactions.Add(txn);
                 await _dbContext.SaveChangesAsync(ct);
 
@@ -104,7 +146,7 @@ namespace KoreNet.API.Controllers
                     bankSwift,
                     settlementRail,
                     status = "POSTED",
-                    glPosted = true,
+                    glPosted = txn.GlPosted,
                     apoState = "SPENDABLE",
                     settledAt = txn.SettledAt?.ToString("O"),
                     postedAt = txn.PostedAt?.ToString("O"),
@@ -209,10 +251,14 @@ namespace KoreNet.API.Controllers
 
                 if (txn.GlPosted)
                 {
-                    return BadRequest(new { error = "Settlement already posted to GL", settlementId = txn.Id, glPosted = true });
+                    return BadRequest(new { error = "Settlement already posted to GL", settlementId = txn.Id, glPosted = txn.GlPosted });
                 }
 
-                txn.GlPosted = true;
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct);
+                if (!confirmedByBank)
+                    return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", settlementId = txn.Id, glPosted = false });
+
+                txn.GlPosted = confirmedByBank;
                 txn.PostedAt = DateTime.UtcNow;
                 if (forceStatusPosted)
                 {
@@ -234,7 +280,7 @@ namespace KoreNet.API.Controllers
                     uetr = txn.Uetr,
                     koreId = txn.PaymentId,
                     status = txn.Status,
-                    glPosted = true,
+                    glPosted = txn.GlPosted,
                     postedAt = txn.PostedAt?.ToString("O")
                 });
             }
@@ -276,9 +322,13 @@ namespace KoreNet.API.Controllers
                 if (txn == null)
                     return NotFound(new { error = "Transaction not found" });
 
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct);
+                if (!confirmedByBank)
+                    return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", settlementId = txn.Id, glPosted = false });
+
                 txn.Status = "SETTLED";
                 txn.SettledAt = DateTime.UtcNow;
-                txn.GlPosted = true;
+                txn.GlPosted = confirmedByBank;
                 if (!txn.PostedAt.HasValue) txn.PostedAt = DateTime.UtcNow;
                 await _dbContext.SaveChangesAsync(ct);
 

@@ -64,6 +64,8 @@ public class StandardBankIso20022OrchestrationServiceTests
             new StandardBankIso20022AckStore(),
             Mock.Of<IISO20022OrchestratorService>(),
             Mock.Of<KoreNet.API.Services.StandardBank.IStandardBankBankAckPersister>(),
+            Mock.Of<ITreasuryReservationService>(),
+            new ConfigurationBuilder().Build(),
             NullLogger<StandardBankIso20022OrchestrationService>.Instance);
 
         var result = await service.DispatchLiquidityBatchAsync(new StandardBankH2HLiquidityBatchRequest

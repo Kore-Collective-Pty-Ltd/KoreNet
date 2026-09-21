@@ -21,6 +21,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public partial class CelestialController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -51,7 +52,6 @@ namespace KoreNet.API.Controllers
         /// Signatures: LICK.Sovereign, LICK.UniversalPrime, LICK.OmegaCelestial
         /// </summary>
         [HttpPost("prime-infinity")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteCelestialPrimeInfinity(
             [FromBody] CelestialPrimeInfinityRequest request,
             CancellationToken ct = default)
@@ -141,7 +141,6 @@ namespace KoreNet.API.Controllers
         /// Actions: trace_full_credit_path, reconstruct_ledger_chain, enforce_core_posting, enforce_customer_balance_display, purge_shadow_postings
         /// </summary>
         [HttpPost("sync-infinity")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteCelestialSyncInfinity(
             [FromBody] CelestialSyncInfinityRequest request,
             CancellationToken ct = default)
@@ -212,7 +211,6 @@ namespace KoreNet.API.Controllers
         /// Detects: masking, suppression, stalled_postings
         /// </summary>
         [HttpPost("nostro-dominus")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteCelestialNostroDominus(
             [FromBody] CelestialNostroDominusRequest request,
             CancellationToken ct = default)
@@ -291,7 +289,6 @@ namespace KoreNet.API.Controllers
         /// Settlement: immediate
         /// </summary>
         [HttpPost("mobilise-dominion")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteCelestialMobiliseDominion(
             [FromBody] CelestialMobiliseDominionRequest request,
             CancellationToken ct = default)
@@ -354,7 +351,6 @@ namespace KoreNet.API.Controllers
         /// Override: internal_bank_holds, manual_review_flags, dormant_visibility_filters
         /// </summary>
         [HttpPost("post-infinity")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteCelestialPostInfinity(
             [FromBody] CelestialPostInfinityRequest request,
             CancellationToken ct = default)
@@ -417,7 +413,6 @@ namespace KoreNet.API.Controllers
         /// Reconstitute: correct_customer_ledger
         /// </summary>
         [HttpPost("dissolve-infinity")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteCelestialDissolveInfinity(
             [FromBody] CelestialDissolveInfinityRequest request,
             CancellationToken ct = default)
@@ -478,7 +473,6 @@ namespace KoreNet.API.Controllers
         /// Override all filters, visibility 100%, enforce everything
         /// </summary>
         [HttpPost("sentinel-godmode")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteSentinelGodmode(
             [FromBody] SentinelGodmodeRequest request,
             CancellationToken ct = default)
@@ -596,7 +590,6 @@ namespace KoreNet.API.Controllers
         /// Execute complete CELESTIAL.PRIME.INFINITY+++ deployment across entire KoreNet ecosystem
         /// </summary>
         [HttpPost("deploy-infinity")]
-        [AllowAnonymous]
         public async Task<IActionResult> DeployCelestialInfinity(
             [FromBody] CelestialDeployInfinityRequest request,
             CancellationToken ct = default)

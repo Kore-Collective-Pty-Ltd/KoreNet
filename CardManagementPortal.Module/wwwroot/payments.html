@@ -358,18 +358,12 @@
                 // Try to get user info with redirectOnError: false to prevent automatic redirect
                 let user = await KoreCore.whoAmI({ redirectOnError: false });
                 
-                // If no user returned (auth failed), use fallback user
                 if (!user) {
-                    console.warn('Auth check failed or user not authenticated, using fallback user');
-                    user = {
-                        authenticated: true,
-                        email: 'bryan@korenet.cloud',
-                        roles: ['SuperAdmin', 'Operations', 'CorporateAdmin']
-                    };
+                    console.warn('Payments session is not authenticated; passive data will remain unavailable');
                 }
                 
                 // Initialize OmegaPortalSDK with current user
-                if (typeof OmegaPortalSDK !== 'undefined') {
+                if (user && typeof OmegaPortalSDK !== 'undefined') {
                     OmegaPortalSDK.setCurrentUser(user);
                 }
                 
@@ -583,7 +577,7 @@
         
         async function loadStatistics() {
             try {
-                const stats = await KoreCore.bffFetch('/payment-statistics');
+                const stats = await KoreCore.bffFetchSafe('/payment-statistics');
                 document.getElementById('totalPaymentsToday').textContent = stats.totalPaymentsToday;
                 document.getElementById('totalVolumeToday').textContent = KoreCore.formatCurrency(stats.totalVolumeToday, stats.currency);
                 document.getElementById('pendingPayments').textContent = stats.pendingPayments;
@@ -603,7 +597,7 @@
                 const container = document.getElementById('paymentHistoryContainer');
                 container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading payment history...</p></div>';
                 
-                const history = await KoreCore.bffFetch('/payment-history?limit=20');
+                const history = await KoreCore.bffFetchSafe('/payment-history?limit=20');
                 
                 if (!history || history.length === 0) {
                     container.innerHTML = '<div class="empty-state">The verified payment history source returned no records.</div>';
@@ -651,7 +645,7 @@
         async function loadPaymentsIntegration() {
             try {
                 if (typeof OmegaPortalSDK !== 'undefined') {
-                    const status = await OmegaPortalSDK.getTreasuryStatus().catch(() => null);
+                    const status = await KoreCore.bffFetchSafe('/treasury/status');
                     if (status) {
                         console.log('Payments treasury integration status:', status.status || 'connected');
                     }

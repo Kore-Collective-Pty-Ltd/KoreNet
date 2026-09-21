@@ -35,9 +35,10 @@ def test_image_contracts_are_immutable_and_scoped():
 
 
 def test_search_domain_contract_is_exact():
-    assert len(runbook.SEARCH_DOMAINS) == 10
-    assert len(set(runbook.SEARCH_DOMAINS)) == 10
+    assert len(runbook.SEARCH_DOMAINS) == 11
+    assert len(set(runbook.SEARCH_DOMAINS)) == 11
     assert "korebank.cloud" in runbook.SEARCH_DOMAINS
+    assert "verify.korenet.cloud" in runbook.SEARCH_DOMAINS
 
 
 def test_direct_invocation_is_rejected(monkeypatch):

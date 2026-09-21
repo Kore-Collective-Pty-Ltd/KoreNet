@@ -32,6 +32,16 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 BASE = Path(__file__).resolve().parent
 PACKS_DIR = BASE.parent / "packs"
+WELCOME_PACKS_DIR = Path(
+    os.environ.get(
+        "KORENET_WELCOME_PACKS_DIR",
+        str(
+            BASE.parent / "welcome-packs"
+            if (BASE.parent / "welcome-packs").exists()
+            else BASE.parents[1] / "welcome-packs"
+        ),
+    )
+).resolve()
 
 TENANTS: dict[str, Tenant] = load_all()
 
@@ -43,6 +53,8 @@ TENANTS: dict[str, Tenant] = load_all()
 HOST_TO_TENANT: dict[str, str] = {
     t.subdomain.lower(): t.tenant_id for t in TENANTS.values() if t.subdomain
 }
+if "eib" in TENANTS:
+    HOST_TO_TENANT["eib-eu.korenet.cloud"] = "eib"
 # Aggregator hosts: no tenant pre-selected; landing page lists all tenants.
 AGGREGATOR_HOSTS: frozenset[str] = frozenset(
     {
@@ -229,30 +241,34 @@ app.include_router(_vz_routes.init(templates))
 
 
 def current_tenant(request: Request) -> Optional[Tenant]:
-    """Return the tenant the current viewer is acting as.
+    """Return only the tenant authenticated by the signed session.
 
-    Resolution order:
-      1. The session's ``tenant_id`` (signed-in tenant, takes priority over
-         the host so an operator who signs into vector-zulu while visiting
-         absa.korenet.cloud still sees their actual session).
-      2. The Host header's tenant (so absa.korenet.cloud shows the Absa
-         dashboard even without a session — the public landing page on a
-         tenant subdomain is implicitly that tenant's).
-      3. ``None`` (aggregator hosts — tenant.korenet.cloud / korenet.cloud).
+    A Host header selects routing context, never identity. Treating a tenant
+    subdomain as authentication would expose credentials, rails, documents,
+    and vault operations to anonymous visitors.
     """
     tid = request.session.get("tenant_id")
     if tid and tid in TENANTS:
         return TENANTS[tid]
-    # Host-based fallback: derive tenant from the subdomain. Aggregator
-    # hosts fall through to None so the apex portal shows the multi-tenant
-    # landing instead of pre-selecting one.
-    host = request.headers.get("host", "").split(":", 1)[0].lower().strip()
-    if host in AGGREGATOR_HOSTS:
-        return None
-    slug = HOST_TO_TENANT.get(host)
-    if slug and slug in TENANTS:
-        return TENANTS[slug]
     return None
+
+
+def has_portal_session(request: Request) -> bool:
+    tenant_id = request.session.get("tenant_id")
+    if tenant_id and tenant_id in TENANTS:
+        return True
+    return bool(request.session.get("operator_email"))
+
+
+def require_portal_viewer(request: Request, *, api: bool = False) -> None:
+    if has_portal_session(request):
+        return
+    if api:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    raise HTTPException(
+        status_code=status.HTTP_303_SEE_OTHER,
+        headers={"Location": "/signin"},
+    )
 
 
 def ctx(request: Request, **extra) -> dict:
@@ -271,6 +287,7 @@ def ctx(request: Request, **extra) -> dict:
         "portal_operator_email": request.session.get("operator_email"),
         "portal_operator_display": request.session.get("operator_display"),
         "deals_scope": request.session.get("deals_scope"),
+        "portal_authenticated": has_portal_session(request),
         **extra,
     }
 
@@ -282,10 +299,7 @@ def ctx(request: Request, **extra) -> dict:
 def health():
     return {
         "status": "ok",
-        "tenants": list(TENANTS.keys()),
         "version": "7.7.12",
-        "portal_tenant_default": DEFAULT_PORTAL_TENANT,
-        "host_to_tenant": HOST_TO_TENANT,
     }
 
 
@@ -414,9 +428,11 @@ def signout(request: Request):
 # ---------------------------------------------------------------------------
 # Tenant dashboard
 # ---------------------------------------------------------------------------
-def require_tenant(request: Request) -> Tenant:
+def require_tenant(request: Request, *, api: bool = False) -> Tenant:
     t = current_tenant(request)
     if not t:
+        if api:
+            raise HTTPException(status_code=401, detail="Tenant authentication required")
         raise HTTPException(
             status_code=status.HTTP_303_SEE_OTHER,
             headers={"Location": "/signin"},
@@ -428,6 +444,30 @@ def require_tenant(request: Request) -> Tenant:
 def dashboard(request: Request):
     t = require_tenant(request)
     return templates.TemplateResponse(request=request, name="dashboard.html", context=ctx(request, t=t))
+
+
+@app.get("/documents", response_class=HTMLResponse)
+def tenant_documents(request: Request):
+    t = require_tenant(request)
+    pdf_dir = WELCOME_PACKS_DIR / t.tenant_id / "pdf"
+    documents = sorted(path.name for path in pdf_dir.glob("*.pdf")) if pdf_dir.exists() else []
+    return templates.TemplateResponse(
+        request=request,
+        name="documents.html",
+        context=ctx(request, t=t, documents=documents),
+    )
+
+
+@app.get("/documents/{filename}")
+def tenant_document_download(request: Request, filename: str):
+    t = require_tenant(request)
+    if Path(filename).name != filename or not filename.lower().endswith(".pdf"):
+        raise HTTPException(404, "Document not found")
+    pdf_dir = (WELCOME_PACKS_DIR / t.tenant_id / "pdf").resolve()
+    target = (pdf_dir / filename).resolve()
+    if pdf_dir not in target.parents or not target.is_file():
+        raise HTTPException(404, "Document not found")
+    return FileResponse(target, media_type="application/pdf", filename=filename)
 
 
 @app.get("/credentials", response_class=HTMLResponse)
@@ -457,7 +497,7 @@ def sentinel_view(request: Request):
 
 @app.get("/api/sentinel/events")
 def sentinel_api(request: Request):
-    t = require_tenant(request)
+    t = require_tenant(request, api=True)
     return {"tenant": t.tenant_id, "events": sentinel_feed.events_for(t, count=24)}
 
 
@@ -770,9 +810,7 @@ def ncd_euroclear_report(request: Request, ncd_id: str):
 # ---------------------------------------------------------------------------
 @app.get("/api/v1/health")
 def api_health(request: Request):
-    t = current_tenant(request)
-    if not t:
-        return JSONResponse({"status": "ok", "rails": "ready"})
+    t = require_tenant(request, api=True)
     return {
         "status": "ok",
         "tenant": t.tenant_id,
@@ -795,7 +833,6 @@ def oidc_config():
             "client_secret_basic",
             "tls_client_auth",
         ],
-        "scopes_supported": sorted({s for t in TENANTS.values() for s in t.scopes}),
     }
 
 
@@ -832,6 +869,7 @@ def _portal_scope(request: Request) -> Optional[str]:
 
 @app.get("/deals", response_class=HTMLResponse)
 def portal_deals(request: Request):
+    require_portal_viewer(request)
     host, scope = _portal_host(request), _portal_scope(request)
     return templates.TemplateResponse(
         request=request,
@@ -848,6 +886,7 @@ def portal_deals(request: Request):
 
 @app.get("/deals/{deal_id}", response_class=HTMLResponse)
 def portal_deal_detail(request: Request, deal_id: str):
+    require_portal_viewer(request)
     bundle = portal_bank.deal_bundle(_portal_host(request), deal_id, _portal_scope(request))
     if not bundle.get("success"):
         raise HTTPException(404, "Deal not found")
@@ -866,6 +905,7 @@ def portal_deal_detail(request: Request, deal_id: str):
 
 @app.get("/settlements", response_class=HTMLResponse)
 def portal_settlements(request: Request):
+    require_portal_viewer(request)
     host = _portal_host(request)
     feed = portal_bank.settlements_feed(host, scope=_portal_scope(request))
     return templates.TemplateResponse(
@@ -876,6 +916,7 @@ def portal_settlements(request: Request):
 
 @app.get("/payments", response_class=HTMLResponse)
 def portal_payments(request: Request):
+    require_portal_viewer(request)
     host = _portal_host(request)
     feed = portal_bank.payments_feed(host, scope=_portal_scope(request))
     return templates.TemplateResponse(
@@ -886,6 +927,7 @@ def portal_payments(request: Request):
 
 @app.get("/proof-of-reserves", response_class=HTMLResponse)
 def portal_proof_of_reserves(request: Request):
+    require_portal_viewer(request)
     host = _portal_host(request)
     por = portal_bank.proof_of_reserves_feed(host, _portal_scope(request))
     return templates.TemplateResponse(
@@ -900,31 +942,37 @@ def portal_proof_of_reserves(request: Request):
 
 @app.get("/api/v1/tenants/deals/feed")
 def portal_deals_feed(request: Request, limit: Optional[int] = None):
+    require_portal_viewer(request, api=True)
     return deals_feed.deals_feed_payload(_portal_host(request), limit=limit, scope=_portal_scope(request))
 
 
 @app.get("/api/v1/tenants/portal/integration")
 def portal_integration(request: Request):
+    require_portal_viewer(request, api=True)
     return portal_bank.build_integration_pack(_portal_host(request))
 
 
 @app.get("/api/v1/tenants/portal/settlements/feed")
 def portal_settlements_feed(request: Request, limit: Optional[int] = None):
+    require_portal_viewer(request, api=True)
     return portal_bank.settlements_feed(_portal_host(request), limit=limit, scope=_portal_scope(request))
 
 
 @app.get("/api/v1/tenants/portal/payments/feed")
 def portal_payments_feed(request: Request, limit: Optional[int] = None):
+    require_portal_viewer(request, api=True)
     return portal_bank.payments_feed(_portal_host(request), limit=limit, scope=_portal_scope(request))
 
 
 @app.get("/api/v1/tenants/portal/proof-of-reserves/feed")
 def portal_por_feed(request: Request):
+    require_portal_viewer(request, api=True)
     return portal_bank.proof_of_reserves_feed(_portal_host(request), scope=_portal_scope(request))
 
 
 @app.get("/api/v1/tenants/portal/proof-of-reserves/pdf")
 def portal_por_pdf(request: Request):
+    require_portal_viewer(request, api=True)
     por = portal_bank.proof_of_reserves_feed(_portal_host(request), scope=_portal_scope(request))
     return Response(portal_bank.build_por_pdf(por), media_type="application/pdf")
 
@@ -932,6 +980,7 @@ def portal_por_pdf(request: Request):
 @app.get("/api/v1/tenants/portal/settlements/stream")
 @app.get("/api/v1/bank/settlements/stream")
 def portal_settlements_stream(request: Request, limit: Optional[int] = None):
+    require_portal_viewer(request, api=True)
     return StreamingResponse(
         portal_bank.settlements_stream_lines(_portal_host(request), limit=limit, scope=_portal_scope(request)),
         media_type="application/x-ndjson",

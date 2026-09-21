@@ -44,7 +44,7 @@ if (BANK_CODE_SCOPE && !BIC.test(BANK_CODE_SCOPE)) {
 }
 
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
-  process.stdout.write(JSON.stringify({ timestamp: new Date().toISOString(), source: SERVICE_NAME, correlationId, severity, message, ...(data !== undefined ? { data } : {}) }) + '\n');
+  process.stderr.write(JSON.stringify({ timestamp: new Date().toISOString(), source: SERVICE_NAME, correlationId, severity, message, ...(data !== undefined ? { data } : {}) }) + '\n');
 }
 
 async function routeError(
@@ -185,11 +185,11 @@ async function main(): Promise<void> {
   if (httpEnabled) {
     app.use(express.json());
     app.all('/mcp', async (req, res, next) => { try { await handleMcpHttpRequest(req, res); } catch (err: unknown) { next(err); } });
+    app.listen(PORT, () => log('startup', 'LOW', `Health server listening on :${PORT} (MCP HTTP at /mcp)`));
   } else {
     const server = createMcpServer();
     await server.connect(new StdioServerTransport());
   }
-  app.listen(PORT, () => log('startup', 'LOW', `Health server listening on :${PORT}${httpEnabled ? ' (MCP HTTP at /mcp)' : ''}`));
   log('startup', 'LOW', `${SERVICE_NAME} started (apiBase=${API_BASE}, tools=${CFG.tools.length})`);
 }
 

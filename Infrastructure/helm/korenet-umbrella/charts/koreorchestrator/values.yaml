@@ -266,8 +266,12 @@ affinity: {}
 healthCheck:
   enabled: true
   path: /health/live
+  readinessPath: /health
   initialDelaySeconds: 30
   periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+  startupFailureThreshold: 30
 monitoring:
   enabled: true
   prometheus:

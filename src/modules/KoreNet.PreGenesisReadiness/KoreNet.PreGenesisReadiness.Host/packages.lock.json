@@ -52,9 +52,13 @@
           "Npgsql": "10.0.0"
         }
       },
+      "korenet.common": {
+        "type": "Project"
+      },
       "korenet.persistence.postgres": {
         "type": "Project",
         "dependencies": {
+          "KoreNet.Common": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[10.0.3, )",

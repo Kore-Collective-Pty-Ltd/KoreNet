@@ -1,0 +1,98 @@
+{
+  "schema": "korenet.pipeline-project-operational-evidence/v1",
+  "evidenceId": "PIPELINE-PROJECT-OPERATIONAL-EVIDENCE-20260830-001",
+  "capturedAtUtc": "2026-08-30T15:28:49.9826403Z",
+  "azureContext": {
+    "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "subscriptionId": "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
+  },
+  "fleet": {
+    "topologyCorrelationId": "50cadb62-968f-4480-aaa6-521b4f0d7520",
+    "activeAgents": 53,
+    "heartbeatCorrelationId": "3d121c07-73dc-4676-b8c2-3f50e4f71549",
+    "heartbeatAgents": 53,
+    "zeroErrorAgents": 53,
+    "heartbeatSource": "msteams-notification",
+    "discoveryVerified": true,
+    "heartbeatsVerified": true,
+    "delegationPerformed": false
+  },
+  "graph": {
+    "correlationId": "20cd55b2-8a28-43f8-92ba-0e13aa2dad91",
+    "subscriptionCount": 2,
+    "inboundSubscriptionsVerified": true,
+    "outboundMessageVerified": false
+  },
+  "serviceBus": {
+    "namespace": "korenet-servicebus",
+    "resourceGroup": "korenetprod",
+    "namespaceStatus": "Active",
+    "topics": [
+      {"name": "korenet-payment-errors", "status": "Active", "sizeBytes": 2397, "maxSizeMB": 1024, "subscriptionCount": 14},
+      {"name": "korenet-settlement-errors", "status": "Active", "sizeBytes": 188548, "maxSizeMB": 1024, "subscriptionCount": 14},
+      {"name": "korenet-compliance-errors", "status": "Active", "sizeBytes": 34655, "maxSizeMB": 1024, "subscriptionCount": 11},
+      {"name": "korenet-infrastructure-errors", "status": "Active", "sizeBytes": 3342015491, "maxSizeMB": 5120, "subscriptionCount": 11},
+      {"name": "korenet-vault-errors", "status": "Active", "sizeBytes": 43666, "maxSizeMB": 1024, "subscriptionCount": 10}
+    ],
+    "canonicalErrorTopicsVerified": true,
+    "publishAndCompletionReceiptsVerifiedByRuntimeEvidence": true
+  },
+  "eventHubs": {
+    "namespaces": [
+      {"name": "korenet-eventhub-ns", "resourceGroup": "korenetprod", "status": "Active", "activeHubCount": 10},
+      {"name": "korenet-ehns", "resourceGroup": "korenet-rg", "status": "Active", "activeHubCount": 1}
+    ],
+    "activeHubCount": 11,
+    "telemetryTopologyVerified": true
+  },
+  "executorDeployment": {
+    "workflowRunId": 33319533374,
+    "workflowConclusion": "success",
+    "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:43941d1b2a8047031583353fcf95126e95cae9352fb2622d5be1f5e5b4c0fbd8",
+    "desiredReplicas": 2,
+    "readyReplicas": 2,
+    "availableReplicas": 2,
+    "restartCount": 0,
+    "healthStatus": 200,
+    "readinessStatus": 200,
+    "verified": true
+  },
+  "monitoring": {
+    "systemHealthCorrelationId": "e10ea7e8-9c6d-4f69-a82c-f6a4cfaecded",
+    "statusCorrelationId": "11a06c19-3887-4c83-8e29-53d56816b8ce",
+    "overallHealth": "healthy",
+    "totalServices": 7,
+    "healthyServices": 6,
+    "unhealthyServices": 1,
+    "unhealthyService": "korepulse",
+    "unhealthyReason": "Watchdog probe exceeded its 2-second HttpClient timeout",
+    "watchdogInventoryStatus": 502,
+    "watchdogInventoryError": "upstream response contained no JSON tokens",
+    "crashLoopPod": "korenet/korenet-akskoreneet-korepulse-567d5bd889-lwrrr",
+    "observedRestartCount": 1203,
+    "monitoringVerified": false
+  },
+  "evidenceAdvancedRunbooks": [
+    "RB-STATUS-PRECEDENCE-001",
+    "RB-ORCHESTRATOR-BINDINGS-001",
+    "RB-FLEET-DELEGATION-001",
+    "RB-TEAMS-GRAPH-001",
+    "RB-EVENT-ROUTING-001",
+    "RB-MONITORING-HEALTH-001",
+    "RB-OPEN-ITEMS-001",
+    "RB-TENANT-PROVENANCE-001",
+    "RB-FLEET-MCP-GOVERNANCE-001",
+    "RB-OPERATIONAL-DEPLOYMENT-001"
+  ],
+  "unresolved": [
+    "outbound Teams message verification",
+    "authorized Fabric write path",
+    "full multi-domain monitoring evidence",
+    "KorePulse CrashLoopBackOff and Watchdog inventory 502 repair",
+    "incident and disaster-recovery exercise evidence",
+    "KoreBank service ownership and API/MCP registration evidence",
+    "operational acceptance certification",
+    "production deployment confirmation for the complete Pipeline Project",
+    "Vector Zulu H2H rail, authentication, idempotency, ACK/NACK, settlement-evidence, and recovery contracts"
+  ]
+}

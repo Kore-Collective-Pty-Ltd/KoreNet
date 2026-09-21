@@ -16,8 +16,6 @@ RUN dotnet publish UniversalBridges.Module.csproj \
 FROM base AS final
 WORKDIR /app
 COPY --from=build /app/publish .
-RUN addgroup --system --gid 10001 korenet \
-    && adduser --system --uid 10001 --ingroup korenet korenet
 USER 10001:10001
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV ASPNETCORE_URLS=http://+:8080

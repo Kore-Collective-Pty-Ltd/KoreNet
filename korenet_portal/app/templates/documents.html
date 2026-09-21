@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ t.display }} · Documents{% endblock %}
+{% block content %}
+<section class="hero" style="padding:30px 36px;">
+  <div class="tag">Bank onboarding documents</div>
+  <h1 style="font-size:30px;">{{ t.display }}</h1>
+  <p>Controlled technical, credential, whitelisting, deployment, vault-linking, and acceptance documents.</p>
+</section>
+<div class="card">
+  <h2>PDF Document Set</h2>
+  {% if documents %}
+  <table>
+    <thead><tr><th>Document</th><th>Format</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for filename in documents %}
+      <tr>
+        <td>{{ filename.replace('-', ' ').replace('.pdf', '')|title }}</td>
+        <td>PDF</td>
+        <td><a class="button" href="/documents/{{ filename }}">Open</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No approved onboarding PDFs are available for this tenant.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/openbanking")]
-    [AllowAnonymous]
+    [Authorize]
     public class OpenBankingAccountDocController : ControllerBase
     {
         private readonly IBankDocumentationService _bankDocService;

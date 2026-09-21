@@ -16,13 +16,5 @@
     </label>
     <button type="submit">Sign in</button>
   </form>
-  {% if bootstrap_enabled %}
-  <p style="font-size: 12px; opacity: 0.7; margin-top: 18px;">
-    Bootstrap mode: no operators have been provisioned yet. Sign in as
-    <code>{{ bootstrap_username }}</code> with the bootstrap password
-    (env <code>KORENET_VECTOR_ZULU_BOOTSTRAP_PASSWORD</code>) to create the
-    first real owner account.
-  </p>
-  {% endif %}
 </div>
 {% endblock %}

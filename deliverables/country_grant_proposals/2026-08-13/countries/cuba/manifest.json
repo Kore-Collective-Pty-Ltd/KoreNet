@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Cuba",
+  "iso2": "CU",
+  "iso3": "CUB",
+  "region": "Americas",
+  "capital": "Havana",
+  "centralBank": "Central Bank of Cuba",
+  "currency": "CUP",
+  "configuredFxRate": "24.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "1200000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "91a98b5958b5c173fe4aaf0356bba7034cc4b46a96c105905ea2827d3cf54d49",
+      "sizeBytes": 3758
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "728f54b7689ca8734a7b224455294289853c2c660c3d9d6c64f7e171c252aa62",
+      "sizeBytes": 4109
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "67a091d5ef41a74b259451b5d21641199ff7fe9a7253a0d15a90a38234c1ee26",
+      "sizeBytes": 3821
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "b3ea0647fc4d81ba6fc84dcd1e6f02755f5b78f846565c979f78ce38cbad9ae0",
+      "sizeBytes": 3913
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "eab8d9589054c13286f791eaacdb801a80dddf905d502ac095e196c9375f89c4",
+      "sizeBytes": 3802
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "393c4cd8c5f8cda634d05c8dfb5d5efa4e7fe83c5f229f32b9c766abe4e7c937",
+      "sizeBytes": 4947
+    }
+  ]
+}

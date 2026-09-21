@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-runbook-executor-to-pnr
+  namespace: korenet
+  annotations:
+    korenet.cloud/correlation-id: cb0f32c2-ae6a-4f81-ab42-61655385792f
+spec:
+  podSelector:
+    matchLabels:
+      app: koreops-pnr
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: korenet-copilot
+          podSelector:
+            matchLabels:
+              app: mcp-runbook-executor
+              app.kubernetes.io/name: mcp-runbook-executor
+      ports:
+        - protocol: TCP
+          port: 8080

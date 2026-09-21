@@ -1,115 +1,146 @@
-"""Migrate repo static files into the Kore Staff SharePoint document library.
+"""Migrate tracked generated documents to the KoreNet Docs SharePoint library."""
 
-Walks the repo, classifies each static file via ``static_mapping.yaml`` into a
-taxonomy folder, and uploads it to the SharePoint library (Graph app-only).
-Files land in the SAME canonical tree the provisioner created, so they inherit
-that folder's audience posture (staff-only for the Kore Corpus). Large files use
-an upload session; small files use a simple PUT. Idempotent via
-``conflictBehavior=replace``.
-
-ACCESS NOTE: these uploads go to the STAFF site. "Everyone has access" is honored
-on the Kore side because every staff member can read the staff library. Files are
-NOT exposed to public/regulator/bank by this script — confidential corpus folders
-(KYCs, Accounts, Proof-of-Funds, Sovereign-Documents) stay staff-only.
-
-Auth env (Key Vault sourced — never hardcode):
-  GRAPH_DOCVAULT_TENANT_ID / _CLIENT_ID / _CLIENT_SECRET
-  GRAPH_DOCVAULT_SITE_ID or GRAPH_DOCVAULT_SITE_PATH
-
-Usage:
-  python Scripts/migrate_static_to_sharepoint.py --dry-run            # plan only
-  python Scripts/migrate_static_to_sharepoint.py --dry-run --report plan.csv
-  python Scripts/migrate_static_to_sharepoint.py --limit 50           # upload first 50
-  python Scripts/migrate_static_to_sharepoint.py                      # full upload
-"""
 from __future__ import annotations
 
 import argparse
-import fnmatch
+import hashlib
 import json
 import os
-import sys
-import urllib.error
+import subprocess
 import urllib.parse
 import urllib.request
-from pathlib import Path
-
-import yaml
+import uuid
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from pathlib import Path, PurePosixPath
+from typing import Any, Iterable
 
 GRAPH = "https://graph.microsoft.com/v1.0"
-_REPO_ROOT = Path(__file__).resolve().parent.parent
-_MAPPING = _REPO_ROOT / "korenet_portal" / "app" / "docvault" / "static_mapping.yaml"
-_SIMPLE_UPLOAD_MAX = 4 * 1024 * 1024  # 4 MiB — Graph simple PUT ceiling
+DOCS_PORTAL = "https://docs.korenet.cloud"
+ALLOWED_ROOTS = {
+    "artifacts": "06-Kore-Corpus/Artifacts",
+    "evidence": "06-Kore-Corpus/Evidence",
+}
+SIMPLE_UPLOAD_MAX = 4 * 1024 * 1024
+UPLOAD_CHUNK_SIZE = 8 * 1024 * 1024
 
 
-# --------------------------------------------------------------------------- #
-# Classification
-# --------------------------------------------------------------------------- #
-def load_mapping(path: Path) -> dict:
-    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+@dataclass(frozen=True)
+class MigrationItem:
+    source: str
+    destination: str
+    sha256: str
+    bytes: int
+    sharepoint_item_id: str
+    sharepoint_web_url: str
 
 
-def classify(rel_path: str, mapping: dict) -> str | None:
-    posix = rel_path.replace("\\", "/")
-    for frag in mapping.get("exclude_fragments", []):
-        if frag in f"/{posix}":
-            return None
-    lower = posix.lower()
-    doc_exts = tuple(mapping.get("document_extensions", []))
-    code_exts = tuple(mapping.get("code_config_extensions", []))
-    is_doc = bool(doc_exts) and lower.endswith(doc_exts)
-    is_code = bool(code_exts) and lower.endswith(code_exts)
-    if not (is_doc or is_code):
-        return None
-    # Specific rules apply to both document and code/config files.
-    for rule in mapping.get("rules", []):
-        if fnmatch.fnmatch(posix, rule["source"]):
-            return rule["target"]
-    # Code/config files are NEVER swept into the default target — only a
-    # specific rule may place them. This keeps the source tree out of the
-    # document library.
-    if is_code:
-        return None
-    if mapping.get("skip_unmatched"):
-        return None
-    return mapping.get("default_target")
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
-def build_plan(root: Path, mapping: dict) -> list[tuple[Path, str]]:
-    plan: list[tuple[Path, str]] = []
-    for dirpath, dirnames, filenames in os.walk(root):
-        # Prune excluded dirs early for speed.
-        rel_dir = os.path.relpath(dirpath, root).replace("\\", "/")
-        if any(frag.strip("/") in rel_dir.split("/") for frag in mapping.get("exclude_fragments", [])):
-            dirnames[:] = []
+def tracked_generated_paths(root: Path) -> list[PurePosixPath]:
+    result = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "-z", "--", "artifacts", "evidence"],
+        check=True,
+        capture_output=True,
+    )
+    return sorted(
+        PurePosixPath(value.decode("utf-8"))
+        for value in result.stdout.split(b"\0")
+        if value
+    )
+
+
+def tracked_blob_bytes(root: Path, paths: Iterable[PurePosixPath]) -> int:
+    path_list = list(paths)
+    result = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(root),
+            "ls-tree",
+            "-rl",
+            "HEAD",
+            "--",
+            "artifacts",
+            "evidence",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    sizes: list[int] = []
+    for row in result.stdout.splitlines():
+        metadata, _path = row.split("\t", 1)
+        fields = metadata.split()
+        if len(fields) != 4 or fields[1] != "blob":
             continue
-        for fn in filenames:
-            full = Path(dirpath) / fn
-            rel = os.path.relpath(full, root)
-            target = classify(rel, mapping)
-            if target:
-                plan.append((full, target))
+        sizes.append(int(fields[3]))
+    if len(sizes) != len(path_list):
+        raise RuntimeError("Git blob inventory count mismatch")
+    return sum(sizes)
+
+
+def destination_for(relative_path: PurePosixPath) -> str:
+    if relative_path.is_absolute() or ".." in relative_path.parts:
+        raise ValueError(f"path escapes repository root: {relative_path}")
+    if len(relative_path.parts) < 2 or relative_path.parts[0] not in ALLOWED_ROOTS:
+        raise ValueError(f"path is outside generated-document scope: {relative_path}")
+    return str(
+        PurePosixPath(ALLOWED_ROOTS[relative_path.parts[0]], *relative_path.parts[1:])
+    )
+
+
+def build_plan(
+    root: Path, paths: Iterable[PurePosixPath]
+) -> list[tuple[Path, PurePosixPath, str]]:
+    resolved_root = root.resolve()
+    plan: list[tuple[Path, PurePosixPath, str]] = []
+    for relative_path in paths:
+        source = (resolved_root / Path(*relative_path.parts)).resolve()
+        if not source.is_relative_to(resolved_root) or not source.is_file():
+            raise FileNotFoundError(
+                f"tracked generated document is missing: {relative_path}"
+            )
+        plan.append((source, relative_path, destination_for(relative_path)))
     return plan
 
 
-# --------------------------------------------------------------------------- #
-# Graph
-# --------------------------------------------------------------------------- #
-def _token() -> str:
-    tid = os.environ["GRAPH_DOCVAULT_TENANT_ID"]
-    data = urllib.parse.urlencode(
-        {
-            "client_id": os.environ["GRAPH_DOCVAULT_CLIENT_ID"],
-            "client_secret": os.environ["GRAPH_DOCVAULT_CLIENT_SECRET"],
-            "scope": "https://graph.microsoft.com/.default",
-            "grant_type": "client_credentials",
-        }
-    ).encode()
-    req = urllib.request.Request(
-        f"https://login.microsoftonline.com/{tid}/oauth2/v2.0/token", data=data
-    )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read())["access_token"]
+def _request_json(
+    url: str,
+    token: str,
+    *,
+    method: str = "GET",
+    data: bytes | None = None,
+    headers: dict[str, str] | None = None,
+    timeout: int = 120,
+) -> dict[str, Any]:
+    request = urllib.request.Request(url, data=data, method=method)
+    if token:
+        request.add_header("Authorization", f"Bearer {token}")
+    for name, value in (headers or {}).items():
+        request.add_header(name, value)
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        payload = response.read()
+    if not payload:
+        raise RuntimeError(f"Microsoft Graph returned an empty body for {method} {url}")
+    parsed = json.loads(payload)
+    if not isinstance(parsed, dict):
+        raise RuntimeError("Microsoft Graph response was not an object")
+    return parsed
+
+
+def _access_token() -> str:
+    from azure.identity import DefaultAzureCredential
+
+    return DefaultAzureCredential().get_token(
+        "https://graph.microsoft.com/.default"
+    ).token
 
 
 def _drive_id(token: str) -> str:
@@ -117,116 +148,169 @@ def _drive_id(token: str) -> str:
     if not site_id:
         site_path = os.environ.get("GRAPH_DOCVAULT_SITE_PATH", "").strip()
         if not site_path:
-            raise SystemExit("Set GRAPH_DOCVAULT_SITE_ID or GRAPH_DOCVAULT_SITE_PATH")
-        req = urllib.request.Request(f"{GRAPH}/sites/{site_path}")
-        req.add_header("Authorization", f"Bearer {token}")
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            site_id = json.loads(resp.read())["id"]
-    req = urllib.request.Request(f"{GRAPH}/sites/{site_id}/drive")
-    req.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read())["id"]
-
-
-def _upload_small(token: str, drive_id: str, dest: str, data: bytes) -> None:
-    url = (
-        f"{GRAPH}/drives/{drive_id}/root:/"
-        f"{urllib.parse.quote(dest)}:/content?@microsoft.graph.conflictBehavior=replace"
+            raise RuntimeError(
+                "GRAPH_DOCVAULT_SITE_ID or GRAPH_DOCVAULT_SITE_PATH is required"
+            )
+        site_id = str(
+            _request_json(f"{GRAPH}/sites/{site_path}", token).get("id") or ""
+        )
+    drive_id = str(
+        _request_json(f"{GRAPH}/sites/{site_id}/drive", token).get("id") or ""
     )
-    req = urllib.request.Request(url, data=data, method="PUT")
-    req.add_header("Authorization", f"Bearer {token}")
-    req.add_header("Content-Type", "application/octet-stream")
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        resp.read()
+    if not drive_id:
+        raise RuntimeError("SharePoint default document library did not return an id")
+    return drive_id
 
 
-def _upload_large(token: str, drive_id: str, dest: str, path: Path) -> None:
-    url = f"{GRAPH}/drives/{drive_id}/root:/{urllib.parse.quote(dest)}:/createUploadSession"
-    body = json.dumps(
-        {"item": {"@microsoft.graph.conflictBehavior": "replace", "name": path.name}}
-    ).encode()
-    req = urllib.request.Request(url, data=body, method="POST")
-    req.add_header("Authorization", f"Bearer {token}")
-    req.add_header("Content-Type", "application/json")
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        upload_url = json.loads(resp.read())["uploadUrl"]
+def _encoded_path(destination: str) -> str:
+    return urllib.parse.quote(destination, safe="/")
 
-    size = path.stat().st_size
-    chunk = 8 * 1024 * 1024  # 8 MiB aligned chunks
-    with open(path, "rb") as fh:
+
+def _upload(
+    token: str, drive_id: str, destination: str, source: Path
+) -> dict[str, Any]:
+    encoded = _encoded_path(destination)
+    if source.stat().st_size <= SIMPLE_UPLOAD_MAX:
+        return _request_json(
+            f"{GRAPH}/drives/{drive_id}/root:/{encoded}:/content",
+            token,
+            method="PUT",
+            data=source.read_bytes(),
+            headers={"Content-Type": "application/octet-stream"},
+        )
+    session = _request_json(
+        f"{GRAPH}/drives/{drive_id}/root:/{encoded}:/createUploadSession",
+        token,
+        method="POST",
+        data=json.dumps(
+            {"item": {"@microsoft.graph.conflictBehavior": "replace"}}
+        ).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    upload_url = str(session.get("uploadUrl") or "")
+    if not upload_url:
+        raise RuntimeError(f"SharePoint upload session missing URL: {destination}")
+    size = source.stat().st_size
+    final: dict[str, Any] = {}
+    with source.open("rb") as stream:
         start = 0
         while start < size:
-            block = fh.read(chunk)
+            block = stream.read(UPLOAD_CHUNK_SIZE)
             end = start + len(block) - 1
-            put = urllib.request.Request(upload_url, data=block, method="PUT")
-            put.add_header("Content-Length", str(len(block)))
-            put.add_header("Content-Range", f"bytes {start}-{end}/{size}")
-            with urllib.request.urlopen(put, timeout=300) as resp:
-                resp.read()
+            final = _request_json(
+                upload_url,
+                "",
+                method="PUT",
+                data=block,
+                headers={
+                    "Content-Length": str(len(block)),
+                    "Content-Range": f"bytes {start}-{end}/{size}",
+                },
+                timeout=300,
+            )
             start = end + 1
+    return final
 
 
-def upload(token: str, drive_id: str, target_folder: str, path: Path) -> None:
-    dest = f"{target_folder}/{path.name}"
-    if path.stat().st_size <= _SIMPLE_UPLOAD_MAX:
-        _upload_small(token, drive_id, dest, path.read_bytes())
-    else:
-        _upload_large(token, drive_id, dest, path)
+def _verify(
+    token: str, drive_id: str, destination: str, expected_size: int
+) -> dict[str, Any]:
+    item = _request_json(
+        f"{GRAPH}/drives/{drive_id}/root:/{_encoded_path(destination)}", token
+    )
+    if (
+        not item.get("id")
+        or not item.get("webUrl")
+        or int(item.get("size", -1)) != expected_size
+    ):
+        raise RuntimeError(f"SharePoint verification failed for {destination}")
+    return item
 
 
-# --------------------------------------------------------------------------- #
+def migrate(
+    plan: list[tuple[Path, PurePosixPath, str]], token: str, drive_id: str
+) -> list[MigrationItem]:
+    migrated: list[MigrationItem] = []
+    for source, relative_path, destination in plan:
+        _upload(token, drive_id, destination, source)
+        remote = _verify(token, drive_id, destination, source.stat().st_size)
+        migrated.append(
+            MigrationItem(
+                source=str(relative_path),
+                destination=destination,
+                sha256=_sha256(source),
+                bytes=source.stat().st_size,
+                sharepoint_item_id=str(remote["id"]),
+                sharepoint_web_url=str(remote["webUrl"]),
+            )
+        )
+    return migrated
+
+
+def _receipt_path(value: str, root: Path) -> Path:
+    path = Path(value).resolve()
+    if path.is_relative_to(root.resolve()):
+        raise ValueError("migration receipt must be outside the repository")
+    return path
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Migrate static files to SharePoint Doc Vault")
-    parser.add_argument("--dry-run", action="store_true", help="print plan, do not upload")
-    parser.add_argument("--report", default=None, help="write the full plan to a CSV file")
-    parser.add_argument("--limit", type=int, default=0, help="upload at most N files (0 = all)")
-    parser.add_argument("--root", default=str(_REPO_ROOT), help="repo root to scan")
-    parser.add_argument("--mapping", default=str(_MAPPING))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--generated-only", action="store_true", required=True)
+    parser.add_argument("--receipt")
+    parser.add_argument(
+        "--root", default=str(Path(__file__).resolve().parent.parent)
+    )
     args = parser.parse_args()
 
-    mapping = load_mapping(Path(args.mapping))
-    plan = build_plan(Path(args.root), mapping)
-
-    # Summary by target folder.
-    by_target: dict[str, int] = {}
-    total_bytes = 0
-    for full, target in plan:
-        by_target[target] = by_target.get(target, 0) + 1
-        try:
-            total_bytes += full.stat().st_size
-        except OSError:
-            pass
-
-    print(json.dumps({"event": "static_migration_plan", "files": len(plan),
-                      "total_mb": round(total_bytes / 1024 / 1024, 1),
-                      "folders": len(by_target)}))
-    for target in sorted(by_target):
-        print(f"  {by_target[target]:5d}  {target}")
-
-    if args.report:
-        with open(args.report, "w", encoding="utf-8") as fh:
-            fh.write("source,target\n")
-            for full, target in plan:
-                rel = os.path.relpath(full, args.root).replace("\\", "/")
-                fh.write(f'"{rel}","{target}/{full.name}"\n')
-        print(f"plan written to {args.report}")
-
+    root = Path(args.root).resolve()
+    tracked_paths = tracked_generated_paths(root)
+    for relative_path in tracked_paths:
+        destination_for(relative_path)
+    total_bytes = tracked_blob_bytes(root, tracked_paths)
+    correlation_id = str(uuid.uuid4())
+    summary = {
+        "eventType": "docs.sharepoint.migration.plan",
+        "correlationId": correlation_id,
+        "files": len(tracked_paths),
+        "bytes": total_bytes,
+        "sourceTrees": sorted(ALLOWED_ROOTS),
+        "dryRun": args.dry_run,
+    }
+    print(json.dumps(summary, sort_keys=True))
     if args.dry_run:
         return 0
+    if not args.receipt:
+        raise ValueError("--receipt is required for execution")
 
-    token = _token()
+    plan = build_plan(root, tracked_paths)
+    receipt_path = _receipt_path(args.receipt, root)
+    token = _access_token()
     drive_id = _drive_id(token)
-    uploaded = 0
-    for full, target in plan:
-        if args.limit and uploaded >= args.limit:
-            break
-        try:
-            upload(token, drive_id, target, full)
-            uploaded += 1
-        except (urllib.error.HTTPError, urllib.error.URLError, OSError) as exc:
-            print(json.dumps({"event": "upload_failed", "severity": "MEDIUM",
-                              "file": str(full), "error": str(exc)}), file=sys.stderr)
-    print(json.dumps({"event": "static_migration_complete", "uploaded": uploaded}))
+    migrated = migrate(plan, token, drive_id)
+    receipt = {
+        **summary,
+        "eventType": "docs.sharepoint.migration.completed",
+        "dryRun": False,
+        "completedAtUtc": datetime.now(timezone.utc).isoformat(),
+        "docsPortal": DOCS_PORTAL,
+        "zeroFailedUploads": True,
+        "documents": [asdict(item) for item in migrated],
+    }
+    receipt_path.parent.mkdir(parents=True, exist_ok=True)
+    receipt_path.write_text(
+        json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
+    )
+    print(
+        json.dumps(
+            {
+                "eventType": receipt["eventType"],
+                "correlationId": correlation_id,
+                "files": len(migrated),
+            }
+        )
+    )
     return 0
 
 

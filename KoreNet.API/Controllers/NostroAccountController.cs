@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/institutional/vaults")]
-    [Authorize]
+    [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy, AuthenticationSchemes = "Bearer,AgentApiKey")]
     public class NostroAccountController : ControllerBase
         {
             private readonly ILogger<NostroAccountController> _logger;
@@ -297,7 +297,7 @@ namespace KoreNet.API.Controllers
 
     [ApiController]
     [Route("api/rails/nostro")]
-    [Authorize]
+    [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
     public class NostroRailsController : ControllerBase
     {
         private readonly INostroAccountService _nostroService;
@@ -363,7 +363,7 @@ namespace KoreNet.API.Controllers
 
     [ApiController]
     [Route("api/institutional/vaults")]
-    [Authorize]
+    [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
     public class NostroPaymentAuthorizationController : ControllerBase
     {
         private readonly INostroAccountService _nostroService;

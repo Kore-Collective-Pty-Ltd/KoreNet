@@ -1,0 +1,28 @@
+{
+  "generatedAtUtc": "2026-09-14T01:56:04.507177+00:00",
+  "source": "umbrella-services/api",
+  "sourceSha256": {
+    "Dockerfile": "21cab9cc21eecbfa0fa82e20c1912b85cfb7959b6614b1ff137cc8ef2af4d281",
+    "UmbrellaApi.csproj": "d6cc29f1f204fff8d8cc4a147b92afc1ffeda59e975ecac367e61124c5650bc4",
+    "Program.cs": "284338904c13dc6ee6d4b33199f2bbd0f3feb47b49b7eea7294826deb1197228",
+    "ReadBackend.cs": "81f3be85d33b2e57d357e10f62b0765c22758e8169223e2a35864ece6cd28c46"
+  },
+  "sourceManifestSha256": "ab7e7ad687e31fed1094af8885d91dbd778ab433ef2edd431d548b389a69f6b3",
+  "imageId": "sha256:652fba623a1ebb7c727e7fec35d3805798f80c4d7666db8d3797297529fccf74",
+  "localTag": "korenet-review/umbrella-api:read-ab7e7ad687e3",
+  "user": "1654",
+  "implementedReads": [
+    "GET /api/approvals -> /api/v1/approvals/queue",
+    "GET /api/evidence/jobs/{jobId} -> /api/v1/ops/evidence/jobs/{jobId}"
+  ],
+  "auth": "Caller bearer forwarded only to explicitly configured HTTPS origin; upstream owns authentication and authorization",
+  "limitations": [
+    "Evidence index and other umbrella backends remain absent",
+    "Readiness remains 503",
+    "No live upstream integration test or local token validation claimed",
+    "Failure logging is local JSON; external event delivery is not wired"
+  ],
+  "registryPushed": false,
+  "deploymentPerformed": false,
+  "productionReady": false
+}

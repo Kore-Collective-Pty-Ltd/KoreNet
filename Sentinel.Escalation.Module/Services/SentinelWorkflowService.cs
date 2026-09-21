@@ -132,13 +132,18 @@ public sealed class SentinelWorkflowService
             return response;
         }
 
-        // Validate monotonic escalation
+        // Validate monotonic escalation. A case still in CASE_OPEN has not entered any tier,
+        // so its CurrentTier of 0 means "none yet" rather than "in tier 0".
+        var effectiveCurrentTier = caseEntity.CurrentState == SentinelState.CASE_OPEN
+            ? -1
+            : caseEntity.CurrentTier;
+
         if (!_stateMachine.ValidateMonotonicEscalation(
-            caseEntity.CurrentTier, 
+            effectiveCurrentTier,
             targetTier, 
             request.Action.Reason?.Contains("retry", StringComparison.OrdinalIgnoreCase) == true))
         {
-            response.Errors.Add($"Monotonic escalation violation: cannot go from tier {caseEntity.CurrentTier} to tier {targetTier}");
+            response.Errors.Add($"Monotonic escalation violation: cannot go from tier {effectiveCurrentTier} to tier {targetTier}");
             return response;
         }
 
@@ -171,7 +176,10 @@ public sealed class SentinelWorkflowService
         string? artifactHash = null;
         string? hashManifestUri = null;
 
-        if (!request.Options?.DryRun == true && request.Options?.GenerateDocuments != false)
+        // Negating a bool? yields null when Options is unset, and null == true is false, so the
+        // previous `!request.Options?.DryRun == true` suppressed document generation entirely
+        // whenever Options was omitted.
+        if (request.Options?.DryRun != true && request.Options?.GenerateDocuments != false)
         {
             var docResult = await GenerateDocumentForTierAsync(caseEntity, targetTier, request, cancellationToken);
             if (docResult != null)
@@ -538,7 +546,10 @@ public sealed class SentinelWorkflowService
             AckStatus = request.Case.AckStatus,
             AckTypesSeenJson = JsonSerializer.Serialize(request.Case.AckTypesSeen),
             CurrentTier = request.Case.CurrentTier,
-            CurrentState = SentinelState.CASE_OPEN,
+            // Honour the caller-reported state. Forcing CASE_OPEN here while keeping the
+            // reported CurrentTier produced an inconsistent case (e.g. tier 1 in CASE_OPEN),
+            // which then failed both the state-transition and monotonic-tier checks.
+            CurrentState = request.Case.CurrentState,
             RiskFlagsJson = JsonSerializer.Serialize(request.Case.RiskFlags),
             LastResponseClassification = request.Case.LastResponseClassification,
             Materiality = DetermineMateriality(request.Case.Amount, request.Case.Currency),

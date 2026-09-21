@@ -1,0 +1,14 @@
+{
+  "sourceSha": "034aed9e578e5af48c7d97d7136f82fdeef8e408",
+  "execute": true,
+  "timeoutSeconds": 3600,
+  "executionIntentObject": {
+    "runbookId": "RB-GLOBALPIPELINES-IMAGE-BUILD-001",
+    "requestedAction": "BUILD_EXECUTOR_WITH_KOREOPS_INCLUSTER_CONNECTION_REPAIR",
+    "reason": "Build the merged PR 7288 connection repair using the existing executor and GlobalPipelines build-only pipeline. Preserve existing KoreOps credential versions. Neither image is deployed, and no bindings, permissions or credentials are changed by this operation.",
+    "movesMoney": false,
+    "financialExecution": false,
+    "deploymentPerformed": false,
+    "credentialIssuancePerformed": false
+  }
+}

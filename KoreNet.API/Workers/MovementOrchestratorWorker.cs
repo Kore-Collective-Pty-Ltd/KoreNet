@@ -1,6 +1,9 @@
 using Fabric.Data.Data.Models;
 using KoreNet.API.Messaging;
 using KoreNet.API.Services;
+using KoreNet.Governance.Contracts;
+using KoreNet.Governance.Enums;
+using KoreNet.Governance.Models;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -109,9 +112,10 @@ public sealed class MovementOrchestratorWorker : BackgroundService
                 var dispatchTransferService = dispatchScope.ServiceProvider.GetRequiredService<ITreasuryTransferService>();
                 var dispatchRecipientService = dispatchScope.ServiceProvider.GetRequiredService<ITreasuryRecipientService>();
                 var dispatchRails = dispatchScope.ServiceProvider.GetServices<IMovementRailProvider>().ToList();
+                var releaseGate = dispatchScope.ServiceProvider.GetRequiredService<ISettlementReleaseGate>();
 
                 await DispatchOneAsync(
-                    transfer, dispatchTransferService, dispatchRecipientService, dispatchRails, leaseTimeout, ct);
+                    transfer, dispatchTransferService, dispatchRecipientService, dispatchRails, releaseGate, leaseTimeout, ct);
             }
             finally
             {
@@ -127,10 +131,12 @@ public sealed class MovementOrchestratorWorker : BackgroundService
         ITreasuryTransferService transferService,
         ITreasuryRecipientService recipientService,
         IReadOnlyList<IMovementRailProvider> rails,
+        ISettlementReleaseGate releaseGate,
         TimeSpan leaseTimeout,
         CancellationToken ct)
     {
         var tid = transfer.TransferId;
+        var dispatchAttempted = false;
 
         try
         {
@@ -164,7 +170,39 @@ public sealed class MovementOrchestratorWorker : BackgroundService
 
             _logger.LogDebug("Transfer {TransferId}: selected rail {Rail}.", tid, rail.ProviderKey);
 
+            var gateContext = new TransactionContext
+            {
+                TransactionId = tid, CorrelationId = tid, IdempotencyKey = tid,
+                OperationType = "BankDispatch", SourceVaultId = transfer.FromVaultId,
+                DestinationAccountId = recipient.AccountIdentifier, CounterpartyId = transfer.ToRecipientCode,
+                PaymentRail = transfer.Method, Amount = transfer.Amount, Currency = transfer.Currency,
+                ActorUserId = transfer.InitiatedBy, ActorServiceId = nameof(MovementOrchestratorWorker),
+                Channel = "treasury-dispatch", SourceSystem = "KoreNet.API", IsRevalidation = true,
+                InitiatedAtUtc = transfer.CreatedAt, ContextBuiltAtUtc = DateTimeOffset.UtcNow
+            };
+            var revalidationStartedAt = DateTimeOffset.UtcNow;
+            var verdict = await releaseGate.RevalidateBeforeReleaseAsync(gateContext, ct);
+            if (verdict is null || !verdict.Allowed || !verdict.IsRevalidation
+                || verdict.Decision != GovernanceDecision.Allow || verdict.Conditions is null || verdict.Conditions.Count != 0
+                || verdict.EvaluatedAtUtc < revalidationStartedAt || verdict.EvaluatedAtUtc > DateTimeOffset.UtcNow
+                || verdict.TransactionId != tid || verdict.CorrelationId != tid)
+                throw new InvalidOperationException("Bank dispatch release gate refused or returned a mismatched verdict");
+
+            if (!await transferService.TryBeginBankDispatchAsync(tid, ct))
+            {
+                _logger.LogWarning("Transfer {TransferId} was already claimed for submission or its lease expired; no bank call made", tid);
+                return;
+            }
+            dispatchAttempted = true;
             var result = await rail.DispatchAsync(transfer, recipient, ct);
+
+            if (result.OutcomeUnknown || (!result.Success && !result.RequiresApproval && !result.SafeToRetry))
+            {
+                await transferService.MarkDispatchUnknownAsync(tid, ct);
+                await PublishPaymentErrorAsync(transfer, result.Rail, result.Provider,
+                    "Bank submission outcome unknown; reconcile before retry", transfer.AttemptCount, ct);
+                return;
+            }
 
             if (result.RequiresApproval)
             {
@@ -198,29 +236,21 @@ public sealed class MovementOrchestratorWorker : BackgroundService
                 return;
             }
 
-            // FAIL-CLOSED: a "success" with no UETR cannot be confirmed as dispatched. Do not
-            // fabricate a UETR; record the dispatch as failed so it is retried/DLQ'd, not marked sent.
+            // Missing acknowledgement must not trigger a duplicate bank submission.
             if (string.IsNullOrWhiteSpace(result.Uetr))
             {
                 _logger.LogError(
-                    "Transfer {TransferId} reported success via {Rail} but returned no UETR — treating as dispatch failure (fail-closed).",
+                    "Transfer {TransferId} reported success via {Rail} but returned no UETR; reconciliation required.",
                     tid, result.Rail);
-                await RecordFailureAsync(
-                    transfer, transferService,
-                    new RailDispatchResult
-                    {
-                        Success  = false,
-                        Rail     = result.Rail,
-                        Provider = result.Provider,
-                        Error    = "Rail reported success but returned no UETR; cannot confirm dispatch."
-                    },
-                    leaseTimeout, ct);
+                await transferService.MarkDispatchUnknownAsync(tid, ct);
+                await PublishPaymentErrorAsync(transfer, result.Rail, result.Provider,
+                    "Bank reported success without a UETR; reconcile before retry", transfer.AttemptCount, ct);
                 return;
             }
 
             var finalUetr = result.Uetr;
 
-            await transferService.MarkDispatchedAsync(tid, finalUetr, ct);
+            await transferService.RecordBankDispatchAsync(tid, finalUetr, result.ProviderRef, result.Provider, result.Rail, ct);
 
             _logger.LogInformation(
                 "Transfer {TransferId} dispatched successfully via {Provider}/{Rail}. UETR={Uetr} ProviderRef={Ref}",
@@ -229,6 +259,9 @@ public sealed class MovementOrchestratorWorker : BackgroundService
             await _eventPublisher.PublishAsync("korenet-transfers", new
             {
                 EventType    = "TransferDispatched",
+                correlationId = tid,
+                causationId = $"movement-dispatch:{tid}",
+                timestampUtc = DateTimeOffset.UtcNow,
                 TransferId   = tid,
                 Uetr         = finalUetr,
                 ProviderRef  = result.ProviderRef,
@@ -239,9 +272,18 @@ public sealed class MovementOrchestratorWorker : BackgroundService
                 DispatchedAt = DateTimeOffset.UtcNow
             }, ct);
         }
-        catch (Exception ex) when (!ct.IsCancellationRequested)
+        catch (Exception ex)
         {
             _logger.LogError(ex, "Transfer {TransferId} dispatch threw exception", tid);
+            if (dispatchAttempted)
+            {
+                using var recoveryTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                await transferService.MarkDispatchUnknownAsync(tid, recoveryTimeout.Token);
+                await PublishPaymentErrorAsync(transfer, "UNKNOWN", transfer.Provider ?? "UNKNOWN",
+                    "Dispatch or persistence response unavailable; reconciliation required", transfer.AttemptCount, recoveryTimeout.Token);
+                return;
+            }
+            ct.ThrowIfCancellationRequested();
             await RecordFailureAsync(
                 transfer, transferService,
                 new RailDispatchResult
@@ -249,7 +291,7 @@ public sealed class MovementOrchestratorWorker : BackgroundService
                     Success  = false,
                     Rail     = "UNKNOWN",
                     Provider = "UNKNOWN",
-                    Error    = $"{ex.GetType().Name}: {ex.Message}\n{ex.StackTrace}"
+                    Error    = "Transfer preparation failed; inspect correlated service logs"
                 },
                 leaseTimeout, ct);
         }
@@ -308,6 +350,10 @@ public sealed class MovementOrchestratorWorker : BackgroundService
             await _eventPublisher.PublishAsync(_opts.ErrorTopic, new
             {
                 EventType    = "TransferDispatchFailed",
+                correlationId = transfer.TransferId,
+                causationId = $"movement-dispatch:{transfer.TransferId}",
+                timestampUtc = DateTimeOffset.UtcNow,
+                severity = "HIGH",
                 TransferId   = transfer.TransferId,
                 Provider     = provider,
                 Rail         = rail,
@@ -322,6 +368,7 @@ public sealed class MovementOrchestratorWorker : BackgroundService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to publish error event for transfer {TransferId}", transfer.TransferId);
+            throw;
         }
     }
 }

@@ -31,7 +31,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 _LOCK = threading.Lock()
@@ -220,9 +220,14 @@ def register(
 
     store = _JsonStore(base_dir / "data" / "portal_ux")
 
+    def require_viewer(request: Request) -> None:
+        if not request.session.get("tenant_id") and not request.session.get("operator_email"):
+            raise HTTPException(status_code=401, detail="Authentication required")
+
     # ---------------------------------------------------------------- search
     @app.get("/api/portal/search")
     def portal_search(request: Request, q: str = "", limit: int = 8):
+        require_viewer(request)
         query = (q or "").strip()
         if len(query) < 2:
             return JSONResponse({"results": []})
@@ -312,6 +317,7 @@ def register(
 
     @app.get("/api/portal/notifications")
     def portal_notifications(request: Request, unread_only: int = 0):
+        require_viewer(request)
         viewer = _viewer_key(request, current_tenant)
         read_ids = set(store.read(viewer).get("read_ids", []))
         items = _live_notifications(request)
@@ -323,6 +329,7 @@ def register(
 
     @app.post("/api/portal/notifications/read")
     async def portal_notifications_read(request: Request):
+        require_viewer(request)
         viewer = _viewer_key(request, current_tenant)
         try:
             payload = await request.json()
@@ -342,11 +349,13 @@ def register(
     # ------------------------------------------------------------ favorites
     @app.get("/api/portal/favorites")
     def portal_favorites_list(request: Request):
+        require_viewer(request)
         viewer = _viewer_key(request, current_tenant)
         return JSONResponse({"favorites": store.read(viewer).get("favorites", [])})
 
     @app.post("/api/portal/favorites")
     async def portal_favorites_add(request: Request):
+        require_viewer(request)
         viewer = _viewer_key(request, current_tenant)
         try:
             payload = await request.json()
@@ -372,6 +381,7 @@ def register(
 
     @app.delete("/api/portal/favorites")
     async def portal_favorites_remove(request: Request):
+        require_viewer(request)
         viewer = _viewer_key(request, current_tenant)
         try:
             payload = await request.json()
@@ -386,9 +396,11 @@ def register(
     # ----------------------------------------------------------------- help
     @app.get("/api/portal/help")
     def portal_help(request: Request, key: str = ""):
+        require_viewer(request)
         return JSONResponse({"articles": _help_for(key)})
 
     # ------------------------------------------------------------ changelog
     @app.get("/api/portal/changelog")
     def portal_changelog(request: Request):
+        require_viewer(request)
         return JSONResponse({"entries": _CHANGELOG})

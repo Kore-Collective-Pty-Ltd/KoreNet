@@ -24,7 +24,7 @@ namespace KoreNet.API.Controllers
     /// downstream consumers never mistake cached/registry data for live treasury truth.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize]
     public class CustomerLayerSettlementsController : ControllerBase
     {
         private const string ApoPipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE";

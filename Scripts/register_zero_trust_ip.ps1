@@ -3,7 +3,7 @@
 #
 # POST /api/v1/zero-trust/register-ip bypasses the zero-trust gate itself, so
 # mTLS client cert alone is sufficient. Registrations are in-memory per API pod
-# until restart — for durable allowlisting also add the IP to
+# until restart \x97 for durable allowlisting also add the IP to
 # KoreNet.API/appsettings.Production.json under ZeroTrust:AllowedIPs.
 #
 # Usage:

@@ -1,0 +1,15 @@
+{{- if .Values.podDisruptionBudget.enabled }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "universal-settlement.fullname" . }}
+  labels:
+    app.kubernetes.io/name: universal-settlement
+    app.kubernetes.io/component: core-platform
+    app.kubernetes.io/part-of: korenet
+spec:
+  minAvailable: {{ .Values.podDisruptionBudget.minAvailable }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: universal-settlement
+{{- end }}

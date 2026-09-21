@@ -3,6 +3,11 @@
 **/node_modules
 **/bin
 **/obj
+# az acr build reads THIS file, not .dockerignore. Scratch trees below are copied by no
+# Dockerfile; .tmp-* also keeps secret-recovery scratch out of the uploaded context.
+.tmp
+.tmp-*
+kn-purge
 bank_docs_output
 artifacts
 **/__pycache__

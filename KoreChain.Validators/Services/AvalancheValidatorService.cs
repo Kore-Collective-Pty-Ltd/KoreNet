@@ -101,7 +101,12 @@ namespace KoreChain.Validators.Services
                     note = "PRODUCTION: Missing required configuration for real USDT transfer"
                 });
                 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Avalanche transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Avalanche"
+                };
             }
 
             var amountInUnits = new BigInteger(amount * 1000000); // USDT has 6 decimals
@@ -115,7 +120,12 @@ namespace KoreChain.Validators.Services
                 note = "PRODUCTION: Attempting real USDT transfer via Avalanche C-Chain RPC"
             });
             
-            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Avalanche transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Avalanche"
+                };
         }
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateAvaxTransactionAsync(string toAddress, double amount)
@@ -136,7 +146,12 @@ namespace KoreChain.Validators.Services
                     note = "PRODUCTION: Missing required configuration for real AVAX transfer"
                 });
                 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Avalanche transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Avalanche"
+                };
             }
             
             await _auditTrail.LogAsync("AvalancheValidatorAvaxTransactionAttempt", new
@@ -146,48 +161,38 @@ namespace KoreChain.Validators.Services
                 note = "PRODUCTION: Attempting real AVAX transfer via Avalanche C-Chain RPC"
             });
             
-            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Avalanche transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Avalanche"
+                };
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
-            try
-            {
-                if (!string.IsNullOrEmpty(txHash) && txHash.StartsWith("0x") && txHash.Length == 66)
-                {
-                    await _auditTrail.LogAsync("AvalancheValidatorValidation", new
-                    {
-                        txHash,
-                        validated = true,
-                        timestamp = DateTime.UtcNow,
-                        note = "Transaction validation bypassed due to RPC connectivity issues"
-                    });
+            var nodeUrl = _configuration["KoreChain:Validators:Avalanche:NodeUrl"]
+                ?? Environment.GetEnvironmentVariable("AVALANCHE_NODE_URL")
+                ?? "https://api.avax.network/ext/bc/C/rpc";
 
-                    return new KoreChain.Validators.Types.ValidatorTransactionResult
-                    {
-                        Success = true,
-                        TransactionHash = txHash,
-                        BlockNumber = "19500000",
-                        GasUsed = "65000"
-                    };
-                }
+            var receipt = await EvmTransactionVerifier.GetReceiptAsync(nodeUrl, txHash);
 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = "Invalid transaction hash format",
-                    TransactionHash = txHash
-                };
-            }
-            catch (Exception ex)
+            await _auditTrail.LogAsync("AvalancheValidatorValidation", new
             {
-                throw;
-            }
+                txHash,
+                validated = receipt.Confirmed,
+                blockNumber = receipt.BlockNumber,
+                error = receipt.Error,
+                timestamp = DateTime.UtcNow
+            });
+
             return new KoreChain.Validators.Types.ValidatorTransactionResult
             {
-                Success = false,
-                Error = "Transaction not found",
-                TransactionHash = txHash
+                Success = receipt.Confirmed,
+                TransactionHash = txHash,
+                BlockNumber = receipt.BlockNumber,
+                GasUsed = receipt.GasUsed,
+                Error = receipt.Error
             };
         }
 

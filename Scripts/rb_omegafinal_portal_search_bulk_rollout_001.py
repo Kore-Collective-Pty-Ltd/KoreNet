@@ -41,6 +41,7 @@ SEARCH_DOMAINS = (
     "trading.korenet.cloud",
     "trading1.korenet.cloud",
     "korebank.cloud",
+    "verify.korenet.cloud",
 )
 BENJII_HOSTS = {"benjii-prime.korenet.cloud", "benjiiprime.korenet.cloud"}
 
