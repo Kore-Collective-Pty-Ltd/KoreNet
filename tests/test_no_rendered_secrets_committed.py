@@ -174,8 +174,8 @@ def test_no_base64_credentials_in_tracked_manifests():
 def test_no_raw_private_keys_in_tracked_manifests():
     """Catch bare 64-hex private keys, which carry no PEM header to match on.
 
-    A committed KORECHAIN_SIGNER_KEY_OVERRIDE slipped past the other two checks
-    for exactly this reason.
+    A committed KORECHAIN_SIGNER_KEY_OVERRIDE slipped past the other checks for
+    exactly this reason.
     """
     findings: list[str] = []
     for rel in _tracked_files():
