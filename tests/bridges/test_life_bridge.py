@@ -142,6 +142,22 @@ def _req(**overrides) -> BridgeRequest:
     return BridgeRequest(**base)
 
 
+def test_generated_transfer_id_is_canonical_uetr():
+    from korenet_infrastructure.uetr import is_canonical_uetr
+
+    first = _req()
+    second = _req()
+    assert is_canonical_uetr(first.transfer_id)
+    assert first.transfer_id != second.transfer_id
+    assert first.correlation_id == first.transfer_id
+    assert first.causation_id == first.correlation_id
+
+
+def test_supplied_transfer_id_is_preserved():
+    transfer_id = "a9a16f40-fb5c-4b89-9b4a-4dd40935d7aa"
+    assert _req(transfer_id=transfer_id).transfer_id == transfer_id
+
+
 # --------------------------------------------------------------------------
 # Lane selection (policy + asset driven)
 

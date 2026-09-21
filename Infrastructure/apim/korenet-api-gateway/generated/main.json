@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.43.8.12551",
-      "templateHash": "8510542153188231609"
+      "templateHash": "8210107277278069874"
     }
   },
   "definitions": {
@@ -357,17 +357,52 @@
           "aliases": []
         },
         {
+          "id": "service-bank-api",
+          "displayName": "KoreNet bank-api API",
+          "path": "ecosystem/bank-api",
+          "backendUrl": "https://bank-api.korenet.cloud",
+          "contract": "wildcard",
+          "openapi": null,
+          "domain": "portals",
+          "serviceKey": "bank-api",
+          "aliases": []
+        },
+        {
+          "id": "service-bank-dashboard",
+          "displayName": "KoreNet bank-dashboard API",
+          "path": "ecosystem/bank-dashboard",
+          "backendUrl": "https://bank.korenet.cloud",
+          "contract": "wildcard",
+          "openapi": null,
+          "domain": "portals",
+          "serviceKey": "bank-dashboard",
+          "aliases": [
+            "bank"
+          ]
+        },
+        {
           "id": "service-banking",
           "displayName": "KoreNet banking API",
           "path": "ecosystem/banking",
-          "backendUrl": "https://korebank.korenet.cloud",
+          "backendUrl": "https://banking.korenet.cloud",
           "contract": "wildcard",
           "openapi": null,
           "domain": "portals",
           "serviceKey": "banking",
           "aliases": [
-            "bank",
-            "bank-api",
+            "banking-portal"
+          ]
+        },
+        {
+          "id": "service-banking-module",
+          "displayName": "KoreNet banking-module API",
+          "path": "ecosystem/banking-module",
+          "backendUrl": "https://banking-api.korenet.cloud",
+          "contract": "wildcard",
+          "openapi": null,
+          "domain": "portals",
+          "serviceKey": "banking-module",
+          "aliases": [
             "banking-api"
           ]
         },
@@ -563,6 +598,19 @@
           "domain": "payments-settlement",
           "serviceKey": "kesf",
           "aliases": []
+        },
+        {
+          "id": "service-korebank",
+          "displayName": "KoreNet korebank API",
+          "path": "ecosystem/korebank",
+          "backendUrl": "https://korebank.korenet.cloud",
+          "contract": "wildcard",
+          "openapi": null,
+          "domain": "portals",
+          "serviceKey": "korebank",
+          "aliases": [
+            "korebank-portal"
+          ]
         },
         {
           "id": "service-korebridge",
@@ -1029,17 +1077,52 @@
           "aliases": []
         },
         {
+          "id": "service-bank-api",
+          "displayName": "KoreNet bank-api API",
+          "path": "ecosystem/bank-api",
+          "backendUrl": "https://bank-api.korenet.cloud",
+          "contract": "wildcard",
+          "openapi": null,
+          "domain": "portals",
+          "serviceKey": "bank-api",
+          "aliases": []
+        },
+        {
+          "id": "service-bank-dashboard",
+          "displayName": "KoreNet bank-dashboard API",
+          "path": "ecosystem/bank-dashboard",
+          "backendUrl": "https://bank.korenet.cloud",
+          "contract": "wildcard",
+          "openapi": null,
+          "domain": "portals",
+          "serviceKey": "bank-dashboard",
+          "aliases": [
+            "bank"
+          ]
+        },
+        {
           "id": "service-banking",
           "displayName": "KoreNet banking API",
           "path": "ecosystem/banking",
-          "backendUrl": "https://korebank.korenet.cloud",
+          "backendUrl": "https://banking.korenet.cloud",
           "contract": "wildcard",
           "openapi": null,
           "domain": "portals",
           "serviceKey": "banking",
           "aliases": [
-            "bank",
-            "bank-api",
+            "banking-portal"
+          ]
+        },
+        {
+          "id": "service-banking-module",
+          "displayName": "KoreNet banking-module API",
+          "path": "ecosystem/banking-module",
+          "backendUrl": "https://banking-api.korenet.cloud",
+          "contract": "wildcard",
+          "openapi": null,
+          "domain": "portals",
+          "serviceKey": "banking-module",
+          "aliases": [
             "banking-api"
           ]
         },
@@ -1235,6 +1318,19 @@
           "domain": "payments-settlement",
           "serviceKey": "kesf",
           "aliases": []
+        },
+        {
+          "id": "service-korebank",
+          "displayName": "KoreNet korebank API",
+          "path": "ecosystem/korebank",
+          "backendUrl": "https://korebank.korenet.cloud",
+          "contract": "wildcard",
+          "openapi": null,
+          "domain": "portals",
+          "serviceKey": "korebank",
+          "aliases": [
+            "korebank-portal"
+          ]
         },
         {
           "id": "service-korebridge",
@@ -1612,8 +1708,8 @@
       ],
       "coverage": {
         "canonicalInventory": "config/fleet/service-inventory.option3.yaml",
-        "publicServiceCount": 47,
-        "apiCount": 53,
+        "publicServiceCount": 51,
+        "apiCount": 57,
         "requiredClasses": [
           "unified",
           "fastapi",

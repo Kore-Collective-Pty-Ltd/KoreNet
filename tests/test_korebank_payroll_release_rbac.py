@@ -65,3 +65,24 @@ def test_bootstrap_applies_and_verifies_release_rbac() -> None:
         "get applications.argoproj.io/korenet-akskoreneet",
     ):
         assert f"kubectl auth can-i {permission}" in workflow
+
+
+def test_bootstrap_checks_payroll_ownership_read_permissions() -> None:
+        workflow = yaml.safe_load(BOOTSTRAP.read_text("utf-8"))
+        scripts = [
+                step.get("run", "")
+                for job in workflow["jobs"].values()
+                for step in job.get("steps", [])
+        ]
+        expected = '''for payroll_namespace in default korenet; do
+    for payroll_resource in pods replicasets.apps; do
+        test "$(kubectl auth can-i list "${payroll_resource}" \\
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \\
+            -n "${payroll_namespace}")" = "yes"
+    done
+done'''
+        expected_lines = "\n".join(line.strip() for line in expected.splitlines())
+        assert any(
+            expected_lines in "\n".join(line.strip() for line in script.splitlines())
+            for script in scripts
+        )

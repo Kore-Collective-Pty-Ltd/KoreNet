@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers
     /// wire confirmations, and compliance documents.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize]
     public class BankingDocumentationUnifiedController : ControllerBase
     {
         private readonly ILogger<BankingDocumentationUnifiedController> _logger;

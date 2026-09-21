@@ -1,0 +1,17 @@
+[
+  {
+    "op": "test",
+    "path": "/metadata/uid",
+    "value": "96640ffb-09ca-4b25-889a-828dc40f968d"
+  },
+  {
+    "op": "test",
+    "path": "/data/ladder",
+    "value": "{\"coresToReplicas\":[[1,2],[512,3],[1024,4],[2048,8]],\"nodesToReplicas\":[[1,2],[8,3],[16,4],[32,8]]}"
+  },
+  {
+    "op": "replace",
+    "path": "/data/ladder",
+    "value": "{\"coresToReplicas\":[[1,2],[512,3],[1024,4],[2048,5]],\"nodesToReplicas\":[[1,2],[8,3],[16,4],[32,5]]}"
+  }
+]

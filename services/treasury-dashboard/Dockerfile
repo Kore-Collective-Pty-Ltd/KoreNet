@@ -1,11 +1,12 @@
 FROM python:3.11-slim
 
-WORKDIR /app
+WORKDIR /app/services/treasury-dashboard
 
-COPY requirements.txt .
+COPY services/treasury-dashboard/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+COPY services/treasury-dashboard/ ./
+COPY services/shared/fabricated_write_guard.py /app/services/shared/
 
 RUN useradd -m -u 1000 appuser
 USER appuser

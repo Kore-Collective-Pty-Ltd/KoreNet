@@ -28,6 +28,7 @@ from . import v006_overdraft_facilities  # noqa: F401
 from . import v007_overdraft_facilities_fabric  # noqa: F401
 from . import v008_overdraft_facilities_korenet  # noqa: F401
 from . import v009_crm_dashboard_compat_views  # noqa: F401
+from . import v010_bank_statements  # noqa: F401
 
 MIGRATIONS: List[Dict[str, Any]] = [
     {
@@ -101,6 +102,14 @@ MIGRATIONS: List[Dict[str, Any]] = [
         "target_database": v009_crm_dashboard_compat_views.TARGET_DATABASE,
         "description": v009_crm_dashboard_compat_views.DESCRIPTION,
         "module": v009_crm_dashboard_compat_views,
+    },
+    {
+        "revision": v010_bank_statements.REVISION,
+        "down_revision": v010_bank_statements.DOWN_REVISION,
+        "depends_on": v010_bank_statements.DEPENDS_ON,
+        "target_database": v010_bank_statements.TARGET_DATABASE,
+        "description": v010_bank_statements.DESCRIPTION,
+        "module": v010_bank_statements,
     },
 ]
 

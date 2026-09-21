@@ -15,13 +15,13 @@ WORKDIR /app
 
 ENV ASPNETCORE_HTTP_PORTS=8080
 ENV ASPNETCORE_ENVIRONMENT=Production
-ENV SENTINEL_CONFIG_PATH=/app/config/sentinel
+ENV SENTINEL_CONFIG_PATH=/config/sentinel
 ENV SENTINEL_ARTIFACTS_PATH=/app/artifacts
 
 # Create non-root user and directories
 RUN groupadd -r korenet && useradd -r -g korenet -u 10001 korenet \
-    && mkdir -p /app/config/sentinel /app/artifacts/pdfs /app/artifacts/hashes /app/artifacts/exports \
-    && chown -R korenet:korenet /app
+    && mkdir -p /config/sentinel /config/krpt /app/artifacts/pdfs /app/artifacts/hashes /app/artifacts/exports \
+    && chown -R korenet:korenet /app /config
 
 COPY --from=build --chown=korenet:korenet /app/publish .
 

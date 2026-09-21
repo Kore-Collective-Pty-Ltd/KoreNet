@@ -1,0 +1,51 @@
+runbookId: RB-FNB-THORIUM-EFT-001
+title: Thorium QA Account EFT to Supplied Destination
+version: 1
+risk: CRITICAL
+implementationStatus: IMPLEMENTED_NOT_DEPLOYED
+runtime:
+  handler: Tools/runbook-executor/src/fnbThoriumEftRunbook.ts
+  tests: Tools/runbook-executor/src/fnbThoriumEftRunbook.test.ts
+  entryPoint: runbooks_execute
+  registrationDisableVariable: RUNBOOK_DISABLE_FNB_THORIUM_EFT
+  registrationDisabledDefault: true
+  sendEnableVariable: FNB_THORIUM_ALLOW_SEND
+  sourceAccountVariable: FNB_QA_ACCOUNT_ID
+  credentialVariables: [FNB_QA_CLIENT_ID, FNB_QA_CLIENT_SECRET]
+  optionalCredentialVariables: [FNB_QA_SCOPE, FNB_QA_AUTH_CODE]
+source:
+  name: THORIUM QA
+  accountSuffix: "9385"
+  initiatingPartyBIC: FIRNZAJJ
+  environment: QA
+  financialEffect: REAL_MONEY
+request:
+  destination: [name, accountNumber, branchCode]
+  optionalDestinationFields: [bank]
+  destinationBank: Nonblank bank name, maximum 100 characters; signed metadata, not a routing override
+  destinationRouting: Supplied accountNumber and branchCode; branchCode maps to creditorAgent.branchId
+  amount: Positive decimal string with exactly two fractional digits; never rounded
+  currency: ZAR
+  sourceAccountSha256: SHA-256 of the exact configured account string
+  executionDate: Explicit YYYY-MM-DD
+  creationDateTime: UTC timestamp within five minutes of execution
+  reference: Unique uppercase alphanumeric or hyphen, maximum 35 characters
+  idempotencyId: UUID
+  causationId: UUID
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  executionIntentObject:
+    runbookId: RB-FNB-THORIUM-EFT-001
+    requestedAction: FNB_THORIUM_EFT
+  executeDefault: false
+contract:
+  movesMoney: true
+  signedApprovalRequired: true
+  exactConfirmationRequired: true
+  pnrPreflightRequired: true
+  sharedPersistenceRequired: true
+  automaticRetries: 0
+  r1TrialApprovalReusable: false
+  statementOrCamtRequiredBeforeSubmission: false
+  transportResponseProvesCredit: false
+  submittedOutcome: UNKNOWN_PENDING_BANK_INQUIRY
+  protectedParametersRequired: true

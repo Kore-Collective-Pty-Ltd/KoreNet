@@ -222,32 +222,6 @@ def _load_login_ticket(ticket: str) -> Optional[Dict[str, Any]]:
 
 
 _PUBLIC_METHODS = {"OPTIONS"}
-_DEFAULT_SUPERADMIN_EMAILS = {
-    "bryan@korenet.cloud",
-    "bryan.maiden@korenet.cloud",
-    "millicent@korenet.cloud",
-    "millicent.bozeman@korenet.cloud",
-    "guy@korenet.cloud",
-    "guy.vandal@korenet.cloud",
-    "buddy@korenet.cloud",
-    "buddyf@korenet.cloud",
-    "brett@korenet.cloud",
-    "brett.riley@korenet.cloud",
-    "francis@korenet.cloud",
-    "sarah@korenet.cloud",
-    "sarah.thompson@korenet.cloud",
-    "lara@korenet.cloud",
-    "benjii@korenet.cloud",
-    "luke@korenet.cloud",
-    "michael@korenet.cloud",
-    "kris@korenet.cloud",
-    "quyen@korenet.cloud",
-    "petrus@korenet.cloud",
-    "corne@korenet.cloud",
-    "shaun@korenet.cloud",
-    "zaheer@korenet.cloud",
-    "thabiso@korenet.cloud",
-}
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
 
@@ -257,13 +231,9 @@ def _parse_email_set(raw: str) -> set[str]:
 
 
 def _superadmin_emails_from_env() -> set[str]:
-    configured_admins = os.environ.get("AUTH_SUPERADMIN_EMAILS")
-    if configured_admins is not None:
-        return _parse_email_set(configured_admins)
-    return _DEFAULT_SUPERADMIN_EMAILS | _parse_email_set(
-        os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", "")
-    )
-
+    return _parse_email_set(
+        os.environ.get("AUTH_SUPERADMIN_EMAILS", "")
+    ) | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
 
 def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
     if m365:
@@ -632,7 +602,11 @@ def _get_m365_scopes() -> list:
 # ──────────────────────────── Main Auth Blueprint ────────────────────────────
 
 
-def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
+def register_auth(
+    app: Flask,
+    service_name: str = "KoreNet Portal",
+    observability_service: str | None = None,
+) -> None:
     """Register authentication on a Flask app.
 
     Adds:
@@ -1058,6 +1032,10 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             }
         )
 
+    @auth_bp.route("/ingress", methods=["GET"], provide_automatic_options=False)
+    def ingress_auth():
+        return "", 204, {"Cache-Control": "no-store"}
+
     @auth_bp.route("/status")
     def auth_status():
         return jsonify(
@@ -1085,7 +1063,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         from korenet_observability import CorrelationContext as _CorCtx
         from korenet_observability import KoreObservability
 
-        _obs_service = (
+        # /health serviceName is a machine contract other systems match on,
+        # so it must not follow display branding. Pin via observability_service.
+        _obs_service = observability_service or (
             service_name.lower()
             .replace(" ", "-")
             .replace("·", "")
@@ -1107,7 +1087,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         path = request.path
 
         # Always allow bypass paths
-        if _is_public_path(path):
+        if path != "/auth/ingress" and _is_public_path(path):
             return None
 
         identity: Optional[Dict] = None
@@ -1117,7 +1097,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         cert_dn = request.headers.get("X-SSL-Client-DN")
         if not cert_dn:
             cert_dn = request.headers.get("X-SSL-Client-S-DN")
-        identity = _parse_mtls_identity(cert_dn, cert_verify)
+        identity = (
+            None if path == "/auth/ingress" else _parse_mtls_identity(cert_dn, cert_verify)
+        )
         if identity:
             g._auth_user = identity
             g._auth_method = "mtls"
@@ -1188,13 +1170,14 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             return None
 
         # ── Unauthenticated ───────────────────────────────────────────────────
-        _want_json = path.startswith(
+        _want_json = path == "/auth/ingress" or path.startswith(
             "/api/"
         ) or "application/json" in request.headers.get("Accept", "")
         if _want_json:
             return (
                 jsonify({"error": "unauthorized", "detail": "Authentication required"}),
                 401,
+                {"Cache-Control": "no-store"},
             )
 
         return redirect(f"/auth/login?next={path}")

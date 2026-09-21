@@ -59,5 +59,5 @@ echo "== Verify $HOST =="
 issuer="$(echo | openssl s_client -connect "${HOST}:443" -servername "$HOST" 2>/dev/null \
   | openssl x509 -noout -issuer 2>/dev/null || true)"
 echo "$issuer"
-echo "$issuer" | grep -qi 'Go Daddy' || { echo "FAIL: still not GoDaddy — wait 30s and retry verify" >&2; exit 1; }
+echo "$issuer" | grep -qi 'Go Daddy' || { echo "FAIL: still not GoDaddy [byte 0x97] wait 30s and retry verify" >&2; exit 1; }
 echo "SUCCESS: $HOST now uses browser-trusted GoDaddy certificate."

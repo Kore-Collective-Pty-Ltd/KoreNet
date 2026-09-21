@@ -1,0 +1,239 @@
+runbookId: RB-FNB-BW-MAIDEN-ZAR1-EFT-TRIAL-001
+title: FNB EFT API to BW Maiden ZAR 1.00 Trial
+version: 1
+risk: CRITICAL
+corridor: fnb-to-fnb-domestic-zar
+
+registration:
+  registered: false
+  registrationStatus: PENDING_IMPLEMENTATION
+  implementationStatus: IMPLEMENTED_NOT_DEPLOYED
+  executable: false
+  verificationOnly: false
+  directExecutionSupported: false
+  movesMoney: true
+  disabledByDefault: true
+  blockedReason: >-
+    The source dispatcher is implemented; live registration and deployment have
+    not been verified. Operator-supplied account routing and execution date must
+    be bound to the signed execution approval. No separate owner ID or bank
+    confirmation attachment is required to prepare the R1 instruction. This
+    specification grants no payment, vault-pairing or ledger-merge authority.
+
+payment:
+  currency: ZAR
+  amount: "1.00"
+  sourceBank: FNB
+  sourceAccountName: THORIUM QA
+  sourceAccountSuffix: "9385"
+  sourceAccountOwner:
+    name: Kore Collective (Pty) Ltd
+    provenance: OWNER_PROMPT_2026-09-13
+    verificationStatus: OPERATOR_SUPPLIED
+  sourceAccountCustodian:
+    name: FNB
+    provenance: OWNER_PROMPT_2026-09-13
+    verificationStatus: OPERATOR_SUPPLIED
+  sourceAccountReference: dfb010cc-225a-49dc-bd22-dec0a035590d
+  sourceVerificationStatus: OPERATOR_SUPPLIED_WITH_INTERNAL_PAIRING
+  beneficiaryName: BW Maiden
+  beneficiaryBank: FNB
+  beneficiaryAccountSuffix: "6273"
+  beneficiaryAccountReference: config/runbooks/RB-FNB-BW-MAIDEN-CHEQUE-PAIR-SYNC-001.yaml#target.accountNumber
+  beneficiaryVerificationStatus: OPERATOR_SUPPLIED
+  purpose: Owner-requested personal-account EFT trial
+  accountNumbersStored: false
+  feesRequireSeparateApproval: true
+
+sourceOnboarding:
+  status: VERIFIED_INTERNAL_PAIRING
+  database: korenet_fabric
+  runbookId: RB-FNB-ACCOUNT-ONBOARD-001
+  correlationId: 68b3aa57-a97a-4118-a75e-f635012dd1ed
+  completedAt: "2026-09-14T01:40:49.845Z"
+  ownerId: kore-collective-pty-ltd
+  ownerKoreId: 14092605/05540001-348f-0a1b-03e8-04ab504ab4f3
+  vaultId: FNB-THORIUM-QA-ZAR-9385
+  pairingId: fd0510b3fdfd4810b280e5702d662478
+  linkedAccountId: dfb010cc-225a-49dc-bd22-dec0a035590d
+  custodian: FNB
+  openingBalance: "0"
+  ledgerSyncEnabled: false
+  bankDebitAuthorityVerified: false
+  completionReceiptSha256: 73457b453b25a3373da5e9d7d72f8da63903fd79644640b2904966a472326cf3
+
+funding:
+  source: FNB_H2H_ACCOUNT
+  vaultBalanceRequired: false
+  ownerIdRequiredForR1: false
+  separateBankConfirmationRequiredBeforeSubmission: false
+
+paymentBacking:
+  required: false
+  bindingField: paymentBacking
+  identityContract: KoreNet.API/Services/PaymentBackingEvidence.cs
+  requiredReferences: [tenantId, paymentKoreId, masterVaultId, escrowVaultId, insuranceVaultId, currency, evidenceSha256]
+  distinctVaultRolesRequired: true
+  tenantAndCurrencyMustMatch: true
+  persistBeforeSubmission: true
+  databaseArtifact: payment-backing.references.json
+  assessment: REFERENCES_ONLY_NOT_AUTHENTICATED_BACKING
+  createsOrFundsVaults: false
+  note: >-
+    Optional metadata is validated and retained when supplied. It is not a
+    prerequisite for the account-funded R1 EFT and does not prove funds,
+    insurance coverage or bank credit.
+
+environment:
+  selected: QA
+  financialEffect: REAL_MONEY
+  selectionSource: OWNER_PROMPT_2026-09-14
+  selectedSourceAccountEnvironmentVariable: FNB_QA_ACCOUNT_ID
+  allowed: [QA, LIVE]
+  qaBaseUrl: https://api.p.fnb.co.za/apigateway
+  qaSourceAccountSecretReference: koreconfigsa/fnb-qa-account-id
+  productionBaseUrl: https://api.p.fnb.co.za/apigateway
+  productionSourceAccountReference: null
+  automaticPromotionAllowed: false
+  credentialFallbackAllowed: false
+  note: >-
+    The owner reports production routing on this same endpoint. The request and
+    reviewed binding must agree on QA or LIVE; the hostname does not prove sandbox
+    isolation. LIVE credentials must be explicitly configured through FNB_R1 variables.
+    Never infer production ownership, funding or readiness from QA results.
+    Never use a payment to discover whether an environment moves real funds.
+
+submissionContract:
+  transport: REST
+  operation: POST /paymentExecution/initiate/v1
+  executionDate: "2026-09-15"
+  executionDateSource: OPERATOR_SELECTED_DATE_IN_SIGNED_BINDING
+  initiatingPartyBIC: FIRNZAJJ
+  creditorBranchId: "250655"
+  reference: null
+  idempotencyId: null
+  defaults:
+    execute: false
+  prohibited:
+    - Inventing or extrapolating the QA action date
+    - Copying sample customer identifiers from the API specification
+    - Changing an existing QA harness to a production host
+    - Automatic retry, bank fallback or beneficiary substitution
+    - Vault pairing, balance mutation or common-ledger merge
+    - Increasing the amount or promoting the R10m after trial success
+
+gate:
+  confirmationPhraseIssued: false
+  signedApprovalEnvelopeRequired: true
+  approvalNonceRequired: true
+  pnrPreflightRequired: true
+  eligibleOnlyAfterArming: true
+  executionIntentRequired: true
+  killSwitchBlocks: true
+  dualApprovalRequired: true
+  approvalMustBind:
+    - runbookId
+    - tenantId
+    - correlationId
+    - environment
+    - bindingSha256
+    - amount
+    - currency
+    - reference
+    - idempotencyId
+    - creationDateTime
+    - execute
+  bindingDigestCovers:
+    - sourceAccount
+    - sourceName
+    - beneficiaryAccount
+    - beneficiaryName
+    - creditorBranchId
+    - initiatingPartyBIC
+    - executionDate
+    - validUntil
+  optionalBindingFieldsCoveredWhenPresent:
+    - complianceEvidenceSha256
+    - sourceAuthorityEvidenceSha256
+    - beneficiaryEvidenceSha256
+    - executionDateEvidenceSha256
+    - paymentBacking
+
+runtime:
+  handler: Tools/runbook-executor/src/fnbR1EftRunbook.ts
+  tests: Tools/runbook-executor/src/fnbR1EftRunbook.test.ts
+  registrationDisableVariable: RUNBOOK_DISABLE_FNB_R1_EFT
+  registrationDisabledDefault: true
+  sendEnableVariable: FNB_R1_ALLOW_SEND
+  bindingFileVariable: FNB_R1_BINDING_PATH
+  persistenceBackend: executor-postgresql
+  databaseConnectionVariable: KORENET_PG_CONNECTION_STRING
+  optionalDatabaseConnectionOverride: EXECUTOR_PG_CONNECTION_STRING
+  optionalExpectedDatabaseVariable: EXECUTOR_PG_DATABASE
+  databaseNameSource: configured-connection-uri
+  tenantVariable: EXECUTOR_TENANT_ID
+  schema: Tools/runbook-executor/runtime/executor-persistence.sql
+  credentialVariables: [FNB_QA_CLIENT_ID, FNB_QA_CLIENT_SECRET]
+  optionalCredentialVariables: [FNB_QA_SCOPE, FNB_QA_AUTH_CODE]
+  liveCredentialVariables: [FNB_R1_CLIENT_ID, FNB_R1_CLIENT_SECRET]
+  optionalLiveCredentialVariables: [FNB_R1_SCOPE, FNB_R1_AUTH_CODE]
+  requestedDeploymentPosture:
+    FNB_R1_ALLOW_SEND: "true"
+    RUNBOOK_DISABLE_FNB_R1_EFT: "false"
+    submitsOnDeployment: false
+  storageRequirements:
+    - Shared PostgreSQL database with verified TLS and the executor persistence schema
+    - Atomic reference and idempotency uniqueness enforced by database constraints
+    - Restricted account-binding and response-evidence access; no public HTTP exposure
+    - Retain database claims across rollouts and restarts; never clear a claim to retry
+  responseContract: >-
+    The supplied initiation specification declares HTTP 200 without a response
+    body schema. Preserve the bank response in protected evidence storage and
+    report UNKNOWN pending bank inquiry; do not issue a completion receipt or
+    infer acceptance, debit or credit from transport success.
+
+executionPreparation:
+  status: BLOCKED
+  requiredBeforeExecution:
+    - Review of the implemented EFT dispatcher and bank contract
+    - Operator-supplied source and beneficiary routing for the selected environment
+    - Operator-selected execution date and initiating-party identifiers in the signed binding
+    - Treasury and Compliance approvals with maker-checker separation
+    - Provisioned executor PostgreSQL schema, runtime identity grants and backup retention
+    - Executor rollout and independent live registration verification
+  prohibitedUntilComplete:
+    - Payment submission
+    - Confirmation phrase issuance
+    - Reporting a successful settlement or beneficiary credit
+
+evidenceContract:
+  submittedStatusRequires: Bank-originated acknowledgment tied to the exact instruction
+  debitStatusRequires: Source-bank debit advice or statement entry
+  creditStatusRequires: FNB-originated beneficiary credit evidence for the same trial
+  ambiguousStatus: UNKNOWN
+  environmentMustMatchApprovedBinding: true
+  hostnameEstablishesEnvironment: false
+  accountMasking: LAST_FOUR_ONLY
+  retain:
+    - correlationId
+    - causationId
+    - tenantId
+    - timestampUtc
+    - environment
+    - payloadSha256
+    - idempotencyId
+    - bankInstructionId
+    - bankEvidenceReference
+
+idempotency:
+  retries: 0
+  referenceUniquenessRequired: true
+  claimBeforeSendRequired: true
+  note: An ambiguous result requires bank inquiry before any resubmission.
+
+audit:
+  decisionTopic: quest-decision-log
+  errorTopic: korenet-payment-errors
+  opsAlertRequired: true
+  secretsInLogsAllowed: false
+  requiredFields: [eventType, correlationId, causationId, tenantId, timestampUtc]

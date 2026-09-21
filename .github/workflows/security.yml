@@ -49,4 +49,8 @@ jobs:
         uses: trufflesecurity/trufflehog@main
         with:
           extra_args: --only-verified
-        continue-on-error: true
+      # Deterministic complement to the scan above: --only-verified skips
+      # detectors with no live verifier, which is why an Azure Service Bus SAS
+      # key sat in a rendered manifest undetected.
+      - name: Committed-credential guard
+        run: python -m pytest tests/test_no_rendered_secrets_committed.py -q

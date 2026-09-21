@@ -50,6 +50,12 @@ spec:
                 name: mcp-common-config
 
           env:
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-graph-signing
+                  key: KORE_LICK_HMAC_KEY
+                  optional: false
             # Teams team/channel IDs from ConfigMap or override here
             - name: TEAMS_TEAM_ID
               valueFrom:
@@ -126,10 +132,19 @@ spec:
             failureThreshold: 3
 
           volumeMounts:
+            - name: graph-signing-key
+              mountPath: /mnt/graph-signing
+              readOnly: true
             - name: tmp
               mountPath: /tmp
 
       volumes:
+        - name: graph-signing-key
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: mcp-graph-signing-keyvault
         - name: tmp
           emptyDir: {}
 

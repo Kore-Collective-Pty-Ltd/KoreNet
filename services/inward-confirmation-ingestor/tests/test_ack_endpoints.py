@@ -48,6 +48,7 @@ def test_every_new_ingest_route_is_reachable_and_hmac_enforced():
         "/api/v1/inward/mt012",
         "/api/v1/inward/mt019",
         "/api/v1/inward/camt029",
+        "/api/v1/inward/camt052",
         "/api/v1/inward/camt053",
         "/api/v1/inward/camt056",
         "/api/v1/inward/pacs002",
@@ -116,6 +117,19 @@ def test_pacs002_rejection_lands_in_uetr_evidence():
     assert read.json()["ackStatus"] == "RJCT/AC04"
 
 
+def test_pacs002_account_servicer_reference_roundtrip():
+    payload = PACS002_SAMPLE.replace(
+        "</TxInfAndSts>",
+        "<AcctSvcrRef>TEST-FNB-INWARD-REF</AcctSvcrRef></TxInfAndSts>",
+    )
+    response = _post("/api/v1/inward/pacs002", payload)
+    assert response.status_code == 201
+    assert response.json()["bankReference"] == "TEST-FNB-INWARD-REF"
+    read = client.get("/api/v1/evidence", params={"uetr": UETR})
+    assert read.json()["bankReference"] == "TEST-FNB-INWARD-REF"
+    assert read.json()["evidenceRef"] == "pacs.002:TEST-FNB-INWARD-REF"
+
+
 def test_statement_evidence_requires_account():
     assert client.get("/api/v1/evidence/statements").status_code == 400
 
@@ -128,3 +142,35 @@ def test_statement_evidence_unknown_account_is_404_not_empty_success():
 
 def test_system_ack_evidence_requires_reference():
     assert client.get("/api/v1/evidence/system-ack").status_code == 400
+
+
+CAMT052_SAMPLE = """<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.052.001.08">
+<BkToCstmrAcctRpt><Rpt><Id>TEST-REPORT-052</Id>
+<Acct><Id><Othr><Id>TEST-ACCOUNT-052</Id></Othr></Id></Acct>
+<Ntry><Amt Ccy="ZAR">1.00</Amt><CdtDbtInd>CRDT</CdtDbtInd>
+<AcctSvcrRef>TEST-BANK-REF</AcctSvcrRef></Ntry>
+</Rpt></BkToCstmrAcctRpt></Document>"""
+
+
+def test_camt052_signed_capture_and_duplicate():
+    first = _post("/api/v1/inward/camt052", CAMT052_SAMPLE)
+    assert first.status_code == 201
+    assert first.json()["source"] == "camt.052"
+    assert first.json()["entryCount"] == 1
+    assert _post("/api/v1/inward/camt052", CAMT052_SAMPLE).json()["isNew"] is False
+    read = client.get("/api/v1/evidence/statements", params={"account": "TEST-ACCOUNT-052"})
+    assert read.status_code == 200
+    assert read.json()["statements"][0]["entries"][0]["amount"] == "1.00"
+
+
+def test_camt_report_wrong_route_and_multiple_reports_rejected():
+    assert _post("/api/v1/inward/camt053", CAMT052_SAMPLE).status_code == 422
+    multiple = CAMT052_SAMPLE.replace("</Rpt>", "</Rpt><Rpt><Id>OTHER</Id></Rpt>")
+    assert _post("/api/v1/inward/camt052", multiple).status_code == 422
+
+
+def test_camt052_tampering_rejected():
+    body = CAMT052_SAMPLE.encode()
+    response = client.post("/api/v1/inward/camt052", content=body + b" ",
+                           headers={"X-Kore-Signature": _sign(body)})
+    assert response.status_code == 401

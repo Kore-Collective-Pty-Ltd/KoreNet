@@ -46,6 +46,70 @@ def test_stages_files_directories_and_globs(tmp_path):
     assert (stage / "src" / "index.ts").is_file()
 
 
+def test_normalizes_staged_globalpipelines_image_without_changing_source(tmp_path):
+    repo = tmp_path / "repo"
+    stage = tmp_path / "stage"
+    manifest = repo / stager.GLOBALPIPELINES_MANIFEST
+    source = (
+        b"containers:\r\n"
+        b"  - name: globalpipelines\r\n"
+        b"    image: korenetsacr.azurecr.io/korenet/globalpipelines@sha256:"
+        + b"a" * 64
+        + b"\r\n"
+    )
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_bytes(source)
+    write(
+        repo / "Dockerfile",
+        f"COPY {stager.GLOBALPIPELINES_MANIFEST.as_posix()} /app/deployment.yaml",
+    )
+
+    stager.stage_context(repo, stage, Path("Dockerfile"))
+
+    staged = (stage / stager.GLOBALPIPELINES_MANIFEST).read_bytes()
+    assert staged.count(stager.GLOBALPIPELINES_IMAGE_PLACEHOLDER.encode()) == 1
+    assert b"@sha256:" not in staged
+    assert staged.endswith(b"\r\n")
+    assert staged.count(b"\r\n") == source.count(b"\r\n")
+    assert manifest.read_bytes() == source
+
+
+def test_normalizes_globalpipelines_manifest_awaiting_an_approved_digest(tmp_path):
+    repo = tmp_path / "repo"
+    stage = tmp_path / "stage"
+    manifest = repo / stager.GLOBALPIPELINES_MANIFEST
+    write(
+        manifest,
+        "    image: korenetsacr.azurecr.io/korenet/globalpipelines@sha256:"
+        f"{stager.GLOBALPIPELINES_UNRESOLVED_DIGEST}\n",
+    )
+    write(
+        repo / "Dockerfile",
+        f"COPY {stager.GLOBALPIPELINES_MANIFEST.as_posix()} /app/deployment.yaml",
+    )
+
+    stager.stage_context(repo, stage, Path("Dockerfile"))
+
+    staged = (stage / stager.GLOBALPIPELINES_MANIFEST).read_text(encoding="utf-8")
+    assert staged.count(stager.GLOBALPIPELINES_IMAGE_PLACEHOLDER) == 1
+    assert stager.GLOBALPIPELINES_UNRESOLVED_DIGEST not in staged
+
+
+def test_rejects_globalpipelines_manifest_without_immutable_digest(tmp_path):
+    repo = tmp_path / "repo"
+    manifest = repo / stager.GLOBALPIPELINES_MANIFEST
+    write(
+        manifest, "    image: korenetsacr.azurecr.io/korenet/globalpipelines:latest\n"
+    )
+    write(
+        repo / "Dockerfile",
+        f"COPY {stager.GLOBALPIPELINES_MANIFEST.as_posix()} /app/deployment.yaml",
+    )
+
+    with pytest.raises(stager.StagingError, match="exactly one immutable image digest"):
+        stager.stage_context(repo, tmp_path / "stage", Path("Dockerfile"))
+
+
 def test_fails_when_copy_source_is_missing(tmp_path):
     repo = tmp_path / "repo"
     write(repo / "Dockerfile", "COPY missing.txt /app/missing.txt")

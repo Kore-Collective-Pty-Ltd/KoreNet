@@ -5,7 +5,15 @@ from __future__ import annotations
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SERVICE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# services/ siblings each own a top-level eventbus.py. In a combined pytest
+# session the first suite to import wins, so purge and re-prepend before ours.
+for _name in ("app", "config", "eventbus", "investec_client"):
+    sys.modules.pop(_name, None)
+while SERVICE_DIR in sys.path:
+    sys.path.remove(SERVICE_DIR)
+sys.path.insert(0, SERVICE_DIR)
 
 import eventbus  # noqa: E402
 

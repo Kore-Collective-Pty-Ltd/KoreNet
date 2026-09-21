@@ -44,6 +44,13 @@ def fastapi_env() -> dict[str, str]:
     return _deployment_env(FASTAPI_MANIFEST, "korenet-infrastructure-fastapi")
 
 
+def test_gateway_pythonpath_does_not_shadow_installed_fastapi(fastapi_env) -> None:
+    paths = fastapi_env["PYTHONPATH"].split(":")
+    assert "/app/api" not in paths
+    assert "/app/api/fastapi" in paths
+    assert "/app" in paths
+
+
 @pytest.mark.parametrize("name", REQUIRED_ENTRA_VARS)
 def test_entra_federation_variable_is_present(fastapi_env, name) -> None:
     assert fastapi_env.get(name), (

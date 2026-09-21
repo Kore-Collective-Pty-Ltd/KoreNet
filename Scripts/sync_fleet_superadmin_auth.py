@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 DOMAIN_BLOCK = """FLEET_ALLOWED_M365_DOMAINS = frozenset({
     "korenet.cloud",
-    "korecollective.co.za",
+    "korenet.cloud",
     "korenet.vip",
     "korechain.cloud",
 })

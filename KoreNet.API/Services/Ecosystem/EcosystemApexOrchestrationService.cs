@@ -11,6 +11,12 @@ public sealed class EcosystemApexOrchestrationService : IEcosystemApexOrchestrat
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
+    private static readonly TimeSpan ModuleProbeTimeout = TimeSpan.FromSeconds(8);
+
+    // Whole-fan-out ceiling. Modules are probed concurrently, so this bounds the
+    // health endpoint even when every module is unreachable.
+    private static readonly TimeSpan EcosystemProbeBudget = TimeSpan.FromSeconds(12);
+
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
     private readonly IWebHostEnvironment _environment;
@@ -66,13 +72,14 @@ public sealed class EcosystemApexOrchestrationService : IEcosystemApexOrchestrat
     {
         var registry = await GetRegistryAsync(ct);
         var client = _httpClientFactory.CreateClient("EcosystemHealthProbe");
-        client.Timeout = TimeSpan.FromSeconds(8);
+        client.Timeout = ModuleProbeTimeout;
 
-        var results = new List<EcosystemModuleHealth>();
-        foreach (var module in registry.Modules)
-        {
-            results.Add(await ProbeModuleAsync(client, module, ct));
-        }
+        using var budget = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        budget.CancelAfter(EcosystemProbeBudget);
+
+        var results = (await Task.WhenAll(
+                registry.Modules.Select(module => ProbeModuleAsync(client, module, budget.Token))))
+            .ToList();
 
         var healthy = results.Count(r => r.Reachable);
         return new EcosystemHealthReport

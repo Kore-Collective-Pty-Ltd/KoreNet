@@ -21,7 +21,7 @@ namespace Fabric.Data.Migrations.EF
                     'FNB_ZAR_NOMFC_PRIMARY',
                     'bryan@korenet.cloud',
                     'virtual_card',
-                    'The 4one7 Movement NPO — FNB Virtual Treasury Card',
+                    'The 4one7 Movement NPO â€” FNB Virtual Treasury Card',
                     'FNB',
                     'FIRNZAJJ',
                     'CARD-202605210511357075',

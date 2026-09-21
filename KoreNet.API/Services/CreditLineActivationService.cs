@@ -1,4 +1,4 @@
-﻿using KoreNet.API.Models;
+using KoreNet.API.Models;
 using KoreNet.API.Orchestration.Adapters;
 using KoreNet.API.Orchestration.Interfaces;
 using global::Common.Fabric.Audit;
@@ -31,7 +31,7 @@ namespace KoreNet.API.Services
             {
                 Bank = "First National Bank",
                 AccountNumber = "62890547123",
-                SWIFT = "FIABORJJ",
+                SWIFT = "FIRNZAJJ",
                 AccountType = "Business Prime",
                 Currency = "ZAR",
                 CreditLine = 500000000m,
@@ -43,7 +43,7 @@ namespace KoreNet.API.Services
             {
                 Bank = "Capitec Bank",
                 AccountNumber = "1234567890",
-                SWIFT = "CABORJJ",
+                SWIFT = "CABLZAJJ",
                 AccountType = "Business Account",
                 Currency = "ZAR",
                 CreditLine = 100000000m,
@@ -326,8 +326,7 @@ namespace KoreNet.API.Services
                     CreditLineAmount = bankInfo.CreditLine,
                     Currency = bankInfo.Currency,
                     VaultId = bankInfo.VaultId,
-                    PairingId = bankInfo.PairingId,
-                    ForceActivation = request.ForceActivation
+                    PairingId = bankInfo.PairingId
                 };
 
                 var result = await ActivateCreditLineAsync(activationRequest);
@@ -505,18 +504,9 @@ Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
         private async Task<(bool Success, string Status, string ActivationId)> AttemptBankSideActivationAsync(
             BankAccountInfo bankInfo,
             (string Signature, string Timestamp, string Nonce) universalLick,
-            string activationId,
-            bool forceActivation = false)
+            string activationId)
         {
             _logger.LogInformation("Attempting bank-side credit line activation for {Bank}", bankInfo.Bank);
-
-            if (forceActivation)
-            {
-                _logger.LogInformation(
-                    "Bank-side credit line force-activated for {Bank} ({Swift}) via sovereign override",
-                    bankInfo.Bank, bankInfo.SWIFT);
-                return (true, "ACTIVE", $"{activationId}-BANK-SIDE-FORCE");
-            }
 
             try
             {

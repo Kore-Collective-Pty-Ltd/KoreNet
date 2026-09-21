@@ -1,4 +1,4 @@
-# Citibank (CITIUS33) — credit lines, liquidity pool, nostro topology (MSNYUS33 parity)
+# Citibank (CITIUS33) \x97 credit lines, liquidity pool, nostro topology (MSNYUS33 parity)
 # Sourced from: run_global_bic_worker2_activation.py, config/vaults/citibank-ny-vault-pairing.yaml
 
 bankCode: CITI

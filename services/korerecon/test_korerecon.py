@@ -103,6 +103,38 @@ def test_reconciliation_empty_run_raises():
         r.run(correlation_id=CID)
 
 
+@pytest.mark.parametrize("side", ["add_internal", "add_external"])
+@pytest.mark.parametrize("field,value", [("record_id", "  "), ("record_id", None), ("record_id", 123), ("key", ""), ("key", "\t"), ("key", None)])
+def test_invalid_record_identity_is_rejected_before_state_changes(side, field, value):
+    reconciliation, _ = Reconciliation.create(
+        name="fixture", currency="USD", tolerance=usd("0.00"), correlation_id=CID
+    )
+    version = reconciliation.version
+    arguments = {"record_id": "source-id", "key": "source-key", "amount": usd("1.00"), "correlation_id": CID}
+    arguments[field] = value
+    with pytest.raises(ReconDomainError):
+        getattr(reconciliation, side)(**arguments)
+    assert reconciliation.version == version
+    assert reconciliation.internal == []
+    assert reconciliation.external == []
+    assert reconciliation.state.value == "draft"
+
+
+def test_legacy_duplicate_records_do_not_complete_a_run():
+    reconciliation, _ = Reconciliation.create(
+        name="fixture", currency="USD", tolerance=usd("0.00"), correlation_id=CID
+    )
+    reconciliation.add_internal(record_id="i1", key="K", amount=usd("1.00"), correlation_id=CID)
+    reconciliation.add_external(record_id="e1", key="K", amount=usd("1.00"), correlation_id=CID)
+    reconciliation.external.append(dict(reconciliation.external[0]))
+    version = reconciliation.version
+    with pytest.raises(ReconDomainError, match="duplicate external"):
+        reconciliation.run(correlation_id=CID)
+    assert reconciliation.version == version
+    assert reconciliation.state.value == "draft"
+    assert reconciliation.summary == {}
+
+
 def test_reconciliation_within_tolerance():
     r, _ = Reconciliation.create(
         name="july", currency="USD", tolerance=usd("0.10"), correlation_id=CID

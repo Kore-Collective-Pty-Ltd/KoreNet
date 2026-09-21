@@ -71,7 +71,9 @@ def _capability_status() -> dict:
         "sanctions": bool(settings.sanctions_endpoint),
         "regulatory": bool(settings.regulatory_endpoint),
         "connector_catalog": bool(settings.connector_catalog_endpoint),
-        "bpm": bool(settings.workflow_endpoint and settings.workflow_definition_id),
+        "bpm": bool(
+            settings.workflow_endpoint and settings.workflow_definition_id
+        ),
     }
     return {
         "ready": all(capabilities.values()),

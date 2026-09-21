@@ -1,0 +1,69 @@
+name: Critical-path coverage gate (money / authorization)
+
+# G-P1-011. Of 734 discovered components only 215 carry any test evidence, and
+# 163 deployable components are referenced by no CI workflow — so a running
+# artifact can diverge from its source with nothing detecting it. That is the
+# mechanism behind this repository's stale-tag and stub-image incidents.
+#
+# Gating all 734 uniformly would spend most of the effort where drift is merely
+# inconvenient, so this gate covers a subset: components whose declared families
+# place them on a money path (value moves, or a balance / ledger / settlement
+# record changes) or an authorization path (a decision is made about whether an
+# actor may act). Scope is declared in Scripts/analyse_critical_path_coverage.py.
+#
+# The baselines are a burn-down. They may only decrease; raising one is a
+# reviewable edit to two files, enforced by tests/test_critical_path_coverage_gate.py.
+#
+# This gate reads and reports. It deploys nothing and moves no value.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: critical-path-coverage-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  critical-path-coverage:
+    name: Money / authorization path test and CI coverage
+    runs-on: [self-hosted, linux]
+    env:
+      # Turns an absent discovery snapshot into a failure rather than a skip.
+      # Locally the suite skips so a fresh checkout stays runnable; in CI a
+      # missing input must never read as a pass.
+      CRITICAL_PATH_COVERAGE_REQUIRE_DISCOVERY: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Regenerate the component discovery snapshot
+        # discovery.json is gitignored and regenerated on demand. Measuring a
+        # committed snapshot would let a newly added untested money-path
+        # component pass the gate it was meant to trip. discover.py is a
+        # read-only scan (git ls-files + filesystem) and needs no history.
+        run: python Scripts/omega_gap_matrix/discover.py
+
+      - name: Enforce the critical-path coverage baseline
+        run: python Scripts/analyse_critical_path_coverage.py
+
+      - name: Regression tests for the gate itself
+        run: python -m pytest tests/test_critical_path_coverage_gate.py --noconftest -o addopts='' -q
+
+      - name: Publish the prioritised burn-down
+        if: always()
+        run: |
+          {
+            echo '```text'
+            python Scripts/analyse_critical_path_coverage.py --report-only --top 20
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

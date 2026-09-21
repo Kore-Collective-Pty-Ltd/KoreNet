@@ -1,0 +1,554 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.korenet.cloud/koreone-chip/v1.json",
+  "title": "KoreOne Multi-Application Chip",
+  "description": "Language-neutral data structure for the KoreOne smart-card secure element (chip). A GlobalPlatform-style multi-applet container that holds, in isolated ISO/IEC 7816 applets, a KoreOne Black payment card, a medical-aid credential, a KoreID identity credential, an ICAO 9303 ePassport, biometric templates (CBEFF), and a GSMA eUICC (BIO eSIM) profile. PRIVACY: no raw PII, no clear PAN, no raw biometric images are ever stored on-chain or in this structure. Personal identifiers are stored as SHA-256 hashes or irreversible tokens; biometrics are stored as ISO/IEC 19794 templates plus hashes. Fail-closed: unknown/invalid values MUST be rejected by consumers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "chipId",
+    "eid",
+    "status",
+    "issuedAt",
+    "cardholderRef",
+    "securityDomains",
+    "applets"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Schema version of this chip container."
+    },
+    "chipId": {
+      "type": "string",
+      "pattern": "^KORE-CHIP-[0-9A-F]{16}$",
+      "description": "Sovereign chip identifier. Uppercase hex, 16 chars."
+    },
+    "eid": {
+      "type": "string",
+      "pattern": "^[0-9]{32}$",
+      "description": "GSMA eUICC identifier (EID) of the secure element, 32 decimal digits (per SGP.02/SGP.22)."
+    },
+    "serialNumber": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Chip manufacturer serial number (CSN / ICCID-adjacent), non-secret."
+    },
+    "manufacturer": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "Secure-element vendor (e.g. NXP, Infineon, Thales)."
+    },
+    "hardwareProfile": {
+      "type": "string",
+      "enum": ["JAVACARD_3_1", "JAVACARD_3_0_5", "GP_2_3", "OTHER"],
+      "description": "Card platform / GlobalPlatform profile."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["provisioning", "active", "suspended", "revoked", "terminated"],
+      "description": "Chip lifecycle. Fail-closed: only 'active' permits transactions."
+    },
+    "issuedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC ISO-8601 issuance timestamp."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC ISO-8601 last-mutation timestamp."
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC ISO-8601 chip expiry (optional; individual applets may expire earlier)."
+    },
+    "cardholderRef": {
+      "$ref": "#/$defs/cardholderRef"
+    },
+    "securityDomains": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/securityDomain" },
+      "description": "GlobalPlatform Security Domains. Each applet is bound to exactly one SD."
+    },
+    "applets": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/applet" },
+      "description": "Isolated ISO 7816 applications. Discriminated by 'appletType'."
+    },
+    "accessControl": {
+      "$ref": "#/$defs/accessControl"
+    },
+    "attestation": {
+      "$ref": "#/$defs/attestation"
+    }
+  },
+  "$defs": {
+    "sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lowercase hex SHA-256 digest. Used to store PII irreversibly."
+    },
+    "aid": {
+      "type": "string",
+      "pattern": "^[0-9A-F]{10,32}$",
+      "description": "ISO/IEC 7816-5 Application Identifier (RID+PIX), uppercase hex, 5-16 bytes."
+    },
+    "cardholderRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["koreId"],
+      "description": "Non-PII reference to the cardholder. Names/DOB/national-ID are NEVER stored; only the KoreID and an identity hash.",
+      "properties": {
+        "koreId": {
+          "type": "string",
+          "pattern": "^KORE-ID-[0-9A-Z]{12}$",
+          "description": "KoreID sovereign identity reference."
+        },
+        "identityHash": {
+          "$ref": "#/$defs/sha256Hex",
+          "description": "SHA-256 over the canonical identity tuple (held off-chip in KoreID vault)."
+        }
+      }
+    },
+    "securityDomain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sdId", "aid", "role"],
+      "properties": {
+        "sdId": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Logical SD name, e.g. ISD, KOREONE_ISSUER_SD, MNO_SD, GOV_SD."
+        },
+        "aid": { "$ref": "#/$defs/aid" },
+        "role": {
+          "type": "string",
+          "enum": ["issuer", "payment", "government", "mno", "medical", "biometric"],
+          "description": "Owning authority for the applets bound to this SD."
+        },
+        "keyReference": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Key Vault reference for the SD key set. NEVER the key material itself."
+        }
+      }
+    },
+    "accessControl": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Global cardholder-verification policy. Per-applet overrides live on each applet.",
+      "properties": {
+        "globalPinPolicy": {
+          "type": "string",
+          "enum": ["required", "optional", "disabled"],
+          "default": "required"
+        },
+        "biometricPolicy": {
+          "type": "string",
+          "enum": ["required", "optional", "disabled"],
+          "default": "optional"
+        },
+        "maxPinRetries": { "type": "integer", "minimum": 1, "maximum": 10, "default": 3 },
+        "lockOnRetryExceeded": { "type": "boolean", "default": true }
+      }
+    },
+    "attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "LICK-anchored chip attestation. Proves the container was issued by KoreNet and is tamper-evident.",
+      "required": ["lickAnchor", "algorithm", "signedAt"],
+      "properties": {
+        "lickAnchor": {
+          "type": "string",
+          "maxLength": 256,
+          "description": "LICK anchor / receipt id proving issuance provenance."
+        },
+        "algorithm": {
+          "type": "string",
+          "enum": ["RS256", "ES256", "EdDSA"],
+          "description": "Signature algorithm over the canonical chip payload."
+        },
+        "signature": {
+          "type": "string",
+          "description": "Base64url detached signature over the canonicalized chip (excluding this field)."
+        },
+        "certificateChainRef": {
+          "type": "string",
+          "maxLength": 256,
+          "description": "Key Vault / registry reference to the chip attestation certificate chain."
+        },
+        "signedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "appletBase": {
+      "type": "object",
+      "required": ["appletType", "aid", "securityDomain", "state"],
+      "properties": {
+        "appletType": {
+          "type": "string",
+          "enum": ["payment", "medical_aid", "kore_id", "passport", "biometric", "esim"]
+        },
+        "aid": { "$ref": "#/$defs/aid" },
+        "securityDomain": {
+          "type": "string",
+          "description": "sdId of the owning GlobalPlatform Security Domain."
+        },
+        "state": {
+          "type": "string",
+          "enum": ["installed", "selectable", "personalized", "blocked", "locked"],
+          "description": "GlobalPlatform applet lifecycle state."
+        },
+        "auth": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Per-applet cardholder verification override.",
+          "properties": {
+            "methods": {
+              "type": "array",
+              "items": { "type": "string", "enum": ["pin", "biometric", "otp", "none"] },
+              "description": "Verification methods required to select/use this applet."
+            },
+            "combine": {
+              "type": "string",
+              "enum": ["any", "all"],
+              "default": "any",
+              "description": "Whether ANY listed method or ALL are required (step-up)."
+            }
+          }
+        },
+        "validFrom": { "type": "string", "format": "date-time" },
+        "validTo": { "type": "string", "format": "date-time" }
+      }
+    },
+    "applet": {
+      "oneOf": [
+        { "$ref": "#/$defs/paymentApplet" },
+        { "$ref": "#/$defs/medicalAidApplet" },
+        { "$ref": "#/$defs/koreIdApplet" },
+        { "$ref": "#/$defs/passportApplet" },
+        { "$ref": "#/$defs/biometricApplet" },
+        { "$ref": "#/$defs/esimApplet" }
+      ]
+    },
+    "paymentApplet": {
+      "allOf": [{ "$ref": "#/$defs/appletBase" }],
+      "unevaluatedProperties": false,
+      "description": "KoreOne Black payment card. Aligns with korecard-issuing: stores network token, BIN and last-4 ONLY. The clear PAN is NEVER stored on-chip.",
+      "required": ["appletType", "aid", "securityDomain", "state", "payment"],
+      "properties": {
+        "appletType": { "const": "payment" },
+        "payment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cardId", "scheme", "network", "token", "bin", "last4", "currency"],
+          "properties": {
+            "cardId": {
+              "type": "string",
+              "pattern": "^KORE-CRD-[0-9A-Za-z]{4,24}$",
+              "description": "korecard-issuing card aggregate id."
+            },
+            "scheme": {
+              "type": "string",
+              "enum": ["KOREONE-BLACK-VIRTUAL", "KOREONE-BLACK-PHYSICAL", "KOREONE-CLASSIC"],
+              "description": "KoreOne product scheme."
+            },
+            "network": {
+              "type": "string",
+              "enum": ["visa", "mastercard", "korenet"],
+              "description": "Card network / EMV kernel."
+            },
+            "token": {
+              "type": "string",
+              "minLength": 32,
+              "description": "Irreversible network token (HMAC-SHA256 of PAN). NOT the PAN."
+            },
+            "bin": { "type": "string", "pattern": "^[0-9]{6,8}$" },
+            "last4": { "type": "string", "pattern": "^[0-9]{4}$" },
+            "expiryMonth": { "type": "integer", "minimum": 1, "maximum": 12 },
+            "expiryYear": { "type": "integer", "minimum": 2024, "maximum": 2099 },
+            "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+            "emvKernelVersion": { "type": "string", "maxLength": 16 },
+            "hsm": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "HSM-resident EMV / card-authentication keys for this payment applet. Holds only Key Vault key REFERENCES + Key Check Values — never key material. Personalization PUT KEY addresses these by KCV; the bureau HSM injects the actual bytes under the SCP03 session.",
+              "required": ["keys"],
+              "properties": {
+                "keys": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["keyReference", "purpose"],
+                    "properties": {
+                      "keyReference": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "description": "Key Vault / Managed HSM key identifier URL, or 'software-dev'."
+                      },
+                      "purpose": {
+                        "type": "string",
+                        "enum": ["emv-issuer-master", "card-authentication", "secure-messaging-enc", "secure-messaging-mac", "pin-encryption"]
+                      },
+                      "algorithm": { "type": "string", "maxLength": 32 },
+                      "keyType": { "type": "string", "maxLength": 32 },
+                      "kcv": {
+                        "type": "string",
+                        "description": "Key Check Value (hex) — lets the bureau confirm the correct key without revealing it."
+                      },
+                      "mode": { "type": "string", "enum": ["hsm", "software-dev"] }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "medicalAidApplet": {
+      "allOf": [{ "$ref": "#/$defs/appletBase" }],
+      "unevaluatedProperties": false,
+      "description": "Medical-aid / health-insurance membership credential. Membership and dependent identifiers are tokenized; clinical data is stored as low-sensitivity emergency fields only.",
+      "required": ["appletType", "aid", "securityDomain", "state", "medicalAid"],
+      "properties": {
+        "appletType": { "const": "medical_aid" },
+        "medicalAid": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schemeName", "membershipToken", "planCode"],
+          "properties": {
+            "schemeName": { "type": "string", "maxLength": 64, "description": "e.g. Discovery Health, Bonitas." },
+            "planCode": { "type": "string", "maxLength": 32 },
+            "membershipToken": {
+              "type": "string",
+              "minLength": 16,
+              "description": "Tokenized membership number (irreversible). Raw number never stored."
+            },
+            "dependentCode": { "type": "string", "maxLength": 8 },
+            "beneficiaryHashes": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/sha256Hex" },
+              "description": "Hashes of beneficiary identities (held in KoreID vault)."
+            },
+            "emergency": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Break-glass emergency data. Low-sensitivity clinical fields only.",
+              "properties": {
+                "bloodType": { "type": "string", "enum": ["A+","A-","B+","B-","AB+","AB-","O+","O-","UNKNOWN"] },
+                "organDonor": { "type": "boolean" },
+                "allergiesHash": { "$ref": "#/$defs/sha256Hex" },
+                "emergencyContactHash": { "$ref": "#/$defs/sha256Hex" }
+              }
+            },
+            "validFrom": { "type": "string", "format": "date" },
+            "validTo": { "type": "string", "format": "date" }
+          }
+        }
+      }
+    },
+    "koreIdApplet": {
+      "allOf": [{ "$ref": "#/$defs/appletBase" }],
+      "unevaluatedProperties": false,
+      "description": "KoreID sovereign identity credential. Stores the KoreID reference, assurance level and an identity hash — never raw PII.",
+      "required": ["appletType", "aid", "securityDomain", "state", "koreIdentity"],
+      "properties": {
+        "appletType": { "const": "kore_id" },
+        "koreIdentity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["koreId", "assuranceLevel", "issuer"],
+          "properties": {
+            "koreId": { "type": "string", "pattern": "^KORE-ID-[0-9A-Z]{12}$" },
+            "identityHash": { "$ref": "#/$defs/sha256Hex" },
+            "assuranceLevel": {
+              "type": "string",
+              "enum": ["LOA1", "LOA2", "LOA3"],
+              "description": "Identity assurance level (NIST 800-63 analogue)."
+            },
+            "issuer": { "type": "string", "maxLength": 64, "description": "KoreID issuing authority." },
+            "issuedAt": { "type": "string", "format": "date-time" },
+            "expiresAt": { "type": "string", "format": "date-time" },
+            "revocationRef": { "type": "string", "maxLength": 128, "description": "Revocation registry pointer." }
+          }
+        }
+      }
+    },
+    "passportApplet": {
+      "allOf": [{ "$ref": "#/$defs/appletBase" }],
+      "unevaluatedProperties": false,
+      "description": "ICAO Doc 9303 ePassport (LDS). Data-group CONTENT is stored as hashes only; the SOD (Document Security Object) hash provides passive-authentication integrity. Facial/finger images live in the biometric applet as templates.",
+      "required": ["appletType", "aid", "securityDomain", "state", "passport"],
+      "properties": {
+        "appletType": { "const": "passport" },
+        "passport": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ldsVersion", "issuingState", "documentNumberToken", "sodHash", "dataGroups"],
+          "properties": {
+            "ldsVersion": { "type": "string", "enum": ["LDS1", "LDS2"] },
+            "issuingState": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 3166-1 alpha-3." },
+            "nationality": { "type": "string", "pattern": "^[A-Z]{3}$" },
+            "documentType": { "type": "string", "enum": ["P", "ID", "V"], "description": "MRZ document type." },
+            "documentNumberToken": {
+              "type": "string",
+              "minLength": 16,
+              "description": "Tokenized passport number. Raw number never stored."
+            },
+            "mrzHash": { "$ref": "#/$defs/sha256Hex", "description": "SHA-256 over the full MRZ (DG1)." },
+            "expiryDate": { "type": "string", "format": "date" },
+            "sodHash": { "$ref": "#/$defs/sha256Hex", "description": "Hash of the Document Security Object (passive authentication)." },
+            "chipAuthentication": { "type": "boolean", "description": "EAC Chip Authentication supported." },
+            "dataGroups": {
+              "type": "array",
+              "minItems": 1,
+              "description": "ICAO LDS data groups present. Content stored as hashes; biometrics reference the biometric applet.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["dg", "hash"],
+                "properties": {
+                  "dg": {
+                    "type": "string",
+                    "pattern": "^DG(1[0-6]|[1-9])$",
+                    "description": "DG1..DG16 (e.g. DG1 MRZ, DG2 face, DG3 finger, DG15 AA public key)."
+                  },
+                  "hash": { "$ref": "#/$defs/sha256Hex" },
+                  "biometricRef": {
+                    "type": "string",
+                    "description": "For DG2/DG3/DG4: id of the biometric template in the biometric applet."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "biometricApplet": {
+      "allOf": [{ "$ref": "#/$defs/appletBase" }],
+      "unevaluatedProperties": false,
+      "description": "Biometric templates in CBEFF form. RAW images are NEVER stored — only ISO/IEC 19794 templates plus a SHA-256 hash. Match-on-card is preferred so templates never leave the secure element.",
+      "required": ["appletType", "aid", "securityDomain", "state", "biometrics"],
+      "properties": {
+        "appletType": { "const": "biometric" },
+        "biometrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["matchOnCard", "templates"],
+          "properties": {
+            "matchOnCard": {
+              "type": "boolean",
+              "description": "If true, matching happens inside the SE and templates never leave the chip."
+            },
+            "templates": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["templateId", "modality", "format", "templateHash", "capturedAt"],
+                "properties": {
+                  "templateId": { "type": "string", "maxLength": 64 },
+                  "modality": {
+                    "type": "string",
+                    "enum": ["face", "fingerprint", "iris", "voice", "palm"]
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": ["ISO_19794_2", "ISO_19794_4", "ISO_19794_5", "ISO_19794_6", "CBEFF"],
+                    "description": "Biometric data interchange format."
+                  },
+                  "cbeffHeader": {
+                    "type": "string",
+                    "description": "Base64url CBEFF patron-format header (metadata, no raw sample)."
+                  },
+                  "templateHash": {
+                    "$ref": "#/$defs/sha256Hex",
+                    "description": "SHA-256 of the stored template (integrity + dedupe)."
+                  },
+                  "quality": { "type": "integer", "minimum": 0, "maximum": 100 },
+                  "capturedAt": { "type": "string", "format": "date-time" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "esimApplet": {
+      "allOf": [{ "$ref": "#/$defs/appletBase" }],
+      "unevaluatedProperties": false,
+      "description": "GSMA eUICC (BIO eSIM). Holds one or more operator profiles keyed by tokenized ICCID; enabling a profile can be gated behind the biometric applet (BIO-bound eSIM). Activation codes are stored as hashes only.",
+      "required": ["appletType", "aid", "securityDomain", "state", "euicc"],
+      "properties": {
+        "appletType": { "const": "esim" },
+        "euicc": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["eid", "profiles"],
+          "properties": {
+            "eid": {
+              "type": "string",
+              "pattern": "^[0-9]{32}$",
+              "description": "eUICC identifier (SGP.22). MUST equal the chip-level eid."
+            },
+            "sgpVersion": { "type": "string", "enum": ["SGP.22", "SGP.02", "SGP.32"] },
+            "bioBinding": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Biometric gating for profile enablement (BIO eSIM).",
+              "properties": {
+                "required": { "type": "boolean", "default": false },
+                "biometricTemplateId": {
+                  "type": "string",
+                  "description": "templateId in the biometric applet that must verify before enable/disable."
+                }
+              }
+            },
+            "profiles": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["iccidToken", "profileType", "state", "mno"],
+                "properties": {
+                  "iccidToken": {
+                    "type": "string",
+                    "minLength": 16,
+                    "description": "Tokenized ICCID. Raw ICCID never stored."
+                  },
+                  "profileType": {
+                    "type": "string",
+                    "enum": ["provisioning", "operational", "test"]
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": ["disabled", "enabled", "deleted"],
+                    "description": "SGP.22 profile state. Only one operational profile may be 'enabled'."
+                  },
+                  "mno": { "type": "string", "maxLength": 64, "description": "Mobile network operator." },
+                  "mccMnc": { "type": "string", "pattern": "^[0-9]{5,6}$" },
+                  "activationCodeHash": {
+                    "$ref": "#/$defs/sha256Hex",
+                    "description": "SHA-256 of the SM-DP+ activation code."
+                  },
+                  "installedAt": { "type": "string", "format": "date-time" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

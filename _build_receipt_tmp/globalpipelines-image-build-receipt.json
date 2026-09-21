@@ -1,0 +1,17 @@
+{
+  "eventType": "globalpipelines.images.built",
+  "runbookId": "RB-GLOBALPIPELINES-IMAGE-BUILD-001",
+  "correlationId": "5b963c9d-d953-481c-9de8-c52288206803",
+  "causationId": "5b963c9d-d953-481c-9de8-c52288206803",
+  "timestampUtc": "2026-09-04T16:34:06.132916+00:00",
+  "sourceSha": "b4d8c213c387b78917258d33bbddba741ad9714f",
+  "invocationMode": "AUTHENTICATED_HUMAN",
+  "dispatchActor": "Bryankore",
+  "dispatchActorType": "User",
+  "movesMoney": false,
+  "deploymentPerformed": false,
+  "images": {
+    "globalpipelines": "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:40d619ee2ff226a7590df0ef975d35aa7a7adfb4c6855351c7c40e2d04fad6f9",
+    "runbookExecutor": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:3af09b488a8ef6b2a97fbb1ebde8c5c41e23a07c354c188d1d36431f3968186e"
+  }
+}

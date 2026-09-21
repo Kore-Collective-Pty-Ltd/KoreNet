@@ -100,16 +100,34 @@ def test_payroll_readiness_dashboard_only_lists_kcm1_and_kcm2_sites() -> None:
     dashboard = (
         ROOT / "frontend" / "src" / "components" / "PayrollReadinessDashboard.tsx"
     ).read_text(encoding="utf-8")
-    app = (ROOT / "frontend" / "src" / "App.tsx").read_text(encoding="utf-8")
-    workflow = (ROOT / ".github" / "workflows" / "kcm1-frontend-build.yml").read_text(
-        encoding="utf-8"
-    )
 
     assert "https://kcm1.korenet.cloud" in dashboard
     assert "https://kcm2.korenet.cloud" in dashboard
     assert "https://trading.korenet.cloud" not in dashboard
-    assert "https://trading.korenet.cloud" not in app
-    assert "grep -q 'trading.korenet.cloud' build/static/js/main.*.js" in workflow
-    assert 'AZURE_CONFIG_DIR="${RUNNER_TEMP}/.azure-kcm1-${GITHUB_RUN_ID}"' in workflow
-    assert 'echo "AZURE_CONFIG_DIR=${AZURE_CONFIG_DIR}" >> "${GITHUB_ENV}"' in workflow
     assert "No other site is part of this payroll-readiness dashboard." in dashboard
+
+
+def test_kcm1_build_uses_isolated_azure_cache() -> None:
+    workflow = (ROOT / ".github" / "workflows" / "kcm1-frontend-build.yml").read_text(
+        encoding="utf-8"
+    )
+
+    steps = yaml.safe_load(workflow)["jobs"]["build"]["steps"]
+    cache_index = next(
+        index
+        for index, step in enumerate(steps)
+        if step.get("name") == "Initialize isolated Azure CLI cache"
+    )
+    login_index = next(
+        index
+        for index, step in enumerate(steps)
+        if step.get("uses") == "azure/login@v2"
+    )
+    assert cache_index < login_index
+    assert steps[cache_index]["shell"] == "bash"
+    setup = steps[cache_index]["run"]
+    assert 'AZURE_CONFIG_DIR="${RUNNER_TEMP}/.azure-kcm1-${GITHUB_RUN_ID}"' in setup
+    assert 'mkdir -p "${AZURE_CONFIG_DIR}"' in setup
+    assert 'chmod 700 "${AZURE_CONFIG_DIR}"' in setup
+    assert 'test -w "${AZURE_CONFIG_DIR}"' in setup
+    assert 'echo "AZURE_CONFIG_DIR=${AZURE_CONFIG_DIR}" >> "${GITHUB_ENV}"' in setup

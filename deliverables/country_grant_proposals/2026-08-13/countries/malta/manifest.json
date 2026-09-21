@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Malta",
+  "iso2": "MT",
+  "iso3": "MLT",
+  "region": "Europe",
+  "capital": "Valletta",
+  "centralBank": "Central Bank of Malta",
+  "currency": "EUR",
+  "configuredFxRate": "0.93",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "46500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "1c1bd6932dda2ba736e9b0e43d72ec1b823412269686e53bc5413765c7740923",
+      "sizeBytes": 3761
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "689cc54836e24e89e37795ba635bb73bd3c115b36908e3cb03a1421df5e861c1",
+      "sizeBytes": 4108
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "f9c76152e9ed6d4815ddd64bbf7dd669a14c807eb994566a7009c093f6ed36ad",
+      "sizeBytes": 3823
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "96aef544418f65a19a079a5f3ebb920bc6143b48091ff4150aba5e602b61234c",
+      "sizeBytes": 3911
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "65a6c0f72a67df6428c334ad70cc9b42a9c2a3b582c26e7e7b7c19bf5ed67691",
+      "sizeBytes": 3807
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "19fea369c6a14fe06c7281c9052b6f453845287ce922fcbd1a7c545ae4776e5a",
+      "sizeBytes": 4948
+    }
+  ]
+}

@@ -149,10 +149,6 @@ spec:
               value: /readyz,/identityz
             - name: TIER_ONE_UPSTREAM_TIMEOUT_SECONDS
               value: "5"
-            - name: TIER_ONE_UPSTREAM_CLIENT_ID
-              valueFrom:
-                fieldRef:
-                  fieldPath: metadata.annotations['azure.workload.identity/client-id']
             - name: TIER_ONE_REQUIRE_PERSISTENCE
               value: "true"
             - name: TIER_ONE_REQUIRE_EVENTBUS

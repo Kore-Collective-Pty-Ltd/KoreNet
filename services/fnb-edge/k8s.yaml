@@ -79,7 +79,7 @@ spec:
                   key: namespaceFqdn
                   optional: true
             - name: FNB_API_BASE
-              value: "https://api.fnb.co.za"
+              value: "https://api.p.fnb.co.za/apigateway"
             # FNB credentials — projected from Key Vault, never inline.
             - name: FNB_CLIENT_ID
               valueFrom:

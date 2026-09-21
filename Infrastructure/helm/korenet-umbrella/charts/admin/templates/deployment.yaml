@@ -32,7 +32,7 @@ spec:
           - name: AZURE_CLIENT_ID
             valueFrom: { secretKeyRef: { name: korenet-secrets, key: azure-client-id } }
           - name: AZURE_CLIENT_SECRET
-            valueFrom: { secretKeyRef: { name: korenet-secrets, key: azure-client-secret } }
+            valueFrom: { secretKeyRef: { name: korenet-secrets, key: MicrosoftGraph__ClientSecret } }
           - name: JWT__SecretKey
             valueFrom: { secretKeyRef: { name: korenet-secrets, key: jwt-secret } }
           - name: POSTGRES_CONNECTION_STRING
@@ -40,7 +40,7 @@ spec:
           - name: ConnectionStrings__PostgresConnection
             valueFrom: { secretKeyRef: { name: korenet-secrets, key: postgres-connection-string } }
           - name: AzureServiceBus__ConnectionString
-            valueFrom: { secretKeyRef: { name: korenet-secrets, key: azure-servicebus-connection-string } }
+            valueFrom: { secretKeyRef: { name: korenet-secrets, key: SERVICEBUS_CONNECTION_STRING } }
           - name: ConnectionStrings__FabricDb
             valueFrom: { secretKeyRef: { name: korenet-secrets, key: database-connection-string } }
           - name: ConnectionStrings__KoreNetDb
