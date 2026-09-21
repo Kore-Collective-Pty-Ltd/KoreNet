@@ -65,6 +65,7 @@ _WRITE_RE = re.compile(
 EXCLUDED_PARTS = {
     ".git",
     ".venv",
+    ".tmp",
     "node_modules",
     "migrations",
     "migrations-sql",
