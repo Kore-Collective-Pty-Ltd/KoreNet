@@ -11,6 +11,15 @@ rules:
     resources: ["serviceaccounts", "services"]
     resourceNames: ["tier-one-trading"]
     verbs: ["get", "update", "patch", "delete"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["create"]
+  # get is required by snapshot(): without it the ConfigMap reads as absent and
+  # rollback would DELETE the live upstream configuration instead of restoring it.
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["tier-one-trading-upstreams"]
+    verbs: ["get", "update", "patch"]
   - apiGroups: ["apps"]
     resources: ["deployments"]
     verbs: ["create"]

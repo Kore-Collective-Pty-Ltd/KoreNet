@@ -71,7 +71,12 @@ class TierOneUpstreamAdapter:
         if not scope:
             return headers
         if self._credential is None:
-            client_id = os.getenv("TIER_ONE_UPSTREAM_CLIENT_ID", "").strip()
+            # AZURE_CLIENT_ID is what the workload-identity webhook injects; the
+            # TIER_ONE_ override only exists for pods federating another identity.
+            client_id = (
+                os.getenv("TIER_ONE_UPSTREAM_CLIENT_ID", "").strip()
+                or os.getenv("AZURE_CLIENT_ID", "").strip()
+            )
             tenant_id = os.getenv("AZURE_TENANT_ID", "").strip()
             token_file = os.getenv("AZURE_FEDERATED_TOKEN_FILE", "").strip()
             if not client_id or not tenant_id or not token_file:

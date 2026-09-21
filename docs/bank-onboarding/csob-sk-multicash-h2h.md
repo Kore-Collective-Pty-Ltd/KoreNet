@@ -50,7 +50,7 @@ CIS.pdf is **Trnavská klinika, s.r.o.**
 
 Load these into **`koreconfigsa`**. The names are exact — the SecretProviderClass
 (`deploy/k8s/banks-westeurope/csob-sk-edge.yaml`) and the credential loader
-(`Tools/load_bank_credentials.py`) both bind to them literally.
+(`tools/load_bank_credentials.py`) both bind to them literally.
 
 ### SFTP rail — `--bank csob_sk`
 
@@ -132,9 +132,9 @@ az keyvault secret set --vault-name koreconfigsa --name CSOB-SK-EBICS-KEYSTORE-P
 Check progress — this prints **names and PRESENT/MISSING only**:
 
 ```bash
-python Tools/load_bank_credentials.py --bank csob_sk --check
-python Tools/load_bank_credentials.py --bank csob_sk_ftps --check
-python Tools/load_bank_credentials.py --bank csob_sk_ebics --check
+python tools/load_bank_credentials.py --bank csob_sk --check
+python tools/load_bank_credentials.py --bank csob_sk_ftps --check
+python tools/load_bank_credentials.py --bank csob_sk_ebics --check
 ```
 
 ### Getting the SSH host-key fingerprint honestly
@@ -180,7 +180,7 @@ CronJobs are unsuspended, nothing is written.
 |---|---|
 | Rail connector | `korenet_infrastructure/banking_rails/csob_sk_connector.py` |
 | Guard tests | `tests/test_csob_sk_connector.py` |
-| Credential loader spec | `Tools/load_bank_credentials.py` (`csob_sk`) |
+| Credential loader spec | `tools/load_bank_credentials.py` (`csob_sk`) |
 | Edge manifests | `deploy/k8s/banks-westeurope/csob-sk-edge.yaml` |
 | Pipelines | `deploy/k8s/banks-westeurope/csob-sk-pipelines.yaml` |
 | Observability agent | `.github/agents/csob-sk-rail.agent.md` |
