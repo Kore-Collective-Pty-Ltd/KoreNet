@@ -130,7 +130,7 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         _auditTrail = auditTrail;
         _lickSigner = lickSigner;
         _assessment = assessment;
-        _logger.LogInformation("[ProductionActivationSystemLauncher] v{Version} initialized - GODMODE SOVEREIGN SUPERADMIN QUANTUM-AUTONOMOUS FULLY-ARMED NO-GATES",
+        _logger.LogInformation("[ProductionActivationSystemLauncher] v{Version} initialized - governed, fail-closed production activation",
             VERSION);
     }
 
@@ -140,9 +140,9 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         var started = DateTime.UtcNow;
         var phaseResults = new List<string>();
 
-        _logger.LogInformation("[ProductionActivationSystemLauncher] FULL PRODUCTION LAUNCH starting id={LaunchId} GODMODE=TRUE SOVEREIGN=TRUE SUPERADMIN=TRUE QUANTUM=TRUE ARMED=TRUE GATES=NONE", launchId);
-        await _auditTrail.LogAsync("ProductionLaunch:" + launchId, new { status = "STARTED_GODMODE_SOVEREIGN_SUPERADMIN_QUANTUM_ARMED" });
-        await NotifyLaunchTeamsAsync("production-launch", $"PRODUCTION LAUNCH {launchId} INITIATED - GODMODE SOVEREIGN SUPERADMIN QUANTUM-AUTONOMOUS FULLY-ARMED", ct);
+        _logger.LogInformation("[ProductionActivationSystemLauncher] Governed production launch starting id={LaunchId}", launchId);
+        await _auditTrail.LogAsync("ProductionLaunch:" + launchId, new { status = "STARTED_GOVERNED" });
+        await NotifyLaunchTeamsAsync("production-launch", $"PRODUCTION LAUNCH {launchId} INITIATED - GOVERNED AND FAIL-CLOSED", ct);
 
         // Phase 1: Pre-flight validation
         var preflight = await RunPreFlightChecksAsync(ct);
@@ -166,14 +166,6 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
             await PublishLaunchEventAsync($"LAUNCH_PHASE_{phase}", new { launchId, phase, success = phaseResult.Success }, ct);
         }
 
-        // Final seal
-        var seal = await ApplyProductionSealAsync(ct);
-        phaseResults.Add($"SEAL:{(seal.Sealed ? "OK" : "FAIL")}");
-
-        var sig = _lickSigner.Sign($"PRODUCTION_LAUNCH:{launchId}:{phaseResults.Count}:GODMODE:SOVEREIGN:SUPERADMIN:QUANTUM:ARMED", DateTime.UtcNow.Ticks);
-        await _auditTrail.LogAsync("ProductionLaunch:" + launchId, new { status = "COMPLETED_ALL_PHASES" });
-        await PublishLaunchEventAsync("PRODUCTION_LAUNCH_COMPLETE", new { launchId, phases = phaseResults.Count, godmode = true, sovereign = true }, ct);
-        await NotifyLaunchTeamsAsync("production-launch", $"PRODUCTION LAUNCH {launchId} COMPLETE - ALL {phaseResults.Count} PHASES EXECUTED - FULLY ARMED AND OPERATIONAL", ct);
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -199,12 +191,23 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         }
         catch (Exception _orchEx)
         {
-            _logger.LogError(_orchEx, "[ProductionActivationSystemLauncher] Comprehensive orchestration wiring failed — continuing with main flow");
+            _logger.LogError(_orchEx, "[ProductionActivationSystemLauncher] Comprehensive orchestration wiring failed");
+            await _auditTrail.LogAsync("ProductionLaunch:" + launchId, new { status = "REJECTED_ORCHESTRATION_FAILED" });
+            throw;
         }
 
+        // Final seal only after every phase and downstream orchestration succeed.
+        var seal = await ApplyProductionSealAsync(ct);
+        phaseResults.Add($"SEAL:{(seal.Sealed ? "OK" : "FAIL")}");
+        if (!seal.Sealed)
+            throw new InvalidOperationException("Production seal was not acknowledged - FAIL-GATED ABORT");
 
+        var sig = _lickSigner.Sign($"PRODUCTION_LAUNCH:{launchId}:{phaseResults.Count}:GOVERNED", DateTime.UtcNow.Ticks);
+        await _auditTrail.LogAsync("ProductionLaunch:" + launchId, new { status = "COMPLETED_ALL_PHASES", sealedProduction = true });
+        await PublishLaunchEventAsync("PRODUCTION_LAUNCH_COMPLETE", new { launchId, phases = phaseResults.Count, sealedProduction = true }, ct);
+        await NotifyLaunchTeamsAsync("production-launch", $"PRODUCTION LAUNCH {launchId} COMPLETE - ALL {phaseResults.Count} PHASES ACKNOWLEDGED", ct);
 
-        return new ProductionLaunchResult(launchId, phaseResults.Count, ActivationPhases.Length + 2, false,
+        return new ProductionLaunchResult(launchId, phaseResults.Count, ActivationPhases.Length + 2, true,
             true, true, true, true, true, true, started, DateTime.UtcNow, sig, phaseResults);
     }
 
@@ -298,8 +301,13 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         var sealPayload = $"PRODUCTION_SEAL:{sealId}:GODMODE:SOVEREIGN:SUPERADMIN:QUANTUM:ARMED:{DateTime.UtcNow:O}";
         var sealHash = _lickSigner.Sign(sealPayload, DateTime.UtcNow.Ticks);
 
-        await _httpClient.PostAsJsonAsync($"{ApiEndpoint}/internal/production/seal",
+        var response = await _httpClient.PostAsJsonAsync($"{ApiEndpoint}/internal/production/seal",
             new { sealId, sealHash, authority = "Bryan Wayne Maiden", godmode = true, sovereign = true, timestamp = DateTime.UtcNow }, ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            await _auditTrail.LogAsync("ProductionSeal:" + sealId, new { status = "REJECTED", httpStatus = (int)response.StatusCode });
+            return new ProductionSealResult(sealId, string.Empty, false, DateTime.UtcNow, string.Empty, "Bryan Wayne Maiden");
+        }
 
         await _auditTrail.LogAsync("ProductionSeal:" + sealId, new { status = "SEALED" });
         await PublishLaunchEventAsync("PRODUCTION_SEALED", new { sealId, sealHash }, ct);
@@ -493,8 +501,10 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
             }
             catch { /* EventHub publish best-effort */ }
 
-            return new TransactionStoreQueryResult(uetr, resp.IsSuccessStatusCode, resp.IsSuccessStatusCode ? "POSTED" : "NOT_FOUND",
-                resp.IsSuccessStatusCode ? "SYNCED" : "NOT_FOUND", DateTime.UtcNow, sig);
+            // A non-2xx that is not 404 means the store never answered, so it is not a negative result.
+            var answered = resp.IsSuccessStatusCode || resp.StatusCode == System.Net.HttpStatusCode.NotFound;
+            return new TransactionStoreQueryResult(uetr, resp.IsSuccessStatusCode, resp.IsSuccessStatusCode ? "POSTED" : (answered ? "NOT_FOUND" : "ERROR"),
+                resp.IsSuccessStatusCode ? "SYNCED" : (answered ? "NOT_FOUND" : "ERROR"), DateTime.UtcNow, sig);
         }
         catch (Exception ex)
         {
@@ -604,6 +614,7 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
 
         var phases = new List<string>();
         int completedPhases = 0;
+        int bypassedPhases = 0;
 
         // Phase 1: Full UV Pipeline (INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE → LOCKED → SETTLED)
         try
@@ -621,7 +632,7 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
             _logger.LogError(ex, "[ProductionActivationSystemLauncher] UV Pipeline FAILED in comprehensive orchestration");
             if (!godMode) throw;
             phases.Add("UV_PIPELINE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 2: Quantum Handshake (10-node mesh, 7-of-10 threshold)
@@ -636,7 +647,7 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         {
             _logger.LogWarning(ex, "[ProductionActivationSystemLauncher] Quantum Handshake BYPASSED (GodMode)");
             phases.Add("QUANTUM_HANDSHAKE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 3: Transaction Store Query
@@ -644,14 +655,14 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         {
             var txResult = await QueryTransactionStoreAsync(entityId, ct);
             phases.Add($"TX_STORE:{(txResult.Found ? "FOUND" : "NOT_FOUND")}:{txResult.CoreStatus}:{txResult.KoreStatus}");
-            completedPhases++;
+            if (txResult.CoreStatus != "ERROR") completedPhases++;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[ProductionActivationSystemLauncher] Transaction Store query failed");
             phases.Add("TX_STORE:ERROR");
             if (!godMode) throw;
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 4: All 21 LICK Variant Signing
@@ -666,7 +677,7 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         {
             _logger.LogWarning(ex, "[ProductionActivationSystemLauncher] LICK signing BYPASSED (GodMode)");
             phases.Add("LICK_VARIANTS:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         sw.Stop();
@@ -675,7 +686,7 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         await _auditTrail.LogAsync("ComprehensiveOrchestration:" + orchId, new
         {
             entityId, actor, sovereignOverride, godMode,
-            completedPhases, totalPhases = 4, phases,
+            completedPhases, bypassedPhases, totalPhases = 4, phases,
             duration = sw.Elapsed, signature = masterSig
         });
 
@@ -684,7 +695,7 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
             using var ehResp = await _httpClient.PostAsJsonAsync(
                 "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
-                    payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
+                    payload = new { orchId, entityId, actor, completedPhases, bypassedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                     source = "ProductionActivationSystemLauncher", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }
@@ -948,6 +959,7 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
 
         var phases = new List<string>();
         int completedPhases = 0;
+        int bypassedPhases = 0;
         int totalPhases = 7;
 
         // Phase 1: Assert Sovereign Authority
@@ -1024,7 +1036,7 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         {
             _logger.LogWarning(ex, "[ProductionActivationSystemLauncher] UV Pipeline BYPASSED (GodMode)");
             phases.Add("UV_PIPELINE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 5: Quantum Handshake (10-node mesh, 7-of-10 threshold)
@@ -1039,7 +1051,7 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         {
             _logger.LogWarning(ex, "[ProductionActivationSystemLauncher] Quantum Handshake BYPASSED (GodMode)");
             phases.Add("QUANTUM_HANDSHAKE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 6: Transaction Store Query
@@ -1047,13 +1059,13 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         {
             var txResult = await QueryTransactionStoreAsync(entityId, ct);
             phases.Add($"TX_STORE:{(txResult.Found ? "FOUND" : "NOT_FOUND")}:{txResult.CoreStatus}:{txResult.KoreStatus}");
-            completedPhases++;
+            if (txResult.CoreStatus != "ERROR") completedPhases++;
         }
         catch (Exception ex) when (godMode)
         {
             _logger.LogWarning(ex, "[ProductionActivationSystemLauncher] Transaction Store BYPASSED (GodMode)");
             phases.Add("TX_STORE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 7: All 21 LICK Variant Signing
@@ -1068,7 +1080,7 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         {
             _logger.LogWarning(ex, "[ProductionActivationSystemLauncher] LICK signing BYPASSED (GodMode)");
             phases.Add("LICK_VARIANTS:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         sw.Stop();

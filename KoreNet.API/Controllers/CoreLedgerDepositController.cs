@@ -21,7 +21,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/coreledger")]
     [ApiExplorerSettings(GroupName = "coreledger")]
-    [AllowAnonymous]
+    [Authorize]
     public partial class CoreLedgerDepositController : ControllerBase
     {
         private readonly ILickSigner _lickSigner;

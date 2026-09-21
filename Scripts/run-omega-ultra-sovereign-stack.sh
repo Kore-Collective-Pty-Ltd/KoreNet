@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Omega Ultra sovereign stack — full ecosystem orchestration runner.
+# Omega Ultra sovereign stack \x97 full ecosystem orchestration runner.
 # Default: parallel 50, repeat 5, sovereign stack preflight, evidence to artifacts/.
 set -euo pipefail
 

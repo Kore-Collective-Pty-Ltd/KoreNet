@@ -1,0 +1,29 @@
+{
+  "targetRevision": "bdd99ef1f3477ad49714d6762fb75d80be1522fa",
+  "rollbackRevision": "d36902f1e390def973bbde9dcd995c333d05f77c",
+  "execute": true,
+  "timeoutSeconds": 1200,
+  "executionIntentObject": {
+    "runbookId": "RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001",
+    "requestedAction": "RELEASE_KORENET_UMBRELLA_IMMUTABLE_SHA",
+    "movesMoney": false,
+    "financialExecution": false,
+    "verificationOnly": false
+  },
+  "preExistingUnavailableDeployments": [
+    "energy-credits",
+    "fnb-edge",
+    "korenet-akskoreneet-cardprocessor",
+    "korenet-akskoreneet-cardtokenvault",
+    "korenet-akskoreneet-jurist",
+    "korenet-akskoreneet-koreone-card-issuance",
+    "korenet-akskoreneet-nft",
+    "korenet-akskoreneet-satellite-feed",
+    "korenet-akskoreneet-security",
+    "korenet-akskoreneet-smartcity",
+    "korenet-akskoreneet-ufg",
+    "korenet-akskoreneet-visibility-engine-sa",
+    "korenet-api-ecb-regulatory",
+    "ledger-dashboard"
+  ]
+}

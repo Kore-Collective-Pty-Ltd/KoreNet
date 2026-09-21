@@ -371,6 +371,7 @@ namespace Common.Fabric.Services
 
         public async Task<OmegaIntegrationStatus> GetIntegrationStatusAsync(CancellationToken ct = default)
         {
+            ct.ThrowIfCancellationRequested();
             var statusId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
 
             _logger.LogInformation("OMEGA: Getting integration status {StatusId}", statusId);
@@ -379,16 +380,18 @@ namespace Common.Fabric.Services
 
             foreach (var module in AllKoreNetModules)
             {
-                var healthStatus = await _crossModuleService.GetModuleHealthAsync(module);
+                ct.ThrowIfCancellationRequested();
+                var healthStatus = await _crossModuleService.GetModuleHealthAsync(module).WaitAsync(ct);
+                ct.ThrowIfCancellationRequested();
                 moduleStatuses.Add(new OmegaModuleStatus
                 {
                     ModuleName = module,
                     IsHealthy = healthStatus.IsHealthy,
                     Version = healthStatus.Version,
                     LastChecked = healthStatus.LastChecked,
-                    PassportIntegrated = true,
-                    SovereigntyValidated = true,
-                    CrossModuleSynced = true,
+                    PassportIntegrated = false,
+                    SovereigntyValidated = false,
+                    CrossModuleSynced = false,
                     ActiveIntegrations = healthStatus.ActiveIntegrations
                 });
             }
@@ -405,25 +408,7 @@ namespace Common.Fabric.Services
                 SovereigntyValidatedModules = moduleStatuses.Count(m => m.SovereigntyValidated),
                 CrossModuleSyncedModules = moduleStatuses.Count(m => m.CrossModuleSynced),
                 ModuleStatuses = moduleStatuses,
-                Capabilities = new OmegaCapabilities
-                {
-                    AiMlEnabled = true,
-                    MonitoringEnabled = true,
-                    OrchestrationEnabled = true,
-                    ValidationEnabled = true,
-                    CrossModuleIntegration = true,
-                    QuestEnabled = true,
-                    GrandmasterMode = true,
-                    SymbolicPassport = true,
-                    PrimevalAudit = true,
-                    ImaxVisualization = true,
-                    TotalityMode = true,
-                    QuantumSignatures = true,
-                    MilitaryGradeSecurity = true,
-                    WorldExpertLevel = true,
-                    CelestialSovereign = true,
-                    OmniversalIntegration = true
-                },
+                Capabilities = new OmegaCapabilities(),
                 LastUpdated = DateTime.UtcNow
             };
         }

@@ -1,0 +1,14 @@
+{
+  "sourceSha": "18facb5bb97825ee2cb642c46d08706d3661d3fa",
+  "execute": true,
+  "timeoutSeconds": 7200,
+  "executionIntentObject": {
+    "runbookId": "RB-GLOBALPIPELINES-IMAGE-BUILD-001",
+    "requestedAction": "BUILD_GLOBALPIPELINES_IMAGES",
+    "verificationOnly": false,
+    "movesMoney": false,
+    "financialExecution": false,
+    "deploymentPerformed": false,
+    "reason": "Build merged source 18facb5bb97825ee2cb642c46d08706d3661d3fa containing PR 7269 inward-ingestor rollout handler. Build the executor and companion GlobalPipelines image required by the existing workflow. Deploy neither image, send no bank messages and execute no payments."
+  }
+}

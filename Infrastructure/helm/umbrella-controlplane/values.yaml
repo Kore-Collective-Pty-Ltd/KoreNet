@@ -188,7 +188,7 @@ bankConnectorDefinitions:
       connectorName: "fnb-api-connector"
       bic: "FIRNZAJJ"
       enabled: "true"
-      baseUrl: "https://api.fnb.co.za/v2"
+      baseUrl: "https://api.p.fnb.co.za/apigateway"
       authType: "Bearer"
       authMode: "oauth2"
       baseUrlSecretRef: "bank-fnb-base-url"

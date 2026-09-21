@@ -1,0 +1,168 @@
+# KoreOne Chip — hardened, non-root, propose-only.
+# Multi-application secure-element control plane: provision/personalize/attest the
+# KoreOne chip (payment + medical_aid + kore_id + passport + biometric + esim).
+# HSM-first attestation signing; clear PAN / raw PII / raw biometrics never stored;
+# chip termination gated via runbook-executor.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koreone-chip
+  namespace: default
+  labels:
+    app: koreone-chip
+    version: "1.0.0"
+    layer: "cards"
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: koreone-chip
+  template:
+    metadata:
+      labels:
+        app: koreone-chip
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      # Reuse the KoreOne card-family workload identity (client-id
+      # 806affba-91cf-427b-b5bd-2442e24b4961 / SP 19dc8c12) which already holds the
+      # Key Vault access policy keys:[get,sign,verify] on kv-korenet-cjyr25pvnbxgm
+      # (per hsm-signing-rbac memory). No new UAMI / federated credential required.
+      serviceAccountName: koreone-card-issuance
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: koreone-chip
+      containers:
+        - name: koreone-chip
+          image: korenetsacr.azurecr.io/koreone-chip:1.0.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            # Chip events fan into the shared card event stream by default.
+            - name: KORECHIP_EVENT_TOPIC
+              value: "korenet-card-events"
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_PG_CONNECTION_STRING
+                  optional: true
+            # Boundary tokenization key (Key Vault via Workload Identity). With
+            # KORECHIP_REQUIRE_TOKENIZATION_KEY=true the service refuses the dev
+            # fallback key — fail-closed.
+            - name: KORECHIP_TOKENIZATION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: koreone-chip-secrets
+                  key: tokenizationKey
+                  optional: true
+            - name: KORECHIP_REQUIRE_TOKENIZATION_KEY
+              value: "true"
+            # HSM attestation signing. RS256 over the RSA-HSM key in the Premium
+            # (FIPS) vault; the private key never leaves the HSM. Fail-closed:
+            # with KORECHIP_REQUIRE_HSM=true the service refuses the software signer.
+            - name: KORECHIP_ATTEST_ALG
+              value: "RS256"
+            - name: KORENET_HSM_KEY_URL_RS256
+              value: "https://kv-korenet-cjyr25pvnbxgm.vault.azure.net/keys/korenet-lick-sign-rsa"
+            - name: KORECHIP_REQUIRE_HSM
+              value: "true"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "192Mi"
+            limits:
+              cpu: "1"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koreone-chip
+  namespace: default
+  labels:
+    app: koreone-chip
+spec:
+  type: ClusterIP
+  selector:
+    app: koreone-chip
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: koreone-chip
+  namespace: default
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: koreone-chip
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: koreone-chip
+  namespace: default
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: koreone-chip
+  minReplicas: 3
+  maxReplicas: 30
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 65

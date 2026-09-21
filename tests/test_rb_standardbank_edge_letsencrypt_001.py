@@ -192,13 +192,58 @@ def test_pnr_status_requires_token_and_gate_fields(monkeypatch):
         return Response()
 
     monkeypatch.setenv("PNR_PREFLIGHT_TOKEN", "test-token")
-    monkeypatch.setattr(pnr.urllib.request, "urlopen", urlopen)
+    from types import SimpleNamespace
+    monkeypatch.setattr(pnr.urllib.request, "build_opener", lambda handler: SimpleNamespace(open=urlopen))
 
     assert pnr.pnr_status("https://pnr.example/status") == {
         "state": "Armed",
         "killSwitchArmed": False,
     }
     assert observed == {"authorization": "Bearer test-token", "timeout": 20}
+
+
+def pnr_ingress_fixture():
+    ingress = json.loads(pnr.pnr_manifest().split("\n---\n")[1])
+    ingress["metadata"].update(uid="fixture-uid", resourceVersion="42")
+    ingress["spec"]["rules"][0]["http"]["paths"][0]["backend"]["service"]["name"] = "existing-backend"
+    return ingress
+
+
+def test_pnr_status_patch_preserves_other_routes_authentication_and_source():
+    ingress = pnr_ingress_fixture()
+    original = json.loads(json.dumps(ingress))
+    patch = pnr.status_route_patch(ingress)
+    assert ingress == original
+    assert patch[:4] == [
+        {"op": "test", "path": "/metadata/uid", "value": "fixture-uid"},
+        {"op": "test", "path": "/metadata/resourceVersion", "value": "42"},
+        {"op": "test", "path": "/metadata/annotations", "value": ingress["metadata"]["annotations"]},
+        {"op": "test", "path": "/spec", "value": ingress["spec"]},
+    ]
+    assert patch[4]["path"] == "/spec/rules"
+    paths = patch[4]["value"][0]["http"]["paths"]
+    assert paths[0] == {"path": pnr.STATUS_PATH, "pathType": "Exact",
+        "backend": {"service": {"name": pnr.SERVICE_NAME, "port": {"number": 8080}}}}
+    assert paths[1:] == ingress["spec"]["rules"][0]["http"]["paths"]
+    ingress["spec"]["rules"] = patch[4]["value"]
+    assert pnr.status_route_patch(ingress)[4]["value"] == patch[4]["value"]
+
+
+@pytest.mark.parametrize("change", ["auth", "uid", "duplicate-host", "duplicate-path", "gitops"])
+def test_pnr_status_patch_refuses_unsafe_baseline(change):
+    ingress = pnr_ingress_fixture()
+    if change == "auth":
+        ingress["metadata"]["annotations"].pop("nginx.ingress.kubernetes.io/auth-url")
+    elif change == "uid":
+        ingress["metadata"].pop("uid")
+    elif change == "gitops":
+        ingress["metadata"]["annotations"]["argocd.argoproj.io/tracking-id"] = "owned"
+    elif change == "duplicate-host":
+        ingress["spec"]["rules"] *= 2
+    else:
+        ingress["spec"]["rules"][0]["http"]["paths"] = [{"path": pnr.STATUS_PATH}] * 2
+    with pytest.raises(ValueError):
+        pnr.status_route_patch(ingress)
 
 
 def test_pnr_bootstrap_exception_does_not_remove_human_gates():
@@ -210,6 +255,110 @@ def test_pnr_bootstrap_exception_does_not_remove_human_gates():
     assert "Signed approval envelope accepted" in source
     assert "confirmation phrase mismatch" in source
     assert "bootstrapExemption: true" in source
+
+
+@pytest.mark.parametrize("dry_run", [True, False])
+def test_pnr_apply_only_patches_status_and_never_applies_whole_ingress(monkeypatch, dry_run):
+    from types import SimpleNamespace
+
+    ingress = pnr_ingress_fixture()
+    service = json.loads(pnr.pnr_manifest().split("\n---\n")[0])
+    candidate = json.loads(json.dumps(ingress))
+    candidate["spec"]["rules"] = pnr.status_route_patch(ingress)[-1]["value"]
+    calls = []
+    monkeypatch.setattr(pnr, "get_json", lambda args: ingress)
+    monkeypatch.setattr(pnr, "pnr_status", lambda url: {"state": "Armed", "killSwitchArmed": False})
+
+    def run(args, **kwargs):
+        calls.append((args, kwargs))
+        return SimpleNamespace(returncode=0, stdout=json.dumps(service if "get" in args else candidate), stderr="")
+
+    monkeypatch.setattr(pnr, "run_kubectl", run)
+    assert pnr.apply_route_manifest(pnr.pnr_manifest(), dry_run=dry_run).returncode == 0
+    assert not any("delete" in args or "apply" in args for args, _ in calls)
+    patches = [(args, kwargs) for args, kwargs in calls if "patch" in args]
+    assert len(patches) == (1 if dry_run else 2)
+    assert "--dry-run=server" in patches[0][0]
+    assert json.loads(patches[0][1]["stdin"])[-1]["path"] == "/spec/rules"
+
+
+def test_pnr_bridge_conflict_never_deletes_or_patches(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(pnr, "get_json", lambda args: pnr_ingress_fixture())
+    calls = []
+
+    def run(args, **kwargs):
+        calls.append(args)
+        return SimpleNamespace(returncode=0, stdout='{"spec":{"type":"ClusterIP"}}', stderr="")
+
+    monkeypatch.setattr(pnr, "run_kubectl", run)
+    with pytest.raises(SystemExit):
+        pnr.apply_route_manifest(pnr.pnr_manifest(), dry_run=False)
+    assert len(calls) == 1
+    assert "get" in calls[0]
+
+
+@pytest.mark.parametrize("failure", ["kill-switch", "not-armed", "admission-drift"])
+def test_pnr_route_repair_fails_before_live_mutation(monkeypatch, failure):
+    from types import SimpleNamespace
+
+    ingress = pnr_ingress_fixture()
+    service = json.loads(pnr.pnr_manifest().split("\n---\n")[0])
+    candidate = json.loads(json.dumps(ingress))
+    candidate["spec"]["rules"] = pnr.status_route_patch(ingress)[-1]["value"]
+    if failure == "admission-drift":
+        candidate["metadata"]["annotations"]["nginx.ingress.kubernetes.io/auth-url"] = "changed"
+    monkeypatch.setattr(pnr, "get_json", lambda args: ingress)
+    monkeypatch.setattr(pnr, "pnr_status", lambda url: {
+        "state": "NotArmed" if failure == "not-armed" else "Armed",
+        "killSwitchArmed": failure == "kill-switch",
+    })
+    calls = []
+
+    def run(args, **kwargs):
+        calls.append(args)
+        return SimpleNamespace(returncode=0, stdout=json.dumps(service if "get" in args else candidate), stderr="")
+
+    monkeypatch.setattr(pnr, "run_kubectl", run)
+    with pytest.raises(SystemExit):
+        pnr.apply_route_manifest(pnr.pnr_manifest(), dry_run=False)
+    assert all("get" in args or "--dry-run=server" in args for args in calls)
+
+
+def test_pnr_public_status_requires_separate_ingress_credential(monkeypatch):
+    monkeypatch.setenv("PNR_PREFLIGHT_TOKEN", "test-operations-key")
+    monkeypatch.delenv("PNR_INGRESS_BEARER", raising=False)
+    with pytest.raises(SystemExit):
+        pnr.pnr_status(pnr.PUBLIC_STATUS_URL)
+    observed = {}
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def read(self):
+            return b'{"state":"Armed","killSwitchArmed":false}'
+
+    def urlopen(request, timeout):
+        observed.update(request.header_items())
+        return Response()
+
+    monkeypatch.setenv("PNR_INGRESS_BEARER", "test-ingress-bearer")
+    from types import SimpleNamespace
+    monkeypatch.setattr(pnr.urllib.request, "build_opener", lambda handler: SimpleNamespace(open=urlopen))
+    pnr.pnr_status(pnr.PUBLIC_STATUS_URL)
+    assert observed["Authorization"] == "Bearer test-ingress-bearer"
+    assert observed["X-api-key"] == "test-operations-key"
+
+
+def test_pnr_verification_rejects_redirect_without_forwarding_credentials():
+    request = pnr.urllib.request.Request(pnr.PUBLIC_STATUS_URL, headers={"X-API-Key": "synthetic"})
+    with pytest.raises(pnr.urllib.error.HTTPError):
+        pnr.RejectPnrRedirect().redirect_request(request, None, 302, "Found", {}, "https://other.invalid")
 
 
 def test_rbac_binds_the_in_pod_service_account():

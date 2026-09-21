@@ -40,8 +40,16 @@ public class TokenLaunchService : ITokenLaunchService, IDisposable
         var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/tokens/launch", payload, ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        var tokenAddress = result?.GetValueOrDefault("token_address")?.ToString() ?? "0x" + GenerateSecureHex(40);
-        var txHash = result?.GetValueOrDefault("transaction_hash")?.ToString() ?? "0x" + GenerateSecureHex(64);
+        // A launch that returns no token address did not produce a token. Minting a
+        // random "0x..." here and persisting it would fabricate an on-chain asset.
+        var tokenAddress = result?.GetValueOrDefault("token_address")?.ToString();
+        var txHash = result?.GetValueOrDefault("transaction_hash")?.ToString();
+        if (string.IsNullOrWhiteSpace(tokenAddress))
+        {
+            await _auditTrail.LogAsync("Token.LaunchIncomplete", new { opId, request.Name, request.Symbol, request.Chain });
+            return new TokenResult(false, opId, null, txHash, request.Chain, DateTime.UtcNow,
+                "KoreChain launch response contained no token_address; nothing was persisted");
+        }
         var persistPayload = new { entity_type = "token", entity_id = tokenAddress, data = new { token_address = tokenAddress, name = request.Name, symbol = request.Symbol, total_supply = request.TotalSupply, decimals = request.Decimals, chain = request.Chain, token_type = request.TokenType, tx_hash = txHash, deployed_at = DateTime.UtcNow.ToString("O") } };
         await _httpClient.PostAsJsonAsync($"{_fabricApiEndpoint}/entities", persistPayload, ct);
         await _auditTrail.LogAsync("Token.Launched", new { opId, request.Name, request.Symbol, request.Chain, tokenAddress, txHash });
@@ -56,30 +64,39 @@ public class TokenLaunchService : ITokenLaunchService, IDisposable
         var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/coins/launch", payload, ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        var coinAddress = result?.GetValueOrDefault("coin_address")?.ToString() ?? "0x" + GenerateSecureHex(40);
+        var coinAddress = result?.GetValueOrDefault("coin_address")?.ToString();
+        if (string.IsNullOrWhiteSpace(coinAddress))
+        {
+            await _auditTrail.LogAsync("Coin.LaunchIncomplete", new { opId, request.Name, request.Symbol, request.Chain });
+            return new TokenResult(false, opId, null, null, request.Chain, DateTime.UtcNow,
+                "KoreChain launch response contained no coin_address");
+        }
         await _auditTrail.LogAsync("Coin.Launched", new { opId, request.Name, request.Symbol, request.Chain, coinAddress });
         return new TokenResult(true, opId, coinAddress, result?.GetValueOrDefault("transaction_hash")?.ToString(), request.Chain, DateTime.UtcNow, null);
     }
 
     public async Task<TokenResult> MintTokensAsync(string tokenAddress, decimal amount, string recipientAddress, string chain, string lickSignature, CancellationToken ct = default)
     {
+        var opId = GenerateKoreId("MINT");
         await AddLickAuthHeaders(_httpClient);
-        var payload = new { operation = "mint_tokens", token_address = tokenAddress, amount, recipient_address = recipientAddress, chain, lick_signature = lickSignature };
+        var payload = new { operation = "mint_tokens", operation_id = opId, token_address = tokenAddress, amount, recipient_address = recipientAddress, chain, lick_signature = lickSignature };
         var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/tokens/mint", payload, ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        await _auditTrail.LogAsync("Token.Minted", new { tokenAddress, amount, recipientAddress, chain });
-        return new TokenResult(true, tokenAddress, tokenAddress, result?.GetValueOrDefault("transaction_hash")?.ToString(), chain, DateTime.UtcNow, null);
+        await _auditTrail.LogAsync("Token.Minted", new { opId, tokenAddress, amount, recipientAddress, chain });
+        return new TokenResult(true, opId, tokenAddress, result?.GetValueOrDefault("transaction_hash")?.ToString(), chain, DateTime.UtcNow, null);
     }
 
     public async Task<TokenResult> BurnTokensAsync(string tokenAddress, decimal amount, string chain, string lickSignature, CancellationToken ct = default)
     {
+        var opId = GenerateKoreId("BURN");
         await AddLickAuthHeaders(_httpClient);
-        var payload = new { operation = "burn_tokens", token_address = tokenAddress, amount, chain, lick_signature = lickSignature };
+        var payload = new { operation = "burn_tokens", operation_id = opId, token_address = tokenAddress, amount, chain, lick_signature = lickSignature };
         var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/tokens/burn", payload, ct);
         response.EnsureSuccessStatusCode();
-        await _auditTrail.LogAsync("Token.Burned", new { tokenAddress, amount, chain });
-        return new TokenResult(true, tokenAddress, tokenAddress, null, chain, DateTime.UtcNow, null);
+        var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
+        await _auditTrail.LogAsync("Token.Burned", new { opId, tokenAddress, amount, chain });
+        return new TokenResult(true, opId, tokenAddress, result?.GetValueOrDefault("transaction_hash")?.ToString(), chain, DateTime.UtcNow, null);
     }
 
     public async Task<TokenInfo?> GetTokenInfoAsync(string tokenAddress, string chain, CancellationToken ct = default)
@@ -89,7 +106,7 @@ public class TokenLaunchService : ITokenLaunchService, IDisposable
         if (!response.IsSuccessStatusCode) return null;
         var d = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
         if (d == null) return null;
-        return new TokenInfo(tokenAddress, d.GetValueOrDefault("name")?.ToString() ?? "", d.GetValueOrDefault("symbol")?.ToString() ?? "", 0, 18, chain, d.GetValueOrDefault("token_type")?.ToString() ?? "", DateTime.UtcNow);
+        return new TokenInfo(tokenAddress, d.GetValueOrDefault("name")?.ToString() ?? "", d.GetValueOrDefault("symbol")?.ToString() ?? "", ReadDecimal(d, "total_supply"), ReadInt(d, "decimals"), chain, d.GetValueOrDefault("token_type")?.ToString() ?? "", ReadDate(d, "deployed_at"));
     }
 
     public async Task<List<TokenInfo>> GetAllTokensAsync(string? chain, CancellationToken ct = default)
@@ -100,7 +117,7 @@ public class TokenLaunchService : ITokenLaunchService, IDisposable
         var response = await _httpClient.GetAsync(url, ct);
         response.EnsureSuccessStatusCode();
         var results = await response.Content.ReadFromJsonAsync<List<Dictionary<string, object>>>(cancellationToken: ct) ?? new();
-        return results.Select(d => new TokenInfo(d.GetValueOrDefault("token_address")?.ToString() ?? "", d.GetValueOrDefault("name")?.ToString() ?? "", d.GetValueOrDefault("symbol")?.ToString() ?? "", 0, 18, chain ?? "", "", DateTime.UtcNow)).ToList();
+        return results.Select(d => new TokenInfo(d.GetValueOrDefault("token_address")?.ToString() ?? "", d.GetValueOrDefault("name")?.ToString() ?? "", d.GetValueOrDefault("symbol")?.ToString() ?? "", ReadDecimal(d, "total_supply"), ReadInt(d, "decimals"), d.GetValueOrDefault("chain")?.ToString() ?? chain ?? "", d.GetValueOrDefault("token_type")?.ToString() ?? "", ReadDate(d, "deployed_at"))).ToList();
     }
 
     public async Task<TokenResult> DeployTokenAcrossChainsAsync(MultiChainDeployRequest request, CancellationToken ct = default)
@@ -114,11 +131,29 @@ public class TokenLaunchService : ITokenLaunchService, IDisposable
             return result;
         });
         await Task.WhenAll(tasks);
-        await _auditTrail.LogAsync("Token.MultiChainDeploy", new { opId, request.Name, request.Symbol, chainCount = request.Chains.Count });
-        return new TokenResult(true, opId, null, null, string.Join(",", request.Chains), DateTime.UtcNow, null, new Dictionary<string, string>(chainAddresses));
+        // Success is per-chain. Reporting true when no chain actually returned an
+        // address would claim deployments that did not happen.
+        var deployed = chainAddresses.Count;
+        var requested = request.Chains.Count;
+        await _auditTrail.LogAsync("Token.MultiChainDeploy", new { opId, request.Name, request.Symbol, requested, deployed });
+        return new TokenResult(deployed == requested, opId, null, null, string.Join(",", request.Chains), DateTime.UtcNow,
+            deployed == requested ? null : $"Deployed on {deployed} of {requested} chains",
+            new Dictionary<string, string>(chainAddresses));
     }
 
-    public Task<bool> GetHealthAsync() => Task.FromResult(true);
+    // Health reflects whether this service can actually operate: every outbound
+    // call is LICK-signed, so a missing HMAC secret means no request can be made.
+    public Task<bool> GetHealthAsync()
+        => Task.FromResult(!string.IsNullOrWhiteSpace(_configuration["LICK:HmacSecret"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")));
+
+    // Field readers. A value that is absent or unparseable stays null rather than
+    // being defaulted — a defaulted supply or decimals figure is a fabricated one.
+    private static decimal? ReadDecimal(Dictionary<string, object> d, string key)
+        => decimal.TryParse(d.GetValueOrDefault(key)?.ToString(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : null;
+    private static int? ReadInt(Dictionary<string, object> d, string key)
+        => int.TryParse(d.GetValueOrDefault(key)?.ToString(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : null;
+    private static DateTime? ReadDate(Dictionary<string, object> d, string key)
+        => DateTime.TryParse(d.GetValueOrDefault(key)?.ToString(), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out var v) ? v : null;
 
     private string GenerateKoreId(string prefix) => $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{GenerateSecureHex(8)}";
     private static string GenerateSecureHex(int len) { var b = new byte[len / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..len].ToLowerInvariant(); }

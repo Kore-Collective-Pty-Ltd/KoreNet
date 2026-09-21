@@ -29,10 +29,15 @@ def test_workflow_is_build_only_and_pins_current_main() -> None:
         in text
     )
     assert '--image "mcp/korevaults:${BUILD_TAG}"' in text
-    assert "--file Dockerfile Tools/mcp-korevaults-server" in text
+    assert (
+        "--file Tools/mcp-korevaults-server/Dockerfile "
+        "Tools/mcp-korevaults-server" in text
+    )
+    assert "--file Dockerfile Tools/mcp-korevaults-server" not in text
     assert "korenetsacr.azurecr.io" in text
     assert '"deploymentPerformed": False' in text
     assert "az aks get-credentials" in text
+    assert "AKS_RESOURCE_GROUP: korenetprod" in text
     assert "kubectl -n korenet port-forward service/koreops-pnr" in text
     assert "actions/checkout@11d5960a326750d5838078e36cf38b85af677262" in text
     assert "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020" in text

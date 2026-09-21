@@ -1,0 +1,6 @@
+FROM korenetsacr.azurecr.io/mcp/runbook-executor@sha256:38cd1e3ae16000b2cc2390e2992733c5879736b6dd31f59559cfa29b0b410c35
+WORKDIR /app
+COPY dist/fnbWorkerLocalRunner.js dist/fnbWorkerLocalConnection.js dist/fnbWorkerRolloutRunbook.js dist/fnbWorkerConnection.js ./dist/
+USER mcpuser
+ENTRYPOINT ["node", "/app/dist/fnbWorkerLocalRunner.js"]
+CMD []

@@ -62,7 +62,10 @@ test('documents governance and grants only exact ConfigMap RBAC', () => {
   expect(bootstrap).toContain('get configmap/chat-gateway-mcp-hub');
   expect(bootstrap).toContain('patch configmap/chat-gateway-mcp-hub');
   expect(bootstrap).toContain('"revisionHistoryLimit": 0');
-  expect(bootstrap).toContain('"${CONTAINER}=${PREVIOUS_IMAGE}"');
+  expect(bootstrap).toContain('DEPLOYMENT_SNAPSHOT="$(mktemp)"');
+  expect(bootstrap).toContain('"op":"test","path":"/metadata/uid"');
+  expect(bootstrap).toContain('"op":"replace","path":"/spec/template"');
+  expect(bootstrap).toContain('--type=json --patch-file "${DEPLOYMENT_SNAPSHOT}"');
   expect(bootstrap).not.toContain('rollout undo');
   expect(deployment).toContain('revisionHistoryLimit: 0');
 });

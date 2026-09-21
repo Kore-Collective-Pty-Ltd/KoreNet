@@ -1,0 +1,14 @@
+{
+  "sourceSha": "9cbeb5c2920a7636520043cda89d0e910db23795",
+  "execute": true,
+  "timeoutSeconds": 7200,
+  "executionIntentObject": {
+    "runbookId": "RB-GLOBALPIPELINES-IMAGE-BUILD-001",
+    "requestedAction": "BUILD_GLOBALPIPELINES_IMAGES",
+    "verificationOnly": false,
+    "movesMoney": false,
+    "financialExecution": false,
+    "deploymentPerformed": false,
+    "reason": "Build source 9cbeb5c2920a7636520043cda89d0e910db23795 containing the merged inward-ingestor connection/RBAC repair PR 7281 and payroll registration assertion fix PR 7285. Build the executor and companion GlobalPipelines image required by the existing workflow. Deploy neither image, apply no RBAC and submit no bank messages or payments."
+  }
+}

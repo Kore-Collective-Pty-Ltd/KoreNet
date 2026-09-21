@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Austria",
+  "iso2": "AT",
+  "iso3": "AUT",
+  "region": "Europe",
+  "capital": "Vienna",
+  "centralBank": "Oesterreichische Nationalbank",
+  "currency": "EUR",
+  "configuredFxRate": "0.93",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "46500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "59616c8dbccac9974ce22a98ebaa01174868fe5500575c29bdd1392d9cb0ad4a",
+      "sizeBytes": 3773
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "07f2647c42fa383cb3e8af515e552717eeb241a5bbd21d6272d81d0e02e650df",
+      "sizeBytes": 4122
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "bcef2adc74de7c9a12f5c78797219516e0bfa05542d0aa89db6b845a3ac1693f",
+      "sizeBytes": 3833
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "d89c5d235215552d35cf8267c0fce5666e48e904d68da1bfb04fcd12d2fc3273",
+      "sizeBytes": 3926
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "527ec43cd156985af6d3fbc60d522bb6f7df3178da8d3e86ffeb853093e2f9d5",
+      "sizeBytes": 3815
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "d6de0e32c8acf1ad683727fcfa6c8137e8444d2656ce5bcdfa4b31b93b8fdcc9",
+      "sizeBytes": 4961
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import sqlite3
 from pathlib import Path
 
 import yaml
@@ -32,13 +33,16 @@ def test_korebank_has_standalone_identity_and_navigation():
     auth_source = (SERVICE_ROOT / "korenet_auth.py").read_text(encoding="utf-8")
 
     assert 'service_name="KoreBank"' in source
-    assert 'brand_name="KoreBank"' in source
+    assert 'brand_name="KoreNation"' in source
     assert 'tagline="Your money, clearly connected"' in source
     assert 'login_template=KOREBANK_AUTH_TEMPLATE' in source
     assert 'data-korebank-surface="independent-v2"' in source
-    assert "Money in motion." in source
-    assert '<span class="brand-mark">K</span>' in source
-    assert '<h1>KoreBank</h1><small>Private banking workspace</small>' in source
+    assert '<title>KoreNation Sovereign — KoreBank Sign in</title>' in source
+    assert 'src="/static/branding/korelation_logo.png" alt="KoreNation logo"' in source
+    assert '<strong>Live</strong>' not in source
+    assert 'src="/static/branding/korenation_crest.png" alt="KoreNation crest"' in source
+    assert 'src="/static/branding/korenation_seal.png" alt="KoreNation seal"' in source
+    assert '<h1>KoreNation</h1><small>Sovereign · KoreBank</small>' in source
     assert "CRM Banking" not in source
     assert ">CRM<" not in source
     assert '"service": "banking-portal"' not in source
@@ -49,19 +53,11 @@ def test_korebank_has_standalone_identity_and_navigation():
     assert "login_template: str | None = None" in auth_source
     assert "login_template or _LOGIN_HTML" in auth_source
 
-    sidebar = source.split('_SIDEBAR = """', 1)[1].split('</nav>"""', 1)[0]
-    for path in (
-        "/",
-        "/transactions",
-        "/transfer",
-        "/cards",
-        "/vaults",
-        "/wallets",
-        "/payroll-readiness",
-        "/pipeline-project",
-    ):
-        assert f'href="{path}"' in sidebar
-    assert 'href="/fx"' not in sidebar
+    sidebar = source.split('_SIDEBAR = """', 1)[1].split('</details>"""', 1)[0]
+    assert 'aria-label="Primary navigation"' in sidebar
+    assert '{% for item in primary_navigation %}' in sidebar
+    assert '{% for item in context_navigation %}' in sidebar
+    assert 'aria-current="page"' in sidebar
     assert "vault.korenet.cloud" not in sidebar
     assert "koresafe.korenet.cloud" not in sidebar
     assert "korevault.korenet.cloud" not in sidebar
@@ -152,6 +148,76 @@ def test_portal_read_routes_exist_in_the_backend_controller():
     )
 
 
+def test_customer_reads_never_treat_missing_email_as_global_scope():
+    controller = (
+        REPO_ROOT
+        / "KoreNet.API"
+        / "Controllers"
+        / "CoreLedgerAccountsController.BankingBff.cs"
+    ).read_text(encoding="utf-8")
+
+    assert "@email = '' OR" not in controller
+    customer_reads = controller.split(
+        "var normalizedEmail = NormalizeBankingEmail(email);"
+    )[1:]
+    assert len(customer_reads) == 6
+    for body in customer_reads:
+        before_connection = body.split("OpenFabricConnection()", 1)[0]
+        assert "string.IsNullOrWhiteSpace(normalizedEmail)" in before_connection
+        assert 'return BadRequest(new { error = "email_required", correlationId });' in before_connection
+
+
+def test_card_records_require_recorded_email_not_inferred_identity():
+    controller = (
+        REPO_ROOT
+        / "KoreNet.API"
+        / "Controllers"
+        / "CoreLedgerAccountsController.BankingBff.cs"
+    ).read_text(encoding="utf-8")
+    predicate = controller.split('FROM "CardRecords" cr', 1)[1].split(
+        ") cards", 1
+    )[0].strip()
+    with sqlite3.connect(":memory:") as database:
+        database.create_function(
+            "split_part", 3, lambda value, separator, index: value.split(separator)[index - 1]
+        )
+        database.execute(
+            'CREATE TABLE "CardRecords" ("Id" INTEGER, "CardholderEmail" TEXT, "CardholderName" TEXT)'
+        )
+        database.executemany(
+            'INSERT INTO "CardRecords" VALUES (?, ?, ?)',
+            [
+                (1, "alex@korenet.cloud", "Recorded holder"),
+                (2, "ALEX@KORENET.CLOUD", "Recorded holder"),
+                (3, "alex@korecollective.co.za", "Different identity"),
+                (4, "other@example.test", "Alex Example"),
+                (5, None, "Alex Example"),
+            ],
+        )
+        query = 'SELECT cr."Id" FROM "CardRecords" cr ' + predicate + ' ORDER BY cr."Id"'
+        assert database.execute(query, {"email": "alex@korenet.cloud"}).fetchall() == [(1,), (2,)]
+        assert database.execute(query, {"email": "alex@korecollective.co.za"}).fetchall() == [(3,)]
+        assert database.execute(query, {"email": ""}).fetchall() == []
+
+
+def test_customer_ledger_routes_do_not_query_global_transactions():
+    controller = (
+        REPO_ROOT
+        / "KoreNet.API"
+        / "Controllers"
+        / "CoreLedgerAccountsController.BankingBff.cs"
+    ).read_text(encoding="utf-8")
+    for method, resource in (
+        ("BankingTransactionsByEmail", "transactions"),
+        ("BankingStatements", "statements"),
+    ):
+        body = controller.split(f"public async Task<IActionResult> {method}(", 1)[1]
+        body = body.split(f'CustomerLedgerScopeUnavailableAsync("{resource}", correlationId);', 1)
+        assert len(body) == 2
+        assert "OpenFabricConnection" not in body[0]
+        assert "ledger_finality.transactions" not in body[0]
+
+
 def test_manifest_targets_live_gateway_and_dependency_readiness():
     deployment, _ = _deployment_and_ingress()
     container = deployment["spec"]["template"]["spec"]["containers"][0]
@@ -178,7 +244,8 @@ def test_mobile_layout_removes_fixed_sidebar_and_horizontal_overflow():
     source = (SERVICE_ROOT / "app.py").read_text(encoding="utf-8")
 
     assert "@media (max-width:720px)" in source
-    assert ".sidebar{{padding:0 12px;overflow-x:auto}}" in source
+    assert ".primary-nav{{display:flex;flex-wrap:wrap;" in source
+    assert ".module-menu{{float:none;width:100%;min-height:0;" in source
     assert "position:fixed;left:0" not in source
     assert "margin-left:220px" not in source
     assert ".col2{{grid-template-columns:minmax(0,1fr)}}" in source

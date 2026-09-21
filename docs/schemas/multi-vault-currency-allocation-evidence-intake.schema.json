@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://korenet.cloud/schemas/multi-vault-currency-allocation-evidence-intake.schema.json",
+  "title": "Blocked Multi-Vault Currency Allocation Evidence Intake",
+  "description": "Preparation-state contract only. Valid documents are incomplete, unsigned, non-executable evidence-intake artifacts for RB-MULTI-VAULT-CURRENCY-ALLOCATION-001. This schema grants no authority and deliberately rejects execution intent, confirmation, approval, readiness, or completed evidence claims.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "artifactType",
+    "runbookId",
+    "status",
+    "execute",
+    "executionAuthorized",
+    "confirmationPhrase",
+    "approvalEnvelope",
+    "correlationId",
+    "causationId",
+    "tenantId",
+    "operator",
+    "governanceEvidence",
+    "allocations",
+    "validationState",
+    "instructions"
+  ],
+  "properties": {
+    "schema": {
+      "const": "korenet.runbook.evidence-intake/v1"
+    },
+    "artifactType": {
+      "const": "EVIDENCE_INTAKE_NOT_EXECUTION_PAYLOAD"
+    },
+    "runbookId": {
+      "const": "RB-MULTI-VAULT-CURRENCY-ALLOCATION-001"
+    },
+    "status": {
+      "const": "BLOCKED_AWAITING_AUTHORIZED_EVIDENCE"
+    },
+    "execute": {
+      "const": false
+    },
+    "executionAuthorized": {
+      "const": false
+    },
+    "confirmationPhrase": {
+      "type": "null"
+    },
+    "approvalEnvelope": {
+      "type": "null"
+    },
+    "correlationId": {
+      "const": "PENDING_AUTHORIZED_OPERATOR_INPUT"
+    },
+    "causationId": {
+      "const": "PENDING_AUTHORIZED_OPERATOR_INPUT"
+    },
+    "tenantId": {
+      "const": "PENDING_AUTHORIZED_OPERATOR_INPUT"
+    },
+    "operator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operatorId",
+        "authorityEvidenceRef",
+        "separationOfDutiesVerified"
+      ],
+      "properties": {
+        "operatorId": {
+          "const": "PENDING_AUTHORIZED_OPERATOR_INPUT"
+        },
+        "authorityEvidenceRef": {
+          "const": "PENDING_AUTHORIZED_OPERATOR_INPUT"
+        },
+        "separationOfDutiesVerified": {
+          "const": false
+        }
+      }
+    },
+    "governanceEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "humanRatificationRef",
+        "legalOpinionRef",
+        "complianceDecisionRef",
+        "quorumRequestRef",
+        "verifiedSignatureCount",
+        "requiredSignatureCount",
+        "quorumVerified",
+        "pnrEvidenceRef",
+        "pnrStateArmed",
+        "killSwitchClear",
+        "bankExecutionWindowRef",
+        "externalExecutorDeploymentRef"
+      ],
+      "properties": {
+        "humanRatificationRef": {
+          "const": "PENDING_AUTHORIZED_OPERATOR_INPUT"
+        },
+        "legalOpinionRef": {
+          "const": "PENDING_AUTHORIZED_OPERATOR_INPUT"
+        },
+        "complianceDecisionRef": {
+          "const": "PENDING_AUTHORIZED_OPERATOR_INPUT"
+        },
+        "quorumRequestRef": {
+          "const": "docs/runbooks/registration/QUORUM_REQUEST_RB-MULTI-VAULT-CURRENCY-ALLOCATION-001.json"
+        },
+        "verifiedSignatureCount": {
+          "const": 0
+        },
+        "requiredSignatureCount": {
+          "const": 3
+        },
+        "quorumVerified": {
+          "const": false
+        },
+        "pnrEvidenceRef": {
+          "const": "PENDING_FRESH_PREFLIGHT"
+        },
+        "pnrStateArmed": {
+          "const": false
+        },
+        "killSwitchClear": {
+          "const": false
+        },
+        "bankExecutionWindowRef": {
+          "const": "PENDING_AUTHORIZED_OPERATOR_INPUT"
+        },
+        "externalExecutorDeploymentRef": {
+          "const": "NOT_IMPLEMENTED"
+        }
+      }
+    },
+    "allocations": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/blockedAllocation"
+      }
+    },
+    "validationState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "completeAllocationCount",
+        "requiredAllocationCount",
+        "allEvidenceVerified",
+        "readyForApproval",
+        "readyForExecution"
+      ],
+      "properties": {
+        "completeAllocationCount": {
+          "const": 0
+        },
+        "requiredAllocationCount": {
+          "const": 9
+        },
+        "allEvidenceVerified": {
+          "const": false
+        },
+        "readyForApproval": {
+          "const": false
+        },
+        "readyForExecution": {
+          "const": false
+        }
+      }
+    },
+    "instructions": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "$defs": {
+    "blockedAllocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allocationId",
+        "destinationLogicalName",
+        "currency",
+        "amount",
+        "sourceAccountId",
+        "sourceOfFundsEvidenceRef",
+        "destinationVaultId",
+        "destinationCurrencyPocketId",
+        "idempotencyKey",
+        "approvalEnvelopeHash",
+        "bankInstructionReceipt",
+        "ledgerReceipt",
+        "evidenceComplete"
+      ],
+      "properties": {
+        "allocationId": {
+          "enum": [
+            "CARDS-ZAR-001",
+            "CARDS-USD-001",
+            "CARDS-EUR-001",
+            "INSURANCE-ZAR-001",
+            "INSURANCE-USD-001",
+            "INSURANCE-EUR-001",
+            "ESCROW-ZAR-001",
+            "ESCROW-USD-001",
+            "ESCROW-EUR-001"
+          ]
+        },
+        "destinationLogicalName": {
+          "enum": ["CARDS_VAULT", "INSURANCE_VAULT", "ESCROW_VAULT"]
+        },
+        "currency": {
+          "enum": ["ZAR", "USD", "EUR"]
+        },
+        "amount": {
+          "enum": ["5000000000.00", "6000000000.00"]
+        },
+        "sourceAccountId": {
+          "const": "PENDING_AUTHORIZED_OPERATOR_INPUT"
+        },
+        "sourceOfFundsEvidenceRef": {
+          "const": "PENDING_AUTHORIZED_OPERATOR_INPUT"
+        },
+        "destinationVaultId": {
+          "const": "PENDING_SYSTEM_OF_RECORD_VERIFICATION"
+        },
+        "destinationCurrencyPocketId": {
+          "const": "PENDING_SYSTEM_OF_RECORD_VERIFICATION"
+        },
+        "idempotencyKey": {
+          "const": "PENDING_BANK_OPERATOR_INPUT"
+        },
+        "approvalEnvelopeHash": {
+          "const": "PENDING_AUTHORIZED_OPERATOR_INPUT"
+        },
+        "bankInstructionReceipt": {
+          "const": "PENDING_POST_EXECUTION"
+        },
+        "ledgerReceipt": {
+          "const": "PENDING_POST_EXECUTION"
+        },
+        "evidenceComplete": {
+          "const": false
+        }
+      }
+    }
+  }
+}

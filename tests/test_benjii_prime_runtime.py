@@ -15,6 +15,7 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "services", "shared"))
 
 from benjii_approvals import ApprovalError, ApprovalManager  # noqa: E402
+from benjii_agents import NotificationAgent  # noqa: E402
 from benjii_audit import AuditTrail  # noqa: E402
 from benjii_breakglass import BreakGlassError, BreakGlassManager  # noqa: E402
 from benjii_eventbus import TOPICS, InMemoryEventBus  # noqa: E402
@@ -23,6 +24,7 @@ from benjii_prime_runtime import build_runtime  # noqa: E402
 from benjii_runtime_domain import (  # noqa: E402
     ApprovalDecision,
     Environment,
+    ExecutionStatus,
     RiskLevel,
     SimulationPhase,
     SuiteOutcome,
@@ -31,6 +33,68 @@ from benjii_simulation import SimulationRunner  # noqa: E402
 
 
 # ------------------------------------------------------------------- fixtures
+@pytest.mark.parametrize("sender", [None, object()])
+@pytest.mark.parametrize("level", ["INFO", "WARNING", "CRITICAL"])
+def test_notification_missing_sender_routes_failure_with_correlation(sender, level):
+    errors = []
+    agent = NotificationAgent(sender, error_router=lambda *args: errors.append(args))
+    result = agent.send(
+        level=level, category="payment", title="Offline test", message="Test only",
+        correlation_id="notification-missing-sender",
+    )
+    assert result.status == ExecutionStatus.FAILED
+    assert result.correlation_id == "notification-missing-sender"
+    assert "sender is not configured" in result.detail
+    assert result.output.get("delivered") is not True
+    assert result.output["errorTopic"] == TOPICS["infrastructure_errors"]
+    assert len(errors) == 1
+    category, message, detail, correlation_id = errors[0]
+    assert category == "infrastructure"
+    assert "sender is not configured" in message
+    assert detail == {
+        "level": level, "category": "payment", "title": "Offline test",
+        "message": "Test only",
+    }
+    assert correlation_id == result.correlation_id
+
+
+@pytest.mark.parametrize("outcome", [True, False, RuntimeError("offline sender failure")])
+def test_notification_sender_contract_and_error_routing(outcome):
+    calls = []
+    errors = []
+
+    def sender(*args):
+        calls.append(args)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    agent = NotificationAgent(sender, error_router=lambda *args: errors.append(args))
+    result = agent.send(
+        level="warning", category="release", title="Offline test", message="Test only",
+        correlation_id="notification-sender-contract",
+    )
+    assert calls == [(
+        "WARNING", "release", "korenet-ops-release", "Offline test", "Test only",
+        "notification-sender-contract",
+    )]
+    assert result.correlation_id == "notification-sender-contract"
+    if outcome is True:
+        assert result.status == ExecutionStatus.SUCCESS
+        assert result.output == {
+            "level": "WARNING", "category": "release", "channel": "korenet-ops-release",
+            "delivered": True,
+        }
+        assert errors == []
+    else:
+        assert result.status == ExecutionStatus.FAILED
+        assert result.output.get("delivered") is not True
+        assert len(errors) == 1
+        assert errors[0][0] == "infrastructure"
+        assert errors[0][3] == result.correlation_id
+        assert result.output["errorTopic"] == TOPICS["infrastructure_errors"]
+
+
 @pytest.fixture
 def runtime(monkeypatch):
     monkeypatch.setenv("RUNTIME_ENV", "staging")

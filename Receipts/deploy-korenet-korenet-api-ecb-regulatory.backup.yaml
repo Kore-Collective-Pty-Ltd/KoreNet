@@ -1,0 +1,189 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    deployment.kubernetes.io/revision: "11"
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"korenet-api-ecb-regulatory"},"name":"korenet-api-ecb-regulatory","namespace":"korenet"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"korenet-api-ecb-regulatory"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"},"template":{"metadata":{"labels":{"app":"korenet-api-ecb-regulatory","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_URLS","value":"http://+:8080"},{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"},{"name":"AZURE_CLIENT_ID","value":"ba42ea46-b325-423a-81c2-86312933808a"},{"name":"EcbCredentials__ManagedIdentityClientId","value":"ba42ea46-b325-423a-81c2-86312933808a"},{"name":"ECB_REGULATORY_CREDENTIALS_UPLOAD_TOKEN","valueFrom":{"secretKeyRef":{"key":"ecb-regulatory-credentials-upload-token","name":"korenet-secrets"}}},{"name":"ConnectionStrings__ServiceBus","valueFrom":{"secretKeyRef":{"key":"servicebus-connection-string","name":"korenet-secrets"}}},{"name":"MicrosoftGraph__TenantId","valueFrom":{"secretKeyRef":{"key":"azure-tenant-id","name":"korenet-secrets"}}},{"name":"MicrosoftGraph__ClientId","valueFrom":{"secretKeyRef":{"key":"azure-client-id","name":"korenet-secrets"}}},{"name":"MicrosoftGraph__ClientSecret","valueFrom":{"secretKeyRef":{"key":"azure-client-secret","name":"korenet-secrets"}}},{"name":"ConnectionStrings__PostgresConnection","valueFrom":{"secretKeyRef":{"key":"postgres-connection-string","name":"korenet-secrets"}}},{"name":"POSTGRES_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"postgres-connection-string","name":"korenet-secrets"}}},{"name":"ConnectionStrings__KoreNetDb","valueFrom":{"secretKeyRef":{"key":"postgres-connection-string","name":"korenet-secrets"}}},{"name":"ConnectionStrings__FabricDb","valueFrom":{"secretKeyRef":{"key":"postgres-connection-string","name":"korenet-secrets"}}},{"name":"REDIS_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"REDIS_CONNECTION_STRING","name":"korenet-secrets"}}},{"name":"ConnectionStrings__Redis","valueFrom":{"secretKeyRef":{"key":"REDIS_CONNECTION_STRING","name":"korenet-secrets"}}},{"name":"Redis__ConnectionString","valueFrom":{"secretKeyRef":{"key":"REDIS_CONNECTION_STRING","name":"korenet-secrets"}}},{"name":"Azure__Storage__ConnectionString","valueFrom":{"secretKeyRef":{"key":"storage-connection-string","name":"korenet-secrets"}}},{"name":"Storage__ConnectionString","valueFrom":{"secretKeyRef":{"key":"Azure__Storage__ConnectionString","name":"korenet-secrets"}}},{"name":"ECB_SUBMISSION_ENABLED","value":"false"},{"name":"ECB_SANDBOX_SUBMISSION_ENABLED","value":"false"},{"name":"VECTOR_ZULU_JWT_SECRET","valueFrom":{"secretKeyRef":{"key":"VECTOR_ZULU_JWT_SECRET","name":"korenet-api-vector-zulu-credentials"}}},{"name":"VECTOR_ZULU_LICK_KEY","valueFrom":{"secretKeyRef":{"key":"VECTOR_ZULU_LICK_KEY","name":"korenet-api-vector-zulu-credentials"}}}],"image":"korenetsacr.azurecr.io/korenet-api:ecb-regulatory-20260729b","imagePullPolicy":"Always","livenessProbe":{"httpGet":{"path":"/api/v1/ecb/regulatory/health","port":"http"},"initialDelaySeconds":30,"periodSeconds":20},"name":"korenet-api","ports":[{"containerPort":8080,"name":"http"}],"readinessProbe":{"httpGet":{"path":"/api/v1/ecb/regulatory/health","port":"http"},"initialDelaySeconds":15,"periodSeconds":10},"resources":{"limits":{"cpu":"2","memory":"2Gi"},"requests":{"cpu":"100m","memory":"256Mi"}}}],"serviceAccountName":"korenet-akskoreneet-korenet-api"}}}}
+  creationTimestamp: "2026-07-29T21:45:42Z"
+  generation: 11
+  labels:
+    app: korenet-api-ecb-regulatory
+  name: korenet-api-ecb-regulatory
+  namespace: korenet
+  resourceVersion: "1195028550"
+  uid: 0c7d32f7-d2cf-4498-a7c2-9b1a7b868f8a
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: korenet-api-ecb-regulatory
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: korenet-api-ecb-regulatory
+        azure.workload.identity/use: "true"
+    spec:
+      containers:
+      - env:
+        - name: ASPNETCORE_URLS
+          value: http://+:8080
+        - name: ASPNETCORE_ENVIRONMENT
+          value: Production
+        - name: AZURE_CLIENT_ID
+          value: ba42ea46-b325-423a-81c2-86312933808a
+        - name: EcbCredentials__ManagedIdentityClientId
+          value: ba42ea46-b325-423a-81c2-86312933808a
+        - name: ECB_REGULATORY_CREDENTIALS_UPLOAD_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: ecb-regulatory-credentials-upload-token
+              name: korenet-secrets
+        - name: ConnectionStrings__ServiceBus
+          valueFrom:
+            secretKeyRef:
+              key: servicebus-connection-string
+              name: korenet-secrets
+        - name: MicrosoftGraph__TenantId
+          valueFrom:
+            secretKeyRef:
+              key: azure-tenant-id
+              name: korenet-secrets
+        - name: MicrosoftGraph__ClientId
+          valueFrom:
+            secretKeyRef:
+              key: azure-client-id
+              name: korenet-secrets
+        - name: MicrosoftGraph__ClientSecret
+          valueFrom:
+            secretKeyRef:
+              key: azure-client-secret
+              name: korenet-secrets
+        - name: ConnectionStrings__PostgresConnection
+          valueFrom:
+            secretKeyRef:
+              key: postgres-connection-string
+              name: korenet-secrets
+        - name: POSTGRES_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              key: postgres-connection-string
+              name: korenet-secrets
+        - name: ConnectionStrings__KoreNetDb
+          valueFrom:
+            secretKeyRef:
+              key: postgres-connection-string
+              name: korenet-secrets
+        - name: ConnectionStrings__FabricDb
+          valueFrom:
+            secretKeyRef:
+              key: postgres-connection-string
+              name: korenet-secrets
+        - name: REDIS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              key: REDIS_CONNECTION_STRING
+              name: korenet-secrets
+        - name: ConnectionStrings__Redis
+          valueFrom:
+            secretKeyRef:
+              key: REDIS_CONNECTION_STRING
+              name: korenet-secrets
+        - name: Redis__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              key: REDIS_CONNECTION_STRING
+              name: korenet-secrets
+        - name: Azure__Storage__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              key: storage-connection-string
+              name: korenet-secrets
+        - name: Storage__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              key: Azure__Storage__ConnectionString
+              name: korenet-secrets
+        - name: ECB_SUBMISSION_ENABLED
+          value: "false"
+        - name: ECB_SANDBOX_SUBMISSION_ENABLED
+          value: "false"
+        - name: VECTOR_ZULU_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: VECTOR_ZULU_JWT_SECRET
+              name: korenet-api-vector-zulu-credentials
+        - name: VECTOR_ZULU_LICK_KEY
+          valueFrom:
+            secretKeyRef:
+              key: VECTOR_ZULU_LICK_KEY
+              name: korenet-api-vector-zulu-credentials
+        image: korenetsacr.azurecr.io/korenet-api:ecb-regulatory-20260729b
+        imagePullPolicy: Always
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /api/v1/ecb/regulatory/health
+            port: http
+            scheme: HTTP
+          initialDelaySeconds: 30
+          periodSeconds: 20
+          successThreshold: 1
+          timeoutSeconds: 1
+        name: korenet-api
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /api/v1/ecb/regulatory/health
+            port: http
+            scheme: HTTP
+          initialDelaySeconds: 15
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 1
+        resources:
+          limits:
+            cpu: "2"
+            memory: 2Gi
+          requests:
+            cpu: 100m
+            memory: 256Mi
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      serviceAccount: korenet-akskoreneet-korenet-api
+      serviceAccountName: korenet-akskoreneet-korenet-api
+      terminationGracePeriodSeconds: 30
+status:
+  conditions:
+  - lastTransitionTime: "2026-07-29T21:45:42Z"
+    lastUpdateTime: "2026-07-29T22:43:45Z"
+    message: ReplicaSet "korenet-api-ecb-regulatory-578896cd9f" has successfully progressed.
+    reason: NewReplicaSetAvailable
+    status: "True"
+    type: Progressing
+  - lastTransitionTime: "2026-09-08T03:46:29Z"
+    lastUpdateTime: "2026-09-08T03:46:29Z"
+    message: Deployment does not have minimum availability.
+    reason: MinimumReplicasUnavailable
+    status: "False"
+    type: Available
+  observedGeneration: 11
+  replicas: 1
+  unavailableReplicas: 1
+  updatedReplicas: 1

@@ -46,7 +46,10 @@ scope:
 verification:
   - immutableTargetAndRollbackDigests
   - alreadyCurrentTargetIsAttestedNoOp
-  - readyPodAttestsRollbackDigest
+  - completeOwnedReadyPodSetAttestsRollbackDigest
+  - uniqueNonTerminatingRunningPodsMatchDesiredReplicaCount
+  - podReplicaSetDeploymentControllerUidChain
+  - deploymentObservedGenerationAndReplicaCountsConverged
   - deploymentFullyReadyBeforeMutation
   - serverSideSetImageDryRun
   - sequentialRolloutHealth

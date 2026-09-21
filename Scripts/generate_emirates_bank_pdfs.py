@@ -16,6 +16,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (
+    KeepTogether,
     PageBreak,
     Paragraph,
     SimpleDocTemplate,
@@ -24,9 +25,15 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-GENERATED_AT = "2026-09-01T00:00:00Z"
+GENERATED_AT = "2026-09-03T04:30:00Z"
 COMPANY = "Kore Collective Pty Ltd"
 CLASSIFICATION = "CONFIDENTIAL - BANK ONBOARDING"
+MERGED_SOURCE = "2d26e7bfe21f1e8feec9bc200860429f040c6fa9"
+LIVE_PORTAL_IMAGE = (
+    "sha256:ad2a2bf22c1be1275c60e620211a59573c0c591b364f4f88d9a51d13c8c557e3"
+)
+INGRESS_SOURCE = "b3cd27fbfd6aaf66c01a9d9ea1188076016f7a40"
+INGRESS_RUNBOOK = "RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001"
 
 rl_config.invariant = 1
 
@@ -124,15 +131,18 @@ def _footer(canvas, document, *, bank: dict[str, Any], title: str) -> None:
     canvas.line(18 * mm, 14 * mm, width - 18 * mm, 14 * mm)
     canvas.setFont("Helvetica", 7)
     canvas.setFillColor(colors.HexColor("#59645e"))
-    canvas.drawString(18 * mm, 9 * mm, f"{CLASSIFICATION} | {bank['bankCode']} | {title}")
+    canvas.drawString(
+        18 * mm, 9 * mm, f"{CLASSIFICATION} | {bank['bankCode']} | {title}"
+    )
     canvas.drawRightString(width - 18 * mm, 9 * mm, f"Page {document.page}")
     canvas.restoreState()
 
 
-def _table(rows: list[list[Any]], styles: dict[str, ParagraphStyle], widths=None) -> Table:
+def _table(
+    rows: list[list[Any]], styles: dict[str, ParagraphStyle], widths=None
+) -> Table:
     rendered = [
-        [Paragraph(_safe(cell), styles["body"]) for cell in row]
-        for row in rows
+        [Paragraph(_safe(cell), styles["body"]) for cell in row] for row in rows
     ]
     table = Table(rendered, colWidths=widths, repeatRows=1)
     table.setStyle(
@@ -158,6 +168,10 @@ def _bullets(items: Iterable[str], styles: dict[str, ParagraphStyle]):
 
 
 def _front(bank: dict[str, Any], title: str, purpose: str, styles) -> list[Any]:
+    live_host_state = (
+        "DNS resolves to 172.191.98.135; secure shared tenant portal is live and the host is "
+        "explicitly owned by the korenet-portal ingress"
+    )
     return [
         Spacer(1, 14 * mm),
         Paragraph(_safe(bank["legalName"]), styles["title"]),
@@ -181,10 +195,47 @@ def _front(bank: dict[str, Any], title: str, purpose: str, styles) -> list[Any]:
             "No account number, balance, credential, vault identifier, bank acceptance, or production activation is asserted by this document.",
             styles["body"],
         ),
+        Paragraph("Verified implementation status", styles["h1"]),
+        _table(
+            [
+                ["Fact", "Verified state on 3 September 2026"],
+                ["Source", f"Merged to main as {MERGED_SOURCE}"],
+                [
+                    "Deployment",
+                    "Existing korenet-portal in namespace korenet; no separate Emirates workload",
+                ],
+                ["Current image", LIVE_PORTAL_IMAGE],
+                ["Tenant host", live_host_state],
+                [
+                    "Credential storage",
+                    "Live invitation-gated encrypted storage on the Bound 10Gi RWX korenet-portal-data PVC; encryption key is referenced from kore-security-secrets",
+                ],
+                [
+                    "Pre-login",
+                    "No welcome-pack, rail, credential, or vault content is exposed; protected pages redirect to sign-in and pack enumeration returns 404",
+                ],
+                [
+                    "Portal APIs",
+                    f"Explicit NBD/EIB ingress ownership merged as {INGRESS_SOURCE} and deployed by governed runbook {INGRESS_RUNBOOK}; both hosts return HTTP 401 on protected portal APIs without redirect or disclosure",
+                ],
+                [
+                    "Payment rails",
+                    "Not active; PENDING_BANK_CREDENTIALS and bank certification required",
+                ],
+                [
+                    "Vault linking",
+                    "Not enabled for Emirates; this pack defines future maker-checker requirements only",
+                ],
+            ],
+            styles,
+            [43 * mm, 127 * mm],
+        ),
     ]
 
 
-def welcome_document(bank: dict[str, Any], defaults: dict[str, Any], styles) -> list[Any]:
+def welcome_document(
+    bank: dict[str, Any], defaults: dict[str, Any], styles
+) -> list[Any]:
     story = _front(
         bank,
         "Welcome and Executive Overview",
@@ -194,28 +245,34 @@ def welcome_document(bank: dict[str, Any], defaults: dict[str, Any], styles) -> 
     story += [Paragraph("Scope", styles["h1"])]
     story += _bullets(
         [
-            "Dedicated tenant portal and edge workload with strict tenant identity.",
+            "Native host-routed tenants in the existing KoreNet portal; no duplicate edge workload.",
             "Credential intake uses the existing portal's tenant-scoped encrypted PVC store with its encryption key injected from Key Vault; values are never returned or logged.",
             "Payment rails remain disabled until bank credentials, network controls, and certification evidence pass.",
-            "Vault links are requests only and require maker-checker approval; no funding or ledger mutation is performed by the portal.",
+            "Vault linking is not enabled yet; any future implementation must require maker-checker approval and avoid funding or ledger mutation as a side effect.",
             "Statement ingestion, reconciliation, exception routing, and settlement-confirmation visibility are planned pipeline capabilities.",
         ],
         styles,
     )
-    story += [Paragraph("Governance posture", styles["h1"])]
-    story += _bullets(
-        [
-            f"Regulator: {defaults['regulator']}; jurisdiction: {defaults['jurisdiction']}.",
-            "Sandbox and production credentials, networks, data, and approvals must remain separated.",
-            "Every production transition requires bank acceptance, evidence, rollback, and governed infrastructure rollout.",
-            "Operational payment approval remains an authenticated human RBAC and maker-checker workflow.",
-        ],
-        styles,
+    story.append(
+        KeepTogether(
+            [Paragraph("Governance posture", styles["h1"])]
+            + _bullets(
+                [
+                    f"Regulator: {defaults['regulator']}; jurisdiction: {defaults['jurisdiction']}.",
+                    "Sandbox and production credentials, networks, data, and approvals must remain separated.",
+                    "Every production transition requires bank acceptance, evidence, rollback, and governed infrastructure rollout.",
+                    "Operational payment approval remains an authenticated human RBAC and maker-checker workflow.",
+                ],
+                styles,
+            )
+        )
     )
     return story
 
 
-def onboarding_document(bank: dict[str, Any], defaults: dict[str, Any], styles) -> list[Any]:
+def onboarding_document(
+    bank: dict[str, Any], defaults: dict[str, Any], styles
+) -> list[Any]:
     story = _front(
         bank,
         "Onboarding and Whitelisting Instructions",
@@ -249,10 +306,34 @@ def onboarding_document(bank: dict[str, Any], defaults: dict[str, Any], styles) 
         _table(
             [
                 ["Environment", "Direction", "CIDR/FQDN", "Port", "Owner / evidence"],
-                ["Sandbox", "Bank to KoreNet", "PENDING_BANK_INPUT", "443", "PENDING_BANK_INPUT"],
-                ["Production", "Bank to KoreNet", "PENDING_BANK_INPUT", "443", "PENDING_BANK_INPUT"],
-                ["Sandbox", "KoreNet to bank", "PENDING_BANK_INPUT", "PENDING", "PENDING_BANK_INPUT"],
-                ["Production", "KoreNet to bank", "PENDING_BANK_INPUT", "PENDING", "PENDING_BANK_INPUT"],
+                [
+                    "Sandbox",
+                    "Bank to KoreNet",
+                    "PENDING_BANK_INPUT",
+                    "443",
+                    "PENDING_BANK_INPUT",
+                ],
+                [
+                    "Production",
+                    "Bank to KoreNet",
+                    "PENDING_BANK_INPUT",
+                    "443",
+                    "PENDING_BANK_INPUT",
+                ],
+                [
+                    "Sandbox",
+                    "KoreNet to bank",
+                    "PENDING_BANK_INPUT",
+                    "PENDING",
+                    "PENDING_BANK_INPUT",
+                ],
+                [
+                    "Production",
+                    "KoreNet to bank",
+                    "PENDING_BANK_INPUT",
+                    "PENDING",
+                    "PENDING_BANK_INPUT",
+                ],
             ],
             styles,
             [25 * mm, 35 * mm, 48 * mm, 18 * mm, 48 * mm],
@@ -270,26 +351,28 @@ def onboarding_document(bank: dict[str, Any], defaults: dict[str, Any], styles) 
     return story
 
 
-def credentials_document(bank: dict[str, Any], _defaults: dict[str, Any], styles) -> list[Any]:
+def credentials_document(
+    bank: dict[str, Any], _defaults: dict[str, Any], styles
+) -> list[Any]:
     story = _front(
         bank,
         "Credential Intake and Rotation Guide",
-        "Secure collection, Key Vault storage, validation, rotation, and revocation requirements.",
+        "Secure collection through the existing invitation-gated portal, encrypted tenant storage, validation, rotation, and revocation requirements.",
         styles,
     )
     story += [Paragraph("Upload procedure", styles["h1"])]
     story += _bullets(
         [
-            f"Open https://{bank['host']} and select Credentials.",
+            f"After the merged portal revision is deployed and an invitation is issued, open https://{bank['host']}/intake.",
             "Authenticate through the approved tenant identity and connect from an allowlisted source network.",
-            "Obtain the one-time upload token through an independent security channel.",
-            f"Enter exactly: CONFIRM {bank['bankCode']} CREDENTIAL UPLOAD.",
-            "Upload one allowlisted credential at a time and record the returned correlation ID.",
-            "Verify status shows configured by secret name only; values must never appear in screenshots, email, tickets, or chat.",
+            "Redeem the single-use tenant invitation token supplied through an independent security channel.",
+            "Upload documents or deposit pasted credentials only inside the tenant-scoped intake session.",
+            "Record the opaque credential ID, ciphertext hash, tenant audit event, and session identity.",
+            "Credential values must never appear in screenshots, email, tickets, chat, or public welcome packs.",
         ],
         styles,
     )
-    rows = [["Allowed Key Vault secret name", "Required before rail activation"]]
+    rows = [["Allowed credential name", "Required before rail activation"]]
     required_suffixes = {
         "CLIENT-ID",
         "CLIENT-SECRET",
@@ -307,9 +390,9 @@ def credentials_document(bank: dict[str, Any], _defaults: dict[str, Any], styles
     story += [Paragraph("Storage and access controls", styles["h1"])]
     story += _bullets(
         [
-            "Secrets are encrypted before storage in the existing portal's tenant-scoped PVC; the encryption key is injected from Key Vault.",
-            "Unknown names and values larger than 24 KiB are rejected.",
-            "Logs and responses contain only secret names, operator hash, timestamp, and correlation ID.",
+            "Credentials are encrypted before storage in the live portal's tenant-scoped PVC; the encryption key is injected from kore-security-secrets.",
+            "The existing portal accepts approved file types up to 10 MiB and pasted credentials up to 64 KiB.",
+            "Audit records contain metadata, session identity, and ciphertext hash; tenant users cannot reveal deposited cleartext.",
             "Tenant folder isolation, invitation sessions, and append-only audit metadata separate the two banks within the existing portal workload.",
             "Private keys are non-exportable where bank infrastructure supports managed certificate issuance.",
         ],
@@ -328,7 +411,9 @@ def credentials_document(bank: dict[str, Any], _defaults: dict[str, Any], styles
     return story
 
 
-def technical_document(bank: dict[str, Any], _defaults: dict[str, Any], styles) -> list[Any]:
+def technical_document(
+    bank: dict[str, Any], _defaults: dict[str, Any], styles
+) -> list[Any]:
     story = _front(
         bank,
         "Technical Integration Specification",
@@ -340,12 +425,28 @@ def technical_document(bank: dict[str, Any], _defaults: dict[str, Any], styles) 
         _table(
             [
                 ["Method", "Path", "Purpose", "State-changing"],
-                ["GET", "/health", "Process liveness", "No"],
-                ["GET", "/readyz", "Credential-intake and rail readiness", "No"],
-                ["GET", "/api/v1/integration", "Tenant, rail, and pipeline contract", "No"],
-                ["GET", "/api/v1/credentials/status", "Secret-name status only", "No"],
-                ["POST", "/api/v1/credentials", "Allowlisted Key Vault write", "Yes - authenticated human intake"],
-                ["POST", "/api/v1/vault-links", "Maker-checker link request", "Proposal only"],
+                ["GET", "/healthz", "Shared portal process liveness", "No"],
+                ["GET", "/dashboard", "Host-scoped tenant readiness", "No"],
+                ["GET", "/intake", "Invitation-gated tenant intake", "No"],
+                [
+                    "POST",
+                    "/intake/login",
+                    "Redeem single-use invitation",
+                    "Session establishment",
+                ],
+                [
+                    "POST",
+                    "/intake/upload",
+                    "Encrypted evidence or credential upload",
+                    "Authenticated human intake",
+                ],
+                ["GET", "/documents", "Tenant-scoped onboarding PDF index", "No"],
+                [
+                    "POST",
+                    "Future vault-link workflow",
+                    "Not implemented; maker-checker required",
+                    "Unavailable",
+                ],
             ],
             styles,
             [19 * mm, 48 * mm, 63 * mm, 42 * mm],
@@ -366,8 +467,8 @@ def technical_document(bank: dict[str, Any], _defaults: dict[str, Any], styles) 
     story += _bullets(
         [
             "TLS 1.3; bank API traffic requires mTLS and certificate revocation validation.",
-            "OAuth client credentials and bank API keys remain Key Vault-backed.",
-            "All requests carry correlation and idempotency identifiers; retries must not duplicate financial instructions.",
+            "Credential ciphertext is backed by the live RWX PVC; its encryption key is supplied from Key Vault through the existing secret projection.",
+            "Credential intake records session identity and ciphertext hash; future rail calls must carry correlation and idempotency identifiers.",
             "External payment submission is outside this portal and remains in the bank-certified payment workflow.",
             "Errors emit structured events without credentials, account numbers, or customer PII.",
         ],
@@ -376,11 +477,13 @@ def technical_document(bank: dict[str, Any], _defaults: dict[str, Any], styles) 
     return story
 
 
-def vault_document(bank: dict[str, Any], _defaults: dict[str, Any], styles) -> list[Any]:
+def vault_document(
+    bank: dict[str, Any], _defaults: dict[str, Any], styles
+) -> list[Any]:
     story = _front(
         bank,
         "Sovereign Vault Linking Procedure",
-        "Governed association of an existing KoreNet vault with a bank-validated account reference.",
+        "Requirements for a future governed association of an existing KoreNet vault with a bank-validated account reference. This facility is not enabled for Emirates tenants.",
         styles,
     )
     story += [Paragraph("Required evidence", styles["h1"])]
@@ -397,7 +500,8 @@ def vault_document(bank: dict[str, Any], _defaults: dict[str, Any], styles) -> l
     story += [Paragraph("Workflow", styles["h1"])]
     story += _bullets(
         [
-            "Maker submits the link request from the tenant portal with a correlation ID.",
+            "Current state: no Emirates vault-link submission endpoint is enabled in the shared portal.",
+            "Future maker submits a link request through an approved workflow with a correlation ID.",
             "Platform validates tenant, bank code, currency, vault ownership, and duplicate/idempotency state.",
             "Checker independently reviews evidence and accepts or rejects the request.",
             "A successful link becomes visible for reconciliation; no balance or ledger entry is created by linking.",
@@ -417,7 +521,9 @@ def vault_document(bank: dict[str, Any], _defaults: dict[str, Any], styles) -> l
     return story
 
 
-def deployment_document(bank: dict[str, Any], defaults: dict[str, Any], styles) -> list[Any]:
+def deployment_document(
+    bank: dict[str, Any], defaults: dict[str, Any], styles
+) -> list[Any]:
     story = _front(
         bank,
         "Edge Deployment and Operations Guide",
@@ -429,8 +535,8 @@ def deployment_document(bank: dict[str, Any], defaults: dict[str, Any], styles) 
         [
             f"Existing service: {bank['serviceName']} in namespace korenet; no duplicate bank deployment is created.",
             "The existing two-replica portal deployment remains the shared host-based tenant runtime.",
-            "Non-root process, read-only root filesystem, dropped Linux capabilities, RuntimeDefault seccomp.",
-            "Default-deny NetworkPolicy with ingress-controller access, DNS, and TCP/443 egress only.",
+            "The existing portal runs non-root with dropped Linux capabilities; its current manifest uses a writable root filesystem.",
+            "No dedicated Emirates NetworkPolicy is deployed; bank CIDR and destination controls remain rollout prerequisites at the existing wildcard ingress and platform network layers.",
             f"Ingress host: {bank['host']} using the approved KoreNet wildcard certificate until dedicated certificate policy requires otherwise.",
         ],
         styles,
@@ -439,9 +545,9 @@ def deployment_document(bank: dict[str, Any], defaults: dict[str, Any], styles) 
     story += _bullets(
         [
             "Confirm bank identity/BIC, sandbox contract, CIDRs, FQDNs, ports, and certificate chain.",
-            "Verify the existing portal's Key Vault-backed encryption key and tenant-intake PVC before rollout.",
-            "Build an immutable image from a reviewed main-branch commit; record the digest.",
-            "Resolve the maker-checker vault workflow endpoint and bootstrap upload token through independent channels.",
+            "The existing portal's Key Vault-backed encryption-key reference and Bound tenant-intake PVC are deployed and verified.",
+            "The reviewed immutable portal digest is deployed at two ready replicas with zero restarts at verification time.",
+            "Issue tenant invitation tokens through the existing portal administration workflow; do not create a parallel upload-token service.",
             "Run client and server-side manifest validation, sandbox tests, security review, and rollback rehearsal.",
             "Apply DNS/ingress and workload through the governed production rollout; verify health and content by host.",
             "Keep payment rails disabled until bank certification and end-to-end reconciliation acceptance.",
@@ -451,7 +557,7 @@ def deployment_document(bank: dict[str, Any], defaults: dict[str, Any], styles) 
     story += [Paragraph("Readiness and rollback", styles["h1"])]
     story += _bullets(
         [
-            "Portal readiness confirms credential intake is available; bankRailsReady is a separate fail-closed signal.",
+            "Portal health confirms only the shared portal process; Emirates rail activation remains separately fail closed in the tenant catalog.",
             "Rollback restores the previous immutable image and ingress/config revision without changing bank credentials.",
             "Credential compromise triggers rail disablement and revocation, not image rollback alone.",
             "No operator may replace PENDING_* values with guesses to satisfy preflight.",
@@ -461,7 +567,9 @@ def deployment_document(bank: dict[str, Any], defaults: dict[str, Any], styles) 
     return story
 
 
-def security_document(bank: dict[str, Any], defaults: dict[str, Any], styles) -> list[Any]:
+def security_document(
+    bank: dict[str, Any], defaults: dict[str, Any], styles
+) -> list[Any]:
     story = _front(
         bank,
         "Security, Compliance, and Acceptance Checklist",
@@ -469,23 +577,53 @@ def security_document(bank: dict[str, Any], defaults: dict[str, Any], styles) ->
         styles,
     )
     controls = [
-        ("Identity", "Dedicated workload identity; human RBAC; MFA; no shared operator account"),
-        ("Secrets", "Key Vault only; allowlisted names; no secret values in logs or responses"),
-        ("Network", "Approved CIDRs/FQDNs/ports; WAF; default deny; mTLS; TLS 1.3"),
-        ("Data", "UAE residency decision; encryption; retention; PII minimization; masked references"),
-        ("Payments", "Bank-certified rail; idempotency; maker-checker; sanctions/AML; reconciliation"),
-        ("Vaults", "Ownership evidence; distinct approvers; no direct funding or ledger mutation"),
-        ("Operations", "Health/SLA monitoring; EventBus errors; contacts; incident and rollback rehearsal"),
-        ("Evidence", "Correlation IDs; immutable image digest; test results; bank acceptance; approvals"),
+        (
+            "Identity",
+            "Existing portal invitation/session identity; human RBAC; MFA; no shared operator account",
+        ),
+        (
+            "Secrets",
+            "Live encrypted tenant PVC; Key Vault-backed encryption key; no secret values in logs or responses",
+        ),
+        (
+            "Network",
+            "Approved CIDRs/FQDNs/ports and WAF/mTLS/TLS controls required before bank connectivity",
+        ),
+        (
+            "Data",
+            "UAE residency decision; encryption; retention; PII minimization; masked references",
+        ),
+        (
+            "Payments",
+            "Bank-certified rail; idempotency; maker-checker; sanctions/AML; reconciliation",
+        ),
+        (
+            "Vaults",
+            "Ownership evidence; distinct approvers; no direct funding or ledger mutation",
+        ),
+        (
+            "Operations",
+            "Health/SLA monitoring; EventBus errors; contacts; incident and rollback rehearsal",
+        ),
+        (
+            "Evidence",
+            "Correlation IDs; immutable image digest; test results; bank acceptance; approvals",
+        ),
     ]
-    story.append(_table([["Control", "Required evidence"]] + [list(row) for row in controls], styles, [35 * mm, 135 * mm]))
+    story.append(
+        _table(
+            [["Control", "Required evidence"]] + [list(row) for row in controls],
+            styles,
+            [35 * mm, 135 * mm],
+        )
+    )
     story += [Paragraph("Acceptance disposition", styles["h1"])]
     story += _bullets(
         [
             "Current disposition: NOT READY FOR PRODUCTION.",
             "Source CIDR and outbound destination allowlists are pending bank input.",
             "BIC confirmation and rail certification are pending bank confirmation.",
-            "Workload identity IDs, immutable image tag, workflow endpoint, and bootstrap tokens are unresolved live inputs.",
+            "Bank allowlists, invitation issuance, bank credentials, and rail certification remain incomplete.",
             "Production activation remains false until every blocker is independently verified.",
         ],
         styles,
@@ -494,13 +632,37 @@ def security_document(bank: dict[str, Any], defaults: dict[str, Any], styles) ->
 
 
 DOCUMENTS = [
-    ("01-welcome-executive-overview", "Welcome and Executive Overview", welcome_document),
-    ("02-onboarding-whitelisting", "Onboarding and Whitelisting Instructions", onboarding_document),
-    ("03-credential-intake", "Credential Intake and Rotation Guide", credentials_document),
-    ("04-technical-integration", "Technical Integration Specification", technical_document),
+    (
+        "01-welcome-executive-overview",
+        "Welcome and Executive Overview",
+        welcome_document,
+    ),
+    (
+        "02-onboarding-whitelisting",
+        "Onboarding and Whitelisting Instructions",
+        onboarding_document,
+    ),
+    (
+        "03-credential-intake",
+        "Credential Intake and Rotation Guide",
+        credentials_document,
+    ),
+    (
+        "04-technical-integration",
+        "Technical Integration Specification",
+        technical_document,
+    ),
     ("05-sovereign-vault-linking", "Sovereign Vault Linking Procedure", vault_document),
-    ("06-edge-deployment-operations", "Edge Deployment and Operations Guide", deployment_document),
-    ("07-security-compliance-acceptance", "Security, Compliance, and Acceptance Checklist", security_document),
+    (
+        "06-edge-deployment-operations",
+        "Edge Deployment and Operations Guide",
+        deployment_document,
+    ),
+    (
+        "07-security-compliance-acceptance",
+        "Security, Compliance, and Acceptance Checklist",
+        security_document,
+    ),
 ]
 
 

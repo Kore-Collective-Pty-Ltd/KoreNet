@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/bank-of-america")]
-    [AllowAnonymous]
+    [Authorize]
     public class BankOfAmericaController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -248,6 +248,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Health check endpoint for Bank of America integration service
         /// </summary>
+        [AllowAnonymous]
         [HttpGet("health")]
         [ProducesResponseType(200)]
         public IActionResult Health()

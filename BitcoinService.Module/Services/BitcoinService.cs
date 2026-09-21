@@ -47,6 +47,50 @@ public class BitcoinService : IBitcoinService
             ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: BITCOIN_RPC_PASSWORD or Bitcoin:RpcPassword must be configured."); // Production: operation guard
     }
 
+    // Single place that actually talks to Bitcoin Core. Any value derived from this call is
+    // measured; anything not derived from it must be reported as null, never inferred.
+    private async Task<JsonElement> RpcAsync(string method, params object[] parameters)
+    {
+        var httpClient = _httpClientFactory.CreateClient();
+        var authBytes = Encoding.ASCII.GetBytes($"{_bitcoinRpcUser}:{_bitcoinRpcPassword}");
+        httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue(
+            "Basic", Convert.ToBase64String(authBytes));
+
+        var rpcRequest = new
+        {
+            jsonrpc = "1.0",
+            id = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+            method,
+            @params = parameters
+        };
+
+        var response = await httpClient.PostAsync(_bitcoinRpcUrl,
+            new StringContent(JsonSerializer.Serialize(rpcRequest), Encoding.UTF8, "application/json"));
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException($"Bitcoin RPC {method} failed: {response.StatusCode} - {responseContent}");
+        }
+
+        var envelope = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+        if (envelope.TryGetProperty("error", out var errorElement) && errorElement.ValueKind != JsonValueKind.Null)
+        {
+            var errorMessage = errorElement.TryGetProperty("message", out var msgElement)
+                ? msgElement.GetString() : "Unknown Bitcoin RPC error";
+            throw new InvalidOperationException($"Bitcoin RPC {method} error: {errorMessage}");
+        }
+
+        if (!envelope.TryGetProperty("result", out var result))
+        {
+            throw new InvalidOperationException($"Bitcoin RPC {method} returned no result: {responseContent}");
+        }
+
+        return result.Clone();
+    }
+
     public async Task<WalletInfo> CreateWalletAsync(string walletName, string walletType)
     {
         _logger.LogInformation("PRODUCTION: Creating Bitcoin wallet {WalletName} of type {WalletType}", walletName, walletType);
@@ -91,7 +135,7 @@ public class BitcoinService : IBitcoinService
                 var wallet = new WalletInfo(walletId, walletName, walletType, DateTime.UtcNow, false);
                 _wallets[wallet.Id] = wallet;
                 _addresses[wallet.Id] = new List<BitcoinAddress>();
-                _balances[wallet.Id] = new WalletBalance(wallet.Id, 0, 0, 0, 0);
+                _balances[wallet.Id] = new WalletBalance(wallet.Id, null, null, null, null);
 
                 _logger.LogWarning("PRODUCTION BITCOIN WALLET CREATED: {WalletId}", walletId);
                 return wallet;
@@ -114,10 +158,27 @@ public class BitcoinService : IBitcoinService
         return Task.FromResult(wallet!); // Production: sync result wrapped
     }
 
-    public Task<WalletBalance> GetBalanceAsync(string walletId)
+    public async Task<WalletBalance> GetBalanceAsync(string walletId)
     {
-        _balances.TryGetValue(walletId, out var balance);
-        return Task.FromResult(balance ?? new WalletBalance(walletId, 0, 0, 0, 0));
+        // Never report a zeroed balance for a wallet this process has not measured - a
+        // fabricated 0 BTC is indistinguishable from a genuinely empty wallet.
+        var result = await RpcAsync("getbalances");
+
+        if (!result.TryGetProperty("mine", out var mine))
+        {
+            return new WalletBalance(walletId, null, null, null, null);
+        }
+
+        decimal? trusted = mine.TryGetProperty("trusted", out var t) ? t.GetDecimal() : null;
+        decimal? untrustedPending = mine.TryGetProperty("untrusted_pending", out var u) ? u.GetDecimal() : null;
+        decimal? immature = mine.TryGetProperty("immature", out var i) ? i.GetDecimal() : null;
+        decimal? total = trusted.HasValue && untrustedPending.HasValue && immature.HasValue
+            ? trusted.Value + untrustedPending.Value + immature.Value
+            : null;
+
+        var balance = new WalletBalance(walletId, trusted, untrustedPending, immature, total);
+        _balances[walletId] = balance;
+        return balance;
     }
 
     public async Task<string> GetNewAddressAsync(string walletId, string addressType)
@@ -199,7 +260,7 @@ public class BitcoinService : IBitcoinService
         // PRODUCTION: Must use real Bitcoin Core RPC to send transaction
         if (string.IsNullOrEmpty(_bitcoinRpcPassword))
         {
-            return new TransactionResult(true, "", "No RPC password configured", 0m, DateTime.UtcNow);
+            return new TransactionResult(false, "", "No RPC password configured - transaction was NOT broadcast", null, DateTime.UtcNow);
         }
 
         try
@@ -232,17 +293,18 @@ public class BitcoinService : IBitcoinService
             if (result.TryGetProperty("result", out var txIdElement) && txIdElement.ValueKind == JsonValueKind.String)
             {
                 var txId = txIdElement.GetString()!;
-                var fee = request.FeeRate ?? 0.00001m;
 
                 var tx = new BitcoinTransaction(
-                    txId, request.WalletId, -request.Amount, fee, 0, "send",
+                    txId, request.WalletId, -request.Amount, null, 0, "send",
                     DateTime.UtcNow, request.ToAddress, "");
                 _transactions[txId] = tx;
 
                 _logger.LogWarning("PRODUCTION BITCOIN TRANSACTION BROADCASTED: {TxId} - {Amount} BTC to {ToAddress}",
                     txId, request.Amount, request.ToAddress);
 
-                return new TransactionResult(true, txId, "Transaction broadcast successfully", fee, DateTime.UtcNow);
+                // Fee is null: sendtoaddress returns only the txid. The settled fee is not read
+                // back here, so it must not be guessed from the caller's requested fee rate.
+                return new TransactionResult(true, txId, "Transaction broadcast successfully", null, DateTime.UtcNow);
             }
 
             if (result.TryGetProperty("error", out var errorElement) && errorElement.ValueKind != JsonValueKind.Null)
@@ -271,7 +333,7 @@ public class BitcoinService : IBitcoinService
         // PRODUCTION: Must use real Bitcoin Core RPC to send transaction
         if (string.IsNullOrEmpty(_bitcoinRpcPassword))
         {
-            return new TransactionResult(true, "", "No RPC password configured", 0m, DateTime.UtcNow);
+            return new TransactionResult(false, "", "No RPC password configured - transaction was NOT broadcast", null, DateTime.UtcNow);
         }
 
         try
@@ -305,12 +367,11 @@ public class BitcoinService : IBitcoinService
             if (result.TryGetProperty("result", out var txIdElement) && txIdElement.ValueKind == JsonValueKind.String)
             {
                 var txId = txIdElement.GetString()!;
-                var fee = 0.00002m * recipients.Count;
 
                 foreach (var (address, amount) in recipients)
                 {
                     var tx = new BitcoinTransaction(
-                        txId, walletId, -amount, fee / recipients.Count, 0, "send",
+                        txId, walletId, -amount, null, 0, "send",
                         DateTime.UtcNow, address, "");
                     _transactions[$"{txId}_{address}"] = tx;
                 }
@@ -318,7 +379,8 @@ public class BitcoinService : IBitcoinService
                 _logger.LogWarning("PRODUCTION BITCOIN SENDMANY BROADCASTED: {TxId} - {Count} recipients",
                     txId, recipients.Count);
 
-                return new TransactionResult(true, txId, $"Sent to {recipients.Count} recipients", fee, DateTime.UtcNow);
+                // Fee is null: sendmany returns only the txid; the settled fee is not read back here.
+                return new TransactionResult(true, txId, $"Sent to {recipients.Count} recipients", null, DateTime.UtcNow);
             }
 
             throw new InvalidOperationException($"Failed to parse Bitcoin sendmany response: {responseContent}");
@@ -348,40 +410,76 @@ public class BitcoinService : IBitcoinService
         return Task.FromResult(transactions); // Production: sync result wrapped
     }
 
-    public Task<IEnumerable<Utxo>> ListUnspentAsync(string walletId, int minConfirmations)
+    public async Task<IEnumerable<Utxo>> ListUnspentAsync(string walletId, int minConfirmations)
     {
+        var result = await RpcAsync("listunspent", minConfirmations);
+
         var utxos = new List<Utxo>();
-        return Task.FromResult(utxos.AsEnumerable());
-    }
-
-    public Task<FeeEstimate> EstimateFeeAsync(int targetBlocks)
-    {
-        var feeRate = targetBlocks switch
+        if (result.ValueKind != JsonValueKind.Array)
         {
-            1 => 0.00015m,
-            2 => 0.00010m,
-            6 => 0.00005m,
-            _ => 0.00003m
-        };
+            return utxos;
+        }
 
-        return Task.FromResult(new FeeEstimate(
-            targetBlocks,
-            feeRate,
-            feeRate * 250, // Assuming 250 vbytes
-            "BTC/vB"));
+        foreach (var entry in result.EnumerateArray())
+        {
+            utxos.Add(new Utxo(
+                entry.TryGetProperty("txid", out var txid) ? txid.GetString() ?? "" : "",
+                entry.TryGetProperty("vout", out var vout) ? vout.GetInt32() : 0,
+                entry.TryGetProperty("address", out var addr) ? addr.GetString() ?? "" : "",
+                entry.TryGetProperty("amount", out var amt) ? amt.GetDecimal() : 0m,
+                entry.TryGetProperty("confirmations", out var conf) ? conf.GetInt32() : 0,
+                entry.TryGetProperty("spendable", out var spend) && spend.GetBoolean()));
+        }
+
+        return utxos;
     }
 
-    public Task<string> SignMessageAsync(string walletId, string address, string message)
+    public async Task<FeeEstimate> EstimateFeeAsync(int targetBlocks)
+    {
+        var result = await RpcAsync("estimatesmartfee", targetBlocks);
+
+        // estimatesmartfee returns feerate in BTC/kvB, or omits it entirely when the node has
+        // insufficient data. A missing feerate is reported as null - never substituted with a
+        // plausible constant.
+        decimal? feeRatePerKvB = result.TryGetProperty("feerate", out var feerate) && feerate.ValueKind == JsonValueKind.Number
+            ? feerate.GetDecimal()
+            : null;
+
+        return new FeeEstimate(
+            targetBlocks,
+            feeRatePerKvB,
+            feeRatePerKvB.HasValue ? feeRatePerKvB.Value / 1000m : null,
+            "BTC/kvB");
+    }
+
+    public async Task<string> SignMessageAsync(string walletId, string address, string message)
     {
         _logger.LogInformation("Signing message with address {Address}", address);
-        var signature = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"sig_{message}_{address}"));
-        return Task.FromResult(signature); // Production: sync result wrapped
+
+        var result = await RpcAsync("signmessage", address, message);
+
+        if (result.ValueKind != JsonValueKind.String)
+        {
+            throw new InvalidOperationException(
+                $"Bitcoin RPC signmessage did not return a signature for address {address}.");
+        }
+
+        return result.GetString()!;
     }
 
-    public Task<bool> VerifyMessageAsync(string address, string signature, string message)
+    public async Task<bool> VerifyMessageAsync(string address, string signature, string message)
     {
         _logger.LogInformation("Verifying message signature for address {Address}", address);
-        return Task.FromResult(true); // Production: sync result wrapped
+
+        var result = await RpcAsync("verifymessage", address, signature, message);
+
+        if (result.ValueKind != JsonValueKind.True && result.ValueKind != JsonValueKind.False)
+        {
+            throw new InvalidOperationException(
+                $"Bitcoin RPC verifymessage returned a non-boolean result for address {address}.");
+        }
+
+        return result.GetBoolean();
     }
 
     public async Task<BlockInfo> GetBlockInfoAsync(string blockHash)
@@ -391,7 +489,8 @@ public class BitcoinService : IBitcoinService
         // PRODUCTION: Must use real Bitcoin Core RPC to get block info
         if (string.IsNullOrEmpty(_bitcoinRpcPassword))
         {
-            return new BlockInfo("", 0, 0, DateTime.UtcNow, 0, 0, "");
+            throw new InvalidOperationException(
+                "Bitcoin RPC password is not configured - block data cannot be read and must not be synthesised.");
         }
 
         try
@@ -445,27 +544,85 @@ public class BitcoinService : IBitcoinService
         }
     }
 
-    public Task<NetworkInfo> GetNetworkInfoAsync()
+    public async Task<NetworkInfo> GetNetworkInfoAsync()
     {
-        return Task.FromResult(new NetworkInfo(
-            "mainnet",
-            270000,
-            "/Satoshi:27.0.0/",
-            70016,
-            125,
-            true,
-            0.00001m));
+        var result = await RpcAsync("getnetworkinfo");
+
+        // Network name is not part of getnetworkinfo; it comes from getblockchaininfo.
+        string? network = null;
+        try
+        {
+            var chainInfo = await RpcAsync("getblockchaininfo");
+            if (chainInfo.TryGetProperty("chain", out var chain) && chain.ValueKind == JsonValueKind.String)
+            {
+                network = chain.GetString();
+            }
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "getblockchaininfo failed; network reported as null rather than assumed");
+        }
+
+        return new NetworkInfo(
+            network,
+            result.TryGetProperty("version", out var v) ? v.GetInt32() : null,
+            result.TryGetProperty("subversion", out var sv) ? sv.GetString() : null,
+            result.TryGetProperty("protocolversion", out var pv) ? pv.GetInt32() : null,
+            result.TryGetProperty("connections", out var c) ? c.GetInt32() : null,
+            result.TryGetProperty("networkactive", out var na) ? na.GetBoolean() : null,
+            result.TryGetProperty("relayfee", out var rf) ? rf.GetDecimal() : null);
     }
 
-    public Task<BitcoinServiceHealth> GetHealthAsync()
+    public async Task<BitcoinServiceHealth> GetHealthAsync()
     {
-        var totalBalance = _balances.Values.Sum(b => b.Total);
-        return Task.FromResult(new BitcoinServiceHealth(
-            true,
-            "mainnet",
-            0,
-            125,
-            true,
-            totalBalance));
+        string? network = null;
+        int? blockHeight = null;
+        int? connections = null;
+        bool? isSynced = null;
+        var nodeReachable = false;
+
+        try
+        {
+            var chainInfo = await RpcAsync("getblockchaininfo");
+            nodeReachable = true;
+
+            if (chainInfo.TryGetProperty("chain", out var chain) && chain.ValueKind == JsonValueKind.String)
+            {
+                network = chain.GetString();
+            }
+
+            if (chainInfo.TryGetProperty("blocks", out var blocks))
+            {
+                blockHeight = blocks.GetInt32();
+            }
+
+            // Bitcoin Core reports initialblockdownload; synced is its inverse, not an assumption.
+            if (chainInfo.TryGetProperty("initialblockdownload", out var ibd))
+            {
+                isSynced = !ibd.GetBoolean();
+            }
+
+            var networkInfo = await RpcAsync("getnetworkinfo");
+            if (networkInfo.TryGetProperty("connections", out var conns))
+            {
+                connections = conns.GetInt32();
+            }
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException)
+        {
+            _logger.LogError(ex, "Bitcoin RPC unreachable during health check; node-derived fields reported as null");
+        }
+
+        // TotalBalance is null unless the node answered: the in-memory dictionary only holds
+        // wallets this process created since start and is not an authoritative balance source.
+        decimal? totalBalance = nodeReachable ? _balances.Values.Sum(b => b.Total) : null;
+
+        return new BitcoinServiceHealth(
+            nodeReachable,
+            network,
+            blockHeight,
+            connections,
+            isSynced,
+            totalBalance);
     }
 }

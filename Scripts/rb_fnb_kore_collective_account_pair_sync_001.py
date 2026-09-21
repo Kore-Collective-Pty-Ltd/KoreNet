@@ -40,7 +40,16 @@ def parse_connection_string(raw: str) -> dict[str, str]:
         "password": values.get("password"),
         "sslmode": "require",
     }
-    return {key: value for key, value in result.items() if value}
+    parsed = {key: value for key, value in result.items() if value}
+    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
+        fail("Npgsql connection string is missing host, database, or user")
+    return parsed
+
+
+def connect_postgres(raw: str):
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        return psycopg2.connect(raw)
+    return psycopg2.connect(**parse_connection_string(raw))
 
 
 def main() -> None:
@@ -77,7 +86,7 @@ def main() -> None:
 
     now = datetime.now(timezone.utc)
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
-    with psycopg2.connect(**parse_connection_string(raw_connection)) as connection:
+    with connect_postgres(raw_connection) as connection:
         connection.autocommit = False
         with connection.cursor() as cursor:
             cursor.execute('LOCK TABLE public."BankAccountPairings", public.linked_bank_accounts IN SHARE ROW EXCLUSIVE MODE')

@@ -1,9 +1,22 @@
 {
   "schema": "korenet.omega-certification/v1",
   "releaseId": "UNASSIGNED",
-  "generatedAtUtc": "2026-08-18T12:19:30.409052+00:00",
+  "generatedAtUtc": "2026-09-14T01:49:20.691476+00:00",
   "productionReady": false,
   "verdict": "NOT_CERTIFIED",
+  "assessmentType": "INTERNAL_EVIDENCE_REVIEW",
+  "externalAccreditationEstablished": false,
+  "imageAssurance": {
+    "verified": false,
+    "errors": [
+      "Non-empty unique expectedImages build inventory required"
+    ],
+    "images": []
+  },
+  "imageScope": {
+    "expectedImages": null,
+    "images": null
+  },
   "checks": [
     {
       "name": "BUILD",

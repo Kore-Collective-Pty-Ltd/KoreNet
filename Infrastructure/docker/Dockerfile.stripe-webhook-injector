@@ -9,11 +9,11 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy all scripts
-COPY scripts/stripe_webhook_injector_production.py /app/
-COPY scripts/stripe_webhook_orchestrator.py /app/
-COPY scripts/stripe_webhook_validator.py /app/
-COPY scripts/stripe_webhook_monitor.py /app/
-COPY scripts/stripe_webhook_integration.py /app/
+COPY Scripts/stripe_webhook_injector_production.py /app/
+COPY Scripts/stripe_webhook_orchestrator.py /app/
+COPY Scripts/stripe_webhook_validator.py /app/
+COPY Scripts/stripe_webhook_monitor.py /app/
+COPY Scripts/stripe_webhook_integration.py /app/
 COPY stripe_korevault_integration.json /app/
 
 # Install Python dependencies directly

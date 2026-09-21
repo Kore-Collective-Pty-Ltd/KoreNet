@@ -1,0 +1,204 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    meta.helm.sh/release-name: korenet-api
+    meta.helm.sh/release-namespace: korenet
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet/korenet-client-mtls
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: optional
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "1"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "30"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/rate-limit: "1000"
+    nginx.ingress.kubernetes.io/rate-limit-window: 1m
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  creationTimestamp: "2026-07-15T17:57:34Z"
+  generation: 2
+  labels:
+    app.kubernetes.io/instance: korenet-api
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/version: 7.7.7
+    helm.sh/chart: korenet-api-7.7.7
+  name: korenet-api
+  namespace: korenet
+  resourceVersion: "1008006488"
+  uid: 0f4dfeb6-13b3-45ae-8ac0-89e7e52c7983
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: api.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  - host: openbanking.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  - host: fnb.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api
+        pathType: Prefix
+  - host: api.korecollective.co.za
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  - host: prologis.bank.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  - host: boa.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  - host: dstar.bank.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  - host: nvc.bank.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  - host: bhb.bank.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  - host: jpm.bank.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  - host: barclays.bank.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  - host: eib.bank.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  - host: fidelity.bank.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  - host: jpmorgan.bank.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  tls:
+  - hosts:
+    - api.korenet.cloud
+    - openbanking.korenet.cloud
+    - fnb.korenet.cloud
+    - api.korecollective.co.za
+    - boa.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  - hosts:
+    - prologis.bank.korenet.cloud
+    - dstar.bank.korenet.cloud
+    - nvc.bank.korenet.cloud
+    - bhb.bank.korenet.cloud
+    - jpm.bank.korenet.cloud
+    - jpmorgan.bank.korenet.cloud
+    - barclays.bank.korenet.cloud
+    - eib.bank.korenet.cloud
+    - fidelity.bank.korenet.cloud
+    secretName: bank-wildcard-korenet-cloud-tls
+status:
+  loadBalancer:
+    ingress:
+    - ip: 172.191.98.135

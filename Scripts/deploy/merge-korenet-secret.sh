@@ -21,9 +21,12 @@ NAMESPACE="$1"
 shift
 
 REPLICATE_FROM=""
-TMP_DIR="$(mktemp -d)"
-cleanup() { rm -rf "${TMP_DIR}"; }
+WORK_DIR="$(mktemp -d)"
+TMP_DIR="${WORK_DIR}/merged"
+OVERRIDE_DIR="${WORK_DIR}/overrides"
+cleanup() { rm -rf "${WORK_DIR}"; }
 trap cleanup EXIT
+mkdir -p "${TMP_DIR}" "${OVERRIDE_DIR}"
 
 export_existing_secret() {
   local ns="$1"
@@ -62,7 +65,7 @@ while [ $# -gt 0 ]; do
           echo "Invalid --from-file argument: $1" >&2
           exit 1
         fi
-        cp "${path}" "${TMP_DIR}/${key}"
+        cp "${path}" "${OVERRIDE_DIR}/${key}"
       else
         key="${1%%=*}"
         value="${1#*=}"
@@ -70,7 +73,7 @@ while [ $# -gt 0 ]; do
           echo "Invalid KEY=VALUE argument: $1" >&2
           exit 1
         fi
-        printf '%s' "${value}" > "${TMP_DIR}/${key}"
+        printf '%s' "${value}" > "${OVERRIDE_DIR}/${key}"
       fi
       shift
       ;;
@@ -82,6 +85,8 @@ if [ -n "${REPLICATE_FROM}" ] && kubectl get secret "${SECRET_NAME}" -n "${REPLI
 elif kubectl get secret "${SECRET_NAME}" -n "${NAMESPACE}" >/dev/null 2>&1; then
   export_existing_secret "${NAMESPACE}"
 fi
+
+cp -R "${OVERRIDE_DIR}/." "${TMP_DIR}/"
 
 if [ -z "$(find "${TMP_DIR}" -mindepth 1 -print -quit 2>/dev/null)" ]; then
   echo "No secret keys to merge for ${NAMESPACE}/${SECRET_NAME}" >&2

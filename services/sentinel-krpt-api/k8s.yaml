@@ -54,7 +54,7 @@ spec:
         - name: ASPNETCORE_ENVIRONMENT
           value: "Production"
         - name: SENTINEL_CONFIG_PATH
-          value: "/app/config/sentinel"
+          value: "/config/sentinel"
         - name: SENTINEL_ARTIFACTS_PATH
           value: "/tmp/artifacts"
         - name: KORENET_API_URL
@@ -102,13 +102,20 @@ spec:
         - name: tmp-volume
           mountPath: /tmp
         - name: config-volume
-          mountPath: /app/config/sentinel
+          mountPath: /config/sentinel
+          readOnly: true
+        - name: krpt-config-volume
+          mountPath: /config/krpt
           readOnly: true
       volumes:
       - name: tmp-volume
         emptyDir: {}
       - name: config-volume
-        emptyDir: {}
+        configMap:
+          name: korenet-sentinel-yaml
+      - name: krpt-config-volume
+        configMap:
+          name: korenet-krpt-yaml
       topologySpreadConstraints:
       - maxSkew: 1
         topologyKey: kubernetes.io/hostname

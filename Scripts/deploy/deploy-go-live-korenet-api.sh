@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build KoreNet.API in ACR and roll out gateway deployments on AKS.
-# Run locally  GitHub Actions is not used for deployment.
+# Run locally [byte 0x9d] GitHub Actions is not used for deployment.
 #
 # Prerequisites: az, kubectl, kubelogin; az login already done.
 #
@@ -56,7 +56,7 @@ if [ "${SKIP_BUILD}" -eq 0 ]; then
 fi
 
 if ! command -v kubelogin >/dev/null 2>&1; then
-  echo "kubelogin not found  install from https://github.com/Azure/kubelogin" >&2
+  echo "kubelogin not found [byte 0x9d] install from https://github.com/Azure/kubelogin" >&2
   exit 1
 fi
 

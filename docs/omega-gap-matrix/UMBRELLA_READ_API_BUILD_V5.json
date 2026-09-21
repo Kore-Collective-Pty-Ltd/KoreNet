@@ -1,0 +1,29 @@
+{
+  "generatedAtUtc": "2026-09-14T02:23:55.616167+00:00",
+  "source": "umbrella-services/api",
+  "sourceSha256": {
+    "Dockerfile": "92c1adece12a1ca5fa885d78370b0db65c6587bce6192eb753cb1e1e48e3ec4d",
+    "UmbrellaApi.csproj": "05197b89846d8bd955b6cec723d17432ac331dca0ccdc84fd7f1791b5f181dfc",
+    "Program.cs": "9270caa3c2245ea273e26bad7a714708ebce7db5c2ca40d95dc430ed72bee320",
+    "ReadBackend.cs": "df34675c488b1c5d5a2d7948e84d0db71a252674d0d475b6543abec79b717554",
+    "FailureAudit.cs": "3bcd8e88d8ea967722923d1f9cef7e4e4272262164c55919612a12a88ebdb565"
+  },
+  "sourceManifestSha256": "4866509a7a501b528a62f1327881a98f69cde11f885df359cc0435d9d74608a3",
+  "imageId": "sha256:666c5a603b184d2ce18a536b89cd4cddd68690d3a86065c63a8f6eceff45e2dd",
+  "localTag": "korenet-review/umbrella-api:read-4866509a7a50",
+  "user": "1654",
+  "implementedReads": [
+    "GET /api/approvals -> /api/v1/approvals/queue",
+    "GET /api/evidence/jobs/{jobId} -> /api/v1/ops/evidence/jobs/{jobId}"
+  ],
+  "auth": "Caller bearer forwarded only to explicitly configured HTTPS origin; upstream owns authentication and authorization",
+  "limitations": [
+    "Evidence index and other umbrella backends remain absent",
+    "Readiness remains 503",
+    "No production upstream integration test or local token validation claimed",
+    "Managed-identity audit transport requires separately configured namespace, deployment tenant and permissions"
+  ],
+  "registryPushed": false,
+  "deploymentPerformed": false,
+  "productionReady": false
+}

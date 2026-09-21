@@ -1,0 +1,130 @@
+{
+  "name": "settlement-canonical-landing",
+  "definitionVersion": "1.0.0",
+  "gap": "G-P1-009",
+  "blockedBy": "G-P0-009",
+  "deployment": {
+    "state": "NOT_DEPLOYED",
+    "gate": "OWNER",
+    "reason": "Creating the pipeline item consumes Fabric capacity and is a spend decision. The 2026-08-06 provisioning authorisation covered the substrate only."
+  },
+  "source": {
+    "parameterised": true,
+    "parameter": "canonicalStore",
+    "allowListParameter": "allowedCanonicalStores",
+    "unresolvedSentinel": "UNRESOLVED_PENDING_G-P0-009",
+    "failClosedActivity": "AssertCanonicalStoreResolved",
+    "columnMapParameter": "sourceColumnMap",
+    "rationale": "KoreNet has six divergent payment/settlement stores and no enforced canonical one. Which store is canonical is an open owner decision tracked as G-P0-009. Hardcoding a store here would silently pre-empt that decision and would stamp a false provenance value onto every landed row. The pipeline therefore takes the store as a parameter, refuses to run against the unresolved sentinel or any store outside the allow list, and writes the resolved store name into every row it lands.",
+    "candidateStores": [
+      { "store": "public.transactions", "rows": 851, "standing": "populated, proposed canonical" },
+      { "store": "public.settlement_transactions", "rows": 1084, "standing": "populated, not canonical" },
+      { "store": "ledger_finality.transactions", "rows": 844, "standing": "populated, PascalCase, minor-units bigint" },
+      { "store": "payments_sa.transactions", "rows": 234, "standing": "populated" },
+      { "store": "settlement.payment", "rows": 0, "standing": "correct schema, no producer (G-P0-005)" }
+    ],
+    "knownDivergence": "1,184 distinct UETRs across the four populated stores; only 145 (12%) appear in all four and 470 (40%) appear in exactly one. Landing any single store yields a partial view by construction, which is why _lineage_source_store is mandatory on every row."
+  },
+  "lineage": {
+    "grain": "row",
+    "mechanism": "Copy activity source additionalColumns, carried through an explicit TabularTranslator mapping into the sink.",
+    "copyActivity": "CopyCanonicalSettlementToLakehouse",
+    "requiredColumns": [
+      "_lineage_source_system",
+      "_lineage_source_store",
+      "_lineage_source_store_decision_ref",
+      "_lineage_ingested_at_utc",
+      "_lineage_watermark_start_utc",
+      "_lineage_watermark_end_utc",
+      "_lineage_pipeline_name",
+      "_lineage_pipeline_run_id",
+      "_lineage_trigger_name",
+      "_lineage_correlation_id",
+      "_lineage_causation_id",
+      "_lineage_definition_version"
+    ],
+    "manifestTableParameter": "lineageManifestTable",
+    "manifestActivity": "WriteLineageManifest",
+    "note": "Every landed row states which store it came from, when it was read, which run produced it and under which correlation/causation chain. A run-level manifest row is written separately so a partial or failed run is visible as an absent manifest entry rather than as silently missing rows."
+  },
+  "target": {
+    "workspace": "KoreNet",
+    "lakehouse": "KoreNetLakehouse",
+    "oneLakeDomain": "treasury",
+    "landingTableParameter": "landingTable",
+    "writeMode": "Append",
+    "incremental": true,
+    "watermarkColumnMapKey": "updated_at_utc"
+  },
+  "capacity": {
+    "assumeAlwaysOn": false,
+    "requiresResumeBeforeRun": true,
+    "requestsSuspendAfterRun": true,
+    "policyRef": "Infrastructure/fabric/workspace.json#capacityPausePolicy",
+    "note": "The pipeline itself cannot resume the capacity it runs on. Resume/suspend is an external operator step; a trigger that fires against a suspended F2 capacity fails."
+  },
+  "observability": {
+    "successEvent": {
+      "activity": "EmitIngestionSucceeded",
+      "eventType": "fabric.settlement.landing.succeeded",
+      "topic": "settlement-events",
+      "severity": "LOW"
+    },
+    "failureEvent": {
+      "activity": "EmitIngestionFailure",
+      "eventType": "fabric.settlement.landing.failed",
+      "topic": "korenet-settlement-errors",
+      "severity": "HIGH"
+    },
+    "requiredEventFields": [
+      "eventType",
+      "correlationId",
+      "causationId",
+      "timestampUtc",
+      "severity",
+      "source"
+    ]
+  },
+  "security": {
+    "secretsInDefinition": false,
+    "credentialMechanism": "Fabric connection object bound at deploy time; the connection holds the credential, the definition holds only its id. Web activities authenticate with MSI, never a bearer literal.",
+    "identifierSafety": "sourceColumnMap default values and allowedCanonicalStores entries are validated as SQL identifiers so the concatenated source query cannot be turned into an injection vector by configuration."
+  },
+  "deployTimeBindings": [
+    {
+      "placeholder": "${FABRIC_WORKSPACE_ID}",
+      "resolvesTo": "Infrastructure/fabric/workspace.json#workspace.id",
+      "secret": false
+    },
+    {
+      "placeholder": "${FABRIC_LAKEHOUSE_ID}",
+      "resolvesTo": "Infrastructure/fabric/workspace.json#lakehouse.id",
+      "secret": false
+    },
+    {
+      "placeholder": "${SOURCE_POSTGRES_CONNECTION_ID}",
+      "resolvesTo": "Fabric connection id for the canonical payment store, created at deploy time. The connection holds the Key Vault-backed credential; the id is not a secret.",
+      "secret": false
+    },
+    {
+      "placeholder": "${EVENTBUS_INGEST_EVENT_URL}",
+      "resolvesTo": "KoreNet EventBus publish endpoint for settlement-events.",
+      "secret": false
+    },
+    {
+      "placeholder": "${EVENTBUS_ERROR_EVENT_URL}",
+      "resolvesTo": "KoreNet EventBus publish endpoint for korenet-settlement-errors.",
+      "secret": false
+    },
+    {
+      "placeholder": "${EVENTBUS_MSI_RESOURCE}",
+      "resolvesTo": "AAD resource/audience the pipeline managed identity requests a token for when calling EventBus.",
+      "secret": false
+    }
+  ],
+  "openItems": [
+    "Reporting still reads hand-built JSON in places; sourcing reports from KoreNetLakehouse is the second G-P1-009 acceptance criterion and is not addressed by this pipeline definition.",
+    "No warehouse, dataflow or dashboard artifact exists in this repository.",
+    "Capacity resume/suspend automation does not exist; only the policy is declared."
+  ]
+}

@@ -22,6 +22,7 @@ _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
+from fabricated_write_guard import unimplemented_write  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
 from korenet_no_stubs import reject_synthetic  # noqa: E402
@@ -1762,154 +1763,77 @@ def config_page():
 # ──── API Endpoints ────
 @app.route("/api/v1/ops/deploy", methods=["POST"])
 def api_deploy():
-    data = request.get_json() or {}
-    name = data.get("name", "korenet-api")
-    tag = data.get("tag", "7.7.8")
-    replicas = data.get("replicas", 2)
-    ns = data.get("namespace", "korenet")
-    sig = hashlib.sha256(
-        f"{name}{tag}{datetime.now(timezone.utc).isoformat()}".encode()
-    ).hexdigest()[:16]
-    return jsonify(
-        {
-            "status": "DEPLOYED",
-            "deployment": name,
-            "image": f"korenetsacr.azurecr.io/korenet/{name}:{tag}",
-            "replicas": replicas,
-            "namespace": ns,
-            "rolloutStatus": "RollingUpdate complete",
-            "lick_signature": f"LICK-OPS-{sig.upper()}",
-        }
+    payload, status = unimplemented_write(
+        "deployment.rollout",
+        "the governed runbook executor and the Kubernetes control plane",
+        previously=(
+            "DEPLOYED with rolloutStatus 'RollingUpdate complete' and a LICK-OPS- "
+            "signature derived from a local SHA-256, without contacting any cluster"
+        ),
     )
+    return jsonify(payload), status
 
 
 @app.route("/api/v1/ops/transaction", methods=["POST"])
 def api_transaction():
-    data = request.get_json() or {}
-    now = datetime.now(timezone.utc)
-    tx_hash = (
-        hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    payload, status = unimplemented_write(
+        "payment.transaction.execute",
+        "KoreRouter and the S.A.T.O.S.H.I settlement engine",
+        previously=(
+            "EXECUTED, minting a KORE-TXN id, a SWIFT UETR and a LICK- signature, "
+            "none of which corresponded to a real payment"
+        ),
     )
-    suffix = hashlib.sha256(f"{now.timestamp()}".encode()).hexdigest()[:4].upper()
-    return jsonify(
-        {
-            "status": "EXECUTED",
-            "transactionId": f"KORE-TXN-{tx_hash}-{suffix}",
-            "type": data.get("type", "swift").upper(),
-            "amount": data.get("amount", 10000),
-            "currency": data.get("currency", "ZAR"),
-            "source": data.get("source", "KORE-ACC-PRIMARY"),
-            "destination": data.get("destination", "KORE-ACC-DEST"),
-            "settlement": "T+0 via " + data.get("type", "SWIFT").upper(),
-            "uetr": f"POP-{now.strftime('%Y%m%d')}-{tx_hash}",
-            "lick_signature": f"LICK-TXN-{tx_hash}-{suffix}",
-            "timestamp": now.isoformat(),
-        }
-    )
+    return jsonify(payload), status
 
 
 @app.route("/api/v1/ops/trace", methods=["POST"])
 def api_trace():
-    data = request.get_json() or {}
-    tx_id = data.get("transactionId", "KORE-TXN-85DD46D5-1594")
-    hops = [
-        {"layer": "PostgreSQL Persistence", "status": "COMMITTED"},
-        {"layer": "Transactional Outbox", "status": "DISPATCHED"},
-        {"layer": "Event Bus (4 topics)", "status": "PUBLISHED"},
-        {"layer": "ISO 20022 Orchestration", "status": "11 AI modules PASS"},
-        {"layer": "Escrow Pipeline (8 steps)", "status": "RELEASED"},
-        {"layer": "T+0 Settlement", "status": "SETTLED"},
-        {"layer": "Blockchain Anchoring", "status": "ANCHORED"},
-        {"layer": "Visibility Pipeline", "status": "5 stages COMPLETE"},
-        {"layer": "ULL Broadcast (10 subsystems)", "status": "DELIVERED"},
-        {"layer": "Vault / SWIFT / ULL Workflow", "status": "EXECUTED"},
-        {"layer": "Ledger PostingEngine", "status": "POSTED + HASH-CHAINED"},
-        {"layer": "KIP Documentation", "status": "8 sections GENERATED"},
-        {"layer": "Payment Reconciliation", "status": "MATCHED"},
-        {"layer": "Simulation Guard", "status": "VERIFIED"},
-    ]
-    return jsonify(
-        {
-            "transactionId": tx_id,
-            "totalHops": len(hops),
-            "hops": hops,
-            "traceTime": "47ms",
-            "status": "COMPLETE",
-        }
+    payload, status = unimplemented_write(
+        "payment.trace",
+        "the EventBus, the ledger posting engine and the reconciliation store",
+        previously=(
+            "a fixed 14-hop trail asserting COMMITTED, PUBLISHED, SETTLED, ANCHORED, "
+            "POSTED + HASH-CHAINED and MATCHED for any transaction id supplied"
+        ),
     )
+    return jsonify(payload), status
 
 
 @app.route("/api/v1/ops/settle", methods=["POST"])
 def api_settle():
-    data = request.get_json() or {}
-    sig = hashlib.sha256(
-        f"{data}{datetime.now(timezone.utc).isoformat()}".encode()
-    ).hexdigest()[:16]
-    return jsonify(
-        {
-            "status": "SETTLED",
-            "transactionId": data.get("transactionId", "KORE-TXN-PENDING-0001"),
-            "rail": data.get("rail", "SWIFT MT103"),
-            "settlementTime": "0.8s",
-            "lick_signature": f"LICK-STL-{sig.upper()}",
-        }
+    payload, status = unimplemented_write(
+        "payment.settle",
+        "the S.A.T.O.S.H.I settlement engine and the LICK signing service",
+        previously=(
+            "SETTLED, with a lick_signature derived from a SHA-256 of the request body — "
+            "a sovereign signature over a settlement that never occurred"
+        ),
     )
+    return jsonify(payload), status
 
 
 @app.route("/api/v1/ops/escrow", methods=["POST"])
 def api_escrow():
-    data = request.get_json() or {}
-    now = datetime.now(timezone.utc)
-    esc_hash = (
-        hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    payload, status = unimplemented_write(
+        "escrow.contract.create",
+        "the escrow pipeline and KoreVault",
+        previously="CREATED, minting an ESC- contract id and a LICK-ESC- signature",
     )
-    return jsonify(
-        {
-            "status": "CREATED",
-            "contractId": f"ESC-{esc_hash}",
-            "payer": data.get("payer", "KORE-ACC-PAYER"),
-            "payee": data.get("payee", "KORE-ACC-PAYEE"),
-            "amount": data.get("amount", 100000),
-            "currency": data.get("currency", "ZAR"),
-            "step": "1/8 — INITIATE",
-            "conditions": data.get("conditions", "Standard release conditions"),
-            "expiry": data.get("expiry", "2026-04-01"),
-            "lick_signature": f"LICK-ESC-{esc_hash}",
-            "timestamp": now.isoformat(),
-        }
-    )
+    return jsonify(payload), status
 
 
 @app.route("/api/v1/ops/reconcile", methods=["POST"])
 def api_reconcile():
-    data = request.get_json() or {}
-    now = datetime.now(timezone.utc)
-    run_hash = (
-        hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    payload, status = unimplemented_write(
+        "reconciliation.run",
+        "the reconciliation store, the ledger posting engine and the nostro feeds",
+        previously=(
+            "COMPLETE with hardcoded matched counts, breaks 0, a minted RECON- run id "
+            "and a LICK-REC- signature, without reconciling anything"
+        ),
     )
-    recon_type = data.get("type", "Payment")
-    matched = {
-        "Payment": "14,847",
-        "Nostro": "6/6",
-        "Vostro": "4/4",
-        "Ledger": "48,291",
-        "Blockchain": "847",
-        "SWIFT": "1,204",
-        "Full Portfolio": "64,985",
-    }.get(recon_type, "14,847")
-    return jsonify(
-        {
-            "status": "COMPLETE",
-            "runId": f"RECON-{run_hash}",
-            "type": recon_type,
-            "scope": data.get("scope", "ALL"),
-            "matched": matched,
-            "breaks": "0",
-            "duration": "2.1s",
-            "lick_signature": f"LICK-REC-{run_hash}",
-            "timestamp": now.isoformat(),
-        }
-    )
+    return jsonify(payload), status
 
 
 @app.route("/health")

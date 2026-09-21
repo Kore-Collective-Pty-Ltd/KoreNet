@@ -78,3 +78,22 @@ def test_employee_kore_id_rejects_invalid_checksum() -> None:
         normalize_employee_kore_id(
             "30072608/01140001-3487-abcd-1234-0123456789ab"
         )
+
+
+def _employee_kore_id_with_date(date: str) -> str:
+    payload = date + "08" + "01140001" + "348" + "abcd" + "1234" + "0123456789ab"
+    checksum = 0
+    for nibble in payload:
+        checksum ^= int(nibble, 16)
+    return f"{date}08/01140001-348{checksum:x}-abcd-1234-0123456789ab"
+
+
+@pytest.mark.parametrize("date", ["302706", "310426", "290225", "000126"])
+def test_employee_kore_id_rejects_impossible_calendar_dates(date):
+    with pytest.raises(ValueError):
+        normalize_employee_kore_id(_employee_kore_id_with_date(date))
+
+
+def test_employee_kore_id_preserves_valid_leap_date():
+    identifier = _employee_kore_id_with_date("290224")
+    assert normalize_employee_kore_id(identifier) == identifier

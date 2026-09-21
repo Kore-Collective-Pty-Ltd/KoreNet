@@ -116,6 +116,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 builder.Services.AddAuthorization();
+builder.Services.AddTeamsApprovalAuthentication(builder.Configuration);
 
 builder.Services.AddTeamsIntegration(builder.Configuration);
 
@@ -152,19 +153,10 @@ app.MapGet("/health", () => Results.Ok(new
     }
 }));
 
-app.MapGet("/health/ready", () => Results.Ok(new
+app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
 {
-    status = "ready",
-    module = "Teams.Integration",
-    version = "7.7.7",
-    teamsIntegration = true,
-    configuration = new
-    {
-        serviceBus = sbConnConfigured,
-        graphApi = graphConfigured,
-        storage = storageConfigured
-    }
-}));
+    Predicate = check => check.Tags.Contains("ready")
+});
 
 app.MapGet("/health/live", () => Results.Ok(new
 {

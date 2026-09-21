@@ -429,13 +429,6 @@ namespace Common.Fabric.Security
                 return true;
             }
 
-            var hasLickAuth = context.Request.Headers.ContainsKey("x-lick-ts") && 
-                              context.Request.Headers.ContainsKey("x-lick-sig");
-            if (hasLickAuth)
-            {
-                return true;
-            }
-
             var hasValidAuth = context.User?.Identity?.IsAuthenticated ?? false;
             if (!hasValidAuth)
             {
@@ -541,13 +534,6 @@ namespace Common.Fabric.Security
             var hasClientCertBypass = context.User?.Claims?.Any(c => 
                 c.Type == "zero_trust_bypass" && c.Value == "true") ?? false;
             if (hasClientCertBypass)
-            {
-                return true;
-            }
-
-            var hasLickAuth = context.Request.Headers.ContainsKey("x-lick-ts") && 
-                              context.Request.Headers.ContainsKey("x-lick-sig");
-            if (hasLickAuth)
             {
                 return true;
             }

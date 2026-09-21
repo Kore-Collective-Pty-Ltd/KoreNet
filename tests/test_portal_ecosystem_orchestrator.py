@@ -2,37 +2,133 @@
 
 from __future__ import annotations
 
+import importlib
+import subprocess
 import sys
+import types
 import urllib.error
 from pathlib import Path
 
 import pytest
 
-_SHARED = Path(__file__).resolve().parents[1] / "services" / "shared"
-if str(_SHARED) not in sys.path:
-    sys.path.insert(0, str(_SHARED))
+ROOT = Path(__file__).resolve().parents[1]
 
-from portal_ecosystem_orchestrator import (  # noqa: E402
-    cross_integrate,
-    deploy,
-    enhance,
-    monitor,
-    orchestrate_triple_validate_monitor_deploy,
-    validate,
-)
-import portal_ecosystem_orchestrator as orchestrator  # noqa: E402
-import portal_integration_mesh as integration_mesh  # noqa: E402
-from portal_integration_mesh import build_integration_status, probe_portal  # noqa: E402
-from portal_sovereign_profile import (  # noqa: E402
-    CANONICAL_PASSPORT_TIER,
-    get_omega777_frameworks,
-)
+_PACKAGE_NAME = "_korenet_portal_ecosystem_test_shared"
+_package = types.ModuleType(_PACKAGE_NAME)
+_package.__path__ = [str(ROOT / "services" / "shared")]
+with pytest.MonkeyPatch.context() as _imports:
+    _imports.setitem(sys.modules, _PACKAGE_NAME, _package)
+    orchestrator = importlib.import_module(f"{_PACKAGE_NAME}.portal_ecosystem_orchestrator")
+    integration_mesh = importlib.import_module(f"{_PACKAGE_NAME}.portal_integration_mesh")
+    profile = importlib.import_module(f"{_PACKAGE_NAME}.portal_sovereign_profile")
+
+cross_integrate = orchestrator.cross_integrate
+deploy = orchestrator.deploy
+enhance = orchestrator.enhance
+monitor = orchestrator.monitor
+orchestrate_triple_validate_monitor_deploy = orchestrator.orchestrate_triple_validate_monitor_deploy
+validate = orchestrator.validate
+build_integration_status = integration_mesh.build_integration_status
+probe_portal = integration_mesh.probe_portal
+CANONICAL_PASSPORT_TIER = profile.CANONICAL_PASSPORT_TIER
+get_omega777_frameworks = profile.get_omega777_frameworks
+
+
+@pytest.fixture(autouse=True)
+def offline_portal_transport(monkeypatch):
+    def unavailable(*args, **kwargs):
+        raise urllib.error.URLError("offline test transport")
+
+    monkeypatch.setattr(integration_mesh.urllib.request, "urlopen", unavailable)
 
 
 def test_sovereign_frameworks_include_portal_mesh():
     frameworks = get_omega777_frameworks()
     assert any("Portal Ecosystem" in f for f in frameworks)
     assert any("OneKore" in f for f in frameworks)
+
+
+@pytest.mark.parametrize("conflict_mode", ["cached", "search-path"])
+def test_collection_ignores_conflicting_services_package(tmp_path, conflict_mode):
+    package = tmp_path / "services"
+    package.mkdir()
+    (package / "__init__.py").write_text(
+        "raise AssertionError('Unrelated services package was imported')\n",
+        encoding="utf-8",
+    )
+    script = """
+import pathlib
+import runpy
+import sys
+import types
+
+test_path, conflict_path, mode = sys.argv[1:]
+sys.path.insert(0, conflict_path)
+conflict = types.ModuleType('services')
+conflict.__path__ = [str(pathlib.Path(conflict_path) / 'services')]
+if mode == 'cached':
+    sys.modules['services'] = conflict
+original_path = list(sys.path)
+loaded = runpy.run_path(test_path)
+expected = pathlib.Path(test_path).resolve().parents[1] / 'services' / 'shared'
+for name in ('orchestrator', 'integration_mesh', 'profile'):
+    assert pathlib.Path(loaded[name].__file__).resolve().parent == expected
+assert loaded['orchestrator'].get_omega777_frameworks is loaded['profile'].get_omega777_frameworks
+assert loaded['integration_mesh'].build_sovereign_ui_config is loaded['profile'].build_sovereign_ui_config
+assert any('Portal Ecosystem' in item for item in loaded['get_omega777_frameworks']())
+assert sys.path == original_path
+assert '_korenet_portal_ecosystem_test_shared' not in sys.modules
+if mode == 'cached':
+    assert sys.modules['services'] is conflict
+else:
+    assert 'services' not in sys.modules
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", script, str(Path(__file__).resolve()), str(tmp_path), conflict_mode],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("mode", ["package", "standalone"])
+def test_shared_imports_resolve_matching_dependencies(mode):
+    script = """
+import importlib
+import pathlib
+import sys
+import types
+
+mode = sys.argv[1]
+names = ('portal_sovereign_profile', 'portal_integration_mesh', 'portal_ecosystem_orchestrator')
+conflicts = {}
+if mode == 'package':
+    for name in names:
+        conflicts[name] = types.ModuleType(name)
+        sys.modules[name] = conflicts[name]
+    prefix = 'services.shared.'
+else:
+    sys.path.insert(0, str(pathlib.Path.cwd() / 'services' / 'shared'))
+    prefix = ''
+orchestrator = importlib.import_module(prefix + 'portal_ecosystem_orchestrator')
+mesh = importlib.import_module(prefix + 'portal_integration_mesh')
+profile = importlib.import_module(prefix + 'portal_sovereign_profile')
+assert orchestrator.get_omega777_frameworks is profile.get_omega777_frameworks
+assert orchestrator.build_integration_status is mesh.build_integration_status
+assert mesh.build_sovereign_ui_config is profile.build_sovereign_ui_config
+assert any('Portal Ecosystem' in name for name in profile.get_omega777_frameworks())
+assert all(sys.modules[name] is module for name, module in conflicts.items())
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", script, mode],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_build_integration_status_structure():

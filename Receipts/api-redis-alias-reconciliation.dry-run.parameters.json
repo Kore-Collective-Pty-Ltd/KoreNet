@@ -1,0 +1,15 @@
+{
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "expectedClusterUid": "ceec36d9-8979-4aa5-8949-a3670c9004fd",
+  "expectedDeploymentUid": "865d11e1-2c4b-49db-a4f9-68f4edd46236",
+  "expectedResourceVersion": "1242679422",
+  "expectedSpecSha256": "7c76817bf0b6b32c99bc26ba1293c55ada5ba8684d0b2ee01dc97e297ce86ea9",
+  "expectedImage": "korenetsacr.azurecr.io/korenet-api@sha256:2e1bc15535fa891419c386066ef7d98dcadd88efaf788444d67c665d08b310b0",
+  "execute": false,
+  "executionIntentObject": {
+    "runbookId": "RB-API-REDIS-ALIAS-RECONCILE-001",
+    "requestedAction": "RECONCILE_API_REDIS_ALIASES",
+    "movesMoney": false,
+    "rotateSecrets": false
+  }
+}

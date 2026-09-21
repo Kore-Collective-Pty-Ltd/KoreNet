@@ -11,6 +11,10 @@ public sealed class RailDispatchResult
 {
     public bool Success { get; init; }
 
+    public bool OutcomeUnknown { get; init; }
+
+    public bool SafeToRetry { get; init; }
+
     public bool RequiresApproval { get; init; }
 
     public string? ApprovalReference { get; init; }

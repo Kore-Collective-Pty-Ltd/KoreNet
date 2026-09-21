@@ -90,7 +90,8 @@ namespace Fabric.Data.Entities
         [StringLength(100)]
         public string EntryType { get; set; } = string.Empty;
 
-        public double Amount { get; set; }
+        [Column(TypeName = "numeric(28,8)")]
+        public decimal Amount { get; set; }
 
         [StringLength(10)]
         public string Currency { get; set; } = string.Empty;
@@ -107,7 +108,8 @@ namespace Fabric.Data.Entities
         [StringLength(128)]
         public string EntryHash { get; set; } = string.Empty;
 
-        public double BalanceAfter { get; set; }
+        [Column(TypeName = "numeric(28,8)")]
+        public decimal BalanceAfter { get; set; }
     }
 
     /// <summary>

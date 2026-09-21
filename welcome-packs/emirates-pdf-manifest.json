@@ -1,56 +1,56 @@
 {
-  "generatedAt": "2026-09-01T00:00:00Z",
+  "generatedAt": "2026-09-03T04:30:00Z",
   "banks": [
     {
       "bankCode": "ENBD",
       "files": [
         {
           "path": "welcome-packs/emirates-nbd/pdf/01-welcome-executive-overview.pdf",
-          "sha256": "8ba166c18c0a49c9364be9212b89e5954c780a73f3ae12b4e7794f8d3b16ff61",
-          "bytes": 3360,
-          "pages": 1
+          "sha256": "16ab766c279a3bfca33b5fcc6bde52a441446d2e6a4db3ecadbf12700619783f",
+          "bytes": 5365,
+          "pages": 2
         },
         {
           "path": "welcome-packs/emirates-nbd/pdf/02-onboarding-whitelisting.pdf",
-          "sha256": "1c4a4d7bd80406f9010324758de10130e7d28200f6e3addec0a53136746eed77",
-          "bytes": 5170,
+          "sha256": "323ffb34f3e71a09d0303a789312ae8591244126b1bb38faefde590a0ff0c915",
+          "bytes": 6393,
           "pages": 2
         },
         {
           "path": "welcome-packs/emirates-nbd/pdf/03-credential-intake.pdf",
-          "sha256": "1ee6e3681cdde61186cf5b95b7cdfedb837ce4db3f6a563ec959924178c5e81c",
-          "bytes": 5036,
+          "sha256": "4480592230d252d764c5b810ae94e47ee266df481efe058ea5be7b8ba045d6fa",
+          "bytes": 6507,
           "pages": 2
         },
         {
           "path": "welcome-packs/emirates-nbd/pdf/04-technical-integration.pdf",
-          "sha256": "09fa2e407a08937f7a52e4ff3f4c79f02316a2f32afd475dffe78d5f1b05a76a",
-          "bytes": 4819,
+          "sha256": "dcac153603759026e551242673e31aeff2b67759badf628227bc1413cd553ec7",
+          "bytes": 6615,
           "pages": 2
         },
         {
           "path": "welcome-packs/emirates-nbd/pdf/05-sovereign-vault-linking.pdf",
-          "sha256": "b1dfdf8c77d2368f350d461fa3833ab581b0766f0d159909d7b77b16663f11ab",
-          "bytes": 3452,
-          "pages": 1
+          "sha256": "a4c34623d5896b257220ff20b9dcaccf5f5fa7a3fad83da5e952a01f288bc62b",
+          "bytes": 5586,
+          "pages": 2
         },
         {
           "path": "welcome-packs/emirates-nbd/pdf/06-edge-deployment-operations.pdf",
-          "sha256": "2113877ef0eb781a67e15419894a2ae4a120f8c9a4070f49f14e97b34922635e",
-          "bytes": 3847,
-          "pages": 1
+          "sha256": "4d3f994cc8c553cf51c468ee768a48c9cc7f6095e5269d77f5c538aa15c73c9d",
+          "bytes": 5938,
+          "pages": 2
         },
         {
           "path": "welcome-packs/emirates-nbd/pdf/07-security-compliance-acceptance.pdf",
-          "sha256": "e0476d6ab648a7daf776abc0844f232601ab2dd5a58b476906fbcefca61f0768",
-          "bytes": 3705,
-          "pages": 1
+          "sha256": "efe65c4850060bdba742ec9cc09e1cd32235cc5284f7f2a278f2a541fec268a7",
+          "bytes": 5939,
+          "pages": 2
         },
         {
           "path": "welcome-packs/emirates-nbd/pdf/emirates-nbd-complete-welcome-pack.pdf",
-          "sha256": "f958441c0d36dbe786e309197057bc2790e52f583cde503bd669079594f25dfe",
-          "bytes": 24133,
-          "pages": 10
+          "sha256": "a7f94363d1e00cbcc8aa42e73381e2f391ea37e136bcd5aff162c4c037a0f72f",
+          "bytes": 37078,
+          "pages": 14
         }
       ]
     },
@@ -59,51 +59,51 @@
       "files": [
         {
           "path": "welcome-packs/emirates-islamic/pdf/01-welcome-executive-overview.pdf",
-          "sha256": "a04e68ff6f39774982c3ef991260194a0d7ebe3aa6cf1cb1076e30a6d8522d98",
-          "bytes": 3373,
-          "pages": 1
+          "sha256": "a795a6f9a2346834c124d5ab32ec9d4c09c090fe867f8093373863da295a3106",
+          "bytes": 5383,
+          "pages": 2
         },
         {
           "path": "welcome-packs/emirates-islamic/pdf/02-onboarding-whitelisting.pdf",
-          "sha256": "04de658d8e5b28b75dcd1ec811a0291e8a514fdcdade8cbcf7837798a899217b",
-          "bytes": 5218,
+          "sha256": "c6e0b19f8da6084ac67808cbdab90035ef42145a9e376fd6f85be34a381dc355",
+          "bytes": 6440,
           "pages": 2
         },
         {
           "path": "welcome-packs/emirates-islamic/pdf/03-credential-intake.pdf",
-          "sha256": "8f18a020f52b41cec72bdc628205bc5fc9c956b182f5581f5d975518fb7a6cfa",
-          "bytes": 5511,
+          "sha256": "f0c0f27a536b61ae898abafdd95e4ea273b6905884a29809b1a15870b8d5ae1c",
+          "bytes": 6642,
           "pages": 2
         },
         {
           "path": "welcome-packs/emirates-islamic/pdf/04-technical-integration.pdf",
-          "sha256": "b20b7d8587ff6728e7c6ba90f6e1a806714b3b4fa34db0a86bcd6724b91430ee",
-          "bytes": 4861,
+          "sha256": "9948426c1079c037a1508d7a234f45bd4900659090d114cb27367e2c8b113a56",
+          "bytes": 6690,
           "pages": 2
         },
         {
           "path": "welcome-packs/emirates-islamic/pdf/05-sovereign-vault-linking.pdf",
-          "sha256": "2636422015ccca2572c868dd394a4cf6f15514f7acaab4edb89f2fb3077590b0",
-          "bytes": 3463,
-          "pages": 1
+          "sha256": "4ddbaab5626698a560547141fa16acca6ac6cd90bd6ebdb5ddf0f8ed496685bf",
+          "bytes": 5603,
+          "pages": 2
         },
         {
           "path": "welcome-packs/emirates-islamic/pdf/06-edge-deployment-operations.pdf",
-          "sha256": "6a472125980f393ef64a45c25b18cfb1f4ce0e0118eaf5ace31736129a866cc6",
-          "bytes": 3859,
-          "pages": 1
+          "sha256": "2f08a2d3b48f101c31787e3cbdb37d7b5fcf8751fbd5698bdb01298134334d74",
+          "bytes": 5954,
+          "pages": 2
         },
         {
           "path": "welcome-packs/emirates-islamic/pdf/07-security-compliance-acceptance.pdf",
-          "sha256": "0bd9d4834c20b1b54e9d0168de5bcb7ff3c22d1f03edcea2d7ffa14e67d01026",
-          "bytes": 3715,
-          "pages": 1
+          "sha256": "e3f3463029e8f2bc3435cb7085244c36d10663138d9ca17324b3a99c824883f8",
+          "bytes": 5952,
+          "pages": 2
         },
         {
           "path": "welcome-packs/emirates-islamic/pdf/emirates-islamic-complete-welcome-pack.pdf",
-          "sha256": "482ac47a8b774b86eafe5a80314ff96c0d07ce5b4164377d9af1cb5cb9d21290",
-          "bytes": 24720,
-          "pages": 10
+          "sha256": "0abe78d0028fd82c6f74ae211e653088ac6520b28ecc4357ee514b9def0ad3c6",
+          "bytes": 37375,
+          "pages": 14
         }
       ]
     }
