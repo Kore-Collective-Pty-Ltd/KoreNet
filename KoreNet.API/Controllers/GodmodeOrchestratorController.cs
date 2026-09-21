@@ -299,7 +299,13 @@ namespace KoreNet.API.Controllers
 
             if (!autonomy.IsActive || !genesis.IsSealed || string.IsNullOrWhiteSpace(genesis.SealHash))
             {
-                await SafeAuditAsync("GovernanceSealVerificationRejected", new { koreId, autonomy.Detail, genesis.Detail, timestamp = DateTime.UtcNow });
+                await SafeAuditAsync("GovernanceSealVerificationRejected", new
+                {
+                    koreId,
+                    autonomyDetail = autonomy.Detail,
+                    genesisDetail = genesis.Detail,
+                    timestamp = DateTime.UtcNow
+                });
                 return StatusCode(StatusCodes.Status423Locked, new { success = false, status = "GOVERNANCE_SEAL_NOT_READY", governance = autonomy, genesis });
             }
 
