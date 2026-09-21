@@ -229,6 +229,60 @@ BANKS: Dict[str, BankSpec] = {
             CredentialSpec("CSOB_SK_ORIGINATOR_NAME", ("CSOB-SK-ORIGINATOR-NAME",)),
         ],
     ),
+    # Standard Bank inbound statement collection (SFTP). Distinct from the H2H
+    # payment-rail aliases; collection is read-only with its own credentials.
+    # No default host: every previously recorded SB host is NXDOMAIN, so the
+    # endpoint must come from Standard Bank's onboarding pack.
+    "standard_bank_collector": BankSpec(
+        key="standard_bank_collector",
+        display="Standard Bank (SBZAZAJJ) - statement collection",
+        connector_module="korenet_infrastructure.banking_rails.standard_bank_collector",
+        connector_class="StandardBankCollector",
+        credentials=[
+            CredentialSpec("STANDARD_BANK_SFTP_HOST", ("STANDARD-BANK-SFTP-HOST",)),
+            CredentialSpec(
+                "STANDARD_BANK_SFTP_PORT", ("STANDARD-BANK-SFTP-PORT",), required=False
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_SFTP_USERNAME", ("STANDARD-BANK-SFTP-USERNAME",)
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_SFTP_PASSWORD",
+                ("STANDARD-BANK-SFTP-PASSWORD",),
+                required=False,
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_SFTP_PRIVATE_KEY",
+                ("STANDARD-BANK-SFTP-PRIVATE-KEY",),
+                required=False,
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_SFTP_PRIVATE_KEY_PASSPHRASE",
+                ("STANDARD-BANK-SFTP-PRIVATE-KEY-PASSPHRASE",),
+                required=False,
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_SFTP_HOST_KEY_SHA256",
+                ("STANDARD-BANK-SFTP-HOST-KEY-SHA256",),
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_SFTP_INBOUND_DIR", ("STANDARD-BANK-SFTP-INBOUND-DIR",)
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_SFTP_ACK_DIR",
+                ("STANDARD-BANK-SFTP-ACK-DIR",),
+                required=False,
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_ACCOUNT_NUMBER", ("STANDARD-BANK-ACCOUNT-NUMBER",)
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_ACCOUNT_NAME",
+                ("STANDARD-BANK-ACCOUNT-NAME",),
+                required=False,
+            ),
+        ],
+    ),
 }
 
 
