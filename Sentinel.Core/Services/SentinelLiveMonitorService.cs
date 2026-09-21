@@ -195,7 +195,9 @@ public class SentinelLiveMonitorService : ISentinelLiveMonitorService
             }
             else
             {
-                result.LICKVerified = true;
+                // Not checked is not the same as verified; saying otherwise puts an unearned
+                // attestation into the observation record.
+                result.LICKVerified = false;
             }
 
             // Verify KRPT if required
@@ -513,8 +515,8 @@ public class SentinelLiveMonitorService : ISentinelLiveMonitorService
         {
             if (string.IsNullOrEmpty(_sentinelConfig.LICKVerifyUrl))
             {
-                _logger.LogWarning("LICK verification URL not configured, skipping verification");
-                return true;
+                _logger.LogError("LICK verification URL not configured; reporting NOT verified");
+                return false;
             }
 
             var request = new HttpRequestMessage(HttpMethod.Post, _sentinelConfig.LICKVerifyUrl)
@@ -527,7 +529,18 @@ public class SentinelLiveMonitorService : ISentinelLiveMonitorService
             };
 
             var response = await _httpClient.SendAsync(request, cancellationToken);
-            return response.IsSuccessStatusCode;
+            if (!response.IsSuccessStatusCode)
+            {
+                return false;
+            }
+
+            // The verifier answers 200 for both outcomes and carries the verdict in the body.
+            var body = JsonSerializer.Deserialize<JsonElement>(
+                await response.Content.ReadAsStringAsync(cancellationToken));
+            return body.ValueKind == JsonValueKind.Object
+                && body.TryGetProperty("status", out var status)
+                && status.ValueKind == JsonValueKind.String
+                && string.Equals(status.GetString(), "VERIFIED", StringComparison.Ordinal);
         }
         catch (Exception ex)
         {
