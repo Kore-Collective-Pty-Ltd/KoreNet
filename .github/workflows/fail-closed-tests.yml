@@ -29,6 +29,7 @@ on:
       - 'KoreNet.Krpt.Tests/**'
       - 'config/krpt/**'
       - 'KoreReconcile.Core/Validation/**'
+      - 'KoreNet.API/Program.cs'
       - 'KoreNet.API/Controllers/Krpt*.cs'
       - 'KoreNet.API/Services/Events/Krpt*.cs'
       - 'Scripts/krpt_discovery.py'
