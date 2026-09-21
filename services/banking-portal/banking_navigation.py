@@ -20,6 +20,16 @@ ROLE_MODULES = {
     "Administrator": frozenset({"Users", "Roles", "Security", "Integrations", "System"}),
 }
 
+# KoreNet's auth layer issues platform roles; KoreBank v2 keys off business roles.
+# Administrator carries no Dashboard/Accounts/Payments, so administrators are also
+# granted Employee or they would sign in to an admin-only portal with no banking.
+PLATFORM_ROLE_GRANTS = {
+    "superadmin": ("Employee", "Administrator"),
+    "admin": ("Employee", "Administrator"),
+    "portal_admin": ("Employee", "Administrator"),
+    "m365_user": ("Employee",),
+}
+
 
 @dataclass(frozen=True)
 class Destination:
@@ -124,6 +134,24 @@ def modules_for_roles(roles: object) -> frozenset[str]:
         if isinstance(role, str)
         for module in ROLE_MODULES.get(role, ())
     )
+
+
+def korebank_roles_for(roles: object) -> frozenset[str]:
+    """Resolve KoreBank business roles from KoreNet platform roles."""
+    if not isinstance(roles, (list, tuple)):
+        return frozenset()
+    granted: set[str] = set()
+    for role in roles:
+        if not isinstance(role, str):
+            continue
+        if role in ROLE_MODULES:
+            granted.add(role)
+        granted.update(PLATFORM_ROLE_GRANTS.get(role.strip().lower(), ()))
+    return frozenset(granted)
+
+
+def modules_for_platform_roles(roles: object) -> frozenset[str]:
+    return modules_for_roles(sorted(korebank_roles_for(roles)))
 
 
 def navigation_for(modules: frozenset[str], endpoint: str | None) -> dict:
