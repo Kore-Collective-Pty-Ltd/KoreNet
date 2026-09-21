@@ -97,6 +97,13 @@ class BankDocumentationService:
             blockchain_anchor=str(
                 params.get("blockchainAnchor") or params.get("blockchain_anchor") or ""
             ),
+            bank_ack=str(params.get("bankAck") or params.get("bank_ack") or ""),
+            uetr_search_ok=bool(
+                params.get("uetrSearchOk") or params.get("uetr_search_ok") or False
+            ),
+            transfer_track_ok=bool(
+                params.get("transferTrackOk") or params.get("transfer_track_ok") or False
+            ),
         )
 
     def execute(self, operation: str, parameters: Dict[str, Any]) -> Dict[str, Any]:
