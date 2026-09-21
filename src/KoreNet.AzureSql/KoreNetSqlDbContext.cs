@@ -1,3 +1,4 @@
+using KoreNet.AzureSql.Entities.Ledger;
 using KoreNet.AzureSql.Entities.Settlement;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,6 +21,10 @@ public class KoreNetSqlDbContext : DbContext
     public DbSet<BankStatement> BankStatements => Set<BankStatement>();
     public DbSet<BankStatementEntry> BankStatementEntries => Set<BankStatementEntry>();
     public DbSet<BankStatementCollection> BankStatementCollections => Set<BankStatementCollection>();
+
+    public DbSet<LedgerAccount> LedgerAccounts => Set<LedgerAccount>();
+    public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
+    public DbSet<JournalLine> JournalLines => Set<JournalLine>();
 
     public KoreNetSqlDbContext(DbContextOptions<KoreNetSqlDbContext> options)
         : base(options)
@@ -198,6 +203,150 @@ public class KoreNetSqlDbContext : DbContext
             e.HasIndex(x => new { x.BankBic, x.AttemptedAt })
                 .HasDatabaseName("IX_bank_statement_collections_bic_attempted")
                 .IsDescending(false, true);
+        });
+
+        ConfigureLedger(b);
+    }
+
+    private static void ConfigureLedger(ModelBuilder b)
+    {
+        b.Entity<LedgerAccount>(e =>
+        {
+            e.ToTable("accounts", "ledger", t =>
+            {
+                t.HasCheckConstraint(
+                    "CK_ledger_accounts_purpose",
+                    $"[purpose] IN ({AccountPurpose.SqlInList()})");
+                t.HasCheckConstraint(
+                    "CK_ledger_accounts_currency_iso",
+                    "[currency] LIKE '[A-Z][A-Z][A-Z]'");
+                // Client money must be attributable, or a shortfall can be detected
+                // but not assigned to anyone.
+                t.HasCheckConstraint(
+                    "CK_ledger_accounts_safeguarding_has_owner",
+                    "[purpose] <> 'SAFEGUARDING' OR [beneficial_owner] IS NOT NULL");
+            });
+
+            e.HasKey(x => x.AccountPk);
+            e.Property(x => x.AccountPk).HasColumnName("account_pk").UseIdentityColumn();
+            e.Property(x => x.AccountCode).HasColumnName("account_code")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.AccountName).HasColumnName("account_name")
+                .HasMaxLength(255).IsRequired();
+            e.Property(x => x.Purpose).HasColumnName("purpose")
+                .HasMaxLength(16).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Currency).HasColumnName("currency")
+                .HasColumnType("char(3)").IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.KoreId).HasColumnName("kore_id")
+                .HasMaxLength(64).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.BeneficialOwner).HasColumnName("beneficial_owner").HasMaxLength(255);
+            e.Property(x => x.IsActive).HasColumnName("is_active").HasDefaultValue(true);
+            e.Property(x => x.OpenedAt).HasColumnName("opened_at")
+                .IsRequired().HasDefaultValueSql("SYSDATETIMEOFFSET()");
+            e.Property(x => x.ClosedAt).HasColumnName("closed_at");
+
+            e.HasIndex(x => x.AccountCode).IsUnique().HasDatabaseName("UX_ledger_accounts_code");
+            e.HasIndex(x => new { x.Purpose, x.Currency }).HasDatabaseName("IX_ledger_accounts_purpose");
+        });
+
+        b.Entity<JournalEntry>(e =>
+        {
+            e.ToTable("journal_entries", "ledger", t =>
+            {
+                // The core invariant. An entry cannot be posted unless it balances.
+                t.HasCheckConstraint(
+                    "CK_journal_entries_balanced",
+                    "[posted_at] IS NULL OR ([debit_total] = [credit_total] AND [debit_total] > 0)");
+                t.HasCheckConstraint(
+                    "CK_journal_entries_line_count",
+                    "[posted_at] IS NULL OR [line_count] >= 2");
+                t.HasCheckConstraint(
+                    "CK_journal_entries_currency_iso",
+                    "[currency] LIKE '[A-Z][A-Z][A-Z]'");
+                // §7.1: bank_reference and provider_reference are assigned by the
+                // bank and the provider. Copying our own reference into them
+                // manufactures a correlation instead of recording one.
+                t.HasCheckConstraint(
+                    "CK_journal_entries_bank_ref_not_internal",
+                    "[bank_reference] IS NULL OR [external_reference] IS NULL "
+                    + "OR [bank_reference] <> [external_reference]");
+                t.HasCheckConstraint(
+                    "CK_journal_entries_provider_ref_not_internal",
+                    "[provider_reference] IS NULL OR [external_reference] IS NULL "
+                    + "OR [provider_reference] <> [external_reference]");
+            });
+
+            e.HasKey(x => x.EntryPk);
+            e.Property(x => x.EntryPk).HasColumnName("entry_pk").UseIdentityColumn();
+            e.Property(x => x.EntryReference).HasColumnName("entry_reference")
+                .HasMaxLength(140).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.EntryType).HasColumnName("entry_type").HasMaxLength(32).IsRequired();
+            e.Property(x => x.Currency).HasColumnName("currency")
+                .HasColumnType("char(3)").IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.DebitTotal).HasColumnName("debit_total").HasPrecision(38, 2);
+            e.Property(x => x.CreditTotal).HasColumnName("credit_total").HasPrecision(38, 2);
+            e.Property(x => x.LineCount).HasColumnName("line_count").HasDefaultValue(0);
+            e.Property(x => x.OccurredAt).HasColumnName("occurred_at").IsRequired();
+            e.Property(x => x.PostedAt).HasColumnName("posted_at");
+            e.Property(x => x.Narrative).HasColumnName("narrative").HasMaxLength(512);
+
+            e.Property(x => x.KoreId).HasColumnName("kore_id")
+                .HasMaxLength(64).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Uetr).HasColumnName("uetr")
+                .HasMaxLength(36).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.CorrelationId).HasColumnName("correlation_id")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.ExternalReference).HasColumnName("external_reference")
+                .HasMaxLength(140).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.BankReference).HasColumnName("bank_reference")
+                .HasMaxLength(140).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.ProviderReference).HasColumnName("provider_reference")
+                .HasMaxLength(140).UseCollation(KoreNetCollations.CaseSensitive);
+
+            e.HasIndex(x => x.EntryReference).IsUnique().HasDatabaseName("UX_journal_entries_reference");
+            e.HasIndex(x => x.CorrelationId).HasDatabaseName("IX_journal_entries_correlation");
+            e.HasIndex(x => x.Uetr).HasDatabaseName("IX_journal_entries_uetr")
+                .HasFilter("[uetr] IS NOT NULL");
+            e.HasIndex(x => x.PostedAt).HasDatabaseName("IX_journal_entries_unposted")
+                .HasFilter("[posted_at] IS NULL");
+        });
+
+        b.Entity<JournalLine>(e =>
+        {
+            e.ToTable("journal_lines", "ledger", t =>
+            {
+                t.HasCheckConstraint(
+                    "CK_journal_lines_direction",
+                    "[direction] IN ('DEBIT','CREDIT')");
+                // Direction carries the sign, so a negative amount would silently
+                // invert a posting.
+                t.HasCheckConstraint("CK_journal_lines_amount_positive", "[amount] > 0");
+                t.HasCheckConstraint(
+                    "CK_journal_lines_currency_iso",
+                    "[currency] LIKE '[A-Z][A-Z][A-Z]'");
+            });
+
+            e.HasKey(x => x.LinePk);
+            e.Property(x => x.LinePk).HasColumnName("line_pk").UseIdentityColumn();
+            e.Property(x => x.EntryPk).HasColumnName("entry_pk").IsRequired();
+            e.Property(x => x.AccountPk).HasColumnName("account_pk").IsRequired();
+            e.Property(x => x.Direction).HasColumnName("direction")
+                .HasMaxLength(6).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Amount).HasColumnName("amount").HasPrecision(38, 2).IsRequired();
+            e.Property(x => x.Currency).HasColumnName("currency")
+                .HasColumnType("char(3)").IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.LineNumber).HasColumnName("line_number").IsRequired();
+            e.Property(x => x.Narrative).HasColumnName("narrative").HasMaxLength(512);
+
+            e.HasOne(x => x.Entry).WithMany(x => x.Lines)
+                .HasForeignKey(x => x.EntryPk).OnDelete(DeleteBehavior.Cascade);
+            // Accounts are never deleted out from under a posting.
+            e.HasOne(x => x.Account).WithMany(x => x.Lines)
+                .HasForeignKey(x => x.AccountPk).OnDelete(DeleteBehavior.Restrict);
+
+            e.HasIndex(x => new { x.EntryPk, x.LineNumber })
+                .IsUnique().HasDatabaseName("UX_journal_lines_entry_line");
+            e.HasIndex(x => x.AccountPk).HasDatabaseName("IX_journal_lines_account");
         });
     }
 }
