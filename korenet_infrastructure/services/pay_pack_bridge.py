@@ -110,6 +110,11 @@ def build_template_tx(ctx: Any, profile: BankIssuerProfile) -> Dict[str, Any]:
     seed = f"{kore_id}:{uetr}:{ctx.amount}".encode()
     settlement_confirmed = bool(getattr(ctx, "settlement_confirmed", False))
     blockchain_anchor = str(getattr(ctx, "blockchain_anchor", "") or "")
+    # An acknowledgement is a statement BY the counterparty; absent one the pack
+    # says so rather than deriving a reference from our own transaction number.
+    bank_ack = str(getattr(ctx, "bank_ack", "") or "")
+    transfer_track_ok = bool(getattr(ctx, "transfer_track_ok", False))
+    uetr_search_ok = bool(getattr(ctx, "uetr_search_ok", False))
 
     return {
         "transfer_id": pid,
@@ -164,9 +169,9 @@ def build_template_tx(ctx: Any, profile: BankIssuerProfile) -> Dict[str, Any]:
         "confirmed_settlement": settlement_confirmed,
         "reconciliation_status": "CONFIRMED" if settlement_confirmed else "PENDING",
         "reconciliation_passed": settlement_confirmed,
-        "bank_ack": f"ACK-{trn}",
-        "transfer_track_ok": True,
-        "uetr_search_ok": True,
+        "bank_ack": bank_ack,
+        "transfer_track_ok": transfer_track_ok,
+        "uetr_search_ok": uetr_search_ok,
         "escrow_id": f"ESC-{date_compact}-{hashlib.md5(seed).hexdigest()[:12].upper()}",
         "release_id": f"REL-{date_compact}-{hashlib.md5(seed + b'rel').hexdigest()[:8].upper()}",
         "certificate_hash": hashlib.md5(seed).hexdigest(),
