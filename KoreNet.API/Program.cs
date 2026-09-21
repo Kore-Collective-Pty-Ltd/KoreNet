@@ -3139,6 +3139,7 @@ builder.Services.AddHttpClient<
     KoreNet.API.Services.Ecb.EcbRegulatoryService>();
 
 var app = builder.Build();
+app.UseMiddleware<KoreNet.API.Middleware.OpenApiDocumentMiddleware>(fastApiUpstream);
 
 app.Use(async (context, next) =>
 {
