@@ -2,7 +2,6 @@ from pathlib import Path
 
 import yaml
 
-
 ROOT = Path(__file__).resolve().parents[1]
 CHART = ROOT / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "korenet-api"
 READY_POD_DIGEST = (
@@ -12,9 +11,7 @@ READY_POD_DIGEST = (
 
 def test_korenet_api_defaults_to_ready_pod_attested_digest() -> None:
     values = yaml.safe_load((CHART / "values.yaml").read_text(encoding="utf-8"))
-    deployment = (CHART / "templates" / "deployment.yaml").read_text(
-        encoding="utf-8"
-    )
+    deployment = (CHART / "templates" / "deployment.yaml").read_text(encoding="utf-8")
 
     assert values["image"]["digest"] == READY_POD_DIGEST
     assert "if .Values.image.digest" in deployment
