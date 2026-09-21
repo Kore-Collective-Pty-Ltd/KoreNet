@@ -20,6 +20,8 @@
     <Compile Include="Data/**/*.cs" />
     <Compile Include="Entities/**/*.cs" />
     <Compile Include="DependencyInjection.cs" />
+    <!-- Autonomy latch: EF Core only, no Common.Fabric deps -->
+    <Compile Include="Gates/**/*.cs" />
     <!-- Interfaces: no Common.Fabric deps -->
     <Compile Include="Repositories/IBankAccountPairingRepository.cs" />
     <Compile Include="Repositories/IBankConfirmationLookup.cs" />
